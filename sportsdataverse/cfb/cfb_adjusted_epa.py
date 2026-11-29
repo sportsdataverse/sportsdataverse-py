@@ -296,6 +296,7 @@ def _adjust_games(
     defense: pl.DataFrame,
     *,
     fill_strength: float | None,
+    defense_only: bool = True,
 ) -> pl.DataFrame:
     """Per-(game, pos_team) raw + opponent-adjusted EPA from given strength tables.
 
@@ -303,10 +304,17 @@ def _adjust_games(
     when set -- used by the walk-forward variant so not-yet-seen opponents shrink
     to average; the season variant passes ``None`` (reference-team opponents stay
     null and are excluded by the valid-games filter).
+
+    A team-game exists when the team has plays on EITHER side. A team that defended
+    plays in ``base`` but ran none of its own (an option offense with no pass plays
+    in a pass-only frame) keeps that defensive game: offense columns null, the
+    opponent's offense strength set, and ``adjmodelDef`` null, as ``adjmodelOff`` is
+    for a game with offense plays only. ``defense_only=False`` drops those games, as
+    ``method="pre598"`` always did (it reproduces the pre-#598 output exactly).
     """
+    week = ["week"] if "week" in base.columns else []
     off_aggs = [pl.col("pos_team").last().alias("pos_team"), pl.col("EPA").mean().alias("raw_off_epa")]
-    if "week" in base.columns:
-        off_aggs.append(pl.col("week").first().alias("week"))
+    off_aggs += [pl.col(c).first() for c in week]
     off_game = (
         base.group_by(["game_id", "pos_team_id", "def_pos_team_id"])
         .agg(off_aggs)
@@ -314,21 +322,30 @@ def _adjust_games(
     )
     def_game = (
         base.group_by(["game_id", "def_pos_team_id", "pos_team_id"])
-        .agg(raw_def_epa=pl.col("EPA").mean())
+        .agg(pl.col("EPA").mean().alias("raw_def_epa"), *(pl.col(c).first() for c in week))
         .join(offense, left_on="pos_team_id", right_on="team_id", how="left")
-        .select("game_id", "def_pos_team_id", "raw_def_epa", "adjmodelOff")
     )
     opp = off_game.join(
-        def_game,
+        def_game.select("game_id", "def_pos_team_id", "raw_def_epa", "adjmodelOff"),
         left_on=["game_id", "pos_team_id"],
         right_on=["game_id", "def_pos_team_id"],
         how="left",
+    )
+    names = base.group_by("pos_team_id").agg(pl.col("pos_team").drop_nulls().last())
+    def_only = (
+        def_game.filter(pl.col("def_pos_team_id").is_not_null())
+        .join(off_game, left_on=["game_id", "def_pos_team_id"], right_on=["game_id", "pos_team_id"], how="anti")
+        .rename({"pos_team_id": "def_pos_team_id", "def_pos_team_id": "pos_team_id"})
+        .join(names, on="pos_team_id", how="left")
     )
     if fill_strength is not None:
         opp = opp.with_columns(
             pl.col("adjmodelDef").fill_null(fill_strength),
             pl.col("adjmodelOff").fill_null(fill_strength),
         )
+        def_only = def_only.with_columns(pl.col("adjmodelOff").fill_null(fill_strength))
+    if defense_only:
+        opp = pl.concat([opp, def_only], how="diagonal")
     return opp.with_columns(
         adj_off_epa=pl.col("raw_off_epa") - pl.col("adjmodelDef"),
         adj_def_epa=pl.col("raw_def_epa") - pl.col("adjmodelOff"),
@@ -340,7 +357,7 @@ def _team_season(opp: pl.DataFrame) -> pl.DataFrame:
     return (
         opp.group_by("pos_team_id")
         .agg(
-            pos_team=pl.col("pos_team").last(),
+            pos_team=pl.col("pos_team").drop_nulls().last(),
             valid_games=(pl.col("adj_off_epa").is_not_null() & pl.col("adj_def_epa").is_not_null()).sum(),
             adj_off_epa=pl.col("adj_off_epa").mean(),
             adj_def_epa=pl.col("adj_def_epa").mean(),
@@ -450,7 +467,7 @@ def cfb_adjusted_epa(
         base, clean = _prepare(plays, _ADJ_REQUIRED, None)
         offense, defense, _ = _fit_team_strengths(clean, lam)
         base = clean  # a team's own EPA on the same plays as the fit
-    team = _team_season(_adjust_games(base, offense, defense, fill_strength=None))
+    team = _team_season(_adjust_games(base, offense, defense, fill_strength=None, defense_only=method != "pre598"))
     out = team.with_columns(
         adj_off_epa_rank=_rank("adj_off_epa", descending=True),
         adj_def_epa_rank=_rank("adj_def_epa", descending=False),
@@ -460,7 +477,13 @@ def cfb_adjusted_epa(
 
 
 def _walk_forward(
-    base: pl.DataFrame, clean: pl.DataFrame, weeks: list, fit: Callable[..., tuple], lam: float
+    base: pl.DataFrame,
+    clean: pl.DataFrame,
+    weeks: list,
+    fit: Callable[..., tuple],
+    lam: float,
+    *,
+    defense_only: bool = True,
 ) -> pl.DataFrame:
     """Adjust each week's ``base`` games with strengths fit on ``clean`` plays from earlier weeks only."""
     parts: list[pl.DataFrame] = []
@@ -471,7 +494,7 @@ def _walk_forward(
         else:
             offense, defense, intercept = _EMPTY_OFFENSE, _EMPTY_DEFENSE, None
         wk = base.filter(pl.col("_order") == week)
-        parts.append(_adjust_games(wk, offense, defense, fill_strength=intercept))
+        parts.append(_adjust_games(wk, offense, defense, fill_strength=intercept, defense_only=defense_only))
     if parts:
         return pl.concat(parts, how="vertical_relaxed")
     return _adjust_games(base.head(0), _EMPTY_OFFENSE, _EMPTY_DEFENSE, fill_strength=None)
@@ -533,7 +556,10 @@ def cfb_adjusted_epa_by_game(
         ``raw_off_epa``, ``adj_off_epa``, ``raw_def_epa``, ``adj_def_epa``,
         ``off_strength_faced`` (opponent offense), ``def_strength_faced``
         (opponent defense), ``net_adj_epa``. The ``adj_*`` / ``net`` columns are
-        null for week 1 (and any week with no prior fit).
+        null for week 1 (and any week with no prior fit). A team-game with plays
+        on one side only (a pass-only frame and a team that threw no pass) keeps
+        its row, with the other side's columns null; ``method="pre598"`` keeps
+        its old rows, which drop a game the team defended but ran no play in.
 
     Raises:
         KeyError: If ``plays`` is missing a required column (incl. ``week``,
@@ -572,9 +598,13 @@ def cfb_adjusted_epa_by_game(
     base, clean = base.with_columns(_order=order), clean.with_columns(_order=order)
     weeks = sorted(base.filter(pl.col("_order").is_not_null())["_order"].unique().to_list())
 
-    out = _walk_forward(base, clean, weeks, fit, lam)
+    out = _walk_forward(base, clean, weeks, fit, lam, defense_only=method != "pre598")
     out = (
-        out.with_columns(net_adj_epa=pl.col("adj_off_epa") - pl.col("adj_def_epa"))
+        out.with_columns(
+            net_adj_epa=pl.col("adj_off_epa") - pl.col("adj_def_epa"),
+            # a defense-only week has no offense row to name the team: take its name from its other weeks
+            pos_team=pl.col("pos_team").fill_null(pl.col("pos_team").drop_nulls().last().over("pos_team_id")),
+        )
         .rename(
             {
                 "pos_team_id": "team_id",
@@ -738,20 +768,23 @@ def _ledger_frame(clean: pl.DataFrame, opp: pl.DataFrame, season: pl.DataFrame) 
     meta = [c for c in _LEDGER_META if c in clean.columns and c not in opp.columns]
     games = clean.group_by("game_id").agg(pl.col(c).first().alias(_LEDGER_META[c]) for c in meta)
     off_n = clean.group_by(["game_id", "pos_team_id"]).agg(off_plays=pl.len(), _hfa=pl.col("hfa").first())
-    def_n = clean.group_by(["game_id", "def_pos_team_id"]).agg(def_plays=pl.len())
+    # the opponent's site, negated: the team's own site in a game where it ran no fit plays
+    def_n = clean.group_by(["game_id", "def_pos_team_id"]).agg(def_plays=pl.len(), _def_hfa=-pl.col("hfa").first())
     n_off = pl.col("adj_off_epa").is_not_null().sum().over("pos_team_id")
     n_def = pl.col("adj_def_epa").is_not_null().sum().over("pos_team_id")
+    hfa = pl.coalesce("_hfa", "_def_hfa")
     return (
         opp.join(off_n, on=["game_id", "pos_team_id"], how="left")
         .join(def_n, left_on=["game_id", "pos_team_id"], right_on=["game_id", "def_pos_team_id"], how="left")
         .join(season, on="pos_team_id", how="left")
         .join(games, on="game_id", how="left")
         .with_columns(
-            site=pl.when(pl.col("_hfa") == 1)
+            site=pl.when(hfa == 1)
             .then(pl.lit("home"))
-            .when(pl.col("_hfa") == -1)
+            .when(hfa == -1)
             .then(pl.lit("away"))
             .otherwise(pl.lit("neutral")),
+            off_plays=pl.col("off_plays").fill_null(0),
             def_plays=pl.col("def_plays").fill_null(0),
             raw_net_epa=pl.col("raw_off_epa") - pl.col("raw_def_epa"),
             schedule_adj=pl.col("adjmodelOff") - pl.col("adjmodelDef"),
