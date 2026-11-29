@@ -453,7 +453,7 @@ def cfb_resume(
         win) and ``record_difficulty_<ref>`` (the probability it wins at least as many
         of the completed games as the team did), and ``wins_above_bubble`` (wins minus
         the 12th-best team's expected wins), ``win_quality``, ``loss_quality``,
-        ``expected_wins`` and ``luck`` (null for an unrated team),
+        ``expected_wins`` and ``luck`` (these two null for an unrated team),
         ``capped_margin_net`` and ``capped_margin_net_fbs`` (points per game
         against an average FBS team on a neutral field; null for a non-FBS team,
         and for every team while the games do not yet link all of them).
