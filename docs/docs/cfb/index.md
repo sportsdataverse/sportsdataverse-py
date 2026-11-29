@@ -17,7 +17,7 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 | [247Sports Recruit Database](#247sports-recruit-database) | `247sports.com`, `ipa.247sports.com` | 47 | none |
 | [Yahoo Sports Shangrila](#yahoo-sports-shangrila) | `graphite-secure.sports.yahoo.com` | 7 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 29 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 115 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 116 | — |
 
 ## ESPN {#espn}
 
@@ -105,25 +105,26 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 - [`cfb_recruiting_projection`](reference/additional/models-and-calculators-2#cfb_recruiting_projection)
 - [`cfb_roster_talent`](reference/additional/models-and-calculators-2#cfb_roster_talent)
 - [`cfb_simulations`](reference/additional/models-and-calculators-3#cfb_simulations)
+- [`cfb_special_teams_phase`](reference/additional/models-and-calculators-3#cfb_special_teams_phase)
 - [`cfb_touchback_yardline_expr`](reference/additional/models-and-calculators-3#cfb_touchback_yardline_expr)
 - [`efficiency_ratings`](reference/additional/models-and-calculators-3#efficiency_ratings)
 - [`fei_ratings`](reference/additional/models-and-calculators-3#fei_ratings)
 - [`fit_field_position_ep`](reference/additional/models-and-calculators-3#fit_field_position_ep)
-- [`get_2pt_probs`](reference/additional/models-and-calculators-3#get_2pt_probs)
-- [`get_4th_down_probs`](reference/additional/models-and-calculators-3#get_4th_down_probs)
-- [`get_fg_wp`](reference/additional/models-and-calculators-4#get_fg_wp)
-- [`get_go_wp`](reference/additional/models-and-calculators-4#get_go_wp)
-- [`get_punt_wp`](reference/additional/models-and-calculators-4#get_punt_wp)
-- [`load_draft_outcomes`](reference/additional/models-and-calculators-4#load_draft_outcomes)
-- [`load_fp_curve`](reference/additional/models-and-calculators-4#load_fp_curve)
-- [`load_recruit_classes`](reference/additional/models-and-calculators-4#load_recruit_classes)
-- [`normalize_pbp_columns`](reference/additional/models-and-calculators-5#normalize_pbp_columns)
-- [`predict_from_card`](reference/additional/models-and-calculators-5#predict_from_card)
-- [`predict_margin`](reference/additional/models-and-calculators-5#predict_margin)
-- [`predict_total`](reference/additional/models-and-calculators-5#predict_total)
-- [`slope_for_games`](reference/additional/models-and-calculators-5#slope_for_games)
-- [`special_teams_ratings`](reference/additional/models-and-calculators-5#special_teams_ratings)
-- [`win_prob_from_margin`](reference/additional/models-and-calculators-5#win_prob_from_margin)
+- [`get_2pt_probs`](reference/additional/models-and-calculators-4#get_2pt_probs)
+- [`get_4th_down_probs`](reference/additional/models-and-calculators-4#get_4th_down_probs)
+- [`get_fg_wp`](reference/additional/models-and-calculators-5#get_fg_wp)
+- [`get_go_wp`](reference/additional/models-and-calculators-5#get_go_wp)
+- [`get_punt_wp`](reference/additional/models-and-calculators-5#get_punt_wp)
+- [`load_draft_outcomes`](reference/additional/models-and-calculators-5#load_draft_outcomes)
+- [`load_fp_curve`](reference/additional/models-and-calculators-5#load_fp_curve)
+- [`load_recruit_classes`](reference/additional/models-and-calculators-5#load_recruit_classes)
+- [`normalize_pbp_columns`](reference/additional/models-and-calculators-6#normalize_pbp_columns)
+- [`predict_from_card`](reference/additional/models-and-calculators-6#predict_from_card)
+- [`predict_margin`](reference/additional/models-and-calculators-6#predict_margin)
+- [`predict_total`](reference/additional/models-and-calculators-6#predict_total)
+- [`slope_for_games`](reference/additional/models-and-calculators-6#slope_for_games)
+- [`special_teams_ratings`](reference/additional/models-and-calculators-6#special_teams_ratings)
+- [`win_prob_from_margin`](reference/additional/models-and-calculators-6#win_prob_from_margin)
 
 ### Analytics {#analytics}
 
