@@ -1,7 +1,7 @@
 ---
 title: "College football — additional Python functions — Analytics: cfb_player–rating_intervals"
 sidebar_label: "Analytics: cfb_player–rating_intervals"
-sidebar_position: 13
+sidebar_position: 14
 description: "College football — additional Python functions — Analytics: cfb_player–rating_intervals — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # College football — additional Python functions — Analytics: cfb_player–rating_intervals

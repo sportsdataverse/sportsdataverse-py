@@ -1,31 +1,26 @@
 ---
-title: "College football — additional Python functions — Models and calculators: normalize_pbp–win_prob"
-sidebar_label: "Models and calculators: normalize_pbp–win_prob"
+title: "College football — additional Python functions — Models and calculators: get_fg–load_recruit"
+sidebar_label: "Models and calculators: get_fg–load_recruit"
 sidebar_position: 11
-description: "College football — additional Python functions — Models and calculators: normalize_pbp–win_prob — function reference in sdv-py, the SportsDataverse Python package."
+description: "College football — additional Python functions — Models and calculators: get_fg–load_recruit — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Models and calculators: normalize_pbp–win_prob
+# College football — additional Python functions — Models and calculators: get_fg–load_recruit
 
-### normalize_pbp_columns {#normalize_pbp_columns}
+### get_fg_wp {#get_fg_wp}
 
-`normalize_pbp_columns(df: 'pl.DataFrame', model: 'str') -> 'pl.DataFrame'`
+`get_fg_wp(pbp_df) -> 'pd.DataFrame'`
 
-Add card-named copies of any play-by-play columns `df` already carries.
-
-A hand-built frame using the card's own names passes through untouched; a
-pbp frame gains the names the card asks for. Copies rather than renames, so
-nothing the caller passed in is removed.
+Expected win probability of attempting a field goal (cfb4th `get_fg_wp`).
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `df` | `DataFrame` |  | Caller's frame. |
-| `model` | `str` |  | Bundle stem, used to look up which features are wanted. |
+| `pbp_df` |  |  | Play-by-play frame (polars or pandas) of fourth-down situations. |
 
 **Returns**
 
-`df` plus any alias columns that could be resolved.
+A pandas copy of `pbp_df` plus `fg_make_prob`, `make_fg_wp`, `miss_fg_wp` and `fg_wp` (= make_prob*make_wp + (1-make_prob)*miss_wp, from the kicking team's perspective). All four are NaN when the FG model is not bundled (`FG_MODEL_AVAILABLE` is False) -- probabilities are never fabricated.
 
 | col_name | type | description |
 |---|---|---|
@@ -76,34 +71,34 @@ nothing the caller passed in is removed.
 | `pos_score_diff` | Int64 | Score differential from the possession team's perspective. |
 | `change_of_poss` | Boolean | Binary flag for change of possession on the play (CFBD offense field). |
 | `rusher_player_name` | String | Name of the rusher on a rushing play. |
-| `yds_rushed` | Int64 | Rushing yards gained on the play. |
+| `yds_rushed` | Float64 | Rushing yards gained on the play. |
 | `passer_player_name` | String | Name of the passer on a passing play. |
 | `receiver_player_name` | String | Name of the receiver on a passing play. |
-| `yds_receiving` | Int64 | Receiving yards gained on the play. |
-| `yds_sacked` | Int64 | Yards lost on the sack. |
+| `yds_receiving` | Float64 | Receiving yards gained on the play. |
+| `yds_sacked` | Float64 | Yards lost on the sack. |
 | `sack_players` | String | Combined names of all sack participants. |
 | `sack_player_name` | String | Primary sack player name. |
 | `sack_player_name2` | String | Secondary sack player name (when split between two defenders). |
 | `pass_breakup_player_name` | String | Name of the defender credited with the pass breakup. |
 | `interception_player_name` | String | Name of the defender credited with the interception. |
-| `yds_int_return` | Int64 | Yards gained on an interception return. |
+| `yds_int_return` | Float64 | Yards gained on an interception return. |
 | `fumble_player_name` | String | Name of the player who fumbled. |
 | `fumble_forced_player_name` | String | Name of the player who forced the fumble. |
 | `fumble_recovered_player_name` | String | Name of the player who recovered the fumble. |
-| `yds_fumble_return` | Int64 | Yards gained on a fumble return. |
+| `yds_fumble_return` | Float64 | Yards gained on a fumble return. |
 | `punter_player_name` | String | Name of the punter. |
-| `yds_punted` | Int64 | Yards the ball traveled on the punt. |
-| `yds_punt_return` | Int64 | Yards gained on the punt return. |
-| `yds_punt_gained` | Int64 | Net yards gained on the punt (punt distance minus return). |
+| `yds_punted` | Float64 | Yards the ball traveled on the punt. |
+| `yds_punt_return` | Float64 | Yards gained on the punt return. |
+| `yds_punt_gained` | Float64 | Net yards gained on the punt (punt distance minus return). |
 | `punt_block_player_name` | String | Name of the player credited with blocking the punt. |
 | `punt_block_return_player_name` | String | Name of the player returning a blocked punt. |
 | `fg_kicker_player_name` | String | Name of the field goal kicker. |
-| `yds_fg` | Int64 | Distance of the field goal attempt in yards. |
+| `yds_fg` | Float64 | Distance of the field goal attempt in yards. |
 | `fg_block_player_name` | String | Name of the player credited with blocking the field goal. |
 | `fg_return_player_name` | String | Name of the player returning the blocked/missed field goal. |
 | `kickoff_player_name` | String | Name of the kickoff specialist. |
-| `yds_kickoff` | Int64 | Yards the ball traveled on the kickoff. |
-| `yds_kickoff_return` | Int64 | Yards gained on the kickoff return. |
+| `yds_kickoff` | Float64 | Yards the ball traveled on the kickoff. |
+| `yds_kickoff_return` | Float64 | Yards gained on the kickoff return. |
 | `rush` | Boolean | Binary flag for a rushing play. |
 | `rush_td` | Boolean | Binary flag for a rushing touchdown. |
 | `pass` | Boolean | Binary flag for a passing play (includes sacks). |
@@ -145,7 +140,7 @@ nothing the caller passed in is removed.
 | `penalty_text` | String | TRUE when penalty information is detectable in the play text. |
 | `lead_wp_before2` | Float64 | Value of wp_before 2 plays ahead, used for sequence-aware derivations. |
 | `lead_wp_before` | Float64 | Value of wp_before on the next play, used for sequence-aware derivations. |
-| `lead_pos_team2` | Int64 | Value of pos_team 2 plays ahead, used for sequence-aware derivations. |
+| `lead_pos_team2` | Float64 | Value of pos_team 2 plays ahead, used for sequence-aware derivations. |
 | `id` | Int64 | 247Sports referencing id for the recruit. |
 | `sequenceNumber` | Int64 |  |
 | `text` | String | Full play description. |
@@ -172,7 +167,7 @@ nothing the caller passed in is removed.
 | `end.down` | Int64 | ESPN's `down` value for the play state at the end of the play. |
 | `end.distance` | Int64 | ESPN's `distance` value for the play state at the end of the play. |
 | `end.yardLine` | Int64 | ESPN's `yardLine` value for the play state at the end of the play. |
-| `end.yardsToEndzone` | Int64 | ESPN's `yardsToEndzone` value for the play state at the end of the play. |
+| `end.yardsToEndzone` | Float64 | ESPN's `yardsToEndzone` value for the play state at the end of the play. |
 | `end.downDistanceText` | String | ESPN's `downDistanceText` value for the play state at the end of the play. |
 | `end.shortDownDistanceText` | String | ESPN's `shortDownDistanceText` value for the play state at the end of the play. |
 | `end.possessionText` | String | ESPN's `possessionText` value for the play state at the end of the play. |
@@ -205,9 +200,9 @@ nothing the caller passed in is removed.
 | `drive.start.yardLine` | Int64 | ESPN's `start.yardLine` field for the drive containing this play. |
 | `drive.start.clock.displayValue` | String | ESPN's `start.clock.displayValue` field for the drive containing this play. |
 | `drive.start.text` | String | ESPN's `start.text` field for the drive containing this play. |
-| `drive.end.period.number` | Int64 | ESPN's `end.period.number` field for the drive containing this play. |
+| `drive.end.period.number` | Float64 | ESPN's `end.period.number` field for the drive containing this play. |
 | `drive.end.period.type` | String | ESPN's `end.period.type` field for the drive containing this play. |
-| `drive.end.yardLine` | Int64 | ESPN's `end.yardLine` field for the drive containing this play. |
+| `drive.end.yardLine` | Float64 | ESPN's `end.yardLine` field for the drive containing this play. |
 | `drive.end.clock.displayValue` | String | ESPN's `end.clock.displayValue` field for the drive containing this play. |
 | `seasonType` | Int64 | ESPN season type for the game (2 = regular season, 3 = postseason). |
 | `week` | Int64 | Game week of the season. |
@@ -231,16 +226,16 @@ nothing the caller passed in is removed.
 | `homeTeamSpread` | Float64 | ESPN's home-team Spread for the game, stamped on every play. |
 | `clock.minutes` | Int64 | Minutes remaining on the game clock at the play. |
 | `clock.seconds` | Int64 | Seconds component of the game clock at the play. |
-| `lag_half` | Int64 | Value of half on the previous play, used for sequence-aware derivations. |
+| `lag_half` | Float64 | Value of half on the previous play, used for sequence-aware derivations. |
 | `lead_half` | Int64 | Value of half on the next play, used for sequence-aware derivations. |
 | `start.TimeSecsRem` | Int64 | Seconds remaining in the half from ESPN's clock stamp for this play, which is the end-of-play time in 2005 and 2007+ (the snap time in 2004 and most of 2006); tops out at 1800. |
 | `start.adj_TimeSecsRem` | Int64 | ESPN's `adj_TimeSecsRem` value for the play state at the start of the play. |
 | `lead_text` | String | Value of text on the next play, used for sequence-aware derivations. |
 | `lead_start_team` | String | Value of start_team on the next play, used for sequence-aware derivations. |
-| `lead_start_yardsToEndzone` | Int64 | Value of start_yardsToEndzone on the next play, used for sequence-aware derivations. |
-| `lead_start_down` | Int64 | Value of start_down on the next play, used for sequence-aware derivations. |
-| `lead_start_distance` | Int64 | Value of start_distance on the next play, used for sequence-aware derivations. |
-| `lead_scoringPlay` | Boolean | Value of scoringPlay on the next play, used for sequence-aware derivations. |
+| `lead_start_yardsToEndzone` | Float64 | Value of start_yardsToEndzone on the next play, used for sequence-aware derivations. |
+| `lead_start_down` | Float64 | Value of start_down on the next play, used for sequence-aware derivations. |
+| `lead_start_distance` | Float64 | Value of start_distance on the next play, used for sequence-aware derivations. |
+| `lead_scoringPlay` | String | Value of scoringPlay on the next play, used for sequence-aware derivations. |
 | `text_dupe` | Boolean | Always False in the emitted frame -- the duplicate-row filter it gates runs before the column is returned, so it marks nothing and is retained only for schema stability. |
 | `end_state_missing` | Boolean | Flag that ESPN's end-of-play state (end.team.id) was absent and the end state was imputed. |
 | `start.pos_team.id` | Int64 | ESPN's `pos_team.id` value for the play state at the start of the play. |
@@ -268,7 +263,7 @@ nothing the caller passed in is removed.
 | `firstHalfKickoffTeamId` | Int64 | ESPN id of the team that kicked the opening kickoff (it receives the second-half kickoff), one value per game. |
 | `start.yard` | Int64 | ESPN's `yard` value for the play state at the start of the play. |
 | `end.yard` | Int64 | ESPN's `yard` value for the play state at the end of the play. |
-| `lag_scoringPlay` | Boolean | Value of scoringPlay on the previous play, used for sequence-aware derivations. |
+| `lag_scoringPlay` | String | Value of scoringPlay on the previous play, used for sequence-aware derivations. |
 | `down_1` | Boolean | True when it is 1st down at the start of the play. |
 | `down_2` | Boolean | True when it is 2nd down at the start of the play. |
 | `down_3` | Boolean | True when it is 3rd down at the start of the play. |
@@ -280,11 +275,11 @@ nothing the caller passed in is removed.
 | `td_check` | Boolean | Internal flag used while reconciling whether the play produced a touchdown. |
 | `forced_fumble` | Boolean | True when the defense forced a fumble on the play. |
 | `is_home` | Boolean |  |
-| `lag_HA_score_diff` | Int64 | Value of HA_score_diff on the previous play, used for sequence-aware derivations. |
+| `lag_HA_score_diff` | Float64 | Value of HA_score_diff on the previous play, used for sequence-aware derivations. |
 | `HA_score_diff` | Int64 | Home score minus away score for the play. |
-| `net_HA_score_pts` | Int64 | Net points the play added to the home-minus-away score margin. |
-| `H_score_diff` | Int64 | Home team's score minus the away team's, from the home perspective. |
-| `A_score_diff` | Int64 | Away team's score minus the home team's, from the away perspective. |
+| `net_HA_score_pts` | Float64 | Net points the play added to the home-minus-away score margin. |
+| `H_score_diff` | Float64 | Home team's score minus the away team's, from the home perspective. |
+| `A_score_diff` | Float64 | Away team's score minus the home team's, from the away perspective. |
 | `lag_homeScore` | Int64 | Value of homeScore on the previous play, used for sequence-aware derivations. |
 | `lag_awayScore` | Int64 | Value of awayScore on the previous play, used for sequence-aware derivations. |
 | `start.homeScore` | Int64 | ESPN's `homeScore` value for the play state at the start of the play. |
@@ -304,7 +299,7 @@ nothing the caller passed in is removed.
 | `penalty_declined_count` | Int64 | Number of the flagged penalties that were declined. |
 | `penalty_all_declined` | Boolean | Whether every penalty flagged on the play was declined. |
 | `penalty_enforcement` | String | How the penalty was resolved: one of no_play, declined, offsetting, negating_foul, play_stands, unknown. |
-| `penalty_negated_play` | Boolean | Whether the penalty negated the play's result. |
+| `penalty_negated_play` | String | Whether the penalty negated the play's result. |
 | `pass_breakup` | Boolean | True when a defender broke up the pass. |
 | `pass_depth` | String | Thrown-pass depth parsed from ESPN play text ("short" or "deep"); null when the text omits it (sacks, screens, pre-2025 text). |
 | `pass_direction` | String | Pass direction parsed from ESPN play text ("left", "middle", or "right"); null when the text omits it. |
@@ -329,30 +324,30 @@ nothing the caller passed in is removed.
 | `yds_punted_source` | String | Provenance of yds_punted: "text" when the value was present before the special-teams derivation step (parsed from the play text, or set by a flag convention such as a blocked punt's 0), "derived" when that step filled it from field position, null when there is no value. |
 | `yds_kickoff_source` | String | Provenance of yds_kickoff: "text" when the value was present before the special-teams derivation step (parsed from the play text, or set by a flag convention such as a blocked punt's 0), "derived" when that step filled it from field position, null when there is no value. |
 | `yds_punt_return_source` | String | Provenance of yds_punt_return: "text" when the value was present before the special-teams derivation step (parsed from the play text, or set by a flag convention such as a blocked punt's 0), "derived" when that step filled it from field position, null when there is no value. |
-| `air_yardsToEndzone` | Int64 | Yards to the endzone at the catch spot, parsed from the 2025+ vendor catch-spot text; null before 2025 or when unresolvable. |
-| `air_yards` | Int64 |  |
-| `yards_after_catch` | Int64 |  |
+| `air_yardsToEndzone` | Float64 | Yards to the endzone at the catch spot, parsed from the 2025+ vendor catch-spot text; null before 2025 or when unresolvable. |
+| `air_yards` | Float64 |  |
+| `yards_after_catch` | Float64 |  |
 | `kickoff_return_player_name` | String | Name of the player returning the kickoff, when the play was returned. |
 | `punt_return_player_name` | String | Name of the player returning the punt, when the punt was returned. |
 | `xp_attempt` | Boolean | Whether an extra-point kick was attempted on the play. |
 | `xp_made` | Boolean | Whether the extra-point kick was successful. |
 | `xp_kicker_player_name` | String | Name of the kicker attempting the extra point. |
-| `kicking_team` | Int64 | Team id of the kicking team on kickoff, punt, and field-goal plays. |
-| `return_team` | Int64 | Team id of the returning side; set on interception, fumble, kickoff, punt, and blocked-kick returns. |
+| `kicking_team` | Float64 | Team id of the kicking team on kickoff, punt, and field-goal plays. |
+| `return_team` | Float64 | Team id of the returning side; set on interception, fumble, kickoff, punt, and blocked-kick returns. |
 | `fumble_or_muff` | Boolean | Whether the play includes a fumble or a muffed kick or punt (widened beyond ESPN's fumble play types). |
-| `recovery_team` | Int64 | Team id parsed from the play text as recovering the fumble or muff. |
-| `recovery_team_2` | Int64 | Team id of the second recovery in a multi-recovery scramble, parsed from the play text. |
-| `penalty_spot_yardline` | Int64 | Yard line (0-50) at which the penalty was spotted. |
+| `recovery_team` | Float64 | Team id parsed from the play text as recovering the fumble or muff. |
+| `recovery_team_2` | Float64 | Team id of the second recovery in a multi-recovery scramble, parsed from the play text. |
+| `penalty_spot_yardline` | Float64 | Yard line (0-50) at which the penalty was spotted. |
 | `penalty_spot_side` | String | Side of the field the penalty was spotted on: 'home', 'away' or 'mid' (midfield). |
-| `penalty_spot_yardsToEndzone` | Int64 | Yards from the penalty spot to the end zone (0-100). |
-| `fumbling_team` | Int64 | Team id of the side that fumbled or muffed the ball, parsed from the play text. |
+| `penalty_spot_yardsToEndzone` | Float64 | Yards from the penalty spot to the end zone (0-100). |
+| `fumbling_team` | Float64 | Team id of the side that fumbled or muffed the ball, parsed from the play text. |
 | `int_turnover` | Boolean | Whether the play is an interception giveaway. |
 | `pos_fumble_lost` | Boolean | Whether the possession team fumbled and lost the ball. |
 | `def_fumble_lost` | Boolean | Whether the defending team (e.g. a returner after a takeaway) fumbled and lost the ball back. |
 | `is_pos_team_turnover` | Boolean | Whether the possession team committed a giveaway (interception or fumble lost). |
 | `is_def_pos_team_turnover` | Boolean | Whether the defending team gave the ball back via a lost fumble. |
 | `is_turnover` | Boolean | True when the play is a giveaway-based turnover (interception thrown or fumble lost); blocked kicks recovered by the defense are carried by the blocked-kick fields instead. |
-| `turnover_team` | Int64 | Team id charged with the giveaway on the play. |
+| `turnover_team` | Float64 | Team id charged with the giveaway on the play. |
 | `is_st_turnover` | Boolean | Whether the giveaway happened on a special-teams play (kick or punt snap, or a return). |
 | `is_blocked_punt_turnover` | Boolean | Blocked-punt possession loss (blocked-punt TD, or the defense recovered); kept out of is_turnover to match ESPN's giveaway-only box. |
 | `is_blocked_fg_turnover` | Boolean | Blocked-field-goal possession loss (blocked-FG TD, or the defense recovered); kept out of is_turnover to match ESPN's giveaway-only box. |
@@ -360,16 +355,16 @@ nothing the caller passed in is removed.
 | `interception_team` | Int64 | Team id credited with the interception (the defense). |
 | `pass_breakup_team` | Int64 | Team id credited with the pass breakup (the defense). |
 | `forced_fumble_team` | Int64 | Team id credited with forcing the fumble -- the side opposite the fumbling player (the covering team on returns). |
-| `fumble_recovery_team` | Int64 | Team id that recovered the fumble or muff, from parsed text with a giveaway / own-recovery fallback. |
-| `punt_return_team` | Int64 | Team id of the punt-returning side. |
-| `kick_return_team` | Int64 | Team id of the kick-returning side. |
-| `fg_team` | Int64 | Team id attempting the field goal (the kicking team). |
-| `punt_team` | Int64 | Team id punting the ball (the kicking team). |
-| `penalized_team` | Int64 | Team id the penalty was assessed against, from the home/away text resolver with a foul-direction fallback. |
+| `fumble_recovery_team` | Float64 | Team id that recovered the fumble or muff, from parsed text with a giveaway / own-recovery fallback. |
+| `punt_return_team` | Float64 | Team id of the punt-returning side. |
+| `kick_return_team` | Float64 | Team id of the kick-returning side. |
+| `fg_team` | Float64 | Team id attempting the field goal (the kicking team). |
+| `punt_team` | Float64 | Team id punting the ball (the kicking team). |
+| `penalized_team` | Float64 | Team id the penalty was assessed against, from the home/away text resolver with a foul-direction fallback. |
 | `penalty_yards_signed` | Int64 | Penalty yardage parsed from the play text with era-aware bounds; the printed sign is retained but is not a reliable enforcement direction. |
 | `penalty_side` | String | Which side committed the penalty -- 'off' (offense) or 'def' (defense). |
-| `penalty_yards_net` | Int64 | Net yardage assessed for the penalty, signed relative to the possession team (observed -25 to 25). |
-| `penalty_team_id` | Int64 | Team id of the side that committed the penalty. |
+| `penalty_yards_net` | Float64 | Net yardage assessed for the penalty, signed relative to the possession team (observed -25 to 25). |
+| `penalty_team_id` | Float64 | Team id of the side that committed the penalty. |
 | `new_down` | Int64 | Down after the play, including any penalty enforcement. |
 | `new_distance` | Int64 | Distance to go after the play, including any penalty enforcement. |
 | `under_2` | Boolean | Whether the play began with two minutes or less remaining in the half. |
@@ -377,18 +372,18 @@ nothing the caller passed in is removed.
 | `stopped_run` | Boolean | True on a rush (any play type the processor counts as a rush, not a kneel) that gained two or fewer yards; a rushing touchdown of one or two yards counts. |
 | `opportunity_run` | Boolean | True when a rush reached 4 yards -- the carries on which the blocking did its job. Matches cfbfastR's espn_cfb_15 definition. Assets published before the 2026-08 fix carry the inverted (4 yards or fewer) flag. |
 | `highlight_run` | Boolean | True when the rush gained 8 or more yards. |
-| `adj_rush_yardage` | Int64 | Rushing yards capped at 10, the input to the line-yards decomposition. Assets published before the 2026-10 line-yards fix cap at 8. |
+| `adj_rush_yardage` | Float64 | Rushing yards capped at 10, the input to the line-yards decomposition. Assets published before the 2026-10 line-yards fix cap at 8. |
 | `line_yards` | Float64 | Yards credited to the offensive line on a rush, on the standard adjusted-line-yards band: 1.2x the yardage on a loss, all of yards 0-4, half of each yard from 5 to 10, and nothing beyond 10 (a 7-yard ceiling). Line, second-level and open-field yards sum to the carry on every gain. Assets published before the 2026-10 line-yards fix carry the old band (all of yards 0-3, half of 4-8, a 5.5-yard ceiling). |
 | `second_level_yards` | Float64 | The ball carrier's half of yards 5-10 of a rush (the line takes the other half); 0 on carries of 4 yards or fewer. Assets published before the 2026-10 line-yards fix carry the old band here: half of yards 4-8 in college football, half of yards 5-8 in the NFL (where the old parts came up half a yard short of the carry). |
-| `open_field_yards` | Int64 | Rushing yards gained beyond 10, credited to the ball carrier rather than the line. Assets published before the 2026-10 line-yards fix count the yards beyond 8. |
+| `open_field_yards` | Float64 | Rushing yards gained beyond 10, credited to the ball carrier rather than the line. Assets published before the 2026-10 line-yards fix count the yards beyond 8. |
 | `highlight_yards` | Float64 | Second-level plus open-field yards -- the yardage credited to the carrier. |
 | `opp_highlight_yards` | Float64 | Highlight yards earned on opportunity runs, isolating carrier production on carries where the blocking succeeded. Assets published before the 2026-08 fix are identically 0 here, because the inverted opportunity_run gate could never co-occur with non-zero highlight yards. |
-| `short_rush_success` | Boolean | True when a short-yardage rush gained the yardage needed. |
-| `short_rush_attempt` | Boolean | True when the play is a rush in a short-yardage situation. |
+| `short_rush_success` | String | True when a short-yardage rush gained the yardage needed. |
+| `short_rush_attempt` | String | True when the play is a rush in a short-yardage situation. |
 | `early_down` | Boolean | True when the play is a scrimmage play on first or second down. |
 | `late_down` | Boolean | True when the play is a scrimmage play on third or fourth down. |
-| `power_rush_attempt` | Boolean | True when the play is a short-yardage power rushing attempt. |
-| `power_rush_success` | Boolean | True when a power rushing attempt gained the yardage needed. |
+| `power_rush_attempt` | String | True when the play is a short-yardage power rushing attempt. |
+| `power_rush_success` | String | True when a power rushing attempt gained the yardage needed. |
 | `early_down_pass` | Boolean | True when the play is a pass on an early down. |
 | `early_down_rush` | Boolean | True when the play is a rush on an early down. |
 | `late_down_pass` | Boolean | True when the play is a pass on a late down. |
@@ -414,7 +409,7 @@ nothing the caller passed in is removed.
 | `EP_start` | Float64 | Expected points for the offense at the start of the play. |
 | `EP_end` | Float64 | Expected points for the offense at the end of the play. |
 | `EP_penalty_cf` | Float64 | Counterfactual expected points for the penalty branch -- the EP had the alternative penalty outcome been taken (null unless a penalty decision existed). |
-| `penalty_cf_yardsToEndzone` | Int64 | Yards to the end zone in the counterfactual penalty branch. |
+| `penalty_cf_yardsToEndzone` | Float64 | Yards to the end zone in the counterfactual penalty branch. |
 | `lag_EP_end` | Float64 | Value of EP_end on the previous play, used for sequence-aware derivations. |
 | `EP_between` | Float64 | Change in expected points across the play, before penalty adjustment. |
 | `EPA_scrimmage` | Float64 | EPA credited to the play on plays from scrimmage. |
@@ -497,22 +492,22 @@ nothing the caller passed in is removed.
 | `pen_weight` | Float64 | Weighting applied to the penalty component of the play. |
 | `action_play` | Boolean | True when the play advanced the game state -- excludes timeouts, end-of-period markers and other non-action rows. |
 | `athlete_name` | String | Player full name. |
-| `rusher_player_id` | Int64 |  |
-| `passer_player_id` | Int64 |  |
-| `receiver_player_id` | Int64 |  |
-| `fumble_player_id` | Int64 | CFBD athlete_id of the player who fumbled. |
-| `sack_player_id` | Int64 | Comma-separated CFBD athlete_id(s) of the sacking defender(s). |
-| `sack_player_id2` | Int64 | ESPN athlete id of the second sacker on a split sack (regex fallback for an ESPN sidecar blind spot). |
-| `interception_player_id` | Int64 | CFBD athlete_id of the defender credited with an interception. |
-| `pass_breakup_player_id` | Int64 | CFBD athlete_id of the defender credited with the pass breakup (PBU). |
-| `fumble_forced_player_id` | Int64 | CFBD athlete_id of the defender credited with forcing the fumble. |
-| `fumble_recovered_player_id` | Int64 | CFBD athlete_id of the player recovering the fumble. |
-| `fg_kicker_player_id` | Int64 | ESPN athlete id of the field-goal kicker. |
-| `punter_player_id` | Int64 |  |
-| `kickoff_player_id` | Int64 | ESPN athlete id of the player kicking off. |
-| `kickoff_return_player_id` | Int64 | ESPN athlete id of the kickoff returner. |
-| `punt_return_player_id` | Int64 | ESPN athlete id of the punt returner. |
-| `fg_block_player_id` | Int64 | ESPN athlete id of the player who blocked the field goal. |
+| `rusher_player_id` | Float64 |  |
+| `passer_player_id` | Float64 |  |
+| `receiver_player_id` | Float64 |  |
+| `fumble_player_id` | Float64 | CFBD athlete_id of the player who fumbled. |
+| `sack_player_id` | Float64 | Comma-separated CFBD athlete_id(s) of the sacking defender(s). |
+| `sack_player_id2` | Float64 | ESPN athlete id of the second sacker on a split sack (regex fallback for an ESPN sidecar blind spot). |
+| `interception_player_id` | Float64 | CFBD athlete_id of the defender credited with an interception. |
+| `pass_breakup_player_id` | Float64 | CFBD athlete_id of the defender credited with the pass breakup (PBU). |
+| `fumble_forced_player_id` | Float64 | CFBD athlete_id of the defender credited with forcing the fumble. |
+| `fumble_recovered_player_id` | Float64 | CFBD athlete_id of the player recovering the fumble. |
+| `fg_kicker_player_id` | Float64 | ESPN athlete id of the field-goal kicker. |
+| `punter_player_id` | Float64 |  |
+| `kickoff_player_id` | Float64 | ESPN athlete id of the player kicking off. |
+| `kickoff_return_player_id` | Float64 | ESPN athlete id of the kickoff returner. |
+| `punt_return_player_id` | Float64 | ESPN athlete id of the punt returner. |
+| `fg_block_player_id` | Float64 | ESPN athlete id of the player who blocked the field goal. |
 | `punt_block_player_id` | String | ESPN athlete id of the player who blocked the punt. |
 | `fg_return_player_id` | String | ESPN athlete id of the player who returned the blocked or missed field goal. |
 | `punt_block_return_player_id` | String | ESPN athlete id of the player who returned the blocked punt. |
@@ -534,238 +529,260 @@ nothing the caller passed in is removed.
 | `prob_2pt` | Float64 | Two-point conversion probability from the bundled CFB two-point model. |
 | `two_pt_recommendation` | String | Point-after recommendation: "go_for_2" when two_pt_wp exceeds xp_wp, otherwise "kick_xp". |
 | `two_pt_wp_diff` | Float64 | two_pt_wp minus xp_wp; positive favors going for two. |
-| `yards_to_goal` | Int64 | Distance in yards from the offense's spot to the opponent's goal line (0-100). |
-| `TimeSecsRem` | Int64 | Seconds remaining in the half at the start of the play. |
-
-**Example**
-
-```python
-normalize_pbp_columns(pbp, "xpass_model")
-```
-
-### predict_from_card {#predict_from_card}
-
-`predict_from_card(df: 'pl.DataFrame', model: 'str', booster: 'Any') -> 'np.ndarray'`
-
-Score `df` with `booster`, validated and ordered by the model's card.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `df` | `DataFrame` |  | Frame carrying at least the model's declared features. Extra columns are ignored, so a full pbp frame passes through unchanged. |
-| `model` | `str` |  | Bundle stem, used to look up the card and to name the model in any error. |
-| `booster` | `Any` |  | The loaded `xgboost.Booster`. |
-
-**Returns**
-
-The booster's raw predictions.
 
 **Raises**
 
 | Exception | Description |
 |---|---|
-| `ValueError` | When any declared feature is absent from `df`. Every missing column is named in one message -- the failure this surface exists to remove is a caller unable to tell what their frame lacks. |
+| `KeyError` | If `pbp_df` is missing a required state column from `_PBP_COLS`. The frame is validated up front rather than substituting `NaN`, which used to surface far downstream as `AttributeError: 'float' object has no attribute 'to_numpy'`. |
+| `ValueError` | If `season` is absent or all-null. The era-aware models would otherwise score against an all-zero one-hot -- a rule era that never existed -- and return a plausible number. |
 
 **Example**
 
 ```python
-from sportsdataverse.cfb.model_calculators import predict_from_card
-predict_from_card(pbp, "xpass_model", booster)
+from sportsdataverse.cfb.cfb_fourth_down import get_fg_wp
+
+import polars as pl
+
+# The `start.*` state contract -- a 4th & 10 from midfield, tied,
+# early in the 2nd quarter. Every column here is required; a missing
+# one raises KeyError naming it.
+fourth_down_rows = pl.DataFrame(
+    [
+        {
+            "start.down": 4,
+            "start.distance": 10,
+            "start.yardsToEndzone": 50,
+            "start.pos_team_spread": 3.0,
+            "pos_score_diff_start": 0,
+            "start.TimeSecsRem": 900,
+            "start.adj_TimeSecsRem": 1800,
+            "start.pos_team_receives_2H_kickoff": 1,
+            "start.posTeamTimeouts": 3,
+            "start.defPosTeamTimeouts": 3,
+            "start.is_home": 1,
+            "period": 2,
+            "season": 2023,
+            "overUnder": 55.5,
+            "homeTeamSpread": -3.0,
+        }
+    ]
+)
+
+out = get_fg_wp(fourth_down_rows)
+print(out[["fg_make_prob", "fg_wp"]].head())
 ```
 
-### predict_margin {#predict_margin}
+### get_go_wp {#get_go_wp}
 
-`predict_margin(home_adj_net: 'float', away_adj_net: 'float', neutral: 'bool', *, era: 'str' = 'modern', games_played: 'float | None' = None) -> 'float'`
+`get_go_wp(pbp_df) -> 'pd.DataFrame'`
 
-Expected home scoring margin from the two net ratings.
+Expected win probability of going for it on 4th down (cfb4th `get_go_wp`).
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `home_adj_net` | `float` |  | Home team's opponent-adjusted net rating (`adj_net` from `cfb_ratings.efficiency_ratings`). |
-| `away_adj_net` | `float` |  | Away team's opponent-adjusted net rating. |
-| `neutral` | `bool` |  | Whether the game is at a neutral site (no home-field advantage). |
-| `era` | `str` | `'modern'` | Era key into `cfb_prediction_constants.CFB_CONSTANTS` supplying the fitted slope, `hfa_points` and the attenuation curve. |
-| `games_played` | `float \| None` | `None` | Games behind the WEAKER of the two as-of ratings. Supplying it selects the games-played slope (see `slope_for_games`) and is worth ~0.6 MAE; omitting it falls back to the flat `net_points_scale`, which is the average over the curve. |
+| `pbp_df` |  |  | Play-by-play frame (polars or pandas) of fourth-down situations carrying the `start.*` state columns in `_PBP_COLS`. |
 
 **Returns**
 
-The expected margin (home minus away), in points: `slope * (home_adj_net - away_adj_net) + hfa_points` on a home field, or without the HFA term on a neutral one. HFA is added in POINTS, not routed through the slope. The previous form multiplied an EPA-scale `2 * hfa_epa` by `net_points_scale`, which tied the two together and let them drift apart unnoticed -- the shipped pair implied ~1.65 points against a measured ~3.0.
+A pandas copy of `pbp_df` plus `go_wp` (prob-weighted WP of going for it), `first_down_prob` (P(conversion)), `wp_succeed` (mean WP over conversion outcomes) and `wp_fail` (mean WP over failure outcomes). `go_wp` is always in [0, 1]; the conditional columns are in [0, 1] but can be NaN for degenerate goal-line plays where one outcome bucket is empty (matches the R reference `pivot_wider` NA behavior).
 
-**Example**
-
-```python
-from sportsdataverse.cfb.cfb_game_predict import predict_margin
-predict_margin(0.30, 0.10, neutral=False)
-
-# With games-played, which selects the attenuation-corrected slope
-
-predict_margin(0.30, 0.10, neutral=False, games_played=9)
-```
-
-### predict_total {#predict_total}
-
-`predict_total(home_adj_off: 'float', home_adj_def: 'float', away_adj_off: 'float', away_adj_def: 'float', game_pace: 'float', *, era: 'str' = 'modern') -> 'float'`
-
-Expected combined point total from the four efficiency ratings + tempo.
-
-Fitted linear model `total_intercept + total_scale * sum4 + total_pace_scale *
-game_pace`, where `sum4 = home_adj_off + away_adj_def + away_adj_off +
-home_adj_def`. The four ratings are summed because each side's scoring rises
-with its own offense and with the opponent's EPA-*allowed* (`adj_def` is
-lower = better defense). `game_pace` (the matchup's expected scrimmage plays,
-`home_off_pace * away_off_pace / league_avg_pace`) enters because a total is a
-*sum* -- tempo scales both sides' points the same way, so it compounds into the
-total (whereas in the margin, a differential, pace cancels). All three
-coefficients are fitted on 2023 actual totals.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `home_adj_off` | `float` |  | Home offense adjusted EPA/play (`adj_off_epa`). |
-| `home_adj_def` | `float` |  | Home defense adjusted EPA/play allowed (`adj_def_epa`). |
-| `away_adj_off` | `float` |  | Away offense adjusted EPA/play. |
-| `away_adj_def` | `float` |  | Away defense adjusted EPA/play allowed. |
-| `game_pace` | `float` |  | Expected scrimmage plays for the matchup, i.e. `home_off_pace * away_off_pace / league_avg_pace` from the ratings' `off_pace` column (`cfb_predict_games` computes this for you). |
-| `era` | `str` | `'modern'` | Era key into `cfb_prediction_constants.CFB_CONSTANTS` supplying the fitted `total_intercept` / `total_scale` / `total_pace_scale`. |
-
-**Returns**
-
-The expected combined total points.
-
-**Example**
-
-```python
-from sportsdataverse.cfb.cfb_game_predict import predict_total
-predict_total(0.20, -0.05, 0.10, 0.02, game_pace=66.0)
-```
-
-### slope_for_games {#slope_for_games}
-
-`slope_for_games(games_played: 'float | None', *, era: 'str' = 'modern') -> 'float'`
-
-Points per unit of rating differential, given how many games back it.
-
-A single slope is wrong. An as-of rating built on two games is a far
-noisier predictor than one built on twelve, and OLS slopes attenuate
-toward zero as predictor noise grows -- so the correct multiplier is
-smaller early and grows through the season. Measured, walk-forward on
-2014-2025:
-
-    0-3 games -> 10.62      6-7 games -> 42.00
-    4-5 games -> 26.06      8+  games -> 54.49
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `games_played` | `float \| None` |  | Games behind the as-of rating. When two ratings back a prediction this should be the WEAKER (smaller) of the two, since the noisier rating binds the attenuation. `None` selects the flat `net_points_scale`. |
-| `era` | `str` | `'modern'` | Era key into `cfb_prediction_constants.CFB_CONSTANTS`. |
-
-**Returns**
-
-The points-per-rating-unit slope for that bucket, or the flat `net_points_scale` when `games_played` is `None` or falls outside every bucket. The flat value is the average over the curve, so it is a safe default rather than a silent zero.
+No returns table is published for this function: no capture: on the smallest real input (one released season of play-by-play) it runs longer than the capture allows.
 
 **Raises**
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If `slope_by_games` holds a key that is not `"lo-hi"` with integer bounds. |
+| `KeyError` | If `pbp_df` is missing a required state column from `_PBP_COLS`. The frame is validated up front rather than substituting `NaN`, which used to surface far downstream as `AttributeError: 'float' object has no attribute 'to_numpy'`. |
+| `ValueError` | If `season` is absent or all-null. The era-aware models would otherwise score against an all-zero one-hot -- a rule era that never existed -- and return a plausible number. |
 
 **Example**
 
 ```python
-from sportsdataverse.cfb.cfb_game_predict import slope_for_games
-slope_for_games(2)      # early season -- heavily attenuated
-slope_for_games(11)     # late season -- near the full slope
+from sportsdataverse.cfb.cfb_fourth_down import get_go_wp
 
-# Unknown game count falls back to the flat scale
+import polars as pl
 
-slope_for_games(None)
+# The `start.*` state contract -- a 4th & 10 from midfield, tied,
+# early in the 2nd quarter. Every column here is required; a missing
+# one raises KeyError naming it.
+fourth_down_rows = pl.DataFrame(
+    [
+        {
+            "start.down": 4,
+            "start.distance": 10,
+            "start.yardsToEndzone": 50,
+            "start.pos_team_spread": 3.0,
+            "pos_score_diff_start": 0,
+            "start.TimeSecsRem": 900,
+            "start.adj_TimeSecsRem": 1800,
+            "start.pos_team_receives_2H_kickoff": 1,
+            "start.posTeamTimeouts": 3,
+            "start.defPosTeamTimeouts": 3,
+            "start.is_home": 1,
+            "period": 2,
+            "season": 2023,
+            "overUnder": 55.5,
+            "homeTeamSpread": -3.0,
+        }
+    ]
+)
+
+out = get_go_wp(fourth_down_rows)
+print(out[["go_wp", "first_down_prob"]].head())
 ```
 
-### special_teams_ratings {#special_teams_ratings}
+### get_punt_wp {#get_punt_wp}
 
-`special_teams_ratings(plays: 'pl.DataFrame', *, config: 'RatingsConfig | None' = None) -> 'pl.DataFrame'`
+`get_punt_wp(pbp_df) -> 'pd.DataFrame'`
 
-One row per team: a per-unit special-teams EPA composite.
-
-Special teams was empirically found NOT to obey the offense-minus-defense
-symmetry `efficiency_ratings` / `fei_ratings` rely on, and not
-to benefit from opponent adjustment, when validated against the 2023 SP+
-special-teams oracle (`tests/fixtures/cfb_prediction/sp_plus_2023.parquet`
-`sp_special`):
-
-* The executing `pos_team` owns the EPA on a kickoff / punt / field
-  goal. The `def_pos_team` "coverage" side reflects the opposing
-  returner's skill, not the coverage team's, and is not recoverable from
-  EPA -- adding any coverage unit *lowers* SP+ agreement (0.77 -> 0.58),
-  so coverage/defense units are excluded entirely (see the module's
-  special-teams unit patterns).
-* The opponent-adjustment ridge (`cfb_adjusted_epa._fit_opponent_ridge`)
-  *hurts* agreement (0.72 vs 0.77) -- special teams is only weakly
-  opponent-dependent, so this function does not fit a ridge at all.
-* Splitting the offense-side plays into per-phase units (field goal, punt,
-  kick return) is what helps. Each unit's per-team mean EPA/play is
-  centered on that unit's league-wide per-play mean and the three
-  centered deviations are summed -- true EPA units. This centered form
-  reached Spearman 0.865 against SP+ special teams, beating both the
-  originally-shipped z-scored composite (0.768 -- dimensionless, std
-  ~1.7, range +-5 under an `_epa` column name; replaced 2026-07-28)
-  and a single-unit offense-minus-intercept ridge fit (0.703).
-
-`adj_st_epa` is therefore the sum, over the three special-teams units
-(field goal, punt, kick return), of each unit's per-team mean EPA/play
-above the unit's league average. A team with no plays in a given unit
-contributes 0 for that unit (not a penalty). `config` is accepted for
-signature parity with
-`efficiency_ratings` / `fei_ratings` but is unused -- there is
-no ridge (and therefore no `ridge_lambda`) in this recipe.
+Expected win probability of punting on 4th down (cfb4th `get_punt_wp`).
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `plays` | `DataFrame` |  | A cfbfastR-schema play-by-play frame carrying `game_id`, `pos_team_id`, `EPA`, and `play_type`. Not pre-filtered to special-teams plays -- this function does that filtering itself. |
-| `config` | `RatingsConfig \| None` | `None` | Unused (kept for signature parity across the three rating functions). See the note above. |
+| `pbp_df` |  |  | Play-by-play frame (polars or pandas) of fourth-down situations. |
 
 **Returns**
 
-A `polars.DataFrame` with one row per `team_id` appearing anywhere in `plays`: `team_id` (Utf8), `adj_st_epa` (Float64, the sum of per-unit executing-team mean EPA/play above each unit's league average). Teams with no special-teams plays get `adj_st_epa == 0.0`. Zero-row (correctly-typed) when `plays` has no special-teams plays.
+A pandas copy of `pbp_df` plus `punt_wp` (prob-weighted WP of punting, from the punting team's perspective). `punt_wp` is NaN where the punt end-yardline distribution has no support for the play's `yards_to_goal` (e.g. inside the 31, where punting is dominated and the cfb4th table is empty -- matching the R reference's left-join NA behavior).
 
-No returns table is published for this function: no capture: it needs play-by-play joined with schedule fields (home, neutral_site, pos_team_id) that neither load_cfb_pbp nor load_cfb_pbp_r carries; only cfb_ratings builds that join, internally.
+No returns table is published for this function: no capture: on the smallest real input (one released season of play-by-play) it runs longer than the capture allows.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `KeyError` | If `pbp_df` is missing a required state column from `_PBP_COLS`. The frame is validated up front rather than substituting `NaN`, which used to surface far downstream as `AttributeError: 'float' object has no attribute 'to_numpy'`. |
 
 **Example**
 
 ```python
-from sportsdataverse.cfb.cfb_ratings import special_teams_ratings
-st = special_teams_ratings(pbp)
-st.sort("adj_st_epa", descending=True).head()
+from sportsdataverse.cfb.cfb_fourth_down import get_punt_wp
+
+import polars as pl
+
+# The `start.*` state contract -- a 4th & 10 from midfield, tied,
+# early in the 2nd quarter. Every column here is required; a missing
+# one raises KeyError naming it.
+fourth_down_rows = pl.DataFrame(
+    [
+        {
+            "start.down": 4,
+            "start.distance": 10,
+            "start.yardsToEndzone": 50,
+            "start.pos_team_spread": 3.0,
+            "pos_score_diff_start": 0,
+            "start.TimeSecsRem": 900,
+            "start.adj_TimeSecsRem": 1800,
+            "start.pos_team_receives_2H_kickoff": 1,
+            "start.posTeamTimeouts": 3,
+            "start.defPosTeamTimeouts": 3,
+            "start.is_home": 1,
+            "period": 2,
+            "season": 2023,
+            "overUnder": 55.5,
+            "homeTeamSpread": -3.0,
+        }
+    ]
+)
+
+out = get_punt_wp(fourth_down_rows)
+print(out[["punt_wp"]].head())
 ```
 
-### win_prob_from_margin {#win_prob_from_margin}
+### load_draft_outcomes {#load_draft_outcomes}
 
-`win_prob_from_margin(exp_margin: 'float', *, era: 'str' = 'modern') -> 'float'`
+`load_draft_outcomes(years: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
-Home win probability from an expected margin via the Gaussian CDF.
+NFL draft picks with the college of each pick, for the requested draft years.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `exp_margin` | `float` |  | Expected home margin in points (e.g. from `predict_margin`). |
-| `era` | `str` | `'modern'` | Era key into `cfb_prediction_constants.CFB_CONSTANTS` supplying `margin_sd`. |
+| `years` | `int \| list[int]` |  | A draft year or list of draft years. |
+| `return_as_pandas` | `bool` | `False` | If True, return a pandas DataFrame; otherwise polars. |
 
 **Returns**
 
-`Phi(exp_margin / margin_sd)` -- the probability the home team wins under a `Normal(exp_margin, margin_sd**2)` margin model. `0.5` at a zero expected margin.
+One row per pick: `draft_year` (Int64), `college` (Utf8 PFR-style college name), `player_id` (Utf8 ESPN college athlete id; null for older drafts), `player_name` (Utf8), `round` / `pick` (Int64), `position` (Utf8). Zero-row (typed) when the source is unavailable.
+
+| col_name | type | description |
+|---|---|---|
+| `draft_year` | Int64 | NFL draft year of the pick. |
+| `college` | String | College of the pick (PFR-style name, e.g. "Ohio St."). |
+| `player_id` | String | ESPN college athlete id as a string (null for older drafts). |
+| `player_name` | String | Player name as listed on the pick record. |
+| `round` | Int64 | Round of the NFL draft the player was selected in (1-7 in the modern format). |
+| `pick` | Int64 | Overall pick number. |
+| `position` | String | Position drafted at (PFR abbreviation). |
 
 **Example**
 
 ```python
-from sportsdataverse.cfb.cfb_game_predict import win_prob_from_margin
-win_prob_from_margin(7.0)
+from sportsdataverse.cfb import load_draft_outcomes
+picks = load_draft_outcomes([2023, 2024])
+picks.group_by("college").len().sort("len", descending=True).head()
+```
+
+### load_fp_curve {#load_fp_curve}
+
+`load_fp_curve() -> 'pl.DataFrame'`
+
+Load the bundled EP-by-yardline curve (no network, no first-use download).
+
+**Returns**
+
+`yardline_own: Int64 (1..99), ep: Float64`.
+
+| col_name | type | description |
+|---|---|---|
+| `yardline_own` | Int64 | Starting yard line from the offense's own goal (1-99). |
+| `ep` | Float64 | Bundled expected points for a drive starting at this yard line (2018-2021 fit). |
+
+**Example**
+
+```python
+from sportsdataverse.cfb.cfb_field_position import load_fp_curve
+curve = load_fp_curve()
+```
+
+### load_recruit_classes {#load_recruit_classes}
+
+`load_recruit_classes(seasons: 'int | list[int]', *, division: 'str' = 'fbs', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Load recruiting classes as per-recruit rows from the 247 RDB feed.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A single recruiting-class year or a list of them. |
+| `division` | `str` | `'fbs'` | Division slug (reserved for constant lookups downstream; the feed itself is queried for all of college football). |
+| `return_as_pandas` | `bool` | `False` | If True, return a pandas DataFrame; otherwise polars. |
+
+**Returns**
+
+One row per committed recruit: `season` (Int64), `team_id` (Utf8 — the 247 committed-team key), `team` (Utf8 full name — the downstream name-join key, since the 247 recruit-team key differs from the 247 talent-composite key), `recruit_id` (Utf8), `stars` (Int64), `grade` (Float64 247 composite rating), `position` (Utf8). Zero-row (typed) when no data is available.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Recruiting-class year the recruit signed in. |
+| `team_id` | String | 247Sports signed-institution team key as a string (falls back to the committed institution when unsigned). |
+| `team` | String | Signed-institution full name (falls back to committed) - the downstream name-join key. |
+| `recruit_id` | String | 247Sports recruit key as a string (integer-origin). |
+| `stars` | Int64 | 247 composite star rating (1-5; null for unrated recruits). |
+| `grade` | Float64 | 247 composite rating on the 0-100 scale. |
+| `position` | String | Primary position abbreviation from the 247 recruit record. |
+
+**Example**
+
+```python
+from sportsdataverse.cfb.cfb_roster_talent import load_recruit_classes
+rec = load_recruit_classes([2022, 2023])
+rec.group_by("team").len().sort("len", descending=True).head()
 ```

@@ -967,6 +967,7 @@ categories:
       - sportsdataverse.cfb.cfb_two_point
       - sportsdataverse.cfb.cfb_adjusted_epa
       - sportsdataverse.cfb.cfb_adjusted_breakdowns
+      - sportsdataverse.cfb.cfb_special_teams_phase
       - sportsdataverse.cfb.cfb_field_position
       - sportsdataverse.nfl.nfl_field_position
     functions:
