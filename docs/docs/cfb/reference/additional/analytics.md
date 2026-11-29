@@ -1,7 +1,7 @@
 ---
 title: "College football — additional Python functions — Analytics: add_play–cfb_games"
 sidebar_label: "Analytics: add_play–cfb_games"
-sidebar_position: 12
+sidebar_position: 13
 description: "College football — additional Python functions — Analytics: add_play–cfb_games — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # College football — additional Python functions — Analytics: add_play–cfb_games

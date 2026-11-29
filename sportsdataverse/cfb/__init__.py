@@ -11,6 +11,7 @@ from sportsdataverse.cfb.cfb_ncaa_box import *
 from sportsdataverse.cfb.cfb_ncaa_cfbfastr import *
 from sportsdataverse.cfb.cfb_adjusted_epa import *
 from sportsdataverse.cfb.cfb_adjusted_breakdowns import *
+from sportsdataverse.cfb.cfb_special_teams_phase import *
 from sportsdataverse.cfb.model_calculators import *
 from sportsdataverse.cfb.cfb_drive_summary import *
 from sportsdataverse.cfb.cfb_situational_stats import *

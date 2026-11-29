@@ -382,7 +382,11 @@ def cfb_predict_games(
             ``home_win_prob`` is ``Phi(exp_margin / HIER_MARGIN_SD)``. ``exp_total`` stays
             closed-form, since the hierarchical model has no totals.
         hierarchical: The :func:`~sportsdataverse.cfb.cfb_hierarchical.cfb_hierarchical_ratings`
-            frame for the slot being predicted. Required when ``model="hierarchical"``.
+            frame for the slot being predicted. Required when ``model="hierarchical"``. When
+            ``games`` carries ``season``, ``week`` and ``season_type`` (schedule names; a
+            postseason game is slot ``100 + week``), every game must be at or after the fit's
+            ``(season, asof_t)``: the fit read every completed game before that slot. Without
+            those columns the check cannot run and a ``UserWarning`` says so.
         return_as_pandas: If True, return a pandas DataFrame; otherwise polars.
 
     Returns:
@@ -393,8 +397,8 @@ def cfb_predict_games(
         AssertionError: If either team-id join key's dtype disagrees with
             ``ratings["team_id"]`` (or ``hierarchical["team_id"]``).
         ValueError: If ``model`` is unknown, ``model="hierarchical"`` has no ``hierarchical``
-            frame, or a team in ``games`` has no hierarchical strength. It never falls
-            back to the closed form.
+            frame, a team in ``games`` has no hierarchical strength, or a game is before the
+            fit's slot (or has a null slot). It never falls back to the closed form.
 
     Example:
         Quick start::
@@ -523,9 +527,13 @@ def cfb_predict_games(
     return out.to_pandas() if return_as_pandas else out
 
 
+#: The ``games`` columns that place a game in a hierarchical slot (``load_cfb_schedule`` names).
+_SLOT_COLUMNS = ("season", "week", "season_type")
+
+
 def _hierarchical_margin(frame: pl.DataFrame, hierarchical: pl.DataFrame | None) -> tuple[pl.DataFrame, float]:
     """Replace ``exp_margin`` with the hierarchical model's, from its as-of strengths."""
-    from sportsdataverse.cfb.cfb_hierarchical import HIER_MARGIN_SD
+    from sportsdataverse.cfb.cfb_hierarchical import HIER_MARGIN_SD, _slot
 
     if hierarchical is None:
         raise ValueError("cfb_predict_games: model='hierarchical' needs the cfb_hierarchical_ratings frame")
@@ -536,8 +544,31 @@ def _hierarchical_margin(frame: pl.DataFrame, hierarchical: pl.DataFrame | None)
         # cfb_hierarchical_ratings emits String ids; the ratings key may be Int64. An integer
         # parse, never through float, so "123" and 123 meet and nothing else does.
         hier = hier.with_columns(pl.col("team_id").cast(pl.Int64, strict=True).cast(key))
-    if hier["hfa"].n_unique() != 1 or hier["asof_t"].n_unique() != 1:
-        raise ValueError("cfb_predict_games: the hierarchical frame must hold ONE as-of fit (one hfa, one asof_t)")
+    if hier["hfa"].n_unique() != 1 or hier["asof_t"].n_unique() != 1 or hier["season"].n_unique() != 1:
+        raise ValueError(
+            "cfb_predict_games: the hierarchical frame must hold ONE as-of fit (one season, one hfa, one asof_t)"
+        )
+    # Leakage guard: the fit read every completed game before (season, asof_t), so a game in an earlier slot may be
+    # one of its own inputs. A game in the fit's slot or later is a forecast. No slot columns, no check: warn.
+    fit_season, asof_t = int(hier["season"][0]), int(hier["asof_t"][0])
+    if all(c in frame.columns for c in _SLOT_COLUMNS):
+        early = (pl.col("season") < fit_season) | ((pl.col("season") == fit_season) & (_slot() < asof_t))
+        # strict integer casts: a NaN week raises instead of comparing False and passing
+        slots = frame.with_columns(pl.col("season", "week").cast(pl.Int64, strict=True))
+        leaked = slots.filter(early.fill_null(True))  # a game whose slot is unknown cannot be cleared
+        if leaked.height:
+            raise ValueError(
+                f"cfb_predict_games: {leaked.height} game(s) are before the hierarchical fit's slot "
+                f"(season {fit_season}, asof_t {asof_t}), or have no slot (first game_id {leaked['game_id'][0]}); "
+                "the fit may have read their results. Rate each slot with cfb_hierarchical_ratings(..., t=slot)"
+            )
+    else:
+        warnings.warn(
+            "cfb_predict_games: games has no season / week / season_type columns, so model='hierarchical' cannot "
+            f"check that every game is at or after the fit's slot (season {fit_season}, asof_t {asof_t})",
+            UserWarning,
+            stacklevel=3,
+        )
     th = hier.select("team_id", "theta")
     out = frame.join(th.rename({"theta": "_th_home"}), left_on="home_team_id", right_on="team_id", how="left").join(
         th.rename({"theta": "_th_away"}), left_on="away_team_id", right_on="team_id", how="left"
