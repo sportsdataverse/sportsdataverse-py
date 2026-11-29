@@ -71,7 +71,7 @@ def test_phase_counts_raw_shrunk_and_per_game(board: pl.DataFrame, kept: pl.Data
         .agg(g=pl.col("g").n_unique())
     )
     for phase, (flag, team, sign) in _ROWS.items():
-        rows = kept.filter(pl.col(flag) == True).select(team_id=team, v=sign * pl.col("EPA"))  # noqa: E712
+        rows = kept.filter(pl.col(flag) == True).select(team_id=team, v=sign * pl.col("EPA"))
         m = float(rows["v"].mean())
         k = _K_PHASE[phase]
         exp = (
@@ -112,7 +112,7 @@ def test_fg_is_the_attempt_weighted_shrunk_kicker_value(board: pl.DataFrame, kep
     att = kept.filter(
         (pl.col("fg_attempt") == True)
         & pl.col("fg_make_prob").is_not_null()
-        & pl.col("fg_kicker_player_id").is_not_null()  # noqa: E712
+        & pl.col("fg_kicker_player_id").is_not_null()
     ).with_columns(d=pl.col("fg_made").cast(pl.Float64) - pl.col("fg_make_prob"))
     mu = float(att["d"].mean())
     kickers = att.group_by("fg_kicker_player_id", "pos_team_id").agg(n=pl.len(), raw=pl.col("d").mean())

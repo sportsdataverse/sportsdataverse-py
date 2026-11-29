@@ -98,23 +98,19 @@ def _kept(df: pl.DataFrame) -> pl.DataFrame:
     """Punt, kickoff and FG rows with EPA that are not garbage time by the score-margin rule."""
     st = df.filter(
         pl.col("EPA").is_not_null()
-        & (
-            (pl.col("punt") == True)  # noqa: E712
-            | (pl.col("kickoff_play") == True)  # noqa: E712
-            | (pl.col("fg_attempt") == True)  # noqa: E712
-        )
+        & ((pl.col("punt") == True) | (pl.col("kickoff_play") == True) | (pl.col("fg_attempt") == True))
     )
     flagged = flag_garbage_time(
         st.with_columns(_abs_margin=pl.col(_GARBAGE_MARGIN_COL).abs()), margin_col="_abs_margin"
     )
-    return flagged.filter(pl.col("garbage_time") == False).drop("_abs_margin", "garbage_time")  # noqa: E712
+    return flagged.filter(pl.col("garbage_time") == False).drop("_abs_margin", "garbage_time")
 
 
 def _phase_plays(kept: pl.DataFrame) -> pl.DataFrame:
     """Long frame (phase, game_id, team_id, v): one row per opportunity, ``v`` on that team's side."""
     return pl.concat(
         [
-            kept.filter(pl.col(flag) == True).select(  # noqa: E712
+            kept.filter(pl.col(flag) == True).select(
                 phase=pl.lit(phase), game_id="game_id", team_id=pl.col(team), v=sign * pl.col("EPA")
             )
             for phase, (flag, team, sign) in _PHASE_ROWS.items()
@@ -131,7 +127,7 @@ def _phase_values(units: pl.DataFrame) -> pl.DataFrame:
 def _fg_attempts(kept: pl.DataFrame) -> pl.DataFrame:
     """(kicker_id, team_id, d, p): FG attempts with a make probability and a kicker; ``d = made - p``."""
     return kept.filter(
-        (pl.col("fg_attempt") == True)  # noqa: E712
+        (pl.col("fg_attempt") == True)
         & pl.col("fg_make_prob").is_not_null()
         & pl.col("fg_kicker_player_id").is_not_null()
     ).select(
