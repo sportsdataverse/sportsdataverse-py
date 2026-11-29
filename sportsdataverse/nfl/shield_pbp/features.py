@@ -95,8 +95,8 @@ def add_game_state(
     )
     df = df.with_columns(_to_period=period, _per_half=per_half)
     df = df.with_columns(
-        _home_used=pl.min_horizontal(pl.col("_home_to").cum_sum().over("_to_period"), pl.col("_per_half")),
-        _away_used=pl.min_horizontal(pl.col("_away_to").cum_sum().over("_to_period"), pl.col("_per_half")),
+        _home_used=pl.col("_home_to").cum_sum().over("_to_period").clip(upper_bound=pl.col("_per_half")),
+        _away_used=pl.col("_away_to").cum_sum().over("_to_period").clip(upper_bound=pl.col("_per_half")),
     )
     df = (
         df.with_columns(

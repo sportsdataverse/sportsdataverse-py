@@ -13626,3 +13626,13 @@
   test: tests/nfl/shield_pbp/test_overtime_timeouts.py
   expected: kill
   note: A playoff team's third overtime timeout (2003_19_CAR_STL, 2025_20_BUF_DEN) would leave -1 remaining.
+
+- id: nfl-ot-timeouts-postseason-pairing
+  group: nfl-ot-timeouts-postseason
+  finding: nfl-ot-timeouts-postseason
+  file: sportsdataverse/nfl/shield_pbp/features.py
+  snippet: "        .then(pl.concat_str(pl.lit(\"OT\"), ((pl.col(\"qtr\") - 5) // 2).cast(pl.Utf8)))"
+  mutant: "        .then(pl.concat_str(pl.lit(\"OT\"), pl.col(\"qtr\").cast(pl.Utf8)))"
+  test: tests/nfl/shield_pbp/test_overtime_timeouts.py
+  expected: kill
+  note: Each postseason overtime period would reset to three timeouts instead of sharing a half's allowance.

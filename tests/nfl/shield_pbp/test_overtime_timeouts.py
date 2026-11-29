@@ -55,3 +55,10 @@ def test_regular_season_overtime_starts_with_two():
     first = ot.row(0, named=True)
     assert (first["home_timeouts_remaining"], first["away_timeouts_remaining"]) == (2, 2)
     assert ot.select(pl.min_horizontal(TO).min()).item() >= 0
+
+
+def test_postseason_overtime_periods_pair_like_a_half():
+    # periods 5 and 6 share one allowance: STL's three first-period timeouts are still spent in period 6
+    ot = _ot("2003_19_CAR_STL")
+    second = ot.filter(pl.col("qtr") == 6)
+    assert second.height > 0 and (second["home_timeouts_remaining"] == 0).all()
