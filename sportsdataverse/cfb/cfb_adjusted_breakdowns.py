@@ -165,11 +165,10 @@ def _kept_plays(plays: pl.DataFrame | pd.DataFrame) -> pl.DataFrame:
 def _slice_values(clean: pl.DataFrame, metric: str, lam: float = _ADJ_EPA_LAMBDA) -> pl.DataFrame:
     """Long frame (metric, side, team_id, pos_team, raw, adj, n, m) for one breakdown, both sides, no shrinkage.
 
-    The response replaces ``EPA`` so the shipped fit runs unchanged. ``_adjust_games`` keys each team-game on the
-    team's offensive rows, so a game where the team defended plays in the slice but ran none of its own would lose its
-    defensive value; the defense side is therefore read from the same fit applied to the frame with offense and
-    defense swapped (each defensive game's raw value minus the opponent offense's level). When every team-game has
-    plays on both sides, as on all downs, the two agree exactly with ``cfb_adjusted_epa``.
+    The response replaces ``EPA`` so the shipped fit runs unchanged. The defense side is read from the same fit
+    applied to the frame with offense and defense swapped (each defensive game's raw value minus the opponent
+    offense's level), including a game where the team defended plays in the slice but ran none of its own. Both
+    sides agree exactly with ``cfb_adjusted_epa`` on the same plays.
     """
     mask, response, _ = _METRICS[metric]
     sl = clean.filter(mask(clean).fill_null(False)).with_columns(EPA=response(clean).cast(pl.Float64))
