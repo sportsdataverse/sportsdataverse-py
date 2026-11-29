@@ -17,7 +17,7 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 | [247Sports Recruit Database](#247sports-recruit-database) | `247sports.com`, `ipa.247sports.com` | 47 | none |
 | [Yahoo Sports Shangrila](#yahoo-sports-shangrila) | `graphite-secure.sports.yahoo.com` | 7 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 29 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 115 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 117 | — |
 
 ## ESPN {#espn}
 
@@ -143,8 +143,10 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 - [`cfb_transfer_moves`](reference/additional/analytics-2#cfb_transfer_moves)
 - [`create_drive_summary`](reference/additional/analytics-2#create_drive_summary)
 - [`create_situational_stats`](reference/additional/analytics-2#create_situational_stats)
+- [`dominance_ratings`](reference/additional/analytics-2#dominance_ratings)
 - [`make_ratings_compute_results`](reference/additional/analytics-2#make_ratings_compute_results)
 - [`play_type_family_expr`](reference/additional/analytics-2#play_type_family_expr)
+- [`rating_intervals`](reference/additional/analytics-2#rating_intervals)
 
 ### Dates and seasons {#dates-and-seasons}
 

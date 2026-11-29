@@ -1,10 +1,10 @@
 ---
-title: "College football — additional Python functions — Analytics: cfb_player–play_type"
-sidebar_label: "Analytics: cfb_player–play_type"
+title: "College football — additional Python functions — Analytics: cfb_player–rating_intervals"
+sidebar_label: "Analytics: cfb_player–rating_intervals"
 sidebar_position: 13
-description: "College football — additional Python functions — Analytics: cfb_player–play_type — function reference in sdv-py, the SportsDataverse Python package."
+description: "College football — additional Python functions — Analytics: cfb_player–rating_intervals — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Analytics: cfb_player–play_type
+# College football — additional Python functions — Analytics: cfb_player–rating_intervals
 
 ### cfb_player_havoc {#cfb_player_havoc}
 
@@ -222,6 +222,18 @@ strength and rolls the games up into:
   margin_sd)`. `as_of_date` splits completed from remaining games for these
   columns only; the columns above use every completed game. The reference
   ratings come from the ratings passed in (pooled when several seasons are).
+- `win_quality` / `loss_quality` -- over the completed games, the sum
+  across wins of the 12th-best team's probability of losing that game, and
+  across losses of its probability of winning it (larger = worse losses);
+  `win_quality - loss_quality` equals `wins_above_bubble`.
+- `expected_wins` / `luck` -- the team's own-rating win probabilities
+  summed over its completed games (the same model, `r_ref` = the team's
+  `adj_net`), and wins minus that.
+- `capped_margin_net` / `capped_margin_net_fbs` -- a points rating by
+  least squares on game margins clipped to a cap chosen by cross-validation
+  (home field fitted, FBS mean 0), over the completed games: every non-FBS
+  opponent pooled into one team, or FBS-vs-FBS games only. An extra view of
+  strength; the game predictions stay on `adj_net`.
 
 **Parameters**
 
@@ -234,7 +246,7 @@ strength and rolls the games up into:
 
 **Returns**
 
-One row per team: `season`, `team_id` (Utf8), `sos`, `sos_rank` (Int64 dense rank, best = 1), `quality_wins` (Int64), `game_control` (Float64), `wab` (Float64), then the reference-team columns (Float64): for each reference `top5` / `top25` / `bubble` (the 5th / 25th / 12th-best rated FBS team) / `average` (rating 0), `sos_<ref>_past` / `_remaining` / `_season` (the reference team's mean win probability over completed, unplayed and all games, at the team's site, an FCS opponent a sure win) and `record_difficulty_<ref>` (the probability it wins at least as many of the completed games as the team did), and `wins_above_bubble` (wins minus the 12th-best team's expected wins). Zero-row (typed) when no games are available.
+One row per team: `season`, `team_id` (Utf8), `sos`, `sos_rank` (Int64 dense rank, best = 1), `quality_wins` (Int64), `game_control` (Float64), `wab` (Float64), then the reference-team columns (Float64): for each reference `top5` / `top25` / `bubble` (the 5th / 25th / 12th-best rated FBS team) / `average` (rating 0), `sos_<ref>_past` / `_remaining` / `_season` (the reference team's mean win probability over completed, unplayed and all games, at the team's site, an FCS opponent a sure win) and `record_difficulty_<ref>` (the probability it wins at least as many of the completed games as the team did), and `wins_above_bubble` (wins minus the 12th-best team's expected wins), `win_quality`, `loss_quality`, `expected_wins` and `luck` (null for an unrated team), `capped_margin_net` and `capped_margin_net_fbs` (points per game against an average FBS team on a neutral field; null for a non-FBS team, and for every team while the games do not yet link all of them). Zero-row (typed) when no games are available.
 
 | col_name | type | description |
 |---|---|---|
@@ -262,6 +274,12 @@ One row per team: `season`, `team_id` (Utf8), `sos`, `sos_rank` (Int64 dense ran
 | `record_difficulty_bubble` | Float64 | Probability that the 12th-best rated FBS team (a bubble benchmark sized to a 12-team field, not the committee's cut) would win at least as many of the team's completed games as the team did (exact Poisson-binomial; lower = harder record). |
 | `record_difficulty_average` | Float64 | Probability that an average team (rating 0) would win at least as many of the team's completed games as the team did (exact Poisson-binomial; lower = harder record). |
 | `wins_above_bubble` | Float64 | Wins minus the expected wins of the 12th-best rated FBS team over the team's completed games (an FCS opponent counts as a sure win; an unrated FBS opponent is left out). Differs from wab in its reference and home-field term. |
+| `win_quality` | Float64 | Sum over the team's completed wins of the probability that the 12th-best rated FBS team would have lost that game at the team's site (larger = better wins); games without a probability are left out. |
+| `loss_quality` | Float64 | Sum over the team's completed losses of the probability that the 12th-best rated FBS team would have won that game at the team's site (larger = worse losses); win_quality minus loss_quality equals wins_above_bubble. |
+| `expected_wins` | Float64 | Sum over the team's completed games of its own win probability from its adj_net and the opponent's (an FCS opponent a sure win); null for an unrated team. |
+| `luck` | Float64 | Wins minus expected_wins over the same completed games (positive = more wins than the ratings expected). |
+| `capped_margin_net` | Float64 | Points per game against an average FBS team on a neutral field, by least squares on game margins clipped to a cross-validated cap with home field fitted; every non-FBS opponent pooled into one team; null for a non-FBS team. |
+| `capped_margin_net_fbs` | Float64 | As capped_margin_net, fit on FBS-vs-FBS games only. |
 
 **Example**
 
@@ -509,6 +527,53 @@ ships with it.
 stats = create_situational_stats(game.plays_frame, "52", "61")
 ```
 
+### dominance_ratings {#dominance_ratings}
+
+`dominance_ratings(plays: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+One row per team: how far ahead it kept games, by spread-neutral win probability, raw and schedule-adjusted.
+
+Over the adjusted-EPA engine's plays (pass and rush plays with EPA that are not garbage time by the score-margin
+rule, as `sportsdataverse.cfb.cfb_ratings.efficiency_ratings` keeps them) that carry `wp_before_naive`:
+`dominance` is the mean pregame-spread-free win probability from the team's side (its own on offense, one minus
+the opponent's on defense). `adj_dominance` is the same quantity schedule-adjusted the way `adj_net` is: the
+engine's offense / defense ridge refit with `wp_before_naive` as the response, each game's offense value minus
+the opponent defense's fitted strength and defense value minus the opponent offense's, then the mean over games of
+the offense side minus that of the defense side (0 = an average team against an average schedule). Over
+2014-2023 its split-half (odd vs even games) Spearman-Brown reliability averaged 0.75
+(`tools/validation/cfb_resume_gates.py d5`).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `plays` | `DataFrame` |  | A cfbfastR-schema play-by-play frame with the `~sportsdataverse.cfb.cfb_ratings.efficiency_ratings` columns plus `wp_before_naive`, already filtered to the games (and as-of date) wanted; this function is pure. |
+
+**Returns**
+
+A `polars.DataFrame`, one row per `team_id` (Utf8): `plays` (Int64, the team's kept plays on offense and defense), `dominance` (Float64, 0-1) and `adj_dominance` (Float64). Zero-row (typed) when no play is kept.
+
+| col_name | type | description |
+|---|---|---|
+| `team_id` | String | Team ESPN id (character join key). |
+| `plays` | Int64 | Kept plays (pass and rush plays with EPA, not garbage time, with a naive win probability) on offense and defense. |
+| `dominance` | Float64 | Mean pregame-spread-free win probability (wp_before_naive) from the team's side over its kept plays: its own on offense, one minus the opponent's on defense. |
+| `adj_dominance` | Float64 | Schedule-adjusted dominance: mean over games of the offense win probability minus the opponent defense's fitted strength, minus the mean over games of the win probability allowed minus the opponent offense's fitted strength (0 = average). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `KeyError` | If `plays` is missing a required column. |
+
+**Example**
+
+```python
+from sportsdataverse.cfb.cfb_resume import dominance_ratings
+dominance = dominance_ratings(pbp)
+dominance.sort("adj_dominance", descending=True).head()
+```
+
 ### make_ratings_compute_results {#make_ratings_compute_results}
 
 `make_ratings_compute_results(ratings: 'pl.DataFrame', *, era: 'str' = 'modern') -> 'ComputeResultsFn'`
@@ -579,4 +644,55 @@ pbp = pl.DataFrame({"type.text": ["Rush", "Timeout"]})
 add_play_type_canonical(pbp).filter(
     pl.col("play_type_family") != "administrative"
 )
+```
+
+### rating_intervals {#rating_intervals}
+
+`rating_intervals(plays: 'pl.DataFrame', *, n_boot: 'int' = 500, level: 'float' = 0.8, seed: 'int' = 0) -> 'pl.DataFrame'`
+
+One row per team: the adjusted-EPA net rating with a game-resampling interval.
+
+`adj_net` is the `sportsdataverse.cfb.cfb_ratings.efficiency_ratings` figure (each game's offense EPA per
+play minus the opponent defense's fitted strength, its defense minus the opponent offense's, averaged over games,
+offense minus defense). The interval resamples the team's games with replacement `n_boot` times and takes the
+`level` central percentile range of the recomputed net. The opponent strengths stay at the season fit, so the
+interval carries the team's game-to-game noise, not the uncertainty in its opponents' ratings. It is not a
+forecast range: over 2014-2023 the 80% interval from a team's odd games held the refit on its even games 49% of
+the time, where an exact interval for the mean would hold about 64% (the other half has its own noise), so it
+is also narrower than the game-to-game noise alone implies (`tools/validation/cfb_resume_gates.py d7`). A team
+with fewer than 3 games has no interval.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `plays` | `DataFrame` |  | The `~sportsdataverse.cfb.cfb_ratings.efficiency_ratings` input frame (already filtered to the games and as-of date wanted; this function is pure). |
+| `n_boot` | `int` | `500` | Resamples per team. |
+| `level` | `float` | `0.8` | Central coverage of the interval (0.8 = the 10th to the 90th percentile). |
+| `seed` | `int` | `0` | Seed of the resampling, for a reproducible interval. |
+
+**Returns**
+
+A `polars.DataFrame`, one row per `team_id` (Utf8): `games` (Int64), `adj_net`, `adj_net_lo`, `adj_net_hi` (Float64; null below 3 games). Zero-row (typed) when no play is kept.
+
+| col_name | type | description |
+|---|---|---|
+| `team_id` | String | Team ESPN id (character join key). |
+| `games` | Int64 | Team-games behind the rating. |
+| `adj_net` | Float64 | Opponent-adjusted net EPA per play, the efficiency_ratings figure. |
+| `adj_net_lo` | Float64 | Lower end of the interval (10th percentile at level 0.8) of adj_net over resamples of the team's games, opponent strengths held fixed. |
+| `adj_net_hi` | Float64 | Upper end of the interval (90th percentile at level 0.8) of adj_net over resamples of the team's games, opponent strengths held fixed. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `KeyError` | If `plays` is missing a required column. |
+
+**Example**
+
+```python
+from sportsdataverse.cfb.cfb_resume import rating_intervals
+intervals = rating_intervals(pbp)
+intervals.sort("adj_net", descending=True).head()
 ```

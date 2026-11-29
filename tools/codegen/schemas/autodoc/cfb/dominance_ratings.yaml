@@ -1,0 +1,16 @@
+schema: dominance_ratings
+kind: dataframe
+hand_authored: true
+columns:
+- name: team_id
+  type: character
+  description: ''
+- name: plays
+  type: integer
+  description: ''
+- name: dominance
+  type: double
+  description: ''
+- name: adj_dominance
+  type: double
+  description: ''

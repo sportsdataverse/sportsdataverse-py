@@ -73,3 +73,21 @@ columns:
 - name: wins_above_bubble
   type: double
   description: ''
+- name: win_quality
+  type: double
+  description: ''
+- name: loss_quality
+  type: double
+  description: ''
+- name: expected_wins
+  type: double
+  description: ''
+- name: luck
+  type: double
+  description: ''
+- name: capped_margin_net
+  type: double
+  description: ''
+- name: capped_margin_net_fbs
+  type: double
+  description: ''
