@@ -168,7 +168,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [dominance_ratings](additional/analytics-2.md#dominance_ratings) | One row per team: how far ahead it kept games, by spread-neutral win probability, raw and schedule-adjusted. |
 | [make_ratings_compute_results](additional/analytics-2.md#make_ratings_compute_results) | Build a `cfb_simulations` `compute_results` closure from fixed ratings. |
 | [play_type_family_expr](additional/analytics-2.md#play_type_family_expr) | Build the polars expression mapping a canonical type to its phase family. |
-| [rating_intervals](additional/analytics-2.md#rating_intervals) | One row per team: the adjusted-EPA net rating with a game-resampling interval. |
+| [rating_intervals](additional/analytics-2.md#rating_intervals) | One row per team: the adjusted-EPA net rating with a game-resampling interval (EXPERIMENTAL). |
 
 ## IDs and crosswalks
 

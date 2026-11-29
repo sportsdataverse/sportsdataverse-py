@@ -84530,8 +84530,8 @@ rating_intervals:
   team_id: Team ESPN id (character join key).
   games: Team-games behind the rating.
   adj_net: Opponent-adjusted net EPA per play, the efficiency_ratings figure.
-  adj_net_lo: Lower end of the interval (10th percentile at level 0.8) of adj_net over resamples of the team's games, opponent strengths held fixed.
-  adj_net_hi: Upper end of the interval (90th percentile at level 0.8) of adj_net over resamples of the team's games, opponent strengths held fixed.
+  adj_net_lo: Lower end of the interval (10th percentile at level 0.8) of adj_net over resamples of the team's games, opponent strengths held fixed. EXPERIMENTAL, failed its coverage gate (49% vs a 75-85% band), not for publication.
+  adj_net_hi: Upper end of the interval (90th percentile at level 0.8) of adj_net over resamples of the team's games, opponent strengths held fixed. EXPERIMENTAL, failed its coverage gate (49% vs a 75-85% band), not for publication.
 cfb_special_teams_phase:
   team_id: Team ESPN id (character join key).
   pos_team: Team name as ESPN spells it in the play-by-play.

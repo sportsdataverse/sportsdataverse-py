@@ -16,6 +16,7 @@ monkeypatch them on this module's namespace (same pattern as ``cfb_ratings``).
 from __future__ import annotations
 
 import datetime
+import warnings
 from typing import Literal, overload
 
 import numpy as np
@@ -501,6 +502,11 @@ _INTERVAL_SCHEMA: dict[str, pl.PolarsDataType] = {
 
 
 _MIN_INTERVAL_GAMES = 3
+_INTERVAL_EXPERIMENTAL_MSG = (
+    "rating_intervals is experimental: it failed its pre-registered coverage gate (the odd-half 80% interval held the "
+    "even-half refit 49% of the time, against a 75-85% band). Treat adj_net_lo / adj_net_hi as a rough sampling range "
+    "of the team's own games, not a forecast or confidence interval; do not publish them."
+)
 
 
 def _fit_strengths(clean: pl.DataFrame, resp: str) -> tuple[pl.DataFrame, pl.DataFrame]:
@@ -600,7 +606,14 @@ def dominance_ratings(plays: pl.DataFrame) -> pl.DataFrame:
 
 
 def rating_intervals(plays: pl.DataFrame, *, n_boot: int = 500, level: float = 0.8, seed: int = 0) -> pl.DataFrame:
-    """One row per team: the adjusted-EPA net rating with a game-resampling interval.
+    """One row per team: the adjusted-EPA net rating with a game-resampling interval (EXPERIMENTAL).
+
+    .. warning::
+        Experimental. This failed its pre-registered coverage gate: over 2014-2023 the 80% interval from a team's
+        odd games held the refit on its even games 49% of the time (632 of 1,293 team-seasons), against a 75-85%
+        band. It is kept as a rough sampling range of the team's own games, emits a ``UserWarning`` when called,
+        and stays out of published datasets until a re-registered version passes. ``adj_net`` itself is unaffected
+        (it is the :func:`~sportsdataverse.cfb.cfb_ratings.efficiency_ratings` figure).
 
     ``adj_net`` is the :func:`sportsdataverse.cfb.cfb_ratings.efficiency_ratings` figure (each game's offense EPA per
     play minus the opponent defense's fitted strength, its defense minus the opponent offense's, averaged over games,
@@ -626,6 +639,9 @@ def rating_intervals(plays: pl.DataFrame, *, n_boot: int = 500, level: float = 0
     Raises:
         KeyError: If ``plays`` is missing a required column.
 
+    Warns:
+        UserWarning: Always; the interval is experimental (see the warning above).
+
     Example:
         Quick start::
 
@@ -633,6 +649,7 @@ def rating_intervals(plays: pl.DataFrame, *, n_boot: int = 500, level: float = 0
             intervals = rating_intervals(pbp)
             intervals.sort("adj_net", descending=True).head()
     """
+    warnings.warn(_INTERVAL_EXPERIMENTAL_MSG, UserWarning, stacklevel=2)
     _, clean = _prepare(plays, _ADJ_REQUIRED, None)
     if clean.height == 0:
         return pl.DataFrame(schema=_INTERVAL_SCHEMA)
