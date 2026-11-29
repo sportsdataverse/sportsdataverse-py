@@ -11,7 +11,7 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 |---|---|---:|---|
 | [Highlights](reference/additional#highlights) | curated "start here" functions | 8 | — |
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 132 | none |
-| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com`, `raw.githubusercontent.com` | 77 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com`, `raw.githubusercontent.com` | 78 | none |
 | [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 1 | none (Terms gate + rate rotation) |
 | [On3 Recruit Database](#on3-recruit-database) | `api.on3.com` | 82 | API key (ON3_API_KEY) |
 | [247Sports Recruit Database](#247sports-recruit-database) | `247sports.com`, `ipa.247sports.com` | 47 | none |
@@ -34,7 +34,7 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 
 | Reference | Functions |
 |---|---:|
-| [sportsdataverse-data releases](reference/loaders) | 73 |
+| [sportsdataverse-data releases](reference/loaders) | 74 |
 | [sportsdataverse raw data](reference/loaders) | 1 |
 | [Hand-written wrappers](reference/additional/highlights) | 3 |
 
@@ -251,11 +251,11 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`cf
 | [`fox_cfb_team_roster`](reference/additional/fox-sports-api#fox_cfb_team_roster) | [`fox_cfb_team_roster`](https://cfbfastR.sportsdataverse.org/reference/fox_cfb_team_roster.html) |
 | [`fox_cfb_team_stats`](reference/additional/fox-sports-api#fox_cfb_team_stats) | [`fox_cfb_team_stats`](https://cfbfastR.sportsdataverse.org/reference/fox_cfb_team_stats.html) |
 | [`load_cfb_fpi_weekly`](reference/loaders/other#load_cfb_fpi_weekly) | [`load_cfb_fpi_weekly`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_fpi_weekly.html) |
-| [`load_cfb_group_aliases`](reference/loaders/other-2#load_cfb_group_aliases) | [`load_cfb_group_aliases`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_group_aliases.html) |
-| [`load_cfb_group_seasons`](reference/loaders/other-2#load_cfb_group_seasons) | [`load_cfb_group_seasons`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_group_seasons.html) |
-| [`load_cfb_groups`](reference/loaders/other-2#load_cfb_groups) | [`load_cfb_groups`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_groups.html) |
+| [`load_cfb_group_aliases`](reference/loaders/other-3#load_cfb_group_aliases) | [`load_cfb_group_aliases`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_group_aliases.html) |
+| [`load_cfb_group_seasons`](reference/loaders/other-3#load_cfb_group_seasons) | [`load_cfb_group_seasons`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_group_seasons.html) |
+| [`load_cfb_groups`](reference/loaders/other-3#load_cfb_groups) | [`load_cfb_groups`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_groups.html) |
 | [`load_cfb_pbp`](reference/loaders/pbp#load_cfb_pbp) | [`load_cfb_pbp`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_pbp.html) |
-| [`load_cfb_player_aliases`](reference/loaders/other-2#load_cfb_player_aliases) | [`load_cfb_player_aliases`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_player_aliases.html) |
+| [`load_cfb_player_aliases`](reference/loaders/other-3#load_cfb_player_aliases) | [`load_cfb_player_aliases`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_player_aliases.html) |
 | [`load_cfb_ratings`](reference/loaders/other#load_cfb_ratings) | [`load_cfb_ratings`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_ratings.html) |
 | [`load_cfb_ratings_weekly`](reference/loaders/other-2#load_cfb_ratings_weekly) | [`load_cfb_ratings_weekly`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_ratings_weekly.html) |
 | [`load_cfb_recruiting_proj`](reference/loaders/other#load_cfb_recruiting_proj) | [`load_cfb_recruiting_proj`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_recruiting_proj.html) |

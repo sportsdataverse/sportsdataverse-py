@@ -428,6 +428,7 @@ from sportsdataverse.cfb import helper_cfb_athlete_items as helper_cfb_athlete_i
 from sportsdataverse.cfb import helper_cfb_game_items as helper_cfb_game_items  # noqa: F401
 from sportsdataverse.cfb import helper_cfb_roster_items as helper_cfb_roster_items  # noqa: F401
 from sportsdataverse.cfb import helper_cfb_team_items as helper_cfb_team_items  # noqa: F401
+from sportsdataverse.cfb import load_cfb_adjusted_breakdowns as load_cfb_adjusted_breakdowns  # noqa: F401
 from sportsdataverse.cfb import load_cfb_adv_defensive as load_cfb_adv_defensive  # noqa: F401
 from sportsdataverse.cfb import load_cfb_adv_defensive_players as load_cfb_adv_defensive_players  # noqa: F401
 from sportsdataverse.cfb import load_cfb_adv_drives as load_cfb_adv_drives  # noqa: F401
@@ -763,6 +764,7 @@ __all__ = [
     "helper_cfb_game_items",
     "helper_cfb_roster_items",
     "helper_cfb_team_items",
+    "load_cfb_adjusted_breakdowns",
     "load_cfb_adv_defensive",
     "load_cfb_adv_defensive_players",
     "load_cfb_adv_drives",
