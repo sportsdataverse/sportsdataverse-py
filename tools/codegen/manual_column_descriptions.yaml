@@ -1987,6 +1987,12 @@ cfb_resume:
   record_difficulty_bubble: "Probability that the 12th-best rated FBS team (a bubble benchmark sized to a 12-team field, not the committee's cut) would win at least as many of the team's completed games as the team did (exact Poisson-binomial; lower = harder record)."
   record_difficulty_average: "Probability that an average team (rating 0) would win at least as many of the team's completed games as the team did (exact Poisson-binomial; lower = harder record)."
   wins_above_bubble: "Wins minus the expected wins of the 12th-best rated FBS team over the team's completed games (an FCS opponent counts as a sure win; an unrated FBS opponent is left out). Differs from wab in its reference and home-field term."
+  win_quality: "Sum over the team's completed wins of the probability that the 12th-best rated FBS team would have lost that game at the team's site (larger = better wins); games without a probability are left out."
+  loss_quality: "Sum over the team's completed losses of the probability that the 12th-best rated FBS team would have won that game at the team's site (larger = worse losses); win_quality minus loss_quality equals wins_above_bubble."
+  expected_wins: "Sum over the team's completed games of its own win probability from its adj_net and the opponent's (an FCS opponent a sure win); null for an unrated team."
+  luck: Wins minus expected_wins over the same completed games (positive = more wins than the ratings expected).
+  capped_margin_net: "Points per game against an average FBS team on a neutral field, by least squares on game margins clipped to a cross-validated cap with home field fitted; every non-FBS opponent pooled into one team; null for a non-FBS team."
+  capped_margin_net_fbs: "As capped_margin_net, fit on FBS-vs-FBS games only."
 cfb_returning_production:
   def_basis: 'Defensive measure behind def_returning: participants (production season 2014+: tackles, assists, tackles for
     loss, shared sacks, passes defended), pbp_splash (2004-2013: sacks, interceptions, pass breakups, forced fumbles; no tackle
@@ -84515,6 +84521,17 @@ nfl_adjusted_epa_ledger:
   loo_net_adj_epa: The team's season value refit with this game removed from the fit and from its own means; null
     when it would keep fewer than two valid games.
   game_influence: net_adj_epa minus loo_net_adj_epa, how far this game moved the team's season value.
+dominance_ratings:
+  team_id: Team ESPN id (character join key).
+  plays: Kept plays (pass and rush plays with EPA, not garbage time, with a naive win probability) on offense and defense.
+  dominance: "Mean pregame-spread-free win probability (wp_before_naive) from the team's side over its kept plays: its own on offense, one minus the opponent's on defense."
+  adj_dominance: "Schedule-adjusted dominance: mean over games of the offense win probability minus the opponent defense's fitted strength, minus the mean over games of the win probability allowed minus the opponent offense's fitted strength (0 = average)."
+rating_intervals:
+  team_id: Team ESPN id (character join key).
+  games: Team-games behind the rating.
+  adj_net: Opponent-adjusted net EPA per play, the efficiency_ratings figure.
+  adj_net_lo: Lower end of the interval (10th percentile at level 0.8) of adj_net over resamples of the team's games, opponent strengths held fixed.
+  adj_net_hi: Upper end of the interval (90th percentile at level 0.8) of adj_net over resamples of the team's games, opponent strengths held fixed.
 cfb_special_teams_phase:
   team_id: Team ESPN id (character join key).
   pos_team: Team name as ESPN spells it in the play-by-play.

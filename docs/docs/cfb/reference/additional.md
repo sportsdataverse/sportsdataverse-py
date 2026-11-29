@@ -165,8 +165,10 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [cfb_transfer_moves](additional/analytics-2.md#cfb_transfer_moves) | Transfer moves inferred from year-over-year roster diffs. |
 | [create_drive_summary](additional/analytics-2.md#create_drive_summary) | Build the StatBroadcast-style drive summary, chart, and long-play lists. |
 | [create_situational_stats](additional/analytics-2.md#create_situational_stats) | Build the situational team-stats block from a plays frame. |
+| [dominance_ratings](additional/analytics-2.md#dominance_ratings) | One row per team: how far ahead it kept games, by spread-neutral win probability, raw and schedule-adjusted. |
 | [make_ratings_compute_results](additional/analytics-2.md#make_ratings_compute_results) | Build a `cfb_simulations` `compute_results` closure from fixed ratings. |
 | [play_type_family_expr](additional/analytics-2.md#play_type_family_expr) | Build the polars expression mapping a canonical type to its phase family. |
+| [rating_intervals](additional/analytics-2.md#rating_intervals) | One row per team: the adjusted-EPA net rating with a game-resampling interval. |
 
 ## IDs and crosswalks
 

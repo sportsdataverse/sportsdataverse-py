@@ -150,8 +150,16 @@ def test_wab_negative_when_losing_easy_schedule(monkeypatch: pytest.MonkeyPatch)
 
 
 def test_wab_in_schema(monkeypatch: pytest.MonkeyPatch) -> None:
-    """WAB closes the original résumé block; the reference-team columns follow it."""
+    """WAB closes the original résumé block; the reference-team columns follow it, then the D4-D7 columns."""
     out = _run(monkeypatch)
     assert out.columns[6] == "wab"
-    assert out.columns[-1] == "wins_above_bubble"
+    assert out.columns[-7:] == [
+        "wins_above_bubble",
+        "win_quality",
+        "loss_quality",
+        "expected_wins",
+        "luck",
+        "capped_margin_net",
+        "capped_margin_net_fbs",
+    ]
     assert out.schema["wab"] == pl.Float64
