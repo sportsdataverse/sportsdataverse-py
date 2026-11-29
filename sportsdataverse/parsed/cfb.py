@@ -381,6 +381,7 @@ from sportsdataverse.cfb import cfb_rosters_crosswalk as cfb_rosters_crosswalk  
 from sportsdataverse.cfb import cfb_schedule_crosswalk as cfb_schedule_crosswalk  # noqa: F401
 from sportsdataverse.cfb import cfb_season_odds as cfb_season_odds  # noqa: F401
 from sportsdataverse.cfb import cfb_simulations as cfb_simulations  # noqa: F401
+from sportsdataverse.cfb import cfb_special_teams_phase as cfb_special_teams_phase  # noqa: F401
 from sportsdataverse.cfb import cfb_standings as cfb_standings  # noqa: F401
 from sportsdataverse.cfb import cfb_teams_crosswalk as cfb_teams_crosswalk  # noqa: F401
 from sportsdataverse.cfb import cfb_touchback_yardline_expr as cfb_touchback_yardline_expr  # noqa: F401
@@ -581,6 +582,7 @@ __all__ = [
     "cfb_schedule_crosswalk",
     "cfb_season_odds",
     "cfb_simulations",
+    "cfb_special_teams_phase",
     "cfb_standings",
     "cfb_teams_crosswalk",
     "cfb_touchback_yardline_expr",

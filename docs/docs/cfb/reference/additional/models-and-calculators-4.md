@@ -1,26 +1,33 @@
 ---
-title: "College football — additional Python functions — Models and calculators: get_fg–load_recruit"
-sidebar_label: "Models and calculators: get_fg–load_recruit"
+title: "College football — additional Python functions — Models and calculators: get_2pt–get_4th"
+sidebar_label: "Models and calculators: get_2pt–get_4th"
 sidebar_position: 10
-description: "College football — additional Python functions — Models and calculators: get_fg–load_recruit — function reference in sdv-py, the SportsDataverse Python package."
+description: "College football — additional Python functions — Models and calculators: get_2pt–get_4th — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Models and calculators: get_fg–load_recruit
+# College football — additional Python functions — Models and calculators: get_2pt–get_4th
 
-### get_fg_wp {#get_fg_wp}
+### get_2pt_probs {#get_2pt_probs}
 
-`get_fg_wp(pbp_df) -> 'pd.DataFrame'`
+`get_2pt_probs(pbp_df: 'Any') -> 'pd.DataFrame'`
 
-Expected win probability of attempting a field goal (cfb4th `get_fg_wp`).
+Two-point-conversion decision surface (cfb4th `get_2pt_wp`).
+
+Treats each row as "the scoring team just made a touchdown; decide between
+the extra point and going for two". Enumerates the three point outcomes
+(`0` / `1` / `2`) of the try, scores the opponent's ensuing-drive WP for
+each from the scoring team's perspective, and combines them with the
+two-point conversion probability (bundled CFB model) and the empirical CFB
+extra-point make rate (`_XP_MAKE_PROB`).
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp_df` |  |  | Play-by-play frame (polars or pandas) of fourth-down situations. |
+| `pbp_df` | `Any` |  | Play-by-play frame (polars or pandas) carrying the `start.*` state columns in `sportsdataverse.cfb.cfb_fourth_down._PBP_COLS`. |
 
 **Returns**
 
-A pandas copy of `pbp_df` plus `fg_make_prob`, `make_fg_wp`, `miss_fg_wp` and `fg_wp` (= make_prob*make_wp + (1-make_prob)*miss_wp, from the kicking team's perspective). All four are NaN when the FG model is not bundled (`FG_MODEL_AVAILABLE` is False) -- probabilities are never fabricated.
+A pandas copy of `pbp_df` plus: * `two_pt_wp` -- `prob_2pt * wp(pts=2) + (1 - prob_2pt) * wp(pts=0)`. * `xp_wp` -- `prob_xp * wp(pts=1) + (1 - prob_xp) * wp(pts=0)` with `prob_xp = _XP_MAKE_PROB`. * `prob_2pt` -- the bundled-model two-point conversion probability. * `two_pt_recommendation` -- `"go_for_2"` iff `two_pt_wp > xp_wp` else `"kick_xp"` (None where the inputs are NaN). * `two_pt_wp_diff` -- `two_pt_wp - xp_wp` (positive => go for 2). An overtime period whose rules force the two-point try (`sportsdataverse.cfb.cfb_wp_overtime.ot_forced_two_point`: the third overtime on before 2021, the second from 2021) has no kick to choose: `xp_wp` and `two_pt_wp_diff` are null and the recommendation is `"go_for_2"`. When the two-point model isn't bundled (`TWO_PT_MODEL_AVAILABLE` is False) or the required state columns are missing, all decision columns are null -- probabilities are never fabricated.
 
 | col_name | type | description |
 |---|---|---|
@@ -530,54 +537,34 @@ A pandas copy of `pbp_df` plus `fg_make_prob`, `make_fg_wp`, `miss_fg_wp` and `f
 | `two_pt_recommendation` | String | Point-after recommendation: "go_for_2" when two_pt_wp exceeds xp_wp, otherwise "kick_xp". |
 | `two_pt_wp_diff` | Float64 | two_pt_wp minus xp_wp; positive favors going for two. |
 
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `KeyError` | If `pbp_df` is missing a required state column from `_PBP_COLS`. The frame is validated up front rather than substituting `NaN`, which used to surface far downstream as `AttributeError: 'float' object has no attribute 'to_numpy'`. |
-| `ValueError` | If `season` is absent or all-null. The era-aware models would otherwise score against an all-zero one-hot -- a rule era that never existed -- and return a plausible number. |
-
 **Example**
 
 ```python
-from sportsdataverse.cfb.cfb_fourth_down import get_fg_wp
-
-import polars as pl
-
-# The `start.*` state contract -- a 4th & 10 from midfield, tied,
-# early in the 2nd quarter. Every column here is required; a missing
-# one raises KeyError naming it.
-fourth_down_rows = pl.DataFrame(
-    [
-        {
-            "start.down": 4,
-            "start.distance": 10,
-            "start.yardsToEndzone": 50,
-            "start.pos_team_spread": 3.0,
-            "pos_score_diff_start": 0,
-            "start.TimeSecsRem": 900,
-            "start.adj_TimeSecsRem": 1800,
-            "start.pos_team_receives_2H_kickoff": 1,
-            "start.posTeamTimeouts": 3,
-            "start.defPosTeamTimeouts": 3,
-            "start.is_home": 1,
-            "period": 2,
-            "season": 2023,
-            "overUnder": 55.5,
-            "homeTeamSpread": -3.0,
-        }
-    ]
-)
-
-out = get_fg_wp(fourth_down_rows)
-print(out[["fg_make_prob", "fg_wp"]].head())
+from sportsdataverse.cfb.cfb_two_point import get_2pt_probs
+out = get_2pt_probs(touchdown_rows)
+print(out[["two_pt_wp", "xp_wp", "two_pt_recommendation"]].head())
 ```
 
-### get_go_wp {#get_go_wp}
+### get_4th_down_probs {#get_4th_down_probs}
 
-`get_go_wp(pbp_df) -> 'pd.DataFrame'`
+`get_4th_down_probs(pbp_df) -> 'pd.DataFrame'`
 
-Expected win probability of going for it on 4th down (cfb4th `get_go_wp`).
+Full 4th-down decision surface (cfb4th `add_4th_probs`) + recommendation.
+
+Runs `get_go_wp`, `get_fg_wp`, `get_punt_wp` on the
+fourth-down rows and adds the combined option columns plus the ones below. A
+post-score kickoff (go touchdown, punt return touchdown, made field goal) is a
+touchback at the season's spot (`model_vars.TOUCHBACK_YARDLINE_BY_SEASON`: 80 to go
+through 2011, 75 from 2012); a null season takes the pre-2012 spot (80).
+
+* `fourth_down_recommendation` -- the max-WP choice among `{go, punt,
+  field_goal}` (NaN options are excluded; when the FG model isn't bundled,
+  `field_goal` is excluded from the comparison).
+* `go_wp_diff` / `punt_wp_diff` / `fg_wp_diff` -- each option's WP minus
+  the recommended option's WP (the recommended option's diff is 0, the others
+  <= 0). NaN where the option WP is NaN.
+* `go_boost` -- cfb4th's headline number: `100 * (go_wp - max(fg_wp,
+  punt_wp))` in percentage points.
 
 **Parameters**
 
@@ -587,7 +574,7 @@ Expected win probability of going for it on 4th down (cfb4th `get_go_wp`).
 
 **Returns**
 
-A pandas copy of `pbp_df` plus `go_wp` (prob-weighted WP of going for it), `first_down_prob` (P(conversion)), `wp_succeed` (mean WP over conversion outcomes) and `wp_fail` (mean WP over failure outcomes). `go_wp` is always in [0, 1]; the conditional columns are in [0, 1] but can be NaN for degenerate goal-line plays where one outcome bucket is empty (matches the R reference `pivot_wider` NA behavior).
+A pandas copy of `pbp_df` with the decision columns added. Empty input returns the input plus empty decision columns.
 
 No returns table is published for this function: no capture: on the smallest real input (one released season of play-by-play) it runs longer than the capture allows.
 
@@ -601,7 +588,7 @@ No returns table is published for this function: no capture: on the smallest rea
 **Example**
 
 ```python
-from sportsdataverse.cfb.cfb_fourth_down import get_go_wp
+from sportsdataverse.cfb.cfb_fourth_down import get_4th_down_probs
 
 import polars as pl
 
@@ -630,159 +617,6 @@ fourth_down_rows = pl.DataFrame(
     ]
 )
 
-out = get_go_wp(fourth_down_rows)
-print(out[["go_wp", "first_down_prob"]].head())
-```
-
-### get_punt_wp {#get_punt_wp}
-
-`get_punt_wp(pbp_df) -> 'pd.DataFrame'`
-
-Expected win probability of punting on 4th down (cfb4th `get_punt_wp`).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp_df` |  |  | Play-by-play frame (polars or pandas) of fourth-down situations. |
-
-**Returns**
-
-A pandas copy of `pbp_df` plus `punt_wp` (prob-weighted WP of punting, from the punting team's perspective). `punt_wp` is NaN where the punt end-yardline distribution has no support for the play's `yards_to_goal` (e.g. inside the 31, where punting is dominated and the cfb4th table is empty -- matching the R reference's left-join NA behavior).
-
-No returns table is published for this function: no capture: on the smallest real input (one released season of play-by-play) it runs longer than the capture allows.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `KeyError` | If `pbp_df` is missing a required state column from `_PBP_COLS`. The frame is validated up front rather than substituting `NaN`, which used to surface far downstream as `AttributeError: 'float' object has no attribute 'to_numpy'`. |
-
-**Example**
-
-```python
-from sportsdataverse.cfb.cfb_fourth_down import get_punt_wp
-
-import polars as pl
-
-# The `start.*` state contract -- a 4th & 10 from midfield, tied,
-# early in the 2nd quarter. Every column here is required; a missing
-# one raises KeyError naming it.
-fourth_down_rows = pl.DataFrame(
-    [
-        {
-            "start.down": 4,
-            "start.distance": 10,
-            "start.yardsToEndzone": 50,
-            "start.pos_team_spread": 3.0,
-            "pos_score_diff_start": 0,
-            "start.TimeSecsRem": 900,
-            "start.adj_TimeSecsRem": 1800,
-            "start.pos_team_receives_2H_kickoff": 1,
-            "start.posTeamTimeouts": 3,
-            "start.defPosTeamTimeouts": 3,
-            "start.is_home": 1,
-            "period": 2,
-            "season": 2023,
-            "overUnder": 55.5,
-            "homeTeamSpread": -3.0,
-        }
-    ]
-)
-
-out = get_punt_wp(fourth_down_rows)
-print(out[["punt_wp"]].head())
-```
-
-### load_draft_outcomes {#load_draft_outcomes}
-
-`load_draft_outcomes(years: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-NFL draft picks with the college of each pick, for the requested draft years.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `years` | `int \| list[int]` |  | A draft year or list of draft years. |
-| `return_as_pandas` | `bool` | `False` | If True, return a pandas DataFrame; otherwise polars. |
-
-**Returns**
-
-One row per pick: `draft_year` (Int64), `college` (Utf8 PFR-style college name), `player_id` (Utf8 ESPN college athlete id; null for older drafts), `player_name` (Utf8), `round` / `pick` (Int64), `position` (Utf8). Zero-row (typed) when the source is unavailable.
-
-| col_name | type | description |
-|---|---|---|
-| `draft_year` | Int64 | NFL draft year of the pick. |
-| `college` | String | College of the pick (PFR-style name, e.g. "Ohio St."). |
-| `player_id` | String | ESPN college athlete id as a string (null for older drafts). |
-| `player_name` | String | Player name as listed on the pick record. |
-| `round` | Int64 | Round of the NFL draft the player was selected in (1-7 in the modern format). |
-| `pick` | Int64 | Overall pick number. |
-| `position` | String | Position drafted at (PFR abbreviation). |
-
-**Example**
-
-```python
-from sportsdataverse.cfb import load_draft_outcomes
-picks = load_draft_outcomes([2023, 2024])
-picks.group_by("college").len().sort("len", descending=True).head()
-```
-
-### load_fp_curve {#load_fp_curve}
-
-`load_fp_curve() -> 'pl.DataFrame'`
-
-Load the bundled EP-by-yardline curve (no network, no first-use download).
-
-**Returns**
-
-`yardline_own: Int64 (1..99), ep: Float64`.
-
-| col_name | type | description |
-|---|---|---|
-| `yardline_own` | Int64 | Starting yard line from the offense's own goal (1-99). |
-| `ep` | Float64 | Bundled expected points for a drive starting at this yard line (2018-2021 fit). |
-
-**Example**
-
-```python
-from sportsdataverse.cfb.cfb_field_position import load_fp_curve
-curve = load_fp_curve()
-```
-
-### load_recruit_classes {#load_recruit_classes}
-
-`load_recruit_classes(seasons: 'int | list[int]', *, division: 'str' = 'fbs', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Load recruiting classes as per-recruit rows from the 247 RDB feed.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A single recruiting-class year or a list of them. |
-| `division` | `str` | `'fbs'` | Division slug (reserved for constant lookups downstream; the feed itself is queried for all of college football). |
-| `return_as_pandas` | `bool` | `False` | If True, return a pandas DataFrame; otherwise polars. |
-
-**Returns**
-
-One row per committed recruit: `season` (Int64), `team_id` (Utf8 — the 247 committed-team key), `team` (Utf8 full name — the downstream name-join key, since the 247 recruit-team key differs from the 247 talent-composite key), `recruit_id` (Utf8), `stars` (Int64), `grade` (Float64 247 composite rating), `position` (Utf8). Zero-row (typed) when no data is available.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Recruiting-class year the recruit signed in. |
-| `team_id` | String | 247Sports signed-institution team key as a string (falls back to the committed institution when unsigned). |
-| `team` | String | Signed-institution full name (falls back to committed) - the downstream name-join key. |
-| `recruit_id` | String | 247Sports recruit key as a string (integer-origin). |
-| `stars` | Int64 | 247 composite star rating (1-5; null for unrated recruits). |
-| `grade` | Float64 | 247 composite rating on the 0-100 scale. |
-| `position` | String | Primary position abbreviation from the 247 recruit record. |
-
-**Example**
-
-```python
-from sportsdataverse.cfb.cfb_roster_talent import load_recruit_classes
-rec = load_recruit_classes([2022, 2023])
-rec.group_by("team").len().sort("len", descending=True).head()
+out = get_4th_down_probs(fourth_down_rows)
+print(out[["go_wp", "punt_wp", "fg_wp", "fourth_down_recommendation"]].head())
 ```
