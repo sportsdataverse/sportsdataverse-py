@@ -608,12 +608,10 @@ def dominance_ratings(plays: pl.DataFrame) -> pl.DataFrame:
 def rating_intervals(plays: pl.DataFrame, *, n_boot: int = 500, level: float = 0.8, seed: int = 0) -> pl.DataFrame:
     """One row per team: the adjusted-EPA net rating with a game-resampling interval (EXPERIMENTAL).
 
-    .. warning::
-        Experimental. This failed its pre-registered coverage gate: over 2014-2023 the 80% interval from a team's
-        odd games held the refit on its even games 49% of the time (632 of 1,293 team-seasons), against a 75-85%
-        band. It is kept as a rough sampling range of the team's own games, emits a ``UserWarning`` when called,
-        and stays out of published datasets until a re-registered version passes. ``adj_net`` itself is unaffected
-        (it is the :func:`~sportsdataverse.cfb.cfb_ratings.efficiency_ratings` figure).
+    **Experimental.** This failed its pre-registered coverage gate: over 2014-2023 the 80% interval from a team's
+    odd games held the refit on its even games 49% of the time (632 of 1,293 team-seasons), against a 75-85% band.
+    It is kept as a rough sampling range of the team's own games, emits a ``UserWarning`` when called, and stays
+    out of published datasets until a re-registered version passes. ``adj_net`` itself is unaffected.
 
     ``adj_net`` is the :func:`sportsdataverse.cfb.cfb_ratings.efficiency_ratings` figure (each game's offense EPA per
     play minus the opponent defense's fitted strength, its defense minus the opponent offense's, averaged over games,

@@ -652,6 +652,21 @@ add_play_type_canonical(pbp).filter(
 
 One row per team: the adjusted-EPA net rating with a game-resampling interval (EXPERIMENTAL).
 
+**Experimental.** This failed its pre-registered coverage gate: over 2014-2023 the 80% interval from a team's
+odd games held the refit on its even games 49% of the time (632 of 1,293 team-seasons), against a 75-85% band.
+It is kept as a rough sampling range of the team's own games, emits a `UserWarning` when called, and stays
+out of published datasets until a re-registered version passes. `adj_net` itself is unaffected.
+
+`adj_net` is the `sportsdataverse.cfb.cfb_ratings.efficiency_ratings` figure (each game's offense EPA per
+play minus the opponent defense's fitted strength, its defense minus the opponent offense's, averaged over games,
+offense minus defense). The interval resamples the team's games with replacement `n_boot` times and takes the
+`level` central percentile range of the recomputed net. The opponent strengths stay at the season fit, so the
+interval carries the team's game-to-game noise, not the uncertainty in its opponents' ratings. It is not a
+forecast range: over 2014-2023 the 80% interval from a team's odd games held the refit on its even games 49% of
+the time, where an exact interval for the mean would hold about 64% (the other half has its own noise), so it
+is also narrower than the game-to-game noise alone implies (`tools/validation/cfb_resume_gates.py d7`). A team
+with fewer than 3 games has no interval.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |
