@@ -81,16 +81,27 @@ def add_game_state(
         _home_to=((pl.col("timeout") == 1) & (pl.col("timeout_team") == pl.col("home_team"))).cast(pl.Int64),
         _away_to=((pl.col("timeout") == 1) & (pl.col("timeout_team") == pl.col("away_team"))).cast(pl.Int64),
     )
-    df = df.with_columns(
-        _home_used=pl.col("_home_to").cum_sum().over("game_half").clip(upper_bound=3),
-        _away_used=pl.col("_away_to").cum_sum().over("game_half").clip(upper_bound=3),
+    # Three timeouts a half. Overtime: two in a regular-season game; in the postseason three for each
+    # 30-minute pair of periods (5-6, 7-8), as in a half -- a playoff team can and does call a third
+    # (2003_19_CAR_STL, 2025_20_BUF_DEN), which a flat cap of two counted down to -1.
+    post_ot = (pl.col("qtr") > 4) & (
+        (pl.col("season_type") == "POST").fill_null(False) if "season_type" in df.columns else pl.lit(False)
     )
-    # nflfastR: three timeouts a half, two in overtime
-    per_half = pl.when(pl.col("qtr") <= 4).then(3).otherwise(2)
+    per_half = pl.when(pl.col("qtr") <= 4).then(3).when(post_ot).then(3).otherwise(2)
+    period = (
+        pl.when(post_ot)
+        .then(pl.concat_str(pl.lit("OT"), ((pl.col("qtr") - 5) // 2).cast(pl.Utf8)))
+        .otherwise(pl.col("game_half").cast(pl.Utf8))
+    )
+    df = df.with_columns(_to_period=period, _per_half=per_half)
+    df = df.with_columns(
+        _home_used=pl.min_horizontal(pl.col("_home_to").cum_sum().over("_to_period"), pl.col("_per_half")),
+        _away_used=pl.min_horizontal(pl.col("_away_to").cum_sum().over("_to_period"), pl.col("_per_half")),
+    )
     df = (
         df.with_columns(
-            home_timeouts_remaining=(per_half - pl.col("_home_used")),
-            away_timeouts_remaining=(per_half - pl.col("_away_used")),
+            home_timeouts_remaining=(pl.col("_per_half") - pl.col("_home_used")),
+            away_timeouts_remaining=(pl.col("_per_half") - pl.col("_away_used")),
         )
         .with_columns(
             posteam_timeouts_remaining=pl.when(pl.col("posteam") == pl.col("home_team"))
@@ -100,7 +111,7 @@ def add_game_state(
             .then(pl.col("away_timeouts_remaining"))
             .otherwise(pl.col("home_timeouts_remaining")),
         )
-        .drop("_home_to", "_away_to", "_home_used", "_away_used")
+        .drop("_home_to", "_away_to", "_home_used", "_away_used", "_to_period", "_per_half")
     )
     df = _add_post_play_score(df)
 
