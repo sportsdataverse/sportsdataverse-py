@@ -558,7 +558,8 @@ def cfb_adjusted_epa_by_game(
         (opponent defense), ``net_adj_epa``. The ``adj_*`` / ``net`` columns are
         null for week 1 (and any week with no prior fit). A team-game with plays
         on one side only (a pass-only frame and a team that threw no pass) keeps
-        its row, with the other side's columns null.
+        its row, with the other side's columns null; ``method="pre598"`` keeps
+        its old rows, which drop a game the team defended but ran no play in.
 
     Raises:
         KeyError: If ``plays`` is missing a required column (incl. ``week``,
