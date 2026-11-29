@@ -618,9 +618,9 @@ def rating_intervals(plays: pl.DataFrame, *, n_boot: int = 500, level: float = 0
     offense minus defense). The interval resamples the team's games with replacement ``n_boot`` times and takes the
     ``level`` central percentile range of the recomputed net. The opponent strengths stay at the season fit, so the
     interval carries the team's game-to-game noise, not the uncertainty in its opponents' ratings. It is not a
-    forecast range: over 2014-2023 the 80% interval from a team's odd games held the refit on its even games 49% of
-    the time, where an exact interval for the mean would hold about 64% (the other half has its own noise), so it
-    is also narrower than the game-to-game noise alone implies (``tools/validation/cfb_resume_gates.py d7``). A team
+    forecast range: an exact interval for the mean would hold the other half's refit about 64% of the time (that half
+    has its own noise), so this one is also narrower than the game-to-game noise alone implies
+    (``tools/validation/cfb_resume_gates.py d7``). A team
     with fewer than 3 games has no interval.
 
     Args:
@@ -636,9 +636,6 @@ def rating_intervals(plays: pl.DataFrame, *, n_boot: int = 500, level: float = 0
 
     Raises:
         KeyError: If ``plays`` is missing a required column.
-
-    Warns:
-        UserWarning: Always; the interval is experimental (see the warning above).
 
     Example:
         Quick start::
