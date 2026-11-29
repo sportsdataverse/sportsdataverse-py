@@ -13615,3 +13615,24 @@
   test: tests/nfl/test_nfl_pbp_sweep_fixes.py::test_the_2002_feed_wording_charts_a_pass_direction
   expected: kill
   note: 2002-04 NFL passes written "pass incomplete to the right side." / "pass across the middle" would chart no direction.
+
+# --- nfl-ot-timeouts-postseason: postseason overtime holds three timeouts a pair of periods, never below zero ---
+- id: nfl-ot-timeouts-postseason-cap
+  group: nfl-ot-timeouts-postseason
+  finding: nfl-ot-timeouts-postseason
+  file: sportsdataverse/nfl/shield_pbp/features.py
+  snippet: "    per_half = pl.when(pl.col(\"qtr\") <= 4).then(3).when(post_ot).then(3).otherwise(2)"
+  mutant: "    per_half = pl.when(pl.col(\"qtr\") <= 4).then(3).otherwise(2)"
+  test: tests/nfl/shield_pbp/test_overtime_timeouts.py
+  expected: kill
+  note: A playoff team's third overtime timeout (2003_19_CAR_STL, 2025_20_BUF_DEN) would leave -1 remaining.
+
+- id: nfl-ot-timeouts-postseason-pairing
+  group: nfl-ot-timeouts-postseason
+  finding: nfl-ot-timeouts-postseason
+  file: sportsdataverse/nfl/shield_pbp/features.py
+  snippet: "        .then(pl.concat_str(pl.lit(\"OT\"), ((pl.col(\"qtr\") - 5) // 2).cast(pl.Utf8)))"
+  mutant: "        .then(pl.concat_str(pl.lit(\"OT\"), pl.col(\"qtr\").cast(pl.Utf8)))"
+  test: tests/nfl/shield_pbp/test_overtime_timeouts.py
+  expected: kill
+  note: Each postseason overtime period would reset to three timeouts instead of sharing a half's allowance.

@@ -390,6 +390,7 @@ from sportsdataverse.cfb import cfb_transfer_moves as cfb_transfer_moves  # noqa
 from sportsdataverse.cfb import check_box_invariants as check_box_invariants  # noqa: F401
 from sportsdataverse.cfb import create_drive_summary as create_drive_summary  # noqa: F401
 from sportsdataverse.cfb import create_situational_stats as create_situational_stats  # noqa: F401
+from sportsdataverse.cfb import dominance_ratings as dominance_ratings  # noqa: F401
 from sportsdataverse.cfb import download as download  # noqa: F401
 from sportsdataverse.cfb import efficiency_ratings as efficiency_ratings  # noqa: F401
 from sportsdataverse.cfb import espn_cfb_calendar as espn_cfb_calendar  # noqa: F401
@@ -532,6 +533,7 @@ from sportsdataverse.cfb import play_type_family_expr as play_type_family_expr  
 from sportsdataverse.cfb import predict_from_card as predict_from_card  # noqa: F401
 from sportsdataverse.cfb import predict_margin as predict_margin  # noqa: F401
 from sportsdataverse.cfb import predict_total as predict_total  # noqa: F401
+from sportsdataverse.cfb import rating_intervals as rating_intervals  # noqa: F401
 from sportsdataverse.cfb import scoreboard_event_parsing as scoreboard_event_parsing  # noqa: F401
 from sportsdataverse.cfb import slope_for_games as slope_for_games  # noqa: F401
 from sportsdataverse.cfb import special_teams_ratings as special_teams_ratings  # noqa: F401
@@ -592,6 +594,7 @@ __all__ = [
     "check_box_invariants",
     "create_drive_summary",
     "create_situational_stats",
+    "dominance_ratings",
     "download",
     "efficiency_ratings",
     "espn_cfb_award",
@@ -951,6 +954,7 @@ __all__ = [
     "predict_from_card",
     "predict_margin",
     "predict_total",
+    "rating_intervals",
     "scoreboard_event_parsing",
     "slope_for_games",
     "special_teams_ratings",

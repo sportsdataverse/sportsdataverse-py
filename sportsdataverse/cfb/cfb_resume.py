@@ -4,7 +4,10 @@ Complements -- does not replace -- the record-based SOV/SOS in
 :mod:`sportsdataverse.cfb.cfb_standings` with rating-based strength of schedule,
 quality wins, game control, and (Task 3.2) wins-above-bubble. All metrics are
 derived from :func:`cfb_ratings.cfb_ratings` (team strength) joined onto the
-played schedule (opponents + margins).
+played schedule (opponents + margins). Two play-level companions take an
+``efficiency_ratings`` input frame: :func:`dominance_ratings` (spread-neutral win
+probability, schedule-adjusted) and :func:`rating_intervals` (``adj_net`` with a
+game-resampling interval).
 
 ``load_cfb_schedule`` / ``cfb_ratings`` are imported at module scope so tests can
 monkeypatch them on this module's namespace (same pattern as ``cfb_ratings``).
@@ -18,13 +21,16 @@ from typing import Literal, overload
 import numpy as np
 import pandas as pd
 import polars as pl
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 from scipy.stats import norm
 
+from sportsdataverse.cfb.cfb_adjusted_epa import _ADJ_EPA_LAMBDA, _ADJ_REQUIRED, _fit_team_strengths, _prepare
 from sportsdataverse.cfb.cfb_loaders import load_cfb_schedule
 from sportsdataverse.cfb.cfb_prediction_constants import PredictConfig, get_constants
 from sportsdataverse.cfb.cfb_ratings import cfb_ratings
 
-__all__ = ["cfb_resume"]
+__all__ = ["cfb_resume", "dominance_ratings", "rating_intervals"]
 
 _RESUME_SCHEMA: dict[str, pl.PolarsDataType] = {
     "season": pl.Int64,
@@ -42,7 +48,23 @@ _SPLITS = ("past", "remaining", "season")
 _RESUME_SCHEMA.update({f"sos_{ref}_{split}": pl.Float64 for ref in _REFERENCES for split in _SPLITS})
 _RESUME_SCHEMA.update({f"record_difficulty_{ref}": pl.Float64 for ref in _REFERENCES})
 _RESUME_SCHEMA["wins_above_bubble"] = pl.Float64
+_RESUME_SCHEMA.update(
+    {
+        "win_quality": pl.Float64,
+        "loss_quality": pl.Float64,
+        "expected_wins": pl.Float64,
+        "luck": pl.Float64,
+        "capped_margin_net": pl.Float64,
+        "capped_margin_net_fbs": pl.Float64,
+    }
+)
 _RESUME_COLUMNS = list(_RESUME_SCHEMA)
+#: Margin cap (points) of the capped-margin least-squares ratings, per variant: ``pooled`` (every non-FBS team is one
+#: team) and ``fbs`` (FBS-vs-FBS games only). Chosen from {14, 17, 21, 24, 28} by 5-fold CV over 2014-2023
+#: (``tools/validation/cfb_resume_gates.py d6``): 28 for both, held-out MAE 12.91 pooled / 12.89 FBS-only, falling
+#: with every step of the cap, so the largest value on the grid won.
+_MARGIN_CAPS: dict[str, float] = {"pooled": 28.0, "fbs": 28.0}
+_POOLED_FCS = "fcs"
 
 # Real load_cfb_schedule column names -> the normalized names the core consumes.
 _SCHEDULE_RENAME = {
@@ -154,17 +176,23 @@ def _reference_rows(
     rows = pl.concat(sides).filter(pl.col("team_id").is_not_null())
     opp = ratings.select(opp_team_id="team_id", opp_r="adj_net")
     assert rows.schema["opp_team_id"] == opp.schema["opp_team_id"]
-    rows = rows.join(opp, on="opp_team_id", how="left")
+    own = ratings.select("team_id", self_r="adj_net")
+    assert rows.schema["team_id"] == own.schema["team_id"]
+    rows = rows.join(opp, on="opp_team_id", how="left").join(own, on="team_id", how="left")
     opp_r, h = rows["opp_r"].to_numpy().astype(float), rows["h"].to_numpy()
     # An unrated opponent is a sure win only when it is not FBS (from the division columns when the schedule has
     # them); an unrated FBS opponent (say, early in a season) has no probability and is left out.
     fcs = ~rows["opp_fbs"].to_numpy() if "opp_fbs" in rows.columns else np.ones(rows.height, dtype=bool)
-    for ref, r_ref in refs.items():
+    # `self` is the team's own rating (expected wins and luck); an unrated team has no probability at all.
+    self_r = rows["self_r"].to_numpy().astype(float)
+    for ref, r_ref in [*refs.items(), ("self", self_r)]:
         if r_ref is None:  # fewer rated teams than the reference needs: every column for it is null
             rows = rows.with_columns(pl.lit(None, dtype=pl.Float64).alias(f"_p_{ref}"))
             continue
         margin = config.net_points_scale * (r_ref - opp_r) + h * config.hfa_points
         prob = np.where(np.isnan(opp_r), np.where(fcs, 1.0, np.nan), norm.cdf(margin / config.margin_sd))
+        if ref == "self":
+            prob = np.where(np.isnan(self_r), np.nan, prob)
         rows = rows.with_columns(pl.Series(f"_p_{ref}", prob, dtype=pl.Float64).fill_nan(None))
     return rows
 
@@ -211,11 +239,79 @@ def _schedule_strength(
             p.filter(~past).mean().alias(f"sos_{ref}_remaining"),
             p.mean().alias(f"sos_{ref}_season"),
         ]
-    scored = past & pl.col("_p_bubble").is_not_null()
-    wab = pl.col("won").filter(scored).sum().cast(pl.Float64) - pl.col("_p_bubble").filter(scored).sum()
-    out = rows.group_by("team_id").agg(*aggs, wins_above_bubble=wab if refs["bubble"] is not None else pl.lit(None))
-    out = out.with_columns(pl.col("wins_above_bubble").cast(pl.Float64))
+    won, bubble, own = pl.col("won") == True, pl.col("_p_bubble"), pl.col("_p_self")
+    scored = past & bubble.is_not_null()
+    wab = won.filter(scored).sum().cast(pl.Float64) - bubble.filter(scored).sum()
+    # Win / loss quality split wins_above_bubble exactly: win_quality - loss_quality == wins_above_bubble.
+    bubble_aggs = {
+        "wins_above_bubble": wab,
+        "win_quality": (1.0 - bubble).filter(scored & won).sum(),
+        "loss_quality": bubble.filter(scored & ~won).sum(),
+    }
+    if refs["bubble"] is None:
+        bubble_aggs = {k: pl.lit(None, dtype=pl.Float64) for k in bubble_aggs}
+    self_scored = past & own.is_not_null()
+    expected = pl.when(own.is_not_null().any()).then(own.filter(self_scored).sum())
+    out = rows.group_by("team_id").agg(
+        *aggs,
+        **bubble_aggs,
+        expected_wins=expected,
+        luck=won.filter(self_scored).sum().cast(pl.Float64) - expected,
+    )
+    out = out.with_columns(pl.col(*bubble_aggs, "expected_wins", "luck").cast(pl.Float64))
     return out.join(_record_difficulty(rows.filter(past), refs), on="team_id", how="left")
+
+
+def _capped_margin_ratings(
+    schedule: pl.DataFrame, as_of_date: datetime.date | None, cap: float, *, fbs_only: bool
+) -> tuple[pl.DataFrame, float]:
+    """Least-squares point ratings from margins clipped to ``[-cap, cap]``: ``(frame, hfa)``.
+
+    ``margin_home = r_home - r_away + hfa * home`` (``home`` 0 at a neutral site) over the completed games (before
+    ``as_of_date`` when it is set), ratings centred on the FBS mean. ``fbs_only`` keeps FBS-vs-FBS games; otherwise
+    every non-FBS team is pooled into one team, which gets no output row. Without division columns every team
+    counts as FBS. ``frame``: ``team_id`` (Utf8), ``rating`` (Float64); empty (and ``hfa`` NaN) while the games do
+    not yet link every team to every other (early in a season), since separate groups have no common scale.
+    """
+    empty = pl.DataFrame(schema={"team_id": pl.Utf8, "rating": pl.Float64})
+    games = schedule.filter(_played(schedule, as_of_date).fill_null(False))
+    if {"home_division", "away_division"} <= set(games.columns):
+        home_fbs, away_fbs = pl.col("home_division") == "fbs", pl.col("away_division") == "fbs"
+        if fbs_only:
+            games = games.filter(home_fbs & away_fbs)
+        else:
+            games = games.with_columns(
+                home_team_id=pl.when(home_fbs).then("home_team_id").otherwise(pl.lit(_POOLED_FCS)),
+                away_team_id=pl.when(away_fbs).then("away_team_id").otherwise(pl.lit(_POOLED_FCS)),
+            )
+    # A game between two pooled non-FBS teams says nothing about anyone's rating.
+    games = games.filter(
+        pl.col("home_team_id").is_not_null()
+        & pl.col("away_team_id").is_not_null()
+        & (pl.col("home_team_id") != pl.col("away_team_id"))
+    )
+    if games.height == 0:
+        return empty, float("nan")
+    home, away = games["home_team_id"].to_list(), games["away_team_id"].to_list()
+    teams = sorted(set(home) | set(away))
+    col = {t: i for i, t in enumerate(teams)}
+    hi, ai = np.array([col[t] for t in home]), np.array([col[t] for t in away])
+    graph = coo_matrix((np.ones(len(hi)), (hi, ai)), shape=(len(teams), len(teams)))
+    if connected_components(graph, directed=False)[0] > 1:
+        return empty, float("nan")
+    rows = np.arange(games.height)
+    x = np.zeros((games.height, len(teams) + 1))
+    x[rows, hi] = 1.0
+    x[rows, ai] = -1.0
+    x[:, -1] = ~games["neutral_site"].fill_null(False).to_numpy().astype(bool)
+    y = np.clip((games["home_score"] - games["away_score"]).cast(pl.Float64).to_numpy(), -cap, cap)
+    # Minimum-norm least squares: the ratings are fixed up to a constant, removed by centring on the FBS mean below.
+    beta = np.linalg.lstsq(x, y, rcond=None)[0]
+    fbs = np.array([t != _POOLED_FCS for t in teams])
+    if not fbs.any():
+        return empty, float(beta[-1])
+    rating = beta[:-1][fbs] - beta[:-1][fbs].mean()
+    return pl.DataFrame({"team_id": np.array(teams)[fbs], "rating": rating}, schema=empty.schema), float(beta[-1])
 
 
 def _resume_core(
@@ -251,6 +347,10 @@ def _resume_core(
         pl.Series("_rated", rated, dtype=pl.Boolean),
     )
 
+    capped = {
+        variant: _capped_margin_ratings(schedule, as_of_date, cap, fbs_only=variant == "fbs")[0]
+        for variant, cap in _MARGIN_CAPS.items()
+    }
     agg = (
         rows.group_by("team_id")
         .agg(
@@ -270,6 +370,8 @@ def _resume_core(
             pl.col("sos").rank(method="dense", descending=True).cast(pl.Int64).alias("sos_rank"),
         )
         .join(_schedule_strength(ratings, schedule, config, as_of_date), on="team_id", how="left")
+        .join(capped["pooled"].rename({"rating": "capped_margin_net"}), on="team_id", how="left")
+        .join(capped["fbs"].rename({"rating": "capped_margin_net_fbs"}), on="team_id", how="left")
         .select(_RESUME_COLUMNS)
         .sort("sos_rank", "team_id")
     )
@@ -320,6 +422,18 @@ def cfb_resume(
       margin_sd)``. ``as_of_date`` splits completed from remaining games for these
       columns only; the columns above use every completed game. The reference
       ratings come from the ratings passed in (pooled when several seasons are).
+    - ``win_quality`` / ``loss_quality`` -- over the completed games, the sum
+      across wins of the 12th-best team's probability of losing that game, and
+      across losses of its probability of winning it (larger = worse losses);
+      ``win_quality - loss_quality`` equals ``wins_above_bubble``.
+    - ``expected_wins`` / ``luck`` -- the team's own-rating win probabilities
+      summed over its completed games (the same model, ``r_ref`` = the team's
+      ``adj_net``), and wins minus that.
+    - ``capped_margin_net`` / ``capped_margin_net_fbs`` -- a points rating by
+      least squares on game margins clipped to a cap chosen by cross-validation
+      (home field fitted, FBS mean 0), over the completed games: every non-FBS
+      opponent pooled into one team, or FBS-vs-FBS games only. An extra view of
+      strength; the game predictions stay on ``adj_net``.
 
     Args:
         seasons: A single season or list of seasons.
@@ -338,8 +452,12 @@ def cfb_resume(
         completed, unplayed and all games, at the team's site, an FCS opponent a sure
         win) and ``record_difficulty_<ref>`` (the probability it wins at least as many
         of the completed games as the team did), and ``wins_above_bubble`` (wins minus
-        the 12th-best team's expected wins). Zero-row (typed) when no games are
-        available.
+        the 12th-best team's expected wins), ``win_quality``, ``loss_quality``,
+        ``expected_wins`` and ``luck`` (these two null for an unrated team),
+        ``capped_margin_net`` and ``capped_margin_net_fbs`` (points per game
+        against an average FBS team on a neutral field; null for a non-FBS team,
+        and for every team while the games do not yet link all of them).
+        Zero-row (typed) when no games are available.
 
     Example:
         Quick start::
@@ -365,3 +483,161 @@ def cfb_resume(
     season_value = season_list[0] if len(season_list) == 1 else None
     out = _resume_core(ratings, schedule, get_constants(era), season_value, as_of_date)
     return out.to_pandas() if return_as_pandas else out
+
+
+_DOMINANCE_SCHEMA: dict[str, pl.PolarsDataType] = {
+    "team_id": pl.Utf8,
+    "plays": pl.Int64,
+    "dominance": pl.Float64,
+    "adj_dominance": pl.Float64,
+}
+_INTERVAL_SCHEMA: dict[str, pl.PolarsDataType] = {
+    "team_id": pl.Utf8,
+    "games": pl.Int64,
+    "adj_net": pl.Float64,
+    "adj_net_lo": pl.Float64,
+    "adj_net_hi": pl.Float64,
+}
+
+
+_MIN_INTERVAL_GAMES = 3
+
+
+def _fit_strengths(clean: pl.DataFrame, resp: str) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """The adjusted-EPA engine's offense / defense strengths with ``resp`` as the per-play response."""
+    offense, defense, _ = _fit_team_strengths(clean.with_columns(EPA=pl.col(resp)), _ADJ_EPA_LAMBDA)
+    return offense, defense
+
+
+def _team_games(clean: pl.DataFrame, offense: pl.DataFrame, defense: pl.DataFrame, resp: str) -> pl.DataFrame:
+    """One row per team-game: ``adj_off`` (the team's mean ``resp`` on offense minus the opponent defense's strength)
+    and ``adj_def`` (its mean ``resp`` allowed minus the opponent offense's strength); null on a side with no play."""
+    off = (
+        clean.group_by("game_id", "pos_team_id", "def_pos_team_id")
+        .agg(_v=pl.col(resp).mean())
+        .join(defense, left_on="def_pos_team_id", right_on="team_id", how="left")
+        .select("game_id", team_id="pos_team_id", adj_off=pl.col("_v") - pl.col("adjmodelDef"))
+    )
+    dfn = (
+        clean.group_by("game_id", "def_pos_team_id", "pos_team_id")
+        .agg(_v=pl.col(resp).mean())
+        .join(offense, left_on="pos_team_id", right_on="team_id", how="left")
+        .select("game_id", team_id="def_pos_team_id", adj_def=pl.col("_v") - pl.col("adjmodelOff"))
+    )
+    assert off.schema["team_id"] == dfn.schema["team_id"]
+    return off.join(dfn, on=["game_id", "team_id"], how="full", coalesce=True)
+
+
+def _row_mean(a: np.ndarray) -> np.ndarray:
+    """Mean over the last axis ignoring NaN; NaN where there is no value."""
+    n = (~np.isnan(a)).sum(axis=-1)
+    return np.divide(np.nansum(a, axis=-1), n, out=np.full(n.shape, np.nan), where=n > 0)
+
+
+def _net_intervals(games: pl.DataFrame, n_boot: int, level: float, seed: int) -> pl.DataFrame:
+    """Per team: ``mean(adj_off) - mean(adj_def)`` over its games and a ``level`` percentile interval from ``n_boot``
+    resamples of its games (with replacement; the fitted opponent strengths are held fixed)."""
+    rng = np.random.default_rng(seed)
+    q = [(1.0 - level) / 2.0, (1.0 + level) / 2.0]
+    out: dict[str, list] = {name: [] for name in _INTERVAL_SCHEMA}
+    for (team,), g in games.sort("team_id", "game_id").group_by("team_id", maintain_order=True):
+        off, dfn = g["adj_off"].to_numpy().astype(float), g["adj_def"].to_numpy().astype(float)
+        idx = rng.integers(0, g.height, size=(n_boot, g.height))
+        draws = _row_mean(off[idx]) - _row_mean(dfn[idx])
+        lo, hi = np.nanquantile(draws, q) if not np.isnan(draws).all() else (np.nan, np.nan)
+        point = float(_row_mean(off) - _row_mean(dfn))
+        for name, value in zip(_INTERVAL_SCHEMA, (team, g.height, point, lo, hi), strict=True):
+            out[name].append(value)
+    return pl.DataFrame(out, schema=_INTERVAL_SCHEMA).fill_nan(None)
+
+
+def dominance_ratings(plays: pl.DataFrame) -> pl.DataFrame:
+    """One row per team: how far ahead it kept games, by spread-neutral win probability, raw and schedule-adjusted.
+
+    Over the adjusted-EPA engine's plays (pass and rush plays with EPA that are not garbage time by the score-margin
+    rule, as :func:`sportsdataverse.cfb.cfb_ratings.efficiency_ratings` keeps them) that carry ``wp_before_naive``:
+    ``dominance`` is the mean pregame-spread-free win probability from the team's side (its own on offense, one minus
+    the opponent's on defense). ``adj_dominance`` is the same quantity schedule-adjusted the way ``adj_net`` is: the
+    engine's offense / defense ridge refit with ``wp_before_naive`` as the response, each game's offense value minus
+    the opponent defense's fitted strength and defense value minus the opponent offense's, then the mean over games of
+    the offense side minus that of the defense side (0 = an average team against an average schedule). Over
+    2014-2023 its split-half (odd vs even games) Spearman-Brown reliability averaged 0.75
+    (``tools/validation/cfb_resume_gates.py d5``).
+
+    Args:
+        plays: A cfbfastR-schema play-by-play frame with the
+            :func:`~sportsdataverse.cfb.cfb_ratings.efficiency_ratings` columns plus ``wp_before_naive``, already
+            filtered to the games (and as-of date) wanted; this function is pure.
+
+    Returns:
+        A ``polars.DataFrame``, one row per ``team_id`` (Utf8): ``plays`` (Int64, the team's kept plays on offense and
+        defense), ``dominance`` (Float64, 0-1) and ``adj_dominance`` (Float64). Zero-row (typed) when no play is kept.
+
+    Raises:
+        KeyError: If ``plays`` is missing a required column.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.cfb.cfb_resume import dominance_ratings
+            dominance = dominance_ratings(pbp)
+            dominance.sort("adj_dominance", descending=True).head()
+    """
+    _, clean = _prepare(plays, (*_ADJ_REQUIRED, "wp_before_naive"), None)
+    clean = clean.filter(pl.col("wp_before_naive").is_not_null())
+    if clean.height == 0:
+        return pl.DataFrame(schema=_DOMINANCE_SCHEMA)
+    offense, defense = _fit_strengths(clean, "wp_before_naive")
+    adjusted = (
+        _team_games(clean, offense, defense, "wp_before_naive")
+        .group_by("team_id")
+        .agg(adj_dominance=pl.col("adj_off").mean() - pl.col("adj_def").mean())
+    )
+    wp = pl.col("wp_before_naive")
+    view = pl.concat([clean.select(team_id="pos_team_id", _v=wp), clean.select(team_id="def_pos_team_id", _v=1.0 - wp)])
+    raw = view.group_by("team_id").agg(plays=pl.len().cast(pl.Int64), dominance=pl.col("_v").mean())
+    return raw.join(adjusted, on="team_id", how="left").select(list(_DOMINANCE_SCHEMA)).sort("team_id")
+
+
+def rating_intervals(plays: pl.DataFrame, *, n_boot: int = 500, level: float = 0.8, seed: int = 0) -> pl.DataFrame:
+    """One row per team: the adjusted-EPA net rating with a game-resampling interval.
+
+    ``adj_net`` is the :func:`sportsdataverse.cfb.cfb_ratings.efficiency_ratings` figure (each game's offense EPA per
+    play minus the opponent defense's fitted strength, its defense minus the opponent offense's, averaged over games,
+    offense minus defense). The interval resamples the team's games with replacement ``n_boot`` times and takes the
+    ``level`` central percentile range of the recomputed net. The opponent strengths stay at the season fit, so the
+    interval carries the team's game-to-game noise, not the uncertainty in its opponents' ratings. It is not a
+    forecast range: over 2014-2023 the 80% interval from a team's odd games held the refit on its even games 49% of
+    the time, where an exact interval for the mean would hold about 64% (the other half has its own noise), so it
+    is also narrower than the game-to-game noise alone implies (``tools/validation/cfb_resume_gates.py d7``). A team
+    with fewer than 3 games has no interval.
+
+    Args:
+        plays: The :func:`~sportsdataverse.cfb.cfb_ratings.efficiency_ratings` input frame (already filtered to the
+            games and as-of date wanted; this function is pure).
+        n_boot: Resamples per team.
+        level: Central coverage of the interval (0.8 = the 10th to the 90th percentile).
+        seed: Seed of the resampling, for a reproducible interval.
+
+    Returns:
+        A ``polars.DataFrame``, one row per ``team_id`` (Utf8): ``games`` (Int64), ``adj_net``, ``adj_net_lo``,
+        ``adj_net_hi`` (Float64; null below 3 games). Zero-row (typed) when no play is kept.
+
+    Raises:
+        KeyError: If ``plays`` is missing a required column.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.cfb.cfb_resume import rating_intervals
+            intervals = rating_intervals(pbp)
+            intervals.sort("adj_net", descending=True).head()
+    """
+    _, clean = _prepare(plays, _ADJ_REQUIRED, None)
+    if clean.height == 0:
+        return pl.DataFrame(schema=_INTERVAL_SCHEMA)
+    offense, defense = _fit_strengths(clean, "EPA")
+    out = _net_intervals(_team_games(clean, offense, defense, "EPA"), n_boot, level, seed)
+    # one or two games give one or three possible resampled means: no interval
+    few = pl.col("games") < _MIN_INTERVAL_GAMES
+    return out.with_columns(pl.when(few).then(None).otherwise(pl.col(c)).alias(c) for c in ("adj_net_lo", "adj_net_hi"))
