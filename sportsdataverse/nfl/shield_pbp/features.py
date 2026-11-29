@@ -76,7 +76,20 @@ def add_game_state(
         .drop("_home_pre", "_away_pre")
     )
 
-    # --- timeouts remaining (cumsum per half, capped at 3) ---
+    df = _add_timeouts_remaining(df)
+    df = _add_post_play_score(df)
+
+    # --- game-level joins (scalars) ---
+    df = df.with_columns(
+        roof=pl.lit(roof),
+        spread_line=pl.lit(spread_line, dtype=pl.Float64),
+        total_line=pl.lit(total_line, dtype=pl.Float64),
+    )
+    return df
+
+
+def _add_timeouts_remaining(df: pl.DataFrame) -> pl.DataFrame:
+    """``home`` / ``away`` / ``posteam`` / ``defteam`` ``_timeouts_remaining`` from the feed's timeout plays."""
     df = df.with_columns(
         _home_to=((pl.col("timeout") == 1) & (pl.col("timeout_team") == pl.col("home_team"))).cast(pl.Int64),
         _away_to=((pl.col("timeout") == 1) & (pl.col("timeout_team") == pl.col("away_team"))).cast(pl.Int64),
@@ -112,14 +125,6 @@ def add_game_state(
             .otherwise(pl.col("home_timeouts_remaining")),
         )
         .drop("_home_to", "_away_to", "_home_used", "_away_used", "_to_period", "_per_half")
-    )
-    df = _add_post_play_score(df)
-
-    # --- game-level joins (scalars) ---
-    df = df.with_columns(
-        roof=pl.lit(roof),
-        spread_line=pl.lit(spread_line, dtype=pl.Float64),
-        total_line=pl.lit(total_line, dtype=pl.Float64),
     )
     return df
 
