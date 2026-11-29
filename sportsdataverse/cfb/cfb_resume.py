@@ -239,7 +239,7 @@ def _schedule_strength(
             p.filter(~past).mean().alias(f"sos_{ref}_remaining"),
             p.mean().alias(f"sos_{ref}_season"),
         ]
-    won, bubble, own = pl.col("won") == True, pl.col("_p_bubble"), pl.col("_p_self")  # noqa: E712
+    won, bubble, own = pl.col("won") == True, pl.col("_p_bubble"), pl.col("_p_self")
     scored = past & bubble.is_not_null()
     wab = won.filter(scored).sum().cast(pl.Float64) - bubble.filter(scored).sum()
     # Win / loss quality split wins_above_bubble exactly: win_quality - loss_quality == wins_above_bubble.

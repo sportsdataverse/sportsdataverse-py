@@ -122,7 +122,7 @@ def test_capped_margin_ratings_solve_the_clipped_least_squares(schedule) -> None
             - g.filter(pl.col("away_team_id") == team)["res"].sum()
         )
         assert abs(signed) < 1e-8, team
-    assert abs(g.filter(pl.col("neutral_site") == False)["res"].sum()) < 1e-8  # noqa: E712
+    assert abs(g.filter(pl.col("neutral_site") == False)["res"].sum()) < 1e-8
     assert abs(rating["rating"].mean()) < 1e-9
     assert 1.0 < hfa < 5.0
     # the cap bites: a looser cap moves the ratings
