@@ -1,7 +1,7 @@
 ---
 title: "College football — additional Python functions — Analytics: cfb_player–play_type"
 sidebar_label: "Analytics: cfb_player–play_type"
-sidebar_position: 13
+sidebar_position: 14
 description: "College football — additional Python functions — Analytics: cfb_player–play_type — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # College football — additional Python functions — Analytics: cfb_player–play_type

@@ -1,7 +1,7 @@
 ---
 title: "College football — additional Python functions — Validation"
 sidebar_label: "Validation"
-sidebar_position: 15
+sidebar_position: 16
 description: "College football — additional Python functions — Validation — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # College football — additional Python functions — Validation

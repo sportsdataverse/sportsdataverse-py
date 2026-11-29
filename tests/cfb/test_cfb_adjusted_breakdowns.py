@@ -52,7 +52,7 @@ def board(plays: pl.DataFrame) -> pl.DataFrame:
 
 
 def _one_sided_defenders(clean: pl.DataFrame) -> set[str]:
-    """Teams with a game where they defended kept plays but ran none (cfb_adjusted_epa drops that defensive game)."""
+    """Teams with a game where they defended kept plays but ran none of their own."""
     off = clean.select(t="pos_team_id", g="game_id").unique()
     dfn = clean.select(t="def_pos_team_id", g="game_id").unique()
     return set(dfn.join(off, on=["t", "g"], how="anti")["t"].to_list())
@@ -60,11 +60,10 @@ def _one_sided_defenders(clean: pl.DataFrame) -> set[str]:
 
 @pytest.mark.parametrize(("path", "one_sided"), [(PLAYS_2025, set()), (PLAYS_2026, {"145"})], ids=["2025", "2026wk1-4"])
 def test_epa_all_is_cfb_adjusted_epa(path: Path, one_sided: set[str]) -> None:
-    """Gate (a): the EPA-all-downs breakdown is cfb_adjusted_epa's own fit, team for team.
+    """Gate (a): the EPA-all-downs breakdown is cfb_adjusted_epa's own fit, team for team, both sides.
 
-    The one exception is a team with a game it defended but did not run a kept play in (2026 week 1-4: Ole Miss in
-    401856699, a game the snapshot holds 8 Florida snaps of): cfb_adjusted_epa keys games on offensive rows and drops
-    that defensive game, the breakdown keeps it.
+    It includes a team with a game it defended but did not run a kept play in (2026 week 1-4: Ole Miss in
+    401856699, a game the snapshot holds 8 Florida snaps of): both keep that defensive game.
     """
     plays = pl.read_parquet(path)
     clean = _kept_plays(plays)
@@ -79,10 +78,7 @@ def test_epa_all_is_cfb_adjusted_epa(path: Path, one_sided: set[str]) -> None:
             gap=(pl.col("adj") - pl.col("m") - pl.col(f"adj_{side}_epa")).abs()
         )
         assert j["gap"].null_count() == 0
-        same = j.filter(~pl.col("team_id").is_in(list(one_sided)) | (side == "off"))
-        assert same["gap"].max() <= 1e-12, side
-        if side == "def" and one_sided:
-            assert j.filter(pl.col("team_id").is_in(list(one_sided)))["gap"].min() > 1e-3
+        assert j["gap"].max() <= 1e-12, side
 
 
 def test_slices_counts_and_raw_values(board: pl.DataFrame) -> None:

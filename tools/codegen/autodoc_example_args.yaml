@@ -41,6 +41,7 @@ cfb:
   cfb_rosters_crosswalk: {espn_team_id: 194, fox_team_id: 25, season: 2024}  # 119 rows x 12 cols
   cfb_schedule_crosswalk: {season: 2024, week: 5}  # 109 rows x 11 cols
   cfb_ratings: {seasons: 2026}  # 138 rows x 18 cols
+  cfb_special_teams_phase: {plays: {$call: cfb.load_cfb_pbp, args: {seasons: 2025}}}  # hand_authored
   add_play_type_canonical: {df: {$call: cfb.load_cfb_pbp, args: {seasons: 2026}}}  # 67447 rows x 507 cols
   add_era_columns: {df: {$call: cfb.load_cfb_pbp, args: {seasons: 2026}}, model: xpass_model}  # 67447 rows x 505 cols
   normalize_pbp_columns: {df: {$call: cfb.load_cfb_pbp, args: {seasons: 2026}}, model: xpass_model}  # 67447 rows x 507 cols

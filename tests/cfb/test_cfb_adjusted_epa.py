@@ -437,7 +437,11 @@ def test_ledger_rows_match_the_season_fit_game_by_game(ledger_2026) -> None:
     assert (games["w"] - 1.0).abs().max() < 1e-12
     assert set(ledger_2026["site"].unique()) == {"home", "away", "neutral"}
     assert ledger_2026["season_type"].unique().to_list() == [2]
-    assert (ledger_2026["off_plays"] > 0).all()
+    # One team-game has fit plays on defense only: the fixture's 401856699 holds 8 Florida plays and
+    # none of Ole Miss's, and Ole Miss's defensive game still counts.
+    no_off = ledger_2026.filter(pl.col("off_plays") == 0)
+    assert no_off.select("game_id", "team_id", "def_plays").rows() == [("401856699", "145", 8)]
+    assert (ledger_2026["off_plays"] + ledger_2026["def_plays"] > 0).all()
 
 
 @pytest.mark.parametrize("n_games", [3, 4])
@@ -512,3 +516,92 @@ def test_ledger_influence_is_null_for_a_team_with_an_unidentified_opponent() -> 
     season = cfb_adjusted_epa(plays).select("team_id", "net_adj_epa")
     sums = ledger.group_by("team_id").agg(total=pl.col("contribution").sum()).join(season, on="team_id")
     assert (sums["total"] - sums["net_adj_epa"]).abs().max() < 1e-12
+
+
+# --- A team-game with defensive plays but no offensive play (real 2017 Army fixture; see the fixture README) ---
+
+_ARMY_2017 = _FIXTURE_DIR / "army_2017_plays.parquet"
+_ARMY, _ARMY_AT_AIR_FORCE = "349", "400934569"  # 2017 week 10: Army ran 58 plays, none of them a pass
+
+
+@pytest.fixture(scope="module")
+def army_pass_plays() -> pl.DataFrame:
+    return pl.read_parquet(_ARMY_2017).filter(pl.col("pass") == 1)
+
+
+def test_by_game_keeps_a_defensive_game_with_no_offensive_play(army_pass_plays) -> None:
+    # Before the fix the per-game rows were keyed on the team's own offense, so Army's defense
+    # against Air Force's 15 passes had no row at all.
+    from sportsdataverse.cfb.cfb_adjusted_epa import _ADJ_REQUIRED, _prepare
+
+    kept = _prepare(army_pass_plays, _ADJ_REQUIRED, None)[1]
+    faced = kept.filter((pl.col("game_id") == _ARMY_AT_AIR_FORCE) & (pl.col("def_pos_team_id") == _ARMY))
+    assert faced.height == 15
+    assert kept.filter((pl.col("game_id") == _ARMY_AT_AIR_FORCE) & (pl.col("pos_team_id") == _ARMY)).height == 0
+    tg = cfb_adjusted_epa_by_game(army_pass_plays)
+    row = tg.filter((pl.col("game_id") == _ARMY_AT_AIR_FORCE) & (pl.col("team_id") == _ARMY))
+    assert row.height == 1
+    r = row.row(0, named=True)
+    assert r["opponent_id"] == "2005" and r["pos_team"] == "Army" and r["week"] == 10
+    assert r["raw_off_epa"] is None and r["adj_off_epa"] is None and r["def_strength_faced"] is None
+    assert r["raw_def_epa"] == pytest.approx(faced["EPA"].mean(), abs=1e-12)
+    assert r["adj_def_epa"] == pytest.approx(r["raw_def_epa"] - r["off_strength_faced"], abs=1e-12)
+    # every team-game with a kept play on either side has exactly one row
+    sides = pl.concat(
+        [kept.select("game_id", team_id="pos_team_id"), kept.select("game_id", team_id="def_pos_team_id")]
+    ).unique()
+    assert tg.select("game_id", "team_id").sort(pl.all()).equals(sides.sort(pl.all()))
+
+
+def test_season_and_ledger_count_a_defensive_game_with_no_offensive_play(army_pass_plays) -> None:
+    from sportsdataverse.cfb.cfb_adjusted_breakdowns import _kept_plays, _slice_values
+
+    season = cfb_adjusted_epa(army_pass_plays).filter(pl.col("team_id") == _ARMY).row(0, named=True)
+    ledger = cfb_adjusted_epa_ledger(army_pass_plays).filter(pl.col("team_id") == _ARMY)
+    game = ledger.filter(pl.col("game_id") == _ARMY_AT_AIR_FORCE).row(0, named=True)
+    assert (game["off_plays"], game["def_plays"], game["site"]) == (0, 15, "away")
+    assert game["off_weight"] is None and game["def_weight"] is not None
+    assert ledger["adj_def_epa"].mean() == pytest.approx(season["adj_def_epa"], abs=1e-12)
+    assert ledger["contribution"].sum() == pytest.approx(season["net_adj_epa"], abs=1e-12)
+    # Independent check: the breakdowns read the defense side from offense rows with the sides swapped,
+    # so they never needed a defensive row; the season defense must now agree with them.
+    bd = _slice_values(_kept_plays(pl.read_parquet(_ARMY_2017)), "epa_pass")
+    bd_def = bd.filter((pl.col("side") == "def") & (pl.col("team_id") == _ARMY)).row(0, named=True)
+    assert bd_def["adj"] - bd_def["m"] == pytest.approx(season["adj_def_epa"], abs=1e-12)
+
+
+def test_defensive_game_with_no_offense_uses_only_prior_week_strengths(army_pass_plays) -> None:
+    # Week 10's row nets Air Force's passes against Air Force's offense as fit on weeks 1-9 only. The
+    # fixture holds Army's games, so Air Force has no earlier play and gets the league baseline (the intercept).
+    from sportsdataverse.cfb.cfb_adjusted_epa import _ADJ_EPA_LAMBDA, _ADJ_REQUIRED, _fit_team_strengths, _prepare
+
+    kept = _prepare(army_pass_plays, _ADJ_REQUIRED, None)[1]
+    prior = kept.filter((pl.col("week") < 10) & (pl.col("seasonType") != 3))
+    assert "2005" not in set(prior["pos_team_id"].to_list())
+    _, _, intercept = _fit_team_strengths(prior, _ADJ_EPA_LAMBDA)
+    row = cfb_adjusted_epa_by_game(army_pass_plays).filter(
+        (pl.col("game_id") == _ARMY_AT_AIR_FORCE) & (pl.col("team_id") == _ARMY)
+    )
+    assert row["off_strength_faced"].item() == pytest.approx(intercept, abs=1e-12)
+
+
+def test_ledger_influence_of_a_defense_only_game_equals_refitting_without_it(army_pass_plays) -> None:
+    ledger = cfb_adjusted_epa_ledger(army_pass_plays).filter(pl.col("team_id") == _ARMY)
+    other = ledger.filter(pl.col("game_id") != _ARMY_AT_AIR_FORCE)["game_id"][0]
+    for gid in (_ARMY_AT_AIR_FORCE, other):
+        refit = cfb_adjusted_epa(army_pass_plays.filter(pl.col("game_id") != gid))
+        expected = refit.filter(pl.col("team_id") == _ARMY)["net_adj_epa"].item()
+        got = ledger.filter(pl.col("game_id") == gid)["loo_net_adj_epa"].item()
+        assert got == pytest.approx(expected, abs=1e-12)
+
+
+def test_pre598_still_drops_a_defense_only_game(army_pass_plays) -> None:
+    # pre598 reproduces the pre-#598 code, which keyed team-games on the offense (wp_before is not in the
+    # fixture, so every play is put inside the band).
+    plays = army_pass_plays.with_columns(wp_before=pl.lit(0.5))
+    tg = cfb_adjusted_epa_by_game(plays, method="pre598")
+    assert tg.filter((pl.col("game_id") == _ARMY_AT_AIR_FORCE) & (pl.col("team_id") == _ARMY)).height == 0
+    assert tg.filter(pl.col("game_id") == _ARMY_AT_AIR_FORCE).height == 1
+    current = cfb_adjusted_epa(army_pass_plays).filter(pl.col("team_id") == _ARMY)
+    old = cfb_adjusted_epa(plays, method="pre598").filter(pl.col("team_id") == _ARMY)
+    assert old["valid_games"].item() == current["valid_games"].item()

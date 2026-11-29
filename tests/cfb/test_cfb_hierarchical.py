@@ -58,19 +58,26 @@ def test_missing_chain_start_refuses():
         cfb_hierarchical_ratings(SCHED.filter(pl.col("season") == 2024), 2024, 10, first_season=2023)
 
 
-def _games_and_ratings(hier: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
-    slate = SCHED.filter(
-        (pl.col("season") == 2024)
-        & (pl.col("week") == 10)
-        & (pl.col("season_type") == "regular")
+def _slate(season: int, week: int, season_type: str = "regular") -> pl.DataFrame:
+    """The fixture's FBS games of one slot, as cfb_predict_games takes them (with the schedule's slot columns)."""
+    return SCHED.filter(
+        (pl.col("season") == season)
+        & (pl.col("week") == week)
+        & (pl.col("season_type") == season_type)
         & (pl.col("fbs_participant") == True)  # noqa: E712
-    )
-    games = slate.select(
+    ).select(
         pl.col("game_id").cast(pl.Int64),
         pl.col("home_id").cast(pl.Int64).cast(pl.Utf8).alias("home_team_id"),
         pl.col("away_id").cast(pl.Int64).cast(pl.Utf8).alias("away_team_id"),
         pl.col("neutral_site").cast(pl.Boolean),
+        "season",
+        "week",
+        "season_type",
     )
+
+
+def _games_and_ratings(hier: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
+    games = _slate(2024, 10)
     # a closed-form ratings frame covering every team, on the fitted adj_net spread (0.2259) so the
     # scale guard stays quiet; it feeds the default path and exp_total
     ratings = hier.select(
@@ -136,3 +143,81 @@ def test_fixture_exercises_the_filters():
     assert SCHED.filter(pl.col("fbs_participant") != True).height > 0  # noqa: E712
     assert SCHED.filter(pl.col("home_points").is_null()).height > 0
     assert SCHED.filter(pl.col("home_conference").is_null() | pl.col("away_conference").is_null()).height > 0
+
+
+def test_predict_games_refuses_a_game_before_the_fit_slot():
+    """A game before the fit's (season, asof_t) may be one of the fit's own inputs: refuse it, never score it."""
+    hier = cfb_hierarchical_ratings(SCHED, 2024, 10, first_season=2023)
+    _, ratings = _games_and_ratings(hier)
+    teams = set(hier["team_id"].to_list())
+    known = pl.col("home_team_id").is_in(list(teams)) & pl.col("away_team_id").is_in(list(teams))
+    # the leak is real: week-9 results are in this fit, so it moves week-9 margins off the as-of-week-9 fit
+    week9 = _slate(2024, 9).filter(known)
+    asof9 = cfb_predict_games(
+        week9, ratings, model="hierarchical", hierarchical=cfb_hierarchical_ratings(SCHED, 2024, 9, first_season=2023)
+    )
+    assert asof9.height > 0
+    th = dict(zip(hier["team_id"].to_list(), hier["theta"].to_list()))
+    hfa = float(hier["hfa"][0])
+    leaky = [
+        th[h] - th[a] + (0.0 if n else hfa)
+        for h, a, n in week9.select("home_team_id", "away_team_id", "neutral_site").iter_rows()
+    ]
+    # observed on the fixture: 57 games, max 6.79 points, mean 2.45 (0.5 is a floor well under that)
+    assert np.abs(np.array(leaky) - asof9["exp_margin"].to_numpy()).max() > 0.5
+    for early in (week9, _slate(2023, 12).filter(known)):
+        assert early.height > 0
+        with pytest.raises(ValueError, match="before the hierarchical fit's slot"):
+            cfb_predict_games(early, ratings, model="hierarchical", hierarchical=hier)
+    # the fit's own slot and any later one are forecasts
+    for later in (_slate(2024, 10), _slate(2024, 11).filter(known), _slate(2024, 1, "postseason").filter(known)):
+        assert later.height > 0
+        assert (
+            cfb_predict_games(later, ratings, model="hierarchical", hierarchical=hier)["exp_margin"].is_finite().all()
+        )
+    # one early game in an otherwise valid slate is enough to refuse the call
+    mixed = pl.concat([_slate(2024, 10), week9.head(1)])
+    with pytest.raises(ValueError, match=f"first game_id {week9['game_id'][0]}"):
+        cfb_predict_games(mixed, ratings, model="hierarchical", hierarchical=hier)
+
+
+def test_postseason_fit_refuses_regular_season_games():
+    """Bowls are slot 101: a regular-season game of the same season is before it."""
+    hier = cfb_hierarchical_ratings(SCHED, 2024, 101, first_season=2023)
+    _, ratings = _games_and_ratings(hier)
+    with pytest.raises(ValueError, match="before the hierarchical fit's slot"):
+        cfb_predict_games(_slate(2024, 14), ratings, model="hierarchical", hierarchical=hier)
+    # postseason week 1 IS slot 101, the fit's own slot: a forecast
+    teams = set(hier["team_id"].to_list())
+    bowls = _slate(2024, 1, "postseason").filter(
+        pl.col("home_team_id").is_in(list(teams)) & pl.col("away_team_id").is_in(list(teams))
+    )
+    assert bowls.height > 0
+    assert cfb_predict_games(bowls, ratings, model="hierarchical", hierarchical=hier)["exp_margin"].is_finite().all()
+
+
+def test_a_frame_mixing_seasons_is_refused():
+    """One hfa and one asof_t but two seasons is still not one fit."""
+    hier = cfb_hierarchical_ratings(SCHED, 2024, 10, first_season=2023)
+    games, ratings = _games_and_ratings(hier)
+    mixed = hier.with_columns(season=pl.when(pl.int_range(pl.len()) == 0).then(2023).otherwise(pl.col("season")))
+    with pytest.raises(ValueError, match="ONE as-of fit"):
+        cfb_predict_games(games, ratings, model="hierarchical", hierarchical=mixed)
+
+
+def test_a_game_with_no_slot_is_refused_and_no_slot_columns_warns():
+    hier = cfb_hierarchical_ratings(SCHED, 2024, 10, first_season=2023)
+    games, ratings = _games_and_ratings(hier)
+    with pytest.raises(ValueError, match="or have no slot"):
+        cfb_predict_games(
+            games.with_columns(week=pl.when(pl.int_range(pl.len()) == 0).then(None).otherwise(pl.col("week"))),
+            ratings,
+            model="hierarchical",
+            hierarchical=hier,
+        )
+    checked = cfb_predict_games(games, ratings, model="hierarchical", hierarchical=hier)
+    with pytest.warns(UserWarning, match="cannot check that every game is at or after the fit's slot"):
+        unchecked = cfb_predict_games(
+            games.drop("season", "week", "season_type"), ratings, model="hierarchical", hierarchical=hier
+        )
+    assert unchecked.equals(checked)

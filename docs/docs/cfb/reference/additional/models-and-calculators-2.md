@@ -259,7 +259,7 @@ average team), and teams seen on few plays are shrunk most of the way there.
 
 **Returns**
 
-One row per (game, team), sorted by `week` then `team_id`: `game_id`, `week`, `team_id`, `opponent_id`, `pos_team`, `raw_off_epa`, `adj_off_epa`, `raw_def_epa`, `adj_def_epa`, `off_strength_faced` (opponent offense), `def_strength_faced` (opponent defense), `net_adj_epa`. The `adj_*` / `net` columns are null for week 1 (and any week with no prior fit).
+One row per (game, team), sorted by `week` then `team_id`: `game_id`, `week`, `team_id`, `opponent_id`, `pos_team`, `raw_off_epa`, `adj_off_epa`, `raw_def_epa`, `adj_def_epa`, `off_strength_faced` (opponent offense), `def_strength_faced` (opponent defense), `net_adj_epa`. The `adj_*` / `net` columns are null for week 1 (and any week with no prior fit). A team-game with plays on one side only (a pass-only frame and a team that threw no pass) keeps its row, with the other side's columns null; `method="pre598"` keeps its old rows, which drop a game the team defended but ran no play in.
 
 No returns table is published for this function: no capture: it needs play-by-play joined with schedule fields (home, neutral_site, pos_team_id) that neither load_cfb_pbp nor load_cfb_pbp_r carries; only cfb_ratings builds that join, internally.
 
@@ -603,7 +603,7 @@ league average is the mean `off_pace` of the passed ratings frame.
 | `ratings` | `DataFrame` |  | A `cfb_ratings.cfb_ratings`-style frame with `team_id`, `adj_net`, `adj_off_epa`, `adj_def_epa`, and `off_pace`. |
 | `era` | `str` | `'modern'` | Era key into `cfb_prediction_constants.CFB_CONSTANTS`. |
 | `model` | `Literal['closed_form', 'hierarchical']` | `'closed_form'` | `"closed_form"` (the default and the served path) or `"hierarchical"` (opt-in). With `"hierarchical"`, `exp_margin` is `theta_home - theta_away + hfa` off neutral sites from `hierarchical`, and `home_win_prob` is `Phi(exp_margin / HIER_MARGIN_SD)`. `exp_total` stays closed-form, since the hierarchical model has no totals. |
-| `hierarchical` | `DataFrame \| None` | `None` | The `~sportsdataverse.cfb.cfb_hierarchical.cfb_hierarchical_ratings` frame for the slot being predicted. Required when `model="hierarchical"`. |
+| `hierarchical` | `DataFrame \| None` | `None` | The `~sportsdataverse.cfb.cfb_hierarchical.cfb_hierarchical_ratings` frame for the slot being predicted. Required when `model="hierarchical"`. When `games` carries `season`, `week` and `season_type` (schedule names; a postseason game is slot `100 + week`), every game must be at or after the fit's `(season, asof_t)`: the fit read every completed game before that slot. Without those columns the check cannot run and a `UserWarning` says so. |
 | `return_as_pandas` | `bool` | `False` | If True, return a pandas DataFrame; otherwise polars. |
 
 **Returns**
@@ -625,7 +625,7 @@ One row per game with `game_id`, `home_team_id`, `away_team_id`, `neutral_site`,
 | Exception | Description |
 |---|---|
 | `AssertionError` | If either team-id join key's dtype disagrees with `ratings["team_id"]` (or `hierarchical["team_id"]`). |
-| `ValueError` | If `model` is unknown, `model="hierarchical"` has no `hierarchical` frame, or a team in `games` has no hierarchical strength. It never falls back to the closed form. |
+| `ValueError` | If `model` is unknown, `model="hierarchical"` has no `hierarchical` frame, a team in `games` has no hierarchical strength, or a game is before the fit's slot (or has a null slot). It never falls back to the closed form. |
 
 **Example**
 
