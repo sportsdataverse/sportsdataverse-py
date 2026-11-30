@@ -62,8 +62,9 @@ through a raw JSON store (`SDV_PY_NBA_RAW_JSON_DIR`, or `raw_store_dir=`). Read-
 mode (`SDV_PY_NBA_RAW_JSON_READONLY=1`, or `raw_store_readonly=True`) means offline:
 a capture in the store is served, and a miss raises `RawStoreMissError` naming the
 endpoint and game instead of quietly going to the network; with no store root set,
-every fetch raises the same way. An `http(s)://` store root never reaches the network
-either, but a miss there returns `{}` (the game is skipped) instead of raising. Only `1`, `true` or `yes` turn the flag on. Per-game compile loops
+every fetch raises the same way. An `http(s)://` store root is still read over HTTP
+(GitHub or a CDN, never stats.nba.com), and a miss there returns `{}` (the game is
+skipped) instead of raising. Only `1`, `true` or `yes` turn the flag on. Per-game compile loops
 catch it, log the game and move on.
 
 ```python
