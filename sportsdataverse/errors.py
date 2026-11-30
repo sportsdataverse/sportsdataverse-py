@@ -628,6 +628,9 @@ _BINARY_TYPES = (
     "font/",
 )
 
+# A body longer than this is never ESPN's 200-with-``code: 404`` envelope (see ``no_espn_data``).
+_ENVELOPE_PROBE_MAX = 4096
+
 
 def _may_be_json(response: Any) -> bool:
     """False only when the response's Content-Type names a binary body, which is never decoded."""
@@ -742,6 +745,11 @@ def no_espn_data(response: "requests.Response") -> "requests.Response":
     # ESPN envelope when the body is a dict; non-dict bodies pass
     # through unchanged. A binary body (a release asset) is never decoded.
     if not _may_be_json(response):
+        return response
+    # ponytail: ESPN's envelope is ~100 bytes; decoding a multi-MB body to look for it cost 141 ms
+    # (the 14 MB injuries fixture). A padded ``code: 404`` envelope over 4 KB would slip past.
+    content = getattr(response, "content", None)
+    if isinstance(content, (bytes, str)) and len(content) > _ENVELOPE_PROBE_MAX:
         return response
     try:
         body = response.json()

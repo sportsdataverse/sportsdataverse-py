@@ -605,6 +605,32 @@ def test_retry_after_is_honoured_on_429_and_503(site, monkeypatch, status):
     assert slept == [euro_hockey_runtime._MAX_RETRY_AFTER]
 
 
+def test_an_http_date_retry_after_is_honoured(site, monkeypatch):
+    # The date form of Retry-After fell back to the 2 s backoff.
+    from datetime import datetime, timedelta, timezone
+    from email.utils import format_datetime
+
+    slept: List[float] = []
+    monkeypatch.setattr(euro_hockey_runtime.time, "sleep", slept.append)
+    url = f"{HOST}/en/players/34418/"
+    busy = _Resp(429, "busy")
+    busy.headers["retry-after"] = format_datetime(datetime.now(timezone.utc) + timedelta(seconds=60), usegmt=True)
+    site.pages[url] = [busy, "player_34418.html"]
+    R._get(url, {})
+    assert len(slept) == 1 and 50 < slept[0] <= 60
+
+
+def test_a_dead_connection_error_is_redacted_before_chaining(monkeypatch):
+    monkeypatch.setattr(euro_hockey_runtime.time, "sleep", lambda s: None)
+
+    def dead():
+        raise OSError("Failed to connect via http://user:pr0xy-pa55@proxy:8080")
+
+    with pytest.raises(AssetFetchError) as ei:
+        euro_hockey_runtime._send(f"{HOST}/x", dead)
+    assert "pr0xy-pa55" not in str(ei.value.__cause__)
+
+
 def test_bad_arguments_are_refused(site):
     with pytest.raises(TypeError, match="unsupported"):
         R._get(f"{HOST}/en/players/1/", {}, timeout=5)

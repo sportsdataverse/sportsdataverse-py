@@ -163,6 +163,8 @@ def hockeytech_api(
         payload, parsed = None, False
     if not parsed:
         raise AssetFetchError(f"{where}: empty or unparseable body {_redact(text[:80], key)!r}")
+    if not isinstance(payload, (dict, list)):  # a 2xx ``null`` / number is not a feed answer
+        raise AssetFetchError(f"{where}: answered a JSON {type(payload).__name__}, not an object or array")
     reason = _invalid_view_reason(payload)
     if reason:
         raise AssetFetchError(

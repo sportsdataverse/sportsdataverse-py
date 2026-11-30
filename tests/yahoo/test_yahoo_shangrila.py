@@ -125,6 +125,19 @@ def test_get_raises_on_404_and_non_json(rt, monkeypatch):
         rt._get("https://x/y")
 
 
+def test_get_raises_on_200_graphql_errors(rt, monkeypatch):
+    # A 200 ``{"errors": [...], "data": null}`` is a failed request; it parsed to zero rows.
+    from sportsdataverse.errors import AssetFetchError
+
+    monkeypatch.setattr(rt, "download", lambda **kw: _Resp({**GRAPHQL_ERROR, "data": None}))
+    with pytest.raises(AssetFetchError, match="coerced Null value"):
+        rt._get("https://x/y")
+    # A partial answer (data plus errors) is still data.
+    partial = {**GRAPHQL_ERROR, "data": {"leagues": [1]}}
+    monkeypatch.setattr(rt, "download", lambda **kw: _Resp(partial))
+    assert rt._get("https://x/y") == partial
+
+
 # ===========================================================================
 # shangrila envelope: {"data": {...}, "extensions": {...}}
 # ===========================================================================

@@ -168,6 +168,14 @@ def test_empty_or_unparseable_body_is_a_failed_fetch(monkeypatch, body):
         _call()
 
 
+@pytest.mark.parametrize("body", ["null", "(null)", "42", '"ok"'])
+def test_json_scalar_body_is_a_failed_fetch(monkeypatch, body):
+    # A 2xx ``null`` used to return None, which every parser read as zero rows.
+    _serve(monkeypatch, 200, body)
+    with pytest.raises(AssetFetchError, match="not an object or array"):
+        _call()
+
+
 @pytest.mark.parametrize("status", [403, 429, 500, 503])
 def test_failed_status_is_a_failed_fetch_not_none(monkeypatch, status):
     calls = _serve(monkeypatch, status, "Service Unavailable")

@@ -204,6 +204,36 @@ def test_connection_failure_after_retries_is_a_failed_fetch(monkeypatch):
     assert FOX_KEY not in str(ei.value) and FOX_KEY not in str(ei.value.__cause__)
 
 
+def test_transport_errors_redacts_a_curl_cffi_style_error_before_chaining():
+    # A curl_cffi transport raises past download(), so nothing had redacted the chained cause.
+    from sportsdataverse._codegen_runtime import _transport_errors
+
+    secret = "pr0xy-pa55word"
+    with pytest.raises(AssetFetchError) as ei:
+        with _transport_errors("https://example.test/x"):
+            raise OSError(f"Failed to perform via http://user:{secret}@proxy:8080 for /x?apikey={FOX_KEY}")
+    cause = str(ei.value.__cause__)
+    assert isinstance(ei.value.__cause__, OSError)
+    assert secret not in cause and FOX_KEY not in cause
+
+
+def test_espn_404_probe_skips_a_large_body():
+    # ESPN's 200-with-code:404 envelope is tiny; a multi-MB body was decoded just to look for it.
+    from sportsdataverse.errors import no_espn_data
+
+    class _Big:
+        status_code = 200
+        url = "https://site.api.espn.com/x"
+        headers = {"Content-Type": "application/json"}
+        content = b'{"code": 404, "pad": "' + b"x" * 5000 + b'"}'
+
+        def json(self):
+            raise AssertionError("a large body must not be decoded")
+
+    resp = _Big()
+    assert no_espn_data(resp) is resp
+
+
 def test_non_json_2xx_is_a_failed_fetch_without_the_decode_error(monkeypatch):
     _serve(monkeypatch, 200, "<html>Service Unavailable</html>", "text/html")
     with pytest.raises(AssetFetchError, match="example.test/x answered HTTP 200 with a non-JSON body") as ei:

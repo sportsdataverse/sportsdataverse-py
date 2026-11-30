@@ -60,7 +60,8 @@ def _get(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> Di
         ValueError: Yahoo answered 400 / 422 -- e.g. the HTTP 400
             ``{"errors": [...]}`` a bad persisted query gets. An error body is not data.
         AssetFetchError: any other non-2xx or a connection failure after retries, or
-            a 2xx whose body is empty (not 204/205), not JSON, or not a JSON object.
+            a 2xx whose body is empty (not 204/205), not JSON, not a JSON object, or a GraphQL
+            ``{"errors": [...]}`` envelope with no ``data``.
 
     Example:
         Quick start::
@@ -74,4 +75,9 @@ def _get(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> Di
     body = _download_json(download, url, params=query, headers=headers, **kwargs)
     if not isinstance(body, dict):  # every Shangrila route answers {"data": ...}
         raise AssetFetchError(f"{_where(url)} answered a JSON array where an object was expected")
+    errors = body.get("errors")
+    if errors and not body.get("data"):  # a 200 GraphQL error envelope is a failed request, not "no rows"
+        first = errors[0] if isinstance(errors, list) else errors
+        message = first.get("message", first) if isinstance(first, dict) else first
+        raise AssetFetchError(f"{_where(url)} answered HTTP 200 with GraphQL errors: {message}")
     return body
