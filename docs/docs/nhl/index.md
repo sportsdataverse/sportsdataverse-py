@@ -349,7 +349,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`fa
 | [`nhl_edge_team_skating_speed_top_10`](reference/nhl_edge/team#nhl_edge_team_skating_speed_top_10) | [`nhl_edge_team_skating_speed_top_10`](https://fastRhockey.sportsdataverse.org/reference/nhl_edge_team_skating_speed_top_10.html) |
 | [`nhl_edge_team_zone_time_details`](reference/nhl_edge/team#nhl_edge_team_zone_time_details) | [`nhl_edge_team_zone_time_details`](https://fastRhockey.sportsdataverse.org/reference/nhl_edge_team_zone_time_details.html) |
 | [`nhl_edge_team_zone_time_top_10`](reference/nhl_edge/team#nhl_edge_team_zone_time_top_10) | [`nhl_edge_team_zone_time_top_10`](https://fastRhockey.sportsdataverse.org/reference/nhl_edge_team_zone_time_top_10.html) |
-| [`nhl_game_story`](reference/additional/analytics#nhl_game_story) | [`nhl_game_story`](https://fastRhockey.sportsdataverse.org/reference/nhl_game_story.html) |
+| [`nhl_game_story`](reference/additional/analytics#nhl_game_story) | [`nhl_pbp_game_story`](https://fastRhockey.sportsdataverse.org/reference/nhl_pbp_game_story.html) |
 | [`nhl_goalie_leaders`](reference/nhl_api_web/other#nhl_goalie_leaders) | [`nhl_goalie_stats_leaders`](https://fastRhockey.sportsdataverse.org/reference/nhl_goalie_stats_leaders.html) |
 | [`nhl_landing`](reference/nhl_api_web/other#nhl_landing) | [`nhl_gamecenter_landing`](https://fastRhockey.sportsdataverse.org/reference/nhl_gamecenter_landing.html) |
 | [`nhl_player_game_log`](reference/nhl_api_web/player#nhl_player_game_log) | [`nhl_player_game_log`](https://fastRhockey.sportsdataverse.org/reference/nhl_player_game_log.html) |
