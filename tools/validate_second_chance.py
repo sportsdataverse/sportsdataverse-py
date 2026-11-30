@@ -22,6 +22,7 @@ import polars as pl
 from sportsdataverse.nba.nba_game_page import shot_coordinates
 from sportsdataverse.nba.nba_game_splits import team_game_splits
 from sportsdataverse.nba.nba_game_story import _games as _story_games
+from sportsdataverse.nba.nba_second_chance import _games as _sc_games
 from sportsdataverse.nba.nba_game_story import _second_chance as _story_second_chance
 from sportsdataverse.nba.nba_game_story import _team_rows as _story_team_rows
 from sportsdataverse.nba.nba_second_chance import (
@@ -140,16 +141,56 @@ def internal(lg: str, pbp: pl.DataFrame, tb: pl.DataFrame, pb: pl.DataFrame, run
     p_over = pjoin.filter(
         (pl.col("sc_fga") > pl.col("fga")) | (pl.col("sc_fgm") > pl.col("fgm")) | (pl.col("sc_ast") > pl.col("ast"))
     )
+    # the existing splits' whole-game player counts, by player_game_splits' rules (first athlete of a counted
+    # field goal; the passer of a made field goal whose text credits an assist)
+    tagged = _sc_games(pbp)
+    shot = (pl.col("_fga") == True) & (pl.col("_heave_miss") == False)
+    pkey = ["game_id", "team_id", "athlete_id"]
+    whole = (
+        tagged.filter(shot & pl.col("athlete_id_1").is_not_null())
+        .group_by(
+            pl.col("game_id").cast(pl.Int32),
+            pl.col("_team").alias("team_id"),
+            pl.col("athlete_id_1").cast(pl.Int32).alias("athlete_id"),
+        )
+        .agg(pl.len().alias("fga"), (pl.col("_made") == True).sum().alias("fgm"))
+        .join(
+            tagged.filter(
+                shot
+                & (pl.col("_made") == True)
+                & pl.col("text").fill_null("").str.contains("(?i)assist")
+                & pl.col("athlete_id_2").is_not_null()
+            )
+            .group_by(
+                pl.col("game_id").cast(pl.Int32),
+                pl.col("_team").alias("team_id"),
+                pl.col("athlete_id_2").cast(pl.Int32).alias("athlete_id"),
+            )
+            .agg(pl.len().alias("assists")),
+            on=pkey,
+            how="full",
+            coalesce=True,
+        )
+        .fill_null(0)
+    )
+    pw = players.join(whole, on=pkey, how="left").fill_null(0)
+    p_split_over = pw.filter(
+        (pl.col("sc_fga") > pl.col("fga")) | (pl.col("sc_fgm") > pl.col("fgm")) | (pl.col("sc_ast") > pl.col("assists"))
+    )
     out["I4"] = {
         # sc_ast <= sc_fgm is a team ordering: a player's assists are passes, not the player's own makes
         "team_order_violations": team.filter(order | (pl.col("sc_ast") > pl.col("sc_fgm"))).height,
         "player_order_violations": players.filter(order.fill_null(False)).height,
-        "team_over_box": over_box.height,
-        "team_over_box_listed": over_box.select("game_id", "team_id").rows()[:20],
-        "player_over_box": p_over.height,
-        "player_over_box_listed": p_over.select("game_id", "athlete_id").rows()[:20],
+        "player_over_splits": p_split_over.height,
+        "player_over_splits_listed": p_split_over.select("game_id", "athlete_id").rows()[:20],
     }
-    out["I4"]["pass"] = not any(v for kk, v in out["I4"].items() if kk.endswith(("violations", "box")))
+    # diagnostic, not gated: against ESPN's own box (a feed that logs a play twice exceeds it)
+    out["D_over_espn_box"] = {
+        "team": over_box.height,
+        "team_listed": over_box.select("game_id", "team_id").rows()[:20],
+        "player": p_over.height,
+        "player_listed": p_over.select("game_id", "athlete_id").rows()[:20],
+    }
     # I5: the opponent mirror
     mirror = team.join(team, left_on=["game_id", "opp_team_id"], right_on=["game_id", "team_id"], suffix="_o")
     mism = sum(int((mirror[f"opp_{c}"] != mirror[f"{c}_o"]).sum()) for c in ("sc_poss", *SC_COUNTS))
@@ -176,7 +217,17 @@ def internal(lg: str, pbp: pl.DataFrame, tb: pl.DataFrame, pb: pl.DataFrame, run
             one = shot_coordinates(one) if {"coordinate_x_raw", "coordinate_y_raw"} <= set(one.columns) else one
             s = team_game_splits(one, league=lg)
             s_rows.append(
-                s.select("game_id", "team_id", "second_chance_poss", "second_chance_pts", "sc_poss", "sc_pts")
+                s.select(
+                    "game_id",
+                    "team_id",
+                    "second_chance_poss",
+                    "second_chance_pts",
+                    "sc_poss",
+                    "sc_pts",
+                    "fga",
+                    "fgm",
+                    "assisted_fgm",
+                )
             )
         sp = pl.concat(s_rows)
         sj = team.join(sp, on=["game_id", "team_id"], how="inner", suffix="_s")
@@ -193,6 +244,16 @@ def internal(lg: str, pbp: pl.DataFrame, tb: pl.DataFrame, pb: pl.DataFrame, run
                 "sc_pts_over_unlisted": over_unlisted.height,
             }
         )
+        out["I6_over_unlisted_listed"] = over_unlisted.select(
+            "game_id", "team_id", "sc_pts", "second_chance_pts", "sc_pts_unattributed"
+        ).rows()
+        t_split_over = sj.filter(
+            (pl.col("sc_fga") > pl.col("fga"))
+            | (pl.col("sc_fgm") > pl.col("fgm"))
+            | (pl.col("sc_ast") > pl.col("assisted_fgm"))
+        )
+        out["I4"]["team_over_splits"] = t_split_over.height
+    out["I4"]["pass"] = not any(v for kk, v in out["I4"].items() if kk.endswith(("violations", "over_splits")))
     out["I6"]["pass"] = all(v == 0 for kk, v in out["I6"].items() if kk not in ("splits_compared",))
     # I7: season sums
     keys = tb.select(
