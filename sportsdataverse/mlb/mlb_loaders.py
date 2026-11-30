@@ -80,7 +80,7 @@ def load_mlb_re24_matrix(seasons, return_as_pandas: bool = False):
         |season     |Int64   |
 
     Note:
-        One row per base-out state with at least one plate appearance; every published season has all 24. A state with none would have no row, never a 0: joining plays onto it leaves re null, and sdv-py treats an unseen state as missing (run_value returns NaN).
+        One row per base-out state with at least one eligible plate appearance (the bottom of the 9th and later are excluded); every published season has all 24. A state with none would have no row, never a 0: joining plays onto it leaves re null, and sdv-py treats an unseen state as missing (run_value returns NaN).
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -193,7 +193,7 @@ def load_mlb_wpa(seasons, return_as_pandas: bool = False):
         |season       |Int64   |
 
     Note:
-        One row per plate appearance. Each value is the change in home win expectancy read from that season's own load_mlb_we_table, which covers every bucket the season's plays reach, so no row falls back to the prior or is null.
+        One row per plate appearance plus one terminal row per game. Each value is the change in home win expectancy read from that season's own load_mlb_we_table; the producer takes each game's result from its own play-by-play, so every play's bucket is in that table and no value falls back to the prior (the published files have no nulls).
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.

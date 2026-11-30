@@ -880,7 +880,7 @@ artifact**.
 
 **Returns**
 
-up to 24 rows (base_state x outs), one per state with at least one plate appearance. A state with none gets no row, never a 0 `re`: treat it as missing (`run_value` returns NaN for it). | Column | Type | Description | |---|---|---| | base_state | Utf8 | 3-char base occupancy (e.g. `"1_3"`) | | outs | Int64 | Outs at the start of the state (0-2) | | re | Float64 | Mean runs scored through the end of the half-inning | | n | Int64 | Number of plate appearances observed in this state |
+up to 24 rows (base_state x outs), one per state with at least one eligible plate appearance (the bottom of the 9th and later are excluded). A state with none gets no row, never a 0 `re`: treat it as missing (`run_value` returns NaN for it). | Column | Type | Description | |---|---|---| | base_state | Utf8 | 3-char base occupancy (e.g. `"1_3"`) | | outs | Int64 | Outs at the start of the state (0-2) | | re | Float64 | Mean runs scored through the end of the half-inning | | n | Int64 | Number of plate appearances observed in this state |
 
 | col_name | type | description |
 |---|---|---|
@@ -1096,7 +1096,7 @@ Per-play home win expectancy from the empirical state table.
 
 **Returns**
 
-one row per plate appearance, **plus one terminal "game over" row per game** (`at_bat_index` = last real PA's index + 1, `home_win_exp` pinned to the actual final outcome: 1.0 if home won, 0.0 otherwise). Without this anchor, the last real play's own WPA swing (e.g. a walk-off) would never be captured by `mlb_win_probability_added`'s per-game diff, and the game-level WPA sum would not telescope to the exact +-0.5 identity. The table is built from the same plays it scores, so every play's bucket is in it and `home_win_exp` is never null. | Column | Type | Description | |---|---|---| | game_id | Utf8 | Game identifier | | at_bat_index | Int64 | Game-global sequential PA index (last row is a synthetic terminal marker) | | half | Utf8 | `"top"` or `"bottom"` (offense side); the terminal row repeats the last real half | | home_win_exp | Float64 | P(home team wins \| state before the play); 1.0/0.0 on the terminal row |
+one row per plate appearance, **plus one terminal "game over" row per game** (`at_bat_index` = last real PA's index + 1, `home_win_exp` pinned to the actual final outcome: 1.0 if home won, 0.0 otherwise). Without this anchor, the last real play's own WPA swing (e.g. a walk-off) would never be captured by `mlb_win_probability_added`'s per-game diff, and the game-level WPA sum would not telescope to the exact +-0.5 identity. The table is built from the plays it scores, but only from games with a `results` row: a play of a game missing from `results` (or with a null score) is scored with the prior, and that game gets no terminal row. | Column | Type | Description | |---|---|---| | game_id | Utf8 | Game identifier | | at_bat_index | Int64 | Game-global sequential PA index (last row is a synthetic terminal marker) | | half | Utf8 | `"top"` or `"bottom"` (offense side); the terminal row repeats the last real half | | home_win_exp | Float64 | P(home team wins \| state before the play); 1.0/0.0 on the terminal row |
 
 | col_name | type | description |
 |---|---|---|
@@ -1130,8 +1130,8 @@ Per-play win-probability-added from a `mlb_win_expectancy` frame.
 
 `wpa_i = home_win_exp_i - home_win_exp_{i-1}` within each game (the
 first play of a game is measured against the neutral 0.5 baseline).
-`wpa` is null only where an input `home_win_exp` is null, which
-`mlb_win_expectancy` output never is.
+`wpa` is null where `home_win_exp` is null on that row or the one
+before it.
 
 **Parameters**
 

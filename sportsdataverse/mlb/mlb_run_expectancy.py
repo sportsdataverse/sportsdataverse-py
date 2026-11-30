@@ -281,7 +281,8 @@ def mlb_run_expectancy_matrix(
 
     Returns:
         pl.DataFrame: up to 24 rows (base_state x outs), one per state with at
-        least one plate appearance. A state with none gets no row, never a 0
+        least one eligible plate appearance (the bottom of the 9th and later
+        are excluded). A state with none gets no row, never a 0
         ``re``: treat it as missing (:func:`run_value` returns NaN for it).
 
         | Column | Type | Description |

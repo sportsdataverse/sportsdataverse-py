@@ -158,8 +158,9 @@ def mlb_win_expectancy(
         own WPA swing (e.g. a walk-off) would never be captured by
         :func:`mlb_win_probability_added`'s per-game diff, and the
         game-level WPA sum would not telescope to the exact +-0.5 identity.
-        The table is built from the same plays it scores, so every play's
-        bucket is in it and ``home_win_exp`` is never null.
+        The table is built from the plays it scores, but only from games with
+        a ``results`` row: a play of a game missing from ``results`` (or with a
+        null score) is scored with the prior, and that game gets no terminal row.
 
         | Column | Type | Description |
         |---|---|---|
@@ -216,8 +217,8 @@ def mlb_win_probability_added(
 
     ``wpa_i = home_win_exp_i - home_win_exp_{i-1}`` within each game (the
     first play of a game is measured against the neutral 0.5 baseline).
-    ``wpa`` is null only where an input ``home_win_exp`` is null, which
-    :func:`mlb_win_expectancy` output never is.
+    ``wpa`` is null where ``home_win_exp`` is null on that row or the one
+    before it.
 
     Args:
         we: Output of :func:`mlb_win_expectancy` (needs ``game_id``,
