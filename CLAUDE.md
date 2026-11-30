@@ -626,7 +626,7 @@ without re-hitting ESPN — the contract the `cfbfastR-cfb-raw` scraper's reproc
 pipeline relies on. Three additive pieces:
 
 - **Raw allowlist keeps `injuries` + `gameNotes`.** `espn_cfb_pbp(raw=True)` filters the
-  summary to an allowlist (`incoming_keys_expected` in `cfb_pbp.py`); `injuries` and
+  summary to an allowlist (`_SUMMARY_KEYS` in `cfb_pbp.py`); `injuries` and
   `gameNotes` are retained (default `[]` when absent). When adding a summary key the
   pipeline should preserve, add it to that list.
 - **`odds_source` provenance.** `__helper_cfb_pickcenter` tags `self.odds_source` as

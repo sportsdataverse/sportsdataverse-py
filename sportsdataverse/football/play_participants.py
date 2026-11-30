@@ -606,6 +606,28 @@ _ID_PAIRS = [
     ("pass_breakup_player_id", "pass_defender_player_id_part"),
 ]
 
+# The ids whose name is only refined, never filled, by a participant (``populate_if_null`` False): ESPN files one
+# returner per play, so its id goes to the return role the play text names, not to both.
+_ROLE_GATED_IDS = {name.replace("_name", "_id") for name, _, fill in _COALESCE_PAIRS if not fill}
+
+
+def _pin_part_dtypes(parts: pl.DataFrame, id_dtype: pl.DataType) -> pl.DataFrame:
+    """A caller-supplied row list infers an all-null column as Null / List(Null) and can carry ``play_id`` as
+    text; either drops the whole join (the string ops and the join key raise). Give it the frame's dtypes."""
+    return parts.with_columns(
+        pl.col(pl.Null).cast(pl.Utf8),
+        pl.col(pl.List(pl.Null)).cast(pl.List(pl.Utf8)),
+        pl.col("play_id").cast(id_dtype, strict=False),
+    )
+
+
+def _id_as_text(play_df: pl.DataFrame, id_col: str) -> pl.Expr:
+    """``id_col`` as text, a float id through Int64 first (``456.0`` would stringify as ``"456.0"``)."""
+    if id_col not in play_df.columns:
+        return pl.lit(None, dtype=pl.Utf8)
+    col = pl.col(id_col)
+    return (col.cast(pl.Int64, strict=False) if play_df.schema[id_col].is_float() else col).cast(pl.Utf8)
+
 
 def coalesce_participants(play_df: pl.DataFrame, parts: pl.DataFrame, *, prefer_ids: bool = False) -> pl.DataFrame:
     """Overwrite the regex-extracted player names with ESPN's participant names.
@@ -622,8 +644,10 @@ def coalesce_participants(play_df: pl.DataFrame, parts: pl.DataFrame, *, prefer_
     """
     if parts is None or parts.height == 0 or "id" not in play_df.columns:
         return play_df
+    parts = _pin_part_dtypes(parts, play_df.schema["id"])
     available_part_cols = [c for c in _PARTICIPANT_NAME_COLS if c in parts.columns]
-    id_part_cols = [c.replace("_name", "_id") for c in available_part_cols] if prefer_ids else []
+    # every id column the frame carries, whether or not its name column came too (CodeRabbit, #1398)
+    id_part_cols = [c.replace("_name", "_id") for c in _PARTICIPANT_NAME_COLS] if prefer_ids else []
     id_part_cols = [c for c in id_part_cols if c in parts.columns]
     take = ["play_id", *available_part_cols, *id_part_cols]
     parts_slim = parts.select(take).rename({c: f"{c}_part" for c in available_part_cols + id_part_cols})
@@ -666,7 +690,13 @@ def coalesce_participants(play_df: pl.DataFrame, parts: pl.DataFrame, *, prefer_
                 .otherwise(pl.coalesce(pl.col(pd_part).str.strip_chars(), pl.col("pass_breakup_player_name")))
                 .alias("pass_breakup_player_name"),
             )
-    if prefer_ids and "sacked_by_player_names" in parts.columns and "sack_player_name2" in play_df.columns:
+    if (
+        prefer_ids
+        and "sacked_by_player_names" in parts.columns
+        # a caller-supplied row list can carry the list family as text: no second sacker to read then
+        and isinstance(parts.schema["sacked_by_player_names"], pl.List)
+        and "sack_player_name2" in play_df.columns
+    ):
         # a split sack ships two ``sackedBy`` participants; the scalar column above
         # carries only the first, so the second name comes from the list family
         second = parts.select(
@@ -674,7 +704,7 @@ def coalesce_participants(play_df: pl.DataFrame, parts: pl.DataFrame, *, prefer_
             pl.col("sacked_by_player_names").list.get(1, null_on_oob=True).alias("_sack2_part"),
             (
                 pl.col("sacked_by_player_ids").list.get(1, null_on_oob=True).alias("_sack2_id_part")
-                if "sacked_by_player_ids" in parts.columns
+                if isinstance(parts.schema.get("sacked_by_player_ids"), pl.List)
                 else pl.lit(None, dtype=pl.Utf8).alias("_sack2_id_part")
             ),
         )
@@ -684,11 +714,7 @@ def coalesce_participants(play_df: pl.DataFrame, parts: pl.DataFrame, *, prefer_
                 "sack_player_name2"
             ),
         )
-        existing2 = (
-            pl.col("sack_player_id2").cast(pl.Utf8)
-            if "sack_player_id2" in play_df.columns
-            else pl.lit(None, dtype=pl.Utf8)
-        )
+        existing2 = _id_as_text(play_df, "sack_player_id2")
         coalesce_exprs.append(pl.coalesce(pl.col("_sack2_id_part").cast(pl.Utf8), existing2).alias("sack_player_id2"))
     if prefer_ids:
         is_int = (pl.col("int") == True) if "int" in play_df.columns else pl.lit(False)  # noqa: E712
@@ -700,7 +726,9 @@ def coalesce_participants(play_df: pl.DataFrame, parts: pl.DataFrame, *, prefer_
                 src = pl.when(is_int).then(src).otherwise(None)
             elif id_col == "pass_breakup_player_id":
                 src = pl.when(is_int).then(None).otherwise(src)
-            existing = pl.col(id_col).cast(pl.Utf8) if id_col in play_df.columns else pl.lit(None, dtype=pl.Utf8)
+            elif id_col in _ROLE_GATED_IDS:  # one returner id, two roles: only the role the play names gets it
+                src = pl.when(pl.col(id_col.replace("_id", "_name")).is_not_null()).then(src)
+            existing = _id_as_text(play_df, id_col)
             coalesce_exprs.append(pl.coalesce(src, existing).alias(id_col))
     if coalesce_exprs:
         play_df = play_df.with_columns(coalesce_exprs)

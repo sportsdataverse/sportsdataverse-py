@@ -532,6 +532,7 @@ from sportsdataverse._codegen_runtime import _download_json, _empty_from_schema,
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import DefaultOddsWarning as _DefaultOddsWarning  # private alias: cfb_pbp is star-imported
 from sportsdataverse.errors import PlayOrderWarning as _PlayOrderWarning  # private alias, as above
+from sportsdataverse.errors import NoDataError as _NoDataError  # private alias, as above
 
 ep_model_file = _cfb_resource_filename("sportsdataverse", "cfb/models/ep_model.ubj")
 wp_spread_file = _cfb_resource_filename("sportsdataverse", "cfb/models/wp_spread.ubj")
@@ -594,6 +595,73 @@ XPASS_FEATURES = _card_features("xpass_model")
 
 logger = logging.getLogger("sdv.cfb_pbp")
 logger.addHandler(logging.NullHandler())
+
+# The summary keys the pipeline reads (the raw allowlist): an absent one defaults to {} or [] so a summary saved
+# verbatim from ESPN, which omits empty sections such as `videos`, processes like a fetched one (audit #26).
+_SUMMARY_KEYS = (
+    "boxscore",
+    "format",
+    "gameInfo",
+    "drives",
+    "leaders",
+    "broadcasts",
+    "predictor",
+    "pickcenter",
+    "againstTheSpread",
+    "odds",
+    "winprobability",
+    "header",
+    "scoringPlays",
+    "videos",
+    "standings",
+    "injuries",
+    "gameNotes",
+)
+_SUMMARY_DICT_KEYS = frozenset({"boxscore", "format", "gameInfo", "drives", "predictor", "header", "standings"})
+
+
+def _summary_with_defaults(summary: dict) -> dict:
+    """``summary`` restricted to ``_SUMMARY_KEYS`` in that order, each absent key defaulted."""
+    return {k: summary[k] if k in summary else ({} if k in _SUMMARY_DICT_KEYS else []) for k in _SUMMARY_KEYS}
+
+
+def _pipeline_payload(game_id, pbp_txt: dict, plays: list, adv_box_score=None) -> dict:
+    """The game payload both pipelines return (``advBoxScore`` follows ``boxscore`` once the box is built)."""
+    header = pbp_txt["header"]
+    payload = {
+        "gameId": int(game_id),
+        "plays": plays,
+        "season": pbp_txt["season"],
+        "week": header["week"],
+        "gameInfo": pbp_txt["gameInfo"],
+        "teamInfo": header["competitions"][0],
+        "playByPlaySource": header.get("competitions")[0].get("playByPlaySource"),
+        "drives": pbp_txt["drives"],
+        "boxscore": pbp_txt["boxscore"],
+    }
+    if adv_box_score is not None:
+        payload["advBoxScore"] = adv_box_score
+    payload.update(
+        {
+            "header": header,
+            "standings": pbp_txt["standings"],
+            "leaders": np.array(pbp_txt["leaders"]).tolist(),
+            "timeouts": pbp_txt["timeouts"],
+            "homeTeamSpread": np.array(pbp_txt["homeTeamSpread"]).tolist(),
+            "gameSpread": pbp_txt["gameSpread"],
+            "homeFavorite": pbp_txt["homeFavorite"],
+            "gameSpreadAvailable": pbp_txt["gameSpreadAvailable"],
+            "overUnderAvailable": pbp_txt["overUnderAvailable"],
+            "overUnder": pbp_txt["overUnder"],
+            "odds_source": pbp_txt.get("odds_source"),
+            "pickcenter": np.array(pbp_txt["pickcenter"]).tolist(),
+            "scoringPlays": np.array(pbp_txt["scoringPlays"]).tolist(),
+            "winprobability": np.array(pbp_txt["winprobability"]).tolist(),
+            "broadcasts": np.array(pbp_txt["broadcasts"]).tolist(),
+            "videos": np.array(pbp_txt["videos"]).tolist(),
+        }
+    )
+    return payload
 
 
 def _warn_default_odds(game_id, odds_source, spread, total) -> None:
@@ -3179,73 +3247,12 @@ class CFBPlayProcess(object):
             # summary endpoint for pickcenter array
             summary_url = f"http://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event={self.gameId}&{cache_buster}"
             summary = _download_json(download, summary_url, **kwargs)
-        incoming_keys_expected = [
-            "boxscore",
-            "format",
-            "gameInfo",
-            "drives",
-            "leaders",
-            "broadcasts",
-            "predictor",
-            "pickcenter",
-            "againstTheSpread",
-            "odds",
-            "winprobability",
-            "header",
-            "scoringPlays",
-            "videos",
-            "standings",
-            "injuries",
-            "gameNotes",
-        ]
-        dict_keys_expected = ["boxscore", "format", "gameInfo", "drives", "predictor", "header", "standings"]
-        # array_keys_expected = [
-        #     "leaders",
-        #     "broadcasts",
-        #     "pickcenter",
-        #     "againstTheSpread",
-        #     "odds",
-        #     "winprobability",
-        #     "scoringPlays",
-        #     "videos",
-        # ]
         if self.raw == True:
             logger.debug(f"{self.gameId}: raw cfb_pbp data requested, returning keys: {summary.keys()}")
-            # reorder keys in raw format, appending empty keys which are defined later to the end
-            pbp_json = {}
-            for k in incoming_keys_expected:
-                if k in summary.keys():
-                    pbp_json[k] = summary[k]
-                else:
-                    pbp_json[k] = {} if k in dict_keys_expected else []
-            return pbp_json
+            return _summary_with_defaults(summary)
 
         logger.debug(f"{self.gameId}: full cfb_pbp data requested, returning keys: {summary.keys()}")
-        for k in incoming_keys_expected:
-            if k in summary.keys():
-                pbp_txt[k] = summary[k]
-            else:
-                pbp_txt[k] = {} if k in dict_keys_expected else []
-        for k in [
-            "scoringPlays",
-            "standings",
-            "videos",
-            "broadcasts",
-            "pickcenter",
-            "againstTheSpread",
-            "odds",
-            "predictor",
-            "winprobability",
-            "gameInfo",
-            "leaders",
-            "drives",
-        ]:
-            if k in summary.keys():
-                pbp_txt[k] = summary[k]
-            else:
-                pbp_txt[k] = {} if k in dict_keys_expected else []
-        for k in ["news", "shop"]:
-            pbp_txt.pop(f"{k}", None)
+        pbp_txt.update(_summary_with_defaults(summary))
         self.json = pbp_txt
 
         return self.json
@@ -3283,7 +3290,9 @@ class CFBPlayProcess(object):
         """
         with open(os.path.join(self.path_to_json, f"{self.gameId}.json"), encoding="utf-8") as json_file:
             pbp_txt = json.load(json_file)
-            self.json = pbp_txt
+        # every key the file has is kept; a verbatim ESPN summary's absent sections get the same defaults
+        # espn_cfb_pbp() gives them (audit #26)
+        self.json = {**_summary_with_defaults(pbp_txt), **pbp_txt}
         return self.json
 
     def cfb_pbp_json(self, **kwargs):
@@ -4750,7 +4759,7 @@ class CFBPlayProcess(object):
             odds = _download_json(download, odds_url)
         except Exception as e:
             logger.warning(
-                "%s: odds fetch failed (%r); falling back to defaults",
+                "%s: core odds fetch failed (%r); the summary's line or the defaults are used",
                 self.gameId,
                 e,
             )
@@ -4817,7 +4826,12 @@ class CFBPlayProcess(object):
         # odds source, so one provider is enough and an empty array means the
         # documented defaults, never a request
         pickcenter = None
-        if n_pick > 1 or (offline and n_pick >= 1):
+        core = None
+        if n_pick == 1 and not offline:
+            # one provider live: the core odds API is asked first (it carries more books), and that one
+            # provider's line beats the defaults when the request fails (audit #25)
+            core = self.__helper__espn_cfb_odds_information__()
+        if n_pick > 1 or (n_pick == 1 and (offline or not core[3])):
             pickcenter = pd.json_normalize(data=pbp_txt, record_path="pickcenter")
             pickcenter = pickcenter.sort_values(by=["provider.id"])
 
@@ -4859,7 +4873,11 @@ class CFBPlayProcess(object):
                 homeFavorite,
                 gameSpreadAvailable,
                 overUnderAvailable,
-            ) = (2.5, _DEFAULT_TOTAL, True, False, False) if offline else self.__helper__espn_cfb_odds_information__()
+            ) = (
+                (2.5, _DEFAULT_TOTAL, True, False, False)
+                if offline
+                else (core or self.__helper__espn_cfb_odds_information__())
+            )
             self.odds_source = "core_odds_api" if gameSpreadAvailable else "default"
             if not gameSpreadAvailable:
                 _warn_default_odds(self.gameId, self.odds_source, gameSpread, overUnder)
@@ -10988,7 +11006,7 @@ class CFBPlayProcess(object):
                 )
             )
         except Exception as exc:  # noqa: BLE001
-            logger.debug(f"{self.gameId}: usage box failed -- {exc}")
+            logger.warning(f"{self.gameId}: usage box failed, its sections are empty -- {exc}")
             box.update({k: [] for k in _USAGE_SECTIONS})
         return box
 
@@ -11096,6 +11114,7 @@ class CFBPlayProcess(object):
                         infer_schema_length=None,
                     )
                 )
+                self.participants = parts  # the usage box reads it from the instance, as a frame
             else:
                 from sportsdataverse.cfb.cfb_play_participants import espn_cfb_play_participants
 
@@ -11109,9 +11128,19 @@ class CFBPlayProcess(object):
                     f"parts={None if parts is None else parts.height} rows, id_in_df={'id' in play_df.columns}",
                 )
                 return play_df
-            return _coalesce_participants(play_df, parts)
+            # prefer_ids: ESPN's participant athlete ids win, so __attach_player_ids (null-fill only) needs a roster
+            # just for the names participants lack, and a roster 404 no longer nulls real ids (audit #27). The
+            # coalesce hands ids back as Utf8; the boundary dtype is Int64.
+            joined = _coalesce_participants(play_df, parts, prefer_ids=True)
+            return joined.with_columns(
+                pl.col(c).cast(pl.Int64, strict=False)
+                for c in joined.columns
+                if c.endswith(("_player_id", "_player_id2")) and joined.schema[c] == pl.Utf8
+            )
         except Exception as exc:
-            logger.debug(f"{self.gameId}: __join_participants fallback -- {exc}")
+            # none published (a 404) is the answer, as for the roster; only a failed fetch or join warns
+            log = logger.debug if isinstance(exc, _NoDataError) else logger.warning
+            log(f"{self.gameId}: participants unavailable, names fall back to the play text -- {exc}")
             return original_play_df
 
     #: (name_col, id_col, team_col) for every extractable player type. ``team_col``
@@ -11353,8 +11382,8 @@ class CFBPlayProcess(object):
                 # team-roster pages, not espn_cfb_game_rosters' one request per athlete (~230); kept
                 # for the usage box, which reads positions and tacklers' teams from it
                 roster = self.game_roster = _game_roster_entries(self.gameId)
-            except Exception as exc:  # pragma: no cover - network dependent
-                logger.debug(f"{self.gameId}: __attach_player_ids roster fetch failed -- {exc}")
+            except Exception as exc:  # pragma: no cover - network dependent; NoDataError = none published (pre-2014)
+                (logger.debug if isinstance(exc, _NoDataError) else logger.warning)(f"{self.gameId} no roster: {exc}")
                 roster = None
         # Roster first, box score second. Both feed the same set-valued lookups
         # below, so order only affects which source seeds a name -- and since the
@@ -11689,33 +11718,7 @@ class CFBPlayProcess(object):
             pbp_txt = self.__helper_cfb_pbp_drives(copy.deepcopy(self.json))
             self.plays_json = pbp_txt["plays"]
 
-            pbp_json = {
-                "gameId": int(self.gameId),
-                "plays": self.plays_json.to_dicts(),
-                "season": pbp_txt["season"],
-                "week": pbp_txt["header"]["week"],
-                "gameInfo": pbp_txt["gameInfo"],
-                "teamInfo": pbp_txt["header"]["competitions"][0],
-                "playByPlaySource": pbp_txt.get("header").get("competitions")[0].get("playByPlaySource"),
-                "drives": pbp_txt["drives"],
-                "boxscore": pbp_txt["boxscore"],
-                "header": pbp_txt["header"],
-                "standings": pbp_txt["standings"],
-                "leaders": np.array(pbp_txt["leaders"]).tolist(),
-                "timeouts": pbp_txt["timeouts"],
-                "homeTeamSpread": np.array(pbp_txt["homeTeamSpread"]).tolist(),
-                "gameSpread": pbp_txt["gameSpread"],
-                "homeFavorite": pbp_txt["homeFavorite"],
-                "gameSpreadAvailable": pbp_txt["gameSpreadAvailable"],
-                "overUnderAvailable": pbp_txt["overUnderAvailable"],
-                "overUnder": pbp_txt["overUnder"],
-                "odds_source": pbp_txt.get("odds_source"),
-                "pickcenter": np.array(pbp_txt["pickcenter"]).tolist(),
-                "scoringPlays": np.array(pbp_txt["scoringPlays"]).tolist(),
-                "winprobability": np.array(pbp_txt["winprobability"]).tolist(),
-                "broadcasts": np.array(pbp_txt["broadcasts"]).tolist(),
-                "videos": np.array(pbp_txt["videos"]).tolist(),
-            }
+            pbp_json = _pipeline_payload(self.gameId, pbp_txt, self.plays_json.to_dicts())
             self.json = pbp_json
             self.plays_json = pbp_txt["plays"]
 
@@ -11768,34 +11771,7 @@ class CFBPlayProcess(object):
                 # the frame and re-run create_box_score) read plays_frame.
                 self.plays_frame = self.plays_json
                 self.plays_json = self.plays_json.to_dicts()
-                pbp_json = {
-                    "gameId": int(self.gameId),
-                    "plays": self.plays_json,
-                    "season": pbp_txt["season"],
-                    "week": pbp_txt["header"]["week"],
-                    "gameInfo": pbp_txt["gameInfo"],
-                    "teamInfo": pbp_txt["header"]["competitions"][0],
-                    "playByPlaySource": pbp_txt["playByPlaySource"],
-                    "drives": pbp_txt["drives"],
-                    "boxscore": pbp_txt["boxscore"],
-                    "advBoxScore": advBoxScore,
-                    "header": pbp_txt["header"],
-                    "standings": pbp_txt["standings"],
-                    "leaders": np.array(pbp_txt["leaders"]).tolist(),
-                    "timeouts": pbp_txt["timeouts"],
-                    "homeTeamSpread": np.array(pbp_txt["homeTeamSpread"]).tolist(),
-                    "gameSpread": pbp_txt["gameSpread"],
-                    "homeFavorite": pbp_txt["homeFavorite"],
-                    "gameSpreadAvailable": pbp_txt["gameSpreadAvailable"],
-                    "overUnderAvailable": pbp_txt["overUnderAvailable"],
-                    "overUnder": pbp_txt["overUnder"],
-                    "odds_source": pbp_txt.get("odds_source"),
-                    "pickcenter": np.array(pbp_txt["pickcenter"]).tolist(),
-                    "scoringPlays": np.array(pbp_txt["scoringPlays"]).tolist(),
-                    "winprobability": np.array(pbp_txt["winprobability"]).tolist(),
-                    "broadcasts": np.array(pbp_txt["broadcasts"]).tolist(),
-                    "videos": np.array(pbp_txt["videos"]).tolist(),
-                }
+                pbp_json = _pipeline_payload(self.gameId, pbp_txt, self.plays_json, adv_box_score=advBoxScore)
                 self.json = pbp_json
             self.ran_pipeline = True
         if validate:
@@ -11975,33 +11951,7 @@ class CFBPlayProcess(object):
             pbp_txt = self.__helper_cfb_pbp_drives(copy.deepcopy(self.json))
             self.plays_json = pbp_txt["plays"]
 
-            pbp_json = {
-                "gameId": int(self.gameId),
-                "plays": self.plays_json.to_dicts(),
-                "season": pbp_txt["season"],
-                "week": pbp_txt["header"]["week"],
-                "gameInfo": pbp_txt["gameInfo"],
-                "teamInfo": pbp_txt["header"]["competitions"][0],
-                "playByPlaySource": pbp_txt.get("header").get("competitions")[0].get("playByPlaySource"),
-                "drives": pbp_txt["drives"],
-                "boxscore": pbp_txt["boxscore"],
-                "header": pbp_txt["header"],
-                "standings": pbp_txt["standings"],
-                "leaders": np.array(pbp_txt["leaders"]).tolist(),
-                "timeouts": pbp_txt["timeouts"],
-                "homeTeamSpread": np.array(pbp_txt["homeTeamSpread"]).tolist(),
-                "gameSpread": pbp_txt["gameSpread"],
-                "homeFavorite": pbp_txt["homeFavorite"],
-                "gameSpreadAvailable": pbp_txt["gameSpreadAvailable"],
-                "overUnderAvailable": pbp_txt["overUnderAvailable"],
-                "overUnder": pbp_txt["overUnder"],
-                "odds_source": pbp_txt.get("odds_source"),
-                "pickcenter": np.array(pbp_txt["pickcenter"]).tolist(),
-                "scoringPlays": np.array(pbp_txt["scoringPlays"]).tolist(),
-                "winprobability": np.array(pbp_txt["winprobability"]).tolist(),
-                "broadcasts": np.array(pbp_txt["broadcasts"]).tolist(),
-                "videos": np.array(pbp_txt["videos"]).tolist(),
-            }
+            pbp_json = _pipeline_payload(self.gameId, pbp_txt, self.plays_json.to_dicts())
             self.json = pbp_json
             self.plays_json = pbp_txt["plays"]
 
@@ -12032,33 +11982,7 @@ class CFBPlayProcess(object):
                     .pipe(self.__add_spread_time)
                 )
                 self.plays_json = self.plays_json.to_dicts()
-                pbp_json = {
-                    "gameId": int(self.gameId),
-                    "plays": self.plays_json,
-                    "season": pbp_txt["season"],
-                    "week": pbp_txt["header"]["week"],
-                    "gameInfo": pbp_txt["gameInfo"],
-                    "teamInfo": pbp_txt["header"]["competitions"][0],
-                    "playByPlaySource": pbp_txt["playByPlaySource"],
-                    "drives": pbp_txt["drives"],
-                    "boxscore": pbp_txt["boxscore"],
-                    "header": pbp_txt["header"],
-                    "standings": pbp_txt["standings"],
-                    "leaders": np.array(pbp_txt["leaders"]).tolist(),
-                    "timeouts": pbp_txt["timeouts"],
-                    "homeTeamSpread": np.array(pbp_txt["homeTeamSpread"]).tolist(),
-                    "gameSpread": pbp_txt["gameSpread"],
-                    "homeFavorite": pbp_txt["homeFavorite"],
-                    "gameSpreadAvailable": pbp_txt["gameSpreadAvailable"],
-                    "overUnderAvailable": pbp_txt["overUnderAvailable"],
-                    "overUnder": pbp_txt["overUnder"],
-                    "odds_source": pbp_txt.get("odds_source"),
-                    "pickcenter": np.array(pbp_txt["pickcenter"]).tolist(),
-                    "scoringPlays": np.array(pbp_txt["scoringPlays"]).tolist(),
-                    "winprobability": np.array(pbp_txt["winprobability"]).tolist(),
-                    "broadcasts": np.array(pbp_txt["broadcasts"]).tolist(),
-                    "videos": np.array(pbp_txt["videos"]).tolist(),
-                }
+                pbp_json = _pipeline_payload(self.gameId, pbp_txt, self.plays_json)
                 self.json = pbp_json
             self.ran_cleaning_pipeline = True
         return self.json

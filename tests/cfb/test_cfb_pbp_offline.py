@@ -60,6 +60,24 @@ def test_odds_source_tag_summary_path():
     assert proc.gameSpreadAvailable is True
 
 
+def test_one_provider_line_is_used_when_the_core_odds_request_fails(monkeypatch):
+    """Audit #25: 401858224's summary has ONE provider (spread 2.5, total 51.5, AWAY favored). Live, the
+    core odds endpoint is asked first; when it fails, that line must win over the defaults (home favored, 55.5)."""
+
+    def _down(*a, **k):
+        raise OSError("odds endpoint down")
+
+    monkeypatch.setattr("sportsdataverse.cfb.cfb_pbp._download_json", _down)
+    summary = json.loads((FIX / "summary_401858224.json").read_text(encoding="utf-8"))
+    assert len(summary["pickcenter"]) == 1
+    proc = CFBPlayProcess(gameId=401858224)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DefaultOddsWarning)
+        odds = proc._CFBPlayProcess__helper_cfb_pickcenter(summary)
+    assert proc.odds_source == "summary_pickcenter"
+    assert odds["homeFavorite"] is False and odds["overUnder"] == 51.5 and odds["gameSpreadAvailable"] is True
+
+
 _DEFAULT_ODDS_WARNING = (
     r"CFB game 401628455: no pregame spread is available \(odds_source='{}', gameSpreadAvailable=False\)"
 )
