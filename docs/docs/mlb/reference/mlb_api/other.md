@@ -17,11 +17,11 @@ GET /api/v1.1/game/{gamePk}/feed/live — live firehose (v1.1).
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `game_pk` | `game_pk` |  | `Y` |  |  |
-| `language` | `language` |  |  | `Y` |  |
-| `timecode` | `timecode` |  |  | `Y` |  |
-| `hydrate` | `hydrate` |  |  | `Y` |  |
-| `fields` | `fields` |  |  | `Y` |  |
+| `game_pk` | `game_pk` |  | `Y` |  | game_pk path parameter. |
+| `language` | `language` |  |  | `Y` | language query parameter. |
+| `timecode` | `timecode` |  |  | `Y` | timecode query parameter. |
+| `hydrate` | `hydrate` |  |  | `Y` | hydrate query parameter. |
+| `fields` | `fields` |  |  | `Y` | fields query parameter. |
 
 ### Returns {#mlb_pbp-returns}
 

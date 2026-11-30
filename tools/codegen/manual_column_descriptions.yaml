@@ -4045,6 +4045,92 @@ espn_mlb_team_box:
   opponent_team_color: 'Opponent primary color, hex without the leading #.'
   opponent_team_alternate_color: 'Opponent alternate color, hex without the leading #.'
   opponent_team_score: Runs the opponent scored in the game.
+espn_mlb_pbp:
+  id: 'ESPN play id: unique within the game, it orders the plays and joins alternative_play.'
+  sequence_number: ESPN's sequence number of the play event in the game, as text.
+  text: ESPN's description of the play event, e.g. Strike 1 Looking or Goldschmidt singled to left.
+  away_score: Away team's runs after the play event.
+  home_score: Home team's runs after the play event.
+  scoring_play: True when a run scored on the play event.
+  score_value: Runs that scored on the play event.
+  wallclock: UTC time ESPN logged the play event, ISO 8601 text.
+  at_bat_id: ESPN id of the plate appearance the play event belongs to; every pitch of one at-bat shares it.
+  summary_type: 'ESPN''s one-letter play summary code: P a pitch, A the start of an at-bat, I the start of an inning, S /
+    N / C a play result; null on the end-of-at-bat and end-of-inning markers.'
+  outs: Outs in the half-inning after the play event.
+  type: Roles of the play's participants in ESPN's order (pitcher first, then batter, onFirst, onSecond, onThird); athlete_id_1
+    - athlete_id_3 are the first three of them.
+  bat_order: Batting-order spot of the batter at the plate, 1-9.
+  at_bat_pitch_number: Pitch number within the at-bat.
+  pitch_velocity: Pitch speed in miles per hour (MLB only).
+  trajectory: Batted-ball trajectory code on a ball in play (G ground ball, L line drive, F fly ball, P pop-up).
+  alternative_play: ESPN play id of the related play event ESPN pairs with this one (the play result behind a pitch, or the
+    reverse).
+  type_id: ESPN's id of the play-event type.
+  type_text: Play-event type as text, e.g. Strike Looking, Single, Start Inning.
+  type_type: Play-event type slug, e.g. strike-looking, single, start-inning, play-result.
+  type_alternative_text: ESPN's alternative text for the play-event type.
+  type_abbreviation: Play-event type abbreviation.
+  period_type: 'Half of the inning: Top or Bottom.'
+  period_number: Inning number (10 and up in extra innings).
+  period_display_value: Half-inning label, e.g. Top 1st or Bottom 12th.
+  team_id: ESPN team id of the team at bat.
+  pitch_count_balls: Balls in the count when the pitch was thrown.
+  pitch_count_strikes: Strikes in the count when the pitch was thrown.
+  result_count_balls: Balls in the count after the pitch.
+  result_count_strikes: Strikes in the count after the pitch.
+  bats_type: 'Side the batter hit from: LEFT or RIGHT.'
+  bats_abbreviation: 'Abbreviation of the side the batter hit from: L or R.'
+  bats_display_value: 'Side the batter hit from, as displayed: Left or Right.'
+  pitch_coordinate_x: Horizontal position of the pitch in ESPN's strike-zone grid.
+  pitch_coordinate_y: Vertical position of the pitch in ESPN's strike-zone grid.
+  pitch_type_id: ESPN's id of the pitch type (MLB only).
+  pitch_type_text: Pitch type, e.g. Four-seam FB, Slider (MLB only).
+  pitch_type_abbreviation: Pitch type abbreviation, e.g. FF, SL (MLB only).
+  hit_coordinate_x: Horizontal position of the batted ball in ESPN's field grid.
+  hit_coordinate_y: Vertical position of the batted ball in ESPN's field grid.
+  alternative_type_id: ESPN's id of the event type of the alternative_play event.
+  alternative_type_text: Event type of the alternative_play event, as text.
+  alternative_type_abbreviation: Event-type abbreviation of the alternative_play event.
+  alternative_type_alternative_text: ESPN's alternative text for the alternative_play event's type.
+  alternative_type_type: Event-type slug of the alternative_play event, e.g. ball, strike-swinging.
+  on_first_athlete_id: ESPN athlete id of the runner on first base.
+  on_second_athlete_id: ESPN athlete id of the runner on second base.
+  on_third_athlete_id: ESPN athlete id of the runner on third base.
+  play_id: The play's ESPN id again (id), as baseballr carries it beside the participant ids.
+  athlete_id_1: 'ESPN athlete id of the play''s first participant: the pitcher.'
+  athlete_id_2: 'ESPN athlete id of the play''s second participant: the batter, or a runner on a play with no batter listed.'
+  athlete_id_3: ESPN athlete id of the play's third participant, usually the first base runner listed (see type).
+  home_team_id: ESPN team id of the home team.
+  home_team_mascot: Nickname of the home team, e.g. Cubs.
+  home_team_name: City or school of the home team, e.g. Chicago.
+  home_team_abbrev: Abbreviation of the home team, e.g. CHC.
+  home_team_logo: URL of the home team's logo.
+  home_team_logo_dark: URL of the home team's logo for dark backgrounds.
+  home_team_full_name: Full name of the home team, e.g. Chicago Cubs.
+  home_team_color: 'Primary color of the home team, hex without the leading #.'
+  home_team_alternate_color: 'Alternate color of the home team, hex without the leading #.'
+  home_team_score: Final runs of the home team.
+  home_team_winner: True when the home team won the game.
+  home_team_record: Overall win-loss record of the home team, as the summary header gives it (e.g. 34-37).
+  away_team_id: ESPN team id of the away team.
+  away_team_mascot: Nickname of the away team, e.g. Cubs.
+  away_team_name: City or school of the away team, e.g. Chicago.
+  away_team_abbrev: Abbreviation of the away team, e.g. CHC.
+  away_team_logo: URL of the away team's logo.
+  away_team_logo_dark: URL of the away team's logo for dark backgrounds.
+  away_team_full_name: Full name of the away team, e.g. Chicago Cubs.
+  away_team_color: 'Primary color of the away team, hex without the leading #.'
+  away_team_alternate_color: 'Alternate color of the away team, hex without the leading #.'
+  away_team_score: Final runs of the away team.
+  away_team_winner: True when the away team won the game.
+  away_team_record: Overall win-loss record of the away team, as the summary header gives it (e.g. 34-37).
+  game_id: ESPN game (event) id.
+  season: Season (four-digit year) of the game, from the summary header.
+  season_type: 'ESPN season type of the game: 1 preseason, 2 regular season, 3 postseason (MLB); ESPN files the college postseason
+    under other types (the 2024 Men''s College World Series final is 6).'
+  game_date: US/Eastern calendar date of the scheduled first pitch.
+  game_date_time: Scheduled first pitch, US/Eastern.
 espn_mlb_player_box:
   game_id: ESPN game (event) id.
   season: Season (four-digit year) of the game, from the summary header.

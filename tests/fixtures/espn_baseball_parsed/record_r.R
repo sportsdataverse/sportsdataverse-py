@@ -102,7 +102,18 @@ CALLS <- c(
   lapply(MLB, function(g) list(fn = "espn_mlb_team_box", args = list(game_id = g))),
   lapply(MLB, function(g) list(fn = "espn_mlb_player_box", args = list(game_id = g))),
   lapply(COLLEGE, function(g) list(fn = "espn_college_baseball_team_box", args = list(game_id = g))),
-  lapply(COLLEGE, function(g) list(fn = "espn_college_baseball_player_box", args = list(game_id = g)))
+  lapply(COLLEGE, function(g) list(fn = "espn_college_baseball_player_box", args = list(game_id = g))),
+  lapply(MLB, function(g) list(fn = "espn_mlb_pbp", args = list(game_id = g))),
+  lapply(COLLEGE, function(g) list(fn = "espn_college_baseball_pbp", args = list(game_id = g))),
+  lapply(MLB, function(g) list(fn = "espn_mlb_game_all", args = list(game_id = g))),
+  lapply(COLLEGE, function(g) list(fn = "espn_college_baseball_game_all", args = list(game_id = g)))
+)
+
+# Derived payloads (derived/*.json.gz, written by tests/espn_baseball_parsed/make_derived.py from a
+# committed response): baseballr's exported helper over each, for a code path no real response
+# reaches. away_first: 401569534 with the header's two competitors in the other order.
+DERIVED <- list(
+  list(fn = "helper_espn_mlb_pbp", file = "mlb_summary_401569534_away_first.json.gz")
 )
 
 write_one <- function(x, stem) {
@@ -124,5 +135,15 @@ for (call in CALLS) {
   } else {
     for (nm in names(res)) write_one(res[[nm]], paste0(stem, "__", nm))
   }
+  message("recorded ", stem)
+}
+
+for (call in DERIVED) {
+  con <- gzfile(file.path(here, "derived", call$file), "rb")
+  text <- rawToChar(readBin(con, "raw", n = 64L * 1024L * 1024L))
+  close(con)
+  Encoding(text) <- "UTF-8"
+  stem <- paste0(call$fn, "__", sub("[.]json[.]gz$", "", call$file))
+  write_one(getExportedValue("baseballr", call$fn)(text), stem)
   message("recorded ", stem)
 }

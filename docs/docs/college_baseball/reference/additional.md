@@ -11,6 +11,171 @@ generated API-endpoint wrappers (those have their own reference pages).
 
 ## ESPN
 
+### espn_college_baseball_game_all {#espn_college_baseball_game_all}
+
+`espn_college_baseball_game_all(game_id: 'int | str', return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'dict[str, Any]'`
+
+Pull one college baseball game's play-by-play, team box and player box from one ESPN request.
+
+The baseballr table of the same name (`baseballr::espn_college_baseball_game_all`): a single
+`summary` fetch, returned as the three frames `espn_college_baseball_pbp`,
+`espn_college_baseball_team_box` and `espn_college_baseball_player_box` return.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `game_id` | `int \| str` |  | ESPN game (event) id, from `espn_college_baseball_scoreboard`. |
+| `return_as_pandas` | `bool` | `False` | Return pandas frames instead of polars (pyarrow-backed columns, so the nullable ids stay integers). |
+
+**Returns**
+
+`"Plays"`, `"Team"` and `"Player"` frames, baseballr's list names. A part ESPN has no data for is a zero-row frame with its documented columns (baseballr gives `NULL`).
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | ESPN answered 404 for the game. |
+| `AssetFetchError` | The request failed (a non-2xx answer or a connection failure after retries). |
+
+**Example**
+
+```python
+from sportsdataverse.baseball.college_baseball import espn_college_baseball_game_all
+game = espn_college_baseball_game_all(game_id=401675653)
+print(game["Plays"].shape, game["Team"].shape, game["Player"].shape)
+
+# Pipeline next step (one line)
+
+game["Player"].select("athlete_display_name", "stat_group", "h_ab")
+```
+
+### espn_college_baseball_pbp {#espn_college_baseball_pbp}
+
+`espn_college_baseball_pbp(game_id: 'int | str', return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
+
+Pull one college baseball game's play-by-play from ESPN's `summary` endpoint.
+
+The baseballr table of the same name (`baseballr::espn_college_baseball_pbp`): one row per
+pitch and play event, with every play field ESPN sends flattened to a column, the home and
+away teams and the game header. One request.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `game_id` | `int \| str` |  | ESPN game (event) id, from `espn_college_baseball_scoreboard`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars (pyarrow-backed columns, so the nullable ids stay integers). |
+
+**Returns**
+
+The columns of `sportsdataverse.mlb.espn_mlb_pbp`; ESPN sends fewer play fields for college games (no pitch velocity or pitch type, for one), so a college frame has fewer columns. A zero-row frame with the documented columns when ESPN keeps no plays for the game, as it does for many smaller games (baseballr returns `NULL` there).
+
+| col_name | type | description |
+|---|---|---|
+| `id` | Int64 | ESPN play id: unique within the game, it orders the plays and joins alternative_play. |
+| `sequence_number` | String | ESPN's sequence number of the play event in the game, as text. |
+| `text` | String | ESPN's description of the play event, e.g. Strike 1 Looking or Goldschmidt singled to left. |
+| `away_score` | Int64 | Away team's runs after the play event. |
+| `home_score` | Int64 | Home team's runs after the play event. |
+| `scoring_play` | Boolean | True when a run scored on the play event. |
+| `score_value` | Int64 | Runs that scored on the play event. |
+| `at_bat_id` | Int64 | ESPN id of the plate appearance the play event belongs to; every pitch of one at-bat shares it. |
+| `summary_type` | String | ESPN's one-letter play summary code: P a pitch, A the start of an at-bat, I the start of an inning, S / N / C a play result; null on the end-of-at-bat and end-of-inning markers. |
+| `outs` | Int64 | Outs in the half-inning after the play event. |
+| `type` | List | Roles of the play's participants in ESPN's order (pitcher first, then batter, onFirst, onSecond, onThird); athlete_id_1 - athlete_id_3 are the first three of them. |
+| `bat_order` | Int64 | Batting-order spot of the batter at the plate, 1-9. |
+| `type_id` | Int64 | ESPN's id of the play-event type. |
+| `type_text` | String | Play-event type as text, e.g. Strike Looking, Single, Start Inning. |
+| `period_type` | String | Half of the inning: Top or Bottom. |
+| `period_number` | Int64 | Inning number (10 and up in extra innings). |
+| `period_display_value` | String | Half-inning label, e.g. Top 1st or Bottom 12th. |
+| `team_id` | Int64 | ESPN team id of the team at bat. |
+| `pitch_count_balls` | Int64 | Balls in the count when the pitch was thrown. |
+| `pitch_count_strikes` | Int64 | Strikes in the count when the pitch was thrown. |
+| `result_count_balls` | Int64 | Balls in the count after the pitch. |
+| `result_count_strikes` | Int64 | Strikes in the count after the pitch. |
+| `bats_type` | String | Side the batter hit from: LEFT or RIGHT. |
+| `bats_abbreviation` | String | Abbreviation of the side the batter hit from: L or R. |
+| `bats_display_value` | String | Side the batter hit from, as displayed: Left or Right. |
+| `on_first_athlete_id` | Int64 | ESPN athlete id of the runner on first base. |
+| `on_second_athlete_id` | Int64 | ESPN athlete id of the runner on second base. |
+| `alternative_type_id` | Int64 | ESPN's id of the event type of the alternative_play event. |
+| `alternative_type_text` | String | Event type of the alternative_play event, as text. |
+| `on_third_athlete_id` | Int64 | ESPN athlete id of the runner on third base. |
+| `play_id` | Int64 | The play's ESPN id again (id), as baseballr carries it beside the participant ids. |
+| `athlete_id_1` | Int64 | ESPN athlete id of the play's first participant: the pitcher. |
+| `athlete_id_2` | Int64 | ESPN athlete id of the play's second participant: the batter, or a runner on a play with no batter listed. |
+| `athlete_id_3` | Int64 | ESPN athlete id of the play's third participant, usually the first base runner listed (see type). |
+| `home_team_id` | Int64 | ESPN team id of the home team. |
+| `home_team_mascot` | String | Nickname of the home team, e.g. Cubs. |
+| `home_team_name` | String | City or school of the home team, e.g. Chicago. |
+| `home_team_abbrev` | String | Abbreviation of the home team, e.g. CHC. |
+| `home_team_logo` | String | URL of the home team's logo. |
+| `home_team_logo_dark` | String | URL of the home team's logo for dark backgrounds. |
+| `home_team_full_name` | String | Full name of the home team, e.g. Chicago Cubs. |
+| `home_team_color` | String | Primary color of the home team, hex without the leading #. |
+| `home_team_alternate_color` | String | Alternate color of the home team, hex without the leading #. |
+| `home_team_score` | Int64 | Final runs of the home team. |
+| `home_team_winner` | Boolean | True when the home team won the game. |
+| `home_team_record` | String | Overall win-loss record of the home team, as the summary header gives it (e.g. 34-37). |
+| `away_team_id` | Int64 | ESPN team id of the away team. |
+| `away_team_mascot` | String | Nickname of the away team, e.g. Cubs. |
+| `away_team_name` | String | City or school of the away team, e.g. Chicago. |
+| `away_team_abbrev` | String | Abbreviation of the away team, e.g. CHC. |
+| `away_team_logo` | String | URL of the away team's logo. |
+| `away_team_logo_dark` | String | URL of the away team's logo for dark backgrounds. |
+| `away_team_full_name` | String | Full name of the away team, e.g. Chicago Cubs. |
+| `away_team_color` | String | Primary color of the away team, hex without the leading #. |
+| `away_team_alternate_color` | String | Alternate color of the away team, hex without the leading #. |
+| `away_team_score` | Int64 | Final runs of the away team. |
+| `away_team_winner` | Boolean | True when the away team won the game. |
+| `away_team_record` | String | Overall win-loss record of the away team, as the summary header gives it (e.g. 34-37). |
+| `game_id` | Int64 | ESPN game (event) id. |
+| `season` | Int64 | Season (four-digit year) of the game, from the summary header. |
+| `season_type` | Int64 | ESPN season type of the game: 1 preseason, 2 regular season, 3 postseason (MLB); ESPN files the college postseason under other types (the 2024 Men's College World Series final is 6). |
+| `game_date` | Date | US/Eastern calendar date of the scheduled first pitch. |
+| `game_date_time` | Datetime | Scheduled first pitch, US/Eastern. |
+| `wallclock` | String | UTC time ESPN logged the play event, ISO 8601 text. |
+| `at_bat_pitch_number` | Int64 | Pitch number within the at-bat. |
+| `alternative_play` | String | ESPN play id of the related play event ESPN pairs with this one (the play result behind a pitch, or the reverse). |
+| `type_abbreviation` | String | Play-event type abbreviation. |
+| `pitch_coordinate_x` | Int64 | Horizontal position of the pitch in ESPN's strike-zone grid. |
+| `pitch_coordinate_y` | Int64 | Vertical position of the pitch in ESPN's strike-zone grid. |
+| `hit_coordinate_x` | Int64 | Horizontal position of the batted ball in ESPN's field grid. |
+| `hit_coordinate_y` | Int64 | Vertical position of the batted ball in ESPN's field grid. |
+| `alternative_type_abbreviation` | String | Event-type abbreviation of the alternative_play event. |
+| `pitch_velocity` | Int64 | Pitch speed in miles per hour (MLB only). |
+| `trajectory` | String | Batted-ball trajectory code on a ball in play (G ground ball, L line drive, F fly ball, P pop-up). |
+| `type_type` | String | Play-event type slug, e.g. strike-looking, single, start-inning, play-result. |
+| `type_alternative_text` | String | ESPN's alternative text for the play-event type. |
+| `pitch_type_id` | Int64 | ESPN's id of the pitch type (MLB only). |
+| `pitch_type_text` | String | Pitch type, e.g. Four-seam FB, Slider (MLB only). |
+| `pitch_type_abbreviation` | String | Pitch type abbreviation, e.g. FF, SL (MLB only). |
+| `alternative_type_alternative_text` | String | ESPN's alternative text for the alternative_play event's type. |
+| `alternative_type_type` | String | Event-type slug of the alternative_play event, e.g. ball, strike-swinging. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | ESPN answered 404 for the game. |
+| `AssetFetchError` | The request failed (a non-2xx answer or a connection failure after retries). |
+
+**Example**
+
+```python
+from sportsdataverse.baseball.college_baseball import espn_college_baseball_pbp
+pbp = espn_college_baseball_pbp(game_id=401675653)
+print(pbp.shape)
+
+# Pipeline next step (one line)
+
+import polars as pl
+pbp.filter(pl.col("scoring_play") == True).select("period_display_value", "text")
+```
+
 ### espn_college_baseball_player_box {#espn_college_baseball_player_box}
 
 `espn_college_baseball_player_box(game_id: 'int | str', return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`

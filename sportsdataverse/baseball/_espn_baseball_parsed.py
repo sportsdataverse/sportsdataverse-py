@@ -25,7 +25,7 @@ from zoneinfo import ZoneInfo
 
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _download_json
+from sportsdataverse._codegen_runtime import _cast_ids_int64, _download_json
 from sportsdataverse.dl_utils import download
 
 __all__: list[str] = []
@@ -159,17 +159,21 @@ def _janitor_names(names: Iterable[str]) -> list[str]:
 # --------------------------------------------------------------------------------------------------
 
 
+_ESPN_DATETIME = re.compile(r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?")
+
+
 def _parse_espn_datetime(raw: Any) -> datetime | None:
     """ESPN's ``2024-06-15T18:20Z`` (seconds optional) as an aware US/Eastern datetime."""
     if not isinstance(raw, str) or not raw:
         return None
-    text = raw.strip().rstrip("Z")
-    for fmt in ("%Y-%m-%dT%H:%M:%S", "%Y-%m-%dT%H:%M"):
-        try:
-            return datetime.strptime(text[:19], fmt).replace(tzinfo=timezone.utc).astimezone(_EASTERN)
-        except ValueError:
-            continue
-    return None
+    match = _ESPN_DATETIME.match(raw.strip())
+    if match is None:
+        return None
+    year, month, day, hour, minute, second = (int(g) if g else 0 for g in match.groups())
+    try:
+        return datetime(year, month, day, hour, minute, second, tzinfo=timezone.utc).astimezone(_EASTERN)
+    except ValueError:
+        return None
 
 
 def _competition(payload: Mapping[str, Any]) -> dict[str, Any]:
@@ -238,7 +242,7 @@ def _frame(
     return pl.DataFrame(
         [
             _series(new, [row.get(old) for row in rows], schema.get(old, pl.String()))
-            for old, new in zip(order, _janitor_names(order))
+            for old, new in zip(order, _janitor_names(order), strict=True)
         ]
     )
 
@@ -434,7 +438,7 @@ def helper_espn_baseball_player_box(payload: Mapping[str, Any] | str | bytes | N
                 # baseballr pairs the values with ESPN's column names only when the counts agree.
                 if names and len(stats) == len(names):
                     clean = _janitor_names([*_PLAYER_BOX_HEAD, *names])[len(_PLAYER_BOX_HEAD) :]
-                    for name, value in zip(clean, stats):
+                    for name, value in zip(clean, stats, strict=True):
                         row[name] = _r_chr(value)
                         stat_names[name] = None
                 rows.append(row)
@@ -444,3 +448,191 @@ def helper_espn_baseball_player_box(payload: Mapping[str, Any] | str | bytes | N
     # group, say), then any further column ESPN sends, as baseballr adds it
     order = [*_PLAYER_BOX_HEAD, *_PLAYER_BOX_STATS, *(n for n in stat_names if n not in PLAYER_BOX_SCHEMA)]
     return _frame(rows, PLAYER_BOX_SCHEMA, order)
+
+
+# --------------------------------------------------------------------------------------------------
+# play-by-play
+# --------------------------------------------------------------------------------------------------
+
+
+def _flatten_records(
+    records: list[Mapping[str, Any]],
+) -> tuple[list[str], list[dict[str, Any]]]:
+    """``jsonlite::fromJSON(flatten = TRUE)`` over an array of JSON objects.
+
+    The column set is the union of keys in first-appearance order; a key that holds an object is
+    flattened to ``<key>.<subkey>`` and, as jsonlite places nested data frames, moved after every
+    scalar column of its level (recursively). Lists stay list cells.
+    """
+
+    def layout(rows: list[Mapping[str, Any]]) -> list[tuple[str, ...]]:
+        keys: dict[str, None] = {}
+        for row in rows:
+            keys.update(dict.fromkeys(row))
+        scalar: list[tuple[str, ...]] = []
+        nested: list[tuple[str, ...]] = []
+        for key in keys:
+            if not key:
+                continue  # an unnamed JSON field: baseballr drops the column it makes
+            subs = [row[key] for row in rows if isinstance(row.get(key), Mapping)]
+            if subs:
+                nested += [(key, *path) for path in layout(subs)]
+            else:
+                scalar.append((key,))
+        return scalar + nested
+
+    def pick(row: Mapping[str, Any], path: tuple[str, ...]) -> Any:
+        value: Any = row
+        for part in path:
+            if not isinstance(value, Mapping):
+                return None
+            value = value.get(part)
+        return value
+
+    paths = layout(records)
+    names = [".".join(path) for path in paths]
+    rows = [{name: pick(rec, path) for name, path in zip(names, paths, strict=True)} for rec in records]
+    return names, rows
+
+
+def _json_column(name: str, values: list[Any]) -> pl.Series:
+    """One flattened JSON column with jsonlite's type: logical, integer, double, character or a list."""
+    present = [v for v in values if v is not None]
+    if present and all(isinstance(v, bool) for v in present):
+        return pl.Series(name, values, dtype=pl.Boolean)
+    if present and all(isinstance(v, int) and not isinstance(v, bool) for v in present):
+        if all(-(2**31) < v < 2**31 for v in present):
+            return pl.Series(name, values, dtype=pl.Int32)
+        return pl.Series(name, values, dtype=pl.Float64)
+    if present and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in present):
+        return pl.Series(name, values, dtype=pl.Float64)
+    if present and all(isinstance(v, list) for v in present):
+        return pl.Series(
+            name,
+            [[_r_chr(x) for x in v] if v is not None else None for v in values],
+            dtype=pl.List(pl.String),
+        )
+    return pl.Series(name, [_r_chr(v) for v in values], dtype=pl.String)
+
+
+def _team_header(payload: Mapping[str, Any]) -> dict[str, Any]:
+    """The ``home_team_*`` / ``away_team_*`` columns from the summary header's competitors.
+
+    Each side is read from its own competitor entry (``homeAway``); the logo is the first of the
+    team's logos and the dark logo the second; the record is the competitor's first (overall) one.
+    """
+    out: dict[str, Any] = {}
+    competitors = [c for c in _competition(payload).get("competitors") or [] if isinstance(c, Mapping)]
+    for side in ("home", "away"):
+        comp = next((c for c in competitors if c.get("homeAway") == side), {})
+        team = comp.get("team") or {}
+        logos = [lg.get("href") for lg in team.get("logos") or [] if isinstance(lg, Mapping)]
+        records = [r for r in comp.get("record") or [] if isinstance(r, Mapping)]
+        out.update(
+            {
+                f"{side}_team_id": _to_int(team.get("id")),
+                f"{side}_team_mascot": team.get("name"),
+                f"{side}_team_name": team.get("location"),
+                f"{side}_team_abbrev": team.get("abbreviation"),
+                f"{side}_team_logo": logos[0] if logos else None,
+                f"{side}_team_logo_dark": logos[1] if len(logos) > 1 else None,
+                f"{side}_team_full_name": team.get("displayName"),
+                f"{side}_team_color": team.get("color"),
+                f"{side}_team_alternate_color": team.get("alternateColor"),
+                f"{side}_team_score": _to_int(comp.get("score")),
+                f"{side}_team_winner": _bool(comp.get("winner")),
+                f"{side}_team_record": records[0].get("summary") if records else None,
+            }
+        )
+    return out
+
+
+_S, _I, _I64, _B = pl.String(), pl.Int32(), pl.Int64(), pl.Boolean()
+#: The documented play-by-play columns (baseballr's ``espn_mlb_pbp`` return table). A payload's
+#: play fields are flattened as ESPN sends them, so a game can carry columns this list does not
+#: name (and lack some it does); a zero-row frame has exactly these.
+PBP_SCHEMA: dict[str, pl.DataType] = {
+    "id": _I64, "sequence_number": _S, "text": _S, "away_score": _I, "home_score": _I,
+    "scoring_play": _B, "score_value": _I, "wallclock": _S, "at_bat_id": _I64, "summary_type": _S,
+    "outs": _I, "type": pl.List(pl.String()), "bat_order": _I, "at_bat_pitch_number": _I,
+    "pitch_velocity": _I, "trajectory": _S, "alternative_play": _S, "type_id": _I64, "type_text": _S,
+    "type_type": _S, "type_alternative_text": _S, "type_abbreviation": _S, "period_type": _S,
+    "period_number": _I, "period_display_value": _S, "team_id": _I64, "pitch_count_balls": _I,
+    "pitch_count_strikes": _I, "result_count_balls": _I, "result_count_strikes": _I, "bats_type": _S,
+    "bats_abbreviation": _S, "bats_display_value": _S, "pitch_coordinate_x": _I, "pitch_coordinate_y": _I,
+    "pitch_type_id": _I64, "pitch_type_text": _S, "pitch_type_abbreviation": _S, "hit_coordinate_x": _I,
+    "hit_coordinate_y": _I, "alternative_type_id": _I64, "alternative_type_text": _S,
+    "alternative_type_abbreviation": _S, "alternative_type_alternative_text": _S,
+    "alternative_type_type": _S, "on_first_athlete_id": _I64, "on_second_athlete_id": _I64,
+    "on_third_athlete_id": _I64, "play_id": _I64, "athlete_id_1": _I64, "athlete_id_2": _I64,
+    "athlete_id_3": _I64,
+    **{
+        f"{side}_team_{col}": dtype
+        for side in ("home", "away")
+        for col, dtype in (
+            ("id", _I64), ("mascot", _S), ("name", _S), ("abbrev", _S), ("logo", _S), ("logo_dark", _S),
+            ("full_name", _S), ("color", _S), ("alternate_color", _S), ("score", _I), ("winner", _B),
+            ("record", _S),
+        )
+    },
+    **_META_SCHEMA,
+}  # fmt: skip
+
+_PARTICIPANT_SLOTS = 3
+
+
+def helper_espn_baseball_pbp(payload: Mapping[str, Any] | str | bytes | None) -> pl.DataFrame:
+    """One row per play from a summary payload's ``plays`` (``helper_espn_mlb_pbp``).
+
+    Every play field is flattened the way ``jsonlite::fromJSON(flatten = TRUE)`` does it
+    (``pitchCoordinate.x`` -> ``pitch_coordinate_x``), the play's participants become ``type`` (their
+    roles, in order) and ``athlete_id_1`` - ``athlete_id_3`` (the first three of them), and the
+    home and away teams and the game header are added to every row. A zero-row frame with
+    :data:`PBP_SCHEMA` when the payload has no plays.
+    """
+    game = _as_payload(payload)
+    plays = [p for p in game.get("plays") or [] if isinstance(p, Mapping)]
+    if not plays or _competition(game).get("playByPlaySource") == "none":
+        return _empty(PBP_SCHEMA)
+    names, rows = _flatten_records(plays)
+    has_participants = any("participants" in p for p in plays)
+    columns: dict[str, pl.Series] = {}
+    for name in names:
+        if name == "participants":
+            roles = [
+                [_r_chr(pt.get("type")) for pt in row["participants"] if isinstance(pt, Mapping)]
+                if isinstance(row.get("participants"), list) and row["participants"]
+                else None
+                for row in rows
+            ]
+            columns["type"] = pl.Series("type", roles, dtype=pl.List(pl.String))
+            continue
+        columns[name] = _json_column(name, [row.get(name) for row in rows])
+    if has_participants:
+        columns["play.id"] = _json_column("play.id", [row.get("id") for row in rows])
+        for slot in range(_PARTICIPANT_SLOTS):
+            ids = []
+            for play in plays:
+                parts = [pt for pt in play.get("participants") or [] if isinstance(pt, Mapping)]
+                ids.append(_to_int((parts[slot].get("athlete") or {}).get("id")) if slot < len(parts) else None)
+            columns[f"athlete.id.{slot + 1}"] = pl.Series(f"athlete.id.{slot + 1}", ids, dtype=pl.Int64)
+    header = _team_header(game)
+    for col, value in header.items():
+        columns[col] = pl.Series(col, [value] * len(plays), dtype=PBP_SCHEMA[col])
+    frame = pl.DataFrame(list(columns.values()))
+    frame.columns = _janitor_names(frame.columns)
+    meta = _game_meta(game)
+    frame = frame.with_columns(
+        [
+            pl.lit(meta[col], dtype=PBP_SCHEMA[col]).alias(col)
+            if col != "game_date_time"
+            else _series(col, [meta[col]] * len(plays), _DATETIME)
+            for col in _META_SCHEMA
+        ]
+    )
+    known = {c: d for c, d in PBP_SCHEMA.items() if c in frame.columns and frame.schema[c] != d}
+    ids = [c for c in frame.columns if (c == "id" or c.endswith("_id") or c.startswith("athlete_id_"))]
+    frame = _cast_ids_int64(frame, ids)
+    return frame.with_columns(
+        [pl.col(c).cast(d, strict=False) for c, d in known.items() if c not in ids and d != pl.List(pl.String())]
+    )

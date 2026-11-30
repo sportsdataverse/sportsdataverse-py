@@ -17,13 +17,16 @@ import polars as pl
 from sportsdataverse.baseball._espn_baseball_parsed import (
     _summary_json,
     _to_pandas,
+    helper_espn_baseball_pbp,
     helper_espn_baseball_player_box,
     helper_espn_baseball_team_box,
 )
 
 __all__ = [
+    "espn_mlb_game_all",
     "espn_mlb_player_box",
     "espn_mlb_team_box",
+    "helper_espn_mlb_pbp",
     "helper_espn_mlb_player_box",
     "helper_espn_mlb_team_box",
 ]
@@ -185,3 +188,83 @@ def espn_mlb_player_box(
     .. _baseballr: https://baseballr.sportsdataverse.org
     """
     return _to_pandas(helper_espn_baseball_player_box(_summary_json("mlb", game_id, **kwargs)), return_as_pandas)
+
+
+def helper_espn_mlb_pbp(resp: Mapping[str, Any] | str | bytes | None) -> pl.DataFrame:
+    """Parse one game's ESPN ``summary`` payload into the play-by-play.
+
+    The baseballr helper of the same name (``baseballr::helper_espn_mlb_pbp``), for a payload
+    already in hand: :func:`espn_mlb_pbp` is this over one request.
+
+    Args:
+        resp: The ESPN Site v2 ``summary`` payload, as a dict or as the response text.
+
+    Returns:
+        pl.DataFrame: One row per play event; see :func:`espn_mlb_pbp` for the columns. A zero-row
+        frame with the documented columns when the payload has no plays.
+
+    Raises:
+        ValueError: ``resp`` is text that is not JSON (``json.JSONDecodeError``).
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import espn_mlb_summary, helper_espn_mlb_pbp
+            raw = espn_mlb_summary(event_id=401569534, return_parsed=False)
+            print(helper_espn_mlb_pbp(raw).shape)
+
+    See Also:
+        * `baseballr`_ -- R sister package; ``helper_espn_mlb_pbp`` there.
+
+    .. _baseballr: https://baseballr.sportsdataverse.org
+    """
+    return helper_espn_baseball_pbp(resp)
+
+
+def espn_mlb_game_all(game_id: int | str, return_as_pandas: bool = False, **kwargs: Any) -> dict[str, Any]:
+    """Pull one MLB game's play-by-play, team box and player box from one ESPN request.
+
+    The baseballr table of the same name (``baseballr::espn_mlb_game_all``): a single ``summary``
+    fetch, returned as the three frames :func:`espn_mlb_pbp`, :func:`espn_mlb_team_box` and
+    :func:`espn_mlb_player_box` return one request each.
+
+    Args:
+        game_id: ESPN game (event) id, from :func:`espn_mlb_schedule` or :func:`espn_mlb_scoreboard`.
+        return_as_pandas: Return pandas frames instead of polars (pyarrow-backed columns, so the
+            nullable ids stay integers).
+        **kwargs: Forwarded to the HTTP download (``timeout``, ``proxy``, ...).
+
+    Returns:
+        dict: baseballr's list names as keys: ``"Plays"`` (the play-by-play), ``"Team"`` (the team
+        box) and ``"Player"`` (the player box). A part ESPN has no data for is a zero-row frame
+        with its documented columns (baseballr gives ``NULL``).
+
+    Raises:
+        NoDataError: ESPN answered 404 for the game.
+        AssetFetchError: The request failed (a non-2xx answer or a connection failure after retries).
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import espn_mlb_game_all
+            game = espn_mlb_game_all(game_id=401569534)
+            print(game["Plays"].shape, game["Team"].shape, game["Player"].shape)
+
+        Pipeline next step (one line)::
+
+            game["Team"].select("team_abbreviation", "batting_hits", "team_score")
+
+    See Also:
+        * `baseballr`_ -- R sister package; ``espn_mlb_game_all`` there.
+
+    .. _baseballr: https://baseballr.sportsdataverse.org
+    """
+    return _game_all(_summary_json("mlb", game_id, **kwargs), return_as_pandas)
+
+
+def _game_all(payload: dict[str, Any], return_as_pandas: bool) -> dict[str, Any]:
+    return {
+        "Plays": _to_pandas(helper_espn_baseball_pbp(payload), return_as_pandas),
+        "Team": _to_pandas(helper_espn_baseball_team_box(payload), return_as_pandas),
+        "Player": _to_pandas(helper_espn_baseball_player_box(payload), return_as_pandas),
+    }

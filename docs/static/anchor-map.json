@@ -4564,6 +4564,7 @@
   "catch_prob_surface": "analytics",
   "count_strike_run_value": "models-and-calculators",
   "espn_mlb_calendar": "espn",
+  "espn_mlb_game_all": "espn",
   "espn_mlb_game_rosters": "espn",
   "espn_mlb_pbp": "espn",
   "espn_mlb_player_box": "espn",

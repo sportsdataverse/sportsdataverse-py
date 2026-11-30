@@ -178,6 +178,7 @@ from sportsdataverse.mlb import mlb_leagues as _raw_mlb_leagues
 from sportsdataverse.mlb import mlb_linescore as _raw_mlb_linescore
 from sportsdataverse.mlb import mlb_meta as _raw_mlb_meta
 from sportsdataverse.mlb import mlb_official_scorers as _raw_mlb_official_scorers
+from sportsdataverse.mlb import mlb_pbp as _raw_mlb_pbp
 from sportsdataverse.mlb import mlb_people as _raw_mlb_people
 from sportsdataverse.mlb import mlb_person as _raw_mlb_person
 from sportsdataverse.mlb import mlb_person_game_stats as _raw_mlb_person_game_stats
@@ -286,6 +287,7 @@ from sportsdataverse.mlb import catch_prob_surface as catch_prob_surface  # noqa
 from sportsdataverse.mlb import count_strike_run_value as count_strike_run_value  # noqa: F401
 from sportsdataverse.mlb import download as download  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_calendar as espn_mlb_calendar  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_game_all as espn_mlb_game_all  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_game_rosters as espn_mlb_game_rosters  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_pbp as espn_mlb_pbp  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_player_box as espn_mlb_player_box  # noqa: F401
@@ -312,6 +314,7 @@ from sportsdataverse.mlb import fox_mlb_scorechip as fox_mlb_scorechip  # noqa: 
 from sportsdataverse.mlb import fox_mlb_scores_segment as fox_mlb_scores_segment  # noqa: F401
 from sportsdataverse.mlb import fox_mlb_team_header as fox_mlb_team_header  # noqa: F401
 from sportsdataverse.mlb import fox_mlb_teamnav as fox_mlb_teamnav  # noqa: F401
+from sportsdataverse.mlb import helper_espn_mlb_pbp as helper_espn_mlb_pbp  # noqa: F401
 from sportsdataverse.mlb import helper_espn_mlb_player_box as helper_espn_mlb_player_box  # noqa: F401
 from sportsdataverse.mlb import helper_espn_mlb_team_box as helper_espn_mlb_team_box  # noqa: F401
 from sportsdataverse.mlb import leverage_index as leverage_index  # noqa: F401
@@ -461,6 +464,7 @@ __all__ = [
     "espn_mlb_franchise",
     "espn_mlb_franchises",
     "espn_mlb_game",
+    "espn_mlb_game_all",
     "espn_mlb_game_broadcasts",
     "espn_mlb_game_competition",
     "espn_mlb_game_leaders",
@@ -594,6 +598,7 @@ __all__ = [
     "fox_mlb_team_roster",
     "fox_mlb_team_stats",
     "fox_mlb_teamnav",
+    "helper_espn_mlb_pbp",
     "helper_espn_mlb_player_box",
     "helper_espn_mlb_team_box",
     "leverage_index",
@@ -683,6 +688,7 @@ __all__ = [
     "mlb_markov_run_expectancy",
     "mlb_meta",
     "mlb_official_scorers",
+    "mlb_pbp",
     "mlb_pbp_diff",
     "mlb_pbp_live",
     "mlb_people",
@@ -2988,6 +2994,20 @@ def mlb_official_scorers(*args, **kwargs):
     """
     kwargs.setdefault("return_parsed", True)
     return _raw_mlb_official_scorers(*args, **kwargs)
+
+
+def mlb_pbp(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``mlb.mlb_pbp``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.mlb.mlb_pbp` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.mlb.mlb_pbp` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_mlb_pbp(*args, **kwargs)
 
 
 def mlb_people(*args, **kwargs):

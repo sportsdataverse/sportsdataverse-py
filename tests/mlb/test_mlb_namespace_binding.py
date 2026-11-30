@@ -18,3 +18,13 @@ def test_package_attribute_is_the_stats_api_function(name, espn_fn):
     module = importlib.import_module(f"sportsdataverse.mlb.{name}")
     assert isinstance(module, types.ModuleType)
     assert getattr(mlb, espn_fn) is getattr(module, espn_fn)
+
+
+def test_mlb_pbp_is_the_stats_api_feed_not_the_espn_module():
+    import sportsdataverse.mlb as mlb
+    from sportsdataverse.mlb import mlb_api
+
+    assert mlb.mlb_pbp is mlb_api.mlb_pbp
+    module = importlib.import_module("sportsdataverse.mlb.mlb_pbp")
+    assert isinstance(module, types.ModuleType)
+    assert mlb.espn_mlb_pbp is module.espn_mlb_pbp
