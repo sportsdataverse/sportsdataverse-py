@@ -64,6 +64,12 @@ def elo_ratings(
     Ties (margin 0) score as 0.5. Unplayed games (null ``home_margin``)
     still get a pre-game rating and probability but do not update ratings.
 
+    The order is the raw ``(season, week)``. ESPN restarts college football
+    postseason weeks at 1, so on a raw CFB oracle bowl results would update
+    ratings ahead of the regular season: pass
+    ``sportsdataverse.wexp.backtest.normalize_walk_weeks(oracle)`` instead
+    (``run_backtest`` does this itself).
+
     Args:
         games: Frame with ``game_id``, ``season``, ``week``, ``home_team``,
             ``away_team``, ``neutral_site``, ``home_margin``.

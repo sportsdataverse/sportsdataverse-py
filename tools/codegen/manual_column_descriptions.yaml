@@ -441,7 +441,7 @@ cfb_drive_deltas:
     0.5.
   period: Quarter the drive started in.
   margin_start: Offense's score margin at the drive's first snap.
-  plays: Plays in the drive.
+  plays: Plays in the drive that carry EPA, EP_start, both team ids and a drive id.
   garbage: True when the drive started in garbage time, |margin_start| beyond the per-quarter band (overtime uses the
     fourth quarter's).
   clock_kill: True for a half's last drive of 3 or fewer plays that gained no expected points (a kneel-down signature).
@@ -542,6 +542,16 @@ add_two_for_one_flags:
   sequence_net: sequence_points minus sequence_points_allowed; null outside the window.
   margin_at_change: The offense's score minus the defense's at the change of possession, from the play-by-play running
     score. Set on every possession, except null for a game whose home side the score cannot tell.
+net_vintages_view:
+  season: Season of the vintage (Int32).
+  as_of_week: The input table's as_of_week, passed through; the view does not check which games it was built from.
+  team_id: The input table's team_id, as text.
+  off_coef: scale times the team's net rating, so expected margin is scale times the net difference plus hfa.
+  def_coef: Minus scale times the team's net rating.
+  intercept: Always 0.0.
+  hfa: The hfa argument, the same on every row.
+  lam: The input table's lam stamp, passed through when present.
+  close_filter: The input table's close_filter stamp, passed through when present.
 nfl_market_oracle_from_schedule:
   league: League of the game, "nfl" or "cfb".
   game_id: Game id as text (nflverse game_id for the NFL, ESPN game id for college football).
@@ -550,7 +560,8 @@ nfl_market_oracle_from_schedule:
     driver offsets them).
   season_type: Season type label from the schedule (nflverse game_type such as "REG" or "WC"; ESPN season type for
     college football).
-  home_team: Home team (the nflverse abbreviation for the NFL, the ESPN display name for college football).
+  home_team: Home team (the nflverse abbreviation for the NFL, the ESPN team name, such as "Alabama", for college
+    football).
   away_team: Away team, in the same form as home_team.
   home_team_id: Home team id as text, the join key for feature tables (the nflverse abbreviation for the NFL, the ESPN id
     for college football).
@@ -583,13 +594,27 @@ postgame_we:
   perf_margin: Sum of the home team's drive deltas minus the away team's.
   n_drives_home: Home team's drives.
   n_drives_away: Away team's drives.
+response_ridge_vintages:
+  team_id: ESPN team id as text.
+  off_coef: Team's offensive coefficient in the response's units (mean expected points added per drive for "resp", share
+    of available drive expected points for "resp_pct").
+  def_coef: Team's defensive coefficient in the response's units.
+  adj_net: off_coef minus def_coef, in the response's units.
+  season: Season of the vintage.
+  as_of_week: Week the vintage is for; it was fit only on games from weeks strictly before it (postseason weeks offset so
+    they come last).
+  intercept: Fitted intercept of the vintage, the same on every row of it.
+  hfa: Fitted home-field term of the vintage in the response's units, the same on every row of it.
+  lam: Ridge penalty the vintage was fit with.
+  close_filter: Games with a final |home_margin| beyond this were left out of the fit; null when no filter was set.
 result_rows:
   league: League slug ("nfl" or "cfb").
   model_id: Model identifier (a baseline's column name without the p_ prefix for score_baselines).
   variant_hash: Stable hash of the full variant configuration.
   vintage_policy: Knowledge-cycle vintage label of the run.
   season: Season scored; -1 for the row pooled over every season.
-  week_slice: Game-slice label ("all", "wk1-3", ...).
+  week_slice: Game-slice label ("all", "wk1-3", ...; "lined" for the rows scored only on games with a closing
+    market line).
   era: Era label.
   metric: Metric name (brier, log_loss, winner_accuracy, ece).
   value: Metric value.
@@ -597,24 +622,26 @@ result_rows:
 ridge_margin_vintages:
   season: Season of the vintage.
   as_of_week: Week the vintage is for; it was fit only on games from weeks strictly before it.
-  team_id: Team id as text.
+  team_id: The team as the oracle's home_team / away_team names it (the nflverse abbreviation for the NFL, the team
+    name, not the ESPN id, for college football).
   off_coef: Team's offensive coefficient in margin points.
   def_coef: Team's defensive coefficient in margin points; expected home margin is home off_coef + away def_coef +
     intercept (+ hfa).
-  adj_net: Team's net rating in margin points, off_coef minus def_coef.
   intercept: Fitted intercept of the vintage, the same on every row of it.
   hfa: Home-field advantage in margin points for the vintage, the same on every row of it.
   lam: Ridge penalty the vintage was fit with.
-  cap: Response cap applied before the fit (|response| clipped to it); null when uncapped.
-  close_filter: Games with |response| beyond this were left out of the fit; null when none were.
+  cap: Response cap applied before the fit (|response| clipped to it); null when no cap was set.
+  close_filter: Games with |response| beyond this were left out of the fit; null when no filter was set.
 sos_sor_vintages:
   season: Season of the vintage.
   as_of_week: Week the vintage is for; only games from weeks strictly before it count.
   team_id: Team id as text.
   sos_played: Mean rating of the opponents already faced.
-  sos_remaining: Mean rating of the opponents still on the schedule, rated as of this week.
+  sos_remaining: Mean rating of the opponents still on the schedule from this week on, rated as of this week.
+    Postseason games count too, so before the postseason it already includes opponents a team meets only by
+    qualifying.
   sor: Strength of record, wins taken minus the wins a league-average team would expect from the same games.
-  games_played: Completed games counted.
+  games_played: Completed games against opponents that have a rating in this vintage.
 two_for_one_summary:
   offense_team_id: NBA Stats team id of the offense (the default by group).
   games: Games with at least one kept 2-for-1-window possession for the group.

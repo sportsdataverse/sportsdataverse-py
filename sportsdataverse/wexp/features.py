@@ -57,8 +57,9 @@ def sos_sor_vintages(
     Returns:
         One row per ``(season, as_of_week, team_id)``: ``sos_played``
         (mean rating of opponents already faced), ``sos_remaining`` (mean
-        rating of opponents still scheduled — the schedule is known in
-        advance, the ratings are as-of), ``sor`` (wins above a
+        rating of opponents still scheduled, rated as-of; postseason games
+        count too, so this includes opponents a team meets only by
+        qualifying), ``sor`` (wins above a
         league-average team's expectation), ``games_played``. Weeks with
         no completed games emit no rows.
 

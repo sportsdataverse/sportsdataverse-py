@@ -1090,14 +1090,13 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
         if (lg, s) != ("mbb", "game_pbp")
     },
     # The win-expectancy harness: every oracle builder and the frames that append to an oracle share its contract,
-    # the scorers share result_rows', and the vintage tables share the ridge fit's.
+    # and the scorers share result_rows'. The vintage tables differ (units, what is fitted), so each has its own.
     **{
         f"wexp/{s}": ("nfl_market_oracle_from_schedule", frozenset())
         for s in ("build_nfl_market_oracle", "build_cfb_market_oracle", "cfb_market_oracle_from_lines")
     },
     **{f"wexp/{s}": ("nfl_market_oracle_from_schedule", frozenset()) for s in ("elo_ratings", "baseline_probs")},
     **{f"wexp/{s}": ("result_rows", frozenset()) for s in ("score_baselines", "score_probs")},
-    **{f"wexp/{s}": ("ridge_margin_vintages", frozenset()) for s in ("response_ridge_vintages", "net_vintages_view")},
 }
 
 
@@ -3584,7 +3583,7 @@ _SUBPACKAGE_HOMES: dict[str, tuple[str, str]] = {
         "Win expectancy (wexp)",
         "The pregame win-expectancy harness for the NFL and college football: market oracles (vig-removed closing"
         " probabilities), baselines, rating engines (Elo, ridge, Glickman-Stern), a vintage-keyed feature store that"
-        " joins only what was known before kickoff, the walk-forward backtest, scoring, and post-game deserved-win"
+        " joins each game to the vintage for its week, the walk-forward backtest, scoring, and post-game deserved-win"
         " estimates.",
     ),
 }

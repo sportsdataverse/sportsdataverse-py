@@ -238,7 +238,7 @@ supplied.
 | `season` | Int64 | Season of the game. |
 | `week` | Int64 | Week of the game as the schedule numbers it (college football postseason weeks restart at 1; the walk-forward driver offsets them). |
 | `season_type` | String | Season type label from the schedule (nflverse game_type such as "REG" or "WC"; ESPN season type for college football). |
-| `home_team` | String | Home team (the nflverse abbreviation for the NFL, the ESPN display name for college football). |
+| `home_team` | String | Home team (the nflverse abbreviation for the NFL, the ESPN team name, such as "Alabama", for college football). |
 | `away_team` | String | Away team, in the same form as home_team. |
 | `home_team_id` | String | Home team id as text, the join key for feature tables (the nflverse abbreviation for the NFL, the ESPN id for college football). |
 | `away_team_id` | String | Away team id as text, in the same form as home_team_id. |
@@ -323,7 +323,7 @@ The oracle frame.
 | `season` | Int64 | Season of the game. |
 | `week` | Int64 | Week of the game as the schedule numbers it (college football postseason weeks restart at 1; the walk-forward driver offsets them). |
 | `season_type` | String | Season type label from the schedule (nflverse game_type such as "REG" or "WC"; ESPN season type for college football). |
-| `home_team` | String | Home team (the nflverse abbreviation for the NFL, the ESPN display name for college football). |
+| `home_team` | String | Home team (the nflverse abbreviation for the NFL, the ESPN team name, such as "Alabama", for college football). |
 | `away_team` | String | Away team, in the same form as home_team. |
 | `home_team_id` | String | Home team id as text, the join key for feature tables (the nflverse abbreviation for the NFL, the ESPN id for college football). |
 | `away_team_id` | String | Away team id as text, in the same form as home_team_id. |
@@ -370,7 +370,7 @@ The oracle frame.
 | `season` | Int64 | Season of the game. |
 | `week` | Int64 | Week of the game as the schedule numbers it (college football postseason weeks restart at 1; the walk-forward driver offsets them). |
 | `season_type` | String | Season type label from the schedule (nflverse game_type such as "REG" or "WC"; ESPN season type for college football). |
-| `home_team` | String | Home team (the nflverse abbreviation for the NFL, the ESPN display name for college football). |
+| `home_team` | String | Home team (the nflverse abbreviation for the NFL, the ESPN team name, such as "Alabama", for college football). |
 | `away_team` | String | Away team, in the same form as home_team. |
 | `home_team_id` | String | Home team id as text, the join key for feature tables (the nflverse abbreviation for the NFL, the ESPN id for college football). |
 | `away_team_id` | String | Away team id as text, in the same form as home_team_id. |
@@ -568,7 +568,7 @@ from games. The id -> display-name map comes from the oracle itself
 
 | Exception | Description |
 |---|---|
-| `ValueError` | The oracle's id-to-name pairs map one team to two names, so the shifts would carry duplicate `(season, team)` rows. |
+| `ValueError` | The shifts would carry duplicate `(season, team)` rows (an id with two names in the oracle, two ids sharing one name, or duplicate input rows). |
 
 **Example**
 
@@ -622,7 +622,7 @@ One row per (game, drive): `game_id` / `drive.id`, `off` / `deft` (raw Int64 ids
 | `start_ep` | Float64 | Expected points at the drive's first snap. |
 | `period` | Int64 | Quarter the drive started in. |
 | `margin_start` | Int64 | Offense's score margin at the drive's first snap. |
-| `plays` | Int64 | Plays in the drive. |
+| `plays` | Int64 | Plays in the drive that carry EPA, EP_start, both team ids and a drive id. |
 | `pct` | Float64 | Share of the drive's available expected points it captured, delta / (7 - start_ep), with the denominator floored at 0.5. |
 | `garbage` | Boolean | True when the drive started in garbage time, \|margin_start\| beyond the per-quarter band (overtime uses the fourth quarter's). |
 | `clock_kill` | Boolean | True for a half's last drive of 3 or fewer plays that gained no expected points (a kneel-down signature). |
@@ -729,7 +729,7 @@ The oracle frame per the module contract.
 | `season` | Int64 | Season of the game. |
 | `week` | Int64 | Week of the game as the schedule numbers it (college football postseason weeks restart at 1; the walk-forward driver offsets them). |
 | `season_type` | String | Season type label from the schedule (nflverse game_type such as "REG" or "WC"; ESPN season type for college football). |
-| `home_team` | String | Home team (the nflverse abbreviation for the NFL, the ESPN display name for college football). |
+| `home_team` | String | Home team (the nflverse abbreviation for the NFL, the ESPN team name, such as "Alabama", for college football). |
 | `away_team` | String | Away team, in the same form as home_team. |
 | `home_team_id` | String | Home team id as text, the join key for feature tables (the nflverse abbreviation for the NFL, the ESPN id for college football). |
 | `away_team_id` | String | Away team id as text, in the same form as home_team_id. |
@@ -914,6 +914,12 @@ a game NEVER includes that game's result (walk-forward by construction).
 Ties (margin 0) score as 0.5. Unplayed games (null `home_margin`)
 still get a pre-game rating and probability but do not update ratings.
 
+The order is the raw `(season, week)`. ESPN restarts college football
+postseason weeks at 1, so on a raw CFB oracle bowl results would update
+ratings ahead of the regular season: pass
+`sportsdataverse.wexp.backtest.normalize_walk_weeks(oracle)` instead
+(`run_backtest` does this itself).
+
 **Parameters**
 
 | Parameter | Type | Default | Description |
@@ -934,7 +940,7 @@ The input rows (original order) with `home_elo_pre`, `away_elo_pre`, `p_home` ap
 | `season` | Int64 | Season of the game. |
 | `week` | Int64 | Week of the game as the schedule numbers it (college football postseason weeks restart at 1; the walk-forward driver offsets them). |
 | `season_type` | String | Season type label from the schedule (nflverse game_type such as "REG" or "WC"; ESPN season type for college football). |
-| `home_team` | String | Home team (the nflverse abbreviation for the NFL, the ESPN display name for college football). |
+| `home_team` | String | Home team (the nflverse abbreviation for the NFL, the ESPN team name, such as "Alabama", for college football). |
 | `away_team` | String | Away team, in the same form as home_team. |
 | `home_team_id` | String | Home team id as text, the join key for feature tables (the nflverse abbreviation for the NFL, the ESPN id for college football). |
 | `away_team_id` | String | Away team id as text, in the same form as home_team_id. |
@@ -1059,7 +1065,7 @@ A predictor callable for `~sportsdataverse.wexp.backtest.run_backtest`.
 
 | Exception | Description |
 |---|---|
-| `ValueError` | `season_priors` has duplicate `(season, team)` rows, or `variance_events` has duplicate `(season, week, team)` rows. |
+| `ValueError` | `season_priors` has duplicate `(season, team)` rows, or `variance_events` has duplicate `(season, week, team)` rows. When the predictor runs: `season_priors` match no team on the slate (keyed on the wrong team column). |
 
 **Example**
 
@@ -1205,15 +1211,15 @@ A vintage table registrable on `~sportsdataverse.wexp.store.VintageStore`.
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season of the vintage. |
-| `as_of_week` | Int64 | Week the vintage is for; it was fit only on games from weeks strictly before it. |
-| `team_id` | String | Team id as text. |
-| `off_coef` | Float64 | Team's offensive coefficient in margin points. |
-| `def_coef` | Float64 | Team's defensive coefficient in margin points; expected home margin is home off_coef + away def_coef + intercept (+ hfa). |
-| `intercept` | Float64 | Fitted intercept of the vintage, the same on every row of it. |
-| `hfa` | Float64 | Home-field advantage in margin points for the vintage, the same on every row of it. |
-| `lam` | Float64 | Ridge penalty the vintage was fit with. |
-| `close_filter` | Float64 | Games with \|response\| beyond this were left out of the fit; null when none were. |
+| `season` | Int64 | Season of the vintage (Int32). |
+| `as_of_week` | Int64 | The input table's as_of_week, passed through; the view does not check which games it was built from. |
+| `team_id` | String | The input table's team_id, as text. |
+| `off_coef` | Float64 | scale times the team's net rating, so expected margin is scale times the net difference plus hfa. |
+| `def_coef` | Float64 | Minus scale times the team's net rating. |
+| `intercept` | Float64 | Always 0.0. |
+| `hfa` | Float64 | The hfa argument, the same on every row. |
+| `lam` | Float64 | The input table's lam stamp, passed through when present. |
+| `close_filter` | Float64 | The input table's close_filter stamp, passed through when present. |
 
 **Example**
 
@@ -1251,7 +1257,7 @@ The oracle frame per the module contract (`spread_open` all null — nflverse ho
 | `season` | Int64 | Season of the game. |
 | `week` | Int64 | Week of the game as the schedule numbers it (college football postseason weeks restart at 1; the walk-forward driver offsets them). |
 | `season_type` | String | Season type label from the schedule (nflverse game_type such as "REG" or "WC"; ESPN season type for college football). |
-| `home_team` | String | Home team (the nflverse abbreviation for the NFL, the ESPN display name for college football). |
+| `home_team` | String | Home team (the nflverse abbreviation for the NFL, the ESPN team name, such as "Alabama", for college football). |
 | `away_team` | String | Away team, in the same form as home_team. |
 | `home_team_id` | String | Home team id as text, the join key for feature tables (the nflverse abbreviation for the NFL, the ESPN id for college football). |
 | `away_team_id` | String | Away team id as text, in the same form as home_team_id. |
@@ -1462,16 +1468,16 @@ Vintage table: `season` / `as_of_week` / `team_id` (Utf8) / `off_coef` / `def_co
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String | Team id as text. |
-| `off_coef` | Float64 | Team's offensive coefficient in margin points. |
-| `def_coef` | Float64 | Team's defensive coefficient in margin points; expected home margin is home off_coef + away def_coef + intercept (+ hfa). |
-| `adj_net` | Float64 | Team's net rating in margin points, off_coef minus def_coef. |
+| `team_id` | String | ESPN team id as text. |
+| `off_coef` | Float64 | Team's offensive coefficient in the response's units (mean expected points added per drive for "resp", share of available drive expected points for "resp_pct"). |
+| `def_coef` | Float64 | Team's defensive coefficient in the response's units. |
+| `adj_net` | Float64 | off_coef minus def_coef, in the response's units. |
 | `season` | Int64 | Season of the vintage. |
-| `as_of_week` | Int64 | Week the vintage is for; it was fit only on games from weeks strictly before it. |
+| `as_of_week` | Int64 | Week the vintage is for; it was fit only on games from weeks strictly before it (postseason weeks offset so they come last). |
 | `intercept` | Float64 | Fitted intercept of the vintage, the same on every row of it. |
-| `hfa` | Float64 | Home-field advantage in margin points for the vintage, the same on every row of it. |
+| `hfa` | Float64 | Fitted home-field term of the vintage in the response's units, the same on every row of it. |
 | `lam` | Float64 | Ridge penalty the vintage was fit with. |
-| `close_filter` | Float64 | Games with \|response\| beyond this were left out of the fit; null when none were. |
+| `close_filter` | Float64 | Games with a final \|home_margin\| beyond this were left out of the fit; null when no filter was set. |
 
 **Example**
 

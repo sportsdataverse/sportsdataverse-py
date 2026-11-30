@@ -6,7 +6,7 @@ sidebar_position: 50
 ---
 # Win expectancy (wexp)
 
-The pregame win-expectancy harness for the NFL and college football: market oracles (vig-removed closing probabilities), baselines, rating engines (Elo, ridge, Glickman-Stern), a vintage-keyed feature store that joins only what was known before kickoff, the walk-forward backtest, scoring, and post-game deserved-win estimates.
+The pregame win-expectancy harness for the NFL and college football: market oracles (vig-removed closing probabilities), baselines, rating engines (Elo, ridge, Glickman-Stern), a vintage-keyed feature store that joins each game to the vintage for its week, the walk-forward backtest, scoring, and post-game deserved-win estimates.
 
 ## Models and calculators
 

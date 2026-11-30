@@ -686,7 +686,9 @@ def glickman_stern_predictor(
 
     Raises:
         ValueError: ``season_priors`` has duplicate ``(season, team)`` rows, or
-            ``variance_events`` has duplicate ``(season, week, team)`` rows.
+            ``variance_events`` has duplicate ``(season, week, team)`` rows. When the
+            predictor runs: ``season_priors`` match no team on the slate (keyed on the
+            wrong team column).
 
     Example:
         Quick start::
@@ -915,8 +917,8 @@ def cfb_continuity_shifts(
         oracle team with at least one input.
 
     Raises:
-        ValueError: The oracle's id-to-name pairs map one team to two names, so the shifts would
-            carry duplicate ``(season, team)`` rows.
+        ValueError: The shifts would carry duplicate ``(season, team)`` rows (an id with two names
+            in the oracle, two ids sharing one name, or duplicate input rows).
 
     Example:
         Quick start::

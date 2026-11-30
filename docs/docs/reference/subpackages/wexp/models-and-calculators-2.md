@@ -37,7 +37,7 @@ A `polars.DataFrame` matching `RESULT_SCHEMA`.
 | `variant_hash` | String | Stable hash of the full variant configuration. |
 | `vintage_policy` | String | Knowledge-cycle vintage label of the run. |
 | `season` | Int64 | Season scored; -1 for the row pooled over every season. |
-| `week_slice` | String | Game-slice label ("all", "wk1-3", ...). |
+| `week_slice` | String | Game-slice label ("all", "wk1-3", ...; "lined" for the rows scored only on games with a closing market line). |
 | `era` | String | Era label. |
 | `metric` | String | Metric name (brier, log_loss, winner_accuracy, ece). |
 | `value` | Float64 | Metric value. |
@@ -84,14 +84,14 @@ A vintage table — `season` / `as_of_week` / `team_id` (Utf8) / `off_coef` / `d
 |---|---|---|
 | `season` | Int64 | Season of the vintage. |
 | `as_of_week` | Int64 | Week the vintage is for; it was fit only on games from weeks strictly before it. |
-| `team_id` | String | Team id as text. |
+| `team_id` | String | The team as the oracle's home_team / away_team names it (the nflverse abbreviation for the NFL, the team name, not the ESPN id, for college football). |
 | `off_coef` | Float64 | Team's offensive coefficient in margin points. |
 | `def_coef` | Float64 | Team's defensive coefficient in margin points; expected home margin is home off_coef + away def_coef + intercept (+ hfa). |
 | `intercept` | Float64 | Fitted intercept of the vintage, the same on every row of it. |
 | `hfa` | Float64 | Home-field advantage in margin points for the vintage, the same on every row of it. |
 | `lam` | Float64 | Ridge penalty the vintage was fit with. |
-| `cap` | Float64 | Response cap applied before the fit (\|response\| clipped to it); null when uncapped. |
-| `close_filter` | Float64 | Games with \|response\| beyond this were left out of the fit; null when none were. |
+| `cap` | Float64 | Response cap applied before the fit (\|response\| clipped to it); null when no cap was set. |
+| `close_filter` | Float64 | Games with \|response\| beyond this were left out of the fit; null when no filter was set. |
 
 **Example**
 
@@ -180,7 +180,7 @@ The result rows (long format, RESULT_SCHEMA).
 | `variant_hash` | String | Stable hash of the full variant configuration. |
 | `vintage_policy` | String | Knowledge-cycle vintage label of the run. |
 | `season` | Int64 | Season scored; -1 for the row pooled over every season. |
-| `week_slice` | String | Game-slice label ("all", "wk1-3", ...). |
+| `week_slice` | String | Game-slice label ("all", "wk1-3", ...; "lined" for the rows scored only on games with a closing market line). |
 | `era` | String | Era label. |
 | `metric` | String | Metric name (brier, log_loss, winner_accuracy, ece). |
 | `value` | Float64 | Metric value. |
@@ -230,7 +230,7 @@ Result rows (long format, `RESULT_SCHEMA`); empty frame with that schema if no s
 | `variant_hash` | String | Stable hash of the full variant configuration. |
 | `vintage_policy` | String | Knowledge-cycle vintage label of the run. |
 | `season` | Int64 | Season scored; -1 for the row pooled over every season. |
-| `week_slice` | String | Game-slice label ("all", "wk1-3", ...). |
+| `week_slice` | String | Game-slice label ("all", "wk1-3", ...; "lined" for the rows scored only on games with a closing market line). |
 | `era` | String | Era label. |
 | `metric` | String | Metric name (brier, log_loss, winner_accuracy, ece). |
 | `value` | Float64 | Metric value. |
@@ -269,7 +269,7 @@ would produce.
 
 **Returns**
 
-One row per `(season, as_of_week, team_id)`: `sos_played` (mean rating of opponents already faced), `sos_remaining` (mean rating of opponents still scheduled — the schedule is known in advance, the ratings are as-of), `sor` (wins above a league-average team's expectation), `games_played`. Weeks with no completed games emit no rows.
+One row per `(season, as_of_week, team_id)`: `sos_played` (mean rating of opponents already faced), `sos_remaining` (mean rating of opponents still scheduled, rated as-of; postseason games count too, so this includes opponents a team meets only by qualifying), `sor` (wins above a league-average team's expectation), `games_played`. Weeks with no completed games emit no rows.
 
 | col_name | type | description |
 |---|---|---|
@@ -277,9 +277,9 @@ One row per `(season, as_of_week, team_id)`: `sos_played` (mean rating of oppone
 | `as_of_week` | Int64 | Week the vintage is for; only games from weeks strictly before it count. |
 | `team_id` | String | Team id as text. |
 | `sos_played` | Float64 | Mean rating of the opponents already faced. |
-| `sos_remaining` | Float64 | Mean rating of the opponents still on the schedule, rated as of this week. |
+| `sos_remaining` | Float64 | Mean rating of the opponents still on the schedule from this week on, rated as of this week. Postseason games count too, so before the postseason it already includes opponents a team meets only by qualifying. |
 | `sor` | Float64 | Strength of record, wins taken minus the wins a league-average team would expect from the same games. |
-| `games_played` | Int64 | Completed games counted. |
+| `games_played` | Int64 | Completed games against opponents that have a rating in this vintage. |
 
 **Example**
 
