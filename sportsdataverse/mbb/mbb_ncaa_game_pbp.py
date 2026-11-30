@@ -724,9 +724,9 @@ def parse_ncaa_bb_game_pbp(
     first, headed ``1st Half`` ... ``Total``) is NOT read.
 
     Returns:
-        A 35-column polars frame, one row per event in bigballR's arranged
-        order; a zero-row frame with the documented schema when the page has
-        no usable play-by-play.
+        A 43-column polars frame (bigballR's 35, then the 8 LiveStats qualifier
+        columns), one row per event in bigballR's arranged order; a zero-row
+        frame with the documented schema when the page has no usable play-by-play.
 
     Warns:
         UnsupportedPageFormatWarning: The page has tables but no line score
@@ -1373,7 +1373,7 @@ def ncaa_mbb_game_pbp(
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        The 35-column play-by-play frame (zero rows when the game is not
+        The 43-column play-by-play frame (zero rows when the game is not
         found).
 
     Raises:

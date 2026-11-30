@@ -107,19 +107,19 @@ columns:
   type: integer
   description: ''
 - name: points_in_paint
-  type: integer
+  type: Int8
   description: ''
 - name: from_turnover
-  type: integer
+  type: Int8
   description: ''
 - name: second_chance
-  type: integer
+  type: Int8
   description: ''
 - name: fast_break
-  type: integer
+  type: Int8
   description: ''
 - name: in_penalty
-  type: integer
+  type: Int8
   description: ''
 - name: foul_subtype
   type: character
@@ -128,5 +128,5 @@ columns:
   type: character
   description: ''
 - name: free_throws_awarded
-  type: integer
+  type: Int8
   description: ''

@@ -432,7 +432,7 @@ def ncaa_mbb_join_pbp_shots(
     pbp + shots frames.
 
     Args:
-        pbp: The 35-column snake_case pbp contract frame (see
+        pbp: The snake_case pbp contract frame (see
             :data:`~sportsdataverse.mbb.mbb_ncaa_game_pbp.PBP_SCHEMA`).
         shots: A :data:`SHOTS_SCHEMA` frame (from
             :func:`parse_ncaa_bb_shots` / :func:`ncaa_mbb_shot_locations`)

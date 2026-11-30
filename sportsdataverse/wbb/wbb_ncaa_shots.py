@@ -86,10 +86,10 @@ def ncaa_wbb_join_pbp_shots(
 
     See :func:`sportsdataverse.mbb.mbb_ncaa_shots.ncaa_mbb_join_pbp_shots`
     for the matching rules (FG-only, within-second same-result sequence) and
-    the joined 40-column contract.
+    the joined contract (the pbp columns plus five shot columns).
 
     Args:
-        pbp: 35-column snake_case pbp frame (``ncaa_wbb_play_by_play``).
+        pbp: Snake_case pbp frame (``ncaa_wbb_play_by_play``).
         shots: Shots frame from :func:`ncaa_wbb_shot_locations`.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
