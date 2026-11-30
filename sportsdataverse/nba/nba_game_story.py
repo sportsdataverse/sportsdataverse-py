@@ -25,9 +25,9 @@ a game where either side lacks one of the four factors' counts gets no accountin
 ``second_chance_points`` is counted from the plays, which the box does not publish: the points a side scores
 on a possession after its first offensive rebound (team rebounds included; not the dead-ball one between two
 free throws, one after a technical free throw or one with no time left), free throws included. Possessions
-are :func:`~sportsdataverse.nba.nba_game_splits.team_game_splits`'. On the 2024-25 NBA season the team
-totals sit within 0.1% of NBA stats' published second-chance points (34,821 against 34,786 regular-season
-points; per team at most 7 points over 82 games). A game without plays drops the edge.
+are :func:`~sportsdataverse.nba.nba_game_splits.team_game_splits`'. On the 2024-25 NBA regular season (the
+Cup final left out, as NBA stats leaves it out) the team totals come to 34,803 against NBA stats' published
+34,786 second-chance points, at most 7 apart for any team over 82 games. A game without plays drops the edge.
 
 The moment is the play with the largest ``|wp_delta|`` from
 :func:`~sportsdataverse.nba.nba_game_page.score_win_prob` (the pbp's own ``wp_delta`` when it has one).
@@ -43,7 +43,7 @@ import polars as pl
 from sportsdataverse._common.factor_points import _parts, _side, league_prices
 from sportsdataverse._common.game_story import drop_rows_without_game_id, game_story
 from sportsdataverse._common.possessions import ft_possession_weight
-from sportsdataverse.nba.nba_game_page import game_regulation_periods, score_win_prob
+from sportsdataverse.nba.nba_game_page import _CLOCK_COLUMNS, game_regulation_periods, score_win_prob
 from sportsdataverse.nba.nba_game_splits import _split_events
 
 if TYPE_CHECKING:
@@ -60,6 +60,20 @@ _SPLITS: dict[str, pl.Expr] = {
     "fast_break_points": pl.col("fast_break_points"),
     "points_in_paint": pl.col("points_in_paint"),
 }
+#: the plays' columns the second-chance count reads, besides a period clock
+_SC_COLUMNS = frozenset(
+    (
+        "game_play_number",
+        "period_number",
+        "team_id",
+        "type_text",
+        "text",
+        "shooting_play",
+        "scoring_play",
+        "home_score",
+        "away_score",
+    )
+)
 _BOX_INT = (
     "field_goals_made",
     "field_goals_attempted",
@@ -175,9 +189,19 @@ def _second_chance(pbp: pl.DataFrame, games: pl.DataFrame) -> pl.DataFrame:
     (``_split_events``). Only the offense's points after the rebound count (its free throws included); the
     splits' ``second_chance_pts`` keeps the whole possession's points so its families add up to the points.
     A play's points are the rise of each side's highest score so far, so a stale row that dips the running
-    score and the row that restores it add nothing.
+    score and the row that restores it add nothing (a real downward correction, a three ruled a two, keeps the
+    removed point and takes it off that side's next score instead; the game total stays right). The sides are
+    the team box's. Plays without the columns the count reads, or a game with no play that names an offense
+    (before tip-off), give no row, so the edge is dropped.
     """
-    pbp = pbp.with_columns(pl.col("game_id").cast(pl.Int64)).join(games.select("game_id"), on="game_id", how="semi")
+    empty = pl.DataFrame(schema={"game_id": pl.Int64, "team_id": pl.Int64, "second_chance_points": pl.Float64})
+    if not (_SC_COLUMNS <= set(pbp.columns) and any(c in pbp.columns for c in _CLOCK_COLUMNS)):
+        return empty
+    pbp = (
+        pbp.drop("home_team_id", "away_team_id", strict=False)
+        .with_columns(pl.col("game_id").cast(pl.Int64))
+        .join(games.select("game_id", "home_team_id", "away_team_id"), on="game_id", how="inner", maintain_order="left")
+    )
     if "x_legacy" not in pbp.columns:  # read only for the three-point flag, which this count does not use
         pbp = pbp.with_columns(pl.lit(None, dtype=pl.Float64).alias(c) for c in ("x_legacy", "y_legacy"))
     rise = [
@@ -189,6 +213,8 @@ def _second_chance(pbp: pl.DataFrame, games: pl.DataFrame) -> pl.DataFrame:
         "game_id", maintain_order=True
     ):
         rows = _split_events(one).with_columns(rise)  # in play order, before any filter
+        if not rows["_new"].any():
+            continue
         offense = rows.filter(pl.col("_new")).select("_poss", pl.col("_team").cast(pl.Int64).alias("offense"))
         first = rows.filter(pl.col("_oreb")).group_by("_poss").agg(pl.col("_i").min().alias("_oreb_i"))
         pts = (
@@ -204,9 +230,7 @@ def _second_chance(pbp: pl.DataFrame, games: pl.DataFrame) -> pl.DataFrame:
             .join(pts, on="team_id", how="left")
             .with_columns(pl.col("second_chance_points").fill_null(0.0))
         )
-    if not parts:
-        return pl.DataFrame(schema={"game_id": pl.Int64, "team_id": pl.Int64, "second_chance_points": pl.Float64})
-    return pl.concat(parts)
+    return pl.concat(parts) if parts else empty
 
 
 def _wp(pbp: pl.DataFrame, league: str, regs: dict[int, int]) -> pl.DataFrame:
@@ -330,9 +354,9 @@ def nba_game_story(
         ValueError: If ``league`` is not one of the four.
         polars.exceptions.ColumnNotFoundError: If a frame lacks a column named above (``pbp``'s ``id``,
             ``game_play_number``, ``period_number``, ``clock_display_value``, ``team_id``, ``text``,
-            ``home_score``, ``away_score``, ``home_team_id``, ``away_team_id``, ``type_text``,
-            ``shooting_play``, ``scoring_play`` and a period clock such as ``start_quarter_seconds_remaining``;
-            the boxes' ids, counts and ``team_home_away``).
+            ``home_score``, ``away_score``; the boxes' ids, counts and ``team_home_away``). Plays without
+            ``type_text``, ``shooting_play``, ``scoring_play`` or a period clock
+            (``start_quarter_seconds_remaining``) do not raise: they only drop ``second_chance_points``.
 
     Example:
         Quick start::

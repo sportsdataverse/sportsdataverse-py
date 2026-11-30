@@ -390,7 +390,8 @@ def test_rows_without_a_game_id_are_dropped_with_a_warning(sport: str) -> None:
     ("lg", "name", "want"),
     [
         # hand-counted from the plays: CHI (4) 16, CHA (30) 12; stale repeats dip and restore the running score
-        # twice after an offensive rebound, which must add nothing (reading the running score's change gives 23)
+        # twice after an offensive rebound, which must add nothing (reading the running score's change gives CHI 23;
+        # counting the whole possession, points before the rebound included, gives CHI 17)
         ("nba", "nba_401616465", {4: 16.0, 30: 12.0}),
         # hand-counted: UNC (153) 15 with five free throws after rebounds, Miami (2390) 10; no points_attempted column
         ("wbb", "wbb_401724564", {153: 15.0, 2390: 10.0}),
@@ -408,3 +409,9 @@ def test_second_chance_points_counted_from_the_plays(lg: str, name: str, want: d
     none = nba_game_story(pbp.clear(), tb, pb, league=lg)["edges"]
     assert "second_chance_points" not in none["edge"].to_list()
     assert "points_in_paint" in none["edge"].to_list()
+    # plays without a column the count reads, or before tip-off (no play names an offense), drop it too
+    for plays in (
+        pbp.drop("type_text"),
+        pbp.filter(pl.col("type_text").str.contains("(?i)jump ball|start|substitution")),
+    ):
+        assert "second_chance_points" not in nba_game_story(plays, tb, pb, league=lg)["edges"]["edge"].to_list()
