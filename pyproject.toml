@@ -547,6 +547,7 @@ files = [
     "sportsdataverse/cfb/cfb_field_position.py",
     "sportsdataverse/nfl/nfl_field_position.py",
     "sportsdataverse/football/positions.py",
+    "sportsdataverse/cfb/cfb_actor_details.py",
     "sportsdataverse/football/usage_box.py",
     "sportsdataverse/football/espn_text.py",
     "sportsdataverse/football/tendencies.py",

@@ -98,7 +98,8 @@ JERSEY_RETURN_YDS_RE = r"(?i)(?-i:" + _JERSEY_NAME_NOCAP + r") return (?:(-?\d+)
 JERSEY_RETURNER_RE = r"(?i)(?-i:" + JERSEY_NAME + r") return "
 JERSEY_FAIR_CATCH_RE = r"(?i)fair catch by (?-i:" + JERSEY_NAME + r")"
 JERSEY_PUNTER_RE = r"(?i)(?-i:" + JERSEY_NAME + r") punt "
-JERSEY_KICKER_RE = r"(?i)(?-i:" + JERSEY_NAME + r") kickoff "
+#: "#49 M.Shipley kickoff 53 yards" and the onside form "#91 P.Woodring onside kickoff 12 yards".
+JERSEY_KICKER_RE = r"(?i)(?-i:" + JERSEY_NAME + r") (?:onside )?kickoff "
 JERSEY_FG_KICKER_RE = r"(?i)(?-i:" + JERSEY_NAME + r") field goal attempt"
 
 #: The kick clause's returner in any name shape -- one expression for punts and kickoffs,

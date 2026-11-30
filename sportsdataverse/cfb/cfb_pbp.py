@@ -2739,6 +2739,9 @@ from sportsdataverse.football.espn_box import parse_espn_player_box as _parse_es
 from sportsdataverse.cfb._season_type import CFB_SEASON_TYPE_LABELS as _CFB_SEASON_TYPE_LABELS
 from sportsdataverse.football.espn_box import parse_espn_team_box as _parse_espn_team_box  # noqa: E402
 from sportsdataverse.football import espn_text as _espn_text  # noqa: E402
+from sportsdataverse.cfb.cfb_actor_details import ACTOR_ROLES as _ACTOR_ROLES
+from sportsdataverse.cfb.cfb_actor_details import add_actor_jersey_position as _add_actor_jersey_position
+from sportsdataverse.cfb.cfb_actor_details import game_athletes as _game_athletes
 from sportsdataverse.football.play_participants import coalesce_participants as _coalesce_participants  # noqa: E402
 from sportsdataverse.cfb.cfb_player_slots import _add_cfb_player_slots
 from sportsdataverse.football.usage_box import SECTIONS as _USAGE_SECTIONS  # noqa: E402
@@ -7706,11 +7709,14 @@ class CFBPlayProcess(object):
                         _espn_text.jersey_name(_espn_text.CLAUSE_RETURNER_RE),
                         _extract_player_name(
                             pl.col("text"),
-                            r"(?i), (.{0,25}) return|(?i), (.{0,25}) fumble|(?i)returned by (.{0,25})|(?i)touchback by (.{0,25})",
+                            # "kickoff for 40 yds fair catch by Peyton Lewis at the TENN 2" (ESPN-plain)
+                            r"(?i), (.{0,25}) return|(?i), (.{0,25}) fumble|(?i)returned by (.{0,25})|(?i)touchback by (.{0,25})|(?i)fair catch by (.{0,25})",
                         )
                         .str.replace(r", ", "")
                         .str.replace(r"(?i) for .*", "")
-                        .str.replace(r"(?i) return|(?i) fumble|(?i) returned by|(?i)touchback by ", "")
+                        .str.replace(
+                            r"(?i) return|(?i) fumble|(?i) returned by|(?i)touchback by |(?i)fair catch by ", ""
+                        )
                         .str.replace(r"(?i) at the.*", "")
                         .str.replace(r"(?i) to the.*", "")
                         .str.replace(r"\((.+)\)(.+)", ""),
@@ -11551,6 +11557,20 @@ class CFBPlayProcess(object):
             play_df = play_df.with_columns(pl.coalesce(by_jersey, pl.col(id_col)).alias(id_col))
         return play_df
 
+    def __add_actor_jersey_position(self, play_df):
+        """``{role}_player_jersey`` / ``_position`` for every actor slot, and the ids a jersey recovers.
+
+        Text jersey first, then the game roster and box score by athlete id; positions from the play
+        participants' ``position.$ref``, then the roster (``cfb_actor_details``).
+        """
+        parts = getattr(self, "participants", None)  # __join_participants leaves the frame it joined here
+        athletes = _game_athletes(
+            roster=getattr(self, "game_roster", None),
+            box=(getattr(self, "json", None) or {}).get("boxscore"),
+            participants=parts if isinstance(parts, pl.DataFrame) else None,
+        )
+        return _add_actor_jersey_position(play_df, _ACTOR_ROLES, athletes)
+
     # cfb4th decision-surface columns appended to 4th-down plays when
     # ``run_processing_pipeline(fourth_down_probs=True)``.
     _FOURTH_DOWN_DECISION_COLS = [
@@ -11780,6 +11800,7 @@ class CFBPlayProcess(object):
                 self.plays_json = self.plays_json.pipe(self.__join_participants)
                 self.plays_json = self.plays_json.pipe(self.__attach_player_ids)
                 self.plays_json = self.plays_json.pipe(self.__add_player_slots)
+                self.plays_json = self.plays_json.pipe(self.__add_actor_jersey_position)
                 if fourth_down_probs:
                     self.plays_json = self.__add_fourth_down_probs(self.plays_json)
                 if two_pt_probs:
