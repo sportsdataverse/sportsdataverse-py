@@ -177,7 +177,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`train_box_prior`](reference/additional/models-and-calculators-4#train_box_prior)
 - [`train_spm`](reference/additional/models-and-calculators-4#train_spm)
 - [`validate_model`](reference/additional/models-and-calculators-4#validate_model)
-- [`walk_forward`](reference/additional/models-and-calculators-4#walk_forward)
+- [`walk_forward`](reference/additional/models-and-calculators-5#walk_forward)
 - [`win_prob_from_margin`](reference/additional/models-and-calculators-5#win_prob_from_margin)
 - [`wp_variants`](reference/additional/models-and-calculators-5#wp_variants)
 
