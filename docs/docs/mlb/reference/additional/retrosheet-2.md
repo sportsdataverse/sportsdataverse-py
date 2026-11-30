@@ -1,7 +1,7 @@
 ---
 title: "MLB — additional Python functions — Retrosheet: plays–teams"
 sidebar_label: "Retrosheet: plays–teams"
-sidebar_position: 7
+sidebar_position: 8
 description: "MLB — additional Python functions — Retrosheet: plays–teams — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # MLB — additional Python functions — Retrosheet: plays–teams

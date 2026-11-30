@@ -1,7 +1,7 @@
 ---
 title: "MLB — additional Python functions — Chadwick Baseball Bureau register"
 sidebar_label: "Chadwick Baseball Bureau register"
-sidebar_position: 5
+sidebar_position: 6
 description: "MLB — additional Python functions — Chadwick Baseball Bureau register — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # MLB — additional Python functions — Chadwick Baseball Bureau register

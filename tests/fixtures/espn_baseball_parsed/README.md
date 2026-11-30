@@ -53,7 +53,19 @@ which makes no request (a URL missing from `urls.json` stops the run); add `--ca
 ## Where baseballr is wrong
 
 A test compares sdv-py with baseballr column by column, and asserts a column baseballr gets wrong against the ESPN
-payload instead, naming the R bug. The box scores agree on every column. baseballr returns `NULL` for the player box
+payload instead, naming the R bug. baseballr's play-by-play helper (`helper_espn_mlb_pbp`, used by `espn_mlb_pbp`,
+`espn_college_baseball_pbp` and both `game_all`s):
+
+- reads the second team's record from the first team's record list (`R/espn_mlb_data.R:2900-2903`, `3031-3034`), so
+  with the home team listed first `away_team_record` is the home team's home record;
+- with the away team listed first, takes the home team's dark logo as `home_team_logo` (`3001-3004`);
+- keeps the first three participants by position and drops a fourth and fifth with a name-repair warning
+  (`3088-3093`); its docs call `athlete_id_1` the batter, but ESPN lists the pitcher first;
+- returns `NULL` for a game with 10 plays or fewer (`2780`).
+
+`derived/mlb_summary_401569534_away_first.json.gz` is 401569534 with the header's competitors in the other order
+(ESPN lists the home team first in every captured game), written by `tests/espn_baseball_parsed/make_derived.py`;
+`record_r.R` runs `helper_espn_mlb_pbp` over it. The box scores agree on every column. baseballr returns `NULL` for the player box
 of a game ESPN lists no athletes for (401627878); sdv-py returns the documented columns with no rows.
 
 The parsers also read an ESPN date with seconds (`2024-06-17T22:40:00Z`), which baseballr's `lubridate::ymd_hm()`

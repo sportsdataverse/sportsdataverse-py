@@ -16,11 +16,14 @@ import polars as pl
 from sportsdataverse.baseball._espn_baseball_parsed import (
     _summary_json,
     _to_pandas,
+    helper_espn_baseball_pbp,
     helper_espn_baseball_player_box,
     helper_espn_baseball_team_box,
 )
 
 __all__ = [
+    "espn_college_baseball_game_all",
+    "espn_college_baseball_pbp",
     "espn_college_baseball_player_box",
     "espn_college_baseball_team_box",
 ]
@@ -117,3 +120,95 @@ def espn_college_baseball_player_box(
     """
     payload = _summary_json("college_baseball", game_id, **kwargs)
     return _to_pandas(helper_espn_baseball_player_box(payload), return_as_pandas)
+
+
+def espn_college_baseball_pbp(
+    game_id: int | str, return_as_pandas: bool = False, **kwargs: Any
+) -> pl.DataFrame | pd.DataFrame:
+    """Pull one college baseball game's play-by-play from ESPN's ``summary`` endpoint.
+
+    The baseballr table of the same name (``baseballr::espn_college_baseball_pbp``): one row per
+    pitch and play event, with every play field ESPN sends flattened to a column, the home and
+    away teams and the game header. One request.
+
+    Args:
+        game_id: ESPN game (event) id, from :func:`espn_college_baseball_scoreboard`.
+        return_as_pandas: Return a pandas frame instead of polars (pyarrow-backed columns, so the
+            nullable ids stay integers).
+        **kwargs: Forwarded to the HTTP download (``timeout``, ``proxy``, ...).
+
+    Returns:
+        pl.DataFrame: The columns of :func:`sportsdataverse.mlb.espn_mlb_pbp`; ESPN sends fewer play
+        fields for college games (no pitch velocity or pitch type, for one), so a college frame has
+        fewer columns. A zero-row frame with the documented columns when ESPN keeps no plays for
+        the game, as it does for many smaller games (baseballr returns ``NULL`` there).
+
+    Raises:
+        NoDataError: ESPN answered 404 for the game.
+        AssetFetchError: The request failed (a non-2xx answer or a connection failure after retries).
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.college_baseball import espn_college_baseball_pbp
+            pbp = espn_college_baseball_pbp(game_id=401675653)
+            print(pbp.shape)
+
+        Pipeline next step (one line)::
+
+            import polars as pl
+            pbp.filter(pl.col("scoring_play") == True).select("period_display_value", "text")
+
+    See Also:
+        * :func:`espn_college_baseball_game_all` -- the plays and both box scores from one request.
+        * `baseballr`_ -- R sister package; ``espn_college_baseball_pbp`` there.
+
+    .. _baseballr: https://baseballr.sportsdataverse.org
+    """
+    payload = _summary_json("college_baseball", game_id, **kwargs)
+    return _to_pandas(helper_espn_baseball_pbp(payload), return_as_pandas)
+
+
+def espn_college_baseball_game_all(game_id: int | str, return_as_pandas: bool = False, **kwargs: Any) -> dict[str, Any]:
+    """Pull one college baseball game's play-by-play, team box and player box from one ESPN request.
+
+    The baseballr table of the same name (``baseballr::espn_college_baseball_game_all``): a single
+    ``summary`` fetch, returned as the three frames :func:`espn_college_baseball_pbp`,
+    :func:`espn_college_baseball_team_box` and :func:`espn_college_baseball_player_box` return.
+
+    Args:
+        game_id: ESPN game (event) id, from :func:`espn_college_baseball_scoreboard`.
+        return_as_pandas: Return pandas frames instead of polars (pyarrow-backed columns, so the
+            nullable ids stay integers).
+        **kwargs: Forwarded to the HTTP download (``timeout``, ``proxy``, ...).
+
+    Returns:
+        dict: ``"Plays"``, ``"Team"`` and ``"Player"`` frames, baseballr's list names. A part ESPN
+        has no data for is a zero-row frame with its documented columns (baseballr gives ``NULL``).
+
+    Raises:
+        NoDataError: ESPN answered 404 for the game.
+        AssetFetchError: The request failed (a non-2xx answer or a connection failure after retries).
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.baseball.college_baseball import espn_college_baseball_game_all
+            game = espn_college_baseball_game_all(game_id=401675653)
+            print(game["Plays"].shape, game["Team"].shape, game["Player"].shape)
+
+        Pipeline next step (one line)::
+
+            game["Player"].select("athlete_display_name", "stat_group", "h_ab")
+
+    See Also:
+        * `baseballr`_ -- R sister package; ``espn_college_baseball_game_all`` there.
+
+    .. _baseballr: https://baseballr.sportsdataverse.org
+    """
+    payload = _summary_json("college_baseball", game_id, **kwargs)
+    return {
+        "Plays": _to_pandas(helper_espn_baseball_pbp(payload), return_as_pandas),
+        "Team": _to_pandas(helper_espn_baseball_team_box(payload), return_as_pandas),
+        "Player": _to_pandas(helper_espn_baseball_player_box(payload), return_as_pandas),
+    }

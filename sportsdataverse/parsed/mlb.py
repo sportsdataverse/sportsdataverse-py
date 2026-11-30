@@ -290,6 +290,7 @@ from sportsdataverse.mlb import catch_prob_surface as catch_prob_surface  # noqa
 from sportsdataverse.mlb import count_strike_run_value as count_strike_run_value  # noqa: F401
 from sportsdataverse.mlb import download as download  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_calendar as espn_mlb_calendar  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_game_all as espn_mlb_game_all  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_game_rosters as espn_mlb_game_rosters  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_pbp as espn_mlb_pbp  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_player_box as espn_mlb_player_box  # noqa: F401
@@ -316,6 +317,7 @@ from sportsdataverse.mlb import fox_mlb_scorechip as fox_mlb_scorechip  # noqa: 
 from sportsdataverse.mlb import fox_mlb_scores_segment as fox_mlb_scores_segment  # noqa: F401
 from sportsdataverse.mlb import fox_mlb_team_header as fox_mlb_team_header  # noqa: F401
 from sportsdataverse.mlb import fox_mlb_teamnav as fox_mlb_teamnav  # noqa: F401
+from sportsdataverse.mlb import helper_espn_mlb_pbp as helper_espn_mlb_pbp  # noqa: F401
 from sportsdataverse.mlb import helper_espn_mlb_player_box as helper_espn_mlb_player_box  # noqa: F401
 from sportsdataverse.mlb import helper_espn_mlb_team_box as helper_espn_mlb_team_box  # noqa: F401
 from sportsdataverse.mlb import leverage_index as leverage_index  # noqa: F401
@@ -558,6 +560,7 @@ __all__ = [
     "espn_mlb_franchise",
     "espn_mlb_franchises",
     "espn_mlb_game",
+    "espn_mlb_game_all",
     "espn_mlb_game_broadcasts",
     "espn_mlb_game_competition",
     "espn_mlb_game_leaders",
@@ -693,6 +696,7 @@ __all__ = [
     "fox_mlb_team_roster",
     "fox_mlb_team_stats",
     "fox_mlb_teamnav",
+    "helper_espn_mlb_pbp",
     "helper_espn_mlb_player_box",
     "helper_espn_mlb_team_box",
     "leverage_index",
