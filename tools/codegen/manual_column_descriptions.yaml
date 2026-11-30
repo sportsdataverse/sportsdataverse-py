@@ -2009,13 +2009,15 @@ cfb_playoff_seeds:
   conf_ties: Ties in conference regular-season games.
   conf_wins: Wins in conference regular-season games.
   conference: Conference the team belongs to; null or "FBS Independents" marks an independent.
+  division: The team's division as given in the teams input's optional division column (only when it has one); a row whose
+    division is not FBS (any case, spaces ignored) is never CFP-seeded, a null division stays eligible.
   games: Total games played across all game types (regular season, conference championship and postseason).
   losses: Losses across all played games.
   pd: Point differential (points for minus points against, via game margins) summed over all played games.
   seed: College Football Playoff seed under the straight-seeding rule (1 = best); null for teams outside the field. From
     2026 the ACC / Big Ten / Big 12 / SEC champions, the highest-ranked Group-of-6 team (champion or not) and a Notre
     Dame ranked within the field size are selected before at-large teams; before 2026, the five highest-ranked
-    conference champions. Automatic qualifiers are capped at the field size.
+    conference champions. Automatic qualifiers are capped at the field size. Always null for a non-FBS division.
   sim: Season or simulation identifier the standings row belongs to.
   sos: Strength of schedule, conference-REG-scoped (unlike nflseedR's overall version) - conference opponents' summed conference
     wins (ties half) over their summed conference games, one term per conference game played (pooled, as cfbseedR); 0.0 for
@@ -2201,6 +2203,8 @@ cfb_standings:
   conf_ties: Ties in conference regular-season games.
   conf_wins: Wins in conference regular-season games.
   conference: Conference the team belongs to; null or "FBS Independents" marks an independent.
+  division: The team's division as given in the teams input's optional division column (only when it has one); a row whose
+    division is not FBS (any case, spaces ignored) is never CFP-seeded, a null division stays eligible.
   games: Total games played across all game types (regular season, conference championship and postseason).
   losses: Losses across all played games.
   pd: Point differential (points for minus points against, via game margins) summed over all played games.

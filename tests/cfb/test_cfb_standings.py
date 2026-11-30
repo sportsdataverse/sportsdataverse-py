@@ -512,6 +512,31 @@ class TestNonFbsNotSeeded:
         assert "division" not in st.columns
         assert _seeds_of(st)["F1"] == 2
 
+    @staticmethod
+    def _ranked(rows: list[tuple[str, str, bool, object]]) -> pl.DataFrame:
+        """rows: (team, conference, conf_champ, division) in committee rank order -> standings."""
+        n = len(rows)
+        cols = ["team", "conference", "conf_champ", "division"]
+        st = pl.DataFrame({c: [r[i] for r in rows] for i, c in enumerate(cols)}, strict=False)
+        return st.with_columns(sim=pl.lit(1), win_pct=pl.lit(0.5), sov=pl.lit(0.5), sos=pl.lit(0.5), pd=pl.lit(0.0))
+
+    def test_notre_dame_bid_reads_committee_rank_not_position_after_filter(self) -> None:
+        # Dropping the #1 FCS team moves Notre Dame (#5) to 4th place, but the bid needs a committee
+        # rank inside the field, as in cfbseedR, so the at-large C keeps its place.
+        rows = [("X", "Big Sky", False, "FCS"), ("A", "Other", False, "FBS"), ("B", "Other", False, "FBS")]
+        rows += [("C", "Other", False, "FBS"), ("Notre Dame", "FBS Independents", False, "FBS")]
+        rows += [("SEC1", "SEC", True, "FBS")]
+        st = self._ranked(rows)
+        ranks = pl.DataFrame({"team": [r[0] for r in rows], "rank": list(range(1, len(rows) + 1))})
+        seeds = _seeds_of(cfb_playoff_seeds(st, rankings=ranks, playoff_seeds=4, season=2026))
+        assert {t for t, s in seeds.items() if s is not None} == {"A", "B", "C", "SEC1"}
+
+    def test_no_seed_eligible_team_raises(self) -> None:
+        # an int division ("1") is never FBS, so nobody could be seeded: fail loudly, not silently
+        st = self._ranked([("A", "Other", False, 1), ("B", "Other", False, 1)])
+        with pytest.raises(ValueError, match="seed-eligible"):
+            cfb_playoff_seeds(st, playoff_seeds=2)
+
 
 class TestGamesFromSchedule:
     def test_mapper_shapes_engine_schema(self) -> None:

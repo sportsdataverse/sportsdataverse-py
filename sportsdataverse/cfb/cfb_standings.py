@@ -1106,6 +1106,7 @@ def cfb_standings(
         return_as_pandas: Return a pandas DataFrame instead of polars.
         rng: Optional numpy Generator used only for coin-flip tiebreaks (simulations pass their seeded
             generator through here).
+
     Returns:
         A polars (or pandas) DataFrame with one row per (sim, team):
         overall record (``games``/``wins``/``losses``/``ties``/``win_pct``/
@@ -1271,6 +1272,8 @@ def _seed_field(
             pl.col("division").cast(pl.Utf8).str.strip_chars().str.to_lowercase() == "fbs"
         )
         not_seedable, st = st.filter(~fbs).with_columns(pl.lit(None, dtype=pl.Int64).alias("seed")), st.filter(fbs)
+        if st.select("sim").n_unique() < standings.select("sim").n_unique():  # a sim with no FBS team left
+            raise ValueError("No team in a sim is seed-eligible: `division` must be FBS (any case) or null.")
     if rankings is not None:
         raw = _to_polars(rankings)
         r = raw.select(_team_id(raw, "team"), pl.col("rank").cast(pl.Float64).fill_nan(None))
@@ -1300,7 +1303,10 @@ def _seed_field(
             .then(
                 (is_champ & pl.col("conference").is_in(_P4_CONFS))
                 | (g6_team & (pl.col("_g6_cum") == 1))
-                | (pl.col("team").is_in(_NOTRE_DAME) & (pl.col("_pos") <= n))
+                | (
+                    pl.col("team").is_in(_NOTRE_DAME)
+                    & ((pl.col("rank") if rankings is not None else pl.col("_pos")) <= n)
+                )
             )
             # 2024-2025: the 5 highest-ranked conference champions
             .otherwise(is_champ & (pl.col("_champ_cum") <= 5))
@@ -1356,11 +1362,11 @@ def cfb_playoff_seeds(
 
     When ``rankings`` is None the ordering falls back to the standings tiebreaker metrics — ``win_pct`` desc,
     then ``sov``, ``sos``, ``pd`` desc, then team name (documented deterministic fallback; a committee ranking
-    is the intended input). Notre Dame's "ranked inside the field" test reads its position in that same
-    ordering.
+    is the intended input). Notre Dame's "ranked inside the field" test reads its committee ``rank`` when
+    ``rankings`` is given, else its position in that ordering.
 
-    Differs from cfbseedR 0.3.0's selection rule (``autobid``) in one place: cfbseedR tests Notre Dame's
-    committee ``rank`` only (no bid without ``rankings``). Both match Notre Dame as ``"Notre Dame"`` or
+    Differs from cfbseedR's selection rule (``autobid``) in one place: without ``rankings`` cfbseedR gives
+    Notre Dame no bid. Both match Notre Dame as ``"Notre Dame"`` or
     ``"87"``, and cfbseedR's ``cfb_standings()`` keys the rule by a ``season``-keyed input as
     :func:`cfb_standings` does here; its ``cfb_simulations()`` takes an explicit ``autobid`` (default
     ``"2026"``) where :func:`sportsdataverse.cfb.cfb_simulations` follows the season. Neither engine reads
@@ -1379,6 +1385,7 @@ def cfb_playoff_seeds(
         playoff_seeds: Field size (default 12). Automatic qualifiers are capped at this size.
         season: Season whose selection rule applies (default ``None`` = the current, 2026 rule).
         return_as_pandas: Return a pandas DataFrame instead of polars.
+
     Returns:
         The standings frame with a ``seed`` column (Int64; null outside the
         field, including every non-FBS row), sorted by sim and seed.
