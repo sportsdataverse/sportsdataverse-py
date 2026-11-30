@@ -19,7 +19,8 @@ and calls this too, so a game renders identically from either source. Runs
 `score_win_prob`, `shot_coordinates`, `team_game_rates`,
 `player_game_rates`, `~sportsdataverse.nba.nba_game_splits.team_game_splits`,
 `~sportsdataverse.nba.nba_game_splits.player_game_splits` and
-`~sportsdataverse.nba.nba_game_expected.team_game_expected` on the game's own regulation.
+`~sportsdataverse.nba.nba_game_expected.team_game_expected` on the game's own regulation. Rows
+without a `game_id` (in any of the three frames) are dropped with one UserWarning.
 
 **Parameters**
 

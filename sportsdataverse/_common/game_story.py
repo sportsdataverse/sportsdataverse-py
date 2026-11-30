@@ -214,7 +214,7 @@ def _check(frame: pl.DataFrame, schema: dict[str, pl.DataType], name: str) -> pl
     return frame.select(list(schema)).cast(schema)
 
 
-def drop_rows_without_game_id(**frames: pl.DataFrame) -> list[pl.DataFrame]:
+def drop_rows_without_game_id(caller: str = "game_story", /, **frames: pl.DataFrame) -> list[pl.DataFrame]:
     """The frames without their rows that have no ``game_id`` (such a row belongs to no game), in argument order.
 
     Warns once (:class:`UserWarning`), counting the dropped rows per frame by keyword, when any are dropped; a
@@ -223,6 +223,7 @@ def drop_rows_without_game_id(**frames: pl.DataFrame) -> list[pl.DataFrame]:
     built from pandas keeps NaN), or a blank string in a string id.
 
     Args:
+        caller: What the warning names as dropping the rows (positional only; default ``"game_story"``).
         **frames: The inputs by name (the name is what the warning reports).
 
     Returns:
@@ -240,7 +241,7 @@ def drop_rows_without_game_id(**frames: pl.DataFrame) -> list[pl.DataFrame]:
     counts = {k: f.select(missing(f).sum()).item() if _G in f.columns else 0 for k, f in frames.items()}
     dropped = ", ".join(f"{n} {k}" for k, n in counts.items() if n)
     if dropped:
-        warnings.warn(f"game_story: dropped rows without a game_id ({dropped})", UserWarning, stacklevel=3)
+        warnings.warn(f"{caller}: dropped rows without a game_id ({dropped})", UserWarning, stacklevel=3)
     return [f.filter(~missing(f)) if counts[k] else f for k, f in frames.items()]
 
 

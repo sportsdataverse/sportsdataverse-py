@@ -12,7 +12,7 @@ import polars as pl
 import pytest
 import yaml
 
-from sportsdataverse.nba.nba_game_page import shot_coordinates
+from sportsdataverse.nba.nba_game_page import game_page_tables, shot_coordinates
 from sportsdataverse.nba.nba_game_splits import player_game_splits, team_game_splits
 from sportsdataverse.nba.nba_game_story import nba_game_story
 from sportsdataverse.nba.nba_second_chance import (
@@ -222,3 +222,102 @@ def test_free_throws_a_college_feed_marks_as_no_shot_still_count() -> None:
     assert all(r["sc_pts_unattributed"] == 0 for r in team.values())
     plays = second_chance_plays(pbp, league="mbb").filter(pl.col("game_play_number").is_in([126, 232, 360, 361]))
     assert (plays["sc_play_pts"] == 1).all()
+
+
+def _without_id(frame: pl.DataFrame, rows: list[int], kind: str) -> pl.DataFrame:
+    """``frame`` with ``game_id`` missing on ``rows``: null (Int32), NaN (Float64) or blank (String)."""
+    gid = {
+        "null": pl.col("game_id"),
+        "nan": pl.col("game_id").cast(pl.Float64),
+        "blank": pl.col("game_id").cast(pl.String),
+    }
+    gone = {"null": pl.lit(None, dtype=pl.Int32), "nan": pl.lit(float("nan")), "blank": pl.lit("  ")}
+    hit = pl.int_range(pl.len()).is_in(rows)
+    return frame.with_columns(pl.when(hit).then(gone[kind]).otherwise(gid[kind]).alias("game_id"))
+
+
+@pytest.mark.parametrize("kind", ["null", "nan", "blank"])
+def test_rows_without_a_game_id_are_dropped_with_one_warning(kind: str) -> None:
+    """A play or box row without a game_id belongs to no game: dropped with one UserWarning, never a 0-count game.
+
+    WNBA 401620226 with game_id missing on three plays (one of them in a second-chance window) and on one box row.
+    """
+    pbp, _, pb = _frames("wnba", "401620226")
+    flagged = second_chance_plays(pbp, league="wnba")
+    window = flagged.with_row_index("_i").filter(pl.col("sc_play_pts") > 0)["_i"][0]
+    rows = [0, int(window), pbp.height - 1]
+    bad = _without_id(pbp, rows, kind)
+    kept = bad.with_row_index("_i").filter(pl.col("_i").is_in(rows) == False).drop("_i")
+    msg = r"^second_chance: dropped rows without a game_id \(3 pbp\)$"
+
+    with pytest.warns(UserWarning, match=msg) as rec:
+        team = team_second_chance_box(bad, league="wnba")
+    assert len([w for w in rec if issubclass(w.category, UserWarning)]) == 1
+    assert team["game_id"].to_list() == [401620226, 401620226]  # no game of the id-less rows
+    assert team.equals(team_second_chance_box(kept, league="wnba"))
+
+    with pytest.warns(UserWarning, match=msg):
+        plays = second_chance_plays(bad, league="wnba")
+    assert plays.height == pbp.height - 3
+    assert plays.equals(second_chance_plays(kept, league="wnba"))
+
+    bad_box = _without_id(pb, [0], kind)
+    with pytest.warns(UserWarning, match=r"^second_chance: dropped rows without a game_id \(3 pbp, 1 player_box\)$"):
+        players = player_second_chance_box(bad, bad_box, league="wnba")
+    assert players["game_id"].null_count() == 0
+    assert players.height == pb.height - 1
+    assert players.equals(player_second_chance_box(kept, bad_box.slice(1), league="wnba"))
+
+
+def test_season_rows_without_a_game_id_are_dropped() -> None:
+    """A season input row without a game_id is no game: it is not counted in ``games`` or the sums."""
+    pbp, tb, pb = _frames("wnba", "401620226")
+    keys = tb.select(pl.col("game_id", "team_id").cast(pl.Int32), "season", "season_type")
+    games = team_second_chance_box(pbp, league="wnba").join(keys, on=["game_id", "team_id"], how="left")
+    stray = games.head(1).with_columns(pl.lit(None, dtype=pl.Int32).alias("game_id"))
+    with pytest.warns(UserWarning, match=r"\(1 team_box\)$"):
+        season = team_second_chance_season(pl.concat([games, stray]))
+    assert season.equals(team_second_chance_season(games))
+    assert season["games"].to_list() == [1, 1]
+    pkeys = pb.select(pl.col("game_id", "athlete_id", "team_id").cast(pl.Int32), "season", "season_type").unique()
+    pgames = player_second_chance_box(pbp, pb, league="wnba").join(pkeys, on=["game_id", "athlete_id", "team_id"])
+    pstray = pgames.head(1).with_columns(pl.lit(None, dtype=pl.Int32).alias("game_id"))
+    with pytest.warns(UserWarning, match=r"\(1 player_box\)$"):
+        pseason = player_second_chance_season(pl.concat([pgames, pstray]))
+    assert pseason.equals(player_second_chance_season(pgames))
+
+
+def test_game_splits_drop_rows_without_a_game_id() -> None:
+    """The splits (and their ``sc_*`` columns) leave id-less rows out with one warning instead of raising.
+
+    Before, a null id beside the game's own made ``game_id.n_unique()`` 2 and raised "reads one game".
+    """
+    full = shot_coordinates(pl.read_parquet(FIX / "game_story" / "nba_401616465_pbp.parquet"))
+    pb = pl.read_parquet(FIX / "game_story" / "nba_401616465_player_box.parquet")
+    rows = [3, full.height // 2]
+    bad = _without_id(full, rows, "null")
+    kept = bad.with_row_index("_i").filter(pl.col("_i").is_in(rows) == False).drop("_i")
+    with pytest.warns(UserWarning, match=r"^game_splits: dropped rows without a game_id \(2 pbp\)$") as rec:
+        team = team_game_splits(bad, league="nba")
+    assert len([w for w in rec if issubclass(w.category, UserWarning)]) == 1
+    assert team.equals(team_game_splits(kept, league="nba"))
+    with pytest.warns(UserWarning, match=r"^game_splits: dropped rows without a game_id \(2 pbp\)$") as rec:
+        players = player_game_splits(bad, pb, league="nba")
+    assert len([w for w in rec if issubclass(w.category, UserWarning)]) == 1  # not again from team_game_splits
+    assert players.equals(player_game_splits(kept, pb, league="nba"))
+
+
+def test_game_page_tables_warn_once_for_both_splits() -> None:
+    """``game_page_tables`` drops the id-less rows once, so the two splits it runs do not warn about them again."""
+    pbp = pl.read_parquet(FIX / "game_story" / "nba_401616465_pbp.parquet")
+    tb = pl.read_parquet(FIX / "game_story" / "nba_401616465_team_box.parquet")
+    pb = pl.read_parquet(FIX / "game_story" / "nba_401616465_player_box.parquet")
+    rows = [3, pbp.height // 2]
+    bad = _without_id(pbp, rows, "null")
+    kept = bad.with_row_index("_i").filter(pl.col("_i").is_in(rows) == False).drop("_i")
+    with pytest.warns(UserWarning, match=r"^game_page: dropped rows without a game_id \(2 pbp\)$") as rec:
+        got = game_page_tables(bad, tb, pb, league="nba")
+    assert len([w for w in rec if issubclass(w.category, UserWarning)]) == 1
+    want = game_page_tables(kept, tb, pb, league="nba")
+    for k in ("team_game_splits", "player_game_splits"):
+        assert got[k].equals(want[k]), k
