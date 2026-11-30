@@ -1019,6 +1019,7 @@
   "load_cfb_rushing": "other-2",
   "load_cfb_schedule": "schedule",
   "load_cfb_schedule_crosswalk": "schedule",
+  "load_cfb_special_teams_phase": "other-3",
   "load_cfb_team_adjustment_ledger": "team-4",
   "load_cfb_team_aliases": "team-6",
   "load_cfb_team_box": "team",
