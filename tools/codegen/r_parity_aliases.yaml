@@ -327,6 +327,7 @@ pwhl:
   pwhl_game_shifts: pwhl_game_shifts
   pwhl_player_toi: pwhl_player_toi
   pwhl_game_corsi: pwhl_game_corsi
+  pwhl_game_story: pwhl_game_story
 wbb:
   # wehoop names diverging from sdv-py's (wehoop-cran-parity-audit 06, 2026-11-01): the ESPN box / season-stats
   # loaders say boxscore / season_stats where wehoop says box / stats; Her Hoop Stats is hhs_ in wehoop.
