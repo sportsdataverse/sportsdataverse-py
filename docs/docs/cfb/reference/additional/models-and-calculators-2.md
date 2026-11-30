@@ -1,10 +1,190 @@
 ---
-title: "College football — additional Python functions — Models and calculators: cfb_adjusted–fit_field"
-sidebar_label: "Models and calculators: cfb_adjusted–fit_field"
+title: "College football — additional Python functions — Models and calculators: cfb_adjusted–cfb_roster"
+sidebar_label: "Models and calculators: cfb_adjusted–cfb_roster"
 sidebar_position: 8
-description: "College football — additional Python functions — Models and calculators: cfb_adjusted–fit_field — function reference in sdv-py, the SportsDataverse Python package."
+description: "College football — additional Python functions — Models and calculators: cfb_adjusted–cfb_roster — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Models and calculators: cfb_adjusted–fit_field
+# College football — additional Python functions — Models and calculators: cfb_adjusted–cfb_roster
+
+### cfb_adjusted_breakdowns {#cfb_adjusted_breakdowns}
+
+`cfb_adjusted_breakdowns(plays: 'pl.DataFrame | pd.DataFrame', *, metrics: 'Sequence[str] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Season opponent-adjusted team breakdowns, shrunk toward the league mean for display.
+
+Each breakdown is a slice of the plays `cfb_adjusted_epa` scores (the pass and rush plays that are not
+garbage time by the score-margin rule) and a response: EPA, the EPA success flag or the EPA explosive flag. The
+slice goes through the same opponent fit as `cfb_adjusted_epa` with that response in place of EPA, then the
+displayed value is shrunk toward the league mean by `n / (n + k)` (see the module docstring). Breakdowns whose
+adjustment did not improve their reliability are published as the raw value with the same shrinkage and a null
+`_adj`. In-sample and descriptive: the fit uses the whole season.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `plays` | `DataFrame \| DataFrame` |  | A cfbfastR-schema play-by-play frame (polars or pandas) with the columns `cfb_adjusted_epa` reads, plus the ones each requested breakdown slices on: `EPA_success` (or `epa_success`), `EPA_explosive`, `start.down` (or `down`), `standard_down`, `passing_down`, `period`, `pass` and `rush`. One season at a time. |
+| `metrics` | `Sequence[str] \| None` | `None` | Breakdown names to return, in that order (default: every published one). Each name covers both sides that are published for it. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas `DataFrame` instead of polars. |
+
+**Returns**
+
+One row per team rated in any requested breakdown: `team_id`, `pos_team`, then for each published breakdown and side (`off` = the team's offense, `def` = its defense) `<metric>_<side>_raw`, `_adj` (null when the breakdown is published raw), `_shrunk` (the display value), `_n` (plays) and `_rank` (on `_shrunk`; offense highest first, defense lowest first). A team needs two or more games with plays on both sides of the slice to be rated in it. No rows when every play is garbage time.
+
+| col_name | type | description |
+|---|---|---|
+| `team_id` | String | Team ESPN id (character join key). |
+| `pos_team` | String | Team name as ESPN spells it in the play-by-play. |
+| `epa_all_off_raw` | Float64 | Raw EPA per play the offense gained on all downs (pass and rush plays outside garbage time). |
+| `epa_all_off_adj` | Float64 | Opponent-adjusted EPA per play the offense gained on all downs (league mean plus the team's mean per-game residual against its opponents' fitted strength). |
+| `epa_all_off_shrunk` | Float64 | Display value: the adjusted EPA per play the offense gained on all downs, shrunk toward the league mean by n / (n + 222.5). |
+| `epa_all_off_n` | Int64 | Plays behind the offense values: its plays on all downs outside garbage time, pass and rush only (the n in the shrinkage). |
+| `epa_all_off_rank` | Float64 | Rank of epa_all_off_shrunk (highest = 1, ties averaged). |
+| `epa_all_def_raw` | Float64 | Raw EPA per play the defense allowed on all downs (pass and rush plays outside garbage time). |
+| `epa_all_def_adj` | Float64 | Opponent-adjusted EPA per play the defense allowed on all downs (league mean plus the team's mean per-game residual against its opponents' fitted strength). |
+| `epa_all_def_shrunk` | Float64 | Display value: the adjusted EPA per play the defense allowed on all downs, shrunk toward the league mean by n / (n + 244.2). |
+| `epa_all_def_n` | Int64 | Plays behind the defense values: its plays on all downs outside garbage time, pass and rush only (the n in the shrinkage). |
+| `epa_all_def_rank` | Float64 | Rank of epa_all_def_shrunk (lowest = 1, ties averaged). |
+| `success_all_off_raw` | Float64 | Raw success rate (share of plays with positive EPA) the offense gained on all downs (pass and rush plays outside garbage time). |
+| `success_all_off_adj` | Float64 | Opponent-adjusted success rate (share of plays with positive EPA) the offense gained on all downs (league mean plus the team's mean per-game residual against its opponents' fitted strength). |
+| `success_all_off_shrunk` | Float64 | Display value: the adjusted success rate (share of plays with positive EPA) the offense gained on all downs, shrunk toward the league mean by n / (n + 199.4). |
+| `success_all_off_n` | Int64 | Plays behind the offense values: its plays on all downs outside garbage time, pass and rush only (the n in the shrinkage). |
+| `success_all_off_rank` | Float64 | Rank of success_all_off_shrunk (highest = 1, ties averaged). |
+| `success_all_def_raw` | Float64 | Raw success rate (share of plays with positive EPA) the defense allowed on all downs (pass and rush plays outside garbage time). |
+| `success_all_def_adj` | Float64 | Opponent-adjusted success rate (share of plays with positive EPA) the defense allowed on all downs (league mean plus the team's mean per-game residual against its opponents' fitted strength). |
+| `success_all_def_shrunk` | Float64 | Display value: the adjusted success rate (share of plays with positive EPA) the defense allowed on all downs, shrunk toward the league mean by n / (n + 229.4). |
+| `success_all_def_n` | Int64 | Plays behind the defense values: its plays on all downs outside garbage time, pass and rush only (the n in the shrinkage). |
+| `success_all_def_rank` | Float64 | Rank of success_all_def_shrunk (lowest = 1, ties averaged). |
+| `epa_early_down_off_raw` | Float64 | Raw EPA per play the offense gained on first and second downs (pass and rush plays outside garbage time). |
+| `epa_early_down_off_adj` | Float64 | Opponent-adjusted EPA per play the offense gained on first and second downs (league mean plus the team's mean per-game residual against its opponents' fitted strength). |
+| `epa_early_down_off_shrunk` | Float64 | Display value: the adjusted EPA per play the offense gained on first and second downs, shrunk toward the league mean by n / (n + 205.8). |
+| `epa_early_down_off_n` | Int64 | Plays behind the offense values: its plays on first and second downs outside garbage time, pass and rush only (the n in the shrinkage). |
+| `epa_early_down_off_rank` | Float64 | Rank of epa_early_down_off_shrunk (highest = 1, ties averaged). |
+| `epa_early_down_def_raw` | Float64 | Raw EPA per play the defense allowed on first and second downs (pass and rush plays outside garbage time). |
+| `epa_early_down_def_adj` | Float64 | Opponent-adjusted EPA per play the defense allowed on first and second downs (league mean plus the team's mean per-game residual against its opponents' fitted strength). |
+| `epa_early_down_def_shrunk` | Float64 | Display value: the adjusted EPA per play the defense allowed on first and second downs, shrunk toward the league mean by n / (n + 233.3). |
+| `epa_early_down_def_n` | Int64 | Plays behind the defense values: its plays on first and second downs outside garbage time, pass and rush only (the n in the shrinkage). |
+| `epa_early_down_def_rank` | Float64 | Rank of epa_early_down_def_shrunk (lowest = 1, ties averaged). |
+| `epa_standard_down_off_raw` | Float64 | Raw EPA per play the offense gained on standard downs (pass and rush plays outside garbage time). |
+| `epa_standard_down_off_adj` | Float64 | Opponent-adjusted EPA per play the offense gained on standard downs (league mean plus the team's mean per-game residual against its opponents' fitted strength). |
+| `epa_standard_down_off_shrunk` | Float64 | Display value: the adjusted EPA per play the offense gained on standard downs, shrunk toward the league mean by n / (n + 252.8). |
+| `epa_standard_down_off_n` | Int64 | Plays behind the offense values: its plays on standard downs outside garbage time, pass and rush only (the n in the shrinkage). |
+| `epa_standard_down_off_rank` | Float64 | Rank of epa_standard_down_off_shrunk (highest = 1, ties averaged). |
+| `epa_standard_down_def_raw` | Float64 | Raw EPA per play the defense allowed on standard downs (pass and rush plays outside garbage time). |
+| `epa_standard_down_def_adj` | Float64 | Opponent-adjusted EPA per play the defense allowed on standard downs (league mean plus the team's mean per-game residual against its opponents' fitted strength). |
+| `epa_standard_down_def_shrunk` | Float64 | Display value: the adjusted EPA per play the defense allowed on standard downs, shrunk toward the league mean by n / (n + 233.7). |
+| `epa_standard_down_def_n` | Int64 | Plays behind the defense values: its plays on standard downs outside garbage time, pass and rush only (the n in the shrinkage). |
+| `epa_standard_down_def_rank` | Float64 | Rank of epa_standard_down_def_shrunk (lowest = 1, ties averaged). |
+| `epa_first_half_off_raw` | Float64 | Raw EPA per play the offense gained on first-half plays (pass and rush plays outside garbage time). |
+| `epa_first_half_off_adj` | Float64 | Always null: EPA per play on first-half plays for the offense is published raw: the opponent adjustment did not pass the pre-registered reliability rule. |
+| `epa_first_half_off_shrunk` | Float64 | Display value: the raw EPA per play the offense gained on first-half plays, shrunk toward the league mean by n / (n + 216.5). |
+| `epa_first_half_off_n` | Int64 | Plays behind the offense values: its first-half plays outside garbage time, pass and rush only (the n in the shrinkage). |
+| `epa_first_half_off_rank` | Float64 | Rank of epa_first_half_off_shrunk (highest = 1, ties averaged). |
+| `epa_first_half_def_raw` | Float64 | Raw EPA per play the defense allowed on first-half plays (pass and rush plays outside garbage time). |
+| `epa_first_half_def_adj` | Float64 | Always null: EPA per play on first-half plays for the defense is published raw: the opponent adjustment did not pass the pre-registered reliability rule. |
+| `epa_first_half_def_shrunk` | Float64 | Display value: the raw EPA per play the defense allowed on first-half plays, shrunk toward the league mean by n / (n + 280.3). |
+| `epa_first_half_def_n` | Int64 | Plays behind the defense values: its first-half plays outside garbage time, pass and rush only (the n in the shrinkage). |
+| `epa_first_half_def_rank` | Float64 | Rank of epa_first_half_def_shrunk (lowest = 1, ties averaged). |
+| `epa_pass_off_raw` | Float64 | Raw EPA per play the offense gained on pass plays outside garbage time. |
+| `epa_pass_off_adj` | Float64 | Always null: EPA per play on pass plays for the offense is published raw: the opponent adjustment did not pass the pre-registered reliability rule. |
+| `epa_pass_off_shrunk` | Float64 | Display value: the raw EPA per play the offense gained on pass plays, shrunk toward the league mean by n / (n + 183.4). |
+| `epa_pass_off_n` | Int64 | Plays behind the offense values: its pass plays outside garbage time (the n in the shrinkage). |
+| `epa_pass_off_rank` | Float64 | Rank of epa_pass_off_shrunk (highest = 1, ties averaged). |
+| `success_pass_off_raw` | Float64 | Raw success rate (share of plays with positive EPA) the offense gained on pass plays outside garbage time. |
+| `success_pass_off_adj` | Float64 | Opponent-adjusted success rate (share of plays with positive EPA) the offense gained on pass plays (league mean plus the team's mean per-game residual against its opponents' fitted strength). |
+| `success_pass_off_shrunk` | Float64 | Display value: the adjusted success rate (share of plays with positive EPA) the offense gained on pass plays, shrunk toward the league mean by n / (n + 133). |
+| `success_pass_off_n` | Int64 | Plays behind the offense values: its pass plays outside garbage time (the n in the shrinkage). |
+| `success_pass_off_rank` | Float64 | Rank of success_pass_off_shrunk (highest = 1, ties averaged). |
+| `epa_rush_off_raw` | Float64 | Raw EPA per play the offense gained on rush plays outside garbage time. |
+| `epa_rush_off_adj` | Float64 | Always null: EPA per play on rush plays for the offense is published raw: the opponent adjustment did not pass the pre-registered reliability rule. |
+| `epa_rush_off_shrunk` | Float64 | Display value: the raw EPA per play the offense gained on rush plays, shrunk toward the league mean by n / (n + 293.1). |
+| `epa_rush_off_n` | Int64 | Plays behind the offense values: its rush plays outside garbage time (the n in the shrinkage). |
+| `epa_rush_off_rank` | Float64 | Rank of epa_rush_off_shrunk (highest = 1, ties averaged). |
+| `epa_rush_def_raw` | Float64 | Raw EPA per play the defense allowed on rush plays outside garbage time. |
+| `epa_rush_def_adj` | Float64 | Always null: EPA per play on rush plays for the defense is published raw: the opponent adjustment did not pass the pre-registered reliability rule. |
+| `epa_rush_def_shrunk` | Float64 | Display value: the raw EPA per play the defense allowed on rush plays, shrunk toward the league mean by n / (n + 275.9). |
+| `epa_rush_def_n` | Int64 | Plays behind the defense values: its rush plays outside garbage time (the n in the shrinkage). |
+| `epa_rush_def_rank` | Float64 | Rank of epa_rush_def_shrunk (lowest = 1, ties averaged). |
+| `success_rush_off_raw` | Float64 | Raw success rate (share of plays with positive EPA) the offense gained on rush plays outside garbage time. |
+| `success_rush_off_adj` | Float64 | Opponent-adjusted success rate (share of plays with positive EPA) the offense gained on rush plays (league mean plus the team's mean per-game residual against its opponents' fitted strength). |
+| `success_rush_off_shrunk` | Float64 | Display value: the adjusted success rate (share of plays with positive EPA) the offense gained on rush plays, shrunk toward the league mean by n / (n + 210). |
+| `success_rush_off_n` | Int64 | Plays behind the offense values: its rush plays outside garbage time (the n in the shrinkage). |
+| `success_rush_off_rank` | Float64 | Rank of success_rush_off_shrunk (highest = 1, ties averaged). |
+| `success_rush_def_raw` | Float64 | Raw success rate (share of plays with positive EPA) the defense allowed on rush plays outside garbage time. |
+| `success_rush_def_adj` | Float64 | Opponent-adjusted success rate (share of plays with positive EPA) the defense allowed on rush plays (league mean plus the team's mean per-game residual against its opponents' fitted strength). |
+| `success_rush_def_shrunk` | Float64 | Display value: the adjusted success rate (share of plays with positive EPA) the defense allowed on rush plays, shrunk toward the league mean by n / (n + 169). |
+| `success_rush_def_n` | Int64 | Plays behind the defense values: its rush plays outside garbage time (the n in the shrinkage). |
+| `success_rush_def_rank` | Float64 | Rank of success_rush_def_shrunk (lowest = 1, ties averaged). |
+| `epa_pass_def_raw` | Float64 | Raw EPA per play the defense allowed on pass plays outside garbage time. |
+| `epa_pass_def_adj` | Float64 | Always null: EPA per play on pass plays for the defense is published raw: the opponent adjustment did not pass the pre-registered reliability rule. |
+| `epa_pass_def_shrunk` | Float64 | Display value: the raw EPA per play the defense allowed on pass plays, shrunk toward the league mean by n / (n + 387.6). |
+| `epa_pass_def_n` | Int64 | Plays behind the defense values: its pass plays outside garbage time (the n in the shrinkage). |
+| `epa_pass_def_rank` | Float64 | Rank of epa_pass_def_shrunk (lowest = 1, ties averaged). |
+| `success_pass_def_raw` | Float64 | Raw success rate (share of plays with positive EPA) the defense allowed on pass plays outside garbage time. |
+| `success_pass_def_adj` | Float64 | Always null: success rate (share of plays with positive EPA) on pass plays for the defense is published raw: the opponent adjustment did not pass the pre-registered reliability rule. |
+| `success_pass_def_shrunk` | Float64 | Display value: the raw success rate (share of plays with positive EPA) the defense allowed on pass plays, shrunk toward the league mean by n / (n + 335.2). |
+| `success_pass_def_n` | Int64 | Plays behind the defense values: its pass plays outside garbage time (the n in the shrinkage). |
+| `success_pass_def_rank` | Float64 | Rank of success_pass_def_shrunk (lowest = 1, ties averaged). |
+| `epa_passing_down_off_raw` | Float64 | Raw EPA per play the offense gained on passing downs (pass and rush plays outside garbage time). |
+| `epa_passing_down_off_adj` | Float64 | Always null: EPA per play on passing downs for the offense is published raw: the opponent adjustment did not pass the pre-registered reliability rule. |
+| `epa_passing_down_off_shrunk` | Float64 | Display value: the raw EPA per play the offense gained on passing downs, shrunk toward the league mean by n / (n + 245.3). |
+| `epa_passing_down_off_n` | Int64 | Plays behind the offense values: its plays on passing downs outside garbage time, pass and rush only (the n in the shrinkage). |
+| `epa_passing_down_off_rank` | Float64 | Rank of epa_passing_down_off_shrunk (highest = 1, ties averaged). |
+| `epa_q1_off_raw` | Float64 | Raw EPA per play the offense gained on first-quarter plays (pass and rush plays outside garbage time). |
+| `epa_q1_off_adj` | Float64 | Always null: EPA per play on first-quarter plays for the offense is published raw: the opponent adjustment did not pass the pre-registered reliability rule. |
+| `epa_q1_off_shrunk` | Float64 | Display value: the raw EPA per play the offense gained on first-quarter plays, shrunk toward the league mean by n / (n + 165.2). |
+| `epa_q1_off_n` | Int64 | Plays behind the offense values: its first-quarter plays outside garbage time, pass and rush only (the n in the shrinkage). |
+| `epa_q1_off_rank` | Float64 | Rank of epa_q1_off_shrunk (highest = 1, ties averaged). |
+| `explosive_rate_off_raw` | Float64 | Raw explosive-play rate (pass EPA at least 2.4, rush EPA at least 1.8) the offense gained on all downs (pass and rush plays outside garbage time). |
+| `explosive_rate_off_adj` | Float64 | Always null: explosive-play rate (pass EPA at least 2.4, rush EPA at least 1.8) on all downs for the offense is published raw: the opponent adjustment did not pass the pre-registered reliability rule. |
+| `explosive_rate_off_shrunk` | Float64 | Display value: the raw explosive-play rate (pass EPA at least 2.4, rush EPA at least 1.8) the offense gained on all downs, shrunk toward the league mean by n / (n + 799.6). |
+| `explosive_rate_off_n` | Int64 | Plays behind the offense values: its plays on all downs outside garbage time, pass and rush only (the n in the shrinkage). |
+| `explosive_rate_off_rank` | Float64 | Rank of explosive_rate_off_shrunk (highest = 1, ties averaged). |
+| `success_late_down_off_raw` | Float64 | Raw success rate (share of plays with positive EPA) the offense gained on third and fourth downs (pass and rush plays outside garbage time). |
+| `success_late_down_off_adj` | Float64 | Always null: success rate (share of plays with positive EPA) on third and fourth downs is never opponent-adjusted; it is published raw with shrinkage. |
+| `success_late_down_off_shrunk` | Float64 | Display value: the raw success rate (share of plays with positive EPA) the offense gained on third and fourth downs, shrunk toward the league mean by n / (n + 164.1). |
+| `success_late_down_off_n` | Int64 | Plays behind the offense values: its plays on third and fourth downs outside garbage time, pass and rush only (the n in the shrinkage). |
+| `success_late_down_off_rank` | Float64 | Rank of success_late_down_off_shrunk (highest = 1, ties averaged). |
+| `success_late_down_def_raw` | Float64 | Raw success rate (share of plays with positive EPA) the defense allowed on third and fourth downs (pass and rush plays outside garbage time). |
+| `success_late_down_def_adj` | Float64 | Always null: success rate (share of plays with positive EPA) on third and fourth downs is never opponent-adjusted; it is published raw with shrinkage. |
+| `success_late_down_def_shrunk` | Float64 | Display value: the raw success rate (share of plays with positive EPA) the defense allowed on third and fourth downs, shrunk toward the league mean by n / (n + 184.9). |
+| `success_late_down_def_n` | Int64 | Plays behind the defense values: its plays on third and fourth downs outside garbage time, pass and rush only (the n in the shrinkage). |
+| `success_late_down_def_rank` | Float64 | Rank of success_late_down_def_shrunk (lowest = 1, ties averaged). |
+| `epa_q2_off_raw` | Float64 | Raw EPA per play the offense gained on second-quarter plays (pass and rush plays outside garbage time). |
+| `epa_q2_off_adj` | Float64 | Always null: EPA per play on second-quarter plays is never opponent-adjusted; it is published raw with shrinkage. |
+| `epa_q2_off_shrunk` | Float64 | Display value: the raw EPA per play the offense gained on second-quarter plays, shrunk toward the league mean by n / (n + 237.9). |
+| `epa_q2_off_n` | Int64 | Plays behind the offense values: its second-quarter plays outside garbage time, pass and rush only (the n in the shrinkage). |
+| `epa_q2_off_rank` | Float64 | Rank of epa_q2_off_shrunk (highest = 1, ties averaged). |
+| `epa_q2_def_raw` | Float64 | Raw EPA per play the defense allowed on second-quarter plays (pass and rush plays outside garbage time). |
+| `epa_q2_def_adj` | Float64 | Always null: EPA per play on second-quarter plays is never opponent-adjusted; it is published raw with shrinkage. |
+| `epa_q2_def_shrunk` | Float64 | Display value: the raw EPA per play the defense allowed on second-quarter plays, shrunk toward the league mean by n / (n + 287.8). |
+| `epa_q2_def_n` | Int64 | Plays behind the defense values: its second-quarter plays outside garbage time, pass and rush only (the n in the shrinkage). |
+| `epa_q2_def_rank` | Float64 | Rank of epa_q2_def_shrunk (lowest = 1, ties averaged). |
+| `iso_ppp_def_raw` | Float64 | Raw EPA per play (isoPPP) the defense allowed on successful plays outside garbage time. |
+| `iso_ppp_def_adj` | Float64 | Always null: EPA per play (isoPPP) on successful plays is never opponent-adjusted; it is published raw with shrinkage. |
+| `iso_ppp_def_shrunk` | Float64 | Display value: the raw EPA per play (isoPPP) the defense allowed on successful plays, shrunk toward the league mean by n / (n + 299.2). |
+| `iso_ppp_def_n` | Int64 | Plays behind the defense values: its successful plays outside garbage time (the n in the shrinkage). |
+| `iso_ppp_def_rank` | Float64 | Rank of iso_ppp_def_shrunk (lowest = 1, ties averaged). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `KeyError` | If `plays` is missing a required column. |
+| `ValueError` | If a name in `metrics` is not a published breakdown. |
+
+**Example**
+
+```python
+import polars as pl
+import sportsdataverse.cfb as cfb
+bd = cfb.cfb_adjusted_breakdowns(plays)
+bd.sort("success_all_off_rank").select("pos_team", "success_all_off_shrunk", "success_all_off_n").head()
+
+# Only some breakdowns
+
+cfb.cfb_adjusted_breakdowns(plays, metrics=["success_all", "epa_early_down"])
+```
 
 ### cfb_adjusted_epa {#cfb_adjusted_epa}
 
@@ -27,7 +207,7 @@ fit uses the whole season); for leak-free per-game values use
 |---|---|---|---|
 | `plays` | `DataFrame \| DataFrame` |  | A cfbfastR-schema play-by-play frame (polars or pandas) with the columns listed in the module docstring. One season at a time. |
 | `ridge_lambda` | `float \| None` | `None` | Ridge penalty. Under `method="current"` it is per play of a full team season: each team keeps `n / (n + ridge_lambda * 577)` of its own signal for its `n` fit plays and is shrunk toward the league average by the rest (a fixed ~43 plays at the default, ~6% of a full season; most of it on a handful of plays); must be > 0. Under `method="pre598"` it is passed unscaled to the old standardized ridge (the per-observation penalty; no 577 scaling, no positivity check). `None` (default) means 0.075 for `"current"` (the owner's choice, `_ADJ_EPA_LAMBDA`) and 0.035 for `"pre598"`. |
-| `method` | `Literal['current', 'pre598']` | `'current'` | `"current"` (default) or `"pre598"`, the fit this function used before #598 (`0.1 <= wp_before <= 0.9` band, standardized ridge with the first team id as the reference level, lambda 0.035, own EPA on every play). pre598 reads `wp_before` instead of `period` / `pos_score_diff_start`. It exists for nfl-data's NFL team summaries, is not validated for NFL either, and is kept only for continuity until NFL is validated. |
+| `method` | `Literal['current', 'pre598']` | `'current'` | `"current"` (default) or `"pre598"`, the fit this function used before #598 (`0.1 <= wp_before <= 0.9` band, standardized ridge with the first team id as the reference level, lambda 0.035, own EPA on every play). pre598 reads `wp_before` instead of `period` / `pos_score_diff_start`. It is kept only to reproduce older output; nfl-data's NFL team summaries now use `"current"`, which beat it on NFL. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas `DataFrame` instead of polars. |
 
 **Returns**
@@ -50,9 +230,9 @@ import sportsdataverse.cfb as cfb
 pbp = cfb.load_cfb_pbp(seasons=[2023])
 cfb.cfb_adjusted_epa(pbp).sort("net_adj_epa_rank").head()
 
-# NFL team summaries (the pre-#598 method; reads wp_before)
+# Reproduce the pre-#598 fit (reads wp_before)
 
-cfb.cfb_adjusted_epa(nfl_plays, method="pre598")
+cfb.cfb_adjusted_epa(plays, method="pre598")
 ```
 
 ### cfb_adjusted_epa_by_game {#cfb_adjusted_epa_by_game}
@@ -74,12 +254,12 @@ average team), and teams seen on few plays are shrunk most of the way there.
 |---|---|---|---|
 | `plays` | `DataFrame \| DataFrame` |  | A cfbfastR-schema play-by-play frame (polars or pandas) with the module-docstring columns **plus** `week`. One season at a time. |
 | `ridge_lambda` | `float \| None` | `None` | Ridge penalty, as in `cfb_adjusted_epa` (`None` means 0.075 for `"current"`, 0.035 for `"pre598"`). |
-| `method` | `Literal['current', 'pre598']` | `'current'` | `"current"` (default) or `"pre598"`, the fit this function used before #598 (see `cfb_adjusted_epa`). pre598 also keeps the old week order: it sorts by `week` alone and does not read `seasonType`, so postseason games that restart at week 1 are fit with (and leak into) the regular season, exactly as before. It exists for nfl-data's NFL team summaries, is not validated for NFL either, and is kept only for continuity until NFL is validated. |
+| `method` | `Literal['current', 'pre598']` | `'current'` | `"current"` (default) or `"pre598"`, the fit this function used before #598 (see `cfb_adjusted_epa`). pre598 also keeps the old week order: it sorts by `week` alone and does not read `seasonType`, so postseason games that restart at week 1 are fit with (and leak into) the regular season, exactly as before. It is kept only to reproduce older output; nfl-data's NFL team summaries now use `"current"`, which beat it on NFL. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas `DataFrame` instead of polars. |
 
 **Returns**
 
-One row per (game, team), sorted by `week` then `team_id`: `game_id`, `week`, `team_id`, `opponent_id`, `pos_team`, `raw_off_epa`, `adj_off_epa`, `raw_def_epa`, `adj_def_epa`, `off_strength_faced` (opponent offense), `def_strength_faced` (opponent defense), `net_adj_epa`. The `adj_*` / `net` columns are null for week 1 (and any week with no prior fit).
+One row per (game, team), sorted by `week` then `team_id`: `game_id`, `week`, `team_id`, `opponent_id`, `pos_team`, `raw_off_epa`, `adj_off_epa`, `raw_def_epa`, `adj_def_epa`, `off_strength_faced` (opponent offense), `def_strength_faced` (opponent defense), `net_adj_epa`. The `adj_*` / `net` columns are null for week 1 (and any week with no prior fit). A team-game with plays on one side only (a pass-only frame and a team that threw no pass) keeps its row, with the other side's columns null; `method="pre598"` keeps its old rows, which drop a game the team defended but ran no play in.
 
 No returns table is published for this function: no capture: it needs play-by-play joined with schedule fields (home, neutral_site, pos_team_id) that neither load_cfb_pbp nor load_cfb_pbp_r carries; only cfb_ratings builds that join, internally.
 
@@ -132,6 +312,36 @@ values (the refit moves every team; the ledger reports the two that played).
 
 One row per (game, team) for the teams `cfb_adjusted_epa` rates (two or more valid games), sorted by `team_id`, then `week` (when present), then `game_id`: `game_id`, the carried `season` / `week` / `season_type`, `team_id`, `pos_team`, `opponent_id`, `site` (`home` / `away` / `neutral`), `off_plays` / `def_plays` (the team's offensive / defensive plays in the fit), `raw_off_epa`, `raw_def_epa`, `raw_net_epa`, `off_strength_faced` / `def_strength_faced` (the opponent's fitted offense / defense, EPA/play), `schedule_adj` (`off_strength_faced - def_strength_faced`: what the schedule term adds to this game's raw net), `adj_off_epa`, `adj_def_epa`, `adj_net_epa`, `off_weight` / `def_weight` (the game's weight in each season mean: 1 / the games where that side has fit plays, so the two differ when a game has plays on one side only), `raw_contribution`, `schedule_contribution`, `contribution` (to the season value), `net_adj_epa` (the season value, repeated) and, with `influence`, `loo_net_adj_epa` (the season value without this game) and `game_influence` (`net_adj_epa - loo_net_adj_epa`; both null when the team would keep fewer than two games).
 
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Game id of the team-game (the play-by-play game_id). |
+| `season` | Int64 | Season carried through from the plays when present. |
+| `week` | Int64 | Week carried through from the plays when present. |
+| `season_type` | Int64 | ESPN season type carried from the plays' seasonType (2 = regular season, 3 = postseason) when present. |
+| `team_id` | String | Id of the rated team (the pos_team_id the fit uses). |
+| `pos_team` | String | Name of the rated team. |
+| `opponent_id` | String | Id of the opponent in this game. |
+| `site` | String | Where the rated team played: home, away or neutral. |
+| `off_plays` | Int64 | The team's offensive plays in this game that entered the fit. |
+| `def_plays` | Int64 | The team's defensive plays in this game that entered the fit. |
+| `raw_off_epa` | Float64 | Raw offensive EPA per play in this game. |
+| `raw_def_epa` | Float64 | Raw EPA per play allowed in this game. |
+| `raw_net_epa` | Float64 | raw_off_epa minus raw_def_epa for this game. |
+| `off_strength_faced` | Float64 | The opponent's fitted offensive strength, EPA per play (what the defense faced). |
+| `def_strength_faced` | Float64 | The opponent's fitted defensive strength, EPA per play (what the offense faced). |
+| `schedule_adj` | Float64 | off_strength_faced minus def_strength_faced: what the schedule term adds to this game's raw net. |
+| `adj_off_epa` | Float64 | Opponent-adjusted offensive EPA per play for this game. |
+| `adj_def_epa` | Float64 | Opponent-adjusted EPA per play allowed for this game. |
+| `adj_net_epa` | Float64 | adj_off_epa minus adj_def_epa for this game. |
+| `off_weight` | Float64 | This game's weight in the season offensive mean: 1 / the games with offensive fit plays. |
+| `def_weight` | Float64 | This game's weight in the season defensive mean: 1 / the games with defensive fit plays. |
+| `raw_contribution` | Float64 | The raw part of this game's contribution to the season net_adj_epa. |
+| `schedule_contribution` | Float64 | The schedule part of this game's contribution to the season net_adj_epa. |
+| `contribution` | Float64 | This game's contribution to the season net_adj_epa (raw plus schedule); sums to it per team. |
+| `net_adj_epa` | Float64 | The team's season net adjusted EPA per play, repeated on each of its games. |
+| `loo_net_adj_epa` | Float64 | The team's season net_adj_epa refit without this game (with influence); null under two games or when a play's opponent id is null. |
+| `game_influence` | Float64 | net_adj_epa minus loo_net_adj_epa: how far this game moved the team's season value. |
+
 **Raises**
 
 | Exception | Description |
@@ -142,16 +352,14 @@ One row per (game, team) for the teams `cfb_adjusted_epa` rates (two or more val
 **Example**
 
 ```python
-# Quick start (``plays`` is a season of FBS pass / rush plays with the columns the module docstring lists, such as the cfbfastR-cfb-data team-summaries input; the released ``load_cfb_pbp`` frame alone lacks ``home`` and ``neutral_site``)
-
-    import polars as pl
-    import sportsdataverse.cfb as cfb
-    ledger = cfb.cfb_adjusted_epa_ledger(plays)
-    ledger.filter(pl.col("pos_team") == "LSU").select("opponent_id", "raw_net_epa", "schedule_adj")
+import polars as pl
+import sportsdataverse.cfb as cfb
+ledger = cfb.cfb_adjusted_epa_ledger(plays)
+ledger.filter(pl.col("pos_team") == "LSU").select("opponent_id", "raw_net_epa", "schedule_adj")
 
 # The games that moved a team the most
 
-    ledger.sort(pl.col("game_influence").abs(), descending=True).head()
+ledger.sort(pl.col("game_influence").abs(), descending=True).head()
 ```
 
 ### cfb_compute_results {#cfb_compute_results}
@@ -298,6 +506,54 @@ print(df.shape)
 df.sort("fp_margin", descending=True).head()
 ```
 
+### cfb_hierarchical_ratings {#cfb_hierarchical_ratings}
+
+`cfb_hierarchical_ratings(schedule: 'pl.DataFrame', season: 'int', t: 'int', *, first_season: 'int' = 2014, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+As-of hierarchical team strengths for slot `t` of `season`, in points.
+
+Feed the result to `~sportsdataverse.cfb.cfb_game_predict.cfb_predict_games` with
+`model="hierarchical"`. Expected home margin is `theta_home - theta_away + hfa` off
+neutral sites.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `schedule` | `DataFrame` |  | A `~sportsdataverse.cfb.load_cfb_schedule` frame covering `first_season` through `season`. It needs `game_id`, `season`, `week`, `season_type`, `fbs_participant`, `home_id`, `away_id`, `neutral_site`, `home_conference`, `away_conference`, `home_points` and `away_points`. Only completed games before the slot are read, so a whole season's schedule can be passed. |
+| `season` | `int` |  | Season of the slot. |
+| `t` | `int` |  | Slot to rate: the regular-season week, or `100 + week` for the postseason (bowls are postseason week 1, so `t=101`). |
+| `first_season` | `int` | `2014` | Start of the carryover chain, seeded with zero strengths. The gated model starts at 2014; another start gives a different (ungated) model. |
+| `return_as_pandas` | `bool` | `False` | If True, return a pandas DataFrame; otherwise polars. |
+
+**Returns**
+
+One row per team in the corpus, with columns: | col_name | type | description | |---|---|---| | season | Int64 | Season of the slot. | | asof_t | Int64 | The slot rated; only games before it were used. | | team_id | String | ESPN team id (the `cfb_ratings` key dtype). | | theta | Float64 | Team strength in points, relative to the corpus average. | | hfa | Float64 | Home-field advantage in points (one value per fit). | | tau_team | Float64 | Fitted between-team spread of strength. | | sigma_obs | Float64 | Fitted per-game residual spread. |
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season of the slot rated. |
+| `asof_t` | Int64 | The slot rated (regular-season week, or 100 + postseason week); only completed games before it were used. |
+| `team_id` | String | ESPN team id (character, the cfb_ratings join key). |
+| `theta` | Float64 | Team strength in points relative to the corpus average; expected home margin is theta_home - theta_away + hfa. |
+| `hfa` | Float64 | Home-field advantage in points from this fit, applied off neutral sites (one value per fit). |
+| `tau_team` | Float64 | Fitted between-team spread of strength in points. |
+| `sigma_obs` | Float64 | Fitted per-game residual spread of the margin in points. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `schedule` has no completed `first_season` games, or `season` has no completed games before slot `t`. It never falls back to the closed form. |
+
+**Example**
+
+```python
+from sportsdataverse.cfb import load_cfb_schedule, cfb_hierarchical_ratings
+sched = load_cfb_schedule(seasons=list(range(2014, 2027)))
+hier = cfb_hierarchical_ratings(sched, 2026, 13)
+```
+
 ### cfb_kickoff_out_of_bounds_spot_expr {#cfb_kickoff_out_of_bounds_spot_expr}
 
 `cfb_kickoff_out_of_bounds_spot_expr(season: polars.expr.expr.Expr) -> polars.expr.expr.Expr`
@@ -328,7 +584,7 @@ print(df.select(cfb_kickoff_out_of_bounds_spot_expr(pl.col("season"))).to_series
 
 ### cfb_predict_games {#cfb_predict_games}
 
-`cfb_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, era: 'str' = 'modern', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`cfb_predict_games(games: 'pl.DataFrame', ratings: 'pl.DataFrame', *, era: 'str' = 'modern', model: "Literal['closed_form', 'hierarchical']" = 'closed_form', hierarchical: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Predict a whole schedule of games from a ratings frame (vectorized).
 
@@ -346,6 +602,8 @@ league average is the mean `off_pace` of the passed ratings frame.
 | `games` | `DataFrame` |  | Schedule frame with `game_id`, `home_team_id`, `away_team_id`, and `neutral_site` columns. The two team-id columns must share the dtype of `ratings["team_id"]` (asserted before the join). |
 | `ratings` | `DataFrame` |  | A `cfb_ratings.cfb_ratings`-style frame with `team_id`, `adj_net`, `adj_off_epa`, `adj_def_epa`, and `off_pace`. |
 | `era` | `str` | `'modern'` | Era key into `cfb_prediction_constants.CFB_CONSTANTS`. |
+| `model` | `Literal['closed_form', 'hierarchical']` | `'closed_form'` | `"closed_form"` (the default and the served path) or `"hierarchical"` (opt-in). With `"hierarchical"`, `exp_margin` is `theta_home - theta_away + hfa` off neutral sites from `hierarchical`, and `home_win_prob` is `Phi(exp_margin / HIER_MARGIN_SD)`. `exp_total` stays closed-form, since the hierarchical model has no totals. |
+| `hierarchical` | `DataFrame \| None` | `None` | The `~sportsdataverse.cfb.cfb_hierarchical.cfb_hierarchical_ratings` frame for the slot being predicted. Required when `model="hierarchical"`. When `games` carries `season`, `week` and `season_type` (schedule names; a postseason game is slot `100 + week`), every game must be at or after the fit's `(season, asof_t)`: the fit read every completed game before that slot. Without those columns the check cannot run and a `UserWarning` says so. |
 | `return_as_pandas` | `bool` | `False` | If True, return a pandas DataFrame; otherwise polars. |
 
 **Returns**
@@ -366,7 +624,8 @@ One row per game with `game_id`, `home_team_id`, `away_team_id`, `neutral_site`,
 
 | Exception | Description |
 |---|---|
-| `AssertionError` | If either team-id join key's dtype disagrees with `ratings["team_id"]`. |
+| `AssertionError` | If either team-id join key's dtype disagrees with `ratings["team_id"]` (or `hierarchical["team_id"]`). |
+| `ValueError` | If `model` is unknown, `model="hierarchical"` has no `hierarchical` frame, a team in `games` has no hierarchical strength, or a game is before the fit's slot (or has a null slot). It never falls back to the closed form. |
 
 **Example**
 
@@ -376,6 +635,13 @@ from sportsdataverse.cfb import cfb_ratings
 from sportsdataverse.cfb.cfb_schedule import cfb_schedule  # schedule loader
 ratings = cfb_ratings(2023)
 preds = cfb_predict_games(schedule_2023, ratings)
+
+# Opt-in hierarchical margins (as of week 13, from completed games before it)
+
+from sportsdataverse.cfb import load_cfb_schedule, cfb_hierarchical_ratings
+hier = cfb_hierarchical_ratings(load_cfb_schedule(list(range(2014, 2027))), 2026, 13)
+ratings_2026 = cfb_ratings(2026)  # still feeds exp_total
+preds = cfb_predict_games(week13_games, ratings_2026, model="hierarchical", hierarchical=hier)
 ```
 
 ### cfb_ratings {#cfb_ratings}
@@ -618,231 +884,4 @@ Per `(season, team_id)`: `team` (Utf8), `talent_composite` (Float64), `talent_ra
 from sportsdataverse.cfb.cfb_roster_talent import cfb_roster_talent
 tal = cfb_roster_talent(2023)
 tal.sort("talent_rank").head(10)
-```
-
-### cfb_simulations {#cfb_simulations}
-
-`cfb_simulations(games: 'FrameLike', teams: 'FrameLike', compute_results: 'ComputeResultsFn | None' = None, *, simulations: 'int' = 10000, playoff_seeds: 'int' = 12, tiebreaker_depth: 'str' = 'SOS', sim_include: 'str' = 'POST', rankings: 'FrameLike | None' = None, tiebreaker_data: 'dict[str, FrameLike] | None' = None, seed: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'dict[str, pl.DataFrame | Any]'`
-
-Simulate college football seasons (nflseedR-style week loop).
-
-Replicates the input season `simulations` times, fills unplayed games
-week by week through the pluggable `compute_results`, then simulates
-the postseason (conference championships + CFP bracket) and aggregates
-per-team probabilities. See the module docstring for every documented
-CFB simplification.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `games` | `FrameLike` |  | One season of games in the engine schema (`season` or `sim`, `week`, `game_type`, `home_team`, `away_team`, `result` — null = unplayed, `neutral`). Played results are kept as-is. A `season` column picks that season's tiebreakers and CFP rule; `sim`-keyed input uses the current ones. The optional `home_points`/`away_points`/`conf_game` columns of `sportsdataverse.cfb.cfb_games_from_schedule` pass through to `sportsdataverse.cfb.cfb_standings`. |
-| `teams` | `FrameLike` |  | Team table (`team`, `conference`, plus the optional `sportsdataverse.cfb.cfb_standings` columns). |
-| `compute_results` | `ComputeResultsFn \| None` | `None` | Results generator with the signature `fn(teams, games, week_num, **kwargs) -> {"teams": ..., "games": ...}` filling `result` for that week's unplayed games only. Defaults to `cfb_compute_results` (dynamic ELO). |
-| `simulations` | `int` | `10000` | Number of simulated seasons (sequential, no chunking). |
-| `playoff_seeds` | `int` | `12` | CFP field size passed to `cfb_playoff_seeds`. |
-| `tiebreaker_depth` | `str` | `'SOS'` | nflseedR depth ladder (`RANDOM` < `PRE-SOV` < `SOS` < `POINTS`) used by every standings computation. |
-| `sim_include` | `str` | `'POST'` | How deep to simulate: `"REG"` (regular season only), `"CONF"` (+ conference championships) or `"POST"` (+ CFP bracket, default). |
-| `rankings` | `FrameLike \| None` | `None` | Optional committee rankings (`team`, `rank`) forwarded to `cfb_playoff_seeds`. When None, seeding falls back to the per-sim standings ordering (documented in `cfb_playoff_seeds`). |
-| `tiebreaker_data` | `dict[str, FrameLike] \| None` | `None` | Optional tiebreaker inputs (`"analytics_ratings"`, `"cfp_rankings"`, `"apr"` frames) forwarded unchanged to every `sportsdataverse.cfb.cfb_standings` call, so the official rungs run. |
-| `seed` | `int \| None` | `None` | Seed for the numpy RNG (deterministic runs). |
-| `return_as_pandas` | `bool` | `False` | Return pandas DataFrames instead of polars. |
-
-**Returns**
-
-Dict of frames mirroring the nflseedR summary list: * `"standings"` — per (sim, team) standings incl. `conf_rank`, `conf_champ` and (`sim_include="POST"`) `seed`. * `"games"` — all games incl. simulated results and generated postseason rows. * `"overall"` — per-team probabilities (`won_conf`, `made_playoff`, `first_round_bye`, `won_cfp`) and mean record columns. * `"game_summary"` — per unique matchup: games played, home win / tie rates and mean margin.
-
-| col_name | type | description |
-|---|---|---|
-| `team` | String | Team name the simulated probabilities belong to (overall summary frame). |
-| `conference` | String | Conference the team belongs to; null or "FBS Independents" marks an independent. |
-| `wins` | Float64 | Mean wins per simulated season (all game types through the conference championship). |
-| `losses` | Float64 | Mean losses per simulated season (all game types through the conference championship). |
-| `ties` | Float64 | Mean ties per simulated season. |
-| `win_pct` | Float64 | Mean overall win percentage across the simulated seasons. |
-| `won_conf` | Float64 | Share of simulations in which the team won its conference (CONF_CHAMP game winner, or rank-1 fallback). |
-| `made_playoff` | Float64 | Share of simulations in which the team made the College Football Playoff field. |
-| `first_round_bye` | Float64 | Share of simulations in which the team earned a CFP first-round bye (seeds 1-4 in the 12-team field; in general the top P - n seeds, P being the smallest power of two at or above the field size n). |
-| `won_cfp` | Float64 | Share of simulations in which the team won the College Football Playoff national championship. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | On invalid `sim_include` / `tiebreaker_depth`, multi-season input, missing columns, or duplicate team rows. |
-
-**Example**
-
-```python
-from sportsdataverse.cfb import cfb_simulations
-out = cfb_simulations(games, teams, simulations=100, seed=42,
-                      playoff_seeds=12)
-print(out["overall"].sort("won_cfp", descending=True).head())
-
-# Regular season only
-
-out = cfb_simulations(games, teams, simulations=100,
-                      sim_include="REG", seed=1)
-```
-
-### cfb_touchback_yardline_expr {#cfb_touchback_yardline_expr}
-
-`cfb_touchback_yardline_expr(season: polars.expr.expr.Expr) -> polars.expr.expr.Expr`
-
-Kickoff-touchback yards-to-endzone per row: 80 through 2011, 75 from 2012.
-
-Reads `TOUCHBACK_YARDLINE_BY_SEASON` (the NCAA 2012 kickoff rule). Named with the `cfb_`
-prefix so the top-level `sportsdataverse` namespace keeps NFL's `touchback_yardline_expr`
-(2016 cut) distinct from this one.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `season` | `Expr` |  | Integer season expression (`pl.col("season")`). |
-
-**Returns**
-
-An integer expression of the touchback yards-to-endzone per row.
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.cfb import cfb_touchback_yardline_expr
-
-df = pl.DataFrame({"season": [2011, 2012]})
-print(df.select(cfb_touchback_yardline_expr(pl.col("season"))).to_series().to_list())  # [80, 75]
-```
-
-### efficiency_ratings {#efficiency_ratings}
-
-`efficiency_ratings(plays: 'pl.DataFrame', *, config: 'RatingsConfig | None' = None) -> 'pl.DataFrame'`
-
-One row per team: opponent-adjusted offensive/defensive efficiency.
-
-The same fit as `sportsdataverse.cfb.cfb_adjusted_epa`: one ridge of
-per-play EPA on offense, defense and home-field indicators over the pass
-and rush plays that are not garbage time (score margin at the snap above
-43 / 37 / 27 / 21 in Q1-Q4 and overtime, the
-`~sportsdataverse.cfb.cfb_opponent_adjust.flag_garbage_time` rule; no
-win probability, so the pregame line never decides which plays count),
-every team shrunk toward the league average by its own play count
-(`_ADJ_EPA_LAMBDA`). Each team's raw per-game EPA on those same plays is
-then netted against the opponent's fitted strength and averaged across
-games -- the R `adjust_epa` statistic. `games` and `off_pace` still
-count every pass/rush play. Through 0.2.0b1 this function fit a separate
-standardized ridge (lambda 0.035) on `0.1 <= wp_before <= 0.9`, which
-priced the pregame spread into the fit and predicted next week's margins
-0.67 points worse.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `plays` | `DataFrame` |  | A cfbfastR-schema play-by-play frame carrying every column in `cfb_adjusted_epa._ADJ_REQUIRED` (`game_id`, `pos_team`, `pos_team_id`, `def_pos_team_id`, `home`, `neutral_site`, `EPA`, `pass`, `rush`, `period`, `pos_score_diff_start`). Callers pass an already as-of-date-filtered frame; this function is pure. |
-| `config` | `RatingsConfig \| None` | `None` | Accepted for signature parity with `fei_ratings`; not read here (the penalty is `cfb_adjusted_epa`'s, so the two entry points cannot disagree). |
-
-**Returns**
-
-A `polars.DataFrame` with one row per `team_id`: `team_id` (Utf8), `adj_off_epa` / `adj_def_epa` / `adj_net` (Float64), `games` (Int64), `off_pace` (Float64 -- scrimmage plays per game, the tempo input the totals model consumes). Empty (zero-row, correctly-typed) when every play is garbage time.
-
-No returns table is published for this function: no capture: it needs play-by-play joined with schedule fields (home, neutral_site, pos_team_id) that neither load_cfb_pbp nor load_cfb_pbp_r carries; only cfb_ratings builds that join, internally.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `KeyError` | If `plays` is missing a required column. |
-
-**Example**
-
-```python
-from sportsdataverse.cfb.cfb_ratings import efficiency_ratings
-ratings = efficiency_ratings(pbp)
-ratings.sort("adj_net", descending=True).head()
-```
-
-### fei_ratings {#fei_ratings}
-
-`fei_ratings(plays: 'pl.DataFrame', *, config: 'RatingsConfig | None' = None) -> 'pl.DataFrame'`
-
-One row per team: opponent-adjusted per-drive efficiency (FEI-style).
-
-The Fremeau Efficiency Index rates teams on drive value above expectation
-given starting field position. The cfbfastR-schema `plays` frame this
-package works with carries no starting-field-position column, so this
-function uses the documented fallback: per-play EPA summed within each
-`(game_id, drive_id)` group stands in for drive value, and that
-aggregate is fit through the same opponent-adjustment ridge as
-`efficiency_ratings` / `special_teams_ratings` -- no forked
-solver. Offline validation against the Fremeau FEI oracle put this
-fallback's team ranking at Spearman 0.967.
-
-`cfb_adjusted_epa._prepare` filters to individual pass/rush plays and
-is not reused here (drive value should reflect every play on the drive,
-special-teams snaps included); the `hfa` treatment is reproduced
-directly, matching `special_teams_ratings`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `plays` | `DataFrame` |  | A cfbfastR-schema play-by-play frame carrying every column in `cfb_adjusted_epa._REQUIRED_COLUMNS` (`game_id`, `pos_team`, `pos_team_id`, `def_pos_team_id`, `home`, `neutral_site`, `EPA`, `pass`, `rush`, `wp_before`) plus `drive_id`. Not pre-aggregated to drives -- this function does that grouping itself. |
-| `config` | `RatingsConfig \| None` | `None` | Ratings tuning knobs. Only `ridge_lambda` is consulted here; defaults to `RatingsConfig` when omitted. |
-
-**Returns**
-
-A `polars.DataFrame` with one row per `team_id` appearing as `pos_team_id` on at least one drive: `team_id` (Utf8), `fei_off` / `fei_def` / `fei_net` (Float64). The ridge's dropped reference team is re-added at the shared intercept (`fei_net == 0.0`). Zero-row (correctly-typed) when `plays` has no rows with a non-null `EPA`.
-
-No returns table is published for this function: no capture: it needs play-by-play joined with schedule fields (home, neutral_site, pos_team_id) that neither load_cfb_pbp nor load_cfb_pbp_r carries; only cfb_ratings builds that join, internally.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ImportError` | If `scikit-learn` is not installed. |
-
-**Example**
-
-```python
-from sportsdataverse.cfb.cfb_ratings import fei_ratings
-fei = fei_ratings(pbp)
-fei.sort("fei_net", descending=True).head()
-```
-
-### fit_field_position_ep {#fit_field_position_ep}
-
-`fit_field_position_ep(drives: 'pl.DataFrame', *, start_col: 'str' = 'drive_start_yardline', pts_col: 'str' = 'drive_next_score_pts') -> 'pl.DataFrame'`
-
-Fit the monotone EP-by-starting-yardline curve from a drives frame.
-
-Groups drives by starting yard line (from own goal), takes the mean
-next-score points, and applies sample-count-weighted isotonic regression
-(weight = number of drives at each starting yard line, non-decreasing),
-interpolated onto the full 1..99 grid.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `drives` | `DataFrame` |  | one row per drive. |
-| `start_col` | `str` | `'drive_start_yardline'` | starting yard line from own goal (1..99). |
-| `pts_col` | `str` | `'drive_next_score_pts'` | net next-score points for the drive's offense. |
-
-**Returns**
-
-`yardline_own: Int64 (1..99), ep: Float64` -- monotone non-decreasing. Empty input returns a zero-row frame.
-
-| col_name | type | description |
-|---|---|---|
-| `yardline_own` | Int64 | Starting yard line from the offense's own goal (1-99). |
-| `ep` | Float64 | Fitted expected points for a drive starting at this yard line (isotonic, non-decreasing). |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.cfb.cfb_field_position import fit_field_position_ep
-curve = fit_field_position_ep(drives_frame)
 ```

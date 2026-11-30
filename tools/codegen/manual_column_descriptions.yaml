@@ -1631,6 +1631,139 @@ cdn_rankings:
   team_url: espn.com team page URL. Absent for teams ESPN does not link.
   team_logo: URL of the team logo on ESPN's CDN.
   points: Poll points received.
+cfb_adjusted_breakdowns:
+  team_id: Team ESPN id (character join key).
+  pos_team: Team name as ESPN spells it in the play-by-play.
+  epa_all_off_raw: Raw EPA per play the offense gained on all downs (pass and rush plays outside garbage time).
+  epa_all_off_adj: Opponent-adjusted EPA per play the offense gained on all downs (league mean plus the team's mean per-game residual against its opponents' fitted strength).
+  epa_all_off_shrunk: "Display value: the adjusted EPA per play the offense gained on all downs, shrunk toward the league mean by n / (n + 222.5)."
+  epa_all_off_n: "Plays behind the offense values: its plays on all downs outside garbage time, pass and rush only (the n in the shrinkage)."
+  epa_all_off_rank: Rank of epa_all_off_shrunk (highest = 1, ties averaged).
+  epa_all_def_raw: Raw EPA per play the defense allowed on all downs (pass and rush plays outside garbage time).
+  epa_all_def_adj: Opponent-adjusted EPA per play the defense allowed on all downs (league mean plus the team's mean per-game residual against its opponents' fitted strength).
+  epa_all_def_shrunk: "Display value: the adjusted EPA per play the defense allowed on all downs, shrunk toward the league mean by n / (n + 244.2)."
+  epa_all_def_n: "Plays behind the defense values: its plays on all downs outside garbage time, pass and rush only (the n in the shrinkage)."
+  epa_all_def_rank: Rank of epa_all_def_shrunk (lowest = 1, ties averaged).
+  success_all_off_raw: Raw success rate (share of plays with positive EPA) the offense gained on all downs (pass and rush plays outside garbage time).
+  success_all_off_adj: Opponent-adjusted success rate (share of plays with positive EPA) the offense gained on all downs (league mean plus the team's mean per-game residual against its opponents' fitted strength).
+  success_all_off_shrunk: "Display value: the adjusted success rate (share of plays with positive EPA) the offense gained on all downs, shrunk toward the league mean by n / (n + 199.4)."
+  success_all_off_n: "Plays behind the offense values: its plays on all downs outside garbage time, pass and rush only (the n in the shrinkage)."
+  success_all_off_rank: Rank of success_all_off_shrunk (highest = 1, ties averaged).
+  success_all_def_raw: Raw success rate (share of plays with positive EPA) the defense allowed on all downs (pass and rush plays outside garbage time).
+  success_all_def_adj: Opponent-adjusted success rate (share of plays with positive EPA) the defense allowed on all downs (league mean plus the team's mean per-game residual against its opponents' fitted strength).
+  success_all_def_shrunk: "Display value: the adjusted success rate (share of plays with positive EPA) the defense allowed on all downs, shrunk toward the league mean by n / (n + 229.4)."
+  success_all_def_n: "Plays behind the defense values: its plays on all downs outside garbage time, pass and rush only (the n in the shrinkage)."
+  success_all_def_rank: Rank of success_all_def_shrunk (lowest = 1, ties averaged).
+  epa_early_down_off_raw: Raw EPA per play the offense gained on first and second downs (pass and rush plays outside garbage time).
+  epa_early_down_off_adj: Opponent-adjusted EPA per play the offense gained on first and second downs (league mean plus the team's mean per-game residual against its opponents' fitted strength).
+  epa_early_down_off_shrunk: "Display value: the adjusted EPA per play the offense gained on first and second downs, shrunk toward the league mean by n / (n + 205.8)."
+  epa_early_down_off_n: "Plays behind the offense values: its plays on first and second downs outside garbage time, pass and rush only (the n in the shrinkage)."
+  epa_early_down_off_rank: Rank of epa_early_down_off_shrunk (highest = 1, ties averaged).
+  epa_early_down_def_raw: Raw EPA per play the defense allowed on first and second downs (pass and rush plays outside garbage time).
+  epa_early_down_def_adj: Opponent-adjusted EPA per play the defense allowed on first and second downs (league mean plus the team's mean per-game residual against its opponents' fitted strength).
+  epa_early_down_def_shrunk: "Display value: the adjusted EPA per play the defense allowed on first and second downs, shrunk toward the league mean by n / (n + 233.3)."
+  epa_early_down_def_n: "Plays behind the defense values: its plays on first and second downs outside garbage time, pass and rush only (the n in the shrinkage)."
+  epa_early_down_def_rank: Rank of epa_early_down_def_shrunk (lowest = 1, ties averaged).
+  epa_standard_down_off_raw: Raw EPA per play the offense gained on standard downs (pass and rush plays outside garbage time).
+  epa_standard_down_off_adj: Opponent-adjusted EPA per play the offense gained on standard downs (league mean plus the team's mean per-game residual against its opponents' fitted strength).
+  epa_standard_down_off_shrunk: "Display value: the adjusted EPA per play the offense gained on standard downs, shrunk toward the league mean by n / (n + 252.8)."
+  epa_standard_down_off_n: "Plays behind the offense values: its plays on standard downs outside garbage time, pass and rush only (the n in the shrinkage)."
+  epa_standard_down_off_rank: Rank of epa_standard_down_off_shrunk (highest = 1, ties averaged).
+  epa_standard_down_def_raw: Raw EPA per play the defense allowed on standard downs (pass and rush plays outside garbage time).
+  epa_standard_down_def_adj: Opponent-adjusted EPA per play the defense allowed on standard downs (league mean plus the team's mean per-game residual against its opponents' fitted strength).
+  epa_standard_down_def_shrunk: "Display value: the adjusted EPA per play the defense allowed on standard downs, shrunk toward the league mean by n / (n + 233.7)."
+  epa_standard_down_def_n: "Plays behind the defense values: its plays on standard downs outside garbage time, pass and rush only (the n in the shrinkage)."
+  epa_standard_down_def_rank: Rank of epa_standard_down_def_shrunk (lowest = 1, ties averaged).
+  epa_first_half_off_raw: Raw EPA per play the offense gained on first-half plays (pass and rush plays outside garbage time).
+  epa_first_half_off_adj: "Always null: EPA per play on first-half plays for the offense is published raw: the opponent adjustment did not pass the pre-registered reliability rule."
+  epa_first_half_off_shrunk: "Display value: the raw EPA per play the offense gained on first-half plays, shrunk toward the league mean by n / (n + 216.5)."
+  epa_first_half_off_n: "Plays behind the offense values: its first-half plays outside garbage time, pass and rush only (the n in the shrinkage)."
+  epa_first_half_off_rank: Rank of epa_first_half_off_shrunk (highest = 1, ties averaged).
+  epa_first_half_def_raw: Raw EPA per play the defense allowed on first-half plays (pass and rush plays outside garbage time).
+  epa_first_half_def_adj: "Always null: EPA per play on first-half plays for the defense is published raw: the opponent adjustment did not pass the pre-registered reliability rule."
+  epa_first_half_def_shrunk: "Display value: the raw EPA per play the defense allowed on first-half plays, shrunk toward the league mean by n / (n + 280.3)."
+  epa_first_half_def_n: "Plays behind the defense values: its first-half plays outside garbage time, pass and rush only (the n in the shrinkage)."
+  epa_first_half_def_rank: Rank of epa_first_half_def_shrunk (lowest = 1, ties averaged).
+  epa_pass_off_raw: Raw EPA per play the offense gained on pass plays outside garbage time.
+  epa_pass_off_adj: "Always null: EPA per play on pass plays for the offense is published raw: the opponent adjustment did not pass the pre-registered reliability rule."
+  epa_pass_off_shrunk: "Display value: the raw EPA per play the offense gained on pass plays, shrunk toward the league mean by n / (n + 183.4)."
+  epa_pass_off_n: "Plays behind the offense values: its pass plays outside garbage time (the n in the shrinkage)."
+  epa_pass_off_rank: Rank of epa_pass_off_shrunk (highest = 1, ties averaged).
+  success_pass_off_raw: Raw success rate (share of plays with positive EPA) the offense gained on pass plays outside garbage time.
+  success_pass_off_adj: Opponent-adjusted success rate (share of plays with positive EPA) the offense gained on pass plays (league mean plus the team's mean per-game residual against its opponents' fitted strength).
+  success_pass_off_shrunk: "Display value: the adjusted success rate (share of plays with positive EPA) the offense gained on pass plays, shrunk toward the league mean by n / (n + 133)."
+  success_pass_off_n: "Plays behind the offense values: its pass plays outside garbage time (the n in the shrinkage)."
+  success_pass_off_rank: Rank of success_pass_off_shrunk (highest = 1, ties averaged).
+  epa_rush_off_raw: Raw EPA per play the offense gained on rush plays outside garbage time.
+  epa_rush_off_adj: "Always null: EPA per play on rush plays for the offense is published raw: the opponent adjustment did not pass the pre-registered reliability rule."
+  epa_rush_off_shrunk: "Display value: the raw EPA per play the offense gained on rush plays, shrunk toward the league mean by n / (n + 293.1)."
+  epa_rush_off_n: "Plays behind the offense values: its rush plays outside garbage time (the n in the shrinkage)."
+  epa_rush_off_rank: Rank of epa_rush_off_shrunk (highest = 1, ties averaged).
+  epa_rush_def_raw: Raw EPA per play the defense allowed on rush plays outside garbage time.
+  epa_rush_def_adj: "Always null: EPA per play on rush plays for the defense is published raw: the opponent adjustment did not pass the pre-registered reliability rule."
+  epa_rush_def_shrunk: "Display value: the raw EPA per play the defense allowed on rush plays, shrunk toward the league mean by n / (n + 275.9)."
+  epa_rush_def_n: "Plays behind the defense values: its rush plays outside garbage time (the n in the shrinkage)."
+  epa_rush_def_rank: Rank of epa_rush_def_shrunk (lowest = 1, ties averaged).
+  success_rush_off_raw: Raw success rate (share of plays with positive EPA) the offense gained on rush plays outside garbage time.
+  success_rush_off_adj: Opponent-adjusted success rate (share of plays with positive EPA) the offense gained on rush plays (league mean plus the team's mean per-game residual against its opponents' fitted strength).
+  success_rush_off_shrunk: "Display value: the adjusted success rate (share of plays with positive EPA) the offense gained on rush plays, shrunk toward the league mean by n / (n + 210)."
+  success_rush_off_n: "Plays behind the offense values: its rush plays outside garbage time (the n in the shrinkage)."
+  success_rush_off_rank: Rank of success_rush_off_shrunk (highest = 1, ties averaged).
+  success_rush_def_raw: Raw success rate (share of plays with positive EPA) the defense allowed on rush plays outside garbage time.
+  success_rush_def_adj: Opponent-adjusted success rate (share of plays with positive EPA) the defense allowed on rush plays (league mean plus the team's mean per-game residual against its opponents' fitted strength).
+  success_rush_def_shrunk: "Display value: the adjusted success rate (share of plays with positive EPA) the defense allowed on rush plays, shrunk toward the league mean by n / (n + 169)."
+  success_rush_def_n: "Plays behind the defense values: its rush plays outside garbage time (the n in the shrinkage)."
+  success_rush_def_rank: Rank of success_rush_def_shrunk (lowest = 1, ties averaged).
+  epa_pass_def_raw: Raw EPA per play the defense allowed on pass plays outside garbage time.
+  epa_pass_def_adj: "Always null: EPA per play on pass plays for the defense is published raw: the opponent adjustment did not pass the pre-registered reliability rule."
+  epa_pass_def_shrunk: "Display value: the raw EPA per play the defense allowed on pass plays, shrunk toward the league mean by n / (n + 387.6)."
+  epa_pass_def_n: "Plays behind the defense values: its pass plays outside garbage time (the n in the shrinkage)."
+  epa_pass_def_rank: Rank of epa_pass_def_shrunk (lowest = 1, ties averaged).
+  success_pass_def_raw: Raw success rate (share of plays with positive EPA) the defense allowed on pass plays outside garbage time.
+  success_pass_def_adj: "Always null: success rate (share of plays with positive EPA) on pass plays for the defense is published raw: the opponent adjustment did not pass the pre-registered reliability rule."
+  success_pass_def_shrunk: "Display value: the raw success rate (share of plays with positive EPA) the defense allowed on pass plays, shrunk toward the league mean by n / (n + 335.2)."
+  success_pass_def_n: "Plays behind the defense values: its pass plays outside garbage time (the n in the shrinkage)."
+  success_pass_def_rank: Rank of success_pass_def_shrunk (lowest = 1, ties averaged).
+  epa_passing_down_off_raw: Raw EPA per play the offense gained on passing downs (pass and rush plays outside garbage time).
+  epa_passing_down_off_adj: "Always null: EPA per play on passing downs for the offense is published raw: the opponent adjustment did not pass the pre-registered reliability rule."
+  epa_passing_down_off_shrunk: "Display value: the raw EPA per play the offense gained on passing downs, shrunk toward the league mean by n / (n + 245.3)."
+  epa_passing_down_off_n: "Plays behind the offense values: its plays on passing downs outside garbage time, pass and rush only (the n in the shrinkage)."
+  epa_passing_down_off_rank: Rank of epa_passing_down_off_shrunk (highest = 1, ties averaged).
+  epa_q1_off_raw: Raw EPA per play the offense gained on first-quarter plays (pass and rush plays outside garbage time).
+  epa_q1_off_adj: "Always null: EPA per play on first-quarter plays for the offense is published raw: the opponent adjustment did not pass the pre-registered reliability rule."
+  epa_q1_off_shrunk: "Display value: the raw EPA per play the offense gained on first-quarter plays, shrunk toward the league mean by n / (n + 165.2)."
+  epa_q1_off_n: "Plays behind the offense values: its first-quarter plays outside garbage time, pass and rush only (the n in the shrinkage)."
+  epa_q1_off_rank: Rank of epa_q1_off_shrunk (highest = 1, ties averaged).
+  explosive_rate_off_raw: Raw explosive-play rate (pass EPA at least 2.4, rush EPA at least 1.8) the offense gained on all downs (pass and rush plays outside garbage time).
+  explosive_rate_off_adj: "Always null: explosive-play rate (pass EPA at least 2.4, rush EPA at least 1.8) on all downs for the offense is published raw: the opponent adjustment did not pass the pre-registered reliability rule."
+  explosive_rate_off_shrunk: "Display value: the raw explosive-play rate (pass EPA at least 2.4, rush EPA at least 1.8) the offense gained on all downs, shrunk toward the league mean by n / (n + 799.6)."
+  explosive_rate_off_n: "Plays behind the offense values: its plays on all downs outside garbage time, pass and rush only (the n in the shrinkage)."
+  explosive_rate_off_rank: Rank of explosive_rate_off_shrunk (highest = 1, ties averaged).
+  success_late_down_off_raw: Raw success rate (share of plays with positive EPA) the offense gained on third and fourth downs (pass and rush plays outside garbage time).
+  success_late_down_off_adj: "Always null: success rate (share of plays with positive EPA) on third and fourth downs is never opponent-adjusted; it is published raw with shrinkage."
+  success_late_down_off_shrunk: "Display value: the raw success rate (share of plays with positive EPA) the offense gained on third and fourth downs, shrunk toward the league mean by n / (n + 164.1)."
+  success_late_down_off_n: "Plays behind the offense values: its plays on third and fourth downs outside garbage time, pass and rush only (the n in the shrinkage)."
+  success_late_down_off_rank: Rank of success_late_down_off_shrunk (highest = 1, ties averaged).
+  success_late_down_def_raw: Raw success rate (share of plays with positive EPA) the defense allowed on third and fourth downs (pass and rush plays outside garbage time).
+  success_late_down_def_adj: "Always null: success rate (share of plays with positive EPA) on third and fourth downs is never opponent-adjusted; it is published raw with shrinkage."
+  success_late_down_def_shrunk: "Display value: the raw success rate (share of plays with positive EPA) the defense allowed on third and fourth downs, shrunk toward the league mean by n / (n + 184.9)."
+  success_late_down_def_n: "Plays behind the defense values: its plays on third and fourth downs outside garbage time, pass and rush only (the n in the shrinkage)."
+  success_late_down_def_rank: Rank of success_late_down_def_shrunk (lowest = 1, ties averaged).
+  epa_q2_off_raw: Raw EPA per play the offense gained on second-quarter plays (pass and rush plays outside garbage time).
+  epa_q2_off_adj: "Always null: EPA per play on second-quarter plays is never opponent-adjusted; it is published raw with shrinkage."
+  epa_q2_off_shrunk: "Display value: the raw EPA per play the offense gained on second-quarter plays, shrunk toward the league mean by n / (n + 237.9)."
+  epa_q2_off_n: "Plays behind the offense values: its second-quarter plays outside garbage time, pass and rush only (the n in the shrinkage)."
+  epa_q2_off_rank: Rank of epa_q2_off_shrunk (highest = 1, ties averaged).
+  epa_q2_def_raw: Raw EPA per play the defense allowed on second-quarter plays (pass and rush plays outside garbage time).
+  epa_q2_def_adj: "Always null: EPA per play on second-quarter plays is never opponent-adjusted; it is published raw with shrinkage."
+  epa_q2_def_shrunk: "Display value: the raw EPA per play the defense allowed on second-quarter plays, shrunk toward the league mean by n / (n + 287.8)."
+  epa_q2_def_n: "Plays behind the defense values: its second-quarter plays outside garbage time, pass and rush only (the n in the shrinkage)."
+  epa_q2_def_rank: Rank of epa_q2_def_shrunk (lowest = 1, ties averaged).
+  iso_ppp_def_raw: Raw EPA per play (isoPPP) the defense allowed on successful plays outside garbage time.
+  iso_ppp_def_adj: "Always null: EPA per play (isoPPP) on successful plays is never opponent-adjusted; it is published raw with shrinkage."
+  iso_ppp_def_shrunk: "Display value: the raw EPA per play (isoPPP) the defense allowed on successful plays, shrunk toward the league mean by n / (n + 299.2)."
+  iso_ppp_def_n: "Plays behind the defense values: its successful plays outside garbage time (the n in the shrinkage)."
+  iso_ppp_def_rank: Rank of iso_ppp_def_shrunk (lowest = 1, ties averaged).
 cfb_adjusted_tempo:
   adj_plays_game: Opponent-adjusted situation-neutral plays per game (iterative solver; higher = faster).
   adj_sec_play: Opponent-adjusted seconds elapsed per situation-neutral play (lower = faster).
@@ -1795,6 +1928,14 @@ cfb_player_havoc:
     players; null where the rank is.
   tfl_per_game_rank: Rank of tfl_per_game within the season, 1 = most, average ties; null under min_games or with fewer than
     10 qualifiers.
+cfb_hierarchical_ratings:
+  season: Season of the slot rated.
+  asof_t: The slot rated (regular-season week, or 100 + postseason week); only completed games before it were used.
+  team_id: ESPN team id (character, the cfb_ratings join key).
+  theta: Team strength in points relative to the corpus average; expected home margin is theta_home - theta_away + hfa.
+  hfa: Home-field advantage in points from this fit, applied off neutral sites (one value per fit).
+  tau_team: Fitted between-team spread of strength in points.
+  sigma_obs: Fitted per-game residual spread of the margin in points.
 cfb_predict_games:
   away_team_id: Away team ESPN id (character; the ratings `team_id` join key).
   exp_margin: Expected home scoring margin in points (net_points_scale * net rating differential + the ridge-native home-field
@@ -1829,6 +1970,29 @@ cfb_resume:
   sos_rank: Dense rank on sos descending (toughest schedule = 1).
   team_id: Team ESPN id (character join key).
   wab: Wins above bubble - actual wins minus a bubble-quality team's expected wins over the same schedule.
+  sos_top5_past: "Mean probability that the 5th-best rated FBS team would win the team's completed games (before as_of_date when it is set) at the team's site; an FCS opponent counts as a sure win; an unrated FBS opponent is left out."
+  sos_top5_remaining: "Mean probability that the 5th-best rated FBS team would win the team's games not yet played (null when none remain) at the team's site; an FCS opponent counts as a sure win; an unrated FBS opponent is left out."
+  sos_top5_season: "Mean probability that the 5th-best rated FBS team would win the team's every scheduled game at the team's site; an FCS opponent counts as a sure win; an unrated FBS opponent is left out."
+  sos_top25_past: "Mean probability that the 25th-best rated FBS team would win the team's completed games (before as_of_date when it is set) at the team's site; an FCS opponent counts as a sure win; an unrated FBS opponent is left out."
+  sos_top25_remaining: "Mean probability that the 25th-best rated FBS team would win the team's games not yet played (null when none remain) at the team's site; an FCS opponent counts as a sure win; an unrated FBS opponent is left out."
+  sos_top25_season: "Mean probability that the 25th-best rated FBS team would win the team's every scheduled game at the team's site; an FCS opponent counts as a sure win; an unrated FBS opponent is left out."
+  sos_bubble_past: "Mean probability that the 12th-best rated FBS team (a bubble benchmark sized to a 12-team field, not the committee's cut) would win the team's completed games (before as_of_date when it is set) at the team's site; an FCS opponent counts as a sure win; an unrated FBS opponent is left out."
+  sos_bubble_remaining: "Mean probability that the 12th-best rated FBS team (a bubble benchmark sized to a 12-team field, not the committee's cut) would win the team's games not yet played (null when none remain) at the team's site; an FCS opponent counts as a sure win; an unrated FBS opponent is left out."
+  sos_bubble_season: "Mean probability that the 12th-best rated FBS team (a bubble benchmark sized to a 12-team field, not the committee's cut) would win the team's every scheduled game at the team's site; an FCS opponent counts as a sure win; an unrated FBS opponent is left out."
+  sos_average_past: "Mean probability that an average team (rating 0) would win the team's completed games (before as_of_date when it is set) at the team's site; an FCS opponent counts as a sure win; an unrated FBS opponent is left out."
+  sos_average_remaining: "Mean probability that an average team (rating 0) would win the team's games not yet played (null when none remain) at the team's site; an FCS opponent counts as a sure win; an unrated FBS opponent is left out."
+  sos_average_season: "Mean probability that an average team (rating 0) would win the team's every scheduled game at the team's site; an FCS opponent counts as a sure win; an unrated FBS opponent is left out."
+  record_difficulty_top5: "Probability that the 5th-best rated FBS team would win at least as many of the team's completed games as the team did (exact Poisson-binomial; lower = harder record)."
+  record_difficulty_top25: "Probability that the 25th-best rated FBS team would win at least as many of the team's completed games as the team did (exact Poisson-binomial; lower = harder record)."
+  record_difficulty_bubble: "Probability that the 12th-best rated FBS team (a bubble benchmark sized to a 12-team field, not the committee's cut) would win at least as many of the team's completed games as the team did (exact Poisson-binomial; lower = harder record)."
+  record_difficulty_average: "Probability that an average team (rating 0) would win at least as many of the team's completed games as the team did (exact Poisson-binomial; lower = harder record)."
+  wins_above_bubble: "Wins minus the expected wins of the 12th-best rated FBS team over the team's completed games (an FCS opponent counts as a sure win; an unrated FBS opponent is left out). Differs from wab in its reference and home-field term."
+  win_quality: "Sum over the team's completed wins of the probability that the 12th-best rated FBS team would have lost that game at the team's site (larger = better wins); games without a probability are left out."
+  loss_quality: "Sum over the team's completed losses of the probability that the 12th-best rated FBS team would have won that game at the team's site (larger = worse losses); win_quality minus loss_quality equals wins_above_bubble."
+  expected_wins: "Sum over the team's completed games of its own win probability from its adj_net and the opponent's (an FCS opponent a sure win); null for an unrated team."
+  luck: Wins minus expected_wins over the same completed games (positive = more wins than the ratings expected).
+  capped_margin_net: "Points per game against an average FBS team on a neutral field, by least squares on game margins clipped to a cross-validated cap with home field fitted; every non-FBS opponent pooled into one team; null for a non-FBS team."
+  capped_margin_net_fbs: "As capped_margin_net, fit on FBS-vs-FBS games only."
 cfb_returning_production:
   def_basis: 'Defensive measure behind def_returning: participants (production season 2014+: tackles, assists, tackles for
     loss, shared sacks, passes defended), pbp_splash (2004-2013: sacks, interceptions, pass breakups, forced fumbles; no tackle
@@ -12957,11 +13121,11 @@ load_cfb_team_summaries:
     plays with the team on offense, where 1 is best. Null when the metric is null or the column holds fewer than two distinct
     values: unranked, not last.'
 load_cfb_team_adjustment_ledger:
-  season: Season year.
-  game_id: ESPN game id.
+  season: Season of the game (the year the season starts).
+  game_id: ESPN game id of the team-game (the play-by-play game_id).
   week: ESPN week; the postseason restarts at 1.
   season_type: "ESPN season type of the game: 2 regular season, 3 postseason."
-  team_id: ESPN team id.
+  team_id: ESPN team id of the rated team (the pos_team_id the fit uses).
   pos_team: The team's name as the play-by-play carries it.
   opponent_id: ESPN team id of the opponent.
   site: home, away or neutral, for the team.
@@ -12984,6 +13148,140 @@ load_cfb_team_adjustment_ledger:
   net_adj_epa: The team's season opponent-adjusted net EPA per play, as cfb_team_summaries publishes it, repeated on each row.
   loo_net_adj_epa: The season value refit as if this game had never been played; null when the team would keep fewer than two valid games.
   game_influence: "net_adj_epa minus loo_net_adj_epa: how far this game moved the season value. Null when loo_net_adj_epa is null."
+load_cfb_adjusted_breakdowns:
+  season: 'Season the breakdowns cover (the year the season starts); every value uses the whole season.'
+  team_id: 'ESPN team id of the rated team (Int64).'
+  pos_team: 'The team''s name as the play-by-play carries it.'
+  epa_all_off_raw: 'Raw EPA per play gained by the team''s offense on all its kept plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  epa_all_off_adj: 'Opponent-adjusted EPA per play gained by the team''s offense on all its kept plays, on the same scale (league mean plus the team''s residual after removing each opponent''s fitted level); null when the team is not rated in this breakdown.'
+  epa_all_off_shrunk: 'Display value of EPA per play gained by the team''s offense on all its kept plays: m + n / (n + 222.5) * (v - m), with v the adjusted value, m the league mean of the slice and n = epa_all_off_n; null when the team is not rated in this breakdown.'
+  epa_all_off_n: 'Plays behind the epa_all_off values: the kept plays of the team''s offense in the fit; null when the team is not rated in this breakdown.'
+  epa_all_off_rank: 'Rank of epa_all_off_shrunk among the season''s rated teams, 1 = best (highest); average ties; null when the team is not rated in this breakdown.'
+  epa_all_def_raw: 'Raw EPA per play allowed by the team''s defense on all its kept plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  epa_all_def_adj: 'Opponent-adjusted EPA per play allowed by the team''s defense on all its kept plays, on the same scale (league mean plus the team''s residual after removing each opponent''s fitted level); null when the team is not rated in this breakdown.'
+  epa_all_def_shrunk: 'Display value of EPA per play allowed by the team''s defense on all its kept plays: m + n / (n + 244.2) * (v - m), with v the adjusted value, m the league mean of the slice and n = epa_all_def_n; null when the team is not rated in this breakdown.'
+  epa_all_def_n: 'Plays behind the epa_all_def values: the kept plays of the team''s defense in the fit; null when the team is not rated in this breakdown.'
+  epa_all_def_rank: 'Rank of epa_all_def_shrunk among the season''s rated teams, 1 = best (lowest); average ties; null when the team is not rated in this breakdown.'
+  success_all_off_raw: 'Raw success rate (share of plays the EPA success flag marks successful) gained by the team''s offense on all its kept plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  success_all_off_adj: 'Opponent-adjusted success rate (share of plays the EPA success flag marks successful) gained by the team''s offense on all its kept plays, on the same scale (league mean plus the team''s residual after removing each opponent''s fitted level); null when the team is not rated in this breakdown.'
+  success_all_off_shrunk: 'Display value of success rate (share of plays the EPA success flag marks successful) gained by the team''s offense on all its kept plays: m + n / (n + 199.4) * (v - m), with v the adjusted value, m the league mean of the slice and n = success_all_off_n; null when the team is not rated in this breakdown.'
+  success_all_off_n: 'Plays behind the success_all_off values: the kept plays of the team''s offense in the fit; null when the team is not rated in this breakdown.'
+  success_all_off_rank: 'Rank of success_all_off_shrunk among the season''s rated teams, 1 = best (highest); average ties; null when the team is not rated in this breakdown.'
+  success_all_def_raw: 'Raw success rate (share of plays the EPA success flag marks successful) allowed by the team''s defense on all its kept plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  success_all_def_adj: 'Opponent-adjusted success rate (share of plays the EPA success flag marks successful) allowed by the team''s defense on all its kept plays, on the same scale (league mean plus the team''s residual after removing each opponent''s fitted level); null when the team is not rated in this breakdown.'
+  success_all_def_shrunk: 'Display value of success rate (share of plays the EPA success flag marks successful) allowed by the team''s defense on all its kept plays: m + n / (n + 229.4) * (v - m), with v the adjusted value, m the league mean of the slice and n = success_all_def_n; null when the team is not rated in this breakdown.'
+  success_all_def_n: 'Plays behind the success_all_def values: the kept plays of the team''s defense in the fit; null when the team is not rated in this breakdown.'
+  success_all_def_rank: 'Rank of success_all_def_shrunk among the season''s rated teams, 1 = best (lowest); average ties; null when the team is not rated in this breakdown.'
+  epa_early_down_off_raw: 'Raw EPA per play gained by the team''s offense on first- and second-down plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  epa_early_down_off_adj: 'Opponent-adjusted EPA per play gained by the team''s offense on first- and second-down plays, on the same scale (league mean plus the team''s residual after removing each opponent''s fitted level); null when the team is not rated in this breakdown.'
+  epa_early_down_off_shrunk: 'Display value of EPA per play gained by the team''s offense on first- and second-down plays: m + n / (n + 205.8) * (v - m), with v the adjusted value, m the league mean of the slice and n = epa_early_down_off_n; null when the team is not rated in this breakdown.'
+  epa_early_down_off_n: 'Plays behind the epa_early_down_off values: the first- and second-down plays of the team''s offense in the fit; null when the team is not rated in this breakdown.'
+  epa_early_down_off_rank: 'Rank of epa_early_down_off_shrunk among the season''s rated teams, 1 = best (highest); average ties; null when the team is not rated in this breakdown.'
+  epa_early_down_def_raw: 'Raw EPA per play allowed by the team''s defense on first- and second-down plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  epa_early_down_def_adj: 'Opponent-adjusted EPA per play allowed by the team''s defense on first- and second-down plays, on the same scale (league mean plus the team''s residual after removing each opponent''s fitted level); null when the team is not rated in this breakdown.'
+  epa_early_down_def_shrunk: 'Display value of EPA per play allowed by the team''s defense on first- and second-down plays: m + n / (n + 233.3) * (v - m), with v the adjusted value, m the league mean of the slice and n = epa_early_down_def_n; null when the team is not rated in this breakdown.'
+  epa_early_down_def_n: 'Plays behind the epa_early_down_def values: the first- and second-down plays of the team''s defense in the fit; null when the team is not rated in this breakdown.'
+  epa_early_down_def_rank: 'Rank of epa_early_down_def_shrunk among the season''s rated teams, 1 = best (lowest); average ties; null when the team is not rated in this breakdown.'
+  epa_standard_down_off_raw: 'Raw EPA per play gained by the team''s offense on standard-down plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  epa_standard_down_off_adj: 'Opponent-adjusted EPA per play gained by the team''s offense on standard-down plays, on the same scale (league mean plus the team''s residual after removing each opponent''s fitted level); null when the team is not rated in this breakdown.'
+  epa_standard_down_off_shrunk: 'Display value of EPA per play gained by the team''s offense on standard-down plays: m + n / (n + 252.8) * (v - m), with v the adjusted value, m the league mean of the slice and n = epa_standard_down_off_n; null when the team is not rated in this breakdown.'
+  epa_standard_down_off_n: 'Plays behind the epa_standard_down_off values: the standard-down plays of the team''s offense in the fit; null when the team is not rated in this breakdown.'
+  epa_standard_down_off_rank: 'Rank of epa_standard_down_off_shrunk among the season''s rated teams, 1 = best (highest); average ties; null when the team is not rated in this breakdown.'
+  epa_standard_down_def_raw: 'Raw EPA per play allowed by the team''s defense on standard-down plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  epa_standard_down_def_adj: 'Opponent-adjusted EPA per play allowed by the team''s defense on standard-down plays, on the same scale (league mean plus the team''s residual after removing each opponent''s fitted level); null when the team is not rated in this breakdown.'
+  epa_standard_down_def_shrunk: 'Display value of EPA per play allowed by the team''s defense on standard-down plays: m + n / (n + 233.7) * (v - m), with v the adjusted value, m the league mean of the slice and n = epa_standard_down_def_n; null when the team is not rated in this breakdown.'
+  epa_standard_down_def_n: 'Plays behind the epa_standard_down_def values: the standard-down plays of the team''s defense in the fit; null when the team is not rated in this breakdown.'
+  epa_standard_down_def_rank: 'Rank of epa_standard_down_def_shrunk among the season''s rated teams, 1 = best (lowest); average ties; null when the team is not rated in this breakdown.'
+  epa_first_half_off_raw: 'Raw EPA per play gained by the team''s offense on first-half plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  epa_first_half_off_adj: 'Always null: epa_first_half for the team''s offense is published raw (adjusting did not make it more reliable).'
+  epa_first_half_off_shrunk: 'Display value of EPA per play gained by the team''s offense on first-half plays: m + n / (n + 216.5) * (v - m), with v the raw value, m the league mean of the slice and n = epa_first_half_off_n; null when the team is not rated in this breakdown.'
+  epa_first_half_off_n: 'Plays behind the epa_first_half_off values: the first-half plays of the team''s offense in the fit; null when the team is not rated in this breakdown.'
+  epa_first_half_off_rank: 'Rank of epa_first_half_off_shrunk among the season''s rated teams, 1 = best (highest); average ties; null when the team is not rated in this breakdown.'
+  epa_first_half_def_raw: 'Raw EPA per play allowed by the team''s defense on first-half plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  epa_first_half_def_adj: 'Always null: epa_first_half for the team''s defense is published raw (adjusting did not make it more reliable).'
+  epa_first_half_def_shrunk: 'Display value of EPA per play allowed by the team''s defense on first-half plays: m + n / (n + 280.3) * (v - m), with v the raw value, m the league mean of the slice and n = epa_first_half_def_n; null when the team is not rated in this breakdown.'
+  epa_first_half_def_n: 'Plays behind the epa_first_half_def values: the first-half plays of the team''s defense in the fit; null when the team is not rated in this breakdown.'
+  epa_first_half_def_rank: 'Rank of epa_first_half_def_shrunk among the season''s rated teams, 1 = best (lowest); average ties; null when the team is not rated in this breakdown.'
+  epa_pass_off_raw: 'Raw EPA per play gained by the team''s offense on pass plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  epa_pass_off_adj: 'Always null: epa_pass for the team''s offense is published raw (adjusting did not make it more reliable).'
+  epa_pass_off_shrunk: 'Display value of EPA per play gained by the team''s offense on pass plays: m + n / (n + 183.4) * (v - m), with v the raw value, m the league mean of the slice and n = epa_pass_off_n; null when the team is not rated in this breakdown.'
+  epa_pass_off_n: 'Plays behind the epa_pass_off values: the pass plays of the team''s offense in the fit; null when the team is not rated in this breakdown.'
+  epa_pass_off_rank: 'Rank of epa_pass_off_shrunk among the season''s rated teams, 1 = best (highest); average ties; null when the team is not rated in this breakdown.'
+  success_pass_off_raw: 'Raw success rate gained by the team''s offense on pass plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  success_pass_off_adj: 'Opponent-adjusted success rate gained by the team''s offense on pass plays, on the same scale (league mean plus the team''s residual after removing each opponent''s fitted level); null when the team is not rated in this breakdown.'
+  success_pass_off_shrunk: 'Display value of success rate gained by the team''s offense on pass plays: m + n / (n + 133) * (v - m), with v the adjusted value, m the league mean of the slice and n = success_pass_off_n; null when the team is not rated in this breakdown.'
+  success_pass_off_n: 'Plays behind the success_pass_off values: the pass plays of the team''s offense in the fit; null when the team is not rated in this breakdown.'
+  success_pass_off_rank: 'Rank of success_pass_off_shrunk among the season''s rated teams, 1 = best (highest); average ties; null when the team is not rated in this breakdown.'
+  epa_rush_off_raw: 'Raw EPA per play gained by the team''s offense on rush plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  epa_rush_off_adj: 'Always null: epa_rush for the team''s offense is published raw (adjusting did not make it more reliable).'
+  epa_rush_off_shrunk: 'Display value of EPA per play gained by the team''s offense on rush plays: m + n / (n + 293.1) * (v - m), with v the raw value, m the league mean of the slice and n = epa_rush_off_n; null when the team is not rated in this breakdown.'
+  epa_rush_off_n: 'Plays behind the epa_rush_off values: the rush plays of the team''s offense in the fit; null when the team is not rated in this breakdown.'
+  epa_rush_off_rank: 'Rank of epa_rush_off_shrunk among the season''s rated teams, 1 = best (highest); average ties; null when the team is not rated in this breakdown.'
+  epa_rush_def_raw: 'Raw EPA per play allowed by the team''s defense on rush plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  epa_rush_def_adj: 'Always null: epa_rush for the team''s defense is published raw (adjusting did not make it more reliable).'
+  epa_rush_def_shrunk: 'Display value of EPA per play allowed by the team''s defense on rush plays: m + n / (n + 275.9) * (v - m), with v the raw value, m the league mean of the slice and n = epa_rush_def_n; null when the team is not rated in this breakdown.'
+  epa_rush_def_n: 'Plays behind the epa_rush_def values: the rush plays of the team''s defense in the fit; null when the team is not rated in this breakdown.'
+  epa_rush_def_rank: 'Rank of epa_rush_def_shrunk among the season''s rated teams, 1 = best (lowest); average ties; null when the team is not rated in this breakdown.'
+  success_rush_off_raw: 'Raw success rate gained by the team''s offense on rush plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  success_rush_off_adj: 'Opponent-adjusted success rate gained by the team''s offense on rush plays, on the same scale (league mean plus the team''s residual after removing each opponent''s fitted level); null when the team is not rated in this breakdown.'
+  success_rush_off_shrunk: 'Display value of success rate gained by the team''s offense on rush plays: m + n / (n + 210) * (v - m), with v the adjusted value, m the league mean of the slice and n = success_rush_off_n; null when the team is not rated in this breakdown.'
+  success_rush_off_n: 'Plays behind the success_rush_off values: the rush plays of the team''s offense in the fit; null when the team is not rated in this breakdown.'
+  success_rush_off_rank: 'Rank of success_rush_off_shrunk among the season''s rated teams, 1 = best (highest); average ties; null when the team is not rated in this breakdown.'
+  success_rush_def_raw: 'Raw success rate allowed by the team''s defense on rush plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  success_rush_def_adj: 'Opponent-adjusted success rate allowed by the team''s defense on rush plays, on the same scale (league mean plus the team''s residual after removing each opponent''s fitted level); null when the team is not rated in this breakdown.'
+  success_rush_def_shrunk: 'Display value of success rate allowed by the team''s defense on rush plays: m + n / (n + 169) * (v - m), with v the adjusted value, m the league mean of the slice and n = success_rush_def_n; null when the team is not rated in this breakdown.'
+  success_rush_def_n: 'Plays behind the success_rush_def values: the rush plays of the team''s defense in the fit; null when the team is not rated in this breakdown.'
+  success_rush_def_rank: 'Rank of success_rush_def_shrunk among the season''s rated teams, 1 = best (lowest); average ties; null when the team is not rated in this breakdown.'
+  epa_pass_def_raw: 'Raw EPA per play allowed by the team''s defense on pass plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  epa_pass_def_adj: 'Always null: epa_pass for the team''s defense is published raw (adjusting did not make it more reliable).'
+  epa_pass_def_shrunk: 'Display value of EPA per play allowed by the team''s defense on pass plays: m + n / (n + 387.6) * (v - m), with v the raw value, m the league mean of the slice and n = epa_pass_def_n; null when the team is not rated in this breakdown.'
+  epa_pass_def_n: 'Plays behind the epa_pass_def values: the pass plays of the team''s defense in the fit; null when the team is not rated in this breakdown.'
+  epa_pass_def_rank: 'Rank of epa_pass_def_shrunk among the season''s rated teams, 1 = best (lowest); average ties; null when the team is not rated in this breakdown.'
+  success_pass_def_raw: 'Raw success rate allowed by the team''s defense on pass plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  success_pass_def_adj: 'Always null: success_pass for the team''s defense is published raw (adjusting did not make it more reliable).'
+  success_pass_def_shrunk: 'Display value of success rate allowed by the team''s defense on pass plays: m + n / (n + 335.2) * (v - m), with v the raw value, m the league mean of the slice and n = success_pass_def_n; null when the team is not rated in this breakdown.'
+  success_pass_def_n: 'Plays behind the success_pass_def values: the pass plays of the team''s defense in the fit; null when the team is not rated in this breakdown.'
+  success_pass_def_rank: 'Rank of success_pass_def_shrunk among the season''s rated teams, 1 = best (lowest); average ties; null when the team is not rated in this breakdown.'
+  epa_passing_down_off_raw: 'Raw EPA per play gained by the team''s offense on passing-down plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  epa_passing_down_off_adj: 'Always null: epa_passing_down for the team''s offense is published raw (adjusting did not make it more reliable).'
+  epa_passing_down_off_shrunk: 'Display value of EPA per play gained by the team''s offense on passing-down plays: m + n / (n + 245.3) * (v - m), with v the raw value, m the league mean of the slice and n = epa_passing_down_off_n; null when the team is not rated in this breakdown.'
+  epa_passing_down_off_n: 'Plays behind the epa_passing_down_off values: the passing-down plays of the team''s offense in the fit; null when the team is not rated in this breakdown.'
+  epa_passing_down_off_rank: 'Rank of epa_passing_down_off_shrunk among the season''s rated teams, 1 = best (highest); average ties; null when the team is not rated in this breakdown.'
+  epa_q1_off_raw: 'Raw EPA per play gained by the team''s offense on first-quarter plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  epa_q1_off_adj: 'Always null: epa_q1 for the team''s offense is published raw (adjusting did not make it more reliable).'
+  epa_q1_off_shrunk: 'Display value of EPA per play gained by the team''s offense on first-quarter plays: m + n / (n + 165.2) * (v - m), with v the raw value, m the league mean of the slice and n = epa_q1_off_n; null when the team is not rated in this breakdown.'
+  epa_q1_off_n: 'Plays behind the epa_q1_off values: the first-quarter plays of the team''s offense in the fit; null when the team is not rated in this breakdown.'
+  epa_q1_off_rank: 'Rank of epa_q1_off_shrunk among the season''s rated teams, 1 = best (highest); average ties; null when the team is not rated in this breakdown.'
+  explosive_rate_off_raw: 'Raw explosive-play rate (share of plays the EPA explosive flag marks) gained by the team''s offense on all its kept plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  explosive_rate_off_adj: 'Always null: explosive_rate for the team''s offense is published raw (adjusting did not make it more reliable).'
+  explosive_rate_off_shrunk: 'Display value of explosive-play rate (share of plays the EPA explosive flag marks) gained by the team''s offense on all its kept plays: m + n / (n + 799.6) * (v - m), with v the raw value, m the league mean of the slice and n = explosive_rate_off_n; null when the team is not rated in this breakdown.'
+  explosive_rate_off_n: 'Plays behind the explosive_rate_off values: the kept plays of the team''s offense in the fit; null when the team is not rated in this breakdown.'
+  explosive_rate_off_rank: 'Rank of explosive_rate_off_shrunk among the season''s rated teams, 1 = best (highest); average ties; null when the team is not rated in this breakdown.'
+  success_late_down_off_raw: 'Raw success rate gained by the team''s offense on third- and fourth-down plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  success_late_down_off_adj: 'Always null: success_late_down for the team''s offense is published raw (adjusting did not make it more reliable).'
+  success_late_down_off_shrunk: 'Display value of success rate gained by the team''s offense on third- and fourth-down plays: m + n / (n + 164.1) * (v - m), with v the raw value, m the league mean of the slice and n = success_late_down_off_n; null when the team is not rated in this breakdown.'
+  success_late_down_off_n: 'Plays behind the success_late_down_off values: the third- and fourth-down plays of the team''s offense in the fit; null when the team is not rated in this breakdown.'
+  success_late_down_off_rank: 'Rank of success_late_down_off_shrunk among the season''s rated teams, 1 = best (highest); average ties; null when the team is not rated in this breakdown.'
+  success_late_down_def_raw: 'Raw success rate allowed by the team''s defense on third- and fourth-down plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  success_late_down_def_adj: 'Always null: success_late_down for the team''s defense is published raw (adjusting did not make it more reliable).'
+  success_late_down_def_shrunk: 'Display value of success rate allowed by the team''s defense on third- and fourth-down plays: m + n / (n + 184.9) * (v - m), with v the raw value, m the league mean of the slice and n = success_late_down_def_n; null when the team is not rated in this breakdown.'
+  success_late_down_def_n: 'Plays behind the success_late_down_def values: the third- and fourth-down plays of the team''s defense in the fit; null when the team is not rated in this breakdown.'
+  success_late_down_def_rank: 'Rank of success_late_down_def_shrunk among the season''s rated teams, 1 = best (lowest); average ties; null when the team is not rated in this breakdown.'
+  epa_q2_off_raw: 'Raw EPA per play gained by the team''s offense on second-quarter plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  epa_q2_off_adj: 'Always null: epa_q2 for the team''s offense is published raw (adjusting did not make it more reliable).'
+  epa_q2_off_shrunk: 'Display value of EPA per play gained by the team''s offense on second-quarter plays: m + n / (n + 237.9) * (v - m), with v the raw value, m the league mean of the slice and n = epa_q2_off_n; null when the team is not rated in this breakdown.'
+  epa_q2_off_n: 'Plays behind the epa_q2_off values: the second-quarter plays of the team''s offense in the fit; null when the team is not rated in this breakdown.'
+  epa_q2_off_rank: 'Rank of epa_q2_off_shrunk among the season''s rated teams, 1 = best (highest); average ties; null when the team is not rated in this breakdown.'
+  epa_q2_def_raw: 'Raw EPA per play allowed by the team''s defense on second-quarter plays: the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  epa_q2_def_adj: 'Always null: epa_q2 for the team''s defense is published raw (adjusting did not make it more reliable).'
+  epa_q2_def_shrunk: 'Display value of EPA per play allowed by the team''s defense on second-quarter plays: m + n / (n + 287.8) * (v - m), with v the raw value, m the league mean of the slice and n = epa_q2_def_n; null when the team is not rated in this breakdown.'
+  epa_q2_def_n: 'Plays behind the epa_q2_def values: the second-quarter plays of the team''s defense in the fit; null when the team is not rated in this breakdown.'
+  epa_q2_def_rank: 'Rank of epa_q2_def_shrunk among the season''s rated teams, 1 = best (lowest); average ties; null when the team is not rated in this breakdown.'
+  iso_ppp_def_raw: 'Raw EPA per play allowed by the team''s defense on its opponents'' successful plays (isolated points per play): the plain mean over those plays, every game; null when the team is not rated in this breakdown.'
+  iso_ppp_def_adj: 'Always null: iso_ppp for the team''s defense is published raw (adjusting did not make it more reliable).'
+  iso_ppp_def_shrunk: 'Display value of EPA per play allowed by the team''s defense on its opponents'' successful plays (isolated points per play): m + n / (n + 299.2) * (v - m), with v the raw value, m the league mean of the slice and n = iso_ppp_def_n; null when the team is not rated in this breakdown.'
+  iso_ppp_def_n: 'Plays behind the iso_ppp_def values: the opponents'' successful plays (isolated points per play) of the team''s defense in the fit; null when the team is not rated in this breakdown.'
+  iso_ppp_def_rank: 'Rank of iso_ppp_def_shrunk among the season''s rated teams, 1 = best (lowest); average ties; null when the team is not rated in this breakdown.'
 load_cfb_team_summaries_weekly:
   EPAdrive_def: EPA per drive (total EPA divided by drives), with the team on defense (i.e. allowed to opponents).
   EPAdrive_def_conf_pct: Percentile (0-100) of EPA per drive (total EPA divided by drives) with the team on defense (i.e.
@@ -83636,6 +83934,123 @@ kalshi_fill_price:
     below the best bid); 0 when the touch fills it all.
   cost: Dollars paid (buy) or received (sell) for the filled contracts, before fees; null when nothing fills.
   levels_used: Price levels the fill touches.
+nfl_qb_dropbacks:
+  game_id: nflverse game id of the play (`2025_05_DET_CIN`).
+  season: Season of the play (the year the season starts).
+  game_date: Date of the game, the as-of key every QB-layer window is cut on.
+  team: Offense's franchise code, relocated to the current one (OAK -> LV, SD -> LAC, STL -> LA).
+  qb_id: GSIS id of the QB on a dropback (passer, else scrambling rusher); null off dropbacks.
+  qb_epa: nflverse qb_epa of the play (EPA credited to the QB).
+  is_dropback: True on a QB dropback with a QB id and a non-null qb_epa; False on a designed run (a scramble is a dropback), an unattributed play or a null qb_epa.
+nfl_qb_values:
+  qb_id: GSIS id of the quarterback.
+  dropbacks: Career dropbacks before the as-of date, from the config's history start season.
+  epa_per_dropback: Raw mean qb_epa per dropback over those career dropbacks (unshrunk).
+  qb_value: Shrunk value (n * e + k * prior) / (n + k), prior = replacement under new_qb_dropbacks (default 100) else league mean.
+nfl_expected_starters:
+  game_id: nflverse game id from the schedule.
+  team: Franchise code of the side, relocated to the current one as in the play-by-play.
+  kickoff: Kickoff in UTC (schedule gameday + gametime, US Eastern).
+  chart_dt: Timestamp of the depth-chart snapshot used, strictly before kickoff; null when the previous start was used or there is no source.
+  expected_qb_id: 'GSIS id of the pregame expected starter: depth-chart QB1, else the previous game''s starter.'
+  backup_qb_id: GSIS id of depth-chart QB2 from the same snapshot; null without a snapshot or when it lists one QB.
+  starter_source: 'Where the expected starter came from: depth_chart, previous_start, or null (no source).'
+  status: 'Expected starter''s final injury-report status that week: Out, Doubtful, Questionable, or the string none.'
+  p_start: Fitted chance the expected starter starts at that status (1.0 when there is no expected starter).
+nfl_qb_predict_games:
+  game_id: nflverse game id from the schedule.
+  season: Season of the game.
+  week: Week of the game.
+  home_team: Home franchise code, relocated to the current one.
+  away_team: Away franchise code, relocated to the current one.
+  neutral_site: True when the schedule's location is Neutral (no home-field advantage).
+  base_margin: Shipped spine's expected home margin in points, ratings as of the game date.
+  base_win_prob: Shipped spine's home win probability, Phi(base_margin / margin_sd).
+  base_lo80: Lower end of the spine's 80% home-margin interval (base_margin - 1.2816 margin_sd).
+  base_hi80: Upper end of the spine's 80% home-margin interval (base_margin + 1.2816 margin_sd).
+  qb_margin: 'QB layer''s expected home margin: mean of the start-probability mixture.'
+  qb_win_prob: 'QB layer''s home win probability: P(margin > 0) under the mixture.'
+  qb_lo80: 0.10 quantile of the QB layer's home-margin mixture.
+  qb_hi80: 0.90 quantile of the QB layer's home-margin mixture.
+  home_qb_id: GSIS id of the home starter priced (expected, or realized in the realized arm).
+  away_qb_id: GSIS id of the away starter priced (expected, or realized in the realized arm).
+  home_status: Home expected starter's report status (Out, Doubtful, Questionable, or the string none; none in the realized arm).
+  away_status: Away expected starter's report status (Out, Doubtful, Questionable, or the string none; none in the realized arm).
+  home_p_start: Chance the home expected starter starts (1.0 in the realized arm or when unpriced).
+  away_p_start: Chance the away expected starter starts (1.0 in the realized arm or when unpriced).
+  home_shift: 'Home starter''s shift to adj_net in EPA per play: gamma * dropback share * (value - rated value).'
+  away_shift: 'Away starter''s shift to adj_net in EPA per play: gamma * dropback share * (value - rated value).'
+  home_layer_applied: False when the home side had no starter or no rated dropbacks and was left unchanged.
+  away_layer_applied: False when the away side had no starter or no rated dropbacks and was left unchanged.
+cfb_adjusted_epa_ledger:
+  game_id: Game id of the team-game (the play-by-play game_id).
+  season: Season carried through from the plays when present.
+  week: Week carried through from the plays when present.
+  season_type: ESPN season type carried from the plays' seasonType (2 = regular season, 3 = postseason) when present.
+  team_id: Id of the rated team (the pos_team_id the fit uses).
+  pos_team: Name of the rated team.
+  opponent_id: Id of the opponent in this game.
+  site: 'Where the rated team played: home, away or neutral.'
+  off_plays: The team's offensive plays in this game that entered the fit.
+  def_plays: The team's defensive plays in this game that entered the fit.
+  raw_off_epa: Raw offensive EPA per play in this game.
+  raw_def_epa: Raw EPA per play allowed in this game.
+  raw_net_epa: raw_off_epa minus raw_def_epa for this game.
+  off_strength_faced: The opponent's fitted offensive strength, EPA per play (what the defense faced).
+  def_strength_faced: The opponent's fitted defensive strength, EPA per play (what the offense faced).
+  schedule_adj: 'off_strength_faced minus def_strength_faced: what the schedule term adds to this game''s raw net.'
+  adj_off_epa: Opponent-adjusted offensive EPA per play for this game.
+  adj_def_epa: Opponent-adjusted EPA per play allowed for this game.
+  adj_net_epa: adj_off_epa minus adj_def_epa for this game.
+  off_weight: 'This game''s weight in the season offensive mean: 1 / the games with offensive fit plays.'
+  def_weight: 'This game''s weight in the season defensive mean: 1 / the games with defensive fit plays.'
+  raw_contribution: The raw part of this game's contribution to the season net_adj_epa.
+  schedule_contribution: The schedule part of this game's contribution to the season net_adj_epa.
+  contribution: This game's contribution to the season net_adj_epa (raw plus schedule); sums to it per team.
+  net_adj_epa: The team's season net adjusted EPA per play, repeated on each of its games.
+  loo_net_adj_epa: The team's season net_adj_epa refit without this game (with influence); null under two games or when a play's opponent id is null.
+  game_influence: 'net_adj_epa minus loo_net_adj_epa: how far this game moved the team''s season value.'
+load_mlb_chadwick_register:
+  key_person: Register primary person key (8 hex characters), unique per row.
+  key_uuid: Register UUID for the person.
+  key_mlbam: MLB Advanced Media (MLB Stats API / Statcast) person id.
+  key_retro: Retrosheet's id for the person (player, manager, coach or umpire).
+  key_bbref: Baseball-Reference major-league player id.
+  key_bbref_minors: Baseball-Reference minor-league / register id.
+  key_fangraphs: FanGraphs player id (the playerid in FanGraphs URLs and leaderboards).
+  key_npb: Nippon Professional Baseball player id, zero-padded text (8 digits).
+  key_sr_nfl: Sports-Reference pro football id, for multi-sport athletes.
+  key_sr_nba: Sports-Reference pro basketball id, for multi-sport athletes.
+  key_sr_nhl: Sports-Reference hockey id, for multi-sport athletes.
+  key_wikidata: Wikidata entity id of the person.
+  name_last: Last name as the register records it.
+  name_first: First name as commonly used.
+  name_given: Given (full first and middle) name.
+  name_suffix: Name suffix such as Jr. or III.
+  name_matrilineal: Matrilineal surname, where recorded.
+  name_nick: Nickname, where recorded.
+  birth_year: Calendar year of birth.
+  birth_month: Month of birth (1-12).
+  birth_day: Day of the month the person was born.
+  death_year: Calendar year of death; null for the living.
+  death_month: Month of death (1-12); null for the living.
+  death_day: Day of the month of death; null for the living.
+  pro_played_first: First season played professionally.
+  pro_played_last: Last season played professionally.
+  mlb_played_first: First season played in the major leagues.
+  mlb_played_last: Last season played in the major leagues.
+  col_played_first: First season played in college.
+  col_played_last: Last season played in college.
+  pro_managed_first: First season managed professionally.
+  pro_managed_last: Last season managed professionally.
+  mlb_managed_first: First season managed in the major leagues.
+  mlb_managed_last: Last season managed in the major leagues.
+  col_managed_first: First season managed in college.
+  col_managed_last: Last season managed in college.
+  pro_umpired_first: First season umpired professionally.
+  pro_umpired_last: Last season umpired professionally.
+  mlb_umpired_first: First season umpired in the major leagues.
+  mlb_umpired_last: Last season umpired in the major leagues.
 espn_fantasy_games:
   game_id: ESPN's number for the fantasy game (1 football, 2 baseball, 3 men's basketball, 4 hockey, 5 women's basketball).
   game_abbrev: Game abbreviation as ESPN writes it (FFL, FLB, FBA, FHL, WFBA); the lower-case form is the game argument.
@@ -84019,7 +84434,7 @@ nba_game_story:
   moment.period: Period of the play.
   moment.play_id: ESPN play id of the deciding moment.
   moment.rule: 'max_abs_wpa: the play with the largest absolute win-probability change (earliest on ties); deciding_score where no play has one:
-    the winner''s score that put it ahead for good.'
+    the winner''s first score after it was last level or behind, so it leads from there to the end.'
   moment.team_id: Team of the play (the offense in football, the event's team in basketball).
   moment.text: Play description as the source writes it.
   moment.winner_wpa: The same change from the winner's side (null on a tie).
@@ -84083,7 +84498,7 @@ cfb_game_story:
   moment.period: Period of the play.
   moment.play_id: ESPN play id of the deciding moment.
   moment.rule: 'max_abs_wpa: the play with the largest absolute win-probability change (earliest on ties); deciding_score where no play has one:
-    the winner''s score that put it ahead for good.'
+    the winner''s first score after it was last level or behind, so it leads from there to the end.'
   moment.team_id: Team of the play (the offense in football, the event's team in basketball).
   moment.text: Play description as the source writes it.
   moment.winner_wpa: The same change from the winner's side (null on a tie).
@@ -84147,7 +84562,7 @@ nfl_game_story:
   moment.period: Period of the play.
   moment.play_id: ESPN play id of the deciding moment.
   moment.rule: 'max_abs_wpa: the play with the largest absolute win-probability change (earliest on ties); deciding_score where no play has one:
-    the winner''s score that put it ahead for good.'
+    the winner''s first score after it was last level or behind, so it leads from there to the end.'
   moment.team_id: Team of the play (the offense in football, the event's team in basketball).
   moment.text: Play description as the source writes it.
   moment.winner_wpa: The same change from the winner's side (null on a tie).
@@ -84459,3 +84874,153 @@ soccer_game_story:
   summary.periods_agree: True when the period sums (from the play-by-play's running score) equal the official final; false flags a source whose
     plays end on another score.
   summary.winner_team_id: Winning team's id; null on a tie.
+nfl_adjusted_epa_ledger:
+  game_id: Game identifier as the input carries it (the nflverse game_id, or the ESPN event id as a string).
+  season: Season of the game, carried from the input.
+  week: Week of the game, carried from the input.
+  season_type: Season type carried from the input (nflverse 'REG' / 'POST', or ESPN's seasonType number).
+  team_id: Team the row rates (the nflverse posteam abbreviation, or the ESPN team id as a string).
+  pos_team: Team key the fit used for this team; the same value as team_id.
+  opponent_id: The team it played in this game, in the same id space as team_id.
+  site: Where the team played this game, 'home', 'away' or 'neutral' (the schedule's neutral-site flag).
+  off_plays: The team's offensive pass and rush plays in the fit for this game (garbage time by the score margin left
+    out).
+  def_plays: The opponent's offensive plays in the fit for this game, i.e. the team's defensive plays.
+  raw_off_epa: The team's mean EPA per offensive play in this game, over the plays in the fit.
+  raw_def_epa: Mean EPA per play the team's defense allowed in this game, over the plays in the fit.
+  raw_net_epa: raw_off_epa minus raw_def_epa, the game's unadjusted net EPA per play.
+  off_strength_faced: The opponent's fitted offensive strength in EPA per play (league average plus its offense
+    term), what the team's defensive EPA is netted against.
+  def_strength_faced: The opponent's fitted defensive strength in EPA per play (league average plus its defense
+    term), what the team's offensive EPA is netted against.
+  schedule_adj: off_strength_faced minus def_strength_faced, what the opponent adds to this game's raw net EPA to
+    give its adjusted net EPA.
+  adj_off_epa: raw_off_epa minus def_strength_faced, the game's opponent-adjusted offensive EPA per play.
+  adj_def_epa: raw_def_epa minus off_strength_faced, the game's opponent-adjusted defensive EPA per play allowed.
+  adj_net_epa: adj_off_epa minus adj_def_epa; equals raw_net_epa plus schedule_adj.
+  off_weight: This game's weight in the season mean of adj_off_epa, 1 over the team's games with offensive plays in
+    the fit.
+  def_weight: This game's weight in the season mean of adj_def_epa, 1 over the team's games with defensive plays in
+    the fit.
+  raw_contribution: off_weight times raw_off_epa minus def_weight times raw_def_epa, the game's raw share of the
+    season value.
+  schedule_contribution: def_weight times off_strength_faced minus off_weight times def_strength_faced, the
+    opponent's share of the season value through this game.
+  contribution: The game's share of the season net_adj_epa; raw_contribution plus schedule_contribution, and the
+    team's rows sum to net_adj_epa.
+  net_adj_epa: The team's season opponent-adjusted net EPA per play, repeated on each of its rows.
+  loo_net_adj_epa: The team's season value refit with this game removed from the fit and from its own means; null
+    when it would keep fewer than two valid games.
+  game_influence: net_adj_epa minus loo_net_adj_epa, how far this game moved the team's season value.
+dominance_ratings:
+  team_id: Team ESPN id (character join key).
+  plays: Kept plays (pass and rush plays with EPA, not garbage time, with a naive win probability) on offense and defense.
+  dominance: "Mean pregame-spread-free win probability (wp_before_naive) from the team's side over its kept plays: its own on offense, one minus the opponent's on defense."
+  adj_dominance: "Schedule-adjusted dominance: mean over games of the offense win probability minus the opponent defense's fitted strength, minus the mean over games of the win probability allowed minus the opponent offense's fitted strength (0 = average)."
+rating_intervals:
+  team_id: Team ESPN id (character join key).
+  games: Team-games behind the rating.
+  adj_net: Opponent-adjusted net EPA per play, the efficiency_ratings figure.
+  adj_net_lo: Lower end of the interval (10th percentile at level 0.8) of adj_net over resamples of the team's games, opponent strengths held fixed. EXPERIMENTAL, failed its coverage gate (49% vs a 75-85% band), not for publication.
+  adj_net_hi: Upper end of the interval (90th percentile at level 0.8) of adj_net over resamples of the team's games, opponent strengths held fixed. EXPERIMENTAL, failed its coverage gate (49% vs a 75-85% band), not for publication.
+cfb_special_teams_phase:
+  team_id: Team ESPN id (character join key).
+  pos_team: Team name as ESPN spells it in the play-by-play.
+  games: Games the team appears in within the input plays (the per-game denominator).
+  punt_n: 'Opportunities in the phase: punts outside garbage time (the n in the shrinkage); null when none.'
+  punt_epa_raw: 'Raw value: the punting team''s EPA per punt, mean over its opportunities outside garbage time.'
+  punt_epa_shrunk: 'Display value: punt EPA per opportunity shrunk toward the league mean of the phase by n / (n + 63.1).'
+  punt_epa_per_game: 'The shrunk punt EPA per opportunity above the league mean, times the team''s opportunities per game:
+    EPA the phase adds per game.'
+  punt_rank: Rank of punt_epa_shrunk (highest = 1, ties averaged).
+  kickoff_n: 'Opportunities in the phase: kickoffs outside garbage time (the n in the shrinkage); null when none.'
+  kickoff_epa_raw: 'Raw value: the kicking team''s EPA per kickoff (the negative of the receiving team''s EPA on the play),
+    mean over its opportunities outside garbage time.'
+  kickoff_epa_shrunk: 'Display value: kickoff EPA per opportunity shrunk toward the league mean of the phase by n / (n + 160.2).'
+  kickoff_epa_per_game: 'The shrunk kickoff EPA per opportunity above the league mean, times the team''s opportunities per
+    game: EPA the phase adds per game.'
+  kickoff_rank: Rank of kickoff_epa_shrunk (highest = 1, ties averaged).
+  punt_return_n: 'Opportunities in the phase: opponent punts received outside garbage time (the n in the shrinkage); null
+    when none.'
+  punt_return_epa_raw: 'Raw value: the returning team''s EPA per punt received (the negative of the punting team''s EPA),
+    mean over its opportunities outside garbage time.'
+  punt_return_epa_shrunk: 'Display value: punt return EPA per opportunity shrunk toward the league mean of the phase by n
+    / (n + 215.6).'
+  punt_return_epa_per_game: 'The shrunk punt return EPA per opportunity above the league mean, times the team''s opportunities
+    per game: EPA the phase adds per game.'
+  punt_return_rank: Rank of punt_return_epa_shrunk (highest = 1, ties averaged).
+  kick_return_n: 'Opportunities in the phase: opponent kickoffs received outside garbage time (the n in the shrinkage); null
+    when none.'
+  kick_return_epa_raw: 'Raw value: the receiving team''s EPA per kickoff received, mean over its opportunities outside garbage
+    time.'
+  kick_return_epa_shrunk: 'Display value: kick return EPA per opportunity shrunk toward the league mean of the phase by n
+    / (n + 119.5). Unlike the other three phases, its shrunk value was less reliable split-half than the raw value on
+    2014-2023 (.259 vs .267), so it is published labelled as noisier.'
+  kick_return_epa_per_game: 'The shrunk kick return EPA per opportunity above the league mean, times the team''s opportunities
+    per game: EPA the phase adds per game.'
+  kick_return_rank: Rank of kick_return_epa_shrunk (highest = 1, ties averaged).
+  st_epa_per_game: 'Special-teams EPA per game: the sum of the four phases'' per-game values (a phase with no opportunities
+    adds 0). Field goals are not included.'
+  st_rank: Rank of st_epa_per_game (highest = 1, ties averaged).
+  fg_att: 'Field-goal attempts rated: attempts outside garbage time with EPA, a make probability and a kicker id.'
+  fg_moe_raw: 'Raw field-goal makes over expected per attempt: mean of fg_made minus fg_make_prob over the team''s rated attempts.'
+  fg_moe_shrunk: 'Display value: each kicker''s makes over expected per attempt shrunk toward the season''s league mean with
+    a beta-binomial prior of 118.6 attempts (n / (n + 118.6)), averaged over the team''s kickers by attempts.'
+  fg_rank: Rank of fg_moe_shrunk (highest = 1, ties averaged).
+load_cfb_special_teams_phase:
+  season: 'Season the values cover (the year the season starts): its FBS-vs-FBS games in the released play-by-play when the
+    release was built.'
+  team_id: ESPN team id of the rated team (Int64).
+  pos_team: The team's name as the play-by-play carries it.
+  games: 'The team''s FBS-vs-FBS games in the season''s play-by-play (FCS opponents and one corrupt 2024 game are not counted):
+    the per-game denominator.'
+  punt_n: 'Opportunities in the phase: punts with EPA outside garbage time (the n in the shrinkage); null when none.'
+  punt_epa_raw: 'Raw value: the punting team''s EPA per punt, mean over its opportunities outside garbage time; null when
+    none.'
+  punt_epa_shrunk: 'Display value: punt EPA per opportunity shrunk toward the season''s league mean of the phase by n / (n
+    + 63.1); null when none.'
+  punt_epa_per_game: 'The shrunk punt EPA per opportunity above the league mean, times the team''s opportunities per game:
+    EPA the phase adds per game; null when none.'
+  punt_rank: Rank of punt_epa_shrunk among the season's rated teams (highest = 1, ties averaged); a team with no opportunity
+    gets a trailing rank with no meaning, so filter on punt_n not null.
+  kickoff_n: 'Opportunities in the phase: kickoffs with EPA outside garbage time (the n in the shrinkage); null when none.'
+  kickoff_epa_raw: 'Raw value: the kicking team''s EPA per kickoff (the negative of the receiving team''s EPA on the play),
+    mean over its opportunities outside garbage time; null when none.'
+  kickoff_epa_shrunk: 'Display value: kickoff EPA per opportunity shrunk toward the season''s league mean of the phase by
+    n / (n + 160.2); null when none.'
+  kickoff_epa_per_game: 'The shrunk kickoff EPA per opportunity above the league mean, times the team''s opportunities per
+    game: EPA the phase adds per game; null when none.'
+  kickoff_rank: Rank of kickoff_epa_shrunk among the season's rated teams (highest = 1, ties averaged); a team with no opportunity
+    gets a trailing rank with no meaning, so filter on kickoff_n not null.
+  punt_return_n: 'Opportunities in the phase: opponent punts received with EPA outside garbage time (the n in the shrinkage);
+    null when none.'
+  punt_return_epa_raw: 'Raw value: the receiving team''s EPA per punt received (the negative of the punting team''s EPA),
+    mean over its opportunities outside garbage time; null when none.'
+  punt_return_epa_shrunk: 'Display value: punt return EPA per opportunity shrunk toward the season''s league mean of the phase
+    by n / (n + 215.6); null when none.'
+  punt_return_epa_per_game: 'The shrunk punt return EPA per opportunity above the league mean, times the team''s opportunities
+    per game: EPA the phase adds per game; null when none.'
+  punt_return_rank: Rank of punt_return_epa_shrunk among the season's rated teams (highest = 1, ties averaged); a team with
+    no opportunity gets a trailing rank with no meaning, so filter on punt_return_n not null.
+  kick_return_n: 'Opportunities in the phase: opponent kickoffs received with EPA outside garbage time (the n in the shrinkage);
+    null when none.'
+  kick_return_epa_raw: 'Raw value: the receiving team''s EPA per kickoff received, mean over its opportunities outside garbage
+    time; null when none.'
+  kick_return_epa_shrunk: 'Display value: kick return EPA per opportunity shrunk toward the season''s league mean of the phase
+    by n / (n + 119.5); null when none. Labelled noisier: kick returns are the one phase whose shrunk value was less reliable
+    split-half than the raw value on 2014-2023 (.259 vs .267), so read it as a weak signal.'
+  kick_return_epa_per_game: 'The shrunk kick return EPA per opportunity above the league mean, times the team''s opportunities
+    per game: EPA the phase adds per game; null when none. Noisier phase: see kick_return_epa_shrunk.'
+  kick_return_rank: 'Rank of kick_return_epa_shrunk among the season''s rated teams (highest = 1, ties averaged); a team with
+    no opportunity gets a trailing rank with no meaning, so filter on kick_return_n not null. Noisier phase: see kick_return_epa_shrunk.'
+  st_epa_per_game: 'Special-teams EPA per game: the sum of the four phases'' per-game values (a phase with no opportunities
+    adds 0), kick returns included. Field goals are not included.'
+  st_rank: Rank of st_epa_per_game (highest = 1, ties averaged).
+  fg_att: 'Field-goal attempts rated: attempts outside garbage time with EPA, a make probability and a kicker id; null when
+    none.'
+  fg_moe_raw: 'Raw field-goal makes over expected per attempt: mean of fg_made minus fg_make_prob over the team''s rated attempts;
+    null when none.'
+  fg_moe_shrunk: 'Display value: each kicker''s makes over expected per attempt shrunk toward the season''s league mean with
+    a beta-binomial prior of 118.6 attempts (n / (n + 118.6)), averaged over the team''s kickers by attempts; null when none.'
+  fg_rank: Rank of fg_moe_shrunk (highest = 1, ties averaged); a team with no rated attempt gets a trailing rank with no meaning,
+    so filter on fg_att not null.

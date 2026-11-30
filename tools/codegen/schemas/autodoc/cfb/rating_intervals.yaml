@@ -1,0 +1,19 @@
+schema: rating_intervals
+kind: dataframe
+hand_authored: true
+columns:
+- name: team_id
+  type: character
+  description: ''
+- name: games
+  type: integer
+  description: ''
+- name: adj_net
+  type: double
+  description: ''
+- name: adj_net_lo
+  type: double
+  description: ''
+- name: adj_net_hi
+  type: double
+  description: ''

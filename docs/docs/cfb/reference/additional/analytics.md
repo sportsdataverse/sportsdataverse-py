@@ -1,7 +1,7 @@
 ---
 title: "College football — additional Python functions — Analytics: add_play–cfb_games"
 sidebar_label: "Analytics: add_play–cfb_games"
-sidebar_position: 12
+sidebar_position: 13
 description: "College football — additional Python functions — Analytics: add_play–cfb_games — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # College football — additional Python functions — Analytics: add_play–cfb_games
@@ -639,7 +639,7 @@ How the winner won it, for one or many college football games: edges in EPA, the
 
 **Returns**
 
-`{"summary", "edges", "moment", "periods", "runs", "performers"}`, the frames of `~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`. Edges are the accounting phases (`passing`, `rushing`, `special_teams`, `other`) and the splits (`turnovers`, `explosive_plays`, `success_rate`, `red_zone`, `late_downs`), each in expected points and ranked by `points_worth`. The final score is the release's `homeFinalScore` / `awayFinalScore` where present, else the last running score.
+`{"summary", "edges", "moment", "periods", "runs", "performers"}`, the frames of `~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`. Edges are the accounting phases (`passing`, `rushing`, `special_teams`, `other`) and the splits (`turnovers`, `explosive_plays`, `success_rate`, `red_zone`, `late_downs`), each in expected points and ranked by `points_worth`. The final score is the release's `homeFinalScore` / `awayFinalScore` where present, else the last running score. Plays without a `game_id` are dropped with a `UserWarning`.
 
 `summary`:
 
@@ -688,7 +688,7 @@ How the winner won it, for one or many college football games: edges in EPA, the
 | `winner_wpa` | Float64 | The same change from the winner's side (null on a tie). |
 | `home_score` | Int64 | Home score after the play. |
 | `away_score` | Int64 | Away score after the play. |
-| `rule` | String | max_abs_wpa: the play with the largest absolute win-probability change (earliest on ties); deciding_score where no play has one: the winner's score that put it ahead for good. |
+| `rule` | String | max_abs_wpa: the play with the largest absolute win-probability change (earliest on ties); deciding_score where no play has one: the winner's first score after it was last level or behind, so it leads from there to the end. |
 
 `periods`:
 

@@ -314,3 +314,72 @@ def test_football_each_official_final_stands_alone() -> None:
     pbp = pl.read_parquet(FB / "espn_cfb_pbp_games.parquet").filter(pl.col("game_id") == 401628337)
     s = cfb_game_story(pbp.drop("awayFinalScore"))["summary"].row(0, named=True)
     assert (s["home_score"], s["away_score"]) == (14, 21)
+
+
+def _bb_fixture(name: str) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
+    pbp, tb, pb = (pl.read_parquet(FB / f"{name}_{k}.parquet") for k in ("pbp", "team_box", "player_box"))
+    return pbp, tb, pb
+
+
+@pytest.mark.parametrize(
+    ("lg", "name", "order", "old", "text"),
+    [
+        # stale repeats of first-quarter plays dip the running score; the home side trails 13-15 before this three
+        ("nba", "nba_401616465", 51, 14, "Torrey Craig makes 25-foot three point jumper"),
+        # free throws tie it 7-7, one stale row drops them, then this layup puts the away side ahead for good
+        ("wbb", "wbb_401724564", 31, 27, "Maria Gakdeng made Layup"),
+    ],
+)
+def test_deciding_score_is_the_lead_the_winner_keeps(lg: str, name: str, order: int, old: int, text: str) -> None:
+    """Without win probability the moment is the winner's first score after it was last level or behind.
+
+    On these released games the old rule (the last go-ahead row that was a winner's score) picked an early lead the
+    other side later tied or overturned (NBA order 14 at 5-2, WBB order 27 at 5-7): the go-ahead row that held was a
+    score dip, not a score.
+    """
+    pbp, tb, pb = _bb_fixture(name)
+    story = nba_game_story(pbp.with_columns(pl.lit(None, dtype=pl.Float64).alias("wp_delta")), tb, pb, league=lg)
+    m = story["moment"].row(0, named=True)
+    assert m["rule"] == "deciding_score" and m["order"] == order and m["text"].startswith(text)
+    s = story["summary"].row(0, named=True)
+    sign = 1 if s["winner_team_id"] == s["home_team_id"] else -1
+    run = pbp.sort("game_play_number").with_columns(pl.col("home_score", "away_score").forward_fill().fill_null(0))
+    lead = (run["home_score"] - run["away_score"]) * sign
+    after = run["game_play_number"] >= order
+    assert (lead.filter(after) > 0).all()  # ahead on every play from the moment to the end
+    # the old rule's pick, a lead the winner lost or let be tied later
+    assert (lead.filter(run["game_play_number"] > old) <= 0).any()
+
+
+@pytest.mark.parametrize("sport", ["football", "basketball"])
+def test_rows_without_a_game_id_are_dropped_with_a_warning(sport: str) -> None:
+    """A row without a game_id belongs to no game: dropped (one warning), never a summary row of its own."""
+    if sport == "football":
+        pbp = pl.read_parquet(FB / "espn_cfb_pbp_games.parquet")
+        bad = pbp.with_columns(
+            pl.when(pl.col("game_play_number").is_in([5, 6, 7]))
+            .then(None)
+            .otherwise(pl.col("game_id"))
+            .alias("game_id")
+        )
+        kept = bad.filter(pl.col("game_id").is_not_null())
+        with pytest.warns(UserWarning, match=r"dropped rows without a game_id \(9 pbp\)$"):
+            got = cfb_game_story(bad)
+        want = cfb_game_story(kept)
+    else:
+        pbp, tb, pb = _bb_fixture("nba_401810169")
+        bad = pbp.with_columns(
+            pl.when(pl.col("game_play_number").is_in([5, 6, 7]))
+            .then(None)
+            .otherwise(pl.col("game_id"))
+            .alias("game_id")
+        )
+        bad_pb = pb.with_columns(
+            pl.when(pl.int_range(pl.len()) == 0).then(None).otherwise(pl.col("game_id")).alias("game_id")
+        )
+        with pytest.warns(UserWarning, match=r"dropped rows without a game_id \(3 pbp, 1 player_box\)$"):
+            got = nba_game_story(bad, tb, bad_pb)
+        want = nba_game_story(bad.filter(pl.col("game_id").is_not_null()), tb, pb.slice(1))
+    assert got["summary"]["game_id"].null_count() == 0
+    for k in got:
+        assert got[k].equals(want[k]), k

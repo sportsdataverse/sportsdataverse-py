@@ -10,6 +10,8 @@ from sportsdataverse.cfb.cfb_ncaa_pbp import *
 from sportsdataverse.cfb.cfb_ncaa_box import *
 from sportsdataverse.cfb.cfb_ncaa_cfbfastr import *
 from sportsdataverse.cfb.cfb_adjusted_epa import *
+from sportsdataverse.cfb.cfb_adjusted_breakdowns import *
+from sportsdataverse.cfb.cfb_special_teams_phase import *
 from sportsdataverse.cfb.model_calculators import *
 from sportsdataverse.cfb.cfb_drive_summary import *
 from sportsdataverse.cfb.cfb_situational_stats import *
@@ -27,6 +29,7 @@ from sportsdataverse.cfb.cfb_player_havoc import *
 from sportsdataverse.cfb.cfb_game_story import *
 from sportsdataverse.cfb.cfb_ratings import *
 from sportsdataverse.cfb.cfb_game_predict import *
+from sportsdataverse.cfb.cfb_hierarchical import *
 from sportsdataverse.cfb.cfb_draft_projection import *
 from sportsdataverse.cfb.cfb_recruiting_projection import *
 from sportsdataverse.cfb.cfb_resume import *

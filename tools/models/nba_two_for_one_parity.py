@@ -1,13 +1,18 @@
-"""BB-D44's ``rules="mekonen"`` against ACC-2026-0075's own 2-for-1 table, 2025-26.
+"""``rules="strict_window"`` against a published 2025-26 2-for-1 table, row by row.
 
-Run (a hoopR-nba-stats-data checkout and a clone of NathanielMekonen/NBA-2for1-Analysis @ f15d5dc)::
+Run (a hoopR-nba-stats-data checkout; the table is read from ``tools/models/local/two_for_one_reference.csv``,
+which is gitignored and never committed, or from an optional second argument)::
 
-    uv run python tools/models/nba_two_for_one_parity.py <hoopR-nba-stats-data>/nba_stats <clone>/data/final_2for1_stats.csv
+    uv run python tools/models/nba_two_for_one_parity.py <hoopR-nba-stats-data>/nba_stats [table.csv]
 
-The study builds its own possessions from ``PlayByPlayV3`` and keeps 778 2025-26 rows (582 attempts,
-196 non-attempts; 724 regular season, 54 playoffs). This flags our ``nba_stats_possessions`` 2026 release
-(END year: 2025-26, so game ``0022500001`` must be in it) with
-:func:`~sportsdataverse.nba.nba_possession_flags.add_two_for_one_flags` ``rules="mekonen"`` and joins each
+With no table present the script prints a notice and exits 0.
+
+The table has one row per 2-for-1 decision (``GAME_ID``, ``PERIOD``, ``TEAM_ID``, ``START_CLOCK``,
+``END_CLOCK`` as ISO-8601 durations, ``SHOT_TIME_FOR_ANALYSIS``, ``TWO_FOR_ONE_ATTEMPT``, ``EVENTS``,
+``ACTION_TYPES``), built from its own ``PlayByPlayV3`` possessions; the 2025-26 one checked here has 778 rows
+(582 attempts, 196 non-attempts; 724 regular season, 54 playoffs). This flags our ``nba_stats_possessions``
+2026 release (END year: 2025-26, so game ``0022500001`` must be in it) with
+:func:`~sportsdataverse.nba.nba_possession_flags.add_two_for_one_flags` ``rules="strict_window"`` and joins each
 of their rows to ours on ``game_id`` (Utf8 both sides), ``period`` and the offense (``TEAM_ID`` against
 ``offense_team_id``, Int64), taking our nearest possession within 2 s. Their start clock is their possession's
 first event: the shot itself after a rebound their builder dropped (our ``start_seconds_remaining``), or the
@@ -30,12 +35,15 @@ Each row is tagged: ``agree``, or the first cause that explains a disagreement:
   (``their_rule``: ``one_event`` and ``three_event`` are their special cases);
 * ``end_clock``: both say the first shot came after 7 s, and the end clocks fall either side of 24.
 
-Their builder is heuristic, so a disagreement is not a defect in ours by default. The per-row result is
-written beside this file as ``nba_two_for_one_parity.csv``; the summary prints.
+Their builder is heuristic, so a disagreement is not a defect in ours by default. The full per-row comparison
+is written to ``tools/models/local/two_for_one_parity_rows.csv`` (gitignored). What is committed is our own
+output only: ``nba_two_for_one_strict_window.csv`` (every possession of ours the rules flag, no values from the
+table) and ``nba_two_for_one_parity_summary.json`` (the agreement counts).
 """
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -45,6 +53,11 @@ from sportsdataverse.nba.nba_possession_flags import TWO_FOR_ONE_SCHEMA, add_two
 
 SEASON = 2026
 TOLERANCE = 2.0
+HERE = Path(__file__).parent
+LOCAL = HERE / "local"
+REFERENCE = LOCAL / "two_for_one_reference.csv"
+OURS_CSV = HERE / "nba_two_for_one_strict_window.csv"
+SUMMARY_JSON = HERE / "nba_two_for_one_parity_summary.json"
 
 
 def theirs(csv: Path) -> pl.DataFrame:
@@ -78,7 +91,7 @@ def ours(data: Path) -> pl.DataFrame:
     poss = pl.read_parquet(data / "possessions" / "parquet" / f"nba_possessions_{SEASON}.parquet")
     pbp = pl.read_parquet(data / "pbp" / "parquet" / f"nba_play_by_play_{SEASON}.parquet")
     assert (poss["game_id"] == "0022500001").any(), "the 2026 release is not 2025-26"
-    f = add_two_for_one_flags(poss.drop(*TWO_FOR_ONE_SCHEMA, strict=False), pbp, rules="mekonen")
+    f = add_two_for_one_flags(poss.drop(*TWO_FOR_ONE_SCHEMA, strict=False), pbp, rules="strict_window")
     return f.select(
         "game_id",
         "period",
@@ -156,10 +169,54 @@ def compare(t: pl.DataFrame, o: pl.DataFrame) -> pl.DataFrame:
     ).drop("_any")
 
 
+def committed_outputs(res: pl.DataFrame, o: pl.DataFrame) -> tuple[pl.DataFrame, dict]:
+    """All our flagged possessions (independent of the table; no table columns) and the agreement counts."""
+    rows = (
+        o.filter(pl.col("ours").is_not_null())
+        .select(
+            "game_id",
+            "period",
+            "offense_team_id",
+            "possession_number",
+            pl.col("our_start").alias("start_seconds_remaining"),
+            pl.col("our_end").alias("end_seconds_remaining"),
+            "change_clock",
+            "seconds_to_first_shot",
+            "margin_at_change",
+            pl.col("ours").alias("two_for_one"),
+        )
+        .sort("game_id", "possession_number")
+    )
+    matched = res.filter(pl.col("cause").str.starts_with("unmatched").not_())
+    agree = matched.filter(pl.col("cause") == "agree").height
+    summary = {
+        "season": "2025-26",
+        "rules": "strict_window",
+        "reference_rows": res.height,
+        "matched": matched.height,
+        "agree": agree,
+        "matched_rate": round(matched.height / res.height, 3),
+        "agree_rate": round(agree / matched.height, 3),
+        "causes": dict(res.group_by("cause").len().sort("cause").iter_rows()),
+    }
+    return rows, summary
+
+
 if __name__ == "__main__":
-    data, csv = Path(sys.argv[1]), Path(sys.argv[2])
-    res = compare(theirs(csv), ours(data))
-    res.write_csv(Path(__file__).with_suffix(".csv"), float_precision=3)
+    data = Path(sys.argv[1])
+    csv = Path(sys.argv[2]) if len(sys.argv) > 2 else REFERENCE
+    if not csv.exists():
+        if len(sys.argv) > 2:
+            sys.exit(f"reference table not found: {csv}")
+        print(f"skipped: no reference table at {csv} (kept local, not committed)")
+        sys.exit(0)
+    o = ours(data)
+    res = compare(theirs(csv), o)
+    LOCAL.mkdir(exist_ok=True)
+    res.write_csv(LOCAL / "two_for_one_parity_rows.csv", float_precision=3)
+    rows, summary = committed_outputs(res, o)
+    rows.write_csv(OURS_CSV)
+    SUMMARY_JSON.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     matched = res.filter(pl.col("cause").str.starts_with("unmatched").not_())
     for a in ("our_start", "change_clock"):
         print(f"matched nearest on {a}: {res.filter(pl.col('anchor') == a).height}")

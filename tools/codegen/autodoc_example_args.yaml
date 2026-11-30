@@ -41,12 +41,14 @@ cfb:
   cfb_rosters_crosswalk: {espn_team_id: 194, fox_team_id: 25, season: 2024}  # 119 rows x 12 cols
   cfb_schedule_crosswalk: {season: 2024, week: 5}  # 109 rows x 11 cols
   cfb_ratings: {seasons: 2026}  # 138 rows x 18 cols
+  cfb_special_teams_phase: {plays: {$call: cfb.load_cfb_pbp, args: {seasons: 2025}}}  # hand_authored
   add_play_type_canonical: {df: {$call: cfb.load_cfb_pbp, args: {seasons: 2026}}}  # 67447 rows x 507 cols
   add_era_columns: {df: {$call: cfb.load_cfb_pbp, args: {seasons: 2026}}, model: xpass_model}  # 67447 rows x 505 cols
   normalize_pbp_columns: {df: {$call: cfb.load_cfb_pbp, args: {seasons: 2026}}, model: xpass_model}  # 67447 rows x 507 cols
   get_fg_wp: {pbp_df: {$call: cfb.load_cfb_pbp, args: {seasons: 2026}}}  # 67447 rows x 505 cols
   get_2pt_probs: {pbp_df: {$call: cfb.load_cfb_pbp, args: {seasons: 2026}}}  # 67447 rows x 505 cols
   cfb_game_story: {pbp: {$call: cfb.load_cfb_pbp, args: {seasons: 2026}}}  # dict of frames -> hand_authored
+  cfb_hierarchical_ratings: {schedule: {$call: cfb.load_cfb_schedule, args: {seasons: [2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]}}, season: 2026, t: 13}  # hand_authored
 
 nfl:
   espn_nfl_calendar: {season: 2025}
@@ -145,7 +147,12 @@ nfl:
   get_fg_wp: {pbp_df: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 49492 rows x 376 cols
   get_4th_down_probs: {pbp_df: {$call: nfl.shield_nfl_pbp, args: {shield_game_id: "a9a8944e-4feb-11f1-abca-2c54536568a9"}}}  # 176 rows x 329 cols
   efficiency_ratings: {plays: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 32 rows x 5 cols
+  nfl_adjusted_epa_ledger: {plays: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # one row per team-game, 27 cols
   special_teams_ratings: {plays: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 32 rows x 2 cols
+  nfl_qb_dropbacks: {pbp: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}
+  nfl_qb_values: {dropbacks: {$call: nfl.nfl_qb_dropbacks, args: {pbp: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}}, as_of_date: 2024-10-01}
+  nfl_expected_starters: {schedule: {$call: nfl.load_nfl_schedule, args: {seasons: [2025]}}, depth_charts: {$call: nfl.load_nfl_depth_charts, args: {seasons: [2025]}}, injuries: {$call: nfl.load_nfl_injuries, args: {seasons: [2025]}}}
+  nfl_qb_predict_games: {schedule: {$call: nfl.load_nfl_schedule, args: {seasons: [2024]}}, pbp: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}, starter: realized}
   calculate_nfl_series_conversion_rates: {pbp: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 32 rows x 24 cols
   build_nfl_player_stats_def: {pbp: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 1435 rows x 30 cols
   build_nfl_player_stats_kicking: {pbp: {$call: nfl.load_nfl_pbp, args: {seasons: 2024}}}  # 280 rows x 42 cols

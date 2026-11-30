@@ -354,6 +354,7 @@ from sportsdataverse.cfb import calculate_win_probability as calculate_win_proba
 from sportsdataverse.cfb import calculate_wpa as calculate_wpa  # noqa: F401
 from sportsdataverse.cfb import calculate_xpass as calculate_xpass  # noqa: F401
 from sportsdataverse.cfb import canonical_play_type_expr as canonical_play_type_expr  # noqa: F401
+from sportsdataverse.cfb import cfb_adjusted_breakdowns as cfb_adjusted_breakdowns  # noqa: F401
 from sportsdataverse.cfb import cfb_adjusted_epa as cfb_adjusted_epa  # noqa: F401
 from sportsdataverse.cfb import cfb_adjusted_epa_by_game as cfb_adjusted_epa_by_game  # noqa: F401
 from sportsdataverse.cfb import cfb_adjusted_epa_ledger as cfb_adjusted_epa_ledger  # noqa: F401
@@ -364,6 +365,7 @@ from sportsdataverse.cfb import cfb_draft_projection as cfb_draft_projection  # 
 from sportsdataverse.cfb import cfb_field_position as cfb_field_position  # noqa: F401
 from sportsdataverse.cfb import cfb_game_story as cfb_game_story  # noqa: F401
 from sportsdataverse.cfb import cfb_games_from_schedule as cfb_games_from_schedule  # noqa: F401
+from sportsdataverse.cfb import cfb_hierarchical_ratings as cfb_hierarchical_ratings  # noqa: F401
 from sportsdataverse.cfb import cfb_kickoff_out_of_bounds_spot_expr as cfb_kickoff_out_of_bounds_spot_expr  # noqa: F401
 from sportsdataverse.cfb import cfb_odds_events_crosswalk as cfb_odds_events_crosswalk  # noqa: F401
 from sportsdataverse.cfb import cfb_player_havoc as cfb_player_havoc  # noqa: F401
@@ -379,6 +381,7 @@ from sportsdataverse.cfb import cfb_rosters_crosswalk as cfb_rosters_crosswalk  
 from sportsdataverse.cfb import cfb_schedule_crosswalk as cfb_schedule_crosswalk  # noqa: F401
 from sportsdataverse.cfb import cfb_season_odds as cfb_season_odds  # noqa: F401
 from sportsdataverse.cfb import cfb_simulations as cfb_simulations  # noqa: F401
+from sportsdataverse.cfb import cfb_special_teams_phase as cfb_special_teams_phase  # noqa: F401
 from sportsdataverse.cfb import cfb_standings as cfb_standings  # noqa: F401
 from sportsdataverse.cfb import cfb_teams_crosswalk as cfb_teams_crosswalk  # noqa: F401
 from sportsdataverse.cfb import cfb_touchback_yardline_expr as cfb_touchback_yardline_expr  # noqa: F401
@@ -387,6 +390,7 @@ from sportsdataverse.cfb import cfb_transfer_moves as cfb_transfer_moves  # noqa
 from sportsdataverse.cfb import check_box_invariants as check_box_invariants  # noqa: F401
 from sportsdataverse.cfb import create_drive_summary as create_drive_summary  # noqa: F401
 from sportsdataverse.cfb import create_situational_stats as create_situational_stats  # noqa: F401
+from sportsdataverse.cfb import dominance_ratings as dominance_ratings  # noqa: F401
 from sportsdataverse.cfb import download as download  # noqa: F401
 from sportsdataverse.cfb import efficiency_ratings as efficiency_ratings  # noqa: F401
 from sportsdataverse.cfb import espn_cfb_calendar as espn_cfb_calendar  # noqa: F401
@@ -426,6 +430,7 @@ from sportsdataverse.cfb import helper_cfb_athlete_items as helper_cfb_athlete_i
 from sportsdataverse.cfb import helper_cfb_game_items as helper_cfb_game_items  # noqa: F401
 from sportsdataverse.cfb import helper_cfb_roster_items as helper_cfb_roster_items  # noqa: F401
 from sportsdataverse.cfb import helper_cfb_team_items as helper_cfb_team_items  # noqa: F401
+from sportsdataverse.cfb import load_cfb_adjusted_breakdowns as load_cfb_adjusted_breakdowns  # noqa: F401
 from sportsdataverse.cfb import load_cfb_adv_defensive as load_cfb_adv_defensive  # noqa: F401
 from sportsdataverse.cfb import load_cfb_adv_defensive_players as load_cfb_adv_defensive_players  # noqa: F401
 from sportsdataverse.cfb import load_cfb_adv_drives as load_cfb_adv_drives  # noqa: F401
@@ -469,6 +474,7 @@ from sportsdataverse.cfb import load_cfb_rosters_crosswalk as load_cfb_rosters_c
 from sportsdataverse.cfb import load_cfb_rushing as load_cfb_rushing  # noqa: F401
 from sportsdataverse.cfb import load_cfb_schedule as load_cfb_schedule  # noqa: F401
 from sportsdataverse.cfb import load_cfb_schedule_crosswalk as load_cfb_schedule_crosswalk  # noqa: F401
+from sportsdataverse.cfb import load_cfb_special_teams_phase as load_cfb_special_teams_phase  # noqa: F401
 from sportsdataverse.cfb import load_cfb_team_adjustment_ledger as load_cfb_team_adjustment_ledger  # noqa: F401
 from sportsdataverse.cfb import load_cfb_team_aliases as load_cfb_team_aliases  # noqa: F401
 from sportsdataverse.cfb import load_cfb_team_box as load_cfb_team_box  # noqa: F401
@@ -528,6 +534,7 @@ from sportsdataverse.cfb import play_type_family_expr as play_type_family_expr  
 from sportsdataverse.cfb import predict_from_card as predict_from_card  # noqa: F401
 from sportsdataverse.cfb import predict_margin as predict_margin  # noqa: F401
 from sportsdataverse.cfb import predict_total as predict_total  # noqa: F401
+from sportsdataverse.cfb import rating_intervals as rating_intervals  # noqa: F401
 from sportsdataverse.cfb import scoreboard_event_parsing as scoreboard_event_parsing  # noqa: F401
 from sportsdataverse.cfb import slope_for_games as slope_for_games  # noqa: F401
 from sportsdataverse.cfb import special_teams_ratings as special_teams_ratings  # noqa: F401
@@ -552,6 +559,7 @@ __all__ = [
     "calculate_wpa",
     "calculate_xpass",
     "canonical_play_type_expr",
+    "cfb_adjusted_breakdowns",
     "cfb_adjusted_epa",
     "cfb_adjusted_epa_by_game",
     "cfb_adjusted_epa_ledger",
@@ -562,6 +570,7 @@ __all__ = [
     "cfb_field_position",
     "cfb_game_story",
     "cfb_games_from_schedule",
+    "cfb_hierarchical_ratings",
     "cfb_kickoff_out_of_bounds_spot_expr",
     "cfb_odds_events_crosswalk",
     "cfb_player_havoc",
@@ -577,6 +586,7 @@ __all__ = [
     "cfb_schedule_crosswalk",
     "cfb_season_odds",
     "cfb_simulations",
+    "cfb_special_teams_phase",
     "cfb_standings",
     "cfb_teams_crosswalk",
     "cfb_touchback_yardline_expr",
@@ -585,6 +595,7 @@ __all__ = [
     "check_box_invariants",
     "create_drive_summary",
     "create_situational_stats",
+    "dominance_ratings",
     "download",
     "efficiency_ratings",
     "espn_cfb_award",
@@ -759,6 +770,7 @@ __all__ = [
     "helper_cfb_game_items",
     "helper_cfb_roster_items",
     "helper_cfb_team_items",
+    "load_cfb_adjusted_breakdowns",
     "load_cfb_adv_defensive",
     "load_cfb_adv_defensive_players",
     "load_cfb_adv_drives",
@@ -802,6 +814,7 @@ __all__ = [
     "load_cfb_rushing",
     "load_cfb_schedule",
     "load_cfb_schedule_crosswalk",
+    "load_cfb_special_teams_phase",
     "load_cfb_team_adjustment_ledger",
     "load_cfb_team_aliases",
     "load_cfb_team_box",
@@ -943,6 +956,7 @@ __all__ = [
     "predict_from_card",
     "predict_margin",
     "predict_total",
+    "rating_intervals",
     "scoreboard_event_parsing",
     "slope_for_games",
     "special_teams_ratings",

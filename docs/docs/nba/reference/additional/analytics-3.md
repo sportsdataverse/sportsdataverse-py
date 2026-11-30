@@ -93,7 +93,7 @@ How the winner won it, for one or many basketball games: edges in points, the mo
 
 **Returns**
 
-`{"summary", "edges", "moment", "periods", "runs", "performers"}`, the frames of `~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`. Edges are the four accounting parts (`shooting`, `turnovers`, `rebounding`, `free_throws`, which add up to the margin) and the box's point splits, ranked by `points_worth`. Periods are quarters (`Q1`) or halves (`H1`), then `OT`, `OT2`.
+`{"summary", "edges", "moment", "periods", "runs", "performers"}`, the frames of `~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`. Edges are the four accounting parts (`shooting`, `turnovers`, `rebounding`, `free_throws`, which add up to the margin) and the box's point splits, ranked by `points_worth`. Periods are quarters (`Q1`) or halves (`H1`), then `OT`, `OT2`. Rows of any frame without a `game_id` are dropped with a `UserWarning`.
 
 `summary`:
 
@@ -142,7 +142,7 @@ How the winner won it, for one or many basketball games: edges in points, the mo
 | `winner_wpa` | Float64 | The same change from the winner's side (null on a tie). |
 | `home_score` | Int64 | Home score after the play. |
 | `away_score` | Int64 | Away score after the play. |
-| `rule` | String | max_abs_wpa: the play with the largest absolute win-probability change (earliest on ties); deciding_score where no play has one: the winner's score that put it ahead for good. |
+| `rule` | String | max_abs_wpa: the play with the largest absolute win-probability change (earliest on ties); deciding_score where no play has one: the winner's first score after it was last level or behind, so it leads from there to the end. |
 
 `periods`:
 
