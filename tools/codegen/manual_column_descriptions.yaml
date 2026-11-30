@@ -9749,12 +9749,16 @@ load_cfb_pbp:
     or when unresolvable.
   assist_tackle_1_player_id: ESPN athlete id of the first assisting tackler (ESPN `assistedBy`), or the first sacker on a
     split sack. Null before 2014 (no ESPN participants) and on a no-play.
-  assist_tackle_1_player_name: Name of the first assisting tackler (ESPN `assistedBy`), or the first sacker on a split sack.
-    Null before 2014 (no ESPN participants) and on a no-play.
+  assist_tackle_1_player_name: 'Name of the first assisting tackler (ESPN `assistedBy`), or the first sacker on a split sack.
+    Where ESPN names no tackler and no penalty wiped the play out, the name is the play text''s (`text_tackler_1/2_player_name`:
+    one name the solo tackler, two the assisting pair) and the id stays null. Before 2014 (no ESPN participants) only the
+    text''s; null on a no-play.'
   assist_tackle_2_player_id: ESPN athlete id of the second assisting tackler (ESPN `assistedBy`), or the second sacker on
     a split sack. Null before 2014 (no ESPN participants) and on a no-play.
-  assist_tackle_2_player_name: Name of the second assisting tackler (ESPN `assistedBy`), or the second sacker on a split sack.
-    Null before 2014 (no ESPN participants) and on a no-play.
+  assist_tackle_2_player_name: 'Name of the second assisting tackler (ESPN `assistedBy`), or the second sacker on a split
+    sack. Where ESPN names no tackler and no penalty wiped the play out, the name is the play text''s (`text_tackler_1/2_player_name`:
+    one name the solo tackler, two the assisting pair) and the id stays null. Before 2014 (no ESPN participants) only the
+    text''s; null on a no-play.'
   awayFinalScore: Final score of the away team from the ESPN game header, repeated on every play of the game; the processing
     step checks the running score at the last play against it.
   awayTeamAbbrev: ESPN's away-team Abbrev for the game, stamped on every play.
@@ -10021,8 +10025,8 @@ load_cfb_pbp:
   penalty_negated_play: Whether the penalty negated the play's result.
   penalty_player_id: ESPN athlete id of the penalized player (ESPN `penalized`; never more than one a play). Kept on a no-play;
     null before 2014 and when the flag has no participant.
-  penalty_player_name: 'Name of the penalized player: ESPN''s `penalized` participant, else the name in the penalty text (`PENALTY
-    UCF Holding (#73 H.Tabansi)` gives `H.Tabansi`, the jersey dropped), whose id then stays null.'
+  penalty_player_name: 'Name of the penalized player: ESPN''s `penalized` participant, else the penalty text''s (`text_penalty_player_name`:
+    `PENALTY UCF Holding (#73 H.Tabansi)` gives `H.Tabansi`), whose id then stays null.'
   penalty_side: Which side committed the penalty -- 'off' (offense) or 'def' (defense).
   penalty_spot_side: 'Side of the field the penalty was spotted on: ''home'', ''away'' or ''mid'' (midfield).'
   penalty_spot_yardline: Yard line (0-50) at which the penalty was spotted.
@@ -10229,8 +10233,10 @@ load_cfb_pbp:
   short_rush_success: True when a short-yardage rush gained the yardage needed.
   solo_tackle_1_player_id: ESPN athlete id of the tackler on a play where ESPN names a `tackler` and no `assistedBy`, or the
     lone sacker. Null before 2014 (no ESPN participants) and on a no-play.
-  solo_tackle_1_player_name: Name of the tackler on a play where ESPN names a `tackler` and no `assistedBy`, or the lone sacker.
-    Null before 2014 (no ESPN participants) and on a no-play.
+  solo_tackle_1_player_name: 'Name of the tackler on a play where ESPN names a `tackler` and no `assistedBy`, or the lone
+    sacker. Where ESPN names no tackler and no penalty wiped the play out, the name is the play text''s (`text_tackler_1/2_player_name`:
+    one name the solo tackler, two the assisting pair) and the id stays null. Before 2014 (no ESPN participants) only the
+    text''s; null on a no-play.'
   standard_down: True when the offense is on schedule for the series -- first down, second down needing fewer than 8, or third/fourth
     down needing fewer than 5.
   start.ExpScoreDiff: ESPN's `ExpScoreDiff` value for the play state at the start of the play.
@@ -10278,14 +10284,17 @@ load_cfb_pbp:
     two on a split sack), or on a rush or reception that lost yards the tackler, else the first assistant. Null before 2014
     (no ESPN participants) and on a no-play.'
   tackle_for_loss_1_player_name: 'Name of the player credited with the tackle for loss: the sacker (the first of two on a
-    split sack), or on a rush or reception that lost yards the tackler, else the first assistant. Null before 2014 (no ESPN
-    participants) and on a no-play.'
+    split sack), or on a rush or reception that lost yards the tackler, else the first assistant. Where ESPN names no tackler
+    and no penalty wiped the play out, the name is the play text''s (`text_tackler_1/2_player_name`: one name the solo tackler,
+    two the assisting pair) and the id stays null. Before 2014 (no ESPN participants) only the text''s; null on a no-play.'
   tackle_for_loss_2_player_id: 'ESPN athlete id of the second player sharing a tackle for loss: the second sacker on a split sack; on a rush or reception that lost yards,
     the first assistant when ESPN names a `tackler`, else the second assistant. Null before 2014 (no ESPN participants) and on a
     no-play.'
-  tackle_for_loss_2_player_name: 'Name of the second player sharing a tackle for loss: the second sacker on a split sack; on a rush or reception that lost yards,
-    the first assistant when ESPN names a `tackler`, else the second assistant. Null before 2014 (no ESPN participants) and on a
-    no-play.'
+  tackle_for_loss_2_player_name: 'Name of the second player sharing a tackle for loss: the second sacker on a split sack;
+    on a rush or reception that lost yards, the first assistant when ESPN names a `tackler`, else the second assistant. Where
+    ESPN names no tackler and no penalty wiped the play out, the name is the play text''s (`text_tackler_1/2_player_name`:
+    one name the solo tackler, two the assisting pair) and the id stays null. Before 2014 (no ESPN participants) only the
+    text''s; null on a no-play.'
   tackle_with_assist_1_player_id: ESPN athlete id of the `tackler` when ESPN also names `assistedBy` (from 2025; ESPN mostly lists the
     tackler under `assistedBy` too, and there he is left out); null on CFB's usual shared tackle, two `assistedBy` and no `tackler`.
     Null before 2014 (no ESPN participants) and on a no-play.
