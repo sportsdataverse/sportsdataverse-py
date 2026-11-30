@@ -50,7 +50,7 @@ def _fail(msg: str) -> AssetFetchError:
 
 def _fetch(params: Dict[str, Any]) -> Any:
     """GET through the throttled session; every attempt waits its turn. Returns the final response."""
-    try:
+    with _rt._transport_errors(URL):  # redacted, chained AssetFetchError
         return download(
             URL,
             params=params,
@@ -60,8 +60,6 @@ def _fetch(params: Dict[str, Any]) -> Any:
             retry_statuses=RETRY_STATUSES,
             cache_ttl=0,
         )
-    except OSError as exc:  # requests' RequestException subclasses OSError
-        raise _fail(f"{_rt._where(URL)}: fetch failed after {ATTEMPTS} attempts: {type(exc).__name__}") from None
 
 
 def _same(a: Any, b: Any) -> bool:

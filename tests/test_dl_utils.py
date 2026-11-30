@@ -486,6 +486,19 @@ def test_a_malformed_url_raises_without_a_retry(monkeypatch):
     assert sleeps == []  # was 15 backoffs, about 50 s
 
 
+@pytest.mark.parametrize("value", [float("nan"), datetime(2025, 1, 1)])
+def test_an_unencodable_json_body_is_a_value_error_without_a_retry(monkeypatch, value):
+    # requests raises InvalidJSONError (an OSError) for a NaN body and json a TypeError for a date;
+    # both were retried ~16 times with backoff, then reported as a failed fetch / TypeError.
+    sleeps, calls = [], []
+    monkeypatch.setattr("sportsdataverse.dl_utils.time.sleep", sleeps.append)
+    real_post = requests.Session.post
+    monkeypatch.setattr(requests.Session, "post", lambda self, *a, **k: (calls.append(1), real_post(self, *a, **k))[1])
+    with pytest.raises(ValueError, match="not valid JSON"):
+        download("https://example.invalid/x", json_body={"x": value}, num_retries=15)
+    assert (len(calls), sleeps) == (1, [])
+
+
 def test_retry_after_waits_share_one_budget_and_long_waits_log(monkeypatch, caplog):
     from sportsdataverse import dl_utils as d
 

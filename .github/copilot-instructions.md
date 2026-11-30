@@ -511,8 +511,8 @@ empty or malformed payload. `parse_summary` dispatches the 21-section ESPN summa
 
 ## PFF
 
-Current is `pff_api_*` (`api.pff.com`, bearer key from `api_key=` >
-`SDV_PY_PFF_API_KEY` > `PFF_API_KEY`); `/v1` query keys are snake_case and
+Current is `pff_api_*` (`api.pff.com`, bearer key from an `Authorization` in
+`headers=` > `api_key=` > `SDV_PY_PFF_API_KEY` > `PFF_API_KEY`); `/v1` query keys are snake_case and
 api.pff.com SILENTLY IGNORES camelCase. Legacy is `pff_*` / `pff_<league>_*`
 (cookie auth) — keep it working, do not extend it. A `restricted` list means
 columns withheld by entitlement; pipelines must pass `strict=True`.

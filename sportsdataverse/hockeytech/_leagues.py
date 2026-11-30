@@ -190,8 +190,9 @@ def _fetch_seasons_raw(league: str):
 def resolve_season_id(league: str, season=None, game_type: str = "regular", season_id=None):
     """Resolve an end-year ``season`` (e.g. 2025) to the integer HockeyTech
     ``season_id``. An explicit ``season_id`` short-circuits. PWHL falls back to a
-    hardcoded table if the live feed is unreachable or lacks the season; every
-    other league re-raises the fetch error (``AssetFetchError`` / ``NoDataError``).
+    hardcoded table if the live feed lacks the season, or if the feed fails (with a
+    ``UserWarning`` naming the failure; a season the table lacks re-raises the fetch
+    error); every other league re-raises the fetch error (``AssetFetchError`` / ``NoDataError``).
 
     Of the rows with that ``season_yr`` and ``game_type_label`` ("regular", "playoffs",
     "preseason" or "exhibition"), regular and playoff lookups drop one-off events, then the
@@ -210,17 +211,31 @@ def resolve_season_id(league: str, season=None, game_type: str = "regular", seas
 
     try:
         payload = _fetch_seasons_raw(league)
-    except SportsDataverseError:
-        if league != "pwhl":
-            raise
-        payload = None
+    except SportsDataverseError as exc:
+        sid = _pwhl_fallback_id(season, game_type) if league == "pwhl" else None
+        if sid is None:
+            raise  # a failed fetch stays a failed fetch, never a "no such season" ValueError
+        import warnings
+
+        warnings.warn(
+            f"HockeyTech pwhl: the seasons feed failed ({type(exc).__name__}: {exc}); season_id {sid} "
+            f"for season={season}, game_type={game_type} comes from the bundled table, which may be stale",
+            stacklevel=2,
+        )
+        return sid
     return _season_id_from_payload(league, payload, season, game_type)
 
 
+def _pwhl_fallback_id(season, game_type: str) -> Optional[int]:
+    for row in _PWHL_SEASON_FALLBACK:
+        if row["season_yr"] == int(season) and row["game_type_label"] == game_type:
+            return row["season_id"]
+    return None
+
+
 def _season_id_from_payload(league: str, payload, season, game_type: str = "regular") -> int:
-    """``resolve_season_id`` on an already-fetched ``modulekit/seasons`` payload (``None`` = the
-    fetch failed). A caller that read the feed to pick the default season passes it here instead
-    of fetching it a second time."""
+    """``resolve_season_id`` on an already-fetched ``modulekit/seasons`` payload. A caller that
+    read the feed to pick the default season passes it here instead of fetching it a second time."""
     from sportsdataverse.hockeytech._parsers import TWO_YEAR_NAME_RE, parse_seasons
 
     df = parse_seasons(payload)
@@ -240,8 +255,7 @@ def _season_id_from_payload(league: str, payload, season, game_type: str = "regu
         ).sort(["_own", "_named", "_spans"], descending=True, maintain_order=True)
         if hit.height:
             return int(hit["season_id"][0])
-    if league == "pwhl":
-        for row in _PWHL_SEASON_FALLBACK:
-            if row["season_yr"] == int(season) and row["game_type_label"] == game_type:
-                return row["season_id"]
+    sid = _pwhl_fallback_id(season, game_type) if league == "pwhl" else None
+    if sid is not None:
+        return sid
     raise ValueError(f"No {league} season for season={season}, game_type={game_type}")

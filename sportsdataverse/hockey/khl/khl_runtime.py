@@ -56,6 +56,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import urlsplit
 
 from sportsdataverse import _codegen_runtime as _rt
+from sportsdataverse.dl_utils import _redact_exception
 from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.hockey import euro_hockey_runtime as _eh
 from sportsdataverse.hockey.khl import khl_webcaster_runtime as _wc
@@ -69,7 +70,8 @@ TIMEOUT = 60
 #: Statuses worth another attempt, and the attempt budget per request (first try included).
 RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 ATTEMPTS = 3
-_MAX_RETRY_AFTER = 120.0
+_MAX_RETRY_AFTER = _eh._MAX_RETRY_AFTER
+_retry_after = _eh._retry_after  # seconds or an HTTP-date, capped
 TOURNAMENT = "values[tournament]"
 POSITION = "values[amplua_full]"
 #: Runaway-paging guard for the all-pages goalie list (khl.ru has about 7 pages of 20).
@@ -121,13 +123,6 @@ def _headers(site: str) -> Dict[str, str]:
     }
 
 
-def _retry_after(resp: Any) -> float:
-    try:
-        return min(float((getattr(resp, "headers", None) or {}).get("retry-after", 0)), _MAX_RETRY_AFTER)
-    except (TypeError, ValueError):  # an HTTP-date Retry-After falls back to the exponential delay
-        return 0.0
-
-
 def _send(url: str, call: Callable[[], Any]) -> Any:
     """``call()`` (one request to ``url``), each attempt throttled, retried on a dead connection / 429 / 5xx.
 
@@ -141,6 +136,7 @@ def _send(url: str, call: Callable[[], Any]) -> Any:
                 resp = call()
         except OSError as exc:  # curl_cffi's RequestException subclasses OSError
             if attempt == ATTEMPTS - 1:
+                _redact_exception(exc)  # curl_cffi's message quotes the URL
                 raise AssetFetchError(
                     f"{_rt._where(url)}: fetch failed after {ATTEMPTS} attempts: {type(exc).__name__}"
                 ) from exc

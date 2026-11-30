@@ -102,7 +102,7 @@ def _fetch(url: str, params: Dict[str, Any]) -> Any:
     ``Retry-After``-aware delay and raises ``NoDataError`` on a 404. A connection failure that outlives the
     retries becomes an ``AssetFetchError`` naming only the exception class.
     """
-    try:
+    with _rt._transport_errors(url):  # redacted, chained AssetFetchError
         return download(
             url,
             params=params,
@@ -112,8 +112,6 @@ def _fetch(url: str, params: Dict[str, Any]) -> Any:
             retry_statuses=RETRY_STATUSES,
             cache_ttl=0,
         )
-    except OSError as exc:  # requests' RequestException subclasses OSError
-        raise _fail(f"{_rt._where(url)}: fetch failed after {ATTEMPTS} attempts: {type(exc).__name__}") from None
 
 
 def _normalise(op: str, params: Dict[str, Any]) -> Dict[str, str]:
