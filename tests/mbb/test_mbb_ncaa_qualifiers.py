@@ -8,7 +8,8 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.mbb.mbb_ncaa_game_pbp import _QUALIFIER_TOKENS, _add_qualifiers, parse_ncaa_bb_game_pbp
+from sportsdataverse.mbb.mbb_ncaa_game_pbp import parse_ncaa_bb_game_pbp
+from sportsdataverse.mbb.mbb_ncaa_qualifiers import _QUALIFIER_TOKENS, _add_qualifiers
 from sportsdataverse.scrape.ncaa.parse import wbb_period_model
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "ncaa"

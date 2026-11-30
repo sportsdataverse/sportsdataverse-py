@@ -50,6 +50,7 @@ from typing import Any, Callable, Literal, Optional, overload, Protocol, Sequenc
 import polars as pl
 
 from sportsdataverse.mbb.mbb_ncaa_event_lineups import _event_walk
+from sportsdataverse.mbb.mbb_ncaa_qualifiers import _QUALIFIER_SCHEMA, _add_qualifiers
 
 from sportsdataverse.errors import AssetFetchError, NoDataError, UnsupportedPageFormatWarning
 from sportsdataverse.scrape.ncaa.identity import _utf8_id
@@ -105,26 +106,7 @@ _BIGBALLR_SCHEMA: "dict[str, type[pl.DataType]]" = {
     "sub_deviate": pl.Int64,
 }
 
-#: LiveStats qualifier flag -> its token in a V2 ``event_description``. The flag names are the
-#: ones the NBA / WNBA CDN ``qualifiers`` adapter uses. stats.ncaa.org ships no penalty / bonus
-#: token, so ``in_penalty`` is always null here.
-_QUALIFIER_TOKENS: "dict[str, Optional[str]]" = {
-    "points_in_paint": "pointsinthepaint",
-    "from_turnover": "fromturnover",
-    "second_chance": "2ndchance",
-    "fast_break": "fastbreak",
-    "in_penalty": None,
-}
-
-#: Columns read from the LiveStats vendor text, appended after the bigballR contract.
-_QUALIFIER_SCHEMA: "dict[str, type[pl.DataType]]" = {
-    **{c: pl.Int8 for c in _QUALIFIER_TOKENS},
-    "foul_subtype": pl.Utf8,
-    "turnover_subtype": pl.Utf8,
-    "free_throws_awarded": pl.Int8,
-}
-
-#: Output contract: the bigballR columns, then the qualifier columns.
+#: Output contract: the bigballR columns, then the LiveStats qualifier columns.
 PBP_SCHEMA: "dict[str, type[pl.DataType]]" = {**_BIGBALLR_SCHEMA, **_QUALIFIER_SCHEMA}
 
 _MBB_PERIOD_MODEL: "tuple[int, int, int]" = (2, 1200, 300)
@@ -342,30 +324,6 @@ class _SupportsFetchGamePbp(Protocol):
 
 def _empty_pbp() -> pl.DataFrame:
     return pl.DataFrame(schema=PBP_SCHEMA)
-
-
-def _add_qualifiers(df: pl.DataFrame) -> pl.DataFrame:
-    """Append the qualifier flags, foul / turnover subtypes and free throws awarded.
-
-    A V2 (LiveStats) description reads ``Name, <lower-case tokens>``, e.g.
-    ``Jo Doe, 2pt layup 2ndchance;pointsinthepaint;  made`` or
-    ``Jo Doe, foul personal shooting;2freethrow;``. A V1 row (``DOE,JO made Layup``) carries no
-    vendor tokens, so its flags stay null instead of a false 0.
-    """
-    desc = pl.col("event_description")
-    livestats = desc.str.contains(r", [a-z0-9]")
-    flags = [
-        pl.when(livestats).then(desc.str.contains(tok, literal=True)).cast(pl.Int8).alias(col)
-        if tok
-        else pl.lit(None, dtype=pl.Int8).alias(col)
-        for col, tok in _QUALIFIER_TOKENS.items()
-    ]
-    return df.with_columns(
-        *flags,
-        desc.str.extract(r"(?:^|, )foul ([a-z0-9]+)", 1).alias("foul_subtype"),
-        desc.str.extract(r"(?:^|, )turnover ([a-z0-9]+)", 1).alias("turnover_subtype"),
-        desc.str.extract(r"([123])freethrow", 1).cast(pl.Int8).alias("free_throws_awarded"),
-    )
 
 
 def _convert_v2_event(event: Optional[str]) -> Optional[str]:
