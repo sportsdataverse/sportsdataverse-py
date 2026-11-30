@@ -35,7 +35,7 @@ from typing import TYPE_CHECKING
 import polars as pl
 
 from sportsdataverse._common.factor_points import _parts, _side, league_prices
-from sportsdataverse._common.game_story import game_story
+from sportsdataverse._common.game_story import drop_rows_without_game_id, game_story
 from sportsdataverse._common.possessions import ft_possession_weight
 from sportsdataverse.nba.nba_game_page import game_regulation_periods, score_win_prob
 
@@ -274,7 +274,8 @@ def nba_game_story(
         :data:`~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`. Edges are the four accounting
         parts (``shooting``, ``turnovers``, ``rebounding``, ``free_throws``, which add up to the
         margin) and the box's point splits, ranked by ``points_worth``. Periods are quarters (``Q1``)
-        or halves (``H1``), then ``OT``, ``OT2``.
+        or halves (``H1``), then ``OT``, ``OT2``. Rows of any frame without a ``game_id`` are dropped
+        with a :class:`UserWarning`.
 
     Raises:
         ValueError: If ``league`` is not one of the four.
@@ -317,6 +318,7 @@ def nba_game_story(
     """
     if league not in _LEAGUES:
         raise ValueError(f"league must be one of {list(_LEAGUES)}, got {league!r}")
+    pbp, team_box, player_box = drop_rows_without_game_id(pbp=pbp, team_box=team_box, player_box=player_box)
     rows = _team_rows(team_box, league)
     games = _games(rows, pbp, league, regulation_periods)
     plays = _plays(pbp, games, league)
