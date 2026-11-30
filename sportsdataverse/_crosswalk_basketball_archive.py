@@ -476,12 +476,12 @@ def _match_name_order(pairs: pl.DataFrame, left: pl.DataFrame, right: pl.DataFra
         return pairs
     used = set(pairs["right_id"].drop_nulls().to_list())
     lefts: Dict[str, List[str]] = {}
-    for lid, key in zip(left["id"].to_list(), left["name_key"].to_list()):
+    for lid, key in zip(left["id"].to_list(), left["name_key"].to_list(), strict=True):
         sorted_key = _order_free(key)
         if lid is not None and str(lid) in open_left and sorted_key is not None:
             lefts.setdefault(sorted_key, []).append(str(lid))
     rights: Dict[str, List[str]] = {}
-    for rid, key in zip(right["id"].to_list(), right["name_key"].to_list()):
+    for rid, key in zip(right["id"].to_list(), right["name_key"].to_list(), strict=True):
         sorted_key = _order_free(key)
         if rid is not None and str(rid) not in used and sorted_key is not None:
             rights.setdefault(sorted_key, []).append(str(rid))
