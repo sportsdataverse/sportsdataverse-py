@@ -18,6 +18,10 @@ player from ``text_penalty_player_name``, and, on a play with no tackle particip
 ``text_tackler_1/2_player_name`` (one name is the solo tackler, two the assisting pair; the text does not say which
 of two made the tackle). Seasons before 2014 have no participants, so their ids are null and their names come from
 the text alone.
+
+The fumble roles keep cfbfastR's columns: ``fumble_player_*`` takes ESPN's ``fumbler`` (2025 on) over the text
+(:func:`_add_cfb_fumbler`), and :func:`_trusted_fumble_parts` drops the 2025-26 ``fumbler`` / ``recoverer`` ESPN
+files wrong before ``fumble_recovered_player_*`` reads the recoverer.
 """
 
 from __future__ import annotations
@@ -27,6 +31,7 @@ from typing import Optional
 
 import polars as pl
 
+from sportsdataverse.football.play_participants import _LATERAL_RE
 from sportsdataverse.football.player_slots import _player_slots, _role_count, _role_id, _role_lists
 
 
@@ -231,6 +236,149 @@ def _add_cfb_player_slots(play_df: pl.DataFrame, parts: Optional[pl.DataFrame] =
             if c in out.columns and c not in play_df.columns
         ],
     )
+
+
+def _sid(parts: pl.DataFrame, c: str) -> pl.Expr:
+    """``parts``' scalar id column ``c`` as text, null where absent or blank (the release's text form)."""
+    if c not in parts.columns:
+        return pl.lit(None, dtype=pl.Utf8)
+    x = pl.col(c).cast(pl.Utf8).str.strip_chars()
+    return pl.when(x != "").then(x)
+
+
+#: "recovered by <team, 1-3 tokens> #NN <name, 1-3 tokens>": the recoverer the play text names, anchored on the
+#: jersey so a two-token team ("recovered by NC St. #90 J.Victor") is never read as the player and a full name
+#: ("#25 Jalen Timmons") is never cut to one token. ``cfb_pbp``'s recovered-name capture tries it first.
+_RECOVERED_BY_JERSEY_RE = (
+    r"(?i)recovered by\s+\S+(?:\s\S+){0,2}?\s+#\d+\s+((?-i:[A-Z][\w'.\-]*(?:\s[A-Z][\w'.\-]*){0,2}))"
+)
+
+
+def _surname(name: pl.Expr) -> pl.Expr:
+    """Lower-cased last name of a player name (\"Rayshawn Pleasant\", \"R.Pleasant\", \"D.J. Smith Jr.\" -> pleasant, smith)."""
+    return (
+        name.cast(pl.Utf8)
+        .str.strip_chars()
+        .str.replace(r"(?i)\s+(?:jr\.?|sr\.?|ii|iii|iv|v)$", "")
+        .str.extract(r"([A-Za-z'\-]+)\s*$", 1)
+        .str.to_lowercase()
+    )
+
+
+def _trusted_fumble_parts(parts: pl.DataFrame, play_df: Optional[pl.DataFrame] = None) -> pl.DataFrame:
+    """``parts`` with the 2025-26 fumbler and recoverer participants ESPN files wrong nulled (the scalars only).
+
+    ESPN sends ``fumbler`` from 2025 (``forcedBy`` and ``recoverer`` from 2014). Measured on the cfb-raw finals
+    against the play text's surname:
+
+    * a ``recoverer`` that is the play's ``fumbler`` is ESPN copying the fumbler (2025: 659 of 703 plays with
+      both; 2026: 1,378 of 1,469), and the text names someone else on 370 and 719 of them; the other recoverers
+      agree on 63 of 64 and 88 of 90. The copy is dropped where the play (``play_df``, joined on ``play_id``)
+      shows it is wrong -- the first recoverer the text names after "recovered by ... #NN" lacks the fumbler's
+      surname; only where the text names none, the rest of the text or a ``Fumble Recovery (Opponent)`` type
+      decides -- so the text's recoverer stands. A real self-recovery (the text names the fumbler) keeps ESPN's
+      id, and so does a correct recoverer whose fumbler is ESPN's copy ("fumble by #2 T.Roberson recovered by
+      BUF #78 T.Doty" with Doty as both);
+    * a ``fumbler`` who is the passer on a completed pass is 2025's feed naming the passer for the receiver's
+      fumble (121 of 127 disagree with the text); dropped. The other fumblers agree on 452 of 457 and 1,167 of
+      1,173.
+
+    Without ``play_df`` nothing can be checked, so nothing is dropped.
+
+    ``forcedBy`` agrees on 99.3-100% of every season 2014-2026 and is kept as sent.
+    """
+    if "fumbler_player_id" not in parts.columns or play_df is None or "id" not in play_df.columns:
+        return parts
+    ctx_cols = [c for c in ("text", "type.text", "completion") if c in play_df.columns]
+    ctx = play_df.select(pl.col("id").alias("_tf_key"), *[pl.col(c).alias(f"_tf_{c}") for c in ctx_cols]).unique(
+        "_tf_key", keep="first"
+    )
+    work = parts.with_columns(pl.col("play_id").cast(play_df.schema["id"], strict=False).alias("_tf_key")).join(
+        ctx, on="_tf_key", how="left", maintain_order="left"
+    )
+    text = pl.col("_tf_text") if "text" in ctx_cols else pl.lit(None, pl.Utf8)
+    rec_seg = text.str.extract(r"(?i)recovered by\s+(.*)$", 1).str.to_lowercase()
+    surname = (
+        _surname(pl.col("fumbler_player_name")) if "fumbler_player_name" in parts.columns else pl.lit(None, pl.Utf8)
+    )
+    # the first recoverer the text names (after the jersey) decides; only without one does the rest of the text,
+    # or an opponent recovery, (a review or injury note can name the fumbler later in the text)
+    rec_name = text.str.extract(_RECOVERED_BY_JERSEY_RE, 1).str.to_lowercase()
+    # whole surnames only: "recovered by J.Blakely" must not match a fumbler named Blake
+    seg_other = rec_seg.is_not_null() & (
+        rec_seg.str.extract_all(r"[a-z'\-]+").list.contains(surname).fill_null(False) == False
+    )
+    name_other = (_surname(rec_name) == surname).fill_null(False) == False
+    opponent = (
+        (pl.col("_tf_type.text") == "Fumble Recovery (Opponent)").fill_null(False)
+        if "type.text" in ctx_cols
+        else pl.lit(False)
+    )
+    completed = (pl.col("_tf_completion") == True).fill_null(False) if "completion" in ctx_cols else pl.lit(False)
+    fum = _sid(parts, "fumbler_player_id")
+    wrong = pl.when(rec_name.is_not_null()).then(name_other).otherwise(seg_other | opponent).fill_null(False)
+    copied = (_sid(parts, "recoverer_player_id") == fum).fill_null(False) & wrong
+    passer = (fum == _sid(parts, "passer_player_id")).fill_null(False) & completed
+    nulled = [(c, copied) for c in ("recoverer_player_id", "recoverer_player_name")]
+    nulled += [(c, passer) for c in ("fumbler_player_id", "fumbler_player_name")]
+    return work.with_columns(
+        pl.when(cond).then(None).otherwise(pl.col(c)).alias(c) for c, cond in nulled if c in parts.columns
+    ).select(parts.columns)
+
+
+def _add_cfb_fumbler(
+    play_df: pl.DataFrame, parts: pl.DataFrame, raw_parts: Optional[pl.DataFrame] = None
+) -> pl.DataFrame:
+    """``fumble_player_id`` (and a missing ``fumble_player_name``) from ESPN's ``fumbler``, where the text agrees.
+
+    ESPN sends ``fumbler`` from 2025, and when its ``fumbler`` equals its ``recoverer`` either one can be the copy
+    (2025: the fumbler is the copy on 139 such plays, 2026: 323 -- "fumble by #2 T.Roberson recovered by BUF #78
+    T.Doty" carries Doty as both). So ESPN's fumbler is used only where the play text agrees:
+
+    * the text names a fumbler with the same surname: ESPN's id is taken, the text's name kept (the abbreviated
+      form every season before 2025 publishes);
+    * the text names no fumbler: ESPN's id and name fill the gap, unless ESPN's fumbler is also its recoverer
+      (``raw_parts``, before :func:`_trusted_fumble_parts`), which could be the copy;
+    * the text names someone else: the text stands.
+
+    Only where the ruling that stands has a fumble (``fumble_vec``), the play is not typed "Penalty" and is not a
+    lateral. ``parts`` is :func:`_trusted_fumble_parts`' output; without a ``fumbler`` (every season before 2025)
+    ``play_df`` is unchanged.
+    """
+    if "fumbler_player_id" not in parts.columns or "fumbler_player_name" not in parts.columns:
+        return play_df
+    if "id" not in play_df.columns or "fumble_vec" not in play_df.columns:
+        return play_df
+    key = pl.col("play_id").cast(play_df.schema["id"], strict=False).alias("_fum_key")
+    fum = parts.select(
+        key,
+        _sid(parts, "fumbler_player_id").cast(pl.Int64, strict=False).alias("_fum_id"),
+        pl.col("fumbler_player_name").cast(pl.Utf8).str.strip_chars().alias("_fum_name"),
+    ).unique("_fum_key", keep="first")
+    raw = raw_parts if raw_parts is not None else parts
+    eq = raw.select(
+        key,
+        (_sid(raw, "recoverer_player_id") == _sid(raw, "fumbler_player_id")).fill_null(False).alias("_fum_eq_rec"),
+    ).unique("_fum_key", keep="first")
+    out = play_df.join(fum.join(eq, on="_fum_key", how="left"), how="left", left_on="id", right_on="_fum_key")
+    base = _flag("fumble_vec", out) & pl.col("_fum_id").is_not_null() & pl.col("_fum_name").is_not_null()
+    if "type.text" in out.columns:
+        base = base & (pl.col("type.text") != "Penalty").fill_null(True)
+    if "text" in out.columns:
+        base = base & (pl.col("text").fill_null("").str.contains(_LATERAL_RE) == False)
+    old_name = pl.col("fumble_player_name") if "fumble_player_name" in out.columns else pl.lit(None, pl.Utf8)
+    old_id = (
+        pl.col("fumble_player_id").cast(pl.Int64, strict=False)
+        if "fumble_player_id" in out.columns
+        else pl.lit(None, pl.Int64)
+    )
+    text_sur = _surname(old_name)
+    agree = text_sur.is_not_null() & (_surname(pl.col("_fum_name")) == text_sur).fill_null(False)
+    gap = text_sur.is_null() & (pl.col("_fum_eq_rec").fill_null(False) == False)
+    return out.with_columns(
+        pl.when(base & gap).then(pl.col("_fum_name")).otherwise(old_name).alias("fumble_player_name"),
+        pl.when(base & (agree | gap)).then(pl.col("_fum_id")).otherwise(old_id).alias("fumble_player_id"),
+    ).drop("_fum_id", "_fum_name", "_fum_eq_rec")
 
 
 def _load_cfb_pbp_post_hook(df: pl.DataFrame) -> pl.DataFrame:
