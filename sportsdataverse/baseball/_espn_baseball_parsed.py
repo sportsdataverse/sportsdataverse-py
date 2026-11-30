@@ -77,6 +77,8 @@ def _to_int(value: Any) -> int | None:
         return None
     if isinstance(value, int):
         return value
+    if isinstance(value, str) and re.fullmatch(r"[+-]?\d+", value.strip()):
+        return int(value.strip())  # whole-number text exactly, past float precision (a large id)
     try:
         number = value if isinstance(value, float) else float(str(value).strip())
     except ValueError:

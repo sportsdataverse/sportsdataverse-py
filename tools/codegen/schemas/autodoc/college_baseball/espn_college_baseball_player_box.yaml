@@ -5,10 +5,10 @@ columns:
   type: integer
   description: ''
 - name: season
-  type: integer
+  type: Int32
   description: ''
 - name: season_type
-  type: integer
+  type: Int32
   description: ''
 - name: game_date
   type: date
@@ -50,7 +50,7 @@ columns:
   type: logical
   description: ''
 - name: bat_order
-  type: integer
+  type: Int32
   description: ''
 - name: active
   type: logical

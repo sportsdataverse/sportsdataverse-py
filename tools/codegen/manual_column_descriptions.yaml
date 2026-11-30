@@ -3759,8 +3759,8 @@ espn_mlb_team_box:
   batting_runs: 'Team batting: Runs (R). The number of runs scored. ESPN''s display text.'
   batting_gid_ps: 'Team batting: Ground Into Double Play (GIDP). The number of times a batter grounds into a double play.
     ESPN''s display text.'
-  batting_sac_flies: 'Team batting: Sacrifice Flies (SF). The number of times a batter advances a runner with a fly out. ESPN''s
-    display text.'
+  batting_sac_flies: 'Team batting: Sacrifice Flies (SF). The number of fly outs on which a runner scored (a
+    sacrifice fly). ESPN''s display text.'
   batting_at_bats: 'Team batting: At Bats (AB). The number of times a batter comes up to bat not counting walks and sacrifices.
     ESPN''s display text.'
   batting_home_runs: 'Team batting: Home Runs (HR). The number of hits that allowed the batter to round the bases and score
@@ -3808,8 +3808,8 @@ espn_mlb_team_box:
     many bases the hitter safely advances to after making contact with the ball: (totalBases / atBats). ESPN''s display text.'
   batting_secondary_avg: 'Team batting: Secondary Average (SECA). The average of extra bases gained via hits, walks and stolen
     bases versus at bats. ESPN''s display text.'
-  batting_on_base_pct: 'Team batting: On Base Percentage (OBP). The ratio of the number of times the batter reached base per
-    plate appearnce: (hits + walks + hbp / plateAppearances). ESPN''s display text.'
+  batting_on_base_pct: 'Team batting: On Base Percentage (OBP): (hits + walks + hit by pitch) / (at bats + walks + hit by
+    pitch + sacrifice flies). ESPN''s display text.'
   batting_ops: 'Team batting: OBP Pct + SLG Pct (OPS). The average calculated by adding up on-base percentage and slugging
     percentage. ESPN''s display text.'
   batting_ground_to_fly_ratio: 'Team batting: Ground To Fly Ball Ratio (GO/FO). The ratio of ground outs to fly outs. ESPN''s

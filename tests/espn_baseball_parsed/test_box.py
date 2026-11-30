@@ -177,7 +177,15 @@ def test_r_as_character(value, r):
 
 
 @pytest.mark.parametrize(
-    ("value", "r"), [("Inf", None), ("3.9", 3), ("-2", -2), ("x", None), ("2147483647", 2147483647)]
+    ("value", "r"),
+    [
+        ("Inf", None),
+        ("9007199254740993", 9007199254740993),
+        ("3.9", 3),
+        ("-2", -2),
+        ("x", None),
+        ("2147483647", 2147483647),
+    ],
 )
 def test_r_as_integer(value, r):
     assert _to_int(value) == r

@@ -35,8 +35,8 @@ The columns of `sportsdataverse.mlb.espn_mlb_player_box`. A zero-row frame with 
 | col_name | type | description |
 |---|---|---|
 | `game_id` | Int64 | ESPN game (event) id. |
-| `season` | Int64 | Season (four-digit year) of the game, from the summary header. |
-| `season_type` | Int64 | ESPN season type of the game: 1 preseason, 2 regular season, 3 postseason (MLB); ESPN files the college postseason under other types (the 2024 Men's College World Series final is 6). |
+| `season` | Int32 | Season (four-digit year) of the game, from the summary header. |
+| `season_type` | Int32 | ESPN season type of the game: 1 preseason, 2 regular season, 3 postseason (MLB); ESPN files the college postseason under other types (the 2024 Men's College World Series final is 6). |
 | `game_date` | Date | US/Eastern calendar date of the scheduled first pitch. |
 | `game_date_time` | Datetime | Scheduled first pitch, US/Eastern. |
 | `stat_group` | String | Which side of the box score the row reports: batting or pitching. A two-way player has one row for each. |
@@ -50,7 +50,7 @@ The columns of `sportsdataverse.mlb.espn_mlb_player_box`. A zero-row frame with 
 | `athlete_position_name` | String | Position the athlete played in the game, e.g. Third Base or Pitcher. |
 | `athlete_position_abbreviation` | String | Abbreviation of the position the athlete played, e.g. 3B or P. |
 | `starter` | Boolean | True when the athlete started the game (on the batting side, was in the starting lineup). |
-| `bat_order` | Int64 | Spot in the batting order, 1-9; a substitute takes the spot of the player he replaced. Null on pitching rows. |
+| `bat_order` | Int32 | Spot in the batting order, 1-9; a substitute takes the spot of the player he replaced. Null on pitching rows. |
 | `active` | Boolean | ESPN's active flag for the athlete's box-score entry. |
 | `h_ab` | String | Batting: hits and at-bats as text, e.g. 2-4. |
 | `ab` | String | Batting: at-bats. |
@@ -114,8 +114,8 @@ Two rows, one per team, with the columns of `sportsdataverse.mlb.espn_mlb_team_b
 | col_name | type | description |
 |---|---|---|
 | `game_id` | Int64 | ESPN game (event) id. |
-| `season` | Int64 | Season (four-digit year) of the game, from the summary header. |
-| `season_type` | Int64 | ESPN season type of the game: 1 preseason, 2 regular season, 3 postseason (MLB); ESPN files the college postseason under other types (the 2024 Men's College World Series final is 6). |
+| `season` | Int32 | Season (four-digit year) of the game, from the summary header. |
+| `season_type` | Int32 | ESPN season type of the game: 1 preseason, 2 regular season, 3 postseason (MLB); ESPN files the college postseason under other types (the 2024 Men's College World Series final is 6). |
 | `game_date` | Date | US/Eastern calendar date of the scheduled first pitch. |
 | `game_date_time` | Datetime | Scheduled first pitch, US/Eastern. |
 | `team_id` | Int64 | ESPN team id of the team the row reports. |
@@ -138,7 +138,7 @@ Two rows, one per team, with the columns of `sportsdataverse.mlb.espn_mlb_team_b
 | `batting_walks` | String | Team batting: Walks (BB). The number of times a batter reaches base on four balls. ESPN's display text. |
 | `batting_runs` | String | Team batting: Runs (R). The number of runs scored. ESPN's display text. |
 | `batting_gid_ps` | String | Team batting: Ground Into Double Play (GIDP). The number of times a batter grounds into a double play. ESPN's display text. |
-| `batting_sac_flies` | String | Team batting: Sacrifice Flies (SF). The number of times a batter advances a runner with a fly out. ESPN's display text. |
+| `batting_sac_flies` | String | Team batting: Sacrifice Flies (SF). The number of fly outs on which a runner scored (a sacrifice fly). ESPN's display text. |
 | `batting_at_bats` | String | Team batting: At Bats (AB). The number of times a batter comes up to bat not counting walks and sacrifices. ESPN's display text. |
 | `batting_home_runs` | String | Team batting: Home Runs (HR). The number of hits that allowed the batter to round the bases and score without the aid of an error of the defense. ESPN's display text. |
 | `batting_grand_slam_home_runs` | String | Team batting: Grand Slam Home Runs (GSHR). The number of hits that allowed the batter and 3 of his teammates to round the bases and score without the aid of an error of the defense. ESPN's display text. |
@@ -151,7 +151,7 @@ Two rows, one per team, with the columns of `sportsdataverse.mlb.espn_mlb_team_b
 | `batting_extra_base_hits` | String | Team batting: Extra Base Hits (XBH). The number of hits that are greater than singles. ESPN's display text. |
 | `batting_avg` | String | Team batting: Batting Average (AVG). The average number of times the batter reached successfully on base due to a hit: hits / atBats. ESPN's display text. |
 | `batting_slug_avg` | String | Team batting: Slugging Percentage (SLG). Slugging percentage is a metric that is meant to measuring how many bases the hitter safely advances to after making contact with the ball: (totalBases / atBats). ESPN's display text. |
-| `batting_on_base_pct` | String | Team batting: On Base Percentage (OBP). The ratio of the number of times the batter reached base per plate appearnce: (hits + walks + hbp / plateAppearances). ESPN's display text. |
+| `batting_on_base_pct` | String | Team batting: On Base Percentage (OBP): (hits + walks + hit by pitch) / (at bats + walks + hit by pitch + sacrifice flies). ESPN's display text. |
 | `batting_bipa` | String | Team batting: Balls In Play Average (BIPA). The average of a batter when the ball is put in play or batting average without factoring at bats that result in a home run or a strikeout. ESPN's display text. |
 | `batting_mlb_rating` | String | Team batting: MLB Rating (MLB). The MLB rating. ESPN's display text. |
 | `pitching_saves` | String | Team pitching: Saves (SV). The number of times a pitcher enters and finishes the game without surrendering the lead in a save opportunity. ESPN's display text. |
@@ -198,7 +198,7 @@ Two rows, one per team, with the columns of `sportsdataverse.mlb.espn_mlb_team_b
 | `fielding_total_bases` | String | Team fielding: Total Bases (TB). The number of bases allowed. ESPN's display text. |
 | `fielding_catcher_caught_stealing` | String | Team fielding: Caught Stealing (CS). The number of times a catcher throws a baserunner trying to steal a base. ESPN's display text. |
 | `home_away` | String | Whether the team was the home or the away side (home / away). |
-| `team_score` | Int64 | Runs the team scored in the game. |
+| `team_score` | Int32 | Runs the team scored in the game. |
 | `team_winner` | Boolean | True when the team won the game. |
 | `opponent_team_id` | Int64 | ESPN team id of the opponent. |
 | `opponent_team_location` | String | Opponent city or school. |
@@ -208,7 +208,7 @@ Two rows, one per team, with the columns of `sportsdataverse.mlb.espn_mlb_team_b
 | `opponent_team_logo` | String | URL of the opponent's logo. |
 | `opponent_team_color` | String | Opponent primary color, hex without the leading #. |
 | `opponent_team_alternate_color` | String | Opponent alternate color, hex without the leading #. |
-| `opponent_team_score` | Int64 | Runs the opponent scored in the game. |
+| `opponent_team_score` | Int32 | Runs the opponent scored in the game. |
 
 **Raises**
 

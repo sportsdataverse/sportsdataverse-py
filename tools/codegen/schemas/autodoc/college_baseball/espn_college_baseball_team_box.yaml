@@ -5,10 +5,10 @@ columns:
   type: integer
   description: ''
 - name: season
-  type: integer
+  type: Int32
   description: ''
 - name: season_type
-  type: integer
+  type: Int32
   description: ''
 - name: game_date
   type: date
@@ -257,7 +257,7 @@ columns:
   type: character
   description: ''
 - name: team_score
-  type: integer
+  type: Int32
   description: ''
 - name: team_winner
   type: logical
@@ -287,5 +287,5 @@ columns:
   type: character
   description: ''
 - name: opponent_team_score
-  type: integer
+  type: Int32
   description: ''

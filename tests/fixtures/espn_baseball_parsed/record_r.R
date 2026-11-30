@@ -106,6 +106,8 @@ CALLS <- c(
 )
 
 write_one <- function(x, stem) {
+  # a re-recorded call can change between NULL and a frame: never leave the other artifact behind
+  unlink(file.path(out_dir, paste0(stem, c(".null", ".parquet"))))
   if (is.null(x)) {
     file.create(file.path(out_dir, paste0(stem, ".null")))
     return(invisible())
