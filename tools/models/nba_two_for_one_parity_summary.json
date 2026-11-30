@@ -1,0 +1,18 @@
+{
+  "season": "2025-26",
+  "rules": "strict_window",
+  "reference_rows": 778,
+  "matched": 713,
+  "agree": 604,
+  "matched_rate": 0.916,
+  "agree_rate": 0.847,
+  "causes": {
+    "agree": 604,
+    "late_margin": 6,
+    "no_fga": 1,
+    "shot_time": 34,
+    "start_window": 68,
+    "unmatched_clock": 35,
+    "unmatched_team": 30
+  }
+}

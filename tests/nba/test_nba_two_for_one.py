@@ -376,3 +376,31 @@ def test_summary_per_team_and_missing_columns(seasons: dict[str, pl.DataFrame]) 
     for by in ((), ("offense_team_id",)):
         empty = two_for_one_summary(none, by=by, n_boot=10)
         assert empty.height == 0 and empty.columns == [*by, *TWO_FOR_ONE_SUMMARY_SCHEMA]
+
+
+def test_committed_strict_window_outputs_follow_the_rules() -> None:
+    """Our own committed 2025-26 outputs: each row's flag restates from its columns, and the summary adds up."""
+    models = pathlib.Path(__file__).parents[2] / "tools" / "models"
+    rows = pl.read_csv(models / "nba_two_for_one_strict_window.csv", schema_overrides={"game_id": pl.Utf8})
+    c, end = pl.col("change_clock"), pl.col("end_seconds_remaining")
+    sts = pl.col("seconds_to_first_shot")
+    late_ok = (pl.col("period") != 4) | (pl.col("margin_at_change").abs() <= 10)
+    inw = (c.round(0, mode="half_to_even").is_between(34, 40) & late_ok).fill_null(False)
+    want = (
+        pl.when(inw & (sts <= 7).fill_null(False))
+        .then(pl.lit("went"))
+        .when(inw & ((sts > 7) & (end.round(0, mode="half_to_even") <= 24)).fill_null(False))
+        .then(pl.lit("held"))
+        .when(inw)
+        .then(pl.lit("other"))
+    )
+    assert rows.height > 0
+    assert rows.select(want.eq_missing(pl.col("two_for_one")).all()).item()
+    assert rows.select(pl.struct("game_id", "possession_number").is_duplicated().any()).item() is False
+    assert set(rows["two_for_one"]) == {"went", "held", "other"}
+    summary = json.loads((models / "nba_two_for_one_parity_summary.json").read_text(encoding="utf-8"))
+    assert sum(summary["causes"].values()) == summary["reference_rows"]
+    unmatched = summary["causes"]["unmatched_clock"] + summary["causes"]["unmatched_team"]
+    assert summary["matched"] == summary["reference_rows"] - unmatched
+    assert summary["agree"] == summary["causes"]["agree"]
+    assert summary["matched"] <= rows.height

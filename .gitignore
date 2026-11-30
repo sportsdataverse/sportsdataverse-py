@@ -78,3 +78,6 @@ tools/codegen/_fpi_descriptions.yaml
 # agent working files (plans, SDD briefs)
 .superpowers/
 docs/superpowers/
+
+# local-only reference tables for parity scripts (never committed)
+tools/models/local/
