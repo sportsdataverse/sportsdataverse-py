@@ -7957,6 +7957,12 @@ class CFBPlayProcess(object):
         )
         return play_df
 
+    def __add_text_features(self, play_df):
+        """Formation, out of bounds, spots, review, kick crew and text tacklers (``cfb_text_features``)."""
+        from sportsdataverse.cfb.cfb_text_features import _add_text_features  # it imports this module
+
+        return _add_text_features(play_df)
+
     def __add_xp_suffix_cols(self, play_df):
         """Extra points 2014+ -- parsed from the TD play's parenthetical suffix.
 
@@ -11739,6 +11745,7 @@ class CFBPlayProcess(object):
                     .pipe(self.__add_yardage_cols)
                     .pipe(self.__add_air_yards_cols)
                     .pipe(self.__add_player_cols)
+                    .pipe(self.__add_text_features)
                     .pipe(self.__add_xp_suffix_cols)
                     .pipe(self.__add_attribution_cols)
                     .pipe(self.__refine_play_types_post_attribution)
@@ -12026,6 +12033,7 @@ class CFBPlayProcess(object):
                     .pipe(self.__add_yardage_cols)
                     .pipe(self.__add_air_yards_cols)
                     .pipe(self.__add_player_cols)
+                    .pipe(self.__add_text_features)
                     .pipe(self.__add_xp_suffix_cols)
                     .pipe(self.__after_cols)
                     .pipe(self.__add_series_data)

@@ -1044,8 +1044,30 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
         for s in ("add_play_type_canonical", "add_era_columns", "normalize_pbp_columns", "get_2pt_probs", "get_fg_wp")
     },
     # NFL and CFB play-by-play come out of the same ESPN football construction pipeline. Three
-    # load_cfb_pbp descriptions name college-only models, so they are not inherited.
-    "nfl/build_nfl_season": ("load_cfb_pbp", frozenset({"opportunity_run", "prob_2pt", "xp_wp"})),
+    # load_cfb_pbp descriptions name college-only models, and the CFB play-text features (shotgun,
+    # out_of_bounds, ...) describe the college vendor text and its FBS rates, so they are not inherited.
+    "nfl/build_nfl_season": (
+        "load_cfb_pbp",
+        frozenset(
+            {
+                "opportunity_run",
+                "prob_2pt",
+                "xp_wp",
+                "shotgun",
+                "no_huddle",
+                "out_of_bounds",
+                "penalty_from_yardline",
+                "int_spot_yardline",
+                "replay_or_challenge",
+                "replay_or_challenge_result",
+                "holder_player_name",
+                "long_snapper_player_name",
+                "text_tackler_1_player_name",
+                "text_tackler_2_player_name",
+                "text_penalty_player_name",
+            }
+        ),
+    ),
     # The NFL processor's own columns are described once, under build_nfl_season; the frames that pass
     # its output through reach them (and, through it, load_cfb_pbp's) by the chain.
     **{f"nfl/{s}": ("build_nfl_season", frozenset()) for s in ("calculate_epa", "calculate_wpa", "split_pat_rows")},

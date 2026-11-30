@@ -4470,6 +4470,30 @@ load_cfb_pbp:
   type: String
 - name: qb_hurry_player_id2
   type: Int64
+- name: shotgun
+  type: Int64
+- name: no_huddle
+  type: Int64
+- name: out_of_bounds
+  type: Int64
+- name: penalty_from_yardline
+  type: Int64
+- name: int_spot_yardline
+  type: Int64
+- name: replay_or_challenge
+  type: Int64
+- name: replay_or_challenge_result
+  type: String
+- name: holder_player_name
+  type: String
+- name: long_snapper_player_name
+  type: String
+- name: text_tackler_1_player_name
+  type: String
+- name: text_tackler_2_player_name
+  type: String
+- name: text_penalty_player_name
+  type: String
 - name: fg_attempt
   type: Boolean
 - name: pos_unit
