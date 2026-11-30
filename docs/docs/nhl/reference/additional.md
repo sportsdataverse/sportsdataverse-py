@@ -112,7 +112,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nhl_team_ratings_history](additional/models-and-calculators.md#nhl_team_ratings_history) | The as-of team ratings for every game date of a season, from one load. |
 | [nhl_unit_ratings](additional/models-and-calculators.md#nhl_unit_ratings) | Per on-ice skater combination: observed xGF/xGA + shrinkage-blended summed RAPM. |
 | [nhl_xg](additional/models-and-calculators.md#nhl_xg) | Score every unblocked shot in `pbp` with the published `nhl_xg_models` boosters. |
-| [prepare_xg_features](additional/models-and-calculators.md#prepare_xg_features) | Port of `helper_nhl_prepare_xg_data` -- one row per unblocked shot, model features. |
+| [prepare_xg_features](additional/models-and-calculators-2.md#prepare_xg_features) | Port of `helper_nhl_prepare_xg_data` -- one row per unblocked shot, model features. |
 | [spearman_corr](additional/models-and-calculators-2.md#spearman_corr) | Spearman rank correlation between two arrays. |
 | [team_fullname_to_abbr](additional/models-and-calculators-2.md#team_fullname_to_abbr) | Map an NHL full team display name to its abbreviation, or `None` if unknown. |
 | [team_game_xg_rates](additional/models-and-calculators-2.md#team_game_xg_rates) | Per-(game, team) even-strength xG-for/against + realized goals. |
