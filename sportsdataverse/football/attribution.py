@@ -46,9 +46,9 @@ _RUNNING_MARGIN_MOVE = (
 #: before, so their output is unchanged. NFL's scores_vec lists "Two Point Rush", so there it
 #: is scoring_play. Widening the checks to every try moved WP on 5 of the 132 CFB fixture games
 #: (extra point, penalty, kickoff), a separate question (sportsdataverse-py#1429).
-_SCORED_OR_TWO_POINT_RUSH = ((pl.col("scoring_play") == True) | (pl.col("type.text") == "Two Point Rush")).fill_null(
-    False
-)
+# Not null-filled: on a row with no type, scoring_play is null and so is this, which keeps
+# the guards (``.not_()``) closed there as ``scoring_play == False`` did.
+_SCORED_OR_TWO_POINT_RUSH = (pl.col("scoring_play") == True) | (pl.col("type.text") == "Two Point Rush")
 
 _PENALTY_NEGATING_FOUL = (
     r"(?i)false start|ineligible|delay of game|offside|encroachment|neutral zone"
