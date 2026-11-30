@@ -500,3 +500,17 @@ def test_plain_espn_frames_carry_no_cdn_detail(i: int) -> None:
     _, lfr, _, efr = _frames(i)
     assert not set(DETAIL) & set(efr["pbp"].columns)
     assert set(DETAIL) <= set(lfr["pbp"].columns)
+
+
+def test_the_detail_schema_matches_the_live_frame() -> None:
+    # the returns schema documents exactly the columns the live path adds, in order, with their dtypes,
+    # and every one has a schema-keyed description (tools/codegen/manual_column_descriptions.yaml)
+    import yaml
+
+    codegen = TESTS.parent / "tools" / "codegen"
+    schema = yaml.safe_load((codegen / "schemas/autodoc/nba/live_espn_pbp_detail.yaml").read_text(encoding="utf-8"))
+    assert schema["schema"] == "live_espn_pbp_detail" and schema["hand_authored"] is True
+    assert {c["name"]: getattr(pl, c["type"]) for c in schema["columns"]} == DETAIL
+    assert list(DETAIL) == [c["name"] for c in schema["columns"]]
+    described = yaml.safe_load((codegen / "manual_column_descriptions.yaml").read_text(encoding="utf-8"))
+    assert {c for c, d in described["live_espn_pbp_detail"].items() if str(d).strip()} == set(DETAIL)

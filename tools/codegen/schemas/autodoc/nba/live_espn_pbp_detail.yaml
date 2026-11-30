@@ -1,0 +1,32 @@
+schema: live_espn_pbp_detail
+kind: dataframe
+hand_authored: true
+# The columns the cdn.nba.com / cdn.wnba.com live adapter (sportsdataverse/nba/live_pbp/to_espn_summary.py,
+# basketball.sources source="live", NBA and WNBA) adds to the processed ESPN-shape pbp (after every
+# load_<lg>_pbp column in the espn_<lg>_pbp shape). Plain ESPN games carry none of them. Pinned to the live frame by
+# tests/basketball/test_sources_live.py::test_the_detail_schema_matches_the_live_frame.
+columns:
+- name: foul_drawn_player_id
+  type: Int32
+- name: foul_drawn_player_name
+  type: String
+- name: official_id
+  type: Int32
+- name: shot_distance
+  type: Float64
+- name: shot_area
+  type: String
+- name: shot_area_detail
+  type: String
+- name: possession_team_id
+  type: Int32
+- name: points_in_paint
+  type: Int8
+- name: from_turnover
+  type: Int8
+- name: second_chance
+  type: Int8
+- name: fast_break
+  type: Int8
+- name: in_penalty
+  type: Int8
