@@ -39,6 +39,15 @@ or more offensive rebounds in a possession, an assisted second-chance make, a se
 dead-ball team rebound between free throws (opens no window) and a rebound at 0.0 (opens no window).
 
 `mbb_401700233_pbp.parquet` (2024-25 MBB, pilot season) was added after the pilot run found college feeds that
-mark every free throw `shooting_play` false (332 of 6,136 MBB 2024-25 games): the count reads a free throw by its
-play type, and this game's 2348 second-chance free throws (plays 126, 232, 360, 361, 378, 400, 401) guard it. It
-has no reference count in `hand_counts.yaml`.
+mark every free throw `shooting_play` false (332 of 6,136 MBB 2024-25 games): a free throw is read by its play type,
+so it names the offense, the dead-ball team rebound between two free throws (play 119) opens no window and only
+2348's free throws after a real offensive rebound (360, 361) count. It has no reference count in `hand_counts.yaml`;
+its test compares the module with `reference_count.py`'s walk and the splits' free throws with the official box.
+
+`nba_401810108_pbp.parquet` (2025-26 NBA, cut 2026-11-30 from the hoopR release) guards the period boundary: the
+Lakers' second quarter ends on an offensive rebound (254), and Austin Reaves' technical free throw before the
+third quarter's first play that names an offense (257) belongs to no possession. Its test compares the module
+with `reference_count.py`'s walk.
+
+`reference_count.py` reads a free throw by its play type and ends a possession with its period since the
+second-chance fix of 2026-11-30 (hoopR#290's review); re-run on the nine games it writes the same `hand_counts.yaml`.

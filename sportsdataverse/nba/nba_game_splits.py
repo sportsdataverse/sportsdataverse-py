@@ -226,7 +226,8 @@ def _flags(pbp: pl.DataFrame) -> pl.DataFrame:
     """Every play with its event flags (``_fga``, ``_ft``, ``_tov``, ...) and its score change per side."""
     tt, txt = pl.col("type_text").fill_null(""), pl.col("text").fill_null("")
     shoot = pl.col("shooting_play").fill_null(False)
-    is_ft = shoot & tt.str.contains("(?i)free ?throw")
+    # a free throw by its play type: some college feeds leave shooting_play false on every free throw
+    is_ft = tt.str.contains("(?i)free ?throw")
     clk, per, team = pl.col("_clk"), pl.col("period_number"), pl.col("team_id")
     steal = tt == "Steal"  # college logs the steal as its own play beside the turnover
 
@@ -268,7 +269,8 @@ def _split_events(pbp: pl.DataFrame) -> pl.DataFrame:
     """:func:`_flags` plus the possession each play belongs to (``_poss``), its start (``_new``) and ``_oreb``.
 
     Every play that does not name the offense (fouls, substitutions, timeouts, steals) belongs to the
-    possession in progress.
+    possession in progress in its period; a play before its period's first offense-naming play belongs to
+    none (``_poss`` null), as a possession ends with its period.
     """
     home, away = int(pbp["home_team_id"][0]), int(pbp["away_team_id"][0])
     clk, per = pl.col("_clk"), pl.col("period_number")
@@ -294,7 +296,11 @@ def _split_events(pbp: pl.DataFrame) -> pl.DataFrame:
             pl.col("_reb") & ~pl.col("_new") & (clk > 0) & (pl.col("_prev_shot") != "tech").fill_null(True) & ~dead_ball
         ).alias("_oreb"),
     )
-    tagged = rows.join_asof(ev.select("_i", "_poss"), on="_i", strategy="backward")
+    tagged = (
+        rows.join_asof(ev.select("_i", "_poss", per.alias("_poss_per")), on="_i", strategy="backward")
+        .with_columns(pl.when(pl.col("_poss_per") == per).then(pl.col("_poss")).alias("_poss"))
+        .drop("_poss_per")
+    )
     return tagged.join(ev.select("_i", "_new", "_oreb"), on="_i", how="left", maintain_order="left").with_columns(
         pl.col("_new", "_oreb").fill_null(False), pl.lit(home).alias("_home"), pl.lit(away).alias("_away")
     )

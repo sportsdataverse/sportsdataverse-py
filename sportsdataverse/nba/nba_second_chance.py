@@ -175,9 +175,9 @@ def _window(rows: pl.DataFrame) -> pl.DataFrame:
     shot = (pl.col("_fga") == True) & (pl.col("_heave_miss") == False)
     tagged = tagged.with_columns(
         (pl.col("_chance") >= 2).alias("_win"),
-        # a free throw by its play type: some college feeds leave shooting_play false on every free throw, which
-        # _split_events' _ft (and so the possessions) reads; the count must not drop those points
-        pl.col("type_text").fill_null("").str.contains("(?i)free ?throw").alias("_ftc"),
+        # a free throw by its play type (_split_events' _ft): some college feeds leave shooting_play false on every
+        # free throw
+        pl.col("_ft").alias("_ftc"),
     ).with_columns(((pl.col("_win") == True) & (pl.col("_team") == pl.col("_offense"))).alias("_cnt"))
     made = (pl.col("_cnt") == True) & (pl.col("_made") == True)
     return tagged.with_columns(
@@ -333,7 +333,7 @@ def _player_box(tagged: pl.DataFrame, player_box: pl.DataFrame | None) -> pl.Dat
         )
         assert all(shooter.schema[k] == passer.schema[k] for k in key)
         counted = shooter.join(passer, on=key, how="full", coalesce=True)
-    if player_box is not None and player_box.height:
+    if player_box is not None:  # a box with no rows is an empty roster, not a missing box
         boxed = player_box.select([pl.col(k).cast(pl.Int32) for k in key]).unique(maintain_order=True)
         if tagged.height:
             games = tagged.select(pl.col("game_id").cast(pl.Int32).unique())  # every counted game, events or none
@@ -373,8 +373,8 @@ def second_chance_plays(pbp: pl.DataFrame, *, league: str | None = None) -> pl.D
         league: ``"nba"``, ``"wnba"``, ``"mbb"`` or ``"wbb"`` (default NBA); every league counts alike.
 
     Returns:
-        ``pbp`` (less its rows without a ``game_id``) plus these columns (null on a play before the game's first
-        play that names an offense, where ``sc_play_pts`` is 0):
+        ``pbp`` (less its rows without a ``game_id``) plus these columns (null on a play before its period's
+        first play that names an offense, as a possession ends with its period; ``sc_play_pts`` is 0 there):
 
         |col_name                    |type    |description                                                  |
         |:---------------------------|:-------|:------------------------------------------------------------|
@@ -532,7 +532,8 @@ def player_second_chance_box(
         player_box: The games' player box (``game_id``, ``team_id``, ``athlete_id``). When given, every boxed
             player of a counted game gets a row (zeros without a second-chance play), as
             :func:`~sportsdataverse.nba.nba_game_splits.player_game_splits` does, and a play crediting a player
-            to the other team is left out; without one, every player on a counted play gets a row.
+            to the other team is left out (a box with no rows gives no rows); without one, every player on a
+            counted play gets a row.
         league: ``"nba"``, ``"wnba"``, ``"mbb"`` or ``"wbb"`` (default NBA).
 
     Returns:
@@ -591,6 +592,21 @@ def player_second_chance_box(
     return _player_box(_games(pbp), player_box)
 
 
+def _season_keys(frame: pl.DataFrame) -> pl.DataFrame:
+    """``frame`` with ``season`` and ``season_type`` cast to Int64, raising on a fractional number.
+
+    Polars' cast truncates a float (2.5 to 2), which would merge the rows into another season type.
+    """
+    for c in ("season", "season_type"):
+        col = frame.get_column(c)
+        if col.dtype.is_float() or isinstance(col.dtype, pl.Decimal):
+            v = col.cast(pl.Float64)
+            bad = v.filter(v.is_not_null() & (v != v.floor()))
+            if bad.len():
+                raise ValueError(f"{c} must be a whole number; got {bad[0]}")
+    return frame.with_columns(pl.col("season", "season_type").cast(pl.Int64))
+
+
 def team_second_chance_season(team_box: pl.DataFrame) -> pl.DataFrame:
     """Second-chance totals per team, season and season type, summed from :func:`team_second_chance_box`.
 
@@ -619,6 +635,7 @@ def team_second_chance_season(team_box: pl.DataFrame) -> pl.DataFrame:
     Raises:
         polars.exceptions.ColumnNotFoundError: If ``game_id``, ``team_id``, ``season``, ``season_type`` or a count
             is missing.
+        ValueError: If ``season`` or ``season_type`` holds a fractional number (2.5).
 
     Example:
         Quick start::
@@ -646,7 +663,8 @@ def team_second_chance_season(team_box: pl.DataFrame) -> pl.DataFrame:
         else pl.lit(None, dtype=pl.Int64)
     )
     return (
-        team_box.with_columns(pl.col("season", "season_type").cast(pl.Int64), pl.col("team_id").cast(pl.Int32))
+        _season_keys(team_box)
+        .with_columns(pl.col("team_id").cast(pl.Int32))
         .group_by("season", "season_type", "team_id")
         .agg(
             pl.col("game_id").n_unique().cast(pl.Int64).alias("games"),
@@ -691,6 +709,7 @@ def player_second_chance_season(player_box: pl.DataFrame) -> pl.DataFrame:
     Raises:
         polars.exceptions.ColumnNotFoundError: If ``game_id``, ``athlete_id``, ``team_id``, ``season``,
             ``season_type`` or a count is missing.
+        ValueError: If ``season`` or ``season_type`` holds a fractional number (2.5).
 
     Example:
         Quick start::
@@ -713,9 +732,8 @@ def player_second_chance_season(player_box: pl.DataFrame) -> pl.DataFrame:
     """
     (player_box,) = drop_rows_without_game_id("second_chance", player_box=player_box)
     return (
-        player_box.with_columns(
-            pl.col("season", "season_type").cast(pl.Int64), pl.col("athlete_id", "team_id").cast(pl.Int32)
-        )
+        _season_keys(player_box)
+        .with_columns(pl.col("athlete_id", "team_id").cast(pl.Int32))
         .group_by("season", "season_type", "athlete_id", "team_id")
         .agg(
             pl.col("game_id").n_unique().cast(pl.Int64).alias("games"),
