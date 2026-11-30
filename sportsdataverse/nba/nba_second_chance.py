@@ -39,7 +39,9 @@ points (band 15), one player absent from the NBA crosswalk whose points match NB
 2025-26 player-sum residual is 0.110% of counted plays (band 0.1%), plays whose shooter is null or not in the
 offense's box; and the possession-points check is off on 1 held-out WBB team-game (6 college team-games in the
 pilot: MBB 5, WBB 1), where out-of-order score rows put ``sc_pts`` above ``team_game_splits``' whole-possession
-``second_chance_pts``.
+``second_chance_pts``. Re-run on the same inputs after the 2026-11-30 possession and free-throw fix (#1430; the
+design's 8.2 note), every gate comes out as before; the 2025-26 NBA team total moves from 36,949 to 36,943
+(NBA stats 36,919).
 """
 
 from __future__ import annotations
