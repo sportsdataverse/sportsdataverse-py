@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: nba_war–walk_forward"
-sidebar_label: "Models and calculators: nba_war–walk_forward"
+title: "NBA — additional Python functions — Models and calculators: nba_war–validate_model"
+sidebar_label: "Models and calculators: nba_war–validate_model"
 sidebar_position: 14
-description: "NBA — additional Python functions — Models and calculators: nba_war–walk_forward — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: nba_war–validate_model — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: nba_war–walk_forward
+# NBA — additional Python functions — Models and calculators: nba_war–validate_model
 
 ### nba_war {#nba_war}
 
@@ -259,7 +259,7 @@ the offense. Join it to the player box on `game_id`, `athlete_id` and `team_id`.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | Plays in the hoopR / wehoop pbp schema plus `athlete_id_1` / `athlete_id_2`, one or many games; see `second_chance_plays`. |
-| `player_box` | `DataFrame \| None` | `None` | The games' player box (`game_id`, `team_id`, `athlete_id`). When given, every boxed player of a counted game gets a row (zeros without a second-chance play), as `~sportsdataverse.nba.nba_game_splits.player_game_splits` does, and a play crediting a player to the other team is left out; without one, every player on a counted play gets a row. |
+| `player_box` | `DataFrame \| None` | `None` | The games' player box (`game_id`, `team_id`, `athlete_id`). When given, every boxed player of a counted game gets a row (zeros without a second-chance play), as `~sportsdataverse.nba.nba_game_splits.player_game_splits` does, and a play crediting a player to the other team is left out (a box with no rows gives no rows); without one, every player on a counted play gets a row. |
 | `league` | `str \| None` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA). |
 
 **Returns**
@@ -288,7 +288,7 @@ One row per game, player and team (an empty frame with these columns when there 
 | Exception | Description |
 |---|---|
 | `ValueError` | If the league is unknown. |
-| `polars.exceptions.ColumnNotFoundError` | If a column the count reads is missing (`athlete_id_1` and `athlete_id_2` included). |
+| `polars.exceptions.ColumnNotFoundError` | If a column the count reads is missing (`athlete_id_1` and `athlete_id_2` included), or a supplied `player_box` lacks `game_id`, `team_id` or `athlete_id`. |
 
 **Example**
 
@@ -345,6 +345,7 @@ One row per `(season, season_type, athlete_id, team_id)` (an empty frame with th
 | Exception | Description |
 |---|---|
 | `polars.exceptions.ColumnNotFoundError` | If `game_id`, `athlete_id`, `team_id`, `season`, `season_type` or a count is missing. |
+| `ValueError` | If `season` or `season_type` is not a whole number (2.5 or "2.5", NaN, infinity or a string that is no number). |
 
 **Example**
 
@@ -671,7 +672,7 @@ dropped with a UserWarning.
 
 **Returns**
 
-`pbp` (less its rows without a `game_id`) plus these columns (null on a play before the game's first play that names an offense, where `sc_play_pts` is 0): |col_name |type |description | |:---------------------------|:-------|:------------------------------------------------------------| |possession_number |Int64 |The play's possession, 1-based within the game. | |offense_team_id |Int32 |The possession's offense (ESPN team id). | |chance_number |Int64 |1 + the possession's offensive rebounds before this play. | |is_second_chance_possession |Boolean |The possession has an offensive rebound. | |is_second_chance_play |Boolean |The play is after the possession's first offensive rebound (`chance_number >= 2`). | |sc_play_pts |Int64 |The offense's points on a counted second-chance make (2, 3 or 1), else 0. |
+`pbp` (less its rows without a `game_id`) plus these columns (null on a play before its period's first play that names an offense, as a possession ends with its period; `sc_play_pts` is 0 there): |col_name |type |description | |:---------------------------|:-------|:------------------------------------------------------------| |possession_number |Int64 |The play's possession, 1-based within the game. | |offense_team_id |Int32 |The possession's offense (ESPN team id). | |chance_number |Int64 |1 + the possession's offensive rebounds before this play. | |is_second_chance_possession |Boolean |The possession has an offensive rebound. | |is_second_chance_play |Boolean |The play is after the possession's first offensive rebound (`chance_number >= 2`). | |sc_play_pts |Int64 |The offense's points on a counted second-chance make (2, 3 or 1), else 0. |
 
 | col_name | type | description |
 |---|---|---|
@@ -972,6 +973,7 @@ One row per `(season, season_type, team_id)` (an empty frame with these columns 
 | Exception | Description |
 |---|---|
 | `polars.exceptions.ColumnNotFoundError` | If `game_id`, `team_id`, `season`, `season_type` or a count is missing. |
+| `ValueError` | If `season` or `season_type` is not a whole number (2.5 or "2.5", NaN, infinity or a string that is no number). |
 
 **Example**
 
@@ -1127,40 +1129,4 @@ rep = validate_model(
     oracles=("retrodiction", "reliability"),
 )
 print(rep.cross_season)   # None — not selected
-```
-
-### walk_forward {#walk_forward}
-
-`walk_forward(model: 'AnyModel', possessions: 'pl.DataFrame', *, checkpoint_dates: 'Optional[List[datetime.date]]' = None, horizon_days: 'int' = 14, min_games_before_first_checkpoint: 'int' = 15) -> 'WalkForwardResult'`
-
-Oracle 6: time-ordered "predict tomorrow" retrodiction.
-
-For each checkpoint date D: fit on games with `game_date <= D`, predict
-games with `D < game_date <= D + horizon_days`, aggregate to
-per-(game, team) margins -- reusing `_fit_on` / `_design_with_ids`
-/ `predict_points` / `_team_game_margins` (the same machinery
-`retrodiction` uses). `carry_forward_rmse` reapplies the PREVIOUS
-checkpoint's fit (no refit) to the current window. `random_fold_rmse` is
-`retrodiction`'s pooled game-margin RMSE on the same possessions.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `model` | `AnyModel` |  | A harness model (`RapmModel`/`RatingsModel`/`PriorModel`). |
-| `possessions` | `DataFrame` |  | A season possession+lineup frame with `game_date` (from `compile_nba_season`), `game_id`, `offense_team_id`, `points`, and the ten lineup columns. |
-| `checkpoint_dates` | `Optional[List[date]]` | `None` | Explicit checkpoint grid; derived from `possessions` via `horizon_days`/`min_games_before_first_checkpoint` when `None` (default). |
-| `horizon_days` | `int` | `14` | Days-ahead prediction window per checkpoint (default 14). |
-| `min_games_before_first_checkpoint` | `int` | `15` | Distinct-game-date index of the first checkpoint when deriving the default grid (default 15, "~game 15 of the season"). |
-
-**Returns**
-
-`WalkForwardResult`. All metrics `nan` and counts `0` when `possessions` is empty, lacks a `game_date` column, or the derived/given grid produces zero non-degenerate checkpoints.
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_model_validation import RidgeRapmModel, walk_forward
-res = walk_forward(RidgeRapmModel(), season_possessions)
-print(res.game_margin_rmse, res.carry_forward_rmse, res.random_fold_rmse)
 ```

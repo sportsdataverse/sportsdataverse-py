@@ -6,6 +6,7 @@ Fixtures: ``tests/fixtures/second_chance/`` (nine games, two or three per league
 
 from __future__ import annotations
 
+import importlib.util
 from pathlib import Path
 
 import polars as pl
@@ -209,19 +210,120 @@ def test_before_tip_off_and_bad_input() -> None:
         second_chance_plays(pbp, league="nhl")
 
 
-def test_free_throws_a_college_feed_marks_as_no_shot_still_count() -> None:
-    """MBB 401700233 (2024-25) marks every free throw ``shooting_play`` false: they still count, by play type.
+def _reference_walk(pbp: pl.DataFrame, regulation: int) -> dict:
+    """The team counts of ``reference_count.py``'s row-by-row walk (no code shared with the module)."""
+    spec = importlib.util.spec_from_file_location("sc_reference_count", SC / "reference_count.py")
+    assert spec is not None and spec.loader is not None
+    ref = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ref)
+    team, _, _ = ref.walk(pbp.with_columns(pl.lit(regulation).alias("_regulation")))
+    return team
 
-    Read through ``_split_events``' ``_ft`` alone, 2348's seven second-chance free throws (plays 126, 232, 360,
-    361, 378, 400, 401) would go uncounted and ``sc_pts_unattributed`` would be 7 (5.5% of the 2024-25 MBB
-    team-games looked like this before the fix).
+
+def test_free_throws_a_college_feed_marks_as_no_shot_name_the_offense() -> None:
+    """MBB 401700233 (2024-25) marks every free throw ``shooting_play`` false: each is a free throw by its play type.
+
+    Read as no free throw, a trip's free throws named no offense, so the dead-ball team rebound between two
+    (play 119) opened a second-chance window and 2348's next free throws (126, 232) counted, and the game splits
+    had no free throws at all; 332 of 6,136 MBB 2024-25 games (and 322 of 5,473 WBB) are like this. Now the splits'
+    free throws are the official box's (55 30 of which 26 made, 2348 18 / 13) and only 2348's free throws after a
+    real offensive rebound (360, 361) count.
     """
     pbp = pl.read_parquet(SC / "mbb_401700233_pbp.parquet")
-    team = {r["team_id"]: r for r in team_second_chance_box(pbp, league="mbb").iter_rows(named=True)}
-    assert team[2348]["sc_ftm"] >= 7
-    assert all(r["sc_pts_unattributed"] == 0 for r in team.values())
-    plays = second_chance_plays(pbp, league="mbb").filter(pl.col("game_play_number").is_in([126, 232, 360, 361]))
-    assert (plays["sc_play_pts"] == 1).all()
+    plays = second_chance_plays(pbp, league="mbb")
+    pts = dict(plays.select("game_play_number", "sc_play_pts").iter_rows())
+    assert [pts[n] for n in (126, 232, 360, 361)] == [0, 0, 1, 1]
+    assert plays.filter(pl.col("game_play_number").is_between(120, 126))["chance_number"].to_list() == [1] * 7
+    team = team_second_chance_box(pbp, league="mbb")
+    assert dict(team.select("team_id", "sc_ftm").iter_rows()) == {2348: 2, 55: 0}
+    assert (team["sc_pts_unattributed"] == 0).all()
+    ref = _reference_walk(pbp, 2)
+    for r in team.iter_rows(named=True):
+        assert {k: r[k] for k in ref[r["team_id"]]} == ref[r["team_id"]], r["team_id"]
+    located = pbp.with_columns(pl.lit(None, dtype=pl.Float64).alias(c) for c in ("x_legacy", "y_legacy"))
+    splits = team_game_splits(located, league="mbb")
+    assert sorted(splits.select("team_id", "fta", "ftm").rows()) == [(55, 30, 26), (2348, 18, 13)]
+    # a trip that opens a possession is the shooting team's: 62 each (52 before), within 5% of the official box's
+    # FGA - ORB + TOV + 0.44 FTA (55 62.2, 2348 63.9)
+    assert sorted(splits.select("team_id", "possessions").rows()) == [(55, 62), (2348, 62)]
+    for tid, est in ((55, 47 - 10 + 12 + 0.44 * 30), (2348, 56 - 12 + 12 + 0.44 * 18)):
+        assert 0.95 <= splits.filter(pl.col("team_id") == tid)["possessions"][0] / est <= 1.05, tid
+
+
+def test_a_possession_ends_with_its_period() -> None:
+    """NBA 401810108 (2025-26): the Lakers' second quarter ends on an offensive rebound (play 254).
+
+    Austin Reaves' technical free throw before the third quarter's first play that names an offense (257) belongs
+    to no possession: carried over, it counted as a Lakers second-chance point (``sc_pts`` 25, not 24). Ten
+    2025-26 NBA games, two 2025 WNBA and two 2025-26 WBB games counted a point this way.
+    """
+    pbp = pl.read_parquet(SC / "nba_401810108_pbp.parquet")
+    plays = second_chance_plays(pbp)
+    reaves = plays.filter(pl.col("game_play_number") == 257).row(0, named=True)
+    assert reaves["possession_number"] is None and reaves["is_second_chance_play"] is None
+    assert reaves["sc_play_pts"] == 0
+    # no play before its period's first play that names an offense has a possession
+    first = plays.with_row_index("_r").filter(pl.col("possession_number").is_not_null())
+    first = first.group_by("period_number").agg(pl.col("_r").min().alias("_first"))
+    early = plays.with_row_index("_r").join(first, on="period_number").filter(pl.col("_r") < pl.col("_first"))
+    assert early.height > 0 and early["possession_number"].null_count() == early.height
+    team = {r["team_id"]: r for r in team_second_chance_box(pbp).iter_rows(named=True)}
+    assert (team[13]["sc_pts"], team[13]["sc_ftm"]) == (24, 4)
+    ref = _reference_walk(pbp, 4)
+    for tid, r in team.items():
+        assert {k: r[k] for k in ref[tid]} == ref[tid], tid
+    # a play that names the offense is its own possession's even without a period (Deandre Ayton's turnover, 258)
+    no_period = pl.when(pl.col("game_play_number") == 258).then(None).otherwise(pl.col("period_number"))
+    ayton = second_chance_plays(pbp.with_columns(no_period.alias("period_number"))).filter(
+        pl.col("game_play_number") == 258
+    )
+    assert ayton["possession_number"].to_list() == [112] and ayton["offense_team_id"].to_list() == [13]
+    # the splits: Reaves' point is a non-possession point, out of the Lakers' second-chance possession points
+    located = pbp.with_columns(pl.lit(None, dtype=pl.Float64).alias(c) for c in ("x_legacy", "y_legacy"))
+    lal = team_game_splits(located).filter(pl.col("team_id") == 13).row(0, named=True)
+    assert (lal["non_possession_points"], lal["second_chance_pts"], lal["sc_pts"]) == (1, 24, 24)
+
+
+def test_an_empty_player_box_is_an_empty_roster() -> None:
+    """A supplied box gives its players only, so a game with no box rows gives none, alone or with a boxed game.
+
+    The motivating case is MBB 401724704 (2024-25), which has plays but no player box in the release: alone with
+    its (empty) box it gave the nine players on its counted plays, beside a boxed game none. The fixtures here stand
+    in for it.
+    """
+    a, _, box_a = _frames("nba", "401703371")
+    b, _, _ = _frames("wnba", "401620350")
+    together = player_second_chance_box(pl.concat([a, b], how="diagonal_relaxed"), box_a)
+    assert together.filter(pl.col("game_id") == 401620350).is_empty()
+    assert player_second_chance_box(b, box_a.clear()).is_empty()
+    assert player_second_chance_box(b, box_a.filter(pl.col("game_id") == 401620350)).is_empty()
+    assert player_second_chance_box(b).height > 0  # no box: every player on a counted play
+
+
+def test_season_keys_must_be_whole_numbers() -> None:
+    """A fractional ``season`` / ``season_type`` raises: polars' cast would truncate 2.5 into the regular season."""
+    pbp, tb, pb = _all()
+    keys = tb.select(pl.col("game_id", "team_id").cast(pl.Int32), "season", "season_type")
+    games = team_second_chance_box(pbp).join(keys, on=["game_id", "team_id"], how="left")
+    whole = games.with_columns(pl.col("season_type").cast(pl.Float64))
+    assert team_second_chance_season(whole).equals(team_second_chance_season(games))  # 2.0 is 2
+    half = whole.with_columns(
+        pl.when(pl.col("game_id") == 401703371).then(2.5).otherwise(pl.col("season_type")).alias("season_type")
+    )
+    with pytest.raises(ValueError, match=r"season_type must be a whole number; got 2\.5"):
+        team_second_chance_season(half)
+    pkeys = pb.select(pl.col("game_id", "athlete_id", "team_id").cast(pl.Int32), "season", "season_type").unique()
+    pgames = player_second_chance_box(pbp, pb).join(pkeys, on=["game_id", "athlete_id", "team_id"], how="left")
+    with pytest.raises(ValueError, match=r"season must be a whole number; got 2024\.5"):
+        player_second_chance_season(pgames.with_columns(pl.col("season").cast(pl.Float64) + 0.5))
+    # a string key is read by its number; NaN and a string that is no number raise too
+    text = games.with_columns(pl.col("season_type").cast(pl.Float64).cast(pl.String))  # "2.0"
+    assert team_second_chance_season(text).equals(team_second_chance_season(games))
+    for bad in ("regular", "NaN"):
+        with pytest.raises(ValueError, match="season_type must be a whole number"):
+            team_second_chance_season(text.with_columns(pl.lit(bad).alias("season_type")))
+    with pytest.raises(ValueError, match="season must be a whole number; got nan"):
+        team_second_chance_season(games.with_columns(pl.lit(float("nan")).alias("season")))
 
 
 def _without_id(frame: pl.DataFrame, rows: list[int], kind: str) -> pl.DataFrame:
