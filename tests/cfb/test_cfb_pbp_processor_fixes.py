@@ -1041,3 +1041,15 @@ def test_a_plain_fumble_return_ends_at_the_recoverers_snap():
     row = _row(plays, "return 11 yards to the ODU22")
     assert (row["end.down"], row["end.distance"], row["end.yardsToEndzone"]) == (1, 10, 22)
     assert row["EPA"] == pytest.approx(-4.519, abs=1e-3)
+
+
+# --- P1-6: a two-point try is not a scoring play (cfbfastR-cran-parity-audit 06) --------------
+
+
+def test_two_point_rush_is_not_a_scoring_play():
+    # Tennessee @ South Carolina, 2004: "2 point rush right side by Brent Schaeffer (TENN) is
+    # good." scores_vec listed "Two Point Rush" (failed tries too) but not "Two Point Pass";
+    # cfbfastR lists neither. EPA / WP do not read the flag, so only scoring_play moves.
+    row = _row(_plays(243042579), "2 point rush right side by Brent Schaeffer")
+    assert row["type.text"] == "Two Point Rush"
+    assert row["scoring_play"] is False

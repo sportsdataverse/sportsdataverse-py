@@ -120,6 +120,9 @@ wp_naive_start_columns = [c for i, c in enumerate(wp_start_columns) if i != _spr
 wp_naive_end_columns = [c for i, c in enumerate(wp_end_columns) if i != _spread_time_idx]
 
 # -------Play type vectors-------------
+# Scoring-play types, as cfbfastR's taxonomy lists them. Neither a try ("Two Point Rush",
+# which also flagged failed tries, nor "Two Point Pass") nor a bare "Uncategorized" play
+# is a scoring play (cfbfastR-cran-parity-audit 06 P1-6).
 scores_vec = [
     "Blocked Punt Touchdown",
     "Blocked Punt (Safety)",
@@ -135,8 +138,6 @@ scores_vec = [
     "Sack Touchdown",
     "Uncategorized Touchdown",
     "Defensive 2pt Conversion",
-    "Uncategorized",
-    "Two Point Rush",
     "Safety",
     "Penalty (Safety)",
     "Punt Team Fumble Recovery Touchdown",
