@@ -4722,9 +4722,10 @@ def enrich_nfl_pbp(
           ``binary:logistic`` xpass model (faithful to nflfastR's ``add_xpass``;
           null outside the ``valid_play`` filter — ``season < 2006`` or any
           required input null; float64).  ``xpass_model.ubj`` is bundled with the
-          package (no download).  If the model cannot be found (a stripped install
-          or a ``models_dir`` without it) the xpass step is skipped with a
-          ``RuntimeWarning`` and ``xpass`` / ``pass_oe`` stay null.
+          package (no download); a ``models_dir`` without it falls back to the
+          bundled copy.  Only when no copy can be found (a stripped install) is the
+          xpass step skipped, with a ``RuntimeWarning``, and ``xpass`` / ``pass_oe``
+          stay null.
         * ``pass_oe`` — dropback percent over expected, ``100 * (pass - xpass)``
           (null when ``xpass`` is null and when ``rush == 0 & pass == 0``;
           float64).

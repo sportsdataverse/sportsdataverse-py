@@ -244,7 +244,17 @@ def test_best_effort_sidecar_degrades_on_a_failed_fetch(monkeypatch):
 # --------------------------------------------------------------------------------------
 
 
-def test_failed_model_download_is_not_cached(monkeypatch, tmp_path):
+@pytest.fixture
+def fresh_model_cache():
+    """The model cache is unbounded per process: a booster an earlier test loaded would answer without a download."""
+    from sportsdataverse.nfl import ep_wp
+
+    ep_wp._load_model.cache_clear()
+    yield
+    ep_wp._load_model.cache_clear()
+
+
+def test_failed_model_download_is_not_cached(monkeypatch, tmp_path, fresh_model_cache):
     from sportsdataverse.nfl import ep_wp
 
     monkeypatch.setattr(ep_wp, "_model_cache_dir", lambda: tmp_path)
@@ -255,7 +265,7 @@ def test_failed_model_download_is_not_cached(monkeypatch, tmp_path):
     assert list(tmp_path.iterdir()) == []
 
 
-def test_empty_model_download_is_not_cached(monkeypatch, tmp_path):
+def test_empty_model_download_is_not_cached(monkeypatch, tmp_path, fresh_model_cache):
     # an empty 200 passes the status check; it must not be cached as the model either
     from sportsdataverse.nfl import ep_wp
 
