@@ -416,3 +416,87 @@ def test_live_fetch_through_dispatch(monkeypatch: pytest.MonkeyPatch, lg: str, e
         raise
     assert out.provenance["served"] == "live" and out.provenance["contract"]["ok"]
     assert out.frames["pbp"].height > 350
+
+
+#: The liveData detail the adapter carries past ESPN's shape, and its processed dtypes.
+DETAIL = {
+    "foul_drawn_player_id": pl.Int32,
+    "foul_drawn_player_name": pl.String,
+    "official_id": pl.Int32,
+    "shot_distance": pl.Float64,
+    "shot_area": pl.String,
+    "shot_area_detail": pl.String,
+    "possession_team_id": pl.Int32,
+    "points_in_paint": pl.Int8,
+    "from_turnover": pl.Int8,
+    "second_chance": pl.Int8,
+    "fast_break": pl.Int8,
+    "in_penalty": pl.Int8,
+}
+#: Raw liveData key (or qualifier tag) -> the detail column it fills.
+_RAW_KEYS = {
+    "foulDrawnPersonId": "foul_drawn_player_id",
+    "officialId": "official_id",
+    "shotDistance": "shot_distance",
+    "area": "shot_area",
+    "areaDetail": "shot_area_detail",
+    "possession": "possession_team_id",
+}
+_TAGS = {
+    "pointsinthepaint": "points_in_paint",
+    "fromturnover": "from_turnover",
+    "2ndchance": "second_chance",
+    "fastbreak": "fast_break",
+    "inpenalty": "in_penalty",
+}
+#: Recorded 2026-11-30 (README): NBA 2026-27 (no area / areaDetail in its feed) and 2025-26, WNBA 2026 and 2025.
+DETAIL_GAMES = (
+    ("nba", 401909849, "0022600100"),
+    ("nba", 401809955, "0022500100"),
+    ("wnba", 401856989, "1022600100"),
+    ("wnba", 401736211, "1022500100"),
+)
+
+
+def _kept_actions(pbp: dict) -> list[dict]:
+    """The liveData actions that become ESPN rows (steals, blocks, sub-ins and period starts fold away)."""
+    out = []
+    for a in pbp["game"]["actions"]:
+        kind, sub = a.get("actionType"), str(a.get("subType") or "").lower()
+        if kind not in live._FOLDED and f"{kind}|{sub}" not in live._FOLDED:
+            out.append(a)
+    return out
+
+
+@pytest.mark.parametrize("game", DETAIL_GAMES, ids=[f"{g[0]}_{g[2]}" for g in DETAIL_GAMES])
+def test_the_live_path_keeps_every_cdn_detail_field(game: tuple) -> None:
+    lg, espn_id, gid = game
+    pbp = _json(FIX / f"playbyplay_{gid}.json.gz")
+    payload = {"playbyplay": pbp, "boxscore": _json(FIX / f"boxscore_{gid}.json.gz"), "idmap": _idmap()}
+    out = _process_game(lg, espn_id, source="live", fallthrough=False, payloads={"live": payload})
+    assert out.provenance["served"] == "live"
+    frame = out.frames["pbp"]
+    assert {c: frame.schema[c] for c in DETAIL} == DETAIL
+
+    kept = _kept_actions(pbp)
+    assert frame.height == len(kept)
+    # 0 is a real shot distance (a tip-in) but no person, official or team
+    absent = {key: (None,) if key == "shotDistance" else (None, "", 0) for key in _RAW_KEYS}
+    want = {col: sum(1 for a in kept if a.get(key) not in absent[key]) for key, col in _RAW_KEYS.items()}
+    want |= {col: sum(1 for a in kept if tag in (a.get("qualifiers") or [])) for tag, col in _TAGS.items()}
+    got = {col: frame[col].is_not_null().sum() for col in _RAW_KEYS.values()}
+    got |= {col: int(frame[col].sum()) for col in _TAGS.values()}
+    assert got == want  # zero dropped: every foul drawn, official, distance, zone, possession and tag
+    assert want["foul_drawn_player_id"] > 30 and want["official_id"] > 40 and want["points_in_paint"] > 50
+    # every live play carries every flag (0 or 1), and the referee ids are liveData's own
+    assert all(frame[c].null_count() == 0 for c in _TAGS.values())
+    assert set(frame["official_id"].drop_nulls()) == {a["officialId"] for a in kept if a.get("officialId")}
+    # the possession column is in ESPN's team-id space, like team_id
+    assert set(frame["possession_team_id"].drop_nulls()) <= set(frame["team_id"].drop_nulls())
+
+
+@pytest.mark.parametrize("i", range(len(GAMES)), ids=IDS)
+def test_plain_espn_frames_carry_no_cdn_detail(i: int) -> None:
+    _, lfr, _, efr = _frames(i)
+    assert not set(DETAIL) & set(efr["pbp"].columns)
+    assert set(DETAIL) <= set(lfr["pbp"].columns)
