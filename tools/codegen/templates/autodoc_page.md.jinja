@@ -1,12 +1,18 @@
 ---
 title: {{ title }}
-sidebar_label: Additional functions
+sidebar_label: {{ sidebar_label if sidebar_label is defined and sidebar_label else "Additional functions" }}
+{% if intro is defined and intro %}
+description: "{{ title }}: reference for the sdv-py `{{ module }}` subpackage."
+{% else %}
 description: "{{ title }} — additional functions in sdv-py, the SportsDataverse Python package."
+{% endif %}
 sidebar_position: {{ sidebar_position }}
 ---
 # {{ title }}
 
-{% if minted %}
+{% if intro is defined and intro %}
+{{ intro }}
+{% elif minted %}
 Additional functions in `{{ module }}` that are not generated API-endpoint wrappers (those
 have their own reference pages): per-competition functions minted from the competition registry
 (each binds a base wrapper to one competition), plus hand-written wrappers, loaders, and helpers.

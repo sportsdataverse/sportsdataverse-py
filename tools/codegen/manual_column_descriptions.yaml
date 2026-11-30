@@ -3247,6 +3247,11 @@ enrich_nfl_pbp:
     down; 0 when spread_line is missing.
   wp_fail: Fourth downs only. Possession team's win probability if going for it fails to convert.
   wp_succeed: Fourth downs only. Possession team's win probability if going for it converts.
+enrich_pbp:
+  game_season: Calendar year of game_date, not the season's end year (a game on 2024-12-01 gives 2024); game_season_id
+    identifies the season itself.
+  is_goal_twin: True on the feed's twin shot row of a goal (the feed writes a goal as a goal row plus a shot row);
+    drop these rows for a deduplicated event stream, keep them for official shots-on-goal counts.
 env_adjusted_make_prob:
   base_make_prob: Shipped fg_model make probability (with nfl4th long-kick clamps applied).
   exp_make_prob: Environment-adjusted make probability (logit shift for long-kick clamp correction, wind, temperature and
@@ -3774,10 +3779,12 @@ espn_nfl_pbp_nflverse:
   rusher_player_id: GSIS id of the rusher, from ESPN's rusher participant through the players table's espn_id.
   receiver_player_id: GSIS id of the targeted receiver, from ESPN's receiver participant through the players table's espn_id.
   solo_tackle_1_player_id: GSIS id of the tackler on a tackle with no ESPN assist (or the lone sacker when ESPN names no tackler).
-  tackle_with_assist_1_player_id: GSIS id of ESPN's tackler on a tackle ESPN also credits an assist on.
+  tackle_with_assist_1_player_id: GSIS id of the tackler on an assisted tackle -- ESPN's tackler beside an assisted_by,
+    or, where ESPN lists only the assister, its other participant the text's "(A, B)" names first.
   assist_tackle_1_player_id: GSIS id of ESPN's first assisted_by participant (or the first of two sackers).
   assist_tackle_2_player_id: GSIS id of ESPN's second assisted_by participant (or the second of two sackers).
-  tackle_for_loss_1_player_id: GSIS id of the tackler on a tackle for loss, or of a lone sacker on a sack for loss.
+  tackle_for_loss_1_player_id: GSIS id of the tackler on a run or completed pass that loses yards (not a fumble), or of
+    a lone sacker on a sack for loss.
   sack_player_id: GSIS id of the sacker when ESPN names one (two are half_sack_1 / half_sack_2).
   interception_player_id: GSIS id of the interceptor (ESPN's first pass defender on an interception).
   kicker_player_id: GSIS id of the kicker on a kickoff, field goal or try (a split try takes its touchdown row's PAT kicker).
@@ -82603,16 +82610,17 @@ build_nfl_season:
     parsed from the play text.
   fumble_forced_player_id: ESPN athlete id of the player who forced the fumble (the play's participants, else matched
     by name in the game's box score).
-  fumble_player_id: ESPN athlete id of the player who fumbled -- ESPN's fumbler participant, else matched by name and
-    team in the game's box score.
-  fumble_player_name: Name of the player who fumbled or muffed -- ESPN's fumbler participant, else parsed from the
-    play text (the ball carrier the ruling that stands names before FUMBLES, a return's returner); null on non-fumble
+  fumble_player_id: ESPN athlete id of the player who fumbled, or muffed a punt (nflverse's fumble) -- ESPN's fumbler
+    participant, else matched by name and team in the game's box score.
+  fumble_player_name: Name of the player who fumbled, or muffed a punt -- ESPN's fumbler participant, else parsed from
+    the play text (the ball carrier the ruling that stands names before FUMBLES, a return's returner); null on other
     plays.
   fumble_recovered_player_id: ESPN athlete id of the player who recovered the fumble (the play's participants, else
     matched by name in the game's box score).
   fumble_recovered_player_name: Name of the player who recovered the fumble -- ESPN's per-play participant name,
     else parsed from the play text.
-  fumble_vec: True when the play text mentions a fumble.
+  fumble_vec: True when the text of the ruling that stands mentions a fumble -- a fumble the replay reversed ("... the
+    play was REVERSED.") is none. A muff is not one.
   game_play_number: 1-based order of the row in the game, numbered after duplicate plays are dropped (it skips the
     coin-toss and end-of-period / half / game rows removed later).
   half: Half of the game -- 1 for periods 1-2, 2 for period 3 onward (overtime included).
@@ -82751,8 +82759,9 @@ build_nfl_season:
   solo_tackle_1_player_id: ESPN athlete id of the solo tackler -- ESPN's lone tackler with no assist, or a lone sacker
     with no tackler (nflverse's rule); null on a no-play.
   solo_tackle_1_player_name: Name of the solo tackler, ESPN's participant display name.
-  tackle_with_assist_1_player_id: ESPN athlete id of the tackler on an assisted tackle (ESPN's tackler when it also lists
-    an assisted_by).
+  tackle_with_assist_1_player_id: ESPN athlete id of the tackler on an assisted tackle -- ESPN's tackler beside an
+    assisted_by, or, where ESPN lists only the assister, its other participant the text's "(A, B)" names first
+    (nflverse's rule).
   tackle_with_assist_1_player_name: Name of the tackler on an assisted tackle, ESPN's participant display name.
   assist_tackle_1_player_id: ESPN athlete id of the first assisting tackler (ESPN's first assisted_by, or the first of two
     split sackers).
@@ -82760,8 +82769,8 @@ build_nfl_season:
   assist_tackle_2_player_id: ESPN athlete id of the second assisting tackler (ESPN's second assisted_by, or the second of
     two split sackers).
   assist_tackle_2_player_name: Name of the second assisting tackler, ESPN's participant display name.
-  tackle_for_loss_1_player_id: ESPN athlete id credited with the tackle for loss -- the tackler on a tackled-for-loss
-    run, or a lone sacker on a sack for lost yards (nflverse's rule).
+  tackle_for_loss_1_player_id: ESPN athlete id credited with the tackle for loss (nflverse's rule) -- the tackler on a
+    run or completed pass that loses yards (not a fumble), or a lone sacker on a sack for lost yards.
   tackle_for_loss_1_player_name: Name of the player credited with the tackle for loss, ESPN's participant display name.
   tackle_for_loss_2_player_id: Second tackle-for-loss credit, kept for nflverse's schema; nflverse credits one player per
     play (0 of 79,831 2025-26 plays fill it), so it is null.
@@ -82770,7 +82779,8 @@ build_nfl_season:
   penalty_player_name: Name of the penalized player, ESPN's participant display name.
   td_player_id: ESPN athlete id of the player who scored the touchdown (ESPN's scorer participant); null off touchdowns.
   td_player_name: Name of the touchdown scorer, ESPN's participant display name.
-  blocked_player_id: ESPN athlete id of the player who blocked a kick or punt (ESPN's blocker participant).
+  blocked_player_id: ESPN athlete id of the player who blocked a kick or punt -- ESPN's blocker participant, else the
+    text's ("is BLOCKED (93-S.Harris)") matched in the box score.
   blocked_player_name: Name of the player who blocked the kick, ESPN's participant display name.
   holder_player_id: ESPN athlete id of the holder on a field goal or extra point (ESPN's holder participant; an SDV
     extension, nflverse has no holder column). On a touchdown row it is the try's holder.
@@ -85631,6 +85641,110 @@ load_cfb_special_teams_phase:
     a beta-binomial prior of 118.6 attempts (n / (n + 118.6)), averaged over the team''s kickers by attempts; null when none.'
   fg_rank: Rank of fg_moe_shrunk (highest = 1, ties averaged); a team with no rated attempt gets a trailing rank with no meaning,
     so filter on fg_att not null.
+espn_mbb_pbp:
+  shooter_player_id: "ESPN athlete id of the player who took the shot, field goal or free throw: ``athlete_id_1`` on a shooting play; null on a make the text credits to no shooter (``team makes ... (X assists)``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  shooter_player_name: "Box-score display name of ``shooter_player_id``."
+  assist_player_id: "ESPN athlete id of the passer credited with the assist on a made field goal: ``athlete_id_2`` (the text's ``(X assists)`` / ``Assisted by X.``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  assist_player_name: "Box-score display name of ``assist_player_id``."
+  block_player_id: "ESPN athlete id of the player who blocked the shot: ``athlete_id_2`` on a missed NBA / WNBA field goal (``X blocks Y's ...``), ``athlete_id_1`` on a college ``Block Shot`` row (``X Block.``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  block_player_name: "Box-score display name of ``block_player_id``."
+  steal_player_id: "ESPN athlete id of the player credited with the steal: ``athlete_id_2`` on an NBA / WNBA turnover (``(X steals)``), ``athlete_id_1`` on a college ``Steal`` row (``X Steal.``) and on an older turnover that lists the stealer first. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  steal_player_name: "Box-score display name of ``steal_player_id``."
+  turnover_player_id: "ESPN athlete id of the player charged with the turnover: ``athlete_id_1`` on a turnover play (``athlete_id_2`` when an older play lists the stealer first). The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  turnover_player_name: "Box-score display name of ``turnover_player_id``."
+  foul_player_id: "ESPN athlete id of the player charged with the foul (personal, shooting, offensive, loose ball, blocking, take, technical, flagrant): ``athlete_id_1`` on a foul play (``X personal foul`` / ``Foul on X.``); ESPN does not name the player fouled. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  foul_player_name: "Box-score display name of ``foul_player_id``."
+  rebound_player_id: "ESPN athlete id of the rebounder: ``athlete_id_1`` on an offensive or defensive rebound; null on a team rebound. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  rebound_player_name: "Box-score display name of ``rebound_player_id``."
+  sub_in_player_id: "ESPN athlete id of the player entering the game: ``athlete_id_1`` on an NBA / WNBA substitution (``X enters the game for Y``); the player of a college ``X subbing in for TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  sub_in_player_name: "Box-score display name of ``sub_in_player_id``."
+  sub_out_player_id: "ESPN athlete id of the player leaving the game: ``athlete_id_2`` on an NBA / WNBA substitution; the player of a college ``X subbing out for TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  sub_out_player_name: "Box-score display name of ``sub_out_player_id``."
+  jump_ball_winner_player_id: "ESPN athlete id of the jumper who won the jump ball: on an NBA / WNBA jump ball (``A vs. B (C gains possession)``), the jumper (``athlete_id_1`` or ``athlete_id_2``) on the box-score team of the recoverer C, null when no player gains possession; the player of a college ``Jump Ball won by TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  jump_ball_winner_player_name: "Box-score display name of ``jump_ball_winner_player_id``."
+  jump_ball_loser_player_id: "ESPN athlete id of the jumper who lost the jump ball: on an NBA / WNBA jump ball, the other jumper (not on the recoverer's team), null when no player gains possession; the player of a college ``Jump Ball lost by TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  jump_ball_loser_player_name: "Box-score display name of ``jump_ball_loser_player_id``."
+  jump_ball_recoverer_player_id: "ESPN athlete id of the player who gained possession off the jump ball (the winner's teammate): ``athlete_id_3`` (``(C gains possession)``); NBA / WNBA only. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  jump_ball_recoverer_player_name: "Box-score display name of ``jump_ball_recoverer_player_id``."
+  shot_distance: "Field-goal distance in feet: the play text's ``N-foot``, else the distance from the hoop by ESPN's shot coordinates, truncated to whole feet (within a foot of the text where both exist); null on free throws, non-shots and unlocated shots."
+espn_nba_pbp:
+  shooter_player_id: "ESPN athlete id of the player who took the shot, field goal or free throw: ``athlete_id_1`` on a shooting play; null on a make the text credits to no shooter (``team makes ... (X assists)``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  shooter_player_name: "Box-score display name of ``shooter_player_id``."
+  assist_player_id: "ESPN athlete id of the passer credited with the assist on a made field goal: ``athlete_id_2`` (the text's ``(X assists)`` / ``Assisted by X.``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  assist_player_name: "Box-score display name of ``assist_player_id``."
+  block_player_id: "ESPN athlete id of the player who blocked the shot: ``athlete_id_2`` on a missed NBA / WNBA field goal (``X blocks Y's ...``), ``athlete_id_1`` on a college ``Block Shot`` row (``X Block.``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  block_player_name: "Box-score display name of ``block_player_id``."
+  steal_player_id: "ESPN athlete id of the player credited with the steal: ``athlete_id_2`` on an NBA / WNBA turnover (``(X steals)``), ``athlete_id_1`` on a college ``Steal`` row (``X Steal.``) and on an older turnover that lists the stealer first. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  steal_player_name: "Box-score display name of ``steal_player_id``."
+  turnover_player_id: "ESPN athlete id of the player charged with the turnover: ``athlete_id_1`` on a turnover play (``athlete_id_2`` when an older play lists the stealer first). The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  turnover_player_name: "Box-score display name of ``turnover_player_id``."
+  foul_player_id: "ESPN athlete id of the player charged with the foul (personal, shooting, offensive, loose ball, blocking, take, technical, flagrant): ``athlete_id_1`` on a foul play (``X personal foul`` / ``Foul on X.``); ESPN does not name the player fouled. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  foul_player_name: "Box-score display name of ``foul_player_id``."
+  rebound_player_id: "ESPN athlete id of the rebounder: ``athlete_id_1`` on an offensive or defensive rebound; null on a team rebound. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  rebound_player_name: "Box-score display name of ``rebound_player_id``."
+  sub_in_player_id: "ESPN athlete id of the player entering the game: ``athlete_id_1`` on an NBA / WNBA substitution (``X enters the game for Y``); the player of a college ``X subbing in for TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  sub_in_player_name: "Box-score display name of ``sub_in_player_id``."
+  sub_out_player_id: "ESPN athlete id of the player leaving the game: ``athlete_id_2`` on an NBA / WNBA substitution; the player of a college ``X subbing out for TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  sub_out_player_name: "Box-score display name of ``sub_out_player_id``."
+  jump_ball_winner_player_id: "ESPN athlete id of the jumper who won the jump ball: on an NBA / WNBA jump ball (``A vs. B (C gains possession)``), the jumper (``athlete_id_1`` or ``athlete_id_2``) on the box-score team of the recoverer C, null when no player gains possession; the player of a college ``Jump Ball won by TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  jump_ball_winner_player_name: "Box-score display name of ``jump_ball_winner_player_id``."
+  jump_ball_loser_player_id: "ESPN athlete id of the jumper who lost the jump ball: on an NBA / WNBA jump ball, the other jumper (not on the recoverer's team), null when no player gains possession; the player of a college ``Jump Ball lost by TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  jump_ball_loser_player_name: "Box-score display name of ``jump_ball_loser_player_id``."
+  jump_ball_recoverer_player_id: "ESPN athlete id of the player who gained possession off the jump ball (the winner's teammate): ``athlete_id_3`` (``(C gains possession)``); NBA / WNBA only. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  jump_ball_recoverer_player_name: "Box-score display name of ``jump_ball_recoverer_player_id``."
+  shot_distance: "Field-goal distance in feet: the play text's ``N-foot``, else the distance from the hoop by ESPN's shot coordinates, truncated to whole feet (within a foot of the text where both exist); null on free throws, non-shots and unlocated shots."
+espn_wbb_pbp:
+  shooter_player_id: "ESPN athlete id of the player who took the shot, field goal or free throw: ``athlete_id_1`` on a shooting play; null on a make the text credits to no shooter (``team makes ... (X assists)``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  shooter_player_name: "Box-score display name of ``shooter_player_id``."
+  assist_player_id: "ESPN athlete id of the passer credited with the assist on a made field goal: ``athlete_id_2`` (the text's ``(X assists)`` / ``Assisted by X.``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  assist_player_name: "Box-score display name of ``assist_player_id``."
+  block_player_id: "ESPN athlete id of the player who blocked the shot: ``athlete_id_2`` on a missed NBA / WNBA field goal (``X blocks Y's ...``), ``athlete_id_1`` on a college ``Block Shot`` row (``X Block.``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  block_player_name: "Box-score display name of ``block_player_id``."
+  steal_player_id: "ESPN athlete id of the player credited with the steal: ``athlete_id_2`` on an NBA / WNBA turnover (``(X steals)``), ``athlete_id_1`` on a college ``Steal`` row (``X Steal.``) and on an older turnover that lists the stealer first. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  steal_player_name: "Box-score display name of ``steal_player_id``."
+  turnover_player_id: "ESPN athlete id of the player charged with the turnover: ``athlete_id_1`` on a turnover play (``athlete_id_2`` when an older play lists the stealer first). The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  turnover_player_name: "Box-score display name of ``turnover_player_id``."
+  foul_player_id: "ESPN athlete id of the player charged with the foul (personal, shooting, offensive, loose ball, blocking, take, technical, flagrant): ``athlete_id_1`` on a foul play (``X personal foul`` / ``Foul on X.``); ESPN does not name the player fouled. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  foul_player_name: "Box-score display name of ``foul_player_id``."
+  rebound_player_id: "ESPN athlete id of the rebounder: ``athlete_id_1`` on an offensive or defensive rebound; null on a team rebound. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  rebound_player_name: "Box-score display name of ``rebound_player_id``."
+  sub_in_player_id: "ESPN athlete id of the player entering the game: ``athlete_id_1`` on an NBA / WNBA substitution (``X enters the game for Y``); the player of a college ``X subbing in for TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  sub_in_player_name: "Box-score display name of ``sub_in_player_id``."
+  sub_out_player_id: "ESPN athlete id of the player leaving the game: ``athlete_id_2`` on an NBA / WNBA substitution; the player of a college ``X subbing out for TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  sub_out_player_name: "Box-score display name of ``sub_out_player_id``."
+  jump_ball_winner_player_id: "ESPN athlete id of the jumper who won the jump ball: on an NBA / WNBA jump ball (``A vs. B (C gains possession)``), the jumper (``athlete_id_1`` or ``athlete_id_2``) on the box-score team of the recoverer C, null when no player gains possession; the player of a college ``Jump Ball won by TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  jump_ball_winner_player_name: "Box-score display name of ``jump_ball_winner_player_id``."
+  jump_ball_loser_player_id: "ESPN athlete id of the jumper who lost the jump ball: on an NBA / WNBA jump ball, the other jumper (not on the recoverer's team), null when no player gains possession; the player of a college ``Jump Ball lost by TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  jump_ball_loser_player_name: "Box-score display name of ``jump_ball_loser_player_id``."
+  jump_ball_recoverer_player_id: "ESPN athlete id of the player who gained possession off the jump ball (the winner's teammate): ``athlete_id_3`` (``(C gains possession)``); NBA / WNBA only. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  jump_ball_recoverer_player_name: "Box-score display name of ``jump_ball_recoverer_player_id``."
+  shot_distance: "Field-goal distance in feet: the play text's ``N-foot``, else the distance from the hoop by ESPN's shot coordinates, truncated to whole feet (within a foot of the text where both exist); null on free throws, non-shots and unlocated shots."
+espn_wnba_pbp:
+  shooter_player_id: "ESPN athlete id of the player who took the shot, field goal or free throw: ``athlete_id_1`` on a shooting play; null on a make the text credits to no shooter (``team makes ... (X assists)``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  shooter_player_name: "Box-score display name of ``shooter_player_id``."
+  assist_player_id: "ESPN athlete id of the passer credited with the assist on a made field goal: ``athlete_id_2`` (the text's ``(X assists)`` / ``Assisted by X.``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  assist_player_name: "Box-score display name of ``assist_player_id``."
+  block_player_id: "ESPN athlete id of the player who blocked the shot: ``athlete_id_2`` on a missed NBA / WNBA field goal (``X blocks Y's ...``), ``athlete_id_1`` on a college ``Block Shot`` row (``X Block.``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  block_player_name: "Box-score display name of ``block_player_id``."
+  steal_player_id: "ESPN athlete id of the player credited with the steal: ``athlete_id_2`` on an NBA / WNBA turnover (``(X steals)``), ``athlete_id_1`` on a college ``Steal`` row (``X Steal.``) and on an older turnover that lists the stealer first. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  steal_player_name: "Box-score display name of ``steal_player_id``."
+  turnover_player_id: "ESPN athlete id of the player charged with the turnover: ``athlete_id_1`` on a turnover play (``athlete_id_2`` when an older play lists the stealer first). The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  turnover_player_name: "Box-score display name of ``turnover_player_id``."
+  foul_player_id: "ESPN athlete id of the player charged with the foul (personal, shooting, offensive, loose ball, blocking, take, technical, flagrant): ``athlete_id_1`` on a foul play (``X personal foul`` / ``Foul on X.``); ESPN does not name the player fouled. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  foul_player_name: "Box-score display name of ``foul_player_id``."
+  rebound_player_id: "ESPN athlete id of the rebounder: ``athlete_id_1`` on an offensive or defensive rebound; null on a team rebound. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  rebound_player_name: "Box-score display name of ``rebound_player_id``."
+  sub_in_player_id: "ESPN athlete id of the player entering the game: ``athlete_id_1`` on an NBA / WNBA substitution (``X enters the game for Y``); the player of a college ``X subbing in for TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  sub_in_player_name: "Box-score display name of ``sub_in_player_id``."
+  sub_out_player_id: "ESPN athlete id of the player leaving the game: ``athlete_id_2`` on an NBA / WNBA substitution; the player of a college ``X subbing out for TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  sub_out_player_name: "Box-score display name of ``sub_out_player_id``."
+  jump_ball_winner_player_id: "ESPN athlete id of the jumper who won the jump ball: on an NBA / WNBA jump ball (``A vs. B (C gains possession)``), the jumper (``athlete_id_1`` or ``athlete_id_2``) on the box-score team of the recoverer C, null when no player gains possession; the player of a college ``Jump Ball won by TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  jump_ball_winner_player_name: "Box-score display name of ``jump_ball_winner_player_id``."
+  jump_ball_loser_player_id: "ESPN athlete id of the jumper who lost the jump ball: on an NBA / WNBA jump ball, the other jumper (not on the recoverer's team), null when no player gains possession; the player of a college ``Jump Ball lost by TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  jump_ball_loser_player_name: "Box-score display name of ``jump_ball_loser_player_id``."
+  jump_ball_recoverer_player_id: "ESPN athlete id of the player who gained possession off the jump ball (the winner's teammate): ``athlete_id_3`` (``(C gains possession)``); NBA / WNBA only. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  jump_ball_recoverer_player_name: "Box-score display name of ``jump_ball_recoverer_player_id``."
+  shot_distance: "Field-goal distance in feet: the play text's ``N-foot``, else the distance from the hoop by ESPN's shot coordinates, truncated to whole feet (within a foot of the text where both exist); null on free throws, non-shots and unlocated shots."
 ncaa_mbb_game_pbp:
   points_in_paint: 1 when the event's stats.ncaa.org (LiveStats) description carries the pointsinthepaint qualifier, else
     0; null on a pre-LiveStats (V1) page, which has no qualifiers. Same flag as the NBA / WNBA CDN qualifier of that name.

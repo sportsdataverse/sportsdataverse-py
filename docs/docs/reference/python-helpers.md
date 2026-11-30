@@ -269,9 +269,3 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [find_team](python-helpers/ids-and-crosswalks.md#find_team) | Resolve a team name to ESPN team metadata. |
 | [function_count](python-helpers/ids-and-crosswalks.md#function_count) | Count callable functions per league, or in one league. |
 | [list_functions](python-helpers/ids-and-crosswalks.md#list_functions) | Return an index of callable functions exposed by the package. |
-
-## Validation
-
-| Function | Summary |
-|---|---|
-| [validate_game](python-helpers/validation.md#validate_game) | Validate one processed game against the packaged invariant rules. |

@@ -16,6 +16,7 @@ from typing import Any, Callable, Optional
 
 import polars as pl
 
+from sportsdataverse._common.game_story import drop_rows_without_game_id
 from sportsdataverse._common.possessions import TS_FT_WEIGHT, ft_possession_weight
 from sportsdataverse.nba.nba_game_predict import nba_in_game_win_prob, win_prob_from_margin
 from sportsdataverse.nba.nba_prediction_constants import get_constants
@@ -1146,7 +1147,8 @@ def game_page_tables(
     :func:`score_win_prob`, :func:`shot_coordinates`, :func:`team_game_rates`,
     :func:`player_game_rates`, :func:`~sportsdataverse.nba.nba_game_splits.team_game_splits`,
     :func:`~sportsdataverse.nba.nba_game_splits.player_game_splits` and
-    :func:`~sportsdataverse.nba.nba_game_expected.team_game_expected` on the game's own regulation.
+    :func:`~sportsdataverse.nba.nba_game_expected.team_game_expected` on the game's own regulation. Rows
+    without a ``game_id`` (in any of the three frames) are dropped with one UserWarning.
 
     Args:
         pbp: One game's plays in the basketball pbp schema, in play order (empty before tip-off).
@@ -1204,6 +1206,10 @@ def game_page_tables(
         .. _wehoop: https://wehoop.sportsdataverse.org
     """
     lg = _resolve_league(league, league_id)
+    # once here, so the two splits below do not each warn about the same rows
+    pbp, team_box, player_box = drop_rows_without_game_id(
+        "game_page", pbp=pbp, team_box=team_box, player_box=player_box
+    )
     season = _box_season(pbp) or _box_season(team_box)  # before tip-off the pbp is empty
     reg = regulation_periods if regulation_periods is not None else game_regulation_periods(lg, season=season)
     periods = int(pbp["period_number"].max() or reg) if pbp.height else reg

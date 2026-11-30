@@ -251,7 +251,8 @@ Second-chance field goals, free throws and points per shooter, and assists per p
 As the module docstring defines them: the shooter (`athlete_id_1`) gets the field goals and free throws,
 the passer (`athlete_id_2` on an assisted make) `sc_ast`; `sc_pts` is `sc_fg_pts + sc_ft_pts`. The
 players' counts add up to `team_second_chance_box`'s wherever the plays name a shooter and passer of
-the offense. Join it to the player box on `game_id`, `athlete_id` and `team_id`.
+the offense. Join it to the player box on `game_id`, `athlete_id` and `team_id`. Rows without a
+`game_id` (in `pbp` or `player_box`) are dropped with a UserWarning.
 
 **Parameters**
 
@@ -306,7 +307,8 @@ player_second_chance_box(pbp, box).sort("sc_pts", descending=True)
 
 Second-chance totals per player, team, season and season type, summed from `player_second_chance_box`.
 
-A player traded within the season gets a row per team.
+A player traded within the season gets a row per team. Rows without a `game_id` are dropped with a
+UserWarning.
 
 **Parameters**
 
@@ -657,7 +659,8 @@ The season's `SeasonGram`.
 The plays with their possession, chance number and second-chance flags (works mid-game).
 
 As the module docstring defines them. One or many games; each game's plays are read in
-`game_play_number` order, and the rows come back in their input order.
+`game_play_number` order, and the rows come back in their input order. Rows without a `game_id` are
+dropped with a UserWarning.
 
 **Parameters**
 
@@ -668,7 +671,7 @@ As the module docstring defines them. One or many games; each game's plays are r
 
 **Returns**
 
-`pbp` plus these columns (null on a play before the game's first play that names an offense, where `sc_play_pts` is 0): |col_name |type |description | |:---------------------------|:-------|:------------------------------------------------------------| |possession_number |Int64 |The play's possession, 1-based within the game. | |offense_team_id |Int32 |The possession's offense (ESPN team id). | |chance_number |Int64 |1 + the possession's offensive rebounds before this play. | |is_second_chance_possession |Boolean |The possession has an offensive rebound. | |is_second_chance_play |Boolean |The play is after the possession's first offensive rebound (`chance_number >= 2`). | |sc_play_pts |Int64 |The offense's points on a counted second-chance make (2, 3 or 1), else 0. |
+`pbp` (less its rows without a `game_id`) plus these columns (null on a play before the game's first play that names an offense, where `sc_play_pts` is 0): |col_name |type |description | |:---------------------------|:-------|:------------------------------------------------------------| |possession_number |Int64 |The play's possession, 1-based within the game. | |offense_team_id |Int32 |The possession's offense (ESPN team id). | |chance_number |Int64 |1 + the possession's offensive rebounds before this play. | |is_second_chance_possession |Boolean |The possession has an offensive rebound. | |is_second_chance_play |Boolean |The play is after the possession's first offensive rebound (`chance_number >= 2`). | |sc_play_pts |Int64 |The offense's points on a counted second-chance make (2, 3 or 1), else 0. |
 
 | col_name | type | description |
 |---|---|---|
@@ -837,7 +840,8 @@ team_game_rates(box, league="wbb", regulation_periods=2)
 Second-chance possessions, field goals, free throws, points and assists per team and game (works mid-game).
 
 As the module docstring defines them; `sc_pts` is the basketball game story's `second_chance_points`.
-Join it to the team box on `game_id` and `team_id` (both Int32, as the releases carry them).
+Join it to the team box on `game_id` and `team_id` (both Int32, as the releases carry them). Rows without
+a `game_id` are dropped with a UserWarning.
 
 **Parameters**
 
@@ -912,7 +916,8 @@ team_second_chance_box(load_wbb_pbp([2025]), league="wbb").select("team_id", "op
 
 Second-chance totals per team, season and season type, summed from `team_second_chance_box`.
 
-The rates are recomputed from the sums, never averaged.
+The rates are recomputed from the sums, never averaged. Rows without a `game_id` are dropped with a
+UserWarning.
 
 **Parameters**
 

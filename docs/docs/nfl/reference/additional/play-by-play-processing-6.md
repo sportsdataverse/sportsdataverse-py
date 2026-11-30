@@ -182,7 +182,7 @@ The rows of `plays` in their original order, each folded try right after its tou
 | `touchdown` | Boolean | Binary indicator for if the play resulted in a TD. |
 | `td_check` | Boolean | Internal flag used while reconciling whether the play produced a touchdown. |
 | `safety` | Boolean | Binary indicator for whether or not a safety occurred. |
-| `fumble_vec` | Boolean | True when the play text mentions a fumble. |
+| `fumble_vec` | Boolean | True when the text of the ruling that stands mentions a fumble -- a fumble the replay reversed ("... the play was REVERSED.") is none. A muff is not one. |
 | `forced_fumble` | Boolean | True when the defense forced a fumble on the play. |
 | `kickoff_play` | Boolean | True when ESPN's play type is a kickoff type (kickoff, kickoff return or touchdown, kicking-team recovery, kickoff safety, kickoff penalty). |
 | `kickoff_tb` | Boolean | True on a kickoff whose text says touchback (or ends in "kickoff"). |
@@ -319,7 +319,7 @@ The rows of `plays` in their original order, each folded try right after its tou
 | `punt_block_player_name` | String | Name of the player who blocked the punt, parsed from the play text; null when none. |
 | `punt_return_player_name` | String | Name of the player returning the punt, when the punt was returned. |
 | `punt_block_return_player_name` | String | Name of the player returning a blocked punt, parsed from the play text. |
-| `fumble_player_name` | String | Name of the player who fumbled or muffed -- ESPN's fumbler participant, else parsed from the play text (the ball carrier the ruling that stands names before FUMBLES, a return's returner); null on non-fumble plays. |
+| `fumble_player_name` | String | Name of the player who fumbled, or muffed a punt -- ESPN's fumbler participant, else parsed from the play text (the ball carrier the ruling that stands names before FUMBLES, a return's returner); null on other plays. |
 | `fumble_forced_player_name` | String | Name of the player who forced the fumble -- ESPN's per-play participant name, else parsed from the play text. |
 | `fumble_recovered_player_name` | String | Name of the player who recovered the fumble -- ESPN's per-play participant name, else parsed from the play text. |
 | `kicking_team` | Int64 | Team id of the kicking team on kickoff, punt, and field-goal plays. |
@@ -553,13 +553,13 @@ The rows of `plays` in their original order, each folded try right after its tou
 | `athlete_name` | String | The play's passer, else its rusher (passer_player_name, then rusher_player_name); null when neither. |
 | `solo_tackle_1_player_id` | Int64 | ESPN athlete id of the solo tackler -- ESPN's lone tackler with no assist, or a lone sacker with no tackler (nflverse's rule); null on a no-play. |
 | `solo_tackle_1_player_name` | String | Name of the solo tackler, ESPN's participant display name. |
-| `tackle_with_assist_1_player_id` | Int64 | ESPN athlete id of the tackler on an assisted tackle (ESPN's tackler when it also lists an assisted_by). |
+| `tackle_with_assist_1_player_id` | Int64 | ESPN athlete id of the tackler on an assisted tackle -- ESPN's tackler beside an assisted_by, or, where ESPN lists only the assister, its other participant the text's "(A, B)" names first (nflverse's rule). |
 | `tackle_with_assist_1_player_name` | String | Name of the tackler on an assisted tackle, ESPN's participant display name. |
 | `assist_tackle_1_player_id` | Int64 | ESPN athlete id of the first assisting tackler (ESPN's first assisted_by, or the first of two split sackers). |
 | `assist_tackle_1_player_name` | String | Name of the first assisting tackler, ESPN's participant display name. |
 | `assist_tackle_2_player_id` | Int64 | ESPN athlete id of the second assisting tackler (ESPN's second assisted_by, or the second of two split sackers). |
 | `assist_tackle_2_player_name` | String | Name of the second assisting tackler, ESPN's participant display name. |
-| `tackle_for_loss_1_player_id` | Int64 | ESPN athlete id credited with the tackle for loss -- the tackler on a tackled-for-loss run, or a lone sacker on a sack for lost yards (nflverse's rule). |
+| `tackle_for_loss_1_player_id` | Int64 | ESPN athlete id credited with the tackle for loss (nflverse's rule) -- the tackler on a run or completed pass that loses yards (not a fumble), or a lone sacker on a sack for lost yards. |
 | `tackle_for_loss_1_player_name` | String | Name of the player credited with the tackle for loss, ESPN's participant display name. |
 | `tackle_for_loss_2_player_id` | Int64 | Second tackle-for-loss credit, kept for nflverse's schema; nflverse credits one player per play (0 of 79,831 2025-26 plays fill it), so it is null. |
 | `tackle_for_loss_2_player_name` | String | Name of the second tackle-for-loss credit; null (see tackle_for_loss_2_player_id). |
@@ -567,7 +567,7 @@ The rows of `plays` in their original order, each folded try right after its tou
 | `penalty_player_name` | String | Name of the penalized player, ESPN's participant display name. |
 | `td_player_id` | Int64 | ESPN athlete id of the player who scored the touchdown (ESPN's scorer participant); null off touchdowns. |
 | `td_player_name` | String | Name of the touchdown scorer, ESPN's participant display name. |
-| `blocked_player_id` | Int64 | ESPN athlete id of the player who blocked a kick or punt (ESPN's blocker participant). |
+| `blocked_player_id` | Int64 | ESPN athlete id of the player who blocked a kick or punt -- ESPN's blocker participant, else the text's ("is BLOCKED (93-S.Harris)") matched in the box score. |
 | `blocked_player_name` | String | Name of the player who blocked the kick, ESPN's participant display name. |
 | `holder_player_id` | Int64 | ESPN athlete id of the holder on a field goal or extra point (ESPN's holder participant; an SDV extension, nflverse has no holder column). On a touchdown row it is the try's holder. |
 | `holder_player_name` | String | Name of the holder, ESPN's participant display name. |
@@ -586,7 +586,7 @@ The rows of `plays` in their original order, each folded try right after its tou
 | `pass_breakup_player_id` | Int64 | ESPN athlete id of the defender credited with defending the pass (the play's participants, else matched by name in the game's box score). |
 | `fumble_forced_player_id` | Int64 | ESPN athlete id of the player who forced the fumble (the play's participants, else matched by name in the game's box score). |
 | `fumble_recovered_player_id` | Int64 | ESPN athlete id of the player who recovered the fumble (the play's participants, else matched by name in the game's box score). |
-| `fumble_player_id` | Int64 | ESPN athlete id of the player who fumbled -- ESPN's fumbler participant, else matched by name and team in the game's box score. |
+| `fumble_player_id` | Int64 | ESPN athlete id of the player who fumbled, or muffed a punt (nflverse's fumble) -- ESPN's fumbler participant, else matched by name and team in the game's box score. |
 | `punt_block_player_id` | Int64 | ESPN athlete id of the player who blocked the punt. |
 | `punt_block_return_player_id` | Int64 | ESPN athlete id of the player who returned the blocked punt. |
 | `kickoff_player_id` | Int64 | ESPN athlete id of the player kicking off. |
