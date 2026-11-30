@@ -122,6 +122,16 @@ def test_row_order_and_count_are_kept(schedule, releases):
     assert out.select(pl.col(list(_SLOT_COLUMNS)).null_count().sum()).row(0) == (out.height,) * len(_SLOT_COLUMNS)
 
 
+def test_slot_columns_take_their_documented_dtypes(schedule, releases, monkeypatch):
+    """An asset that ships a slot column in another dtype (an R / pyreadr write of the ids as text) is cast."""
+    raw = pl.read_parquet(FIX / "pbp_2024.parquet")
+    texty = raw.with_columns(pl.col("game_id").cast(pl.String).alias("td_player_id"))
+    monkeypatch.setattr(cfb_loaders, "_read_release_parquet", lambda url: texty)
+    out = cfb_loaders.load_cfb_pbp(2024)
+    assert out.schema["td_player_id"] == pl.Int64
+    assert out["td_player_id"].to_list() == raw["game_id"].cast(pl.Int64).to_list()
+
+
 def test_week_filter_alone_leaks_the_postseason(schedule, releases):
     out = cfb_loaders.load_cfb_pbp(2024)
     leaked = set(out.filter(pl.col("week") <= 1)["game_id"].to_list())

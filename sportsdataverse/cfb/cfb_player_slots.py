@@ -210,12 +210,16 @@ def _add_cfb_player_slots(play_df: pl.DataFrame, parts: Optional[pl.DataFrame] =
 
 
 def _load_cfb_pbp_post_hook(df: pl.DataFrame) -> pl.DataFrame:
-    """``load_cfb_pbp``'s post hook: every slot column, null where a season's asset predates it, then season type.
+    """``load_cfb_pbp``'s post hook: every slot column in its documented dtype (null where a season's asset
+    predates it), then the season type.
 
     An asset published before the slots existed has none of them, and ``diagonal_relaxed`` fills a gap only when
     another season carries the column; this keeps the documented columns on every result.
     """
     from sportsdataverse.cfb._season_type import _attach_season_type  # deferred: it loads the schedule module
 
-    df = df.with_columns(pl.lit(None, t).alias(c) for c, t in _SLOT_COLUMNS.items() if c not in df.columns)
+    # a column an asset ships is cast to its documented dtype (strict: a value that is not an id raises)
+    df = df.with_columns(
+        pl.col(c).cast(t) if c in df.columns else pl.lit(None, t).alias(c) for c, t in _SLOT_COLUMNS.items()
+    )
     return _attach_season_type(df)
