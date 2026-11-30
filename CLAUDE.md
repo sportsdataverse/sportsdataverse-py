@@ -891,7 +891,7 @@ publish/download helpers plus a pure-Python **byte-parity RDS writer**
   `tools/codegen/gen_pff_api.py` from PFF's OWN OpenAPI spec (`pff-developer.openapi.json`, read from
   `$SDV_REFS_REPO`) + its live captures). One wrapper per PFF
   `operationId` (`pff_api_team_stats` == `restish pff team-stats`). Runtime
-  `nfl/pff_api_runtime.py`: bearer key from `api_key=` > an `Authorization` in `headers=` >
+  `nfl/pff_api_runtime.py`: bearer key from an `Authorization` in `headers=` > `api_key=` >
   `SDV_PY_PFF_API_KEY` > `PFF_API_KEY`; 400/422 -> `ValueError`, 404 -> `NoDataError`,
   401/403/429/5xx or a non-object 200 -> `AssetFetchError` (403 = entitlement, never retried);
   `cache_ttl=0` always (the response cache keys ignore Authorization). A `restricted` list (columns
