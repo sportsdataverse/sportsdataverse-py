@@ -1113,30 +1113,30 @@ Play by play v3.
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String | Unique game identifier. |
-| `video_available` | Int64 | Video available. |
-| `action_number` | Int64 | Sequential action number within a game (V3 PBP). |
-| `clock` | String | Game clock value. |
-| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
-| `team_id` | Int64 | Unique team identifier. |
-| `team_tricode` | String | Three-letter team code (e.g. 'LAS' / 'NYL'). |
-| `person_id` | Int64 | Unique player identifier (V3 endpoints). |
-| `player_name` | String | Player name. |
-| `player_name_i` | String | Player name i. |
-| `x_legacy` | Int64 | V2-format X coordinate (preserved for V3-to-V2 compatibility). |
-| `y_legacy` | Int64 | V2-format Y coordinate (preserved for V3-to-V2 compatibility). |
-| `shot_distance` | Int64 | Shot distance from the basket, in feet. |
-| `shot_result` | String | Shot result ('Made' / 'Missed'). |
-| `is_field_goal` | Int64 | 1 if the action was a field goal; 0 otherwise. |
-| `score_home` | String | Score home. |
-| `score_away` | String | Score away. |
-| `points_total` | Int64 | Running total of points scored. |
-| `location` | String | Location. |
-| `description` | String | Long-form description text. |
-| `action_type` | String | Action type label (e.g. 'Made Shot', 'Substitution'). |
-| `sub_type` | String | Action sub-type label. |
-| `shot_value` | Int64 | Point value of the shot (2 or 3). |
-| `action_id` | Int64 | Unique action identifier within a game (V3 PBP). |
+| `game_id` | String | Ten-character stats API game id (e.g. "0022500100"), shared by every action in the game. |
+| `video_available` | Int64 | 1 when the stats site has video of the action, else 0. |
+| `action_number` | Int64 | Stats API action number of the event within the game; gaps mark actions the feed removed. |
+| `clock` | String | Game clock remaining in the period as an ISO-8601 duration (e.g. PT11M42.00S). |
+| `period` | Int64 | Period of the action (1-4 regulation, 5+ overtime). |
+| `team_id` | Int64 | Stats API team id of the action's team; 0 for neutral actions. |
+| `team_tricode` | String | Three-letter code of the action's team (e.g. GSW); empty for neutral actions. |
+| `person_id` | Int64 | Stats API person id of the action's primary player; 0 for team and neutral actions. |
+| `player_name` | String | Last name of the action's primary player; empty for team and neutral actions. |
+| `player_name_i` | String | Initial-and-last-name form of the primary player (e.g. "S. Curry"). |
+| `x_legacy` | Int64 | Shot x coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots. |
+| `y_legacy` | Int64 | Shot y coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots. |
+| `shot_distance` | Int64 | Shot distance in feet; 0 on non-shot actions. |
+| `shot_result` | String | Made or Missed on a shot; empty otherwise. |
+| `is_field_goal` | Int64 | 1 when the action is a field-goal attempt, else 0. |
+| `score_home` | String | Home score after the action, as text; empty on non-scoring actions. |
+| `score_away` | String | Visitor score after the action, as text; empty on non-scoring actions. |
+| `points_total` | Int64 | Combined home + visitor score after the action (running game total). |
+| `location` | String | Side of the action, h (home) or v (visitor); empty for neutral actions. |
+| `description` | String | Text description of the action (e.g. "Curry 26' 3PT Jump Shot (3 PTS)"). |
+| `action_type` | String | Action family (e.g. Made Shot, Missed Shot, Free Throw, Rebound, Turnover, Foul, Substitution, period). |
+| `sub_type` | String | Action subtype (e.g. Jump Shot, Driving Layup, Personal, Bad Pass, start, end). |
+| `shot_value` | Int64 | Points a field-goal attempt was worth (2 or 3); 0 on free throws and non-shot actions. |
+| `action_id` | Int64 | Sequential id of the action in the feed's order (1-based); unlike action_number it has no gaps. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
