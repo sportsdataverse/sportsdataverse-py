@@ -54,8 +54,7 @@ def postgame_we(
         One row per game with both sides observed: ``game_id`` (Utf8),
         ``pg_we`` (home-perspective deserved-win probability),
         ``perf_margin`` (sum of home drive deltas minus away's),
-        ``n_drives_home`` / ``n_drives_away``. Games missing a side are
-        dropped, never imputed.
+        ``n_drives_home`` / ``n_drives_away``. Games missing a side are dropped.
 
     Raises:
         ValueError: On an unknown ``method``.

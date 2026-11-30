@@ -495,7 +495,7 @@ multipliers are 1.00 / 0.75 / 0.50 / 0.25 / 0.00 for weeks 1-5.
 |---|---|---|---|
 | `returning` | `DataFrame` |  | `season`, `team_id`, `overall_returning` (0-1). |
 | `qb_continuity` | `Optional[DataFrame]` | `None` | Optional `season`, `team_id`, `qb_continuity` (0/1). Missing teams contribute the neutral 0.5. |
-| `hc_continuity` | `Optional[DataFrame]` | `None` | Optional `season`, `team_id`, `hc_continuity` (0/1). Missing teams contribute the neutral 0.5. (No free historical source exists in the package today; the term is wired so it can be switched on later.) |
+| `hc_continuity` | `Optional[DataFrame]` | `None` | Optional `season`, `team_id`, `hc_continuity` (0/1). Missing teams contribute the neutral 0.5 (no free source exists yet; the term is wired for later). |
 | `base` | `float` | `0.35` | Weight floor for a team with zero continuity evidence. |
 | `w_returning` | `float` | `0.35` | Weight contribution of returning production. |
 | `w_qb` | `float` | `0.2` | Weight contribution of QB continuity. |
@@ -517,16 +517,14 @@ One row per `(season, team_id, week)` for weeks `1..last_week+1` with `carry_wei
 
 | Exception | Description |
 |---|---|
-| `ValueError` | `qb_continuity` or `hc_continuity` shares no `(season, team_id)` key with `returning`. |
+| `ValueError` | A continuity table shares no `(season, team_id)` key with `returning`. |
 
 **Example**
 
 ```python
-import polars as pl
 from sportsdataverse.cfb import load_cfb_returning_production
 from sportsdataverse.wexp.features import carry_forward_weights
 w = carry_forward_weights(load_cfb_returning_production(seasons=[2024]))
-w.filter((pl.col("week") == 1) & (pl.col("season") == 2024)).head()
 ```
 
 ### cfb_continuity_shifts {#cfb_continuity_shifts}
@@ -1301,7 +1299,7 @@ Deserved-win probability per game from per-drive EP deltas.
 
 **Returns**
 
-One row per game with both sides observed: `game_id` (Utf8), `pg_we` (home-perspective deserved-win probability), `perf_margin` (sum of home drive deltas minus away's), `n_drives_home` / `n_drives_away`. Games missing a side are dropped, never imputed.
+One row per game with both sides observed: `game_id` (Utf8), `pg_we` (home-perspective deserved-win probability), `perf_margin` (sum of home drive deltas minus away's), `n_drives_home` / `n_drives_away`. Games missing a side are dropped.
 
 | col_name | type | description |
 |---|---|---|

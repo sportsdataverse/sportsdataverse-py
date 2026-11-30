@@ -213,9 +213,8 @@ def carry_forward_weights(
         qb_continuity: Optional ``season``, ``team_id``, ``qb_continuity``
             (0/1). Missing teams contribute the neutral 0.5.
         hc_continuity: Optional ``season``, ``team_id``, ``hc_continuity``
-            (0/1). Missing teams contribute the neutral 0.5. (No free
-            historical source exists in the package today; the term is
-            wired so it can be switched on later.)
+            (0/1). Missing teams contribute the neutral 0.5 (no free source
+            exists yet; the term is wired for later).
         base: Weight floor for a team with zero continuity evidence.
         w_returning: Weight contribution of returning production.
         w_qb: Weight contribution of QB continuity.
@@ -227,17 +226,14 @@ def carry_forward_weights(
         ``1..last_week+1`` with ``carry_weight`` in ``[0, 1]``.
 
     Raises:
-        ValueError: ``qb_continuity`` or ``hc_continuity`` shares no ``(season, team_id)`` key with
-            ``returning``.
+        ValueError: A continuity table shares no ``(season, team_id)`` key with ``returning``.
 
     Example:
         Quick start::
 
-            import polars as pl
             from sportsdataverse.cfb import load_cfb_returning_production
             from sportsdataverse.wexp.features import carry_forward_weights
             w = carry_forward_weights(load_cfb_returning_production(seasons=[2024]))
-            w.filter((pl.col("week") == 1) & (pl.col("season") == 2024)).head()
     """
     base_frame = returning.select(
         season=pl.col("season").cast(pl.Int32),
