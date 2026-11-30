@@ -21,9 +21,11 @@ of a trip, one after a technical free throw or one with no time left.
   The shooter (``athlete_id_1``) gets the field goals and free throws, the passer the assist.
 * **Points** -- a player's ``sc_pts`` is ``sc_fg_pts + sc_ft_pts``. A team's ``sc_pts`` reads the running
   score, as the basketball game story's ``second_chance_points`` (which takes it from here): the rise of the
-  offense's highest score so far on each window play, so a stale row that dips the score and the row that
-  restores it add nothing. ``sc_pts_unattributed = sc_pts - sc_fg_pts - sc_ft_pts`` is the gap, 0 unless
-  the feed's score and its plays disagree.
+  offense's kept score on each window play (its highest score so far, capped at the highest it reaches
+  later; ``nba_game_splits._score_rise``), so a stale row that dips the score and the row that restores it
+  add nothing, and a score the side never gets back to counts nowhere; a stretch the feed wrote with the
+  sides swapped is put back first. ``sc_pts_unattributed = sc_pts - sc_fg_pts - sc_ft_pts`` is the gap, 0
+  unless the feed's score and its plays disagree.
 
 Rows without a ``game_id`` (null, NaN or blank) belong to no game: every function here drops them from each
 input with a UserWarning counting them per input, as the game story does.
@@ -157,8 +159,8 @@ def _window(rows: pl.DataFrame) -> pl.DataFrame:
     Adds ``_offense`` (the possession's team), ``_chance`` (1 + the possession's offensive rebounds before the
     row), ``_scp`` (the possession has one), ``_win`` (``_chance >= 2``), ``_cnt`` (a window play by the
     offense), ``_ftc`` (a free throw by its play type), ``_pts`` (its event points as a counted made shot) and
-    ``_own_rise`` (the rise of the offense's highest score so far in the game: ``_split_events``' ``_dh`` /
-    ``_da``, counted per game). Every tag but ``_pts`` is null where the row belongs to no possession.
+    ``_own_rise`` (the rise of the offense's kept score: ``_split_events``' ``_dh`` / ``_da``, counted per
+    game). Every tag but ``_pts`` is null where the row belongs to no possession.
     """
     poss = ["game_id", "_poss"]
     offense = rows.filter(pl.col("_new") == True).select(*poss, pl.col("_team").alias("_offense"))

@@ -229,21 +229,52 @@ STALE = [
     ("mbb", 401724804, 221, 9),  # 244 free throw 39; 245 foul 37; 246 free throw 38; 247 restores 39
     ("mbb", 401725561, 202, 12),  # 159 jumper 32; 160 team rebound 30; 161 restores 32 (raw 0, events 2)
 ]
+#: Games whose running score falls for another reason: the sides' scores swapped for a stretch (401829458 from
+#: 9-21 to 21-9 at play 104, 401824858 from 5-10 to 10-5 at play 31), a free throw the score takes back
+#: (401827664, team 277's 56 at play 411 back to 55), and a feed with many stale rows (401820862).
+ODD = [("mbb", 401829458), ("mbb", 401824858), ("mbb", 401827664), ("wbb", 401820862)]
 STALE_FIX = Path(__file__).resolve().parents[1] / "fixtures" / "stale_score"
 
 
-@pytest.mark.parametrize(("lg", "gid", "team", "sc_whole"), STALE)
-def test_a_stale_score_row_keeps_the_possession_points(lg: str, gid: int, team: int, sc_whole: int) -> None:
-    """A possession scores the rise of the offense's highest score so far, as the game story does."""
-    pbp, tb, pb = (pl.read_parquet(STALE_FIX / f"{lg}_{gid}_{k}.parquet") for k in ("pbp", "team_box", "player_box"))
+def _stale(lg: str, gid: int) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
+    return tuple(pl.read_parquet(STALE_FIX / f"{lg}_{gid}_{k}.parquet") for k in ("pbp", "team_box", "player_box"))  # type: ignore[return-value]
+
+
+@pytest.mark.parametrize(("lg", "gid"), [(lg, gid) for lg, gid, *_ in STALE] + ODD)
+def test_a_falling_score_keeps_every_split_sane(lg: str, gid: int) -> None:
+    """No play's points are negative or a bogus rise, and the splits add up to the box score with nothing negative.
+
+    A play rises more than a three only where the feed's own score jumps on both sides (it skipped plays, as
+    401823988 does at play 250, 44-22 to 49-28), never where one side falls (a swap or a stale row).
+    """
+    pbp, tb, pb = _stale(lg, gid)
+    pbp = gp.shot_coordinates(pbp)
+    ev = gs._split_events(pbp)
+    assert ev.select(pl.min_horizontal(pl.col("_dh").min(), pl.col("_da").min())).item() >= 0
+    raw = [pl.col(c).forward_fill().fill_null(0).diff().fill_null(0) for c in ("home_score", "away_score")]
+    big = ev.with_columns(pl.min_horizontal(*raw).alias("_raw_min")).filter(pl.max_horizontal("_dh", "_da") > 3)
+    assert (big["_raw_min"] >= 0).all()
     box = tb.select(pl.col("team_id").cast(pl.Int32), pl.col("team_score").cast(pl.Int64))
-    rows = gs.team_game_splits(gp.shot_coordinates(pbp), pb, league=lg).join(box, on="team_id")
+    rows = gs.team_game_splits(pbp, pb, league=lg).join(box, on="team_id")
     assert rows.height == 2
     for r in rows.iter_rows(named=True):
         assert r["points"] == r["team_score"]
         poss_pts = r["points"] - r["non_possession_points"]
         assert r["second_chance_pts"] + r["first_chance_pts"] == poss_pts
         assert r["transition_pts"] + r["half_court_pts"] == poss_pts
+        assert min(r[c] for c in r if c.endswith("_pts") or c == "non_possession_points") >= 0
         assert 0 <= r["sc_pts"] <= r["second_chance_pts"]  # gate I6: the window's points sit inside the possessions'
-    me = rows.filter(pl.col("team_id") == team).row(0, named=True)
-    assert me["second_chance_pts"] == sc_whole
+
+
+@pytest.mark.parametrize(("lg", "gid", "team", "sc_whole"), STALE)
+def test_a_stale_score_row_keeps_the_possession_points(lg: str, gid: int, team: int, sc_whole: int) -> None:
+    pbp, _, pb = _stale(lg, gid)
+    rows = gs.team_game_splits(gp.shot_coordinates(pbp), pb, league=lg)
+    assert rows.filter(pl.col("team_id") == team)["second_chance_pts"].item() == sc_whole
+
+
+def test_a_swapped_stretch_is_put_back_on_its_side() -> None:
+    """401824858: the feed carries home team 304's score as the away score until play 31."""
+    pbp, _, _ = _stale("mbb", 401824858)
+    ev = gs._split_events(gp.shot_coordinates(pbp)).filter(pl.col("game_play_number").is_in([25, 27, 31]))
+    assert ev.select("game_play_number", "_hs", "_as").rows() == [(25, 8, 2), (27, 10, 5), (31, 10, 5)]
