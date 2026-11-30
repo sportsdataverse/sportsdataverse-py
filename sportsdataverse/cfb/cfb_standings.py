@@ -1084,9 +1084,15 @@ def cfb_standings(
             tiebreakers (overall record and Big 12 ``total_wins`` keep it).
         teams: Team table with columns ``team`` and ``conference``
             (null or ``"FBS Independents"`` marks an independent), and an
-            optional ``division`` column (``"FBS"``/``"FCS"`` or similar —
-            feeds the Big 12 ``total_wins`` FCS cap; absent -> the cap
-            degrades to uncapped win totals, noted in ``tiebreak_notes``).
+            optional ``division`` column (``"FBS"``/``"FCS"`` or similar,
+            matched without regard to case, so cfbfastR's ``classification``
+            values ``"fbs"``/``"fcs"``/``"ii"``/``"iii"`` work as they are).
+            It feeds the Big 12 ``total_wins`` FCS cap and keeps every team
+            whose division is not FBS out of CFP seeding, with or without
+            ``rankings`` (see :func:`cfb_playoff_seeds`); a null division is
+            unknown and stays eligible. Absent -> the cap degrades to uncapped
+            win totals (noted in ``tiebreak_notes``) and seeding considers
+            every listed team; divisions are never guessed.
             Optional ``conf_division`` (in-conference division name: with two
             or more divisions each division's best eligible team is champion
             and the champions take the top ranks (1-2 for two divisions); it
@@ -1124,8 +1130,9 @@ def cfb_standings(
         A polars (or pandas) DataFrame with one row per (sim, team):
         overall record (``games``/``wins``/``losses``/``ties``/``win_pct``/
         ``pd``), conference record (``conf_*``), ``sov``, ``sos``,
-        ``conf_rank`` (null for independents), ``conf_champ`` and, when
-        ``playoff_seeds`` is set, ``seed``. The result also carries a
+        ``conf_rank`` (null for independents), ``conf_champ``, ``division``
+        (only when ``teams`` has one) and, when ``playoff_seeds`` is set,
+        ``seed`` (null outside the field and for a non-FBS ``division``). The result also carries a
         ``tiebreak_notes`` list of skipped-rung messages (see the module
         docstring): ``result.tiebreak_notes`` for a polars frame,
         ``result.attrs["tiebreak_notes"]`` for a pandas frame (pandas' own
@@ -1219,6 +1226,8 @@ def cfb_standings(
         "sos",
         "conf_rank",
         "conf_champ",
+        # the optional FBS/FCS flag rides along so cfb_playoff_seeds() can keep non-FBS teams out
+        *(["division"] if "division" in st.columns else []),
     )
     if playoff_seeds is not None:
         rule_2026 = (
@@ -1277,6 +1286,16 @@ def _seed_field(
 ) -> pl.DataFrame:
     """Select and straight-seed the field per sim; ``rule_2026`` (bool expr) picks the rule per row."""
     st = standings.drop("seed") if "seed" in standings.columns else standings
+    # Only FBS teams can make the CFP (cfbseedR #32). A `division` other than "FBS" (any case,
+    # surrounding whitespace ignored - R's tolower(trimws(...))) takes the row out of the ordering
+    # below - ranked or not, champion or not - so it is neither an automatic qualifier nor
+    # at-large. Null = unknown, stays eligible; no column = no filter.
+    not_seedable = None
+    if "division" in st.columns:
+        fbs = pl.col("division").cast(pl.Utf8).str.strip_chars().str.to_lowercase() == "fbs"
+        seedable = pl.col("division").is_null() | fbs
+        not_seedable = st.filter(~seedable).with_columns(pl.lit(None, dtype=pl.Int64).alias("seed"))
+        st = st.filter(seedable)
     if rankings is not None:
         raw = _to_polars(rankings)
         r = raw.select(_team_id(raw, "team"), pl.col("rank").cast(pl.Float64).fill_nan(None))
@@ -1328,9 +1347,10 @@ def _seed_field(
             .alias("seed")
         )
         .drop("rank", "_pos", "_champ_cum", "_g6_cum", "_auto", "_al_cum", "_n_auto", "_in_field")
-        .sort(["sim", "seed"], nulls_last=True)
     )
-    return ordered
+    if not_seedable is not None:
+        ordered = pl.concat([ordered, not_seedable])
+    return ordered.sort(["sim", "seed"], nulls_last=True)
 
 
 def cfb_playoff_seeds(
@@ -1382,7 +1402,14 @@ def cfb_playoff_seeds(
     Args:
         standings: Output of :func:`cfb_standings` (needs ``sim``, ``team``,
             ``conference``, ``conf_champ``, ``win_pct``, ``sov``, ``sos``,
-            ``pd``).
+            ``pd``). An optional ``division`` column (carried over from the
+            ``teams`` input of :func:`cfb_standings`) restricts seeding to FBS
+            teams: a row whose ``division`` is anything other than ``"FBS"``
+            (any case, surrounding whitespace ignored: ``"FCS"``, ``"fcs"``,
+            ``"ii"`` all count as non-FBS, ``" fbs "`` is FBS) is never
+            seeded, neither as an automatic qualifier nor at-large, whatever
+            its rank or record. Null is unknown and stays eligible; without
+            the column every row is eligible.
         rankings: Optional frame with columns ``team`` and ``rank`` (1 =
             best). Unranked teams order after ranked ones by the fallback.
         playoff_seeds: Field size (default 12). Automatic qualifiers are
@@ -1393,7 +1420,8 @@ def cfb_playoff_seeds(
 
     Returns:
         The standings frame with a ``seed`` column (Int64; null for teams
-        outside the field), sorted by sim and seed.
+        outside the field and for every non-FBS ``division`` row), sorted by
+        sim and seed.
 
     Raises:
         ValueError: If ``rankings`` has duplicate team rows.

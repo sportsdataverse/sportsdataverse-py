@@ -144,7 +144,7 @@ playoff_seeds=...)` reads it from `season`-keyed games instead).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `standings` | `FrameLike` |  | Output of `cfb_standings` (needs `sim`, `team`, `conference`, `conf_champ`, `win_pct`, `sov`, `sos`, `pd`). |
+| `standings` | `FrameLike` |  | Output of `cfb_standings` (needs `sim`, `team`, `conference`, `conf_champ`, `win_pct`, `sov`, `sos`, `pd`). An optional `division` column (carried over from the `teams` input of `cfb_standings`) restricts seeding to FBS teams: a row whose `division` is anything other than `"FBS"` (any case, surrounding whitespace ignored: `"FCS"`, `"fcs"`, `"ii"` all count as non-FBS, `" fbs "` is FBS) is never seeded, neither as an automatic qualifier nor at-large, whatever its rank or record. Null is unknown and stays eligible; without the column every row is eligible. |
 | `rankings` | `FrameLike \| None` | `None` | Optional frame with columns `team` and `rank` (1 = best). Unranked teams order after ranked ones by the fallback. |
 | `playoff_seeds` | `int` | `12` | Field size (default 12). Automatic qualifiers are capped at this size. |
 | `season` | `int \| None` | `None` | Season whose selection rule applies (default `None` = the current, 2026 rule). |
@@ -152,7 +152,7 @@ playoff_seeds=...)` reads it from `season`-keyed games instead).
 
 **Returns**
 
-The standings frame with a `seed` column (Int64; null for teams outside the field), sorted by sim and seed.
+The standings frame with a `seed` column (Int64; null for teams outside the field and for every non-FBS `division` row), sorted by sim and seed.
 
 | col_name | type | description |
 |---|---|---|
