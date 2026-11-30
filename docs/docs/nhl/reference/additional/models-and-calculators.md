@@ -759,7 +759,7 @@ rating is the `off_<player>` coefficient; defensive rating is the **negated**
 | `shifts` | `DataFrame` |  | a `load_nhl_shifts`-shaped frame. |
 | `model_dir` | `str \| None` | `None` | passed through to `nhl_xg`. |
 | `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"` -- selects the ridge lambda-grid via `LEAGUE_CONSTANTS` when `lam` is not given. |
-| `lam` | `float \| None` | `None` | an explicit ridge penalty; `None` selects via k-fold CV over `LEAGUE_CONSTANTS[league].rapm_lambda_grid`. |
+| `lam` | `float \| None` | `None` | an explicit ridge penalty; `None` selects via game-grouped k-fold CV over `LEAGUE_CONSTANTS[league].rapm_lambda_grid`. |
 | `as_of` | `int \| None` | `None` | forwarded to `build_stints` -- the leakage-boundary cutoff. |
 | `strength_states` | `list[str] \| None` | `None` | restrict the design matrix to these `strength_state` values (e.g. `["5v5"]` for an even-strength-only fit, as used by `nhl_skater_war`'s `ev_off`/`ev_def` components so they don't overlap with `nhl_special_teams_value`'s PP/PK components). `None` (default) uses every strength state, matching the general-purpose all-situations RAPM. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
