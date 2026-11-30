@@ -35,7 +35,8 @@ Documented divergences from a real ESPN summary (measured, Stage 2 ``s2-yahoo-cf
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any
+from collections.abc import Mapping, Sequence
 
 from sportsdataverse._codegen_runtime import _id_text
 from sportsdataverse.cfb.yahoo_pbp.fetch import _fetch_playbook_boxscore, _game_block, _has_plays, _resolve_game_id
@@ -56,7 +57,7 @@ from sportsdataverse.football.yahoo_common import (
 #: table for the scoring variants CFB shares; ESPN itself ships a null ``abbreviation`` on the
 #: types mapped to ``None``. Game on Paper dereferences ``type.id`` and ``type.abbreviation``
 #: unguarded, so both keys are always emitted.
-ESPN_PLAY_TYPES: Dict[str, Tuple[str, Optional[str]]] = {
+ESPN_PLAY_TYPES: dict[str, tuple[str, str | None]] = {
     "2": ("End Period", "EP"),
     "3": ("Pass Incompletion", None),
     "5": ("Rush", "RUSH"),
@@ -103,7 +104,7 @@ _PAT_GOOD_RE = re.compile(r"(?i)\bmade PAT\b|\bPAT is good\b")
 _TWO_POINT_GOOD_RE = re.compile(r"(?i)2pt attempt converted")
 
 
-def _end_of_period_type_id(text: str, period: Optional[int]) -> str:
+def _end_of_period_type_id(text: str, period: int | None) -> str:
     """Yahoo's five end-of-period texts -> ESPN's three end types."""
     low = text.lower()
     if "game" in low:
@@ -171,7 +172,7 @@ def _type_id(play: Mapping[str, Any], text: str, player_team: Mapping[str, str])
     return "8"
 
 
-def _point_after(play: Mapping[str, Any], text: str) -> Dict[str, Any]:
+def _point_after(play: Mapping[str, Any], text: str) -> dict[str, Any]:
     """ESPN's ``pointAfterAttempt`` for a Yahoo PAT row (``abbreviation`` + ``value`` are read)."""
     if str(play.get("playTypeId") or "").startswith("TWO_POINT"):
         good = bool(_TWO_POINT_GOOD_RE.search(text))
@@ -202,7 +203,7 @@ def _stat_yardage(play: Mapping[str, Any], type_id: str, text: str) -> int:
         return 0
 
 
-def _trailing_end(play: Dict[str, Any], home_id: str) -> Dict[str, Any]:
+def _trailing_end(play: dict[str, Any], home_id: str) -> dict[str, Any]:
     """The end state of a play the feed states no next snap for, derived from its own yardage.
 
     Fires on the last row of every final and on the newest row of every live poll. Taking the
@@ -231,7 +232,7 @@ def _trailing_end(play: Dict[str, Any], home_id: str) -> Dict[str, Any]:
     }
 
 
-def _fill_end_state(plays: List[Dict[str, Any]], home_id: str, scoring_teams: Mapping[str, str]) -> None:
+def _fill_end_state(plays: list[dict[str, Any]], home_id: str, scoring_teams: Mapping[str, str]) -> None:
     """Fill every play's ``end`` from the **next** snap's start, across drive boundaries.
 
     Yahoo states no end state at all, so the next snap is it -- which is how ESPN builds its
@@ -291,7 +292,7 @@ def _competitor(
     score: Any,
     linescore: Sequence[Mapping[str, Any]],
     winner: bool,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """One ``header.competitions[0].competitors[]`` entry, home first.
 
     ``team.name`` is the mascot, and it must not be empty: the processor charges a ``Timeout``
@@ -328,8 +329,8 @@ def _competitor(
 
 
 def _drive(
-    event_id: str, index: int, drive: Mapping[str, Any], plays: List[Dict[str, Any]], abbr: Optional[str]
-) -> Dict[str, Any]:
+    event_id: str, index: int, drive: Mapping[str, Any], plays: list[dict[str, Any]], abbr: str | None
+) -> dict[str, Any]:
     """One ``drives.previous[]`` / ``drives.current`` entry; ESPN's drive id is ``{event}{1-based index}``."""
     result = drive.get("result")
     return {
@@ -363,7 +364,7 @@ def _drive(
     }
 
 
-def _ordered_plays(game: Mapping[str, Any]) -> List[Dict[str, Any]]:
+def _ordered_plays(game: Mapping[str, Any]) -> list[dict[str, Any]]:
     """The game's play rows in ``playId`` order, without Yahoo's duplicate end-of-regulation row."""
     plays_raw = sorted(
         (p for p in (game.get("playByPlay") or []) if isinstance(p, dict) and p.get("playId") is not None),
@@ -387,10 +388,10 @@ def _ordered_plays(game: Mapping[str, Any]) -> List[Dict[str, Any]]:
 def _fold_try(
     play: Mapping[str, Any],
     text: str,
-    emitted: List[Dict[str, Any]],
-    last_touchdown: Optional[int],
-    notes: List[str],
-    play_ids: Optional[Dict[str, str]],
+    emitted: list[dict[str, Any]],
+    last_touchdown: int | None,
+    notes: list[str],
+    play_ids: dict[str, str] | None,
 ) -> None:
     """Fold a PAT / two-point row into the touchdown it follows (text, ``pointAfterAttempt``, score)."""
     kind = str(play.get("playTypeId") or "")
@@ -418,11 +419,11 @@ def _espn_play(
     play: Mapping[str, Any],
     text: str,
     type_id: str,
-    team_id: Optional[str],
+    team_id: str | None,
     home_id: str,
     event_id: str,
-    scores: Tuple[int, int],
-) -> Dict[str, Any]:
+    scores: tuple[int, int],
+) -> dict[str, Any]:
     """One ESPN ``drives[].plays[]`` row; ``end`` is filled later from the next snap (:func:`_fill_end_state`)."""
     label, abbreviation = ESPN_PLAY_TYPES[type_id]
     home_score, away_score = scores
@@ -462,21 +463,21 @@ def _emit_plays(
     names: Mapping[str, str],
     player_team: Mapping[str, str],
     espn_by_yahoo: Mapping[str, str],
-    ids: Tuple[str, str],
-    notes: List[str],
-    play_ids: Optional[Dict[str, str]],
-) -> Dict[Any, Dict[str, Any]]:
+    ids: tuple[str, str],
+    notes: list[str],
+    play_ids: dict[str, str] | None,
+) -> dict[Any, dict[str, Any]]:
     """Yahoo ``playId`` -> its ESPN play row, end state filled; a try is folded into its touchdown's row."""
     event_id, home_id = ids
-    emitted: List[Dict[str, Any]] = []
-    by_play_id: Dict[Any, Dict[str, Any]] = {}
-    scoring_teams: Dict[str, str] = {}
-    last_touchdown: Optional[int] = None
+    emitted: list[dict[str, Any]] = []
+    by_play_id: dict[Any, dict[str, Any]] = {}
+    scoring_teams: dict[str, str] = {}
+    last_touchdown: int | None = None
     # Carried state. A single null in one of these turns pandas' json_normalize column into
     # float64 (the processor's incompletion UDF is declared Int64) and makes the processor
     # forward-fill possession itself, silently; carrying the last known value keeps every
     # column an integer, exactly as ESPN's own feed does on its stateless rows.
-    last_team: Optional[str] = None
+    last_team: str | None = None
     last_home_score, last_away_score = 0, 0
     unmapped_team_rows = 0
     for play in plays_raw:
@@ -526,16 +527,16 @@ def _emit_plays(
 def _drive_chart(
     game: Mapping[str, Any],
     plays_raw: Sequence[Mapping[str, Any]],
-    by_play_id: Mapping[Any, Dict[str, Any]],
-    ids: Tuple[str, str, str],
-    notes: List[str],
-) -> Tuple[List[Dict[str, Any]], Optional[Dict[str, Any]]]:
+    by_play_id: Mapping[Any, dict[str, Any]],
+    ids: tuple[str, str, str],
+    notes: list[str],
+) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
     """``(drives.previous, drives.current)`` from Yahoo's drive chart; ``current`` only while the game is live."""
     event_id, home_id, away_id = ids
     # drives: Yahoo's own playList, with any row it lists nowhere (a PAT's neighbours, a
     # between-drives administrative row) attached to the drive that precedes it.
     drives_raw = [d for d in (game.get("drives") or []) if isinstance(d, dict)]
-    owner: Dict[Any, Any] = {}
+    owner: dict[Any, Any] = {}
     for drive in drives_raw:
         for pid in drive.get("playList") or []:
             owner[pid] = drive.get("driveId")
@@ -554,19 +555,19 @@ def _drive_chart(
         home_id: (game.get("homeTeam") or {}).get("abbreviation"),
         away_id: (game.get("awayTeam") or {}).get("abbreviation"),
     }
-    grouped: Dict[Any, List[Dict[str, Any]]] = {}
+    grouped: dict[Any, list[dict[str, Any]]] = {}
     for play in plays_raw:
         emitted_play = by_play_id.get(play["playId"])
         if emitted_play is not None:
             grouped.setdefault(owner.get(play["playId"]), []).append(emitted_play)
     final = str(game.get("status") or "").upper().startswith("FINAL")
-    drives: List[Dict[str, Any]] = []
+    drives: list[dict[str, Any]] = []
     for index, drive in enumerate(drives_raw, start=1):
         plays = grouped.get(drive.get("driveId")) or []
         if not plays:
             continue
         drives.append(_drive(event_id, index, drive, plays, abbr_by_espn.get(str(plays[0]["start"]["team"]["id"]))))
-    current: Optional[Dict[str, Any]] = None
+    current: dict[str, Any] | None = None
     if drives and not final:
         # a live payload's last drive is still open: it becomes ``drives.current`` so Game on
         # Paper renders it as the current drive and the processor still sees its plays. Its
@@ -585,9 +586,9 @@ def _yahoo_to_espn_summary(
     payload: Mapping[str, Any],
     idmap_row: Mapping[str, Any],
     *,
-    odds: Optional[Mapping[str, Any]] = None,
-    play_ids: Optional[Dict[str, str]] = None,
-) -> Tuple[Dict[str, Any], List[str]]:
+    odds: Mapping[str, Any] | None = None,
+    play_ids: dict[str, str] | None = None,
+) -> tuple[dict[str, Any], list[str]]:
     """Project one Yahoo CFB game (final or in progress) onto an ESPN-summary-shaped dict.
 
     Args:
@@ -636,7 +637,7 @@ def _yahoo_to_espn_summary(
     game = dict(payload) if isinstance(payload, Mapping) and "playByPlay" in payload else _game_block(payload)
     if game is None:
         raise ValueError("payload carries no shangrila game object")
-    notes: List[str] = []
+    notes: list[str] = []
 
     event_id = _id_text(idmap_row["espn_event_id"])
     home_id, away_id = _id_text(idmap_row["home_espn_team_id"]), _id_text(idmap_row["away_espn_team_id"])
@@ -675,7 +676,7 @@ def _yahoo_to_espn_summary(
     }, notes
 
 
-def _header(game: Mapping[str, Any], event_id: str, home_id: str, away_id: str) -> Dict[str, Any]:
+def _header(game: Mapping[str, Any], event_id: str, home_id: str, away_id: str) -> dict[str, Any]:
     """The renderable ``header``: season / week / competitors / status, all from the payload."""
     home_score, away_score = game.get("homeScore"), game.get("awayScore")
     final = str(game.get("status") or "").upper().startswith("FINAL")
@@ -725,7 +726,7 @@ def _header(game: Mapping[str, Any], event_id: str, home_id: str, away_id: str) 
     }
 
 
-def _current_cfb_seasons() -> Tuple[int, ...]:
+def _current_cfb_seasons() -> tuple[int, ...]:
     """``(previous, current)`` CFB seasons -- the window the crosswalk asset is read over."""
     from sportsdataverse.cfb.cfb_schedule import most_recent_cfb_season
 
@@ -789,7 +790,7 @@ def _yahoo_adapter(league: str, espn_id: int, ctx: Any) -> Any:
         raise SourceUnavailable(f"cfb {espn_id}: id-map row carries no ESPN team ids")
 
     odds = ctx.odds_override or _odds_override_from_row(ctx.idmap_row)
-    play_ids: Dict[str, str] = {}
+    play_ids: dict[str, str] = {}
     summary, notes = _yahoo_to_espn_summary(game, row, odds=odds, play_ids=play_ids)
     served = summary["drives"]["previous"] + [d for d in (summary["drives"].get("current"),) if d]
     if not any(d.get("plays") for d in served):
@@ -816,7 +817,7 @@ def _yahoo_adapter(league: str, espn_id: int, ctx: Any) -> Any:
 
 def _participants_or_none(
     game: Mapping[str, Any], play_ids: Mapping[str, str], espn_id: int
-) -> Tuple[Optional[Any], List[str]]:
+) -> tuple[Any | None, list[str]]:
     """The Yahoo participants frame (None when the text names no actor) and a note on what it could not read.
 
     A caller-supplied ``ctx.participants`` (ESPN athlete-id space) always wins over this one; the
@@ -829,7 +830,7 @@ def _participants_or_none(
         missed = _unassigned_placeholders(game, play_ids)
     except Exception as exc:  # noqa: BLE001 - additive frame; the text-only game still processes
         return None, [f"participants not built ({type(exc).__name__}: {exc}): names come from the text alone"]
-    notes: List[str] = []
+    notes: list[str] = []
     if missed:
         notes.append(
             f"{missed} player placeholders matched no participant-role rule: their roles are not in participants"

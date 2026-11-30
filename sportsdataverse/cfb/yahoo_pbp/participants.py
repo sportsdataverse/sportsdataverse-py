@@ -31,7 +31,8 @@ the lineups; ``{type}_position_id`` carries the matching ESPN position id, which
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
+from typing import Any
+from collections.abc import Iterable, Mapping, Sequence
 
 import polars as pl
 
@@ -46,7 +47,7 @@ _TACKLE = "_tackle"
 #: ``(pattern, roles)``: each capture group's ESPN participant type, in group order; ``None``
 #: skips a group (a player another rule already gives this role). Applied to every non-try
 #: row; a player can match several rules (an interceptor is ``passDefender`` and ``returner``).
-_PLAY_RULES: Tuple[Tuple[re.Pattern[str], Tuple[Optional[str], ...]], ...] = (
+_PLAY_RULES: tuple[tuple[re.Pattern[str], tuple[str | None, ...]], ...] = (
     (re.compile(_P + r" passed to " + _P), ("passer", "receiver")),
     (re.compile(_P + r" incomplete pass(?: intended for " + _P + ")?"), ("passer", "receiver")),
     (re.compile(_P + r" pass intercepted"), ("passer",)),
@@ -65,7 +66,7 @@ _PLAY_RULES: Tuple[Tuple[re.Pattern[str], Tuple[Optional[str], ...]], ...] = (
     (re.compile(r"tackled by " + _P + r"(?: and " + _P + ")?"), (_TACKLE, _TACKLE)),
 )
 #: Rows Yahoo files as a separate try; their actors go on the touchdown they were folded into.
-_TRY_RULES: Tuple[Tuple[re.Pattern[str], Tuple[Optional[str], ...]], ...] = (
+_TRY_RULES: tuple[tuple[re.Pattern[str], tuple[str | None, ...]], ...] = (
     (re.compile(_P + r" made PAT\b|" + _P + r" PAT is good"), ("patScorer", "patScorer")),
     (re.compile(_P + r" pass to " + _P), ("patPasser", "patScorer")),
     (re.compile(_P + r" pass attempt"), ("patPasser",)),
@@ -84,7 +85,7 @@ _PLACEHOLDER_RE = re.compile(_P)
 #: not usable (``LO`` is both a left tackle and a left outside linebacker). The four with no ESPN
 #: equivalent (``SLOT_BACK``, ``SPECIAL_TEAMS``, ``ATHLETE``, ``UNDEFINED_POSITION``) are absent,
 #: so they resolve to null rather than a guess; ``KICKER_PUNTER`` is decided by the role.
-_YAHOO_POSITION_TO_ESPN: Dict[str, int] = {
+_YAHOO_POSITION_TO_ESPN: dict[str, int] = {
     "WIDE_RECEIVER": 1,
     "LEFT_OFFENSIVE_TACKLE": 2,
     "LEFT_OFFENSIVE_GUARD": 3,
@@ -139,7 +140,7 @@ _YAHOO_POSITION_TO_ESPN: Dict[str, int] = {
     "EDGE": 264,
 }
 
-_LONG_SCHEMA: Dict[str, Any] = {
+_LONG_SCHEMA: dict[str, Any] = {
     "game_id": pl.Int64,
     "play_id": pl.Utf8,
     "athlete_id": pl.Utf8,
@@ -151,9 +152,9 @@ _LONG_SCHEMA: Dict[str, Any] = {
 }
 
 
-def _lineup_details(game: Mapping[str, Any]) -> Dict[str, Dict[str, Optional[str]]]:
+def _lineup_details(game: Mapping[str, Any]) -> dict[str, dict[str, str | None]]:
     """Yahoo player id -> ``{name, jersey, position}`` (position = Yahoo ``positionIds[0]``)."""
-    out: Dict[str, Dict[str, Optional[str]]] = {}
+    out: dict[str, dict[str, str | None]] = {}
     for side in ("homeTeamLineup", "awayTeamLineup"):
         for entry in game.get(side) or []:
             player = (entry or {}).get("player") or {}
@@ -170,14 +171,14 @@ def _lineup_details(game: Mapping[str, Any]) -> Dict[str, Dict[str, Optional[str
     return out
 
 
-def _espn_position_id(yahoo_position: Optional[str], role: str) -> Optional[int]:
+def _espn_position_id(yahoo_position: str | None, role: str) -> int | None:
     """ESPN position id for a Yahoo position; ``KICKER_PUNTER`` is a punter only when punting."""
     if yahoo_position == "KICKER_PUNTER":
         return 23 if role == "punter" else 22
     return _YAHOO_POSITION_TO_ESPN.get(yahoo_position or "")
 
 
-def _tackle_roles(match: re.Match[str]) -> List[Tuple[str, str, int]]:
+def _tackle_roles(match: re.Match[str]) -> list[tuple[str, str, int]]:
     """``tackled by A`` -> A the ``tackler``; ``tackled by A and B`` -> both ``assistedBy`` (ESPN's CFB shared tackle)."""
     first, second = match.group(1), match.group(2)
     if second is None:
@@ -186,10 +187,10 @@ def _tackle_roles(match: re.Match[str]) -> List[Tuple[str, str, int]]:
 
 
 def _apply_rules(
-    text: str, rules: Sequence[Tuple[re.Pattern[str], Tuple[Optional[str], ...]]]
-) -> List[Tuple[str, str, int]]:
+    text: str, rules: Sequence[tuple[re.Pattern[str], tuple[str | None, ...]]]
+) -> list[tuple[str, str, int]]:
     """Every ``(role, yahoo_id, offset)`` the rules find in ``text``, in text order."""
-    found: List[Tuple[str, str, int]] = []
+    found: list[tuple[str, str, int]] = []
     for pattern, roles in rules:
         for match in pattern.finditer(text):
             if roles[0] == _TACKLE:
@@ -202,7 +203,7 @@ def _apply_rules(
     return sorted(found, key=lambda r: r[2])
 
 
-def _scorer(text: str, found: Sequence[Tuple[str, str, int]]) -> Optional[Tuple[str, str, int]]:
+def _scorer(text: str, found: Sequence[tuple[str, str, int]]) -> tuple[str, str, int] | None:
     """The carrier whose own sentence ends in a touchdown (the receiver, not the passer; the recoverer of a fumble)."""
     for role, pid, offset in found:
         if role not in _CARRIERS:
@@ -214,7 +215,7 @@ def _scorer(text: str, found: Sequence[Tuple[str, str, int]]) -> Optional[Tuple[
     return None
 
 
-def _play_roles(text: str, kind: str) -> List[Tuple[str, str]]:
+def _play_roles(text: str, kind: str) -> list[tuple[str, str]]:
     """``(ESPN participant type, Yahoo player id)`` pairs one Yahoo row states, in ESPN's order of appearance.
 
     Args:
@@ -241,11 +242,11 @@ def _play_roles(text: str, kind: str) -> List[Tuple[str, str]]:
 def _long_rows(
     plays: Iterable[Mapping[str, Any]],
     play_ids: Mapping[str, str],
-    lineup: Mapping[str, Mapping[str, Optional[str]]],
+    lineup: Mapping[str, Mapping[str, str | None]],
     game_id: int,
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """One row per (play, role, player), keyed by the ESPN play id the adapter emitted for the row."""
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for play in plays:
         espn_play_id = play_ids.get(str(play.get("playId")))
         if espn_play_id is None:

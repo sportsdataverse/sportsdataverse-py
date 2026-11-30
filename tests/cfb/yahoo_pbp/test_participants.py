@@ -18,7 +18,7 @@ import re
 import unicodedata
 from collections import Counter
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any
 
 import polars as pl
 import pytest
@@ -46,7 +46,7 @@ _SUFFIX = re.compile(r"\b(jr|sr|ii|iii|iv|v)\b")
 #: tackle 257/260 (Yahoo names another player), sacked_by 14/15, and the fumble roles, where ESPN
 #: files the fumbling ball carrier as the recoverer of his own fumble and Yahoo names the player
 #: who fell on it (fumbler 4/7, recoverer 2/6).
-PINNED: Dict[str, Tuple[float, int]] = {
+PINNED: dict[str, tuple[float, int]] = {
     "passer": (1.0, 239),
     "receiver": (1.0, 214),
     "rusher": (1.0, 233),
@@ -75,27 +75,27 @@ def _norm(name: str) -> str:
     return " ".join(folded.split())
 
 
-def _row(espn: Dict[str, Any]) -> Dict[str, str]:
+def _row(espn: dict[str, Any]) -> dict[str, str]:
     return {k: espn[k] for k in ("espn_event_id", "home_espn_team_id", "away_espn_team_id")}
 
 
 @pytest.fixture(scope="module")
-def games() -> Dict[int, Tuple[dict, dict]]:
+def games() -> dict[int, tuple[dict, dict]]:
     return {eid: (_load(f"{yid}.json.gz"), _load(f"espn_{eid}.json.gz")) for eid, yid in GAMES.items()}
 
 
-def _yahoo_frame(game: dict, espn: dict) -> Tuple[dict, pl.DataFrame]:
-    play_ids: Dict[str, str] = {}
+def _yahoo_frame(game: dict, espn: dict) -> tuple[dict, pl.DataFrame]:
+    play_ids: dict[str, str] = {}
     summary, _notes = _yahoo_to_espn_summary(game, _row(espn), play_ids=play_ids)
     return summary, yp._yahoo_participants(game, play_ids, int(espn["espn_event_id"]))
 
 
-def _unique(rows: List[Tuple[tuple, Any]]) -> Dict[tuple, Any]:
+def _unique(rows: list[tuple[tuple, Any]]) -> dict[tuple, Any]:
     counts = Counter(k for k, _ in rows)
     return {k: v for k, v in rows if counts[k] == 1}
 
 
-def _pairs(summary: dict, espn: dict) -> List[Tuple[str, dict]]:
+def _pairs(summary: dict, espn: dict) -> list[tuple[str, dict]]:
     """``(yahoo play id, ESPN play)`` for every snap whose state key is unique on both feeds."""
     yahoo_rows = [
         (
@@ -121,15 +121,15 @@ def _pairs(summary: dict, espn: dict) -> List[Tuple[str, dict]]:
     return [(left[k], right[k]) for k in left.keys() & right.keys()]
 
 
-def _names_by_role(parts: pl.DataFrame) -> Dict[str, Dict[str, List[str]]]:
-    out: Dict[str, Dict[str, List[str]]] = {}
+def _names_by_role(parts: pl.DataFrame) -> dict[str, dict[str, list[str]]]:
+    out: dict[str, dict[str, list[str]]] = {}
     roles = [c[: -len("_player_names")] for c in parts.columns if c.endswith("_player_names")]
     for row in parts.select("play_id", *[f"{r}_player_names" for r in roles]).to_dicts():
         out[str(row["play_id"])] = {r: [n for n in row[f"{r}_player_names"] if n] for r in roles}
     return out
 
 
-def _agreement(games: Dict[int, Tuple[dict, dict]]) -> Dict[str, Tuple[float, int]]:
+def _agreement(games: dict[int, tuple[dict, dict]]) -> dict[str, tuple[float, int]]:
     """Per role: share of paired plays naming the role on both feeds whose names agree, and that count.
 
     ``tackle`` pools ``tackler`` + ``assisted_by`` on each side (Yahoo names one tackler where ESPN
@@ -194,7 +194,7 @@ def test_tackle_clauses_follow_espns_cfb_encoding(games):
 
 def test_every_placeholder_gets_a_role(games):
     for game, espn in games.values():
-        play_ids: Dict[str, str] = {}
+        play_ids: dict[str, str] = {}
         _yahoo_to_espn_summary(game, _row(espn), play_ids=play_ids)
         assert yp._unassigned_placeholders(game, play_ids) == 0
 
