@@ -24,7 +24,7 @@ How the winner won it, for one or many PWHL games: edges in goals, the moment, p
 
 **Returns**
 
-`{"summary", "edges", "moment", "periods", "runs", "performers"}`, the frames of `~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`. The goals-by-situation edges add up to the margin exactly. The moment's `rule` is `deciding_score` (no PWHL in-game win probability).
+`{"summary", "edges", "moment", "periods", "runs", "performers"}`, the frames of `~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`. The goals-by-situation edges add up to the margin exactly. The moment's `rule` is `deciding_score` (no PWHL in-game win probability). Rows of any frame without a `game_id` are dropped with a `UserWarning`.
 
 `summary`:
 

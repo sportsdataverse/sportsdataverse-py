@@ -286,3 +286,36 @@ def test_mlb_matrix_missing_a_state_raises() -> None:
     gap = re24.filter(((pl.col("base_state") == "1__") & (pl.col("outs") == 0)) == False)
     with pytest.raises(ValueError, match="some PAs' base-out states"):
         mlb_game_story(pbp, sched, wpa, gap)
+
+
+def _null_first(df: pl.DataFrame, key: str, n: int) -> pl.DataFrame:
+    return df.with_columns(pl.when(pl.int_range(pl.len()) < n).then(None).otherwise(pl.col(key)).alias(key))
+
+
+@pytest.mark.parametrize("league", ["nhl", "pwhl", "mlb"])
+def test_rows_without_a_game_id_are_dropped_with_a_warning(league: str) -> None:
+    """A row without a game key belongs to no game: dropped with one warning, as in every other adapter."""
+    if league == "mlb":
+        pbp, sched, wpa, re24 = (_read(f"mlb_{k}_games.parquet") for k in ("pbp", "schedule", "wpa", "re24"))
+        with pytest.warns(UserWarning, match=r"dropped rows without a game_id \(3 pbp, 1 wpa\)$"):
+            got = mlb_game_story(_null_first(pbp, "game_pk", 3), sched, _null_first(wpa, "game_id", 1), re24)
+        want = mlb_game_story(pbp.slice(3), sched, wpa.slice(1), re24)
+    else:
+        fn = nhl_game_story if league == "nhl" else pwhl_game_story
+        pbp, sched, sk = (_read(f"{league}_{k}_games.parquet") for k in ("pbp", "schedule", "skater_box"))
+        with pytest.warns(UserWarning, match=r"dropped rows without a game_id \(3 pbp, 1 skater_box\)$"):
+            got = fn(_null_first(pbp, "game_id", 3), sched, _null_first(sk, "game_id", 1))
+        want = fn(pbp.slice(3), sched, sk.slice(1))
+    assert got["summary"]["game_id"].null_count() == 0
+    for k in got:
+        assert got[k].equals(want[k]), k
+
+
+def test_soccer_summary_without_a_game_id_is_skipped_with_a_warning() -> None:
+    raw = _summaries()
+    no_id = {**raw[0], "header": {k: v for k, v in raw[0]["header"].items() if k != "id"}}
+    with pytest.warns(UserWarning, match=r"skipped 1 summaries without a game id$"):
+        got = soccer_game_story([no_id, *raw[1:]])
+    want = soccer_game_story(raw[1:])
+    for k in got:
+        assert got[k].equals(want[k]), k

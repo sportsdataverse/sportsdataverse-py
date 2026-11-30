@@ -609,7 +609,7 @@ How the winner won it, for one or many MLB games: edges in runs, the moment, inn
 
 **Returns**
 
-`{"summary", "edges", "moment", "periods", "runs", "performers"}`, the frames of `~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`: the staffs' runs saved (`starting_pitching`, `bullpen`) and the `home_runs` / `risp_hits` splits, in runs and ranked; the largest-WPA plate appearance; innings (an extra inning keeps its number); each side's largest unanswered run; the top WPA player (`player_name` null: the releases carry ids only).
+`{"summary", "edges", "moment", "periods", "runs", "performers"}`, the frames of `~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`: the staffs' runs saved (`starting_pitching`, `bullpen`) and the `home_runs` / `risp_hits` splits, in runs and ranked; the largest-WPA plate appearance; innings (an extra inning keeps its number); each side's largest unanswered run; the top WPA player (`player_name` null: the releases carry ids only). Rows without a game key (`game_pk`, or `game_id` in `wpa`) are dropped with a `UserWarning`.
 
 `summary`:
 

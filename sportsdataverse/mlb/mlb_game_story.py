@@ -32,7 +32,7 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
-from sportsdataverse._common.game_story import game_story
+from sportsdataverse._common.game_story import drop_rows_without_game_id, game_story
 from sportsdataverse.mlb.mlb_run_expectancy import pbp_base_out_states
 
 if TYPE_CHECKING:
@@ -122,7 +122,7 @@ def _states(pbp: pl.DataFrame, re24: pl.DataFrame, games: pl.DataFrame) -> pl.Da
             right_on=["season", "base_state", "outs"],
             how="left",
         )
-        .sort("game_id", "at_bat_index")
+        .sort("game_id", "at_bat_index", maintain_order=True)
         .with_columns(
             # the state after a PA is the next PA's; after the half's last PA it is worth 0
             pl.when(pl.col("at_bat_index") == pl.col("at_bat_index").max().over(half))
@@ -141,7 +141,7 @@ def _states(pbp: pl.DataFrame, re24: pl.DataFrame, games: pl.DataFrame) -> pl.Da
         raise ValueError("re24 has no run expectancy for some PAs' base-out states: pass a full load_mlb_re24_matrix")
     # a side's starter: the first pitcher it used
     starter = (
-        out.sort("game_id", "at_bat_index")
+        out.sort("game_id", "at_bat_index", maintain_order=True)
         .group_by("game_id", "field_team_id", maintain_order=True)
         .agg(pl.col("pitcher_id").drop_nulls().first().alias("_starter"))
     )
@@ -301,6 +301,7 @@ def mlb_game_story(
         (``starting_pitching``, ``bullpen``) and the ``home_runs`` / ``risp_hits`` splits, in runs and
         ranked; the largest-WPA plate appearance; innings (an extra inning keeps its number); each side's
         largest unanswered run; the top WPA player (``player_name`` null: the releases carry ids only).
+        Rows without a game key (``game_pk``, or ``game_id`` in ``wpa``) are dropped with a :class:`UserWarning`.
 
     Raises:
         ValueError: If ``re24`` has no run expectancy for one of the games' seasons, or for a PA's base-out state.
@@ -324,6 +325,9 @@ def mlb_game_story(
 
         .. _baseballr: https://baseballr.sportsdataverse.org
     """
+    pk = {"game_pk": "game_id"}  # pbp and schedule key on game_pk: check it under the shared name
+    pbp, schedule, wpa = drop_rows_without_game_id(pbp=pbp.rename(pk), schedule=schedule.rename(pk), wpa=wpa)
+    pbp, schedule = (f.rename({"game_id": "game_pk"}) for f in (pbp, schedule))
     games, edges, plays, players = _inputs(pbp, schedule, wpa, re24)
     story = game_story(games, edges, plays, players)
     if return_as_pandas:

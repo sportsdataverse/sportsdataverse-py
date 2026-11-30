@@ -22,7 +22,7 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
-from sportsdataverse._common.game_story import game_story
+from sportsdataverse._common.game_story import drop_rows_without_game_id, game_story
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -158,7 +158,7 @@ def _inputs(
             how="inner",
         )
         .filter(pl.col("_p").is_not_null())  # the shootout's attempts carry no period; its goal is added below
-        .sort("game_id", "_r")
+        .sort("game_id", "_r", maintain_order=True)
     )
     is_goal = (pl.col("event") == "goal") & pl.col("team_id").is_not_null()
     p = p.with_columns(
@@ -249,7 +249,8 @@ def pwhl_game_story(
     Returns:
         ``{"summary", "edges", "moment", "periods", "runs", "performers"}``, the frames of
         :data:`~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`. The goals-by-situation edges add up to
-        the margin exactly. The moment's ``rule`` is ``deciding_score`` (no PWHL in-game win probability).
+        the margin exactly. The moment's ``rule`` is ``deciding_score`` (no PWHL in-game win probability). Rows
+        of any frame without a ``game_id`` are dropped with a :class:`UserWarning`.
 
     Example:
         Quick start::
@@ -274,7 +275,11 @@ def pwhl_game_story(
 
         .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
-    games, edges, plays, players = _inputs(pbp, schedule, skater_box, xg_shots)
+    frames = {"pbp": pbp, "schedule": schedule, "skater_box": skater_box}
+    if xg_shots is not None:
+        frames["xg_shots"] = xg_shots
+    pbp, schedule, skater_box, *rest = drop_rows_without_game_id(**frames)
+    games, edges, plays, players = _inputs(pbp, schedule, skater_box, rest[0] if rest else None)
     story = game_story(games, edges, plays, players)
     if return_as_pandas:
         return {k: v.to_pandas() for k, v in story.items()}

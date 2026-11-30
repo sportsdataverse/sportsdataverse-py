@@ -22,6 +22,7 @@ assister.
 from __future__ import annotations
 
 import re
+import warnings
 from typing import TYPE_CHECKING, Any
 
 import polars as pl
@@ -125,8 +126,10 @@ def _frames(summaries: dict | list[dict]) -> tuple[pl.DataFrame, pl.DataFrame, l
     payloads = [summaries] if isinstance(summaries, dict) else list(summaries)
     games, goals, players, stats = [], [], [], []
     seen: dict[int, tuple[int, int]] = {}
+    no_id = 0
     for p in payloads:
         g, gl, pr, st = _one(p)
+        no_id += g["game_id"] is None
         if g["game_id"] is None or g["home_score"] is None or g["away_score"] is None:
             continue
         score = (g["home_score"], g["away_score"])
@@ -148,6 +151,8 @@ def _frames(summaries: dict | list[dict]) -> tuple[pl.DataFrame, pl.DataFrame, l
                     pl.col("shots_on_target").cast(pl.Float64, strict=False),
                 )
             )
+    if no_id:
+        warnings.warn(f"game_story: skipped {no_id} summaries without a game id", UserWarning, stacklevel=3)
     gschema = {
         "game_id": pl.Int64,
         "home_team_id": pl.Int64,
@@ -173,7 +178,7 @@ def _frames(summaries: dict | list[dict]) -> tuple[pl.DataFrame, pl.DataFrame, l
     )
     # the running score after each event
     goal = pl.col("edge").is_not_null()
-    gl = gl.sort("game_id", "order").with_columns(
+    gl = gl.sort("game_id", "order", maintain_order=True).with_columns(
         (goal & (pl.col("team_id") == pl.col("home_team_id")))
         .fill_null(False)
         .cast(pl.Int64)
@@ -281,7 +286,7 @@ def soccer_game_story(
         to the margin exactly) and shots on target, in goals and ranked; the winner's go-ahead-for-good
         goal (``rule`` ``deciding_score``); ``H1``, ``H2``, ``ET1``, ``ET2``; each side's largest unanswered
         run of goals; the goals-plus-assists leader. A summary without both teams' final score is
-        skipped.
+        skipped; one without a game id is skipped with a :class:`UserWarning`.
 
     Example:
         Quick start::

@@ -29,7 +29,7 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
-from sportsdataverse._common.game_story import game_story
+from sportsdataverse._common.game_story import drop_rows_without_game_id, game_story
 from sportsdataverse.nhl.nhl_market import nhl_in_game_win_prob, win_prob_from_margin
 from sportsdataverse.nhl.nhl_prediction_constants import get_constants
 from sportsdataverse.nhl.nhl_xg import add_shot_geometry
@@ -77,7 +77,7 @@ def _events(pbp: pl.DataFrame, sides: pl.DataFrame) -> pl.DataFrame:
     p = pbp.with_columns(pl.col("game_id").cast(pl.Int64)).join(sides, on="game_id", how="inner")
     home = pl.col("event_team_type") == "home"
     away = pl.col("event_team_type") == "away"
-    return p.sort("game_id", "event_idx").with_columns(
+    return p.sort("game_id", "event_idx", maintain_order=True).with_columns(
         pl.when(home).then("home_team_id").when(away).then("away_team_id").alias("team_id"),
         pl.when(home).then("away_team_id").when(away).then("home_team_id").alias("opp_team_id"),
         pl.when(home).then("home_skaters").otherwise("away_skaters").alias("_own"),
@@ -264,7 +264,8 @@ def nhl_game_story(
         :data:`~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`. Edges are the goals by
         situation (which add up to the margin exactly, the shootout's goal included) and the
         expected-goals splits, in goals and ranked. Periods are ``P1``-``P3``, ``OT`` (``OT2`` ... in
-        the playoffs) and ``SO``. A game needs its schedule row and both skater-box sides.
+        the playoffs) and ``SO``. A game needs its schedule row and both skater-box sides. Rows of any
+        frame without a ``game_id`` are dropped with a :class:`UserWarning`.
 
     Example:
         Quick start::
@@ -288,6 +289,7 @@ def nhl_game_story(
 
         .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
+    pbp, schedule, skater_box = drop_rows_without_game_id(pbp=pbp, schedule=schedule, skater_box=skater_box)
     games, edges, plays, players = _inputs(pbp, schedule, skater_box)
     story = game_story(games, edges, plays, players)
     if return_as_pandas:

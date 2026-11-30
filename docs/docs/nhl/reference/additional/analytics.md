@@ -183,7 +183,7 @@ How the winner won it, for one or many NHL games: edges in goals, the moment, pe
 
 **Returns**
 
-`{"summary", "edges", "moment", "periods", "runs", "performers"}`, the frames of `~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`. Edges are the goals by situation (which add up to the margin exactly, the shootout's goal included) and the expected-goals splits, in goals and ranked. Periods are `P1`-`P3`, `OT` (`OT2` ... in the playoffs) and `SO`. A game needs its schedule row and both skater-box sides.
+`{"summary", "edges", "moment", "periods", "runs", "performers"}`, the frames of `~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`. Edges are the goals by situation (which add up to the margin exactly, the shootout's goal included) and the expected-goals splits, in goals and ranked. Periods are `P1`-`P3`, `OT` (`OT2` ... in the playoffs) and `SO`. A game needs its schedule row and both skater-box sides. Rows of any frame without a `game_id` are dropped with a `UserWarning`.
 
 `summary`:
 
