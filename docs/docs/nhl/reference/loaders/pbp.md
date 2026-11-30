@@ -10,26 +10,31 @@ toc_max_heading_level: 2
 ## load_nhl_pbp
 
 Release: [nhl_pbp_full](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_pbp_full) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_pbp_full/play_by_play_{season}.parquet`
+
+:::caution[Coverage]
+Shootouts: each attempt is a row with ``period_type == "SHOOTOUT"`` (period 5; shootouts are regular season only), ``strength_state == "1v0"`` and a null ``xg``; an attempt that scores has ``event_type == "GOAL"``, as the NHL API reports it. Those goals do not change ``home_score`` / ``away_score`` (the score stays level), and the goal the official final credits the shootout winner is on no row. Count goals with ``pl.col("period_type") != "SHOOTOUT"`` (a penalty shot is also ``"1v0"``) and take the final score from ``load_nhl_schedule()``.
+:::
+
 ### Returns {#load_nhl_pbp-returns}
 
 | col_name | type | description |
 |---|---|---|
-| `event_type` | String | Standardized event type code. |
+| `event_type` | String | Normalized NHL event type: GOAL, SHOT, MISSED_SHOT, BLOCKED_SHOT, FACEOFF, HIT, GIVEAWAY, TAKEAWAY, PENALTY, DELAYED_PENALTY, FAILED_SHOT_ATTEMPT, STOP, PERIOD_START, PERIOD_END, SHOOTOUT_COMPLETE, GAME_END, and CHANGE (shift changes, which load_nhl_pbp_lite drops). A shootout attempt that scores is GOAL with period_type SHOOTOUT; exclude period_type == "SHOOTOUT" to count goals. |
 | `event` | String | Event description label. |
 | `secondary_type` | String | Secondary event type (e.g. shot type). |
 | `event_team_abbr` | String | Abbreviation of the team credited with the event. |
 | `event_team_type` | String | Whether the event team is home or away. |
 | `description` | String | Full text description of the event. |
 | `period` | Int64 | Period number. |
-| `period_type` | String | Period type (REG/OT/SO). |
+| `period_type` | String | REGULAR, OVERTIME or SHOOTOUT. Shootouts are regular season only and are period 5 (a playoff overtime can also reach period 5, as OVERTIME); every shootout row has a null xg, and every attempt has strength_state "1v0". |
 | `period_time` | String | Elapsed time in the period (MM:SS). |
 | `period_seconds` | Int64 | Elapsed seconds in the period. |
 | `period_seconds_remaining` | Int64 | Seconds remaining in the period. |
 | `period_time_remaining` | String | Time remaining in the period (MM:SS). |
 | `game_seconds` | Int64 | Elapsed seconds in the game. |
 | `game_seconds_remaining` | Int64 | Seconds remaining in regulation. |
-| `home_score` | Int64 | Home team final score. |
-| `away_score` | Int64 | Away team final score. |
+| `home_score` | Int64 | Home goals after the event (a GOAL row includes its own goal). Shootout goals are not counted, so the score stays level through the shootout, and the goal the official final credits the shootout winner is on no row; take the final score from load_nhl_schedule. |
+| `away_score` | Int64 | Away goals after the event (a GOAL row includes its own goal). Shootout goals are not counted, so the score stays level through the shootout, and the goal the official final credits the shootout winner is on no row; take the final score from load_nhl_schedule. |
 | `event_player_1_name` | String | Name of the primary event player. |
 | `event_player_1_type` | String | Role of the primary event player. |
 | `event_player_1_id` | Int64 | Player id of the primary event player. |
@@ -116,26 +121,31 @@ load_nhl_pbp(seasons=2024)
 ## load_nhl_pbp_full
 
 Release: [nhl_pbp_full](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_pbp_full) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_pbp_full/play_by_play_{season}.parquet`
+
+:::caution[Coverage]
+Shootouts: each attempt is a row with ``period_type == "SHOOTOUT"`` (period 5; shootouts are regular season only), ``strength_state == "1v0"`` and a null ``xg``; an attempt that scores has ``event_type == "GOAL"``, as the NHL API reports it. Those goals do not change ``home_score`` / ``away_score`` (the score stays level), and the goal the official final credits the shootout winner is on no row. Count goals with ``pl.col("period_type") != "SHOOTOUT"`` (a penalty shot is also ``"1v0"``) and take the final score from ``load_nhl_schedule()``.
+:::
+
 ### Returns {#load_nhl_pbp_full-returns}
 
 | col_name | type | description |
 |---|---|---|
-| `event_type` | String | Standardized event type code. |
+| `event_type` | String | Normalized NHL event type: GOAL, SHOT, MISSED_SHOT, BLOCKED_SHOT, FACEOFF, HIT, GIVEAWAY, TAKEAWAY, PENALTY, DELAYED_PENALTY, FAILED_SHOT_ATTEMPT, STOP, PERIOD_START, PERIOD_END, SHOOTOUT_COMPLETE, GAME_END, and CHANGE (shift changes, which load_nhl_pbp_lite drops). A shootout attempt that scores is GOAL with period_type SHOOTOUT; exclude period_type == "SHOOTOUT" to count goals. |
 | `event` | String | Event description label. |
 | `secondary_type` | String | Secondary event type (e.g. shot type). |
 | `event_team_abbr` | String | Abbreviation of the team credited with the event. |
 | `event_team_type` | String | Whether the event team is home or away. |
 | `description` | String | Full text description of the event. |
 | `period` | Int64 | Period number. |
-| `period_type` | String | Period type (REG/OT/SO). |
+| `period_type` | String | REGULAR, OVERTIME or SHOOTOUT. Shootouts are regular season only and are period 5 (a playoff overtime can also reach period 5, as OVERTIME); every shootout row has a null xg, and every attempt has strength_state "1v0". |
 | `period_time` | String | Elapsed time in the period (MM:SS). |
 | `period_seconds` | Int64 | Elapsed seconds in the period. |
 | `period_seconds_remaining` | Int64 | Seconds remaining in the period. |
 | `period_time_remaining` | String | Time remaining in the period (MM:SS). |
 | `game_seconds` | Int64 | Elapsed seconds in the game. |
 | `game_seconds_remaining` | Int64 | Seconds remaining in regulation. |
-| `home_score` | Int64 | Home team final score. |
-| `away_score` | Int64 | Away team final score. |
+| `home_score` | Int64 | Home goals after the event (a GOAL row includes its own goal). Shootout goals are not counted, so the score stays level through the shootout, and the goal the official final credits the shootout winner is on no row; take the final score from load_nhl_schedule. |
+| `away_score` | Int64 | Away goals after the event (a GOAL row includes its own goal). Shootout goals are not counted, so the score stays level through the shootout, and the goal the official final credits the shootout winner is on no row; take the final score from load_nhl_schedule. |
 | `event_player_1_name` | String | Name of the primary event player. |
 | `event_player_1_type` | String | Role of the primary event player. |
 | `event_player_1_id` | Int64 | Player id of the primary event player. |
@@ -222,26 +232,31 @@ load_nhl_pbp_full(seasons=2010)
 ## load_nhl_pbp_lite
 
 Release: [nhl_pbp_lite](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nhl_pbp_lite) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_pbp_lite/play_by_play_lite_{season}.parquet`
+
+:::caution[Coverage]
+Shootouts: each attempt is a row with ``period_type == "SHOOTOUT"`` (period 5; shootouts are regular season only), ``strength_state == "1v0"`` and a null ``xg``; an attempt that scores has ``event_type == "GOAL"``, as the NHL API reports it. Those goals do not change ``home_score`` / ``away_score`` (the score stays level), and the goal the official final credits the shootout winner is on no row. Count goals with ``pl.col("period_type") != "SHOOTOUT"`` (a penalty shot is also ``"1v0"``) and take the final score from ``load_nhl_schedule()``.
+:::
+
 ### Returns {#load_nhl_pbp_lite-returns}
 
 | col_name | type | description |
 |---|---|---|
-| `event_type` | String | Standardized event type code. |
+| `event_type` | String | Normalized NHL event type: GOAL, SHOT, MISSED_SHOT, BLOCKED_SHOT, FACEOFF, HIT, GIVEAWAY, TAKEAWAY, PENALTY, DELAYED_PENALTY, FAILED_SHOT_ATTEMPT, STOP, PERIOD_START, PERIOD_END, SHOOTOUT_COMPLETE, GAME_END (the lite release drops the CHANGE shift rows that load_nhl_pbp_full carries). A shootout attempt that scores is GOAL with period_type SHOOTOUT; exclude period_type == "SHOOTOUT" to count goals. |
 | `event` | String | Event description label. |
 | `secondary_type` | String | Secondary event type (e.g. shot type). |
 | `event_team_abbr` | String | Abbreviation of the team credited with the event. |
 | `event_team_type` | String | Whether the event team is home or away. |
 | `description` | String | Full text description of the event. |
 | `period` | Int32 | Period number. |
-| `period_type` | String | Period type (REG/OT/SO). |
+| `period_type` | String | REGULAR, OVERTIME or SHOOTOUT. Shootouts are regular season only and are period 5 (a playoff overtime can also reach period 5, as OVERTIME); every shootout row has a null xg, and every attempt has strength_state "1v0". |
 | `period_time` | String | Elapsed time in the period (MM:SS). |
 | `period_seconds` | Int32 | Elapsed seconds in the period. |
 | `period_seconds_remaining` | Int32 | Seconds remaining in the period. |
 | `period_time_remaining` | String | Time remaining in the period (MM:SS). |
 | `game_seconds` | Int32 | Elapsed seconds in the game. |
 | `game_seconds_remaining` | Int32 | Seconds remaining in regulation. |
-| `home_score` | Int32 | Home team final score. |
-| `away_score` | Int32 | Away team final score. |
+| `home_score` | Int32 | Home goals after the event (a GOAL row includes its own goal). Shootout goals are not counted, so the score stays level through the shootout, and the goal the official final credits the shootout winner is on no row; take the final score from load_nhl_schedule. |
+| `away_score` | Int32 | Away goals after the event (a GOAL row includes its own goal). Shootout goals are not counted, so the score stays level through the shootout, and the goal the official final credits the shootout winner is on no row; take the final score from load_nhl_schedule. |
 | `event_player_1_name` | String | Name of the primary event player. |
 | `event_player_1_type` | String | Role of the primary event player. |
 | `event_player_1_id` | Int32 | Player id of the primary event player. |

@@ -85916,3 +85916,42 @@ ncaa_mbb_game_pbp:
     "lostball", "travel", "offensive", "shotclock"); null on every other row and on V1 pages.
   free_throws_awarded: Free throws a foul awards, read from its 1freethrow / 2freethrow / 3freethrow token; null when the
     foul row carries none (a one-and-one, or a foul with no free throws) and on non-foul rows.
+load_nhl_pbp:
+  event_type: 'Normalized NHL event type: GOAL, SHOT, MISSED_SHOT, BLOCKED_SHOT, FACEOFF, HIT, GIVEAWAY, TAKEAWAY, PENALTY, DELAYED_PENALTY,
+    FAILED_SHOT_ATTEMPT, STOP, PERIOD_START, PERIOD_END, SHOOTOUT_COMPLETE, GAME_END, and CHANGE (shift changes,
+    which load_nhl_pbp_lite drops). A shootout attempt that scores is GOAL with period_type SHOOTOUT;
+    exclude period_type == "SHOOTOUT" to count goals.'
+  period_type: 'REGULAR, OVERTIME or SHOOTOUT. Shootouts are regular season only and are period 5 (a playoff overtime
+    can also reach period 5, as OVERTIME); every shootout row has a null xg, and every attempt has strength_state "1v0".'
+  home_score: Home goals after the event (a GOAL row includes its own goal). Shootout goals are not counted, so the score
+    stays level through the shootout, and the goal the official final credits the shootout winner is on no row; take the
+    final score from load_nhl_schedule.
+  away_score: Away goals after the event (a GOAL row includes its own goal). Shootout goals are not counted, so the score
+    stays level through the shootout, and the goal the official final credits the shootout winner is on no row; take the
+    final score from load_nhl_schedule.
+load_nhl_pbp_full:
+  event_type: 'Normalized NHL event type: GOAL, SHOT, MISSED_SHOT, BLOCKED_SHOT, FACEOFF, HIT, GIVEAWAY, TAKEAWAY, PENALTY, DELAYED_PENALTY,
+    FAILED_SHOT_ATTEMPT, STOP, PERIOD_START, PERIOD_END, SHOOTOUT_COMPLETE, GAME_END, and CHANGE (shift changes,
+    which load_nhl_pbp_lite drops). A shootout attempt that scores is GOAL with period_type SHOOTOUT;
+    exclude period_type == "SHOOTOUT" to count goals.'
+  period_type: 'REGULAR, OVERTIME or SHOOTOUT. Shootouts are regular season only and are period 5 (a playoff overtime
+    can also reach period 5, as OVERTIME); every shootout row has a null xg, and every attempt has strength_state "1v0".'
+  home_score: Home goals after the event (a GOAL row includes its own goal). Shootout goals are not counted, so the score
+    stays level through the shootout, and the goal the official final credits the shootout winner is on no row; take the
+    final score from load_nhl_schedule.
+  away_score: Away goals after the event (a GOAL row includes its own goal). Shootout goals are not counted, so the score
+    stays level through the shootout, and the goal the official final credits the shootout winner is on no row; take the
+    final score from load_nhl_schedule.
+load_nhl_pbp_lite:
+  event_type: 'Normalized NHL event type: GOAL, SHOT, MISSED_SHOT, BLOCKED_SHOT, FACEOFF, HIT, GIVEAWAY, TAKEAWAY, PENALTY, DELAYED_PENALTY,
+    FAILED_SHOT_ATTEMPT, STOP, PERIOD_START, PERIOD_END, SHOOTOUT_COMPLETE, GAME_END (the lite release drops the CHANGE
+    shift rows that load_nhl_pbp_full carries). A shootout attempt that scores is GOAL with period_type SHOOTOUT;
+    exclude period_type == "SHOOTOUT" to count goals.'
+  period_type: 'REGULAR, OVERTIME or SHOOTOUT. Shootouts are regular season only and are period 5 (a playoff overtime
+    can also reach period 5, as OVERTIME); every shootout row has a null xg, and every attempt has strength_state "1v0".'
+  home_score: Home goals after the event (a GOAL row includes its own goal). Shootout goals are not counted, so the score
+    stays level through the shootout, and the goal the official final credits the shootout winner is on no row; take the
+    final score from load_nhl_schedule.
+  away_score: Away goals after the event (a GOAL row includes its own goal). Shootout goals are not counted, so the score
+    stays level through the shootout, and the goal the official final credits the shootout winner is on no row; take the
+    final score from load_nhl_schedule.

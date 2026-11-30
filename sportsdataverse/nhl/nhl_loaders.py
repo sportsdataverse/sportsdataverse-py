@@ -161,6 +161,9 @@ def load_nhl_pbp(seasons, return_as_pandas: bool = False):
         |xg                       |Float64 |
         |game_date                |String  |
 
+    Note:
+        Shootouts: each attempt is a row with ``period_type == "SHOOTOUT"`` (period 5; shootouts are regular season only), ``strength_state == "1v0"`` and a null ``xg``; an attempt that scores has ``event_type == "GOAL"``, as the NHL API reports it. Those goals do not change ``home_score`` / ``away_score`` (the score stays level), and the goal the official final credits the shootout winner is on no row. Count goals with ``pl.col("period_type") != "SHOOTOUT"`` (a penalty shot is also ``"1v0"``) and take the final score from ``load_nhl_schedule()``.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 2010.
 
@@ -827,6 +830,9 @@ def load_nhl_pbp_full(seasons, return_as_pandas: bool = False):
         |xg                       |Float64 |
         |game_date                |String  |
 
+    Note:
+        Shootouts: each attempt is a row with ``period_type == "SHOOTOUT"`` (period 5; shootouts are regular season only), ``strength_state == "1v0"`` and a null ``xg``; an attempt that scores has ``event_type == "GOAL"``, as the NHL API reports it. Those goals do not change ``home_score`` / ``away_score`` (the score stays level), and the goal the official final credits the shootout winner is on no row. Count goals with ``pl.col("period_type") != "SHOOTOUT"`` (a penalty shot is also ``"1v0"``) and take the final score from ``load_nhl_schedule()``.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 2010.
 
@@ -965,6 +971,9 @@ def load_nhl_pbp_lite(seasons, return_as_pandas: bool = False):
         |home_goalie_id           |Int32   |
         |away_goalie_id           |Int32   |
         |xg                       |Float64 |
+
+    Note:
+        Shootouts: each attempt is a row with ``period_type == "SHOOTOUT"`` (period 5; shootouts are regular season only), ``strength_state == "1v0"`` and a null ``xg``; an attempt that scores has ``event_type == "GOAL"``, as the NHL API reports it. Those goals do not change ``home_score`` / ``away_score`` (the score stays level), and the goal the official final credits the shootout winner is on no row. Count goals with ``pl.col("period_type") != "SHOOTOUT"`` (a penalty shot is also ``"1v0"``) and take the final score from ``load_nhl_schedule()``.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2010.
