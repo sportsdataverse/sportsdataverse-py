@@ -1,3 +1,3 @@
-- **CFB:** `load_cfb_pbp`, `load_cfb_player_box` and `CFBPlayProcess` plays carry `load_cfb_schedule`'s
-  `season_type` and `season_type_id` (the loaders read that season's schedule). ESPN restarts weeks at 1 for the
-  postseason, so filter `season_type == "regular"` before a `week <= N` cut. (#1391)
+- **CFB:** `load_cfb_pbp` / `load_cfb_player_box` add `load_cfb_schedule`'s `season_type` and `season_type_id` (pbp
+  falls back to `seasonType`); `CFBPlayProcess` reads them from the summary header. Filter on `season_type` before
+  `week <= N`: postseason weeks restart at 1, and early FCS playoff rounds are labelled "regular". (#1391)

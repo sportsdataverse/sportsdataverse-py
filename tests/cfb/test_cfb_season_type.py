@@ -158,3 +158,22 @@ def test_parser_emits_the_schedule_names(game_id, label, type_id):
     assert plays and {(p["season_type"], p["season_type_id"], p["seasonType"]) for p in plays} == {
         (label, type_id, type_id)
     }
+
+
+def test_mixed_release_schemas_fill_the_null_rows(monkeypatch):
+    # one season's asset ships the pair, another does not: diagonal concat leaves nulls to fill
+    monkeypatch.setattr(st, "load_cfb_schedule", lambda s: _sched().filter(pl.col("game_id") != FCS_SEMI))
+    raw = pl.read_parquet(FIX / "player_box_2024.parquet")
+    shipped = raw.filter(pl.col("game_id") == FCS_SEMI).with_columns(
+        season_type=pl.lit("postseason"), season_type_id=pl.lit(3, pl.Int64)
+    )
+    mixed = pl.concat([raw.filter(pl.col("game_id") != FCS_SEMI), shipped], how="diagonal_relaxed")
+    out = st._attach_season_type(mixed)
+    assert (
+        out.height == mixed.height
+        and out.select(pl.sum_horizontal(pl.col("season_type", "season_type_id").null_count())).item() == 0
+    )
+    assert dict(out.select("game_id", "season_type").unique().iter_rows())[BOWL] == "postseason"
+    assert set(out.filter(pl.col("game_id") == FCS_SEMI).select("season_type", "season_type_id").iter_rows()) == {
+        ("postseason", 3)
+    }
