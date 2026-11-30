@@ -105,7 +105,7 @@ def test_is_postseason_matches_the_fcs_bracket_and_skips_conference_title_games(
     assert labelled_regular.height == 20  # every round before the semifinals
     lower = {g for g, n in notes.items() if n.startswith(("Division II Championship", "Division III Championship"))}
     assert lower and all(flag[g] for g in lower)
-    title = champ.filter(~pl.col("game_id").is_in(list(fcs | lower)) & (pl.col("season_type") == "regular"))
+    title = champ.filter((pl.col("game_id").is_in(list(fcs | lower)) == False) & (pl.col("season_type") == "regular"))
     assert title.height > 0 and not any(flag[g] for g in title["game_id"])
     assert "SWAC Championship" in set(title["notes"])
 

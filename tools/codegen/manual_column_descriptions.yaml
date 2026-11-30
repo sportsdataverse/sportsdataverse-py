@@ -9277,7 +9277,7 @@ load_cfb_drives:
   season_type: 'The game''s season-type label from load_cfb_schedule, joined on game_id at load: "regular", "postseason",
     "offseason" (all-star games), and 2020''s "spring_regular" / "spring_postseason". Null for a game the schedule lacks.
     The table has no week column; join the schedule''s week and filter season_type == "regular" before a through-week cut.
-    FCS caveat: ESPN labels the FCS playoff rounds before the semifinals "regular" in most seasons since 2019 (all 20 such
+    FCS caveat: ESPN labels the FCS playoff rounds before the semifinals "regular" in most seasons since at least 2014 (all 20 such
     games in 2024 and 2025), so pair it with is_postseason == False.'
   season_type_id: load_cfb_schedule's season-type integer for the game (1 preseason, 2 regular, 3 postseason, 4 offseason,
     5 and 6 for 2020's spring regular season and postseason), joined on game_id at load. Null for a game the schedule lacks.
@@ -9475,7 +9475,7 @@ load_cfb_model_pbp:
   season_type: 'The game''s season-type label from load_cfb_schedule, joined on game_id at load: "regular", "postseason",
     "offseason" (all-star games), and 2020''s "spring_regular" / "spring_postseason". Null for a game the schedule lacks.
     ESPN restarts week at 1 for the postseason, so filter season_type == "regular" before a week <= N cut. FCS caveat: ESPN
-    labels the FCS playoff rounds before the semifinals "regular" in most seasons since 2019 (all 20 such games in 2024 and
+    labels the FCS playoff rounds before the semifinals "regular" in most seasons since at least 2014 (all 20 such games in 2024 and
     2025), so pair it with is_postseason == False.'
   season_type_id: load_cfb_schedule's season-type integer for the game (1 preseason, 2 regular, 3 postseason, 4 offseason,
     5 and 6 for 2020's spring regular season and postseason), joined on game_id at load. Null for a game the schedule lacks.
@@ -10020,7 +10020,7 @@ load_cfb_pbp:
   season_type: 'The game''s season-type label from load_cfb_schedule, joined on game_id at load: "regular", "postseason",
     "offseason" (all-star games), and 2020''s "spring_regular" / "spring_postseason". ESPN restarts week at 1 for the postseason,
     so filter season_type == "regular" before a week <= N cut. FCS caveat: ESPN labels the FCS playoff rounds before the
-    semifinals "regular" in most seasons since 2019 (all 20 such games in 2024 and 2025), so pair it with is_postseason ==
+    semifinals "regular" in most seasons since at least 2014 (all 20 such games in 2024 and 2025), so pair it with is_postseason ==
     False.'
   season_type_id: load_cfb_schedule's season-type integer for the game (1 preseason, 2 regular, 3 postseason, 4 offseason,
     5 and 6 for 2020's spring regular season and postseason), joined on game_id at load. Equals seasonType; a game the schedule
@@ -10349,7 +10349,7 @@ load_cfb_player_box:
   season_type: 'The game''s season-type label from load_cfb_schedule, joined on game_id at load: "regular", "postseason",
     "offseason" (all-star games), and 2020''s "spring_regular" / "spring_postseason". Null for a game the schedule lacks.
     The table has no week column; join the schedule''s week and filter season_type == "regular" before a through-week cut.
-    FCS caveat: ESPN labels the FCS playoff rounds before the semifinals "regular" in most seasons since 2019 (all 20 such
+    FCS caveat: ESPN labels the FCS playoff rounds before the semifinals "regular" in most seasons since at least 2014 (all 20 such
     games in 2024 and 2025), so pair it with is_postseason == False.'
   season_type_id: load_cfb_schedule's season-type integer for the game (1 preseason, 2 regular, 3 postseason, 4 offseason,
     5 and 6 for 2020's spring regular season and postseason), joined on game_id at load. Null for a game the schedule lacks.
@@ -10965,7 +10965,7 @@ load_cfb_schedule:
     carry the PRIOR calendar year here, so group on this rather than on the year inside start_date.
   season_type: 'ESPN''s season-type label, snake_cased: "regular", "postseason", "offseason" (all-star games), and 2020''s
     COVID-only "spring_regular" / "spring_postseason". Always agrees with season_type_id; use whichever reads better in your
-    code. FCS caveat: ESPN labels the FCS playoff rounds before the semifinals "regular" in most seasons since 2019 (all
+    code. FCS caveat: ESPN labels the FCS playoff rounds before the semifinals "regular" in most seasons since at least 2014 (all
     20 such games in 2024 and 2025), and some Division II and III rounds too, so season_type == "postseason" misses them.
     notes names the round; load_cfb_pbp, load_cfb_model_pbp, load_cfb_drives, load_cfb_team_box and load_cfb_player_box carry
     an is_postseason flag built from it.'
@@ -11014,7 +11014,7 @@ load_cfb_team_box:
   season_type: 'The game''s season-type label from load_cfb_schedule, joined on game_id at load: "regular", "postseason",
     "offseason" (all-star games), and 2020''s "spring_regular" / "spring_postseason". Null for a game the schedule lacks.
     The table has no week column; join the schedule''s week and filter season_type == "regular" before a through-week cut.
-    FCS caveat: ESPN labels the FCS playoff rounds before the semifinals "regular" in most seasons since 2019 (all 20 such
+    FCS caveat: ESPN labels the FCS playoff rounds before the semifinals "regular" in most seasons since at least 2014 (all 20 such
     games in 2024 and 2025), so pair it with is_postseason == False.'
   season_type_id: load_cfb_schedule's season-type integer for the game (1 preseason, 2 regular, 3 postseason, 4 offseason,
     5 and 6 for 2020's spring regular season and postseason), joined on game_id at load. Null for a game the schedule lacks.

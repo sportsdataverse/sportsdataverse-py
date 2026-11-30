@@ -7,9 +7,10 @@ loaders attach the schedule's season type so a caller can filter on ``season_typ
 first; the values and dtypes are exactly :func:`~sportsdataverse.cfb.load_cfb_schedule`'s.
 
 ESPN also labels some FCS, Division II and Division III playoff rounds "regular" (the FCS rounds
-before the semifinals in most seasons since 2019), so ``season_type`` alone does not
+before the semifinals in most seasons since at least 2014), so ``season_type`` alone does not
 mark them. ``is_postseason`` does: it is True for a postseason season type and for a game whose
-schedule ``notes`` names one of those NCAA championship brackets.
+schedule ``notes`` names one of those NCAA championship brackets. Where the notes are blank (the FCS rounds in
+2016-2018, a few games in 2008, 2013 and 2014) it reads False: a known gap, not fixable from the notes.
 """
 
 from __future__ import annotations
@@ -81,7 +82,7 @@ def _attach_season_type(df: pl.DataFrame) -> pl.DataFrame:
         .otherwise(type_id.replace_strict(CFB_SEASON_TYPE_LABELS, default=None, return_dtype=pl.String))
     )
     post = (
-        pl.when(from_sched)
+        pl.when(pl.col("_sched_is_postseason").is_not_null())
         .then("_sched_is_postseason")
         .when(pl.col("is_postseason").is_not_null())
         .then("is_postseason")
