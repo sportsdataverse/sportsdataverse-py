@@ -49,5 +49,9 @@ SDV_PY_LIVE_TESTS=1 pytest tests/wbb/
 
 ## Markers
 
+- `guard` — fast repo-wide static checks (private references, inline season
+  literals, changelog fragment style, notebooks). `tools/hooks/run_guards.py`
+  runs them on every PR (the `quality` lint job) and at pre-push. It collects
+  top-level `tests/test_*.py` only, so a guard module belongs there.
 - `sequential` — declared in `pytest.ini`. Used for tests that share
   state and must not be parallelised (e.g., when xdist is in play).

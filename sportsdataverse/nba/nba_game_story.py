@@ -356,10 +356,13 @@ def nba_game_story(
         ValueError: If ``league`` is not one of the four.
         polars.exceptions.ColumnNotFoundError: If a frame lacks a column named above (``pbp``'s ``id``,
             ``game_play_number``, ``period_number``, ``clock_display_value``, ``team_id``, ``text``,
-            ``home_score``, ``away_score``; the boxes' ids, counts and ``team_home_away``). Plays without
+            ``home_score``, ``away_score``; the boxes' ids, counts and ``team_home_away``). A ``pbp``
+            without ``wp_delta`` is scored by :func:`~sportsdataverse.nba.nba_game_page.score_win_prob`,
+            so it also needs that function's columns (``home_team_spread``, ``game_spread_available``,
+            ``start_game_seconds_remaining``, the period clock, ``home_team_id``). Plays without
             ``type_text``, ``shooting_play`` or ``scoring_play`` do not raise: they only drop
-            ``second_chance_points``. So do plays without a period clock (``start_quarter_seconds_remaining``)
-            that already carry ``wp_delta``; without ``wp_delta`` the plays are scored first, which needs the clock.
+            ``second_chance_points``, as does a pbp that carries ``wp_delta`` but no period clock
+            (``start_quarter_seconds_remaining``).
 
     Example:
         Quick start::

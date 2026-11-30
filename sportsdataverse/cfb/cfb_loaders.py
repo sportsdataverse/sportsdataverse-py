@@ -14,6 +14,7 @@ from sportsdataverse._codegen_runtime import (
     _cast_ids_int64,  # noqa: F401  (used only by loaders declaring id_int64)
     _empty_from_schema,  # noqa: F401
     _read_release_parquet,
+    _with_play_id,  # noqa: F401  (used only by loaders declaring play_id_from_id)
     cli_warn,
 )
 
@@ -230,6 +231,7 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |lead_wp_before                          |Float64 |
         |lead_pos_team2                          |Int64   |
         |id                                      |Int64   |
+        |play_id                                 |Int64   |
         |sequenceNumber                          |Int64   |
         |text                                    |String  |
         |awayScore                               |Int64   |
@@ -394,6 +396,12 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |pass_direction                          |String  |
         |rush_direction                          |String  |
         |qb_hurry                                |Boolean |
+        |qb_hurry_player_name                    |String  |
+        |qb_hurry_player_jersey                  |String  |
+        |qb_hurry_player_id                      |Int64   |
+        |qb_hurry_player_name2                   |String  |
+        |qb_hurry_player_jersey2                 |String  |
+        |qb_hurry_player_id2                     |Int64   |
         |fg_attempt                              |Boolean |
         |pos_unit                                |String  |
         |def_pos_unit                            |String  |
@@ -619,6 +627,11 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |two_pt_recommendation                   |String  |
         |two_pt_wp_diff                          |Float64 |
         |mediaId                                 |String  |
+        |season_type                             |String  |
+        |season_type_id                          |Int64   |
+
+    Note:
+        ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls bowl and playoff games into a through-week-N cut. Lower-division playoff rounds also run as postseason weeks that overlap the regular-season numbers (2025: D-II and D-III rounds in postseason weeks 13-14, from November 22), while FBS conference championships are regular-season week 15. Filter season_type == 'regular' (or season_type_id == 2) before a week filter. season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load; a game the schedule lacks takes the label of the play-by-play's own seasonType. ESPN labels FCS playoff rounds before the semifinals as regular season (2025: weeks 14-16), so season_type does not mark them; the schedule's notes name the round.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.
@@ -638,6 +651,10 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         if df is None:
             missing.append(season)
             continue
+        # play_id: the play id under the name the game-story / win-probability frames use (an Int64
+        # copy of id, right after it). Per season, so a season that ships its own play_id keeps it
+        # and an older one without it still gets one.
+        df = _with_play_id(df)
         frames.append(df)
     if missing:
         cli_warn("load_cfb_pbp: no data for season(s) {missing} (skipped)".format(missing=missing))
@@ -645,6 +662,9 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_pbp")
+    from sportsdataverse.cfb._season_type import _attach_season_type  # deferred: the hook may call this module
+
+    out = _attach_season_type(out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1749,6 +1769,11 @@ def load_cfb_player_box(seasons, return_as_pandas: bool = False):
         |yardsPerPassAttempt                |String |
         |passingTouchdowns                  |String |
         |adjQBR                             |String |
+        |season_type                        |String |
+        |season_type_id                     |Int64  |
+
+    Note:
+        The box carries no week column; season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load (null for a game the schedule lacks). ESPN restarts the week number at 1 for the postseason, and lower-division playoff rounds run as postseason weeks that overlap the regular-season numbers, so join the schedule's week and filter season_type == 'regular' (or season_type_id == 2) before any through-week-N cut. ESPN labels FCS playoff rounds before the semifinals as regular season (2025: weeks 14-16), so season_type does not mark them; the schedule's notes name the round.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.
@@ -1779,6 +1804,9 @@ def load_cfb_player_box(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_player_box")
     )
+    from sportsdataverse.cfb._season_type import _attach_season_type  # deferred: the hook may call this module
+
+    out = _attach_season_type(out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3186,6 +3214,7 @@ def load_cfb_model_pbp(seasons, return_as_pandas: bool = False):
         |:--------------------|:-------|
         |game_id              |Int64   |
         |id                   |String  |
+        |play_id              |Int64   |
         |sequenceNumber       |String  |
         |game_play_number     |Int64   |
         |drive.id             |String  |
@@ -3246,6 +3275,10 @@ def load_cfb_model_pbp(seasons, return_as_pandas: bool = False):
         if df is None:
             missing.append(season)
             continue
+        # play_id: the play id under the name the game-story / win-probability frames use (an Int64
+        # copy of id, right after it). Per season, so a season that ships its own play_id keeps it
+        # and an older one without it still gets one.
+        df = _with_play_id(df)
         frames.append(df)
     if missing:
         cli_warn("load_cfb_model_pbp: no data for season(s) {missing} (skipped)".format(missing=missing))

@@ -3610,6 +3610,8 @@ load_cfb_model_pbp:
   type: Int64
 - name: id
   type: String
+- name: play_id
+  type: Int64
 - name: sequenceNumber
   type: String
 - name: game_play_number
@@ -4126,6 +4128,8 @@ load_cfb_pbp:
   type: Int64
 - name: id
   type: Int64
+- name: play_id
+  type: Int64
 - name: sequenceNumber
   type: Int64
 - name: text
@@ -4454,6 +4458,18 @@ load_cfb_pbp:
   type: String
 - name: qb_hurry
   type: Boolean
+- name: qb_hurry_player_name
+  type: String
+- name: qb_hurry_player_jersey
+  type: String
+- name: qb_hurry_player_id
+  type: Int64
+- name: qb_hurry_player_name2
+  type: String
+- name: qb_hurry_player_jersey2
+  type: String
+- name: qb_hurry_player_id2
+  type: Int64
 - name: fg_attempt
   type: Boolean
 - name: pos_unit
@@ -4904,6 +4920,10 @@ load_cfb_pbp:
   type: Float64
 - name: mediaId
   type: String
+- name: season_type
+  type: String
+- name: season_type_id
+  type: Int64
 load_cfb_pbp_r:
 - name: year
   type: Int32
@@ -6011,6 +6031,10 @@ load_cfb_player_box:
   type: String
 - name: adjQBR
   type: String
+- name: season_type
+  type: String
+- name: season_type_id
+  type: Int64
 load_cfb_power_index:
 - name: season
   type: Int64
@@ -12523,6 +12547,8 @@ load_mbb_pbp:
   type: Int32
 - name: id
   type: Int64
+- name: play_id
+  type: Int64
 - name: sequence_number
   type: Int32
 - name: type_id
@@ -14502,6 +14528,8 @@ load_nba_pbp:
 - name: game_play_number
   type: Int32
 - name: id
+  type: Int64
+- name: play_id
   type: Int64
 - name: sequence_number
   type: Int32
@@ -30388,6 +30416,8 @@ load_wbb_pbp:
   type: Int32
 - name: id
   type: Int64
+- name: play_id
+  type: Int64
 - name: sequence_number
   type: Int32
 - name: type_id
@@ -31667,6 +31697,8 @@ load_wnba_pbp:
 - name: game_play_number
   type: Int32
 - name: id
+  type: Int64
+- name: play_id
   type: Int64
 - name: sequence_number
   type: Int32

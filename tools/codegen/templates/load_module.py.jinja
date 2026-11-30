@@ -13,6 +13,7 @@ from sportsdataverse._codegen_runtime import (
     _cast_ids_int64,  # noqa: F401  (used only by loaders declaring id_int64)
     _empty_from_schema,  # noqa: F401
     _read_release_parquet,
+    _with_play_id,  # noqa: F401  (used only by loaders declaring play_id_from_id)
     cli_warn,
 )
 {% if loaders | selectattr("deprecated_for") | list %}
@@ -78,6 +79,12 @@ def {{ ld.fn }}(seasons, return_as_pandas: bool = False):
         # Both names of a renamed column, whichever the release ships (deprecation window).
         df = _alias_columns(df, {{ ld.column_aliases|py_repr }})
 {% endif %}
+{% if ld.play_id_from_id %}
+        # play_id: the play id under the name the game-story / win-probability frames use (an Int64
+        # copy of id, right after it). Per season, so a season that ships its own play_id keeps it
+        # and an older one without it still gets one.
+        df = _with_play_id(df)
+{% endif %}
         frames.append(df)
     if missing:
         cli_warn("{{ ld.fn }}: no data for season(s) {missing} (skipped)".format(missing=missing))
@@ -98,6 +105,11 @@ def {{ ld.fn }}(seasons, return_as_pandas: bool = False):
     # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(out, {{ ld.id_int32|py_repr }})
+{% endif %}
+{% if ld.post_hook %}
+    from {{ ld.post_hook[0] }} import {{ ld.post_hook[1] }}  # deferred: the hook may call this module
+
+    out = {{ ld.post_hook[1] }}(out)
 {% endif %}
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 {% endif %}

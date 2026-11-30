@@ -365,7 +365,7 @@ Idempotent -- subsequent calls return the cached `self.json`.
 
 **Returns**
 
-The fully-processed game payload. If the constructor was given `return_keys`, only those keys are returned. Its `plays` are the feed's plays without the administrative rows (coin toss, period and game markers, drive banners) and ESPN's duplicate copies, so there are fewer of them than the summary's drive plays. Key a play on `id`: before 2005 `sequenceNumber` restarts with every drive.
+The fully-processed game payload. If the constructor was given `return_keys`, only those keys are returned. Its `plays` are the feed's plays without the administrative rows (coin toss, period and game markers, drive banners) and ESPN's duplicate copies, so there are fewer of them than the summary's drive plays. Key a play on `id` (`play_id`, right after it, is the same value as an Int64): before 2005 `sequenceNumber` restarts with every drive. `qb_hurry` and the hurrier columns (`qb_hurry_player_name` / `_jersey` / `_id`, and `...2` for a second hurrier) come from ESPN's "hurried by" phrase, which records hurried incompletions, not every pressure: on 2026 FBS Weeks 1-12 it is on 8.6% of dropbacks (7.7-9.7% by conference), 21.8% of incompletions, 1.0% of completions and 2.8% of sacks, and 236 of 1,517 FBS defense-games have none. A count of hurries is a floor, not a pressure rate. The hurrier's id is the defense's athlete with that jersey and surname in the game roster or box score (98.5% of the 2026 names), else a name match on the defense.
 
 **Example**
 

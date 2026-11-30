@@ -21,6 +21,7 @@ Published seasons: every season from the floor except 2004 and 2005, which the r
 |---|---|---|
 | `game_play_number` | Int32 | Sequential play number within the game. |
 | `id` | Int64 | Id. |
+| `play_id` | Int64 | ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use; sdv-py adds it at load when the release does not ship it. |
 | `sequence_number` | Int32 | Sequence number representing a shot-possession (V3 PBP). |
 | `type_id` | Int32 | Type identifier (numeric). |
 | `type_text` | String | Display text for the type field. |

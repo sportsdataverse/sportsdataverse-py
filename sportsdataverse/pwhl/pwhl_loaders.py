@@ -14,6 +14,7 @@ from sportsdataverse._codegen_runtime import (
     _cast_ids_int64,  # noqa: F401  (used only by loaders declaring id_int64)
     _empty_from_schema,  # noqa: F401
     _read_release_parquet,
+    _with_play_id,  # noqa: F401  (used only by loaders declaring play_id_from_id)
     cli_warn,
 )
 

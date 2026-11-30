@@ -23,7 +23,9 @@ on:
 concurrency:
   # Per ref: a build-only dispatch from a branch must never cancel a main deploy.
   group: docs-deploy-${{ github.ref }}
-  cancel-in-progress: true
+  # false (2026-11-30): with true, 82 of 163 builds in two weeks were cancelled mid-run (854 min).
+  # GitHub keeps one running and one pending run per group, so a burst of merges deploys twice.
+  cancel-in-progress: false
 
 permissions:
   contents: write

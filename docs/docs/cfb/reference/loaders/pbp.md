@@ -10,6 +10,11 @@ toc_max_heading_level: 2
 ## load_cfb_pbp
 
 Release: [espn_cfb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_pbp) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_{season}.parquet`
+
+:::caution[Coverage]
+ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls bowl and playoff games into a through-week-N cut. Lower-division playoff rounds also run as postseason weeks that overlap the regular-season numbers (2025: D-II and D-III rounds in postseason weeks 13-14, from November 22), while FBS conference championships are regular-season week 15. Filter season_type == 'regular' (or season_type_id == 2) before a week filter. season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load; a game the schedule lacks takes the label of the play-by-play's own seasonType. ESPN labels FCS playoff rounds before the semifinals as regular season (2025: weeks 14-16), so season_type does not mark them; the schedule's notes name the round.
+:::
+
 ### Returns {#load_cfb_pbp-returns}
 
 | col_name | type | description |
@@ -132,6 +137,7 @@ Release: [espn_cfb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/
 | `lead_wp_before` | Float64 | Value of wp_before on the next play, used for sequence-aware derivations. |
 | `lead_pos_team2` | Int64 | Value of pos_team 2 plays ahead, used for sequence-aware derivations. |
 | `id` | Int64 | 247Sports referencing id for the recruit. |
+| `play_id` | Int64 | ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use; sdv-py adds it at load when the release does not ship it. |
 | `sequenceNumber` | Int64 |  |
 | `text` | String | Full play description. |
 | `awayScore` | Int64 |  |
@@ -295,7 +301,13 @@ Release: [espn_cfb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/
 | `pass_depth` | String | Thrown-pass depth parsed from ESPN play text ("short" or "deep"); null when the text omits it (sacks, screens, pre-2025 text). |
 | `pass_direction` | String | Pass direction parsed from ESPN play text ("left", "middle", or "right"); null when the text omits it. |
 | `rush_direction` | String | Rush direction parsed from ESPN play text ("left", "middle", or "right"); null when the text omits it. |
-| `qb_hurry` | Boolean | Whether ESPN's play text says the quarterback was hurried into the throw ("hurried by ..."). |
+| `qb_hurry` | Boolean | Whether ESPN's play text says the quarterback was hurried into the throw ("hurried by ..."). It records hurried incompletions, not every pressure: on 2026 FBS Weeks 1-12 it is on 8.6% of dropbacks (7.7-9.7% by conference), 21.8% of incompletions, 1.0% of completions and 2.8% of sacks, and 236 of 1,517 FBS defense-games have none. A count of it is a floor, not a pressure rate. |
+| `qb_hurry_player_name` | String | Player the play text says hurried the throw, as written: "B.Mohr" (2025+) or a full name ("Kalvin Cressel", pre-2014); null on a play without the phrase or whose phrase names no one. Same coverage caveat as qb_hurry: the phrase is on 8.6% of 2026 FBS dropbacks, mostly incompletions. |
+| `qb_hurry_player_jersey` | String | Jersey number the play text gives the hurrier ("#94 B.Mohr" -> "94"), as text; null before the 2025 text style, which names him without one. |
+| `qb_hurry_player_id` | Int64 | ESPN athlete id of the hurrier, the defense's player with that jersey and surname in the game roster or box score (98.5% of 2026 FBS hurriers), else a name match on the defense; null when neither finds one. Same coverage caveat as qb_hurry. |
+| `qb_hurry_player_name2` | String | Second hurrier on a play that names two ("hurried by #8 J.Fedd and #59 J.Lopez"); no play names three. |
+| `qb_hurry_player_jersey2` | String | Jersey number of the second hurrier ("... and #59 J.Lopez" -> "59"). |
+| `qb_hurry_player_id2` | Int64 | ESPN athlete id of the second hurrier, matched as qb_hurry_player_id. |
 | `fg_attempt` | Boolean | True when the play was a field-goal attempt. |
 | `pos_unit` | String | Possession-team unit label (offense or special teams). |
 | `def_pos_unit` | String | Defensive possession-team unit label (defense or special teams). |
@@ -521,6 +533,8 @@ Release: [espn_cfb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/
 | `two_pt_recommendation` | String | Point-after recommendation: "go_for_2" when two_pt_wp exceeds xp_wp, otherwise "kick_xp". |
 | `two_pt_wp_diff` | Float64 | two_pt_wp minus xp_wp; positive favors going for two. |
 | `mediaId` | String | Identifier of the ESPN media item (video clip) attached to the play in ESPN's play feed, passed through as published; null when no clip is attached. |
+| `season_type` | String | The game's season-type label from load_cfb_schedule, joined on game_id at load: "regular", "postseason", "offseason" (all-star games), and 2020's "spring_regular" / "spring_postseason". ESPN restarts week at 1 for the postseason, so filter season_type == "regular" before a week <= N cut. |
+| `season_type_id` | Int64 | load_cfb_schedule's season-type integer for the game (1 preseason, 2 regular, 3 postseason, 4 offseason, 5 and 6 for 2020's spring regular season and postseason), joined on game_id at load. Equals seasonType; a game the schedule lacks takes seasonType's value. |
 
 ```python
 load_cfb_pbp(seasons=2024)

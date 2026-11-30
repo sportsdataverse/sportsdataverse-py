@@ -3,10 +3,10 @@
 # pyproject.toml's [tool.mypy] `files`), and the quality scoreboard ratchet
 # (tools/quality_scoreboard.py against baseline/). These run on pre-commit
 # locally, but enforcing them in CI makes the bar real for every PR — not just
-# for contributors who installed the hooks. The lint job is fast (no test
-# execution); the parallel coverage job runs the offline suite once with
-# pytest-cov and posts the coverage delta to the step summary. The test matrix
-# lives in tests.yml.
+# for contributors who installed the hooks. The lint job runs no full suite: beyond the static checks it
+# runs the guard tests, the mutation-registry dry-run and, on a PR, the registry rows the diff touches
+# (capped). The coverage job (nightly) runs the offline suite once with pytest-cov and posts the
+# coverage delta to the step summary. The test matrix lives in tests.yml.
 #
 # On a pull request the baselines are read from the BASE branch, so a PR cannot
 # lower its own bar by editing baseline/; the only way a baseline moves is a
@@ -21,7 +21,7 @@
 # It does so only when the PR head contains the upstream tip and the base does
 # not yet; an ordinary task PR gets no allowance. main carries baseline/ too
 # (coverage-devel.json, scoreboard-devel.json, scoreboard-program-setup-base.json):
-# a push to main gates against the checkout's own baseline/coverage-devel.json.
+# the nightly / dispatch coverage run gates against the checkout's own baseline/coverage-devel.json.
 # The allowance covers the WHOLE PR: one that merges the upstream tip AND
 # carries task commits is treated as a sync, so never merge the upstream into
 # a task PR. With two baselines the scoreboard table shows the change against
@@ -32,11 +32,18 @@ on:
     branches: [main, "devel-*"]
   push:
     branches: [main, "devel-*"]
+  merge_group:
+  # The coverage job and the mutation registry run here, nightly, not on every merge (2026-11-30: they
+  # were ~68% of all runner minutes, 12+1 jobs per merge on a 20-runner org pool). A PR runs the
+  # registry dry-run plus the rows its diff touches instead (lint job).
+  schedule:
+    - cron: "0 8 * * *" # 08:00 UTC = 03:00 ET
   workflow_dispatch:
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  # A push to main runs to completion, so every merge refreshes the coverage badge
-  # (coverage-badge below); PR and devel-* runs still cancel their predecessor.
+  # The event is in the group so a merge's push run can never replace a pending nightly run.
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  # main runs to completion (the nightly coverage run refreshes the badge); PR, merge-queue and
+  # devel-* runs still cancel their predecessor.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 permissions:
   contents: read
@@ -51,6 +58,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          # HEAD^1 = the base side of a PR merge commit (or the previous commit on a push), for the
+          # mutation rows this change touches (last step)
+          fetch-depth: 2
+          # the guard tests and the touched mutation rows run PR-controlled code; no token for them
+          persist-credentials: false
       - name: changelog.d fragment house style (3 lines, `- **Area:**` lead, trailing `(#PR)`)
         # Stdlib only and first, so a fragment off the style fails in seconds.
         run: python3 tools/hooks/sync_docs_changelog.py --check
@@ -67,8 +80,11 @@ jobs:
       - name: Baselines from the base branch (a pull request cannot lower its own bar)
         env:
           BASE_REF: ${{ github.base_ref }}
+          QUEUE_BASE: ${{ github.event.merge_group.base_ref }}
         run: |
           mkdir -p /tmp/baseline
+          # a merge-queue run has no github.base_ref; its base is merge_group.base_ref (refs/heads/<branch>)
+          BASE_REF="${BASE_REF:-${QUEUE_BASE#refs/heads/}}"
           if [ -z "$BASE_REF" ]; then
             cp baseline/scoreboard-devel.json /tmp/baseline/scoreboard-devel.json
             cp baseline/scoreboard-devel.json /tmp/baseline/gate.json
@@ -105,6 +121,28 @@ jobs:
           set -o pipefail
           uv run --frozen python tools/quality_scoreboard.py --check --baseline /tmp/baseline/scoreboard-devel.json --current baseline/scoreboard-devel.json \
             || echo "::warning file=baseline/scoreboard-devel.json::This PR loosens the quality baseline. Reviewers: check the diff of baseline/scoreboard-devel.json."
+      # The guard tests and both mutation steps run BEFORE `ruff lint` too: its `fix = true` rewrites the
+      # checkout, and a snippet must match the code as pushed.
+      - name: guard tests (private references, season literals, changelog style, notebooks)
+        # The same command as the guard-tests-prepush hook. These turned main red after merges while the
+        # offline suite that holds them ran on main only.
+        run: uv run --frozen python tools/hooks/run_guards.py
+      - name: mutation registry dry-run (every row's snippet occurs once, its test exists)
+        run: uv run --frozen python tools/run_mutants.py --dry-run
+      - name: mutation rows this change touches (source, test or registry row edited)
+        # Capped by rows and by time (rows on a hot file such as nfl_pbp.py run whole-game oracles, ~30-110 s
+        # each), so the required check never ends on the step timeout; the nightly run covers the rest.
+        # The ref: a queue entry's base_sha (HEAD^1 under the squash or merge method; under rebase it is
+        # outside the depth-2 fetch, so this fails loudly rather than selecting from the last commit alone),
+        # else HEAD^1, the base side of the PR merge commit.
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        timeout-minutes: 20
+        env:
+          PYTHONUNBUFFERED: "1"
+          BASE: ${{ github.event.merge_group.base_sha || 'HEAD^1' }}
+        run: |
+          set -o pipefail
+          uv run --frozen python tools/run_mutants.py --changed-since "$BASE" --max-rows 20 --budget 600 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: ruff lint
         run: uv run --frozen ruff check sportsdataverse/ tests/ tools/
       - name: ruff format check
@@ -122,11 +160,12 @@ jobs:
     # offline suite is enforced exactly as in tests.yml: live tests skip at
     # collection time because SDV_PY_LIVE_TESTS is unset here, and
     # tests/codegen + the drift test are left to codegen.yml.
-    # Over 5 min on average, so pull requests skip it (owner decision 2026-11-03); it runs on main
-    # pushes, and `gh workflow run <file> --ref <branch>` runs it for a branch on demand.
+    # Nightly (schedule) and on demand: `gh workflow run quality.yml --ref <branch>` runs it for a branch.
+    # It was a second full offline run on every merge (tests.yml runs the suite there).
     name: coverage delta (offline suite)
-    if: ${{ github.event_name != 'pull_request' }}
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 90  # ~42 min measured (2026-11-16..30)
     steps:
       - uses: actions/checkout@v5
       - name: Install uv
@@ -180,7 +219,7 @@ jobs:
             scoreboard-ci.json
 
   coverage-badge:
-    # Publishes the two coverage numbers of a main push as shields.io endpoint JSON on
+    # Publishes the two coverage numbers of the nightly main run as shields.io endpoint JSON on
     # the orphan `badges` branch (README badges read them from raw.githubusercontent.com),
     # the same pattern as the star-history branch. It reuses the coverage job's artifact,
     # never re-runs the suite, and is the only job here holding a write token.
@@ -191,7 +230,7 @@ jobs:
     # Runs after a failed coverage job too (a failed test or gate still measured something),
     # so the badge shows a drop instead of keeping the older, higher number. When no artifact
     # was uploaded, download-artifact fails and nothing is published.
-    if: ${{ !cancelled() && needs.coverage.result != 'skipped' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    if: ${{ !cancelled() && needs.coverage.result != 'skipped' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -265,7 +304,7 @@ jobs:
     # The mutation registry (tests/mutants/registry.yaml): each row applies a text mutant to a
     # source file and runs the test that must go red. A `kill` row whose test stays green fails
     # the job; `survive_until` rows document audit-measured test gaps until their plan task lands.
-    # Per-row timings are printed. Every row runs on every PR, split round-robin into the matrix's
+    # Per-row timings are printed. Every row runs nightly and on dispatch, split round-robin into the matrix's
     # shards (`run_mutants.py --shard I/N`, I/N taken from strategy.job-index/job-total; a shard that
     # selects no rows fails; tests/tools/test_run_mutants.py asserts the shards partition the
     # registry). Measured: 71 rows = 1023 s of rows serially (run 38156528933, 17m04s job), ~4-5 min per
@@ -287,10 +326,13 @@ jobs:
     # 10-25: at 714 rows (~71/shard) shard 1 finished at 30m05s on run 40176467860 ("70 killed,
     # 0 survived") and was cancelled by the limit at 10 shards. Timeout -> 45; with the 12 shards above
     # (~22 s/row) that holds to roughly 1,400 rows.
-    # Over 5 min on average, so pull requests skip it (owner decision 2026-11-03); it runs on main
-    # pushes, and `gh workflow run <file> --ref <branch>` runs it for a branch on demand.
+    # 2026-11-30: nightly (schedule) and on demand, not on every merge -- on merges it was 61% of all
+    # runner minutes (12 shards x ~34 min) and 24% of shards went red on main, after the merge. A PR now
+    # runs the dry-run plus the rows its diff touches (lint job), and the pre-commit/pre-push hooks run
+    # the dry-run. `gh workflow run quality.yml --ref <branch>` runs the full registry for a branch.
     name: mutation registry (${{ matrix.shard }}/${{ strategy.job-total }})
-    if: ${{ github.event_name != 'pull_request' }}
+    # `schedule` fires on the default branch only: a devel-* topic branch gets its full run by dispatch.
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -321,3 +363,38 @@ jobs:
           set -o pipefail
           SHARD="$(( ${SHARD%/*} + 1 ))/${SHARD#*/}"
           uv run --frozen python tools/run_mutants.py --shard "$SHARD" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  nightly-red:
+    # The nightly jobs no longer gate a merge, so a red one opens (or comments on) a single tracking
+    # issue labelled `nightly:red` instead of waiting for someone to read the Actions tab.
+    name: nightly red -> tracking issue
+    needs: [coverage, mutants]
+    # != 'success', not == 'failure': a job or shard that hits timeout-minutes ends `cancelled`, and the
+    # matrix result with it. !cancelled() still skips a run cancelled as a whole.
+    if: ${{ !cancelled() && github.event_name == 'schedule' && (needs.coverage.result != 'success' || needs.mutants.result != 'success') }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/github-script@v9
+        env:
+          COVERAGE: ${{ needs.coverage.result }}
+          MUTANTS: ${{ needs.mutants.result }}
+        with:
+          script: |
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const today = new Date().toISOString().slice(0, 10);
+            const body = [
+              `The nightly quality run on **${today}** failed: coverage delta = ${process.env.COVERAGE}, mutation registry = ${process.env.MUTANTS}.`,
+              ``,
+              `Run: ${runUrl}`,
+              ``,
+              `A survived \`kill\` row or a stale snippet is a merged change the PR checks missed: fix the test or repoint the row, then close this issue.`,
+            ].join('\n');
+            const label = 'nightly:red';
+            const open = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: label, per_page: 5 });
+            if (open.data.length > 0) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: open.data[0].number, body: `Still red on ${today}.\n\n${body}` });
+            } else {
+              await github.rest.issues.create({ ...context.repo, title: `Nightly quality run red (${today})`, body, labels: [label] });
+            }

@@ -285,7 +285,7 @@ The rows of `plays` in their original order, each folded try right after its tou
 | `field_goal_result` | String | String indicator for result of field goal attempt: made, missed, or blocked. |
 | `extra_point_result` | String | String indicator for the result of the extra point attempt: good, failed, blocked, safety (touchback in defensive endzone is 1 point apparently), or aborted. |
 | `two_point_conv_result` | String | String result of the two-point conversion attempt: success, failure, or safety (touchback in the defensive end zone). |
-| `qb_hurry` | Boolean | Whether ESPN's play text says the quarterback was hurried into the throw ("hurried by ..."). |
+| `qb_hurry` | Boolean | Whether ESPN's play text says the quarterback was hurried into the throw ("hurried by ..."). ESPN's NFL feed does not write the phrase (no play in the 2002, 2010, 2018 and 2024-26 summaries checked), so it is False on every play; it is kept to match the CFB processor's columns. |
 | `xp_attempt` | Boolean | Whether an extra-point kick was attempted on the play. |
 | `xp_made` | Boolean | Whether the extra-point kick was successful. |
 | `two_point_attempt` | Boolean | Binary indicator for two point conversion attempt. |

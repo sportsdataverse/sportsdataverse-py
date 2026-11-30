@@ -369,9 +369,9 @@ Mirror their structure for any new ESPN-endpoint module:
 
 - Test files mirror the source layout: `tests/<sport>/test_<sport>_<module>.py`.
 - Live-API tests use `@skip_if_no_live` from `tests/conftest.py` and run only
-  when `SDV_PY_LIVE_TESTS=1` is set. `live-tests.yml` sets it on pushes to
-  main and manual runs, not on PRs (opt out with a `workflow_dispatch`
-  `live_tests=false`), and `live-tests-cron.yml` always sets it. A timeout, dropped
+  when `SDV_PY_LIVE_TESTS=1` is set. `live-tests.yml` sets it on manual runs
+  (opt out with a `workflow_dispatch` `live_tests=false`), never on PRs, and the
+  nightly `live-tests-cron.yml` always sets it. A timeout, dropped
   connection or 429/5xx skips a live test instead of failing it. `nba_stats` / `wnba_stats` live tests use the separate
   `@skip_if_no_nba_stats_live` gate (`SDV_PY_NBA_STATS_LIVE=1`), which no
   workflow sets: those hosts hang on datacenter IPs.

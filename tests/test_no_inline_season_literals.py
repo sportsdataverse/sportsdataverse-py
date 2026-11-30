@@ -25,7 +25,10 @@ import ast
 from collections import Counter
 from pathlib import Path
 
+import pytest
 import yaml
+
+pytestmark = pytest.mark.guard
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "sportsdataverse"

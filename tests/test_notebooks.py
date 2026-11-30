@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.guard
+
 ROOT = Path(__file__).resolve().parents[1]
 NB_DIR = ROOT / "examples" / "notebooks"
 NOTEBOOKS = sorted(NB_DIR.glob("*.ipynb"))

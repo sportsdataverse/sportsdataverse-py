@@ -101,8 +101,8 @@ def espn_cfb_game_rosters(
 def _game_roster_entries(game_id: int, **kwargs) -> pl.DataFrame:
     """The game roster ``CFBPlayProcess`` reads: the competitors and team-roster pages, plus names.
 
-    ``athlete_id``, ``team_id``, ``full_name`` and ``position_href``: everything the processor and its
-    usage box take from a roster. A current game's roster entries carry ESPN's short display name
+    ``athlete_id``, ``team_id``, ``full_name``, ``position_href`` and ``jersey``: everything the processor and
+    its usage box take from a roster (the jersey matches a "#94 B.Mohr" hurrier). A current game's roster entries carry ESPN's short display name
     ("B. Glenn", which the processor's initial tier matches), so it costs 3 requests instead of the
     per-athlete fetch :func:`espn_cfb_game_rosters` makes (~230 Core v2 requests a game, which held
     every worker of a request-serving caller under ESPN throttling). Older games' entries carry no
@@ -135,6 +135,7 @@ def _game_roster_entries(game_id: int, **kwargs) -> pl.DataFrame:
         "team_id",
         pl.col("display_name").alias("full_name"),
         *(["position_href"] if "position_href" in entries.columns else []),
+        *(["jersey"] if "jersey" in entries.columns else []),
     )
 
 

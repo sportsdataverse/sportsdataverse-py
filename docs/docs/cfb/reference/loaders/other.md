@@ -99,6 +99,11 @@ load_cfb_returning_production(seasons=2024)
 ## load_cfb_player_box
 
 Release: [espn_cfb_player_box](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_player_box) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_player_box/player_box_{season}.parquet`
+
+:::caution[Coverage]
+The box carries no week column; season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load (null for a game the schedule lacks). ESPN restarts the week number at 1 for the postseason, and lower-division playoff rounds run as postseason weeks that overlap the regular-season numbers, so join the schedule's week and filter season_type == 'regular' (or season_type_id == 2) before any through-week-N cut. ESPN labels FCS playoff rounds before the semifinals as regular season (2025: weeks 14-16), so season_type does not mark them; the schedule's notes name the round.
+:::
+
 ### Returns {#load_cfb_player_box-returns}
 
 | col_name | type | description |
@@ -164,6 +169,8 @@ Release: [espn_cfb_player_box](https://github.com/sportsdataverse/sportsdatavers
 | `yardsPerPassAttempt` | String | Yards gained per pass attempt. |
 | `passingTouchdowns` | String | Passing touchdowns. |
 | `adjQBR` | String | Adjusted Total QBR for the quarterback. |
+| `season_type` | String | The game's season-type label from load_cfb_schedule, joined on game_id at load: "regular", "postseason", "offseason" (all-star games), and 2020's "spring_regular" / "spring_postseason". Null for a game the schedule lacks. The box has no week column; join the schedule's week and filter season_type == "regular" before a through-week cut. |
+| `season_type_id` | Int64 | load_cfb_schedule's season-type integer for the game (1 preseason, 2 regular, 3 postseason, 4 offseason, 5 and 6 for 2020's spring regular season and postseason), joined on game_id at load. Null for a game the schedule lacks. |
 
 ```python
 load_cfb_player_box(seasons=2024)
@@ -521,6 +528,7 @@ Release: [espn_cfb_model_pbp](https://github.com/sportsdataverse/sportsdataverse
 |---|---|---|
 | `game_id` | Int64 | ESPN game identifier. |
 | `id` | String | 247Sports referencing id for the recruit. |
+| `play_id` | Int64 | ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use; sdv-py adds it at load when the release does not ship it. |
 | `sequenceNumber` | String |  |
 | `game_play_number` | Int64 | Sequential play number within the game (excludes timeouts/end markers). |
 | `drive.id` | String | ESPN's drive identifier, formed as the game id followed by the drive's sequence number within that game. |
