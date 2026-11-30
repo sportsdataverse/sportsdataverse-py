@@ -1315,6 +1315,7 @@ fastRhockey:
 - nhl_location
 - nhl_meta
 - nhl_partner_game_odds
+- nhl_pbp_game_story
 - nhl_player_career_stats
 - nhl_player_game_log
 - nhl_player_info
@@ -1437,6 +1438,7 @@ fastRhockey:
 - pwhl_game_corsi
 - pwhl_game_info
 - pwhl_game_shifts
+- pwhl_game_story
 - pwhl_game_summary
 - pwhl_leaders
 - pwhl_pbp
