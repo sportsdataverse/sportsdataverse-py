@@ -81,6 +81,31 @@ function tutorialRedirects() {
   };
 }
 
+// Pages that moved out of a generated tree. A static page at each old URL sends the reader on, hash kept, so an old
+// deep link still lands on the function: validate_game left the package-helpers Validation page for its subpackage's.
+const MOVED_PAGES: Record<string, string> = {
+  'docs/reference/python-helpers/validation': '/docs/reference/subpackages/validation',
+};
+
+function movedPageRedirects() {
+  return {
+    name: 'moved-page-redirects',
+    async postBuild({outDir}: {outDir: string}) {
+      for (const [from, to] of Object.entries(MOVED_PAGES)) {
+        const dir = path.join(outDir, from);
+        if (fs.existsSync(path.join(dir, 'index.html'))) continue; // a live page took the URL back
+        fs.mkdirSync(dir, {recursive: true});
+        fs.writeFileSync(
+          path.join(dir, 'index.html'),
+          `<!doctype html><meta charset="utf-8"><title>Moved to ${to}</title><link rel="canonical" href="${to}">` +
+            `<meta http-equiv="refresh" content="0; url=${to}"><script>location.replace(${JSON.stringify(to)} + location.hash)</script>` +
+            `<p><a href="${to}">${to}</a></p>\n`,
+        );
+      }
+    },
+  };
+}
+
 const config: Config = {
   // Rspack/SWC build pipeline (@docusaurus/faster). Adopted when the 0.0.72
   // snapshot doubled the built page count (current + one full release tree)
@@ -128,6 +153,7 @@ const config: Config = {
   ],
   plugins: [
     tutorialRedirects,
+    movedPageRedirects,
     // llms.txt for AI agents (llmstxt.org): an index linking a Markdown copy of every page, the shape
     // pkgdown 2.2 gives the R sites. No llms-full.txt: the docs are ~18 MB, too big to be one useful file.
     [
