@@ -154,17 +154,19 @@ KNOWN_LOSSY: dict[tuple[str, str], tuple[str, ...]] = {
         "air_yards",
         "yards_after_catch",
         "yds_fg",
-        "fg_kicker_player_name",
+        # fg_kicker / fumble_recovered / interception names now come from the text's id
+        # placeholders (yahoo_pbp.participants). These stay: Yahoo's text names only the team for
+        # a kickoff, never a forcer or a pass breakup, and the processor fills the punt returner
+        # and the XP kicker from participants only over a text name it never extracts from
+        # Yahoo's grammar.
         "yds_kickoff",
         "kickoff_player_name",
         "punt_return_player_name",
-        "interception_player_name",
         "penalty_no_play",
         "penalty_declined",
         "firstD_by_penalty",
         "xp_kicker_player_name",
         "fumble_forced_player_name",
-        "fumble_recovered_player_name",
         "pass_breakup_player_name",
         "*_player_id",
     ),

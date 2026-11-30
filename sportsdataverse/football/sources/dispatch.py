@@ -290,8 +290,8 @@ def _run_processor(league: str, espn_id: int, adapted: AdaptedGame):
     kwargs: dict[str, Any] = {"gameId": int(espn_id)}
     if adapted.participants is not None:
         kwargs["participants"] = adapted.participants
-    else:
-        kwargs["join_participants"] = False
+    # the processor still joins a passed frame; False keeps the summary= run from fetching a roster
+    kwargs["join_participants"] = False
     if adapted.odds_override is not None:
         kwargs["odds_override"] = adapted.odds_override
     proc = cls(**kwargs)

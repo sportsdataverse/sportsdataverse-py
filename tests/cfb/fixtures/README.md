@@ -145,7 +145,8 @@ p <- cfb4th::add_4th_probs(f)   # -> cfb4th_oracle_2023.csv (sha256 prefix 0c3f8
 
 `fox/`, `series/` and `wp_overtime/` carry their own READMEs. The rest are described in the
 docstrings of the tests that read them: `cbs_cfb/` (`tests/cfb/cbs_pbp/test_to_espn_summary.py`),
-`yahoo_cfb/` (`tests/cfb/yahoo_pbp/test_to_espn_summary.py`, `tests/cfb/test_cfb_yahoo_ext.py`),
+`yahoo_cfb/` (`tests/cfb/yahoo_pbp/test_to_espn_summary.py`, `tests/cfb/test_cfb_yahoo_ext.py`; its
+`participants/` subfolder has its own README),
 `participants_401856682.json` (`tests/cfb/test_cfb_box_score_denominators.py`,
 `tests/cfb/test_cfb_jersey_special_teams.py`) and `fox_cfb_event_41616_data.json`
 (`tests/cfb/test_cfb_pbp_fox_offline.py`). `rush_typed_passes/` (`tests/cfb/test_cfb_rush_typed_passes.py`, which also reads `review_laterals/`'s 313160024) holds 401111653 (2019, Clemson @ Georgia Tech), trimmed the same way, whose "Tobias Oliver sacked by ..." ESPN typed a rush. `review_laterals/` (`tests/cfb/test_cfb_review_and_laterals.py`) holds six trimmed captures (the `trimmed` form above, from `cfbfastR-cfb-raw` on 2026-11-24, outside the whole-game oracle's glob): 303580202 (2010) and 313160024 (2011) with an old-NCAA review note, 401752747 (2025) and 401856671 (2026) with an overturned touchdown, 401856666 and 401858440 (2026) with a lateral, plus `lateral_aux_<id>.json.gz` for those two (the game's play participants and its roster cut to the id, name, team and jersey fields). `supp002/` holds 37 trimmed captures (the `trimmed` form above,
