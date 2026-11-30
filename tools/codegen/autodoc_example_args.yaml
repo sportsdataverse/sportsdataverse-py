@@ -651,10 +651,12 @@ nhl:
   nhl_xg: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}}  # 1116285 rows x 96 cols
   prepare_xg_features: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}}  # 117951 rows x 133 cols
   add_shot_geometry: {df: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}}  # 1116285 rows x 96 cols
-  nhl_expected_assists: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}}  # 0 rows x 7 cols
-  nhl_faceoff_value: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}}  # 0 rows x 6 cols
-  nhl_penalty_value: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}}  # 0 rows x 9 cols
-  nhl_zone_transitions: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}}  # 0 rows x 7 cols
+  nhl_expected_assists: {pbp: {$call: nhl.nhl_microstat_pbp, args: {game_ids: [2023020001, 2023020002]}}}
+  nhl_faceoff_value: {pbp: {$call: nhl.nhl_microstat_pbp, args: {game_ids: [2023020001, 2023020002]}}}
+  nhl_penalty_value: {pbp: {$call: nhl.nhl_microstat_pbp, args: {game_ids: [2023020001, 2023020002]}}}
+  nhl_zone_transitions: {pbp: {$call: nhl.nhl_microstat_pbp, args: {game_ids: [2023020001, 2023020002]}}}
+  nhl_microstat_pbp: {game_ids: [2023020001]}  # 328 rows x 23 cols
+  nhl_web_pbp_to_microstat: {payloads: {$call: nhl.nhl_web_pbp, args: {game_id: 2023020001, return_parsed: false}}}  # 328 rows x 23 cols
   in_game_features: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}, pregame_home_prob: {$call: nhl.win_prob_from_margin, args: {exp_margin: 0.3}}}  # 1116285 rows x 7 cols
   nhl_in_game_win_prob: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}, pregame_home_prob: {$call: nhl.win_prob_from_margin, args: {exp_margin: 0.3}}}  # 1116285 rows x 1 cols
   as_of_ratings_split: {df: {$call: nhl.load_nhl_schedules, args: {seasons: 2025}}, cutoff_date: "2025-01-01", date_col: game_date}  # 600 rows x 35 cols
