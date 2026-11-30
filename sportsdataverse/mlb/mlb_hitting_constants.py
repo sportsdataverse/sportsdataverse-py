@@ -16,6 +16,7 @@ Methodology references (cited, not copied):
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 from typing import Callable, Optional
 
@@ -183,6 +184,15 @@ def pull_statcast_season(
 ) -> pl.DataFrame:
     """Whole-season Statcast pull via the shipped date-chunked search (shared with T6.1).
 
+    The window is the whole calendar year, so the pull carries every Savant
+    ``game_type``: spring training (``S``), exhibition (``E``), the All-Star
+    Game (``A``), the regular season (``R``) and the postseason (``F``, ``D``,
+    ``L``, ``W``). The pull keeps the ``game_type`` column, and every model
+    builder selects its season type from it with :func:`filter_season_type`.
+    Do not narrow the date window to get the regular season instead: March
+    holds spring training and regular-season games side by side, and late
+    September can hold the first wild-card games.
+
     Args:
         season: Four-digit season year.
         puller: Injectable date-range puller -- defaults to
@@ -192,7 +202,8 @@ def pull_statcast_season(
         player_type: ``"batter"`` or ``"pitcher"`` (Savant's search parameter).
 
     Returns:
-        A polars DataFrame of every pitch from Jan 1 to Dec 1 of ``season``.
+        A polars DataFrame of every pitch from Jan 1 to Dec 1 of ``season``,
+        every game type included, with Savant's ``game_type`` column.
 
     Example:
         Quick start::
@@ -203,3 +214,129 @@ def pull_statcast_season(
     """
     puller = puller or mlb_statcast_search
     return puller(f"{season}-01-01", f"{season}-12-01", player_type=player_type)
+
+
+#: Savant ``game_type`` codes in each season type the MLB model tables are built
+#: for. ``regular`` is the regular season. ``postseason`` is the wild-card round
+#: (``F``), the division series (``D``), the league championship series (``L``)
+#: and the World Series (``W``). Spring training (``S``), exhibitions (``E``)
+#: and the All-Star Game (``A``) belong to neither.
+MLB_SEASON_TYPE_GAME_TYPES: dict[str, tuple[str, ...]] = {
+    "regular": ("R",),
+    "postseason": ("F", "D", "L", "W"),
+}
+
+
+def season_type_game_types(season_type: str) -> tuple[str, ...]:
+    """Savant ``game_type`` codes for a season type, after validating the name.
+
+    Args:
+        season_type: A key of :data:`MLB_SEASON_TYPE_GAME_TYPES`
+            (``"regular"`` or ``"postseason"``).
+
+    Returns:
+        The tuple of ``game_type`` codes for ``season_type``.
+
+    Raises:
+        ValueError: ``season_type`` is not a key of
+            :data:`MLB_SEASON_TYPE_GAME_TYPES`.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb.mlb_hitting_constants import season_type_game_types
+
+            season_type_game_types("postseason")  # ('F', 'D', 'L', 'W')
+    """
+    try:
+        return MLB_SEASON_TYPE_GAME_TYPES[season_type]
+    except (KeyError, TypeError):
+        raise ValueError(
+            f"unknown season_type {season_type!r}; expected one of {sorted(MLB_SEASON_TYPE_GAME_TYPES)}"
+        ) from None
+
+
+def filter_season_type(pitches: pl.DataFrame, season_type: str = "regular") -> pl.DataFrame:
+    """Keep the rows of a Savant pitch frame that belong to one season type.
+
+    Every MLB model builder that reads a Savant pull applies this first, so a
+    whole-year pull (see :func:`pull_statcast_season`) never mixes spring
+    training, exhibition or All-Star pitches into a regular-season table, or
+    regular-season pitches into a postseason one. The selection reads Savant's
+    ``game_type`` column, never the game date.
+
+    Args:
+        pitches: Savant pitch (or batted-ball) frame carrying ``game_type``.
+        season_type: ``"regular"`` (default, ``game_type == "R"``) or
+            ``"postseason"`` (``game_type`` in ``F``/``D``/``L``/``W``). See
+            :data:`MLB_SEASON_TYPE_GAME_TYPES`.
+
+    Returns:
+        ``pitches`` filtered to the season type's ``game_type`` codes, with
+        every column kept.
+
+    Raises:
+        ValueError: ``season_type`` is unknown, or ``pitches`` has no
+            ``game_type`` column.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb.mlb_hitting_constants import filter_season_type, pull_statcast_season
+
+            pitches = pull_statcast_season(2024)
+            regular = filter_season_type(pitches)
+            postseason = filter_season_type(pitches, "postseason")
+    """
+    codes = season_type_game_types(season_type)
+    if "game_type" not in pitches.columns:
+        raise ValueError(
+            "filter_season_type needs the Savant 'game_type' column to select the "
+            f"{season_type!r} season type, but the frame has no 'game_type' column"
+        )
+    return pitches.filter(pl.col("game_type").cast(pl.Utf8).is_in(list(codes)))
+
+
+def season_type_fit_frame(pitches: pl.DataFrame, season_type: str = "regular") -> pl.DataFrame:
+    """Rows a builder fits its per-pull model on, for a given season type.
+
+    The MLB builders that fit something on the pull itself (the expected-stats
+    and xHR grids, the OAA catch logistic, the framing zone logistic and its
+    count run values) always fit on the REGULAR season. A postseason table
+    scores its postseason rows against that regular-season fit: one October
+    has about 2,000 balls in play and 30 to 40 games, too few to fill an EV x
+    LA grid or a per-position logistic, and the physics of a batted ball or a
+    called strike does not change in October.
+
+    Args:
+        pitches: Savant pitch (or batted-ball) frame carrying ``game_type``.
+        season_type: ``"regular"`` or ``"postseason"``.
+
+    Returns:
+        The regular-season rows of ``pitches``. For ``"postseason"``, when the
+        frame holds no regular-season rows at all (a pull of October dates
+        only), the postseason rows themselves, with a ``UserWarning``.
+
+    Raises:
+        ValueError: ``season_type`` is unknown, or ``pitches`` has no
+            ``game_type`` column.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb.mlb_hitting_constants import season_type_fit_frame
+
+            fit_rows = season_type_fit_frame(pitches, "postseason")
+    """
+    season_type_game_types(season_type)
+    regular = filter_season_type(pitches, "regular")
+    if season_type == "regular" or regular.height > 0:
+        return regular
+    warnings.warn(
+        "season_type='postseason': the frame holds no regular-season (game_type 'R') rows to fit on, "
+        "so the model is fit on the postseason rows themselves; pull the whole season to score the "
+        "postseason against the regular-season fit",
+        UserWarning,
+        stacklevel=2,
+    )
+    return filter_season_type(pitches, season_type)

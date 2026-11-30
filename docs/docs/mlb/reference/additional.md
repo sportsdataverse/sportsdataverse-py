@@ -147,7 +147,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [predict_sb_success](additional/analytics.md#predict_sb_success) | As-of-date predictive P(success): the surface is fit on history strictly before `cutoff_date`. |
 | [sb_attempts_from_pitches](additional/analytics.md#sb_attempts_from_pitches) | Extract stolen-base / caught-stealing attempts from pitch-level Statcast rows. |
 | [sb_success_surface](additional/analytics.md#sb_success_surface) | Empirical P(stolen-base success) surface over `(sprint speed, pop time, base)`. |
-| [siera_like](additional/analytics.md#siera_like) | SIERA-like ERA estimator from K%/BB%/GB% (**experimental / provisional**). |
+| [siera_like](additional/analytics-2.md#siera_like) | SIERA-like ERA estimator from K%/BB%/GB% (**experimental / provisional**). |
 | [tto_penalty_table](additional/analytics-2.md#tto_penalty_table) | Observed mean run value by times-through-order, with the penalty vs TTO=1. |
 | [x_era](additional/analytics-2.md#x_era) | Parametric xERA from Statcast expected wOBA allowed. |
 

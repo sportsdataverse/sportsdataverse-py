@@ -75,6 +75,7 @@ def test_mlb_expected_home_runs_schema_and_pandas() -> None:
                 "hc_y": [80.0, 100.0, 78.0],
                 "stand": ["R", "R", "R"],
                 "home_team": ["COL", "COL", "COL"],
+                "game_type": ["R", "R", "R"],
             }
         )
 

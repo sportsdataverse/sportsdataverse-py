@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING, List, Union
 import polars as pl
 
 from sportsdataverse.mlb._savant_eras import season_expr
+from sportsdataverse.mlb.mlb_hitting_constants import MLB_SEASON_TYPE_GAME_TYPES
 
 if TYPE_CHECKING:  # pragma: no cover -- annotation-only imports
     import pandas as pd
@@ -71,9 +72,19 @@ _SEQ_SCHEMA: dict = {
 }
 
 
-def _standardize(col: str, keys: "List[Union[str, pl.Expr]]") -> pl.Expr:
-    mu = pl.col(col).mean().over(keys)
-    sd = pl.col(col).std().over(keys)
+def _standardize(col: str, keys: "List[Union[str, pl.Expr]]", reference: "pl.Expr | None" = None) -> pl.Expr:
+    """z-score ``col`` within ``keys``, with the mean and SD taken over ``reference`` rows only.
+
+    ``reference`` is a boolean expression; a group with no reference row falls
+    back to all of its rows. ``None`` uses every row (the frame has no
+    ``game_type`` to pick a baseline from).
+    """
+    base = pl.col(col)
+    if reference is not None:
+        use = pl.when(reference.any().over(keys)).then(reference).otherwise(pl.lit(True))
+        base = pl.when(use).then(pl.col(col))
+    mu = base.mean().over(keys)
+    sd = base.std().over(keys)
     return pl.when(sd > 0).then((pl.col(col) - mu) / sd).otherwise(0.0).alias(_STD_ZNAME[col])
 
 
@@ -107,6 +118,17 @@ def pitch_features(pitches: pl.DataFrame, *, return_as_pandas: bool = False) -> 
     velocity change. A frame with neither season column standardizes within
     ``pitcher`` alone.
 
+    When the frame carries Savant's ``game_type``, the mean and SD come from
+    the pitcher's REGULAR-season pitches (``game_type == "R"``) and are applied
+    to every row. Spring-training and exhibition velocities, thrown while a
+    pitcher is still ramping up, therefore never move his regular-season
+    z-scores, and a postseason pitch is measured against his regular-season
+    baseline. A pitcher-season with no regular-season pitch is standardized
+    over its own rows. Every row and every input column (``game_type``
+    included) is kept: the substrate feeds both the regular-season and the
+    postseason tables, and each model builder selects its season type with
+    :func:`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`.
+
     Args:
         pitches: Raw Savant pitch frame (e.g. from
             :func:`sportsdataverse.mlb.mlb_statcast_search`), one row per
@@ -119,7 +141,8 @@ def pitch_features(pitches: pl.DataFrame, *, return_as_pandas: bool = False) -> 
     Returns:
         One row per pitch with the input columns plus ``velo_z``, ``spin_z``,
         ``pfx_x_z``, ``pfx_z_z``, ``release_pos_x_z``, ``release_pos_z_z``,
-        ``extension_z`` (standardized within ``pitcher`` and season), ``plate_z_norm``,
+        ``extension_z`` (standardized within ``pitcher`` and season, against
+        the regular-season pitches when ``game_type`` is present), ``plate_z_norm``,
         ``plate_x_abs``, ``in_zone``, ``dist_from_heart``, and ``run_value``.
         Empty/malformed input returns a zero-row frame carrying the added
         schema.
@@ -149,7 +172,12 @@ def pitch_features(pitches: pl.DataFrame, *, return_as_pandas: bool = False) -> 
     df = pitches.with_columns([pl.col(c).cast(pl.Int64) for c in _ID_INT if c in pitches.columns])
     season = season_expr(df.columns)
     keys: "List[Union[str, pl.Expr]]" = ["pitcher"] if season is None else ["pitcher", season]
-    df = df.with_columns([_standardize(c, keys) for c in _STD_ZNAME if c in df.columns])
+    # Regular-season baseline: spring-training / exhibition velocities (pitchers
+    # still ramping up) must not move a pitcher's regular-season mean, and a
+    # postseason pitch is measured against the same regular-season baseline.
+    regular = list(MLB_SEASON_TYPE_GAME_TYPES["regular"])
+    reference = pl.col("game_type").cast(pl.Utf8).is_in(regular) if "game_type" in df.columns else None
+    df = df.with_columns([_standardize(c, keys, reference) for c in _STD_ZNAME if c in df.columns])
 
     zone_h = pl.col("sz_top") - pl.col("sz_bot")
     df = df.with_columns(

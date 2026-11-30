@@ -121,7 +121,7 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 - [`predict_sb_success`](reference/additional/analytics#predict_sb_success)
 - [`sb_attempts_from_pitches`](reference/additional/analytics#sb_attempts_from_pitches)
 - [`sb_success_surface`](reference/additional/analytics#sb_success_surface)
-- [`siera_like`](reference/additional/analytics#siera_like)
+- [`siera_like`](reference/additional/analytics-2#siera_like)
 - [`tto_penalty_table`](reference/additional/analytics-2#tto_penalty_table)
 - [`x_era`](reference/additional/analytics-2#x_era)
 
