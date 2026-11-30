@@ -5,7 +5,7 @@ replaces the possession as the unit of observation, and xG-per-60 replaces
 points-per-100. Two observations per stint (one per attacking team); response is the
 attacking team's xGF per 60; features are ``+1`` indicators for each on-ice attacker
 (``off_<player>``) and defender (``def_<player>``), a home-ice indicator, and an
-intercept. ``lam`` is chosen by k-fold CV over ``LEAGUE_CONSTANTS[league].rapm_lambda_grid``
+intercept. ``lam`` is chosen by game-grouped k-fold CV over ``LEAGUE_CONSTANTS[league].rapm_lambda_grid``
 unless given explicitly.
 
 Follows the published EvolvingHockey / Emmanuel-Perry RAPM methodology; no license
@@ -386,7 +386,7 @@ def nhl_skater_rapm(
         model_dir: passed through to ``nhl_xg``.
         league: ``"nhl"`` or ``"pwhl"`` -- selects the ridge lambda-grid via
             ``LEAGUE_CONSTANTS`` when ``lam`` is not given.
-        lam: an explicit ridge penalty; ``None`` selects via k-fold CV over
+        lam: an explicit ridge penalty; ``None`` selects via game-grouped k-fold CV over
             ``LEAGUE_CONSTANTS[league].rapm_lambda_grid``.
         as_of: forwarded to ``build_stints`` -- the leakage-boundary cutoff.
         strength_states: restrict the design matrix to these ``strength_state`` values
@@ -443,7 +443,7 @@ def nhl_skater_rapm(
     if lam is not None:
         best_lam = lam
     else:
-        best_lam = _cv_select_lambda(X, y, w, cfg.rapm_lambda_grid)
+        best_lam = _cv_select_lambda(X, y, w, cfg.rapm_lambda_grid, groups=_design_groups(stints))
 
     beta = weighted_ridge(X, y, w, best_lam)
     n = len(player_index)
@@ -468,15 +468,89 @@ def nhl_skater_rapm(
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
-def _cv_select_lambda(X: "sp.csr_matrix", y: np.ndarray, w: np.ndarray, grid: list[float]) -> float:
-    """k-fold (k=min(5, n)) CV over ``grid``, minimizing weighted out-of-fold MSE."""
-    n = len(y)
+def _design_groups(stints: pl.DataFrame) -> np.ndarray:
+    """``game_id`` of each ``build_design`` row, for grouping the CV folds.
+
+    ``build_design`` writes two rows (home attacking, away attacking) per stint with a
+    positive ``duration``, in stint order, so the groups are those stints' ``game_id``
+    repeated twice.
+
+    Args:
+        stints: the frame passed to ``build_design``.
+
+    Returns:
+        numpy.ndarray: one ``game_id`` per design row.
+
+    Example:
+        Quick start::
+
+            groups = _design_groups(stints)
+    """
+    return np.repeat(stints.filter(pl.col("duration") > 0)["game_id"].to_numpy(), 2)
+
+
+def _cv_folds(groups: np.ndarray) -> list[np.ndarray]:
+    """Deterministic grouped CV folds: row indices per fold, whole games held out together.
+
+    A row's fold is ``(dense rank of its game_id - 1) mod k`` with
+    ``k = min(5, number of games)``. With fewer than two games the stint is the unit
+    instead (``(row // 2) mod k``; ``build_design`` writes a stint's two rows next to each
+    other). No random numbers, so fastRhockey reproduces the folds exactly.
+
+    Args:
+        groups: the ``game_id`` of each design row (``_design_groups``).
+
+    Returns:
+        list[numpy.ndarray]: ``k`` arrays of row indices, ascending; empty when there are
+        fewer than two rows or two units.
+
+    Example:
+        Quick start::
+
+            folds = _cv_folds(np.array([7, 7, 9, 9]))  # [array([0, 1]), array([2, 3])]
+    """
+    n = len(groups)
     if n < 2:
+        return []
+    unit = pl.Series(groups).rank("dense").to_numpy().astype(np.int64) - 1
+    if unit.max() < 1:
+        unit = np.arange(n) // 2
+    k = min(5, int(unit.max()) + 1)
+    if k < 2:
+        return []
+    fold_of = unit % k
+    return [np.flatnonzero(fold_of == f) for f in range(k)]
+
+
+def _cv_select_lambda(
+    X: "sp.csr_matrix", y: np.ndarray, w: np.ndarray, grid: list[float], *, groups: np.ndarray
+) -> float:
+    """Grouped k-fold CV over ``grid``, minimizing weighted out-of-fold MSE.
+
+    Folds come from ``_cv_folds``: whole games are held out together, because stints
+    within a game share personnel, score state and opponent, so a row-level split leaks.
+    The first lambda with the smallest MSE wins (strict ``<``).
+
+    Args:
+        X: the ``build_design`` design matrix.
+        y: per-row xG rate per 60.
+        w: per-row weight (stint duration in seconds).
+        grid: candidate ridge penalties, in order.
+        groups: the ``game_id`` of each row (``_design_groups``).
+
+    Returns:
+        float: the selected lambda (``grid[0]`` when ``_cv_folds`` returns fewer than two
+        folds).
+
+    Example:
+        Quick start::
+
+            lam = _cv_select_lambda(X, y, w, [10.0, 100.0], groups=_design_groups(stints))
+    """
+    folds = _cv_folds(groups)
+    if len(folds) < 2:
         return grid[0]
-    k = min(5, n)
-    rng = np.random.default_rng(0)
-    idx = rng.permutation(n)
-    folds = np.array_split(idx, k)
+    k = len(folds)
 
     best_lam, best_mse = grid[0], np.inf
     for lam in grid:
