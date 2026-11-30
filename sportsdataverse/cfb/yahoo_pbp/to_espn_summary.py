@@ -27,6 +27,9 @@ Documented divergences from a real ESPN summary (measured, Stage 2 ``s2-yahoo-cf
   hands over (:func:`...fetch._has_plays`).
 * ``boxscore`` is empty: ESPN's box is the only source of ESPN athlete ids, and Yahoo carries
   its own player-id space.
+* **Participants come from the text's id placeholders** (:mod:`.participants`): the adapter hands
+  the processor a ``participants=`` frame of names, jerseys and positions per ESPN role, keyed by
+  the play ids above, with every ESPN athlete-id column null.
 """
 
 from __future__ import annotations
@@ -36,6 +39,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from sportsdataverse._codegen_runtime import _id_text
 from sportsdataverse.cfb.yahoo_pbp.fetch import _fetch_playbook_boxscore, _game_block, _has_plays, _resolve_game_id
+from sportsdataverse.cfb.yahoo_pbp.participants import _unassigned_placeholders, _yahoo_participants
 from sportsdataverse.football.yahoo_common import (
     _clock,
     _down_distance_text,
@@ -359,8 +363,230 @@ def _drive(
     }
 
 
+def _ordered_plays(game: Mapping[str, Any]) -> List[Dict[str, Any]]:
+    """The game's play rows in ``playId`` order, without Yahoo's duplicate end-of-regulation row."""
+    plays_raw = sorted(
+        (p for p in (game.get("playByPlay") or []) if isinstance(p, dict) and p.get("playId") is not None),
+        key=lambda p: p["playId"],
+    )
+    # Yahoo repeats the last regulation row as both "End of Regulation" and "End of Game"; ESPN
+    # emits one. Drop the first of the pair so the play counts line up.
+    texts = [str(p.get("text") or "") for p in plays_raw]
+    plays_raw = [
+        p
+        for i, p in enumerate(plays_raw)
+        if not (
+            texts[i].strip().lower() == "end of regulation"
+            and i + 1 < len(texts)
+            and texts[i + 1].strip().lower() == "end of game"
+        )
+    ]
+    return plays_raw
+
+
+def _fold_try(
+    play: Mapping[str, Any],
+    text: str,
+    emitted: List[Dict[str, Any]],
+    last_touchdown: Optional[int],
+    notes: List[str],
+    play_ids: Optional[Dict[str, str]],
+) -> None:
+    """Fold a PAT / two-point row into the touchdown it follows (text, ``pointAfterAttempt``, score)."""
+    kind = str(play.get("playTypeId") or "")
+    # ESPN folds the try into its touchdown: same play id, one text, one score step.
+    # The try is NOT always the row right after the touchdown -- a timeout, a penalty
+    # on the try or a replay review sits between them -- so this anchors on the newest
+    # touchdown rather than on ``emitted[-1]``, which would hang ``pointAfterAttempt``
+    # off a Timeout row and leave the touchdown stepping the scoreboard by 6.
+    if last_touchdown is None:
+        notes.append(f"play {play.get('playId')}: {kind} with no touchdown to fold into")
+        return
+    target = emitted[last_touchdown]
+    if play_ids is not None:
+        play_ids[str(play["playId"])] = target["id"]
+    if text and text not in target["text"]:
+        target["text"] = f"{target['text']} ({text})"
+    target["pointAfterAttempt"] = _point_after(play, text)
+    # the try's own score is the post-try one; carry it onto the touchdown and any row
+    # between them, so the scoreboard never steps backwards
+    for later in emitted[last_touchdown:]:
+        later["homeScore"], later["awayScore"] = play.get("homeScore"), play.get("awayScore")
+
+
+def _espn_play(
+    play: Mapping[str, Any],
+    text: str,
+    type_id: str,
+    team_id: Optional[str],
+    home_id: str,
+    event_id: str,
+    scores: Tuple[int, int],
+) -> Dict[str, Any]:
+    """One ESPN ``drives[].plays[]`` row; ``end`` is filled later from the next snap (:func:`_fill_end_state`)."""
+    label, abbreviation = ESPN_PLAY_TYPES[type_id]
+    home_score, away_score = scores
+    scoring = bool(play.get("isScoring"))
+    to_endzone = play.get("yardsToEndzone")
+    yard_line = None
+    if to_endzone is not None and team_id is not None:
+        yard_line = (100 - int(to_endzone)) if team_id == home_id else int(to_endzone)
+    down = int(play.get("down") or 0)
+    distance = int(play.get("distance") or 0)
+    return {
+        "id": f"{event_id}{int(play['playId']):04d}",
+        "sequenceNumber": str(play["playId"]),
+        "type": {"id": type_id, "text": label, "abbreviation": abbreviation},
+        "text": text,
+        "awayScore": away_score,
+        "homeScore": home_score,
+        "period": {"number": play.get("period")},
+        "clock": {"displayValue": _clock(play.get("clock"))},
+        "scoringPlay": scoring,
+        "priority": scoring,
+        "statYardage": _stat_yardage(play, type_id, text),
+        "start": {
+            "down": down,
+            "distance": distance,
+            "yardLine": yard_line,
+            "yardsToEndzone": to_endzone,
+            "downDistanceText": _down_distance_text(down, distance, to_endzone, play.get("yardLine")),
+            "team": {"id": team_id},
+        },
+        "end": {},
+    }
+
+
+def _emit_plays(
+    plays_raw: Sequence[Mapping[str, Any]],
+    names: Mapping[str, str],
+    player_team: Mapping[str, str],
+    espn_by_yahoo: Mapping[str, str],
+    ids: Tuple[str, str],
+    notes: List[str],
+    play_ids: Optional[Dict[str, str]],
+) -> Dict[Any, Dict[str, Any]]:
+    """Yahoo ``playId`` -> its ESPN play row, end state filled; a try is folded into its touchdown's row."""
+    event_id, home_id = ids
+    emitted: List[Dict[str, Any]] = []
+    by_play_id: Dict[Any, Dict[str, Any]] = {}
+    scoring_teams: Dict[str, str] = {}
+    last_touchdown: Optional[int] = None
+    # Carried state. A single null in one of these turns pandas' json_normalize column into
+    # float64 (the processor's incompletion UDF is declared Int64) and makes the processor
+    # forward-fill possession itself, silently; carrying the last known value keeps every
+    # column an integer, exactly as ESPN's own feed does on its stateless rows.
+    last_team: Optional[str] = None
+    last_home_score, last_away_score = 0, 0
+    unmapped_team_rows = 0
+    for play in plays_raw:
+        text = _text(play.get("text"), names)
+        info = play.get("scoringPlayInfo") or {}
+        if str(play.get("playTypeId") or "") in _PAT_TYPES:
+            _fold_try(play, text, emitted, last_touchdown, notes, play_ids)
+            continue
+        type_id = _type_id(play, text, player_team)
+        team_id = espn_by_yahoo.get(str(play.get("teamId")))
+        if team_id is None:
+            # Yahoo ships an occasional row credited to the placeholder club ``ncaaf.t.0``
+            # ("Player incomplete pass"). Carry the previous row's possession rather than
+            # emitting a null: a null start.team.id is what the processor forward-fills
+            # anyway, but on the way it nulls start.yardLine and floats the whole column.
+            team_id = last_team
+            unmapped_team_rows += 1
+        last_team = team_id or last_team
+        scoring = bool(play.get("isScoring"))
+        # The row's own score is the score BEFORE the try; scoringPlayInfo states the score
+        # after the whole scoring sequence, which is what ESPN puts on the folded row.
+        home_score = info.get("homeScore") if scoring and info else play.get("homeScore")
+        away_score = info.get("awayScore") if scoring and info else play.get("awayScore")
+        home_score = last_home_score if home_score is None else int(home_score)
+        away_score = last_away_score if away_score is None else int(away_score)
+        last_home_score, last_away_score = home_score, away_score
+        espn_play = _espn_play(play, text, type_id, team_id, home_id, event_id, (home_score, away_score))
+        scoring_team = espn_by_yahoo.get(str(info.get("scoringTeamId") or ""))
+        if scoring_team:
+            scoring_teams[espn_play["id"]] = scoring_team
+        emitted.append(espn_play)
+        by_play_id[play["playId"]] = espn_play
+        if play_ids is not None:
+            play_ids[str(play["playId"])] = espn_play["id"]
+        if str(info.get("scoreTypeId") or "") == "TOUCHDOWN":
+            last_touchdown = len(emitted) - 1
+
+    if unmapped_team_rows:
+        notes.append(
+            f"{unmapped_team_rows} plays name a team id the header does not carry "
+            "(Yahoo's ncaaf.t.0 placeholder): possession carried from the preceding play"
+        )
+    _fill_end_state(emitted, home_id, scoring_teams)
+    return by_play_id
+
+
+def _drive_chart(
+    game: Mapping[str, Any],
+    plays_raw: Sequence[Mapping[str, Any]],
+    by_play_id: Mapping[Any, Dict[str, Any]],
+    ids: Tuple[str, str, str],
+    notes: List[str],
+) -> Tuple[List[Dict[str, Any]], Optional[Dict[str, Any]]]:
+    """``(drives.previous, drives.current)`` from Yahoo's drive chart; ``current`` only while the game is live."""
+    event_id, home_id, away_id = ids
+    # drives: Yahoo's own playList, with any row it lists nowhere (a PAT's neighbours, a
+    # between-drives administrative row) attached to the drive that precedes it.
+    drives_raw = [d for d in (game.get("drives") or []) if isinstance(d, dict)]
+    owner: Dict[Any, Any] = {}
+    for drive in drives_raw:
+        for pid in drive.get("playList") or []:
+            owner[pid] = drive.get("driveId")
+    last_owner = drives_raw[0].get("driveId") if drives_raw else None
+    orphans = 0
+    for play in plays_raw:
+        pid = play["playId"]
+        if pid not in owner:
+            owner[pid] = last_owner
+            orphans += 1
+        last_owner = owner[pid]
+    if orphans:
+        notes.append(f"{orphans} plays fell outside the drive chart and were attached to the preceding drive")
+
+    abbr_by_espn = {
+        home_id: (game.get("homeTeam") or {}).get("abbreviation"),
+        away_id: (game.get("awayTeam") or {}).get("abbreviation"),
+    }
+    grouped: Dict[Any, List[Dict[str, Any]]] = {}
+    for play in plays_raw:
+        emitted_play = by_play_id.get(play["playId"])
+        if emitted_play is not None:
+            grouped.setdefault(owner.get(play["playId"]), []).append(emitted_play)
+    final = str(game.get("status") or "").upper().startswith("FINAL")
+    drives: List[Dict[str, Any]] = []
+    for index, drive in enumerate(drives_raw, start=1):
+        plays = grouped.get(drive.get("driveId")) or []
+        if not plays:
+            continue
+        drives.append(_drive(event_id, index, drive, plays, abbr_by_espn.get(str(plays[0]["start"]["team"]["id"]))))
+    current: Optional[Dict[str, Any]] = None
+    if drives and not final:
+        # a live payload's last drive is still open: it becomes ``drives.current`` so Game on
+        # Paper renders it as the current drive and the processor still sees its plays. Its
+        # last play keeps its own start as its end (there is no next snap yet).
+        current = drives.pop()
+        # the open drive has not ended, so it states no outcome -- whatever a stored payload
+        # says. Nulled here rather than at build time, because the drive that becomes ``current``
+        # is the last one that HAS plays, which is not always the last entry in the chart.
+        current["result"] = current["shortDisplayResult"] = current["displayResult"] = "In Progress"
+        current["isScore"] = False
+        notes.append(f"game is {game.get('status')}: the open drive was moved to drives.current")
+    return drives, current
+
+
 def _yahoo_to_espn_summary(
-    payload: Mapping[str, Any], idmap_row: Mapping[str, Any], *, odds: Optional[Mapping[str, Any]] = None
+    payload: Mapping[str, Any],
+    idmap_row: Mapping[str, Any],
+    *,
+    odds: Optional[Mapping[str, Any]] = None,
+    play_ids: Optional[Dict[str, str]] = None,
 ) -> Tuple[Dict[str, Any], List[str]]:
     """Project one Yahoo CFB game (final or in progress) onto an ESPN-summary-shaped dict.
 
@@ -375,6 +601,9 @@ def _yahoo_to_espn_summary(
         odds: ``{gameSpread, overUnder, homeFavorite, gameSpreadAvailable, overUnderAvailable}`` (a stored closing
             line). Becomes the summary's one-provider ``pickcenter``; when None, Yahoo's own
             pregame line is used if it states one.
+        play_ids: When given, filled with Yahoo ``playId`` (as text) -> the ESPN play id emitted for
+            that row; a try maps to the touchdown it is folded into. The participants frame
+            (:func:`.participants._yahoo_participants`) is keyed through it.
 
     Returns:
         ``(summary, notes)``.
@@ -423,165 +652,9 @@ def _yahoo_to_espn_summary(
     if not names:
         notes.append("no lineups in the payload: play text keeps Yahoo's [ncaaf.p.N] placeholders")
 
-    plays_raw = sorted(
-        (p for p in (game.get("playByPlay") or []) if isinstance(p, dict) and p.get("playId") is not None),
-        key=lambda p: p["playId"],
-    )
-    # Yahoo repeats the last regulation row as both "End of Regulation" and "End of Game"; ESPN
-    # emits one. Drop the first of the pair so the play counts line up.
-    texts = [str(p.get("text") or "") for p in plays_raw]
-    plays_raw = [
-        p
-        for i, p in enumerate(plays_raw)
-        if not (
-            texts[i].strip().lower() == "end of regulation"
-            and i + 1 < len(texts)
-            and texts[i + 1].strip().lower() == "end of game"
-        )
-    ]
-
-    emitted: List[Dict[str, Any]] = []
-    by_play_id: Dict[Any, Dict[str, Any]] = {}
-    scoring_teams: Dict[str, str] = {}
-    last_touchdown: Optional[int] = None
-    # Carried state. A single null in one of these turns pandas' json_normalize column into
-    # float64 (the processor's incompletion UDF is declared Int64) and makes the processor
-    # forward-fill possession itself, silently; carrying the last known value keeps every
-    # column an integer, exactly as ESPN's own feed does on its stateless rows.
-    last_team: Optional[str] = None
-    last_home_score, last_away_score = 0, 0
-    unmapped_team_rows = 0
-    for play in plays_raw:
-        text = _text(play.get("text"), names)
-        info = play.get("scoringPlayInfo") or {}
-        kind = str(play.get("playTypeId") or "")
-        if kind in _PAT_TYPES:
-            # ESPN folds the try into its touchdown: same play id, one text, one score step.
-            # The try is NOT always the row right after the touchdown -- a timeout, a penalty
-            # on the try or a replay review sits between them -- so this anchors on the newest
-            # touchdown rather than on ``emitted[-1]``, which would hang ``pointAfterAttempt``
-            # off a Timeout row and leave the touchdown stepping the scoreboard by 6.
-            if last_touchdown is None:
-                notes.append(f"play {play.get('playId')}: {kind} with no touchdown to fold into")
-                continue
-            target = emitted[last_touchdown]
-            if text and text not in target["text"]:
-                target["text"] = f"{target['text']} ({text})"
-            target["pointAfterAttempt"] = _point_after(play, text)
-            # the try's own score is the post-try one; carry it onto the touchdown and any row
-            # between them, so the scoreboard never steps backwards
-            for later in emitted[last_touchdown:]:
-                later["homeScore"], later["awayScore"] = play.get("homeScore"), play.get("awayScore")
-            continue
-
-        type_id = _type_id(play, text, player_team)
-        label, abbreviation = ESPN_PLAY_TYPES[type_id]
-        team_id = espn_by_yahoo.get(str(play.get("teamId")))
-        if team_id is None:
-            # Yahoo ships an occasional row credited to the placeholder club ``ncaaf.t.0``
-            # ("Player incomplete pass"). Carry the previous row's possession rather than
-            # emitting a null: a null start.team.id is what the processor forward-fills
-            # anyway, but on the way it nulls start.yardLine and floats the whole column.
-            team_id = last_team
-            unmapped_team_rows += 1
-        last_team = team_id or last_team
-        to_endzone = play.get("yardsToEndzone")
-        yard_line = None
-        if to_endzone is not None and team_id is not None:
-            yard_line = (100 - int(to_endzone)) if team_id == home_id else int(to_endzone)
-        down = int(play.get("down") or 0)
-        distance = int(play.get("distance") or 0)
-        scoring = bool(play.get("isScoring"))
-        # The row's own score is the score BEFORE the try; scoringPlayInfo states the score
-        # after the whole scoring sequence, which is what ESPN puts on the folded row.
-        home_score = info.get("homeScore") if scoring and info else play.get("homeScore")
-        away_score = info.get("awayScore") if scoring and info else play.get("awayScore")
-        home_score = last_home_score if home_score is None else int(home_score)
-        away_score = last_away_score if away_score is None else int(away_score)
-        last_home_score, last_away_score = home_score, away_score
-        espn_play: Dict[str, Any] = {
-            "id": f"{event_id}{int(play['playId']):04d}",
-            "sequenceNumber": str(play["playId"]),
-            "type": {"id": type_id, "text": label, "abbreviation": abbreviation},
-            "text": text,
-            "awayScore": away_score,
-            "homeScore": home_score,
-            "period": {"number": play.get("period")},
-            "clock": {"displayValue": _clock(play.get("clock"))},
-            "scoringPlay": scoring,
-            "priority": scoring,
-            "statYardage": _stat_yardage(play, type_id, text),
-            "start": {
-                "down": down,
-                "distance": distance,
-                "yardLine": yard_line,
-                "yardsToEndzone": to_endzone,
-                "downDistanceText": _down_distance_text(down, distance, to_endzone, play.get("yardLine")),
-                "team": {"id": team_id},
-            },
-            "end": {},
-        }
-        scoring_team = espn_by_yahoo.get(str(info.get("scoringTeamId") or ""))
-        if scoring_team:
-            scoring_teams[espn_play["id"]] = scoring_team
-        emitted.append(espn_play)
-        by_play_id[play["playId"]] = espn_play
-        if str(info.get("scoreTypeId") or "") == "TOUCHDOWN":
-            last_touchdown = len(emitted) - 1
-
-    if unmapped_team_rows:
-        notes.append(
-            f"{unmapped_team_rows} plays name a team id the header does not carry "
-            "(Yahoo's ncaaf.t.0 placeholder): possession carried from the preceding play"
-        )
-    _fill_end_state(emitted, home_id, scoring_teams)
-
-    # drives: Yahoo's own playList, with any row it lists nowhere (a PAT's neighbours, a
-    # between-drives administrative row) attached to the drive that precedes it.
-    drives_raw = [d for d in (game.get("drives") or []) if isinstance(d, dict)]
-    owner: Dict[Any, Any] = {}
-    for drive in drives_raw:
-        for pid in drive.get("playList") or []:
-            owner[pid] = drive.get("driveId")
-    last_owner = drives_raw[0].get("driveId") if drives_raw else None
-    orphans = 0
-    for play in plays_raw:
-        pid = play["playId"]
-        if pid not in owner:
-            owner[pid] = last_owner
-            orphans += 1
-        last_owner = owner[pid]
-    if orphans:
-        notes.append(f"{orphans} plays fell outside the drive chart and were attached to the preceding drive")
-
-    abbr_by_espn = {
-        home_id: (game.get("homeTeam") or {}).get("abbreviation"),
-        away_id: (game.get("awayTeam") or {}).get("abbreviation"),
-    }
-    grouped: Dict[Any, List[Dict[str, Any]]] = {}
-    for play in plays_raw:
-        emitted_play = by_play_id.get(play["playId"])
-        if emitted_play is not None:
-            grouped.setdefault(owner.get(play["playId"]), []).append(emitted_play)
-    final = str(game.get("status") or "").upper().startswith("FINAL")
-    drives: List[Dict[str, Any]] = []
-    for index, drive in enumerate(drives_raw, start=1):
-        plays = grouped.get(drive.get("driveId")) or []
-        if not plays:
-            continue
-        drives.append(_drive(event_id, index, drive, plays, abbr_by_espn.get(str(plays[0]["start"]["team"]["id"]))))
-    current: Optional[Dict[str, Any]] = None
-    if drives and not final:
-        # a live payload's last drive is still open: it becomes ``drives.current`` so Game on
-        # Paper renders it as the current drive and the processor still sees its plays. Its
-        # last play keeps its own start as its end (there is no next snap yet).
-        current = drives.pop()
-        # the open drive has not ended, so it states no outcome -- whatever a stored payload
-        # says. Nulled here rather than at build time, because the drive that becomes ``current``
-        # is the last one that HAS plays, which is not always the last entry in the chart.
-        current["result"] = current["shortDisplayResult"] = current["displayResult"] = "In Progress"
-        current["isScore"] = False
-        notes.append(f"game is {game.get('status')}: the open drive was moved to drives.current")
+    plays_raw = _ordered_plays(game)
+    by_play_id = _emit_plays(plays_raw, names, player_team, espn_by_yahoo, (event_id, home_id), notes, play_ids)
+    drives, current = _drive_chart(game, plays_raw, by_play_id, (event_id, home_id, away_id), notes)
 
     return {
         "boxscore": {"teams": [], "players": []},
@@ -716,16 +789,21 @@ def _yahoo_adapter(league: str, espn_id: int, ctx: Any) -> Any:
         raise SourceUnavailable(f"cfb {espn_id}: id-map row carries no ESPN team ids")
 
     odds = ctx.odds_override or _odds_override_from_row(ctx.idmap_row)
-    summary, notes = _yahoo_to_espn_summary(game, row, odds=odds)
+    play_ids: Dict[str, str] = {}
+    summary, notes = _yahoo_to_espn_summary(game, row, odds=odds, play_ids=play_ids)
     served = summary["drives"]["previous"] + [d for d in (summary["drives"].get("current"),) if d]
     if not any(d.get("plays") for d in served):
         # every play fell outside the drive chart, or the chart is empty: the contract would
         # fail on ``drives[].plays[]``; say why instead. Checked over BOTH groupings, since a
         # live game's only drive is the open one, which lives under ``current``.
         raise SourceUnavailable(f"cfb {espn_id}: yahoo drive chart carries no plays yet")
+    participants = ctx.participants
+    if participants is None:
+        participants, part_notes = _participants_or_none(game, play_ids, int(espn_id))
+        notes.extend(part_notes)
     return AdaptedGame(
         summary=summary,
-        participants=ctx.participants,
+        participants=participants,
         odds_override=ctx.odds_override,
         native_ids={
             "espn_event_id": str(espn_id),
@@ -734,6 +812,29 @@ def _yahoo_adapter(league: str, espn_id: int, ctx: Any) -> Any:
         },
         notes=notes,
     )
+
+
+def _participants_or_none(
+    game: Mapping[str, Any], play_ids: Mapping[str, str], espn_id: int
+) -> Tuple[Optional[Any], List[str]]:
+    """The Yahoo participants frame (None when the text names no actor) and a note on what it could not read.
+
+    A caller-supplied ``ctx.participants`` (ESPN athlete-id space) always wins over this one; the
+    frame's ``{type}_player_id`` columns are null, since Yahoo ids are not ESPN ids. The frame is
+    additive -- the game processes on the resolved text without it -- so a failure to build it is
+    a note, never a lost game.
+    """
+    try:
+        frame = _yahoo_participants(game, play_ids, espn_id)
+        missed = _unassigned_placeholders(game, play_ids)
+    except Exception as exc:  # noqa: BLE001 - additive frame; the text-only game still processes
+        return None, [f"participants not built ({type(exc).__name__}: {exc}): names come from the text alone"]
+    notes: List[str] = []
+    if missed:
+        notes.append(
+            f"{missed} player placeholders matched no participant-role rule: their roles are not in participants"
+        )
+    return (frame if frame.height else None), notes
 
 
 def _register_yahoo() -> None:
