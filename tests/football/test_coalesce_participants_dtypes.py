@@ -32,3 +32,10 @@ def test_row_list_dtypes_keep_the_participant_ids():
     out = coalesce_participants(plays, parts, prefer_ids=True)
     assert out["receiver_player_id"].to_list() == ["55", "456"]
     assert out["receiver_player_name"].to_list() == ["A.Catch", "B.Catch"]
+
+
+def test_a_nan_existing_id_does_not_drop_the_join():
+    plays = pl.DataFrame({"id": [11], "receiver_player_name": ["A.Catch"], "receiver_player_id": [float("nan")]})
+    parts = pl.DataFrame({"play_id": [11], "receiver_player_name": ["A. Catch"], "receiver_player_id": ["55"]})
+    out = coalesce_participants(plays, parts, prefer_ids=True)
+    assert out["receiver_player_id"].to_list() == ["55"]

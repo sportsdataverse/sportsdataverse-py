@@ -38,6 +38,10 @@ def test_participant_ids_survive_without_a_roster():
     assert named.filter(pl.col("receiver_player_id") != pl.col("espn_id")).height == 0
     assert named.filter(pl.col("receiver_player_id").is_null()).height == 0
     assert {4685706, 5141384} <= set(named["receiver_player_id"].to_list())
+    # ESPN files one returner per play: its id goes only to the return role the play names (round-2 review)
+    for role in ("punt_return", "kickoff_return"):
+        orphan = plays.filter(pl.col(f"{role}_player_id").is_not_null() & pl.col(f"{role}_player_name").is_null())
+        assert orphan.height == 0, f"{role}: {orphan.select('id', 'text').rows()[:3]}"
 
 
 def test_id_only_row_list_participants_keep_their_ids():

@@ -4759,7 +4759,7 @@ class CFBPlayProcess(object):
             odds = _download_json(download, odds_url)
         except Exception as e:
             logger.warning(
-                "%s: odds fetch failed (%r); falling back to defaults",
+                "%s: core odds fetch failed (%r); the summary's line or the defaults are used",
                 self.gameId,
                 e,
             )
@@ -11138,7 +11138,9 @@ class CFBPlayProcess(object):
                 if c.endswith(("_player_id", "_player_id2")) and joined.schema[c] == pl.Utf8
             )
         except Exception as exc:
-            logger.warning(f"{self.gameId}: participants unavailable, names fall back to the play text -- {exc}")
+            # none published (a 404) is the answer, as for the roster; only a failed fetch or join warns
+            log = logger.debug if isinstance(exc, _NoDataError) else logger.warning
+            log(f"{self.gameId}: participants unavailable, names fall back to the play text -- {exc}")
             return original_play_df
 
     #: (name_col, id_col, team_col) for every extractable player type. ``team_col``

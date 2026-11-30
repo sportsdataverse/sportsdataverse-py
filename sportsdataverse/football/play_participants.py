@@ -606,6 +606,10 @@ _ID_PAIRS = [
     ("pass_breakup_player_id", "pass_defender_player_id_part"),
 ]
 
+# The ids whose name is only refined, never filled, by a participant (``populate_if_null`` False): ESPN files one
+# returner per play, so its id goes to the return role the play text names, not to both.
+_ROLE_GATED_IDS = {name.replace("_name", "_id") for name, _, fill in _COALESCE_PAIRS if not fill}
+
 
 def _pin_part_dtypes(parts: pl.DataFrame, id_dtype: pl.DataType) -> pl.DataFrame:
     """A caller-supplied row list infers an all-null column as Null / List(Null) and can carry ``play_id`` as
@@ -622,7 +626,7 @@ def _id_as_text(play_df: pl.DataFrame, id_col: str) -> pl.Expr:
     if id_col not in play_df.columns:
         return pl.lit(None, dtype=pl.Utf8)
     col = pl.col(id_col)
-    return (col.cast(pl.Int64) if play_df.schema[id_col].is_float() else col).cast(pl.Utf8)
+    return (col.cast(pl.Int64, strict=False) if play_df.schema[id_col].is_float() else col).cast(pl.Utf8)
 
 
 def coalesce_participants(play_df: pl.DataFrame, parts: pl.DataFrame, *, prefer_ids: bool = False) -> pl.DataFrame:
@@ -709,11 +713,7 @@ def coalesce_participants(play_df: pl.DataFrame, parts: pl.DataFrame, *, prefer_
                 "sack_player_name2"
             ),
         )
-        existing2 = (
-            pl.col("sack_player_id2").cast(pl.Utf8)
-            if "sack_player_id2" in play_df.columns
-            else pl.lit(None, dtype=pl.Utf8)
-        )
+        existing2 = _id_as_text(play_df, "sack_player_id2")
         coalesce_exprs.append(pl.coalesce(pl.col("_sack2_id_part").cast(pl.Utf8), existing2).alias("sack_player_id2"))
     if prefer_ids:
         is_int = (pl.col("int") == True) if "int" in play_df.columns else pl.lit(False)  # noqa: E712
@@ -725,6 +725,8 @@ def coalesce_participants(play_df: pl.DataFrame, parts: pl.DataFrame, *, prefer_
                 src = pl.when(is_int).then(src).otherwise(None)
             elif id_col == "pass_breakup_player_id":
                 src = pl.when(is_int).then(None).otherwise(src)
+            elif id_col in _ROLE_GATED_IDS:  # one returner id, two roles: only the role the play names gets it
+                src = pl.when(pl.col(id_col.replace("_id", "_name")).is_not_null()).then(src)
             existing = _id_as_text(play_df, id_col)
             coalesce_exprs.append(pl.coalesce(src, existing).alias(id_col))
     if coalesce_exprs:
