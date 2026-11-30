@@ -224,7 +224,10 @@ def _points(frame: pl.DataFrame) -> pl.DataFrame:
 
 def _team_rates(prefix: str = "") -> list[pl.Expr]:
     """The team rates from the counts (``prefix`` ``"opp_"`` for the opponent's two)."""
-    c = lambda name: pl.col(f"{prefix}{name}")  # noqa: E731
+
+    def c(name: str) -> pl.Expr:
+        return pl.col(f"{prefix}{name}")
+
     rates = [
         _ratio(c("sc_fgm"), c("sc_fga")).alias(f"{prefix}sc_fg_pct"),
         _ratio(c("sc_pts"), c("sc_poss")).alias(f"{prefix}sc_ppp"),
