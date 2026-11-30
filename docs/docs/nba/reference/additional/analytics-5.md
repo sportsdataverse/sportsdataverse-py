@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Analytics: nba_player–nba_raw"
 sidebar_label: "Analytics: nba_player–nba_raw"
-sidebar_position: 19
+sidebar_position: 20
 description: "NBA — additional Python functions — Analytics: nba_player–nba_raw — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Analytics: nba_player–nba_raw

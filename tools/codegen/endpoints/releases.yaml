@@ -15,7 +15,7 @@ loaders:
   min_season: 2004
   example_args:
     seasons: 2024
-  post_hook: sportsdataverse.cfb._season_type:_attach_season_type
+  post_hook: sportsdataverse.cfb.cfb_player_slots:_load_cfb_pbp_post_hook
   post_hook_columns:
     season_type: String
     season_type_id: Int64

@@ -470,6 +470,8 @@ from sportsdataverse.nba import player_game_rates as player_game_rates  # noqa: 
 from sportsdataverse.nba import player_play_context as player_play_context  # noqa: F401
 from sportsdataverse.nba import player_props as player_props  # noqa: F401
 from sportsdataverse.nba import player_rates as player_rates  # noqa: F401
+from sportsdataverse.nba import player_second_chance_box as player_second_chance_box  # noqa: F401
+from sportsdataverse.nba import player_second_chance_season as player_second_chance_season  # noqa: F401
 from sportsdataverse.nba import players_on_court_from_pbp as players_on_court_from_pbp  # noqa: F401
 from sportsdataverse.nba import players_on_court_from_quarter_boxscores as players_on_court_from_quarter_boxscores  # noqa: F401
 from sportsdataverse.nba import players_on_court_from_rotation as players_on_court_from_rotation  # noqa: F401
@@ -506,6 +508,7 @@ from sportsdataverse.nba import score_win_prob as score_win_prob  # noqa: F401
 from sportsdataverse.nba import scoreboard_event_parsing as scoreboard_event_parsing  # noqa: F401
 from sportsdataverse.nba import season_game_excitement as season_game_excitement  # noqa: F401
 from sportsdataverse.nba import season_gram as season_gram  # noqa: F401
+from sportsdataverse.nba import second_chance_plays as second_chance_plays  # noqa: F401
 from sportsdataverse.nba import shooter_talent as shooter_talent  # noqa: F401
 from sportsdataverse.nba import shot_coordinates as shot_coordinates  # noqa: F401
 from sportsdataverse.nba import shot_selection_quality as shot_selection_quality  # noqa: F401
@@ -515,6 +518,8 @@ from sportsdataverse.nba import starters_on_court_counts as starters_on_court_co
 from sportsdataverse.nba import team_game_rates as team_game_rates  # noqa: F401
 from sportsdataverse.nba import team_pace_projection as team_pace_projection  # noqa: F401
 from sportsdataverse.nba import team_play_context as team_play_context  # noqa: F401
+from sportsdataverse.nba import team_second_chance_box as team_second_chance_box  # noqa: F401
+from sportsdataverse.nba import team_second_chance_season as team_second_chance_season  # noqa: F401
 from sportsdataverse.nba import train_box_prior as train_box_prior  # noqa: F401
 from sportsdataverse.nba import train_spm as train_spm  # noqa: F401
 from sportsdataverse.nba import two_for_one_summary as two_for_one_summary  # noqa: F401
@@ -973,6 +978,8 @@ __all__ = [
     "player_play_context",
     "player_props",
     "player_rates",
+    "player_second_chance_box",
+    "player_second_chance_season",
     "players_on_court_from_pbp",
     "players_on_court_from_quarter_boxscores",
     "players_on_court_from_rotation",
@@ -1009,6 +1016,7 @@ __all__ = [
     "scoreboard_event_parsing",
     "season_game_excitement",
     "season_gram",
+    "second_chance_plays",
     "shooter_talent",
     "shot_coordinates",
     "shot_selection_quality",
@@ -1018,6 +1026,8 @@ __all__ = [
     "team_game_rates",
     "team_pace_projection",
     "team_play_context",
+    "team_second_chance_box",
+    "team_second_chance_season",
     "train_box_prior",
     "train_spm",
     "two_for_one_summary",

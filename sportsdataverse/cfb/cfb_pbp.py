@@ -2740,6 +2740,7 @@ from sportsdataverse.cfb._season_type import CFB_SEASON_TYPE_LABELS as _CFB_SEAS
 from sportsdataverse.football.espn_box import parse_espn_team_box as _parse_espn_team_box  # noqa: E402
 from sportsdataverse.football import espn_text as _espn_text  # noqa: E402
 from sportsdataverse.football.play_participants import coalesce_participants as _coalesce_participants  # noqa: E402
+from sportsdataverse.cfb.cfb_player_slots import _add_cfb_player_slots
 from sportsdataverse.football.usage_box import SECTIONS as _USAGE_SECTIONS  # noqa: E402
 from sportsdataverse.football.usage_box import create_usage_box as _create_usage_box  # noqa: E402
 from sportsdataverse.football.series import add_series_data as _add_series_data  # noqa: E402
@@ -11126,6 +11127,7 @@ class CFBPlayProcess(object):
 
                 parts = espn_cfb_play_participants(self.gameId, resolve_missing=getattr(self, "resolve_missing", True))
                 self.participants = parts  # the usage box reads it from the instance
+            self._slot_parts = parts  # __add_player_slots reads the frame form
 
             # Graceful fallback conditions
             if parts is None or parts.height == 0 or "id" not in play_df.columns:
@@ -11148,6 +11150,19 @@ class CFBPlayProcess(object):
             log = logger.debug if isinstance(exc, _NoDataError) else logger.warning
             log(f"{self.gameId}: participants unavailable, names fall back to the play text -- {exc}")
             return original_play_df
+
+    def __add_player_slots(self, play_df):
+        """The nflverse-named tackle, penalty, touchdown, two-point and XP-kicker slots from ESPN participants.
+
+        See :func:`~sportsdataverse.cfb.cfb_player_slots._add_cfb_player_slots`; it reads the participants frame
+        ``__join_participants`` resolved, so a game without one gets null slots (and the text's penalized name).
+        """
+        parts = getattr(self, "_slot_parts", None)
+        try:
+            return _add_cfb_player_slots(play_df, parts)
+        except Exception as exc:  # a caller's participants frame in a shape we can't read: keep the columns
+            logger.warning(f"{self.gameId}: player slots left null -- {exc!r}")
+            return _add_cfb_player_slots(play_df, None)
 
     #: (name_col, id_col, team_col) for every extractable player type. ``team_col``
     #: is the play column holding that player's team id, used for team-aware roster
@@ -11764,6 +11779,7 @@ class CFBPlayProcess(object):
                 )
                 self.plays_json = self.plays_json.pipe(self.__join_participants)
                 self.plays_json = self.plays_json.pipe(self.__attach_player_ids)
+                self.plays_json = self.plays_json.pipe(self.__add_player_slots)
                 if fourth_down_probs:
                     self.plays_json = self.__add_fourth_down_probs(self.plays_json)
                 if two_pt_probs:

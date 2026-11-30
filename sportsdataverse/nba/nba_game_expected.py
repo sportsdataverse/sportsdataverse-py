@@ -343,7 +343,9 @@ def _expected_rows(rows: pl.DataFrame, poss: pl.DataFrame, shots: pl.DataFrame) 
         pl.col("transition").alias("fast_break"),
     )
     sit_poe = (
-        shots.join(poss.select("_poss", *SITUATIONS), on="_poss")
+        # the situations are the possession's; the live feed's own per-play flags of the same names step aside
+        shots.drop(SITUATIONS, strict=False)
+        .join(poss.select("_poss", *SITUATIONS), on="_poss")
         .with_columns((pl.col("pts") - pl.col("xpts")).alias("_poe"))
         .group_by(pl.col("_team").alias("team_id"))
         .agg(*[_xsum(pl.col("_poe").filter(pl.col(s))).alias(f"{s}_poe") for s in SITUATIONS])
