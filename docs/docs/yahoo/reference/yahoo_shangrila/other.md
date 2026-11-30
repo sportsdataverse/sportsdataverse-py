@@ -1215,7 +1215,7 @@ Yahoo shangrila persisted query `playoffBracket` -> one row per `leagues.bracket
 | `conference` | String |  |
 | `id` | String |  |
 | `location` | String |  |
-| `playoff_round` | String |  |
+| `playoff_round` | String | Playoff round the series belongs to. |
 | `display_order` | String | Position of the bracket slot within its round, controlling top-to-bottom rendering. |
 | `season` | String |  |
 | `max_games` | String | Maximum number of games the playoff series can run to. |

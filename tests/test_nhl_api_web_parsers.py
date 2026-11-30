@@ -518,3 +518,16 @@ def test_fastrhockey_parity_wrappers_registered():
     for fn_name, parser_name in expected.items():
         assert callable(getattr(nhl, fn_name)), fn_name
         assert parser_for_nhl_api_web(fn_name).__name__ == parser_name, fn_name
+
+
+@pytest.mark.parametrize(
+    ("parser", "payload"),
+    [
+        ("parse_nhl_web_team_prospects", {"forwards": 1, "defensemen": [1, None], "goalies": "x"}),
+        ("parse_nhl_web_playoff_carousel", {"rounds": [{"series": [1, None]}, {"series": 7}, 3]}),
+        ("parse_nhl_web_playoff_carousel", {"rounds": 5}),
+    ],
+)
+def test_malformed_collections_give_an_empty_frame(parser, payload):
+    df = getattr(_mod(), parser)(payload)
+    assert df.height == 0

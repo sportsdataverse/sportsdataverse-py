@@ -536,20 +536,24 @@ def parse_nhl_web_playoff_carousel(payload: Dict, return_as_pandas: bool = False
         return _empty_frame(return_as_pandas)
     base = {"seasonId": payload.get("seasonId"), "currentRound": payload.get("currentRound")}
     rows = []
-    for rnd in payload.get("rounds") or []:
+    rounds = payload.get("rounds")
+    for rnd in rounds if isinstance(rounds, list) else []:
         if not isinstance(rnd, dict):
             continue
         ctx = {**base, "roundLabel": rnd.get("roundLabel"), "roundAbbrev": rnd.get("roundAbbrev")}
-        for series in rnd.get("series") or []:
-            row = {**ctx, "roundNumber": rnd.get("roundNumber")}
-            for k, v in (series or {}).items():
-                row[k] = v
-            rows.append(row)
+        series_list = rnd.get("series")
+        if not isinstance(series_list, list):
+            continue
+        rows.extend(
+            {**ctx, "roundNumber": rnd.get("roundNumber"), **series}
+            for series in series_list
+            if isinstance(series, dict)
+        )
     return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_playoff_carousel: rows")
 
 
 def parse_nhl_web_partner_game_odds(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
-    """Parse ``nhl_partner_game_odds()`` into one row per (game × team × odds line).
+    """Parse ``nhl_partner_game_odds()`` into one row per (game, team, odds line).
 
     Input: ``{currentOddsDate, lastUpdatedUTC, bettingPartner: {...}, games:
     [{gameId, gameType, startTimeUTC, homeTeam: {id, name, abbrev, logo,
@@ -581,17 +585,17 @@ def parse_nhl_web_partner_game_odds(payload: Dict, return_as_pandas: bool = Fals
                 continue
             team_info = {k: v for k, v in team.items() if k != "odds"}
             lines = [o for o in team.get("odds") or [] if isinstance(o, dict)] or [{}]
-            for line in lines:
-                rows.append(
-                    {
-                        **game_ctx,
-                        "home_away": ha,
-                        "team": team_info,
-                        "odds_description": line.get("description"),
-                        "odds_value": line.get("value"),
-                        "odds_qualifier": line.get("qualifier"),
-                    }
-                )
+            rows.extend(
+                {
+                    **game_ctx,
+                    "home_away": ha,
+                    "team": team_info,
+                    "odds_description": line.get("description"),
+                    "odds_value": line.get("value"),
+                    "odds_qualifier": line.get("qualifier"),
+                }
+                for line in lines
+            )
     return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_partner_game_odds: rows")
 
 
@@ -624,12 +628,10 @@ def parse_nhl_web_team_prospects(payload: Dict, return_as_pandas: bool = False) 
         return _empty_frame(return_as_pandas)
     rows = []
     for group in ("forwards", "defensemen", "goalies"):
-        for player in payload.get(group) or []:
-            if not isinstance(player, dict):
-                continue
-            row = dict(player)
-            row["prospect_group"] = group
-            rows.append(row)
+        players = payload.get(group)
+        if not isinstance(players, list):
+            continue
+        rows.extend({**player, "prospect_group": group} for player in players if isinstance(player, dict))
     return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_team_prospects: rows")
 
 

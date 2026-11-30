@@ -4,6 +4,9 @@ name_pattern: nhl_{short}
 module: nhl_api_web
 parser_module: nhl.nhl_api_web_parsers
 qualifier: web
+docstring:
+  raw_doc: 'the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array
+    (``nhl_postal_lookup``, ``nhl_smartlinks``)'
 runtime_imports:
 - _get
 - format_nhl_season

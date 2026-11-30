@@ -96,11 +96,12 @@ def nhl_web_pbp(
 
     Args:
         game_id: game_id path parameter.
-        return_parsed: parse the payload through parse_nhl_web_pbp -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_pbp -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -139,11 +140,12 @@ def nhl_boxscore(
 
     Args:
         game_id: game_id path parameter.
-        return_parsed: parse the payload through parse_nhl_web_boxscore -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_boxscore -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -182,11 +184,12 @@ def nhl_landing(
 
     Args:
         game_id: game_id path parameter.
-        return_parsed: parse the payload through parse_nhl_web_landing -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_landing -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -225,11 +228,12 @@ def nhl_right_rail(
 
     Args:
         game_id: game_id path parameter.
-        return_parsed: parse the payload through parse_nhl_web_right_rail -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_right_rail -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A dict of polars/pandas DataFrames by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A dict of polars/pandas DataFrames by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -268,11 +272,12 @@ def nhl_web_schedule(
 
     Args:
         date: date path parameter.
-        return_parsed: parse the payload through parse_nhl_web_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -314,11 +319,12 @@ def nhl_score(
 
     Args:
         date: date path parameter.
-        return_parsed: parse the payload through parse_nhl_web_score -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_score -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -358,11 +364,12 @@ def nhl_schedule_calendar(
 
     Args:
         date: date path parameter.
-        return_parsed: parse the payload through parse_nhl_web_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -408,11 +415,12 @@ def nhl_playoff_series(
     Args:
         season: season path parameter.
         series_letter: series_letter path parameter.
-        return_parsed: parse the payload through parse_nhl_web_playoff_series -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_playoff_series -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -453,11 +461,12 @@ def nhl_standings(
 
     Args:
         date: date path parameter.
-        return_parsed: parse the payload through parse_nhl_web_standings -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_standings -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -497,11 +506,12 @@ def nhl_standings_season(
     Example URL: https://api-web.nhle.com/v1/standings-season
 
     Args:
-        return_parsed: parse the payload through parse_nhl_web_standings_season -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_standings_season -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -542,11 +552,12 @@ def nhl_club_schedule_season(
     Args:
         team: team path parameter.
         season: season path parameter.
-        return_parsed: parse the payload through parse_nhl_web_club_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_club_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -593,11 +604,12 @@ def nhl_club_schedule_month(
     Args:
         team: team path parameter.
         month: month path parameter.
-        return_parsed: parse the payload through parse_nhl_web_club_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_club_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -643,11 +655,12 @@ def nhl_club_schedule_week(
     Args:
         team: team path parameter.
         date: date path parameter.
-        return_parsed: parse the payload through parse_nhl_web_club_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_club_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -695,11 +708,12 @@ def nhl_club_stats(
         team: team path parameter.
         season: season path parameter.
         game_type: game_type path parameter.
-        return_parsed: parse the payload through parse_nhl_web_club_stats -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_club_stats -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A dict of polars/pandas DataFrames by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A dict of polars/pandas DataFrames by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -744,11 +758,12 @@ def nhl_club_stats_season(
 
     Args:
         team: team path parameter.
-        return_parsed: parse the payload through parse_nhl_web_club_stats -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_club_stats -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A dict of polars/pandas DataFrames by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A dict of polars/pandas DataFrames by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -789,11 +804,12 @@ def nhl_roster(
     Args:
         team: team path parameter.
         season: season path parameter.
-        return_parsed: parse the payload through parse_nhl_web_roster -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_roster -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -838,11 +854,12 @@ def nhl_roster_season(
 
     Args:
         team: team path parameter.
-        return_parsed: parse the payload through parse_nhl_web_roster -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_roster -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -881,11 +898,12 @@ def nhl_player_landing(
 
     Args:
         player_id: player_id path parameter.
-        return_parsed: parse the payload through parse_nhl_web_player_landing -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_player_landing -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -928,11 +946,12 @@ def nhl_player_game_log(
         player_id: player_id path parameter.
         season: season path parameter.
         game_type: game_type path parameter.
-        return_parsed: parse the payload through parse_nhl_web_player_game_log -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_player_game_log -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -975,11 +994,12 @@ def nhl_player_spotlight(
     Example URL: https://api-web.nhle.com/v1/player-spotlight
 
     Args:
-        return_parsed: parse the payload through parse_nhl_web_player_spotlight -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_player_spotlight -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -1020,11 +1040,12 @@ def nhl_skater_leaders(
     Args:
         season: season path parameter.
         game_type: game_type path parameter.
-        return_parsed: parse the payload through parse_nhl_web_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -1071,11 +1092,12 @@ def nhl_goalie_leaders(
     Args:
         season: season path parameter.
         game_type: game_type path parameter.
-        return_parsed: parse the payload through parse_nhl_web_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -1122,11 +1144,12 @@ def nhl_draft_picks(
     Args:
         year: year path parameter.
         round_: round_ path parameter.
-        return_parsed: parse the payload through parse_nhl_web_draft_picks -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_draft_picks -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -1167,11 +1190,12 @@ def nhl_draft_rankings(
     Args:
         year: year path parameter.
         category: category path parameter.
-        return_parsed: parse the payload through parse_nhl_web_draft_rankings -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_draft_rankings -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -1208,11 +1232,12 @@ def nhl_draft_picks_now(
     Example URL: https://api-web.nhle.com/v1/draft/picks/now
 
     Args:
-        return_parsed: parse the payload through parse_nhl_web_draft_picks -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_draft_picks -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -1249,11 +1274,12 @@ def nhl_draft_rankings_now(
     Example URL: https://api-web.nhle.com/v1/draft/rankings/now
 
     Args:
-        return_parsed: parse the payload through parse_nhl_web_draft_rankings -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_draft_rankings -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -1290,11 +1316,12 @@ def nhl_draft_tracker_picks_now(
     Example URL: https://api-web.nhle.com/v1/draft-tracker/picks/now
 
     Args:
-        return_parsed: parse the payload through parse_nhl_web_draft_picks -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_draft_picks -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -1333,11 +1360,12 @@ def nhl_partner_game_odds(
 
     Args:
         country_code: Two-letter country code whose betting partner's board to read (e.g. "US", "CA").
-        return_parsed: parse the payload through parse_nhl_web_partner_game_odds -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_partner_game_odds -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -1376,11 +1404,12 @@ def nhl_playoff_bracket(
 
     Args:
         year: Four-digit year the playoffs were played in (2025 for the 2025 playoffs).
-        return_parsed: parse the payload through parse_nhl_web_playoff_bracket -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_playoff_bracket -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -1419,11 +1448,12 @@ def nhl_playoff_carousel(
 
     Args:
         season: season path parameter.
-        return_parsed: parse the payload through parse_nhl_web_playoff_carousel -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_playoff_carousel -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -1466,11 +1496,12 @@ def nhl_ppt_replay(
     Args:
         game_id: game_id path parameter.
         event_number: Event id of the play within the game (the play-by-play ``event_id``).
-        return_parsed: parse the payload through parse_nhl_web_ppt_replay -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_ppt_replay -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -1511,11 +1542,12 @@ def nhl_ppt_replay_goal(
     Args:
         game_id: game_id path parameter.
         event_number: Event id of the goal within the game (the play-by-play ``event_id``).
-        return_parsed: parse the payload through parse_nhl_web_ppt_replay -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_ppt_replay -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -1554,11 +1586,12 @@ def nhl_team_prospects(
 
     Args:
         team: team path parameter.
-        return_parsed: parse the payload through parse_nhl_web_team_prospects -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_team_prospects -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -1597,11 +1630,12 @@ def nhl_tv_schedule(
 
     Args:
         date: date path parameter.
-        return_parsed: parse the payload through parse_nhl_web_tv_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_tv_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -1643,11 +1677,12 @@ def nhl_where_to_watch(
     Example URL: https://api-web.nhle.com/v1/where-to-watch
 
     Args:
-        return_parsed: parse the payload through parse_nhl_web_flat -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_flat -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -1686,11 +1721,12 @@ def nhl_postal_lookup(
 
     Args:
         postal_code: Postal or ZIP code to look up (e.g. "10001").
-        return_parsed: parse the payload through parse_nhl_web_flat -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_flat -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -1727,11 +1763,12 @@ def nhl_location(
     Example URL: https://api-web.nhle.com/v1/location
 
     Args:
-        return_parsed: parse the payload through parse_nhl_web_flat -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_flat -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -1770,11 +1807,12 @@ def nhl_smartlinks(
 
     Args:
         handle: Smart-link handle to narrow the lookup to; omit for every entry.
-        return_parsed: parse the payload through parse_nhl_web_flat -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_nhl_web_flat -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``).
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A polars/pandas DataFrame by default; the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array (``nhl_postal_lookup``, ``nhl_smartlinks``) when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.

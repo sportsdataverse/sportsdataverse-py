@@ -62,7 +62,7 @@ Pull the boxscore for one NHL game.
 | `name_fi` | String | Player name (Finnish localization). |
 | `name_sk` | String | Player name (Slovak localization). |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_boxscore-raises}
 
@@ -146,7 +146,7 @@ Pull the gamecenter landing payload for one NHL game.
 | `clock_running` | Boolean | Boolean flag indicating whether the game clock is actively counting down at the time the NHL api-web landing payload was captured. |
 | `clock_in_intermission` | Boolean | Boolean flag indicating whether the game clock is currently paused during an intermission period between regulation periods. |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_landing-raises}
 
@@ -252,7 +252,7 @@ Pull the gamecenter right-rail payload (in-game widgets).
 | `home_team_wins` | Int64 |  |
 | `needed_to_win` | Int64 |  |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_right_rail-raises}
 
@@ -335,7 +335,7 @@ Pull the single-day scoreboard for `date`.
 | `period_descriptor_max_regulation_periods` | Int64 | Maximum number of regulation periods. |
 | `game_outcome_last_period_type` | String | Period type in which the game ended. |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_score-raises}
 
@@ -366,7 +366,7 @@ Pull the calendar of game-days for the season.
 ### Returns {#nhl_schedule_calendar-returns}
 
 **`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_nhl_web_schedule`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_schedule_calendar-raises}
 
@@ -485,7 +485,7 @@ Pull the NHL standings.
 | `place_name_fr` | String | French-language city or place name associated with the team's market, as returned by the NHL api-web standings endpoint. |
 | `team_common_name_fr` | String | Team common name (French localization). |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_standings-raises}
 
@@ -529,7 +529,7 @@ Pull the per-season standings cutover dates.
 | `ties_in_use` | Boolean | Whether ties were in use that season. |
 | `wildcard_in_use` | Boolean | Whether the wild-card playoff format was in use this season. |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_standings_season-raises}
 
@@ -586,7 +586,7 @@ Pull a team's roster.
 | `birth_city_sk` | String | Birth city (Slovak localization). |
 | `birth_city_sv` | String | Birth city (Swedish localization). |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_roster-raises}
 
@@ -617,7 +617,7 @@ Pull every season a team has had on file.
 ### Returns {#nhl_roster_season-returns}
 
 **`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_nhl_web_roster`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_roster_season-raises}
 
@@ -673,7 +673,7 @@ Pull skater stat leaders.
 | `last_name_fi` | String | Player last name (Finnish localization). |
 | `last_name_sk` | String | Player last name (Slovak localization). |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_skater_leaders-raises}
 
@@ -725,7 +725,7 @@ Pull goalie stat leaders.
 | `last_name_sk` | String | Player last name (Slovak localization). |
 | `last_name_fi` | String | Player last name (Finnish localization). |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_goalie_leaders-raises}
 
@@ -782,7 +782,7 @@ Pull the NHL betting partner's current odds board for one country.
 | `team_name_default` | String | Team name (default locale). |
 | `team_name_fr` | String | Team name (French locale). |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_partner_game_odds-raises}
 
@@ -837,7 +837,7 @@ Pull a team's prospect pool.
 | `birth_city_sk` | String | Birth city (Slovak localization). |
 | `birth_city_sv` | String | Birth city (Swedish localization). |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_team_prospects-raises}
 
@@ -875,14 +875,14 @@ Pull the NHL Network TV schedule for one day.
 | `broadcast_image_url` | String | Image file name of the program's artwork (e.g., 'onthefly.png'). |
 | `broadcast_status` | String | Airing status of the program (e.g., 'LIVE'); empty for a non-live airing. |
 | `broadcast_type` | String | Broadcast format of the airing (e.g., 'HD'). |
-| `description` | String | Full text description of the event. |
-| `duration_seconds` | Int64 | Streak duration in seconds. |
-| `end_time` | String | Shift end time (MM:SS countdown clock). |
+| `description` | String | Program synopsis. |
+| `duration_seconds` | Int64 | Airing length in seconds. |
+| `end_time` | String | Airing end, ISO 8601 local time without offset (e.g. "2025-04-01T01:00:00"). |
 | `house_number` | String | NHL Network's internal house number for the airing. |
-| `start_time` | String | Shift start time (MM:SS countdown clock). |
-| `title` | String | Transaction title/headline. |
+| `start_time` | String | Airing start, ISO 8601 local time without offset (e.g. "2025-04-01T00:00:00"). |
+| `title` | String | Program title. |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_tv_schedule-raises}
 
@@ -915,7 +915,7 @@ Pull the NHL.com where-to-watch (streaming and broadcast availability) payload.
 
 No returns table is published for this endpoint: no capture: api-web.nhle.com answers 404 for /v1/where-to-watch with and without query arguments (2026-11-30).
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_where_to_watch-raises}
 
@@ -949,16 +949,16 @@ Pull the teams holding local broadcast rights (with region and network type) for
 
 | col_name | type | description |
 |---|---|---|
-| `city` | String | City where the venue is located. |
-| `country` | String | Country for the postal code. |
-| `county` | String | County for the postal code. |
+| `city` | String | City of the looked-up postal code. |
+| `country` | String | Country of the postal code, ISO alpha-2 (e.g. "US"). |
+| `county` | String | County of the postal code. |
 | `network_type` | String | Regional broadcast network code the NHL assigns to the postal code (e.g., '50 MHT'). |
-| `postal_code` | String | Postal code of the venue. |
+| `postal_code` | String | The postal code looked up. |
 | `state_province` | String | State or province of the postal code. |
-| `team_name_default` | String | Team name (default locale). |
-| `team_name_fr` | String | Team name (French locale). |
+| `team_name_default` | String | Club whose regional broadcasts reach this postal code (English name); one row per club. |
+| `team_name_fr` | String | Same club name in French. |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_postal_lookup-raises}
 
@@ -991,9 +991,9 @@ Pull the country the NHL web service places the caller in.
 
 | col_name | type | description |
 |---|---|---|
-| `country` | String | Country for the postal code. |
+| `country` | String | Country the requesting IP address resolves to, ISO alpha-2 (e.g. "US"). |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_location-raises}
 
@@ -1027,7 +1027,7 @@ Pull NHL.com smart-link routing entries, optionally for one handle.
 
 No returns table is published for this endpoint: no capture: api-web.nhle.com answers an empty array for /v1/smartlinks, with or without a handle (2026-11-30).
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_smartlinks-raises}
 

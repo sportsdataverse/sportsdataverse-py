@@ -71,7 +71,7 @@ Pull a single playoff series payload.
 | `game_outcome_ot_periods` | Float64 | Number of overtime periods played in the game that concluded this series or scheduled game, where applicable. |
 | `away_team_place_name_fr` | String | Away team place name (French). |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_playoff_series-raises}
 
@@ -109,15 +109,15 @@ Pull the full Stanley Cup playoff bracket for one year.
 | `bottom_seed_rank_abbrev` | String | Seed abbreviation of the lower-seeded team (e.g., 'D1', 'WC1'). |
 | `bottom_seed_wins` | Int64 | Series wins by the lower-seeded team. |
 | `losing_team_id` | Int64 | NHL team id of the team that lost the series; null while the series is undecided. |
-| `playoff_round` | Int64 | Playoff round identifier. |
-| `series_abbrev` | String | Playoff series abbreviation. |
+| `playoff_round` | Int64 | Playoff round the series belongs to. |
+| `series_abbrev` | String | Short series label (e.g. "R1", "SCF"). |
 | `series_letter` | String | Letter identifying the series within the bracket (A-H first round, I-L second round, M-N conference finals, O the Stanley Cup Final). |
-| `series_title` | String | Playoff series title. |
+| `series_title` | String | Series title (e.g. "1st Round", "Stanley Cup Final"). |
 | `series_url` | String | NHL.com path of the series page. |
 | `top_seed_rank` | Int64 | Seed rank of the higher-seeded team. |
 | `top_seed_rank_abbrev` | String | Seed abbreviation of the higher-seeded team (e.g., 'D1', 'WC1'). |
 | `top_seed_wins` | Int64 | Series wins by the higher-seeded team. |
-| `winning_team_id` | Int64 | Composite Yahoo team id of the side that won the game (e.g., "ncaaf.t.29"). |
+| `winning_team_id` | Int64 | NHL team id of the series winner; null while the series is undecided. |
 | `bottom_seed_team_abbrev` | String | Abbreviation of the lower-seeded team. |
 | `bottom_seed_team_common_name_default` | String | Common name of the lower-seeded team (default locale). |
 | `bottom_seed_team_common_name_fr` | String | Common name of the lower-seeded team (French). |
@@ -142,7 +142,7 @@ Pull the full Stanley Cup playoff bracket for one year.
 | `series_logo` | String | URL of the series logo; set on the conference final and Stanley Cup Final rows only. |
 | `series_logo_fr` | String | URL of the French series logo; set on the conference final and Stanley Cup Final rows only. |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_playoff_bracket-raises}
 
@@ -176,17 +176,17 @@ Pull the playoff series carousel (every series, round by round) for one season.
 
 | col_name | type | description |
 |---|---|---|
-| `season_id` | Int64 | Season identifier. |
+| `season_id` | Int64 | NHL season id, 8 digits (e.g. 20242025). |
 | `current_round` | Int64 | Playoff round in progress (the last round played once the playoffs end). |
 | `round_label` | String | Slug label of the series' round (e.g., '1st-round', 'stanley-cup-final'). |
 | `round_abbrev` | String | Abbreviation of the series' round ('R1', 'R2', 'CF' or 'SCF'). |
-| `round_number` | Int64 | Draft round number. |
+| `round_number` | Int64 | Playoff round number (1-4). |
 | `losing_team_id` | Int64 | NHL team id of the team that lost the series; null while the series is undecided. |
 | `needed_to_win` | Int64 | Wins needed to take the series. |
 | `series_label` | String | Slug label of the series' round as the series carries it (e.g., '1st-round'). |
 | `series_letter` | String | Letter identifying the series within its round (e.g., 'A'). |
 | `series_link` | String | NHL.com path of the series page. |
-| `winning_team_id` | Int64 | Composite Yahoo team id of the side that won the game (e.g., "ncaaf.t.29"). |
+| `winning_team_id` | Int64 | NHL team id of the series winner; null while the series is undecided. |
 | `bottom_seed_abbrev` | String | Abbreviation of the lower-seeded team. |
 | `bottom_seed_dark_logo` | String | URL of the lower-seeded team's dark-background logo. |
 | `bottom_seed_id` | Int64 | NHL team id of the lower-seeded team. |
@@ -198,7 +198,7 @@ Pull the playoff series carousel (every series, round by round) for one season.
 | `top_seed_logo` | String | URL of the higher-seeded team's logo. |
 | `top_seed_wins` | Int64 | Series wins by the higher-seeded team. |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_playoff_carousel-raises}
 

@@ -106,7 +106,7 @@ Pull a team's full-season schedule.
 | `series_status_bottom_seed_wins` | Float64 | Number of wins accumulated by the lower-seeded team in the current playoff series as of this scheduled game. |
 | `series_status_game_number_of_series` | Float64 | Sequential game number within the playoff series (e.g., 1 through 7 for a best-of-seven). |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_club_schedule_season-raises}
 
@@ -138,7 +138,7 @@ Pull a team's schedule for one month.
 ### Returns {#nhl_club_schedule_month-returns}
 
 **`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_nhl_web_club_schedule`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_club_schedule_month-raises}
 
@@ -170,7 +170,7 @@ Pull a team's schedule for one week.
 ### Returns {#nhl_club_schedule_week-returns}
 
 **`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_nhl_web_club_schedule`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_club_schedule_week-raises}
 
@@ -254,7 +254,7 @@ Pull a team's season stat block.
 | `first_name_default` | String | Player first name (default language). |
 | `last_name_default` | String | Player last name (default language). |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_club_stats-raises}
 
@@ -285,7 +285,7 @@ Pull the seasons a team has stats for.
 ### Returns {#nhl_club_stats_season-returns}
 
 **`return_parsed=True`** (default) — a dict of `polars.DataFrame`s (parser: `parse_nhl_web_club_stats`); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_club_stats_season-raises}
 
