@@ -594,18 +594,29 @@ def player_second_chance_box(
 
 
 def _season_keys(frame: pl.DataFrame) -> pl.DataFrame:
-    """``frame`` with ``season`` and ``season_type`` cast to Int64, raising on a fractional number.
+    """``frame`` with ``season`` and ``season_type`` as Int64, raising on a value that is not a whole number.
 
-    Polars' cast truncates a float (2.5 to 2), which would merge the rows into another season type.
+    Polars' cast truncates a float (2.5 to 2), which would merge the rows into another season type. A string
+    key is read by its number ("2025" and "2025.0" are 2025; a blank one is missing); NaN, infinity, a fraction
+    and a string that is no number raise, as hoopR and wehoop stop.
     """
+    keys = []
     for c in ("season", "season_type"):
         col = frame.get_column(c)
-        if col.dtype.is_float() or isinstance(col.dtype, pl.Decimal) or col.dtype == pl.String:
-            v = col.cast(pl.Float64, strict=False)  # a string that is no number stays for the cast to reject
+        if col.dtype == pl.String:
+            txt = col.str.strip_chars()
+            num = txt.cast(pl.Float64, strict=False)
+            bad = txt.filter(num.is_null() & txt.is_not_null() & (txt != ""))
+            if bad.len():
+                raise ValueError(f"{c} must be a whole number; got {bad[0]!r}")
+            col = num
+        if col.dtype.is_float() or isinstance(col.dtype, pl.Decimal):
+            v = col.cast(pl.Float64)
             bad = v.filter(v.is_not_null() & (~v.is_finite() | (v != v.floor())))
             if bad.len():
                 raise ValueError(f"{c} must be a whole number; got {bad[0]}")
-    return frame.with_columns(pl.col("season", "season_type").cast(pl.Int64))
+        keys.append(col.cast(pl.Int64).alias(c))
+    return frame.with_columns(keys)
 
 
 def team_second_chance_season(team_box: pl.DataFrame) -> pl.DataFrame:
@@ -636,8 +647,8 @@ def team_second_chance_season(team_box: pl.DataFrame) -> pl.DataFrame:
     Raises:
         polars.exceptions.ColumnNotFoundError: If ``game_id``, ``team_id``, ``season``, ``season_type`` or a count
             is missing.
-        ValueError: If ``season`` or ``season_type`` holds a fractional number (2.5, or "2.5"), NaN or infinity.
-        polars.exceptions.InvalidOperationError: If a string ``season`` or ``season_type`` is not a number.
+        ValueError: If ``season`` or ``season_type`` is not a whole number (2.5 or "2.5", NaN, infinity or a
+            string that is no number).
 
     Example:
         Quick start::
@@ -711,8 +722,8 @@ def player_second_chance_season(player_box: pl.DataFrame) -> pl.DataFrame:
     Raises:
         polars.exceptions.ColumnNotFoundError: If ``game_id``, ``athlete_id``, ``team_id``, ``season``,
             ``season_type`` or a count is missing.
-        ValueError: If ``season`` or ``season_type`` holds a fractional number (2.5, or "2.5"), NaN or infinity.
-        polars.exceptions.InvalidOperationError: If a string ``season`` or ``season_type`` is not a number.
+        ValueError: If ``season`` or ``season_type`` is not a whole number (2.5 or "2.5", NaN, infinity or a
+            string that is no number).
 
     Example:
         Quick start::

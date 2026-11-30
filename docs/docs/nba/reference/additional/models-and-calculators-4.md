@@ -345,8 +345,7 @@ One row per `(season, season_type, athlete_id, team_id)` (an empty frame with th
 | Exception | Description |
 |---|---|
 | `polars.exceptions.ColumnNotFoundError` | If `game_id`, `athlete_id`, `team_id`, `season`, `season_type` or a count is missing. |
-| `ValueError` | If `season` or `season_type` holds a fractional number (2.5, or "2.5"), NaN or infinity. |
-| `polars.exceptions.InvalidOperationError` | If a string `season` or `season_type` is not a number. |
+| `ValueError` | If `season` or `season_type` is not a whole number (2.5 or "2.5", NaN, infinity or a string that is no number). |
 
 **Example**
 
@@ -974,8 +973,7 @@ One row per `(season, season_type, team_id)` (an empty frame with these columns 
 | Exception | Description |
 |---|---|
 | `polars.exceptions.ColumnNotFoundError` | If `game_id`, `team_id`, `season`, `season_type` or a count is missing. |
-| `ValueError` | If `season` or `season_type` holds a fractional number (2.5, or "2.5"), NaN or infinity. |
-| `polars.exceptions.InvalidOperationError` | If a string `season` or `season_type` is not a number. |
+| `ValueError` | If `season` or `season_type` is not a whole number (2.5 or "2.5", NaN, infinity or a string that is no number). |
 
 **Example**
 

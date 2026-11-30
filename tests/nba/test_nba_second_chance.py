@@ -316,6 +316,14 @@ def test_season_keys_must_be_whole_numbers() -> None:
     pgames = player_second_chance_box(pbp, pb).join(pkeys, on=["game_id", "athlete_id", "team_id"], how="left")
     with pytest.raises(ValueError, match=r"season must be a whole number; got 2024\.5"):
         player_second_chance_season(pgames.with_columns(pl.col("season").cast(pl.Float64) + 0.5))
+    # a string key is read by its number; NaN and a string that is no number raise too
+    text = games.with_columns(pl.col("season_type").cast(pl.Float64).cast(pl.String))  # "2.0"
+    assert team_second_chance_season(text).equals(team_second_chance_season(games))
+    for bad in ("regular", "NaN"):
+        with pytest.raises(ValueError, match="season_type must be a whole number"):
+            team_second_chance_season(text.with_columns(pl.lit(bad).alias("season_type")))
+    with pytest.raises(ValueError, match="season must be a whole number; got nan"):
+        team_second_chance_season(games.with_columns(pl.lit(float("nan")).alias("season")))
 
 
 def _without_id(frame: pl.DataFrame, rows: list[int], kind: str) -> pl.DataFrame:
