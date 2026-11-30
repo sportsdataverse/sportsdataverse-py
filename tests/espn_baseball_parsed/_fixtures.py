@@ -73,7 +73,7 @@ def offline_espn(monkeypatch: pytest.MonkeyPatch) -> list[str]:
         seen.append(url)
         return payload(url)
 
-    monkeypatch.setattr(_espn_baseball_parsed, "_fetch_json", fake)
+    monkeypatch.setattr(_espn_baseball_parsed, "_espn_json", fake)
     return seen
 
 

@@ -42,14 +42,14 @@ _SUMMARY_URL = "https://site.api.espn.com/apis/site/v2/sports/baseball/{slug}/su
 # --------------------------------------------------------------------------------------------------
 
 
-def _fetch_json(url: str, **kwargs: Any) -> Any:
+def _espn_json(url: str, **kwargs: Any) -> Any:
     """The decoded JSON body of ``url`` (the one network call every function here makes)."""
     return _download_json(download, url, **kwargs)
 
 
 def _summary_json(league: str, game_id: int | str, **kwargs: Any) -> dict[str, Any]:
     """One game's ESPN Site v2 ``summary`` payload."""
-    payload = _fetch_json(_SUMMARY_URL.format(slug=LEAGUE_SLUGS[league], game_id=game_id), **kwargs)
+    payload = _espn_json(_SUMMARY_URL.format(slug=LEAGUE_SLUGS[league], game_id=game_id), **kwargs)
     return payload if isinstance(payload, dict) else {}
 
 

@@ -150,11 +150,11 @@ The game header, `stat_group` (`batting` or `pitching`), the team and athlete id
 | `game_date` | Date | US/Eastern calendar date of the scheduled first pitch. |
 | `game_date_time` | Datetime | Scheduled first pitch, US/Eastern. |
 | `stat_group` | String | Which side of the box score the row reports: batting or pitching. A two-way player has one row for each. |
-| `team_id` | Int64 | ESPN team id. |
+| `team_id` | Int64 | ESPN team id of the athlete's team. |
 | `team_name` | String | Team nickname, e.g. Cardinals. |
 | `team_abbreviation` | String | Team abbreviation, e.g. STL. |
 | `team_display_name` | String | Full team name, e.g. St. Louis Cardinals. |
-| `athlete_id` | Int64 | ESPN athlete id. |
+| `athlete_id` | Int64 | ESPN athlete id of the player the row reports. |
 | `athlete_display_name` | String | Athlete's full name. |
 | `athlete_short_name` | String | Athlete's short name, e.g. N. Arenado. |
 | `athlete_position_name` | String | Position the athlete played in the game, e.g. Third Base or Pitcher. |
@@ -472,7 +472,7 @@ Two rows, one per team. `game_id`, `season`, `season_type`, `game_date` (US/East
 | `season_type` | Int64 | ESPN season type of the game: 1 preseason, 2 regular season, 3 postseason (MLB); ESPN files the college postseason under other types (the 2024 Men's College World Series final is 6). |
 | `game_date` | Date | US/Eastern calendar date of the scheduled first pitch. |
 | `game_date_time` | Datetime | Scheduled first pitch, US/Eastern. |
-| `team_id` | Int64 | ESPN team id. |
+| `team_id` | Int64 | ESPN team id of the team the row reports. |
 | `team_uid` | String | ESPN universal team id (UID), e.g. s:1~l:10~t:24. |
 | `team_slug` | String | URL slug of the team, e.g. st-louis-cardinals. |
 | `team_location` | String | Team city or school, e.g. St. Louis. |
@@ -661,7 +661,7 @@ Two rows, one per team. `game_id`, `season`, `season_type`, `game_date` (US/East
 | `opponent_team_location` | String | Opponent city or school. |
 | `opponent_team_name` | String | Opponent nickname. |
 | `opponent_team_abbreviation` | String | Opponent abbreviation. |
-| `opponent_team_display_name` | String | Opponent full name. |
+| `opponent_team_display_name` | String | Full name of the opponent, e.g. Chicago Cubs. |
 | `opponent_team_logo` | String | URL of the opponent's logo. |
 | `opponent_team_color` | String | Opponent primary color, hex without the leading #. |
 | `opponent_team_alternate_color` | String | Opponent alternate color, hex without the leading #. |
