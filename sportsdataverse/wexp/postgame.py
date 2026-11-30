@@ -63,13 +63,17 @@ def postgame_we(
     Example:
         Quick start::
 
-            from sportsdataverse.wexp.engines import cfb_drive_deltas
-            from sportsdataverse.wexp.postgame import postgame_we
-            we = postgame_we(cfb_drive_deltas(pbp), oracle)
+            import polars as pl
+            from sportsdataverse.cfb import load_cfb_pbp
+            from sportsdataverse.wexp import build_cfb_market_oracle, cfb_drive_deltas, postgame_we
+            oracle = build_cfb_market_oracle([2024])
+            pbp = load_cfb_pbp(seasons=[2024])
+            drives = cfb_drive_deltas(pbp.with_columns(pos_team=pl.col("pos_team_id"), def_pos_team=pl.col("def_pos_team_id")))
+            we = postgame_we(drives, oracle)
 
         Drive bootstrap instead of the normal approximation::
 
-            we_boot = postgame_we(cfb_drive_deltas(pbp), oracle, method="resample")
+            we_boot = postgame_we(drives, oracle, method="resample")
     """
     if method not in ("analytic", "resample"):
         raise ValueError(f"unknown method {method!r}; one of ('analytic', 'resample')")

@@ -793,3 +793,18 @@ elh:
 # --- the shared HockeyTech core (docs/docs/reference/subpackages/hockeytech.md) ---
 hockeytech:
   enrich_pbp: {df: {$call: hockeytech._parsers.parse_pbp, args: {payload: {$call: hockeytech.hockeytech_api, args: {league: pwhl, feed: statviewfeed, view: gameCenterPlayByPlay, params: {game_id: 2, league_id: ""}}}, pbp_style: hockeytech_a, game_id: 2}}, league: pwhl, game_id: 2}  # 123 rows x 101 cols
+
+# --- the win-expectancy harness (docs/docs/reference/subpackages/wexp.md). The pbp-, line- and array-fed
+# functions are hand_authored schemas: their inputs need a rename or a filter these calls cannot express.
+wexp:
+  nfl_market_oracle_from_schedule: {schedule: {$call: nfl.load_nfl_schedule, args: {seasons: [2022, 2023]}}}  # 569 rows x 21 cols
+  build_nfl_market_oracle: {seasons: [2023]}  # 285 rows x 21 cols
+  build_cfb_market_oracle: {seasons: [2024]}  # 3801 rows x 21 cols
+  elo_ratings: {games: {$call: wexp.nfl_market_oracle_from_schedule, args: {schedule: {$call: nfl.load_nfl_schedule, args: {seasons: [2022, 2023]}}}}}  # 569 rows x 24 cols
+  baseline_probs: {oracle: {$call: wexp.nfl_market_oracle_from_schedule, args: {schedule: {$call: nfl.load_nfl_schedule, args: {seasons: [2022, 2023]}}}}, elo: {$call: wexp.elo_ratings, args: {games: {$call: wexp.nfl_market_oracle_from_schedule, args: {schedule: {$call: nfl.load_nfl_schedule, args: {seasons: [2022, 2023]}}}}}}}  # 569 rows x 26 cols
+  score_baselines: {probs: {$call: wexp.baseline_probs, args: {oracle: {$call: wexp.nfl_market_oracle_from_schedule, args: {schedule: {$call: nfl.load_nfl_schedule, args: {seasons: [2022, 2023]}}}}}}}  # 36 rows x 10 cols
+  score_probs: {frame: {$call: wexp.nfl_market_oracle_from_schedule, args: {schedule: {$call: nfl.load_nfl_schedule, args: {seasons: [2022, 2023]}}}}, prob_col: p_close, league: nfl, model_id: market_close, variant_hash: none, vintage_policy: observed}  # 12 rows x 10 cols
+  result_rows: {league: nfl, model_id: elo, variant_hash: a1, vintage_policy: V2, season: 2023, week_slice: all, era: all, metrics: {brier: 0.21}, n: 272}  # 1 row x 10 cols
+  ridge_margin_vintages: {oracle: {$call: wexp.nfl_market_oracle_from_schedule, args: {schedule: {$call: nfl.load_nfl_schedule, args: {seasons: [2022, 2023]}}}}, lam: 25.0}  # 1344 rows x 10 cols
+  cfb_continuity_shifts: {oracle: {$call: wexp.build_cfb_market_oracle, args: {seasons: [2024]}}, talent: {$call: cfb.load_cfb_team_talent, args: {seasons: [2024]}}, returning: {$call: cfb.load_cfb_returning_production, args: {seasons: [2024]}}, beta_talent: 50.0, beta_returning: 100.0}  # 321 rows x 3 cols
+  carry_forward_weights: {returning: {$call: cfb.load_cfb_returning_production, args: {seasons: [2024]}}}  # 1145 rows x 4 cols

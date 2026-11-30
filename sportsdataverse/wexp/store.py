@@ -30,13 +30,11 @@ class VintageStore:
     Example:
         Quick start::
 
-            import polars as pl
-            from sportsdataverse.wexp.store import VintageStore
+            from sportsdataverse.wexp import VintageStore, build_nfl_market_oracle, ridge_margin_vintages
+            games = build_nfl_market_oracle([2022, 2023])
             store = VintageStore()
-            store.register("ratings", ratings_frame, entity_key="team_id")
-            games = store.join_asof(games, "ratings",
-                                    on={"home_team_id": "team_id"},
-                                    prefix="home_")
+            store.register("ridge", ridge_margin_vintages(games, lam=25.0), entity_key="team_id")
+            games = store.join_asof(games, "ridge", on={"home_team_id": "team_id"}, prefix="home_")
     """
 
     def __init__(self) -> None:

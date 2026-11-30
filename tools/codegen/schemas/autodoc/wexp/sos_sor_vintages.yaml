@@ -1,0 +1,25 @@
+schema: sos_sor_vintages
+kind: dataframe
+hand_authored: true
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: as_of_week
+  type: integer
+  description: ''
+- name: team_id
+  type: character
+  description: ''
+- name: sos_played
+  type: double
+  description: ''
+- name: sos_remaining
+  type: double
+  description: ''
+- name: sor
+  type: double
+  description: ''
+- name: games_played
+  type: integer
+  description: ''

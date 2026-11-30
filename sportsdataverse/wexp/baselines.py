@@ -55,11 +55,15 @@ def baseline_probs(
     Returns:
         ``oracle`` with the baseline ``p_*`` columns appended.
 
+    Raises:
+        ValueError: ``elo``'s ``game_id`` dtype differs from the oracle's.
+
     Example:
         Quick start::
 
-            from sportsdataverse.wexp.baselines import baseline_probs
-            probs = baseline_probs(oracle, elo=elo_frame)
+            from sportsdataverse.wexp import baseline_probs, build_nfl_market_oracle, elo_ratings
+            oracle = build_nfl_market_oracle([2022, 2023])
+            probs = baseline_probs(oracle, elo=elo_ratings(oracle))
     """
     league = oracle["league"][0]
     rate = BASELINE_HOME_RATE[league] if home_rate is None else home_rate
@@ -112,7 +116,8 @@ def score_baselines(
     Example:
         Quick start::
 
-            from sportsdataverse.wexp.baselines import score_baselines
+            from sportsdataverse.wexp import baseline_probs, build_nfl_market_oracle, score_baselines
+            probs = baseline_probs(build_nfl_market_oracle([2022, 2023]))
             rows = score_baselines(probs, path="results/wexp/leaderboard.parquet")
     """
     league = probs["league"][0]

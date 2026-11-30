@@ -414,6 +414,52 @@ add_transition:
     (first shot, free-throw trip or turnover) lands within transition_seconds (default 6) of its start, under the
     chosen variant; never on a period's first possession or after a timeout. Not the possessions table's
     is_transition (add_possession_flags), which uses an 8-second first-shot window.
+calibration_table:
+  bin_mid: Midpoint of the equal-width predicted-probability bin (0.05, 0.15, ... with the default 10 bins).
+  mean_pred: Mean predicted probability of the rows in the bin.
+  mean_actual: Observed outcome rate of the rows in the bin; a calibrated model has it close to mean_pred.
+  n: Rows in the bin. Empty bins emit no row.
+carry_forward_weights:
+  season: Season the weight applies to (the season being predicted, whose prior season's metrics are carried).
+  team_id: Team id as text (the ESPN id for college football).
+  week: Week of the season, 1 through last_week + 1.
+  carry_weight: Share of last season's metrics to keep this week (0-1), the continuity credence times the week ramp; exactly
+    0 in week last_week + 1.
+cfb_continuity_shifts:
+  season: Season the prior applies to; built from preseason talent and returning production only.
+  team: Team display name, matched to the oracle's home_team / away_team.
+  prior_shift: Elo rating points added once at the team's season entry, beta_talent times the talent z-score plus
+    beta_returning times the centered returning-production share; 0 for a missing input.
+cfb_drive_deltas:
+  game_id: ESPN game id.
+  drive.id: ESPN drive id.
+  "off": ESPN id of the team on offense for the drive.
+  deft: ESPN id of the team on defense for the drive.
+  delta: Expected points the offense added over the drive, the sum of its plays' EPA (perspective-corrected).
+  start_ep: Expected points at the drive's first snap.
+  pct: Share of the drive's available expected points it captured, delta / (7 - start_ep), with the denominator floored at
+    0.5.
+  period: Quarter the drive started in.
+  margin_start: Offense's score margin at the drive's first snap.
+  plays: Plays in the drive.
+  garbage: True when the drive started in garbage time, |margin_start| beyond the per-quarter band (overtime uses the
+    fourth quarter's).
+  clock_kill: True for a half's last drive of 3 or fewer plays that gained no expected points (a kneel-down signature).
+cfb_drive_ep_responses:
+  game_id: ESPN game id as text.
+  off_team_id: ESPN id (as text) of the offense the row rates.
+  def_team_id: ESPN id (as text) of the defense it faced.
+  resp: Mean expected points added per drive by this offense in this game.
+  resp_pct: Mean share of available drive expected points captured, delta / (7 - start_ep) averaged over the offense's
+    drives.
+  drives: Drives the offense had in the game.
+favorite_bucket_table:
+  bucket: The favorite's predicted win probability band in percent ("50-60", "60-70", ... "90-100"), the favorite being
+    the side the model gives at least 0.5.
+  mean_pred: Mean predicted win probability of the favorites in the band.
+  mean_actual: Share of those favorites that won.
+  n: Games in the band. Empty bands emit no row.
+  abs_gap: Absolute difference between mean_pred and mean_actual.
 flag_garbage_time:
   is_garbage_time: Deprecated copy of is_garbage_time_ctg under its old name; read is_garbage_time_ctg (removed in
     0.4.0). Not the possessions table's is_garbage_time (add_possession_flags).
@@ -496,6 +542,79 @@ add_two_for_one_flags:
   sequence_net: sequence_points minus sequence_points_allowed; null outside the window.
   margin_at_change: The offense's score minus the defense's at the change of possession, from the play-by-play running
     score. Set on every possession, except null for a game whose home side the score cannot tell.
+nfl_market_oracle_from_schedule:
+  league: League of the game, "nfl" or "cfb".
+  game_id: Game id as text (nflverse game_id for the NFL, ESPN game id for college football).
+  season: Season of the game.
+  week: Week of the game as the schedule numbers it (college football postseason weeks restart at 1; the walk-forward
+    driver offsets them).
+  season_type: Season type label from the schedule (nflverse game_type such as "REG" or "WC"; ESPN season type for
+    college football).
+  home_team: Home team (the nflverse abbreviation for the NFL, the ESPN display name for college football).
+  away_team: Away team, in the same form as home_team.
+  home_team_id: Home team id as text, the join key for feature tables (the nflverse abbreviation for the NFL, the ESPN id
+    for college football).
+  away_team_id: Away team id as text, in the same form as home_team_id.
+  neutral_site: Whether the game was played at a neutral site (no home-field advantage applied).
+  fbs_vs_fbs: Whether both teams are FBS (always true for the NFL).
+  home_margin: Final home score minus away score; null for an unplayed game.
+  home_win: 1 when the home team won, 0 when it lost, null on a tie or an unplayed game.
+  spread_close: Closing spread as the expected home margin (positive = home favored).
+  total_close: Closing over/under total.
+  ml_home_close: Closing home moneyline (American odds).
+  ml_away_close: Closing away moneyline (American odds).
+  spread_open: Opening spread as the expected home margin; null where the source holds no open (every NFL game, thin
+    college football coverage before 2021).
+  p_close_spread: Home win probability from the closing spread through a normal link on the margin SD.
+  p_close_ml: Vig-removed home win probability from the closing moneylines.
+  p_close: Market home win probability, the logit-space blend of p_close_spread (70%) and p_close_ml (30%) where both
+    exist, else whichever exists.
+  home_elo_pre: Home team's Elo rating before the game (never includes the game's own result).
+  away_elo_pre: Away team's Elo rating before the game.
+  p_home: Elo home win probability from the pre-game ratings and home-field advantage.
+  p_coin_flip: Coin-flip baseline, 0.5 for every game.
+  p_home_rule: Home-rule baseline, the league's constant home win rate (0.5 at neutral sites).
+  p_market_close: Closing-market baseline, equal to p_close.
+  p_market_open: Opening-market baseline, the normal link on spread_open; null where no open exists.
+  p_elo: Elo baseline, the elo_ratings p_home joined on game_id.
+postgame_we:
+  game_id: Game id as text.
+  pg_we: Home team's deserved-win probability from the two sides' per-drive expected-points deltas.
+  perf_margin: Sum of the home team's drive deltas minus the away team's.
+  n_drives_home: Home team's drives.
+  n_drives_away: Away team's drives.
+result_rows:
+  league: League slug ("nfl" or "cfb").
+  model_id: Model identifier (a baseline's column name without the p_ prefix for score_baselines).
+  variant_hash: Stable hash of the full variant configuration.
+  vintage_policy: Knowledge-cycle vintage label of the run.
+  season: Season scored; -1 for the row pooled over every season.
+  week_slice: Game-slice label ("all", "wk1-3", ...).
+  era: Era label.
+  metric: Metric name (brier, log_loss, winner_accuracy, ece).
+  value: Metric value.
+  n: Games scored (ties and null probabilities dropped).
+ridge_margin_vintages:
+  season: Season of the vintage.
+  as_of_week: Week the vintage is for; it was fit only on games from weeks strictly before it.
+  team_id: Team id as text.
+  off_coef: Team's offensive coefficient in margin points.
+  def_coef: Team's defensive coefficient in margin points; expected home margin is home off_coef + away def_coef +
+    intercept (+ hfa).
+  adj_net: Team's net rating in margin points, off_coef minus def_coef.
+  intercept: Fitted intercept of the vintage, the same on every row of it.
+  hfa: Home-field advantage in margin points for the vintage, the same on every row of it.
+  lam: Ridge penalty the vintage was fit with.
+  cap: Response cap applied before the fit (|response| clipped to it); null when uncapped.
+  close_filter: Games with |response| beyond this were left out of the fit; null when none were.
+sos_sor_vintages:
+  season: Season of the vintage.
+  as_of_week: Week the vintage is for; only games from weeks strictly before it count.
+  team_id: Team id as text.
+  sos_played: Mean rating of the opponents already faced.
+  sos_remaining: Mean rating of the opponents still on the schedule, rated as of this week.
+  sor: Strength of record, wins taken minus the wins a league-average team would expect from the same games.
+  games_played: Completed games counted.
 two_for_one_summary:
   offense_team_id: NBA Stats team id of the offense (the default by group).
   games: Games with at least one kept 2-for-1-window possession for the group.

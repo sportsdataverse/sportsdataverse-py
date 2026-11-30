@@ -1,0 +1,22 @@
+schema: cfb_drive_ep_responses
+kind: dataframe
+hand_authored: true
+columns:
+- name: game_id
+  type: character
+  description: ''
+- name: off_team_id
+  type: character
+  description: ''
+- name: def_team_id
+  type: character
+  description: ''
+- name: resp
+  type: double
+  description: ''
+- name: resp_pct
+  type: double
+  description: ''
+- name: drives
+  type: integer
+  description: ''

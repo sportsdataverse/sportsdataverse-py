@@ -35,6 +35,12 @@ class EloConfig:
         carryover: Fraction of (rating - init) kept across seasons
             (0 = full reset, 1 = no reversion; seed ~0.53).
         mov_mult: Apply the margin-of-victory multiplier.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.wexp import EloConfig, build_nfl_market_oracle, elo_ratings
+            rated = elo_ratings(build_nfl_market_oracle([2023]), EloConfig(k=9.1, carryover=0.53))
     """
 
     k: float = 20.0
@@ -79,10 +85,14 @@ def elo_ratings(
         The input rows (original order) with ``home_elo_pre``,
         ``away_elo_pre``, ``p_home`` appended.
 
+    Raises:
+        ValueError: ``season_priors`` has duplicate ``(season, team)`` rows.
+
     Example:
         Quick start::
 
-            from sportsdataverse.wexp.elo import EloConfig, elo_ratings
+            from sportsdataverse.wexp import EloConfig, build_nfl_market_oracle, elo_ratings
+            games = build_nfl_market_oracle([2022, 2023])
             rated = elo_ratings(games, EloConfig(k=9.1, z=402, carryover=0.53))
     """
     ratings: dict[str, float] = {}

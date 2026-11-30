@@ -1,0 +1,12 @@
+schema: cfb_continuity_shifts
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: prior_shift
+  type: double
+  description: ''

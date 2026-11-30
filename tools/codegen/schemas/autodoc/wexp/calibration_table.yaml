@@ -1,0 +1,16 @@
+schema: calibration_table
+kind: dataframe
+hand_authored: true
+columns:
+- name: bin_mid
+  type: double
+  description: ''
+- name: mean_pred
+  type: double
+  description: ''
+- name: mean_actual
+  type: double
+  description: ''
+- name: n
+  type: integer
+  description: ''

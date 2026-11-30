@@ -111,8 +111,8 @@ def ridge_margin_vintages(
     Example:
         Quick start::
 
-            from sportsdataverse.wexp.engines import ridge_margin_vintages
-            from sportsdataverse.wexp.store import VintageStore
+            from sportsdataverse.wexp import VintageStore, build_nfl_market_oracle, ridge_margin_vintages
+            oracle = build_nfl_market_oracle([2022, 2023])
             store = VintageStore()
             store.register("ridge", ridge_margin_vintages(oracle, lam=100.0), entity_key="team_id")
     """
@@ -212,6 +212,9 @@ def cfb_drive_deltas(pbp: pl.DataFrame) -> pl.DataFrame:
         pbp: Play frame with ``game_id``, ``pos_team``, ``def_pos_team``,
             ``drive.id``, ``EPA``, ``EP_start``, ``game_play_number``,
             ``period``, ``pos_team_score``, ``def_pos_team_score``.
+            ``pos_team`` / ``def_pos_team`` must hold the ESPN team ids: the
+            ``load_cfb_pbp`` release carries the display names there and the
+            ids in ``pos_team_id`` / ``def_pos_team_id`` (see the Example).
 
     Returns:
         One row per (game, drive): ``game_id`` / ``drive.id``, ``off`` /
@@ -223,8 +226,11 @@ def cfb_drive_deltas(pbp: pl.DataFrame) -> pl.DataFrame:
         Quick start::
 
             import polars as pl
+            from sportsdataverse.cfb import load_cfb_pbp
             from sportsdataverse.wexp.engines import cfb_drive_deltas
-            drives = cfb_drive_deltas(pl.read_parquet("pbp_2019.parquet"))
+            pbp = load_cfb_pbp(seasons=[2024])
+            # the release names the teams in pos_team; this function reads their ESPN ids there
+            drives = cfb_drive_deltas(pbp.with_columns(pos_team=pl.col("pos_team_id"), def_pos_team=pl.col("def_pos_team_id")))
     """
     return (
         pbp.drop_nulls(["EPA", "EP_start", "drive.id", "pos_team", "def_pos_team"])
@@ -293,8 +299,10 @@ def cfb_drive_ep_responses(pbp: pl.DataFrame) -> pl.DataFrame:
 
     Args:
         pbp: Play frame with ``game_id``, ``pos_team``, ``def_pos_team``,
-            ``drive.id``, ``EPA``, ``EP_start``, ``game_play_number``
-            (the espn_cfb_pbp release columns; prune before loading).
+            ``drive.id``, ``EPA``, ``EP_start``, ``game_play_number``, as
+            :func:`cfb_drive_deltas` takes it: ``pos_team`` / ``def_pos_team``
+            hold the ESPN team ids (``pos_team_id`` / ``def_pos_team_id`` in the
+            ``load_cfb_pbp`` release).
 
     Returns:
         One row per (game, offense): ``game_id`` (Utf8), ``off_team_id`` /
@@ -305,8 +313,11 @@ def cfb_drive_ep_responses(pbp: pl.DataFrame) -> pl.DataFrame:
         Quick start::
 
             import polars as pl
+            from sportsdataverse.cfb import load_cfb_pbp
             from sportsdataverse.wexp.engines import cfb_drive_ep_responses
-            rows = cfb_drive_ep_responses(pl.read_parquet("pbp_2019.parquet"))
+            pbp = load_cfb_pbp(seasons=[2024])
+            # the release names the teams in pos_team; this function reads their ESPN ids there
+            rows = cfb_drive_ep_responses(pbp.with_columns(pos_team=pl.col("pos_team_id"), def_pos_team=pl.col("def_pos_team_id")))
     """
     drives = cfb_drive_deltas(pbp)
     return (
@@ -361,7 +372,12 @@ def response_ridge_vintages(
     Example:
         Quick start::
 
-            from sportsdataverse.wexp.engines import response_ridge_vintages
+            import polars as pl
+            from sportsdataverse.cfb import load_cfb_pbp
+            from sportsdataverse.wexp import build_cfb_market_oracle, cfb_drive_ep_responses, response_ridge_vintages
+            oracle = build_cfb_market_oracle([2024])
+            pbp = load_cfb_pbp(seasons=[2024])
+            rows = cfb_drive_ep_responses(pbp.with_columns(pos_team=pl.col("pos_team_id"), def_pos_team=pl.col("def_pos_team_id")))
             vint = response_ridge_vintages(rows, oracle, lam=1.0)
     """
     games = normalize_walk_weeks(oracle).select(
@@ -547,10 +563,12 @@ def ratings_predictor(
     Example:
         Quick start::
 
-            from sportsdataverse.wexp.backtest import run_backtest
-            from sportsdataverse.wexp.engines import ratings_predictor
-            probs, rows = run_backtest(oracle, ratings_predictor("ridge"),
-                                       model_id="ridge_margin", store=store)
+            from sportsdataverse.wexp import VintageStore, build_nfl_market_oracle, ratings_predictor, run_backtest
+            from sportsdataverse.wexp import ridge_margin_vintages
+            oracle = build_nfl_market_oracle([2022, 2023])
+            store = VintageStore()
+            store.register("ridge", ridge_margin_vintages(oracle, lam=25.0), entity_key="team_id")
+            probs, rows = run_backtest(oracle, ratings_predictor("ridge"), model_id="ridge_margin", store=store)
     """
     if wp_map not in ("margin_normal", "isotonic"):
         raise ValueError(f"unknown wp_map {wp_map!r}; one of ('margin_normal', 'isotonic')")
@@ -615,6 +633,13 @@ class GSConfig:
         sigma_y: Observation noise SD on the game margin.
         hfa: Home-field advantage in margin points (0 at neutral sites).
         init_sd: Prior SD for a team's first-ever strength state.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.wexp import GSConfig, build_nfl_market_oracle, glickman_stern_predictor, run_backtest
+            oracle = build_nfl_market_oracle([2022, 2023])
+            probs, rows = run_backtest(oracle, glickman_stern_predictor(GSConfig(sigma_w=1.1)), model_id="gs")
     """
 
     sigma_w: float = 0.9
@@ -659,11 +684,15 @@ def glickman_stern_predictor(
     Returns:
         A predictor callable for :func:`~sportsdataverse.wexp.backtest.run_backtest`.
 
+    Raises:
+        ValueError: ``season_priors`` has duplicate ``(season, team)`` rows, or
+            ``variance_events`` has duplicate ``(season, week, team)`` rows.
+
     Example:
         Quick start::
 
-            from sportsdataverse.wexp.backtest import run_backtest
-            from sportsdataverse.wexp.engines import GSConfig, glickman_stern_predictor
+            from sportsdataverse.wexp import GSConfig, build_nfl_market_oracle, glickman_stern_predictor, run_backtest
+            oracle = build_nfl_market_oracle([2022, 2023])
             probs, rows = run_backtest(oracle, glickman_stern_predictor(GSConfig()), model_id="gs")
     """
     priors: dict[tuple[int, str], float] = {}
@@ -885,12 +914,19 @@ def cfb_continuity_shifts(
         :func:`~sportsdataverse.wexp.elo.elo_ratings` — one row per
         oracle team with at least one input.
 
+    Raises:
+        ValueError: The oracle's id-to-name pairs map one team to two names, so the shifts would
+            carry duplicate ``(season, team)`` rows.
+
     Example:
         Quick start::
 
-            from sportsdataverse.wexp.engines import cfb_continuity_shifts
-            shifts = cfb_continuity_shifts(oracle, talent, returning,
-                                           beta_talent=50.0, beta_returning=100.0)
+            from sportsdataverse.cfb import load_cfb_returning_production, load_cfb_team_talent
+            from sportsdataverse.wexp import build_cfb_market_oracle, cfb_continuity_shifts
+            oracle = build_cfb_market_oracle([2024])
+            talent = load_cfb_team_talent(seasons=[2024])
+            returning = load_cfb_returning_production(seasons=[2024])
+            shifts = cfb_continuity_shifts(oracle, talent, returning, beta_talent=50.0, beta_returning=100.0)
     """
     id_map = pl.concat(
         [

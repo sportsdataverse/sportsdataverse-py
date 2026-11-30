@@ -1,0 +1,31 @@
+schema: net_vintages_view
+kind: dataframe
+hand_authored: true
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: as_of_week
+  type: integer
+  description: ''
+- name: team_id
+  type: character
+  description: ''
+- name: off_coef
+  type: double
+  description: ''
+- name: def_coef
+  type: double
+  description: ''
+- name: intercept
+  type: double
+  description: ''
+- name: hfa
+  type: double
+  description: ''
+- name: lam
+  type: double
+  description: ''
+- name: close_filter
+  type: double
+  description: ''

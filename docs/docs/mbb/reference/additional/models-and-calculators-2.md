@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: build_player–mbb_team"
-sidebar_label: "Models and calculators: build_player–mbb_team"
+title: "Men's college basketball — additional Python functions — Models and calculators: build_player–mbb_shot"
+sidebar_label: "Models and calculators: build_player–mbb_shot"
 sidebar_position: 11
-description: "Men's college basketball — additional Python functions — Models and calculators: build_player–mbb_team — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: build_player–mbb_shot — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: build_player–mbb_team
+# Men's college basketball — additional Python functions — Models and calculators: build_player–mbb_shot
 
 ### build_player_context {#build_player_context}
 
@@ -536,10 +536,10 @@ A `polars.DataFrame` with columns `bin_mid`, `mean_pred`, `mean_actual`, `n` (on
 
 | col_name | type | description |
 |---|---|---|
-| `bin_mid` | Float64 |  |
-| `mean_pred` | Float64 |  |
-| `mean_actual` | Float64 |  |
-| `n` | Int64 |  |
+| `bin_mid` | Float64 | Midpoint of the equal-width predicted-probability bin (0.05, 0.15, ... with the default 10 bins). |
+| `mean_pred` | Float64 | Mean predicted probability of the rows in the bin. |
+| `mean_actual` | Float64 | Observed outcome rate of the rows in the bin; a calibrated model has it close to mean_pred. |
+| `n` | Int64 | Rows in the bin. Empty bins emit no row. |
 
 **Example**
 
@@ -1486,66 +1486,4 @@ model = mbb_shot_quality_model(mbb_shot_data(2025))
 # Pipeline next step (one line)
 
 model.sort("xpoints", descending=True).head(5)
-```
-
-### mbb_team_ratings {#mbb_team_ratings}
-
-`mbb_team_ratings(seasons: 'int | list[int]', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Opponent-adjusted team ratings (AdjO/AdjD/AdjEM/AdjTempo) per team-season.
-
-Loads schedule + team boxscore for `seasons`, computes per-game efficiency,
-runs the opponent-adjustment fixed points, and adds a per-season dense
-`rank` (on `adj_em` descending) and `adj_em_z` (z-score of `adj_em`).
-
-The `_blend` columns are the same fixed point with the season sim's preseason prior
-blended in (`load_preseason_prior`): each Division I team is shrunk toward last
-season's regressed rating as if it had played `prior_games` extra games at it
-(`~sportsdataverse.mbb.mbb_prediction_constants.PRESEASON_PRIOR`: 4 men, 3 women),
-so a team with `g` games is rated about `g / (g + prior_games)` on this season. The
-raw columns are unchanged.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season (e.g. `2024`) or list of seasons. |
-| `league` | `str` | `'mens'` | `"mens"` / `"womens"` -- selects the constants. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per (season, team_id) with columns `season, team_id, adj_o, adj_d, adj_em, adj_tempo, raw_o, raw_d, games, rank, adj_em_z`, then `adj_o_blend, adj_d_blend, adj_em_blend, rank_blend` (dense, on `adj_em_blend`) and `prior_games`. A season whose previous season is not released has no prior: `prior_games` 0 and the blend equals the raw rating. Empty input returns that schema with zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season year. |
-| `team_id` | String | Unique team identifier. |
-| `adj_o` | Float64 | Adj o. |
-| `adj_d` | Float64 | Adj d. |
-| `adj_em` | Float64 | Adj em. |
-| `adj_tempo` | Float64 |  |
-| `raw_o` | Float64 | Raw o. |
-| `raw_d` | Float64 | Raw d. |
-| `games` | Int64 | Games played. |
-| `rank` | Int64 | Rank. |
-| `adj_em_z` | Float64 |  |
-| `adj_o_blend` | Float64 | Adjusted offensive efficiency with the season sim's preseason prior blended in: the same fixed point as adj_o, each Division I team shrunk toward last season's regressed rating as if it had played prior_games extra games at it. |
-| `adj_d_blend` | Float64 | Adjusted defensive efficiency with the preseason prior blended in, on the same basis as adj_o_blend (lower is better). |
-| `adj_em_blend` | Float64 | adj_o_blend - adj_d_blend: the adjusted efficiency margin with the preseason prior, the rating the pregame projection uses. A team with g games is rated about g / (g + prior_games) on this season. |
-| `rank_blend` | Int64 | Dense rank of adj_em_blend within the season (1 = best). |
-| `prior_games` | Float64 | The preseason prior's weight in games (4 men, 3 women, fit by tools/fit_preseason_prior.py); 0 when the previous season is not released, and the blend then equals the raw rating. The five blend columns are in season assets built after 2026-11-13 (#1193); an asset published before then lacks them until the producer rebuilds it. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `InsufficientInputError` | When more than 10% of a requested season's games have no turnovers under any turnover key (ESPN's pre-2009 women's box schema), so its possession estimate -- and every rating derived from it -- would be wrong rather than merely missing. |
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_team_ratings import mbb_team_ratings
-ratings = mbb_team_ratings(2024)
-ratings.sort("rank").head()
 ```

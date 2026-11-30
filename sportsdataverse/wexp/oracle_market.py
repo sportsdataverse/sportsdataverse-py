@@ -216,8 +216,9 @@ def cfb_market_oracle_from_lines(
 
             import polars as pl
             from sportsdataverse.cfb import load_cfb_schedule
+            from sportsdataverse.cfb.cfb_loaders_extra import load_cfb_betting_lines
             from sportsdataverse.wexp.oracle_market import cfb_market_oracle_from_lines
-            lines = pl.read_parquet("cfb_line_odds.parquet")
+            lines = load_cfb_betting_lines().filter(pl.col("season").cast(pl.Int32) == 2024)
             oracle = cfb_market_oracle_from_lines(lines, load_cfb_schedule(seasons=[2024]))
     """
     odds = line_odds.filter(pl.col("game_id").is_not_null()).with_columns(pl.col("game_id").cast(pl.Int64))

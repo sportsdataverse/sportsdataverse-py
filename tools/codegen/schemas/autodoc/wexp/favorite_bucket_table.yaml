@@ -1,0 +1,19 @@
+schema: favorite_bucket_table
+kind: dataframe
+hand_authored: true
+columns:
+- name: bucket
+  type: character
+  description: ''
+- name: mean_pred
+  type: double
+  description: ''
+- name: mean_actual
+  type: double
+  description: ''
+- name: n
+  type: integer
+  description: ''
+- name: abs_gap
+  type: double
+  description: ''

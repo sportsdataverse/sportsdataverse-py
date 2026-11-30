@@ -68,6 +68,18 @@ class VariantConfig:
         hfa: Axis F HFA treatment.
         params: Free-form tunables (k, z, alpha, sigma, cap, ...) — part of
             the hash, so a re-tuned variant is a NEW variant.
+
+    Raises:
+        ValueError: An axis value is not in ``AXES``, ``response`` or ``opponent_adjust`` is not the
+            placeholder on a non-EPA core, or ``market_only`` is given a prior other than ``flat``.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.wexp import VariantConfig, variant_hash
+            v = VariantConfig(core="ridge_epa", response="capped", opponent_adjust="ridge", prior="carryover",
+                              wp_map="margin_normal", hfa="fixed", params=(("cap", 21.0), ("lam", 25.0)))
+            variant_hash(v)
     """
 
     core: str

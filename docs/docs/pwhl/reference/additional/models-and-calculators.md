@@ -123,10 +123,10 @@ A `polars.DataFrame` with columns `bin_mid`, `mean_pred`, `mean_actual`, `n` (on
 
 | col_name | type | description |
 |---|---|---|
-| `bin_mid` | Float64 |  |
-| `mean_pred` | Float64 |  |
-| `mean_actual` | Float64 |  |
-| `n` | Int64 |  |
+| `bin_mid` | Float64 | Midpoint of the equal-width predicted-probability bin (0.05, 0.15, ... with the default 10 bins). |
+| `mean_pred` | Float64 | Mean predicted probability of the rows in the bin. |
+| `mean_actual` | Float64 | Observed outcome rate of the rows in the bin; a calibrated model has it close to mean_pred. |
+| `n` | Int64 | Rows in the bin. Empty bins emit no row. |
 
 **Example**
 
