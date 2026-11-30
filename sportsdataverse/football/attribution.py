@@ -39,6 +39,17 @@ _RUNNING_MARGIN_MOVE = (
     .otherwise(pl.col("pos_score_diff") + pl.col("lag_pos_score_diff"))
 )
 
+#: A scoring play, or a two-point rush. CFB's scores_vec dropped "Two Point Rush" to match
+#: cfbfastR (no try is a scoring play), but the positional checks that ask whether points went
+#: up on a row (the penalty between a score and the kickoff, the >= 8 running-margin guards
+#: here and in cfb_pbp, the penalty counterfactual) keep reading what scoring_play meant
+#: before, so their output is unchanged. NFL's scores_vec lists "Two Point Rush", so there it
+#: is scoring_play. Widening the checks to every try moved WP on 5 of the 132 CFB fixture games
+#: (extra point, penalty, kickoff), a separate question (sportsdataverse-py#1429).
+_SCORED_OR_TWO_POINT_RUSH = ((pl.col("scoring_play") == True) | (pl.col("type.text") == "Two Point Rush")).fill_null(
+    False
+)
+
 _PENALTY_NEGATING_FOUL = (
     r"(?i)false start|ineligible|delay of game|offside|encroachment|neutral zone"
     r"|holding|illegal (formation|shift|motion|substitution)|clipping|chop block"
@@ -958,13 +969,13 @@ def refine_play_types_post_attribution(play_df: pl.DataFrame, *, normalplay, end
     ).with_columns(
         pos_score_diff_end=pl.when(
             (_RUNNING_MARGIN_MOVE.abs() >= 8)
-            .and_(pl.col("scoring_play") == False)
+            .and_(_SCORED_OR_TWO_POINT_RUSH.not_())
             .and_(pl.col("change_of_pos_team") == False),
         )
         .then(pl.col("pos_score_diff_start"))
         .when(
             (_RUNNING_MARGIN_MOVE.abs() >= 8)
-            .and_(pl.col("scoring_play") == False)
+            .and_(_SCORED_OR_TWO_POINT_RUSH.not_())
             .and_(pl.col("change_of_pos_team") == True),
         )
         .then(-1 * pl.col("pos_score_diff_start"))

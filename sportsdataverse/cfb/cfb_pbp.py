@@ -1028,14 +1028,6 @@ _TRY_TYPES = (
     # it EPA ~-7.7
     "Defensive 2pt Conversion",
 )
-#: What scoring_play meant before scores_vec dropped "Two Point Rush" (cfbfastR lists no try).
-#: The positional checks (the penalty between a score and the kickoff, the >= 8 running-margin
-#: guard, the penalty counterfactual) keep reading it, so their output is unchanged. Widening
-#: them to every _TRY_TYPES row moved WP on 5 of the 132 fixture games (extra point, penalty,
-#: kickoff), a separate question.
-_SCORED_OR_TWO_POINT_RUSH = ((pl.col("scoring_play") == True) | (pl.col("type.text") == "Two Point Rush")).fill_null(
-    False
-)
 #: Clock-stoppage rows: not plays, and they carry no game state of their own. The markers
 #: ESPN files ("End Period", "End of Half", "End of Game", "End of Regulation", "Coin Toss")
 #: are dropped in __add_downs_data, the untyped ones (_UNTYPED_ADMIN_RE) before the plays
@@ -2742,6 +2734,7 @@ def _sort_plays_ot_aware(plays_df: pl.DataFrame) -> pl.DataFrame:
 # names stay importable here for existing callers.
 from sportsdataverse.football.attribution import (  # noqa: E402
     _RUNNING_MARGIN_MOVE,
+    _SCORED_OR_TWO_POINT_RUSH,
     _abbr_compat,
     _parse_recovery_abbrev,  # noqa: F401  (re-exported for tests)
     _parse_recovery_abbrevs,

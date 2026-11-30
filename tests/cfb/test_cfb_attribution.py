@@ -1596,3 +1596,26 @@ def test_jersey_key_tolerates_a_non_numeric_box_jersey():
     assert _jersey_key("9F", "Ann", "Lee") == "#9F a lee"  # seen in a 2024-26 box score; must not raise
     assert _jersey_key("07", "Ann", "Lee") == "#7 a lee"
     assert _jersey_key(None, "Ann", "Lee") is None
+
+
+def test_running_margin_guard_keeps_a_two_point_rush_jump():
+    # sportsdataverse-py#1429: "Two Point Rush" left CFB's scores_vec (cfbfastR lists no try),
+    # but a two-point rush still scores, so the >= 8 running-margin guard must not undo a jump
+    # that first shows on one (a feed that books the touchdown and the try on the try row).
+    # A plain rush with the same jump is still a feed glitch and is reset to the start margin.
+    from sportsdataverse.cfb.model_vars import end_change_vec, normalplay
+    from sportsdataverse.football.attribution import refine_play_types_post_attribution
+
+    row = {
+        "fumble_vec": False, "is_turnover": False, "penalty_1st_conv": False, "punt": False,
+        "recovery_team": None, "start.distance": 3, "start.down": 1, "statYardage": 3, "td_play": False,
+        "pos_team": 1, "lag_pos_team": 1, "start.pos_team.id": 1, "end.pos_team.id": 1,
+        "pos_score_diff": 8, "lag_pos_score_diff": 0, "pos_score_diff_start": 0,
+        "scoring_play": False, "change_of_pos_team": False,
+    }  # fmt: skip
+    df = pl.DataFrame(
+        [{**row, "type.text": t, "orig_play_type": t} for t in ("Two Point Rush", "Rush")],
+        schema_overrides={"recovery_team": pl.Int64},
+    )
+    out = refine_play_types_post_attribution(df, normalplay=normalplay, end_change_vec=end_change_vec)
+    assert out["pos_score_diff_end"].to_list() == [8, 0]
