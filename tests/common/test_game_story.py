@@ -96,6 +96,7 @@ def test_basketball_gates_on_real_games(
     # the four accounting parts add up to the margin, exactly
     acct = edges.filter(pl.col("kind") == "accounting")
     assert acct["edge"].sort().to_list() == ["free_throws", "rebounding", "shooting", "turnovers"]
+    assert "second_chance_points" in edges.filter(pl.col("kind") == "split")["edge"].to_list()  # live frames too
     assert acct["points_worth"].sum() == pytest.approx(s["margin"], abs=1e-9)
     # G1: the rank-1 edge points the winner's way
     assert edges.filter(pl.col("rank") == 1)["points_worth"][0] > 0
@@ -383,3 +384,27 @@ def test_rows_without_a_game_id_are_dropped_with_a_warning(sport: str) -> None:
     assert got["summary"]["game_id"].null_count() == 0
     for k in got:
         assert got[k].equals(want[k]), k
+
+
+@pytest.mark.parametrize(
+    ("lg", "name", "want"),
+    [
+        # hand-counted from the plays: CHI (4) 16, CHA (30) 12; stale repeats dip and restore the running score
+        # twice after an offensive rebound, which must add nothing (reading the running score's change gives 23)
+        ("nba", "nba_401616465", {4: 16.0, 30: 12.0}),
+        # hand-counted: UNC (153) 15 with five free throws after rebounds, Miami (2390) 10; no points_attempted column
+        ("wbb", "wbb_401724564", {153: 15.0, 2390: 10.0}),
+    ],
+)
+def test_second_chance_points_counted_from_the_plays(lg: str, name: str, want: dict[int, float]) -> None:
+    """Points on a possession after its first offensive rebound, per side, as a split edge."""
+    pbp, tb, pb = _bb_fixture(name)
+    edges = nba_game_story(pbp, tb, pb, league=lg)["edges"]
+    sc = edges.filter(pl.col("edge") == "second_chance_points").row(0, named=True)
+    assert sc["kind"] == "split"
+    assert {sc["winner_team_id"]: sc["winner_value"], sc["loser_team_id"]: sc["loser_value"]} == want
+    assert sc["points_worth"] == sc["winner_value"] - sc["loser_value"]
+    # a game without plays has no count: the edge is dropped, the box edges stay
+    none = nba_game_story(pbp.clear(), tb, pb, league=lg)["edges"]
+    assert "second_chance_points" not in none["edge"].to_list()
+    assert "points_in_paint" in none["edge"].to_list()

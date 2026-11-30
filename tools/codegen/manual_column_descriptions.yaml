@@ -84414,7 +84414,8 @@ soccer_espn_transfermarkt_team_crosswalk:
     because the reep row has none); null with club_id.
 nba_game_story:
   edges.edge: 'Edge name. Accounting: shooting, turnovers, rebounding, free_throws (the four-factor parts priced at the game''s own pooled rates,
-    adding up to the margin exactly). Splits: three_pt_points, points_off_turnovers, fast_break_points, points_in_paint (box points).'
+    adding up to the margin exactly). Splits: three_pt_points, points_off_turnovers, fast_break_points, points_in_paint (box points), second_chance_points (counted from the plays:
+    points after an offensive rebound on the same possession).'
   edges.game_id: The game's ESPN game id.
   edges.kind: accounting for edges that split the game between them (their points_worth add up to the margin, exactly or nearly; see the function's
     docstring), split for overlapping cuts.

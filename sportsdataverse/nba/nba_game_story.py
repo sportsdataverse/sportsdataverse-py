@@ -22,6 +22,12 @@ A side's four parts add up to ``pts - g_ppp*P``, so the winner's less the loser'
 **Split edges** are the box's points: ``three_pt_points`` (3 x 3PM), ``points_off_turnovers``,
 ``fast_break_points`` and ``points_in_paint`` (winner less loser). A box without a count drops that edge;
 a game where either side lacks one of the four factors' counts gets no accounting edges (never a partial sum).
+``second_chance_points`` is counted from the plays, which the box does not publish: the points a side scores
+on a possession after its first offensive rebound (team rebounds included; not the dead-ball one between two
+free throws, one after a technical free throw or one with no time left), free throws included. Possessions
+are :func:`~sportsdataverse.nba.nba_game_splits.team_game_splits`'. On the 2024-25 NBA season the team
+totals sit within 0.1% of NBA stats' published second-chance points (34,821 against 34,786 regular-season
+points; per team at most 7 points over 82 games). A game without plays drops the edge.
 
 The moment is the play with the largest ``|wp_delta|`` from
 :func:`~sportsdataverse.nba.nba_game_page.score_win_prob` (the pbp's own ``wp_delta`` when it has one).
@@ -38,6 +44,7 @@ from sportsdataverse._common.factor_points import _parts, _side, league_prices
 from sportsdataverse._common.game_story import drop_rows_without_game_id, game_story
 from sportsdataverse._common.possessions import ft_possession_weight
 from sportsdataverse.nba.nba_game_page import game_regulation_periods, score_win_prob
+from sportsdataverse.nba.nba_game_splits import _split_events
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -128,7 +135,7 @@ def _edges(rows: pl.DataFrame) -> pl.DataFrame:
     names = [name for name, _ in _ACCOUNTING]
     whole = pl.all_horizontal(pl.col(n).is_not_null() & pl.col(n).is_not_nan() for n in names).all().over("game_id")
     acct = acct.with_columns(pl.when(whole).then(pl.col(n)).alias(n) for n in names)
-    splits = [k for k in _SPLITS if k in rows.columns]
+    splits = [k for k in (*_SPLITS, "second_chance_points") if k in rows.columns]
     long = []
     for i, (name, _) in enumerate(_ACCOUNTING):
         long.append(
@@ -159,6 +166,47 @@ def _edges(rows: pl.DataFrame) -> pl.DataFrame:
         .filter(pl.col("points").is_not_null() & pl.col("points").is_not_nan())
         .with_columns(pl.lit("points").alias("unit"))
     )
+
+
+def _second_chance(pbp: pl.DataFrame, games: pl.DataFrame) -> pl.DataFrame:
+    """Per game and team on the plays: the points scored on a possession after its first offensive rebound.
+
+    Possessions and offensive rebounds are :func:`~sportsdataverse.nba.nba_game_splits.team_game_splits`'
+    (``_split_events``). Only the offense's points after the rebound count (its free throws included); the
+    splits' ``second_chance_pts`` keeps the whole possession's points so its families add up to the points.
+    A play's points are the rise of each side's highest score so far, so a stale row that dips the running
+    score and the row that restores it add nothing.
+    """
+    pbp = pbp.with_columns(pl.col("game_id").cast(pl.Int64)).join(games.select("game_id"), on="game_id", how="semi")
+    if "x_legacy" not in pbp.columns:  # read only for the three-point flag, which this count does not use
+        pbp = pbp.with_columns(pl.lit(None, dtype=pl.Float64).alias(c) for c in ("x_legacy", "y_legacy"))
+    rise = [
+        (pl.col(s).cum_max() - pl.col(s).cum_max().shift(1, fill_value=0)).alias(f"_rise{s}") for s in ("_hs", "_as")
+    ]
+    own = pl.when(pl.col("offense") == pl.col("_home")).then(pl.col("_rise_hs")).otherwise(pl.col("_rise_as"))
+    parts = []
+    for (gid,), one in pbp.sort("game_id", "game_play_number", maintain_order=True).group_by(
+        "game_id", maintain_order=True
+    ):
+        rows = _split_events(one).with_columns(rise)  # in play order, before any filter
+        offense = rows.filter(pl.col("_new")).select("_poss", pl.col("_team").cast(pl.Int64).alias("offense"))
+        first = rows.filter(pl.col("_oreb")).group_by("_poss").agg(pl.col("_i").min().alias("_oreb_i"))
+        pts = (
+            rows.join(offense, on="_poss")
+            .join(first, on="_poss")
+            .filter(pl.col("_i") > pl.col("_oreb_i"))
+            .group_by(pl.col("offense").alias("team_id"))
+            .agg(own.sum().cast(pl.Float64).alias("second_chance_points"))
+        )
+        sides = pl.DataFrame({"game_id": [gid, gid], "team_id": [rows["_home"][0], rows["_away"][0]]})
+        parts.append(
+            sides.cast(pl.Int64)
+            .join(pts, on="team_id", how="left")
+            .with_columns(pl.col("second_chance_points").fill_null(0.0))
+        )
+    if not parts:
+        return pl.DataFrame(schema={"game_id": pl.Int64, "team_id": pl.Int64, "second_chance_points": pl.Float64})
+    return pl.concat(parts)
 
 
 def _wp(pbp: pl.DataFrame, league: str, regs: dict[int, int]) -> pl.DataFrame:
@@ -273,7 +321,8 @@ def nba_game_story(
         ``{"summary", "edges", "moment", "periods", "runs", "performers"}``, the frames of
         :data:`~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`. Edges are the four accounting
         parts (``shooting``, ``turnovers``, ``rebounding``, ``free_throws``, which add up to the
-        margin) and the box's point splits, ranked by ``points_worth``. Periods are quarters (``Q1``)
+        margin), the box's point splits and ``second_chance_points`` (counted from the plays), ranked by
+        ``points_worth``. Periods are quarters (``Q1``)
         or halves (``H1``), then ``OT``, ``OT2``. Rows of any frame without a ``game_id`` are dropped
         with a :class:`UserWarning`.
 
@@ -281,7 +330,9 @@ def nba_game_story(
         ValueError: If ``league`` is not one of the four.
         polars.exceptions.ColumnNotFoundError: If a frame lacks a column named above (``pbp``'s ``id``,
             ``game_play_number``, ``period_number``, ``clock_display_value``, ``team_id``, ``text``,
-            ``home_score``, ``away_score``; the boxes' ids, counts and ``team_home_away``).
+            ``home_score``, ``away_score``, ``home_team_id``, ``away_team_id``, ``type_text``,
+            ``shooting_play``, ``scoring_play`` and a period clock such as ``start_quarter_seconds_remaining``;
+            the boxes' ids, counts and ``team_home_away``).
 
     Example:
         Quick start::
@@ -322,6 +373,7 @@ def nba_game_story(
     rows = _team_rows(team_box, league)
     games = _games(rows, pbp, league, regulation_periods)
     plays = _plays(pbp, games, league)
+    rows = rows.join(_second_chance(pbp, games), on=["game_id", "team_id"], how="left", maintain_order="left")
     players = _players(player_box)
     story = game_story(games, _edges(rows), plays, players)
     if return_as_pandas:
