@@ -379,8 +379,9 @@ def _moment(sides: pl.DataFrame, sc: pl.DataFrame) -> pl.DataFrame:
     # no win probability: the winner's score that put it ahead for good
     no_wp = keys.join(wp.select(_G), on=_G, how="anti").filter(pl.col("decided"))
     lead = (
-        sc.join(no_wp, on=_G, how="semi")
-        .join(keys, on=_G, how="left")
+        # the joins keep sc's play order, so plays that share an ``order`` stay in the order their changes were taken
+        sc.join(no_wp, on=_G, how="semi", maintain_order="left")
+        .join(keys, on=_G, how="left", maintain_order="left")
         .sort(_G, "order", maintain_order=True)
         .with_columns(
             pl.when(pl.col("_w") == pl.col("home_team_id"))
