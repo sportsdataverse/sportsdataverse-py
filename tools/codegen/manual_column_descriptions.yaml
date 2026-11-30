@@ -51199,6 +51199,19 @@ nba_live_pbp:
   x_legacy: Shot x-coordinate in the legacy stats.nba.com coordinate system; populated only on 2pt/3pt shots (fouls and blocks carry a court zone in area/area_detail instead).
   y: Shot location across the court's width on a 0-100 scale, 50 at the baskets' centerline; populated only on 2pt/3pt shots, like y_legacy.
   y_legacy: Shot y-coordinate in the legacy stats.nba.com coordinate system; populated only on 2pt/3pt shots (fouls and blocks carry a court zone in area/area_detail instead).
+live_espn_pbp_detail:
+  foul_drawn_player_id: ESPN athlete id of the opponent who drew the foul (the live feed's foulDrawnPersonId through the id map, the same id space as athlete_id_1); null when no player drew it (e.g. a technical foul) or the person is not in the id map.
+  foul_drawn_player_name: Name of the opponent who drew the foul, from the id map, else the feed's last name (foulDrawnPlayerName); null when no player drew it.
+  official_id: NBA / WNBA person id of the referee who blew the whistle (the feed's officialId, not an ESPN id); set on fouls and on whistled turnovers and violations, null otherwise.
+  shot_distance: Shot distance from the basket in feet, to two decimals (the feed's shotDistance); set on 2pt/3pt shots and heaves, 0 on a tip at the rim, null otherwise.
+  shot_area: Court zone of the action from the feed's area, e.g. Restricted Area, In The Paint (Non-RA), Mid-Range, Left Corner 3 or Above the Break 3; set on shots and also on fouls, turnovers and most rebounds; null on NBA 2026-27 games, whose feed (as of 2026-11) does not send it.
+  shot_area_detail: Finer zone for the same actions as shot_area (the feed's areaDetail), a distance band in feet plus a direction, e.g. "0-8 Center" or "24+ Right".
+  possession_team_id: ESPN team id of the team with the ball as of the play (the feed's possession, mapped like team_id); null on game and period start/end rows.
+  points_in_paint: 1 when the feed tags the play pointsinthepaint (a shot in the paint), else 0.
+  from_turnover: 1 when the feed tags the play fromturnover (in the possession after an opponent's turnover), else 0.
+  second_chance: 1 when the feed tags the play 2ndchance (after an offensive rebound), else 0; the feed's own tag, which second_chance_plays' inferred is_second_chance_play does not read.
+  fast_break: 1 when the feed tags the play fastbreak, else 0.
+  in_penalty: 1 when the feed tags the play inpenalty (a foul or its free throws with the fouling team over the team-foul limit), else 0.
 score_win_prob:
   pregame_home_prob: 'Pregame home win probability fed to the in-game model: Phi(home_team_spread / margin_sd) when a line existed, else rated_home_prob when the caller passed one (nba_rated_priors), else home-court advantage alone (0.5 at a neutral site).'
   prior_source: 'Where the prior came from: "spread" (a real line), "rated" (no line; the as-of team-ratings prior passed as rated_home_prob), "hfa" (no line and no rating; home-court advantage only, so the default +2.5 never reaches the model) or "neutral" (no line or rating at a neutral site; prior 0.5).'
