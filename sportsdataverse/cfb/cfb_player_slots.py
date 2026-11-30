@@ -304,8 +304,11 @@ def _trusted_fumble_parts(parts: pl.DataFrame, play_df: Optional[pl.DataFrame] =
     # the first recoverer the text names (after the jersey) decides; only without one does the rest of the text,
     # or an opponent recovery, (a review or injury note can name the fumbler later in the text)
     rec_name = text.str.extract(_RECOVERED_BY_JERSEY_RE, 1).str.to_lowercase()
-    seg_other = rec_seg.is_not_null() & (rec_seg.str.contains(surname, literal=True).fill_null(False) == False)
-    name_other = rec_name.str.contains(surname, literal=True).fill_null(False) == False
+    # whole surnames only: "recovered by J.Blakely" must not match a fumbler named Blake
+    seg_other = rec_seg.is_not_null() & (
+        rec_seg.str.extract_all(r"[a-z'\-]+").list.contains(surname).fill_null(False) == False
+    )
+    name_other = (_surname(rec_name) == surname).fill_null(False) == False
     opponent = (
         (pl.col("_tf_type.text") == "Fumble Recovery (Opponent)").fill_null(False)
         if "type.text" in ctx_cols

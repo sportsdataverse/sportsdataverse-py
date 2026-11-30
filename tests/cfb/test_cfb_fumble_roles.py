@@ -164,6 +164,7 @@ def test_a_full_recoverer_name_is_never_cut_and_a_team_is_never_the_player():
                     "fumbled recovered by OSU #25 J.Timmons at TEX18",
                     "fumbled recovered by Mizzou #1 M.Burks",
                     "fumbled recovered by NC St. #90 J.Victor at NCS20",  # 401778307570: main gave "NC St."
+                    "fumbled recovered by Mizzou #1 Marcus Burks at TEX18",  # mixed-case team, full name
                     "fumbled recovered by TEX Leroy Smith at the 30",  # no jersey: main's capture, unchanged
                 ]
             }
@@ -172,7 +173,7 @@ def test_a_full_recoverer_name_is_never_cut_and_a_team_is_never_the_player():
         .to_series()
         .to_list()
     )
-    assert got == ["Jalen Timmons", "J. Smith", "J.Timmons", "M.Burks", "J.Victor", "Leroy Smith"]
+    assert got == ["Jalen Timmons", "J. Smith", "J.Timmons", "M.Burks", "J.Victor", "Marcus Burks", "Leroy Smith"]
 
 
 def test_a_correct_recoverer_stays_when_espns_fumbler_is_the_copy():
@@ -244,3 +245,11 @@ def test_an_agreeing_fumbler_gives_espns_id_and_keeps_the_text_name():
 def test_a_missing_text_fumbler_is_filled_unless_espns_could_be_the_copy():
     assert _fumbler_after(None, "4427313", "Tevin Roberson", "4608737") == ("Tevin Roberson", 4427313)
     assert _fumbler_after(None, "4608737", "Tyler Doty", "4608737") == (None, None)
+
+
+def test_a_surname_inside_another_name_is_not_a_match():
+    # fumbler Omari Blake, ESPN copies him as recoverer, the text names J.Blakely: the copy must go
+    assert _one("fumbled by #9 O.Blake recovered by TEX #8 J.Blakely at TEX30")[0]["recoverer_player_id"] is None
+    assert _one("fumbled by #9 O.Blake, recovered by J.Blakely at the 30")[0]["recoverer_player_id"] is None
+    # ... while the fumbler recovering his own fumble keeps ESPN's id
+    assert _one("fumbled by #9 O.Blake recovered by AUB #9 O.Blake at AUB30")[0]["recoverer_player_id"] == "5"
