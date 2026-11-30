@@ -12,7 +12,7 @@ import polars as pl
 import pytest
 import yaml
 
-from sportsdataverse.nba.nba_game_page import shot_coordinates
+from sportsdataverse.nba.nba_game_page import game_page_tables, shot_coordinates
 from sportsdataverse.nba.nba_game_splits import player_game_splits, team_game_splits
 from sportsdataverse.nba.nba_game_story import nba_game_story
 from sportsdataverse.nba.nba_second_chance import (
@@ -305,3 +305,19 @@ def test_game_splits_drop_rows_without_a_game_id() -> None:
         players = player_game_splits(bad, pb, league="nba")
     assert len([w for w in rec if issubclass(w.category, UserWarning)]) == 1  # not again from team_game_splits
     assert players.equals(player_game_splits(kept, pb, league="nba"))
+
+
+def test_game_page_tables_warn_once_for_both_splits() -> None:
+    """``game_page_tables`` drops the id-less rows once, so the two splits it runs do not warn about them again."""
+    pbp = pl.read_parquet(FIX / "game_story" / "nba_401616465_pbp.parquet")
+    tb = pl.read_parquet(FIX / "game_story" / "nba_401616465_team_box.parquet")
+    pb = pl.read_parquet(FIX / "game_story" / "nba_401616465_player_box.parquet")
+    rows = [3, pbp.height // 2]
+    bad = _without_id(pbp, rows, "null")
+    kept = bad.with_row_index("_i").filter(pl.col("_i").is_in(rows) == False).drop("_i")
+    with pytest.warns(UserWarning, match=r"^game_page: dropped rows without a game_id \(2 pbp\)$") as rec:
+        got = game_page_tables(bad, tb, pb, league="nba")
+    assert len([w for w in rec if issubclass(w.category, UserWarning)]) == 1
+    want = game_page_tables(kept, tb, pb, league="nba")
+    for k in ("team_game_splits", "player_game_splits"):
+        assert got[k].equals(want[k]), k
