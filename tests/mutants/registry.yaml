@@ -11798,7 +11798,7 @@
 - id: nfl-espn-view-float-id-refused
   group: nfl-espn-view
   finding: gh-1266
-  file: sportsdataverse/nfl/espn_nflverse_view.py
+  file: sportsdataverse/football/player_slots.py
   snippet: 'if dtype.is_float():'
   mutant: 'if False:'
   test: tests/nfl/test_nfl_espn_nflverse_view.py::test_missing_game_id_and_float_ids_are_refused
@@ -11860,7 +11860,7 @@
 - id: nfl-espn-view-no-play-keeps-penalized-only
   group: nfl-espn-view
   finding: gh-1270
-  file: sportsdataverse/nfl/espn_nflverse_view.py
+  file: sportsdataverse/football/player_slots.py
   snippet: 'out[s] = e if s == "penalty" else pl.when(no_play).then(None).otherwise(e)'
   mutant: 'out[s] = e'
   test: tests/nfl/test_nfl_espn_nflverse_view.py::test_a_no_play_keeps_only_the_penalized_player
@@ -11870,7 +11870,7 @@
 - id: nfl-espn-view-tackle-with-assist
   group: nfl-espn-view
   finding: gh-1270
-  file: sportsdataverse/nfl/espn_nflverse_view.py
+  file: sportsdataverse/football/player_slots.py
   snippet: 'tackler_alone = (n("assisted_by") == 0) & (n("tackler") > 0)'
   mutant: 'tackler_alone = n("tackler") > 0'
   test: tests/nfl/test_nfl_espn_nflverse_view.py::test_player_ids_agree_with_nflverse
@@ -11880,7 +11880,7 @@
 - id: nfl-espn-view-kicker-on-kicks-only
   group: nfl-espn-view
   finding: gh-1270
-  file: sportsdataverse/nfl/espn_nflverse_view.py
+  file: sportsdataverse/football/player_slots.py
   snippet: 'kick_play = pt.is_in(["kickoff", "field_goal", "extra_point"]).fill_null(False)'
   mutant: 'kick_play = pl.lit(True)'
   test: tests/nfl/test_nfl_espn_nflverse_view.py::test_a_split_try_takes_its_touchdowns_kicker
