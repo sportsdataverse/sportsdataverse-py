@@ -15,6 +15,8 @@ _spec = importlib.util.spec_from_file_location(
 sync = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(sync)
 
+pytestmark = pytest.mark.guard
+
 SAMPLE = (
     "<!-- START doctoc generated TOC please keep comment here to allow auto update -->\n- [0.2.0](#020)\n"
     "<!-- END doctoc generated TOC please keep comment here to allow auto update -->\n\n"

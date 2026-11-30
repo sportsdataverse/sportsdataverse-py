@@ -1,14 +1,12 @@
 """No tracked file names the maintainers' private reference material.
 
-The repo is public and its docstrings render on the docs site, so a pointer to a private repo or to one of
-its files tells a reader nothing. Provenance is the fact itself or a public source. The pattern is the docs
-leak gate's (``generate._INTERNAL_LEAK_PATTERNS["private repository"]``) plus the private endpoint
-notes, matched over every tracked file, so a mention fails here before a regeneration can publish it.
+The check lives in ``tools/hooks/check_private_refs.py`` so pre-commit can run it on the staged files; this
+test runs it over every tracked file (``guard``: it also runs on every PR and at pre-push).
 """
 
 from __future__ import annotations
 
-import re
+import importlib.util
 import shutil
 import subprocess
 from pathlib import Path
@@ -17,11 +15,11 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
-_PRIVATE = re.compile(rb"(?i)sdv[-_]internal[-_]refs|claude[-_ ]?cowork|endpoints\.md")
+_spec = importlib.util.spec_from_file_location("check_private_refs", ROOT / "tools" / "hooks" / "check_private_refs.py")
+check = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(check)
 
-# The one file that must carry a variant of the name: the leak gate's own test samples. (This file and the gate
-# spell the pattern with character classes, which the pattern does not match.)
-_ALLOWED = {"tests/codegen/test_docs_polish.py"}
+pytestmark = pytest.mark.guard
 
 
 def _tracked() -> list[str]:
@@ -32,17 +30,12 @@ def _tracked() -> list[str]:
 
 
 def test_no_tracked_file_names_private_reference_material() -> None:
-    hits = []
-    for rel in _tracked():
-        if rel in _ALLOWED:
-            continue
-        path = ROOT / rel
-        if not path.is_file():  # deleted in the working tree, or a submodule
-            continue
-        data = path.read_bytes()
-        if b"\0" in data[:8192]:  # binary
-            continue
-        for m in _PRIVATE.finditer(data):
-            line = data.count(b"\n", 0, m.start()) + 1
-            hits.append(f"{rel}:{line}: {m.group().decode('utf-8', 'replace')}")
+    hits = check.scan(_tracked())
     assert hits == [], "state the fact or a public source instead:\n" + "\n".join(hits)
+
+
+def test_the_hook_flags_a_planted_reference_and_passes_a_clean_file(tmp_path) -> None:
+    (tmp_path / "bad.md").write_text("see the " + "Claude" + "Cowork notes\n", encoding="utf-8")
+    (tmp_path / "ok.md").write_text("see the public docs\n", encoding="utf-8")
+    assert check.scan(["bad.md"], tmp_path) == ["bad.md:1: " + "Claude" + "Cowork"]
+    assert check.scan(["ok.md", "missing.md"], tmp_path) == []

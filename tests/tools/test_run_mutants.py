@@ -3,6 +3,7 @@
 import importlib.util
 import os
 import py_compile
+import subprocess
 import sys
 from pathlib import Path
 
@@ -223,3 +224,155 @@ def test_a_shard_that_selects_no_rows_fails():
     """A matrix wider than the registry must not yield a green job that ran nothing."""
     with pytest.raises(SystemExit, match="selects no rows"):
         rm.shard([{"id": "a"}, {"id": "b"}], "3/3")
+
+
+def test_paths_selects_rows_by_source_or_test_file_and_the_registry_selects_all(tree, capsys):
+    _, run = tree
+    rows = [row("src", "test_mod.py::test_add"), {**row("other", "other_test.py::test_x"), "file": "other.py"}]
+    assert run(rows, "--list", "--paths", "mod.py") == 0
+    out = capsys.readouterr().out
+    assert "REGISTRY: 1 rows" in out and " src " in out and " other " not in out
+    assert run(rows, "--list", "--paths", "other_test.py") == 0
+    out = capsys.readouterr().out
+    assert "REGISTRY: 1 rows" in out and " other " in out
+    assert run(rows, "--list", "--paths", "registry.yaml") == 0  # an edited registry re-checks every row
+    assert "REGISTRY: 2 rows" in capsys.readouterr().out
+
+
+def test_paths_that_touch_no_row_pass_and_say_so(tree, capsys):
+    _, run = tree
+    stale = row("stale", "test_mod.py::test_add", snippet="return a * b")
+    assert run([stale], "--dry-run", "--paths", "README.md") == 0
+    assert "no row touches the 1 changed path(s)" in capsys.readouterr().out
+    assert run([stale], "--dry-run", "--paths", "mod.py") == 1  # the touched stale row is still caught
+    assert "snippet occurs 0 times" in capsys.readouterr().out
+
+
+# Independent of the developer's git config: no signing, no commit hooks, no inherited GIT_DIR/GIT_INDEX_FILE.
+GIT = ["git", "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false"]
+_GIT_ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+
+def _git(root, *args):
+    subprocess.run([*GIT, *args], cwd=root, check=True, env=_GIT_ENV)
+
+
+def _commit(root, msg):
+    if not (root / ".git").exists():
+        _git(root, "init", "-q")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "--no-verify", "-m", msg)
+
+
+def _main(root, *extra):
+    return rm.main(["--registry", str(root / "registry.yaml"), "--root", str(root), *extra])
+
+
+def test_changed_since_selects_the_rows_a_diff_touches(tree, capsys):
+    root, _ = tree
+    rows = [row("src", "test_mod.py::test_add"), {**row("other", "other_test.py::test_x"), "file": "other.py"}]
+    (root / "registry.yaml").write_text(yaml.safe_dump(rows, sort_keys=False), encoding="utf-8")
+    _commit(root, "base")
+    (root / "mod.py").write_bytes(SOURCE.encode("utf-8") + b"# edited\n")
+    assert _main(root, "--list", "--changed-since", "HEAD") == 0  # uncommitted: not a diff between commits
+    assert "no row touches the 0 changed path(s)" in capsys.readouterr().out
+    _commit(root, "edit mod")
+    assert _main(root, "--list", "--changed-since", "HEAD~1") == 0
+    out = capsys.readouterr().out
+    assert "REGISTRY: 1 rows" in out and " src " in out and " other " not in out
+    with pytest.raises(SystemExit, match="git merge-base failed"):
+        _main(root, "--list", "--changed-since", "no-such-ref")
+
+
+def test_changed_since_runs_only_the_edited_registry_rows_not_all_of_them(tree, capsys):
+    """An edited registry must not select every row in CI (1,300 rows at ~22 s each)."""
+    root, _ = tree
+    rows = [row(f"r{i}", "test_mod.py::test_add") for i in range(3)]
+    (root / "registry.yaml").write_text(yaml.safe_dump(rows, sort_keys=False), encoding="utf-8")
+    _commit(root, "base")
+    edited = [rows[0], {**rows[1], "mutant": "return a * b"}, rows[2], row("new", "test_mod.py::test_add")]
+    (root / "registry.yaml").write_text(yaml.safe_dump(edited, sort_keys=False), encoding="utf-8")
+    _commit(root, "edit registry")
+    assert _main(root, "--list", "--changed-since", "HEAD~1") == 0
+    out = capsys.readouterr().out
+    assert "REGISTRY: 2 rows" in out and " r1 " in out and " new " in out and " r0 " not in out
+
+
+def test_max_rows_caps_the_selection_and_says_so(tree, capsys):
+    _, run = tree
+    rows = [row(f"r{i}", "test_mod.py::test_add") for i in range(5)]
+    assert run(rows, "--list", "--paths", "mod.py", "--max-rows", "2") == 0
+    out = capsys.readouterr().out
+    assert "5 rows selected; running the first 2" in out and "REGISTRY: 2 rows" in out
+
+
+def test_changed_since_ignores_what_the_ref_gained_after_the_branch_point(tree, capsys):
+    """`--changed-since origin/main` on a branch must not pick up rows main's newer commits touched."""
+    root, _ = tree
+    rows = [row("src", "test_mod.py::test_add"), {**row("other", "other_test.py::test_x"), "file": "other.py"}]
+    (root / "registry.yaml").write_text(yaml.safe_dump(rows, sort_keys=False), encoding="utf-8")
+    _commit(root, "base")
+    _git(root, "branch", "topic")
+    (root / "other.py").write_text("x = 1\n", encoding="utf-8")
+    _commit(root, "main moves on")
+    _git(root, "checkout", "-q", "topic")
+    (root / "mod.py").write_bytes(SOURCE.encode("utf-8") + b"# topic edit\n")
+    _commit(root, "topic edit")
+    base = _base_branch(root)
+    assert _main(root, "--list", "--changed-since", base) == 0
+    out = capsys.readouterr().out
+    assert "REGISTRY: 1 rows" in out and " src " in out and " other " not in out
+
+
+def _base_branch(root):
+    names = subprocess.run(
+        ["git", "for-each-ref", "--format=%(refname:short)", "refs/heads/"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        env=_GIT_ENV,
+    ).stdout.split()
+    return next(b for b in names if b != "topic")  # whatever init.defaultBranch named it
+
+
+def test_changed_since_compares_the_registry_at_the_branch_point_not_the_ref_tip(tree, capsys):
+    """A registry row the base branch edited after the branch point is not this branch's change."""
+    root, _ = tree
+    rows = [row(f"r{i}", "test_mod.py::test_add") for i in range(3)]
+    (root / "registry.yaml").write_text(yaml.safe_dump(rows, sort_keys=False), encoding="utf-8")
+    _commit(root, "base")
+    _git(root, "branch", "topic")
+    on_main = [{**rows[0], "mutant": "return a * b"}, rows[1], rows[2]]
+    (root / "registry.yaml").write_text(yaml.safe_dump(on_main, sort_keys=False), encoding="utf-8")
+    _commit(root, "main edits r0")
+    _git(root, "checkout", "-q", "topic")
+    on_topic = [rows[0], {**rows[1], "mutant": "return b - a"}, rows[2]]
+    (root / "registry.yaml").write_text(yaml.safe_dump(on_topic, sort_keys=False), encoding="utf-8")
+    _commit(root, "topic edits r1")
+    assert _main(root, "--list", "--changed-since", _base_branch(root)) == 0
+    out = capsys.readouterr().out
+    assert "REGISTRY: 1 rows" in out and " r1 " in out and " r0 " not in out
+
+
+def test_paths_match_registry_paths_written_with_a_leading_dot_slash(tree, capsys):
+    _, run = tree
+    rows = [{**row("dotted", "./test_mod.py::test_add"), "file": "./mod.py"}]
+    assert run(rows, "--list", "--paths", "mod.py") == 0
+    assert "REGISTRY: 1 rows" in capsys.readouterr().out
+    assert run(rows, "--list", "--paths", "test_mod.py") == 0
+    assert "REGISTRY: 1 rows" in capsys.readouterr().out
+
+
+def test_budget_runs_the_first_row_then_stops_and_says_so(tree, capsys):
+    _, run = tree
+    rows = [row(f"r{i}", "test_mod.py::test_add") for i in range(3)]
+    assert run(rows, "--budget", "0") == 0
+    out = capsys.readouterr().out
+    assert out.count("KILLED") == 1 and "0s budget spent; 2 rows left for the nightly run" in out
+
+
+@pytest.mark.parametrize("bad", ["0", "-1"])
+def test_max_rows_below_one_is_rejected(tree, bad):
+    _, run = tree
+    with pytest.raises(SystemExit):
+        run([row("a", "test_mod.py::test_add")], "--list", "--max-rows", bad)

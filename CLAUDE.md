@@ -387,7 +387,7 @@ provenance (URL + capture date).
 Adding a new parser → drop a fixture in the right directory + add
 a test in the matching `test_*_parsers.py` file. The parser tests
 are payload-agnostic so re-captured fixtures continue to work as
-long as the schema doesn't drift; when it does, the weekly cron
+long as the schema doesn't drift; when it does, the nightly cron
 drift detector (`.github/workflows/live-tests-cron.yml`) catches it
 and opens a tracking issue labeled `live-tests:drift`.
 
@@ -1056,9 +1056,9 @@ un-typed and stay out of the gate's `files` scope until cleaned.
 ### Test gating
 
 Live-API tests use `@skip_if_no_live` from `tests/conftest.py` and run only
-when `SDV_PY_LIVE_TESTS=1` is set. `live-tests.yml` sets it on pushes to
-main and manual runs, not on PRs (a `workflow_dispatch` with `live_tests=false` opts
-out), and the weekly `live-tests-cron.yml` always sets it. A live test that hits a
+when `SDV_PY_LIVE_TESTS=1` is set. `live-tests.yml` sets it on manual runs (a
+`workflow_dispatch` with `live_tests=false` opts out), never on PRs, and the nightly
+`live-tests-cron.yml` always sets it. A live test that hits a
 timeout, dropped connection or 429/5xx skips instead of failing (`tests/conftest.py`
 hook), so keep gated tests resilient to everything else.
 

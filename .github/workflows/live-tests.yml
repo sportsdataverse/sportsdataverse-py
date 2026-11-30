@@ -1,14 +1,15 @@
-# The live-API suite (every test gated by SDV_PY_LIVE_TESTS=1), on pushes to main and
-# manual runs. Split out of tests.yml on 2026-10-25: these endpoints are third-party,
+# The live-API suite (every test gated by SDV_PY_LIVE_TESTS=1), on manual runs only since
+# 2026-11-30 (it was on every push to main). Split out of tests.yml on 2026-10-25: these endpoints are third-party,
 # so a red run here usually means an upstream API changed, not that our code broke,
 # and it must not turn the `tests` workflow (and the README `tests` badge) red.
-# Never on PRs: a PR author cannot act on an upstream outage. live-tests-cron.yml adds
-# the weekly schedule leg and the drift tracking issue.
+# Never on PRs: a PR author cannot act on an upstream outage. live-tests-cron.yml is
+# the nightly schedule leg and keeps the drift tracking issue.
 name: live tests
 
+# 2026-11-30: no longer on every push to main (54 runs in two weeks, ~111 min each, 52 red on
+# upstream drift a PR author cannot act on). live-tests-cron.yml runs the suite nightly and keeps
+# the drift issue; this workflow stays for an on-demand run.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       live_tests:

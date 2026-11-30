@@ -3,7 +3,7 @@
 # drift tests are live-tests-cron.yml's job, and a render should not wait two hours behind them.
 #
 # Triggers:
-#   * schedule          — every Monday 13:00 UTC, alongside live-tests-cron.
+#   * schedule          — every Monday 13:00 UTC.
 #   * workflow_dispatch — refresh the tutorials now (from main only; see the render step).
 name: tutorials-refresh
 on:
