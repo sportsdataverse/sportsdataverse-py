@@ -23,8 +23,10 @@ accounting the package already ships, and map their frames onto four inputs, all
   (1 = largest; equal worths keep the adapter's edge order). On a tie the home side stands in for the
   winner, so the frame reads from the home side's view.
 * ``moment`` -- the play with the largest ``|wpa|`` (earliest on ties; ``rule`` ``"max_abs_wpa"``). A
-  game with no ``wpa`` falls back to ``"deciding_score"``: the winner's score that put it ahead for
-  good. A tie with no ``wpa`` has no moment row.
+  game with no ``wpa`` falls back to ``"deciding_score"``: the winner's first score after the last
+  play it was level or behind after, so the winner leads on every play from it to the end (a score
+  correction is not a score). A tie with no ``wpa``, or plays that never leave the winner ahead, have
+  no moment row.
 * ``periods`` -- each period's points from the running score (its last score less the previous
   period's), so the periods sum to the play-by-play's final. A period after regulation is overtime.
 * ``runs`` -- each side's largest unanswered run. A score correction (the running score going down)
@@ -38,6 +40,8 @@ accounting the package already ships, and map their frames onto four inputs, all
 
 from __future__ import annotations
 
+import warnings
+
 import polars as pl
 
 __all__ = [
@@ -47,6 +51,7 @@ __all__ = [
     "PERIOD_PREFIX",
     "PLAYER_ROWS_SCHEMA",
     "PLAY_ROWS_SCHEMA",
+    "drop_rows_without_game_id",
     "empty_story",
     "game_story",
     "period_labels",
@@ -208,6 +213,26 @@ def _check(frame: pl.DataFrame, schema: dict[str, pl.DataType], name: str) -> pl
     return frame.select(list(schema)).cast(schema)
 
 
+def drop_rows_without_game_id(**frames: pl.DataFrame) -> list[pl.DataFrame]:
+    """The frames without their rows that have no ``game_id`` (such a row belongs to no game), in argument order.
+
+    Warns once (:class:`UserWarning`), counting the dropped rows per frame by keyword, when any are dropped; a
+    frame without a ``game_id`` column is returned as given. Every adapter calls it on its raw inputs, so a
+    stray row never becomes a game of its own in any sport.
+
+    Args:
+        **frames: The inputs by name (the name is what the warning reports).
+
+    Returns:
+        The filtered frames, in keyword order.
+    """
+    counts = {k: f[_G].null_count() if _G in f.columns else 0 for k, f in frames.items()}
+    dropped = ", ".join(f"{n} {k}" for k, n in counts.items() if n)
+    if dropped:
+        warnings.warn(f"game_story: dropped rows without a game_id ({dropped})", UserWarning, stacklevel=3)
+    return [f.filter(pl.col(_G).is_not_null()) if counts[k] else f for k, f in frames.items()]
+
+
 def _sides(games: pl.DataFrame) -> pl.DataFrame:
     """Winner / loser per game; on a tie the home side stands in for the winner."""
     home_won = pl.col("home_score") >= pl.col("away_score")
@@ -243,7 +268,13 @@ def _edges(sides: pl.DataFrame, edges: pl.DataFrame) -> pl.DataFrame:
         )
         .join(keys, on=_G, how="left")
         .with_columns((pl.col("_pw") - pl.col("_pl")).alias("points_worth"))
-        .sort(_G, pl.col("points_worth").fill_null(float("-inf")), "edge_order", descending=[False, True, False])
+        .sort(
+            _G,
+            pl.col("points_worth").fill_null(float("-inf")),
+            "edge_order",
+            descending=[False, True, False],
+            maintain_order=True,
+        )
         .with_columns(pl.int_range(1, pl.len() + 1, dtype=pl.Int64).over(_G).alias("rank"))
         .rename({"_w": "winner_team_id", "_l": "loser_team_id"})
     )
@@ -257,7 +288,7 @@ def _edges(sides: pl.DataFrame, edges: pl.DataFrame) -> pl.DataFrame:
 
 def _scores(plays: pl.DataFrame) -> pl.DataFrame:
     """Plays in order, the running score carried forward (0-0 before the first), with each side's change."""
-    p = plays.sort(_G, "order").with_columns(
+    p = plays.sort(_G, "order", maintain_order=True).with_columns(
         pl.col("home_score", "away_score").forward_fill().over(_G).fill_null(0),
         pl.col("period").forward_fill().over(_G),
     )
@@ -272,7 +303,7 @@ def _periods(sides: pl.DataFrame, sc: pl.DataFrame, labels: pl.DataFrame | None)
         sc.filter(pl.col("period").is_not_null())
         .group_by(_G, "period")
         .agg(pl.col("home_score").last().alias("home_cum"), pl.col("away_score").last().alias("away_cum"))
-        .sort(_G, "period")
+        .sort(_G, "period", maintain_order=True)
     )
     reg = sides.select(_G, "regulation_periods")
     out = last.join(reg, on=_G, how="left", maintain_order="left").with_columns(
@@ -285,7 +316,7 @@ def _periods(sides: pl.DataFrame, sc: pl.DataFrame, labels: pl.DataFrame | None)
         out = out.join(labels.rename({"period_label": "_own"}), on=[_G, "period"], how="left").with_columns(
             pl.coalesce("_own", "period_label").alias("period_label")
         )
-    return out.sort(_G, "period").select(list(GAME_STORY_SCHEMAS["periods"]))
+    return out.sort(_G, "period", maintain_order=True).select(list(GAME_STORY_SCHEMAS["periods"]))
 
 
 def _runs(sides: pl.DataFrame, sc: pl.DataFrame) -> pl.DataFrame:
@@ -322,7 +353,7 @@ def _runs(sides: pl.DataFrame, sc: pl.DataFrame) -> pl.DataFrame:
             pl.col("home_score").last().alias("home_score_after"),
             pl.col("away_score").last().alias("away_score_after"),
         )
-        .sort(_G, "side", "points", "start_order", descending=[False, False, True, False])
+        .sort(_G, "side", "points", "start_order", descending=[False, False, True, False], maintain_order=True)
         .group_by(_G, "side", maintain_order=True)
         .first()
     )
@@ -330,7 +361,7 @@ def _runs(sides: pl.DataFrame, sc: pl.DataFrame) -> pl.DataFrame:
     return (
         runs.join(teams, on=_G, how="left")
         .with_columns(pl.when(pl.col("side") == "home").then("home_team_id").otherwise("away_team_id").alias("team_id"))
-        .sort(_G, "side", descending=[False, True])  # home first
+        .sort(_G, "side", descending=[False, True], maintain_order=True)  # home first
         .select(list(GAME_STORY_SCHEMAS["runs"]))
     )
 
@@ -339,7 +370,7 @@ def _moment(sides: pl.DataFrame, sc: pl.DataFrame) -> pl.DataFrame:
     keys = sides.select(_G, "_w", "home_team_id", "decided")
     wp = (
         sc.filter(pl.col("wpa").is_not_null() & pl.col("wpa").is_not_nan())
-        .sort(_G, pl.col("wpa").abs(), "order", descending=[False, True, False])
+        .sort(_G, pl.col("wpa").abs(), "order", descending=[False, True, False], maintain_order=True)
         .group_by(_G, maintain_order=True)
         .first()
         .with_columns(pl.lit("max_abs_wpa").alias("rule"))
@@ -349,25 +380,25 @@ def _moment(sides: pl.DataFrame, sc: pl.DataFrame) -> pl.DataFrame:
     lead = (
         sc.join(no_wp, on=_G, how="semi")
         .join(keys, on=_G, how="left")
-        .sort(_G, "order")
+        .sort(_G, "order", maintain_order=True)
         .with_columns(
             pl.when(pl.col("_w") == pl.col("home_team_id"))
             .then(pl.col("home_score") - pl.col("away_score"))
             .otherwise(pl.col("away_score") - pl.col("home_score"))
             .alias("_m")
         )
-        .with_columns(
-            pl.col("_m").shift(1).over(_G).fill_null(0).alias("_pm"),
-            pl.col("_m").last().over(_G).alias("_final_m"),
-        )
+        .with_columns(pl.int_range(pl.len(), dtype=pl.Int64).over(_G).alias("_i"))
+        # the last play the winner was level or behind after (-1: 0-0 before the first play)
+        .with_columns(pl.when(pl.col("_m") <= 0).then(pl.col("_i")).max().over(_G).fill_null(-1).alias("_k"))
     )
-    # only where the plays end with the winner ahead (otherwise no lead in them was "for good"), and only on the
-    # winner's own score (a correction to the other side's score is not one)
+    # the winner's first own score after that play: every play from it on has the winner ahead, so a lead a later
+    # score (or score correction) ties is never picked, and a correction to the other side's score is not a score.
+    # Plays that end level or behind leave nothing after the last such play: no row.
     own = pl.when(pl.col("_w") == pl.col("home_team_id")).then(pl.col("_dh")).otherwise(pl.col("_da"))
     deciding = (
-        lead.filter((pl.col("_m") > 0) & (pl.col("_pm") <= 0) & (pl.col("_final_m") > 0) & (own > 0))
+        lead.filter((pl.col("_i") > pl.col("_k")) & (own > 0))
         .group_by(_G, maintain_order=True)
-        .last()
+        .first()
         .with_columns(pl.lit("deciding_score").alias("rule"))
     )
     cols = [c for c in GAME_STORY_SCHEMAS["moment"] if c != "winner_wpa"]
@@ -397,6 +428,7 @@ def _performers(players: pl.DataFrame) -> pl.DataFrame:
             pl.col("tiebreak").fill_null(float("-inf")),
             "player_id",
             descending=[False, False, True, True, False],
+            maintain_order=True,
         )
         .group_by(_G, "team_id", maintain_order=True)
         .first()
@@ -423,12 +455,14 @@ def game_story(
     Returns:
         ``{"summary", "edges", "moment", "periods", "runs", "performers"}`` in
         :data:`GAME_STORY_SCHEMAS`, each sorted by ``game_id``. Games without plays get no period,
-        run or moment rows and ``periods_agree`` false; a game with a null final is dropped. An
-        empty ``games`` returns :func:`empty_story`.
+        run or moment rows and ``periods_agree`` false; a game with a null final is dropped. Rows
+        without a ``game_id`` (in any input) are dropped with one :class:`UserWarning` that counts
+        them. An empty ``games`` returns :func:`empty_story`.
 
     Raises:
         KeyError: If an input is missing a schema column.
     """
+    games, edges, plays, players = drop_rows_without_game_id(games=games, edges=edges, plays=plays, players=players)
     # a game without both finals has no winner to explain
     games = (
         _check(games, GAMES_SCHEMA, "games")

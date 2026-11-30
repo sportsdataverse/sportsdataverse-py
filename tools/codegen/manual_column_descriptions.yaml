@@ -84434,7 +84434,7 @@ nba_game_story:
   moment.period: Period of the play.
   moment.play_id: ESPN play id of the deciding moment.
   moment.rule: 'max_abs_wpa: the play with the largest absolute win-probability change (earliest on ties); deciding_score where no play has one:
-    the winner''s score that put it ahead for good.'
+    the winner''s first score after it was last level or behind, so it leads from there to the end.'
   moment.team_id: Team of the play (the offense in football, the event's team in basketball).
   moment.text: Play description as the source writes it.
   moment.winner_wpa: The same change from the winner's side (null on a tie).
@@ -84498,7 +84498,7 @@ cfb_game_story:
   moment.period: Period of the play.
   moment.play_id: ESPN play id of the deciding moment.
   moment.rule: 'max_abs_wpa: the play with the largest absolute win-probability change (earliest on ties); deciding_score where no play has one:
-    the winner''s score that put it ahead for good.'
+    the winner''s first score after it was last level or behind, so it leads from there to the end.'
   moment.team_id: Team of the play (the offense in football, the event's team in basketball).
   moment.text: Play description as the source writes it.
   moment.winner_wpa: The same change from the winner's side (null on a tie).
@@ -84562,7 +84562,7 @@ nfl_game_story:
   moment.period: Period of the play.
   moment.play_id: ESPN play id of the deciding moment.
   moment.rule: 'max_abs_wpa: the play with the largest absolute win-probability change (earliest on ties); deciding_score where no play has one:
-    the winner''s score that put it ahead for good.'
+    the winner''s first score after it was last level or behind, so it leads from there to the end.'
   moment.team_id: Team of the play (the offense in football, the event's team in basketball).
   moment.text: Play description as the source writes it.
   moment.winner_wpa: The same change from the winner's side (null on a tie).
