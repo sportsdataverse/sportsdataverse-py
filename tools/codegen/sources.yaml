@@ -816,6 +816,7 @@ categories:
       - sportsdataverse.nfl.nfl_pbp
       - sportsdataverse.nfl.espn_nflverse_view
       - sportsdataverse.nhl.nhl_pbp
+      - sportsdataverse.nhl.nhl_microstat_pbp
       - sportsdataverse.wbb.wbb_ncaa_game_pbp
       - sportsdataverse.wbb.wbb_pbp
       - sportsdataverse.wnba.wnba_pbp

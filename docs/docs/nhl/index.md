@@ -16,7 +16,7 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 | [NHL Stats REST](#nhl-stats-rest) | `api.nhle.com` | 21 | none |
 | [NHL Records](#nhl-records) | `records.nhl.com` | 50 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 25 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 94 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 96 | — |
 
 ## ESPN {#espn}
 
@@ -71,7 +71,9 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 
 ### Play-by-play processing {#play-by-play-processing}
 
+- [`nhl_microstat_pbp`](reference/additional/play-by-play-processing#nhl_microstat_pbp)
 - [`nhl_pbp_disk`](reference/additional/play-by-play-processing#nhl_pbp_disk)
+- [`nhl_web_pbp_to_microstat`](reference/additional/play-by-play-processing#nhl_web_pbp_to_microstat)
 
 ### Models and calculators {#models-and-calculators}
 

@@ -83210,6 +83210,58 @@ nhl_team_ratings_history:
   def_rank: Rank of adj_xga among the teams rated on that date, 1 the lowest.
   net_rank: Rank of adj_xg_net among the teams rated on that date, 1 the highest.
   net_z: adj_xg_net as a z-score across the teams rated on that date.
+nhl_microstat_pbp:
+  game_id: NHL game id as a string (e.g. "2023020001"), from the payload's id.
+  season: Season's end year (2024 for 2023-24), as the loaders and release tags use it.
+  event_idx: 0-based position of the play within its game, in the feed's order.
+  period: Period number. 1-3 are regulation and 4 is overtime; in the playoffs 5 and up are further overtimes, while a regular-season shootout is logged as period 5.
+  time_in_period: Clock time elapsed in the period, as "MM:SS".
+  type_desc_key: api-web event type (e.g. "faceoff", "shot-on-goal", "goal", "penalty", "giveaway").
+  event_owner_team_id: NHL team id of the team the event belongs to (the faceoff winner's team, the shooting team, the
+    penalized team).
+  zone_code: Zone of the event from the owning team's point of view, "O" (offensive), "D" (defensive) or "N" (neutral).
+  x_coord: Rink x coordinate of the event in feet, -100 to 100, from the feed (not normalized for direction).
+  y_coord: Rink y coordinate of the event in feet, -42.5 to 42.5.
+  situation_code: Four digits, away goalie in net (1/0), away skaters, home skaters, home goalie in net (e.g. "1551" at
+    five on five).
+  home_team_id: NHL team id of the home team, from the payload's homeTeam.id.
+  home_team_defending_side: Side of the rink the home team defends in this period, "left" or "right".
+  winning_player_id: NHL player id of the faceoff winner.
+  losing_player_id: NHL player id of the faceoff loser.
+  scoring_player_id: NHL player id of the goal scorer.
+  assist1_player_id: NHL player id of the primary assister on a goal.
+  assist2_player_id: NHL player id of the secondary assister on a goal.
+  shooting_player_id: NHL player id of the shooter on a shot, missed shot or blocked shot.
+  committed_player_id: NHL player id of the player who committed the penalty.
+  drawn_player_id: NHL player id of the player who drew the penalty.
+  penalty_type_code: api-web penalty class code (e.g. "MIN" minor, "MAJ" major, "BEN" bench minor, "PS" penalty shot).
+  shot_type: Shot type the feed records (e.g. "wrist", "snap", "slap", "backhand", "tip-in").
+nhl_web_pbp_to_microstat:
+  game_id: NHL game id as a string (e.g. "2023020001"), from the payload's id.
+  season: Season's end year (2024 for 2023-24), as the loaders and release tags use it.
+  event_idx: 0-based position of the play within its game, in the feed's order.
+  period: Period number. 1-3 are regulation and 4 is overtime; in the playoffs 5 and up are further overtimes, while a regular-season shootout is logged as period 5.
+  time_in_period: Clock time elapsed in the period, as "MM:SS".
+  type_desc_key: api-web event type (e.g. "faceoff", "shot-on-goal", "goal", "penalty", "giveaway").
+  event_owner_team_id: NHL team id of the team the event belongs to (the faceoff winner's team, the shooting team, the
+    penalized team).
+  zone_code: Zone of the event from the owning team's point of view, "O" (offensive), "D" (defensive) or "N" (neutral).
+  x_coord: Rink x coordinate of the event in feet, -100 to 100, from the feed (not normalized for direction).
+  y_coord: Rink y coordinate of the event in feet, -42.5 to 42.5.
+  situation_code: Four digits, away goalie in net (1/0), away skaters, home skaters, home goalie in net (e.g. "1551" at
+    five on five).
+  home_team_id: NHL team id of the home team, from the payload's homeTeam.id.
+  home_team_defending_side: Side of the rink the home team defends in this period, "left" or "right".
+  winning_player_id: NHL player id of the faceoff winner.
+  losing_player_id: NHL player id of the faceoff loser.
+  scoring_player_id: NHL player id of the goal scorer.
+  assist1_player_id: NHL player id of the primary assister on a goal.
+  assist2_player_id: NHL player id of the secondary assister on a goal.
+  shooting_player_id: NHL player id of the shooter on a shot, missed shot or blocked shot.
+  committed_player_id: NHL player id of the player who committed the penalty.
+  drawn_player_id: NHL player id of the player who drew the penalty.
+  penalty_type_code: api-web penalty class code (e.g. "MIN" minor, "MAJ" major, "BEN" bench minor, "PS" penalty shot).
+  shot_type: Shot type the feed records (e.g. "wrist", "snap", "slap", "backhand", "tip-in").
 nhl_score_distribution:
   game_id: Game id, the input predictions' game_id with its dtype kept.
   rank: Scoreline's rank within the game, 1 for the most likely final score.
