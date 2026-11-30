@@ -4,7 +4,7 @@
 plays rule, fit, penalty and per-game decomposition, with the NFL column names mapped onto the ones that function
 reads. Which engine, and why: on a walk-forward backtest of NFL regular seasons 2014-2023 (ratings through week
 w-1 predicting week w game margins, weeks 4 on, both teams with three or more prior games; the margin model's two
-coefficients fit leave-one-season-out) this fit beat the one nfl-data's team summaries used until now (the
+coefficients fit leave-one-season-out) this fit beat the one nfl-data's team summaries used until 2026-11-29 (the
 ``0.1 <= wp <= 0.9`` band, ``cfb_adjusted_epa(method="pre598")``) by 0.088 points of MAE, 95% CI [0.015, 0.170]
 over (season, week) clusters, with no season worse by more than 0.15 points, and by 0.127 on the 2024-2025
 holdout. NFL-specific margin thresholds (28 / 24 / 21 / 17) and ``nfl_ratings.efficiency_ratings`` were scored on
