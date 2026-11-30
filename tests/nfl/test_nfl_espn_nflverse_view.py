@@ -519,3 +519,132 @@ def test_a_defensive_touchdowns_try_takes_the_scorers_timeouts():
     nv = _nflverse("2024_01_MIN_NYG").filter(pl.col("play_id") == 2831)
     cols = ("posteam", "posteam_timeouts_remaining", "defteam_timeouts_remaining")
     assert tries.select(cols).row(0) == nv.select(cols).row(0) == ("MIN", 1.0, 3.0)
+
+
+# ---- qb_hit, assist slots 3-4, holder / long snapper, ESPN ids ------------------------------------------------
+#: nflverse's qb_hit / qb_hit_1 / assist_tackle_3-4 for every oracle game plus 2025_06_ARI_IND, whose ESPN release
+#: rows (espn_nfl_pbp + espn_nfl_play_participants, with the ``other`` role ESPN lists from 2025) are committed whole.
+HIT_2025 = 401772856
+
+
+def _hits(game_id: str) -> pl.DataFrame:
+    return pl.read_parquet(FIX / "nflverse" / "espn_nflverse_view_hits.parquet").filter(pl.col("game_id") == game_id)
+
+
+def _release_2025(**kw) -> pl.DataFrame:
+    d = FIX / "espn_nflverse_view"
+    plays = pl.read_parquet(d / f"espn_pbp_{HIT_2025}.parquet")
+    return espn_nfl_pbp_nflverse(plays, participants=pl.read_parquet(d / f"play_participants_{HIT_2025}.parquet"), **kw)
+
+
+def _players_2025() -> pl.DataFrame:
+    return pl.read_parquet(FIX / "espn_nflverse_view" / f"players_{HIT_2025}.parquet")
+
+
+@functools.cache
+def _hit_views() -> dict[str, pl.DataFrame]:
+    """Every game's view with players, joined to nflverse's hit / assist columns (``__nv``)."""
+    views = {
+        g: espn_nfl_pbp_nflverse(_plays(e), participants=_participants(), players=_players())
+        for e, g in {**GAMES, **EXTRA}.items()
+    }
+    views["2025_06_ARI_IND"] = _release_2025(players=_players_2025())
+    return {g: v.join(_hits(g), on=["game_id", "play_id"], suffix="__nv") for g, v in views.items()}
+
+
+def test_qb_hit_is_a_bracketed_hitter_or_a_sack():
+    """Pooled over the 2014-on games: precision 0.98, recall 1.0 (2024 and 2025 seasons: 0.97 / 0.99, PR body)."""
+    j = pl.concat([v for g, v in _hit_views().items() if not g.startswith("2007")], how="diagonal_relaxed")
+    ours, theirs = j["qb_hit"] == 1, (j["qb_hit__nv"] == 1).fill_null(False)
+    tp, fp, fn = (ours & theirs).sum(), (ours & ~theirs).sum(), (~ours & theirs).sum()
+    assert tp >= 80 and tp / (tp + fp) >= 0.95 and tp / (tp + fn) >= 0.98, (tp, fp, fn)
+    # the bracket alone misses a sack's hit, and a nullified play's bracket is no hit
+    j = j.with_columns(br=pl.col("desc").str.contains(r"\[[^\]]+\]"))
+    assert j.filter((pl.col("sack") == 1) & ~pl.col("br") & (pl.col("qb_hit__nv") == 1))["qb_hit"].eq(1).all()
+    nullified = j.filter(pl.col("br") & pl.col("desc").str.contains("No Play", literal=True))
+    assert nullified.height >= 1 and (nullified["qb_hit"] == 0).all() and (nullified["qb_hit__nv"] == 0).all()
+    # 2007's stub texts carry no brackets: only its sacks are hits, never a false one
+    old = _hit_views()["2007_14_SD_TEN"]
+    assert old.filter(pl.col("qb_hit") == 1)["qb_hit__nv"].eq(1).all()
+
+
+def test_qb_hit_1_is_the_sacker_or_the_bracketed_other():
+    """A sack's hitter is its first sacker; 2025's bracketed hitter is the ``other`` participant the bracket names."""
+    for g, j in _hit_views().items():
+        sacks = j.filter((pl.col("qb_hit") == 1) & (pl.col("qb_hit__nv") == 1) & (pl.col("sack") == 1))
+        named = sacks.filter(pl.col("qb_hit_1_player_id").is_not_null())
+        assert (named["qb_hit_1_player_id"] == named["qb_hit_1_player_id__nv"]).all(), g
+    j = _hit_views()["2025_06_ARI_IND"]
+    bracketed = j.filter((pl.col("qb_hit__nv") == 1) & (pl.col("sack") == 0))
+    assert bracketed.height >= 10
+    assert (bracketed["qb_hit_1_player_id"] == bracketed["qb_hit_1_player_id__nv"]).all()
+    assert (bracketed["qb_hit_1_player_name"] == bracketed["qb_hit_1_player_name__nv"]).mean() >= 0.9
+    # before 2025 ESPN lists no ``other``: a bracketed hit keeps its flag, and an id only when it is nflverse's
+    old = _hit_views()["2024_04_PHI_TB"].filter((pl.col("qb_hit") == 1) & (pl.col("sack") == 0))
+    named = old.filter(pl.col("qb_hit_1_player_id").is_not_null())
+    assert old.height >= 1 and (named["qb_hit_1_player_id"] == named["qb_hit_1_player_id__nv"]).all()
+
+
+def test_assist_tackle_3_and_4_agree_with_nflverse():
+    """ESPN never lists a third assister (2024-2025: 0 plays; nflverse fills 3-4 on 1-3 plays a season)."""
+    for g, j in _hit_views().items():
+        for c in (
+            "assist_tackle_3_player_id",
+            "assist_tackle_4_player_id",
+            "assist_tackle_3_team",
+            "assist_tackle_4_team",
+        ):
+            same = (j[c] == j[f"{c}__nv"]) | (j[c].is_null() & j[f"{c}__nv"].is_null())
+            assert same.fill_null(False).all(), (g, c)
+
+
+def test_holder_and_long_snapper_from_espn_then_the_text():
+    """2025: ESPN's holder / snapper on a field goal; a punt's snapper and a try's crew come from the text."""
+    view = _release_2025(players=_players_2025())
+    fg = view.filter(pl.col("play_type") == "field_goal")
+    assert fg.height == 3 and fg["long_snapper_player_id"].is_not_null().all()
+    # ESPN lists IND's holder, not ARI's (2 kicks): those take the text's name and no id
+    assert fg["holder_player_id"].is_not_null().sum() == 1
+    # either way the name is the text's Gamebook name (the GSIS slot's short name is that form)
+    assert (fg["holder_player_name"] == fg["desc"].str.extract(r"Holder-([A-Z][^,\s]*[A-Za-z])", 1)).all()
+    punts = view.filter(pl.col("play_type") == "punt")
+    assert punts.height >= 3 and punts["long_snapper_player_id"].is_null().all()
+    assert (punts["long_snapper_player_name"] == punts["desc"].str.extract(r"Center-([A-Z][^,\s]*[A-Za-z])", 1)).all()
+    assert punts["holder_player_name"].is_null().all()
+    tries = view.filter(pl.col("play_type") == "extra_point")
+    assert tries.height >= 3 and tries["holder_player_name"].is_not_null().all()
+    # a play that is no kick has no crew, and a touchdown row leaves its try's crew to the try's own row
+    other = view.filter(~pl.col("play_type").is_in(["field_goal", "extra_point", "punt"]))
+    assert other.select(pl.col("holder_player_name", "long_snapper_player_name").is_null().all()).row(0) == (True, True)
+
+
+def test_espn_player_ids_fill_the_slots_with_espn_ids():
+    """No players table: ``espn_player_ids`` puts ESPN's ids (and names) in the same slots, flagged ``espn``."""
+    gsis = _release_2025(players=_players_2025())
+    espn = _release_2025(espn_player_ids=True)
+    assert set(espn["player_id_source"]) == {"espn"} and set(gsis["player_id_source"]) == {"gsis"}
+    assert espn.columns == gsis.columns
+    # ESPN ids map to the GSIS ids of the players run, slot by slot
+    e2g = dict(_players_2025().select(pl.col("espn_id").cast(pl.Utf8), "gsis_id").drop_nulls().iter_rows())
+    for c in [c for c in gsis.columns if c.endswith("_player_id")]:
+        mapped = espn[c].replace_strict(e2g, default=None, return_dtype=pl.Utf8)
+        assert mapped.equals(gsis[c]), c
+    assert espn.filter(pl.col("passer_player_id").is_not_null())["passer_player_name"].str.contains(" ").all()
+    # the default keeps today's frame: no player columns, no source column
+    plain = _release_2025()
+    assert "player_id_source" not in plain.columns and "passer_player_id" not in plain.columns
+    assert "qb_hit" in plain.columns
+    with pytest.raises(ValueError, match="not both"):
+        _release_2025(players=_players_2025(), espn_player_ids=True)
+
+
+def test_a_float_id_the_slots_never_read_does_not_refuse_the_frame():
+    """A float ``*_player_id`` the slots never read (``fg_return_player_id``) is skipped when naming, not refused."""
+    d = FIX / "espn_nflverse_view"
+    plays = pl.read_parquet(d / f"espn_pbp_{HIT_2025}.parquet")
+    assert "fg_return_player_id" in plays.columns
+    floated = plays.with_columns(pl.col("fg_return_player_id").cast(pl.Float64))
+    parts = pl.read_parquet(d / f"play_participants_{HIT_2025}.parquet")
+    for kw in ({"players": _players_2025()}, {"espn_player_ids": True}):
+        want = espn_nfl_pbp_nflverse(plays, participants=parts, **kw)
+        assert espn_nfl_pbp_nflverse(floated, participants=parts, **kw).equals(want)

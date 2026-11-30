@@ -1,0 +1,261 @@
+"""The play-text features of ``cfb_text_features`` on real ESPN texts, in all three name forms.
+
+``REAL`` holds verbatim plays, keyed by what they show, as ``(play id, text)``: the 2025 games
+``summary_401752746.json``, ``summary_401752844.json`` and the 2014 / 2022 / 2024 / 2005 fixtures
+``summary_400547673_trimmed.json.gz``, ``summary_401424416.json``, ``summary_401645333.json`` and
+``summary_252532751.json`` (``tests/cfb/fixtures/README.md``); the rest are 2025 FBS plays from ESPN's
+core-v2 feed (games 401752699, 401752705, 401752706, 401752739, 401752766 and 401752872). The three name
+forms are the vendor ``#N F.Last``, ESPN-plain ``First Last`` and ``Last,First``; no real text names the
+kick crew in the ``First Last`` form (ESPN-plain kicks omit the holder and snapper), so that case is not
+tested. The spot tests run the processor on two fixtures, where the side codes meet the team names.
+"""
+
+from __future__ import annotations
+
+import json
+from functools import cache
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+from sportsdataverse.cfb.cfb_text_features import (
+    _INT_SPOT_RE,
+    _PENALTY_FROM_RE,
+    _RULING,
+    TEXT_FEATURE_SCHEMA,
+    _formation_cols,
+    _kick_crew_cols,
+    _penalty_player_col,
+    _review_cols,
+    _tackler_cols,
+)
+
+# a fixture's pregame odds or play order are not what these tests read
+pytestmark = [
+    pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning"),
+    pytest.mark.filterwarnings("ignore::sportsdataverse.errors.PlayOrderWarning"),
+]
+
+FIX = Path(__file__).parent / "fixtures"
+
+REAL = {
+    "vendor_two_tacklers": (
+        40175274622,
+        "(14:15) No Huddle #4 M.Washington rush middle for 11 yards gain to the AUB39 (#17 X.Atkins; #97 B.Jamison-Travis), 1ST DOWN",
+    ),
+    "vendor_tackle_then_penalty": (
+        40175274617,
+        "(14:32) No Huddle-Shotgun #4 M.Washington rush right for 2 yards loss to the ARK33 (#17 X.Atkins; #0 R.Woodyard Jr.) PENALTY AUB Face Mask (#0 R.Woodyard Jr.) 15 yards from ARK35 to ARK50, 1ST DOWN. NO PLAY",
+    ),
+    "vendor_kick_crew": (
+        40175274682,
+        "(07:58) Shotgun #11 J.Arnold pass complete deep left to #8 C.Coleman caught at ARK00, for 23 yards to the ARK00 TOUCHDOWN, clock 07:52, 1ST DOWN #38 A.McPherson kick attempt good (H: #14 H.Kaak, LS: #44 R.Hughes)",
+    ),
+    "vendor_sack_review": (
+        401752746435,
+        '(05:57) No Huddle-Shotgun #12 A.Daniels sacked for loss of 3 yards to the ARK25 (#10 X.Sorey). The previous play is under automatic review - "Runner was out of bounds". CALL OVERTURNED. (Original Play: (05:57) No Huddle-Shotgun #12 A.Daniels rush right for 0 yards to the ARK22 (#10 X.Sorey; #97 Q.Rhodes Jr.))',
+    ),
+    "vendor_int": (
+        401752746302,
+        "(01:01) No Huddle-Shotgun #11 J.Arnold pass intercepted by #13 K.Walker at ARK11 #13 K.Walker return 89 yards to the AUB00 TOUCHDOWN, clock 00:48 #80 S.Starzyk kick attempt good (H: #37 D.Bale, LS: #30 A.Ngo)",
+    ),
+    "last_first_kick_crew": (
+        401752844103965301,
+        "Jai Patel 29 yd FG BLOCKED blocked by Ethan Hurkett (03:46) Patel,Jai field goal attempt from 29 yards NO GOOD blocked by Hurkett,Ethan (H: McCann,Riley, LS: OConnor,Michael), clock 03:46 recovered by RU Thompson,Jordan at IOWA23, End Of Play.",
+    ),
+    "first_last_two_tacklers": (
+        400547673102924906,
+        "BADIE, Sherman rush for 8 yards to the TLN38 (A.J. Wolf;Jeremy Cash), PENALTY TLN illegal shift 5 yards to the TLN25, NO PLAY.",
+    ),
+    "first_last_incomplete": (
+        400547673103886904,
+        "LEE, Tanner pass incomplete to RUSH, Xavier (Breon Borders), PENALTY DU pass interference (Breon Borders) 15 yards to the TLN32, 1ST DOWN TLN, NO PLAY. for a 1ST down",
+    ),
+    "first_last_tackler": (
+        400547673104867802,
+        "BADIE, Sherman rush for no gain to the TLN10 (Jonathan Jones), PENALTY TLN holding 5 yards to the TLN5, NO PLAY.",
+    ),
+    "first_last_penalty": (401424416101897601, "ALBANY Penalty, False Start (Kevin Singer) to the Alban 27"),
+    "last_first_spaced_penalty": (
+        401424416102917302,
+        "Jones, Qualan rush for loss of 1 yard to the BAYLOR25, PENALTY ALBANY unnecessary roughness (Mistler, AJ) 15 yards to the BAYLOR41, NO PLAY, 1ST DOWN BAYLOR.",
+    ),
+    "plain_pat_note": (401424416101919603, "Craig Williams 4 Yd Run (Isaiah Hankins Kick)"),
+    "first_last_int_2005": (
+        252532751021,
+        "Corey Bramlet pass intercepted by Josh Alexander at the LaMon30, Josh Alexander return 0 yards to the LaMon30, clock 08:21.",
+    ),
+    "last_first_penalty_from": (
+        401645333101937501,
+        "(06:29) PENALTY Owls Holding (Norfleet,Trace) 10 yards from Owls44 to Owls34. NO PLAY.",
+    ),
+    "digit_side_penalty_from": (
+        401645333101985901,
+        "(01:46) PENALTY Owls Holding 10 yards from 49ers31 to 49ers41, 1ST DOWN. NO PLAY.",
+    ),
+    "vendor_review_upheld": (
+        401752766493,
+        '(04:02) No Huddle-Shotgun #14 G.Stockton pass complete short right to #32 C.Jones caught at UGA29, for 2 yards to the UGA36 (#26 T.Smith), out of bounds. The previous play is under automatic review - "Short of the line to gain". CALL UPHELD',
+    ),
+    "last_first_two_tacklers": (
+        401752739101857702,
+        "(14:31) No Huddle-Shotgun Green,Taylen pass complete short right to Jones,Rohan caught at ARK41, for 17 yards to the TAMU44 (Sanford,Daymion; Brooks,Dalton) PENALTY ARK Pass Interference (Platt,Jaden) 15 yards from ARK39 to ARK24. NO PLAY.",
+    ),
+    "last_first_one_tackler": (
+        401752706101937602,
+        "(06:23) Shotgun Gibson,Jerrick rush middle for 0 yards to the UTE01 (Campbell,Neil) PENALTY UTE Offside. NO PLAY.",
+    ),
+    "last_first_int": (
+        401752872104859101,
+        "(14:16) Shotgun Lindsey,Drake pass intercepted by Marshall,Andrew at NEB35 QB hurried by Nwaneri,Williams PENALTY NEB Pass Interference (Jones,Donovan) 15 yards from MINN45 to NEB40, 1ST DOWN. NO PLAY.",
+    ),
+    "vendor_odd_names": (
+        40175276667,
+        "(08:56) #49 M.Shipley field goal attempt from 33 yards GOOD (H: #19 J.Bouwmeester, LS: #58 L.St. Louis), clock 08:53",
+    ),
+    "plain_penalty_yards_note": (
+        401752705101915102,
+        "Tennessee Penalty, Substitution Infraction (5 Yards) to the UGA 32",
+    ),
+    "plain_rush": (401752699101854301, "Caden Durham run for 6 yds to the LSU 27"),
+}
+
+
+def _read(*keys: str, cols) -> list[dict]:
+    """The ``cols`` expressions on the ``REAL`` texts ``keys``, one dict per text."""
+    return pl.DataFrame({"text": [REAL[k][1] for k in keys]}).select(*cols).to_dicts()
+
+
+@cache
+def _processed(name: str) -> pl.DataFrame:
+    summary = json.loads((FIX / name).read_text(encoding="utf-8"))
+    proc = CFBPlayProcess(gameId=int(name.split("_")[1].split(".", maxsplit=1)[0]), join_participants=False)
+    proc.espn_cfb_pbp(summary=summary)
+    proc.run_processing_pipeline()
+    return proc.plays_frame
+
+
+def _play(name: str, key: str) -> dict:
+    return _processed(name).filter(pl.col("id") == REAL[key][0]).to_dicts()[0]
+
+
+def test_formation_and_out_of_bounds():
+    keys = ("vendor_tackle_then_penalty", "vendor_two_tacklers", "last_first_one_tackler", "vendor_review_upheld")
+    keys += ("last_first_kick_crew", "plain_rush")
+    got = [(r["shotgun"], r["no_huddle"], r["out_of_bounds"]) for r in _read(*keys, cols=_formation_cols())]
+    # "No Huddle-Shotgun", "No Huddle", "Shotgun", ", out of bounds.", a summary-prefixed kick, ESPN plain
+    assert got == [(1, 1, 0), (0, 1, 0), (1, 0, 0), (1, 1, 1), (0, 0, 0), (0, 0, 0)]
+
+
+def test_review():
+    got = _read("vendor_review_upheld", "vendor_sack_review", "vendor_two_tacklers", cols=_review_cols())
+    assert [(r["replay_or_challenge"], r["replay_or_challenge_result"]) for r in got] == [
+        (1, "upheld"),
+        (1, "reversed"),  # "CALL OVERTURNED. (Original Play: ...)"
+        (0, None),
+    ]
+
+
+def test_kick_crew():
+    got = _read("vendor_kick_crew", "vendor_odd_names", "last_first_kick_crew", "plain_rush", cols=_kick_crew_cols())
+    assert [(r["holder_player_name"], r["long_snapper_player_name"]) for r in got] == [
+        ("H.Kaak", "R.Hughes"),
+        ("J.Bouwmeester", "L.St. Louis"),
+        ("McCann,Riley", "OConnor,Michael"),
+        (None, None),
+    ]
+
+
+def test_tacklers():
+    keys = (
+        "vendor_two_tacklers",
+        "vendor_tackle_then_penalty",  # the penalized tackler is named again after PENALTY
+        "last_first_two_tacklers",
+        "last_first_one_tackler",
+        "first_last_two_tacklers",  # "(A.J. Wolf;Jeremy Cash)", no space after ";"
+        "first_last_tackler",
+        "first_last_incomplete",  # the pass defender, not a tackler
+        "vendor_sack_review",  # the sacker
+        "vendor_kick_crew",  # "(H: ..., LS: ...)"
+        "plain_pat_note",  # "(Isaiah Hankins Kick)"
+        "plain_penalty_yards_note",  # "(5 Yards)" follows the penalty
+    )
+    got = [
+        (r["text_tackler_1_player_name"], r["text_tackler_2_player_name"]) for r in _read(*keys, cols=_tackler_cols())
+    ]
+    assert got == [
+        ("X.Atkins", "B.Jamison-Travis"),
+        ("X.Atkins", "R.Woodyard Jr."),
+        ("Sanford,Daymion", "Brooks,Dalton"),
+        ("Campbell,Neil", None),
+        ("A.J. Wolf", "Jeremy Cash"),
+        ("Jonathan Jones", None),
+        (None, None),
+        (None, None),
+        (None, None),
+        (None, None),
+        (None, None),
+    ]
+
+
+def test_penalty_player():
+    keys = (
+        "vendor_tackle_then_penalty",
+        "last_first_two_tacklers",
+        "last_first_penalty_from",
+        "last_first_spaced_penalty",  # "(Mistler, AJ)"
+        "first_last_penalty",  # "ALBANY Penalty, False Start (Kevin Singer)"
+        "first_last_incomplete",
+        "plain_penalty_yards_note",
+        "digit_side_penalty_from",  # a team foul: no name
+    )
+    got = [r["text_penalty_player_name"] for r in _read(*keys, cols=[_penalty_player_col()])]
+    assert got == [
+        "R.Woodyard Jr.",
+        "Platt,Jaden",
+        "Norfleet,Trace",
+        "Mistler, AJ",
+        "Kevin Singer",
+        "Breon Borders",
+        None,
+        None,
+    ]
+
+
+def test_spot_regexes():
+    """The side code and yard line each spot regex reads, before the side is resolved."""
+
+    def spot(pattern: str, *keys: str) -> list[tuple]:
+        cols = [_RULING.str.extract(pattern, 1).alias("tok"), _RULING.str.extract(pattern, 2).alias("yd")]
+        return [(r["tok"], r["yd"]) for r in _read(*keys, cols=cols)]
+
+    assert spot(_INT_SPOT_RE, "vendor_int", "last_first_int", "first_last_int_2005", "vendor_two_tacklers") == [
+        ("ARK", "11"),
+        ("NEB", "35"),
+        ("LaMon", "30"),  # "intercepted by Josh Alexander at the LaMon30"
+        (None, None),
+    ]
+    assert spot(
+        _PENALTY_FROM_RE, "vendor_tackle_then_penalty", "last_first_penalty_from", "digit_side_penalty_from"
+    ) == [
+        ("ARK", "35"),
+        ("Owls", "44"),
+        ("49ers", "31"),
+        # ESPN-plain penalties give only the "to" spot ("to the Alban 27")
+    ]
+    assert spot(_PENALTY_FROM_RE, "first_last_penalty") == [(None, None)]
+
+
+def test_processor_spots_and_dtypes():
+    """The processor's frame: every column at its dtype, the spots as yards from the offense's target end zone."""
+    vendor = _processed("summary_401752746.json")
+    assert {c: vendor.schema[c] for c in TEXT_FEATURE_SCHEMA} == TEXT_FEATURE_SCHEMA
+    # Auburn snaps at ARK15 and is picked at ARK11; an Auburn foul is enforced from ARK35, Arkansas' own 35
+    assert _play("summary_401752746.json", "vendor_int")["int_spot_yardline"] == 11
+    tackle = _play("summary_401752746.json", "vendor_tackle_then_penalty")
+    assert (tackle["penalty_from_yardline"], tackle["start.yardsToEndzone"]) == (65, 65)
+    # the Owls' own 44 and Charlotte's own 31, each the offense's side
+    assert _play("summary_401645333.json", "last_first_penalty_from")["penalty_from_yardline"] == 56
+    assert _play("summary_401645333.json", "digit_side_penalty_from")["penalty_from_yardline"] == 69

@@ -290,9 +290,7 @@ def _run_processor(league: str, espn_id: int, adapted: AdaptedGame):
     kwargs: dict[str, Any] = {"gameId": int(espn_id)}
     if adapted.participants is not None:
         kwargs["participants"] = adapted.participants
-    # The summary is always supplied, so this is the offline path: a passed frame is still joined
-    # (``__join_participants`` reads it), but ``join_participants=True`` would let
-    # ``__attach_player_ids`` fetch the ESPN game roster over the network.
+    # the processor still joins a passed frame; False keeps the summary= run from fetching a roster
     kwargs["join_participants"] = False
     if adapted.odds_override is not None:
         kwargs["odds_override"] = adapted.odds_override

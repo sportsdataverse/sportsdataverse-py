@@ -23,8 +23,9 @@ from sportsdataverse.nfl.nfl_build import PIPELINE_VERSION, build_nfl_season
 # Helpers
 # ---------------------------------------------------------------------------
 
-_FRAME_A = pl.DataFrame({"game_id": [1, 1], "play_id": [101, 102], "yards": [5, 10]})
-_FRAME_B = pl.DataFrame({"game_id": [2, 2], "play_id": [201, 202], "epa": [0.1, -0.2]})
+# Finished games (status_type_completed): only those are cached.
+_FRAME_A = pl.DataFrame({"game_id": [1, 1], "play_id": [101, 102], "yards": [5, 10], "status_type_completed": True})
+_FRAME_B = pl.DataFrame({"game_id": [2, 2], "play_id": [201, 202], "epa": [0.1, -0.2], "status_type_completed": True})
 
 
 @pytest.fixture(autouse=True)
@@ -370,3 +371,27 @@ def test_espn_game_keeps_the_processor_dtypes(monkeypatch: pytest.MonkeyPatch) -
     all_null = [c for c in ids if frame[c].null_count() == frame.height]
     assert all_null, "the capture must hold an all-null player id for this test to bite"
     assert {c: frame.schema[c] for c in ids} == dict.fromkeys(ids, pl.Int64)
+
+
+@pytest.mark.parametrize(
+    "frame",
+    [
+        pl.DataFrame({"game_id": [3], "play_id": [301], "status_type_completed": [False]}),
+        pl.DataFrame({"game_id": [3], "play_id": [301]}),
+        pl.DataFrame(),
+    ],
+    ids=["in_progress", "no_status_column", "empty"],
+)
+def test_an_unfinished_game_is_not_cached(monkeypatch: pytest.MonkeyPatch, frame: pl.DataFrame) -> None:
+    """A halftime, status-less or empty game is rebuilt on the next call, not served from the cache for the TTL."""
+    calls = {"n": 0}
+
+    def counting_build(game_id: int) -> pl.DataFrame:
+        calls["n"] += 1
+        return frame
+
+    monkeypatch.setattr(nfl_build_mod, "_build_game_espn", counting_build)
+    update_config(cache_mode="memory", cache_duration=3600)
+    build_nfl_season([3])
+    build_nfl_season([3])
+    assert calls["n"] == 2

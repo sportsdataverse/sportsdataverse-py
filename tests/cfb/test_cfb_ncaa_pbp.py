@@ -565,3 +565,62 @@ def test_field_goal_outcome_in_both_text_eras(text: str, distance: int, made: bo
     """The 2013-2023 "MISSED" wording sets fg_made False; it was null for ~1,100 misses a season."""
     out = _decompose_play_text(text)
     assert (out["play_type"], out["fg_distance"], out["fg_made"]) == ("field_goal", distance, made)
+
+
+# --- named defenders and the try unit (PR E, NCAA leg) -------------------------------------------
+
+_BUNDLES = Path(__file__).resolve().parent / "ncaa_pbp" / "fixtures"
+
+
+def _bundle_pbp(name: str) -> pl.DataFrame:
+    import gzip
+    import json
+
+    with gzip.open(_BUNDLES / f"{name}.json.gz", "rt", encoding="utf-8") as fh:
+        return parse_cfb_ncaa_pbp(json.load(fh)["play_by_play"])
+
+
+@pytest.mark.parametrize(
+    ("column", "phrase"),
+    [
+        ("hurrier_1", "QB hurried by"),
+        ("broken_up_by", "broken up by"),
+        ("forced_by", "forced by"),
+        ("holder", "(H: "),
+        ("long_snapper", "LS: "),
+    ],
+)
+@pytest.mark.parametrize("name", ["final_fbs_6386337", "final_fcs_6386315"])
+def test_every_named_defender_and_try_unit_phrase_is_lifted(name, column, phrase) -> None:
+    """Each phrase on a real page fills its column, and the column is never filled without it."""
+    df = _bundle_pbp(name)
+    said = pl.col("play_text").str.contains(phrase, literal=True)
+    assert df.filter(said).height > 0 or column == "forced_by"
+    assert df.filter(said & pl.col(column).is_null()).height == 0
+    assert df.filter(~said & pl.col(column).is_not_null()).height == 0
+
+
+def test_named_actors_read_the_pages_own_names() -> None:
+    df = _bundle_pbp("final_fbs_6386337")
+
+    def first(col: str) -> dict:
+        return df.filter(pl.col(col).is_not_null()).row(0, named=True)
+
+    two = first("hurrier_2")  # "QB hurried by Batiste,Deshaun and Sweeney,Jayden."
+    assert (two["hurrier_1"], two["hurrier_2"]) == ("Batiste,Deshaun", "Sweeney,Jayden")
+    assert first("forced_by")["forced_by"] == "Horton,Zyere"
+    kick = first("holder")  # "(H: Lupo,Logan, LS: Lee,Jackson)"
+    assert (kick["holder"], kick["long_snapper"]) == ("Lupo,Logan", "Lee,Jackson")
+    # the holder group is not a tackle
+    assert kick["tackler_1"] is None
+    assert df["hurrier_2"].drop_nulls().len() == 1
+
+
+def test_a_penalty_notes_bracketed_player_is_not_a_named_defender() -> None:
+    """Only the play before "PENALTY" is read, as for the tacklers."""
+    out = _decompose_play_text(
+        "(05:42) Shotgun Raiola,Dylan pass incomplete deep right to Neyor,Isaiah thrown to IND30 "
+        "PENALTY IND Pass Interference (Johnson,Jamier) 15 yards from NEB35 to NEB50, 1ST DOWN. NO PLAY."
+    )
+    assert out["penalty_player"] == "Johnson,Jamier"
+    assert all(out[k] is None for k in ("hurrier_1", "broken_up_by", "forced_by", "holder", "tackler_1"))

@@ -229,7 +229,9 @@ a read-through store (`SDV_PY_NBA_RAW_JSON_DIR`, per-endpoint
 dirs use the league-aware END-year convention, and an empty `{}` payload is
 never persisted. WNBA engine fetchers share the store. Read-only means OFFLINE:
 no writes and no fetches — a miss raises `errors.RawStoreMissError` instead of
-silently completing the build from the live API.
+silently completing the build from the live API, and so does every fetch when no
+store root is set (an `http(s)://` root returns `{}` on a miss). The `*_READONLY` flags are on
+for `1`/`true`/`yes` only.
 
 ## NFL — nflreadpy Parity
 
@@ -511,8 +513,8 @@ empty or malformed payload. `parse_summary` dispatches the 21-section ESPN summa
 
 ## PFF
 
-Current is `pff_api_*` (`api.pff.com`, bearer key from `api_key=` >
-`SDV_PY_PFF_API_KEY` > `PFF_API_KEY`); `/v1` query keys are snake_case and
+Current is `pff_api_*` (`api.pff.com`, bearer key from an `Authorization` in
+`headers=` > `api_key=` > `SDV_PY_PFF_API_KEY` > `PFF_API_KEY`); `/v1` query keys are snake_case and
 api.pff.com SILENTLY IGNORES camelCase. Legacy is `pff_*` / `pff_<league>_*`
 (cookie auth) — keep it working, do not extend it. A `restricted` list means
 columns withheld by entitlement; pipelines must pass `strict=True`.

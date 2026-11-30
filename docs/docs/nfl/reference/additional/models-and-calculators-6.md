@@ -41,7 +41,7 @@ Drops and recomputes any existing `xpass` / `pass_oe` columns.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pbp_data` | `DataFrame` |  | nflverse-format play-by-play DataFrame. Required: `season`, `play_type`, `posteam`, `home_team`, `down`, `ydstogo`, `yardline_100`, `qtr`, `wp`, `vegas_wp`, `score_differential`, `half_seconds_remaining`, `posteam_timeouts_remaining`, `defteam_timeouts_remaining`. Optional: `roof` (for the roof dummies), `pass` / `rush` (the 0/1 dropback / rush indicators used by `pass_oe`). |
-| `models_dir` | `Union[str, None]` | `None` | Optional directory to load `xpass_model.ubj` from instead of downloading / caching it (offline or custom model). |
+| `models_dir` | `Union[str, None]` | `None` | Optional directory to load `xpass_model.ubj` from instead of the bundled copy (a custom model). |
 | `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame`. |
 
 **Returns**

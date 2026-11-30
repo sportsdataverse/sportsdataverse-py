@@ -417,3 +417,20 @@ def test_clear_cache_skips_a_locked_key_named_entry(tmp_path, monkeypatch):
     with pytest.warns(RuntimeWarning, match=f"{locked.name} is in use by another process"):
         clear_cache()
     assert locked.exists() and not other.exists()
+
+
+@pytest.mark.parametrize("mode", ["memory", "filesystem", "off"])
+def test_pandas_id_dtype_is_the_same_in_every_cache_mode(tmp_path, mode):
+    """A nullable Int64 id reaches a pandas caller as ``int64[pyarrow]`` on a miss and a hit, whatever the mode.
+
+    The wrapper converted with plain ``to_pandas()``, so under the default memory cache the id came back
+    float64 (``"123.0"`` after ``astype(str)``) while ``cache_mode="off"`` gave the loader's own Arrow dtype.
+    """
+    update_config(cache_mode=mode, cache_dir=tmp_path)
+
+    @cached_loader
+    def _ids(return_as_pandas=False):
+        df = pl.DataFrame({"player_id": [123, None]}, schema={"player_id": pl.Int64})
+        return df.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else df
+
+    assert [str(_ids(return_as_pandas=True)["player_id"].dtype) for _ in range(2)] == ["int64[pyarrow]"] * 2

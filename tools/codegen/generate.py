@@ -1044,8 +1044,30 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
         for s in ("add_play_type_canonical", "add_era_columns", "normalize_pbp_columns", "get_2pt_probs", "get_fg_wp")
     },
     # NFL and CFB play-by-play come out of the same ESPN football construction pipeline. Three
-    # load_cfb_pbp descriptions name college-only models, so they are not inherited.
-    "nfl/build_nfl_season": ("load_cfb_pbp", frozenset({"opportunity_run", "prob_2pt", "xp_wp"})),
+    # load_cfb_pbp descriptions name college-only models, and the CFB play-text features (shotgun,
+    # out_of_bounds, ...) describe the college vendor text and its FBS rates, so they are not inherited.
+    "nfl/build_nfl_season": (
+        "load_cfb_pbp",
+        frozenset(
+            {
+                "opportunity_run",
+                "prob_2pt",
+                "xp_wp",
+                "shotgun",
+                "no_huddle",
+                "out_of_bounds",
+                "penalty_from_yardline",
+                "int_spot_yardline",
+                "replay_or_challenge",
+                "replay_or_challenge_result",
+                "holder_player_name",
+                "long_snapper_player_name",
+                "text_tackler_1_player_name",
+                "text_tackler_2_player_name",
+                "text_penalty_player_name",
+            }
+        ),
+    ),
     # The NFL processor's own columns are described once, under build_nfl_season; the frames that pass
     # its output through reach them (and, through it, load_cfb_pbp's) by the chain.
     **{f"nfl/{s}": ("build_nfl_season", frozenset()) for s in ("calculate_epa", "calculate_wpa", "split_pat_rows")},
@@ -1297,7 +1319,14 @@ def _schema_doc(schema_name: str | None, league: str | None = None) -> dict:
         p = base / f"{schema_name}.yaml"  # fallback: generic
     if not p.exists():
         return {}
-    return _yaml_file(p)
+    return _schema_file(p)
+
+
+@functools.lru_cache(maxsize=None)
+def _schema_file(path: Path) -> dict:
+    """``path`` parsed once: ~40 leagues fall back to the same generic schema, so ``_schema_doc``'s
+    ``(name, league)`` key alone parsed it once per league (A-36). Callers only read the result."""
+    return _yaml_file(path)
 
 
 def _documented_table(ep: spec.Endpoint, league_key: str) -> str:
@@ -2519,8 +2548,8 @@ def _differs(live: Path, expected: str) -> bool:
 
 
 def _yaml_file(path: Path) -> Any:
-    """``path`` parsed as YAML; an empty file reads as ``{}``."""
-    return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    """``path`` parsed as YAML; an empty file reads as ``{}``. libyaml's loader when built (A-36)."""
+    return yaml.load(path.read_text(encoding="utf-8"), Loader=spec.YAML_LOADER) or {}
 
 
 def _write_schema_yaml(dest: Path, doc: dict) -> None:
@@ -3533,7 +3562,44 @@ _COVERAGE_LEAGUES = [
     "cbs",
     "yahoo",
     "fox",
+    # Joined in 0.2.0 (A-32): every public name already has a reference block on its own league pages.
+    "golf",
+    "lacrosse",
 ]
+
+# Top-level ``sportsdataverse`` subpackages the coverage, sources and returns gates do NOT enumerate as a
+# scope, each with the reason. A subpackage in neither this map nor ``_COVERAGE_LEAGUES`` (directly, or
+# through a nested home such as ``hockey.ahl``) fails ``--check`` (A-32): ``wexp`` sat outside every gate.
+_COVERAGE_EXEMPT_SUBPACKAGES: dict[str, str] = {
+    "analytics": "exports no public callable in its own namespace",
+    "parsed": "deprecated generated alias modules; importing them warns",
+    "scrape": "capture and persist layers; exports no public callable in its own namespace",
+    "cricket": "re-exported at the top level and gated as package-level names; some are documented on other league pages",
+    "nbagl": "re-exported at the top level and gated as package-level names; some are documented on other league pages",
+    # Undocumented today; joining the gates means writing their docs (tracked follow-up).
+    "hockeytech": "the shared HockeyTech core; its public names have no reference block",
+    "registry": "the metric registry; its public names have no reference block",
+    "schemas": "raw-payload schema validators; their public names have no reference block",
+    "validation": "pbp/box invariant sweeps; their public classes have no reference block",
+    "wexp": "win-expectancy engines; their public callables have no reference block",
+}
+
+
+def _unscoped_subpackages() -> list[str]:
+    """Public top-level subpackages neither in ``_COVERAGE_LEAGUES`` nor in ``_COVERAGE_EXEMPT_SUBPACKAGES``."""
+    import pkgutil
+
+    import sportsdataverse
+
+    scoped = {_league_module(lg).split(".")[0] for lg in _COVERAGE_LEAGUES}
+    return sorted(
+        m.name
+        for m in pkgutil.iter_modules(sportsdataverse.__path__)
+        if m.ispkg
+        and not m.name.startswith("_")
+        and m.name not in scoped
+        and m.name not in _COVERAGE_EXEMPT_SUBPACKAGES
+    )
 
 
 # Mapping from doc/coverage prefix to actual Python module path for leagues
@@ -3607,11 +3673,13 @@ def _coverage_scope_names() -> tuple[dict[str, set[str]], set[str]]:
     return per_league, global_names
 
 
+@functools.lru_cache(maxsize=1)
 def _coverage_allowlist() -> dict[str, set[str]]:
     """``{league|'global': {names...}}`` of intentionally-excluded names.
 
     Missing keys default to an empty set, so the gate works even before a key is
-    added to the YAML."""
+    added to the YAML. Read once (the autodoc render asks once per scope, ~217 times);
+    callers only read the sets."""
     if not _COVERAGE_ALLOWLIST_FILE.exists():
         return {}
 
@@ -4435,7 +4503,7 @@ def _autodoc_return_columns(scope: str, fn: str) -> tuple:
     if not p.exists():
         return ()
 
-    d = _yaml_file(p)
+    d = _schema_file(p)
     return tuple(d.get("columns", []) or [])
 
 
@@ -4447,7 +4515,7 @@ def _autodoc_return_frames(scope: str, fn: str) -> list:
     if not p.exists():
         return []
 
-    d = _yaml_file(p)
+    d = _schema_file(p)
     return list(d.get("frames") or []) if d.get("kind") == "frames" else []
 
 
@@ -4457,7 +4525,7 @@ def _autodoc_unverified(scope: str, fn: str) -> str:
     if not p.exists():
         return ""
 
-    return str(_yaml_file(p).get("unverified") or "")
+    return str(_schema_file(p).get("unverified") or "")
 
 
 # Modules whose name happens to end in "_parsers" but which are genuine
@@ -5553,6 +5621,7 @@ def refresh_autodoc_schemas() -> int:
             f.unlink()
             pruned += 1
     _autodoc_return_columns.cache_clear()
+    _schema_file.cache_clear()  # the files just rewritten are read through it too
     print(
         f"autodoc schemas: {captured} captured, {skipped} skipped"
         + (f", {pruned} pruned" if pruned else "")
@@ -6358,6 +6427,10 @@ def _render_docs_all() -> dict[str, str]:
     return {rel: content.rstrip() + "\n" for rel, content in out.items()}
 
 
+# Top-level docs/docs dirs written by hand (tutorials by the notebook refresh); any other dir must be generated.
+_HAND_AUTHORED_DOCS_DIRS = ("architecture", "guides", "parsers", "tutorials")
+
+
 def _generated_docs_roots() -> set[str]:
     """Top-level docs/docs subdirs the generator fully owns (and may clobber): every
     documented league dir + the shared ``reference/`` dir. Conceptual top-level pages
@@ -6414,6 +6487,11 @@ def _internal_leaks(pages: dict[str, str] | None = None) -> list[str]:
             for f in sorted(DOCS.rglob("*.md*"))
             if f.suffix in (".md", ".mdx") and f.relative_to(DOCS).parts[0] not in _LEAK_EXEMPT_DIRS
         }
+        # The changelog pages publish too, and the fragments fold into them (A-34).
+        for sub in ("docs/src/pages", "changelog.d"):
+            for f in sorted((ROOT / sub).glob("*.md*")):
+                if f.suffix in (".md", ".mdx"):
+                    pages[f.relative_to(ROOT).as_posix()] = f.read_text(encoding="utf-8")
     hits = []
     for rel, text in pages.items():
         for kind, pat in _INTERNAL_LEAK_PATTERNS.items():
@@ -6448,6 +6526,11 @@ def _docs_stale(rendered: dict[str, str] | None = None) -> list[str]:
         for f in d.rglob("*"):
             if f.is_file() and f.relative_to(DOCS).as_posix() not in rendered:
                 stale.append(f"{f.relative_to(DOCS).as_posix()} (orphan)")
+    # A league dropped from leagues.yaml leaves its directory behind, served and outside every root (A-35).
+    owned = _generated_docs_roots() | set(_HAND_AUTHORED_DOCS_DIRS)
+    for d in DOCS.iterdir() if DOCS.exists() else ():
+        if d.is_dir() and d.name not in owned:
+            stale.append(f"{d.name}/ (neither generated nor hand-authored)")
     return sorted(stale)
 
 
@@ -6525,6 +6608,15 @@ def main(argv=None) -> int:
         docs = _docs_stale()
         if docs:
             print("codegen --check: stale doc files:", ", ".join(sorted(docs)), file=sys.stderr)
+            rc = 1
+        unscoped = _unscoped_subpackages()
+        if unscoped:
+            print(
+                "codegen --check: subpackages outside the coverage gates (add each to _COVERAGE_LEAGUES or"
+                " _COVERAGE_EXEMPT_SUBPACKAGES):",
+                ", ".join(unscoped),
+                file=sys.stderr,
+            )
             rc = 1
         gaps = _coverage_gaps()
         if gaps:

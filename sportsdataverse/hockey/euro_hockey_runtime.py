@@ -32,6 +32,7 @@ import requests
 from requests.adapters import HTTPAdapter
 
 from sportsdataverse import _codegen_runtime as _rt
+from sportsdataverse.dl_utils import _MAX_RETRY_AFTER, _parse_retry_after, _redact_exception
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
 __all__ = ["MIN_INTERVAL", "SESSION", "PoliteSession", "_get", "_polite", "_polite_wait", "get_text"]
@@ -134,17 +135,16 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
 
 
 #: Statuses :func:`get_text` retries on a ``transport`` it drives itself, and the attempt budget
-#: (first try included). A 429 / 503 may send ``Retry-After`` (seconds, capped at ``_MAX_RETRY_AFTER``).
+#: (first try included). A 429 / 503 may send ``Retry-After`` (seconds or an HTTP-date, capped at
+#: ``dl_utils._MAX_RETRY_AFTER``).
 RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 ATTEMPTS = 3
-_MAX_RETRY_AFTER = 120.0
 
 
 def _retry_after(resp: Any) -> float:
-    try:
-        return min(float((getattr(resp, "headers", None) or {}).get("retry-after", 0)), _MAX_RETRY_AFTER)
-    except (TypeError, ValueError):  # an HTTP-date Retry-After falls back to the exponential delay
-        return 0.0
+    """Seconds a ``Retry-After`` (seconds or an HTTP-date) asks for, capped; 0 when absent or unreadable."""
+    header = (getattr(resp, "headers", None) or {}).get("retry-after")
+    return min(_parse_retry_after(str(header)) or 0.0, _MAX_RETRY_AFTER) if header else 0.0
 
 
 def _decode(url: str, content: bytes | bytearray, content_type: str) -> str:
@@ -174,6 +174,7 @@ def _send(url: str, call: Callable[[], Any]) -> Any:
                 resp = call()
         except OSError as exc:  # curl_cffi's RequestException subclasses OSError
             if attempt == ATTEMPTS - 1:
+                _redact_exception(exc)  # curl_cffi's message quotes the URL; download() is not in the way
                 raise AssetFetchError(
                     f"{_rt._where(url)}: fetch failed after {ATTEMPTS} attempts: {type(exc).__name__}"
                 ) from exc

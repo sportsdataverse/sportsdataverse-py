@@ -248,7 +248,7 @@ old season, or a host that's rate-limiting you):
 |---|---|
 | `SDV_PY_CACHE_DIR` | Generic on-disk response cache root (`~/.cache/sportsdataverse/` default) used by `dl_utils.download()`'s cache layer |
 | `SDV_PY_NBA_CACHE_DIR` | NBA season-compile cache (`nba/nba_season_compile.py`) |
-| `SDV_PY_NBA_RAW_JSON_DIR` (+ per-endpoint `SDV_PY_NBA_RAW_JSON_DIR_{ENDPOINT}`) / `SDV_PY_NBA_RAW_JSON_READONLY` / `SDV_PY_NBA_RAW_JSON_HTTP_TIMEOUT` | NBA read-through raw JSON store (`readonly=1` means fully offline — a miss raises rather than falling back to the network) |
+| `SDV_PY_NBA_RAW_JSON_DIR` (+ per-endpoint `SDV_PY_NBA_RAW_JSON_DIR_{ENDPOINT}`) / `SDV_PY_NBA_RAW_JSON_READONLY` / `SDV_PY_NBA_RAW_JSON_HTTP_TIMEOUT` | NBA read-through raw JSON store (`readonly=1` never calls the stats API — a miss in a local store, or any fetch with no store root set, raises; an `http(s)://` store root is still read over HTTP (GitHub / a CDN) and returns `{}` on a miss; on for `1`/`true`/`yes` only) |
 | `SDV_PY_WNBA_RAW_JSON_DIR` / `SDV_PY_WNBA_RAW_JSON_READONLY` | WNBA counterpart of the above |
 | `SDV_PY_CFB_MODEL_DIR` | Override the bundled CFB fourth-down model artifact directory |
 | `NHL_XG_MODEL_DIR` | Override the bundled NHL xG model artifact directory (note: no `SDV_PY_` prefix) |

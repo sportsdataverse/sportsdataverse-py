@@ -60,7 +60,7 @@ _ROUTES = {
 
 
 def _fetch(url: str) -> Any:
-    try:
+    with _rt._transport_errors(url):  # redacted, chained AssetFetchError
         return download(
             url,
             session=SESSION,
@@ -69,10 +69,6 @@ def _fetch(url: str) -> Any:
             retry_statuses=RETRY_STATUSES,
             cache_ttl=0,
         )
-    except OSError as exc:  # requests' RequestException subclasses OSError
-        raise AssetFetchError(
-            f"{_rt._where(url)}: fetch failed after {ATTEMPTS} attempts: {type(exc).__name__}"
-        ) from None
 
 
 def _vendor(kind: str, route: str, uuid: str, ctx: Dict[str, Any]) -> Dict[str, Any]:

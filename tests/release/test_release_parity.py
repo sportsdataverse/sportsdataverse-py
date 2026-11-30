@@ -328,7 +328,7 @@ def test_upload_retries_on_failure(monkeypatch, tmp_path):
 def test_upload_retries_only_transient_gh_errors(monkeypatch, tmp_path, stderr, calls):
     """A permanent gh failure raises at once (every gh error used to retry, ~645 s of sleeps on a 404).
 
-    A 422 ``already_exists`` retries: the next attempt clobbers the asset an earlier attempt landed.
+    With ``overwrite=True`` a 422 ``already_exists`` retries: the next attempt clobbers the asset.
     """
     attempts: list[int] = []
     sleeps: list[float] = []
@@ -346,6 +346,85 @@ def test_upload_retries_only_transient_gh_errors(monkeypatch, tmp_path, stderr, 
     with pytest.raises(RuntimeError, match="GitHub CLI errored"):
         release.sportsdataverse_upload([data_file], tag="t")
     assert len(attempts) == calls and len(sleeps) == calls - 1
+
+
+@pytest.mark.parametrize(
+    "stderr",
+    [
+        "HTTP 422: Validation Failed\n[{'resource': 'ReleaseAsset', 'code': 'already_exists'}]",
+        "asset under the same name already exists: [d.csv]",  # gh's own pre-check
+    ],
+    ids=["api-422", "gh-precheck"],
+)
+def test_upload_no_overwrite_never_clobbers_an_existing_asset(monkeypatch, tmp_path, stderr):
+    """``overwrite=False`` + an existing data file raises; it used to retry with ``--clobber``."""
+    calls: list[list[str]] = []
+    monkeypatch.setattr(release.time, "sleep", lambda s: None)
+    monkeypatch.setenv("SPORTSDATAVERSE.UPLOAD.MAX_TIMES", "4")
+
+    def exists_invoke(args, **kwargs):
+        calls.append(list(args))
+        if "--clobber" in args:
+            return ""
+        raise release._GhCliError(f"The GitHub CLI errored (exit 1): {stderr}", stderr)
+
+    monkeypatch.setattr(release, "_invoke_gh", exists_invoke)
+    data_file = tmp_path / "d.csv"
+    data_file.write_text("a\n1\n")
+    with pytest.raises(RuntimeError, match="already[_ ]exists"):
+        release.sportsdataverse_upload([data_file], tag="t", overwrite=False)
+    assert len(calls) == 1 and not any("--clobber" in c for c in calls)
+
+
+def test_upload_no_overwrite_still_refreshes_sidecars(monkeypatch, tmp_path):
+    """A new file on a published tag: the data file goes without ``--clobber``, the sidecars with it."""
+    calls: list[tuple[str, bool]] = []
+
+    def invoke(args, **kwargs):
+        calls.append((Path(args[3]).name, "--clobber" in args))
+        if "--clobber" not in args and Path(args[3]).name != "new.csv":
+            raise release._GhCliError("gh errored: already_exists", "HTTP 422: already_exists")
+        return ""
+
+    monkeypatch.setattr(release, "_invoke_gh", invoke)
+    data_file = tmp_path / "new.csv"
+    data_file.write_text("a\n1\n")
+    assert release.sportsdataverse_upload([data_file], tag="t", pkg_function=PKG_FUNCTION, overwrite=False)
+    assert calls == [
+        ("new.csv", False),
+        ("timestamp.txt", True),
+        ("timestamp.json", True),
+        ("package_function.txt", True),
+        ("package_function.json", True),
+    ]
+
+
+def test_upload_no_overwrite_retry_clobbers_only_what_it_sent(monkeypatch, tmp_path):
+    """A 502 mid-batch: the retry clobbers the files attempt 1 sent, never one gh has not seen yet."""
+    calls: list[tuple[str, bool]] = []
+    monkeypatch.setattr(release.time, "sleep", lambda s: None)
+    monkeypatch.setenv("SPORTSDATAVERSE.UPLOAD.MAX_TIMES", "4")
+
+    def invoke(args, **kwargs):
+        calls.append((Path(args[3]).name, "--clobber" in args))
+        if len(calls) == 2:
+            raise release._GhCliError("The GitHub CLI errored: HTTP 502", "HTTP 502: Bad Gateway")
+        return ""
+
+    monkeypatch.setattr(release, "_invoke_gh", invoke)
+    data_files = [tmp_path / f"d{i}.csv" for i in (1, 2, 3)]
+    for f in data_files:
+        f.write_text("a\n1\n")
+    assert release.sportsdataverse_upload(data_files, tag="t", overwrite=False)
+    assert calls == [
+        ("d1.csv", False),
+        ("d2.csv", False),  # 502: may have landed, so the retry clobbers it
+        ("d1.csv", True),
+        ("d2.csv", True),
+        ("d3.csv", False),  # never sent before: it may predate this upload
+        ("timestamp.txt", True),
+        ("timestamp.json", True),
+    ]
 
 
 def test_upload_judges_gh_stderr_not_the_command_line(monkeypatch, tmp_path):

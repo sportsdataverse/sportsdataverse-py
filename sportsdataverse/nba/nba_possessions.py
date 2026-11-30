@@ -1185,6 +1185,11 @@ def _env_store_root(endpoint: str) -> Optional[str]:
     return os.environ.get("SDV_PY_NBA_RAW_JSON_DIR")
 
 
+def _env_flag(name: str) -> bool:
+    """A boolean env switch: only ``1`` / ``true`` / ``yes`` (any case) turn it on, so ``0`` / ``false`` stay off."""
+    return os.environ.get(name, "").strip().lower() in ("1", "true", "yes")
+
+
 def _is_url_root(root: str) -> bool:
     """A store root that is an HTTP(S) base (the raw repo served over URL) rather
     than a local checkout — e.g. ``raw.githubusercontent.com/.../nba_stats/json`` or
@@ -1213,8 +1218,10 @@ def _raw_store_relpath(endpoint: str, game_id: str, suffix: str = "") -> str:
 
     Shared by the filesystem (:func:`_raw_store_path`) and URL
     (:func:`_through_raw_store`) backends so both address the identical committed
-    layout.
+    layout. An unpadded id (``"22300001"``) is padded to the ten-character form
+    first, so it lands in the same season folder (and file) as ``"0022300001"``.
     """
+    game_id = str(game_id).zfill(10)
     return f"{endpoint}/{_season_dir_for_game(game_id)}/{game_id}{suffix}.json"
 
 
@@ -1393,7 +1400,8 @@ def _through_raw_store(
 ) -> dict:
     """Read-through raw store: a local JSON wins, the network fills misses.
 
-    With ``SDV_PY_NBA_RAW_JSON_DIR`` unset this is exactly ``fetch()``. On a
+    With ``SDV_PY_NBA_RAW_JSON_DIR`` unset (and read-only off) this is exactly
+    ``fetch()``; read-only with no store root raises, see below. On a
     hit the committed per-game JSON is returned without touching the network
     (offline rebuilds). On a miss the payload is fetched and persisted
     atomically (tmp + rename) so an interrupted run can't leave a torn file.
@@ -1407,7 +1415,13 @@ def _through_raw_store(
     that only the raw repo's own scrape sweep ever fills the store — separation
     of concerns between the -raw (scrape + push) and -data (compile + release)
     repos. Enabled per call via *readonly* or ambiently via
-    ``SDV_PY_NBA_RAW_JSON_READONLY=1`` (explicit arg > env).
+    ``SDV_PY_NBA_RAW_JSON_READONLY`` set to ``1`` / ``true`` / ``yes`` (explicit
+    arg > env; ``0`` / ``false`` leave it off). Read-only with no store root at
+    all (unset, or ``""``) is offline with nothing to read, so every call raises
+    rather than fetching.
+
+    .. versionchanged:: 0.2.0
+        Read-only with no store root used to fall through to ``fetch()``.
 
     .. versionchanged:: 0.0.76
         Read-only used to suppress only the *persist*, so a miss still hit the
@@ -1438,10 +1452,17 @@ def _through_raw_store(
 
     Raises:
         RawStoreMissError: Read-only, and the store holds no readable capture
-            for this endpoint/game.
+            for this endpoint/game (or no store root is set at all).
     """
     root = _resolve_store_root(endpoint, store_dir)
+    ro = _env_flag("SDV_PY_NBA_RAW_JSON_READONLY") if readonly is None else readonly
     if root is None:
+        if ro:
+            raise RawStoreMissError(
+                f"raw store read-only but no store root is set: cannot read endpoint {endpoint!r}, "
+                f"game {game_id!r}. Set the store root (raw_store_dir / SDV_PY_NBA_RAW_JSON_DIR), "
+                "or drop read-only to allow a live fetch."
+            )
         return fetch()
     if _is_url_root(root):
         # URL store: offline-authoritative and inherently read-only (you can't
@@ -1458,7 +1479,6 @@ def _through_raw_store(
             return json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             logger.warning("raw store: unreadable %s", path)
-    ro = bool(os.environ.get("SDV_PY_NBA_RAW_JSON_READONLY")) if readonly is None else readonly
     if ro:
         # Read-only == offline. Fetching here (the pre-0.0.76 behavior) made a
         # partially-captured store complete itself over the network, so a build
@@ -1643,11 +1663,16 @@ def _fetch_box_periods(
         per game. Persisting the live fill in that same shape keeps the store
         single-form (the old per-period ``_p{n}`` files never matched the
         committed layout, so a store read always missed).
+
+        Any empty period (a throttled ``{}``) makes the whole fill ``{}``, which
+        the store never persists. ``{"1": {}, "2": {}, ...}`` is truthy, so
+        returning it would write a dataless file that every later run reads as
+        a hit; a partial game would be persisted as complete the same way.
         """
         built: Dict[str, dict] = {}
         for period in range(1, n_periods + 1):
             sr, er = _period_start_range(period)
-            built[str(period)] = nba_stats_boxscoretraditionalv3(
+            payload = nba_stats_boxscoretraditionalv3(
                 game_id=game_id,
                 start_range=sr,
                 end_range=er,
@@ -1655,6 +1680,9 @@ def _fetch_box_periods(
                 return_parsed=False,
                 proxy_url=proxy_url,
             )
+            if not payload:
+                return {}
+            built[str(period)] = payload
         return built
 
     combined = _through_raw_store(
@@ -1769,8 +1797,9 @@ def nba_possessions(
         raw_store_readonly: If ``True``, the store is the ONLY source: hits are
             read and a miss raises :class:`~sportsdataverse.errors.RawStoreMissError`
             rather than falling back to the live API (pure-consumer, fully
-            offline mode). ``None`` (default) defers to
-            ``SDV_PY_NBA_RAW_JSON_READONLY``.
+            offline mode); with no store root set, every fetch raises.
+            ``None`` (default) defers to ``SDV_PY_NBA_RAW_JSON_READONLY``
+            (on for ``1`` / ``true`` / ``yes`` only).
         return_as_pandas: If ``True``, return a :class:`pandas.DataFrame`
             instead of :class:`polars.DataFrame`.
 

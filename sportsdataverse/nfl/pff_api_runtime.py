@@ -7,8 +7,8 @@ browser session, no 60-second JWT, no TLS impersonation.
 
 **Auth precedence** (a PFF Pro subscription is required either way):
 
-1. an explicit ``api_key=`` on the call,
-2. an ``Authorization`` header already present in ``headers=``,
+1. an ``Authorization`` header already present in ``headers=`` (it wins over ``api_key=``),
+2. an explicit ``api_key=`` on the call,
 3. environment: ``SDV_PY_PFF_API_KEY``, then ``PFF_API_KEY`` (the name PFF's own guide uses),
 4. otherwise a clear :class:`RuntimeError`.
 

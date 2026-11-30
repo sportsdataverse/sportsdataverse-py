@@ -202,3 +202,67 @@ def test_fetch_pbp_routes_through_store(monkeypatch, tmp_path):
     # Second call is served from the store; the transport is not re-invoked.
     assert _fetch_pbp("0022300001") == PAYLOAD
     assert calls["n"] == 1
+
+
+@pytest.mark.parametrize("value", ["0", "false", "FALSE", "no", ""])
+def test_readonly_env_off_values_keep_the_store_writable(monkeypatch, tmp_path, value):
+    # bool(os.environ.get(...)) read "0" / "false" as ON, so a producer that set
+    # the flag off skipped every uncaptured game as a RawStoreMissError.
+    monkeypatch.setenv("SDV_PY_NBA_RAW_JSON_DIR", str(tmp_path))
+    monkeypatch.setenv("SDV_PY_NBA_RAW_JSON_READONLY", value)
+    assert _through_raw_store("playbyplayv3", "0022300001", _fetch_ok) == PAYLOAD
+    assert (tmp_path / "playbyplayv3" / "2024" / "0022300001.json").exists()
+
+
+@pytest.mark.parametrize("value", ["1", "true", " Yes "])
+def test_readonly_env_on_values(monkeypatch, tmp_path, value):
+    monkeypatch.setenv("SDV_PY_NBA_RAW_JSON_DIR", str(tmp_path))
+    monkeypatch.setenv("SDV_PY_NBA_RAW_JSON_READONLY", value)
+    with pytest.raises(RawStoreMissError):
+        _through_raw_store("playbyplayv3", "0022300001", _fetch_boom)
+
+
+@pytest.mark.parametrize("store_dir", [None, ""])
+def test_readonly_without_a_store_root_raises_instead_of_fetching(monkeypatch, store_dir):
+    # Read-only means offline. With no store root there is nothing to read, and
+    # falling through to fetch() made an "offline" build silently live.
+    monkeypatch.delenv("SDV_PY_NBA_RAW_JSON_DIR", raising=False)
+    monkeypatch.delenv("SDV_PY_NBA_RAW_JSON_DIR_PLAYBYPLAYV3", raising=False)
+    with pytest.raises(RawStoreMissError) as exc:
+        _through_raw_store("playbyplayv3", "0022300001", _fetch_boom, store_dir=store_dir, readonly=True)
+    assert "playbyplayv3" in str(exc.value) and "0022300001" in str(exc.value)
+
+
+def test_unpadded_game_id_lands_in_its_season_folder(monkeypatch, tmp_path):
+    # "22300001" used to decode digits 4-5 as "00" and land under 2001/, so a
+    # read-only run looking for 0022300001 under 2024/ missed it.
+    monkeypatch.setenv("SDV_PY_NBA_RAW_JSON_DIR", str(tmp_path))
+    monkeypatch.delenv("SDV_PY_NBA_RAW_JSON_READONLY", raising=False)
+    _through_raw_store("playbyplayv3", "22300001", _fetch_ok)
+    assert (tmp_path / "playbyplayv3" / "2024" / "0022300001.json").exists()
+    assert _through_raw_store("playbyplayv3", "0022300001", _fetch_boom, readonly=True) == PAYLOAD
+
+
+@pytest.mark.parametrize("empty_period", [None, 3])
+def test_period_box_with_an_empty_period_is_not_persisted(monkeypatch, tmp_path, empty_period):
+    # Every (or any) period throttled to {} used to build {"1": {}, ...}: truthy,
+    # so it was written and every later run read it as a hit.
+    import sportsdataverse.nba.nba_stats as ns
+    from sportsdataverse.nba.nba_possessions import _fetch_box_periods
+
+    monkeypatch.delenv("SDV_PY_NBA_RAW_JSON_READONLY", raising=False)
+    calls = []
+
+    def fake_box(**kwargs):
+        calls.append(kwargs)
+        n = len(calls)
+        return {} if empty_period is None or n == empty_period else {"boxScoreTraditional": {"n": n}}
+
+    monkeypatch.setattr(ns, "nba_stats_boxscoretraditionalv3", fake_box)
+    assert _fetch_box_periods("0022300001", 4, raw_store_dir=str(tmp_path)) == {}
+    assert not (tmp_path / "boxscoretraditionalv3_period").exists()
+    assert len(calls) == (empty_period or 1)  # stops at the first empty period
+    # still a miss next time: refetched, not served from a poisoned file
+    n_first = len(calls)
+    _fetch_box_periods("0022300001", 4, raw_store_dir=str(tmp_path))
+    assert len(calls) > n_first

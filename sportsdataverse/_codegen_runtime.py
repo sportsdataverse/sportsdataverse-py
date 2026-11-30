@@ -413,8 +413,9 @@ def _transport_errors(url: str) -> Iterator[None]:
     ``dl_utils.download`` re-raises the last ``requests.RequestException`` (a timeout,
     a reset, DNS) once its retry budget is spent; that is a failed fetch too, so it is
     re-raised as :class:`~sportsdataverse.errors.AssetFetchError` chained to the
-    original, which ``download`` has already redacted (``hockeytech._client`` does the
-    same). Wrap the transport call only::
+    original, redacted here first: ``download`` redacts its own, but a curl_cffi
+    transport (nba_stats, sports247, euro hockey) does not, and its message can quote
+    a proxy URL or a keyed query string. Wrap the transport call only::
 
         with _transport_errors(url):
             resp = download(url=url, params=params)
@@ -426,6 +427,9 @@ def _transport_errors(url: str) -> Iterator[None]:
     try:
         yield
     except OSError as exc:
+        from sportsdataverse.dl_utils import _redact_exception
+
+        _redact_exception(exc)
         raise AssetFetchError(f"{_where(url)}: fetch failed after retries: {type(exc).__name__}") from exc
 
 

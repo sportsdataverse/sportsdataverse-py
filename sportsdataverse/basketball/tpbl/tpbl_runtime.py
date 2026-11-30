@@ -112,7 +112,7 @@ def _fetch(url: str, params: Optional[Dict[str, Any]] = None, retry: frozenset =
     delay and raises ``NoDataError`` on a 404. A connection failure that outlives the retries becomes an
     ``AssetFetchError`` naming the exception class only.
     """
-    try:
+    with _rt._transport_errors(url):  # redacted, chained AssetFetchError
         return download(
             url,
             params=params,
@@ -122,10 +122,6 @@ def _fetch(url: str, params: Optional[Dict[str, Any]] = None, retry: frozenset =
             retry_statuses=retry,
             cache_ttl=0,
         )
-    except OSError as exc:  # requests' RequestException subclasses OSError
-        raise AssetFetchError(
-            f"{_rt._where(url)}: fetch failed after {ATTEMPTS} attempts: {type(exc).__name__}"
-        ) from None
 
 
 def _check_status(url: str, resp: Any) -> None:

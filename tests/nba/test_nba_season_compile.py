@@ -38,7 +38,7 @@ def test_compile_dedups_gameids_and_tags_season(tmp_path, monkeypatch):
     monkeypatch.setattr(
         C,
         "_season_game_index",
-        lambda s, st, *, proxy_url=None, raw_store_dir=None, league_id="00": _idx(
+        lambda s, st, *, proxy_url=None, raw_store_dir=None, league_id="00", **_: _idx(
             ["001", "002"], [datetime.date(2023, 10, 24), datetime.date(2023, 10, 25)]
         ),
     )
@@ -117,7 +117,7 @@ def test_compile_resume_skips_cached(tmp_path, monkeypatch):
     monkeypatch.setattr(
         C,
         "_season_game_index",
-        lambda s, st, *, proxy_url=None, raw_store_dir=None, league_id="00": _idx(
+        lambda s, st, *, proxy_url=None, raw_store_dir=None, league_id="00", **_: _idx(
             ["001", "002"], [datetime.date(2023, 10, 24), datetime.date(2023, 10, 25)]
         ),
     )
@@ -139,7 +139,7 @@ def test_compile_best_effort_skips_failing_game(tmp_path, monkeypatch):
     monkeypatch.setattr(
         C,
         "_season_game_index",
-        lambda s, st, *, proxy_url=None, raw_store_dir=None, league_id="00": _idx(
+        lambda s, st, *, proxy_url=None, raw_store_dir=None, league_id="00", **_: _idx(
             ["ok1", "bad", "ok2"],
             [datetime.date(2023, 10, 24), datetime.date(2023, 10, 25), datetime.date(2023, 10, 26)],
         ),
@@ -157,7 +157,7 @@ def test_compile_best_effort_skips_failing_game(tmp_path, monkeypatch):
 
 def test_compile_never_raises_on_no_games(tmp_path, monkeypatch):
     monkeypatch.setattr(
-        C, "_season_game_index", lambda s, st, *, proxy_url=None, raw_store_dir=None, league_id="00": _idx([], [])
+        C, "_season_game_index", lambda s, st, *, proxy_url=None, raw_store_dir=None, league_id="00", **_: _idx([], [])
     )
     out = C.compile_nba_season(2023, cache_dir=str(tmp_path), delay_s=0.0)
     assert out.is_empty() and "season" in out.columns
@@ -174,7 +174,7 @@ def test_compile_rotates_proxy_once_per_game(tmp_path, monkeypatch):
     monkeypatch.setattr(
         C,
         "_season_game_index",
-        lambda s, st, *, proxy_url=None, raw_store_dir=None, league_id="00": _idx(
+        lambda s, st, *, proxy_url=None, raw_store_dir=None, league_id="00", **_: _idx(
             ["001", "002", "003"],
             [datetime.date(2023, 10, 24), datetime.date(2023, 10, 25), datetime.date(2023, 10, 26)],
         ),
@@ -199,7 +199,7 @@ def test_compile_without_proxy_provider_passes_none(tmp_path, monkeypatch):
     monkeypatch.setattr(
         C,
         "_season_game_index",
-        lambda s, st, *, proxy_url=None, raw_store_dir=None, league_id="00": _idx(
+        lambda s, st, *, proxy_url=None, raw_store_dir=None, league_id="00", **_: _idx(
             ["001"], [datetime.date(2023, 10, 24)]
         ),
     )
@@ -224,7 +224,7 @@ def test_compile_proxies_game_discovery(tmp_path, monkeypatch):
     """
     seen: list[str | None] = []
 
-    def idx(s, st, *, proxy_url=None, raw_store_dir=None, league_id="00"):
+    def idx(s, st, *, proxy_url=None, raw_store_dir=None, league_id="00", **_):
         seen.append(proxy_url)
         return _idx(["001"], [datetime.date(2023, 10, 24)])
 
@@ -280,7 +280,9 @@ def test_compile_attaches_game_date(monkeypatch, tmp_path):
     from sportsdataverse.nba import nba_season_compile as mod
 
     monkeypatch.setattr(
-        mod, "_season_game_index", lambda s, st, *, proxy_url=None, raw_store_dir=None, league_id="00": _fake_index()
+        mod,
+        "_season_game_index",
+        lambda s, st, *, proxy_url=None, raw_store_dir=None, league_id="00", **_: _fake_index(),
     )
     monkeypatch.setattr(
         mod, "_fetch_possessions", lambda gid, lid, lineup_source="auto", proxy_url=None, **_kwargs: _fixture_poss()
@@ -298,7 +300,9 @@ def test_compile_game_date_covers_cached_parquet(monkeypatch, tmp_path):
     cache = tmp_path / mod._game_cache_key("0022300001")
     _fixture_poss().write_parquet(cache)  # simulates a cache written before this change
     monkeypatch.setattr(
-        mod, "_season_game_index", lambda s, st, *, proxy_url=None, raw_store_dir=None, league_id="00": _fake_index()
+        mod,
+        "_season_game_index",
+        lambda s, st, *, proxy_url=None, raw_store_dir=None, league_id="00", **_: _fake_index(),
     )
     monkeypatch.setattr(
         mod,
@@ -319,7 +323,7 @@ def test_compile_missing_game_date_raises(monkeypatch, tmp_path):
         schema={"game_id": pl.Utf8, "game_date": pl.Date},
     )
     monkeypatch.setattr(
-        mod, "_season_game_index", lambda s, st, *, proxy_url=None, raw_store_dir=None, league_id="00": bad_index
+        mod, "_season_game_index", lambda s, st, *, proxy_url=None, raw_store_dir=None, league_id="00", **_: bad_index
     )
     monkeypatch.setattr(
         mod, "_fetch_possessions", lambda gid, lid, lineup_source="auto", proxy_url=None, **_kwargs: _fixture_poss()
@@ -339,7 +343,30 @@ def test_compile_live_small_slice(tmp_path, monkeypatch):
     # only the first 3 real regular-season game ids, real fetch, real cache
     real_index = C._season_game_index(2023, "Regular Season").head(3)
     monkeypatch.setattr(
-        C, "_season_game_index", lambda s, st, *, proxy_url=None, raw_store_dir=None, league_id="00": real_index
+        C, "_season_game_index", lambda s, st, *, proxy_url=None, raw_store_dir=None, league_id="00", **_: real_index
     )
     out = C.compile_nba_season(2023, cache_dir=str(tmp_path), delay_s=1.0)
     assert not out.is_empty() and "off_player_1" in out.columns
+
+
+def test_cache_key_separates_lineup_sources(tmp_path, monkeypatch):
+    # The per-game parquet name ignored lineup_source, so a "rotation" compile
+    # after a "pbp" one was served the pbp lineups from cache.
+    monkeypatch.setattr(
+        C,
+        "_season_game_index",
+        lambda s, st, *, proxy_url=None, raw_store_dir=None, league_id="00", **_: _idx(
+            ["0022300001"], [datetime.date(2023, 10, 24)]
+        ),
+    )
+    sources = []
+
+    def fake_fetch(gid, league_id, *, lineup_source: str = "auto", proxy_url=None, **_kwargs):
+        sources.append(lineup_source)
+        return _poss(gid)
+
+    monkeypatch.setattr(C, "_fetch_possessions", fake_fetch)
+    C.compile_nba_season(2024, cache_dir=str(tmp_path), delay_s=0.0, lineup_source="pbp")
+    C.compile_nba_season(2024, cache_dir=str(tmp_path), delay_s=0.0, lineup_source="rotation")
+    C.compile_nba_season(2024, cache_dir=str(tmp_path), delay_s=0.0, lineup_source="pbp")  # its own cache hit
+    assert sources == ["pbp", "rotation"]

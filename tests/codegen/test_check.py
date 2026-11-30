@@ -160,6 +160,7 @@ _CLEAN = {
     "_flat_stale": [],
     "_loaders_stale": [],
     "_docs_stale": [],
+    "_unscoped_subpackages": [],
     "_coverage_gaps": [],
     "_source_gaps": [],
     "_returns_gaps": [],
@@ -171,6 +172,7 @@ _RED = {
     "_flat_stale": (["sportsdataverse/x/x_api.py"], "stale flat-API files: sportsdataverse/x/x_api.py"),
     "_loaders_stale": (["sportsdataverse/x/x_loaders.py"], "stale loader files: sportsdataverse/x/x_loaders.py"),
     "_docs_stale": (["x/index.md"], "stale doc files: x/index.md"),
+    "_unscoped_subpackages": (["newpkg"], "subpackages outside the coverage gates"),
     "_coverage_gaps": ([("x", ["fn_a"])], "undocumented user-facing functions: fn_a"),
     "_source_gaps": ([("x", "fn_b", "why")], "public functions with no single source: x.fn_b: why"),
     "_returns_gaps": ([("x", "fn_c")], "public functions with no documented return: x.fn_c"),
@@ -545,6 +547,7 @@ _KEPT_CACHES = {
     "_autodoc_example_args",
     "_autodoc_return_columns",
     "_companions_map",
+    "_coverage_allowlist",
     "_corpus_headings",
     "_docs_corpus",
     "_docstring_param_descs",
@@ -559,6 +562,7 @@ _KEPT_CACHES = {
     "_r_parity_aliases",
     "_return_table",
     "_schema_doc",
+    "_schema_file",
 }
 
 

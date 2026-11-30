@@ -3449,11 +3449,51 @@
   group: codegen-runtime
   finding: C-L56
   file: sportsdataverse/release.py
-  snippet: 'if attempt == max_times or _gh_permanent(exc):'
-  mutant: 'if attempt == max_times:'
+  snippet: 'if attempt == max_times or _gh_permanent(exc) or'
+  mutant: 'if attempt == max_times or'
   test: tests/release/test_release_parity.py -k retries_only_transient
   expected: kill
   note: every gh error was retried 20 times (~645 s of sleeps on a 404)
+
+- id: upload-no-overwrite-keeps-existing-asset
+  group: codegen-runtime
+  finding: '#1399'
+  file: sportsdataverse/release.py
+  snippet: '(exists and not overwrite)'
+  mutant: 'False'
+  test: tests/release/test_release_parity.py -k no_overwrite_never_clobbers
+  expected: kill
+  note: overwrite=False retried an already_exists 422 with --clobber and replaced the published asset
+
+- id: upload-retry-clobbers-only-sent-assets
+  group: codegen-runtime
+  finding: '#1399'
+  file: sportsdataverse/release.py
+  snippet: 'or path.name in prior'
+  mutant: 'or bool(prior)'
+  test: tests/release/test_release_parity.py -k clobbers_only_what_it_sent
+  expected: kill
+  note: a retry after a mid-batch 502 clobbered assets gh had never been sent, which may predate the upload
+
+- id: upload-no-overwrite-refreshes-sidecars
+  group: codegen-runtime
+  finding: '#1399'
+  file: sportsdataverse/release.py
+  snippet: 'return overwrite or path in sidecars or'
+  mutant: 'return overwrite or'
+  test: tests/release/test_release_parity.py -k still_refreshes_sidecars
+  expected: kill
+  note: overwrite=False failed on every published tag, whose timestamp sidecars always exist
+
+- id: upload-no-overwrite-gh-precheck-wording
+  group: codegen-runtime
+  finding: '#1399'
+  file: sportsdataverse/release.py
+  snippet: 'r"already[_ ]exists"'
+  mutant: 'r"already_exists"'
+  test: tests/release/test_release_parity.py -k "never_clobbers and precheck"
+  expected: kill
+  note: gh's own pre-check says "already exists"; missing it retried with --clobber and replaced the asset
 
 - id: fourth-down-missing-model-warns
   group: codegen-runtime
@@ -3499,21 +3539,21 @@
   group: codegen-runtime
   finding: C-M23
   file: sportsdataverse/nfl/cache.py
-  snippet: '                    return frame.to_pandas() if return_as_pandas else frame.clone()'
-  mutant: '                    return frame.to_pandas() if return_as_pandas else frame'
+  snippet: "return frame.clone()  # a caller's in-place edit"
+  mutant: "return frame  # a caller's in-place edit"
   test: tests/nfl/test_nfl_cache.py -k memory_loader_copy_on_hit
   expected: kill
-  note: the memory cache returned the stored frame (`a is b`)
+  note: the memory cache returned the stored frame (`a is b`); a loader hit goes through cache_get
 
 - id: nfl-cache-loader-copy-on-miss
   group: codegen-runtime
   finding: C-M23
   file: sportsdataverse/nfl/cache.py
-  snippet: "            _MEMORY[key] = (time.time(), frame)\n            return frame.to_pandas() if return_as_pandas else frame.clone()"
-  mutant: "            _MEMORY[key] = (time.time(), frame)\n            return frame.to_pandas() if return_as_pandas else frame"
+  snippet: '_MEMORY[key] = (time.time(), frame.clone())'
+  mutant: '_MEMORY[key] = (time.time(), frame)'
   test: tests/nfl/test_nfl_cache.py -k memory_loader_copy_on_hit
   expected: kill
-  note: the first caller got the stored object, so its edit reached the next hit
+  note: the first caller got the stored object, so its edit reached the next hit; a loader miss goes through cache_put
 
 - id: nfl-cache-get-copy-on-hit
   group: codegen-runtime
@@ -3559,8 +3599,8 @@
   group: codegen-runtime
   finding: C-L43
   file: sportsdataverse/nfl/cache.py
-  snippet: '                    with contextlib.suppress(OSError):'
-  mutant: '                    with contextlib.suppress(ImportError):'
+  snippet: 'with contextlib.suppress(OSError):'
+  mutant: 'with contextlib.suppress(ImportError):'
   test: tests/nfl/test_nfl_cache.py -k corrupt_parquet_with_a_locked
   expected: kill
   note: a locked corrupt entry escaped as PermissionError

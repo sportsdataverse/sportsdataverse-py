@@ -310,9 +310,13 @@ _Row = "dict[str, Any]"
 
 
 class _SupportsFetchGamePbp(Protocol):
-    """Structural type for the injected fetcher (``NcaaFetcher`` satisfies it)."""
+    """Structural type for the injected fetcher (``NcaaFetcher`` satisfies it).
 
-    def fetch_game_pbp(self, contest_id: object) -> str: ...  # pragma: no cover
+    ``force=True`` must bypass any page cache: the driver's one retry of an empty
+    scrape passes it, since re-reading the cached page would return the same empty page.
+    """
+
+    def fetch_game_pbp(self, contest_id: object, *, force: bool = False) -> str: ...  # pragma: no cover
 
 
 def _empty_pbp() -> pl.DataFrame:
@@ -1195,6 +1199,8 @@ def _fetch_and_parse(
     game_id: str,
     period_model: PeriodModel,
     errors: str = "raise",
+    *,
+    force: bool = False,
 ) -> tuple[pl.DataFrame, str, bool]:
     """One game's frame, its status (``ok``, ``empty``, or why it has no rows), and whether an empty one may be retried.
 
@@ -1206,11 +1212,12 @@ def _fetch_and_parse(
 
     An empty frame is retried once (R :1873-1878), except a page the format guard
     rejected: its layout cannot change on a re-fetch, which would only spend a second
-    stats.ncaa.org request and warn twice (R853-8).
+    stats.ncaa.org request and warn twice (R853-8). The retry passes ``force=True``
+    so it re-fetches instead of re-reading the cached empty page.
     """
     html = None
     try:
-        html = fetcher.fetch_game_pbp(game_id)
+        html = fetcher.fetch_game_pbp(game_id, force=True) if force else fetcher.fetch_game_pbp(game_id)
         model = _resolve_period_model(period_model, html)
         df = parse_ncaa_bb_game_pbp(html, str(game_id), period_model=model)
         fmt = None if df.height else _unsupported_layout(_extract_tables(html), model[0])
@@ -1302,7 +1309,7 @@ def _ncaa_bb_play_by_play(
             df, status, retry = _fetch_and_parse(f, gid, period_model, errors)
             if df.height == 0 and retry:
                 # retry a NULL/empty scrape once (R :1873-1878); never a rejected layout (R853-8)
-                df, status, _ = _fetch_and_parse(f, gid, period_model, errors)
+                df, status, _ = _fetch_and_parse(f, gid, period_model, errors, force=True)
             if df.height == 0:
                 removed.append((str(gid), status))
             else:

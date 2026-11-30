@@ -195,7 +195,8 @@ class RawStoreMissError(SportsDataverseError):
 
     Read-only mode (``SDV_PY_NBA_RAW_JSON_READONLY`` /
     ``SDV_PY_WNBA_RAW_JSON_READONLY``, or ``raw_store_readonly=True``) means
-    *offline*: the committed store is the only source. A miss therefore cannot
+    *offline*: the committed store is the only source, so read-only with no
+    store root set raises on every fetch. A miss therefore cannot
     be filled — silently falling back to the live API would make a build that
     looks reproducible partly live, and returning an empty payload would make
     an incomplete compile look complete. Both are the failure mode this error
@@ -608,7 +609,25 @@ def _is_data_body(url: str, body: Any) -> bool:
     or a string from a :data:`_STRING_ROUTES` route. Anything else is a failed fetch."""
     if isinstance(body, str):
         return _string_route(url)
-    return isinstance(body, (dict, list)) and _error_envelope_code(body) is None
+    return isinstance(body, (dict, list)) and _error_envelope_code(body) is None and _graphql_failure(body) is None
+
+
+def _graphql_failure(body: Any) -> str | None:
+    """The first message of a GraphQL ``errors`` envelope that carries no usable data, else ``None``.
+
+    ``{"errors": [...], "data": null}`` and ``{"errors": [...], "data": {"league": null}}`` (a failed
+    nullable root field) are failed requests; data beside the errors is a partial answer, still data.
+    """
+    if not isinstance(body, dict) or not body.get("errors"):
+        return None
+    data = body.get("data")
+    has_data = any(v is not None for v in data.values()) if isinstance(data, dict) else bool(data)
+    if has_data:
+        return None
+    errors = body["errors"]
+    first = errors[0] if isinstance(errors, list) else errors
+    message = first.get("message", first) if isinstance(first, dict) else first
+    return str(message) or "GraphQL errors"
 
 
 # Content-Type prefixes of a body that is never JSON. ponytail: a deny-list, not "JSON only" --
@@ -627,6 +646,9 @@ _BINARY_TYPES = (
     "video/",
     "font/",
 )
+
+# A body longer than this is never ESPN's 200-with-``code: 404`` envelope (see ``no_espn_data``).
+_ENVELOPE_PROBE_MAX = 4096
 
 
 def _may_be_json(response: Any) -> bool:
@@ -742,6 +764,11 @@ def no_espn_data(response: "requests.Response") -> "requests.Response":
     # ESPN envelope when the body is a dict; non-dict bodies pass
     # through unchanged. A binary body (a release asset) is never decoded.
     if not _may_be_json(response):
+        return response
+    # ponytail: ESPN's envelope is ~100 bytes; decoding a multi-MB body to look for it cost 141 ms
+    # (the 14 MB injuries fixture). A padded ``code: 404`` envelope over 4 KB would slip past.
+    content = getattr(response, "content", None)
+    if isinstance(content, (bytes, str)) and len(content) > _ENVELOPE_PROBE_MAX:
         return response
     try:
         body = response.json()

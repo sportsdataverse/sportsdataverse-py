@@ -1,3 +1,11 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+
+- [NCAA CFB adapter fixtures](#ncaa-cfb-adapter-fixtures)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
 # NCAA CFB adapter fixtures
 
 Real `stats.ncaa.org` contest bundles from the `ncaa-mfb-football-raw` archive
@@ -17,7 +25,16 @@ these live under `mfb/raw/2026/` upstream.
 | `truncated_early_6386337.json.gz` | 6386337 | 401762505 | same, cut after 2 drives | the opening-drive case: the whole game is one open drive under `drives.current`. |
 | `truncated_6386315.json.gz` | 6386315 | 401767513 | FCS game cut after 6 drives | in-progress FCS; the newest snap is a punt whose end spot the page states in its own text. |
 
-Built by `background-research/2026-09-17-football-sources-program/s2-ncaa-cfb/make_fixtures.py`.
+**ESPN's own plays for the same two games** (`test_participants.py` measures the adapter's
+participants against them):
+
+| fixture | ESPN event | what it holds |
+|---|---|---|
+| `espn_plays_401762505.json.gz` | 401762505 | ESPN core-v2 `events/{id}/competitions/{id}/plays`, trimmed to each play's `id`, `period`, `clock`, `text` and `participants[].type`, with the athlete's display name from `cdn.espn.com` `playbyplay` `playerHash` (or the athlete `$ref` for the few the sidecar omits). Captured 2026-11-30. |
+| `espn_plays_401767513.json.gz` | 401767513 | the same, for the FCS game. |
+
+The ESPN plays were captured with `football.play_participants._download_plays` and
+`_download_athlete_lookup`; the NCAA contest bundles above were built by `background-research/2026-09-17-football-sources-program/s2-ncaa-cfb/make_fixtures.py`.
 A contest page carrying **no** play-by-play is not committed: the producer's capture gate refuses
 a pbp page under 40 KB or without `drives`, so the archive can never hold one. The test builds
 that shape from `final_fbs_6386337`'s own real `box_score` page, which is a genuine

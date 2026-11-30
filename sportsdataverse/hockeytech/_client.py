@@ -98,6 +98,19 @@ def _build_url(league: str, feed: str, view: str, params: Optional[Dict[str, Any
     return cfg.base_url + "?" + urllib.parse.urlencode(merged)
 
 
+def _parse_body(text: str, where: str, key: str) -> Union[Dict[str, Any], list]:
+    """The feed's JSON (JSONP stripped); an empty, unparseable or scalar body is a failed fetch."""
+    try:
+        payload, parsed = json.loads(_strip_jsonp(text)), True
+    except ValueError:  # its .doc is the whole body (key included): never chain it
+        payload, parsed = None, False
+    if not parsed:
+        raise AssetFetchError(f"{where}: empty or unparseable body {_redact(text[:80], key)!r}")
+    if not isinstance(payload, (dict, list)):  # a 2xx ``null`` / number is not a feed answer
+        raise AssetFetchError(f"{where}: answered a JSON {type(payload).__name__}, not an object or array")
+    return payload
+
+
 def hockeytech_api(
     league: str,
     feed: str,
@@ -157,12 +170,7 @@ def hockeytech_api(
     _check_status(url, getattr(resp, "status_code", 200), _redact(text, key), label=where)
     if _ACCESS_DENIED_RE.match(text):
         return {}
-    try:
-        payload, parsed = json.loads(_strip_jsonp(text)), True
-    except ValueError:  # its .doc is the whole body (key included): never chain it
-        payload, parsed = None, False
-    if not parsed:
-        raise AssetFetchError(f"{where}: empty or unparseable body {_redact(text[:80], key)!r}")
+    payload = _parse_body(text, where, key)
     reason = _invalid_view_reason(payload)
     if reason:
         raise AssetFetchError(

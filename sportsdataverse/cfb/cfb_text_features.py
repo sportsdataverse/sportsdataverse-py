@@ -1,0 +1,209 @@
+"""CFB play-text features: formation, out of bounds, penalty and interception spots, review, kick crew, tacklers.
+
+ESPN's CFB text carries detail no structured field does. Since 2025 most of it is in the LiveStats vendor
+format, the wording ``cfb_ncaa_pbp`` already parses for stats.ncaa.org, and the regexes here are ports of
+that parser's ``_FORMATION_RE`` / ``_tacklers`` / ``_PENALTY_RE`` and of the NFL view's replay flags:
+
+* ``shotgun`` / ``no_huddle``: the formation word that opens the play ("Shotgun", "No Huddle",
+  "No Huddle-Shotgun", and the 2019-era codes "SH," / "SG," / "NHSG," / "NH,").
+* ``out_of_bounds``: "out of bounds" anywhere in the text (", out of bounds at ARK50").
+* ``penalty_from_yardline``: the "from" spot of "10 yards from UCF37 to UCF27". The "to" spot is the
+  existing ``penalty_spot_*`` (it equals it on 99.8% of the 2026 vendor rows), so it is not repeated.
+* ``int_spot_yardline``: the spot of "intercepted by #1 E.Ellis Jr. at MEM15" (and the 2005-13 "at the
+  LaMon30").
+* ``replay_or_challenge`` / ``replay_or_challenge_result``: "under automatic review", "CALL UPHELD",
+  "CALL OVERTURNED. (Original Play: ...)".
+* ``holder_player_name`` / ``long_snapper_player_name``: "(H: #39 A.Ruggles, LS: #59 M.Allen)".
+* ``text_tackler_1_player_name`` / ``text_tackler_2_player_name``: the play's last parenthesised names
+  ("(#22 L.Overton; #17 L.Brooks)"), never a group after the penalty note or on a sack (those name the
+  penalized player and the sacker, who have their own columns).
+* ``text_penalty_player_name``: the first penalized player ("PENALTY UCF Holding (#73 H.Tabansi)",
+  "LSU Penalty, Personal Foul (Whit Weeks)").
+
+The spots are yards from the possession team's target end zone (0-100), the convention of
+``penalty_spot_yardsToEndzone``, with the side code resolved by the same team-token scorer. Every name
+regex reads the three forms the text uses: ``#N F.Last`` (vendor), ``First Last`` (ESPN plain) and
+``Last,First``; a name is written without its jersey ("L.Overton"), as the QB hurrier is.
+"""
+
+from __future__ import annotations
+
+import polars as pl
+
+from sportsdataverse.cfb.cfb_pbp import _resolve_team_side, _squash_team, _team_candidates
+
+#: The text the features read: the ruling, not the original call a reversed review reprints after it.
+_RULING = pl.col("text").fill_null("").str.replace(r"(?s)\s*\(Original Play:.*$", "")
+
+#: The formation word, at the start of the text or after a clock ("Jai Patel 29 yd FG ... (03:46) Shotgun").
+_FORMATION_RE = r"(?:^|\(\d{1,2}:\d{2}\)\s*)(No Huddle-Shotgun|No Huddle|Shotgun|SHOT,|SGUN,|NHSG,|SG,|SH,|NH,)"
+
+#: The three name forms, each the whole of the string it is matched against. The piece is already cut at
+#: its parentheses and ";", so the vendor form is all of it after the jersey ("L.St. Louis", "B.Tucker, Jr.",
+#: "M.O'Connor" written with a curly apostrophe).
+_VENDOR_NAME_RE = r"^#\d{1,2}\s+([A-Za-z][^#;()]*)$"
+_CHARS = r"[A-Za-z.'\x{2019}\-]"  # \x{2019}: the curly apostrophe
+_SUFFIX = r"(?:,?\s(?:Jr|Sr)\.?|\s(?:II|III|IV|V))?"
+_LAST_FIRST_RE = rf"^([A-Z]{_CHARS}+(?:\s(?:Jr|Sr|II|III|IV|V)\.?)?,\s?[A-Z]{_CHARS}*)$"
+_FIRST_LAST_RE = rf"^([A-Z]{_CHARS}*\s[A-Z]{_CHARS}*{_SUFFIX})$"
+
+#: A parenthesised group that names no tackler: a clock "(15:00)", a count "(6)", the kick crew, or an
+#: ESPN-plain PAT / two-point note "(Isaiah Hankins KICK)", "(... Pass to ... for Two-Point Conversion)".
+_NOT_TACKLERS_RE = r"^\((?:H:|LS:|[\d:]+\))|(?i:\bkick\b|\bpass\b|\brun\b|conversion)"
+
+#: "<yards> yard(s) from <SIDE><NN> to": the side code may start with digits ("49ers16").
+_PENALTY_FROM_RE = r"\d+ yards? from (\d*[A-Za-z][A-Za-z.'&\-]*)\s?(\d{1,2}) to "
+#: "intercepted by <name> at [the ]<SIDE><NN>"; the name may hold a comma ("Marshall,Andrew").
+_INT_SPOT_RE = r"(?i:intercepted by)\s.{0,40}?\bat\s+(?:the\s+)?(\d*[A-Za-z][A-Za-z.'&\-]*)\s?(\d{1,2})\b"
+
+#: A review note, and its ruling.
+_REVIEW_RE = r"(?i)under (?:automatic )?review|\bCALL (?:OVERTURNED|UPHELD|CONFIRMED|STANDS)\b|\(Original Play:"
+
+#: The columns :func:`_add_text_features` adds, with their dtypes.
+TEXT_FEATURE_SCHEMA: dict[str, type[pl.DataType]] = {
+    "shotgun": pl.Int8,
+    "no_huddle": pl.Int8,
+    "out_of_bounds": pl.Int8,
+    "penalty_from_yardline": pl.Int32,
+    "int_spot_yardline": pl.Int32,
+    "replay_or_challenge": pl.Int8,
+    "replay_or_challenge_result": pl.String,
+    "holder_player_name": pl.String,
+    "long_snapper_player_name": pl.String,
+    "text_tackler_1_player_name": pl.String,
+    "text_tackler_2_player_name": pl.String,
+    "text_penalty_player_name": pl.String,
+}
+
+#: The team fields the side-code scorer reads.
+_TEAM_COLS = (
+    "homeTeamAbbrev",
+    "awayTeamAbbrev",
+    "homeTeamName",
+    "awayTeamName",
+    "homeTeamNameAlt",
+    "awayTeamNameAlt",
+    "homeTeamMascot",
+    "awayTeamMascot",
+)
+
+
+def _name(piece: pl.Expr) -> pl.Expr:
+    """The player name ``piece`` is, in any of the three forms, else null; the vendor jersey is dropped."""
+    p = piece.str.strip_chars()
+    return pl.coalesce(
+        p.str.extract(_VENDOR_NAME_RE, 1),
+        p.str.extract(_LAST_FIRST_RE, 1),
+        p.str.extract(_FIRST_LAST_RE, 1),
+    )
+
+
+def _formation_cols() -> list[pl.Expr]:
+    """``shotgun`` / ``no_huddle`` 0/1 from the formation word, and ``out_of_bounds``."""
+    form = _RULING.str.extract(_FORMATION_RE, 1)
+    return [
+        form.str.contains(r"Shotgun|SH|SG").fill_null(False).cast(pl.Int8).alias("shotgun"),
+        form.str.contains(r"No Huddle|NH").fill_null(False).cast(pl.Int8).alias("no_huddle"),
+        _RULING.str.contains(r"(?i)out of bounds").cast(pl.Int8).alias("out_of_bounds"),
+    ]
+
+
+def _review_cols() -> list[pl.Expr]:
+    """``replay_or_challenge`` 0/1 and the ruling: ``reversed`` / ``upheld`` / ``confirmed`` (null if unstated)."""
+    t = pl.col("text").fill_null("")
+    reviewed = t.str.contains(_REVIEW_RE)
+    ruling = t.str.extract(r"\bCALL (OVERTURNED|UPHELD|CONFIRMED|STANDS)\b", 1)
+    result = (
+        pl.when(ruling == "OVERTURNED")
+        .then(pl.lit("reversed"))
+        .when(ruling.is_in(["UPHELD", "STANDS"]))
+        .then(pl.lit("upheld"))
+        .when(ruling == "CONFIRMED")
+        .then(pl.lit("confirmed"))
+    )
+    return [
+        reviewed.cast(pl.Int8).alias("replay_or_challenge"),
+        pl.when(reviewed).then(result).otherwise(None).alias("replay_or_challenge_result"),
+    ]
+
+
+def _kick_crew_cols() -> list[pl.Expr]:
+    """``holder_player_name`` / ``long_snapper_player_name`` from "(H: <name>, LS: <name>)"."""
+    return [
+        _name(_RULING.str.extract(r"\(H:\s*([^()]*?)\s*(?:,\s*LS:[^()]*)?\)", 1)).alias("holder_player_name"),
+        _name(_RULING.str.extract(r"\(H:[^()]*?LS:\s*([^()]*?)\s*\)", 1)).alias("long_snapper_player_name"),
+    ]
+
+
+def _tackler_cols() -> list[pl.Expr]:
+    """The play's two text tacklers: the names in its last tackler group before any penalty note.
+
+    A sack's group names the sacker (``sack_player_name``), an incompletion's the pass defender ("pass
+    incomplete to RUSH, Xavier (Breon Borders)", 2014) and a group after "PENALTY" the penalized player,
+    so none is read. Two tacklers are split on ";" (and on ", #", the form a sack uses).
+    """
+    play = _RULING.str.replace(r"(?is)\bpenalty\b.*$", "")
+    group = (
+        play.str.extract_all(r"\([^()]+\)").list.filter(pl.element().str.contains(_NOT_TACKLERS_RE).not_()).list.last()
+    )
+    pieces = (
+        pl.when(play.str.contains(r"(?i)\bsacked\b|\bincomplete\b"))
+        .then(None)
+        .otherwise(group.str.strip_chars("()").str.replace_all(r",\s*#", ";#").str.split(";"))
+    )
+    return [
+        _name(pieces.list.get(0, null_on_oob=True)).alias("text_tackler_1_player_name"),
+        _name(pieces.list.get(1, null_on_oob=True)).alias("text_tackler_2_player_name"),
+    ]
+
+
+def _penalty_player_col() -> pl.Expr:
+    """``text_penalty_player_name``: the name in the first parentheses after "PENALTY" / "Penalty,"."""
+    return _name(_RULING.str.extract(r"(?i:\bpenalty\b)[^()]*\(([^()]+)\)", 1)).alias("text_penalty_player_name")
+
+
+def _yards_to_endzone(row: dict) -> int | None:
+    """``row``'s spot (``_tok`` side code, ``_yd`` yard line) as yards from the possession team's target end zone.
+
+    Null when the side code matches neither team (or both equally): a wrong side mirrors the field.
+    """
+    tok, yd, offense = row["_tok"], row["_yd"], row["start.pos_team.id"]
+    if tok is None or yd is None or offense is None:
+        return None
+    if yd == 50:
+        return 50
+    home, away, home_alias, away_alias = _team_candidates(row)
+    side = _resolve_team_side(_squash_team(tok), home, away, home_alias, away_alias)
+    if side is None:
+        return None
+    offense_side = (side == "home") == (offense == row["homeTeamId"])
+    return 100 - yd if offense_side else yd
+
+
+def _spot_col(pattern: str, name: str) -> pl.Expr:
+    """The ``pattern`` spot (groups 1 = side code, 2 = yard line) of every play, as :func:`_yards_to_endzone`."""
+    return (
+        pl.struct(
+            _RULING.str.extract(pattern, 1).alias("_tok"),
+            _RULING.str.extract(pattern, 2).cast(pl.Int32, strict=False).alias("_yd"),
+            "start.pos_team.id",
+            "homeTeamId",
+            *_TEAM_COLS,
+        )
+        # ponytail: Python per row, but only a row with a spot reaches the team scorer
+        .map_elements(_yards_to_endzone, return_dtype=pl.Int32)
+        .alias(name)
+    )
+
+
+def _add_text_features(play_df: pl.DataFrame) -> pl.DataFrame:
+    """Add the :data:`TEXT_FEATURE_SCHEMA` columns, read from ``text``, to a processed CFB plays frame."""
+    return play_df.with_columns(
+        *_formation_cols(),
+        *_review_cols(),
+        *_kick_crew_cols(),
+        *_tackler_cols(),
+        _penalty_player_col(),
+        _spot_col(_PENALTY_FROM_RE, "penalty_from_yardline"),
+        _spot_col(_INT_SPOT_RE, "int_spot_yardline"),
+    ).with_columns(pl.col(c).cast(t) for c, t in TEXT_FEATURE_SCHEMA.items())

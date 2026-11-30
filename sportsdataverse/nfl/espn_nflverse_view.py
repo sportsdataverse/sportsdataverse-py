@@ -13,7 +13,16 @@ from typing import Optional
 
 import polars as pl
 
-from sportsdataverse.football.player_slots import _ROLES, _int_id, _player_slots, _role_lists, _str_id
+from sportsdataverse.football.player_slots import (
+    _ROLES,
+    _flag,
+    _id_list,
+    _int_id,
+    _player_slots,
+    _role_id,
+    _role_lists,
+    _str_id,
+)
 from sportsdataverse.nfl.datasets import team_abbr_mapping
 from sportsdataverse.nfl.model_vars import PAT_FIRST_SEASON_FROM_15, PAT_YARDLINE_POST_2015
 from sportsdataverse.nfl.nfl_pbp import _espn_play_type_nfl, split_pat_rows
@@ -303,6 +312,21 @@ def _clock_and_situation() -> list[pl.Expr]:
     ]
 
 
+#: The Gamebook text's QB hitter: ``... to D.Washington (Q.Williams) [J.Verse]`` (the first bracket on the play).
+_BRACKET = r"\[([^\]]+)\]"
+
+
+def _qb_hit(text: pl.Expr, sack: pl.Expr, no_play: pl.Expr) -> pl.Expr:
+    """nflverse's ``qb_hit``: a bracketed hitter or a sack, on a play that counts.
+
+    Measured against nflverse on 2024 and 2025 (the ESPN release joined on ``(game_id, play_id)``): precision
+    0.975 / 0.972, recall 0.994 / 0.993. The text brackets alone have recall 0.60 (a sack's hit gets no
+    bracket), and nflverse credits no hit on a nullified play, which ESPN's text still brackets.
+    """
+    nullified = no_play | text.str.contains("No Play", literal=True)
+    return (text.str.contains(_BRACKET) | sack) & ~nullified
+
+
 def _flags(df: pl.DataFrame) -> list[pl.Expr]:
     """nflverse's 0/1 play flags (Int64), from the processor's booleans and a few text markers."""
 
@@ -343,6 +367,7 @@ def _flags(df: pl.DataFrame) -> list[pl.Expr]:
         "fourth_down_failed": (down == 4).fill_null(False) & live & ~converted,
         "aborted_play": text.str.contains("Aborted", literal=True),
         "drive_ended_with_score": b("drive.isScore"),
+        "qb_hit": _qb_hit(text, sack, b("penalty_no_play")),
     }
     return [e.cast(pl.Int64).alias(nv) for nv, e in flags.items()]
 
@@ -799,27 +824,126 @@ def _players_map(players: pl.DataFrame) -> tuple[dict[str, str], dict[str, str]]
     return e2g, g2n
 
 
-def _add_players(view: pl.DataFrame, roles: pl.DataFrame, players: pl.DataFrame) -> pl.DataFrame:
-    """nflverse's GSIS player ids and names (``<slot>_player_id`` / ``_player_name``) from ESPN athlete ids.
+def _name_list(expr: pl.Expr, dtype: pl.DataType) -> pl.Expr:
+    """A participants ``{role}_player_names`` column as a list: a list as given, else the release's JSON text / name."""
+    if isinstance(dtype, pl.List):
+        return expr.cast(pl.List(pl.Utf8))
+    text = expr.cast(pl.Utf8)
+    listed = text.str.starts_with("[").fill_null(False)
+    decoded = pl.when(listed).then(text).str.json_decode(pl.List(pl.Utf8))
+    return pl.when(listed).then(decoded).otherwise(pl.concat_list(text).list.drop_nulls())
 
-    ESPN ids go to GSIS through the nflverse players table's ``espn_id`` (never by name); an athlete the table
-    does not carry stays null. A split try is keyed on its touchdown row (``pat_of_id``), which holds its PAT
-    participants.
+
+def _espn_names(df: pl.DataFrame, participants: Optional[pl.DataFrame]) -> dict[str, str]:
+    """ESPN athlete id -> ESPN's name for them: the participants' ``{role}_player_ids`` / ``_player_names``
+    pairs first, then the processor's own ``*_player_id`` / ``*_player_name``."""
+    pairs = []
+    for src, many in ((participants, True), (df, False)):
+        if src is None:
+            continue
+        for c in src.columns:
+            base = c.removesuffix("_ids" if many else "_id")
+            name = f"{base}_names" if many else f"{base}_name"
+            if not c.endswith("_player_ids" if many else "_player_id") or name not in src.columns:
+                continue
+            dt = src.schema[c]
+            if (dt.inner if isinstance(dt, pl.List) else dt) in (pl.Float32, pl.Float64):
+                continue  # a float id cannot name anyone ("123.0"); a slot's role column is refused elsewhere
+            e = _id_list(pl.col(c), src.schema[c], c) if many else _str_id(pl.col(c), src.schema[c], c)
+            n = _name_list(pl.col(name), src.schema[name]) if many else pl.col(name).cast(pl.Utf8)
+            t = src.select(e.alias("e"), n.alias("n"))
+            if many:  # an id list and its name list must line up to pair them
+                t = t.filter(pl.col("e").list.len() == pl.col("n").list.len()).explode(["e", "n"], empty_as_null=False)
+            pairs.append(t)
+    if not pairs:
+        return {}
+    t = pl.concat(pairs).drop_nulls().unique("e", keep="first", maintain_order=True)
+    return dict(t.iter_rows())
+
+
+#: Where ESPN lists a bracketed hitter: ``other`` (2025 on) first, then a defender's own role on the play.
+_HITTER_ROLES = (
+    "other",
+    "tackler",
+    "assisted_by",
+    "pass_defender",
+    "forced_by",
+    "interceptor",
+    "recoverer",
+    "penalized",
+)
+
+
+def _bracket_hitter(v: pl.DataFrame, e2n: dict[str, str]) -> pl.DataFrame:
+    """``_r_hitter``: the play's ESPN ``other`` athlete its text's bracket names (``[Ja.Reed]`` is Jalen Reed).
+
+    ESPN lists the hitter as an ``other`` participant (2025 on), often beside other athletes; the bracket picks
+    which one by initials and surname. Measured on 2025: 99.7% of bracketed hits found, 99.9% of them nflverse's
+    (2024, with no ``other``: 2.4% found, from a defender's own role).
     """
-    e2g, g2n = _players_map(players)
+    abbr = pl.col("desc").str.extract(_BRACKET, 1).str.strip_chars().str.splitn(".", 2)
+    cand = pl.concat_list([pl.col(f"_r_{r}") for r in _HITTER_ROLES])
+    t = (
+        v.select(pl.int_range(pl.len(), dtype=pl.UInt32).alias("_i"), abbr.alias("_b"), cand.alias("_e"))
+        .filter(pl.col("_b").struct[1].is_not_null())
+        .explode("_e", empty_as_null=False)
+        .drop_nulls("_e")
+    )
+    full = pl.col("_e").replace_strict(e2n, default=None, return_dtype=pl.Utf8).str.splitn(" ", 2)
+    # the Gamebook drops a suffix ("Will Anderson Jr." is W.Anderson) and a hyphen's tail ("Joseph-Day" is Joseph)
+    rest, sur = full.struct[1].str.replace(r"\s+(?:Jr\.?|Sr\.?|II|III|IV|V)$", ""), pl.col("_b").struct[1]
+    same = full.struct[0].str.starts_with(pl.col("_b").struct[0]) & (
+        (rest == sur) | rest.str.starts_with(pl.format("{}-", sur))
+    )
+    hit = t.filter(same.fill_null(False)).group_by("_i").agg(pl.col("_e").first().alias("_h"))
+    v = v.with_row_index("_i").join(hit, on="_i", how="left", maintain_order="left")
+    return v.with_columns(pl.concat_list("_h").list.drop_nulls().alias("_r_hitter")).drop("_i", "_h")
+
+
+#: The Gamebook kick line names its holder and long snapper: ``extra point is GOOD, Center-T.Sieg, Holder-B.Anger.``
+_KICK_CREW = {"holder": r"Holder-([A-Z][^,\s]*[A-Za-z])", "long_snapper": r"Center-([A-Z][^,\s]*[A-Za-z])"}
+
+
+def _add_players(
+    view: pl.DataFrame,
+    roles: pl.DataFrame,
+    e2g: Optional[dict[str, str]],
+    names: dict[str, str],
+    e2n: dict[str, str],
+) -> pl.DataFrame:
+    """The player slots (``<slot>_player_id`` / ``_player_name``) from ESPN athlete ids, and ``player_id_source``.
+
+    With ``e2g`` (the nflverse players table's ``espn_id`` -> ``gsis_id``; never by name) the ids are GSIS and
+    ``names`` its short names; an athlete the table does not carry stays null. Without it they are ESPN's ids and
+    ``names`` ESPN's (``e2n``). A split try is keyed on its touchdown row (``pat_of_id``), which holds its PAT
+    participants. ``holder`` / ``long_snapper`` are SDV's own slots (nflverse has none): ESPN's ``holder`` /
+    ``snapper`` participant on a kick (a snapper on a punt too), the name from the text when ESPN lists none.
+    """
     key = pl.coalesce("pat_of_id", "espn_play_id") if "pat_of_id" in view.columns else pl.col("espn_play_id")
     v = view.with_columns(key.alias("_key"))
     assert v.schema["_key"] == roles.schema["_key"] == pl.Int64
-    v = v.join(roles, on="_key", how="left")
-    slots = _player_slots(v)
-    gsis = {s: e.replace_strict(e2g, default=None, return_dtype=pl.Utf8) for s, e in slots.items()}
+    v = _bracket_hitter(v.join(roles, on="_key", how="left"), e2n)
+    r, f = _role_id, _flag
+    # a sack's hitter is its (first) sacker: 99.3% of nflverse's on 2024-2025; ESPN never lists a third assister
+    rules = {
+        "assist_tackle_3": r("assisted_by", 2),
+        "assist_tackle_4": r("assisted_by", 3),
+        "qb_hit_1": pl.when(f("qb_hit") & f("sack")).then(r("sacked_by")).when(f("qb_hit")).then(r("hitter")),
+    }
+    slots = _player_slots(v, rules)
+    # outside the slot rules: a split try's own row (an extra point) holds its kick line, the touchdown row none
+    kick = pl.col("play_type").is_in(["field_goal", "extra_point"]).fill_null(False)
+    crew = {"holder": kick, "long_snapper": kick | (pl.col("play_type") == "punt").fill_null(False)}
+    slots["holder"] = pl.when(crew["holder"]).then(r("holder"))
+    slots["long_snapper"] = pl.when(crew["long_snapper"]).then(r("snapper"))
     named = []
-    for s, g in gsis.items():
-        named += [
-            g.alias(f"{s}_player_id"),
-            g.replace_strict(g2n, default=None, return_dtype=pl.Utf8).alias(f"{s}_player_name"),
-        ]
-    v = v.with_columns(named).drop("_key", *[c for c in roles.columns if c != "_key"])
+    for s, e in slots.items():
+        g = e if e2g is None else e.replace_strict(e2g, default=None, return_dtype=pl.Utf8)
+        name = g.replace_strict(names, default=None, return_dtype=pl.Utf8)
+        if s in crew:  # the text's Gamebook form (``T.Sieg``) when ESPN lists none, or no name for its athlete
+            name = pl.coalesce(name, pl.when(crew[s]).then(pl.col("desc").str.extract(_KICK_CREW[s], 1)))
+        named += [g.alias(f"{s}_player_id"), name.alias(f"{s}_player_name")]
+    v = v.with_columns(named).drop("_key", *[c for c in roles.columns if c != "_key"], "_r_hitter")
     # the defenders' side: the punting team on a punt, the passing team on an interception, else the defense
     swap = (pl.col("play_type") == "punt") | (pl.col("interception") == 1)
     defense = pl.when(swap.fill_null(False)).then(pl.col("posteam")).otherwise(pl.col("defteam"))
@@ -830,12 +954,15 @@ def _add_players(view: pl.DataFrame, roles: pl.DataFrame, players: pl.DataFrame)
         "tackle_with_assist_1": defense,
         "assist_tackle_1": defense,
         "assist_tackle_2": defense,
+        "assist_tackle_3": defense,
+        "assist_tackle_4": defense,
         "forced_fumble_player_1": defense,
         "fumbled_1": carrier,
         "fumble_recovery_1": pl.when(lost).then(defense).otherwise(carrier),
     }
     return v.with_columns(
-        pl.when(pl.col(f"{s}_player_id").is_not_null()).then(t).alias(f"{s}_team") for s, t in teams.items()
+        *[pl.when(pl.col(f"{s}_player_id").is_not_null()).then(t).alias(f"{s}_team") for s, t in teams.items()],
+        pl.lit("espn" if e2g is None else "gsis").alias("player_id_source"),
     )
 
 
@@ -867,8 +994,11 @@ def _build_view(
     participants: Optional[pl.DataFrame],
     players: Optional[pl.DataFrame],
     enrich: bool,
+    espn_player_ids: bool = False,
 ) -> pl.DataFrame:
     """:func:`espn_nfl_pbp_nflverse`'s steps, in order."""
+    if espn_player_ids and players is not None:
+        raise ValueError("espn_nfl_pbp_nflverse: pass players (GSIS ids) or espn_player_ids=True (ESPN ids), not both")
     missing = [c for c in _REQUIRED if c not in plays.columns]
     if missing:
         raise ValueError(f"espn_nfl_pbp_nflverse: plays lack {missing}; pass NFLPlayProcess output")
@@ -892,8 +1022,10 @@ def _build_view(
     names = [e.meta.output_name() for e in (*keys, *mid, *last)]
     view = df.with_columns(last).select([*names, *(["pat_of_id"] if "pat_of_id" in df.columns else [])])
     view = _timeout_rows(_pat_field(_pat_scores(view)) if "pat_of_id" in view.columns else view)
-    if players is not None:
-        view = _add_players(view, _merged_roles(df, participants), players)
+    if players is not None or espn_player_ids:
+        e2n = _espn_names(df, participants)
+        e2g, names = _players_map(players) if players is not None else (None, e2n)
+        view = _add_players(view, _merged_roles(df, participants), e2g, names, e2n)
     view = _drive_detail(_text_features(view.drop("pat_of_id", strict=False)))
     view = view.drop([c for c in view.columns if c.startswith("_c_")])
     if schedule is not None:
@@ -913,6 +1045,7 @@ def espn_nfl_pbp_nflverse(
     participants: Optional[pl.DataFrame] = None,
     players: Optional[pl.DataFrame] = None,
     enrich: bool = False,
+    espn_player_ids: bool = False,
 ) -> pl.DataFrame:
     """ESPN NFL play-by-play in nflverse ``play_by_play`` names, conventions and dtypes.
 
@@ -923,9 +1056,8 @@ def espn_nfl_pbp_nflverse(
     detail, with ``schedule`` nflverse's game columns (nflfastR's ``add_game_data``), with ``players`` the
     GSIS player ids and names, and with ``enrich`` nflfastR's model columns
     (:func:`~sportsdataverse.nfl.ep_wp.enrich_nfl_pbp`: EP / EPA / WP / WPA, try values, the air / YAC
-    splits). It is additive: the cfbfastR-shape ESPN frame is not changed. Nothing is fetched unless
-    ``enrich`` needs the xYAC model, which is not bundled (it is downloaded and cached on first use; without
-    ESPN air yards its step is skipped).
+    splits). It is additive: the cfbfastR-shape ESPN frame is not changed. Nothing is fetched unless ``enrich``
+    needs the unbundled xYAC model (cached on first use; skipped without ESPN air yards).
 
     Conventions follow nflverse, not ESPN: ``game_id`` is nflverse's ``YYYY_WW_AWAY_HOME`` and ``play_id`` the
     GSIS play id ESPN embeds in its play ``id`` (2006 on), so the frame joins nflverse ``play_by_play`` on
@@ -947,7 +1079,11 @@ def espn_nfl_pbp_nflverse(
     ``half_sack_1/2``, a no-play keeps only the penalized player, a split try takes its touchdown's PAT players),
     and ESPN athlete ids go to GSIS through the players table's ``espn_id``, never by name. ``fixed_drive`` is
     ESPN's own drive number, ``fixed_drive_result`` / ``series`` nflfastR's cascades on it. ESPN's air yards are
-    empty, so ``cp`` / ``cpoe`` / xYAC / the air-yards splits stay null; ``qb_hit`` and jersey numbers are not built.
+    empty, so ``cp`` / ``cpoe`` / xYAC / the air-yards splits stay null; jersey numbers are not built. ``qb_hit``
+    is a bracketed hitter in the text (``[J.Verse]``) or a sack, on a play that counts (precision 0.97, recall
+    0.99 on 2024-2025; pre-2009 stub texts have no brackets); its ``qb_hit_1`` is the sacker, else ESPN's ``other``
+    participant the bracket names (2025 on). ``holder`` / ``long_snapper`` are SDV's, not nflverse's: ESPN's
+    ``holder`` / ``snapper`` on a kick, else the text's ``Holder-`` / ``Center-`` name.
 
     Args:
         plays: ``NFLPlayProcess(...).plays_frame`` or the ``espn_nfl_pbp`` release (one or many games).
@@ -957,25 +1093,25 @@ def espn_nfl_pbp_nflverse(
         split_pats: Give each folded PAT / two-point try its own row, as nflverse does (default ``True``).
         participants: :func:`~sportsdataverse.nfl.espn_nfl_play_participants` output (one or many games, or
             the ``espn_nfl_play_participants`` release), keyed on the ESPN play id. Its roles win; without it
-            (or for a role it leaves empty) the processor's own athlete ids are read. Used only with ``players``.
+            (or for a role it leaves empty) the processor's own athlete ids are read. Used only by player slots.
         players: The nflverse players table (:func:`~sportsdataverse.nfl.load_nfl_players`; ``gsis_id``,
-            ``espn_id`` and ``short_name``). Adds the ``<slot>_player_id`` / ``_player_name`` columns and the
-            tackler / fumble teams.
+            ``espn_id`` and ``short_name``). Adds the ``<slot>_player_id`` / ``_player_name`` columns, the
+            tackler / fumble teams and ``player_id_source``.
         enrich: Run :func:`~sportsdataverse.nfl.ep_wp.enrich_nfl_pbp` (without the fourth-down surface,
             which nflverse's play-by-play does not carry) on the view (default ``False``).
+        espn_player_ids: Without ``players``, fill the slots with ESPN's ids and names (``player_id_source``).
 
     Returns:
         pl.DataFrame: One row per ESPN play (plus one per split try) in nflverse's column names, flags as
         ``Int64`` 0/1, measures as ``Float64``, ids and names as strings, plus ``espn_game_id`` /
         ``espn_play_id`` to join back to ESPN. The schedule columns are present only with ``schedule``, the
-        player columns only with ``players``, the model columns only with ``enrich``.
+        player columns only with ``players`` / ``espn_player_ids``, the model columns only with ``enrich``.
 
     Raises:
-        ValueError: If ``plays`` lacks the processor's columns, or carries no ``nflverse_game_id`` and no
-            ``schedule`` (with ``game_id`` and ``espn``) is given or the schedule lacks one of its games, or
-            an id column is a float (a play / game id, or an athlete id in ``plays``, ``participants`` or
-            ``players``), or ``players`` lacks ``gsis_id`` / ``espn_id``, or a split try's synthetic id is
-            already a play's (:func:`~sportsdataverse.nfl.split_pat_rows`).
+        ValueError: If ``plays`` lacks the processor's columns, or a ``nflverse_game_id`` with no ``schedule``
+            (``game_id``, ``espn``) that has its games; an id column is a float (a play / game id, or an athlete
+            id in ``plays``, ``participants`` or ``players``); ``players`` lacks ``gsis_id`` / ``espn_id`` or is
+            given with ``espn_player_ids``; a split try's id is a play's (:func:`~sportsdataverse.nfl.split_pat_rows`).
 
     Example:
         Process a game (fetched from ESPN) and read it as nflverse play-by-play::
@@ -989,12 +1125,8 @@ def espn_nfl_pbp_nflverse(
         With GSIS player ids from ESPN's participants, and the model columns::
 
             from sportsdataverse.nfl import espn_nfl_play_participants, load_nfl_players
-            pbp = espn_nfl_pbp_nflverse(
-                proc.plays_frame,
-                participants=espn_nfl_play_participants(401671740),
-                players=load_nfl_players(),
-                enrich=True,
-            )
+            parts, players = espn_nfl_play_participants(401671740), load_nfl_players()
+            pbp = espn_nfl_pbp_nflverse(proc.plays_frame, participants=parts, players=players, enrich=True)
 
     See Also:
         * :func:`~sportsdataverse.nfl.split_pat_rows` -- the PAT split on the ESPN frame itself
@@ -1004,4 +1136,4 @@ def espn_nfl_pbp_nflverse(
 
     .. _nflfastR: https://www.nflfastr.com
     """
-    return _build_view(plays, schedule, split_pats, participants, players, enrich)
+    return _build_view(plays, schedule, split_pats, participants, players, enrich, espn_player_ids)

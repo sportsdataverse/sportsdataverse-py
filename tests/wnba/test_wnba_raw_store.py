@@ -95,3 +95,22 @@ def test_rotation_and_box_route_through_store(monkeypatch, tmp_path):
     W._fetch_box(GID)
     assert (tmp_path / "gamerotation" / "2026" / f"{GID}.json").exists()
     assert (tmp_path / "boxscoretraditionalv3" / "2026" / f"{GID}.json").exists()
+
+
+def test_readonly_env_zero_is_off(monkeypatch, tmp_path):
+    # bool("0") is True: "0" used to turn read-only ON.
+    monkeypatch.setenv("SDV_PY_WNBA_RAW_JSON_DIR", str(tmp_path))
+    monkeypatch.setenv("SDV_PY_WNBA_RAW_JSON_READONLY", "0")
+    calls = _patch_pbp(monkeypatch)
+    assert W._fetch_pbp(GID) == PAYLOAD
+    assert calls["n"] == 1
+    assert (tmp_path / "playbyplayv3" / "2026" / f"{GID}.json").exists()
+
+
+def test_readonly_without_a_store_dir_raises_instead_of_fetching(monkeypatch):
+    monkeypatch.delenv("SDV_PY_WNBA_RAW_JSON_DIR", raising=False)
+    monkeypatch.setenv("SDV_PY_WNBA_RAW_JSON_READONLY", "1")
+    calls = _patch_pbp(monkeypatch)
+    with pytest.raises(RawStoreMissError):
+        W._fetch_pbp(GID)
+    assert calls["n"] == 0

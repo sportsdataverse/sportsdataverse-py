@@ -107,6 +107,10 @@ exactly.
 | `nflverse/espn_nflverse_view_schedule.parquet` | the same six games' schedule rows | | 6 x 46 |
 | `espn_nflverse_view/play_participants.parquet` | 2024_04_PHI_TB + 2014_11_MIN_CHI + 2019_13_OAK_KC + 2024_01_NYJ_SF | 401671740, 400554340, 401128067, 401671696 | 594 x 116 |
 | `espn_nflverse_view/players.parquet` | their athletes | | 272 x 4 |
+| `nflverse/espn_nflverse_view_hits.parquet` | the eight oracle games + 2025_06_ARI_IND | | 1510 x 11 |
+| `espn_nflverse_view/espn_pbp_401772856.parquet` | 2025_06_ARI_IND | 401772856 | 181 x 543 |
+| `espn_nflverse_view/play_participants_401772856.parquet` | 2025_06_ARI_IND | 401772856 | 155 x 116 |
+| `espn_nflverse_view/players_401772856.parquet` | its athletes | | 70 x 4 |
 
 `espn_nflverse_view.parquet` is the oracle for `espn_nfl_pbp_nflverse` (`test_nfl_espn_nflverse_view.py`): every
 nflverse column the view also emits, for the games of the ESPN captures 401671740 (2024), 400554340 (2014),
@@ -126,6 +130,17 @@ The oracle was re-cut on 2026-11-24 for the view's player, text, drive / series 
 (the release starts in 2014; the 2007 capture reads the processor's own athlete ids). `espn_nflverse_view/players.parquet`
 is nflverse-data release `players` asset `players.parquet` (read 2026-11-24), columns `gsis_id, espn_id, short_name,
 display_name`, filtered on the ESPN athlete ids those participants and the processed captures name.
+
+`nflverse/espn_nflverse_view_hits.parquet` (added 2026-11-30) is nflverse-data release `pbp` assets
+`play_by_play_{2007,2014,2019,2024,2025}.parquet` (read 2026-11-30), columns `game_id, play_id, qb_hit,
+qb_hit_1_player_id/_name, assist_tackle_{3,4}_player_id/_name/_team`, filtered on the eight `espn_nflverse_view.parquet`
+games and 2025_06_ARI_IND: the oracle for the view's `qb_hit`, `qb_hit_1` and assist slots 3-4, kept apart so the
+every-shared-column floors are unchanged. 2025_06_ARI_IND (401772856) is the one game read as published rather than
+processed from a capture: `espn_pbp_401772856.parquet` is its rows of the sportsdataverse-data release `espn_nfl_pbp`
+asset `play_by_play_2025.parquet`, `play_participants_401772856.parquet` its rows of `espn_nfl_play_participants`
+`play_participants_2025.parquet` (the first season with ESPN's `other` role, where the bracketed QB hitter is listed),
+both read 2026-11-30, and `players_401772856.parquet` the nflverse `players` rows of the athletes they name. It was
+picked as the 2025 game with the most bracketed (non-sack) hits.
 
 `espn_nflverse_view/summary_401671886_trimmed.json.gz` (2024_20_BAL_BUF, added 2026-11-25) is a single-rule capture: a
 rushing touchdown whose text still folds a passing two-point try. Trimmed the same way from nfl-raw

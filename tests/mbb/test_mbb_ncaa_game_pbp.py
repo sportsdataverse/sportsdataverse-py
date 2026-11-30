@@ -56,7 +56,7 @@ class _Fetcher:
         self.html = page.read_text(encoding="utf-8")
         self.calls: "list[object]" = []
 
-    def fetch_game_pbp(self, game_id: object) -> str:
+    def fetch_game_pbp(self, game_id: object, *, force: bool = False) -> str:
         self.calls.append(game_id)
         return self.html
 
@@ -96,7 +96,7 @@ def test_format_guard_skip_labels_the_rejected_layout_not_empty() -> None:
 class _FlakyFetcher(_Fetcher):
     """Raises on the first fetch, then serves the real page."""
 
-    def fetch_game_pbp(self, game_id: object) -> str:
+    def fetch_game_pbp(self, game_id: object, *, force: bool = False) -> str:
         self.calls.append(game_id)
         if len(self.calls) == 1:
             raise ConnectionError("stats.ncaa.org dropped the connection")
@@ -137,7 +137,7 @@ class _StatusFetcher:
     def __init__(self) -> None:
         self.calls: list[str] = []
 
-    def fetch_game_pbp(self, contest_id: object) -> str:
+    def fetch_game_pbp(self, contest_id: object, *, force: bool = False) -> str:
         gid = str(contest_id)
         self.calls.append(gid)
         if gid == BANNED:
@@ -198,7 +198,7 @@ def test_fetch_failure_skip_records_a_status_row_per_dropped_game() -> None:
 
 def test_fetch_failure_wbb_shim_passes_errors_through() -> None:
     class _W(_StatusFetcher):
-        def fetch_game_pbp(self, contest_id: object) -> str:
+        def fetch_game_pbp(self, contest_id: object, *, force: bool = False) -> str:
             if str(contest_id) == BANNED:
                 raise AssetFetchError("pool exhausted")
             return (HTML_DIR / f"pbp_{contest_id}.html").read_text(encoding="utf-8")
@@ -213,3 +213,35 @@ def test_fetch_failure_wbb_shim_passes_errors_through() -> None:
 def test_fetch_failure_errors_must_be_raise_or_skip() -> None:
     with pytest.raises(ValueError, match="errors must be"):
         ncaa_mbb_play_by_play([GOOD], fetcher=_StatusFetcher(), errors="ignore")  # type: ignore[call-overload]
+
+
+def test_empty_scrape_retry_refetches_instead_of_rereading_the_cache(tmp_path: Path) -> None:
+    """The one retry of an empty scrape must bypass the page cache (force=True).
+
+    A real ``NcaaFetcher`` over a fake transport, not a call-counting stub: the old retry
+    went through ``fetch_html``, which served the same cached empty page, so the game
+    stayed empty on every run while a stub that counts calls still saw two of them.
+    """
+    from sportsdataverse.mbb.mbb_ncaa_fetch import NcaaFetchConfig, NcaaFetcher, cached_path
+
+    gid = "6470186"
+    real = (HTML_DIR / f"pbp_{gid}.html").read_text(encoding="utf-8")
+    # A usable-size page (>= 10 KB, no challenge) that parses to zero rows: what a
+    # half-rendered page leaves in the cache.
+    empty = "<html><body><p>" + "x" * 12_000 + "</p></body></html>"
+    path = f"contests/{gid}/play_by_play"
+    cached = cached_path(path, cache_dir=tmp_path)
+    cached.parent.mkdir(parents=True)
+    cached.write_text(empty, encoding="utf-8")
+
+    calls: list[str] = []
+
+    def transport(url: str, proxies: dict, headers: dict) -> "tuple[int, str]":
+        calls.append(url)
+        return 200, real
+
+    cfg = NcaaFetchConfig(cache_dir=tmp_path, proxy_url="http://u:p@1.1.1.1:1", transport=transport)
+    got = ncaa_mbb_play_by_play([gid], fetcher=NcaaFetcher(cfg))
+    assert len(calls) == 1  # the retry reached the network once
+    assert got.height > 100
+    assert cached.read_text(encoding="utf-8") == real  # and replaced the bad cache entry

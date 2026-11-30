@@ -244,47 +244,14 @@ def cached_loader(func: F) -> F:
             return_as_pandas = bool(kwargs.get("return_as_pandas", False))
             inner_args, inner_kwargs = args, {**kwargs, "return_as_pandas": False}
 
-        if cfg.cache_mode == "memory":
-            cached = _MEMORY.get(key)
-            if cached is not None:
-                ts, frame = cached
-                if not _is_expired(ts):
-                    return frame.to_pandas() if return_as_pandas else frame.clone()
-                # Expired — drop and refetch.
-                del _MEMORY[key]
-            # Miss — always materialize as polars internally. The caller gets a copy:
-            # the stored frame is never handed out, so no caller can edit it.
+        # cache_get / cache_put copy in memory mode and drop a corrupt parquet, so a hit can never be edited
+        # in place and a bad file is refetched. Same Arrow-backed conversion as the loaders, so a nullable
+        # Int64 id stays int64[pyarrow] on a hit instead of turning float64.
+        frame = cache_get(key)
+        if frame is None:
             frame = func(*inner_args, **inner_kwargs)
-            _MEMORY[key] = (time.time(), frame)
-            return frame.to_pandas() if return_as_pandas else frame.clone()
-
-        if cfg.cache_mode == "filesystem":
-            path = _filesystem_path(key)
-            if path.exists() and not _is_expired(path.stat().st_mtime):
-                try:
-                    frame = pl.read_parquet(path)
-                    return frame.to_pandas() if return_as_pandas else frame
-                except (OSError, pl.exceptions.PolarsError):
-                    # Corrupt cache file — fall through to refetch and
-                    # overwrite. We don't propagate the error because the
-                    # cache is opaque infra and the caller asked for data.
-                    # A Windows lock must not escape: the write below replaces it or the next call retries.
-                    with contextlib.suppress(OSError):
-                        path.unlink(missing_ok=True)
-            # Miss / expired / corrupt — refetch.
-            frame = func(*inner_args, **inner_kwargs)
-            cache_dir = cfg.cache_dir
-            cache_dir.mkdir(parents=True, exist_ok=True)
-            try:
-                frame.write_parquet(path)
-            except (OSError, pl.exceptions.PolarsError):
-                # If writing the cache fails (e.g. read-only fs), still
-                # return the data; the next call will simply refetch.
-                pass
-            return frame.to_pandas() if return_as_pandas else frame
-
-        # Unknown mode — defensively skip cache.
-        return func(*args, **kwargs)
+            cache_put(key, frame)
+        return frame.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else frame
 
     return wrapper  # type: ignore[return-value]
 

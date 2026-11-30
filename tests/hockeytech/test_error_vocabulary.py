@@ -187,8 +187,11 @@ def test_resolve_season_id_pwhl_falls_back_on_failed_fetch(monkeypatch):
     from sportsdataverse.hockeytech._leagues import resolve_season_id
 
     _patch_all(monkeypatch, _raiser(AssetFetchError("HTTP 503")))
-    assert resolve_season_id("pwhl", season=2025) == 5
-    with pytest.raises(ValueError, match="No pwhl season"):
+    # The stale table answers only with a warning that names the failure.
+    with pytest.warns(UserWarning, match=r"seasons feed failed \(AssetFetchError: HTTP 503\).*bundled table"):
+        assert resolve_season_id("pwhl", season=2025) == 5
+    # A season the table lacks re-raises the failed fetch; it used to be a "bad request" ValueError.
+    with pytest.raises(AssetFetchError, match="HTTP 503"):
         resolve_season_id("pwhl", season=2031)
 
 
@@ -262,7 +265,8 @@ def test_pwhl_fallback_covers_current_seasons(monkeypatch, season, game_type, ex
     from sportsdataverse.hockeytech._leagues import resolve_season_id
 
     _patch_all(monkeypatch, _raiser(AssetFetchError("HTTP 503")))
-    assert resolve_season_id("pwhl", season=season, game_type=game_type) == expected
+    with pytest.warns(UserWarning, match="bundled table"):
+        assert resolve_season_id("pwhl", season=season, game_type=game_type) == expected
 
 
 def test_resolve_season_id_pwhl_falls_back_when_list_lacks_season(monkeypatch):

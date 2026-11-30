@@ -1246,3 +1246,26 @@ class TestXyacDownloadLive:
         finally:
             ew._load_model.cache_clear()
             reset_config()
+
+
+def test_model_cache_keeps_every_booster_and_shares_the_default_key(monkeypatch):
+    """One enrich loads about ten boosters; a 4-slot cache evicted each before its reuse (0 hits over two passes).
+
+    ``_load_model(name)`` and ``_load_model(name, None)`` must also be one entry, not two loads.
+    """
+    from pathlib import Path
+
+    import sportsdataverse.nfl.ep_wp as ew
+
+    monkeypatch.setattr(ew, "_load_booster_from", lambda path: object())
+    names = sorted(p.name for p in (Path(ew.__file__).parent / "models").glob("*.ubj"))
+    assert len(names) > 4
+    ew._load_model.cache_clear()
+    try:
+        first = [ew._load_model(n) for n in names]
+        second = [ew._load_model(n, None) for n in names] + [ew._load_model(n, models_dir=None) for n in names]
+        assert second == first + first
+        info = ew._load_model.cache_info()
+        assert (info.hits, info.misses) == (2 * len(names), len(names))
+    finally:
+        ew._load_model.cache_clear()
