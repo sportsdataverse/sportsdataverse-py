@@ -363,6 +363,14 @@ def test_paths_match_registry_paths_written_with_a_leading_dot_slash(tree, capsy
     assert "REGISTRY: 1 rows" in capsys.readouterr().out
 
 
+def test_budget_runs_the_first_row_then_stops_and_says_so(tree, capsys):
+    _, run = tree
+    rows = [row(f"r{i}", "test_mod.py::test_add") for i in range(3)]
+    assert run(rows, "--budget", "0") == 0
+    out = capsys.readouterr().out
+    assert out.count("KILLED") == 1 and "0s budget spent; 2 rows left for the nightly run" in out
+
+
 @pytest.mark.parametrize("bad", ["0", "-1"])
 def test_max_rows_below_one_is_rejected(tree, bad):
     _, run = tree

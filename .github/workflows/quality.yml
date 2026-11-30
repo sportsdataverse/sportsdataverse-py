@@ -3,10 +3,10 @@
 # pyproject.toml's [tool.mypy] `files`), and the quality scoreboard ratchet
 # (tools/quality_scoreboard.py against baseline/). These run on pre-commit
 # locally, but enforcing them in CI makes the bar real for every PR — not just
-# for contributors who installed the hooks. The lint job is fast (no test
-# execution); the parallel coverage job runs the offline suite once with
-# pytest-cov and posts the coverage delta to the step summary. The test matrix
-# lives in tests.yml.
+# for contributors who installed the hooks. The lint job runs no full suite: beyond the static checks it
+# runs the guard tests, the mutation-registry dry-run and, on a PR, the registry rows the diff touches
+# (capped). The coverage job (nightly) runs the offline suite once with pytest-cov and posts the
+# coverage delta to the step summary. The test matrix lives in tests.yml.
 #
 # On a pull request the baselines are read from the BASE branch, so a PR cannot
 # lower its own bar by editing baseline/; the only way a baseline moves is a
@@ -121,6 +121,28 @@ jobs:
           set -o pipefail
           uv run --frozen python tools/quality_scoreboard.py --check --baseline /tmp/baseline/scoreboard-devel.json --current baseline/scoreboard-devel.json \
             || echo "::warning file=baseline/scoreboard-devel.json::This PR loosens the quality baseline. Reviewers: check the diff of baseline/scoreboard-devel.json."
+      # The guard tests and both mutation steps run BEFORE `ruff lint` too: its `fix = true` rewrites the
+      # checkout, and a snippet must match the code as pushed.
+      - name: guard tests (private references, season literals, changelog style, notebooks)
+        # The same command as the guard-tests-prepush hook. These turned main red after merges while the
+        # offline suite that holds them ran on main only.
+        run: uv run --frozen python tools/hooks/run_guards.py
+      - name: mutation registry dry-run (every row's snippet occurs once, its test exists)
+        run: uv run --frozen python tools/run_mutants.py --dry-run
+      - name: mutation rows this change touches (source, test or registry row edited)
+        # Capped by rows and by time (rows on a hot file such as nfl_pbp.py run whole-game oracles, ~30-110 s
+        # each), so the required check never ends on the step timeout; the nightly run covers the rest.
+        # The ref: a queue entry's base_sha (HEAD^1 under the squash or merge method; under rebase it is
+        # outside the depth-2 fetch, so this fails loudly rather than selecting from the last commit alone),
+        # else HEAD^1, the base side of the PR merge commit.
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        timeout-minutes: 20
+        env:
+          PYTHONUNBUFFERED: "1"
+          BASE: ${{ github.event.merge_group.base_sha || 'HEAD^1' }}
+        run: |
+          set -o pipefail
+          uv run --frozen python tools/run_mutants.py --changed-since "$BASE" --max-rows 20 --budget 600 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: ruff lint
         run: uv run --frozen ruff check sportsdataverse/ tests/ tools/
       - name: ruff format check
@@ -131,23 +153,6 @@ jobs:
         run: uv run --frozen mypy
       - name: validation harness contract tests
         run: uv run --frozen pytest tests/contracts/ -q
-      - name: guard tests (private references, season literals, changelog style, notebooks)
-        # The same command as the guard-tests-prepush hook. These turned main red after merges while the
-        # offline suite that holds them ran on main only.
-        run: uv run --frozen python tools/hooks/run_guards.py
-      - name: mutation registry dry-run (every row's snippet occurs once, its test exists)
-        run: uv run --frozen python tools/run_mutants.py --dry-run
-      - name: mutation rows this change touches (source, test or registry row edited)
-        # Capped so one large change can't hold the lint job for an hour; the nightly run covers the rest.
-        # HEAD^1 is the base only for a merge commit (PR) or a squash/merge-method queue entry. A rebase-method
-        # merge queue would select from the PR's last commit alone, so the queue ruleset uses squash or merge.
-        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
-        timeout-minutes: 20
-        env:
-          PYTHONUNBUFFERED: "1"
-        run: |
-          set -o pipefail
-          uv run --frozen python tools/run_mutants.py --changed-since HEAD^1 --max-rows 20 | tee -a "$GITHUB_STEP_SUMMARY"
 
   coverage:
     # Option A (owner decision 2026-10-09): a parallel job, not a step of the

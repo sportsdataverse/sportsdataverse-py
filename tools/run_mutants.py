@@ -34,8 +34,10 @@ Usage::
     uv run --frozen python tools/run_mutants.py --dry-run --paths a.py b.py  # rows touching these files (pre-commit)
     uv run --frozen python tools/run_mutants.py --changed-since HEAD^1        # rows the PR touches (PR CI)
 
-The full registry runs nightly (``quality.yml``, schedule); a PR runs the dry-run over every row plus
-the rows its diff touches, so a stale snippet or a weakened test is caught before the merge.
+The full registry runs nightly (``quality.yml``, schedule). A PR runs the dry-run over every row, so a
+stale snippet fails before the merge, plus the rows whose source, test file or registry entry it edits,
+capped by ``--max-rows`` and ``--budget``. A weakened conftest, fixture or helper selects no row: the
+nightly run catches that.
 """
 
 from __future__ import annotations
@@ -289,6 +291,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument(
         "--max-rows", type=int, help="run at most this many of the selected rows (the nightly full run covers the rest)"
     )
+    ap.add_argument(
+        "--budget",
+        type=float,
+        metavar="SECONDS",
+        help="start no new row after this many seconds (the first row always runs; the nightly run covers the rest)",
+    )
     args = ap.parse_args(argv)
     if args.max_rows is not None and args.max_rows < 1:
         ap.error(f"--max-rows {args.max_rows}: must be at least 1")
@@ -333,7 +341,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 1 if bad else 0
 
     results = []
-    for r in rows:
+    start = time.monotonic()
+    for i, r in enumerate(rows):
+        # ponytail: checked between rows only, so one hung row can still run ROW_TIMEOUT twice past the budget
+        if args.budget is not None and i and time.monotonic() - start >= args.budget:
+            print(f"REGISTRY: {args.budget:g}s budget spent; {len(rows) - i} rows left for the nightly run")
+            break
         res = run_row(r, args.root)
         until = survive_until(r)
         if res["status"] == "error":

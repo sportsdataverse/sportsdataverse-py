@@ -243,9 +243,10 @@ dispatch. Its jobs:
 - **`ruff + mypy`**: the quality scoreboard (below), `ruff check` and `ruff format --check` over
   `sportsdataverse/ tests/ tools/`, `uv run --frozen mypy` (the `[tool.mypy] files` ratchet) and
   `pytest tests/contracts/`. The install step is `uv sync --locked`, so a stale `uv.lock` fails here.
-  It then runs the `guard` tests (`tools/hooks/run_guards.py`), the full mutation-registry dry-run,
-  and, on a PR or merge-queue run, the registry rows the diff touches (`--changed-since HEAD^1
-  --max-rows 20`).
+  Before ruff (whose `fix = true` rewrites the checkout) it runs the `guard` tests
+  (`tools/hooks/run_guards.py`), the full mutation-registry dry-run, and, on a PR or merge-queue run,
+  the registry rows the diff touches (`--changed-since HEAD^1 --max-rows 20 --budget 600`; a queue run
+  passes its `base_sha`).
 - **`coverage delta (offline suite)`** (nightly and on dispatch, not on merges): the offline suite once under pytest-cov
   (`pytest -n auto --dist loadgroup --ignore=tests/codegen --cov=sportsdataverse`), then the
   scoreboard with `--coverage-json`. It uploads `coverage.json` + `scoreboard-ci.json` as the
@@ -333,7 +334,8 @@ uv run --frozen python tools/run_mutants.py                             # every 
 ```
 
 `--changed-since REF` selects the rows whose source or test file changed in `REF...HEAD`, plus the
-registry rows that are new or edited; `--max-rows N` caps the selection. The pre-commit hook dry-runs
+registry rows that are new or edited; `--max-rows N` caps the selection and `--budget SECONDS` starts no
+new row once that much time has passed (the first row always runs). The pre-commit hook dry-runs
 the rows touching the staged files, pre-push dry-runs every row, and a PR runs the dry-run plus its
 touched rows. The full registry runs nightly; `gh workflow run quality.yml --ref <branch>` runs it
 for a branch.
