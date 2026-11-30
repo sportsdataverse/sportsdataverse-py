@@ -52,6 +52,12 @@ def test_docs_stale_flags_a_top_level_dir_nothing_owns(tmp_path, monkeypatch):
     assert generate._docs_stale({"nba/index.md": "x\n"}) == ["dropped_league/ (neither generated nor hand-authored)"]
 
 
+def test_docs_stale_still_reports_rendered_files_when_the_docs_tree_is_missing(tmp_path, monkeypatch):
+    monkeypatch.setattr(generate, "DOCS", tmp_path / "absent")
+    monkeypatch.setattr(generate, "_generated_docs_roots", lambda: {"nba"})
+    assert generate._docs_stale({"nba/index.md": "x\n"}) == ["nba/index.md"]
+
+
 def test_a_generic_schema_is_parsed_once_for_every_league():
     """A-36: ``_schema_doc`` cached by ``(name, league)``, so a generic schema was parsed once per league."""
     base = generate.ROOT / "tools" / "codegen" / "schemas"

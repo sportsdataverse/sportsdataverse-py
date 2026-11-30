@@ -89,6 +89,13 @@ def test_a_positive_margin_called_a_tie_in_any_case_passes(note: str) -> None:
     assert retire.check_ledger(ledger) == []
 
 
+def test_a_non_string_note_is_reported_not_raised() -> None:
+    ledger = copy.deepcopy(_ledger())
+    retire.ledger_row(ledger, "nba", "pro_season_sim").update(adoption_margin=0.01, lifecycle_note=[])
+    problems = retire.check_ledger(ledger)
+    assert any("lifecycle_note" in p for p in problems) and any("tie" in p for p in problems), problems
+
+
 def test_baseline_tied_is_a_ledger_status_with_the_margin_trigger_only(capsys) -> None:  # type: ignore[no-untyped-def]
     """The draft / rookie pick curves ship as ``baseline_tied``: the check accepts it and the CLI passes it on."""
     ledger = _ledger()

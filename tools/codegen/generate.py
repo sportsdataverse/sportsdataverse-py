@@ -6506,7 +6506,7 @@ def _docs_stale(rendered: dict[str, str] | None = None) -> list[str]:
                 stale.append(f"{f.relative_to(DOCS).as_posix()} (orphan)")
     # A league dropped from leagues.yaml leaves its directory behind, served and outside every root (A-35).
     owned = _generated_docs_roots() | set(_HAND_AUTHORED_DOCS_DIRS)
-    for d in DOCS.iterdir():
+    for d in DOCS.iterdir() if DOCS.exists() else ():
         if d.is_dir() and d.name not in owned:
             stale.append(f"{d.name}/ (neither generated nor hand-authored)")
     return sorted(stale)
