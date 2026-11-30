@@ -119,3 +119,76 @@ def test_explicit_dates_and_other_seasons(pbp: pl.DataFrame, schedule: pl.DataFr
     # A season the preloaded schedule does not hold rates nothing.
     assert nhl_team_ratings_history(2023, pbp=pbp, schedule=schedule).height == 0
     assert nhl_team_ratings(2023, pbp=pbp, schedule=schedule).height == 0
+
+
+def test_games_count_matches_the_schedule_directly(pbp: pl.DataFrame, schedule: pl.DataFrame) -> None:
+    # Independent of the rating code: for every (as_of_date, team), ``games`` must be
+    # the team's scheduled games dated strictly before as_of_date, counted here
+    # straight from the schedule. A ``<=`` leak would count the day's own games.
+    history = nhl_team_ratings_history(2024, pbp=pbp, schedule=schedule)
+    sched = schedule.with_columns(pl.col("game_date").str.strptime(pl.Date, "%Y-%m-%d").alias("date"))
+    team_games = pl.concat(
+        [
+            sched.select("date", pl.col("home_team_abbr").alias("team")),
+            sched.select("date", pl.col("away_team_abbr").alias("team")),
+        ]
+    )
+    rows = history.select("as_of_date", "team", "games").to_dicts()
+    dates = team_games["date"].to_list()
+    teams = team_games["team"].to_list()
+    for r in rows:
+        expected = sum(1 for d, t in zip(dates, teams, strict=True) if t == r["team"] and d < r["as_of_date"])
+        assert r["games"] == expected, r
+    assert (
+        history.filter(pl.col("as_of_date") == history["as_of_date"].max())["games"].sum()
+        == 2 * sched.filter(pl.col("date") < history["as_of_date"].max()).height
+    )
+
+
+def test_unplayed_games_are_not_rated(pbp: pl.DataFrame, schedule: pl.DataFrame) -> None:
+    # Two scheduled games with no pbp: one inside the slice (a postponement) and two
+    # dates after it (the rest of an in-progress season).
+    extra = pl.DataFrame(
+        {
+            "game_id": [2023029998, 2023029999, 2023029997],
+            "season": [2024, 2024, 2024],
+            "game_type": ["R", "R", "R"],
+            "game_date": ["2023-10-20", "2023-11-07", "2023-11-09"],
+            "home_team_abbr": ["TOR", "TOR", "BOS"],
+            "away_team_abbr": ["BOS", "MTL", "MTL"],
+            "home_score": [0, 0, 0],
+            "away_score": [0, 0, 0],
+        },
+        schema=schedule.schema,
+    )
+    with_unplayed = pl.concat([schedule, extra])
+    base = nhl_team_ratings_history(2024, pbp=pbp, schedule=schedule)
+    got = nhl_team_ratings_history(2024, pbp=pbp, schedule=with_unplayed)
+
+    # The unplayed games change nothing on the played dates.
+    assert_frame_equal(got.filter(pl.col("as_of_date") <= dt.date(2023, 11, 5)), base, check_exact=True)
+    # The default dates stop at the first scheduled date after the last played game.
+    assert got["as_of_date"].max() == dt.date(2023, 11, 7)
+    full = nhl_team_ratings(2024, pbp=pbp, schedule=schedule)
+    assert_frame_equal(
+        got.filter(pl.col("as_of_date") == dt.date(2023, 11, 7)).drop("as_of_date"),
+        full,
+        check_exact=True,
+    )
+
+
+def test_empty_and_pandas_outputs(pbp: pl.DataFrame, schedule: pl.DataFrame) -> None:
+    from sportsdataverse.nhl.nhl_team_ratings import _HISTORY_SCHEMA
+
+    empty = nhl_team_ratings_history(2024, as_of_dates=[dt.date(2023, 10, 1)], pbp=pbp, schedule=schedule)
+    assert empty.height == 0
+    assert empty.schema == pl.Schema(_HISTORY_SCHEMA)
+    pdf = nhl_team_ratings_history(
+        2024,
+        as_of_dates=[dt.date(2023, 10, 20)],
+        pbp=pbp,
+        schedule=schedule,
+        return_as_pandas=True,
+    )
+    assert list(pdf.columns) == list(_HISTORY_SCHEMA)
+    assert len(pdf) > 0

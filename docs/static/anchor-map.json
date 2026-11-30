@@ -8390,7 +8390,7 @@
   "prepare_xg_features": "models-and-calculators",
   "regulation_goal_means": "analytics",
   "scoreboard_event_parsing": "espn",
-  "spearman_corr": "models-and-calculators",
+  "spearman_corr": "models-and-calculators-2",
   "special_teams_split": "analytics",
   "team_fullname_to_abbr": "models-and-calculators-2",
   "team_game_xg_rates": "models-and-calculators-2",

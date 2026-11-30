@@ -47,6 +47,7 @@ import numpy as np
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._temporal import as_date
 from sportsdataverse.nhl.nhl_prediction_constants import as_of_ratings_split, get_constants
 
 _GAME_RATES_SCHEMA: dict[str, pl.PolarsDataType] = {
@@ -337,19 +338,35 @@ def _as_polars(frame: Union[pl.DataFrame, pd.DataFrame]) -> pl.DataFrame:
     return pl.from_pandas(frame) if isinstance(frame, pd.DataFrame) else frame
 
 
+def _regular_season(schedule: pl.DataFrame, seasons: list[int]) -> pl.DataFrame:
+    """The schedule's regular-season games of ``seasons``, with a parsed ``date``."""
+    return schedule.filter((pl.col("game_type") == "R") & pl.col("season").cast(pl.Int64).is_in(seasons)).with_columns(
+        as_date(pl.col("game_date")).alias("date")
+    )
+
+
 def _season_game_rates(pbp: pl.DataFrame, schedule: pl.DataFrame, seasons: list[int]) -> pl.DataFrame:
-    """Per-(game, team) even-strength rates for the regular-season games of ``seasons``."""
+    """Per-(game, team) even-strength rates for the played regular-season games of ``seasons``.
+
+    A scheduled game with no pbp rows (not yet played, or postponed) is left out:
+    rated as a game it would count as 0 xG and 0 goals each way.
+    """
     if pbp.is_empty() or schedule.is_empty():
         return pl.DataFrame(schema=_GAME_RATES_SCHEMA)
-    sched = schedule.filter((pl.col("game_type") == "R") & pl.col("season").cast(pl.Int64).is_in(seasons)).select(
-        pl.col("game_id"),
-        pl.col("season"),
-        pl.col("game_date").str.strptime(pl.Date, "%Y-%m-%d", strict=False).alias("date"),
-        pl.col("home_team_abbr").alias("home_abbr"),
-        pl.col("away_team_abbr").alias("away_abbr"),
-        pl.lit(False).alias("neutral_site"),
-        pl.col("home_score").cast(pl.Int64).alias("home_goals"),
-        pl.col("away_score").cast(pl.Int64).alias("away_goals"),
+    played = pbp.get_column("game_id").cast(pl.Int64).unique()
+    sched = (
+        _regular_season(schedule, seasons)
+        .filter(pl.col("game_id").cast(pl.Int64).is_in(played))
+        .select(
+            pl.col("game_id"),
+            pl.col("season"),
+            pl.col("date"),
+            pl.col("home_team_abbr").alias("home_abbr"),
+            pl.col("away_team_abbr").alias("away_abbr"),
+            pl.lit(False).alias("neutral_site"),
+            pl.col("home_score").cast(pl.Int64).alias("home_goals"),
+            pl.col("away_score").cast(pl.Int64).alias("away_goals"),
+        )
     )
     return team_game_xg_rates(pbp, sched)
 
@@ -454,7 +471,11 @@ def nhl_team_ratings(
 
     Args:
         seasons: an int or iterable of seasons (end year, e.g. 2024 for 2023-24).
-            Only the schedule's regular-season games of these seasons are rated.
+            Only played regular-season games of these seasons are rated (a
+            scheduled game with no pbp, not yet played or postponed, is left
+            out). Several seasons are pooled into one solve and every row is
+            labelled with the first season; call once per season, or use
+            :func:`nhl_team_ratings_history`, for per-season ratings.
         league: ``"nhl"`` or ``"pwhl"`` -- resolves HFA/avg/shrink_k via
             :func:`sportsdataverse.nhl.nhl_prediction_constants.get_constants`.
         as_of_date: if given, only games strictly before this date are used
@@ -483,9 +504,13 @@ def nhl_team_ratings(
         |net_rank   |Int64  |
         |net_z      |Float64|
 
+    Raises:
+        ValueError: ``league`` has no constants.
+
     Example:
         Quick start::
 
+            import polars as pl
             from sportsdataverse.nhl.nhl_team_ratings import nhl_team_ratings
 
             ratings = nhl_team_ratings(2023)
@@ -573,8 +598,10 @@ def nhl_team_ratings_history(
         seasons: an int or iterable of seasons (end year, e.g. 2024 for 2023-24).
         league: ``"nhl"`` or ``"pwhl"`` -- resolves the rating constants, as in
             :func:`nhl_team_ratings`.
-        as_of_dates: the dates to snapshot. ``None`` uses every date with a
-            regular-season game in the season. Each date is applied to every
+        as_of_dates: the dates to snapshot. ``None`` uses every scheduled
+            regular-season game date through the first one after the season's
+            last played game (so an in-progress season gets the snapshot for its
+            next game day, and no repeats beyond it). Each date is applied to every
             season, as ``nhl_team_ratings(season, as_of_date=d)`` would be. A date
             with no earlier game in a season (such as the season's first game
             date) yields no rows for that season.
@@ -605,9 +632,13 @@ def nhl_team_ratings_history(
         |net_rank   |Int64  |
         |net_z      |Float64|
 
+    Raises:
+        ValueError: ``league`` has no constants.
+
     Example:
         Quick start::
 
+            import polars as pl
             from sportsdataverse.nhl.nhl_team_ratings import nhl_team_ratings_history
 
             history = nhl_team_ratings_history(2024)
@@ -631,7 +662,7 @@ def nhl_team_ratings_history(
         game_rates = _season_game_rates(pbp_df, sched_df, [season])
         if game_rates.is_empty():
             continue
-        season_dates = dates if dates is not None else game_rates["date"].drop_nulls().unique().sort().to_list()
+        season_dates = dates if dates is not None else _default_dates(sched_df, season, game_rates)
         for d in season_dates:
             prior = as_of_ratings_split(game_rates, d)
             if prior.is_empty():
@@ -641,6 +672,14 @@ def nhl_team_ratings_history(
 
     out = pl.concat(frames, how="vertical") if frames else pl.DataFrame(schema=_HISTORY_SCHEMA)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def _default_dates(schedule: pl.DataFrame, season: int, game_rates: pl.DataFrame) -> list[_dt.date]:
+    """Scheduled regular-season dates through the first one after the last played game."""
+    scheduled = _regular_season(schedule, [season])["date"].drop_nulls().unique().sort().to_list()
+    last_played = game_rates["date"].max()
+    upcoming = [d for d in scheduled if d > last_played]
+    return [d for d in scheduled if d <= last_played] + upcoming[:1]
 
 
 def _empty_ratings(return_as_pandas: bool) -> Union[pl.DataFrame, pd.DataFrame]:

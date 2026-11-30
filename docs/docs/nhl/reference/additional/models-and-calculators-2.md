@@ -1,10 +1,35 @@
 ---
-title: "NHL — additional Python functions — Models and calculators: team_fullname–weighted_ridge"
-sidebar_label: "Models and calculators: team_fullname–weighted_ridge"
+title: "NHL — additional Python functions — Models and calculators: spearman_corr–weighted_ridge"
+sidebar_label: "Models and calculators: spearman_corr–weighted_ridge"
 sidebar_position: 8
-description: "NHL — additional Python functions — Models and calculators: team_fullname–weighted_ridge — function reference in sdv-py, the SportsDataverse Python package."
+description: "NHL — additional Python functions — Models and calculators: spearman_corr–weighted_ridge — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NHL — additional Python functions — Models and calculators: team_fullname–weighted_ridge
+# NHL — additional Python functions — Models and calculators: spearman_corr–weighted_ridge
+
+### spearman_corr {#spearman_corr}
+
+`spearman_corr(a: 'np.ndarray', b: 'np.ndarray') -> 'float'`
+
+Spearman rank correlation between two arrays.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `a` | `ndarray` |  | First array of values. |
+| `b` | `ndarray` |  | Second array of values (same length as `a`). |
+
+**Returns**
+
+The Spearman rank correlation coefficient.
+
+**Example**
+
+```python
+import numpy as np
+from sportsdataverse._common.metrics import spearman_corr
+spearman_corr(np.array([1, 2, 3]), np.array([3, 1, 2]))
+```
 
 ### team_fullname_to_abbr {#team_fullname_to_abbr}
 

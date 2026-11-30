@@ -99,7 +99,7 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 - [`nhl_unit_ratings`](reference/additional/models-and-calculators#nhl_unit_ratings)
 - [`nhl_xg`](reference/additional/models-and-calculators#nhl_xg)
 - [`prepare_xg_features`](reference/additional/models-and-calculators#prepare_xg_features)
-- [`spearman_corr`](reference/additional/models-and-calculators#spearman_corr)
+- [`spearman_corr`](reference/additional/models-and-calculators-2#spearman_corr)
 - [`team_fullname_to_abbr`](reference/additional/models-and-calculators-2#team_fullname_to_abbr)
 - [`team_game_xg_rates`](reference/additional/models-and-calculators-2#team_game_xg_rates)
 - [`weighted_ridge`](reference/additional/models-and-calculators-2#weighted_ridge)

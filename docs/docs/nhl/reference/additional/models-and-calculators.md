@@ -1,10 +1,10 @@
 ---
-title: "NHL — additional Python functions — Models and calculators: ImpactConfig–spearman_corr"
-sidebar_label: "Models and calculators: ImpactConfig–spearman_corr"
+title: "NHL — additional Python functions — Models and calculators: ImpactConfig–prepare_xg"
+sidebar_label: "Models and calculators: ImpactConfig–prepare_xg"
 sidebar_position: 7
-description: "NHL — additional Python functions — Models and calculators: ImpactConfig–spearman_corr — function reference in sdv-py, the SportsDataverse Python package."
+description: "NHL — additional Python functions — Models and calculators: ImpactConfig–prepare_xg — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NHL — additional Python functions — Models and calculators: ImpactConfig–spearman_corr
+# NHL — additional Python functions — Models and calculators: ImpactConfig–prepare_xg
 
 ### ImpactConfig {#ImpactConfig}
 
@@ -833,7 +833,7 @@ realized-goal rate (concurrent sanity rating) via
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | an int or iterable of seasons (end year, e.g. 2024 for 2023-24). Only the schedule's regular-season games of these seasons are rated. |
+| `seasons` | `Union[int, list[int]]` |  | an int or iterable of seasons (end year, e.g. 2024 for 2023-24). Only played regular-season games of these seasons are rated (a scheduled game with no pbp, not yet played or postponed, is left out). Several seasons are pooled into one solve and every row is labelled with the first season; call once per season, or use `nhl_team_ratings_history`, for per-season ratings. |
 | `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"` -- resolves HFA/avg/shrink_k via `sportsdataverse.nhl.nhl_prediction_constants.get_constants`. |
 | `as_of_date` | `date \| None` | `None` | if given, only games strictly before this date are used (the leakage boundary for a predictive backtest). |
 | `pbp` | `Union[DataFrame, DataFrame, None]` | `None` | a preloaded `load_nhl_pbp_full(seasons)` frame; `None` loads it. Passing it skips the download, so many as-of calls can share one load. |
@@ -859,9 +859,16 @@ A polars (or pandas) DataFrame, one row per (season, team). Empty input seasons 
 | `net_rank` | Int64 |  |
 | `net_z` | Float64 |  |
 
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `league` has no constants. |
+
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.nhl.nhl_team_ratings import nhl_team_ratings
 
 ratings = nhl_team_ratings(2023)
@@ -904,7 +911,7 @@ on its own, as a per-season `nhl_team_ratings(season, ...)` call is.
 |---|---|---|---|
 | `seasons` | `Union[int, list[int]]` |  | an int or iterable of seasons (end year, e.g. 2024 for 2023-24). |
 | `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"` -- resolves the rating constants, as in `nhl_team_ratings`. |
-| `as_of_dates` | `Iterable[date] \| None` | `None` | the dates to snapshot. `None` uses every date with a regular-season game in the season. Each date is applied to every season, as `nhl_team_ratings(season, as_of_date=d)` would be. A date with no earlier game in a season (such as the season's first game date) yields no rows for that season. |
+| `as_of_dates` | `Iterable[date] \| None` | `None` | the dates to snapshot. `None` uses every scheduled regular-season game date through the first one after the season's last played game (so an in-progress season gets the snapshot for its next game day, and no repeats beyond it). Each date is applied to every season, as `nhl_team_ratings(season, as_of_date=d)` would be. A date with no earlier game in a season (such as the season's first game date) yields no rows for that season. |
 | `pbp` | `Union[DataFrame, DataFrame, None]` | `None` | a preloaded `load_nhl_pbp_full(seasons)` frame; `None` loads each season's pbp once. |
 | `schedule` | `Union[DataFrame, DataFrame, None]` | `None` | a preloaded `load_nhl_schedules(seasons)` frame; `None` loads each season's schedule once. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
@@ -929,9 +936,16 @@ A polars (or pandas) DataFrame, one row per (season, as_of_date, team), ordered 
 | `net_rank` | Int64 | Rank of adj_xg_net among the teams rated on that date, 1 the highest. |
 | `net_z` | Float64 | adj_xg_net as a z-score across the teams rated on that date. |
 
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `league` has no constants. |
+
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.nhl.nhl_team_ratings import nhl_team_ratings_history
 
 history = nhl_team_ratings_history(2024)
@@ -1317,29 +1331,4 @@ from sportsdataverse.nhl.nhl_xg import prepare_xg_features
 pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
 feat = prepare_xg_features(pbp)
 print(feat.shape)
-```
-
-### spearman_corr {#spearman_corr}
-
-`spearman_corr(a: 'np.ndarray', b: 'np.ndarray') -> 'float'`
-
-Spearman rank correlation between two arrays.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `a` | `ndarray` |  | First array of values. |
-| `b` | `ndarray` |  | Second array of values (same length as `a`). |
-
-**Returns**
-
-The Spearman rank correlation coefficient.
-
-**Example**
-
-```python
-import numpy as np
-from sportsdataverse._common.metrics import spearman_corr
-spearman_corr(np.array([1, 2, 3]), np.array([3, 1, 2]))
 ```
