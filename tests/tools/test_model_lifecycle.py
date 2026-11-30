@@ -70,6 +70,8 @@ def test_ledger_lifecycle_fields_are_consistent() -> None:
             lambda r: r.update(status="baseline_tied", baseline=None, primary_metric=None, adoption_margin=None),
             "baseline_tied without a baseline",
         ),
+        # A-37: a positive margin needs the note to call it a tie as a word, not a substring
+        (lambda r: r.update(adoption_margin=0.01, lifecycle_note="beats the baseline on all properties"), "tie"),
     ],
 )
 def test_check_ledger_catches_each_bad_row(edit, needle: str) -> None:  # type: ignore[no-untyped-def]

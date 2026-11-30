@@ -98,7 +98,10 @@ are hand-authored and preserved.
   re-capture never has to rewrite `schemas/**`.
 - **Gates.** `_coverage_gaps()` fails on a public function that reaches no docs
   page; `_source_gaps()` fails on one that resolves to zero or two `sources.yaml`
-  entries.
+  entries. Both enumerate the scopes in `generate._COVERAGE_LEAGUES`, and
+  `_unscoped_subpackages()` fails on a public `sportsdataverse` subpackage that is in
+  neither that list nor `generate._COVERAGE_EXEMPT_SUBPACKAGES` (which states why each
+  exempt one is left out).
 
 ## How the two differ
 
@@ -112,20 +115,27 @@ are hand-authored and preserved.
 ## The drift gate
 
 `uv run python tools/codegen/generate.py --check` re-renders everything to a temp
-dir and byte-diffs it, orphan-checks the generated roots, and runs both gates. It
-also fails on maintainer-only text in any `docs/docs` page outside `tutorials/`
-(`generate._INTERNAL_LEAK_PATTERNS`: agent-persona comments, private-repo and
-working-note paths, plan task and phase ids, review rule ids, Scala file:line refs,
-local paths), which reaches the site through docstrings and endpoint-YAML notes. It
-runs in three places:
+dir and byte-diffs it, orphan-checks the generated roots, flags a top-level
+`docs/docs` directory that is neither a generated root nor one of
+`generate._HAND_AUTHORED_DOCS_DIRS` (a league dropped from `leagues.yaml` leaves one
+behind), and runs both gates. It also fails on maintainer-only text in any `docs/docs`
+page outside `tutorials/`, in the changelog pages under `docs/src/pages/` and in the
+`changelog.d/` fragments (`generate._INTERNAL_LEAK_PATTERNS`: agent-persona comments,
+private-repo and working-note paths, plan task and phase ids, review rule ids, Scala
+file:line refs, local paths), which reaches the site through docstrings, endpoint-YAML
+notes and changelog entries. It runs in three places:
 
 - `.github/workflows/codegen.yml`, alongside `uv run pytest tests/codegen`;
 - the `sdv-codegen` pre-commit hook;
-- the `codegen-drift-prepush` pre-push hook, which also watches `docs/docs`.
+- the `codegen-drift-prepush` pre-push hook, which also watches `docs/docs` and
+  `sportsdataverse/**.py` (the reference pages render the package's docstrings and
+  `__all__`).
 
 Both hooks' `files:` filters match `tools/codegen/(endpoints|schemas|templates)/**`,
-`tools/codegen/*.py` and `CHANGELOG.md` — so editing `generate.py` or the
-changelog triggers the gate.
+`tools/codegen/*.py`, the top-level `tools/codegen/*.yaml` inputs (`sources.yaml`,
+`manual_column_descriptions.yaml`, `coverage_allowlist.yaml`, ...),
+`tools/hooks/sync_docs_changelog.py` and `CHANGELOG.md` — so editing any of them
+triggers the gate.
 
 Regenerate before pushing. A stale tree is green locally and red in CI.
 
