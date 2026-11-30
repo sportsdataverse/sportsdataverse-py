@@ -14,7 +14,7 @@ from typing import Optional
 
 import polars as pl
 
-from sportsdataverse.football.player_slots import _id_list, _int_id, _player_slots, _role_id, _role_lists
+from sportsdataverse.football.player_slots import _id_list, _player_slots, _role_id, _role_lists
 
 #: The slots added to the native frame (``{slot}_player_id`` Int64, ``{slot}_player_name`` String).
 NATIVE_SLOTS = (
@@ -30,8 +30,8 @@ NATIVE_SLOTS = (
     "holder",
     "long_snapper",
 )
-#: ESPN roles read only here (the shared role lists do not carry them): slot -> ESPN participant type.
-_EXTRA_ROLES = {"holder": "holder", "long_snapper": "snapper"}
+#: The SDV slots nflverse has no column for: slot -> ESPN participant type.
+_CREW = {"holder": "holder", "long_snapper": "snapper"}
 
 
 def _rules() -> dict[str, pl.Expr]:
@@ -39,7 +39,7 @@ def _rules() -> dict[str, pl.Expr]:
     # shared tackle for loss credits the tackler alone and a split sack none. The column is kept for nflverse's
     # schema and stays null until the feed credits a second player.
     rules = {"tackle_for_loss_2": pl.lit(None, dtype=pl.Utf8)}
-    return rules | {slot: _role_id(role) for slot, role in _EXTRA_ROLES.items()}
+    return rules | {slot: _role_id(role) for slot, role in _CREW.items()}
 
 
 def _flags(df: pl.DataFrame) -> pl.DataFrame:
@@ -125,19 +125,6 @@ def add_participant_slots(play_df: pl.DataFrame, parts: Optional[pl.DataFrame]) 
     if parts is None or parts.height == 0 or "play_id" not in parts.columns or "id" not in play_df.columns:
         return _empty(play_df)
     roles = _role_lists(parts, "play_id", participants=True)
-    extra = {
-        f"_r_{role}": _id_list(pl.col(f"{role}_player_ids"), parts.schema[f"{role}_player_ids"], role)
-        for role in _EXTRA_ROLES.values()
-        if f"{role}_player_ids" in parts.columns
-    }
-    if extra:
-        key = _int_id(pl.col("play_id"), parts.schema["play_id"], "play_id").alias("_key")
-        keyed = parts.select(key, **extra).drop_nulls("_key").unique("_key", keep="first", maintain_order=True)
-        roles = roles.join(keyed, on="_key", how="left")
-    empty = pl.lit([], dtype=pl.List(pl.Utf8))
-    roles = roles.with_columns(
-        empty.alias(f"_r_{r}") for r in _EXTRA_ROLES.values() if f"_r_{r}" not in roles.columns
-    ).with_columns(pl.col(f"_r_{r}").fill_null([]) for r in _EXTRA_ROLES.values())
     flags = _flags(play_df)
     assert flags.schema["_key"] == roles.schema["_key"] == pl.Int64
     v = flags.join(roles, on="_key", how="left")  # one row per play_df row, in its order
