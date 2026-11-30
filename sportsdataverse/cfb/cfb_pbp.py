@@ -675,6 +675,19 @@ def _warn_default_odds(game_id, odds_source, spread, total) -> None:
     )
 
 
+def _qbr_weighted_mean(value: str, weight: str) -> pl.Expr:
+    """Leverage-weighted mean of *value* over the plays where both it and *weight* are non-null.
+
+    A play with no EPA keeps its weight but has no value, so dividing by every weight
+    shrank the mean toward 0. cfbfastR's ``.qbr_weighted_mean`` drops those plays from
+    the denominator too (cfbfastR-cran-parity-audit 06 P1-7). A group with no such play
+    still gives 0/0 = NaN, the missing value the QBR booster routes down its own branch.
+    """
+    keep = pl.col(value).is_not_null() & pl.col(weight).is_not_null()
+    w = pl.col(weight).filter(keep)
+    return (pl.col(value).filter(keep) * w).sum() / w.sum()
+
+
 #: The total every odds path falls back to when no provider has one (the pickcenter path used 55.0, R828-3).
 _DEFAULT_TOTAL = 55.5
 
@@ -10122,11 +10135,11 @@ class CFBPlayProcess(object):
         pass_qbr = (
             pass_qbr_box.group_by(["pos_team", "athlete_name"])
             .agg(
-                qbr_epa=(pl.col("qbr_epa") * pl.col("weight")).sum() / pl.col("weight").sum(),
-                sack_epa=(pl.col("sack_epa") * pl.col("sack_weight")).sum() / pl.col("sack_weight").sum(),
-                pass_epa=(pl.col("pass_epa") * pl.col("pass_weight")).sum() / pl.col("pass_weight").sum(),
-                rush_epa=(pl.col("rush_epa") * pl.col("rush_weight")).sum() / pl.col("rush_weight").sum(),
-                pen_epa=(pl.col("pen_epa") * pl.col("pen_weight")).sum() / pl.col("pen_weight").sum(),
+                qbr_epa=_qbr_weighted_mean("qbr_epa", "weight"),
+                sack_epa=_qbr_weighted_mean("sack_epa", "sack_weight"),
+                pass_epa=_qbr_weighted_mean("pass_epa", "pass_weight"),
+                rush_epa=_qbr_weighted_mean("rush_epa", "rush_weight"),
+                pen_epa=_qbr_weighted_mean("pen_epa", "pen_weight"),
                 spread=(pl.col("start.pos_team_spread").first()),
             )
             .pipe(_fill_missing)
