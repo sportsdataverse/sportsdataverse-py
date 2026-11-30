@@ -19,7 +19,8 @@ loaders:
   post_hook_columns:
     season_type: String
     season_type_id: Int64
-  notes: "ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls bowl and playoff games into a through-week-N cut. Lower-division playoff rounds also run as postseason weeks that overlap the regular-season numbers (2025: D-II and D-III rounds in postseason weeks 13-14, from November 22), while FBS conference championships are regular-season week 15. Filter season_type == 'regular' (or season_type_id == 2) before a week filter. season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load; a game the schedule lacks takes the label of the play-by-play's own seasonType. ESPN labels FCS playoff rounds before the semifinals as regular season (2025: weeks 14-16), so season_type does not mark them; the schedule's notes name the round."
+    is_postseason: Boolean
+  notes: "ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls bowl and playoff games into a through-week-N cut. Lower-division playoff rounds also run as postseason weeks that overlap the regular-season numbers (2025: D-II and D-III rounds in postseason weeks 13-14, from November 22), while FBS conference championships are regular-season week 15. FCS playoff caveat: ESPN labels the FCS playoff rounds before the semifinals as regular season in most seasons since 2019 (all 20 such games in 2024 and 2025; 2025: weeks 14-16), so season_type == 'regular' keeps them; is_postseason marks them. For a through-week-N cut, filter season_type == 'regular' and is_postseason == False first. season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load; a game the schedule lacks takes the label of the play-by-play's own seasonType. is_postseason is True for a postseason season type or a game whose schedule notes name the FCS, Division II or Division III championship bracket."
 - fn: load_cfb_ratings
   league: cfb
   base: sdv_releases
@@ -154,6 +155,12 @@ loaders:
   min_season: 2004
   example_args:
     seasons: 2024
+  post_hook: sportsdataverse.cfb._season_type:_attach_season_type
+  post_hook_columns:
+    season_type: String
+    season_type_id: Int64
+    is_postseason: Boolean
+  notes: "ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls bowl and playoff games into a through-week-N cut. Lower-division playoff rounds also run as postseason weeks that overlap the regular-season numbers (2025: D-II and D-III rounds in postseason weeks 13-14, from November 22), while FBS conference championships are regular-season week 15. FCS playoff caveat: ESPN labels the FCS playoff rounds before the semifinals as regular season in most seasons since 2019 (all 20 such games in 2024 and 2025; 2025: weeks 14-16), so season_type == 'regular' keeps them; is_postseason marks them. For a through-week-N cut, filter season_type == 'regular' and is_postseason == False first. The team box carries no week column; join the schedule's week. season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load (null for a game the schedule lacks). is_postseason is True for a postseason season type or a game whose schedule notes name the FCS, Division II or Division III championship bracket."
 - fn: load_cfb_player_box
   league: cfb
   base: sdv_releases
@@ -166,7 +173,8 @@ loaders:
   post_hook_columns:
     season_type: String
     season_type_id: Int64
-  notes: "The box carries no week column; season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load (null for a game the schedule lacks). ESPN restarts the week number at 1 for the postseason, and lower-division playoff rounds run as postseason weeks that overlap the regular-season numbers, so join the schedule's week and filter season_type == 'regular' (or season_type_id == 2) before any through-week-N cut. ESPN labels FCS playoff rounds before the semifinals as regular season (2025: weeks 14-16), so season_type does not mark them; the schedule's notes name the round."
+    is_postseason: Boolean
+  notes: "ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls bowl and playoff games into a through-week-N cut. Lower-division playoff rounds also run as postseason weeks that overlap the regular-season numbers (2025: D-II and D-III rounds in postseason weeks 13-14, from November 22), while FBS conference championships are regular-season week 15. FCS playoff caveat: ESPN labels the FCS playoff rounds before the semifinals as regular season in most seasons since 2019 (all 20 such games in 2024 and 2025; 2025: weeks 14-16), so season_type == 'regular' keeps them; is_postseason marks them. For a through-week-N cut, filter season_type == 'regular' and is_postseason == False first. The box carries no week column; join the schedule's week. season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load (null for a game the schedule lacks). is_postseason is True for a postseason season type or a game whose schedule notes name the FCS, Division II or Division III championship bracket."
 - fn: load_cfb_drives
   league: cfb
   base: sdv_releases
@@ -175,6 +183,12 @@ loaders:
   min_season: 2004
   example_args:
     seasons: 2024
+  post_hook: sportsdataverse.cfb._season_type:_attach_season_type
+  post_hook_columns:
+    season_type: String
+    season_type_id: Int64
+    is_postseason: Boolean
+  notes: "ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls bowl and playoff games into a through-week-N cut. Lower-division playoff rounds also run as postseason weeks that overlap the regular-season numbers (2025: D-II and D-III rounds in postseason weeks 13-14, from November 22), while FBS conference championships are regular-season week 15. FCS playoff caveat: ESPN labels the FCS playoff rounds before the semifinals as regular season in most seasons since 2019 (all 20 such games in 2024 and 2025; 2025: weeks 14-16), so season_type == 'regular' keeps them; is_postseason marks them. For a through-week-N cut, filter season_type == 'regular' and is_postseason == False first. The drives table carries no week column; join the schedule's week. season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load (null for a game the schedule lacks). is_postseason is True for a postseason season type or a game whose schedule notes name the FCS, Division II or Division III championship bracket."
 - fn: load_cfb_play_participants
   league: cfb
   base: sdv_releases
@@ -316,6 +330,12 @@ loaders:
   min_season: 2004
   example_args:
     seasons: 2024
+  post_hook: sportsdataverse.cfb._season_type:_attach_season_type
+  post_hook_columns:
+    season_type: String
+    season_type_id: Int64
+    is_postseason: Boolean
+  notes: "ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls bowl and playoff games into a through-week-N cut. Lower-division playoff rounds also run as postseason weeks that overlap the regular-season numbers (2025: D-II and D-III rounds in postseason weeks 13-14, from November 22), while FBS conference championships are regular-season week 15. FCS playoff caveat: ESPN labels the FCS playoff rounds before the semifinals as regular season in most seasons since 2019 (all 20 such games in 2024 and 2025; 2025: weeks 14-16), so season_type == 'regular' keeps them; is_postseason marks them. For a through-week-N cut, filter season_type == 'regular' and is_postseason == False first. season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load (null for a game the schedule lacks). is_postseason is True for a postseason season type or a game whose schedule notes name the FCS, Division II or Division III championship bracket."
 - fn: load_cfb_passing
   league: cfb
   base: sdv_releases

@@ -9267,8 +9267,20 @@ load_cfb_coach_tendencies:
   ypp_pass: 'yards_pass / passes: yards per pass play. Null when the denominator is 0.'
   ypp_rush: 'yards_rush / rushes: yards per rush. Null when the denominator is 0.'
 load_cfb_drives:
+  is_postseason: 'True for a postseason game: a postseason season type (season_type_id 3, or 6 for 2020''s spring postseason),
+    or a game whose load_cfb_schedule notes name the FCS (I-AA), Division II or Division III championship bracket. That catches
+    the FCS playoff rounds before the semifinals that ESPN labels season_type "regular" (20 of the 23 FCS bracket games in
+    both 2024 and 2025). Conference title games are False. Null for a game the schedule lacks. Before 2019 ESPN''s notes
+    leave some FCS rounds unnamed (every round in 2016-2018), so those read False.'
   n_plays: Number of entries in ESPN's raw plays array for the drive, which is generally at least offensive_plays because
     it also counts penalties and other non-offensive snaps.
+  season_type: 'The game''s season-type label from load_cfb_schedule, joined on game_id at load: "regular", "postseason",
+    "offseason" (all-star games), and 2020''s "spring_regular" / "spring_postseason". Null for a game the schedule lacks.
+    The table has no week column; join the schedule''s week and filter season_type == "regular" before a through-week cut.
+    FCS caveat: ESPN labels the FCS playoff rounds before the semifinals "regular" in most seasons since 2019 (all 20 such
+    games in 2024 and 2025), so pair it with is_postseason == False.'
+  season_type_id: load_cfb_schedule's season-type integer for the game (1 preseason, 2 regular, 3 postseason, 4 offseason,
+    5 and 6 for 2020's spring regular season and postseason), joined on game_id at load. Null for a game the schedule lacks.
 load_cfb_fpi_weekly:
   accomplishment: Reflects chance that an average Top 25 team would have team's record or better, given the schedule. On a
     0 to 100 scale, where 100 is best.
@@ -9448,6 +9460,11 @@ load_cfb_model_pbp:
   ep_model_version: Version of the expected-points model that scored the play.
   homeTeamId: ESPN team id of the home team, read off the game header and stamped on every play.
   homeTeamName: Home team's school name from ESPN's team location field, without the mascot.
+  is_postseason: 'True for a postseason game: a postseason season type (season_type_id 3, or 6 for 2020''s spring postseason),
+    or a game whose load_cfb_schedule notes name the FCS (I-AA), Division II or Division III championship bracket. That catches
+    the FCS playoff rounds before the semifinals that ESPN labels season_type "regular" (20 of the 23 FCS bracket games in
+    both 2024 and 2025). Conference title games are False. Null for a game the schedule lacks. Before 2019 ESPN''s notes
+    leave some FCS rounds unnamed (every round in 2016-2018), so those read False.'
   model_pbp_version: Version of the model-scored play-by-play build.
   passer_player_name: Display name of the passer -- the FIRST participant in that role on the play.
   passing_down: True on second and eight or longer, third and five or longer, or fourth and five or longer, the standard obvious-passing-situation
@@ -9455,6 +9472,13 @@ load_cfb_model_pbp:
   play_id: ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use;
     sdv-py adds it at load when the release does not ship it.
   scored_date: Date on which the play was scored by the models.
+  season_type: 'The game''s season-type label from load_cfb_schedule, joined on game_id at load: "regular", "postseason",
+    "offseason" (all-star games), and 2020''s "spring_regular" / "spring_postseason". Null for a game the schedule lacks.
+    ESPN restarts week at 1 for the postseason, so filter season_type == "regular" before a week <= N cut. FCS caveat: ESPN
+    labels the FCS playoff rounds before the semifinals "regular" in most seasons since 2019 (all 20 such games in 2024 and
+    2025), so pair it with is_postseason == False.'
+  season_type_id: load_cfb_schedule's season-type integer for the game (1 preseason, 2 regular, 3 postseason, 4 offseason,
+    5 and 6 for 2020's spring regular season and postseason), joined on game_id at load. Null for a game the schedule lacks.
   start.TimeSecsRem: Seconds remaining in the half from ESPN's clock stamp for this play, which is the end-of-play time in 2005
     and 2007+ (the snap time in 2004 and most of 2006); tops out at 1800.
   start.distance: Yards the offense needs for a first down at the snap, carried through from ESPN without correction.
@@ -9850,6 +9874,11 @@ load_cfb_pbp:
     to match ESPN's giveaway-only box.
   is_def_pos_team_turnover: Whether the defending team gave the ball back via a lost fumble.
   is_pos_team_turnover: Whether the possession team committed a giveaway (interception or fumble lost).
+  is_postseason: 'True for a postseason game: a postseason season type (season_type_id 3, or 6 for 2020''s spring postseason),
+    or a game whose load_cfb_schedule notes name the FCS (I-AA), Division II or Division III championship bracket. That catches
+    the FCS playoff rounds before the semifinals that ESPN labels season_type "regular" (20 of the 23 FCS bracket games in
+    both 2024 and 2025). Conference title games are False. Null only for a game neither the schedule nor seasonType types.
+    Before 2019 ESPN''s notes leave some FCS rounds unnamed (every round in 2016-2018), so those read False.'
   is_st_turnover: Whether the giveaway happened on a special-teams play (kick or punt snap, or a return).
   is_turnover: True when the play is a giveaway-based turnover (interception thrown or fumble lost); blocked kicks recovered
     by the defense are carried by the blocked-kick fields instead.
@@ -9989,11 +10018,13 @@ load_cfb_pbp:
   scrimmage_play: True when the play is a play from scrimmage rather than a special-teams or administrative row.
   seasonType: ESPN season type for the game (2 = regular season, 3 = postseason).
   season_type: 'The game''s season-type label from load_cfb_schedule, joined on game_id at load: "regular", "postseason",
-    "offseason" (all-star games), and 2020''s "spring_regular" / "spring_postseason". ESPN restarts week at 1 for the
-    postseason, so filter season_type == "regular" before a week <= N cut.'
+    "offseason" (all-star games), and 2020''s "spring_regular" / "spring_postseason". ESPN restarts week at 1 for the postseason,
+    so filter season_type == "regular" before a week <= N cut. FCS caveat: ESPN labels the FCS playoff rounds before the
+    semifinals "regular" in most seasons since 2019 (all 20 such games in 2024 and 2025), so pair it with is_postseason ==
+    False.'
   season_type_id: load_cfb_schedule's season-type integer for the game (1 preseason, 2 regular, 3 postseason, 4 offseason,
-    5 and 6 for 2020's spring regular season and postseason), joined on game_id at load. Equals seasonType; a game the
-    schedule lacks takes seasonType's value.
+    5 and 6 for 2020's spring regular season and postseason), joined on game_id at load. Equals seasonType; a game the schedule
+    lacks takes seasonType's value.
   second_level_yards: 'The ball carrier''s half of yards 5-10 of a rush (the line takes the other half); 0 on carries of 4
     yards or fewer. Assets published before the 2026-10 line-yards fix carry the old band here: half of yards 4-8 in college
     football, half of yards 5-8 in the NFL (where the old parts came up half a yard short of the carry).'
@@ -10286,6 +10317,11 @@ load_cfb_player_box:
   hurries: Quarterback hurries credited to the player (ESPN box score).
   interceptionTouchdowns: Touchdowns scored on interception returns.
   interceptionYards: Yards returned on interceptions.
+  is_postseason: 'True for a postseason game: a postseason season type (season_type_id 3, or 6 for 2020''s spring postseason),
+    or a game whose load_cfb_schedule notes name the FCS (I-AA), Division II or Division III championship bracket. That catches
+    the FCS playoff rounds before the semifinals that ESPN labels season_type "regular" (20 of the 23 FCS bracket games in
+    both 2024 and 2025). Conference title games are False. Null for a game the schedule lacks. Before 2019 ESPN''s notes
+    leave some FCS rounds unnamed (every round in 2016-2018), so those read False.'
   kickReturnTouchdowns: Kickoff returns the player took for touchdowns (ESPN box score).
   kickReturnYards: Total kickoff-return yards by the player (ESPN box score).
   kickReturns: Number of kickoff returns by the player (ESPN box score).
@@ -10312,7 +10348,9 @@ load_cfb_player_box:
   sacks: Sacks credited to the player (ESPN box score).
   season_type: 'The game''s season-type label from load_cfb_schedule, joined on game_id at load: "regular", "postseason",
     "offseason" (all-star games), and 2020''s "spring_regular" / "spring_postseason". Null for a game the schedule lacks.
-    The box has no week column; join the schedule''s week and filter season_type == "regular" before a through-week cut.'
+    The table has no week column; join the schedule''s week and filter season_type == "regular" before a through-week cut.
+    FCS caveat: ESPN labels the FCS playoff rounds before the semifinals "regular" in most seasons since 2019 (all 20 such
+    games in 2024 and 2025), so pair it with is_postseason == False.'
   season_type_id: load_cfb_schedule's season-type integer for the game (1 preseason, 2 regular, 3 postseason, 4 offseason,
     5 and 6 for 2020's spring regular season and postseason), joined on game_id at load. Null for a game the schedule lacks.
   soloTackles: Player's solo (unassisted) tackles (ESPN box score).
@@ -10905,7 +10943,9 @@ load_cfb_schedule:
   neutral_site: True when neither team was hosting -- bowls, playoff games, and neutral kickoff-weekend matchups. The home/away
     labels still populate, so use this flag rather than assuming the home team had home-field advantage.
   notes: Free-text note ESPN attaches to the game -- typically the bowl or event name, occasionally a weather or relocation
-    note. Unstructured; do not parse it for bowl identity, use playoff_bowl_name.
+    note. Unstructured; do not parse it for bowl identity, use playoff_bowl_name. It is also the only schedule field that
+    names an FCS, Division II or Division III playoff round (e.g. "FCS Championship - Quarterfinals"), rounds season_type
+    can label "regular".
   playoff_away_seed: Seed the away team entered the playoff with; same nulls as playoff_home_seed.
   playoff_bowl_name: Bowl hosting the playoff game (e.g. "Rose Bowl") -- the reliable way to attribute a playoff game to a
     bowl site, rather than parsing notes.
@@ -10925,7 +10965,10 @@ load_cfb_schedule:
     carry the PRIOR calendar year here, so group on this rather than on the year inside start_date.
   season_type: 'ESPN''s season-type label, snake_cased: "regular", "postseason", "offseason" (all-star games), and 2020''s
     COVID-only "spring_regular" / "spring_postseason". Always agrees with season_type_id; use whichever reads better in your
-    code.'
+    code. FCS caveat: ESPN labels the FCS playoff rounds before the semifinals "regular" in most seasons since 2019 (all
+    20 such games in 2024 and 2025), and some Division II and III rounds too, so season_type == "postseason" misses them.
+    notes names the round; load_cfb_pbp, load_cfb_model_pbp, load_cfb_drives, load_cfb_team_box and load_cfb_player_box carry
+    an is_postseason flag built from it.'
   season_type_id: 'ESPN''s season-type integer, the canonical form ESPN publishes at /seasons/{year}/types: 1 preseason, 2
     regular, 3 postseason, 4 offseason, 5 spring regular and 6 spring postseason (2020 only). A strict 1:1 partner to season_type,
     and the value to filter on when joining ESPN endpoints that take a numeric season type.'
@@ -10959,10 +11002,22 @@ load_cfb_team_box:
   firstDowns: Total first downs ESPN credits the team, carried verbatim from the box score as a string.
   fourthDownEff: Fourth-down efficiency as a conversions-attempts string, for example 3-4.
   fumblesLost: Number of fumbles the team lost to the opponent, carried as a string.
+  is_postseason: 'True for a postseason game: a postseason season type (season_type_id 3, or 6 for 2020''s spring postseason),
+    or a game whose load_cfb_schedule notes name the FCS (I-AA), Division II or Division III championship bracket. That catches
+    the FCS playoff rounds before the semifinals that ESPN labels season_type "regular" (20 of the 23 FCS bracket games in
+    both 2024 and 2025). Conference title games are False. Null for a game the schedule lacks. Before 2019 ESPN''s notes
+    leave some FCS rounds unnamed (every round in 2016-2018), so those read False.'
   netPassingYards: Passing yards after yardage lost to sacks is deducted, the numerator behind yardsPerPass.
   possessionTime: Time of possession as mm:ss; the two teams' values add up to 60 minutes in a regulation game.
   rushingAttempts: Rushing attempts.
   rushingYards: Net rushing yards gained.
+  season_type: 'The game''s season-type label from load_cfb_schedule, joined on game_id at load: "regular", "postseason",
+    "offseason" (all-star games), and 2020''s "spring_regular" / "spring_postseason". Null for a game the schedule lacks.
+    The table has no week column; join the schedule''s week and filter season_type == "regular" before a through-week cut.
+    FCS caveat: ESPN labels the FCS playoff rounds before the semifinals "regular" in most seasons since 2019 (all 20 such
+    games in 2024 and 2025), so pair it with is_postseason == False.'
+  season_type_id: load_cfb_schedule's season-type integer for the game (1 preseason, 2 regular, 3 postseason, 4 offseason,
+    5 and 6 for 2020's spring regular season and postseason), joined on game_id at load. Null for a game the schedule lacks.
   thirdDownEff: Third-down efficiency as ESPN's conversions-attempts string, for example 5-15.
   totalPenaltiesYards: Penalties and penalty yards as a hyphen-separated string, for example 7-64.
   totalYards: Total offensive yards for the team, matching rushingYards plus netPassingYards in about 99.8 percent of games.

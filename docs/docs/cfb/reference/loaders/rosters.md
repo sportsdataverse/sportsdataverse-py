@@ -1,7 +1,7 @@
 ---
 title: "CFB dataset loaders — Rosters"
 sidebar_label: "Rosters"
-sidebar_position: 7
+sidebar_position: 8
 description: "CFB dataset loaders — Rosters — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
