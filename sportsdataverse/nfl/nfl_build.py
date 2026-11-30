@@ -49,7 +49,9 @@ if TYPE_CHECKING:
 #      from the plays dicts: a v4 frame would keep its all-null `*_player_id` columns as pl.Null.
 # 6 -> the frame carries ESPN's participant slots (tacklers, tackles for loss, penalty, td, blocked, holder,
 #      long snapper) and takes fumble_player_* from ESPN's fumbler.
-PIPELINE_VERSION: int = 6
+# 7 -> fumble_vec reads the ruling that stands (a reversed fumble is none); nflverse's rules for assisted tackles,
+#      tackles for loss and blocked kicks; a muffed punt names its muffer.
+PIPELINE_VERSION: int = 7
 
 logger = logging.getLogger("sdv.nfl_build")
 logger.addHandler(logging.NullHandler())

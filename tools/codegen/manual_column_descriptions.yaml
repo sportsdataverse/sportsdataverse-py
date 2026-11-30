@@ -3779,10 +3779,12 @@ espn_nfl_pbp_nflverse:
   rusher_player_id: GSIS id of the rusher, from ESPN's rusher participant through the players table's espn_id.
   receiver_player_id: GSIS id of the targeted receiver, from ESPN's receiver participant through the players table's espn_id.
   solo_tackle_1_player_id: GSIS id of the tackler on a tackle with no ESPN assist (or the lone sacker when ESPN names no tackler).
-  tackle_with_assist_1_player_id: GSIS id of ESPN's tackler on a tackle ESPN also credits an assist on.
+  tackle_with_assist_1_player_id: GSIS id of the tackler on an assisted tackle -- ESPN's tackler beside an assisted_by,
+    or, where ESPN lists only the assister, its other participant the text's "(A, B)" names first.
   assist_tackle_1_player_id: GSIS id of ESPN's first assisted_by participant (or the first of two sackers).
   assist_tackle_2_player_id: GSIS id of ESPN's second assisted_by participant (or the second of two sackers).
-  tackle_for_loss_1_player_id: GSIS id of the tackler on a tackle for loss, or of a lone sacker on a sack for loss.
+  tackle_for_loss_1_player_id: GSIS id of the tackler on a run or completed pass that loses yards (not a fumble), or of
+    a lone sacker on a sack for loss.
   sack_player_id: GSIS id of the sacker when ESPN names one (two are half_sack_1 / half_sack_2).
   interception_player_id: GSIS id of the interceptor (ESPN's first pass defender on an interception).
   kicker_player_id: GSIS id of the kicker on a kickoff, field goal or try (a split try takes its touchdown row's PAT kicker).
@@ -82592,16 +82594,17 @@ build_nfl_season:
     parsed from the play text.
   fumble_forced_player_id: ESPN athlete id of the player who forced the fumble (the play's participants, else matched
     by name in the game's box score).
-  fumble_player_id: ESPN athlete id of the player who fumbled -- ESPN's fumbler participant, else matched by name and
-    team in the game's box score.
-  fumble_player_name: Name of the player who fumbled or muffed -- ESPN's fumbler participant, else parsed from the
-    play text (the ball carrier the ruling that stands names before FUMBLES, a return's returner); null on non-fumble
+  fumble_player_id: ESPN athlete id of the player who fumbled, or muffed a punt (nflverse's fumble) -- ESPN's fumbler
+    participant, else matched by name and team in the game's box score.
+  fumble_player_name: Name of the player who fumbled, or muffed a punt -- ESPN's fumbler participant, else parsed from
+    the play text (the ball carrier the ruling that stands names before FUMBLES, a return's returner); null on other
     plays.
   fumble_recovered_player_id: ESPN athlete id of the player who recovered the fumble (the play's participants, else
     matched by name in the game's box score).
   fumble_recovered_player_name: Name of the player who recovered the fumble -- ESPN's per-play participant name,
     else parsed from the play text.
-  fumble_vec: True when the play text mentions a fumble.
+  fumble_vec: True when the text of the ruling that stands mentions a fumble -- a fumble the replay reversed ("... the
+    play was REVERSED.") is none. A muff is not one.
   game_play_number: 1-based order of the row in the game, numbered after duplicate plays are dropped (it skips the
     coin-toss and end-of-period / half / game rows removed later).
   half: Half of the game -- 1 for periods 1-2, 2 for period 3 onward (overtime included).
@@ -82740,8 +82743,9 @@ build_nfl_season:
   solo_tackle_1_player_id: ESPN athlete id of the solo tackler -- ESPN's lone tackler with no assist, or a lone sacker
     with no tackler (nflverse's rule); null on a no-play.
   solo_tackle_1_player_name: Name of the solo tackler, ESPN's participant display name.
-  tackle_with_assist_1_player_id: ESPN athlete id of the tackler on an assisted tackle (ESPN's tackler when it also lists
-    an assisted_by).
+  tackle_with_assist_1_player_id: ESPN athlete id of the tackler on an assisted tackle -- ESPN's tackler beside an
+    assisted_by, or, where ESPN lists only the assister, its other participant the text's "(A, B)" names first
+    (nflverse's rule).
   tackle_with_assist_1_player_name: Name of the tackler on an assisted tackle, ESPN's participant display name.
   assist_tackle_1_player_id: ESPN athlete id of the first assisting tackler (ESPN's first assisted_by, or the first of two
     split sackers).
@@ -82749,8 +82753,8 @@ build_nfl_season:
   assist_tackle_2_player_id: ESPN athlete id of the second assisting tackler (ESPN's second assisted_by, or the second of
     two split sackers).
   assist_tackle_2_player_name: Name of the second assisting tackler, ESPN's participant display name.
-  tackle_for_loss_1_player_id: ESPN athlete id credited with the tackle for loss -- the tackler on a tackled-for-loss
-    run, or a lone sacker on a sack for lost yards (nflverse's rule).
+  tackle_for_loss_1_player_id: ESPN athlete id credited with the tackle for loss (nflverse's rule) -- the tackler on a
+    run or completed pass that loses yards (not a fumble), or a lone sacker on a sack for lost yards.
   tackle_for_loss_1_player_name: Name of the player credited with the tackle for loss, ESPN's participant display name.
   tackle_for_loss_2_player_id: Second tackle-for-loss credit, kept for nflverse's schema; nflverse credits one player per
     play (0 of 79,831 2025-26 plays fill it), so it is null.
@@ -82759,7 +82763,8 @@ build_nfl_season:
   penalty_player_name: Name of the penalized player, ESPN's participant display name.
   td_player_id: ESPN athlete id of the player who scored the touchdown (ESPN's scorer participant); null off touchdowns.
   td_player_name: Name of the touchdown scorer, ESPN's participant display name.
-  blocked_player_id: ESPN athlete id of the player who blocked a kick or punt (ESPN's blocker participant).
+  blocked_player_id: ESPN athlete id of the player who blocked a kick or punt -- ESPN's blocker participant, else the
+    text's ("is BLOCKED (93-S.Harris)") matched in the box score.
   blocked_player_name: Name of the player who blocked the kick, ESPN's participant display name.
   holder_player_id: ESPN athlete id of the holder on a field goal or extra point (ESPN's holder participant; an SDV
     extension, nflverse has no holder column). On a touchdown row it is the try's holder.

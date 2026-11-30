@@ -439,9 +439,9 @@ subdirectory so the whole-game oracle does not pick them up.
 
 ## Participant slots (`participant_slots/`)
 
-One 2026 game, 2026_03_LAC_BUF (ESPN 401872953), fetched 2026-11-30 for `tests/nfl/test_nfl_participant_slots.py`. It
-sits in a subdirectory so the whole-game oracle does not pick it up. It carries what the 2014-2024 view captures lack:
-holder and snapper participants (4 kicks), and two fumbles the replay reversed, for which ESPN lists no fumbler.
+Three 2025-26 games fetched 2026-11-30 for `tests/nfl/test_nfl_participant_slots.py`. They sit in a subdirectory so
+the whole-game oracle does not pick them up. 2026_03_LAC_BUF (ESPN 401872953) carries what the 2014-2024 view captures
+lack: holder and snapper participants (4 kicks), and two fumbles the replay reversed, for which ESPN lists no fumbler.
 
 | file | source | shape |
 |---|---|---|
@@ -449,3 +449,5 @@ holder and snapper participants (4 kicks), and two fumbles the replay reversed, 
 | `participants_401872953.parquet` | `espn_nfl_play_participants(401872953)` (the live list form: `{role}_player_ids` / `_names` are lists), the `play_id` and `*_player_id(s)` / `*_player_name(s)` columns | 159 x 77 |
 | `players_401872953.parquet` | `load_nfl_players()` rows whose `espn_id` the participants list: `gsis_id`, `espn_id`, `display_name`, `short_name` | 74 x 4 |
 | `nflverse_2026_03_LAC_BUF.parquet` | `load_nfl_pbp([2026])` rows of the game: `game_id`, `play_id` (Int64), `desc` and the slot `*_player_id` columns | 175 x 13 |
+| `summary_401772839_trimmed.json.gz`, `participants_401772839.parquet`, `players_401772839.parquet`, `nflverse_2025_03_LA_PHI.parquet` | 2025_03_LA_PHI (ESPN 401772839), the same four sources: two field goals "is BLOCKED (J.Carter)" with no ESPN blocker; the players rows also cover the box score's athletes | |
+| `summary_401772887_trimmed.json.gz`, `participants_401772887.parquet`, `players_401772887.parquet`, `nflverse_2025_12_MIN_GB.parquet` | 2025_12_MIN_GB (ESPN 401772887), the same four sources: a muffed punt the kicking team recovers, which ESPN does not type as a punt | |
