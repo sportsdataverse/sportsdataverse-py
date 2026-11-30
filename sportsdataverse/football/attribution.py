@@ -40,10 +40,10 @@ _RUNNING_MARGIN_MOVE = (
 )
 
 #: A scoring play, or a two-point rush. CFB's scores_vec dropped "Two Point Rush" to match
-#: cfbfastR (no try is a scoring play), but the positional checks that ask whether points went
-#: up on a row (the penalty between a score and the kickoff, the >= 8 running-margin guards
-#: here and in cfb_pbp, the penalty counterfactual) keep reading what scoring_play meant
-#: before, so their output is unchanged. NFL's scores_vec lists "Two Point Rush", so there it
+#: cfbfastR (no try is a scoring play), but every check that read scoring_play (the penalty
+#: between a score and the kickoff, the >= 8 running-margin guards here and in cfb_pbp, the
+#: penalty counterfactual, the fumble end-state repair, the end-of-half EP branches) keeps
+#: reading what it meant before, so its output is unchanged. NFL's scores_vec lists "Two Point Rush", so there it
 #: is scoring_play. Widening the checks to every try moved WP on 5 of the 132 CFB fixture games
 #: (extra point, penalty, kickoff), a separate question (sportsdataverse-py#1429).
 # Not null-filled: on a row with no type, scoring_play is null and so is this, which keeps

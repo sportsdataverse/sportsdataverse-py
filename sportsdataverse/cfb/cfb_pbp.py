@@ -8679,7 +8679,7 @@ class CFBPlayProcess(object):
                 _supp_002=(pl.col("end.yardLine") == 0)
                 .and_(pl.col("end.yardsToEndzone") == 0)
                 .and_((pl.col("fumble_vec") == True) | pl.col("type.text").str.contains("(?i)fumble"))
-                .and_(pl.col("scoring_play") == False)
+                .and_(_SCORED_OR_TWO_POINT_RUSH.not_())
                 .and_(pl.col("change_of_pos_team") == False)
                 .and_(_next_real_play("start.pos_team.id") == pl.col("start.pos_team.id"))
                 .and_(_in_same_half(_next_real_play))
@@ -9095,7 +9095,7 @@ class CFBPlayProcess(object):
                 # 0:00 on the 1 (about -0.4), which disagreed with the row's own EPA.
                 EP_end=pl.when(
                     (pl.col("end_of_half") == True)
-                    & (pl.col("scoring_play") == False)
+                    & (_SCORED_OR_TWO_POINT_RUSH.not_())
                     # scores_vec leaves out the kickoff return touchdowns, which score by type
                     & ~pl.col("type.text").is_in([*_TRY_TYPES, "Timeout", *offense_score_vec, *defense_score_vec])
                 )
@@ -9244,7 +9244,7 @@ class CFBPlayProcess(object):
                 .when(pl.col("type.text").is_in(_TRY_TYPES))
                 .then(pl.col("EP_end") - pl.col("EP_start"))
                 .when(
-                    (pl.col("scoring_play") == False)
+                    (_SCORED_OR_TWO_POINT_RUSH.not_())
                     .and_(pl.col("end_of_half") == True)
                     .and_(~pl.col("type.text").is_in([*offense_score_vec, *defense_score_vec]))
                 )
