@@ -294,6 +294,35 @@ _TD_POINTS = 7.0  # TD + expected PAT; 2-pt / missed-PAT variance is noise here
 _FG_POINTS = 3.0
 
 
+def _with_team_ids(pbp: pl.DataFrame, required: list[str]) -> pl.DataFrame:
+    """Drop rows missing ``required`` or a team, with the ESPN ids in ``pos_team`` / ``def_pos_team`` as Int64.
+
+    The ``load_cfb_pbp`` release names the teams in ``pos_team`` /
+    ``def_pos_team`` and carries the ids in ``pos_team_id`` /
+    ``def_pos_team_id``, so those win when present. Older frames hold the
+    ids in ``pos_team`` itself (some as Float64: never stringify a float),
+    and a row with a null id falls back to it, so a release frame
+    concatenated with older rows keeps every row.
+
+    Raises:
+        ValueError: A kept row's team cannot be read as an integer id (a team
+            name with no ``pos_team_id`` / ``def_pos_team_id`` on that row).
+    """
+    pbp = pbp.drop_nulls(required)
+    try:
+        for col in ("pos_team", "def_pos_team"):
+            if f"{col}_id" in pbp.columns:
+                fallback = pl.when(pl.col(f"{col}_id").is_null()).then(pl.col(col)).cast(pl.Int64)
+                pbp = pbp.with_columns(pl.coalesce(pl.col(f"{col}_id").cast(pl.Int64), fallback).alias(col))
+        pbp = pbp.with_columns(pl.col("pos_team").cast(pl.Int64), pl.col("def_pos_team").cast(pl.Int64))
+    except (pl.exceptions.InvalidOperationError, pl.exceptions.ComputeError) as exc:
+        raise ValueError(
+            "cannot read integer team ids: pos_team / def_pos_team hold team names (or non-integer values) on rows "
+            "with no pos_team_id / def_pos_team_id; pass the load_cfb_pbp frame with its id columns"
+        ) from exc
+    return pbp.drop_nulls(["pos_team", "def_pos_team"])
+
+
 def cfb_scoring_opportunities(pbp: pl.DataFrame) -> pl.DataFrame:
     """Per team-game scoring-opportunity rate and finishing efficiency.
 
@@ -309,14 +338,19 @@ def cfb_scoring_opportunities(pbp: pl.DataFrame) -> pl.DataFrame:
       (finishing). Teams with no opportunity get a null, never a 0.
 
     Args:
-        pbp: Play frame carrying ``game_id``, ``pos_team``,
-            ``def_pos_team``, ``drive.id``, ``start.yardsToEndzone``,
-            ``touchdown`` and ``fg_made``.
+        pbp: Play frame carrying ``game_id``, ``pos_team_id`` /
+            ``def_pos_team_id`` (or the ids in ``pos_team`` /
+            ``def_pos_team``), ``drive.id``, ``start.yardsToEndzone``,
+            ``touchdown`` and ``fg_made``. The ``load_cfb_pbp`` frame works as is.
 
     Returns:
         One row per (game, offense): ``game_id`` / ``off_team_id`` /
         ``def_team_id`` (Utf8), ``drives``, ``scoring_opps``,
         ``opp_rate``, ``points``, ``points_per_opp``.
+
+    Raises:
+        ValueError: A row's team is a name with no ``pos_team_id`` /
+            ``def_pos_team_id`` to read the id from.
 
     Example:
         Quick start::
@@ -325,10 +359,8 @@ def cfb_scoring_opportunities(pbp: pl.DataFrame) -> pl.DataFrame:
             from sportsdataverse.wexp.features import cfb_scoring_opportunities
             eff = cfb_scoring_opportunities(pl.read_parquet("pbp_2019.parquet"))
     """
-    plays = pbp.drop_nulls(["drive.id", "pos_team", "def_pos_team"]).with_columns(
+    plays = _with_team_ids(pbp, ["drive.id"]).with_columns(
         pl.col("game_id").cast(pl.Int64),
-        pl.col("pos_team").cast(pl.Int64),
-        pl.col("def_pos_team").cast(pl.Int64),
         pl.col("start.yardsToEndzone").cast(pl.Float64).alias("ytg"),
         pl.col("touchdown").cast(pl.Boolean).fill_null(False).alias("td"),
         pl.col("fg_made").cast(pl.Boolean).fill_null(False).alias("fg"),
