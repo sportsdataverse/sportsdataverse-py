@@ -41,6 +41,14 @@ cfb:
   load_cfb_team_box: load_espn_cfb_team_box
   load_cfb_team_summaries: load_espn_cfb_team_summaries
   load_model_card: cfb_model_card
+college_baseball:
+  # baseballr names for the same ESPN college-baseball endpoint (checked against both sources' paths, 2026-11-30).
+  espn_college_baseball_season_coaches: espn_college_baseball_coaches
+  espn_college_baseball_season_players: espn_college_baseball_athletes_index
+  espn_college_baseball_season_type_leaders: espn_college_baseball_season_leaders
+  espn_college_baseball_season_week_rankings: espn_college_baseball_week_rankings
+  # sdv-py returns the raw summary payload; baseballr's game_all parses it into tables (as wbb:/wnba: below).
+  espn_college_baseball_summary: espn_college_baseball_game_all
 mbb:
   # hoopR names diverging from sdv-py's (hoopR-cran-parity-audit 06, 2026-10-30). KenPom: hoopR
   # splits a page into one function per table, so a Python function that returns the whole page
@@ -92,10 +100,20 @@ mlb:
   # against both sources' endpoint paths (2026-11-26). Pairs whose paths differ carry a note.
   # The person register loader reads the same Chadwick register shards.
   load_mlb_chadwick_register: chadwick_player_lu
+  # ESPN core v2 season routes: sdv-py names them season_<x>; baseballr mostly drops the season_ (checked 2026-11-30).
+  espn_mlb_season_coaches: espn_mlb_coaches
+  espn_mlb_season_freeagents: espn_mlb_freeagents
+  espn_mlb_season_futures: espn_mlb_futures
+  espn_mlb_season_players: espn_mlb_athletes_index
+  espn_mlb_season_powerindex: espn_mlb_powerindex
+  espn_mlb_season_type_leaders: espn_mlb_season_leaders
+  # sdv-py returns the raw summary payload; baseballr's game_all parses it into tables (as wbb:/wnba: below).
+  espn_mlb_summary: espn_mlb_game_all
   mlb_all_star_ballot: mlb_all_star_ballots
   mlb_award_recipients: mlb_awards_recipient
   mlb_datacasters: mlb_jobs_datacasters
   mlb_free_agents: mlb_people_free_agents
+  mlb_game_timestamps: mlb_game_timecodes
   mlb_high_low: mlb_high_low_stats
   mlb_home_run_derby: mlb_homerun_derby
   mlb_home_run_derby_bracket: mlb_homerun_derby_bracket
@@ -109,6 +127,19 @@ mlb:
   mlb_schedule_tied: mlb_schedule_games_tied
   mlb_sport: mlb_sports_info
   mlb_sport_players: mlb_sports_players
+  # baseballr serves these Savant boards through one function, statcast_leaderboards(leaderboard = ...); some of
+  # its routes are older or renamed paths (e.g. /poptime vs /leaderboard/poptime, /statcast_leaderboard vs
+  # /leaderboard/statcast).
+  mlb_statcast_leaderboard_arm_strength: statcast_leaderboards
+  mlb_statcast_leaderboard_catch_probability: statcast_leaderboards
+  mlb_statcast_leaderboard_exit_velocity_barrels: statcast_leaderboards
+  mlb_statcast_leaderboard_expected_stats: statcast_leaderboards
+  mlb_statcast_leaderboard_outfield_directional_oaa: statcast_leaderboards
+  mlb_statcast_leaderboard_outs_above_average: statcast_leaderboards
+  mlb_statcast_leaderboard_pitch_arsenals: statcast_leaderboards
+  mlb_statcast_leaderboard_poptime: statcast_leaderboards
+  mlb_statcast_leaderboard_running_splits: statcast_leaderboards
+  mlb_statcast_leaderboard_sprint_speed: statcast_leaderboards
   mlb_statcast_search: statcast_search
   mlb_statcast_search_minors: statcast_search_minors
   mlb_statcast_search_wbc: statcast_search_wbc
