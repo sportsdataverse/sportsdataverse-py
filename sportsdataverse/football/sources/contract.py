@@ -136,15 +136,21 @@ KNOWN_LOSSY: dict[tuple[str, str], tuple[str, ...]] = {
         "advBoxScore.espn_team",
         "advBoxScore.espn_players",
     ),
+    # Passer, rusher, receiver, sacker, interceptor, punter, kicker, returner and the fumble roles
+    # now arrive as participants (CBS subplays + text, ``cfb.cbs_pbp.participants``). Still lost,
+    # measured on 693 paired snaps of five games: the kickoff kicker and kick/punt returner (the
+    # processor fills those only from text, never from participants), the PBU and QB-hurry players
+    # (CBS charts neither), and every id (CBS player ids are not ESPN's).
     ("cfb", "cbs"): (
         "yds_receiving",
         "yds_rushed",
         "yds_kickoff",
         "yds_punted",
-        "receiver_player_name",
         "kickoff_player_name",
+        "kickoff_return_player_name",
+        "punt_return_player_name",
         "pass_breakup_player_name",
-        "fumble_*_player_name",
+        "qb_hurry_player_name*",
         "firstD_by_penalty",
         "*_player_id",
     ),

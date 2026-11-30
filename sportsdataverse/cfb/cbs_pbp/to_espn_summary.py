@@ -36,7 +36,9 @@ Documented divergences from a real ESPN summary (measured, ``s2-cbs-cfb`` gate):
 * **Text grammar is CBS's**, not ESPN's ("rushed for 5 yards. Tackled by ..." vs "rush right
   for 5 yards gain to the TEX09"), so every column the processor regexes out of the text
   degrades -- :data:`...contract.KNOWN_LOSSY` for ``("cfb", "cbs")``, stamped into provenance.
-  Game state, EP, EPA and WP do not depend on it.
+  Game state, EP, EPA and WP do not depend on it. The players do not have to come from the text:
+  the adapter hands the processor a ``participants=`` frame built from CBS's typed subplays and
+  the text's tackle / foul / fumble clauses (:mod:`...cbs_pbp.participants`), names only.
 * **No FCS-hosted coverage, and none before 2018.** CBS answers those with a ``404`` body and
   no ``plays`` key; the adapter detects that shape and hands over.
 * ``boxscore`` is empty: ESPN's box is the only source of ESPN athlete ids, and CBS carries
@@ -579,6 +581,7 @@ def _cbs_cfb_to_espn_summary(
     *,
     game: Optional[Mapping[str, Any]] = None,
     odds: Optional[Mapping[str, Any]] = None,
+    collect: Optional[List[Tuple[Dict[str, Any], Mapping[str, Any], str, bool]]] = None,
 ) -> Tuple[Dict[str, Any], List[str]]:
     """Project one CBS NAPI college-football game (final or in progress) onto an ESPN summary.
 
@@ -597,6 +600,10 @@ def _cbs_cfb_to_espn_summary(
         game: the optional ``resource/game/{cbs_game_id}`` body, for the venue.
         odds: ``{gameSpread, overUnder, homeFavorite, gameSpreadAvailable, overUnderAvailable}`` (a stored closing
             line). Becomes the summary's one-provider ``pickcenter``.
+        collect: when a list, receives ``(emitted ESPN row, CBS play, kind, touchdown)`` for every
+            CBS play kept -- ``kind`` ``"play"`` for a row of its own, ``"try"`` for a point-after
+            folded into its touchdown -- so the adapter can build the participants frame keyed by
+            the row ids assigned here (:func:`...cbs_pbp.participants._cbs_participants`).
 
     Returns:
         ``(summary, notes)``.
@@ -674,6 +681,8 @@ def _cbs_cfb_to_espn_summary(
                 notes.append(f"play {play.get('id')}: point-after row with no touchdown to fold into")
                 continue
             target = emitted[last_touchdown]
+            if collect is not None:
+                collect.append((target, play, "try", False))
             good = play.get("score_on_play") == "Yes"
             points, after = _point_after(two_point, text, good)
             suffix = _try_suffix(two_point, text, good)
@@ -760,6 +769,8 @@ def _cbs_cfb_to_espn_summary(
         if scored:
             row["_scoring_team"] = credited
         emitted.append(row)
+        if collect is not None:
+            collect.append((row, play, "play", bool(scored) and score_type == "Touchdown"))
         home_left = _int(play.get("home_timeouts_remaining"), None)
         away_left = _int(play.get("away_timeouts_remaining"), None)
         no_counters = no_counters and home_left is None and away_left is None
@@ -930,6 +941,36 @@ def _has_coverage(bundle: Mapping[str, Any]) -> bool:
     return bool(_napi_list(bundle.get("plays"), "plays"))
 
 
+def _adapted_participants(
+    espn_id: int,
+    collected: Sequence[Tuple[Dict[str, Any], Mapping[str, Any], str, bool]],
+    idmap_row: Mapping[str, Any],
+    passed: Any,
+) -> Any:
+    """The ``participants=`` frame for an adapted game: CBS's own actors, under the caller's.
+
+    Dispatch hands every source the same caller frame, keyed by ESPN play ids, which never
+    match the ``{event}{n:04d}`` ids this adapter assigns -- passing it through alone threw
+    away CBS's typed subplays and joined nothing. So the frame is built from the subplays;
+    a caller row whose ``play_id`` IS one of this game's ids still wins for its play.
+    """
+    import polars as pl
+
+    from sportsdataverse.cfb.cbs_pbp.participants import ATHLETE_MAP_KEY, _cbs_participants
+
+    athlete_ids = idmap_row.get(ATHLETE_MAP_KEY)
+    built = _cbs_participants(int(espn_id), collected, athlete_ids if isinstance(athlete_ids, Mapping) else None)
+    if not isinstance(passed, pl.DataFrame) or passed.is_empty() or "play_id" not in passed.columns:
+        return built
+    ours = passed.filter(pl.col("play_id").cast(pl.Int64, strict=False).is_in(built["play_id"].implode()))
+    if ours.is_empty():
+        return built
+    ours = ours.with_columns(pl.col("play_id").cast(pl.Int64, strict=False))
+    return pl.concat([ours, built], how="diagonal_relaxed").unique(
+        subset=["play_id"], keep="first", maintain_order=True
+    )
+
+
 def _cbs_adapter(league: str, espn_id: int, ctx: Any) -> Any:
     """Dispatch adapter for ``source="cbs"`` (CFB). Registered in :mod:`...sources.dispatch`.
 
@@ -942,6 +983,8 @@ def _cbs_adapter(league: str, espn_id: int, ctx: Any) -> Any:
 
     Returns:
         An :class:`...dispatch.AdaptedGame` carrying the ESPN-shaped ``summary``, the
+        ``participants`` frame built from CBS's subplays and text (:func:`_adapted_participants`;
+        ESPN athlete ids only where the id-map row maps a CBS id, else null), the
         ``native_ids`` provenance (``cbs_game_id``, how it was resolved and, on the scrape
         path, the scoreboard URL / ``data-enhanced`` flag / weeks tried) and the adapter's
         own ``notes``.
@@ -1022,6 +1065,7 @@ def _cbs_adapter(league: str, espn_id: int, ctx: Any) -> Any:
 
     game_body = payload.get("game") if isinstance(payload.get("game"), Mapping) else None
     odds = ctx.odds_override or _odds_override_from_row(ctx.idmap_row) or _odds_override_from_row(row)
+    collected: List[Tuple[Dict[str, Any], Mapping[str, Any], str, bool]] = []
     summary, notes = _cbs_cfb_to_espn_summary(
         _napi_list(payload.get("plays"), "plays") or [],
         _napi_list(payload.get("drives"), "drives"),
@@ -1029,6 +1073,7 @@ def _cbs_adapter(league: str, espn_id: int, ctx: Any) -> Any:
         row,
         game=game_body,
         odds=odds,
+        collect=collected,
     )
     everything = summary["drives"]["previous"] + [d for d in (summary["drives"].get("current"),) if d]
     if not any(d.get("plays") for d in everything):
@@ -1037,7 +1082,7 @@ def _cbs_adapter(league: str, espn_id: int, ctx: Any) -> Any:
         raise SourceUnavailable(f"cfb {espn_id}: cbs drive chart carries no plays yet")
     return AdaptedGame(
         summary=summary,
-        participants=ctx.participants,
+        participants=_adapted_participants(espn_id, collected, row, ctx.participants),
         odds_override=odds,
         native_ids={
             "espn_event_id": str(espn_id),
