@@ -509,9 +509,9 @@ nothing the caller passed in is removed.
 | `fumble_recovered_player_id` | Int64 | CFBD athlete_id of the player recovering the fumble. |
 | `fg_kicker_player_id` | Int64 | ESPN athlete id of the field-goal kicker. |
 | `punter_player_id` | Int64 |  |
-| `kickoff_player_id` | Int64 | ESPN athlete id of the player kicking off; an onside kicker ("#91 P.Woodring onside kickoff"), whom the participants feed omits, is the kicking team's athlete with that jersey and surname. |
-| `kickoff_return_player_id` | Int64 | ESPN athlete id of the kickoff returner; a fair catcher, whom the participants feed omits, is the receiving team's athlete with the text's jersey and surname, else a name match. |
-| `punt_return_player_id` | Int64 | ESPN athlete id of the punt returner; a fair catcher, whom the participants feed omits, is the receiving team's athlete with the text's jersey and surname, else a name match. |
+| `kickoff_player_id` | Int64 | ESPN athlete id of the player kicking off. An onside kicker ("#91 P.Woodring onside kickoff"), whom the participants feed omits, is matched by name first, then as the kicking team's athlete with that jersey and surname. |
+| `kickoff_return_player_id` | Int64 | ESPN athlete id of the kickoff returner. A fair catcher, whom the participants feed omits, is matched by name first, then as the receiving team's athlete with the text's jersey and surname. |
+| `punt_return_player_id` | Int64 | ESPN athlete id of the punt returner. A fair catcher, whom the participants feed omits, is matched by name first, then as the receiving team's athlete with the text's jersey and surname. |
 | `fg_block_player_id` | Int64 | ESPN athlete id of the player who blocked the field goal. |
 | `punt_block_player_id` | String | ESPN athlete id of the player who blocked the punt. |
 | `fg_return_player_id` | String | ESPN athlete id of the player who returned the blocked or missed field goal. |

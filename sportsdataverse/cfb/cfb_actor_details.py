@@ -48,9 +48,9 @@ ACTOR_ROLES: dict[str, str] = {
     "passer": "pos_team",
     "rusher": "pos_team",
     "receiver": "pos_team",
-    # pos_team is a guess for a fumbler (a punt returner's team differs); a wrong team only misses
-    # the jersey -> id lookup, it never matches another team's player
-    "fumble": "pos_team",
+    # the team holding the ball when it came loose (a muffing returner's, not the offense's); null skips
+    # the jersey -> id lookup
+    "fumble": "fumbling_team",
     "sack": "def_pos_team",
     "sack2": "def_pos_team",
     "interception": "def_pos_team",
@@ -226,6 +226,12 @@ def game_athletes(
     )
 
 
+def _jersey_key(jersey: pl.Expr) -> pl.Expr:
+    """Jersey as a lookup key: "07" and "7" meet, while "0" and "00" stay apart (an all-zero jersey is kept)."""
+    stripped = jersey.str.strip_chars_start("0")
+    return pl.when(stripped == "").then(jersey).otherwise(stripped)
+
+
 def _assert_key_dtypes(left: pl.DataFrame, right: pl.DataFrame, keys: list[tuple[str, str]]) -> None:
     for lk, rk in keys:
         assert left.schema[lk] == right.schema[rk], f"join key {lk} {left.schema[lk]} != {rk} {right.schema[rk]}"
@@ -255,7 +261,7 @@ def add_actor_jersey_position(
     )
     by_jersey = (
         athletes.drop_nulls(["team_id", "jersey", "surname"])
-        .with_columns(_jkey=pl.col("jersey").str.strip_chars_start("0"))
+        .with_columns(_jkey=_jersey_key(pl.col("jersey")))
         .group_by("team_id", "_jkey", "surname")
         .agg(pl.col("athlete_id").unique())
         .filter(pl.col("athlete_id").list.len() == 1)
@@ -285,7 +291,7 @@ def _fill_ids(play_df: pl.DataFrame, role: str, team_col: str, by_jersey: pl.Dat
         return play_df
     keyed = play_df.with_columns(
         _team=pl.col(team_col).cast(pl.Int64, strict=False),
-        _jkey=pl.col(jersey_col).str.strip_chars_start("0"),
+        _jkey=_jersey_key(pl.col(jersey_col)),
         _surname=pl.col(name_col).map_elements(lambda n: (_name_key(n) or (None, None))[1], return_dtype=pl.Utf8),
     )
     keys = [("_team", "team_id"), ("_jkey", "_jkey"), ("_surname", "surname")]

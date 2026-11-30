@@ -28,17 +28,18 @@ import pytest
 from sportsdataverse.cfb.cfb_actor_details import (
     ACTOR_ROLES,
     _cols,
+    _jersey_key,
     _name_key,
     _text_jerseys,
     add_actor_jersey_position,
 )
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
 
-# a fixture's pregame odds or play order are not what these tests read
-pytestmark = [
-    pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning"),
-    pytest.mark.filterwarnings("ignore::sportsdataverse.errors.PlayOrderWarning"),
-]
+# The fixtures carry no market spread, so processing warns DefaultOddsWarning "no pregame spread"
+# (asserted by test_cfb_pbp_offline.py::test_default_odds_warn); these tests read player columns, not odds.
+pytestmark = pytest.mark.filterwarnings(
+    r"ignore:CFB game \d+. no pregame spread is available:sportsdataverse.errors.DefaultOddsWarning"
+)
 
 FIX = Path(__file__).parent / "fixtures"
 AD = FIX / "actor_details"
@@ -98,6 +99,12 @@ def test_the_name_key_reads_all_three_name_forms():
     # "#10 J.Malau<U+2019>ulu": the vendor text writes a curly apostrophe
     assert _name_key("J.Malau" + chr(0x2019) + "ulu") == _name_key("Jonah Malau'ulu") == ("j", "malauulu")
     assert _name_key("TEAM") is None
+
+
+def test_the_jersey_key_strips_leading_zeros_but_keeps_all_zero_jerseys_apart():
+    """ "07" meets "7", while "0" and "00" (two players on one roster can wear them) stay distinct keys."""
+    got = pl.DataFrame({"j": ["07", "7", "0", "00", "10", None]}).select(_jersey_key(pl.col("j")))["j"].to_list()
+    assert got == ["7", "7", "0", "00", "10", None]
 
 
 def test_text_tokens_map_each_player_to_a_jersey(osu_tex):

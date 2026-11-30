@@ -581,8 +581,8 @@ All plays from the requested games/seasons, concatenated with schema-union seman
 | `punter_player_id` | Int64 | Unique identifier for the punter. |
 | `fg_kicker_player_id` | Int64 | ESPN athlete id of the field-goal kicker. |
 | `sack_player_id` | Int64 | Unique identifier of the player who recorded a solo sack. |
-| `punt_return_player_id` | Int64 | ESPN athlete id of the punt returner; a fair catcher, whom the participants feed omits, is the receiving team's athlete with the text's jersey and surname, else a name match. |
-| `kickoff_return_player_id` | Int64 | ESPN athlete id of the kickoff returner; a fair catcher, whom the participants feed omits, is the receiving team's athlete with the text's jersey and surname, else a name match. |
+| `punt_return_player_id` | Int64 | ESPN athlete id of the punt returner. |
+| `kickoff_return_player_id` | Int64 | ESPN athlete id of the kickoff returner. |
 | `interception_player_id` | Int64 | Unique identifier for the player that intercepted the pass. |
 | `pass_breakup_player_id` | Int64 | ESPN athlete id of the defender credited with defending the pass (the play's participants, else matched by name in the game's box score). |
 | `fumble_forced_player_id` | Int64 | ESPN athlete id of the player who forced the fumble (the play's participants, else matched by name in the game's box score). |
@@ -590,7 +590,7 @@ All plays from the requested games/seasons, concatenated with schema-union seman
 | `fumble_player_id` | Int64 | ESPN athlete id of the player who fumbled -- ESPN's fumbler participant, else matched by name and team in the game's box score. |
 | `punt_block_player_id` | Int64 | ESPN athlete id of the player who blocked the punt. |
 | `punt_block_return_player_id` | Int64 | ESPN athlete id of the player who returned the blocked punt. |
-| `kickoff_player_id` | Int64 | ESPN athlete id of the player kicking off; an onside kicker ("#91 P.Woodring onside kickoff"), whom the participants feed omits, is the kicking team's athlete with that jersey and surname. |
+| `kickoff_player_id` | Int64 | ESPN athlete id of the player kicking off. |
 | `fg_block_player_id` | Int64 | ESPN athlete id of the player who blocked the field goal. |
 | `fg_return_player_id` | Int64 | ESPN athlete id of the player who returned the blocked or missed field goal. |
 | `xp_kicker_player_id` | Int64 | ESPN athlete id of the extra-point kicker, matched by name and team in the game's box score. |
