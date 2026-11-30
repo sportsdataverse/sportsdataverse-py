@@ -37,7 +37,7 @@ Each row is tagged: ``agree``, or the first cause that explains a disagreement:
 
 Their builder is heuristic, so a disagreement is not a defect in ours by default. The full per-row comparison
 is written to ``tools/models/local/two_for_one_parity_rows.csv`` (gitignored). What is committed is our own
-output only: ``nba_two_for_one_strict_window.csv`` (our flagged possessions that matched a row, no values from the
+output only: ``nba_two_for_one_strict_window.csv`` (every possession of ours the rules flag, no values from the
 table) and ``nba_two_for_one_parity_summary.json`` (the agreement counts).
 """
 
@@ -169,11 +169,11 @@ def compare(t: pl.DataFrame, o: pl.DataFrame) -> pl.DataFrame:
     ).drop("_any")
 
 
-def committed_outputs(res: pl.DataFrame) -> tuple[pl.DataFrame, dict]:
-    """Our own matched possessions (no table columns) and the agreement counts."""
-    matched = res.filter(pl.col("cause").str.starts_with("unmatched").not_())
+def committed_outputs(res: pl.DataFrame, o: pl.DataFrame) -> tuple[pl.DataFrame, dict]:
+    """All our flagged possessions (independent of the table; no table columns) and the agreement counts."""
     rows = (
-        matched.select(
+        o.filter(pl.col("ours").is_not_null())
+        .select(
             "game_id",
             "period",
             "offense_team_id",
@@ -185,9 +185,9 @@ def committed_outputs(res: pl.DataFrame) -> tuple[pl.DataFrame, dict]:
             "margin_at_change",
             pl.col("ours").alias("two_for_one"),
         )
-        .unique()
         .sort("game_id", "possession_number")
     )
+    matched = res.filter(pl.col("cause").str.starts_with("unmatched").not_())
     agree = matched.filter(pl.col("cause") == "agree").height
     summary = {
         "season": "2025-26",
@@ -206,13 +206,16 @@ if __name__ == "__main__":
     data = Path(sys.argv[1])
     csv = Path(sys.argv[2]) if len(sys.argv) > 2 else REFERENCE
     if not csv.exists():
+        if len(sys.argv) > 2:
+            sys.exit(f"reference table not found: {csv}")
         print(f"skipped: no reference table at {csv} (kept local, not committed)")
         sys.exit(0)
-    res = compare(theirs(csv), ours(data))
+    o = ours(data)
+    res = compare(theirs(csv), o)
     LOCAL.mkdir(exist_ok=True)
     res.write_csv(LOCAL / "two_for_one_parity_rows.csv", float_precision=3)
-    rows, summary = committed_outputs(res)
-    rows.write_csv(OURS_CSV, float_precision=3)
+    rows, summary = committed_outputs(res, o)
+    rows.write_csv(OURS_CSV)
     SUMMARY_JSON.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     matched = res.filter(pl.col("cause").str.starts_with("unmatched").not_())
     for a in ("our_start", "change_clock"):

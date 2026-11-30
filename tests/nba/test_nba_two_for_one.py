@@ -397,8 +397,10 @@ def test_committed_strict_window_outputs_follow_the_rules() -> None:
     assert rows.height > 0
     assert rows.select(want.eq_missing(pl.col("two_for_one")).all()).item()
     assert rows.select(pl.struct("game_id", "possession_number").is_duplicated().any()).item() is False
+    assert set(rows["two_for_one"]) == {"went", "held", "other"}
     summary = json.loads((models / "nba_two_for_one_parity_summary.json").read_text(encoding="utf-8"))
     assert sum(summary["causes"].values()) == summary["reference_rows"]
     unmatched = summary["causes"]["unmatched_clock"] + summary["causes"]["unmatched_team"]
     assert summary["matched"] == summary["reference_rows"] - unmatched
     assert summary["agree"] == summary["causes"]["agree"]
+    assert summary["matched"] <= rows.height
