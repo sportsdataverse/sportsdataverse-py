@@ -402,6 +402,18 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |qb_hurry_player_name2                   |String  |
         |qb_hurry_player_jersey2                 |String  |
         |qb_hurry_player_id2                     |Int64   |
+        |shotgun                                 |Int64   |
+        |no_huddle                               |Int64   |
+        |out_of_bounds                           |Int64   |
+        |penalty_from_yardline                   |Int64   |
+        |int_spot_yardline                       |Int64   |
+        |replay_or_challenge                     |Int64   |
+        |replay_or_challenge_result              |String  |
+        |holder_player_name                      |String  |
+        |long_snapper_player_name                |String  |
+        |text_tackler_1_player_name              |String  |
+        |text_tackler_2_player_name              |String  |
+        |text_penalty_player_name                |String  |
         |fg_attempt                              |Boolean |
         |pos_unit                                |String  |
         |def_pos_unit                            |String  |
