@@ -40,6 +40,25 @@ def test_participant_ids_survive_without_a_roster():
     assert {4685706, 5141384} <= set(named["receiver_player_id"].to_list())
 
 
+def test_id_only_row_list_participants_keep_their_ids():
+    """A row list with names nulled (``play_participants_from_items(..., athlete_lookup={})`` emits these) and
+    text play ids keeps every receiver id the typed frame keeps."""
+    import polars as pl
+
+    typed = pl.read_json(FIX / f"participants_{GAME}.json")
+    rows = [
+        {**r, "play_id": str(r["play_id"]), **{k: None for k in r if k.endswith("_name")}} for r in typed.to_dicts()
+    ]
+    summary = json.loads((FIX / f"summary_{GAME}.json").read_text(encoding="utf-8"))
+    counts = []
+    for parts in (typed, rows):
+        game = CFBPlayProcess(gameId=GAME, participants=parts, join_participants=False)
+        game.espn_cfb_pbp(summary=json.loads(json.dumps(summary)))
+        game.run_processing_pipeline()
+        counts.append(game.plays_frame["receiver_player_id"].drop_nulls().len())
+    assert counts[0] > 50 and counts[1] == counts[0]
+
+
 def test_disk_rebuild_of_a_verbatim_summary_is_offline(tmp_path, monkeypatch):
     shutil.copy(FIX / f"summary_{GAME}.json", tmp_path / f"{GAME}.json")  # as ESPN sent it: no `videos` key
     assert "videos" not in json.loads((tmp_path / f"{GAME}.json").read_text(encoding="utf-8"))

@@ -622,6 +622,13 @@ def coalesce_participants(play_df: pl.DataFrame, parts: pl.DataFrame, *, prefer_
     """
     if parts is None or parts.height == 0 or "id" not in play_df.columns:
         return play_df
+    # A caller-supplied row list infers an all-null column as Null / List(Null) and can carry play_id as text;
+    # either would drop the whole join (the string ops and the join key both raise). Pin the frame's dtypes.
+    parts = parts.with_columns(
+        pl.col(pl.Null).cast(pl.Utf8),
+        pl.col(pl.List(pl.Null)).cast(pl.List(pl.Utf8)),
+        pl.col("play_id").cast(play_df.schema["id"], strict=False),
+    )
     available_part_cols = [c for c in _PARTICIPANT_NAME_COLS if c in parts.columns]
     id_part_cols = [c.replace("_name", "_id") for c in available_part_cols] if prefer_ids else []
     id_part_cols = [c for c in id_part_cols if c in parts.columns]
@@ -706,7 +713,12 @@ def coalesce_participants(play_df: pl.DataFrame, parts: pl.DataFrame, *, prefer_
                 src = pl.when(is_int).then(src).otherwise(None)
             elif id_col == "pass_breakup_player_id":
                 src = pl.when(is_int).then(None).otherwise(src)
-            existing = pl.col(id_col).cast(pl.Utf8) if id_col in play_df.columns else pl.lit(None, dtype=pl.Utf8)
+            if id_col not in play_df.columns:
+                existing = pl.lit(None, dtype=pl.Utf8)
+            elif play_df.schema[id_col].is_float():  # a float id would stringify as "456.0" and cast to null
+                existing = pl.col(id_col).cast(pl.Int64).cast(pl.Utf8)
+            else:
+                existing = pl.col(id_col).cast(pl.Utf8)
             coalesce_exprs.append(pl.coalesce(src, existing).alias(id_col))
     if coalesce_exprs:
         play_df = play_df.with_columns(coalesce_exprs)
