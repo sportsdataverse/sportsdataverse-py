@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Analytics: nba_team–shot_selection"
 sidebar_label: "Analytics: nba_team–shot_selection"
-sidebar_position: 22
+sidebar_position: 23
 description: "NBA — additional Python functions — Analytics: nba_team–shot_selection — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Analytics: nba_team–shot_selection

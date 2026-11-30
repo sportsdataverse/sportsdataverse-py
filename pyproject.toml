@@ -737,6 +737,7 @@ files = [
     "sportsdataverse/nba/nba_game_predict.py",
     "sportsdataverse/nba/nba_game_page.py",
     "sportsdataverse/nba/nba_game_splits.py",
+    "sportsdataverse/nba/nba_second_chance.py",
     "sportsdataverse/nba/nba_game_lines.py",
     "sportsdataverse/nba/nba_game_expected.py",
     "sportsdataverse/basketball/sources/contract.py",

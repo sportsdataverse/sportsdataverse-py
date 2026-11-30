@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Analytics: nba_referee–nba_team"
 sidebar_label: "Analytics: nba_referee–nba_team"
-sidebar_position: 20
+sidebar_position: 21
 description: "NBA — additional Python functions — Analytics: nba_referee–nba_team — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Analytics: nba_referee–nba_team
