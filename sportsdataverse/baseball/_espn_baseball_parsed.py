@@ -159,17 +159,21 @@ def _janitor_names(names: Iterable[str]) -> list[str]:
 # --------------------------------------------------------------------------------------------------
 
 
+_ESPN_DATETIME = re.compile(r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?")
+
+
 def _parse_espn_datetime(raw: Any) -> datetime | None:
     """ESPN's ``2024-06-15T18:20Z`` (seconds optional) as an aware US/Eastern datetime."""
     if not isinstance(raw, str) or not raw:
         return None
-    text = raw.strip().rstrip("Z")
-    for fmt in ("%Y-%m-%dT%H:%M:%S", "%Y-%m-%dT%H:%M"):
-        try:
-            return datetime.strptime(text[:19], fmt).replace(tzinfo=timezone.utc).astimezone(_EASTERN)
-        except ValueError:
-            continue
-    return None
+    match = _ESPN_DATETIME.match(raw.strip())
+    if match is None:
+        return None
+    year, month, day, hour, minute, second = (int(g) if g else 0 for g in match.groups())
+    try:
+        return datetime(year, month, day, hour, minute, second, tzinfo=timezone.utc).astimezone(_EASTERN)
+    except ValueError:
+        return None
 
 
 def _competition(payload: Mapping[str, Any]) -> dict[str, Any]:
@@ -238,7 +242,7 @@ def _frame(
     return pl.DataFrame(
         [
             _series(new, [row.get(old) for row in rows], schema.get(old, pl.String()))
-            for old, new in zip(order, _janitor_names(order))
+            for old, new in zip(order, _janitor_names(order), strict=True)
         ]
     )
 
@@ -434,7 +438,7 @@ def helper_espn_baseball_player_box(payload: Mapping[str, Any] | str | bytes | N
                 # baseballr pairs the values with ESPN's column names only when the counts agree.
                 if names and len(stats) == len(names):
                     clean = _janitor_names([*_PLAYER_BOX_HEAD, *names])[len(_PLAYER_BOX_HEAD) :]
-                    for name, value in zip(clean, stats):
+                    for name, value in zip(clean, stats, strict=True):
                         row[name] = _r_chr(value)
                         stat_names[name] = None
                 rows.append(row)
