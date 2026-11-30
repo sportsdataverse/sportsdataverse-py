@@ -623,7 +623,7 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |season_type_id                          |Int64   |
 
     Note:
-        ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls bowl and playoff games into a through-week-N cut. Lower-division playoff rounds also run as postseason weeks that overlap the regular-season numbers (2025: D-II and D-III rounds in postseason weeks 13-14, from November 22), while FBS conference championships are regular-season week 15. Filter season_type == 'regular' (or season_type_id == 2) before a week filter. season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load; a game the schedule lacks takes the label of the play-by-play's own seasonType.
+        ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls bowl and playoff games into a through-week-N cut. Lower-division playoff rounds also run as postseason weeks that overlap the regular-season numbers (2025: D-II and D-III rounds in postseason weeks 13-14, from November 22), while FBS conference championships are regular-season week 15. Filter season_type == 'regular' (or season_type_id == 2) before a week filter. season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load; a game the schedule lacks takes the label of the play-by-play's own seasonType. ESPN labels FCS playoff rounds before the semifinals as regular season (2025: weeks 14-16), so season_type does not mark them; the schedule's notes name the round.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.
@@ -1761,7 +1761,7 @@ def load_cfb_player_box(seasons, return_as_pandas: bool = False):
         |season_type_id                     |Int64  |
 
     Note:
-        The box carries no week column; season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load (null for a game the schedule lacks). ESPN restarts the week number at 1 for the postseason, and lower-division playoff rounds run as postseason weeks that overlap the regular-season numbers, so join the schedule's week and filter season_type == 'regular' (or season_type_id == 2) before any through-week-N cut.
+        The box carries no week column; season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load (null for a game the schedule lacks). ESPN restarts the week number at 1 for the postseason, and lower-division playoff rounds run as postseason weeks that overlap the regular-season numbers, so join the schedule's week and filter season_type == 'regular' (or season_type_id == 2) before any through-week-N cut. ESPN labels FCS playoff rounds before the semifinals as regular season (2025: weeks 14-16), so season_type does not mark them; the schedule's notes name the round.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.

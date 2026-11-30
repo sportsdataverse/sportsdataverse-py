@@ -101,7 +101,7 @@ load_cfb_returning_production(seasons=2024)
 Release: [espn_cfb_player_box](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_player_box) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_player_box/player_box_{season}.parquet`
 
 :::caution[Coverage]
-The box carries no week column; season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load (null for a game the schedule lacks). ESPN restarts the week number at 1 for the postseason, and lower-division playoff rounds run as postseason weeks that overlap the regular-season numbers, so join the schedule's week and filter season_type == 'regular' (or season_type_id == 2) before any through-week-N cut.
+The box carries no week column; season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load (null for a game the schedule lacks). ESPN restarts the week number at 1 for the postseason, and lower-division playoff rounds run as postseason weeks that overlap the regular-season numbers, so join the schedule's week and filter season_type == 'regular' (or season_type_id == 2) before any through-week-N cut. ESPN labels FCS playoff rounds before the semifinals as regular season (2025: weeks 14-16), so season_type does not mark them; the schedule's notes name the round.
 :::
 
 ### Returns {#load_cfb_player_box-returns}
