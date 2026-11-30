@@ -248,32 +248,44 @@ def test_paths_that_touch_no_row_pass_and_say_so(tree, capsys):
     assert "snippet occurs 0 times" in capsys.readouterr().out
 
 
+GIT = ["git", "-c", "user.email=t@t", "-c", "user.name=t"]
+
+
+def _commit(root, msg):
+    for cmd in ([] if (root / ".git").exists() else [["init", "-q"]]) + [["add", "-A"], ["commit", "-q", "-m", msg]]:
+        subprocess.run([*GIT, *cmd], cwd=root, check=True)
+
+
+def _main(root, *extra):
+    return rm.main(["--registry", str(root / "registry.yaml"), "--root", str(root), *extra])
+
+
 def test_changed_since_selects_the_rows_a_diff_touches(tree, capsys):
-    root, run = tree
-    git = ["git", "-c", "user.email=t@t", "-c", "user.name=t"]
-    for cmd in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "base"]):
-        subprocess.run([*git, *cmd], cwd=root, check=True)
+    root, _ = tree
     rows = [row("src", "test_mod.py::test_add"), {**row("other", "other_test.py::test_x"), "file": "other.py"}]
-    assert run(rows, "--list", "--changed-since", "HEAD") == 0
+    (root / "registry.yaml").write_text(yaml.safe_dump(rows, sort_keys=False), encoding="utf-8")
+    _commit(root, "base")
+    (root / "mod.py").write_bytes(SOURCE.encode("utf-8") + b"# edited\n")
+    assert _main(root, "--list", "--changed-since", "HEAD") == 0  # uncommitted: not a diff between commits
     assert "no row touches the 0 changed path(s)" in capsys.readouterr().out
-    (root / "mod.py").write_bytes(SOURCE.encode("utf-8") + b"\n# edited\n")
-    assert run(rows, "--list", "--changed-since", "HEAD") == 0
+    _commit(root, "edit mod")
+    assert _main(root, "--list", "--changed-since", "HEAD~1") == 0
     out = capsys.readouterr().out
     assert "REGISTRY: 1 rows" in out and " src " in out and " other " not in out
     with pytest.raises(SystemExit, match="git diff failed"):
-        run(rows, "--list", "--changed-since", "no-such-ref")
+        _main(root, "--list", "--changed-since", "no-such-ref")
 
 
 def test_changed_since_runs_only_the_edited_registry_rows_not_all_of_them(tree, capsys):
     """An edited registry must not select every row in CI (1,300 rows at ~22 s each)."""
-    root, run = tree
+    root, _ = tree
     rows = [row(f"r{i}", "test_mod.py::test_add") for i in range(3)]
     (root / "registry.yaml").write_text(yaml.safe_dump(rows, sort_keys=False), encoding="utf-8")
-    git = ["git", "-c", "user.email=t@t", "-c", "user.name=t"]
-    for cmd in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "base"]):
-        subprocess.run([*git, *cmd], cwd=root, check=True)
-    edited = [rows[0], {**rows[1], "mutant": "return a * b"}, rows[2], {**row("new", "test_mod.py::test_add")}]
-    assert run(edited, "--list", "--changed-since", "HEAD") == 0
+    _commit(root, "base")
+    edited = [rows[0], {**rows[1], "mutant": "return a * b"}, rows[2], row("new", "test_mod.py::test_add")]
+    (root / "registry.yaml").write_text(yaml.safe_dump(edited, sort_keys=False), encoding="utf-8")
+    _commit(root, "edit registry")
+    assert _main(root, "--list", "--changed-since", "HEAD~1") == 0
     out = capsys.readouterr().out
     assert "REGISTRY: 2 rows" in out and " r1 " in out and " new " in out and " r0 " not in out
 
@@ -284,3 +296,24 @@ def test_max_rows_caps_the_selection_and_says_so(tree, capsys):
     assert run(rows, "--list", "--paths", "mod.py", "--max-rows", "2") == 0
     out = capsys.readouterr().out
     assert "5 rows selected; running the first 2" in out and "REGISTRY: 2 rows" in out
+
+
+def test_changed_since_ignores_what_the_ref_gained_after_the_branch_point(tree, capsys):
+    """`--changed-since origin/main` on a branch must not pick up rows main's newer commits touched."""
+    root, _ = tree
+    rows = [row("src", "test_mod.py::test_add"), {**row("other", "other_test.py::test_x"), "file": "other.py"}]
+    (root / "registry.yaml").write_text(yaml.safe_dump(rows, sort_keys=False), encoding="utf-8")
+    _commit(root, "base")
+    subprocess.run([*GIT, "branch", "topic"], cwd=root, check=True)
+    (root / "other.py").write_text("x = 1\n", encoding="utf-8")
+    _commit(root, "main moves on")
+    subprocess.run([*GIT, "checkout", "-q", "topic"], cwd=root, check=True)
+    (root / "mod.py").write_bytes(SOURCE.encode("utf-8") + b"# topic edit\n")
+    _commit(root, "topic edit")
+    main_branch = subprocess.run(
+        ["git", "for-each-ref", "--format=%(refname:short)", "refs/heads/"], cwd=root, capture_output=True, text=True
+    ).stdout.split()
+    base = next(b for b in main_branch if b != "topic")
+    assert _main(root, "--list", "--changed-since", base) == 0
+    out = capsys.readouterr().out
+    assert "REGISTRY: 1 rows" in out and " src " in out and " other " not in out

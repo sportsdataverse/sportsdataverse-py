@@ -156,8 +156,14 @@ def _git(args: List[str], root: Path, what: str) -> str:
 
 
 def changed_paths(ref: str, root: Path) -> List[str]:
-    """Files that differ between ``ref`` and the working tree (CI: ``HEAD^1`` on a PR merge commit = the PR's diff)."""
-    return [_norm(p) for p in _git(["diff", "--name-only", ref], root, f"--changed-since {ref}").split()]
+    """Files ``HEAD`` changed since its merge base with ``ref`` (CI: ``HEAD^1`` on a PR merge commit = the PR's diff).
+
+    ``ref...HEAD``, so ``--changed-since origin/main`` on a branch ignores what main gained since the branch point.
+    Commit to commit, never the working tree: the CI lint job runs ``ruff check`` (``fix = true``) first,
+    and a file it rewrites in the checkout must not select rows. ``-z``: paths with spaces or non-ASCII.
+    """
+    out = _git(["diff", "--name-only", "-z", f"{ref}...HEAD"], root, f"--changed-since {ref}")
+    return [_norm(p) for p in out.split("\0") if p]
 
 
 def changed_rows(rows: List[Dict[str, Any]], ref: str, registry_rel: str, root: Path) -> List[Dict[str, Any]]:

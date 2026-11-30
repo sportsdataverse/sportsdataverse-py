@@ -141,7 +141,6 @@ repos:
         name: mutation registry rows touching the staged files still apply
         entry: uv run --frozen python tools/run_mutants.py --dry-run --paths
         language: system
-        files: \.(py|ya?ml|json|md)$
         stages: [pre-commit]
       # Gate: the committed generated wrappers must stay in sync with the codegen
       # metadata (endpoint YAML / schema / template). Runs `--check` (re-render to a
