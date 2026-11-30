@@ -246,6 +246,14 @@ def _sid(parts: pl.DataFrame, c: str) -> pl.Expr:
     return pl.when(x != "").then(x)
 
 
+#: "recovered by <team, 1-3 tokens> #NN <name, 1-3 tokens>": the recoverer the play text names, anchored on the
+#: jersey so a two-token team ("recovered by NC St. #90 J.Victor") is never read as the player and a full name
+#: ("#25 Jalen Timmons") is never cut to one token. ``cfb_pbp``'s recovered-name capture tries it first.
+_RECOVERED_BY_JERSEY_RE = (
+    r"(?i)recovered by\s+\S+(?:\s\S+){0,2}?\s+#\d+\s+((?-i:[A-Z][\w'.\-]*(?:\s[A-Z][\w'.\-]*){0,2}))"
+)
+
+
 def _surname(name: pl.Expr) -> pl.Expr:
     """Lower-cased last name of a player name (\"Rayshawn Pleasant\", \"R.Pleasant\", \"D.J. Smith Jr.\" -> pleasant, smith)."""
     return (
@@ -266,9 +274,11 @@ def _trusted_fumble_parts(parts: pl.DataFrame, play_df: Optional[pl.DataFrame] =
     * a ``recoverer`` that is the play's ``fumbler`` is ESPN copying the fumbler (2025: 659 of 703 plays with
       both; 2026: 1,378 of 1,469), and the text names someone else on 370 and 719 of them; the other recoverers
       agree on 63 of 64 and 88 of 90. The copy is dropped where the play (``play_df``, joined on ``play_id``)
-      shows it is wrong -- its text's "recovered by" names someone without the fumbler's surname, or the play
-      is ``Fumble Recovery (Opponent)`` -- so the text's recoverer stands. A real self-recovery (the text names
-      the fumbler) keeps ESPN's id;
+      shows it is wrong -- the first recoverer the text names after "recovered by ... #NN" lacks the fumbler's
+      surname; only where the text names none, the rest of the text or a ``Fumble Recovery (Opponent)`` type
+      decides -- so the text's recoverer stands. A real self-recovery (the text names the fumbler) keeps ESPN's
+      id, and so does a correct recoverer whose fumbler is ESPN's copy ("fumble by #2 T.Roberson recovered by
+      BUF #78 T.Doty" with Doty as both);
     * a ``fumbler`` who is the passer on a completed pass is 2025's feed naming the passer for the receiver's
       fumble (121 of 127 disagree with the text); dropped. The other fumblers agree on 452 of 457 and 1,167 of
       1,173.
@@ -291,7 +301,11 @@ def _trusted_fumble_parts(parts: pl.DataFrame, play_df: Optional[pl.DataFrame] =
     surname = (
         _surname(pl.col("fumbler_player_name")) if "fumbler_player_name" in parts.columns else pl.lit(None, pl.Utf8)
     )
-    names_other = rec_seg.is_not_null() & (rec_seg.str.contains(surname, literal=True).fill_null(False) == False)
+    # the first recoverer the text names (after the jersey) decides; only without one does the rest of the text,
+    # or an opponent recovery, (a review or injury note can name the fumbler later in the text)
+    rec_name = text.str.extract(_RECOVERED_BY_JERSEY_RE, 1).str.to_lowercase()
+    seg_other = rec_seg.is_not_null() & (rec_seg.str.contains(surname, literal=True).fill_null(False) == False)
+    name_other = rec_name.str.contains(surname, literal=True).fill_null(False) == False
     opponent = (
         (pl.col("_tf_type.text") == "Fumble Recovery (Opponent)").fill_null(False)
         if "type.text" in ctx_cols
@@ -299,7 +313,8 @@ def _trusted_fumble_parts(parts: pl.DataFrame, play_df: Optional[pl.DataFrame] =
     )
     completed = (pl.col("_tf_completion") == True).fill_null(False) if "completion" in ctx_cols else pl.lit(False)
     fum = _sid(parts, "fumbler_player_id")
-    copied = (_sid(parts, "recoverer_player_id") == fum).fill_null(False) & (names_other | opponent)
+    wrong = pl.when(rec_name.is_not_null()).then(name_other).otherwise(seg_other | opponent).fill_null(False)
+    copied = (_sid(parts, "recoverer_player_id") == fum).fill_null(False) & wrong
     passer = (fum == _sid(parts, "passer_player_id")).fill_null(False) & completed
     nulled = [(c, copied) for c in ("recoverer_player_id", "recoverer_player_name")]
     nulled += [(c, passer) for c in ("fumbler_player_id", "fumbler_player_name")]

@@ -2759,17 +2759,17 @@ from sportsdataverse.cfb.cfb_actor_details import ACTOR_ROLES as _ACTOR_ROLES
 from sportsdataverse.cfb.cfb_actor_details import add_actor_jersey_position as _add_actor_jersey_position
 from sportsdataverse.cfb.cfb_actor_details import game_athletes as _game_athletes
 from sportsdataverse.football.play_participants import coalesce_participants as _coalesce_participants  # noqa: E402
-from sportsdataverse.cfb.cfb_player_slots import _add_cfb_fumbler, _add_cfb_player_slots, _trusted_fumble_parts
+from sportsdataverse.cfb.cfb_player_slots import (
+    _RECOVERED_BY_JERSEY_RE,
+    _add_cfb_fumbler,
+    _add_cfb_player_slots,
+    _trusted_fumble_parts,
+)
 
-#: The recoverer named after "recovered by [TEAM] [#NN]": one to three capitalised tokens ("Jalen Timmons",
-#: "J. Smith"). Tried FIRST, so a full name is never cut to one token.
+#: The recoverer named after "recovered by [TEAM] [#NN]" with no jersey to anchor on: two to three capitalised
+#: tokens. Tried AFTER ``cfb_player_slots._RECOVERED_BY_JERSEY_RE``.
 _RECOVERED_BY_NAME_RE = (
     r"(?i)recovered by\s+(?:(?-i:[A-Z]{2,6})\s+)?(?:#\d+\s+)?((?-i:[A-Z][\w'.\-]*(?:\s[A-Z][\w'.\-]*){1,2}))"
-)
-#: The vendor form "recovered by OSU #25 J.Timmons at TEX18": one "F.Last" token the two-token capture misses.
-#: Only fills what :data:`_RECOVERED_BY_NAME_RE` leaves null.
-_RECOVERED_BY_ONE_TOKEN_RE = (
-    r"(?i)recovered by\s+\S+\s+#\d+\s+((?-i:[A-Z][\w'.\-]*(?:\s(?:Jr\.?|Sr\.?|II|III|IV|V)\b)?))"
 )
 from sportsdataverse.football.usage_box import SECTIONS as _USAGE_SECTIONS  # noqa: E402
 from sportsdataverse.football.usage_box import create_usage_box as _create_usage_box  # noqa: E402
@@ -7925,17 +7925,10 @@ class CFBPlayProcess(object):
                 .then(None)
                 .otherwise(
                     pl.coalesce(
-                        pl.col("text").str.extract(
-                            _RECOVERED_BY_NAME_RE,
-                            1,
-                        ),
-                        # the vendor form names one "F.Last" token after the team and jersey ("recovered by OSU #25
-                        # J.Timmons at TEX18", "recovered by Mizzou #1 M.Burks"), which the two-token capture above
-                        # misses. It runs SECOND so a full name ("#25 Jalen Timmons") is never cut to one token.
-                        pl.col("text").str.extract(
-                            _RECOVERED_BY_ONE_TOKEN_RE,
-                            1,
-                        ),
+                        # the jersey-anchored capture first (a two-token team is never the player, a full name is never
+                        # cut to one token), main's team-or-name capture only where the text has no jersey
+                        pl.col("text").str.extract(_RECOVERED_BY_JERSEY_RE, 1),
+                        pl.col("text").str.extract(_RECOVERED_BY_NAME_RE, 1),
                         pl.col("fumble_recovered_player"),
                     )
                 ),

@@ -150,8 +150,9 @@ def test_without_the_plays_nothing_is_dropped():
     assert _trusted_fumble_parts(parts).equals(parts)
 
 
-def test_a_full_recoverer_name_is_never_cut_to_one_token():
-    from sportsdataverse.cfb.cfb_pbp import _RECOVERED_BY_NAME_RE, _RECOVERED_BY_ONE_TOKEN_RE
+def test_a_full_recoverer_name_is_never_cut_and_a_team_is_never_the_player():
+    from sportsdataverse.cfb.cfb_pbp import _RECOVERED_BY_NAME_RE
+    from sportsdataverse.cfb.cfb_player_slots import _RECOVERED_BY_JERSEY_RE
 
     text = pl.col("text")
     got = (
@@ -162,16 +163,44 @@ def test_a_full_recoverer_name_is_never_cut_to_one_token():
                     "fumbled recovered by TEX #5 J. Smith at TEX40",
                     "fumbled recovered by OSU #25 J.Timmons at TEX18",
                     "fumbled recovered by Mizzou #1 M.Burks",
+                    "fumbled recovered by NC St. #90 J.Victor at NCS20",  # 401778307570: main gave "NC St."
+                    "fumbled recovered by TEX Leroy Smith at the 30",  # no jersey: main's capture, unchanged
                 ]
             }
         )
-        .select(
-            pl.coalesce(text.str.extract(_RECOVERED_BY_NAME_RE, 1), text.str.extract(_RECOVERED_BY_ONE_TOKEN_RE, 1))
-        )
+        .select(pl.coalesce(text.str.extract(_RECOVERED_BY_JERSEY_RE, 1), text.str.extract(_RECOVERED_BY_NAME_RE, 1)))
         .to_series()
         .to_list()
     )
-    assert got == ["Jalen Timmons", "J. Smith", "J.Timmons", "M.Burks"]
+    assert got == ["Jalen Timmons", "J. Smith", "J.Timmons", "M.Burks", "J.Victor", "Leroy Smith"]
+
+
+def test_a_correct_recoverer_stays_when_espns_fumbler_is_the_copy():
+    # 401762865782: ESPN files Doty (the recoverer) as both; the text's first recoverer is Doty, so he stays
+    parts = pl.DataFrame(
+        {
+            "play_id": ["1"],
+            "recoverer_player_id": ["4608737"],
+            "recoverer_player_name": ["Tyler Doty"],
+            "fumbler_player_id": ["4608737"],
+            "fumbler_player_name": ["Tyler Doty"],
+        }
+    )
+    plays = pl.DataFrame(
+        {
+            "id": [1],
+            "type.text": ["Fumble Recovery (Opponent)"],
+            "completion": [False],
+            "text": ["fumble by #2 T.Roberson recovered by BUF #78 T.Doty at BUF40"],
+        }
+    )
+    assert _trusted_fumble_parts(parts, plays)["recoverer_player_id"].to_list() == ["4608737"]
+
+
+def test_a_fumbler_named_later_in_the_text_does_not_keep_a_wrong_copy():
+    # the fumbler's name in a later injury note must not read as the recoverer
+    out = _one("fumbled by #9 O.Blake recovered by TEX #8 C.Coleman at TEX30 (#9 O.Blake injured on the play)")
+    assert out[0]["recoverer_player_id"] is None
 
 
 def test_before_2025_parts_pass_through():
