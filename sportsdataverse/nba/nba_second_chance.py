@@ -28,6 +28,15 @@ of a trip, one after a technical free throw or one with no time left.
 ``team_game_splits``' ``second_chance_poss`` / ``second_chance_pts`` (every possession with an offensive
 rebound and all of its points, before the rebound too) and the situational ``is_second_chance`` (the
 possession's flag) keep their meaning; ``sc_poss`` equals ``second_chance_poss``.
+
+**Known limits** (the pre-registered validation's held-out results, design section 8.2): every team-level gate
+passes (``sc_pts`` against NBA / WNBA stats' second-chance points, and the game story identity). Three lines
+missed their bands and are documented, not loosened: the NBA 2025-26 player comparison's largest difference is 23
+points (band 15), one player absent from the NBA crosswalk whose points match NBA stats once mapped; the MBB
+2025-26 player-sum residual is 0.110% of counted plays (band 0.1%), plays whose shooter is null or not in the
+offense's box; and the possession-points check is off on 1 held-out WBB team-game (6 college team-games in the
+pilot: MBB 5, WBB 1), where out-of-order score rows put ``sc_pts`` above ``team_game_splits``' whole-possession
+``second_chance_pts``.
 """
 
 from __future__ import annotations
@@ -463,6 +472,12 @@ def team_second_chance_box(pbp: pl.DataFrame, *, league: str | None = None) -> p
         |opp_sc_fg_pct       |Float64 |The opponent's ``sc_fg_pct``.                                     |
         |opp_sc_ppp          |Float64 |The opponent's ``sc_ppp``.                                        |
 
+    Note:
+        Held-out validation (design section 8.2): team ``sc_pts`` is within 0.1% of NBA and WNBA stats'
+        second-chance points; the possession-points check is off on 1 WBB team-game (6 college team-games in the
+        pilot), where out-of-order score rows put ``sc_pts`` above ``second_chance_pts``. See the module's Known
+        limits.
+
     Raises:
         ValueError: If the league is unknown.
         polars.exceptions.ColumnNotFoundError: If a column the count reads is missing.
@@ -530,6 +545,11 @@ def player_second_chance_box(
         |sc_pts     |Int64   |``sc_fg_pts + sc_ft_pts``.                                               |
         |sc_ast     |Int64   |Assists on second-chance field goals, credited to the passer.            |
         |sc_fg_pct  |Float64 |``sc_fgm / sc_fga`` (null without an attempt).                           |
+
+    Note:
+        Held-out validation (design section 8.2): the NBA 2025-26 player gate missed (largest difference 23
+        points, band 15) on one player absent from the NBA crosswalk, whose points match NBA stats once mapped;
+        the MBB 2025-26 player-sum residual is 0.110% of counted plays (band 0.1%). See the module's Known limits.
 
     Raises:
         ValueError: If the league is unknown.
