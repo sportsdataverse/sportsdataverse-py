@@ -459,19 +459,17 @@ df.sort("adj_off_epa_play", descending=True).head()
 
 Compute college football standings with conference ranks and champions.
 
-Engine design adapted from nflseedR (MIT, Sebastian Carl & Lee Sharpe);
-see the module docstring for the documented CFB simplifications, and its
-"Official per-conference tiebreakers (registry)" section for how
-`CONFERENCE_TIEBREAKERS` overrides the generic cascade for the SEC,
-Big Ten, Big 12, ACC, MAC, American, Conference USA, Mountain West, Sun
-Belt and (from 2026) Pac-12.
+Engine design adapted from nflseedR (MIT, Sebastian Carl & Lee Sharpe); see the module docstring for the
+documented CFB simplifications, and its "Official per-conference tiebreakers (registry)" section for how
+`CONFERENCE_TIEBREAKERS` overrides the generic cascade for the SEC, Big Ten, Big 12, ACC, MAC, American,
+Conference USA, Mountain West, Sun Belt and (from 2026) Pac-12.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `games` | `FrameLike` |  | Game results with columns `sim` (or `season`), `week`, `game_type` (`REG` \| `CONF_CHAMP` \| `POST`), `home_team`, `away_team`, `result` (home margin: home - away; null = unplayed), optional `neutral` (0/1), and optional `home_points`/`away_points` (per-game scores — feeds the SEC capped-scoring-margin rung; `cfb_games_from_schedule` emits both). Either optional input absent -> that rung is skipped, not an error. Optional `conf_game` (bool; the schedule's flag, from `cfb_games_from_schedule`): `False` keeps a same-conference game out of conference play and its tiebreakers (overall record and Big 12 `total_wins` keep it). |
-| `teams` | `FrameLike` |  | Team table with columns `team` and `conference` (null or `"FBS Independents"` marks an independent), and an optional `division` column (`"FBS"`/`"FCS"` or similar, matched without regard to case, so cfbfastR's `classification` values `"fbs"`/`"fcs"`/`"ii"`/`"iii"` work as they are). It feeds the Big 12 `total_wins` FCS cap and keeps every team whose division is not FBS out of CFP seeding, with or without `rankings` (see `cfb_playoff_seeds`); a null division is unknown and stays eligible. Absent -> the cap degrades to uncapped win totals (noted in `tiebreak_notes`) and seeding considers every listed team; divisions are never guessed. Optional `conf_division` (in-conference division name: with two or more divisions each division's best eligible team is champion and the champions take the top ranks (1-2 for two divisions); it also feeds the Sun Belt `div_pct` rung) and `postseason_eligible` (bool; an explicit `False` team is ranked behind every eligible one so it cannot hold a championship-game berth, while its games still count). |
+| `teams` | `FrameLike` |  | Team table with columns `team` and `conference` (null or `"FBS Independents"` marks an independent), and an optional `division` column (`"FBS"`/`"FCS"` or similar) that feeds the Big 12 `total_wins` FCS cap and keeps non-FBS teams out of CFP seeding (see `cfb_playoff_seeds`); absent -> the cap degrades to uncapped win totals, noted in `tiebreak_notes`. Optional `conf_division` (in-conference division name: with two or more divisions each division's best eligible team is champion and the champions take the top ranks (1-2 for two divisions); it also feeds the Sun Belt `div_pct` rung) and `postseason_eligible` (bool; an explicit `False` team is ranked behind every eligible one so it cannot hold a championship-game berth, while its games still count). |
 | `tiebreaker_depth` | `str` | `'SOS'` | One of `"RANDOM"`, `"PRE-SOV"`, `"SOS"`, `"POINTS"` — the nflseedR depth ladder. Steps beyond the chosen depth are skipped and remaining ties are broken by coin flip. Gates ONLY the generic fallback cascade; registered official conference procedures (below) always run in full. |
 | `playoff_seeds` | `int \| None` | `None` | If set, adds a `seed` column via `cfb_playoff_seeds` with this field size (the season's CFP selection rule, resolved like the tiebreaker epochs). |
 | `rankings` | `FrameLike \| None` | `None` | Optional committee-style rankings frame (`team`, `rank`) forwarded to `cfb_playoff_seeds`. |
@@ -482,7 +480,7 @@ Belt and (from 2026) Pac-12.
 
 **Returns**
 
-A polars (or pandas) DataFrame with one row per (sim, team): overall record (`games`/`wins`/`losses`/`ties`/`win_pct`/ `pd`), conference record (`conf_*`), `sov`, `sos`, `conf_rank` (null for independents), `conf_champ`, `division` (only when `teams` has one) and, when `playoff_seeds` is set, `seed` (null outside the field and for a non-FBS `division`). The result also carries a `tiebreak_notes` list of skipped-rung messages (see the module docstring): `result.tiebreak_notes` for a polars frame, `result.attrs["tiebreak_notes"]` for a pandas frame (pandas' own metadata mechanism — avoids its "new attribute" warning).
+A polars (or pandas) DataFrame with one row per (sim, team): overall record (`games`/`wins`/`losses`/`ties`/`win_pct`/ `pd`), conference record (`conf_*`), `sov`, `sos`, `conf_rank` (null for independents), `conf_champ`, `division` (if `teams` has it) and, with `playoff_seeds`, `seed`. The result also carries a `tiebreak_notes` list of skipped-rung messages (see the module docstring): `result.tiebreak_notes` for a polars frame, `result.attrs["tiebreak_notes"]` for a pandas frame (pandas' own metadata mechanism — avoids its "new attribute" warning).
 
 | col_name | type | description |
 |---|---|---|
