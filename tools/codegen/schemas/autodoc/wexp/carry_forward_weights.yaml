@@ -1,0 +1,15 @@
+schema: carry_forward_weights
+kind: dataframe
+columns:
+- name: season
+  type: Int32
+  description: ''
+- name: team_id
+  type: character
+  description: ''
+- name: week
+  type: Int32
+  description: ''
+- name: carry_weight
+  type: double
+  description: ''

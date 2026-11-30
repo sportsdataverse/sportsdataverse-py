@@ -1,0 +1,19 @@
+schema: postgame_we
+kind: dataframe
+hand_authored: true
+columns:
+- name: game_id
+  type: character
+  description: ''
+- name: pg_we
+  type: double
+  description: ''
+- name: perf_margin
+  type: double
+  description: ''
+- name: n_drives_home
+  type: Int64
+  description: ''
+- name: n_drives_away
+  type: Int64
+  description: ''

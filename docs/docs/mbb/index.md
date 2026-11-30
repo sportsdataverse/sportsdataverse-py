@@ -161,7 +161,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`mbb_shooter_talent`](reference/additional/models-and-calculators-2#mbb_shooter_talent)
 - [`mbb_shot_quality`](reference/additional/models-and-calculators-2#mbb_shot_quality)
 - [`mbb_shot_quality_model`](reference/additional/models-and-calculators-2#mbb_shot_quality_model)
-- [`mbb_team_ratings`](reference/additional/models-and-calculators-2#mbb_team_ratings)
+- [`mbb_team_ratings`](reference/additional/models-and-calculators-3#mbb_team_ratings)
 - [`mbb_transfer_projection`](reference/additional/models-and-calculators-3#mbb_transfer_projection)
 - [`pick_ridge_regression`](reference/additional/models-and-calculators-3#pick_ridge_regression)
 - [`player_per100_features`](reference/additional/models-and-calculators-3#player_per100_features)

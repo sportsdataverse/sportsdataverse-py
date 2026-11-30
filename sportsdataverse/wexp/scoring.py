@@ -228,9 +228,9 @@ def score_probs(
     Example:
         Quick start::
 
-            from sportsdataverse.wexp.scoring import score_probs
-            rows = score_probs(probs, "p_home", league="nfl", model_id="elo",
-                               variant_hash="a1", vintage_policy="V2")
+            from sportsdataverse.wexp import build_nfl_market_oracle, elo_ratings, score_probs
+            probs = elo_ratings(build_nfl_market_oracle([2022, 2023]))
+            rows = score_probs(probs, "p_home", league="nfl", model_id="elo", variant_hash="a1", vintage_policy="V2")
     """
     frames: list[pl.DataFrame] = []
     seasons: list[int] = [-1, *sorted(frame["season"].unique().to_list())]
@@ -335,6 +335,8 @@ def append_results(frame: pl.DataFrame, path: str | Path) -> None:
         Quick start::
 
             from sportsdataverse.wexp.scoring import append_results, result_rows
+            rows = result_rows(league="nfl", model_id="elo", variant_hash="a1", vintage_policy="V2", season=2023,
+                               week_slice="all", era="all", metrics={"brier": 0.21}, n=272)
             append_results(rows, "results/wexp/leaderboard.parquet")
     """
     if frame.schema != pl.Schema(RESULT_SCHEMA):

@@ -1,0 +1,33 @@
+schema: ridge_margin_vintages
+kind: dataframe
+columns:
+- name: season
+  type: Int32
+  description: ''
+- name: as_of_week
+  type: Int32
+  description: ''
+- name: team_id
+  type: character
+  description: ''
+- name: off_coef
+  type: double
+  description: ''
+- name: def_coef
+  type: double
+  description: ''
+- name: intercept
+  type: double
+  description: ''
+- name: hfa
+  type: double
+  description: ''
+- name: lam
+  type: double
+  description: ''
+- name: cap
+  type: double
+  description: ''
+- name: close_filter
+  type: double
+  description: ''

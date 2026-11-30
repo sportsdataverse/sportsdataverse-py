@@ -57,15 +57,20 @@ def sos_sor_vintages(
     Returns:
         One row per ``(season, as_of_week, team_id)``: ``sos_played``
         (mean rating of opponents already faced), ``sos_remaining`` (mean
-        rating of opponents still scheduled — the schedule is known in
-        advance, the ratings are as-of), ``sor`` (wins above a
+        rating of opponents still scheduled, rated as-of; postseason games
+        count too, so this includes opponents a team meets only by
+        qualifying), ``sor`` (wins above a
         league-average team's expectation), ``games_played``. Weeks with
         no completed games emit no rows.
 
     Example:
         Quick start::
 
-            from sportsdataverse.wexp.features import sos_sor_vintages
+            import polars as pl
+            from sportsdataverse.wexp import build_nfl_market_oracle, ridge_margin_vintages, sos_sor_vintages
+            oracle = build_nfl_market_oracle([2022, 2023])
+            ratings = ridge_margin_vintages(oracle, lam=25.0).select(
+                "season", "as_of_week", "team_id", rating=pl.col("off_coef") - pl.col("def_coef"))
             sos = sos_sor_vintages(oracle, ratings)
             sos.filter(pl.col("as_of_week") == 10).sort("sor", descending=True).head()
     """
@@ -208,9 +213,8 @@ def carry_forward_weights(
         qb_continuity: Optional ``season``, ``team_id``, ``qb_continuity``
             (0/1). Missing teams contribute the neutral 0.5.
         hc_continuity: Optional ``season``, ``team_id``, ``hc_continuity``
-            (0/1). Missing teams contribute the neutral 0.5. (No free
-            historical source exists in-stack today — see the program
-            ledger; the term is wired so it can be switched on later.)
+            (0/1). Missing teams contribute the neutral 0.5 (no free source
+            exists yet; the term is wired for later).
         base: Weight floor for a team with zero continuity evidence.
         w_returning: Weight contribution of returning production.
         w_qb: Weight contribution of QB continuity.
@@ -221,12 +225,15 @@ def carry_forward_weights(
         One row per ``(season, team_id, week)`` for weeks
         ``1..last_week+1`` with ``carry_weight`` in ``[0, 1]``.
 
+    Raises:
+        ValueError: A continuity table shares no ``(season, team_id)`` key with ``returning``.
+
     Example:
         Quick start::
 
+            from sportsdataverse.cfb import load_cfb_returning_production
             from sportsdataverse.wexp.features import carry_forward_weights
-            w = carry_forward_weights(returning, qb_continuity=qb)
-            w.filter((pl.col("week") == 1) & (pl.col("season") == 2019)).head()
+            w = carry_forward_weights(load_cfb_returning_production(seasons=[2024]))
     """
     base_frame = returning.select(
         season=pl.col("season").cast(pl.Int32),

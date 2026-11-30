@@ -14,9 +14,14 @@ def test_every_public_subpackage_is_scoped_or_exempt():
 def test_a_subpackage_neither_scoped_nor_exempt_fails(monkeypatch):
     """A-32: ``sportsdataverse.wexp`` sat outside the coverage, sources and returns gates unnoticed."""
     exempt = dict(generate._COVERAGE_EXEMPT_SUBPACKAGES)
-    exempt.pop("wexp")
+    exempt.pop("analytics")
     monkeypatch.setattr(generate, "_COVERAGE_EXEMPT_SUBPACKAGES", exempt)
-    assert generate._unscoped_subpackages() == ["wexp"]
+    assert generate._unscoped_subpackages() == ["analytics"]
+
+
+def test_wexp_is_scoped():
+    """The A-32 case: once documented, ``wexp`` is a gated scope, not an exemption."""
+    assert "wexp" in generate._COVERAGE_LEAGUES and "wexp" not in generate._COVERAGE_EXEMPT_SUBPACKAGES
 
 
 def test_every_exemption_is_a_live_unscoped_subpackage_with_a_reason():

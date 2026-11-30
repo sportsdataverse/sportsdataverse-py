@@ -109,7 +109,8 @@ def elo_predictor(
     Example:
         Quick start::
 
-            from sportsdataverse.wexp.backtest import elo_predictor, run_backtest
+            from sportsdataverse.wexp import build_nfl_market_oracle, elo_predictor, run_backtest
+            oracle = build_nfl_market_oracle([2022, 2023])
             probs, rows = run_backtest(oracle, elo_predictor(), model_id="elo")
     """
     cols = ["game_id", "season", "week", "home_team", "away_team", "neutral_site"]
@@ -172,9 +173,9 @@ def run_backtest(
     Example:
         Quick start::
 
-            from sportsdataverse.wexp.backtest import elo_predictor, run_backtest
-            probs, rows = run_backtest(oracle, elo_predictor(), model_id="elo",
-                                       path="results/wexp/leaderboard.parquet")
+            from sportsdataverse.wexp import build_nfl_market_oracle, elo_predictor, run_backtest
+            oracle = build_nfl_market_oracle([2022, 2023])
+            probs, rows = run_backtest(oracle, elo_predictor(), model_id="elo", path="results/wexp/leaderboard.parquet")
     """
     if oracle.height == 0:
         raise ValueError("oracle is empty")

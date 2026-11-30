@@ -1089,6 +1089,14 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
         for s in ("game_pbp", "play_by_play", "join_pbp_shots")
         if (lg, s) != ("mbb", "game_pbp")
     },
+    # The win-expectancy harness: every oracle builder and the frames that append to an oracle share its contract,
+    # and the scorers share result_rows'. The vintage tables differ (units, what is fitted), so each has its own.
+    **{
+        f"wexp/{s}": ("nfl_market_oracle_from_schedule", frozenset())
+        for s in ("build_nfl_market_oracle", "build_cfb_market_oracle", "cfb_market_oracle_from_lines")
+    },
+    **{f"wexp/{s}": ("nfl_market_oracle_from_schedule", frozenset()) for s in ("elo_ratings", "baseline_probs")},
+    **{f"wexp/{s}": ("result_rows", frozenset()) for s in ("score_baselines", "score_probs")},
 }
 
 
@@ -3571,6 +3579,13 @@ _SUBPACKAGE_HOMES: dict[str, tuple[str, str]] = {
         "The per-game validation gate: invariant rules over a game's play-by-play and box score, the findings"
         " they raise, and the report `validate_game` returns.",
     ),
+    "wexp": (
+        "Win expectancy (wexp)",
+        "The pregame win-expectancy harness for the NFL and college football: market oracles (vig-removed closing"
+        " probabilities), baselines, rating engines (Elo, ridge, Glickman-Stern), a vintage-keyed feature store that"
+        " joins each game to the vintage for its week, the walk-forward backtest, scoring, and post-game deserved-win"
+        " estimates.",
+    ),
 }
 
 # The 8 documented sport leagues. (pwhl is loader-only and has no module of its
@@ -3620,8 +3635,6 @@ _COVERAGE_EXEMPT_SUBPACKAGES: dict[str, str] = {
     "scrape": "capture and persist layers; exports no public callable in its own namespace",
     "cricket": "re-exported at the top level and gated as package-level names; some are documented on other league pages",
     "nbagl": "re-exported at the top level and gated as package-level names; some are documented on other league pages",
-    # Undocumented today; joining the gates means writing their docs (tracked follow-up).
-    "wexp": "win-expectancy engines; their public callables have no reference block",
 }
 
 
@@ -3735,10 +3748,12 @@ def _docs_corpus(league: str | None) -> str:
     ``docs/docs/**/*.md`` corpus (for package-level names). Only the live
     ``docs/docs/`` tree is searched -- ``docs/versioned_docs/`` is deliberately
     excluded. Returns ``""`` when the directory does not exist. A :data:`_SUBPACKAGE_HOMES` scope selects
-    its one page, ``docs/docs/reference/subpackages/<scope>.md``."""
+    its page, ``docs/docs/reference/subpackages/<scope>.md``, plus the family pages a split moved under
+    ``<scope>/``."""
     if league in _SUBPACKAGE_HOMES:
         page = DOCS / _SUBPACKAGE_DOCS_DIR / f"{league}.md"
-        return page.read_text(encoding="utf-8") if page.exists() else ""
+        split = sorted((DOCS / _SUBPACKAGE_DOCS_DIR / league).rglob("*.md"))
+        return "\n".join(f.read_text(encoding="utf-8") for f in ([page] if page.exists() else []) + split)
     base = DOCS / league if league else DOCS
     if not base.exists():
         return ""
@@ -5998,7 +6013,7 @@ def _family_pages(rel: str, content: str, prefix: str | None) -> tuple[str, dict
     spans: dict[str, tuple[int, int]] = {}  # function -> its block's offsets in ``body``
     section_of: dict[int, str] = {}  # autodoc family heading offset -> its first function
     keys: list[str] = []
-    autodoc = page in (_AUTODOC_PAGE[:-3], _AUTODOC_GLOBAL_PAGE[:-3])
+    autodoc = page in (_AUTODOC_PAGE[:-3], _AUTODOC_GLOBAL_PAGE[:-3]) or rel.startswith(f"{_SUBPACKAGE_DOCS_DIR}/")
     if autodoc:
         sections = list(_FAMILY_H2_LINE.finditer(body))
         preamble = body[: sections[0].start()] if sections else body
@@ -6085,13 +6100,13 @@ def _family_pages(rel: str, content: str, prefix: str | None) -> tuple[str, dict
 
 
 def _split_family_pages(
-    out: dict[str, str], prefix: str | None, anchor_map: dict[str, dict[str, str]]
+    out: dict[str, str], prefix: str | None, anchor_map: dict[str, dict[str, str]], ref_dir: str | None = None
 ) -> dict[str, str]:
     """Split each of ``prefix``'s reference pages over the budget in ``out``, in place.
 
     ``prefix`` None is the package-level ``reference/`` directory. Returns ``{function: "<page>/<slug>"}``
     for the functions that moved, and records them in ``anchor_map`` under the old page URL."""
-    ref_dir = f"{prefix}/reference/" if prefix else "reference/"
+    ref_dir = ref_dir or (f"{prefix}/reference/" if prefix else "reference/")
     moved: dict[str, str] = {}
     for rel in [r for r in out if r.startswith(ref_dir) and r.endswith(".md") and "/" not in r[len(ref_dir) :]]:
         split = _family_pages(rel, out[rel], prefix) if len(out[rel].encode()) > _PAGE_MD_BUDGET else None
@@ -6451,6 +6466,7 @@ def _render_docs_all() -> dict[str, str]:
         page = render_autodoc_page(scope, "")
         if page is not None:
             out[f"{_SUBPACKAGE_DOCS_DIR}/{scope}.md"] = page
+    _split_family_pages(out, None, anchor_map, ref_dir=f"{_SUBPACKAGE_DOCS_DIR}/")
     out["reference/parameters.md"] = render_parameters_page()
     # Package-level (global) autodoc page for hand-written package-level helpers
     # not found anywhere in the corpus: every rendered .md plus the preserved

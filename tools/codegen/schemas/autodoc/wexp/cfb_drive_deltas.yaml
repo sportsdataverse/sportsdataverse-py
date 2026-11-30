@@ -1,0 +1,40 @@
+schema: cfb_drive_deltas
+kind: dataframe
+hand_authored: true
+columns:
+- name: game_id
+  type: Int64
+  description: ''
+- name: drive.id
+  type: character
+  description: ''
+- name: 'off'
+  type: Int64
+  description: ''
+- name: deft
+  type: Int64
+  description: ''
+- name: delta
+  type: double
+  description: ''
+- name: start_ep
+  type: double
+  description: ''
+- name: period
+  type: Int64
+  description: ''
+- name: margin_start
+  type: Int64
+  description: ''
+- name: plays
+  type: Int64
+  description: ''
+- name: pct
+  type: double
+  description: ''
+- name: garbage
+  type: logical
+  description: ''
+- name: clock_kill
+  type: logical
+  description: ''

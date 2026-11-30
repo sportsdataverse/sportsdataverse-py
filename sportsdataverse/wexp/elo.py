@@ -35,6 +35,12 @@ class EloConfig:
         carryover: Fraction of (rating - init) kept across seasons
             (0 = full reset, 1 = no reversion; seed ~0.53).
         mov_mult: Apply the margin-of-victory multiplier.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.wexp import EloConfig, build_nfl_market_oracle, elo_ratings
+            rated = elo_ratings(build_nfl_market_oracle([2023]), EloConfig(k=9.1, carryover=0.53))
     """
 
     k: float = 20.0
@@ -58,6 +64,12 @@ def elo_ratings(
     Ties (margin 0) score as 0.5. Unplayed games (null ``home_margin``)
     still get a pre-game rating and probability but do not update ratings.
 
+    The order is the raw ``(season, week)``. ESPN restarts college football
+    postseason weeks at 1, so on a raw CFB oracle bowl results would update
+    ratings ahead of the regular season: pass
+    ``sportsdataverse.wexp.backtest.normalize_walk_weeks(oracle)`` instead
+    (``run_backtest`` does this itself).
+
     Args:
         games: Frame with ``game_id``, ``season``, ``week``, ``home_team``,
             ``away_team``, ``neutral_site``, ``home_margin``.
@@ -79,10 +91,14 @@ def elo_ratings(
         The input rows (original order) with ``home_elo_pre``,
         ``away_elo_pre``, ``p_home`` appended.
 
+    Raises:
+        ValueError: ``season_priors`` has duplicate ``(season, team)`` rows.
+
     Example:
         Quick start::
 
-            from sportsdataverse.wexp.elo import EloConfig, elo_ratings
+            from sportsdataverse.wexp import EloConfig, build_nfl_market_oracle, elo_ratings
+            games = build_nfl_market_oracle([2022, 2023])
             rated = elo_ratings(games, EloConfig(k=9.1, z=402, carryover=0.53))
     """
     ratings: dict[str, float] = {}

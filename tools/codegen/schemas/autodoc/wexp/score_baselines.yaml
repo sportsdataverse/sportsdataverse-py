@@ -1,0 +1,33 @@
+schema: score_baselines
+kind: dataframe
+columns:
+- name: league
+  type: character
+  description: ''
+- name: model_id
+  type: character
+  description: ''
+- name: variant_hash
+  type: character
+  description: ''
+- name: vintage_policy
+  type: character
+  description: ''
+- name: season
+  type: Int32
+  description: ''
+- name: week_slice
+  type: character
+  description: ''
+- name: era
+  type: character
+  description: ''
+- name: metric
+  type: character
+  description: ''
+- name: value
+  type: double
+  description: ''
+- name: n
+  type: Int64
+  description: ''
