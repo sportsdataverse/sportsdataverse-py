@@ -36,6 +36,12 @@ Documented divergences from a real ESPN summary (measured, Stage 2 ``s2-ncaa-cfb
   :data:`...contract.KNOWN_LOSSY` for ``("cfb", "ncaa")`` and dispatch stamps them into
   provenance.
 * ``boxscore`` is empty: ESPN's box is the only source of ESPN athlete ids.
+* **Participants are names, never ids.** The adapter hands the processor a ``participants=``
+  frame built from the page's own actors (passer, rusher, receiver, kicker, punter, returner,
+  sackers, tacklers, hurriers, pass defender, forcer, penalized player), keyed by the play ids
+  above and written "First Last" (``to_cfbfastr``'s ``_first_last``, cfbfastR's and ESPN's form).
+  Tackles follow ESPN's CFB encoding: one ``tackler``, or two ``assisted_by``. Every athlete id
+  is null: NCAA states no ESPN id and none is invented.
 * **No odds.** The stored closing line (``odds_override``) is the only line a failover game gets.
 """
 
@@ -98,6 +104,74 @@ _FIXED_END_DOWN: Dict[str, Tuple[int, int]] = {
     "Kickoff Return (Offense)": (-1, 10),
     "Field Goal Good": (-1, -1),
 }
+
+
+#: ESPN participant ``type`` (snake-cased, as :mod:`sportsdataverse.football.play_participants`
+#: writes it) -> the ``to_cfbfastr`` name columns that fill it, in ESPN's order. Tackles follow
+#: ESPN's CFB encoding: one tackler is a ``tackler``, two are two ``assisted_by``; a sack's
+#: bracketed names are ``sacked_by`` only. ``kicker`` is ESPN's for kickoffs and field goals alike
+#: (the processor keeps it as the FG kicker only on an attempt), and the interceptor is ESPN's
+#: ``pass_defender``, like the player who broke the pass up.
+_PARTICIPANT_ROLES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("passer", ("passer_player_name",)),
+    ("rusher", ("rusher_player_name",)),
+    ("receiver", ("receiver_player_name",)),
+    ("kicker", ("fg_kicker_player_name", "kickoff_player_name")),
+    ("punter", ("punter_player_name",)),
+    ("returner", ("punt_returner_player_name", "kickoff_returner_player_name")),
+    ("sacked_by", ("sack_player_name", "sack_player_name2")),
+    ("tackler", ("solo_tackle_1_player_name",)),
+    ("assisted_by", ("assist_tackle_1_player_name", "assist_tackle_2_player_name")),
+    ("hurrier", ("qb_hurry_player_name", "qb_hurry_player_name2")),
+    ("pass_defender", ("interception_player_name", "pass_breakup_player_name")),
+    ("forced_by", ("fumble_forced_player_name",)),
+    ("penalized", ("penalty_player_name",)),
+)
+
+#: The long (play, participant) schema of ``football.play_participants._build_long_frame``.
+_PARTICIPANT_LONG_SCHEMA: dict[str, Any] = {
+    "game_id": pl.Int64,
+    "play_id": pl.Utf8,
+    "athlete_id": pl.Utf8,
+    "athlete_ref": pl.Utf8,
+    "position_id": pl.Utf8,
+    "participant_type": pl.Utf8,
+    "player_name": pl.Utf8,
+}
+
+
+def _participant_rows(row: Mapping[str, Any], game_id: int, play_id: str) -> list[dict[str, Any]]:
+    """One long participant row per name the ``to_cfbfastr`` row carries, ids null.
+
+    stats.ncaa.org states no ESPN athlete id, so ``athlete_id`` / ``position_id`` stay null rather
+    than carrying an NCAA or invented one; the processor fills names only from such a frame.
+    """
+    return [
+        {
+            **dict.fromkeys(_PARTICIPANT_LONG_SCHEMA),
+            "game_id": game_id,
+            "play_id": play_id,
+            "participant_type": role,
+            "player_name": name,
+        }
+        for role, columns in _PARTICIPANT_ROLES
+        # one row per player and role, in the columns' order
+        for name in dict.fromkeys(n for n in (row.get(c) for c in columns) if n)
+    ]
+
+
+def _participants_frame(rows: Sequence[Mapping[str, Any]]) -> pl.DataFrame | None:
+    """The wide ``participants=`` frame (``espn_cfb_play_participants``' shape) or None when empty.
+
+    Pivoted by the same code the ESPN path uses, so the columns are ``{type}_player_name`` /
+    ``_player_id`` / ``_position_id`` / ``_player_names`` / ``_player_ids`` keyed by the
+    ``play_id`` this adapter assigns (``{espn_event_id}{index:04d}``).
+    """
+    from sportsdataverse.football.play_participants import _pivot_wide
+
+    if not rows:
+        return None
+    return _pivot_wide(pl.DataFrame(list(rows), schema=_PARTICIPANT_LONG_SCHEMA))
 
 
 def _norm(name: Optional[str]) -> str:
@@ -592,6 +666,7 @@ def _ncaa_to_espn_summary(
     *,
     odds: Optional[Mapping[str, Any]] = None,
     team_ids: Optional[Mapping[str, str]] = None,
+    participants: list[dict[str, Any]] | None = None,
 ) -> Tuple[Dict[str, Any], List[str]]:
     """Project one stats.ncaa.org contest (final or truncated) onto an ESPN-summary-shaped dict.
 
@@ -607,6 +682,9 @@ def _ncaa_to_espn_summary(
             line) -- NCAA states no odds of its own.
         team_ids: ``{"home"/"away": espn_team_id}`` resolved from the vendored crosswalk or
             ESPN's schedule, used for whichever side the id-map row does not carry.
+        participants: a list to collect the long participant rows into (one per named actor
+            and role, keyed by the play id assigned here, ids null); :func:`_participants_frame`
+            pivots it into the ``participants=`` frame. ``None`` collects nothing.
 
     Returns:
         ``(summary, notes)``.
@@ -758,6 +836,8 @@ def _ncaa_to_espn_summary(
             "_scoring_team": scoring_team,
         }
         emitted.append(play)
+        if participants is not None:
+            participants.extend(_participant_rows(row, int(event_id), play["id"]))
         if touchdown:
             last_touchdown = len(emitted) - 1
         meta = {
@@ -919,8 +999,9 @@ def _ncaa_adapter(league: str, espn_id: int, ctx: Any) -> Any:
         resolved_by = f"{resolved_by}+crosswalk" if resolved_by != "unresolved" else "crosswalk"
 
     odds = ctx.odds_override or _odds_override_from_row(ctx.idmap_row)
+    participant_rows: list[dict[str, Any]] = []
     try:
-        summary, notes = _ncaa_to_espn_summary(bundle, row, odds=odds, team_ids=team_ids)
+        summary, notes = _ncaa_to_espn_summary(bundle, row, odds=odds, team_ids=team_ids, participants=participant_rows)
     except ValueError as exc:
         raise SourceUnavailable(f"cfb {espn_id}: {exc}") from exc
     served = summary["drives"]["previous"] + [d for d in (summary["drives"].get("current"),) if d]
@@ -930,7 +1011,8 @@ def _ncaa_adapter(league: str, espn_id: int, ctx: Any) -> Any:
         raise SourceUnavailable(f"cfb {espn_id}: ncaa drive chart carries no plays")
     return AdaptedGame(
         summary=summary,
-        participants=ctx.participants,
+        # the caller's frame (ESPN athlete-id space) wins; otherwise the page's own names
+        participants=ctx.participants if ctx.participants is not None else _participants_frame(participant_rows),
         odds_override=ctx.odds_override,
         native_ids={
             "espn_event_id": str(espn_id),

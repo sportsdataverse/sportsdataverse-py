@@ -42,6 +42,12 @@ Release: [ncaa_mfb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/
 | `pass_direction` | String | Side of the field the pass was thrown to (e.g. 'left', 'middle', 'right'), when the narrative reports it. |
 | `tackler_1` | String | Name of the primary (first-listed) tackler on the play. |
 | `tackler_2` | String | Name of the secondary (assisting) tackler on the play, when the narrative credits an assist. |
+| `hurrier_1` | String | Name of the defender the text says hurried the quarterback ("QB hurried by Last,First"). It records a hurried throw, not every pressure. |
+| `hurrier_2` | String | Name of the second hurrier, when the text names two ("QB hurried by A and B"); null otherwise. |
+| `broken_up_by` | String | Name of the defender the text says broke up the pass ("broken up by Last,First"), as the page prints it. |
+| `forced_by` | String | Name of the defender the text says forced the fumble ("forced by Last,First"), as the page prints it. |
+| `holder` | String | Name of the holder on a kick try or field goal, from the text's "(H: Last,First, LS: ...)" note. |
+| `long_snapper` | String | Name of the long snapper on a kick try or field goal, from the text's "(H: ..., LS: Last,First)" note. |
 | `kick_yards` | Int64 | Yards traveled on a kickoff. |
 | `return_yards` | Int64 |  |
 | `punt_yards` | Int64 | Gross yards traveled on a punt, before any return. |
@@ -160,6 +166,20 @@ Release: [ncaa_mfb_pbp_cfbfastr](https://github.com/sportsdataverse/sportsdatave
 | `fg_kicker_player_name` | String | Name of the field goal kicker. |
 | `kickoff_player_name` | String | Name of the kickoff specialist. |
 | `kickoff_returner_player_name` | String | Name of the kickoff returner. |
+| `solo_tackle_1_player_name` | String | The tackler, when the text names exactly one on a non-sack play, as "First Last" (ESPN's CFB encoding of a solo tackle). |
+| `assist_tackle_1_player_name` | String | First of two tacklers the text names on a non-sack play ("First Last"). ESPN's CFB feed encodes a shared tackle as two assisted tackles, so two names fill assist_tackle_1/2 and leave solo_tackle_1 null. |
+| `assist_tackle_2_player_name` | String | Second of two tacklers the text names on a non-sack play ("First Last"); see assist_tackle_1_player_name. |
+| `sack_player_name` | String | The sacker -- the first name in a sack's tackler parentheses -- as "First Last". A sack's names are never also counted in the tackle columns. |
+| `sack_player_name2` | String | The second sacker on a split sack (two names in a sack's parentheses), as "First Last". |
+| `qb_hurry_player_name` | String | Defender the text says hurried the quarterback ("QB hurried by ..."), as "First Last". It records a hurried throw, not every pressure. |
+| `qb_hurry_player_name2` | String | Second hurrier, when the text names two ("QB hurried by A and B"); null otherwise. |
+| `pass_breakup_player_name` | String | Defender the text says broke up the pass ("broken up by ..."), as "First Last". An interceptor is in interception_player_name instead. |
+| `fumble_forced_player_name` | String | Defender the text says forced the fumble ("forced by ..."), as "First Last". |
+| `penalty_player_name` | String | Player the text names as penalized ("PENALTY TEAM Holding (Last,First) ..."), as "First Last"; null on a team penalty or a play without one. |
+| `holder_player_name` | String | Holder on a kick try or field goal, from the text's "(H: ..., LS: ...)" note, as "First Last". The try is its own row here, so the holder sits on the try row. |
+| `long_snapper_player_name` | String | Long snapper on a kick try or field goal, from the text's "(H: ..., LS: ...)" note, as "First Last". |
+| `formation` | String | The page's own formation label at the start of the play text ('Shotgun', 'No Huddle-Shotgun', 'Wildcat', 'Pistol', ...); null when the text names none. |
+| `out_of_bounds` | Boolean | Whether the play text says the ball carrier went out of bounds. |
 | `yds_rushed` | Int64 | Rushing yards gained on the play. |
 | `yds_receiving` | Int64 | Receiving yards gained on the play. |
 | `yds_sacked` | Int64 | Yards lost on the sack. |

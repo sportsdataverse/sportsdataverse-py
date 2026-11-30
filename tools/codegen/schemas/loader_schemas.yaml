@@ -19814,6 +19814,18 @@ load_ncaa_mfb_pbp:
   type: String
 - name: tackler_2
   type: String
+- name: hurrier_1
+  type: String
+- name: hurrier_2
+  type: String
+- name: broken_up_by
+  type: String
+- name: forced_by
+  type: String
+- name: holder
+  type: String
+- name: long_snapper
+  type: String
 - name: kick_yards
   type: Int64
 - name: return_yards
@@ -20027,6 +20039,34 @@ load_ncaa_mfb_pbp_cfbfastr:
   type: String
 - name: kickoff_returner_player_name
   type: String
+- name: solo_tackle_1_player_name
+  type: String
+- name: assist_tackle_1_player_name
+  type: String
+- name: assist_tackle_2_player_name
+  type: String
+- name: sack_player_name
+  type: String
+- name: sack_player_name2
+  type: String
+- name: qb_hurry_player_name
+  type: String
+- name: qb_hurry_player_name2
+  type: String
+- name: pass_breakup_player_name
+  type: String
+- name: fumble_forced_player_name
+  type: String
+- name: penalty_player_name
+  type: String
+- name: holder_player_name
+  type: String
+- name: long_snapper_player_name
+  type: String
+- name: formation
+  type: String
+- name: out_of_bounds
+  type: Boolean
 - name: yds_rushed
   type: Int64
 - name: yds_receiving
