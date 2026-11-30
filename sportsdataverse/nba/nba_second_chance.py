@@ -157,8 +157,8 @@ def _window(rows: pl.DataFrame) -> pl.DataFrame:
     Adds ``_offense`` (the possession's team), ``_chance`` (1 + the possession's offensive rebounds before the
     row), ``_scp`` (the possession has one), ``_win`` (``_chance >= 2``), ``_cnt`` (a window play by the
     offense), ``_ftc`` (a free throw by its play type), ``_pts`` (its event points as a counted made shot) and
-    ``_own_rise`` (the rise of the offense's highest score so far in the game). Every tag but ``_pts`` and
-    ``_own_rise`` (read only on window rows) is null where the row belongs to no possession.
+    ``_own_rise`` (the rise of the offense's highest score so far in the game). Every tag but ``_pts`` is null
+    where the row belongs to no possession.
     """
     rise = {
         s: (pl.col(s).cum_max() - pl.col(s).cum_max().shift(1, fill_value=0)).over("game_id") for s in ("_hs", "_as")
