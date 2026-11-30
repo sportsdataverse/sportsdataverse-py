@@ -659,6 +659,7 @@ nhl:
   nhl_in_game_win_prob: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}, pregame_home_prob: {$call: nhl.win_prob_from_margin, args: {exp_margin: 0.3}}}  # 1116285 rows x 1 cols
   as_of_ratings_split: {df: {$call: nhl.load_nhl_schedules, args: {seasons: 2025}}, cutoff_date: "2025-01-01", date_col: game_date}  # 600 rows x 35 cols
   nhl_team_ratings: {seasons: 2025}  # 32 rows x 12 cols
+  nhl_team_ratings_history: {seasons: 2025, as_of_dates: [2025-01-01]}  # 32 rows x 13 cols
   nhl_player_props: {seasons: 2025}  # 100642 rows x 10 cols
   nhl_goalie_saves: {seasons: 2025}  # 2796 rows x 13 cols
   # nhl_score_distribution / nhl_total_goals_distribution take a predictions frame no loader returns

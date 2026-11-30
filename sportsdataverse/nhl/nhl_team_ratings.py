@@ -40,6 +40,7 @@ See Also:
 from __future__ import annotations
 
 import datetime as _dt
+from collections.abc import Iterable
 from typing import Literal, Union, overload
 
 import numpy as np
@@ -188,12 +189,15 @@ def team_game_xg_rates(pbp: pl.DataFrame, schedule: pl.DataFrame, *, even_streng
             pl.col(opp_col).alias("opp_team"),
             pl.lit(is_home).alias("is_home"),
         )
-        side = side.join(per_team_xg, on=["game_id", "team"], how="left")
+        # maintain_order="left" pins the row order to the schedule's: the
+        # opponent-adjust solve sums rows in order, so a stable order is what
+        # makes repeated calls (and nhl_team_ratings_history) bit-identical.
+        side = side.join(per_team_xg, on=["game_id", "team"], how="left", maintain_order="left")
         opp_xg = per_team_xg.rename({"team": "opp_team", "xgf": "xga"})
-        side = side.join(opp_xg, on=["game_id", "opp_team"], how="left")
-        side = side.join(per_team_goals, on=["game_id", "team"], how="left")
+        side = side.join(opp_xg, on=["game_id", "opp_team"], how="left", maintain_order="left")
+        side = side.join(per_team_goals, on=["game_id", "team"], how="left", maintain_order="left")
         opp_goals = per_team_goals.rename({"team": "opp_team", "gf": "ga"})
-        side = side.join(opp_goals, on=["game_id", "opp_team"], how="left")
+        side = side.join(opp_goals, on=["game_id", "opp_team"], how="left", maintain_order="left")
         rows.append(side)
 
     out = pl.concat(rows, how="vertical_relaxed").with_columns(
@@ -318,12 +322,103 @@ def adjust_rate_opponent(
     )
 
 
+_HISTORY_SCHEMA: dict[str, pl.PolarsDataType] = {
+    "season": pl.Int64,
+    "as_of_date": pl.Date,
+    **{k: v for k, v in _RATINGS_SCHEMA.items() if k != "season"},
+}
+
+
+def _season_list(seasons: Union[int, Iterable[int]]) -> list[int]:
+    return [int(seasons)] if isinstance(seasons, int) else [int(s) for s in seasons]
+
+
+def _as_polars(frame: Union[pl.DataFrame, pd.DataFrame]) -> pl.DataFrame:
+    return pl.from_pandas(frame) if isinstance(frame, pd.DataFrame) else frame
+
+
+def _season_game_rates(pbp: pl.DataFrame, schedule: pl.DataFrame, seasons: list[int]) -> pl.DataFrame:
+    """Per-(game, team) even-strength rates for the regular-season games of ``seasons``."""
+    if pbp.is_empty() or schedule.is_empty():
+        return pl.DataFrame(schema=_GAME_RATES_SCHEMA)
+    sched = schedule.filter((pl.col("game_type") == "R") & pl.col("season").cast(pl.Int64).is_in(seasons)).select(
+        pl.col("game_id"),
+        pl.col("season"),
+        pl.col("game_date").str.strptime(pl.Date, "%Y-%m-%d", strict=False).alias("date"),
+        pl.col("home_team_abbr").alias("home_abbr"),
+        pl.col("away_team_abbr").alias("away_abbr"),
+        pl.lit(False).alias("neutral_site"),
+        pl.col("home_score").cast(pl.Int64).alias("home_goals"),
+        pl.col("away_score").cast(pl.Int64).alias("away_goals"),
+    )
+    return team_game_xg_rates(pbp, sched)
+
+
+def _ratings_from_game_rates(game_rates: pl.DataFrame, league: str) -> pl.DataFrame:
+    """Opponent-adjust, shrink and rank one set of per-game rates (the post-load half)."""
+    const = get_constants(league)
+    xg_adj = adjust_rate_opponent(
+        game_rates,
+        for_col="xgf",
+        against_col="xga",
+        hfa=const.hfa,
+        avg=const.avg_xgf,
+        shrink_k=const.shrink_k,
+    )
+    avg_goals = const.avg_total_goals / 2.0
+    goal_adj = adjust_rate_opponent(
+        game_rates,
+        for_col="gf",
+        against_col="ga",
+        hfa=const.hfa,
+        avg=avg_goals,
+        shrink_k=const.shrink_k,
+    )
+
+    assert xg_adj.schema["team"] == goal_adj.schema["team"]
+    out = xg_adj.join(
+        goal_adj.select(
+            "team",
+            pl.col("adj_for").alias("adj_gf"),
+            pl.col("adj_against").alias("adj_ga"),
+        ),
+        on="team",
+        how="left",
+        maintain_order="left",
+    ).rename({"adj_for": "adj_xgf", "adj_against": "adj_xga", "adj_net": "adj_xg_net"})
+
+    net_mean = out["adj_xg_net"].mean()
+    net_std = out["adj_xg_net"].std()
+    return out.with_columns(
+        pl.col("adj_xgf").rank(method="ordinal", descending=True).cast(pl.Int64).alias("off_rank"),
+        pl.col("adj_xga").rank(method="ordinal", descending=False).cast(pl.Int64).alias("def_rank"),
+        pl.col("adj_xg_net").rank(method="ordinal", descending=True).cast(pl.Int64).alias("net_rank"),
+        (((pl.col("adj_xg_net") - net_mean) / net_std) if net_std else pl.lit(0.0)).alias("net_z"),
+    ).select(list(_RATINGS_SCHEMA))
+
+
+def _load_inputs(
+    seasons: list[int],
+    pbp: Union[pl.DataFrame, pd.DataFrame, None],
+    schedule: Union[pl.DataFrame, pd.DataFrame, None],
+) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Return (pbp, schedule), loading from the release only what was not passed in."""
+    from sportsdataverse.nhl.nhl_loaders import load_nhl_pbp_full
+    from sportsdataverse.nhl.nhl_loaders import load_nhl_schedules as _load_schedules
+
+    pbp_df = _as_polars(pbp) if pbp is not None else load_nhl_pbp_full(seasons)
+    sched_df = _as_polars(schedule) if schedule is not None else _load_schedules(seasons)
+    return pbp_df, sched_df
+
+
 @overload
 def nhl_team_ratings(
     seasons: Union[int, list[int]],
     *,
     league: str = ...,
     as_of_date: _dt.date | None = ...,
+    pbp: Union[pl.DataFrame, pd.DataFrame, None] = ...,
+    schedule: Union[pl.DataFrame, pd.DataFrame, None] = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 
@@ -334,6 +429,8 @@ def nhl_team_ratings(
     *,
     league: str = ...,
     as_of_date: _dt.date | None = ...,
+    pbp: Union[pl.DataFrame, pd.DataFrame, None] = ...,
+    schedule: Union[pl.DataFrame, pd.DataFrame, None] = ...,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 
@@ -343,21 +440,28 @@ def nhl_team_ratings(
     *,
     league: str = "nhl",
     as_of_date: _dt.date | None = None,
+    pbp: Union[pl.DataFrame, pd.DataFrame, None] = None,
+    schedule: Union[pl.DataFrame, pd.DataFrame, None] = None,
     return_as_pandas: bool = False,
 ) -> Union[pl.DataFrame, pd.DataFrame]:
     """Opponent-adjusted, shrunk even-strength xG (+ goal) team ratings.
 
-    Loads pbp + schedule for ``seasons``, restricts to even strength, applies
-    the as-of-date leakage split if requested, opponent-adjusts + shrinks both
-    the xG rate (primary) and the realized-goal rate (concurrent sanity
-    rating) via :func:`adjust_rate_opponent`, and derives off/def/net ranks.
+    Loads pbp + schedule for ``seasons`` (or takes them preloaded), restricts
+    to even strength, applies the as-of-date leakage split if requested,
+    opponent-adjusts + shrinks both the xG rate (primary) and the
+    realized-goal rate (concurrent sanity rating) via
+    :func:`adjust_rate_opponent`, and derives off/def/net ranks.
 
     Args:
-        seasons: an int or iterable of seasons.
+        seasons: an int or iterable of seasons (end year, e.g. 2024 for 2023-24).
+            Only the schedule's regular-season games of these seasons are rated.
         league: ``"nhl"`` or ``"pwhl"`` -- resolves HFA/avg/shrink_k via
             :func:`sportsdataverse.nhl.nhl_prediction_constants.get_constants`.
         as_of_date: if given, only games strictly before this date are used
             (the leakage boundary for a predictive backtest).
+        pbp: a preloaded ``load_nhl_pbp_full(seasons)`` frame; ``None`` loads it.
+            Passing it skips the download, so many as-of calls can share one load.
+        schedule: a preloaded ``load_nhl_schedules(seasons)`` frame; ``None`` loads it.
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -392,79 +496,150 @@ def nhl_team_ratings(
             import datetime as dt
             ratings = nhl_team_ratings(2023, as_of_date=dt.date(2023, 1, 1))
 
+        Several as-of dates from one download::
+
+            from sportsdataverse.nhl import load_nhl_pbp_full, load_nhl_schedules
+            pbp, sched = load_nhl_pbp_full([2023]), load_nhl_schedules([2023])
+            jan = nhl_team_ratings(2023, as_of_date=dt.date(2023, 1, 1), pbp=pbp, schedule=sched)
+            feb = nhl_team_ratings(2023, as_of_date=dt.date(2023, 2, 1), pbp=pbp, schedule=sched)
+
         Pipeline next step (one line)::
 
             ratings.filter(pl.col("team") == "TOR")
 
     See Also:
+        * :func:`nhl_team_ratings_history` -- every as-of date of a season in one call.
         * `nhl-api-py`_ -- companion NHL Python client.
 
     .. _nhl-api-py: https://github.com/coreyjs/nhl-api-py
     """
-    from sportsdataverse.nhl.nhl_loaders import load_nhl_pbp_full
-    from sportsdataverse.nhl.nhl_loaders import load_nhl_schedules as _load_schedules
+    season_list = _season_list(seasons)
+    pbp_df, sched_df = _load_inputs(season_list, pbp, schedule)
 
-    const = get_constants(league)
-    pbp = load_nhl_pbp_full(seasons)
-    schedule = _load_schedules(seasons)
-
-    if pbp.is_empty() or schedule.is_empty():
-        return _empty_ratings(return_as_pandas)
-
-    sched = schedule.filter(pl.col("game_type") == "R").select(
-        pl.col("game_id"),
-        pl.col("season"),
-        pl.col("game_date").str.strptime(pl.Date, "%Y-%m-%d", strict=False).alias("date"),
-        pl.col("home_team_abbr").alias("home_abbr"),
-        pl.col("away_team_abbr").alias("away_abbr"),
-        pl.lit(False).alias("neutral_site"),
-        pl.col("home_score").cast(pl.Int64).alias("home_goals"),
-        pl.col("away_score").cast(pl.Int64).alias("away_goals"),
-    )
-
-    game_rates = team_game_xg_rates(pbp, sched)
+    game_rates = _season_game_rates(pbp_df, sched_df, season_list)
     if as_of_date is not None:
         game_rates = as_of_ratings_split(game_rates, as_of_date)
     if game_rates.is_empty():
         return _empty_ratings(return_as_pandas)
 
-    xg_adj = adjust_rate_opponent(
-        game_rates, for_col="xgf", against_col="xga", hfa=const.hfa, avg=const.avg_xgf, shrink_k=const.shrink_k
-    )
-    avg_goals = const.avg_total_goals / 2.0
-    goal_adj = adjust_rate_opponent(
-        game_rates, for_col="gf", against_col="ga", hfa=const.hfa, avg=avg_goals, shrink_k=const.shrink_k
-    )
+    out = _ratings_from_game_rates(game_rates, league)
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
-    assert xg_adj.schema["team"] == goal_adj.schema["team"]
-    out = xg_adj.join(
-        goal_adj.select("team", pl.col("adj_for").alias("adj_gf"), pl.col("adj_against").alias("adj_ga")),
-        on="team",
-        how="left",
-    ).rename({"adj_for": "adj_xgf", "adj_against": "adj_xga", "adj_net": "adj_xg_net"})
 
-    net_mean = out["adj_xg_net"].mean()
-    net_std = out["adj_xg_net"].std()
-    out = out.with_columns(
-        pl.col("adj_xgf").rank(method="ordinal", descending=True).cast(pl.Int64).alias("off_rank"),
-        pl.col("adj_xga").rank(method="ordinal", descending=False).cast(pl.Int64).alias("def_rank"),
-        pl.col("adj_xg_net").rank(method="ordinal", descending=True).cast(pl.Int64).alias("net_rank"),
-        (((pl.col("adj_xg_net") - net_mean) / net_std) if net_std else pl.lit(0.0)).alias("net_z"),
-    ).select(
-        "season",
-        "team",
-        "adj_xgf",
-        "adj_xga",
-        "adj_xg_net",
-        "adj_gf",
-        "adj_ga",
-        "games",
-        "off_rank",
-        "def_rank",
-        "net_rank",
-        "net_z",
-    )
+@overload
+def nhl_team_ratings_history(
+    seasons: Union[int, list[int]],
+    *,
+    league: str = ...,
+    as_of_dates: Iterable[_dt.date] | None = ...,
+    pbp: Union[pl.DataFrame, pd.DataFrame, None] = ...,
+    schedule: Union[pl.DataFrame, pd.DataFrame, None] = ...,
+    return_as_pandas: Literal[False] = ...,
+) -> pl.DataFrame: ...
 
+
+@overload
+def nhl_team_ratings_history(
+    seasons: Union[int, list[int]],
+    *,
+    league: str = ...,
+    as_of_dates: Iterable[_dt.date] | None = ...,
+    pbp: Union[pl.DataFrame, pd.DataFrame, None] = ...,
+    schedule: Union[pl.DataFrame, pd.DataFrame, None] = ...,
+    return_as_pandas: Literal[True],
+) -> pd.DataFrame: ...
+
+
+def nhl_team_ratings_history(
+    seasons: Union[int, list[int]],
+    *,
+    league: str = "nhl",
+    as_of_dates: Iterable[_dt.date] | None = None,
+    pbp: Union[pl.DataFrame, pd.DataFrame, None] = None,
+    schedule: Union[pl.DataFrame, pd.DataFrame, None] = None,
+    return_as_pandas: bool = False,
+) -> Union[pl.DataFrame, pd.DataFrame]:
+    """The as-of team ratings for every game date of a season, from one load.
+
+    For each season and each as-of date ``d``, the rows are exactly
+    ``nhl_team_ratings(season, as_of_date=d)`` with an ``as_of_date`` column
+    added: the ratings each team carried into that day, built only from
+    regular-season games strictly before ``d``. The pbp and schedule are loaded
+    once per season (or taken preloaded) and the per-game rates are built once,
+    so a season costs one download instead of one per date. Each season is rated
+    on its own, as a per-season ``nhl_team_ratings(season, ...)`` call is.
+
+    Args:
+        seasons: an int or iterable of seasons (end year, e.g. 2024 for 2023-24).
+        league: ``"nhl"`` or ``"pwhl"`` -- resolves the rating constants, as in
+            :func:`nhl_team_ratings`.
+        as_of_dates: the dates to snapshot. ``None`` uses every date with a
+            regular-season game in the season. Each date is applied to every
+            season, as ``nhl_team_ratings(season, as_of_date=d)`` would be. A date
+            with no earlier game in a season (such as the season's first game
+            date) yields no rows for that season.
+        pbp: a preloaded ``load_nhl_pbp_full(seasons)`` frame; ``None`` loads
+            each season's pbp once.
+        schedule: a preloaded ``load_nhl_schedules(seasons)`` frame; ``None``
+            loads each season's schedule once.
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame, one row per (season, as_of_date, team),
+        ordered by season, then as_of_date, then team. No rated date returns a
+        zero-row frame with this schema.
+
+        |col_name   |type   |
+        |:----------|:------|
+        |season     |Int64  |
+        |as_of_date |Date   |
+        |team       |String |
+        |adj_xgf    |Float64|
+        |adj_xga    |Float64|
+        |adj_xg_net |Float64|
+        |adj_gf     |Float64|
+        |adj_ga     |Float64|
+        |games      |Int64  |
+        |off_rank   |Int64  |
+        |def_rank   |Int64  |
+        |net_rank   |Int64  |
+        |net_z      |Float64|
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nhl.nhl_team_ratings import nhl_team_ratings_history
+
+            history = nhl_team_ratings_history(2024)
+            print(history.filter(pl.col("team") == "TOR").tail())
+
+    See Also:
+        * :func:`nhl_team_ratings` -- one as-of snapshot.
+        * `nhl-api-py`_ -- companion NHL Python client.
+
+    .. _nhl-api-py: https://github.com/coreyjs/nhl-api-py
+    """
+    season_list = _season_list(seasons)
+    dates = None if as_of_dates is None else sorted(set(as_of_dates))
+    frames: list[pl.DataFrame] = []
+    for season in sorted(set(season_list)):
+        if pbp is None or schedule is None:
+            # One season at a time: the same frames a per-date call would load.
+            pbp_df, sched_df = _load_inputs([season], pbp, schedule)
+        else:
+            pbp_df, sched_df = _as_polars(pbp), _as_polars(schedule)
+        game_rates = _season_game_rates(pbp_df, sched_df, [season])
+        if game_rates.is_empty():
+            continue
+        season_dates = dates if dates is not None else game_rates["date"].drop_nulls().unique().sort().to_list()
+        for d in season_dates:
+            prior = as_of_ratings_split(game_rates, d)
+            if prior.is_empty():
+                continue
+            snap = _ratings_from_game_rates(prior, league)
+            frames.append(snap.with_columns(pl.lit(d, dtype=pl.Date).alias("as_of_date")).select(list(_HISTORY_SCHEMA)))
+
+    out = pl.concat(frames, how="vertical") if frames else pl.DataFrame(schema=_HISTORY_SCHEMA)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 

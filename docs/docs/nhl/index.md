@@ -16,7 +16,7 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 | [NHL Stats REST](#nhl-stats-rest) | `api.nhle.com` | 21 | none |
 | [NHL Records](#nhl-records) | `records.nhl.com` | 50 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 25 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 93 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 94 | — |
 
 ## ESPN {#espn}
 
@@ -95,13 +95,14 @@ description: "sdv-py NHL: endpoint references, dataset loaders and parsers for N
 - [`nhl_skater_rapm`](reference/additional/models-and-calculators#nhl_skater_rapm)
 - [`nhl_skater_war`](reference/additional/models-and-calculators#nhl_skater_war)
 - [`nhl_team_ratings`](reference/additional/models-and-calculators#nhl_team_ratings)
+- [`nhl_team_ratings_history`](reference/additional/models-and-calculators#nhl_team_ratings_history)
 - [`nhl_unit_ratings`](reference/additional/models-and-calculators#nhl_unit_ratings)
 - [`nhl_xg`](reference/additional/models-and-calculators#nhl_xg)
 - [`prepare_xg_features`](reference/additional/models-and-calculators#prepare_xg_features)
 - [`spearman_corr`](reference/additional/models-and-calculators#spearman_corr)
-- [`team_fullname_to_abbr`](reference/additional/models-and-calculators#team_fullname_to_abbr)
-- [`team_game_xg_rates`](reference/additional/models-and-calculators#team_game_xg_rates)
-- [`weighted_ridge`](reference/additional/models-and-calculators#weighted_ridge)
+- [`team_fullname_to_abbr`](reference/additional/models-and-calculators-2#team_fullname_to_abbr)
+- [`team_game_xg_rates`](reference/additional/models-and-calculators-2#team_game_xg_rates)
+- [`weighted_ridge`](reference/additional/models-and-calculators-2#weighted_ridge)
 
 ### Analytics {#analytics}
 

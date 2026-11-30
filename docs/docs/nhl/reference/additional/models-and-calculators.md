@@ -1,10 +1,10 @@
 ---
-title: "NHL — additional Python functions — Models and calculators"
-sidebar_label: "Models and calculators"
+title: "NHL — additional Python functions — Models and calculators: ImpactConfig–spearman_corr"
+sidebar_label: "Models and calculators: ImpactConfig–spearman_corr"
 sidebar_position: 7
-description: "NHL — additional Python functions — Models and calculators — function reference in sdv-py, the SportsDataverse Python package."
+description: "NHL — additional Python functions — Models and calculators: ImpactConfig–spearman_corr — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NHL — additional Python functions — Models and calculators
+# NHL — additional Python functions — Models and calculators: ImpactConfig–spearman_corr
 
 ### ImpactConfig {#ImpactConfig}
 
@@ -819,22 +819,25 @@ print(war.sort("war", descending=True).head(10))
 
 ### nhl_team_ratings {#nhl_team_ratings}
 
-`nhl_team_ratings(seasons: 'Union[int, list[int]]', *, league: 'str' = 'nhl', as_of_date: '_dt.date | None' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nhl_team_ratings(seasons: 'Union[int, list[int]]', *, league: 'str' = 'nhl', as_of_date: '_dt.date | None' = None, pbp: 'Union[pl.DataFrame, pd.DataFrame, None]' = None, schedule: 'Union[pl.DataFrame, pd.DataFrame, None]' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
 
 Opponent-adjusted, shrunk even-strength xG (+ goal) team ratings.
 
-Loads pbp + schedule for `seasons`, restricts to even strength, applies
-the as-of-date leakage split if requested, opponent-adjusts + shrinks both
-the xG rate (primary) and the realized-goal rate (concurrent sanity
-rating) via `adjust_rate_opponent`, and derives off/def/net ranks.
+Loads pbp + schedule for `seasons` (or takes them preloaded), restricts
+to even strength, applies the as-of-date leakage split if requested,
+opponent-adjusts + shrinks both the xG rate (primary) and the
+realized-goal rate (concurrent sanity rating) via
+`adjust_rate_opponent`, and derives off/def/net ranks.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | an int or iterable of seasons. |
+| `seasons` | `Union[int, list[int]]` |  | an int or iterable of seasons (end year, e.g. 2024 for 2023-24). Only the schedule's regular-season games of these seasons are rated. |
 | `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"` -- resolves HFA/avg/shrink_k via `sportsdataverse.nhl.nhl_prediction_constants.get_constants`. |
 | `as_of_date` | `date \| None` | `None` | if given, only games strictly before this date are used (the leakage boundary for a predictive backtest). |
+| `pbp` | `Union[DataFrame, DataFrame, None]` | `None` | a preloaded `load_nhl_pbp_full(seasons)` frame; `None` loads it. Passing it skips the download, so many as-of calls can share one load. |
+| `schedule` | `Union[DataFrame, DataFrame, None]` | `None` | a preloaded `load_nhl_schedules(seasons)` frame; `None` loads it. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -869,9 +872,70 @@ print(ratings.sort("net_rank").head())
 import datetime as dt
 ratings = nhl_team_ratings(2023, as_of_date=dt.date(2023, 1, 1))
 
+# Several as-of dates from one download
+
+from sportsdataverse.nhl import load_nhl_pbp_full, load_nhl_schedules
+pbp, sched = load_nhl_pbp_full([2023]), load_nhl_schedules([2023])
+jan = nhl_team_ratings(2023, as_of_date=dt.date(2023, 1, 1), pbp=pbp, schedule=sched)
+feb = nhl_team_ratings(2023, as_of_date=dt.date(2023, 2, 1), pbp=pbp, schedule=sched)
+
 # Pipeline next step (one line)
 
 ratings.filter(pl.col("team") == "TOR")
+```
+
+### nhl_team_ratings_history {#nhl_team_ratings_history}
+
+`nhl_team_ratings_history(seasons: 'Union[int, list[int]]', *, league: 'str' = 'nhl', as_of_dates: 'Iterable[_dt.date] | None' = None, pbp: 'Union[pl.DataFrame, pd.DataFrame, None]' = None, schedule: 'Union[pl.DataFrame, pd.DataFrame, None]' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+
+The as-of team ratings for every game date of a season, from one load.
+
+For each season and each as-of date `d`, the rows are exactly
+`nhl_team_ratings(season, as_of_date=d)` with an `as_of_date` column
+added: the ratings each team carried into that day, built only from
+regular-season games strictly before `d`. The pbp and schedule are loaded
+once per season (or taken preloaded) and the per-game rates are built once,
+so a season costs one download instead of one per date. Each season is rated
+on its own, as a per-season `nhl_team_ratings(season, ...)` call is.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `Union[int, list[int]]` |  | an int or iterable of seasons (end year, e.g. 2024 for 2023-24). |
+| `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"` -- resolves the rating constants, as in `nhl_team_ratings`. |
+| `as_of_dates` | `Iterable[date] \| None` | `None` | the dates to snapshot. `None` uses every date with a regular-season game in the season. Each date is applied to every season, as `nhl_team_ratings(season, as_of_date=d)` would be. A date with no earlier game in a season (such as the season's first game date) yields no rows for that season. |
+| `pbp` | `Union[DataFrame, DataFrame, None]` | `None` | a preloaded `load_nhl_pbp_full(seasons)` frame; `None` loads each season's pbp once. |
+| `schedule` | `Union[DataFrame, DataFrame, None]` | `None` | a preloaded `load_nhl_schedules(seasons)` frame; `None` loads each season's schedule once. |
+| `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+A polars (or pandas) DataFrame, one row per (season, as_of_date, team), ordered by season, then as_of_date, then team. No rated date returns a zero-row frame with this schema. |col_name |type | |:----------|:------| |season |Int64 | |as_of_date |Date | |team |String | |adj_xgf |Float64| |adj_xga |Float64| |adj_xg_net |Float64| |adj_gf |Float64| |adj_ga |Float64| |games |Int64 | |off_rank |Int64 | |def_rank |Int64 | |net_rank |Int64 | |net_z |Float64|
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season's end year (2024 for 2023-24). |
+| `as_of_date` | Date | Date the snapshot is for; the ratings use only that season's regular-season games strictly before it. |
+| `team` | String | Team abbreviation (e.g. "TOR"). |
+| `adj_xgf` | Float64 | Opponent-adjusted even-strength xG for per game, shrunk toward the league mean by games played. |
+| `adj_xga` | Float64 | Opponent-adjusted even-strength xG against per game, shrunk toward the league mean by games played. |
+| `adj_xg_net` | Float64 | adj_xgf minus adj_xga. |
+| `adj_gf` | Float64 | Opponent-adjusted even-strength goals for per game, shrunk the same way (a sanity rating beside the xG one). |
+| `adj_ga` | Float64 | Opponent-adjusted even-strength goals against per game, shrunk the same way. |
+| `games` | Int64 | Regular-season games the team played before as_of_date. |
+| `off_rank` | Int64 | Rank of adj_xgf among the teams rated on that date, 1 the highest. |
+| `def_rank` | Int64 | Rank of adj_xga among the teams rated on that date, 1 the lowest. |
+| `net_rank` | Int64 | Rank of adj_xg_net among the teams rated on that date, 1 the highest. |
+| `net_z` | Float64 | adj_xg_net as a z-score across the teams rated on that date. |
+
+**Example**
+
+```python
+from sportsdataverse.nhl.nhl_team_ratings import nhl_team_ratings_history
+
+history = nhl_team_ratings_history(2024)
+print(history.filter(pl.col("team") == "TOR").tail())
 ```
 
 ### nhl_unit_ratings {#nhl_unit_ratings}
@@ -1278,92 +1342,4 @@ The Spearman rank correlation coefficient.
 import numpy as np
 from sportsdataverse._common.metrics import spearman_corr
 spearman_corr(np.array([1, 2, 3]), np.array([3, 1, 2]))
-```
-
-### team_fullname_to_abbr {#team_fullname_to_abbr}
-
-`team_fullname_to_abbr(name: 'str') -> 'str | None'`
-
-Map an NHL full team display name to its abbreviation, or `None` if unknown.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `name` | `str` |  | a full team display name as it appears in `load_nhl_shifts`'s `event_team` column (e.g. `"Buffalo Sabres"`). |
-
-**Returns**
-
-The team abbreviation matching `load_nhl_pbp_full`'s `event_team_abbr` / `home_abbr` / `away_abbr` convention, or `None` for an unmapped name.
-
-**Example**
-
-```python
-from sportsdataverse.nhl.nhl_player_impact_constants import team_fullname_to_abbr
-team_fullname_to_abbr("Buffalo Sabres")  # "BUF"
-```
-
-### team_game_xg_rates {#team_game_xg_rates}
-
-`team_game_xg_rates(pbp: 'pl.DataFrame', schedule: 'pl.DataFrame', *, even_strength_only: 'bool' = True) -> 'pl.DataFrame'`
-
-Per-(game, team) even-strength xG-for/against + realized goals.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | a play-by-play frame shaped like `load_nhl_pbp_full`/`load_nhl_pbp_lite` (needs `game_id`, `event_team_abbr`, `home_abbr`, `away_abbr`, `home_skaters`, `away_skaters`, `home_goalie_in`, `away_goalie_in`, `xg`). |
-| `schedule` | `DataFrame` |  | a schedule frame with `game_id`, `season`, `date`, `home_abbr`, `away_abbr`, `neutral_site` (`home_goals`/`away_goals` are accepted but ignored -- realized `gf`/`ga` are derived from the pbp's own GOAL events, never from schedule scores; see the module note on the `load_nhl_schedule(s)` placeholder-score bug for seasons <= 2023). |
-| `even_strength_only` | `bool` | `True` | restrict to `home_skaters == away_skaters == 5` with both goalies in net (filters out PP/PK/empty-net distortion). |
-
-**Returns**
-
-A polars DataFrame, one row per (game_id, team), both home and away. |col_name |type | |:------------|:------| |game_id |String | |season |Int64 | |date |Date | |team |String | |opp_team |String | |is_home |Boolean| |neutral_site |Boolean| |xgf |Float64| |xga |Float64| |gf |Int64 | |ga |Int64 |
-
-No returns table is published for this function: no capture: it needs a schedule with date / home_abbr / away_abbr / neutral_site, and no loader returns one (load_nhl_schedules carries game_date / home_team_abbr).
-
-**Example**
-
-```python
-from sportsdataverse.nhl.nhl_team_ratings import team_game_xg_rates
-from sportsdataverse.nhl import load_nhl_pbp_full, load_nhl_schedules
-
-pbp = load_nhl_pbp_full([2023])
-sched = load_nhl_schedules([2023])
-rates = team_game_xg_rates(pbp, sched)
-print(rates.filter(pl.col("team") == "TOR").head())
-```
-
-### weighted_ridge {#weighted_ridge}
-
-`weighted_ridge(X: 'Any', y: 'np.ndarray', w: 'np.ndarray', lam: 'float') -> 'np.ndarray'`
-
-Solve the weighted ridge normal equations `(X'WX + lam*I)^-1 X'Wy`.
-
-Dense path (`numpy.linalg.solve`) for small/dense `X`; conjugate-gradient
-(`scipy.sparse.linalg.cg`) for `scipy.sparse` `X` (the skater-RAPM design
-matrix, ~thousands of columns).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `X` | `Any` |  | design matrix, dense `numpy.ndarray` or any `scipy.sparse` matrix. |
-| `y` | `ndarray` |  | response vector. |
-| `w` | `ndarray` |  | nonnegative observation weights (e.g. stint duration in seconds). |
-| `lam` | `float` |  | ridge penalty. |
-
-**Returns**
-
-The fitted coefficient vector.
-
-**Example**
-
-```python
-import numpy as np
-from sportsdataverse.nhl.nhl_player_impact_constants import weighted_ridge
-X = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])
-y = np.array([2.0, -1.0, 1.0])
-beta = weighted_ridge(X, y, np.ones(3), lam=1e-6)
 ```
