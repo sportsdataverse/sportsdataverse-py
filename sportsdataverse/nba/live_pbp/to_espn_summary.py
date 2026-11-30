@@ -23,27 +23,12 @@ ESPN's NBA / WNBA play-by-play IS the league's liveData feed re-skinned: on ever
 * **Order.** liveData's array order (its ``orderNumber``), which is ESPN's except for 65 same-clock rows
   in 32 games, so a technical foul, its free throw and the substitutions after it keep ESPN's order.
 
-What the feed says and ESPN's summary has no slot for rides on every play as extra keys, which
-``helper_<lg>_pbp`` passes through, so the processed pbp of a live-served game carries these columns. A
-plain ESPN game has none of them (null after a diagonal concat):
-
-| column | type | description |
-|---|---|---|
-| foul_drawn_player_id | Int32 | ESPN athlete id of the player fouled (liveData ``foulDrawnPersonId``); null when no foul was drawn or the person is not in the id map |
-| foul_drawn_player_name | String | that player's name (the id map's, else liveData's ``foulDrawnPlayerName``) |
-| official_id | Int32 | NBA / WNBA person id of the referee who called the foul, turnover or violation (liveData ``officialId``; not an ESPN id) |
-| shot_distance | Float64 | shot distance in feet, to two decimals (liveData ``shotDistance``, field goals only) |
-| shot_area | String | liveData court ``area`` of the action (``Restricted Area``, ``Mid-Range``...); absent from NBA 2026-27 feeds |
-| shot_area_detail | String | liveData ``areaDetail`` (``0-8 Center``...) |
-| possession_team_id | Int32 | ESPN team id of the team in possession (liveData ``possession``) |
-| points_in_paint | Int8 | 1 when liveData tags the play ``pointsinthepaint``, else 0 |
-| from_turnover | Int8 | 1 when tagged ``fromturnover`` (a play off the opponent's turnover), else 0 |
-| second_chance | Int8 | 1 when tagged ``2ndchance`` (after an offensive rebound), else 0 |
-| fast_break | Int8 | 1 when tagged ``fastbreak``, else 0 |
-| in_penalty | Int8 | 1 when tagged ``inpenalty`` (the fouling team is in the bonus), else 0 |
-
-The four rows ESPN folds away (steal, block, substitution in, period start) never carry a foul drawn,
-an official or a shot distance, and their only qualifier is ``startperiod``.
+What the feed says and ESPN's summary has no slot for (the fouled player, the referee, shot distance and
+area, the team in possession and five qualifier flags) rides on every play as extra keys, which
+``helper_<lg>_pbp`` passes through as columns. Plain ESPN games carry none of them. The columns, dtypes
+and descriptions are the ``live_espn_pbp_detail`` returns schema
+(``tools/codegen/schemas/autodoc/nba/live_espn_pbp_detail.yaml``). The rows ESPN folds away (steal,
+block, substitution in, period start) never carry a foul drawn, an official or a shot distance.
 
 What the feed cannot say is in :data:`~sportsdataverse.basketball.sources.contract.KNOWN_LOSSY` for
 ``("nba" | "wnba", "live")``, measured by ``tests/basketball/test_sources_live.py`` against ESPN on the
