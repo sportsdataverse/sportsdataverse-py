@@ -138,7 +138,9 @@ def _states(pbp: pl.DataFrame, re24: pl.DataFrame, games: pl.DataFrame) -> pl.Da
     if missing:
         raise ValueError(f"re24 has no run expectancy for season(s) {missing}: pass load_mlb_re24_matrix for them")
     if out["re"].null_count():  # a state the matrix lacks would count as 0 in the staff sums
-        raise ValueError("re24 has no run expectancy for some PAs' base-out states: pass a full load_mlb_re24_matrix")
+        raise ValueError(
+            "re24 has no run expectancy for some PAs' base-out states (missing or NaN): pass a full load_mlb_re24_matrix"
+        )
     # a side's starter: the first pitcher it used
     starter = (
         out.sort("game_id", "at_bat_index", maintain_order=True)
@@ -304,7 +306,8 @@ def mlb_game_story(
         Rows without a game key (``game_pk``, or ``game_id`` in ``wpa``) are dropped with a :class:`UserWarning`.
 
     Raises:
-        ValueError: If ``re24`` has no run expectancy for one of the games' seasons, or for a PA's base-out state.
+        ValueError: If ``re24`` has no run expectancy for one of the games' seasons, or for a PA's base-out state (a NaN
+            ``re`` counts as missing).
 
     Example:
         Quick start::
@@ -326,7 +329,11 @@ def mlb_game_story(
         .. _baseballr: https://baseballr.sportsdataverse.org
     """
     pk = {"game_pk": "game_id"}  # pbp and schedule key on game_pk: check it under the shared name
-    pbp, schedule, wpa = drop_rows_without_game_id(pbp=pbp.rename(pk), schedule=schedule.rename(pk), wpa=wpa)
+    pbp, schedule, wpa = drop_rows_without_game_id(
+        pbp=pbp.drop("game_id", strict=False).rename(pk),
+        schedule=schedule.drop("game_id", strict=False).rename(pk),
+        wpa=wpa,
+    )
     pbp, schedule = (f.rename({"game_id": "game_pk"}) for f in (pbp, schedule))
     games, edges, plays, players = _inputs(pbp, schedule, wpa, re24)
     story = game_story(games, edges, plays, players)

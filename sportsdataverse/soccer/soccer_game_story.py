@@ -129,7 +129,8 @@ def _frames(summaries: dict | list[dict]) -> tuple[pl.DataFrame, pl.DataFrame, l
     no_id = 0
     for p in payloads:
         g, gl, pr, st = _one(p)
-        no_id += g["game_id"] is None
+        if g["game_id"] is None:
+            no_id += 1
         if g["game_id"] is None or g["home_score"] is None or g["away_score"] is None:
             continue
         score = (g["home_score"], g["away_score"])

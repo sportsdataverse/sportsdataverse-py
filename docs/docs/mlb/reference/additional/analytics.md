@@ -702,7 +702,7 @@ How the winner won it, for one or many MLB games: edges in runs, the moment, inn
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If `re24` has no run expectancy for one of the games' seasons, or for a PA's base-out state. |
+| `ValueError` | If `re24` has no run expectancy for one of the games' seasons, or for a PA's base-out state (a NaN `re` counts as missing). |
 
 **Example**
 

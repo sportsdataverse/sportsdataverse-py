@@ -297,15 +297,23 @@ def test_rows_without_a_game_id_are_dropped_with_a_warning(league: str) -> None:
     """A row without a game key belongs to no game: dropped with one warning, as in every other adapter."""
     if league == "mlb":
         pbp, sched, wpa, re24 = (_read(f"mlb_{k}_games.parquet") for k in ("pbp", "schedule", "wpa", "re24"))
-        with pytest.warns(UserWarning, match=r"dropped rows without a game_id \(3 pbp, 1 wpa\)$"):
+        with pytest.warns(UserWarning, match=r"dropped rows without a game_id \(3 pbp, 1 wpa\)$") as rec:
             got = mlb_game_story(_null_first(pbp, "game_pk", 3), sched, _null_first(wpa, "game_id", 1), re24)
         want = mlb_game_story(pbp.slice(3), sched, wpa.slice(1), re24)
+    elif league == "nhl":
+        pbp, sched, sk = (_read(f"nhl_{k}_games.parquet") for k in ("pbp", "schedule", "skater_box"))
+        with pytest.warns(UserWarning, match=r"dropped rows without a game_id \(3 pbp, 1 skater_box\)$") as rec:
+            got = nhl_game_story(_null_first(pbp, "game_id", 3), sched, _null_first(sk, "game_id", 1))
+        want = nhl_game_story(pbp.slice(3), sched, sk.slice(1))
     else:
-        fn = nhl_game_story if league == "nhl" else pwhl_game_story
-        pbp, sched, sk = (_read(f"{league}_{k}_games.parquet") for k in ("pbp", "schedule", "skater_box"))
-        with pytest.warns(UserWarning, match=r"dropped rows without a game_id \(3 pbp, 1 skater_box\)$"):
-            got = fn(_null_first(pbp, "game_id", 3), sched, _null_first(sk, "game_id", 1))
-        want = fn(pbp.slice(3), sched, sk.slice(1))
+        pbp, sched, sk, xg = (_read(f"pwhl_{k}_games.parquet") for k in ("pbp", "schedule", "skater_box", "xg"))
+        msg = r"dropped rows without a game_id \(3 pbp, 1 skater_box, 2 xg_shots\)$"
+        with pytest.warns(UserWarning, match=msg) as rec:
+            got = pwhl_game_story(
+                _null_first(pbp, "game_id", 3), sched, _null_first(sk, "game_id", 1), _null_first(xg, "game_id", 2)
+            )
+        want = pwhl_game_story(pbp.slice(3), sched, sk.slice(1), xg.slice(2))
+    assert sum("game_id" in str(w.message) for w in rec) == 1
     assert got["summary"]["game_id"].null_count() == 0
     for k in got:
         assert got[k].equals(want[k]), k
@@ -327,3 +335,26 @@ def test_mlb_repeated_wpa_and_re24_rows_count_once() -> None:
     twice = mlb_game_story(pbp, sched, pl.concat([wpa, wpa]), pl.concat([re24, re24]))
     for k in once:
         assert twice[k].equals(once[k]), k
+
+
+def test_mlb_nan_re24_raises_and_nan_wpa_counts_as_missing() -> None:
+    pbp, sched, wpa, re24 = (_read(f"mlb_{k}_games.parquet") for k in ("pbp", "schedule", "wpa", "re24"))
+    with pytest.raises(ValueError, match="missing or NaN"):
+        mlb_game_story(
+            pbp,
+            sched,
+            wpa,
+            re24.with_columns(
+                pl.when(pl.int_range(pl.len()) == 0).then(float("nan")).otherwise(pl.col("re")).alias("re")
+            ),
+        )
+    nan_wpa = wpa.with_columns(
+        pl.when(pl.col("at_bat_index") == 5).then(float("nan")).otherwise(pl.col("wpa")).alias("wpa")
+    )
+    got, want = (
+        mlb_game_story(pbp, sched, nan_wpa, re24),
+        mlb_game_story(pbp, sched, nan_wpa.with_columns(pl.col("wpa").fill_nan(None)), re24),
+    )
+    assert got["performers"]["value"].is_nan().sum() == 0
+    for k in got:
+        assert got[k].equals(want[k]), k
