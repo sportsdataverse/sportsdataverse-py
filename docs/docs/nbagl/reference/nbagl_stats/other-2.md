@@ -23,9 +23,34 @@ Play by play v3.
 
 ### Returns {#nbagl_stats_playbyplayv3-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_nbagl_stats_result_sets`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: the committed capture tests/fixtures/nbagl_stats/endpoints/playbyplayv3.json is not a resultSets envelope (top-level keys: game, meta), which parse_nba_stats_result_sets does not read, so the parsed output is empty; use return_parsed=False for the raw payload.
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Ten-character stats API game id (e.g. "0022500100"), shared by every action in the game. |
+| `video_available` | Int64 | 1 when the stats site has video of the action, else 0. |
+| `action_number` | Int64 | Stats API action number of the event within the game; gaps mark actions the feed removed. |
+| `clock` | String | Game clock remaining in the period as an ISO-8601 duration (e.g. PT11M42.00S). |
+| `period` | Int64 | Period of the action (1-4 regulation, 5+ overtime). |
+| `team_id` | Int64 | Stats API team id of the action's team; 0 for neutral actions. |
+| `team_tricode` | String | Three-letter code of the action's team (e.g. GSW); empty for neutral actions. |
+| `person_id` | Int64 | Stats API person id of the action's primary player; 0 for team and neutral actions. |
+| `player_name` | String | Last name of the action's primary player; empty for team and neutral actions. |
+| `player_name_i` | String | Initial-and-last-name form of the primary player (e.g. "S. Curry"). |
+| `x_legacy` | Int64 | Shot x coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots. |
+| `y_legacy` | Int64 | Shot y coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots. |
+| `shot_distance` | Int64 | Shot distance in feet; 0 on non-shot actions. |
+| `shot_result` | String | Made or Missed on a shot; empty otherwise. |
+| `is_field_goal` | Int64 | 1 when the action is a field-goal attempt, else 0. |
+| `score_home` | String | Home score after the action, as text; empty on non-scoring actions. |
+| `score_away` | String | Visitor score after the action, as text; empty on non-scoring actions. |
+| `points_total` | Int64 | Combined home + visitor score after the action (running game total). |
+| `location` | String | Side of the action, h (home) or v (visitor); empty for neutral actions. |
+| `description` | String | Text description of the action (e.g. "Curry 26' 3PT Jump Shot (3 PTS)"). |
+| `action_type` | String | Action family (e.g. Made Shot, Missed Shot, Free Throw, Rebound, Turnover, Foul, Substitution, period). |
+| `sub_type` | String | Action subtype (e.g. Jump Shot, Driving Layup, Personal, Bad Pass, start, end). |
+| `shot_value` | Int64 | Points a field-goal attempt was worth (2 or 3); 0 on free throws and non-shot actions. |
+| `action_id` | Int64 | Sequential id of the action in the feed's order (1-based); unlike action_number it has no gaps. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

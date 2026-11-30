@@ -341,7 +341,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`we
 | [`wnba_stats_leagueplayerondetails`](reference/wnba_stats/league#wnba_stats_leagueplayerondetails) | [`wnba_leagueplayerondetails`](https://wehoop.sportsdataverse.org/reference/wnba_leagueplayerondetails.html) |
 | [`wnba_stats_leagueseasonmatchups`](reference/wnba_stats/league#wnba_stats_leagueseasonmatchups) | [`wnba_leagueseasonmatchups`](https://wehoop.sportsdataverse.org/reference/wnba_leagueseasonmatchups.html) |
 | [`wnba_stats_leaguestandingsv3`](reference/wnba_stats/league#wnba_stats_leaguestandingsv3) | [`wnba_leaguestandingsv3`](https://wehoop.sportsdataverse.org/reference/wnba_leaguestandingsv3.html) |
-| [`wnba_stats_playbyplayv3`](reference/wnba_stats/other#wnba_stats_playbyplayv3) | [`wnba_playbyplayv3`](https://wehoop.sportsdataverse.org/reference/wnba_playbyplayv3.html) |
+| [`wnba_stats_playbyplayv3`](reference/wnba_stats/other-2#wnba_stats_playbyplayv3) | [`wnba_playbyplayv3`](https://wehoop.sportsdataverse.org/reference/wnba_playbyplayv3.html) |
 | [`wnba_stats_playerawards`](reference/wnba_stats/player#wnba_stats_playerawards) | [`wnba_playerawards`](https://wehoop.sportsdataverse.org/reference/wnba_playerawards.html) |
 | [`wnba_stats_playercareerbycollegerollup`](reference/wnba_stats/player#wnba_stats_playercareerbycollegerollup) | [`wnba_playercareerbycollegerollup`](https://wehoop.sportsdataverse.org/reference/wnba_playercareerbycollegerollup.html) |
 | [`wnba_stats_playercareerstats`](reference/wnba_stats/player#wnba_stats_playercareerstats) | [`wnba_playercareerstats`](https://wehoop.sportsdataverse.org/reference/wnba_playercareerstats.html) |
@@ -388,5 +388,5 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`we
 | [`wnba_stats_teamplayeronoffsummary`](reference/wnba_stats/teamplayer#wnba_stats_teamplayeronoffsummary) | [`wnba_teamplayeronoffsummary`](https://wehoop.sportsdataverse.org/reference/wnba_teamplayeronoffsummary.html) |
 | [`wnba_stats_teamvsplayer`](reference/wnba_stats/team#wnba_stats_teamvsplayer) | [`wnba_teamvsplayer`](https://wehoop.sportsdataverse.org/reference/wnba_teamvsplayer.html) |
 | [`wnba_stats_teamyearbyyearstats`](reference/wnba_stats/team#wnba_stats_teamyearbyyearstats) | [`wnba_teamyearbyyearstats`](https://wehoop.sportsdataverse.org/reference/wnba_teamyearbyyearstats.html) |
-| [`wnba_stats_videostatus`](reference/wnba_stats/other#wnba_stats_videostatus) | [`wnba_videostatus`](https://wehoop.sportsdataverse.org/reference/wnba_videostatus.html) |
+| [`wnba_stats_videostatus`](reference/wnba_stats/other-2#wnba_stats_videostatus) | [`wnba_videostatus`](https://wehoop.sportsdataverse.org/reference/wnba_videostatus.html) |
 | [`wnba_team_crosswalk`](reference/additional/ids-and-crosswalks#wnba_team_crosswalk) | [`wnba_team_crosswalk`](https://wehoop.sportsdataverse.org/reference/wnba_team_crosswalk.html) |
