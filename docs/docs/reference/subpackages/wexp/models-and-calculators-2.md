@@ -38,9 +38,9 @@ A `polars.DataFrame` matching `RESULT_SCHEMA`.
 | `vintage_policy` | String | Knowledge-cycle vintage label of the run. |
 | `season` | Int64 | Season scored; -1 for the row pooled over every season. |
 | `week_slice` | String | Game-slice label ("all", "wk1-3", ...; "lined" for the rows scored only on games with a closing market line). |
-| `era` | String | Era label. |
+| `era` | String | Era label the run was scored under ("all" unless the caller passes one). |
 | `metric` | String | Metric name (brier, log_loss, winner_accuracy, ece). |
-| `value` | Float64 | Metric value. |
+| `value` | Float64 | The metric's value for this model, season and slice. |
 | `n` | Int64 | Games scored (ties and null probabilities dropped). |
 
 **Example**
@@ -181,9 +181,9 @@ The result rows (long format, RESULT_SCHEMA).
 | `vintage_policy` | String | Knowledge-cycle vintage label of the run. |
 | `season` | Int64 | Season scored; -1 for the row pooled over every season. |
 | `week_slice` | String | Game-slice label ("all", "wk1-3", ...; "lined" for the rows scored only on games with a closing market line). |
-| `era` | String | Era label. |
+| `era` | String | Era label the run was scored under ("all" unless the caller passes one). |
 | `metric` | String | Metric name (brier, log_loss, winner_accuracy, ece). |
-| `value` | Float64 | Metric value. |
+| `value` | Float64 | The metric's value for this model, season and slice. |
 | `n` | Int64 | Games scored (ties and null probabilities dropped). |
 
 **Example**
@@ -231,9 +231,9 @@ Result rows (long format, `RESULT_SCHEMA`); empty frame with that schema if no s
 | `vintage_policy` | String | Knowledge-cycle vintage label of the run. |
 | `season` | Int64 | Season scored; -1 for the row pooled over every season. |
 | `week_slice` | String | Game-slice label ("all", "wk1-3", ...; "lined" for the rows scored only on games with a closing market line). |
-| `era` | String | Era label. |
+| `era` | String | Era label the run was scored under ("all" unless the caller passes one). |
 | `metric` | String | Metric name (brier, log_loss, winner_accuracy, ece). |
-| `value` | Float64 | Metric value. |
+| `value` | Float64 | The metric's value for this model, season and slice. |
 | `n` | Int64 | Games scored (ties and null probabilities dropped). |
 
 **Example**

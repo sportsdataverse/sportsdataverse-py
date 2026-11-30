@@ -414,6 +414,12 @@ add_transition:
     (first shot, free-throw trip or turnover) lands within transition_seconds (default 6) of its start, under the
     chosen variant; never on a period's first possession or after a timeout. Not the possessions table's
     is_transition (add_possession_flags), which uses an 8-second first-shot window.
+baseline_probs:
+  p_coin_flip: Coin-flip baseline, 0.5 for every game.
+  p_home_rule: Home-rule baseline, the league's constant home win rate (0.5 at neutral sites).
+  p_market_close: Closing-market baseline, equal to p_close.
+  p_market_open: Opening-market baseline, the normal link on spread_open; null where no open exists.
+  p_elo: Elo baseline, the elo_ratings p_home joined on game_id.
 calibration_table:
   bin_mid: Midpoint of the equal-width predicted-probability bin (0.05, 0.15, ... with the default 10 bins).
   mean_pred: Mean predicted probability of the rows in the bin.
@@ -431,8 +437,8 @@ cfb_continuity_shifts:
   prior_shift: Elo rating points added once at the team's season entry, beta_talent times the talent z-score plus
     beta_returning times the centered returning-production share; 0 for a missing input.
 cfb_drive_deltas:
-  game_id: ESPN game id.
-  drive.id: ESPN drive id.
+  game_id: ESPN game id of the drive's game, as the play-by-play carries it.
+  drive.id: ESPN drive id; with game_id it keys the drive.
   "off": ESPN id of the team on offense for the drive.
   deft: ESPN id of the team on defense for the drive.
   delta: Expected points the offense added over the drive, the sum of its plays' EPA (perspective-corrected).
@@ -453,6 +459,10 @@ cfb_drive_ep_responses:
   resp_pct: Mean share of available drive expected points captured, delta / (7 - start_ep) averaged over the offense's
     drives.
   drives: Drives the offense had in the game.
+elo_ratings:
+  home_elo_pre: Home team's Elo rating before the game (never includes the game's own result).
+  away_elo_pre: Away team's Elo rating before the game.
+  p_home: Elo home win probability from the pre-game ratings and home-field advantage.
 favorite_bucket_table:
   bucket: The favorite's predicted win probability band in percent ("50-60", "60-70", ... "90-100"), the favorite being
     the side the model gives at least 0.5.
@@ -548,7 +558,7 @@ net_vintages_view:
   team_id: The input table's team_id, as text.
   off_coef: scale times the team's net rating, so expected margin is scale times the net difference plus hfa.
   def_coef: Minus scale times the team's net rating.
-  intercept: Always 0.0.
+  intercept: Always 0.0; the view folds the expected margin into off_coef, def_coef and hfa.
   hfa: The hfa argument, the same on every row.
   lam: The input table's lam stamp, passed through when present.
   close_filter: The input table's close_filter stamp, passed through when present.
@@ -580,14 +590,6 @@ nfl_market_oracle_from_schedule:
   p_close_ml: Vig-removed home win probability from the closing moneylines.
   p_close: Market home win probability, the logit-space blend of p_close_spread (70%) and p_close_ml (30%) where both
     exist, else whichever exists.
-  home_elo_pre: Home team's Elo rating before the game (never includes the game's own result).
-  away_elo_pre: Away team's Elo rating before the game.
-  p_home: Elo home win probability from the pre-game ratings and home-field advantage.
-  p_coin_flip: Coin-flip baseline, 0.5 for every game.
-  p_home_rule: Home-rule baseline, the league's constant home win rate (0.5 at neutral sites).
-  p_market_close: Closing-market baseline, equal to p_close.
-  p_market_open: Opening-market baseline, the normal link on spread_open; null where no open exists.
-  p_elo: Elo baseline, the elo_ratings p_home joined on game_id.
 postgame_we:
   game_id: Game id as text.
   pg_we: Home team's deserved-win probability from the two sides' per-drive expected-points deltas.
@@ -615,9 +617,9 @@ result_rows:
   season: Season scored; -1 for the row pooled over every season.
   week_slice: Game-slice label ("all", "wk1-3", ...; "lined" for the rows scored only on games with a closing
     market line).
-  era: Era label.
+  era: Era label the run was scored under ("all" unless the caller passes one).
   metric: Metric name (brier, log_loss, winner_accuracy, ece).
-  value: Metric value.
+  value: The metric's value for this model, season and slice.
   n: Games scored (ties and null probabilities dropped).
 ridge_margin_vintages:
   season: Season of the vintage.

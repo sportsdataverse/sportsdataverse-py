@@ -614,8 +614,8 @@ One row per (game, drive): `game_id` / `drive.id`, `off` / `deft` (raw Int64 ids
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | Int64 | ESPN game id. |
-| `drive.id` | String | ESPN drive id. |
+| `game_id` | Int64 | ESPN game id of the drive's game, as the play-by-play carries it. |
+| `drive.id` | String | ESPN drive id; with game_id it keys the drive. |
 | `off` | Int64 | ESPN id of the team on offense for the drive. |
 | `deft` | Int64 | ESPN id of the team on defense for the drive. |
 | `delta` | Float64 | Expected points the offense added over the drive, the sum of its plays' EPA (perspective-corrected). |
@@ -1216,7 +1216,7 @@ A vintage table registrable on `~sportsdataverse.wexp.store.VintageStore`.
 | `team_id` | String | The input table's team_id, as text. |
 | `off_coef` | Float64 | scale times the team's net rating, so expected margin is scale times the net difference plus hfa. |
 | `def_coef` | Float64 | Minus scale times the team's net rating. |
-| `intercept` | Float64 | Always 0.0. |
+| `intercept` | Float64 | Always 0.0; the view folds the expected margin into off_coef, def_coef and hfa. |
 | `hfa` | Float64 | The hfa argument, the same on every row. |
 | `lam` | Float64 | The input table's lam stamp, passed through when present. |
 | `close_filter` | Float64 | The input table's close_filter stamp, passed through when present. |
