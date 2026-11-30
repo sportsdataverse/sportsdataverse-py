@@ -58,3 +58,7 @@ of a game ESPN lists no athletes for (401627878); sdv-py returns the documented 
 
 The parsers also read an ESPN date with seconds (`2024-06-17T22:40:00Z`), which baseballr's `lubridate::ymd_hm()`
 turns into `NA`; the summary sends `HH:MM` today, so the fixtures do not carry one (`test_espn_dates_with_seconds_parse`).
+
+The player box always carries ESPN's 17 standard box-score columns in a fixed order (null where ESPN sent none), then any
+further column ESPN sends; baseballr orders them by first appearance and omits any ESPN did not send. Every captured
+game sends exactly those 17, so names and order agree here.

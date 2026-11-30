@@ -21,6 +21,7 @@ import unicodedata
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any, Iterable, Mapping
+from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
 import polars as pl
@@ -51,7 +52,7 @@ def _espn_json(url: str, **kwargs: Any) -> Any:
 
 def _summary_json(league: str, game_id: int | str, **kwargs: Any) -> dict[str, Any]:
     """One game's ESPN Site v2 ``summary`` payload."""
-    payload = _espn_json(_SUMMARY_URL.format(slug=LEAGUE_SLUGS[league], game_id=game_id), **kwargs)
+    payload = _espn_json(_SUMMARY_URL.format(slug=LEAGUE_SLUGS[league], game_id=quote(str(game_id), safe="")), **kwargs)
     return payload if isinstance(payload, dict) else {}
 
 
@@ -67,11 +68,15 @@ def _as_payload(payload: Mapping[str, Any] | str | bytes | None) -> dict[str, An
 # --------------------------------------------------------------------------------------------------
 
 
+_NUMERIC_TEXT = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?|[+-]?(Inf|inf)")
+
+
 def _to_int(value: Any) -> int | None:
     """R ``suppressWarnings(as.integer(x))`` of one JSON scalar: whole numbers and numeric text.
 
-    Non-finite, non-numeric and boolean values are None, as R's ``NA``. Unlike R, a value past
-    the 32-bit integer range is kept (an ESPN id is an ``Int64`` here; R would make it ``NA``).
+    Non-finite and non-numeric values are None, as R's ``NA``. Two deliberate differences: a
+    boolean is None (R gives 1 / 0; no id or count is a JSON boolean), and a value past the 32-bit
+    integer range is kept (an ESPN id is an ``Int64`` here; R would make it ``NA``).
     """
     if value is None or isinstance(value, bool):
         return None
@@ -79,6 +84,8 @@ def _to_int(value: Any) -> int | None:
         return value
     if isinstance(value, str) and re.fullmatch(r"[+-]?\d+", value.strip()):
         return int(value.strip())  # whole-number text exactly, past float precision (a large id)
+    if not isinstance(value, float) and not _NUMERIC_TEXT.fullmatch(str(value).strip()):
+        return None  # what R's as.integer() rejects, e.g. 1_000 (Python's float() takes it)
     try:
         number = value if isinstance(value, float) else float(str(value).strip())
     except ValueError:
@@ -117,6 +124,17 @@ def _positional(text: str) -> str:
 
 def _bool(value: Any) -> bool | None:
     return value if isinstance(value, bool) else None
+
+
+def _obj(value: Any) -> Mapping[str, Any]:
+    """``value`` when it is a JSON object, else an empty one (a payload of an unexpected shape parses to
+    no rows rather than raising)."""
+    return value if isinstance(value, Mapping) else {}
+
+
+def _arr(value: Any) -> list[Any]:
+    """``value`` when it is a JSON array, else an empty one."""
+    return value if isinstance(value, list) else []
 
 
 # --------------------------------------------------------------------------------------------------
@@ -179,8 +197,8 @@ def _parse_espn_datetime(raw: Any) -> datetime | None:
 
 
 def _competition(payload: Mapping[str, Any]) -> dict[str, Any]:
-    comps = (payload.get("header") or {}).get("competitions") or []
-    return comps[0] if comps and isinstance(comps[0], dict) else {}
+    comps = _arr(_obj(payload.get("header")).get("competitions"))
+    return dict(comps[0]) if comps and isinstance(comps[0], Mapping) else {}
 
 
 def _game_meta(payload: Mapping[str, Any]) -> dict[str, Any]:
@@ -188,8 +206,8 @@ def _game_meta(payload: Mapping[str, Any]) -> dict[str, Any]:
 
     ``game_date`` is the US/Eastern calendar date of the first pitch, as baseballr takes it.
     """
-    header = payload.get("header") or {}
-    season = header.get("season") or {}
+    header = _obj(payload.get("header"))
+    season = _obj(header.get("season"))
     when = _parse_espn_datetime(_competition(payload).get("date"))
     return {
         "game_id": _to_int(header.get("id")),
@@ -315,14 +333,14 @@ def helper_espn_baseball_team_box(payload: Mapping[str, Any] | str | bytes | Non
     frame with :data:`TEAM_BOX_SCHEMA` when the payload has no team box score.
     """
     game = _as_payload(payload)
-    teams = (game.get("boxscore") or {}).get("teams") or []
+    teams = _arr(_obj(game.get("boxscore")).get("teams"))
     if not teams:
         return _empty(TEAM_BOX_SCHEMA)
     meta = _game_meta(game)
-    competitors = {_to_int(c.get("id")): c for c in _competition(game).get("competitors") or [] if isinstance(c, dict)}
+    competitors = {_to_int(c.get("id")): c for c in _arr(_competition(game).get("competitors")) if isinstance(c, dict)}
     rows: list[dict[str, Any]] = []
     for tb in (t for t in teams if isinstance(t, Mapping)):
-        tm = tb.get("team") or {}
+        tm = _obj(tb.get("team"))
         row: dict[str, Any] = {
             **meta,
             "team_id": _to_int(tm.get("id")),
@@ -337,7 +355,7 @@ def helper_espn_baseball_team_box(payload: Mapping[str, Any] | str | bytes | Non
             "team_alternate_color": tm.get("alternateColor"),
             "team_logo": tm.get("logo"),
         }
-        for grp in (g for g in tb.get("statistics") or [] if isinstance(g, Mapping)):
+        for grp in (g for g in _arr(tb.get("statistics")) if isinstance(g, Mapping)):
             gname = grp.get("name")
             if gname is None or not grp.get("stats"):
                 continue
@@ -346,10 +364,13 @@ def helper_espn_baseball_team_box(payload: Mapping[str, Any] | str | bytes | Non
                 if name is None:
                     continue
                 value = stat.get("displayValue")
-                row[f"{gname}_{name}"] = _r_chr(value if value is not None else stat.get("value"))
+                key = f"{gname}_{name}"
+                if key in TEAM_BOX_SCHEMA:  # janitor keeps both: the stat becomes <name>_2
+                    key = f"{key}_2"
+                row[key] = _r_chr(value if value is not None else stat.get("value"))
         rows.append(row)
     for row in rows:
-        comp = competitors.get(row["team_id"]) or {}
+        comp = _obj(competitors.get(row["team_id"]))
         row["home_away"] = comp.get("homeAway")
         row["team_score"] = _to_int(comp.get("score"))
         row["team_winner"] = _bool(comp.get("winner"))
@@ -403,23 +424,23 @@ def helper_espn_baseball_player_box(payload: Mapping[str, Any] | str | bytes | N
     :data:`PLAYER_BOX_SCHEMA` when the payload lists no athletes.
     """
     game = _as_payload(payload)
-    players = (game.get("boxscore") or {}).get("players") or []
+    players = _arr(_obj(game.get("boxscore")).get("players"))
     meta = _game_meta(game)
     rows: list[dict[str, Any]] = []
     stat_names: dict[str, None] = {}
     for tb in (t for t in players if isinstance(t, Mapping)):
-        tm = tb.get("team") or {}
-        for grp in (g for g in tb.get("statistics") or [] if isinstance(g, Mapping)):
+        tm = _obj(tb.get("team"))
+        for grp in (g for g in _arr(tb.get("statistics")) if isinstance(g, Mapping)):
             gtype = grp.get("type")
             if gtype is None:
                 gtype = grp.get("name")
-            names = [str(n) for n in grp.get("names") or []]
-            for a in (x for x in grp.get("athletes") or [] if isinstance(x, Mapping)):
-                atl = a.get("athlete") or {}
+            names = [str(n) for n in _arr(grp.get("names")) if n is not None]  # R unlist() drops a null
+            for a in (x for x in _arr(grp.get("athletes")) if isinstance(x, Mapping)):
+                atl = _obj(a.get("athlete"))
                 pos = a.get("position")
                 if pos is None:
                     pos = atl.get("position")
-                pos = pos or {}
+                pos = _obj(pos)
                 stats = a.get("stats") or []
                 row: dict[str, Any] = {
                     **meta,

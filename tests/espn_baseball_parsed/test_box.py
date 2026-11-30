@@ -225,3 +225,32 @@ def test_player_box_stat_named_like_a_fixed_column_is_renamed_not_overwritten():
 def test_non_object_entries_are_skipped():
     assert helper_espn_mlb_team_box({"boxscore": {"teams": ["x"]}}).height == 0
     assert helper_espn_mlb_player_box({"boxscore": {"players": ["x", {"statistics": ["y"]}]}}).height == 0
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"header": "x"},
+        {"boxscore": [1]},
+        {"header": {"competitions": {"a": 1}}},
+        {"boxscore": {"teams": "x", "players": {"a": 1}}},
+    ],
+)
+def test_unexpected_shapes_parse_to_no_rows(payload):
+    assert helper_espn_mlb_team_box(payload).height == 0
+    assert helper_espn_mlb_player_box(payload).height == 0
+
+
+def test_team_box_stat_named_like_a_fixed_column_is_renamed_not_overwritten():
+    payload = summary_payload("mlb", MLB_GAMES["regular"])
+    for team in payload["boxscore"]["teams"]:
+        team["statistics"].append({"name": "team", "stats": [{"name": "id", "displayValue": "999"}]})
+    box = helper_espn_mlb_team_box(payload)
+    assert box["team_id"].to_list() == [int(t["team"]["id"]) for t in payload["boxscore"]["teams"]]
+    assert box["team_id_2"].to_list() == ["999", "999"]
+    assert box["team_score"].null_count() == 0
+
+
+@pytest.mark.parametrize(("value", "r"), [("1_000", None), ("1e3", 1000), (".5", 0)])
+def test_r_as_integer_numeric_text(value, r):
+    assert _to_int(value) == r
