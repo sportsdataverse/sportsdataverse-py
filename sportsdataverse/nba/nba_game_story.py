@@ -177,9 +177,9 @@ def _second_chance(pbp: pl.DataFrame, games: pl.DataFrame) -> pl.DataFrame:
     Possessions and offensive rebounds are :func:`~sportsdataverse.nba.nba_game_splits.team_game_splits`'
     (``_split_events``). Only the offense's points after the rebound count (its free throws included); the
     splits' ``second_chance_pts`` keeps the whole possession's points so its families add up to the points.
-    A play's points are the rise of each side's highest score so far, so a stale row that dips the running
-    score and the row that restores it add nothing (a real downward correction, a three ruled a two, keeps the
-    removed point and takes it off that side's next score instead; the game total stays right). The sides are
+    A play's points are the rise of each side's kept score (its highest score so far, capped at the highest it
+    reaches later), so a stale row that dips the running score and the row that restores it add nothing, and
+    a score the side never gets back to counts nowhere (the game total stays right). The sides are
     the team box's. Plays without the columns the count reads, or a game with no play that names an offense
     (before tip-off), give no row, so the edge is dropped.
     """
