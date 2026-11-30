@@ -44,13 +44,17 @@ def test_disk_rebuild_of_a_verbatim_summary_is_offline(tmp_path, monkeypatch):
     shutil.copy(FIX / f"summary_{GAME}.json", tmp_path / f"{GAME}.json")  # as ESPN sent it: no `videos` key
     assert "videos" not in json.loads((tmp_path / f"{GAME}.json").read_text(encoding="utf-8"))
 
+    attempts = []
+
     def _no_network(*a, **k):
-        raise AssertionError(f"the offline rebuild reached the network: {a[1:] or k}")
+        attempts.append(a[1:] or k)  # recorded, not just raised: the pipeline catches broad exceptions
+        raise OSError("network blocked by the offline-rebuild test")
 
     monkeypatch.setattr(socket.socket, "connect", _no_network)
     monkeypatch.setattr(socket, "getaddrinfo", _no_network)
     game = CFBPlayProcess(gameId=GAME, path_to_json=str(tmp_path), join_participants=False, odds_override=ODDS)
     game.cfb_pbp_disk()
     out = game.run_processing_pipeline()
+    assert attempts == [], f"the offline rebuild reached the network: {attempts}"
     assert out["odds_source"] == "injected"
     assert out["gameSpread"] == -2.5 and len(out["plays"]) > 100

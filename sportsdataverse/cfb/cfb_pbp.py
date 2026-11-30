@@ -11380,9 +11380,11 @@ class CFBPlayProcess(object):
                 # for the usage box, which reads positions and tacklers' teams from it
                 roster = self.game_roster = _game_roster_entries(self.gameId)
             except Exception as exc:  # pragma: no cover - network dependent
-                logger.warning(
-                    f"{self.gameId}: roster fetch failed, ids come from participants and the box score only -- {exc}"
-                )
+                from sportsdataverse.errors import NoDataError
+
+                # no roster published (routine before 2014) is the answer, not a failure: only a failed fetch warns
+                log = logger.debug if isinstance(exc, NoDataError) else logger.warning
+                log(f"{self.gameId}: no roster, ids come from participants and the box score only -- {exc}")
                 roster = None
         # Roster first, box score second. Both feed the same set-valued lookups
         # below, so order only affects which source seeds a name -- and since the
