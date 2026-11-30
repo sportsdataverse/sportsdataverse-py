@@ -254,7 +254,9 @@ def internal(lg: str, pbp: pl.DataFrame, tb: pl.DataFrame, pb: pl.DataFrame, run
         )
         out["I4"]["team_over_splits"] = t_split_over.height
     out["I4"]["pass"] = not any(v for kk, v in out["I4"].items() if kk.endswith(("violations", "over_splits")))
-    out["I6"]["pass"] = all(v == 0 for kk, v in out["I6"].items() if kk not in ("splits_compared",))
+    # sc_pts above the whole-possession points is excused on a team-game I3 lists (gate I6)
+    excused = ("splits_compared", "sc_pts_over_second_chance_pts")
+    out["I6"]["pass"] = all(v == 0 for kk, v in out["I6"].items() if kk not in excused)
     # I7: season sums
     keys = tb.select(
         pl.col("game_id", "team_id").cast(pl.Int32), pl.col("season", "season_type").cast(pl.Int64)
