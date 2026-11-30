@@ -1,0 +1,201 @@
+"""nflverse-named CFB player slots (tackles, penalty, touchdown, two-point, XP kicker) from ESPN participants.
+
+ESPN's CFB participants carry the tackle, penalty and scoring roles that the play-by-play used to drop. They go
+through the shared football slot layer (:mod:`sportsdataverse.football.player_slots`) with CFB's own rules,
+measured on 2014-2026 participants against ESPN box scores:
+
+* a shared tackle is two ``assistedBy`` with no ``tackler``: ``assist_tackle_1/2``, ``tackle_with_assist_1`` null;
+* one ``tackler`` with ``assistedBy`` (2025 on) is NFL's shape: the tackler is ``tackle_with_assist_1``, the other
+  assistants ``assist_tackle_1/2`` (ESPN mostly lists the tackler under ``assistedBy`` too; he is dropped there);
+* the sacker is in ``sackedBy`` only: a lone sacker gets ``solo_tackle_1`` and ``tackle_for_loss_1``, a split sack
+  ``assist_tackle_1/2`` and ``tackle_for_loss_1/2``;
+* at most one ``penalized`` per play, so ``penalty`` is a single slot. When the flag has no participant (about a
+  fifth of penalty plays) the name comes from the text and the id stays null;
+* the PAT rides on the touchdown row: the XP kicker and the two-point rusher / receiver are ``patScorer``, the
+  two-point passer ``patPasser``.
+
+Seasons before 2014 have no participants, so their participant slots are null.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Optional
+
+import polars as pl
+
+from sportsdataverse.football.player_slots import _player_slots, _role_count, _role_id, _role_lists
+
+
+#: The slots CFB gets ``{slot}_player_id`` and ``{slot}_player_name`` for (``xp_kicker`` gets the id only).
+CFB_SLOTS = (
+    "solo_tackle_1",
+    "tackle_with_assist_1",
+    "assist_tackle_1",
+    "assist_tackle_2",
+    "tackle_for_loss_1",
+    "tackle_for_loss_2",
+    "penalty",
+    "td",
+    "two_point_passer",
+    "two_point_rusher",
+    "two_point_receiver",
+    "xp_kicker",
+)
+#: The penalized player in the text: vendor ``PENALTY UCF Holding (#73 H.Tabansi)``, plain ``LSU Penalty, Personal
+#: Foul (Whit Weeks)``, and ``Last,First`` (``(Fatheree II,Reuben)``). Digits may not sit between the foul and the
+#: parenthesis, so ``5 yards from ... (#12 X)`` never reads a later parenthesis as the penalized player.
+_PENALTY_NAME_RE = (
+    r"(?:PENALTY [A-Za-z&.\-]+|Penalty,) [A-Za-z :/'\-]*?\s*"
+    r"\((#\d+ [^)]+|[A-Za-z][A-Za-z.'\- ]*(?:,\s*[A-Za-z][A-Za-z.'\- ]*)?)\)"
+)
+
+
+def _flag(c: str, df: pl.DataFrame) -> pl.Expr:
+    """A boolean play flag (null and absent are False)."""
+    return (pl.col(c) == True).fill_null(False) if c in df.columns else pl.lit(False)
+
+
+def _cfb_rules(df: pl.DataFrame) -> dict[str, pl.Expr]:
+    """CFB's slot -> ESPN athlete id rules, over the ``_r_<role>`` lists (see the module docstring)."""
+    r, n = _role_id, _role_count
+    lone_sack, split_sack = n("sacked_by") == 1, n("sacked_by") == 2
+    loss = (pl.col("statYardage") < 0).fill_null(False) if "statYardage" in df.columns else pl.lit(False)
+    # a tackle for loss off a sack is the sacker's; otherwise the ball carrier was brought down behind the line
+    run_loss = (_flag("rush", df) | _flag("completion", df)) & loss & (n("sacked_by") == 0)
+    pat = pl.col("pointAfterAttempt.text") if "pointAfterAttempt.text" in df.columns else pl.lit(None, pl.Utf8)
+    return {
+        "solo_tackle_1": pl.when((n("tackler") > 0) & (n("assisted_by") == 0))
+        .then(r("tackler"))
+        .when(lone_sack & (n("tackler") == 0))
+        .then(r("sacked_by")),
+        "tackle_with_assist_1": pl.when(n("assisted_by") > 0).then(r("tackler")),
+        "assist_tackle_1": pl.coalesce(r("assisted_by"), pl.when(split_sack).then(r("sacked_by"))),
+        "assist_tackle_2": pl.coalesce(r("assisted_by", 1), pl.when(split_sack).then(r("sacked_by", 1))),
+        # a shared tackle for loss is half each: the first two of the tackler and the assistants
+        "tackle_for_loss_1": pl.when(n("sacked_by") > 0).then(r("sacked_by")).when(run_loss).then(r("tacklers")),
+        "tackle_for_loss_2": pl.when(split_sack).then(r("sacked_by", 1)).when(run_loss).then(r("tacklers", 1)),
+        "penalty": r("penalized"),
+        "td": pl.when(_flag("td_play", df)).then(r("scorer")),
+        "two_point_passer": pl.when(pat == "Two Point Pass").then(r("pat_passer")),
+        "two_point_rusher": pl.when(pat == "Two Point Rush").then(r("pat_scorer")),
+        "two_point_receiver": pl.when(pat == "Two Point Pass").then(r("pat_scorer")),
+        "xp_kicker": pl.when(pat.str.starts_with("Extra Point").fill_null(False)).then(r("pat_scorer")),
+    }
+
+
+def _tackler_lists() -> list[pl.Expr]:
+    """``_r_assisted_by`` without the tackler, and ``_r_tacklers``: the tackler, then those assistants.
+
+    From 2025 ESPN often lists the tackler again under ``assistedBy`` ("(#22 P.Bowen; #0 D.Stone)" is one
+    ``tackler`` and two ``assistedBy``, Bowen among them): 162 of the 171 ``tackler`` + 2 ``assistedBy`` plays in
+    the 2025-26 sample. Left in, he would be both ``tackle_with_assist_1`` and ``assist_tackle_1`` of one tackle.
+    """
+    tk, a = pl.col("_r_tackler").list.first(), pl.col("_r_assisted_by")
+    firsts = [a.list.get(i, null_on_oob=True) for i in (0, 1)]
+    others = pl.concat_list(*[pl.when(x.ne_missing(tk)).then(x) for x in firsts], a.list.slice(2)).list.drop_nulls()
+    return [
+        pl.when(a.is_null()).then(a).otherwise(others).alias("_r_assisted_by"),
+        pl.concat_list(pl.col("_r_tackler").fill_null([]), others.fill_null([])).alias("_r_tacklers"),
+    ]
+
+
+def _as_lists(parts: pl.DataFrame) -> pl.DataFrame:
+    """``parts`` with every text ``{role}_player_ids`` / ``_player_names`` column as a list of strings.
+
+    The release stores them as text: JSON (``'["4717725","5163075"]'``) or numpy's repr (``"['4717725' '5163075']"``,
+    no commas), and a single value bare. A caller may hand that frame to ``CFBPlayProcess(participants=...)``.
+    """
+
+    def names(text: str) -> list[str]:
+        text = text.strip()
+        if not text.startswith("["):
+            return [text] if text else []
+        return [a or b for a, b in re.findall(r"'([^']*)'|\"([^\"]*)\"", text)]  # "O'Neal" comes double-quoted
+
+    def text_list(c: str) -> pl.Expr:
+        if c.endswith("_ids"):
+            items = pl.col(c).str.extract_all(r"\d+")
+        else:  # ponytail: a Python call per row, only for a release-form frame (a game is a few hundred rows)
+            items = pl.col(c).map_elements(names, return_dtype=pl.List(pl.Utf8))
+        return items.fill_null(pl.lit([], pl.List(pl.Utf8))).alias(c)
+
+    text = [c for c, t in parts.schema.items() if c.endswith(("_player_ids", "_player_names")) and t == pl.Utf8]
+    return parts.with_columns(text_list(c) for c in text) if text else parts
+
+
+def _id_names(parts: pl.DataFrame) -> dict[str, str]:
+    """ESPN athlete id -> display name, from every ``{role}_player_ids`` / ``_player_names`` pair of ``parts``."""
+    pairs = [
+        parts.select(pl.col(c).alias("i"), pl.col(c.replace("_ids", "_names")).alias("n"))
+        for c in parts.columns
+        if c.endswith("_player_ids")
+        and isinstance(parts.schema[c], pl.List)
+        and isinstance(parts.schema.get(c.replace("_ids", "_names")), pl.List)
+    ]
+    if not pairs:
+        return {}
+    long = pl.concat(pairs).filter(pl.col("i").list.len() == pl.col("n").list.len())  # never pair across a gap
+    long = long.explode("i", "n", empty_as_null=False).drop_nulls()
+    return dict(long.unique("i", keep="first", maintain_order=True).iter_rows())
+
+
+def _text_penalty_name() -> pl.Expr:
+    """The penalized player's name from the play text (the jersey dropped), or null."""
+    name = pl.col("text").str.extract(_PENALTY_NAME_RE, 1).str.replace(r"^#\d+\s*", "").str.strip_chars()
+    return pl.when(name.str.contains(r"(?i)^\d*\s*yards$")).then(None).otherwise(name)
+
+
+def _add_cfb_player_slots(play_df: pl.DataFrame, parts: Optional[pl.DataFrame] = None) -> pl.DataFrame:
+    """Add the CFB player slots (``{slot}_player_id`` Int64, ``{slot}_player_name``) to a processed plays frame.
+
+    Args:
+        play_df: The ``CFBPlayProcess`` plays frame (``id`` is the ESPN play id).
+        parts: The wide ESPN participants frame for the game (``{role}_player_ids`` lists), or None.
+
+    Returns:
+        ``play_df`` with one id and one name column per slot in :data:`CFB_SLOTS` (``xp_kicker``: the id only).
+        Without ``parts`` every slot is null except the penalized player's name, which the text still gives.
+
+    Raises:
+        TypeError: ``play_df``'s ``id`` is not Int64 (the participants' play id is).
+    """
+    slots = [s for s in CFB_SLOTS if s != "xp_kicker"]
+    if parts is None or parts.height == 0 or "id" not in play_df.columns:
+        ids = {s: pl.lit(None, dtype=pl.Utf8) for s in CFB_SLOTS}
+        names: dict[str, str] = {}
+        view = play_df
+    else:
+        parts = _as_lists(parts)
+        lists = _role_lists(parts, "play_id", participants=True)
+        if play_df.schema["id"] != lists.schema["_key"]:
+            raise TypeError(
+                f"_add_cfb_player_slots: play id is {play_df.schema['id']}, participants' {lists.schema['_key']}"
+            )
+        view = play_df.join(lists, how="left", left_on="id", right_on="_key").with_columns(_tackler_lists())
+        if "play_type" not in view.columns:
+            # the shared layer nulls every slot but ``penalty`` on a no-play (nflverse's play_type), which ESPN's
+            # box score agrees with: SOLO and TOT match more athletes with a no-play's tacklers left out
+            no_play = _flag("penalty_no_play", view)
+            view = view.with_columns(pl.when(no_play).then(pl.lit("no_play")).alias("play_type"))
+        ids = {s: e for s, e in _player_slots(view, _cfb_rules(view)).items() if s in CFB_SLOTS}
+        names = _id_names(parts)
+    out = view.with_columns(ids[s].alias(f"_s_{s}") for s in CFB_SLOTS)
+    name_of = {s: pl.col(f"_s_{s}").replace_strict(names, default=None, return_dtype=pl.Utf8) for s in slots}
+    if "text" in out.columns:
+        # only where ESPN names no one: next to a participant's id, a text name may be another flag's player
+        from_text = _flag("penalty_flag", out) & pl.col("_s_penalty").is_null()
+        name_of["penalty"] = pl.coalesce(name_of["penalty"], pl.when(from_text).then(_text_penalty_name()))
+    out = out.with_columns(
+        *[pl.col(f"_s_{s}").cast(pl.Int64).alias(f"{s}_player_id") for s in CFB_SLOTS],
+        *[name_of[s].alias(f"{s}_player_name") for s in slots],
+    )
+    return out.select(
+        *play_df.columns,
+        *[
+            c
+            for s in CFB_SLOTS
+            for c in (f"{s}_player_id", f"{s}_player_name")
+            if c in out.columns and c not in play_df.columns
+        ],
+    )

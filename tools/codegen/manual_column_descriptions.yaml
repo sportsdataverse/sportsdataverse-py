@@ -9729,6 +9729,14 @@ load_cfb_pbp:
     2026-10 line-yards fix cap at 8.
   air_yardsToEndzone: Yards to the endzone at the catch spot, parsed from the 2025+ vendor catch-spot text; null before 2025
     or when unresolvable.
+  assist_tackle_1_player_id: ESPN athlete id of the first assisting tackler (ESPN `assistedBy`), or the first sacker on a
+    split sack. Null before 2014 (no ESPN participants) and on a no-play.
+  assist_tackle_1_player_name: Name of the first assisting tackler (ESPN `assistedBy`), or the first sacker on a split sack.
+    Null before 2014 (no ESPN participants) and on a no-play.
+  assist_tackle_2_player_id: ESPN athlete id of the second assisting tackler (ESPN `assistedBy`), or the second sacker on
+    a split sack. Null before 2014 (no ESPN participants) and on a no-play.
+  assist_tackle_2_player_name: Name of the second assisting tackler (ESPN `assistedBy`), or the second sacker on a split sack.
+    Null before 2014 (no ESPN participants) and on a no-play.
   awayFinalScore: Final score of the away team from the ESPN game header, repeated on every play of the game; the processing
     step checks the running score at the last play against it.
   awayTeamAbbrev: ESPN's away-team Abbrev for the game, stamped on every play.
@@ -9952,6 +9960,10 @@ load_cfb_pbp:
   penalty_enforcement: 'How the penalty was resolved: one of no_play, declined, offsetting, negating_foul, play_stands, unknown.'
   penalty_in_text: True when the play description mentions a penalty.
   penalty_negated_play: Whether the penalty negated the play's result.
+  penalty_player_id: ESPN athlete id of the penalized player (ESPN `penalized`; never more than one a play). Kept on a no-play;
+    null before 2014 and when the flag has no participant.
+  penalty_player_name: 'Name of the penalized player: ESPN''s `penalized` participant, else the name in the penalty text (`PENALTY
+    UCF Holding (#73 H.Tabansi)` gives `H.Tabansi`, the jersey dropped), whose id then stays null.'
   penalty_side: Which side committed the penalty -- 'off' (offense) or 'def' (defense).
   penalty_spot_side: 'Side of the field the penalty was spotted on: ''home'', ''away'' or ''mid'' (midfield).'
   penalty_spot_yardline: Yard line (0-50) at which the penalty was spotted.
@@ -10030,6 +10042,10 @@ load_cfb_pbp:
     football, half of yards 5-8 in the NFL (where the old parts came up half a yard short of the carry).'
   short_rush_attempt: True when the play is a rush in a short-yardage situation.
   short_rush_success: True when a short-yardage rush gained the yardage needed.
+  solo_tackle_1_player_id: ESPN athlete id of the tackler on a play where ESPN names a `tackler` and no `assistedBy`, or the
+    lone sacker. Null before 2014 (no ESPN participants) and on a no-play.
+  solo_tackle_1_player_name: Name of the tackler on a play where ESPN names a `tackler` and no `assistedBy`, or the lone sacker.
+    Null before 2014 (no ESPN participants) and on a no-play.
   standard_down: True when the offense is on schedule for the series -- first down, second down needing fewer than 8, or third/fourth
     down needing fewer than 5.
   start.ExpScoreDiff: ESPN's `ExpScoreDiff` value for the play state at the start of the play.
@@ -10073,7 +10089,25 @@ load_cfb_pbp:
     fewer yards; a rushing touchdown of one or two yards counts.
   stuffed_run: True on a rush (any play type the processor counts as a rush, not a kneel) that gained zero or
     fewer yards; its mean over scrimmage rushes (rush and scrimmage_play) is the stuff rate.
+  tackle_for_loss_1_player_id: 'ESPN athlete id of the player credited with the tackle for loss: the sacker (the first of
+    two on a split sack), or on a rush or reception that lost yards the tackler, else the first assistant. Null before 2014
+    (no ESPN participants) and on a no-play.'
+  tackle_for_loss_1_player_name: 'Name of the player credited with the tackle for loss: the sacker (the first of two on a
+    split sack), or on a rush or reception that lost yards the tackler, else the first assistant. Null before 2014 (no ESPN
+    participants) and on a no-play.'
+  tackle_for_loss_2_player_id: 'ESPN athlete id of the second player sharing a tackle for loss: the second sacker on a split
+    sack, or the second assistant on a shared tackle behind the line. Null before 2014 (no ESPN participants) and on a no-play.'
+  tackle_for_loss_2_player_name: 'Name of the second player sharing a tackle for loss: the second sacker on a split sack,
+    or the second assistant on a shared tackle behind the line. Null before 2014 (no ESPN participants) and on a no-play.'
+  tackle_with_assist_1_player_id: ESPN athlete id of the `tackler` when ESPN also names `assistedBy` (from 2025; ESPN mostly lists the
+    tackler under `assistedBy` too, and there he is left out); null on CFB's usual shared tackle, two `assistedBy` and no `tackler`.
+    Null before 2014 (no ESPN participants) and on a no-play.
+  tackle_with_assist_1_player_name: Name of the `tackler` when ESPN also names `assistedBy` (from 2025; ESPN mostly lists the
+    tackler under `assistedBy` too, and there he is left out); null on CFB's usual shared tackle, two `assistedBy` and no `tackler`.
+    Null before 2014 (no ESPN participants) and on a no-play.
   td_check: Internal flag used while reconciling whether the play produced a touchdown.
+  td_player_id: ESPN athlete id of the player who scored the touchdown (ESPN `scorer`). Null before 2014.
+  td_player_name: Name of the player who scored the touchdown (ESPN `scorer`). Null before 2014.
   teamParticipants: Raw ESPN team-level participants payload carried through from the plays feed, a list as the live
     feed sends it, stringified in the release files.
   text_dupe: Always False in the emitted frame -- the duplicate-row filter it gates runs before the column is
@@ -10081,6 +10115,18 @@ load_cfb_pbp:
   turnover_team: Team id charged with the giveaway on the play.
   two_point_conv_result: 'String result of the two-point conversion attempt: success, failure, or safety (touchback in the
     defensive end zone).'
+  two_point_passer_player_id: ESPN athlete id of the passer on the two-point try (ESPN `patPasser`, on the touchdown row).
+    Null before 2014.
+  two_point_passer_player_name: Name of the passer on the two-point try (ESPN `patPasser`, on the touchdown row). Null before
+    2014.
+  two_point_receiver_player_id: ESPN athlete id of the receiver ESPN names on a two-point pass (`patScorer`, on the touchdown
+    row). Null before 2014.
+  two_point_receiver_player_name: Name of the receiver ESPN names on a two-point pass (`patScorer`, on the touchdown row).
+    Null before 2014.
+  two_point_rusher_player_id: ESPN athlete id of the ball carrier on a two-point run (ESPN `patScorer`, on the touchdown row).
+    Null before 2014.
+  two_point_rusher_player_name: Name of the ball carrier on a two-point run (ESPN `patScorer`, on the touchdown row). Null
+    before 2014.
   two_pt_recommendation: 'Point-after recommendation: "go_for_2" when two_pt_wp exceeds xp_wp, otherwise "kick_xp".'
   two_pt_wp: 'Win probability of going for two: conversion-probability-weighted mean of the 2-point and 0-point outcomes (cfb4th
     port).'
@@ -10097,6 +10143,8 @@ load_cfb_pbp:
   wp_touchback_naive: Naive-model win probability for the kickoff-touchback substitute state, used as the pre-snap WP on kickoffs.
   wpa_naive: Win probability added on the play under the spread-free (naive) model.
   xp_attempt: Whether an extra-point kick was attempted on the play.
+  xp_kicker_player_id: ESPN athlete id of the extra-point kicker (ESPN `patScorer` on the touchdown row's extra point). Null
+    before 2014 and on a no-play.
   xp_kicker_player_name: Name of the kicker attempting the extra point.
   xp_made: Whether the extra-point kick was successful.
   xp_wp: Win probability of kicking the extra point, weighting the make by the empirical CFB extra-point make rate.

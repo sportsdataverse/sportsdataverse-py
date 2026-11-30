@@ -1,0 +1,654 @@
+{
+ "plays": [
+  {
+   "case": "two_point_pass_good",
+   "game_id": 401752705,
+   "id": 401752705104976701,
+   "text": "Gunner Stockton pass complete to London Humphreys for 28 yds for a TD (Gunner Stockton pass to Zachariah Branch for Two-Point Conversion)",
+   "pointAfterAttempt.text": "Two Point Pass",
+   "td_play": true,
+   "rush": false,
+   "completion": true,
+   "statYardage": 28,
+   "penalty_flag": false,
+   "penalty_no_play": false
+  },
+  {
+   "case": "two_point_pass_failed",
+   "game_id": 401752707,
+   "id": 401752707104974601,
+   "text": "Jeremiyah Love run for 12 yds for a TD (Two-Point Conversion failed)",
+   "pointAfterAttempt.text": "Two Point Pass",
+   "td_play": true,
+   "rush": true,
+   "completion": false,
+   "statYardage": 12,
+   "penalty_flag": false,
+   "penalty_no_play": false
+  },
+  {
+   "case": "two_point_rush",
+   "game_id": 401856685,
+   "id": 401856685716,
+   "text": "(07:35) No Huddle-Shotgun #14 A.Daniels rush left for 6 yards gain to the ALA00 TOUCHDOWN, clock 07:27 #14 A.Daniels rush attempt Successful",
+   "pointAfterAttempt.text": "Two Point Rush",
+   "td_play": true,
+   "rush": true,
+   "completion": false,
+   "statYardage": 6,
+   "penalty_flag": false,
+   "penalty_no_play": false
+  },
+  {
+   "case": "extra_point_good",
+   "game_id": 401752699,
+   "id": 401752699102926601,
+   "text": "G. Nussmeier pass to Z. Thomas for 23 yds for a TD (D. Ramos KICK)",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "td_play": true,
+   "rush": false,
+   "completion": true,
+   "statYardage": 23,
+   "penalty_flag": false,
+   "penalty_no_play": false
+  },
+  {
+   "case": "extra_point_missed",
+   "game_id": 401752827,
+   "id": 401752827103859201,
+   "text": "Parker Navarro pass complete to Chase Hendricks for 67 yds for a TD (Brack Peacock PAT MISSED)",
+   "pointAfterAttempt.text": "Extra Point Missed",
+   "td_play": true,
+   "rush": false,
+   "completion": true,
+   "statYardage": 67,
+   "penalty_flag": false,
+   "penalty_no_play": false
+  },
+  {
+   "case": "penalty_vendor_text",
+   "game_id": 401752765,
+   "id": 401752765682,
+   "text": "(07:26) Shotgun #10 J.Mateer pass incomplete short middle thrown to ALA45 QB hurried by #17 K.Collins PENALTY OU  Intentional Grounding (#10 J.Mateer)",
+   "pointAfterAttempt.text": null,
+   "td_play": false,
+   "rush": false,
+   "completion": false,
+   "statYardage": -12,
+   "penalty_flag": true,
+   "penalty_no_play": false
+  },
+  {
+   "case": "penalty_plain_text",
+   "game_id": 401752738,
+   "id": 401752738102927201,
+   "text": "Joey Aguilar sacked by Yhonzae Pierre for a loss of 9 yards for a SAFETY Tennessee Penalty, Intentional Grounding (Joey Aguilar) to the TENN 0",
+   "pointAfterAttempt.text": null,
+   "td_play": false,
+   "rush": false,
+   "completion": false,
+   "statYardage": -9,
+   "penalty_flag": true,
+   "penalty_no_play": false
+  },
+  {
+   "case": "penalty_plain_yards",
+   "game_id": 401752705,
+   "id": 401752705101915102,
+   "text": "Tennessee Penalty, Substitution Infraction (5 Yards) to the UGA 32",
+   "pointAfterAttempt.text": null,
+   "td_play": false,
+   "rush": false,
+   "completion": false,
+   "statYardage": 5,
+   "penalty_flag": true,
+   "penalty_no_play": false
+  },
+  {
+   "case": "penalty_last_first",
+   "game_id": 401752739,
+   "id": 401752739101857702,
+   "text": "(14:31) No Huddle-Shotgun Green,Taylen pass complete short right to Jones,Rohan caught at ARK41, for 17 yards to the TAMU44 (Sanford,Daymion; Brooks,Dalton) PENALTY ARK Pass Interference (Platt,Jaden) 15 yards from ARK39 to ARK24. NO PLAY.",
+   "pointAfterAttempt.text": null,
+   "td_play": false,
+   "rush": false,
+   "completion": false,
+   "statYardage": -15,
+   "penalty_flag": true,
+   "penalty_no_play": true
+  },
+  {
+   "case": "penalty_participant",
+   "game_id": 401752699,
+   "id": 401752699101869401,
+   "text": "DJ Lagway pass complete to Vernell Brown III for 6 yds to the LSU 44 for a 1ST down LSU Penalty, Personal Foul (Whit Weeks) to the LSU 29 for a 1ST down. Whit Weeks ejected for Targeting. ",
+   "pointAfterAttempt.text": null,
+   "td_play": false,
+   "rush": false,
+   "completion": true,
+   "statYardage": 21,
+   "penalty_flag": true,
+   "penalty_no_play": false
+  },
+  {
+   "case": "three_man_tackle",
+   "game_id": 401752765,
+   "id": 401752765580,
+   "text": "(02:25) No Huddle-Shotgun #15 T.Simpson rush right for 8 yards gain to the ALA30 (#22 P.Bowen; #0 D.Stone), 1ST DOWN",
+   "pointAfterAttempt.text": null,
+   "td_play": false,
+   "rush": true,
+   "completion": false,
+   "statYardage": 8,
+   "penalty_flag": false,
+   "penalty_no_play": false
+  },
+  {
+   "case": "split_sack",
+   "game_id": 401752699,
+   "id": 401752699103877701,
+   "text": "DJ Lagway sacked by Davhon Keys and Patrick Payton for a loss of 9 yards to the FLA 46",
+   "pointAfterAttempt.text": null,
+   "td_play": false,
+   "rush": false,
+   "completion": false,
+   "statYardage": -9,
+   "penalty_flag": false,
+   "penalty_no_play": false
+  },
+  {
+   "case": "lone_sack",
+   "game_id": 401752699,
+   "id": 401752699103936401,
+   "text": "DJ Lagway sacked by Jacobian Guillory II for a loss of 8 yards to the FLA 27",
+   "pointAfterAttempt.text": null,
+   "td_play": false,
+   "rush": false,
+   "completion": false,
+   "statYardage": -8,
+   "penalty_flag": false,
+   "penalty_no_play": false
+  },
+  {
+   "case": "shared_tackle_for_loss",
+   "game_id": 401752706,
+   "id": 401752706101944401,
+   "text": "Jerrick Gibson run for a loss of 2 yards to the UTEP 3",
+   "pointAfterAttempt.text": null,
+   "td_play": false,
+   "rush": true,
+   "completion": false,
+   "statYardage": -2,
+   "penalty_flag": false,
+   "penalty_no_play": false
+  },
+  {
+   "case": "no_play_with_tackler",
+   "game_id": 401752765,
+   "id": 40175276587,
+   "text": "(08:02) No Huddle-Shotgun #24 X.Robinson rush left for 6 yards gain to the ALA45 (#41 N.Hill-Green) PENALTY OU  Illegal Block in Back (#18 K.Helms) 15 yards from OU 49 to OU 34. NO PLAY",
+   "pointAfterAttempt.text": null,
+   "td_play": false,
+   "rush": false,
+   "completion": false,
+   "statYardage": 15,
+   "penalty_flag": true,
+   "penalty_no_play": true
+  },
+  {
+   "case": "rushing_touchdown",
+   "game_id": 401752705,
+   "id": 401752705101876901,
+   "text": "Joey Aguilar run for 4 yds for a TD (Max Gilbert KICK)",
+   "pointAfterAttempt.text": "Extra Point Good",
+   "td_play": true,
+   "rush": true,
+   "completion": false,
+   "statYardage": 4,
+   "penalty_flag": false,
+   "penalty_no_play": false
+  }
+ ],
+ "participants": [
+  {
+   "game_id": 401752705,
+   "play_id": 401752705104976701,
+   "passer_player_names": [
+    "Gunner Stockton"
+   ],
+   "receiver_player_names": [
+    "London Humphreys"
+   ],
+   "scorer_player_names": [
+    "London Humphreys"
+   ],
+   "pat_scorer_player_names": [
+    "Zachariah Branch"
+   ],
+   "pat_passer_player_names": [
+    "Gunner Stockton"
+   ],
+   "passer_player_ids": [
+    "4685578"
+   ],
+   "receiver_player_ids": [
+    "5078453"
+   ],
+   "scorer_player_ids": [
+    "5078453"
+   ],
+   "pat_scorer_player_ids": [
+    "4870612"
+   ],
+   "pat_passer_player_ids": [
+    "4685578"
+   ]
+  },
+  {
+   "game_id": 401752707,
+   "play_id": 401752707104974601,
+   "rusher_player_names": [
+    "Jeremiyah Love"
+   ],
+   "scorer_player_names": [
+    "Jeremiyah Love"
+   ],
+   "pat_passer_player_names": [
+    null
+   ],
+   "rusher_player_ids": [
+    "4870808"
+   ],
+   "scorer_player_ids": [
+    "4870808"
+   ],
+   "pat_passer_player_ids": [
+    "4431513"
+   ]
+  },
+  {
+   "game_id": 401856685,
+   "play_id": 401856685716,
+   "rusher_player_names": [
+    "Ashton Daniels"
+   ],
+   "scorer_player_names": [
+    "Ashton Daniels"
+   ],
+   "pat_scorer_player_names": [
+    "Ashton Daniels"
+   ],
+   "rusher_player_ids": [
+    "4838679"
+   ],
+   "scorer_player_ids": [
+    "4838679"
+   ],
+   "pat_scorer_player_ids": [
+    "4838679"
+   ]
+  },
+  {
+   "game_id": 401752699,
+   "play_id": 401752699102926601,
+   "passer_player_names": [
+    "Garrett Nussmeier"
+   ],
+   "receiver_player_names": [
+    "Zavion Thomas"
+   ],
+   "scorer_player_names": [
+    "Zavion Thomas"
+   ],
+   "pat_scorer_player_names": [
+    "Damian Ramos"
+   ],
+   "passer_player_ids": [
+    "4567747"
+   ],
+   "receiver_player_ids": [
+    "4869748"
+   ],
+   "scorer_player_ids": [
+    "4869748"
+   ],
+   "pat_scorer_player_ids": [
+    "4893639"
+   ]
+  },
+  {
+   "game_id": 401752827,
+   "play_id": 401752827103859201,
+   "passer_player_names": [
+    "Parker Navarro"
+   ],
+   "receiver_player_names": [
+    "Chase Hendricks"
+   ],
+   "scorer_player_names": [
+    "Chase Hendricks"
+   ],
+   "pat_scorer_player_names": [
+    "Brack Peacock"
+   ],
+   "passer_player_ids": [
+    "4610131"
+   ],
+   "receiver_player_ids": [
+    "4921110"
+   ],
+   "scorer_player_ids": [
+    "4921110"
+   ],
+   "pat_scorer_player_ids": [
+    "5156239"
+   ]
+  },
+  {
+   "game_id": 401752765,
+   "play_id": 401752765682,
+   "passer_player_names": [
+    "John Mateer"
+   ],
+   "sacked_by_player_names": [
+    "Kelby Collins"
+   ],
+   "passer_player_ids": [
+    "4915980"
+   ],
+   "sacked_by_player_ids": [
+    "4870667"
+   ]
+  },
+  {
+   "game_id": 401752738,
+   "play_id": 401752738102927201,
+   "sacked_by_player_names": [
+    "Yhonzae Pierre"
+   ],
+   "sacked_by_player_ids": [
+    "4870970"
+   ]
+  },
+  {
+   "game_id": 401752699,
+   "play_id": 401752699101869401,
+   "passer_player_names": [
+    "DJ Lagway"
+   ],
+   "receiver_player_names": [
+    "Vernell Brown III"
+   ],
+   "penalized_player_names": [
+    null
+   ],
+   "passer_player_ids": [
+    "5079555"
+   ],
+   "receiver_player_ids": [
+    "5295811"
+   ],
+   "penalized_player_ids": [
+    "4871034"
+   ]
+  },
+  {
+   "game_id": 401752765,
+   "play_id": 401752765580,
+   "tackler_player_names": [
+    "Peyton Bowen"
+   ],
+   "rusher_player_names": [
+    "Ty Simpson"
+   ],
+   "assisted_by_player_names": [
+    "Peyton Bowen",
+    "David Stone"
+   ],
+   "tackler_player_ids": [
+    "4870625"
+   ],
+   "rusher_player_ids": [
+    "4685522"
+   ],
+   "assisted_by_player_ids": [
+    "4870625",
+    "5079711"
+   ]
+  },
+  {
+   "game_id": 401752699,
+   "play_id": 401752699103877701,
+   "passer_player_names": [
+    "DJ Lagway"
+   ],
+   "sacked_by_player_names": [
+    "Davhon Keys",
+    "Patrick Payton"
+   ],
+   "passer_player_ids": [
+    "5079555"
+   ],
+   "sacked_by_player_ids": [
+    "5079550",
+    "4596679"
+   ]
+  },
+  {
+   "game_id": 401752699,
+   "play_id": 401752699103936401,
+   "passer_player_names": [
+    "DJ Lagway"
+   ],
+   "sacked_by_player_names": [
+    "Jacobian Guillory II"
+   ],
+   "passer_player_ids": [
+    "5079555"
+   ],
+   "sacked_by_player_ids": [
+    "4429124"
+   ]
+  },
+  {
+   "game_id": 401752706,
+   "play_id": 401752706101944401,
+   "rusher_player_names": [
+    "Jerrick Gibson"
+   ],
+   "assisted_by_player_names": [
+    "KD Johnson",
+    "Cole Gustafson"
+   ],
+   "rusher_player_ids": [
+    "5079410"
+   ],
+   "assisted_by_player_ids": [
+    "5151177",
+    "5219858"
+   ]
+  },
+  {
+   "game_id": 401752765,
+   "play_id": 40175276587,
+   "tackler_player_names": [
+    "Nikhai Hill-Green"
+   ],
+   "rusher_player_names": [
+    "Xavier Robinson"
+   ],
+   "penalized_player_names": [
+    null
+   ],
+   "tackler_player_ids": [
+    "4432266"
+   ],
+   "rusher_player_ids": [
+    "5122554"
+   ],
+   "penalized_player_ids": [
+    "4873418"
+   ]
+  },
+  {
+   "game_id": 401752705,
+   "play_id": 401752705101876901,
+   "rusher_player_names": [
+    "Joey Aguilar"
+   ],
+   "scorer_player_names": [
+    "Joey Aguilar"
+   ],
+   "pat_scorer_player_names": [
+    "Max Gilbert"
+   ],
+   "rusher_player_ids": [
+    "5151948"
+   ],
+   "scorer_player_ids": [
+    "5151948"
+   ],
+   "pat_scorer_player_ids": [
+    "5150450"
+   ]
+  }
+ ],
+ "participants_release": [
+  {
+   "game_id": 401752705,
+   "play_id": 401752705104976701,
+   "passer_player_names": "['Gunner Stockton']",
+   "receiver_player_names": "['London Humphreys']",
+   "scorer_player_names": "['London Humphreys']",
+   "pat_scorer_player_names": "['Zachariah Branch']",
+   "passer_player_ids": "['4685578']",
+   "receiver_player_ids": "['5078453']",
+   "scorer_player_ids": "['5078453']",
+   "pat_scorer_player_ids": "['4870612']",
+   "pat_passer_player_names": "['Gunner Stockton']",
+   "pat_passer_player_ids": "['4685578']"
+  },
+  {
+   "game_id": 401752707,
+   "play_id": 401752707104974601,
+   "rusher_player_names": "['Jeremiyah Love']",
+   "scorer_player_names": "['Jeremiyah Love']",
+   "rusher_player_ids": "['4870808']",
+   "scorer_player_ids": "['4870808']",
+   "pat_passer_player_names": "['Tyler Buchner']",
+   "pat_passer_player_ids": "['4431513']"
+  },
+  {
+   "game_id": 401856685,
+   "play_id": 401856685716,
+   "rusher_player_names": "['Ashton Daniels']",
+   "scorer_player_names": "['Ashton Daniels']",
+   "pat_scorer_player_names": "['Ashton Daniels']",
+   "rusher_player_ids": "['4838679']",
+   "scorer_player_ids": "['4838679']",
+   "pat_scorer_player_ids": "['4838679']"
+  },
+  {
+   "game_id": 401752699,
+   "play_id": 401752699102926601,
+   "passer_player_names": "['Garrett Nussmeier']",
+   "receiver_player_names": "['Zavion Thomas']",
+   "scorer_player_names": "['Zavion Thomas']",
+   "pat_scorer_player_names": "['Damian Ramos']",
+   "passer_player_ids": "['4567747']",
+   "receiver_player_ids": "['4869748']",
+   "scorer_player_ids": "['4869748']",
+   "pat_scorer_player_ids": "['4893639']"
+  },
+  {
+   "game_id": 401752827,
+   "play_id": 401752827103859201,
+   "passer_player_names": "['Parker Navarro']",
+   "receiver_player_names": "['Chase Hendricks']",
+   "scorer_player_names": "['Chase Hendricks']",
+   "pat_scorer_player_names": "['Brack Peacock']",
+   "passer_player_ids": "['4610131']",
+   "receiver_player_ids": "['4921110']",
+   "scorer_player_ids": "['4921110']",
+   "pat_scorer_player_ids": "['5156239']"
+  },
+  {
+   "game_id": 401752765,
+   "play_id": 401752765682,
+   "passer_player_names": "['John Mateer']",
+   "sacked_by_player_names": "['Kelby Collins']",
+   "passer_player_ids": "['4915980']",
+   "sacked_by_player_ids": "['4870667']"
+  },
+  {
+   "game_id": 401752738,
+   "play_id": 401752738102927201,
+   "sacked_by_player_names": "['Yhonzae Pierre']",
+   "sacked_by_player_ids": "['4870970']"
+  },
+  {
+   "game_id": 401752699,
+   "play_id": 401752699101869401,
+   "passer_player_names": "['DJ Lagway']",
+   "receiver_player_names": "['Vernell Brown III']",
+   "penalized_player_names": "['Whit Weeks']",
+   "passer_player_ids": "['5079555']",
+   "receiver_player_ids": "['5295811']",
+   "penalized_player_ids": "['4871034']"
+  },
+  {
+   "game_id": 401752765,
+   "play_id": 401752765580,
+   "tackler_player_names": "['Peyton Bowen']",
+   "rusher_player_names": "['Ty Simpson']",
+   "assisted_by_player_names": "['Peyton Bowen' 'David Stone']",
+   "tackler_player_ids": "['4870625']",
+   "rusher_player_ids": "['4685522']",
+   "assisted_by_player_ids": "['4870625' '5079711']"
+  },
+  {
+   "game_id": 401752699,
+   "play_id": 401752699103877701,
+   "passer_player_names": "['DJ Lagway']",
+   "sacked_by_player_names": "['Davhon Keys' 'Patrick Payton']",
+   "passer_player_ids": "['5079555']",
+   "sacked_by_player_ids": "['5079550' '4596679']"
+  },
+  {
+   "game_id": 401752699,
+   "play_id": 401752699103936401,
+   "passer_player_names": "['DJ Lagway']",
+   "sacked_by_player_names": "['Jacobian Guillory II']",
+   "passer_player_ids": "['5079555']",
+   "sacked_by_player_ids": "['4429124']"
+  },
+  {
+   "game_id": 401752706,
+   "play_id": 401752706101944401,
+   "rusher_player_names": "['Jerrick Gibson']",
+   "assisted_by_player_names": "['KD Johnson' 'Cole Gustafson']",
+   "rusher_player_ids": "['5079410']",
+   "assisted_by_player_ids": "['5151177' '5219858']"
+  },
+  {
+   "game_id": 401752765,
+   "play_id": 40175276587,
+   "tackler_player_names": "['Nikhai Hill-Green']",
+   "rusher_player_names": "['Xavier Robinson']",
+   "penalized_player_names": "['Kaden Helms']",
+   "tackler_player_ids": "['4432266']",
+   "rusher_player_ids": "['5122554']",
+   "penalized_player_ids": "['4873418']"
+  },
+  {
+   "game_id": 401752705,
+   "play_id": 401752705101876901,
+   "rusher_player_names": "['Joey Aguilar']",
+   "scorer_player_names": "['Joey Aguilar']",
+   "pat_scorer_player_names": "['Max Gilbert']",
+   "rusher_player_ids": "['5151948']",
+   "scorer_player_ids": "['5151948']",
+   "pat_scorer_player_ids": "['5150450']"
+  }
+ ]
+}
