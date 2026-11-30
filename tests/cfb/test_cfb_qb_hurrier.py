@@ -149,7 +149,7 @@ def test_the_jersey_match_finds_a_surname_the_name_tiers_miss(monkeypatch):
         "99",
         4875381,
     )
-    monkeypatch.setattr(CFBPlayProcess, "_JERSEY_ID_COLS", [])
+    monkeypatch.setattr(CFBPlayProcess, "_JERSEY_ID_COLS", ())
     assert _row(_plays("summary_401754571.json"), pid)["qb_hurry_player_id"] is None
 
 

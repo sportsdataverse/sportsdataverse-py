@@ -11142,10 +11142,10 @@ class CFBPlayProcess(object):
 
     #: (name_col, jersey_col, id_col) of the players the text names by jersey ("#94 B.Mohr"), matched to
     #: the defense's roster and box score on jersey + surname before the name tiers.
-    _JERSEY_ID_COLS = [
+    _JERSEY_ID_COLS = (
         ("qb_hurry_player_name", "qb_hurry_player_jersey", "qb_hurry_player_id"),
         ("qb_hurry_player_name2", "qb_hurry_player_jersey2", "qb_hurry_player_id2"),
-    ]
+    )
 
     @staticmethod
     def __roster_rows(roster):
@@ -11470,8 +11470,12 @@ class CFBPlayProcess(object):
                 [c for c in play_df.columns if c.startswith("__res_")],
             )
 
-        # 5) a player the text names by jersey ("#94 B.Mohr"): jersey + surname on the defense, ahead of
-        #    the name tiers of step 4 (which stay the fallback, and the only match for a pre-2014 full name)
+        return self.__attach_jersey_ids(play_df, roster)
+
+    def __attach_jersey_ids(self, play_df, roster):
+        """Step 5 of ``__attach_player_ids``: a player the text names by jersey ("#94 B.Mohr") gets the
+        defense's athlete with that jersey and surname, ahead of the name tiers of step 4 (which stay the
+        fallback, and the only match for a pre-2014 full name)."""
         jersey_lu = self.__jersey_ids(roster)
         for name_col, jersey_col, id_col in self._JERSEY_ID_COLS:
             if not jersey_lu or not {name_col, jersey_col, id_col, "def_pos_team"} <= set(play_df.columns):
