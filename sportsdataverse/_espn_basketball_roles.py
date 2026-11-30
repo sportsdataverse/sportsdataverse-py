@@ -99,7 +99,7 @@ _COORD_FLOOR = -1000.0
 
 
 # dots and apostrophes (straight, typographic U+2019, backtick) drop out of a name key
-_PUNCT = r"[.'’`]"
+_PUNCT = "[.'\u2019`]"
 
 
 def name_key(name: str) -> str:
