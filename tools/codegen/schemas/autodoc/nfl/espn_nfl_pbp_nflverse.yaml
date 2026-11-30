@@ -248,6 +248,9 @@ columns:
 - name: drive_ended_with_score
   type: integer
   description: ''
+- name: qb_hit
+  type: integer
+  description: ''
 - name: desc
   type: character
   description: ''
@@ -521,6 +524,36 @@ columns:
 - name: td_player_name
   type: character
   description: ''
+- name: assist_tackle_3_player_id
+  type: character
+  description: ''
+- name: assist_tackle_3_player_name
+  type: character
+  description: ''
+- name: assist_tackle_4_player_id
+  type: character
+  description: ''
+- name: assist_tackle_4_player_name
+  type: character
+  description: ''
+- name: qb_hit_1_player_id
+  type: character
+  description: ''
+- name: qb_hit_1_player_name
+  type: character
+  description: ''
+- name: holder_player_id
+  type: character
+  description: ''
+- name: holder_player_name
+  type: character
+  description: ''
+- name: long_snapper_player_id
+  type: character
+  description: ''
+- name: long_snapper_player_name
+  type: character
+  description: ''
 - name: solo_tackle_1_team
   type: character
   description: ''
@@ -533,6 +566,12 @@ columns:
 - name: assist_tackle_2_team
   type: character
   description: ''
+- name: assist_tackle_3_team
+  type: character
+  description: ''
+- name: assist_tackle_4_team
+  type: character
+  description: ''
 - name: forced_fumble_player_1_team
   type: character
   description: ''
@@ -540,6 +579,9 @@ columns:
   type: character
   description: ''
 - name: fumble_recovery_1_team
+  type: character
+  description: ''
+- name: player_id_source
   type: character
   description: ''
 - name: run_gap

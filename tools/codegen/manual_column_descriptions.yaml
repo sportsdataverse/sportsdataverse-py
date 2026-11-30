@@ -3782,6 +3782,24 @@ espn_nfl_pbp_nflverse:
   interception_player_id: GSIS id of the interceptor (ESPN's first pass defender on an interception).
   kicker_player_id: GSIS id of the kicker on a kickoff, field goal or try (a split try takes its touchdown row's PAT kicker).
   penalty_player_id: GSIS id of ESPN's penalized participant (the only player slot a no-play keeps).
+  qb_hit: '0/1 flag: QB hit, a bracketed hitter in the text ([J.Verse]) or a sack, on a play that is not nullified.'
+  qb_hit_1_player_id: GSIS id of the QB hitter, the first sacker on a sack, else the play's ESPN participant the text's
+    bracket names (ESPN's other role, 2025 on; earlier seasons mostly null).
+  qb_hit_1_player_name: Name of the QB hitter in qb_hit_1_player_id.
+  assist_tackle_3_player_id: GSIS id of ESPN's third assisted_by participant (ESPN lists at most two, so null in practice).
+  assist_tackle_3_player_name: Name of the player in assist_tackle_3_player_id.
+  assist_tackle_3_team: Team of the player in assist_tackle_3_player_id.
+  assist_tackle_4_player_id: GSIS id of ESPN's fourth assisted_by participant (ESPN lists at most two, so null in practice).
+  assist_tackle_4_player_name: Name of the player in assist_tackle_4_player_id.
+  assist_tackle_4_team: Team of the player in assist_tackle_4_player_id.
+  holder_player_id: SDV extension (not an nflverse column) -- id of ESPN's holder participant on a field goal or extra point.
+  holder_player_name: SDV extension -- name of the holder; the text's Holder- name when ESPN lists none.
+  long_snapper_player_id: SDV extension (not an nflverse column) -- id of ESPN's snapper participant on a field goal or
+    extra point (ESPN lists no punt snapper).
+  long_snapper_player_name: SDV extension -- name of the long snapper on a kick or punt; the text's Center- name when ESPN
+    lists none.
+  player_id_source: SDV extension -- gsis when the player ids are GSIS (players given), espn when they are ESPN athlete ids
+    (espn_player_ids=True); never mix the two.
 espn_nfl_player_stats:
   defensive_assist_tackles: Number of assisted tackles credited to the player (helped bring down the ball carrier but was
     not the primary tackler).
