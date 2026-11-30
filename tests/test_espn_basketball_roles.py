@@ -81,7 +81,7 @@ def test_roles_never_contradict_the_text(monkeypatch: pytest.MonkeyPatch, name: 
 @pytest.mark.parametrize("name", FIXTURES)
 def test_roles_sit_on_their_plays(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
     df, _ = _game(monkeypatch, name)
-    shooting, scoring = pl.col("shooting_play") == True, pl.col("scoring_play") == True  # noqa: E712
+    shooting, scoring = pl.col("shooting_play") == True, pl.col("scoring_play") == True
     assert df.filter(pl.col("shooter_player_id").is_not_null() & ~shooting).height == 0
     assert df.filter(pl.col("assist_player_id").is_not_null() & ~(shooting & scoring)).height == 0
     for r in ("sub_in", "sub_out"):
@@ -98,7 +98,7 @@ def test_roles_sit_on_their_plays(monkeypatch: pytest.MonkeyPatch, name: str) ->
 def test_shot_distance_reads_the_text_first(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
     df, _ = _game(monkeypatch, name)
     feet = pl.col("text").str.extract(r"(\d+)-foot", 1).cast(pl.Float64)
-    fga = (pl.col("shooting_play") == True) & ~pl.col("type_text").str.contains(r"(?i)free ?throw")  # noqa: E712
+    fga = (pl.col("shooting_play") == True) & ~pl.col("type_text").str.contains(r"(?i)free ?throw")
     text_rows = df.filter(fga & feet.is_not_null())
     assert text_rows["shot_distance"].eq_missing(text_rows.select(feet).to_series()).all()
     assert df.filter(~fga & pl.col("shot_distance").is_not_null()).height == 0

@@ -98,10 +98,14 @@ _FOOT = r"(\d+)(?:-foot| ft\b)"
 _COORD_FLOOR = -1000.0
 
 
+# dots and apostrophes (straight, typographic U+2019, backtick) drop out of a name key
+_PUNCT = r"[.'’`]"
+
+
 def name_key(name: str) -> str:
     """Case-, accent- and punctuation-folded player name (``"Ja'naya Dugalić Jr."`` -> ``"janaya dugalic jr"``)."""
     plain = "".join(c for c in unicodedata.normalize("NFKD", name) if not unicodedata.combining(c))
-    return re.sub(r"[-\s]+", " ", re.sub(r"[.'’`]", "", plain.lower())).strip()
+    return re.sub(r"[-\s]+", " ", re.sub(_PUNCT, "", plain.lower())).strip()
 
 
 def _key(expr: pl.Expr) -> pl.Expr:
@@ -110,7 +114,7 @@ def _key(expr: pl.Expr) -> pl.Expr:
         expr.str.normalize("NFKD")
         .str.replace_all(r"\p{Mn}", "")
         .str.to_lowercase()
-        .str.replace_all(r"[.'’`]", "")
+        .str.replace_all(_PUNCT, "")
         .str.replace_all(r"[-\s]+", " ")
         .str.strip_chars()
     )
@@ -128,7 +132,7 @@ def _flags(columns: list[str]) -> dict[str, pl.Expr]:
     txt = pl.col("text").fill_null("")
 
     def flag(c: str) -> pl.Expr:
-        return (pl.col(c) == True).fill_null(False) if c in columns else pl.lit(False)  # noqa: E712
+        return (pl.col(c) == True).fill_null(False) if c in columns else pl.lit(False)
 
     ft = tt.str.contains(FREE_THROW)
     shot = flag("shooting_play")

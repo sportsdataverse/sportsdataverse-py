@@ -1,8 +1,9 @@
 schema: espn_nba_pbp
 kind: dataframe
 hand_authored: true
-description: 'One row per play: the load_nba_pbp release columns, then the labeled actor roles ({role}_player_id / {role}_player_name)
-  and shot_distance, which the published releases carry once they are reprocessed.'
+description: 'One row per play: the load_nba_pbp release columns (bar its season-level win-probability enrichment), then the
+  labeled actor roles ({role}_player_id / {role}_player_name) and shot_distance, which the published releases carry once they
+  are reprocessed.'
 columns:
 - name: game_play_number
   type: Int32
