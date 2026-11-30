@@ -1,13 +1,15 @@
-"""BB-D44's ``rules="mekonen"`` against ACC-2026-0075's own 2-for-1 table, 2025-26.
+"""``rules="strict_window"`` against a published 2025-26 2-for-1 table, row by row.
 
-Run (a hoopR-nba-stats-data checkout and a clone of NathanielMekonen/NBA-2for1-Analysis @ f15d5dc)::
+Run (a hoopR-nba-stats-data checkout and the table as CSV)::
 
-    uv run python tools/models/nba_two_for_one_parity.py <hoopR-nba-stats-data>/nba_stats <clone>/data/final_2for1_stats.csv
+    uv run python tools/models/nba_two_for_one_parity.py <hoopR-nba-stats-data>/nba_stats <table.csv>
 
-The study builds its own possessions from ``PlayByPlayV3`` and keeps 778 2025-26 rows (582 attempts,
-196 non-attempts; 724 regular season, 54 playoffs). This flags our ``nba_stats_possessions`` 2026 release
-(END year: 2025-26, so game ``0022500001`` must be in it) with
-:func:`~sportsdataverse.nba.nba_possession_flags.add_two_for_one_flags` ``rules="mekonen"`` and joins each
+The table has one row per 2-for-1 decision (``GAME_ID``, ``PERIOD``, ``TEAM_ID``, ``START_CLOCK``,
+``END_CLOCK`` as ISO-8601 durations, ``SHOT_TIME_FOR_ANALYSIS``, ``TWO_FOR_ONE_ATTEMPT``, ``EVENTS``,
+``ACTION_TYPES``), built from its own ``PlayByPlayV3`` possessions; the 2025-26 one checked here has 778 rows
+(582 attempts, 196 non-attempts; 724 regular season, 54 playoffs). This flags our ``nba_stats_possessions``
+2026 release (END year: 2025-26, so game ``0022500001`` must be in it) with
+:func:`~sportsdataverse.nba.nba_possession_flags.add_two_for_one_flags` ``rules="strict_window"`` and joins each
 of their rows to ours on ``game_id`` (Utf8 both sides), ``period`` and the offense (``TEAM_ID`` against
 ``offense_team_id``, Int64), taking our nearest possession within 2 s. Their start clock is their possession's
 first event: the shot itself after a rebound their builder dropped (our ``start_seconds_remaining``), or the
@@ -78,7 +80,7 @@ def ours(data: Path) -> pl.DataFrame:
     poss = pl.read_parquet(data / "possessions" / "parquet" / f"nba_possessions_{SEASON}.parquet")
     pbp = pl.read_parquet(data / "pbp" / "parquet" / f"nba_play_by_play_{SEASON}.parquet")
     assert (poss["game_id"] == "0022500001").any(), "the 2026 release is not 2025-26"
-    f = add_two_for_one_flags(poss.drop(*TWO_FOR_ONE_SCHEMA, strict=False), pbp, rules="mekonen")
+    f = add_two_for_one_flags(poss.drop(*TWO_FOR_ONE_SCHEMA, strict=False), pbp, rules="strict_window")
     return f.select(
         "game_id",
         "period",
