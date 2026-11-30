@@ -30,7 +30,8 @@ yet, so today the frame is name-only.
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
+from typing import Any
+from collections.abc import Iterable, Mapping, Sequence
 
 import polars as pl
 
@@ -77,7 +78,7 @@ _LONG_SCHEMA = {
 }
 
 
-def _display(name: Optional[str]) -> Optional[str]:
+def _display(name: str | None) -> str | None:
     """One spelling for both CBS forms: text ``"S.Alexander"`` and subplay ``"S. Alexander"``."""
     text = re.sub(r"\s+", " ", str(name or "")).strip()
     if not text:
@@ -85,7 +86,7 @@ def _display(name: Optional[str]) -> Optional[str]:
     return re.sub(r"^((?:[A-Z]\.)+)\s*(?=[A-Z])", r"\1 ", text)
 
 
-def _role_of(kind: str, field: str) -> Optional[str]:
+def _role_of(kind: str, field: str) -> str | None:
     """ESPN participant type for one subplay id field, or None when ESPN lists no such role."""
     if field == "returned_by":
         if kind in ("KickReturn", "PuntReturn"):
@@ -96,9 +97,9 @@ def _role_of(kind: str, field: str) -> Optional[str]:
     return _ROLE_BY_FIELD.get(field)
 
 
-def _subplay_actors(subplays: Sequence[Mapping[str, Any]], try_row: bool) -> List[Tuple[str, str, str]]:
+def _subplay_actors(subplays: Sequence[Mapping[str, Any]], try_row: bool) -> list[tuple[str, str, str]]:
     """``(espn type, cbs id, name)`` for every actor CBS's subplays name, in subplay order."""
-    out: List[Tuple[str, str, str]] = []
+    out: list[tuple[str, str, str]] = []
     for subplay in subplays:
         kind = str(subplay.get("type") or "")
         body = _subplay_body(subplay)
@@ -113,9 +114,9 @@ def _subplay_actors(subplays: Sequence[Mapping[str, Any]], try_row: bool) -> Lis
     return out
 
 
-def _scorer(subplays: Sequence[Mapping[str, Any]]) -> Optional[Tuple[str, str]]:
+def _scorer(subplays: Sequence[Mapping[str, Any]]) -> tuple[str, str] | None:
     """``(cbs id, name)`` of the last ball-carrier on a touchdown: rusher, receiver or returner."""
-    found: Optional[Tuple[str, str]] = None
+    found: tuple[str, str] | None = None
     for subplay in subplays:
         body = _subplay_body(subplay)
         for field in ("returned_by", "receiver", "rusher"):
@@ -126,7 +127,7 @@ def _scorer(subplays: Sequence[Mapping[str, Any]]) -> Optional[Tuple[str, str]]:
     return found
 
 
-def _penalized(text: str) -> Optional[str]:
+def _penalized(text: str) -> str | None:
     """The player on the first accepted foul, else on the first foul named; None for a team foul."""
     fouls = [(m.group(1), (m.group(3) or "").lower()) for m in _PENALTY_RE.finditer(text)]
     accepted = [name for name, ruling in fouls if ruling == "accepted"]
@@ -134,9 +135,9 @@ def _penalized(text: str) -> Optional[str]:
     return _display(pick)
 
 
-def _text_actors(text: str) -> List[Tuple[str, str]]:
+def _text_actors(text: str) -> list[tuple[str, str]]:
     """``(espn type, name)`` for the roles CBS states only in the play text."""
-    out: List[Tuple[str, str]] = []
+    out: list[tuple[str, str]] = []
     before = text.split("PENALTY")[0]  # the play's own tacklers, not a foul's aftermath
     tackle = _TACKLE_RE.search(before)
     tacklers = [_display(n) for n in _NAME_RE.findall(tackle.group(1))] if tackle else []
@@ -164,10 +165,10 @@ def _play_rows(
     kind: str,
     touchdown: bool,
     athlete_ids: Mapping[str, str],
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """Long participant rows for one CBS play folded onto ESPN row ``play_id``."""
     subplays = [s for s in ((play.get("subplays") or {}).get("subplay") or []) if isinstance(s, Mapping)]
-    actors: List[Tuple[str, Optional[str], str]] = list(_subplay_actors(subplays, kind == "try"))
+    actors: list[tuple[str, str | None, str]] = list(_subplay_actors(subplays, kind == "try"))
     if kind == "play":
         if touchdown:
             scorer = _scorer(subplays)
@@ -194,8 +195,8 @@ def _play_rows(
 
 def _cbs_participants(
     game_id: int,
-    collected: Iterable[Tuple[Mapping[str, Any], Mapping[str, Any], str, bool]],
-    athlete_ids: Optional[Mapping[str, Any]] = None,
+    collected: Iterable[tuple[Mapping[str, Any], Mapping[str, Any], str, bool]],
+    athlete_ids: Mapping[str, Any] | None = None,
 ) -> pl.DataFrame:
     """The wide ``participants=`` frame for one adapted CBS game.
 
@@ -216,7 +217,7 @@ def _cbs_participants(
     from sportsdataverse.football.play_participants import _EMPTY_SCHEMA, _pivot_wide
 
     id_map = {str(k): str(v) for k, v in (athlete_ids or {}).items() if k is not None and v is not None}
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for row, play, kind, touchdown in collected:
         rows.extend(_play_rows(game_id, str(row["id"]), play, kind, touchdown, id_map))
     long = pl.DataFrame(rows, schema=_LONG_SCHEMA).unique(
