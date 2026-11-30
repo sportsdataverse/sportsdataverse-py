@@ -158,9 +158,10 @@ def mlb_win_expectancy(
         own WPA swing (e.g. a walk-off) would never be captured by
         :func:`mlb_win_probability_added`'s per-game diff, and the
         game-level WPA sum would not telescope to the exact +-0.5 identity.
-        The table is built from the plays it scores, but only from games with
-        a ``results`` row: a play of a game missing from ``results`` (or with a
-        null score) is scored with the prior, and that game gets no terminal row.
+        The table is built only from games with a ``results`` row: a play of a
+        game missing from ``results`` (or with a null score) is looked up in the
+        table built from the other games, gets the prior only if none of them
+        reached its bucket, and its game gets no terminal row.
 
         | Column | Type | Description |
         |---|---|---|
@@ -229,7 +230,8 @@ def mlb_win_probability_added(
         return_as_pandas: Return ``pandas.DataFrame`` instead of polars.
 
     Returns:
-        pl.DataFrame: one row per plate appearance.
+        pl.DataFrame: one row per input row: on :func:`mlb_win_expectancy`
+        output, one per plate appearance plus the game's terminal row.
 
         | Column | Type | Description |
         |---|---|---|
