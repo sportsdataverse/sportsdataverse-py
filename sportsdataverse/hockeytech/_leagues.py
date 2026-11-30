@@ -41,13 +41,14 @@ class LeagueConfig:
     """One HockeyTech league's connection settings (a frozen dataclass).
 
     The registry ``LEAGUES`` maps each league code to one of these; every request the
-    league's family makes is built from it.
+    league's family makes is built from it (PWHL play-by-play uses its own key).
 
     Args:
         name: Display name (``"PWHL"``, ``"ECHL"``).
         client_code: The feed's ``client_code`` query value (QMJHL's is ``"lhjmq"``).
         api_key: The public web-client key shipped in the league site's JavaScript.
-            ``SDV_<LEAGUE>_API_KEY`` overrides it at request time.
+            ``SDV_<LEAGUE>_API_KEY`` overrides it at request time, and PWHL's
+            ``gameCenterPlayByPlay`` requests use a separate key.
         league_id: The ``league_id`` the standings query takes (not the scorebar row's
             ``league_id``, which is a different namespace).
         site_id: The feed's ``site_id`` query value.
@@ -245,7 +246,8 @@ def resolve_season_id(league: str, season=None, game_type: str = "regular", seas
 
     Raises:
         ValueError: Neither ``season`` nor ``season_id`` was given, ``league`` is not
-            registered, or the feed lists no season matching ``season`` and ``game_type``.
+            registered, the feed lists no season matching ``season`` and ``game_type``, or
+            the seasons feed answered HTTP 400 / 422.
         AssetFetchError: The seasons feed failed (outside the PWHL fallback table).
         NoDataError: The seasons feed answered HTTP 404 (outside the PWHL fallback table).
 

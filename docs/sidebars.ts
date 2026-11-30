@@ -114,8 +114,8 @@ const sidebars: SidebarsConfig = {
         slug: '/architecture-and-reference',
         description:
           'How sdv-py is built: the ESPN cross-league design, codegen, the HTTP and auth layer, ' +
-          'the metric registry, model lineage, the parser layer, the shared parameter reference ' +
-          'and the package-wide helpers.',
+          'the metric registry, model lineage, the parser layer, the shared parameter reference, ' +
+          'the package-wide helpers and the non-league subpackages.',
       },
       items: [
         {type: 'doc', id: 'architecture/espn-cross-league', label: 'How it works'},

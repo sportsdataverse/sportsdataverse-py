@@ -71,11 +71,28 @@ class Rule:
     note: str = ""
 
     def applies(self, league: str, source: str) -> bool:
-        """True when the rule runs at all for this league and source."""
+        """True when the rule runs at all for this league and source.
+
+        Args:
+            league: The game's league (``"nfl"`` or ``"cfb"``).
+            source: The source the game was processed from (``"espn"``, ``"ncaa"``, ...).
+
+        Returns:
+            bool: True when both are in the rule's ``leagues`` and ``sources``.
+        """
         return league in self.leagues and source in self.sources
 
     def severity_for(self, league: str, season: int | None) -> Severity:
-        """The rule's severity for this game: demoted to ``warn`` outside ``era_scope``."""
+        """The rule's severity for this game: demoted to ``warn`` outside ``era_scope``.
+
+        Args:
+            league: The game's league.
+            season: The game's season; ``None`` keeps the rule's own severity.
+
+        Returns:
+            Severity: ``severity`` inside the era scope, ``warn`` outside it or for a league the
+            scope does not list; an ``info`` rule stays ``info``.
+        """
         if self.severity is Severity.INFO or self.era_scope is None:
             return self.severity
         window = self.era_scope.get(league)
@@ -434,7 +451,11 @@ class Finding:
     message: str = ""
 
     def to_dict(self) -> dict[str, Any]:
-        """The finding as a plain dict, one key per field."""
+        """The finding as a plain dict.
+
+        Returns:
+            dict: One key per field, ``sample_row_ids`` copied to a new list.
+        """
         return {
             "rule_id": self.rule_id,
             "severity": self.severity,
@@ -492,7 +513,12 @@ class GameReport:
     not_applicable: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
-        """A stable, JSON-serialisable dict (key order is part of the contract)."""
+        """A stable, JSON-serialisable dict (key order is part of the contract).
+
+        Returns:
+            dict: The fields, plus ``n_errors`` / ``n_warnings`` / ``n_not_applicable`` counts, with
+            each finding as its ``to_dict()`` and ``counts_by_rule`` sorted by rule id.
+        """
         return {
             "game_id": self.game_id,
             "league": self.league,
@@ -511,7 +537,11 @@ class GameReport:
         }
 
     def to_row(self) -> dict[str, Any]:
-        """One flat row for a ``<family>_qa_{season}`` asset (no nested values)."""
+        """One flat row for a ``<family>_qa_{season}`` asset (no nested values).
+
+        Returns:
+            dict: The scalar fields and counts, with the failed and warned rule ids as sorted lists.
+        """
         return {
             "game_id": self.game_id,
             "league": self.league,

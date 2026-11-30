@@ -46,7 +46,11 @@ report = validate_game(proc.plays_frame, "nfl")
 
 `Finding.to_dict() -> 'dict[str, Any]'`
 
-The finding as a plain dict, one key per field.
+The finding as a plain dict.
+
+**Returns**
+
+One key per field, `sample_row_ids` copied to a new list.
 
 ### GameReport {#GameReport}
 
@@ -91,11 +95,19 @@ report.ok, report.to_dict()["n_errors"]
 
 A stable, JSON-serialisable dict (key order is part of the contract).
 
+**Returns**
+
+The fields, plus `n_errors` / `n_warnings` / `n_not_applicable` counts, with each finding as its `to_dict()` and `counts_by_rule` sorted by rule id.
+
 #### GameReport.to_row
 
 `GameReport.to_row() -> 'dict[str, Any]'`
 
 One flat row for a `<family>_qa_{season}` asset (no nested values).
+
+**Returns**
+
+The scalar fields and counts, with the failed and warned rule ids as sorted lists.
 
 ### Rule {#Rule}
 
@@ -137,8 +149,12 @@ True when the rule runs at all for this league and source.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `league` | `str` |  |  |
-| `source` | `str` |  |  |
+| `league` | `str` |  | The game's league (`"nfl"` or `"cfb"`). |
+| `source` | `str` |  | The source the game was processed from (`"espn"`, `"ncaa"`, ...). |
+
+**Returns**
+
+True when both are in the rule's `leagues` and `sources`.
 
 #### Rule.severity_for
 
@@ -150,8 +166,12 @@ The rule's severity for this game: demoted to `warn` outside `era_scope`.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `league` | `str` |  |  |
-| `season` | `int \| None` |  |  |
+| `league` | `str` |  | The game's league. |
+| `season` | `int \| None` |  | The game's season; `None` keeps the rule's own severity. |
+
+**Returns**
+
+`severity` inside the era scope, `warn` outside it or for a league the scope does not list; an `info` rule stays `info`.
 
 ### validate_game {#validate_game}
 

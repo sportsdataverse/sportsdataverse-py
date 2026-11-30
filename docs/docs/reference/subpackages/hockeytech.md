@@ -6,7 +6,7 @@ sidebar_position: 50
 ---
 # HockeyTech core
 
-The shared HockeyTech / LeagueStat client behind the PWHL and the 19 minor and junior league families (`sportsdataverse.hockey.<league>`): the request chokepoint, the league registry, season-id resolution and the shot-quality enrichment every family's `<league>_pbp` applies.
+The shared HockeyTech / LeagueStat client behind the PWHL and the 19 minor and junior league families (`sportsdataverse.hockey.<league>`): the request chokepoint, the league registry, season-id resolution and the play-by-play enrichment (game meta, coordinates, clock, shot geometry, on-ice skaters) every family's `<league>_pbp` applies.
 
 ## HockeyTech / LeagueStat
 
@@ -17,7 +17,7 @@ The shared HockeyTech / LeagueStat client behind the PWHL and the 19 minor and j
 One HockeyTech league's connection settings (a frozen dataclass).
 
 The registry `LEAGUES` maps each league code to one of these; every request the
-league's family makes is built from it.
+league's family makes is built from it (PWHL play-by-play uses its own key).
 
 **Parameters**
 
@@ -25,7 +25,7 @@ league's family makes is built from it.
 |---|---|---|---|
 | `name` | `str` |  | Display name (`"PWHL"`, `"ECHL"`). |
 | `client_code` | `str` |  | The feed's `client_code` query value (QMJHL's is `"lhjmq"`). |
-| `api_key` | `str` |  | The public web-client key shipped in the league site's JavaScript. `SDV_<LEAGUE>_API_KEY` overrides it at request time. |
+| `api_key` | `str` |  | The public web-client key shipped in the league site's JavaScript. `SDV_<LEAGUE>_API_KEY` overrides it at request time, and PWHL's `gameCenterPlayByPlay` requests use a separate key. |
 | `league_id` | `int` |  | The `league_id` the standings query takes (not the scorebar row's `league_id`, which is a different namespace). |
 | `site_id` | `int` |  | The feed's `site_id` query value. |
 | `base_url` | `str` |  | The feed endpoint (`lscluster.hockeytech.com` or `cluster.leaguestat.com`). |
@@ -191,6 +191,7 @@ polars.DataFrame or pandas.DataFrame: The play-by-play frame with the columns ab
 
 | Exception | Description |
 |---|---|
+| `ValueError` | A live fetch was needed and `league` is not registered, or the host answered HTTP 400 / 422. |
 | `AssetFetchError` | A live `gamesummary` or `gameshifts` fetch failed (only when that payload was not passed in). |
 | `NoDataError` | A live fetch answered HTTP 404. |
 
@@ -234,7 +235,7 @@ dict or list: The parsed JSON. The one reply the source sends for "this key neve
 
 | Exception | Description |
 |---|---|
-| `ValueError` | `league` is not in the registry (before any request). |
+| `ValueError` | `league` is not in the registry (before any request), or the host answered HTTP 400 / 422 (the request itself is wrong). |
 | `NoDataError` | The host answered HTTP 404. |
 | `AssetFetchError` | The fetch failed and the answer is unknown -- a transport error, a non-2xx status that outlived the retries (403, 429, 5xx), an empty or unparseable body, or an HTTP-200 error sentinel (`Undefined Tab <view>` / `InvalidView error: <view>`). |
 
@@ -284,7 +285,7 @@ The HockeyTech `season_id`.
 
 | Exception | Description |
 |---|---|
-| `ValueError` | Neither `season` nor `season_id` was given, `league` is not registered, or the feed lists no season matching `season` and `game_type`. |
+| `ValueError` | Neither `season` nor `season_id` was given, `league` is not registered, the feed lists no season matching `season` and `game_type`, or the seasons feed answered HTTP 400 / 422. |
 | `AssetFetchError` | The seasons feed failed (outside the PWHL fallback table). |
 | `NoDataError` | The seasons feed answered HTTP 404 (outside the PWHL fallback table). |
 

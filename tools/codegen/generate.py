@@ -3541,7 +3541,8 @@ _SUBPACKAGE_HOMES: dict[str, tuple[str, str]] = {
         "HockeyTech core",
         "The shared HockeyTech / LeagueStat client behind the PWHL and the 19 minor and junior league families"
         " (`sportsdataverse.hockey.<league>`): the request chokepoint, the league registry, season-id"
-        " resolution and the shot-quality enrichment every family's `<league>_pbp` applies.",
+        " resolution and the play-by-play enrichment (game meta, coordinates, clock, shot geometry, on-ice skaters)"
+        " every family's `<league>_pbp` applies.",
     ),
     "registry": (
         "Metric registry",
@@ -5395,7 +5396,11 @@ def _autodoc_names_by_scope() -> dict[str | None, list[str]]:
         )
         result[prefix] = names
     for scope in _SUBPACKAGE_HOMES:
+        # As _render_docs_all does: the page joins the corpus the global set is judged against.
         result[scope] = _autodoc_names(scope, "")
+        page = render_autodoc_page(scope, "")
+        if page is not None:
+            out[f"{_SUBPACKAGE_DOCS_DIR}/{scope}.md"] = page
     out["reference/parameters.md"] = render_parameters_page()
     global_corpus = "\n".join(c for rel, c in out.items() if rel.endswith(".md")) + "\n" + preserved
     result[None] = _autodoc_names(None, global_corpus)

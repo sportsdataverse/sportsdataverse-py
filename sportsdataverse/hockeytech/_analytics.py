@@ -935,6 +935,8 @@ def enrich_pbp(
         above added, one row per event, the same rows as ``df``.
 
     Raises:
+        ValueError: A live fetch was needed and ``league`` is not registered, or the host
+            answered HTTP 400 / 422.
         AssetFetchError: A live ``gamesummary`` or ``gameshifts`` fetch failed (only when
             that payload was not passed in).
         NoDataError: A live fetch answered HTTP 404.

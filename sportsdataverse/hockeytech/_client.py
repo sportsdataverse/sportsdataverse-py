@@ -145,7 +145,8 @@ def hockeytech_api(
         on ``gc``) -- returns ``{}``, which every parser reads as a zero-row frame.
 
     Raises:
-        ValueError: ``league`` is not in the registry (before any request).
+        ValueError: ``league`` is not in the registry (before any request), or the host
+            answered HTTP 400 / 422 (the request itself is wrong).
         NoDataError: the host answered HTTP 404.
         AssetFetchError: the fetch failed and the answer is unknown -- a transport
             error, a non-2xx status that outlived the retries (403, 429, 5xx), an
