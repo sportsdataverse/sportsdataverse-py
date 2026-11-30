@@ -4458,6 +4458,18 @@ load_cfb_pbp:
   type: String
 - name: qb_hurry
   type: Boolean
+- name: qb_hurry_player_name
+  type: String
+- name: qb_hurry_player_jersey
+  type: String
+- name: qb_hurry_player_id
+  type: Int64
+- name: qb_hurry_player_name2
+  type: String
+- name: qb_hurry_player_jersey2
+  type: String
+- name: qb_hurry_player_id2
+  type: Int64
 - name: fg_attempt
   type: Boolean
 - name: pos_unit

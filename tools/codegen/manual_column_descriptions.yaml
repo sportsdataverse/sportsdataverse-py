@@ -9955,7 +9955,22 @@ load_cfb_pbp:
   punt_team: Team id punting the ball (the kicking team).
   punt_wp: Win probability of punting, from the bundled punt-outcome distribution.
   punt_wp_diff: punt_wp minus the recommended option's WP (0 when punting is the recommendation, otherwise <= 0).
-  qb_hurry: Whether ESPN's play text says the quarterback was hurried into the throw ("hurried by ...").
+  qb_hurry: 'Whether ESPN''s play text says the quarterback was hurried into the throw ("hurried by ..."). It records
+    hurried incompletions, not every pressure: on 2026 FBS Weeks 1-12 it is on 8.6% of dropbacks (7.7-9.7% by
+    conference), 21.8% of incompletions, 1.0% of completions and 2.8% of sacks, and 236 of 1,517 FBS defense-games
+    have none. A count of it is a floor, not a pressure rate.'
+  qb_hurry_player_id: ESPN athlete id of the hurrier, the defense's player with that jersey and surname in the game
+    roster or box score (98.5% of 2026 FBS hurriers), else a name match on the defense; null when neither finds one.
+    Same coverage caveat as qb_hurry.
+  qb_hurry_player_id2: ESPN athlete id of the second hurrier, matched as qb_hurry_player_id.
+  qb_hurry_player_jersey: 'Jersey number the play text gives the hurrier ("#94 B.Mohr" -> "94"), as text; null before
+    the 2025 text style, which names him without one.'
+  qb_hurry_player_jersey2: 'Jersey number of the second hurrier ("... and #59 J.Lopez" -> "59").'
+  qb_hurry_player_name: 'Player the play text says hurried the throw, as written: "B.Mohr" (2025+) or a full name
+    ("Kalvin Cressel", pre-2014); null on a play without the phrase or whose phrase names no one. Same coverage
+    caveat as qb_hurry: the phrase is on 8.6% of 2026 FBS dropbacks, mostly incompletions.'
+  qb_hurry_player_name2: 'Second hurrier on a play that names two ("hurried by #8 J.Fedd and #59 J.Lopez"); no play
+    names three.'
   qbr_epa: EPA variant used as an input to the QBR calculation.
   recovery_team: Team id parsed from the play text as recovering the fumble or muff.
   recovery_team_2: Team id of the second recovery in a multi-recovery scramble, parsed from the play text.
@@ -82252,6 +82267,9 @@ build_nfl_season:
   punt_play: True when the play text mentions a punt (including the "(Punt formation)" annotation).
   punt_safety: True on a safety whose text mentions a punt.
   punt_tb: True on a punt whose text says touchback.
+  qb_hurry: 'Whether ESPN''s play text says the quarterback was hurried into the throw ("hurried by ..."). ESPN''s NFL
+    feed does not write the phrase (no play in the 2002, 2010, 2018 and 2024-26 summaries checked), so it is False on
+    every play; it is kept to match the CFB processor''s columns.'
   rush_td: True on the offense's rushing touchdown; False on a return touchdown and on a touchdown that did not
     stand.
   rz_play: True when the play starts 20 or fewer yards from the end zone.
