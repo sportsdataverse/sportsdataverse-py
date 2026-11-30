@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import polars as pl
 import pytest
 
@@ -265,3 +266,32 @@ def test_nhl_skater_rapm_empty_input_returns_zero_row_frame():
     out = nhl_skater_rapm(pl.DataFrame(), pl.DataFrame())
     assert out.height == 0
     assert set(out.columns) == {"player_id", "xg_rapm_off", "xg_rapm_def", "xg_rapm", "toi_minutes"}
+
+
+def test_cv_folds_hold_out_whole_games_deterministically():
+    from sportsdataverse.nhl.nhl_rapm import _cv_folds
+
+    # 7 games, two rows per stint, games interleaved and unsorted.
+    groups = np.repeat(np.array([30, 10, 70, 20, 10, 60, 50, 40, 30]), 2)
+    folds = _cv_folds(groups)
+    assert len(folds) == 5
+    # Every row once, and each game's rows all in one fold.
+    assert sorted(np.concatenate(folds).tolist()) == list(range(len(groups)))
+    for f in folds:
+        others = np.concatenate([g for g in folds if g is not f])
+        assert not set(groups[f]) & set(groups[others])
+    # fold = (dense rank of game_id - 1) mod 5: 10->0, 20->1, 30->2, 40->3, 50->4, 60->0, 70->1.
+    assert set(groups[folds[0]]) == {10, 60}
+    assert set(groups[folds[1]]) == {20, 70}
+    assert set(groups[folds[2]]) == {30}
+    assert _cv_folds(groups)[3].tolist() == folds[3].tolist()
+
+
+def test_cv_folds_fall_back_to_stints_within_one_game():
+    from sportsdataverse.nhl.nhl_rapm import _cv_folds
+
+    folds = _cv_folds(np.repeat(np.array([5, 5, 5]), 2))
+    # Three stints of one game: k = 3, a stint's two rows stay together.
+    assert [f.tolist() for f in folds] == [[0, 1], [2, 3], [4, 5]]
+    assert _cv_folds(np.array([5, 5])) == []
+    assert _cv_folds(np.array([5])) == []
