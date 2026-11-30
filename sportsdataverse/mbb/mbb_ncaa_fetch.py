@@ -1426,11 +1426,8 @@ class NcaaFetcher:
                 logger.warning("%s -- backing off %.0f s (%d/%d)", exc, backoff, attempt + 1, retries)
                 time.sleep(backoff)
         cache_file.parent.mkdir(parents=True, exist_ok=True)
-        # tmp + rename: a kill mid-write must not leave a truncated page that
-        # _cached_page_usable accepts (a 10 KB+ head of a page passes the size floor).
-        tmp = cache_file.with_name(cache_file.name + ".tmp")
-        tmp.write_text(text, encoding="utf-8")
-        os.replace(tmp, cache_file)
+        (tmp := cache_file.with_name(cache_file.name + ".tmp")).write_text(text, encoding="utf-8")
+        os.replace(tmp, cache_file)  # atomic: a killed write must not leave a torn page the cache accepts
         return text
 
     def fetch_game_pbp(self, contest_id: object, *, legacy: bool = False, force: bool = False) -> str:
