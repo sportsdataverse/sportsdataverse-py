@@ -2,8 +2,8 @@
 
 Fixtures (real ESPN captures, see ``tests/cfb/fixtures/README.md``):
 
-* ``player_slots/plays.json``: 17 real plays from 2025-26 games (one per rule), each with the processed play
-  columns the rules read, the game's core-v2 participants for the play (list form) and the same play's row in
+* ``player_slots/plays.json``: 20 real plays from 2025-26 games (one per rule), each with the processed play
+  columns the rules read (``cfb_text_features``' text tacklers and penalized player among them), the game's core-v2 participants for the play (list form) and the same play's row in
   the ``espn_cfb_play_participants`` release (its text form).
 * ``summary_401856682.json`` + ``participants_401856682.json`` (Ohio State @ Texas, 2026) for the whole pipeline,
   and ``summary_332570254.json`` (2013, before ESPN's participants) for the null era.
@@ -38,6 +38,9 @@ _PLAY_SCHEMA = {
     "statYardage": pl.Int64,
     "penalty_flag": pl.Boolean,
     "penalty_no_play": pl.Boolean,
+    "text_tackler_1_player_name": pl.Utf8,
+    "text_tackler_2_player_name": pl.Utf8,
+    "text_penalty_player_name": pl.Utf8,
 }
 
 
@@ -119,6 +122,34 @@ def test_penalized_name_from_the_text(slots, case, name):
     assert row["penalty_player_name"] == name
     if case != "penalty_participant":
         assert row["penalty_player_id"] is None  # a text name never invents an id
+
+
+@pytest.mark.parametrize(
+    ("case", "names"),
+    [
+        # "(#4 K.Bolden)" on a kickoff return ESPN gave no tackler: one text name is the solo tackler
+        ("text_solo_tackle", {"solo_tackle_1": "K.Bolden"}),
+        # "(#0 D.Lawson; #11 J.Renaud)": two names are the assisting pair
+        ("text_shared_tackle", {"assist_tackle_1": "D.Lawson", "assist_tackle_2": "J.Renaud"}),
+        # "rush right for 3 yards loss ... (#1 A.McCarty)": he also has the tackle for loss
+        ("text_tackle_for_loss", {"solo_tackle_1": "A.McCarty", "tackle_for_loss_1": "A.McCarty"}),
+        # ESPN names the tacklers here, so their names stand, not the text's "P.Bowen" / "D.Stone"
+        ("three_man_tackle", {"tackle_with_assist_1": "Peyton Bowen", "assist_tackle_1": "David Stone"}),
+    ],
+)
+def test_text_tacklers_fill_only_what_participants_leave(slots, case, names):
+    row = slots[case]
+    tackle = ("solo_tackle_1", "tackle_with_assist_1", "assist_tackle_1", "assist_tackle_2", "tackle_for_loss_1")
+    assert {s: row[f"{s}_player_name"] for s in tackle if row[f"{s}_player_name"]} == names
+    if case.startswith("text_"):
+        assert not {s for s in tackle if row[f"{s}_player_id"] is not None}  # a text name never invents an id
+
+
+def test_a_no_play_takes_no_text_tackler(slots):
+    """PENALTY ... NO PLAY: the wiped-out run's "(#41 N.Hill-Green)" is no tackle."""
+    row = slots["no_play_with_tackler"]
+    assert row["text_tackler_1_player_name"] == "N.Hill-Green"
+    assert row["solo_tackle_1_player_name"] is None
 
 
 def test_names_follow_the_ids(slots):
