@@ -544,14 +544,12 @@ null for a game whose home side the score cannot tell. Set on every possession.
 `window[0] < change_clock <= window[1]`; `"went"` when `first_shot_clock >= go_floor`,
 `"held"` when not went and the possession ends with 24 or fewer seconds left (the
 opponent can hold for the last shot), `"other"` otherwise (an early turnover or foul
-trip, or an end between 24 and `go_floor`). `rules="mekonen"` approximates ACC-2026-0075:
-the change clock rounded half-to-even (as numpy does) in 34-40 s, `"went"` for a first
-shot within 7 s, `"held"` for a later first shot and a rounded end clock of 24 or less,
-and in the 4th quarter only when `|margin_at_change| <= 10`. The study's "start clock" is
-its possession's first event, and its possessions open with the defensive rebound or steal
-(625 of its 778 rows) that ours give to the previous possession, so it is our change clock
-(`tools/models/nba_two_for_one_parity.py`: 713 of its 778 rows match one of ours and 604 of
-those agree; the study times some first shots by possession length, which this does not).
+trip, or an end between 24 and `go_floor`). `rules="strict_window"` is a narrower,
+fixed-rule variant for comparison with tables built that way: the change clock rounded
+half-to-even (as numpy does) in 34-40 s, `"went"` for a first shot within 7 s, `"held"`
+for a later first shot and a rounded end clock of 24 or less, and in the 4th quarter only
+when `|margin_at_change| <= 10`; `window` and `go_floor` are ignored
+(`tools/models/nba_two_for_one_parity.py` checks it against a published 2025-26 table).
 
 In the window: **extra_possession** (Boolean), the offense has the ball again after the
 defense has had it, in the same period, on a possession whose change clock is above 0 (a
@@ -567,8 +565,8 @@ in the period; **sequence_net** (Int64), the difference. All four are null outsi
 | `possessions` | `DataFrame` |  | Every possession of each game (the previous possession's clock and the rest of the period are read from it; do not filter it first). Needs `game_id`, `period`, `possession_number`, `number_in_period`, `start_order_index`, `end_order_index`, `start_seconds_remaining`, `end_seconds_remaining`, `offense_team_id`, `defense_team_id` and `points`. |
 | `pbp` | `DataFrame` |  | The play-by-play of those games. Needs `game_id`, `order_index`, `event_type`, `seconds_remaining`, `score_home` and `score_away`. |
 | `window` | `tuple[float, float]` | `(33.0, 46.0)` | `(lo, hi]` on the change clock for `rules="sdv"`. Default `TWO_FOR_ONE_WINDOW`. |
-| `go_floor` | `float` | `27.0` | The first-shot clock at or above which a possession went 2-for-1. Default `TWO_FOR_ONE_GO_FLOOR`. |
-| `rules` | `str` | `'sdv'` | `"sdv"` (default) or `"mekonen"` (ACC-2026-0075's definition, approximated, for parity). |
+| `go_floor` | `float` | `27.0` | The first-shot clock at or above which a possession went 2-for-1, for `rules="sdv"`. Default `TWO_FOR_ONE_GO_FLOOR`. |
+| `rules` | `str` | `'sdv'` | `"sdv"` (default, the calibrated window and floor) or `"strict_window"` (the fixed 34-40 s, 7-second variant above). |
 | `shot_clock` | `float` | `24.0` | Must be 24.0: the window and floor are calibrated for that shot clock only. |
 
 **Returns**
@@ -640,9 +638,9 @@ raw = load_nba_stats_possessions(2026).drop(*TWO_FOR_ONE_SCHEMA, strict=False)
 poss = add_two_for_one_flags(raw, load_nba_stats_pbp(2026))
 print(poss.group_by("two_for_one").len())
 
-# The study's definition, for comparison
+# The fixed-rule variant, for comparison
 
-mek = add_two_for_one_flags(raw, load_nba_stats_pbp(2026), rules="mekonen")
+strict = add_two_for_one_flags(raw, load_nba_stats_pbp(2026), rules="strict_window")
 ```
 
 ### box_features {#box_features}
