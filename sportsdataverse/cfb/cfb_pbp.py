@@ -680,8 +680,10 @@ def _qbr_weighted_mean(value: str, weight: str) -> pl.Expr:
 
     A play with no EPA keeps its weight but has no value, so dividing by every weight
     shrank the mean toward 0. cfbfastR's ``.qbr_weighted_mean`` drops those plays from
-    the denominator too (cfbfastR-cran-parity-audit 06 P1-7). A group with no such play
-    still gives 0/0 = NaN, the missing value the QBR booster routes down its own branch.
+    the denominator too (cfbfastR-cran-parity-audit 06 P1-7). A group with no play carrying
+    both is 0/0 = NaN (the old form gave 0.0 when the weights were there), which the QBR
+    booster treats as missing, as it does R's NA. One difference remains: R averages over
+    pass-or-rush plays, this over scrimmage plays, so penalty-only snaps still count here.
     """
     keep = pl.col(value).is_not_null() & pl.col(weight).is_not_null()
     w = pl.col(weight).filter(keep)
@@ -1025,6 +1027,14 @@ _TRY_TYPES = (
     # the kicking team's snap from the 3 as first-and-goal (EP ~5.7) and the -2 EP_end made
     # it EPA ~-7.7
     "Defensive 2pt Conversion",
+)
+#: What scoring_play meant before scores_vec dropped "Two Point Rush" (cfbfastR lists no try).
+#: The positional checks (the penalty between a score and the kickoff, the >= 8 running-margin
+#: guard, the penalty counterfactual) keep reading it, so their output is unchanged. Widening
+#: them to every _TRY_TYPES row moved WP on 5 of the 132 fixture games (extra point, penalty,
+#: kickoff), a separate question.
+_SCORED_OR_TWO_POINT_RUSH = ((pl.col("scoring_play") == True) | (pl.col("type.text") == "Two Point Rush")).fill_null(
+    False
 )
 #: Clock-stoppage rows: not plays, and they carry no game state of their own. The markers
 #: ESPN files ("End Period", "End of Half", "End of Game", "End of Regulation", "Coin Toss")
@@ -6745,13 +6755,13 @@ class CFBPlayProcess(object):
             .with_columns(
                 pos_score_diff_end=pl.when(
                     (_RUNNING_MARGIN_MOVE.abs() >= 8)
-                    .and_(pl.col("scoring_play") == False)
+                    .and_(_SCORED_OR_TWO_POINT_RUSH.not_())
                     .and_(pl.col("change_of_pos_team") == False),
                 )
                 .then(pl.col("pos_score_diff_start"))
                 .when(
                     (_RUNNING_MARGIN_MOVE.abs() >= 8)
-                    .and_(pl.col("scoring_play") == False)
+                    .and_(_SCORED_OR_TWO_POINT_RUSH.not_())
                     .and_(pl.col("change_of_pos_team") == True),
                 )
                 .then(-1 * pl.col("pos_score_diff_start"))
@@ -8547,7 +8557,7 @@ class CFBPlayProcess(object):
         # extra-point rows are not Penalty rows and stay out.
         play_df = play_df.with_columns(
             penalty_assessed_on_kickoff=(
-                (pl.col("scoring_play").shift(1) == True)
+                _SCORED_OR_TWO_POINT_RUSH.shift(1)
                 .and_(pl.col("kickoff_play").shift(-1) == True)
                 .and_(pl.col("type.text") == "Penalty")
             ).fill_null(False),
@@ -8829,7 +8839,7 @@ class CFBPlayProcess(object):
             .and_(pl.col("penalty_offset") == False)
             .and_(pl.col("type.text").is_in(["Penalty", "Penalty (Kickoff)"]) == False)
             .and_((pl.col("rush") == True).or_(pl.col("pass") == True))
-            .and_(pl.col("scoring_play") != True)
+            .and_(_SCORED_OR_TWO_POINT_RUSH.not_())
             .and_(pl.col("is_turnover") != True)
             .and_(pl.col("end_of_half") != True)
             .and_(pl.col("start.yardsToEndzone").is_not_null())

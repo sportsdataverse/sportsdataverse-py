@@ -1049,7 +1049,7 @@ def test_a_plain_fumble_return_ends_at_the_recoverers_snap():
 def test_two_point_rush_is_not_a_scoring_play():
     # Tennessee @ South Carolina, 2004: "2 point rush right side by Brent Schaeffer (TENN) is
     # good." scores_vec listed "Two Point Rush" (failed tries too) but not "Two Point Pass";
-    # cfbfastR lists neither. EPA / WP do not read the flag, so only scoring_play moves.
+    # cfbfastR lists neither. The positional EPA checks read _SCORED_OR_TWO_POINT_RUSH, so EPA / WP do not move.
     row = _row(_plays(243042579), "2 point rush right side by Brent Schaeffer")
     assert row["type.text"] == "Two Point Rush"
     assert row["scoring_play"] is False
