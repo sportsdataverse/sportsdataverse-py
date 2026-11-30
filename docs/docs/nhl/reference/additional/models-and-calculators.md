@@ -718,13 +718,13 @@ rest of the player-impact spine but is not currently required for TOI.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 | Unique player identifier. |
-| `goalie` | String | Whether the player was the goalie. |
-| `shots` | Int64 | Shots on goal. |
-| `xga` | Float64 |  |
-| `ga` | Int64 | Goals against (goalies). |
-| `gsax` | Float64 |  |
-| `gsax_per_60` | Float64 |  |
+| `player_id` | Int64 | Goalie's player id. |
+| `goalie` | String | Goalie's name. |
+| `shots` | Int64 | Unblocked shots faced (on-net shots for PWHL input), excluding empty-net shots. |
+| `xga` | Float64 | Expected goals against, the sum of xg over the shots faced. |
+| `ga` | Int64 | Goals allowed on those shots. |
+| `gsax` | Float64 | Goals saved above expected, xga minus ga. |
+| `gsax_per_60` | Float64 | gsax per 60 minutes of the event-span time-on-ice proxy. |
 
 **Example**
 

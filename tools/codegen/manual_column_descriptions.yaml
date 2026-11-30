@@ -85916,3 +85916,19 @@ ncaa_mbb_game_pbp:
     "lostball", "travel", "offensive", "shotclock"); null on every other row and on V1 pages.
   free_throws_awarded: Free throws a foul awards, read from its 1freethrow / 2freethrow / 3freethrow token; null when the
     foul row carries none (a one-and-one, or a foul with no free throws) and on non-foul rows.
+nhl_goalie_gsax:
+  player_id: Goalie's player id.
+  goalie: Goalie's name.
+  shots: Unblocked shots faced (on-net shots for PWHL input), excluding empty-net shots.
+  xga: Expected goals against, the sum of xg over the shots faced.
+  ga: Goals allowed on those shots.
+  gsax: Goals saved above expected, xga minus ga.
+  gsax_per_60: gsax per 60 minutes of the event-span time-on-ice proxy.
+pwhl_goalie_gsax:
+  player_id: Goalie's player id.
+  goalie: Goalie's name.
+  shots: Unblocked shots faced (on-net shots for PWHL input), excluding empty-net shots.
+  xga: Expected goals against, the sum of xg over the shots faced.
+  ga: Goals allowed on those shots.
+  gsax: Goals saved above expected, xga minus ga.
+  gsax_per_60: gsax per 60 minutes of the event-span time-on-ice proxy.

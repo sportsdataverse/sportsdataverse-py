@@ -203,6 +203,16 @@ the last shot a goalie faced.
 
 Same schema as `nhl_goalie_gsax`: `player_id:Int64, goalie:Utf8, shots:Int64, xga:Float64, ga:Int64, gsax:Float64, gsax_per_60:Float64`.
 
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | Goalie's player id. |
+| `goalie` | String | Goalie's name. |
+| `shots` | Int64 | Unblocked shots faced (on-net shots for PWHL input), excluding empty-net shots. |
+| `xga` | Float64 | Expected goals against, the sum of xg over the shots faced. |
+| `ga` | Int64 | Goals allowed on those shots. |
+| `gsax` | Float64 | Goals saved above expected, xga minus ga. |
+| `gsax_per_60` | Float64 | gsax per 60 minutes of the event-span time-on-ice proxy. |
+
 **Raises**
 
 | Exception | Description |
