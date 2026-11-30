@@ -73,6 +73,14 @@ def _game_cache_write(key: str, frame: pl.DataFrame) -> None:
     cache_put(key, frame)
 
 
+def _game_cache_write_if_final(key: str, frame: pl.DataFrame) -> None:
+    """Cache *frame* only when every play is ``status_type_completed``: a halftime or empty game would be served
+    for the whole TTL."""
+    completed = (pl.col("status_type_completed") == True).fill_null(False).all()
+    if frame.height and "status_type_completed" in frame.columns and frame.select(completed).item():
+        _game_cache_write(key, frame)
+
+
 # ---------------------------------------------------------------------------
 # Per-game builder (ESPN source)
 # ---------------------------------------------------------------------------
@@ -367,10 +375,7 @@ def build_nfl_season(
             skipped.append(gid)
             continue
 
-        # Only a finished game is cached: a halftime or empty frame would be served for the whole TTL.
-        completed = (pl.col("status_type_completed") == True).fill_null(False).all()  # noqa: E712
-        if frame.height and "status_type_completed" in frame.columns and frame.select(completed).item():
-            _game_cache_write(key, frame)
+        _game_cache_write_if_final(key, frame)
         frames.append(frame)
 
     if skipped:
