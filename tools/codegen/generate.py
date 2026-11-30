@@ -1078,6 +1078,9 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
     # A Polymarket US single-market lookup answers one /v1/markets row.
     # Their own `id` line: the listing's mentions its unfiltered page.
     **{f"odds/{s}": ("us_markets", frozenset({"id"})) for s in ("us_market_by_id", "us_market_by_slug")},
+    # espn_<lg>_pbp returns the load_<lg>_pbp release frame plus the processor's role columns
+    # (_espn_basketball_roles.ROLE_COLUMNS), which are described under espn_<lg>_pbp itself.
+    **{f"{lg}/espn_{lg}_pbp": (f"load_{lg}_pbp", frozenset()) for lg in ("nba", "wnba", "mbb", "wbb")},
     # The stats.ncaa.org basketball pbp frames share parse_ncaa_bb_game_pbp's qualifier columns, described once
     # under ncaa_mbb_game_pbp; the bigballR columns stay on the hoopR / wehoop descriptions.
     **{

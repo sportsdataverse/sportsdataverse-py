@@ -43,8 +43,12 @@ def espn_wnba_pbp(
 
     Returns:
         pl.DataFrame: One row per play, columns (in order) and dtypes as the release
-        (``load_wnba_pbp``) for that season; a pandas frame with ``return_as_pandas=True``.
-        Zero rows, with the release's columns, when ESPN has no play-by-play for the game
+        (``load_wnba_pbp``) for that season, then the labeled actor roles
+        (``{role}_player_id`` / ``{role}_player_name`` for the shooter, assist, block, steal,
+        turnover, foul, rebound, sub in / out and jump-ball winner / loser / recoverer) and
+        ``shot_distance`` (feet), which the published releases predate; a pandas frame with
+        ``return_as_pandas=True``.
+        Zero rows, with the release's columns and the role columns, when ESPN has no play-by-play for the game
         (``playByPlaySource == "none"``) or 10 or fewer plays (wehoop returns NULL).
         A game with no betting line has null spread, home-favorite and home-team-spread
         values on every play and the spread-available flag False, never a default line.
