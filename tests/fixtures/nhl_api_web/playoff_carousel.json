@@ -1,0 +1,379 @@
+{
+ "currentRound": 4,
+ "rounds": [
+  {
+   "roundAbbrev": "R1",
+   "roundLabel": "1st-round",
+   "roundNumber": 1,
+   "series": [
+    {
+     "bottomSeed": {
+      "abbrev": "OTT",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/OTT_dark.svg",
+      "id": 9,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/OTT_light.svg",
+      "wins": 2
+     },
+     "losingTeamId": 9,
+     "neededToWin": 4,
+     "roundNumber": 1,
+     "seriesLabel": "1st-round",
+     "seriesLetter": "A",
+     "seriesLink": "/schedule/playoff-series/2025/series-a/senators-vs-mapleleafs",
+     "topSeed": {
+      "abbrev": "TOR",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/TOR_dark.svg",
+      "id": 10,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/TOR_light.svg",
+      "wins": 4
+     },
+     "winningTeamId": 10
+    },
+    {
+     "bottomSeed": {
+      "abbrev": "FLA",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/FLA_dark.svg",
+      "id": 13,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/FLA_light.svg",
+      "wins": 4
+     },
+     "losingTeamId": 14,
+     "neededToWin": 4,
+     "roundNumber": 1,
+     "seriesLabel": "1st-round",
+     "seriesLetter": "B",
+     "seriesLink": "/schedule/playoff-series/2025/series-b/panthers-vs-lightning",
+     "topSeed": {
+      "abbrev": "TBL",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/TBL_dark.svg",
+      "id": 14,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/TBL_light.svg",
+      "wins": 1
+     },
+     "winningTeamId": 13
+    },
+    {
+     "bottomSeed": {
+      "abbrev": "MTL",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/MTL_dark.svg",
+      "id": 8,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/MTL_light.svg",
+      "wins": 1
+     },
+     "losingTeamId": 8,
+     "neededToWin": 4,
+     "roundNumber": 1,
+     "seriesLabel": "1st-round",
+     "seriesLetter": "C",
+     "seriesLink": "/schedule/playoff-series/2025/series-c/canadiens-vs-capitals",
+     "topSeed": {
+      "abbrev": "WSH",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/WSH_secondary_dark.svg",
+      "id": 15,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/WSH_secondary_light.svg",
+      "wins": 4
+     },
+     "winningTeamId": 15
+    },
+    {
+     "bottomSeed": {
+      "abbrev": "NJD",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/NJD_dark.svg",
+      "id": 1,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/NJD_light.svg",
+      "wins": 1
+     },
+     "losingTeamId": 1,
+     "neededToWin": 4,
+     "roundNumber": 1,
+     "seriesLabel": "1st-round",
+     "seriesLetter": "D",
+     "seriesLink": "/schedule/playoff-series/2025/series-d/devils-vs-hurricanes",
+     "topSeed": {
+      "abbrev": "CAR",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/CAR_dark.svg",
+      "id": 12,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/CAR_light.svg",
+      "wins": 4
+     },
+     "winningTeamId": 12
+    },
+    {
+     "bottomSeed": {
+      "abbrev": "STL",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/STL_20082009-20242025_dark.svg",
+      "id": 19,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/STL_20082009-20242025_light.svg",
+      "wins": 3
+     },
+     "losingTeamId": 19,
+     "neededToWin": 4,
+     "roundNumber": 1,
+     "seriesLabel": "1st-round",
+     "seriesLetter": "E",
+     "seriesLink": "/schedule/playoff-series/2025/series-e/blues-vs-jets",
+     "topSeed": {
+      "abbrev": "WPG",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/WPG_dark.svg",
+      "id": 52,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/WPG_light.svg",
+      "wins": 4
+     },
+     "winningTeamId": 52
+    },
+    {
+     "bottomSeed": {
+      "abbrev": "COL",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/COL_dark.svg",
+      "id": 21,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/COL_light.svg",
+      "wins": 3
+     },
+     "losingTeamId": 21,
+     "neededToWin": 4,
+     "roundNumber": 1,
+     "seriesLabel": "1st-round",
+     "seriesLetter": "F",
+     "seriesLink": "/schedule/playoff-series/2025/series-f/avalanche-vs-stars",
+     "topSeed": {
+      "abbrev": "DAL",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/DAL_dark.svg",
+      "id": 25,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/DAL_light.svg",
+      "wins": 4
+     },
+     "winningTeamId": 25
+    },
+    {
+     "bottomSeed": {
+      "abbrev": "MIN",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/MIN_dark.svg",
+      "id": 30,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/MIN_light.svg",
+      "wins": 2
+     },
+     "losingTeamId": 30,
+     "neededToWin": 4,
+     "roundNumber": 1,
+     "seriesLabel": "1st-round",
+     "seriesLetter": "G",
+     "seriesLink": "/schedule/playoff-series/2025/series-g/wild-vs-goldenknights",
+     "topSeed": {
+      "abbrev": "VGK",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/VGK_dark.svg",
+      "id": 54,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/VGK_light.svg",
+      "wins": 4
+     },
+     "winningTeamId": 54
+    },
+    {
+     "bottomSeed": {
+      "abbrev": "EDM",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/EDM_dark.svg",
+      "id": 22,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/EDM_light.svg",
+      "wins": 4
+     },
+     "losingTeamId": 26,
+     "neededToWin": 4,
+     "roundNumber": 1,
+     "seriesLabel": "1st-round",
+     "seriesLetter": "H",
+     "seriesLink": "/schedule/playoff-series/2025/series-h/oilers-vs-kings",
+     "topSeed": {
+      "abbrev": "LAK",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/LAK_dark.svg",
+      "id": 26,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/LAK_light.svg",
+      "wins": 2
+     },
+     "winningTeamId": 22
+    }
+   ]
+  },
+  {
+   "roundAbbrev": "R2",
+   "roundLabel": "2nd-round",
+   "roundNumber": 2,
+   "series": [
+    {
+     "bottomSeed": {
+      "abbrev": "FLA",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/FLA_dark.svg",
+      "id": 13,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/FLA_light.svg",
+      "wins": 4
+     },
+     "losingTeamId": 10,
+     "neededToWin": 4,
+     "roundNumber": 2,
+     "seriesLabel": "2nd-round",
+     "seriesLetter": "I",
+     "seriesLink": "/schedule/playoff-series/2025/series-i/panthers-vs-mapleleafs",
+     "topSeed": {
+      "abbrev": "TOR",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/TOR_dark.svg",
+      "id": 10,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/TOR_light.svg",
+      "wins": 3
+     },
+     "winningTeamId": 13
+    },
+    {
+     "bottomSeed": {
+      "abbrev": "CAR",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/CAR_dark.svg",
+      "id": 12,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/CAR_light.svg",
+      "wins": 4
+     },
+     "losingTeamId": 15,
+     "neededToWin": 4,
+     "roundNumber": 2,
+     "seriesLabel": "2nd-round",
+     "seriesLetter": "J",
+     "seriesLink": "/schedule/playoff-series/2025/series-j/hurricanes-vs-capitals",
+     "topSeed": {
+      "abbrev": "WSH",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/WSH_secondary_dark.svg",
+      "id": 15,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/WSH_secondary_light.svg",
+      "wins": 1
+     },
+     "winningTeamId": 12
+    },
+    {
+     "bottomSeed": {
+      "abbrev": "DAL",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/DAL_dark.svg",
+      "id": 25,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/DAL_light.svg",
+      "wins": 4
+     },
+     "losingTeamId": 52,
+     "neededToWin": 4,
+     "roundNumber": 2,
+     "seriesLabel": "2nd-round",
+     "seriesLetter": "K",
+     "seriesLink": "/schedule/playoff-series/2025/series-k/stars-vs-jets",
+     "topSeed": {
+      "abbrev": "WPG",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/WPG_dark.svg",
+      "id": 52,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/WPG_light.svg",
+      "wins": 2
+     },
+     "winningTeamId": 25
+    },
+    {
+     "bottomSeed": {
+      "abbrev": "EDM",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/EDM_dark.svg",
+      "id": 22,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/EDM_light.svg",
+      "wins": 4
+     },
+     "losingTeamId": 54,
+     "neededToWin": 4,
+     "roundNumber": 2,
+     "seriesLabel": "2nd-round",
+     "seriesLetter": "L",
+     "seriesLink": "/schedule/playoff-series/2025/series-l/oilers-vs-goldenknights",
+     "topSeed": {
+      "abbrev": "VGK",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/VGK_dark.svg",
+      "id": 54,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/VGK_light.svg",
+      "wins": 1
+     },
+     "winningTeamId": 22
+    }
+   ]
+  },
+  {
+   "roundAbbrev": "CF",
+   "roundLabel": "conference-finals",
+   "roundNumber": 3,
+   "series": [
+    {
+     "bottomSeed": {
+      "abbrev": "FLA",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/FLA_dark.svg",
+      "id": 13,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/FLA_light.svg",
+      "wins": 4
+     },
+     "losingTeamId": 12,
+     "neededToWin": 4,
+     "roundNumber": 3,
+     "seriesLabel": "conference-finals",
+     "seriesLetter": "M",
+     "seriesLink": "/schedule/playoff-series/2025/series-m/panthers-vs-hurricanes",
+     "topSeed": {
+      "abbrev": "CAR",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/CAR_dark.svg",
+      "id": 12,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/CAR_light.svg",
+      "wins": 1
+     },
+     "winningTeamId": 13
+    },
+    {
+     "bottomSeed": {
+      "abbrev": "EDM",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/EDM_dark.svg",
+      "id": 22,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/EDM_light.svg",
+      "wins": 4
+     },
+     "losingTeamId": 25,
+     "neededToWin": 4,
+     "roundNumber": 3,
+     "seriesLabel": "conference-finals",
+     "seriesLetter": "N",
+     "seriesLink": "/schedule/playoff-series/2025/series-n/oilers-vs-stars",
+     "topSeed": {
+      "abbrev": "DAL",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/DAL_dark.svg",
+      "id": 25,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/DAL_light.svg",
+      "wins": 1
+     },
+     "winningTeamId": 22
+    }
+   ]
+  },
+  {
+   "roundAbbrev": "SCF",
+   "roundLabel": "stanley-cup-final",
+   "roundNumber": 4,
+   "series": [
+    {
+     "bottomSeed": {
+      "abbrev": "FLA",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/FLA_dark.svg",
+      "id": 13,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/FLA_light.svg",
+      "wins": 4
+     },
+     "losingTeamId": 22,
+     "neededToWin": 4,
+     "roundNumber": 4,
+     "seriesLabel": "stanley-cup-final",
+     "seriesLetter": "O",
+     "seriesLink": "/schedule/playoff-series/2025/series-o/panthers-vs-oilers",
+     "topSeed": {
+      "abbrev": "EDM",
+      "darkLogo": "https://assets.nhle.com/logos/nhl/svg/EDM_dark.svg",
+      "id": 22,
+      "logo": "https://assets.nhle.com/logos/nhl/svg/EDM_light.svg",
+      "wins": 2
+     },
+     "winningTeamId": 13
+    }
+   ]
+  }
+ ],
+ "seasonId": 20242025
+}

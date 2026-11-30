@@ -1,7 +1,7 @@
 ---
 title: "NHL — NHL Web API — Web"
 sidebar_label: "Web"
-sidebar_position: 4
+sidebar_position: 6
 description: "NHL — NHL Web API — Web — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

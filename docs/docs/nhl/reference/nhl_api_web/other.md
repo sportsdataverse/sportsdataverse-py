@@ -1,7 +1,7 @@
 ---
 title: "NHL — NHL Web API — Other"
 sidebar_label: "Other"
-sidebar_position: 5
+sidebar_position: 7
 description: "NHL — NHL Web API — Other — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -382,86 +382,6 @@ Pull the calendar of game-days for the season.
 nhl_schedule_calendar()
 ```
 
-## nhl_playoff_series
-
-Pull a single playoff series payload.
-
-**Endpoint URL:** `GET https://api-web.nhle.com/v1/schedule/playoff-series/{season}/{series_letter}`
-
-**Valid URL:** [https://api-web.nhle.com/v1/schedule/playoff-series/20242025/a](https://api-web.nhle.com/v1/schedule/playoff-series/20242025/a)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `season` | `season` |  | `Y` |  | season path parameter. |
-| `series_letter` | `series_letter` |  | `Y` |  | series_letter path parameter. |
-
-### Returns {#nhl_playoff_series-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `round` | Int64 | Shootout round number. |
-| `series_letter` | String | Single-letter label identifying this series within its playoff round (e.g., 'A', 'B'), as used by the NHL api-web. |
-| `top_seed_team_id` | Int64 | Unique NHL api-web identifier for the higher-seeded team in this playoff series. |
-| `top_seed_team_abbrev` | String | Three-letter abbreviation of the higher-seeded team in this NHL playoff series (e.g., 'TOR'). |
-| `bottom_seed_team_id` | Int64 | Unique NHL api-web identifier for the lower-seeded team in this playoff series. |
-| `bottom_seed_team_abbrev` | String | Three-letter abbreviation of the lower-seeded team in this NHL playoff series (e.g., 'BOS'). |
-| `id` | Int64 | Unique player identifier. |
-| `season` | Int64 | Season year (echoed from arg). |
-| `game_type` | Int64 | Game type the row belongs to. |
-| `game_number` | Int64 | Game number within the schedule. |
-| `if_necessary` | Boolean |  |
-| `neutral_site` | Boolean | Whether the game is at a neutral site. |
-| `start_time_utc` | String | Scheduled start time in UTC. |
-| `eastern_utc_offset` | String | Eastern time UTC offset. |
-| `venue_utc_offset` | String | Venue UTC offset. |
-| `venue_timezone` | String | Venue time zone. |
-| `game_state` | String | Game state (e.g., FINAL, LIVE). |
-| `game_schedule_state` | String | Schedule state of the game. |
-| `tv_broadcasts` | String | Nested list of TV broadcast details. |
-| `game_center_link` | String | Link to the NHL game center page. |
-| `venue_default` | String | Venue name (default language). |
-| `away_team_id` | Int64 | Away team identifier. |
-| `away_team_common_name_default` | String | Away team common name (default language). |
-| `away_team_place_name_default` | String | Away team place name (default language). |
-| `away_team_place_name_with_preposition_default` | String | Away team place name with preposition (default). |
-| `away_team_place_name_with_preposition_fr` | String | Away team place name with preposition (French). |
-| `away_team_abbrev` | String | Away team abbreviation. |
-| `away_team_score` | Int64 | Away team final score. |
-| `home_team_id` | Int64 | Home team identifier. |
-| `home_team_common_name_default` | String | Home team common name (default language). |
-| `home_team_place_name_default` | String | Home team place name (default language). |
-| `home_team_place_name_fr` | String | Home team place name (French). |
-| `home_team_place_name_with_preposition_default` | String | Home team place name with preposition (default). |
-| `home_team_place_name_with_preposition_fr` | String | Home team place name with preposition (French). |
-| `home_team_abbrev` | String | Home team abbreviation. |
-| `home_team_score` | Int64 | Home team final score. |
-| `period_descriptor_number` | Int64 | Period number. |
-| `period_descriptor_period_type` | String | Period type (e.g., REG, OT). |
-| `period_descriptor_max_regulation_periods` | Int64 | Maximum number of regulation periods. |
-| `series_status_top_seed_wins` | Int64 | Number of wins accumulated by the higher-seeded team in this NHL playoff series to date. |
-| `series_status_bottom_seed_wins` | Int64 | Number of wins accumulated by the lower-seeded team in this NHL playoff series to date. |
-| `game_outcome_last_period_type` | String | Period type in which the game ended. |
-| `game_outcome_ot_periods` | Float64 | Number of overtime periods played in the game that concluded this series or scheduled game, where applicable. |
-| `away_team_place_name_fr` | String | Away team place name (French). |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#nhl_playoff_series-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#nhl_playoff_series-example}
-
-```python
-nhl_playoff_series(season=2025, series_letter='a')
-```
-
 ## nhl_standings
 
 Pull the NHL standings.
@@ -819,4 +739,306 @@ Pull goalie stat leaders.
 
 ```python
 nhl_goalie_leaders()
+```
+
+## nhl_partner_game_odds
+
+Pull the NHL betting partner's current odds board for one country.
+
+**Endpoint URL:** `GET https://api-web.nhle.com/v1/partner-game/{country_code}/now`
+
+**Valid URL:** [https://api-web.nhle.com/v1/partner-game/US/now](https://api-web.nhle.com/v1/partner-game/US/now)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `country_code` | `country_code` |  |  | `Y` | Two-letter country code whose betting partner's board to read (e.g. "US", "CA"). |
+
+### Returns {#nhl_partner_game_odds-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `current_odds_date` | String | Date (YYYY-MM-DD) the NHL betting partner's odds board covers. |
+| `last_updated_utc` | String | UTC timestamp at which the betting partner last refreshed the odds board. |
+| `game_id` | Int64 | Unique game identifier. |
+| `game_type` | Int64 | Game type the row belongs to. |
+| `start_time_utc` | String | Scheduled start time in UTC. |
+| `home_away` | String | Home or away indicator. |
+| `odds_description` | String | Market the odds line belongs to (e.g., 'MONEY_LINE_2_WAY', 'MONEY_LINE_2_WAY_TNB', 'MONEY_LINE_3_WAY', 'PUCK_LINE', 'OVER_UNDER'); null when the team carries no lines. |
+| `odds_value` | Float64 | American odds for the line (e.g., -145 or 114); null when the team carries no lines. |
+| `odds_qualifier` | String | Qualifier of the line: the puck-line spread (e.g., '+1.5'), the over/under total (e.g., 'O6.5'), 'Draw' for the three-way draw price, or empty. |
+| `betting_partner_accent_color` | String | Accent color (hex) of the betting partner's branding. |
+| `betting_partner_bg_color` | String | Background color (hex) of the betting partner's branding. |
+| `betting_partner_country` | String | Country the betting partner's odds board is published for (e.g., 'USA'). |
+| `betting_partner_image_url` | String | URL of the betting partner's logo image. |
+| `betting_partner_name` | String | Name of the NHL's official betting partner for the country (e.g., 'DraftKings'). |
+| `betting_partner_partner_id` | Int64 | NHL api-web identifier of the betting partner. |
+| `betting_partner_site_url` | String | Affiliate link to the betting partner's site. |
+| `betting_partner_text_color` | String | Text color (hex) of the betting partner's branding. |
+| `team_abbrev` | String | Team abbreviation. |
+| `team_id` | Int64 | Unique team identifier. |
+| `team_logo` | String | URL to the team logo image. |
+| `team_name_default` | String | Team name (default locale). |
+| `team_name_fr` | String | Team name (French locale). |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#nhl_partner_game_odds-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#nhl_partner_game_odds-example}
+
+```python
+nhl_partner_game_odds(country_code='US')
+```
+
+## nhl_team_prospects
+
+Pull a team's prospect pool.
+
+**Endpoint URL:** `GET https://api-web.nhle.com/v1/prospects/{team}`
+
+**Valid URL:** [https://api-web.nhle.com/v1/prospects/EDM](https://api-web.nhle.com/v1/prospects/EDM)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `team` | `team` |  | `Y` |  | team path parameter. |
+
+### Returns {#nhl_team_prospects-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `birth_country` | String | Player birth country. |
+| `birth_date` | String | Player birth date. |
+| `headshot` | String | URL to the player headshot image. |
+| `height_in_centimeters` | Int64 | Height in centimeters. |
+| `height_in_inches` | Int64 | Height in inches. |
+| `id` | Int64 | Unique player identifier. |
+| `position_code` | String | Player position code. |
+| `shoots_catches` | String | Handedness (shoots/catches). |
+| `weight_in_kilograms` | Int64 | Weight in kilograms. |
+| `weight_in_pounds` | Int64 | Weight in pounds. |
+| `prospect_group` | String | Prospect position group the player belongs to. |
+| `birth_city_default` | String | Birth city (default localization). |
+| `first_name_default` | String | Player first name (default language). |
+| `last_name_default` | String | Player last name (default language). |
+| `sweater_number` | Float64 | Jersey number. |
+| `birth_state_province_default` | String | Birth state/province (default localization). |
+| `birth_city_cs` | String | Birth city (Czech localization). |
+| `birth_city_fi` | String | Birth city (Finnish localization). |
+| `birth_city_sk` | String | Birth city (Slovak localization). |
+| `birth_city_sv` | String | Birth city (Swedish localization). |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#nhl_team_prospects-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#nhl_team_prospects-example}
+
+```python
+nhl_team_prospects(team='EDM')
+```
+
+## nhl_tv_schedule
+
+Pull the NHL Network TV schedule for one day.
+
+**Endpoint URL:** `GET https://api-web.nhle.com/v1/network/tv-schedule/{date}`
+
+**Valid URL:** [https://api-web.nhle.com/v1/network/tv-schedule/2025-04-01](https://api-web.nhle.com/v1/network/tv-schedule/2025-04-01)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `date` | `date` |  |  | `Y` | date path parameter. |
+
+### Returns {#nhl_tv_schedule-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `schedule_date` | String | Day the TV schedule was requested for (YYYY-MM-DD). |
+| `broadcast_image_url` | String | Image file name of the program's artwork (e.g., 'onthefly.png'). |
+| `broadcast_status` | String | Airing status of the program (e.g., 'LIVE'); empty for a non-live airing. |
+| `broadcast_type` | String | Broadcast format of the airing (e.g., 'HD'). |
+| `description` | String | Full text description of the event. |
+| `duration_seconds` | Int64 | Streak duration in seconds. |
+| `end_time` | String | Shift end time (MM:SS countdown clock). |
+| `house_number` | String | NHL Network's internal house number for the airing. |
+| `start_time` | String | Shift start time (MM:SS countdown clock). |
+| `title` | String | Transaction title/headline. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#nhl_tv_schedule-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#nhl_tv_schedule-example}
+
+```python
+nhl_tv_schedule(date='2025-04-01')
+```
+
+## nhl_where_to_watch
+
+Pull the NHL.com where-to-watch (streaming and broadcast availability) payload.
+
+**Endpoint URL:** `GET https://api-web.nhle.com/v1/where-to-watch`
+
+**Valid URL:** [https://api-web.nhle.com/v1/where-to-watch](https://api-web.nhle.com/v1/where-to-watch)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+
+### Returns {#nhl_where_to_watch-returns}
+
+**`return_parsed=True`** (default) — the output of `parse_nhl_web_flat`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+No returns table is published for this endpoint: no capture: api-web.nhle.com answers 404 for /v1/where-to-watch with and without query arguments (2026-11-30).
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#nhl_where_to_watch-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#nhl_where_to_watch-example}
+
+```python
+nhl_where_to_watch()
+```
+
+## nhl_postal_lookup
+
+Pull the teams holding local broadcast rights (with region and network type) for one postal or ZIP code.
+
+**Endpoint URL:** `GET https://api-web.nhle.com/v1/postal-lookup/{postal_code}`
+
+**Valid URL:** [https://api-web.nhle.com/v1/postal-lookup/10001](https://api-web.nhle.com/v1/postal-lookup/10001)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `postal_code` | `postal_code` |  | `Y` |  | Postal or ZIP code to look up (e.g. "10001"). |
+
+### Returns {#nhl_postal_lookup-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `city` | String | City where the venue is located. |
+| `country` | String | Country for the postal code. |
+| `county` | String | County for the postal code. |
+| `network_type` | String | Regional broadcast network code the NHL assigns to the postal code (e.g., '50 MHT'). |
+| `postal_code` | String | Postal code of the venue. |
+| `state_province` | String | State or province of the postal code. |
+| `team_name_default` | String | Team name (default locale). |
+| `team_name_fr` | String | Team name (French locale). |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#nhl_postal_lookup-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#nhl_postal_lookup-example}
+
+```python
+nhl_postal_lookup(postal_code='10001')
+```
+
+## nhl_location
+
+Pull the country the NHL web service places the caller in.
+
+**Endpoint URL:** `GET https://api-web.nhle.com/v1/location`
+
+**Valid URL:** [https://api-web.nhle.com/v1/location](https://api-web.nhle.com/v1/location)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+
+### Returns {#nhl_location-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `country` | String | Country for the postal code. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#nhl_location-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#nhl_location-example}
+
+```python
+nhl_location()
+```
+
+## nhl_smartlinks
+
+Pull NHL.com smart-link routing entries, optionally for one handle.
+
+**Endpoint URL:** `GET https://api-web.nhle.com/v1/smartlinks`
+
+**Valid URL:** [https://api-web.nhle.com/v1/smartlinks](https://api-web.nhle.com/v1/smartlinks)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `handle` | `handle` |  |  | `Y` | Smart-link handle to narrow the lookup to; omit for every entry. |
+
+### Returns {#nhl_smartlinks-returns}
+
+**`return_parsed=True`** (default) — the output of `parse_nhl_web_flat`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+No returns table is published for this endpoint: no capture: api-web.nhle.com answers an empty array for /v1/smartlinks, with or without a handle (2026-11-30).
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#nhl_smartlinks-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#nhl_smartlinks-example}
+
+```python
+nhl_smartlinks()
 ```

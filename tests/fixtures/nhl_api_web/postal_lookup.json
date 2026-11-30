@@ -1,0 +1,38 @@
+[
+ {
+  "city": "Manhattan",
+  "country": "US",
+  "county": "New York",
+  "networkType": "50 MHT",
+  "postalCode": "10001",
+  "stateProvince": "NY",
+  "teamName": {
+   "default": "New Jersey Devils",
+   "fr": "Devils du New Jersey"
+  }
+ },
+ {
+  "city": "Manhattan",
+  "country": "US",
+  "county": "New York",
+  "networkType": "50 MHT",
+  "postalCode": "10001",
+  "stateProvince": "NY",
+  "teamName": {
+   "default": "New York Islanders",
+   "fr": "Islanders de New York"
+  }
+ },
+ {
+  "city": "Manhattan",
+  "country": "US",
+  "county": "New York",
+  "networkType": "50 MHT",
+  "postalCode": "10001",
+  "stateProvince": "NY",
+  "teamName": {
+   "default": "New York Rangers",
+   "fr": "Rangers de New York"
+  }
+ }
+]

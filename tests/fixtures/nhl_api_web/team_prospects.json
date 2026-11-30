@@ -1,0 +1,266 @@
+{
+ "defensemen": [
+  {
+   "birthCity": {
+    "default": "Waterloo"
+   },
+   "birthCountry": "CAN",
+   "birthDate": "2005-02-11",
+   "birthStateProvince": {
+    "default": "Ontario"
+   },
+   "firstName": {
+    "default": "Beau"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/EDM/8484139.png",
+   "heightInCentimeters": 183,
+   "heightInInches": 72,
+   "id": 8484139,
+   "lastName": {
+    "default": "Akey"
+   },
+   "positionCode": "D",
+   "shootsCatches": "R",
+   "sweaterNumber": 82,
+   "weightInKilograms": 88,
+   "weightInPounds": 193
+  },
+  {
+   "birthCity": {
+    "default": "Almetyevsk"
+   },
+   "birthCountry": "RUS",
+   "birthDate": "2004-05-10",
+   "firstName": {
+    "default": "Nikita"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/latest/8483734.png",
+   "heightInCentimeters": 185,
+   "heightInInches": 73,
+   "id": 8483734,
+   "lastName": {
+    "default": "Yevseyev"
+   },
+   "positionCode": "D",
+   "shootsCatches": "L",
+   "weightInKilograms": 85,
+   "weightInPounds": 187
+  }
+ ],
+ "forwards": [
+  {
+   "birthCity": {
+    "default": "Chita"
+   },
+   "birthCountry": "RUS",
+   "birthDate": "2001-10-12",
+   "firstName": {
+    "default": "Maksim"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/latest/8482202.png",
+   "heightInCentimeters": 188,
+   "heightInInches": 74,
+   "id": 8482202,
+   "lastName": {
+    "default": "Berezkin"
+   },
+   "positionCode": "L",
+   "shootsCatches": "R",
+   "weightInKilograms": 91,
+   "weightInPounds": 201
+  },
+  {
+   "birthCity": {
+    "default": "Mansfield"
+   },
+   "birthCountry": "USA",
+   "birthDate": "2003-06-04",
+   "birthStateProvince": {
+    "default": "Massachusetts"
+   },
+   "firstName": {
+    "default": "Matt"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/latest/8484491.png",
+   "heightInCentimeters": 180,
+   "heightInInches": 71,
+   "id": 8484491,
+   "lastName": {
+    "default": "Copponi"
+   },
+   "positionCode": "C",
+   "shootsCatches": "R",
+   "sweaterNumber": 45,
+   "weightInKilograms": 79,
+   "weightInPounds": 174
+  },
+  {
+   "birthCity": {
+    "cs": "Jaroslavl",
+    "default": "Yaroslavl",
+    "fi": "Jaroslavl",
+    "sk": "Jaroslavl"
+   },
+   "birthCountry": "RUS",
+   "birthDate": "2000-12-10",
+   "firstName": {
+    "default": "Maxim"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/latest/8481734.png",
+   "heightInCentimeters": 178,
+   "heightInInches": 70,
+   "id": 8481734,
+   "lastName": {
+    "default": "Denezhkin"
+   },
+   "positionCode": "C",
+   "shootsCatches": "L",
+   "weightInKilograms": 75,
+   "weightInPounds": 165
+  },
+  {
+   "birthCity": {
+    "default": "North Barrington"
+   },
+   "birthCountry": "USA",
+   "birthDate": "2002-01-01",
+   "birthStateProvince": {
+    "default": "Illinois"
+   },
+   "firstName": {
+    "default": "Quinn"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/EDM/8485511.png",
+   "heightInCentimeters": 180,
+   "heightInInches": 71,
+   "id": 8485511,
+   "lastName": {
+    "default": "Hutson"
+   },
+   "positionCode": "R",
+   "shootsCatches": "R",
+   "sweaterNumber": 23,
+   "weightInKilograms": 81,
+   "weightInPounds": 179
+  },
+  {
+   "birthCity": {
+    "cs": "Helsinky",
+    "default": "Helsinki",
+    "sk": "Helsinky",
+    "sv": "Helsingfors"
+   },
+   "birthCountry": "FIN",
+   "birthDate": "2002-07-06",
+   "firstName": {
+    "default": "Joel"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/latest/8483693.png",
+   "heightInCentimeters": 185,
+   "heightInInches": 73,
+   "id": 8483693,
+   "lastName": {
+    "default": "Maatta"
+   },
+   "positionCode": "C",
+   "shootsCatches": "L",
+   "weightInKilograms": 91,
+   "weightInPounds": 200
+  },
+  {
+   "birthCity": {
+    "default": "Pardubice"
+   },
+   "birthCountry": "CZE",
+   "birthDate": "2000-09-23",
+   "firstName": {
+    "default": "Tomas"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/latest/8481752.png",
+   "heightInCentimeters": 188,
+   "heightInInches": 74,
+   "id": 8481752,
+   "lastName": {
+    "default": "Mazura"
+   },
+   "positionCode": "C",
+   "shootsCatches": "L",
+   "weightInKilograms": 77,
+   "weightInPounds": 170
+  },
+  {
+   "birthCity": {
+    "default": "Blenheim"
+   },
+   "birthCountry": "CAN",
+   "birthDate": "2004-08-06",
+   "birthStateProvince": {
+    "default": "Ontario"
+   },
+   "firstName": {
+    "default": "Brady"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/EDM/8483847.png",
+   "heightInCentimeters": 178,
+   "heightInInches": 70,
+   "id": 8483847,
+   "lastName": {
+    "default": "Stonehouse"
+   },
+   "positionCode": "R",
+   "shootsCatches": "L",
+   "sweaterNumber": 41,
+   "weightInKilograms": 92,
+   "weightInPounds": 202
+  }
+ ],
+ "goalies": [
+  {
+   "birthCity": {
+    "default": "Burlington"
+   },
+   "birthCountry": "CAN",
+   "birthDate": "2005-02-04",
+   "birthStateProvince": {
+    "default": "Ontario"
+   },
+   "firstName": {
+    "default": "Nathaniel"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/EDM/8484455.png",
+   "heightInCentimeters": 191,
+   "heightInInches": 75,
+   "id": 8484455,
+   "lastName": {
+    "default": "Day"
+   },
+   "positionCode": "G",
+   "shootsCatches": "L",
+   "sweaterNumber": 40,
+   "weightInKilograms": 98,
+   "weightInPounds": 217
+  },
+  {
+   "birthCity": {
+    "default": "Gävle"
+   },
+   "birthCountry": "SWE",
+   "birthDate": "2003-12-15",
+   "firstName": {
+    "default": "Samuel"
+   },
+   "headshot": "https://assets.nhle.com/mugs/nhl/20262027/EDM/8483769.png",
+   "heightInCentimeters": 196,
+   "heightInInches": 77,
+   "id": 8483769,
+   "lastName": {
+    "default": "Jonsson"
+   },
+   "positionCode": "G",
+   "shootsCatches": "L",
+   "sweaterNumber": 33,
+   "weightInKilograms": 99,
+   "weightInPounds": 219
+  }
+ ]
+}

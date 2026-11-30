@@ -1,0 +1,4 @@
+columns: []
+kind: dataframe
+schema: smartlinks
+unverified: 'no capture: api-web.nhle.com answers an empty array for /v1/smartlinks, with or without a handle (2026-11-30)'

@@ -38,6 +38,11 @@ Parsers fall into three groups:
    :func:`parse_nhl_web_player_landing`,
    :func:`parse_nhl_web_player_game_log`, :func:`parse_nhl_web_leaders`,
    :func:`parse_nhl_web_draft_picks`.
+4. **Playoffs / odds / replay / broadcast lookups**:
+   :func:`parse_nhl_web_playoff_bracket`, :func:`parse_nhl_web_playoff_carousel`,
+   :func:`parse_nhl_web_partner_game_odds`, :func:`parse_nhl_web_ppt_replay`,
+   :func:`parse_nhl_web_team_prospects`, :func:`parse_nhl_web_tv_schedule`,
+   :func:`parse_nhl_web_flat` (postal lookup, location, smart links, where to watch).
 """
 
 from __future__ import annotations
@@ -505,6 +510,163 @@ def parse_nhl_web_playoff_series(payload: Dict, return_as_pandas: bool = False) 
     return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_playoff_series: rows")
 
 
+def parse_nhl_web_playoff_bracket(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
+    """Parse ``nhl_playoff_bracket()`` into one row per playoff series.
+
+    Input: ``{bracketLogo, bracketLogoFr, series: [...]}`` (15 series for a
+    complete bracket). Each series row is flattened, so the nested
+    ``topSeedTeam`` / ``bottomSeedTeam`` dicts become ``top_seed_team_*`` /
+    ``bottom_seed_team_*`` columns, as fastRhockey's ``series`` frame does.
+    """
+    return _flatten_rows(
+        _as_dict(payload).get("series"), return_as_pandas, where="parse_nhl_web_playoff_bracket: series"
+    )
+
+
+def parse_nhl_web_playoff_carousel(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
+    """Parse ``nhl_playoff_carousel()`` into one row per playoff series.
+
+    Input: ``{seasonId, currentRound, rounds: [{roundNumber, roundLabel,
+    roundAbbrev, series: [...]}, ...]}``. Walks every ``rounds[].series[]``
+    and prefixes the season and the round's label / abbreviation onto each
+    series row, so the frame is one tidy row per series instead of fastRhockey's
+    one row per round with a nested ``series`` list.
+    """
+    if not isinstance(payload, dict):
+        return _empty_frame(return_as_pandas)
+    base = {"seasonId": payload.get("seasonId"), "currentRound": payload.get("currentRound")}
+    rows = []
+    for rnd in payload.get("rounds") or []:
+        if not isinstance(rnd, dict):
+            continue
+        ctx = {**base, "roundLabel": rnd.get("roundLabel"), "roundAbbrev": rnd.get("roundAbbrev")}
+        for series in rnd.get("series") or []:
+            row = {**ctx, "roundNumber": rnd.get("roundNumber")}
+            for k, v in (series or {}).items():
+                row[k] = v
+            rows.append(row)
+    return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_playoff_carousel: rows")
+
+
+def parse_nhl_web_partner_game_odds(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
+    """Parse ``nhl_partner_game_odds()`` into one row per (game × team × odds line).
+
+    Input: ``{currentOddsDate, lastUpdatedUTC, bettingPartner: {...}, games:
+    [{gameId, gameType, startTimeUTC, homeTeam: {id, name, abbrev, logo,
+    odds: [{description, value, qualifier}, ...]}, awayTeam: {...}}]}``.
+    Each team's ``odds[]`` line becomes one row tagged ``home_away`` and
+    prefixed with the game and betting-partner context. A team carrying no
+    odds lines still gives one row (with null ``odds_*``), so no game drops out.
+    """
+    if not isinstance(payload, dict):
+        return _empty_frame(return_as_pandas)
+    base = {
+        "currentOddsDate": payload.get("currentOddsDate"),
+        "lastUpdatedUTC": payload.get("lastUpdatedUTC"),
+        "bettingPartner": payload.get("bettingPartner") or {},
+    }
+    rows = []
+    for game in payload.get("games") or []:
+        if not isinstance(game, dict):
+            continue
+        game_ctx = {
+            **base,
+            "gameId": game.get("gameId"),
+            "gameType": game.get("gameType"),
+            "startTimeUTC": game.get("startTimeUTC"),
+        }
+        for side, ha in (("homeTeam", "home"), ("awayTeam", "away")):
+            team = game.get(side)
+            if not isinstance(team, dict):
+                continue
+            team_info = {k: v for k, v in team.items() if k != "odds"}
+            lines = [o for o in team.get("odds") or [] if isinstance(o, dict)] or [{}]
+            for line in lines:
+                rows.append(
+                    {
+                        **game_ctx,
+                        "home_away": ha,
+                        "team": team_info,
+                        "odds_description": line.get("description"),
+                        "odds_value": line.get("value"),
+                        "odds_qualifier": line.get("qualifier"),
+                    }
+                )
+    return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_partner_game_odds: rows")
+
+
+def parse_nhl_web_ppt_replay(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
+    """Parse ``nhl_ppt_replay()`` / ``nhl_ppt_replay_goal()`` into a single row.
+
+    Input: the game header (``id``, ``gameDate``, ``awayTeam``, ``homeTeam``,
+    ``gameState``, ``gameType``) plus, for a goal event, a ``goal`` dict
+    (scorer, assists, score, highlight clips, ``pptReplayUrl`` sprite link,
+    ``eventId``). The header ``id`` is emitted as ``game_id``; nested dicts
+    flatten to ``away_team_*`` / ``home_team_*`` / ``goal_*`` columns and the
+    ``goal_assists`` list is stringified. A non-goal event carries the header only.
+    """
+    data = _as_dict(payload)
+    if not data:
+        return _empty_frame(return_as_pandas)
+    row = {"gameId": data.get("id")}
+    row.update({k: v for k, v in data.items() if k != "id"})
+    return _single_row(row, return_as_pandas)
+
+
+def parse_nhl_web_team_prospects(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
+    """Parse ``nhl_team_prospects()`` into one row per prospect.
+
+    Shape: ``{forwards: [...], defensemen: [...], goalies: [...]}``. Merges
+    the three groups with a ``prospect_group`` column (the fastRhockey name),
+    so the output is one long-form frame.
+    """
+    if not isinstance(payload, dict):
+        return _empty_frame(return_as_pandas)
+    rows = []
+    for group in ("forwards", "defensemen", "goalies"):
+        for player in payload.get(group) or []:
+            if not isinstance(player, dict):
+                continue
+            row = dict(player)
+            row["prospect_group"] = group
+            rows.append(row)
+    return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_team_prospects: rows")
+
+
+def parse_nhl_web_tv_schedule(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
+    """Parse ``nhl_tv_schedule()`` into one row per NHL Network broadcast.
+
+    Input: ``{date, startDate, endDate, broadcasts: [...]}``. Each
+    ``broadcasts[]`` row is flattened and prefixed with the requested day
+    as ``schedule_date``.
+    """
+    if not isinstance(payload, dict):
+        return _empty_frame(return_as_pandas)
+    day = payload.get("date")
+    rows = []
+    for b in payload.get("broadcasts") or []:
+        if not isinstance(b, dict):
+            continue
+        row = {"schedule_date": day}
+        row.update(b)
+        rows.append(row)
+    return _flatten_rows(rows, return_as_pandas, where="parse_nhl_web_tv_schedule: rows")
+
+
+def parse_nhl_web_flat(payload, return_as_pandas: bool = False) -> pl.DataFrame:
+    """Parse a small api-web lookup payload as it stands.
+
+    Used by ``nhl_postal_lookup()``, ``nhl_location()``, ``nhl_smartlinks()``
+    and ``nhl_where_to_watch()``. A JSON object gives one row (nested dicts
+    flatten to ``parent_child`` columns); a top-level JSON array gives one row
+    per element (the postal lookup answers one entry per team holding local
+    broadcast rights to the code). Anything else gives a zero-row frame.
+    """
+    if isinstance(payload, list):
+        return _flatten_rows(payload, return_as_pandas, where="parse_nhl_web_flat: payload")
+    return _single_row(payload, return_as_pandas)
+
+
 # ---------------------------------------------------------------------------
 # Registry
 # ---------------------------------------------------------------------------
@@ -548,6 +710,18 @@ NHL_API_WEB_ENDPOINT_PARSERS = {
     "nhl_draft_rankings_now": parse_nhl_web_draft_rankings,
     "nhl_player_spotlight": parse_nhl_web_player_spotlight,
     "nhl_playoff_series": parse_nhl_web_playoff_series,
+    "nhl_playoff_bracket": parse_nhl_web_playoff_bracket,
+    "nhl_playoff_carousel": parse_nhl_web_playoff_carousel,
+    # Odds / replay / prospects / broadcast lookups
+    "nhl_partner_game_odds": parse_nhl_web_partner_game_odds,
+    "nhl_ppt_replay": parse_nhl_web_ppt_replay,
+    "nhl_ppt_replay_goal": parse_nhl_web_ppt_replay,
+    "nhl_team_prospects": parse_nhl_web_team_prospects,
+    "nhl_tv_schedule": parse_nhl_web_tv_schedule,
+    "nhl_where_to_watch": parse_nhl_web_flat,
+    "nhl_postal_lookup": parse_nhl_web_flat,
+    "nhl_location": parse_nhl_web_flat,
+    "nhl_smartlinks": parse_nhl_web_flat,
 }
 
 

@@ -1,0 +1,33 @@
+schema: tv_schedule
+kind: dataframe
+columns:
+- name: schedule_date
+  type: character
+  description: ''
+- name: broadcast_image_url
+  type: character
+  description: ''
+- name: broadcast_status
+  type: character
+  description: ''
+- name: broadcast_type
+  type: character
+  description: ''
+- name: description
+  type: character
+  description: ''
+- name: duration_seconds
+  type: integer
+  description: ''
+- name: end_time
+  type: character
+  description: ''
+- name: house_number
+  type: character
+  description: ''
+- name: start_time
+  type: character
+  description: ''
+- name: title
+  type: character
+  description: ''

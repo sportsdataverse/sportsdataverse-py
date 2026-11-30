@@ -1,0 +1,6 @@
+schema: location
+kind: dataframe
+columns:
+- name: country
+  type: character
+  description: ''

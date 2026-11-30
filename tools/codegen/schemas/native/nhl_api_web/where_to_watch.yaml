@@ -1,0 +1,4 @@
+columns: []
+kind: dataframe
+schema: where_to_watch
+unverified: 'no capture: api-web.nhle.com answers 404 for /v1/where-to-watch with and without query arguments (2026-11-30)'

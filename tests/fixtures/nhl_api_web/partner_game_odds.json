@@ -1,0 +1,477 @@
+{
+ "bettingPartner": {
+  "accentColor": "#FFFFFF",
+  "bgColor": "#000000",
+  "country": "USA",
+  "imageUrl": "https://assets.nhle.com/betting_partner/draftkings.svg",
+  "name": "DraftKings",
+  "partnerId": 9,
+  "siteUrl": "https://dksb.sng.link/As9kz/3i4d?_dl=https%3A%2F%2Fsportsbook.draftkings.com%2Fgateway%3Fs%3D333653091&pcid=427326&psn=1320&pcn=NHL&pscn=OddsWidget&pcrn=NoOffer&pscid=SP&wpcid=427326&wpsrc=1320&wpcn=NHL&wpscn=OddsWidget&wpcrn=NoOffer&wpscid=SP&_forward_params=1",
+  "textColor": "#FFFFFF"
+ },
+ "currentOddsDate": "2026-11-30",
+ "games": [
+  {
+   "awayTeam": {
+    "abbrev": "OTT",
+    "id": 9,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/OTT_light.svg",
+    "name": {
+     "default": "Senators",
+     "fr": "Sénateurs"
+    },
+    "odds": [
+     {
+      "description": "MONEY_LINE_2_WAY",
+      "qualifier": "",
+      "value": -145.0
+     },
+     {
+      "description": "PUCK_LINE",
+      "qualifier": "-1.5",
+      "value": 280.0
+     },
+     {
+      "description": "OVER_UNDER",
+      "qualifier": "U6.5",
+      "value": -110.0
+     },
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "Draw",
+      "value": 130.0
+     },
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "",
+      "value": 175.0
+     },
+     {
+      "description": "MONEY_LINE_2_WAY_TNB",
+      "qualifier": "",
+      "value": -154.0
+     }
+    ]
+   },
+   "gameId": 2026020430,
+   "gameType": 2,
+   "homeTeam": {
+    "abbrev": "NSH",
+    "id": 18,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/NSH_light.svg",
+    "name": {
+     "default": "Predators"
+    },
+    "odds": [
+     {
+      "description": "MONEY_LINE_2_WAY",
+      "qualifier": "",
+      "value": 114.0
+     },
+     {
+      "description": "PUCK_LINE",
+      "qualifier": "+1.5",
+      "value": -395.0
+     },
+     {
+      "description": "OVER_UNDER",
+      "qualifier": "O6.5",
+      "value": -120.0
+     },
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "Draw",
+      "value": 130.0
+     },
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "",
+      "value": 265.0
+     },
+     {
+      "description": "MONEY_LINE_2_WAY_TNB",
+      "qualifier": "",
+      "value": 120.0
+     }
+    ]
+   },
+   "startTimeUTC": "2026-11-30T18:00:00Z"
+  },
+  {
+   "awayTeam": {
+    "abbrev": "CAR",
+    "id": 12,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/CAR_light.svg",
+    "name": {
+     "default": "Hurricanes"
+    },
+    "odds": [
+     {
+      "description": "PUCK_LINE",
+      "qualifier": "-1.5",
+      "value": 124.0
+     },
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "",
+      "value": -120.0
+     },
+     {
+      "description": "OVER_UNDER",
+      "qualifier": "U6.5",
+      "value": -130.0
+     },
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "Draw",
+      "value": 310.0
+     },
+     {
+      "description": "MONEY_LINE_2_WAY",
+      "qualifier": "",
+      "value": -205.0
+     }
+    ]
+   },
+   "gameId": 2026020431,
+   "gameType": 2,
+   "homeTeam": {
+    "abbrev": "NYR",
+    "id": 3,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/NYR_light.svg",
+    "name": {
+     "default": "Rangers"
+    },
+    "odds": [
+     {
+      "description": "PUCK_LINE",
+      "qualifier": "+1.5",
+      "value": -148.0
+     },
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "",
+      "value": 245.0
+     },
+     {
+      "description": "OVER_UNDER",
+      "qualifier": "O6.5",
+      "value": 110.0
+     },
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "Draw",
+      "value": 310.0
+     },
+     {
+      "description": "MONEY_LINE_2_WAY",
+      "qualifier": "",
+      "value": 170.0
+     }
+    ]
+   },
+   "startTimeUTC": "2026-12-01T00:00:00Z"
+  },
+  {
+   "awayTeam": {
+    "abbrev": "CBJ",
+    "id": 29,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/CBJ_light.svg",
+    "name": {
+     "default": "Blue Jackets"
+    },
+    "odds": [
+     {
+      "description": "OVER_UNDER",
+      "qualifier": "U6.5",
+      "value": -125.0
+     },
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "",
+      "value": 145.0
+     },
+     {
+      "description": "MONEY_LINE_2_WAY",
+      "qualifier": "",
+      "value": -105.0
+     },
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "Draw",
+      "value": 285.0
+     },
+     {
+      "description": "PUCK_LINE",
+      "qualifier": "+1.5",
+      "value": -258.0
+     }
+    ]
+   },
+   "gameId": 2026020432,
+   "gameType": 2,
+   "homeTeam": {
+    "abbrev": "PIT",
+    "id": 5,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/PIT_light.svg",
+    "name": {
+     "default": "Penguins"
+    },
+    "odds": [
+     {
+      "description": "OVER_UNDER",
+      "qualifier": "O6.5",
+      "value": 105.0
+     },
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "",
+      "value": 140.0
+     },
+     {
+      "description": "MONEY_LINE_2_WAY",
+      "qualifier": "",
+      "value": -115.0
+     },
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "Draw",
+      "value": 285.0
+     },
+     {
+      "description": "PUCK_LINE",
+      "qualifier": "-1.5",
+      "value": 210.0
+     }
+    ]
+   },
+   "startTimeUTC": "2026-12-01T00:00:00Z"
+  },
+  {
+   "awayTeam": {
+    "abbrev": "PHI",
+    "id": 4,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/PHI_light.svg",
+    "name": {
+     "default": "Flyers"
+    },
+    "odds": [
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "",
+      "value": 160.0
+     },
+     {
+      "description": "MONEY_LINE_2_WAY",
+      "qualifier": "",
+      "value": 114.0
+     },
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "Draw",
+      "value": 290.0
+     },
+     {
+      "description": "PUCK_LINE",
+      "qualifier": "+1.5",
+      "value": -225.0
+     },
+     {
+      "description": "OVER_UNDER",
+      "qualifier": "U6.5",
+      "value": -130.0
+     }
+    ]
+   },
+   "gameId": 2026020433,
+   "gameType": 2,
+   "homeTeam": {
+    "abbrev": "TOR",
+    "id": 10,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/TOR_light.svg",
+    "name": {
+     "default": "Maple Leafs"
+    },
+    "odds": [
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "",
+      "value": 125.0
+     },
+     {
+      "description": "MONEY_LINE_2_WAY",
+      "qualifier": "",
+      "value": -135.0
+     },
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "Draw",
+      "value": 290.0
+     },
+     {
+      "description": "PUCK_LINE",
+      "qualifier": "-1.5",
+      "value": 185.0
+     },
+     {
+      "description": "OVER_UNDER",
+      "qualifier": "O6.5",
+      "value": 110.0
+     }
+    ]
+   },
+   "startTimeUTC": "2026-12-01T00:30:00Z"
+  },
+  {
+   "awayTeam": {
+    "abbrev": "CHI",
+    "id": 16,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/CHI_light.svg",
+    "name": {
+     "default": "Blackhawks"
+    },
+    "odds": [
+     {
+      "description": "MONEY_LINE_2_WAY",
+      "qualifier": "",
+      "value": 230.0
+     },
+     {
+      "description": "PUCK_LINE",
+      "qualifier": "+1.5",
+      "value": -102.0
+     },
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "Draw",
+      "value": 330.0
+     },
+     {
+      "description": "OVER_UNDER",
+      "qualifier": "U6.5",
+      "value": -130.0
+     },
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "",
+      "value": 320.0
+     }
+    ]
+   },
+   "gameId": 2026020434,
+   "gameType": 2,
+   "homeTeam": {
+    "abbrev": "WPG",
+    "id": 52,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/WPG_light.svg",
+    "name": {
+     "default": "Jets"
+    },
+    "odds": [
+     {
+      "description": "MONEY_LINE_2_WAY",
+      "qualifier": "",
+      "value": -285.0
+     },
+     {
+      "description": "PUCK_LINE",
+      "qualifier": "-1.5",
+      "value": -118.0
+     },
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "Draw",
+      "value": 330.0
+     },
+     {
+      "description": "OVER_UNDER",
+      "qualifier": "O6.5",
+      "value": 110.0
+     },
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "",
+      "value": -155.0
+     }
+    ]
+   },
+   "startTimeUTC": "2026-12-01T00:30:00Z"
+  },
+  {
+   "awayTeam": {
+    "abbrev": "MTL",
+    "id": 8,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/MTL_light.svg",
+    "name": {
+     "default": "Canadiens"
+    },
+    "odds": [
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "Draw",
+      "value": 285.0
+     },
+     {
+      "description": "PUCK_LINE",
+      "qualifier": "-1.5",
+      "value": 210.0
+     },
+     {
+      "description": "OVER_UNDER",
+      "qualifier": "U6.5",
+      "value": -108.0
+     },
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "",
+      "value": 140.0
+     },
+     {
+      "description": "MONEY_LINE_2_WAY",
+      "qualifier": "",
+      "value": -120.0
+     }
+    ]
+   },
+   "gameId": 2026020435,
+   "gameType": 2,
+   "homeTeam": {
+    "abbrev": "UTA",
+    "id": 68,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/UTA_light.svg",
+    "name": {
+     "default": "Mammoth"
+    },
+    "odds": [
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "Draw",
+      "value": 285.0
+     },
+     {
+      "description": "PUCK_LINE",
+      "qualifier": "+1.5",
+      "value": -258.0
+     },
+     {
+      "description": "OVER_UNDER",
+      "qualifier": "O6.5",
+      "value": -112.0
+     },
+     {
+      "description": "MONEY_LINE_3_WAY",
+      "qualifier": "",
+      "value": 145.0
+     },
+     {
+      "description": "MONEY_LINE_2_WAY",
+      "qualifier": "",
+      "value": 100.0
+     }
+    ]
+   },
+   "startTimeUTC": "2026-12-01T02:30:00Z"
+  }
+ ],
+ "lastUpdatedUTC": "2026-11-30T20:00:38Z"
+}

@@ -18,19 +18,26 @@ from sportsdataverse.nhl.nhl_api_web_parsers import (
     parse_nhl_web_club_stats,
     parse_nhl_web_draft_picks,
     parse_nhl_web_draft_rankings,
+    parse_nhl_web_flat,
     parse_nhl_web_landing,
     parse_nhl_web_leaders,
+    parse_nhl_web_partner_game_odds,
     parse_nhl_web_pbp,
     parse_nhl_web_player_game_log,
     parse_nhl_web_player_landing,
     parse_nhl_web_player_spotlight,
+    parse_nhl_web_playoff_bracket,
+    parse_nhl_web_playoff_carousel,
     parse_nhl_web_playoff_series,
+    parse_nhl_web_ppt_replay,
     parse_nhl_web_right_rail,
     parse_nhl_web_roster,
     parse_nhl_web_schedule,
     parse_nhl_web_score,
     parse_nhl_web_standings,
     parse_nhl_web_standings_season,
+    parse_nhl_web_team_prospects,
+    parse_nhl_web_tv_schedule,
 )
 
 __all__ = [
@@ -61,6 +68,17 @@ __all__ = [
     "nhl_draft_picks_now",
     "nhl_draft_rankings_now",
     "nhl_draft_tracker_picks_now",
+    "nhl_partner_game_odds",
+    "nhl_playoff_bracket",
+    "nhl_playoff_carousel",
+    "nhl_ppt_replay",
+    "nhl_ppt_replay_goal",
+    "nhl_team_prospects",
+    "nhl_tv_schedule",
+    "nhl_where_to_watch",
+    "nhl_postal_lookup",
+    "nhl_location",
+    "nhl_smartlinks",
 ]
 
 
@@ -1298,4 +1316,486 @@ def nhl_draft_tracker_picks_now(
     )
     if return_parsed:
         return parse_nhl_web_draft_picks(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def nhl_partner_game_odds(
+    country_code: str = "US",
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Pull the NHL betting partner's current odds board for one country.
+
+    Endpoint: ``GET https://api-web.nhle.com/v1/partner-game/{country_code}/now``
+    Example URL: https://api-web.nhle.com/v1/partner-game/US/now
+
+    Args:
+        country_code: Two-letter country code whose betting partner's board to read (e.g. "US", "CA").
+        return_parsed: parse the payload through parse_nhl_web_partner_game_odds -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+
+    Example:
+        Quick start::
+
+            nhl_partner_game_odds(country_code='US')
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {}
+    _params.update(_caller_params)
+    raw = _get(
+        f"https://api-web.nhle.com/v1/partner-game/{country_code}/now",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_nhl_web_partner_game_odds(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def nhl_playoff_bracket(
+    year: int,
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Pull the full Stanley Cup playoff bracket for one year.
+
+    Endpoint: ``GET https://api-web.nhle.com/v1/playoff-bracket/{year}``
+    Example URL: https://api-web.nhle.com/v1/playoff-bracket/2025
+
+    Args:
+        year: Four-digit year the playoffs were played in (2025 for the 2025 playoffs).
+        return_parsed: parse the payload through parse_nhl_web_playoff_bracket -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+
+    Example:
+        Quick start::
+
+            nhl_playoff_bracket(year=2025)
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {}
+    _params.update(_caller_params)
+    raw = _get(
+        f"https://api-web.nhle.com/v1/playoff-bracket/{year}",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_nhl_web_playoff_bracket(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def nhl_playoff_carousel(
+    season: Union[int, str],
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Pull the playoff series carousel (every series, round by round) for one season.
+
+    Endpoint: ``GET https://api-web.nhle.com/v1/playoff-series/carousel/{season}``
+    Example URL: https://api-web.nhle.com/v1/playoff-series/carousel/20242025
+
+    Args:
+        season: season path parameter.
+        return_parsed: parse the payload through parse_nhl_web_playoff_carousel -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+
+    Example:
+        Quick start::
+
+            nhl_playoff_carousel(season=2025)
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {}
+    _params.update(_caller_params)
+    season = format_nhl_season(season)
+    __url = f"https://api-web.nhle.com/v1/playoff-series/carousel/{season}"
+    raw = _get(
+        __url,
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_nhl_web_playoff_carousel(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def nhl_ppt_replay(
+    game_id: int,
+    event_number: int,
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Pull the replay metadata (game header plus goal, video clip and sprite links) for one game event.
+
+    Endpoint: ``GET https://api-web.nhle.com/v1/ppt-replay/{game_id}/{event_number}``
+    Example URL: https://api-web.nhle.com/v1/ppt-replay/2025020500/261
+
+    Args:
+        game_id: game_id path parameter.
+        event_number: Event id of the play within the game (the play-by-play ``event_id``).
+        return_parsed: parse the payload through parse_nhl_web_ppt_replay -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+
+    Example:
+        Quick start::
+
+            nhl_ppt_replay(game_id=2025020500, event_number=261)
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {}
+    _params.update(_caller_params)
+    raw = _get(
+        f"https://api-web.nhle.com/v1/ppt-replay/{game_id}/{event_number}",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_nhl_web_ppt_replay(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def nhl_ppt_replay_goal(
+    game_id: int,
+    event_number: int,
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Pull the replay metadata for one goal event (the host redirects to the event replay).
+
+    Endpoint: ``GET https://api-web.nhle.com/v1/ppt-replay/goal/{game_id}/{event_number}``
+    Example URL: https://api-web.nhle.com/v1/ppt-replay/goal/2025020500/261
+
+    Args:
+        game_id: game_id path parameter.
+        event_number: Event id of the goal within the game (the play-by-play ``event_id``).
+        return_parsed: parse the payload through parse_nhl_web_ppt_replay -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+
+    Example:
+        Quick start::
+
+            nhl_ppt_replay_goal(game_id=2025020500, event_number=261)
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {}
+    _params.update(_caller_params)
+    raw = _get(
+        f"https://api-web.nhle.com/v1/ppt-replay/goal/{game_id}/{event_number}",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_nhl_web_ppt_replay(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def nhl_team_prospects(
+    team: str,
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Pull a team's prospect pool.
+
+    Endpoint: ``GET https://api-web.nhle.com/v1/prospects/{team}``
+    Example URL: https://api-web.nhle.com/v1/prospects/EDM
+
+    Args:
+        team: team path parameter.
+        return_parsed: parse the payload through parse_nhl_web_team_prospects -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+
+    Example:
+        Quick start::
+
+            nhl_team_prospects(team='EDM')
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {}
+    _params.update(_caller_params)
+    raw = _get(
+        f"https://api-web.nhle.com/v1/prospects/{team}",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_nhl_web_team_prospects(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def nhl_tv_schedule(
+    date: Optional[str] = None,
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Pull the NHL Network TV schedule for one day.
+
+    Endpoint: ``GET https://api-web.nhle.com/v1/network/tv-schedule/{date}``
+    Example URL: https://api-web.nhle.com/v1/network/tv-schedule/2025-04-01
+
+    Args:
+        date: date path parameter.
+        return_parsed: parse the payload through parse_nhl_web_tv_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+
+    Example:
+        Quick start::
+
+            nhl_tv_schedule(date='2025-04-01')
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {}
+    _params.update(_caller_params)
+    __url = (
+        "https://api-web.nhle.com/v1/network/tv-schedule/now"
+        if date is None
+        else f"https://api-web.nhle.com/v1/network/tv-schedule/{date}"
+    )
+    raw = _get(
+        __url,
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_nhl_web_tv_schedule(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def nhl_where_to_watch(
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Pull the NHL.com where-to-watch (streaming and broadcast availability) payload.
+
+    Endpoint: ``GET https://api-web.nhle.com/v1/where-to-watch``
+    Example URL: https://api-web.nhle.com/v1/where-to-watch
+
+    Args:
+        return_parsed: parse the payload through parse_nhl_web_flat -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+
+    Example:
+        Quick start::
+
+            nhl_where_to_watch()
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {}
+    _params.update(_caller_params)
+    raw = _get(
+        "https://api-web.nhle.com/v1/where-to-watch",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_nhl_web_flat(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def nhl_postal_lookup(
+    postal_code: str,
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Pull the teams holding local broadcast rights (with region and network type) for one postal or ZIP code.
+
+    Endpoint: ``GET https://api-web.nhle.com/v1/postal-lookup/{postal_code}``
+    Example URL: https://api-web.nhle.com/v1/postal-lookup/10001
+
+    Args:
+        postal_code: Postal or ZIP code to look up (e.g. "10001").
+        return_parsed: parse the payload through parse_nhl_web_flat -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+
+    Example:
+        Quick start::
+
+            nhl_postal_lookup(postal_code='10001')
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {}
+    _params.update(_caller_params)
+    raw = _get(
+        f"https://api-web.nhle.com/v1/postal-lookup/{postal_code}",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_nhl_web_flat(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def nhl_location(
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Pull the country the NHL web service places the caller in.
+
+    Endpoint: ``GET https://api-web.nhle.com/v1/location``
+    Example URL: https://api-web.nhle.com/v1/location
+
+    Args:
+        return_parsed: parse the payload through parse_nhl_web_flat -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+
+    Example:
+        Quick start::
+
+            nhl_location()
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {}
+    _params.update(_caller_params)
+    raw = _get(
+        "https://api-web.nhle.com/v1/location",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_nhl_web_flat(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def nhl_smartlinks(
+    handle: Optional[str] = None,
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Pull NHL.com smart-link routing entries, optionally for one handle.
+
+    Endpoint: ``GET https://api-web.nhle.com/v1/smartlinks``
+    Example URL: https://api-web.nhle.com/v1/smartlinks
+
+    Args:
+        handle: Smart-link handle to narrow the lookup to; omit for every entry.
+        return_parsed: parse the payload through parse_nhl_web_flat -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+
+    Example:
+        Quick start::
+
+            nhl_smartlinks()
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {
+        "handle": handle,
+    }
+    _params.update(_caller_params)
+    raw = _get(
+        "https://api-web.nhle.com/v1/smartlinks",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_nhl_web_flat(raw, return_as_pandas=return_as_pandas)
     return raw
