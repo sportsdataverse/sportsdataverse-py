@@ -38,7 +38,7 @@ def nfl_game_story(
         (``passing``, ``rushing``, ``special_teams``, ``other``) and splits (``turnovers``,
         ``explosive_plays``, ``success_rate``, ``red_zone``, ``late_downs``) in expected points,
         ranked; the largest-``|wpa|`` play; quarters and ``OT``. A tie (``decided`` false) has null
-        winner ids.
+        winner ids. Plays without a ``game_id`` are dropped with a :class:`UserWarning`.
 
     Raises:
         polars.exceptions.ColumnNotFoundError: If ``pbp`` lacks a column the football adapter reads.

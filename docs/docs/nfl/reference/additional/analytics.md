@@ -271,7 +271,7 @@ How the winner won it, for one or many NFL games: edges in EPA, the moment, peri
 
 **Returns**
 
-`{"summary", "edges", "moment", "periods", "runs", "performers"}`, the frames of `~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`: the accounting phases (`passing`, `rushing`, `special_teams`, `other`) and splits (`turnovers`, `explosive_plays`, `success_rate`, `red_zone`, `late_downs`) in expected points, ranked; the largest-`|wpa|` play; quarters and `OT`. A tie (`decided` false) has null winner ids.
+`{"summary", "edges", "moment", "periods", "runs", "performers"}`, the frames of `~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`: the accounting phases (`passing`, `rushing`, `special_teams`, `other`) and splits (`turnovers`, `explosive_plays`, `success_rate`, `red_zone`, `late_downs`) in expected points, ranked; the largest-`|wpa|` play; quarters and `OT`. A tie (`decided` false) has null winner ids. Plays without a `game_id` are dropped with a `UserWarning`.
 
 `summary`:
 
@@ -320,7 +320,7 @@ How the winner won it, for one or many NFL games: edges in EPA, the moment, peri
 | `winner_wpa` | Float64 | The same change from the winner's side (null on a tie). |
 | `home_score` | Int64 | Home score after the play. |
 | `away_score` | Int64 | Away score after the play. |
-| `rule` | String | max_abs_wpa: the play with the largest absolute win-probability change (earliest on ties); deciding_score where no play has one: the winner's score that put it ahead for good. |
+| `rule` | String | max_abs_wpa: the play with the largest absolute win-probability change (earliest on ties); deciding_score where no play has one: the winner's first score after it was last level or behind, so it leads from there to the end. |
 
 `periods`:
 

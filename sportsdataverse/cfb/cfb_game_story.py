@@ -31,7 +31,7 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
-from sportsdataverse._common.game_story import game_story
+from sportsdataverse._common.game_story import drop_rows_without_game_id, game_story
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -183,9 +183,10 @@ def _players(p: pl.DataFrame) -> pl.DataFrame:
 
 def _football_game_story(pbp: pl.DataFrame) -> dict[str, pl.DataFrame]:
     """:func:`cfb_game_story` without the pandas option: the frames for the ESPN-processed play frame ``pbp``."""
+    (pbp,) = drop_rows_without_game_id(pbp=pbp)
     p = _plays(pbp)
     last = (
-        p.sort("game_id", "game_play_number")
+        p.sort("game_id", "game_play_number", maintain_order=True)
         .group_by("game_id", maintain_order=True)
         .agg(
             pl.col("homeTeamId", "awayTeamId").drop_nulls().first(),
@@ -251,7 +252,8 @@ def cfb_game_story(
         phases (``passing``, ``rushing``, ``special_teams``, ``other``) and the splits
         (``turnovers``, ``explosive_plays``, ``success_rate``, ``red_zone``, ``late_downs``), each in
         expected points and ranked by ``points_worth``. The final score is the release's
-        ``homeFinalScore`` / ``awayFinalScore`` where present, else the last running score.
+        ``homeFinalScore`` / ``awayFinalScore`` where present, else the last running score. Plays
+        without a ``game_id`` are dropped with a :class:`UserWarning`.
 
     Raises:
         polars.exceptions.ColumnNotFoundError: If ``pbp`` lacks a column named above.
