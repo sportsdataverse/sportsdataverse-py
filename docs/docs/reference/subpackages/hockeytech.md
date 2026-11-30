@@ -161,7 +161,7 @@ polars.DataFrame or pandas.DataFrame: The play-by-play frame with the columns ab
 | `player_three_name_last` | String | Third player last name. |
 | `player_three_position` | String | Third player position. |
 | `game_date` | String | Game date. |
-| `game_season` | Int64 | Season (concluding year, YYYY). |
+| `game_season` | Int64 | Calendar year of game_date, not the season's end year (a game on 2024-12-01 gives 2024); game_season_id identifies the season itself. |
 | `game_season_id` | Int64 | HockeyTech season identifier. |
 | `home_team` | String | Home team name. |
 | `home_team_id` | Int64 | Home team identifier. |
@@ -213,8 +213,9 @@ df.select("event", "shot_distance", "shot_angle").head()
 Fetch and parse one HockeyTech feed call: the chokepoint every league family requests through.
 
 Adds the league's key, `client_code` and `site_id`, strips the JSONP wrapper,
-and leaves at least the client's rate-limit interval between requests from this
-process. The key never appears in an error message.
+and spaces the calls this process starts by at least the client's rate-limit
+interval (retries inside one call are not spaced). The key never appears in an
+error message.
 
 **Parameters**
 
@@ -229,7 +230,7 @@ process. The key never appears in an error message.
 
 **Returns**
 
-dict or list: The parsed JSON. The one reply the source sends for "this key never has that feed" -- the plain-text `Feed type access denied.` (MJHL's public key on `gc`) -- returns `{}`, which every parser reads as a zero-row frame.
+dict or list: The parsed JSON. The one reply the source sends for "this key never has that feed" -- the plain-text `Feed type access denied.` (MJHL's public key on `gc`) -- returns `{}`, which every parser reads as a zero-row frame. Passed to `enrich_pbp` as the game summary, it leaves the game-meta columns null on otherwise enriched rows.
 
 **Raises**
 

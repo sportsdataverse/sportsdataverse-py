@@ -82,10 +82,13 @@ print(problems)   # [] when the payload matches
 
 # Fail a scrape on a bad capture
 
-if validate_payload("espn_team_stats", payload):
+if validate_payload("espn_summary", payload):
     raise AssertionError("refusing to persist a non-conforming payload")
 
 # Scan an archive for damage
 
-bad = [p for p in paths if validate_payload("espn_team_stats", load(p))]
+import glob
+
+paths = glob.glob("wbb/json/final/*.json")
+bad = [p for p in paths if validate_payload("espn_summary", json.loads(open(p).read()))]
 ```

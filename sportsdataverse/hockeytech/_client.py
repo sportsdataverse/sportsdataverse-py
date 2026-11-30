@@ -124,8 +124,9 @@ def hockeytech_api(
     """Fetch and parse one HockeyTech feed call: the chokepoint every league family requests through.
 
     Adds the league's key, ``client_code`` and ``site_id``, strips the JSONP wrapper,
-    and leaves at least the client's rate-limit interval between requests from this
-    process. The key never appears in an error message.
+    and spaces the calls this process starts by at least the client's rate-limit
+    interval (retries inside one call are not spaced). The key never appears in an
+    error message.
 
     Args:
         league: HockeyTech league code (``"pwhl"``, ``"ahl"``, ``"echl"``, ...).
@@ -142,7 +143,9 @@ def hockeytech_api(
     Returns:
         dict or list: The parsed JSON. The one reply the source sends for "this key never
         has that feed" -- the plain-text ``Feed type access denied.`` (MJHL's public key
-        on ``gc``) -- returns ``{}``, which every parser reads as a zero-row frame.
+        on ``gc``) -- returns ``{}``, which every parser reads as a zero-row frame. Passed
+        to ``enrich_pbp`` as the game summary, it leaves the game-meta columns null on
+        otherwise enriched rows.
 
     Raises:
         ValueError: ``league`` is not in the registry (before any request), or the host
