@@ -629,9 +629,10 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |mediaId                                 |String  |
         |season_type                             |String  |
         |season_type_id                          |Int64   |
+        |is_postseason                           |Boolean |
 
     Note:
-        ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls bowl and playoff games into a through-week-N cut. Lower-division playoff rounds also run as postseason weeks that overlap the regular-season numbers (2025: D-II and D-III rounds in postseason weeks 13-14, from November 22), while FBS conference championships are regular-season week 15. Filter season_type == 'regular' (or season_type_id == 2) before a week filter. season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load; a game the schedule lacks takes the label of the play-by-play's own seasonType. ESPN labels FCS playoff rounds before the semifinals as regular season (2025: weeks 14-16), so season_type does not mark them; the schedule's notes name the round.
+        ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls bowl and playoff games into a through-week-N cut. Lower-division playoff rounds also run as postseason weeks that overlap the regular-season numbers (2025: D-II and D-III rounds in postseason weeks 13-14, from November 22), while FBS conference championships are regular-season week 15. FCS playoff caveat: ESPN labels the FCS playoff rounds before the semifinals as regular season in most seasons since at least 2014 (all 20 such games in 2024 and 2025; 2025: weeks 14-16), so season_type == 'regular' keeps them; is_postseason marks them where the schedule's notes name the round, which they do not in 2016-2018 (blank notes) or for a few games in 2008, 2013 and 2014. For a through-week-N cut, filter season_type in ('regular', 'spring_regular') (spring_regular is 2020's spring season) and is_postseason == False first. season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load; a game the schedule lacks takes the label of the play-by-play's own seasonType. is_postseason is True for a postseason season type or a game whose schedule notes name the FCS, Division II or Division III championship bracket.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.
@@ -1639,29 +1640,35 @@ def load_cfb_team_box(seasons, return_as_pandas: bool = False):
         A polars (or pandas) DataFrame; seasons with no published asset are
         skipped with a warning rather than raising (404-safe).
 
-        |col_name            |type   |
-        |:-------------------|:------|
-        |firstDowns          |String |
-        |thirdDownEff        |String |
-        |fourthDownEff       |String |
-        |totalYards          |String |
-        |netPassingYards     |String |
-        |completionAttempts  |String |
-        |yardsPerPass        |String |
-        |rushingYards        |String |
-        |rushingAttempts     |String |
-        |yardsPerRushAttempt |String |
-        |totalPenaltiesYards |String |
-        |turnovers           |String |
-        |fumblesLost         |String |
-        |interceptions       |String |
-        |possessionTime      |String |
-        |team_id             |Int64  |
-        |team_abbreviation   |String |
-        |team_name           |String |
-        |home_away           |String |
-        |game_id             |Int64  |
-        |season              |Int64  |
+        |col_name            |type    |
+        |:-------------------|:-------|
+        |firstDowns          |String  |
+        |thirdDownEff        |String  |
+        |fourthDownEff       |String  |
+        |totalYards          |String  |
+        |netPassingYards     |String  |
+        |completionAttempts  |String  |
+        |yardsPerPass        |String  |
+        |rushingYards        |String  |
+        |rushingAttempts     |String  |
+        |yardsPerRushAttempt |String  |
+        |totalPenaltiesYards |String  |
+        |turnovers           |String  |
+        |fumblesLost         |String  |
+        |interceptions       |String  |
+        |possessionTime      |String  |
+        |team_id             |Int64   |
+        |team_abbreviation   |String  |
+        |team_name           |String  |
+        |home_away           |String  |
+        |game_id             |Int64   |
+        |season              |Int64   |
+        |season_type         |String  |
+        |season_type_id      |Int64   |
+        |is_postseason       |Boolean |
+
+    Note:
+        ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls bowl and playoff games into a through-week-N cut. Lower-division playoff rounds also run as postseason weeks that overlap the regular-season numbers (2025: D-II and D-III rounds in postseason weeks 13-14, from November 22), while FBS conference championships are regular-season week 15. FCS playoff caveat: ESPN labels the FCS playoff rounds before the semifinals as regular season in most seasons since at least 2014 (all 20 such games in 2024 and 2025; 2025: weeks 14-16), so season_type == 'regular' keeps them; is_postseason marks them where the schedule's notes name the round, which they do not in 2016-2018 (blank notes) or for a few games in 2008, 2013 and 2014. For a through-week-N cut, filter season_type in ('regular', 'spring_regular') (spring_regular is 2020's spring season) and is_postseason == False first. The team box carries no week column; join the schedule's week. season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load (for a game the schedule lacks: a pair the release already ships, else the play-by-play's own seasonType where the frame has it, else null). is_postseason is True for a postseason season type or a game whose schedule notes name the FCS, Division II or Division III championship bracket.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.
@@ -1690,6 +1697,9 @@ def load_cfb_team_box(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_team_box")
     )
+    from sportsdataverse.cfb._season_type import _attach_season_type  # deferred: the hook may call this module
+
+    out = _attach_season_type(out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1706,74 +1716,75 @@ def load_cfb_player_box(seasons, return_as_pandas: bool = False):
         A polars (or pandas) DataFrame; seasons with no published asset are
         skipped with a warning rather than raising (404-safe).
 
-        |col_name                           |type   |
-        |:----------------------------------|:------|
-        |stat_1                             |String |
-        |stat_2                             |String |
-        |stat_3                             |String |
-        |stat_4                             |String |
-        |stat_5                             |String |
-        |category                           |String |
-        |athlete_id                         |Int64  |
-        |athlete_name                       |String |
-        |jersey                             |String |
-        |team_id                            |Int64  |
-        |rushingAttempts                    |String |
-        |rushingYards                       |String |
-        |yardsPerRushAttempt                |String |
-        |rushingTouchdowns                  |String |
-        |longRushing                        |String |
-        |receptions                         |String |
-        |receivingYards                     |String |
-        |yardsPerReception                  |String |
-        |receivingTouchdowns                |String |
-        |longReception                      |String |
-        |totalTackles                       |String |
-        |soloTackles                        |String |
-        |sacks                              |String |
-        |tacklesForLoss                     |String |
-        |passesDefended                     |String |
-        |hurries                            |String |
-        |defensiveTouchdowns                |String |
-        |interceptions                      |String |
-        |interceptionYards                  |String |
-        |interceptionTouchdowns             |String |
-        |kickReturns                        |String |
-        |kickReturnYards                    |String |
-        |yardsPerKickReturn                 |String |
-        |longKickReturn                     |String |
-        |kickReturnTouchdowns               |String |
-        |fieldGoalsMade/fieldGoalAttempts   |String |
-        |fieldGoalPct                       |String |
-        |longFieldGoalMade                  |String |
-        |extraPointsMade/extraPointAttempts |String |
-        |totalKickingPoints                 |String |
-        |punts                              |String |
-        |puntYards                          |String |
-        |grossAvgPuntYards                  |String |
-        |touchbacks                         |String |
-        |puntsInside20                      |String |
-        |longPunt                           |String |
-        |puntReturns                        |String |
-        |puntReturnYards                    |String |
-        |yardsPerPuntReturn                 |String |
-        |longPuntReturn                     |String |
-        |puntReturnTouchdowns               |String |
-        |game_id                            |Int64  |
-        |season                             |Int64  |
-        |fumbles                            |String |
-        |fumblesLost                        |String |
-        |fumblesRecovered                   |String |
-        |completions/passingAttempts        |String |
-        |passingYards                       |String |
-        |yardsPerPassAttempt                |String |
-        |passingTouchdowns                  |String |
-        |adjQBR                             |String |
-        |season_type                        |String |
-        |season_type_id                     |Int64  |
+        |col_name                           |type    |
+        |:----------------------------------|:-------|
+        |stat_1                             |String  |
+        |stat_2                             |String  |
+        |stat_3                             |String  |
+        |stat_4                             |String  |
+        |stat_5                             |String  |
+        |category                           |String  |
+        |athlete_id                         |Int64   |
+        |athlete_name                       |String  |
+        |jersey                             |String  |
+        |team_id                            |Int64   |
+        |rushingAttempts                    |String  |
+        |rushingYards                       |String  |
+        |yardsPerRushAttempt                |String  |
+        |rushingTouchdowns                  |String  |
+        |longRushing                        |String  |
+        |receptions                         |String  |
+        |receivingYards                     |String  |
+        |yardsPerReception                  |String  |
+        |receivingTouchdowns                |String  |
+        |longReception                      |String  |
+        |totalTackles                       |String  |
+        |soloTackles                        |String  |
+        |sacks                              |String  |
+        |tacklesForLoss                     |String  |
+        |passesDefended                     |String  |
+        |hurries                            |String  |
+        |defensiveTouchdowns                |String  |
+        |interceptions                      |String  |
+        |interceptionYards                  |String  |
+        |interceptionTouchdowns             |String  |
+        |kickReturns                        |String  |
+        |kickReturnYards                    |String  |
+        |yardsPerKickReturn                 |String  |
+        |longKickReturn                     |String  |
+        |kickReturnTouchdowns               |String  |
+        |fieldGoalsMade/fieldGoalAttempts   |String  |
+        |fieldGoalPct                       |String  |
+        |longFieldGoalMade                  |String  |
+        |extraPointsMade/extraPointAttempts |String  |
+        |totalKickingPoints                 |String  |
+        |punts                              |String  |
+        |puntYards                          |String  |
+        |grossAvgPuntYards                  |String  |
+        |touchbacks                         |String  |
+        |puntsInside20                      |String  |
+        |longPunt                           |String  |
+        |puntReturns                        |String  |
+        |puntReturnYards                    |String  |
+        |yardsPerPuntReturn                 |String  |
+        |longPuntReturn                     |String  |
+        |puntReturnTouchdowns               |String  |
+        |game_id                            |Int64   |
+        |season                             |Int64   |
+        |fumbles                            |String  |
+        |fumblesLost                        |String  |
+        |fumblesRecovered                   |String  |
+        |completions/passingAttempts        |String  |
+        |passingYards                       |String  |
+        |yardsPerPassAttempt                |String  |
+        |passingTouchdowns                  |String  |
+        |adjQBR                             |String  |
+        |season_type                        |String  |
+        |season_type_id                     |Int64   |
+        |is_postseason                      |Boolean |
 
     Note:
-        The box carries no week column; season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load (null for a game the schedule lacks). ESPN restarts the week number at 1 for the postseason, and lower-division playoff rounds run as postseason weeks that overlap the regular-season numbers, so join the schedule's week and filter season_type == 'regular' (or season_type_id == 2) before any through-week-N cut. ESPN labels FCS playoff rounds before the semifinals as regular season (2025: weeks 14-16), so season_type does not mark them; the schedule's notes name the round.
+        ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls bowl and playoff games into a through-week-N cut. Lower-division playoff rounds also run as postseason weeks that overlap the regular-season numbers (2025: D-II and D-III rounds in postseason weeks 13-14, from November 22), while FBS conference championships are regular-season week 15. FCS playoff caveat: ESPN labels the FCS playoff rounds before the semifinals as regular season in most seasons since at least 2014 (all 20 such games in 2024 and 2025; 2025: weeks 14-16), so season_type == 'regular' keeps them; is_postseason marks them where the schedule's notes name the round, which they do not in 2016-2018 (blank notes) or for a few games in 2008, 2013 and 2014. For a through-week-N cut, filter season_type in ('regular', 'spring_regular') (spring_regular is 2020's spring season) and is_postseason == False first. The box carries no week column; join the schedule's week. season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load (for a game the schedule lacks: a pair the release already ships, else the play-by-play's own seasonType where the frame has it, else null). is_postseason is True for a postseason season type or a game whose schedule notes name the FCS, Division II or Division III championship bracket.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.
@@ -1845,6 +1856,12 @@ def load_cfb_drives(seasons, return_as_pandas: bool = False):
         |n_plays              |Int64   |
         |game_id              |Int64   |
         |season               |Int64   |
+        |season_type          |String  |
+        |season_type_id       |Int64   |
+        |is_postseason        |Boolean |
+
+    Note:
+        ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls bowl and playoff games into a through-week-N cut. Lower-division playoff rounds also run as postseason weeks that overlap the regular-season numbers (2025: D-II and D-III rounds in postseason weeks 13-14, from November 22), while FBS conference championships are regular-season week 15. FCS playoff caveat: ESPN labels the FCS playoff rounds before the semifinals as regular season in most seasons since at least 2014 (all 20 such games in 2024 and 2025; 2025: weeks 14-16), so season_type == 'regular' keeps them; is_postseason marks them where the schedule's notes name the round, which they do not in 2016-2018 (blank notes) or for a few games in 2008, 2013 and 2014. For a through-week-N cut, filter season_type in ('regular', 'spring_regular') (spring_regular is 2020's spring season) and is_postseason == False first. The drives table carries no week column; join the schedule's week. season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load (for a game the schedule lacks: a pair the release already ships, else the play-by-play's own seasonType where the frame has it, else null). is_postseason is True for a postseason season type or a game whose schedule notes name the FCS, Division II or Division III championship bracket.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.
@@ -1871,6 +1888,9 @@ def load_cfb_drives(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_drives")
+    from sportsdataverse.cfb._season_type import _attach_season_type  # deferred: the hook may call this module
+
+    out = _attach_season_type(out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3256,6 +3276,12 @@ def load_cfb_model_pbp(seasons, return_as_pandas: bool = False):
         |ep_model_version     |String  |
         |wp_model_version     |String  |
         |scored_date          |String  |
+        |season_type          |String  |
+        |season_type_id       |Int64   |
+        |is_postseason        |Boolean |
+
+    Note:
+        ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls bowl and playoff games into a through-week-N cut. Lower-division playoff rounds also run as postseason weeks that overlap the regular-season numbers (2025: D-II and D-III rounds in postseason weeks 13-14, from November 22), while FBS conference championships are regular-season week 15. FCS playoff caveat: ESPN labels the FCS playoff rounds before the semifinals as regular season in most seasons since at least 2014 (all 20 such games in 2024 and 2025; 2025: weeks 14-16), so season_type == 'regular' keeps them; is_postseason marks them where the schedule's notes name the round, which they do not in 2016-2018 (blank notes) or for a few games in 2008, 2013 and 2014. For a through-week-N cut, filter season_type in ('regular', 'spring_regular') (spring_regular is 2020's spring season) and is_postseason == False first. season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load (for a game the schedule lacks: a pair the release already ships, else the play-by-play's own seasonType where the frame has it, else null). is_postseason is True for a postseason season type or a game whose schedule notes name the FCS, Division II or Division III championship bracket.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.
@@ -3288,6 +3314,9 @@ def load_cfb_model_pbp(seasons, return_as_pandas: bool = False):
     out = (
         pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_model_pbp")
     )
+    from sportsdataverse.cfb._season_type import _attach_season_type  # deferred: the hook may call this module
+
+    out = _attach_season_type(out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 

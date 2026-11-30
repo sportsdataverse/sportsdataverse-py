@@ -3285,6 +3285,12 @@ load_cfb_drives:
   type: Int64
 - name: season
   type: Int64
+- name: season_type
+  type: String
+- name: season_type_id
+  type: Int64
+- name: is_postseason
+  type: Boolean
 load_cfb_fpi_weekly:
 - name: season
   type: Int64
@@ -3694,6 +3700,12 @@ load_cfb_model_pbp:
   type: String
 - name: scored_date
   type: String
+- name: season_type
+  type: String
+- name: season_type_id
+  type: Int64
+- name: is_postseason
+  type: Boolean
 load_cfb_passing:
 - name: team_id
   type: Int64
@@ -4924,6 +4936,8 @@ load_cfb_pbp:
   type: String
 - name: season_type_id
   type: Int64
+- name: is_postseason
+  type: Boolean
 load_cfb_pbp_r:
 - name: year
   type: Int32
@@ -6035,6 +6049,8 @@ load_cfb_player_box:
   type: String
 - name: season_type_id
   type: Int64
+- name: is_postseason
+  type: Boolean
 load_cfb_power_index:
 - name: season
   type: Int64
@@ -7195,6 +7211,12 @@ load_cfb_team_box:
   type: Int64
 - name: season
   type: Int64
+- name: season_type
+  type: String
+- name: season_type_id
+  type: Int64
+- name: is_postseason
+  type: Boolean
 load_cfb_team_group_seasons:
 - name: league
   type: String

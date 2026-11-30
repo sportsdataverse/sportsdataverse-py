@@ -25,6 +25,8 @@ ROOT = Path(__file__).parent
 BB = ROOT / "fixtures" / "espn" / "basketball_pbp"
 GAMES = {"nba": 401766458, "wnba": 250603003, "mbb": 401830342, "wbb": 401364640}
 LOADERS = ["load_nba_pbp", "load_wnba_pbp", "load_mbb_pbp", "load_wbb_pbp", "load_cfb_pbp", "load_cfb_model_pbp"]
+#: columns the cfb loaders' season-type hook adds from load_cfb_schedule (tests/cfb/test_cfb_season_type.py)
+_SEASON_TYPE = ("season_type", "season_type_id", "is_postseason")
 
 
 class _Resp:
@@ -58,10 +60,10 @@ def cfb_plays() -> pl.DataFrame:
 
 def _published_season(fn: str, monkeypatch: pytest.MonkeyPatch, cfb_plays: pl.DataFrame) -> pl.DataFrame:
     """One season as the release ships it: the builder's frame without ``play_id``."""
-    if fn == "load_cfb_pbp":
-        frame = cfb_plays
+    if fn == "load_cfb_pbp":  # the cfb releases ship game_id as Int64 (the builder emits Int32)
+        frame = cfb_plays.with_columns(pl.col("game_id").cast(pl.Int64))
     elif fn == "load_cfb_model_pbp":  # the model release ships id as a String
-        frame = cfb_plays.select("game_id", pl.col("id").cast(pl.String), "wp_before")
+        frame = cfb_plays.select(pl.col("game_id").cast(pl.Int64), "season", pl.col("id").cast(pl.String), "wp_before")
     else:
         frame = _basketball(monkeypatch, fn.split("_")[1])
     return frame.drop("play_id", strict=False)
@@ -71,6 +73,11 @@ def _load(fn: str, monkeypatch: pytest.MonkeyPatch, seasons: dict[int, pl.DataFr
     league = "cfb" if fn.startswith("load_cfb") else fn.split("_")[1]
     mod = importlib.import_module(f"sportsdataverse.{league}.{league}_loaders")
     monkeypatch.setattr(mod, "_read_release_parquet", lambda url: seasons[int(url.rsplit("_", 1)[1][:4])])
+    if league == "cfb":  # the season-type hook's schedule read: none, so it falls back to what the frame carries
+        import sportsdataverse.cfb._season_type as st
+
+        empty = {"game_id": pl.Int64, "season_type": pl.String, "season_type_id": pl.Int64, "notes": pl.String}
+        monkeypatch.setattr(st, "load_cfb_schedule", lambda s: pl.DataFrame(schema=empty))
     return getattr(mod, fn)(sorted(seasons))
 
 
@@ -82,7 +89,8 @@ def test_loader_derives_play_id_from_id(fn: str, monkeypatch: pytest.MonkeyPatch
     assert df.schema["play_id"] == pl.Int64
     assert df.columns.index("play_id") == df.columns.index("id") + 1
     assert df["play_id"].to_list() == season["id"].cast(pl.Int64).to_list()
-    assert df.drop("play_id").equals(season)  # nothing else changes, id keeps its dtype
+    added = [c for c in _SEASON_TYPE if c in df.columns and c not in season.columns]
+    assert df.drop("play_id", *added).equals(season)  # nothing else changes, id keeps its dtype
     assert SCHEMAS[f"loader_schemas:{fn}"]["play_id"] == pl.Int64
 
 

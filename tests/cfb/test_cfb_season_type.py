@@ -1,10 +1,13 @@
-"""season_type / season_type_id on load_cfb_pbp and load_cfb_player_box (offline, real 2024 rows).
+"""season_type / season_type_id / is_postseason on the CFB game-level loaders (offline, real rows).
 
-Fixtures (tests/cfb/fixtures/season_type/): the first three plays and box rows of four real 2024
-games from the published espn_cfb_pbp / espn_cfb_player_box assets, and those games' rows of the
-published cfb_schedules asset -- Alabama vs Western Kentucky (regular season, week 1), the first
-FBS bowl (postseason week 1), and two FCS playoff games (the 2024-12-21 semifinal and the
-2025-01-07 final, both postseason week 1).
+Fixtures (tests/cfb/fixtures/season_type/): the first rows of five real 2024 games from the
+published espn_cfb_pbp / espn_cfb_model_pbp / espn_cfb_drives / espn_cfb_team_box /
+espn_cfb_player_box assets, and those games' rows of the published cfb_schedules asset --
+Alabama vs Western Kentucky (regular season, week 1), the first FBS bowl (postseason week 1),
+two FCS playoff games (the 2024-12-21 semifinal and the 2025-01-07 final, both postseason
+week 1), and an FCS quarterfinal ESPN labels regular season (week 16).
+schedule_championships_2024_2025.parquet holds every 2024 and 2025 schedule row whose notes
+mention a championship: the FCS / D-II / D-III brackets and the conference title games.
 """
 
 from __future__ import annotations
@@ -19,6 +22,22 @@ from sportsdataverse.cfb import cfb_loaders
 
 FIX = Path(__file__).parent / "fixtures" / "season_type"
 REGULAR, BOWL, FCS_SEMI, FCS_FINAL = 401628319, 401677077, 401729786, 401680057
+FCS_QF = 401729785  # 2024-12-14 FCS quarterfinal: ESPN season_type "regular", week 16
+LOADERS = [
+    cfb_loaders.load_cfb_pbp,
+    cfb_loaders.load_cfb_model_pbp,
+    cfb_loaders.load_cfb_drives,
+    cfb_loaders.load_cfb_team_box,
+    cfb_loaders.load_cfb_player_box,
+]
+#: release asset file name -> fixture
+_ASSETS = {
+    "play_by_play_2024.parquet": "pbp_2024",
+    "model_pbp_2024.parquet": "model_pbp_2024",
+    "drives_2024.parquet": "drives_2024",
+    "team_box_2024.parquet": "team_box_2024",
+    "player_box_2024.parquet": "player_box_2024",
+}
 
 
 def _sched() -> pl.DataFrame:
@@ -40,23 +59,55 @@ def schedule(monkeypatch):
 @pytest.fixture
 def releases(monkeypatch):
     def fake(url):
-        name = "pbp_2024" if "espn_cfb_pbp/" in url else "player_box_2024"
-        return pl.read_parquet(FIX / f"{name}.parquet") if "2024" in url else None
+        name = _ASSETS.get(url.rsplit("/", 1)[-1])
+        return pl.read_parquet(FIX / f"{name}.parquet") if name else None
 
     monkeypatch.setattr(cfb_loaders, "_read_release_parquet", fake)
 
 
-@pytest.mark.parametrize("loader", [cfb_loaders.load_cfb_pbp, cfb_loaders.load_cfb_player_box])
+@pytest.mark.parametrize("loader", LOADERS)
 def test_loader_carries_the_schedule_values_and_dtypes(loader, schedule, releases):
     out = loader(2024)
     sched = _sched()
     assert out.schema["season_type"] == sched.schema["season_type"] == pl.String
     assert out.schema["season_type_id"] == sched.schema["season_type_id"] == pl.Int64
+    assert out.schema["is_postseason"] == pl.Boolean
     got = out.select("game_id", "season_type", "season_type_id").unique().sort("game_id")
     want = sched.select("game_id", "season_type", "season_type_id").sort("game_id")
     assert got.equals(want)
     assert dict(got.select("game_id", "season_type").iter_rows())[FCS_FINAL] == "postseason"
     assert schedule == [[2024]]
+
+
+@pytest.mark.parametrize("loader", LOADERS)
+def test_is_postseason_marks_the_fcs_round_espn_labels_regular(loader, schedule, releases):
+    out = loader(2024)
+    games = dict(out.select("game_id", pl.struct("season_type", "is_postseason")).unique().iter_rows())
+    assert games[FCS_QF] == {"season_type": "regular", "is_postseason": True}
+    assert games[REGULAR] == {"season_type": "regular", "is_postseason": False}
+    assert all(games[g]["is_postseason"] for g in (BOWL, FCS_SEMI, FCS_FINAL))
+    if "week" in out.columns:  # the through-week cut the docs give keeps only the regular-season game
+        regular = (pl.col("season_type") == "regular") & (pl.col("is_postseason") == False)  # noqa: E712
+        assert set(out.filter(regular & (pl.col("week") <= 16))["game_id"].to_list()) == {REGULAR}
+
+
+@pytest.mark.parametrize("season", [2024, 2025])
+def test_is_postseason_matches_the_fcs_bracket_and_skips_conference_title_games(monkeypatch, season):
+    champ = pl.read_parquet(FIX / "schedule_championships_2024_2025.parquet").filter(pl.col("season") == season)
+    monkeypatch.setattr(st, "load_cfb_schedule", lambda s: champ)
+    out = st._attach_season_type(champ.select("game_id", "season"))
+    flag = dict(out.select("game_id", "is_postseason").iter_rows())
+    notes = dict(champ.select("game_id", "notes").iter_rows())
+    fcs = {g for g, n in notes.items() if n.startswith("FCS Championship")}
+    # a 24-team bracket: 8 first-round, 8 second-round, 4 quarterfinal, 2 semifinal games and the final
+    assert len(fcs) == 23 and all(flag[g] for g in fcs)
+    labelled_regular = champ.filter(pl.col("game_id").is_in(list(fcs)) & (pl.col("season_type") == "regular"))
+    assert labelled_regular.height == 20  # every round before the semifinals
+    lower = {g for g, n in notes.items() if n.startswith(("Division II Championship", "Division III Championship"))}
+    assert lower and all(flag[g] for g in lower)
+    title = champ.filter((pl.col("game_id").is_in(list(fcs | lower)) == False) & (pl.col("season_type") == "regular"))
+    assert title.height > 0 and not any(flag[g] for g in title["game_id"])
+    assert "SWAC Championship" in set(title["notes"])
 
 
 def test_row_order_and_count_are_kept(schedule, releases):
@@ -77,23 +128,36 @@ def test_week_filter_alone_leaks_the_postseason(schedule, releases):
 
 def test_pandas_return(schedule, releases):
     out = cfb_loaders.load_cfb_player_box(2024, return_as_pandas=True)
-    assert {"season_type", "season_type_id"} <= set(out.columns)
+    assert {"season_type", "season_type_id", "is_postseason"} <= set(out.columns)
 
 
 def test_game_missing_from_schedule(monkeypatch, releases):
     monkeypatch.setattr(st, "load_cfb_schedule", lambda s: _sched().filter(pl.col("game_id") != FCS_SEMI))
     pbp = cfb_loaders.load_cfb_pbp(2024).filter(pl.col("game_id") == FCS_SEMI)
     # the play-by-play's own seasonType fills the gap, with the schedule's label for it
-    assert set(pbp.select("season_type", "season_type_id").iter_rows()) == {("postseason", 3)}
-    box = cfb_loaders.load_cfb_player_box(2024).filter(pl.col("game_id") == FCS_SEMI)
-    assert box["season_type"].null_count() == box["season_type_id"].null_count() == box.height > 0
+    assert set(pbp.select("season_type", "season_type_id", "is_postseason").iter_rows()) == {("postseason", 3, True)}
+    for loader in (cfb_loaders.load_cfb_player_box, cfb_loaders.load_cfb_drives):
+        box = loader(2024).filter(pl.col("game_id") == FCS_SEMI)
+        assert box.height > 0
+        nulls = box.select(pl.col("season_type", "season_type_id", "is_postseason").null_count()).row(0)
+        assert nulls == (box.height,) * 3
 
 
 def test_release_that_ships_the_columns_is_not_rejoined(monkeypatch):
     monkeypatch.setattr(st, "load_cfb_schedule", lambda s: pytest.fail("schedule should not be read"))
-    df = pl.DataFrame({"game_id": [1], "season": [2024], "season_type": ["regular"], "season_type_id": [2]})
+    df = pl.DataFrame(
+        {"game_id": [1], "season": [2024], "season_type": ["regular"], "season_type_id": [2], "is_postseason": [False]}
+    )
     out = st._attach_season_type(df.with_columns(pl.col("season_type_id").cast(pl.Int32)))
     assert out.schema["season_type_id"] == pl.Int64 and out["season_type"].to_list() == ["regular"]
+
+
+def test_release_that_ships_only_the_pair_still_gets_is_postseason(schedule):
+    # CFBPlayProcess output ships season_type / season_type_id but not the flag: the schedule fills it
+    pair = _sched().select("game_id", "season_type", "season_type_id")
+    out = st._attach_season_type(pl.read_parquet(FIX / "pbp_2024.parquet").join(pair, on="game_id"))
+    assert schedule == [[2024]]
+    assert out.filter(pl.col("game_id") == FCS_QF)["is_postseason"].to_list() == [True] * 3
 
 
 def test_no_season_resolved_gives_the_documented_empty_frame(monkeypatch):
@@ -103,6 +167,7 @@ def test_no_season_resolved_gives_the_documented_empty_frame(monkeypatch):
         out = cfb_loaders.load_cfb_pbp(2024)
     assert out.height == 0
     assert out.schema["season_type"] == pl.String and out.schema["season_type_id"] == pl.Int64
+    assert out.schema["is_postseason"] == pl.Boolean
 
 
 def test_pbp_values_come_from_the_schedule_not_seasontype(monkeypatch):
@@ -174,6 +239,5 @@ def test_mixed_release_schemas_fill_the_null_rows(monkeypatch):
         and out.select(pl.sum_horizontal(pl.col("season_type", "season_type_id").null_count())).item() == 0
     )
     assert dict(out.select("game_id", "season_type").unique().iter_rows())[BOWL] == "postseason"
-    assert set(out.filter(pl.col("game_id") == FCS_SEMI).select("season_type", "season_type_id").iter_rows()) == {
-        ("postseason", 3)
-    }
+    semi = out.filter(pl.col("game_id") == FCS_SEMI).select("season_type", "season_type_id", "is_postseason")
+    assert set(semi.iter_rows()) == {("postseason", 3, True)}

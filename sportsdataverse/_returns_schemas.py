@@ -4205,6 +4205,9 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "n_plays": pl.Int64,
         "game_id": pl.Int64,
         "season": pl.Int64,
+        "season_type": pl.String,
+        "season_type_id": pl.Int64,
+        "is_postseason": pl.Boolean,
     },
     "loader_schemas:load_cfb_fpi_weekly": {
         "season": pl.Int64,
@@ -4420,6 +4423,9 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "ep_model_version": pl.String,
         "wp_model_version": pl.String,
         "scored_date": pl.String,
+        "season_type": pl.String,
+        "season_type_id": pl.Int64,
+        "is_postseason": pl.Boolean,
     },
     "loader_schemas:load_cfb_passing": {
         "team_id": pl.Int64,
@@ -5038,6 +5044,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "mediaId": pl.String,
         "season_type": pl.String,
         "season_type_id": pl.Int64,
+        "is_postseason": pl.Boolean,
     },
     "loader_schemas:load_cfb_pbp_r": {
         "year": pl.Int32,
@@ -5601,6 +5608,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "adjQBR": pl.String,
         "season_type": pl.String,
         "season_type_id": pl.Int64,
+        "is_postseason": pl.Boolean,
     },
     "loader_schemas:load_cfb_power_index": {
         "season": pl.Int64,
@@ -6102,6 +6110,9 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "home_away": pl.String,
         "game_id": pl.Int64,
         "season": pl.Int64,
+        "season_type": pl.String,
+        "season_type_id": pl.Int64,
+        "is_postseason": pl.Boolean,
     },
     "loader_schemas:load_cfb_team_group_seasons": {
         "league": pl.String,

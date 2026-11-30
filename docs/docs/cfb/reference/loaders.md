@@ -135,6 +135,13 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_cfb_pbp](loaders/pbp.md#load_cfb_pbp) | Release: espn_cfb_pbp · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_{season}.parquet` |
 | [load_cfb_pbp_r](loaders/pbp-2.md#load_cfb_pbp_r) | Release: cfbfastR_cfb_pbp · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfbfastR_cfb_pbp/play_by_play_{season}.parquet` |
 
+## Player
+
+| Function | Summary |
+|---|---|
+| [load_cfb_player_box](loaders/player.md#load_cfb_player_box) | Release: espn_cfb_player_box · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_player_box/player_box_{season}.parquet` |
+| [load_cfb_player_aliases](loaders/player.md#load_cfb_player_aliases) | Release: cfb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_groups/cfb_player_aliases.parquet` |
+
 ## Rosters
 
 | Function | Summary |
@@ -190,7 +197,6 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_cfb_recruiting_proj](loaders/other.md#load_cfb_recruiting_proj) | Release: cfb_recruiting_proj · asset … |
 | [load_cfb_recruits](loaders/other.md#load_cfb_recruits) | Release: cfb_recruits · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_recruits/cfb_recruits_{season}.parquet` |
 | [load_cfb_returning_production](loaders/other.md#load_cfb_returning_production) | Release: cfb_returning_production · asset … |
-| [load_cfb_player_box](loaders/other.md#load_cfb_player_box) | Release: espn_cfb_player_box · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_player_box/player_box_{season}.parquet` |
 | [load_cfb_drives](loaders/other.md#load_cfb_drives) | Release: espn_cfb_drives · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_drives/drives_{season}.parquet` |
 | [load_cfb_play_participants](loaders/other.md#load_cfb_play_participants) | Release: espn_cfb_play_participants · asset … |
 | [load_cfb_game_rosters](loaders/other.md#load_cfb_game_rosters) | Release: espn_cfb_game_rosters · asset … |
@@ -209,4 +215,3 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_cfb_groups](loaders/other-3.md#load_cfb_groups) | Release: cfb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_groups/cfb_groups.parquet` |
 | [load_cfb_group_seasons](loaders/other-3.md#load_cfb_group_seasons) | Release: cfb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_groups/cfb_group_seasons.parquet` |
 | [load_cfb_group_aliases](loaders/other-3.md#load_cfb_group_aliases) | Release: cfb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_groups/cfb_group_aliases.parquet` |
-| [load_cfb_player_aliases](loaders/other-3.md#load_cfb_player_aliases) | Release: cfb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_groups/cfb_player_aliases.parquet` |

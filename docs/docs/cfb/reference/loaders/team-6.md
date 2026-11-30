@@ -1,7 +1,7 @@
 ---
 title: "CFB dataset loaders — Team: group–aliases"
 sidebar_label: "Team: group–aliases"
-sidebar_position: 14
+sidebar_position: 15
 description: "CFB dataset loaders — Team: group–aliases — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
