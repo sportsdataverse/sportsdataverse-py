@@ -4618,6 +4618,18 @@ load_cfb_pbp:
   type: String
 - name: xp_kicker_player_position
   type: String
+- name: holder_player_id
+  type: Int64
+- name: holder_player_jersey
+  type: String
+- name: holder_player_position
+  type: String
+- name: long_snapper_player_id
+  type: Int64
+- name: long_snapper_player_jersey
+  type: String
+- name: long_snapper_player_position
+  type: String
 - name: fg_attempt
   type: Boolean
 - name: pos_unit
