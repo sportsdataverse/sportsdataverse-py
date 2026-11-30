@@ -1341,9 +1341,12 @@ print(rates.filter(pl.col("team") == "TOR").head())
 
 Solve the weighted ridge normal equations `(X'WX + lam*I)^-1 X'Wy`.
 
-Dense path (`numpy.linalg.solve`) for small/dense `X`; conjugate-gradient
-(`scipy.sparse.linalg.cg`) for `scipy.sparse` `X` (the skater-RAPM design
-matrix, ~thousands of columns).
+Dense path (`numpy.linalg.solve`) for small/dense `X`; a direct sparse solve
+(`scipy.sparse.linalg.spsolve`) for `scipy.sparse` `X` (the skater-RAPM design
+matrix, ~thousands of columns). Both are exact to rounding. The sparse path used to
+be conjugate gradient with scipy's default `rtol=1e-5`, which stopped short of the
+solution, so the coefficients depended on when the iteration stopped and no other
+implementation (fastRhockey's R port) could match them.
 
 **Parameters**
 
