@@ -39,3 +39,10 @@ def test_a_nan_existing_id_does_not_drop_the_join():
     parts = pl.DataFrame({"play_id": [11], "receiver_player_name": ["A. Catch"], "receiver_player_id": ["55"]})
     out = coalesce_participants(plays, parts, prefer_ids=True)
     assert out["receiver_player_id"].to_list() == ["55"]
+
+
+def test_an_id_column_without_its_name_column_is_still_preferred():
+    """CodeRabbit on #1398: id-only participant columns must not be skipped because the name column is absent."""
+    plays = pl.DataFrame({"id": [11], "receiver_player_name": ["A.Catch"], "receiver_player_id": [None]})
+    parts = pl.DataFrame({"play_id": [11], "receiver_player_id": ["55"]})
+    assert coalesce_participants(plays, parts, prefer_ids=True)["receiver_player_id"].to_list() == ["55"]

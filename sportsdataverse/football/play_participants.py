@@ -646,7 +646,8 @@ def coalesce_participants(play_df: pl.DataFrame, parts: pl.DataFrame, *, prefer_
         return play_df
     parts = _pin_part_dtypes(parts, play_df.schema["id"])
     available_part_cols = [c for c in _PARTICIPANT_NAME_COLS if c in parts.columns]
-    id_part_cols = [c.replace("_name", "_id") for c in available_part_cols] if prefer_ids else []
+    # every id column the frame carries, whether or not its name column came too (CodeRabbit, #1398)
+    id_part_cols = [c.replace("_name", "_id") for c in _PARTICIPANT_NAME_COLS] if prefer_ids else []
     id_part_cols = [c for c in id_part_cols if c in parts.columns]
     take = ["play_id", *available_part_cols, *id_part_cols]
     parts_slim = parts.select(take).rename({c: f"{c}_part" for c in available_part_cols + id_part_cols})
