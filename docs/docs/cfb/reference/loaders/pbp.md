@@ -303,7 +303,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `rush_direction` | String | Rush direction parsed from ESPN play text ("left", "middle", or "right"); null when the text omits it. |
 | `qb_hurry` | Boolean | Whether ESPN's play text says the quarterback was hurried into the throw ("hurried by ..."). It records hurried incompletions, not every pressure: on 2026 FBS Weeks 1-12 it is on 8.6% of dropbacks (7.7-9.7% by conference), 21.8% of incompletions, 1.0% of completions and 2.8% of sacks, and 236 of 1,517 FBS defense-games have none. A count of it is a floor, not a pressure rate. |
 | `qb_hurry_player_name` | String | Player the play text says hurried the throw, as written: "B.Mohr" (2025+) or a full name ("Kalvin Cressel", pre-2014); null on a play without the phrase or whose phrase names no one. Same coverage caveat as qb_hurry: the phrase is on 8.6% of 2026 FBS dropbacks, mostly incompletions. |
-| `qb_hurry_player_jersey` | String | Jersey number the play text gives the hurrier ("#94 B.Mohr" -> "94"), as text; null before the 2025 text style, which names him without one. |
+| `qb_hurry_player_jersey` | String | Jersey number the play text gives the hurrier ("#94 B.Mohr" -> "94"), as text, else the game roster's or box score's for qb_hurry_player_id; null when neither has one. |
 | `qb_hurry_player_id` | Int64 | ESPN athlete id of the hurrier, the defense's player with that jersey and surname in the game roster or box score (98.5% of 2026 FBS hurriers), else a name match on the defense; null when neither finds one. Same coverage caveat as qb_hurry. |
 | `qb_hurry_player_name2` | String | Second hurrier on a play that names two ("hurried by #8 J.Fedd and #59 J.Lopez"); no play names three. |
 | `qb_hurry_player_jersey2` | String | Jersey number of the second hurrier ("... and #59 J.Lopez" -> "59"). |
@@ -320,6 +320,38 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `text_tackler_1_player_name` | String | First tackler the play text names, from its last parenthesised group before any penalty note, without the jersey ("(#22 L.Overton; #17 L.Brooks)" -> "L.Overton", "(Campbell,Neil)", "(Jonathan Jones)"). Text only, the fallback for plays whose ESPN participants name no tackler; a sack's group (the sacker) and an incompletion's (the pass defender) are not read. On 2026 FBS plays it is filled on 56.8%, and where the participants also name tacklers the count agrees on 99.7%. |
 | `text_tackler_2_player_name` | String | Second tackler in the same group ("#17 L.Brooks"); null when the group names one. |
 | `text_penalty_player_name` | String | First penalized player the play text names, without the jersey ("PENALTY UCF Holding (#73 H.Tabansi)" -> "H.Tabansi", "LSU Penalty, Personal Foul (Whit Weeks)", "(Norfleet,Trace)"); null on a team foul or a "(5 Yards)" note. Text only, the fallback for plays whose ESPN participants name no penalized player (6.3% of 2026 FBS plays). |
+| `passer_player_jersey` | String | Jersey number of the passer, as text: the play text's ("#12 K.Russell" -> "12"), else the game roster's or box score's for passer_player_id; null when neither has one. |
+| `passer_player_position` | String | ESPN position abbreviation of the passer ("QB", "WR", "CB", ...): the play participant's position, else the game roster's for passer_player_id. |
+| `rusher_player_jersey` | String | Jersey number of the rusher, as text: the play text's ("#12 K.Russell" -> "12"), else the game roster's or box score's for rusher_player_id; null when neither has one. |
+| `rusher_player_position` | String | ESPN position abbreviation of the rusher ("QB", "WR", "CB", ...): the play participant's position, else the game roster's for rusher_player_id. |
+| `receiver_player_jersey` | String | Jersey number of the receiver, as text: the play text's ("#12 K.Russell" -> "12"), else the game roster's or box score's for receiver_player_id; null when neither has one. |
+| `receiver_player_position` | String | ESPN position abbreviation of the receiver ("QB", "WR", "CB", ...): the play participant's position, else the game roster's for receiver_player_id. |
+| `fumble_player_jersey` | String | Jersey number of the fumbler, as text: the play text's ("#12 K.Russell" -> "12"), else the game roster's or box score's for fumble_player_id; null when neither has one. |
+| `fumble_player_position` | String | ESPN position abbreviation of the fumbler ("QB", "WR", "CB", ...): the play participant's position, else the game roster's for fumble_player_id. |
+| `sack_player_jersey` | String | Jersey number of the sacker, as text: the play text's ("#12 K.Russell" -> "12"), else the game roster's or box score's for sack_player_id; null when neither has one. |
+| `sack_player_position` | String | ESPN position abbreviation of the sacker ("QB", "WR", "CB", ...): the play participant's position, else the game roster's for sack_player_id. |
+| `sack_player_jersey2` | String | Jersey number of the second sacker on a split sack, as text: the play text's ("#12 K.Russell" -> "12"), else the game roster's or box score's for sack_player_id2; null when neither has one. |
+| `sack_player_position2` | String | ESPN position abbreviation of the second sacker on a split sack ("QB", "WR", "CB", ...): the play participant's position, else the game roster's for sack_player_id2. |
+| `interception_player_jersey` | String | Jersey number of the interceptor, as text: the play text's ("#12 K.Russell" -> "12"), else the game roster's or box score's for interception_player_id; null when neither has one. |
+| `interception_player_position` | String | ESPN position abbreviation of the interceptor ("QB", "WR", "CB", ...): the play participant's position, else the game roster's for interception_player_id. |
+| `pass_breakup_player_jersey` | String | Jersey number of the defender who broke up the pass, as text: the play text's ("#12 K.Russell" -> "12"), else the game roster's or box score's for pass_breakup_player_id; null when neither has one. |
+| `pass_breakup_player_position` | String | ESPN position abbreviation of the defender who broke up the pass ("QB", "WR", "CB", ...): the play participant's position, else the game roster's for pass_breakup_player_id. |
+| `fumble_forced_player_jersey` | String | Jersey number of the player who forced the fumble, as text: the play text's ("#12 K.Russell" -> "12"), else the game roster's or box score's for fumble_forced_player_id; null when neither has one. |
+| `fumble_forced_player_position` | String | ESPN position abbreviation of the player who forced the fumble ("QB", "WR", "CB", ...): the play participant's position, else the game roster's for fumble_forced_player_id. |
+| `fumble_recovered_player_jersey` | String | Jersey number of the fumble recoverer, as text: the play text's ("#12 K.Russell" -> "12"), else the game roster's or box score's for fumble_recovered_player_id; null when neither has one. |
+| `fumble_recovered_player_position` | String | ESPN position abbreviation of the fumble recoverer ("QB", "WR", "CB", ...): the play participant's position, else the game roster's for fumble_recovered_player_id. |
+| `qb_hurry_player_position` | String | ESPN position abbreviation of the hurrier ("QB", "WR", "CB", ...): the play participant's position, else the game roster's for qb_hurry_player_id. |
+| `qb_hurry_player_position2` | String | ESPN position abbreviation of the second hurrier ("QB", "WR", "CB", ...): the play participant's position, else the game roster's for qb_hurry_player_id2. |
+| `fg_kicker_player_jersey` | String | Jersey number of the field-goal kicker, as text: the play text's ("#12 K.Russell" -> "12"), else the game roster's or box score's for fg_kicker_player_id; null when neither has one. |
+| `fg_kicker_player_position` | String | ESPN position abbreviation of the field-goal kicker ("QB", "WR", "CB", ...): the play participant's position, else the game roster's for fg_kicker_player_id. |
+| `punter_player_jersey` | String | Jersey number of the punter, as text: the play text's ("#12 K.Russell" -> "12"), else the game roster's or box score's for punter_player_id; null when neither has one. |
+| `punter_player_position` | String | ESPN position abbreviation of the punter ("QB", "WR", "CB", ...): the play participant's position, else the game roster's for punter_player_id. |
+| `kickoff_player_jersey` | String | Jersey number of the kickoff kicker, as text: the play text's ("#12 K.Russell" -> "12"), else the game roster's or box score's for kickoff_player_id; null when neither has one. |
+| `kickoff_player_position` | String | ESPN position abbreviation of the kickoff kicker ("QB", "WR", "CB", ...): the play participant's position, else the game roster's for kickoff_player_id. |
+| `kickoff_return_player_jersey` | String | Jersey number of the kickoff returner, as text: the play text's ("#12 K.Russell" -> "12"), else the game roster's or box score's for kickoff_return_player_id; null when neither has one. |
+| `kickoff_return_player_position` | String | ESPN position abbreviation of the kickoff returner ("QB", "WR", "CB", ...): the play participant's position, else the game roster's for kickoff_return_player_id. |
+| `punt_return_player_jersey` | String | Jersey number of the punt returner, as text: the play text's ("#12 K.Russell" -> "12"), else the game roster's or box score's for punt_return_player_id; null when neither has one. |
+| `punt_return_player_position` | String | ESPN position abbreviation of the punt returner ("QB", "WR", "CB", ...): the play participant's position, else the game roster's for punt_return_player_id. |
 | `fg_attempt` | Boolean | True when the play was a field-goal attempt. |
 | `pos_unit` | String | Possession-team unit label (offense or special teams). |
 | `def_pos_unit` | String | Defensive possession-team unit label (defense or special teams). |
@@ -519,9 +551,9 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `fumble_recovered_player_id` | Int64 | CFBD athlete_id of the player recovering the fumble. |
 | `fg_kicker_player_id` | Int64 | ESPN athlete id of the field-goal kicker. |
 | `punter_player_id` | Int64 |  |
-| `kickoff_player_id` | Int64 | ESPN athlete id of the player kicking off. |
-| `kickoff_return_player_id` | Int64 | ESPN athlete id of the kickoff returner. |
-| `punt_return_player_id` | Int64 | ESPN athlete id of the punt returner. |
+| `kickoff_player_id` | Int64 | ESPN athlete id of the player kicking off; an onside kicker ("#91 P.Woodring onside kickoff"), whom the participants feed omits, is the kicking team's athlete with that jersey and surname. |
+| `kickoff_return_player_id` | Int64 | ESPN athlete id of the kickoff returner; a fair catcher, whom the participants feed omits, is the receiving team's athlete with the text's jersey and surname, else a name match. |
+| `punt_return_player_id` | Int64 | ESPN athlete id of the punt returner; a fair catcher, whom the participants feed omits, is the receiving team's athlete with the text's jersey and surname, else a name match. |
 | `fg_block_player_id` | Int64 | ESPN athlete id of the player who blocked the field goal. |
 | `punt_block_player_id` | Int64 | ESPN athlete id of the player who blocked the punt. |
 | `fg_return_player_id` | Int64 | ESPN athlete id of the player who returned the blocked or missed field goal. |
