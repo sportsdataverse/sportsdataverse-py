@@ -25,6 +25,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.mbb.mbb_ncaa_game_pbp import (
+    _BIGBALLR_SCHEMA,
     PBP_SCHEMA,
     ncaa_mbb_play_by_play,
     parse_ncaa_bb_game_pbp,
@@ -49,7 +50,7 @@ def test_mbb_pbp_parity(game_id: str, oracle: pl.DataFrame) -> None:
     assert got.columns == list(PBP_SCHEMA)
     assert got.schema == pl.Schema(PBP_SCHEMA)
     assert got.height == exp.height, f"row count {got.height} != oracle {exp.height}"
-    for col in PBP_SCHEMA:
+    for col in _BIGBALLR_SCHEMA:  # the oracle carries the bigballR columns only
         assert got[col].to_list() == exp[col].to_list(), f"column {col!r} diverges"
 
 

@@ -65,10 +65,9 @@ __all__ = [
     "ncaa_mbb_play_by_play",
 ]
 
-#: Output contract — snake_case rename of bigballR's 35-column ``scrape_game``
-#: frame (``Half_Status`` → ``period``); mirrored by the parity oracle helper
-#: ``tests/mbb/_bigballr_oracle.py``.
-PBP_SCHEMA: "dict[str, type[pl.DataType]]" = {
+#: bigballR's 35-column ``scrape_game`` frame, snake_cased (``Half_Status`` →
+#: ``period``); mirrored by the parity oracle helper ``tests/mbb/_bigballr_oracle.py``.
+_BIGBALLR_SCHEMA: "dict[str, type[pl.DataType]]" = {
     "game_id": pl.Utf8,
     "game_date": pl.Utf8,
     "home": pl.Utf8,
@@ -105,6 +104,28 @@ PBP_SCHEMA: "dict[str, type[pl.DataType]]" = {
     "is_garbage_time": pl.Boolean,
     "sub_deviate": pl.Int64,
 }
+
+#: LiveStats qualifier flag -> its token in a V2 ``event_description``. The flag names are the
+#: ones the NBA / WNBA CDN ``qualifiers`` adapter uses. stats.ncaa.org ships no penalty / bonus
+#: token, so ``in_penalty`` is always null here.
+_QUALIFIER_TOKENS: "dict[str, Optional[str]]" = {
+    "points_in_paint": "pointsinthepaint",
+    "from_turnover": "fromturnover",
+    "second_chance": "2ndchance",
+    "fast_break": "fastbreak",
+    "in_penalty": None,
+}
+
+#: Columns read from the LiveStats vendor text, appended after the bigballR contract.
+_QUALIFIER_SCHEMA: "dict[str, type[pl.DataType]]" = {
+    **{c: pl.Int8 for c in _QUALIFIER_TOKENS},
+    "foul_subtype": pl.Utf8,
+    "turnover_subtype": pl.Utf8,
+    "free_throws_awarded": pl.Int8,
+}
+
+#: Output contract: the bigballR columns, then the qualifier columns.
+PBP_SCHEMA: "dict[str, type[pl.DataType]]" = {**_BIGBALLR_SCHEMA, **_QUALIFIER_SCHEMA}
 
 _MBB_PERIOD_MODEL: "tuple[int, int, int]" = (2, 1200, 300)
 
@@ -321,6 +342,30 @@ class _SupportsFetchGamePbp(Protocol):
 
 def _empty_pbp() -> pl.DataFrame:
     return pl.DataFrame(schema=PBP_SCHEMA)
+
+
+def _add_qualifiers(df: pl.DataFrame) -> pl.DataFrame:
+    """Append the qualifier flags, foul / turnover subtypes and free throws awarded.
+
+    A V2 (LiveStats) description reads ``Name, <lower-case tokens>``, e.g.
+    ``Jo Doe, 2pt layup 2ndchance;pointsinthepaint;  made`` or
+    ``Jo Doe, foul personal shooting;2freethrow;``. A V1 row (``DOE,JO made Layup``) carries no
+    vendor tokens, so its flags stay null instead of a false 0.
+    """
+    desc = pl.col("event_description")
+    livestats = desc.str.contains(r", [a-z0-9]")
+    flags = [
+        pl.when(livestats).then(desc.str.contains(tok, literal=True)).cast(pl.Int8).alias(col)
+        if tok
+        else pl.lit(None, dtype=pl.Int8).alias(col)
+        for col, tok in _QUALIFIER_TOKENS.items()
+    ]
+    return df.with_columns(
+        *flags,
+        desc.str.extract(r"(?:^|, )foul ([a-z0-9]+)", 1).alias("foul_subtype"),
+        desc.str.extract(r"(?:^|, )turnover ([a-z0-9]+)", 1).alias("turnover_subtype"),
+        desc.str.extract(r"([123])freethrow", 1).cast(pl.Int8).alias("free_throws_awarded"),
+    )
 
 
 def _convert_v2_event(event: Optional[str]) -> Optional[str]:
@@ -613,7 +658,7 @@ def _assemble(
     *,
     no_player: bool,
 ) -> pl.DataFrame:
-    """Build the 35-column contract frame from the processed row dicts."""
+    """Build the contract frame (bigballR's 35 columns plus the qualifiers) from the row dicts."""
     n = len(rows)
     data: "dict[str, list[Any]]" = {
         "game_id": [game_id] * n,
@@ -657,7 +702,7 @@ def _assemble(
         data["status"] = [status] * n
         data["is_garbage_time"] = [r["is_garbage_time"] for r in rows]
     data["sub_deviate"] = [sub_deviate] * n
-    return pl.DataFrame(data, schema=PBP_SCHEMA)
+    return _add_qualifiers(pl.DataFrame(data, schema=_BIGBALLR_SCHEMA))
 
 
 def _unsupported_layout(tables: "list[list[list[str]]]", n_reg: int) -> Optional[str]:
