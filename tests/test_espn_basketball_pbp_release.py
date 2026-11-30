@@ -3,7 +3,10 @@
 Payloads are the committed ESPN summary captures in ``tests/fixtures/espn/basketball_pbp/``
 (provenance in its README), served as the HTTP body. The release contract is the committed
 ``load_<lg>_pbp`` returns table (``_returns_schemas.SCHEMAS``, captured from the published
-parquets): every column the function emits must be a release column with the release dtype.
+parquets): every column the function emits must be a release column with the release dtype, except
+the processor columns the releases predate (``_espn_basketball_roles.ROLE_COLUMNS``: the labeled actor
+roles and ``shot_distance``), which come last, after the release columns, with their own dtypes. A
+release reprocess carries them into the captured schema; until then they are the one allowed extra.
 """
 
 from __future__ import annotations
@@ -17,6 +20,7 @@ import pandas as pd
 import polars as pl
 import pytest
 
+from sportsdataverse._espn_basketball_roles import ROLE_COLUMNS
 from sportsdataverse._returns_schemas import SCHEMAS
 from sportsdataverse.mbb import mbb_pbp
 from sportsdataverse.nba import nba_pbp
@@ -81,8 +85,9 @@ def test_default_is_the_release_frame(monkeypatch: pytest.MonkeyPatch, lg: str, 
     release = SCHEMAS[f"loader_schemas:load_{lg}_pbp"]
 
     assert isinstance(df, pl.DataFrame)
-    assert [c for c in df.columns if c not in release] == []
-    assert {c: str(df.schema[c]) for c in df.columns if df.schema[c] != release[c]} == {}
+    assert [c for c in df.columns if c not in release] == list(ROLE_COLUMNS)
+    assert {c: str(df.schema[c]) for c in df.columns if c in release and df.schema[c] != release[c]} == {}
+    assert {c: df.schema[c] for c in ROLE_COLUMNS} == ROLE_COLUMNS
     assert CORE <= set(df.columns)
     assert set(release) - set(df.columns) <= NOT_PER_GAME[lg]
     assert df.schema["id"] == pl.Int64 and df.schema["team_id"] == pl.Int32 == df.schema["athlete_id_1"]
@@ -156,14 +161,14 @@ def test_a_game_without_play_by_play_is_the_release_schema(
     df = _call(monkeypatch, lg, raw)
     release = SCHEMAS[f"loader_schemas:load_{lg}_pbp"]
     assert df.height == 0
-    assert dict(df.schema) == dict(release)
+    assert dict(df.schema) == {**release, **ROLE_COLUMNS}
 
 
 @pytest.mark.parametrize(("lg", "gid"), CASES)
 def test_columns_come_in_the_release_order(monkeypatch: pytest.MonkeyPatch, lg: str, gid: int) -> None:
     # so the frame stacks with load_<lg>_pbp output (pl.concat how="vertical" needs the same order)
     df = _call(monkeypatch, lg, _raw(lg, gid))
-    assert df.columns == [c for c in SCHEMAS[f"loader_schemas:load_{lg}_pbp"] if c in df.columns]
+    assert df.columns == [c for c in SCHEMAS[f"loader_schemas:load_{lg}_pbp"] if c in df.columns] + list(ROLE_COLUMNS)
 
 
 def test_wnba_sub_second_clocks_are_float(monkeypatch: pytest.MonkeyPatch) -> None:

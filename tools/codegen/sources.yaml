@@ -29,6 +29,7 @@ providers:
     modules:
       - sportsdataverse._common_espn_player_stats
       - sportsdataverse._espn_basketball_pbp
+      - sportsdataverse._espn_basketball_roles
       - sportsdataverse.espn_snapshots
       - sportsdataverse.scrape.espn.*
       - sportsdataverse.cfb.cfb_schedule

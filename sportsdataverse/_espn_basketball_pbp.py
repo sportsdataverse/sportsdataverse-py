@@ -206,6 +206,56 @@ def hoopr_coordinates(df: pl.DataFrame, home_team_id: int | None) -> pl.DataFram
     ).drop("_espn_x", "_espn_y")
 
 
+def _box_athletes(final: dict[str, Any]) -> list[tuple[int, int | None, str | None]]:
+    """``(athlete_id, team_id, displayName)`` for every box-score athlete row with an integer id."""
+    out = []
+    for team in (final.get("boxscore") or {}).get("players") or []:
+        try:
+            tid: int | None = int((team.get("team") or {})["id"])
+        except (KeyError, TypeError, ValueError):
+            tid = None
+        for stats in team.get("statistics") or []:
+            for a in stats.get("athletes") or []:
+                ath = a.get("athlete") or {}
+                try:
+                    out.append((int(ath["id"]), tid, ath.get("displayName") or None))
+                except (KeyError, TypeError, ValueError):
+                    continue
+    return out
+
+
+def box_names(final: dict[str, Any]) -> dict[int, str]:
+    """The game's box-score ``{athlete_id: displayName}`` (first name per athlete).
+
+    Args:
+        final: The game's dict (``espn_<lg>_pbp(..., return_parsed=False)``).
+
+    Returns:
+        One entry per box-score athlete with an integer id and a display name.
+    """
+    rows: dict[int, str] = {}
+    for aid, _, name in _box_athletes(final):
+        if name:
+            rows.setdefault(aid, name)
+    return rows
+
+
+def box_teams(final: dict[str, Any]) -> dict[int, int]:
+    """The game's box-score ``{athlete_id: team_id}`` (first team per athlete).
+
+    Args:
+        final: The game's dict (``espn_<lg>_pbp(..., return_parsed=False)``).
+
+    Returns:
+        One entry per box-score athlete whose team has an integer id.
+    """
+    rows: dict[int, int] = {}
+    for aid, tid, _ in _box_athletes(final):
+        if tid is not None:
+            rows.setdefault(aid, tid)
+    return rows
+
+
 def add_athlete_names(pbp: pl.DataFrame, final: dict[str, Any]) -> pl.DataFrame:
     """Append ``athlete_name_{1,2,3}`` to a release pbp frame, from the same game's box score.
 
@@ -225,17 +275,7 @@ def add_athlete_names(pbp: pl.DataFrame, final: dict[str, Any]) -> pl.DataFrame:
     """
     if pbp.is_empty():
         return pbp
-    rows: dict[int, str] = {}
-    for team in (final.get("boxscore") or {}).get("players") or []:
-        for stats in team.get("statistics") or []:
-            for a in stats.get("athletes") or []:
-                ath = a.get("athlete") or {}
-                try:
-                    aid = int(ath["id"])
-                except (KeyError, TypeError, ValueError):
-                    continue
-                if ath.get("displayName"):
-                    rows.setdefault(aid, ath["displayName"])
+    rows = box_names(final)
     for i in (1, 2, 3):
         idc, nmc = f"athlete_id_{i}", f"athlete_name_{i}"
         if idc in pbp.columns and rows:
@@ -253,7 +293,8 @@ def add_athlete_names(pbp: pl.DataFrame, final: dict[str, Any]) -> pl.DataFrame:
 def release_frame(pbp: pl.DataFrame, final: dict[str, Any], loader: str) -> pl.DataFrame:
     """``helper_<lg>_play_by_play`` output as the release ``loader`` returns it.
 
-    Appends ``athlete_name_{1,2,3}`` (:func:`add_athlete_names`), adds ``play_id`` (an Int64 copy of
+    Appends ``athlete_name_{1,2,3}`` (:func:`add_athlete_names`), the labeled actor roles and
+    ``shot_distance`` (:func:`~sportsdataverse._espn_basketball_roles.add_roles`), adds ``play_id`` (an Int64 copy of
     the play ``id``, right after it, as ``load_<lg>_pbp`` derives it) and puts the columns in the
     release's order, so the frame stacks with ``load_<lg>_pbp`` output. An empty ``pbp`` (no
     play-by-play, or 10 or fewer plays) is the release's zero-row frame, columns and dtypes included.
@@ -269,8 +310,11 @@ def release_frame(pbp: pl.DataFrame, final: dict[str, Any], loader: str) -> pl.D
     from sportsdataverse._codegen_runtime import _empty_from_schema, _with_play_id
     from sportsdataverse._returns_schemas import SCHEMAS
 
+    from sportsdataverse._espn_basketball_roles import add_roles
+
     if pbp.is_empty():
-        return _empty_from_schema(f"loader_schemas:{loader}")
-    pbp = _with_play_id(add_athlete_names(pbp, final))
+        return add_roles(_empty_from_schema(f"loader_schemas:{loader}"), {})
+
+    pbp = _with_play_id(add_roles(add_athlete_names(pbp, final), box_names(final), box_teams(final)))
     order = list(SCHEMAS[f"loader_schemas:{loader}"])
     return pbp.select([c for c in order if c in pbp.columns] + [c for c in pbp.columns if c not in order])
