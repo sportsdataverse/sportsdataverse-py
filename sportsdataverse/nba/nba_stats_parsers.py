@@ -321,6 +321,21 @@ def _league_schedule_result_set(ls: dict) -> dict:
     return {"name": "SeasonGames", "headers": headers, "rowSet": [[r.get(h) for h in headers] for r in rows]}
 
 
+# Headers the API spells two ways for the same column, mapped to the spelling the
+# returns tables document. The ``SeasonHighs`` / ``CareerHighs`` sets of
+# ``playerprofilev2`` and ``playercareerstats`` carry ``GAME_ID`` + ``STAT_VALUE`` for
+# a player with games that season, and an older layout with no ``GAME_ID`` and
+# ``STATS_VALUE`` otherwise (e.g. ``SeasonHighs`` for a retired player). A set that
+# already has the documented spelling keeps both columns as sent.
+_HEADER_ALIASES = {"stats_value": "stat_value"}
+
+
+def _canonical_headers(headers: list) -> list:
+    """Rename the alternate spellings in ``_HEADER_ALIASES`` to the documented ones."""
+    present = set(headers)
+    return [_HEADER_ALIASES[h] if h in _HEADER_ALIASES and _HEADER_ALIASES[h] not in present else h for h in headers]
+
+
 def _to_frame(rs: dict) -> pl.DataFrame:
     """Convert a single result-set dict to a polars DataFrame.
 
@@ -328,10 +343,12 @@ def _to_frame(rs: dict) -> pl.DataFrame:
         rs: A dict with ``headers`` (list of str) and ``rowSet`` (list of lists).
 
     Returns:
-        A polars DataFrame with snake_cased column names. Returns an empty DataFrame
-        when ``headers`` is absent or ``rowSet`` is empty.
+        A polars DataFrame with snake_cased column names (alternate spellings in
+        ``_HEADER_ALIASES`` renamed to the documented ones). Returns an empty
+        DataFrame when ``headers`` is absent, and a zero-row frame of ``Utf8``
+        columns when ``rowSet`` is empty.
     """
-    headers = [underscore(h) for h in _flatten_headers(rs.get("headers", []))]
+    headers = _canonical_headers([underscore(h) for h in _flatten_headers(rs.get("headers", []))])
     rows = rs.get("rowSet", []) or []
     if not headers:
         return pl.DataFrame()

@@ -97,6 +97,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`fa
 | [`pwhl_game_corsi`](reference/additional/hockeytech-leaguestat#pwhl_game_corsi) | [`pwhl_game_corsi`](https://fastRhockey.sportsdataverse.org/reference/pwhl_game_corsi.html) |
 | [`pwhl_game_info`](reference/additional/hockeytech-leaguestat#pwhl_game_info) | [`pwhl_game_info`](https://fastRhockey.sportsdataverse.org/reference/pwhl_game_info.html) |
 | [`pwhl_game_shifts`](reference/additional/hockeytech-leaguestat#pwhl_game_shifts) | [`pwhl_game_shifts`](https://fastRhockey.sportsdataverse.org/reference/pwhl_game_shifts.html) |
+| [`pwhl_game_story`](reference/additional/analytics#pwhl_game_story) | [`pwhl_game_story`](https://fastRhockey.sportsdataverse.org/reference/pwhl_game_story.html) |
 | [`pwhl_game_summary`](reference/additional/hockeytech-leaguestat#pwhl_game_summary) | [`pwhl_game_summary`](https://fastRhockey.sportsdataverse.org/reference/pwhl_game_summary.html) |
 | [`pwhl_leaders`](reference/additional/hockeytech-leaguestat#pwhl_leaders) | [`pwhl_leaders`](https://fastRhockey.sportsdataverse.org/reference/pwhl_leaders.html) |
 | [`pwhl_pbp`](reference/additional/hockeytech-leaguestat#pwhl_pbp) | [`pwhl_pbp`](https://fastRhockey.sportsdataverse.org/reference/pwhl_pbp.html) |

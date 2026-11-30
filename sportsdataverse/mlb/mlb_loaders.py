@@ -1133,7 +1133,7 @@ def load_ncaa_baseball_pbp(seasons, return_as_pandas: bool = False):
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_pbp
 
     Args:
-        seasons: an int or iterable of seasons (>= 2016).
+        seasons: an int or iterable of seasons (>= 2012).
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -1181,7 +1181,7 @@ def load_ncaa_baseball_pbp(seasons, return_as_pandas: bool = False):
         |season           |Int64        |
 
     Raises:
-        SeasonNotFoundError: if a requested season is below 2016.
+        SeasonNotFoundError: if a requested season is below 2012.
 
     Example:
         Quick start::
@@ -1190,8 +1190,8 @@ def load_ncaa_baseball_pbp(seasons, return_as_pandas: bool = False):
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
-        if int(season) < 2016:
-            raise SeasonNotFoundError("season cannot be less than 2016")
+        if int(season) < 2012:
+            raise SeasonNotFoundError("season cannot be less than 2012")
         df = _read_release_parquet(
             f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_baseball_pbp/ncaa_baseball_pbp_{season}.parquet"
         )
@@ -1218,7 +1218,7 @@ def load_ncaa_baseball_schedule(seasons, return_as_pandas: bool = False):
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_schedules
 
     Args:
-        seasons: an int or iterable of seasons (>= 2012).
+        seasons: an int or iterable of seasons (>= 2011).
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -1243,7 +1243,7 @@ def load_ncaa_baseball_schedule(seasons, return_as_pandas: bool = False):
         |season         |Int64  |
 
     Raises:
-        SeasonNotFoundError: if a requested season is below 2012.
+        SeasonNotFoundError: if a requested season is below 2011.
 
     Example:
         Quick start::
@@ -1252,8 +1252,8 @@ def load_ncaa_baseball_schedule(seasons, return_as_pandas: bool = False):
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
-        if int(season) < 2012:
-            raise SeasonNotFoundError("season cannot be less than 2012")
+        if int(season) < 2011:
+            raise SeasonNotFoundError("season cannot be less than 2011")
         df = _read_release_parquet(
             f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_baseball_schedules/ncaa_baseball_schedule_{season}.parquet"
         )
@@ -1280,7 +1280,7 @@ def load_ncaa_baseball_teams(seasons, return_as_pandas: bool = False):
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_teams
 
     Args:
-        seasons: an int or iterable of seasons (>= 2016).
+        seasons: an int or iterable of seasons (>= 2011).
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -1295,7 +1295,7 @@ def load_ncaa_baseball_teams(seasons, return_as_pandas: bool = False):
         |season    |Int64  |
 
     Raises:
-        SeasonNotFoundError: if a requested season is below 2016.
+        SeasonNotFoundError: if a requested season is below 2011.
 
     Example:
         Quick start::
@@ -1304,8 +1304,8 @@ def load_ncaa_baseball_teams(seasons, return_as_pandas: bool = False):
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
-        if int(season) < 2016:
-            raise SeasonNotFoundError("season cannot be less than 2016")
+        if int(season) < 2011:
+            raise SeasonNotFoundError("season cannot be less than 2011")
         df = _read_release_parquet(
             f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_baseball_teams/ncaa_baseball_teams_{season}.parquet"
         )
@@ -1332,7 +1332,7 @@ def load_ncaa_baseball_rosters(seasons, return_as_pandas: bool = False):
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_rosters
 
     Args:
-        seasons: an int or iterable of seasons (>= 2016).
+        seasons: an int or iterable of seasons (>= 2011).
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -1358,7 +1358,7 @@ def load_ncaa_baseball_rosters(seasons, return_as_pandas: bool = False):
         |season          |Int64  |
 
     Raises:
-        SeasonNotFoundError: if a requested season is below 2016.
+        SeasonNotFoundError: if a requested season is below 2011.
 
     Example:
         Quick start::
@@ -1367,8 +1367,8 @@ def load_ncaa_baseball_rosters(seasons, return_as_pandas: bool = False):
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
-        if int(season) < 2016:
-            raise SeasonNotFoundError("season cannot be less than 2016")
+        if int(season) < 2011:
+            raise SeasonNotFoundError("season cannot be less than 2011")
         df = _read_release_parquet(
             f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_baseball_rosters/ncaa_baseball_rosters_{season}.parquet"
         )
@@ -1395,7 +1395,7 @@ def load_ncaa_baseball_linescore(seasons, return_as_pandas: bool = False):
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_linescore
 
     Args:
-        seasons: an int or iterable of seasons (>= 2016).
+        seasons: an int or iterable of seasons (>= 2012).
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -1422,7 +1422,7 @@ def load_ncaa_baseball_linescore(seasons, return_as_pandas: bool = False):
         |season       |Int64  |
 
     Raises:
-        SeasonNotFoundError: if a requested season is below 2016.
+        SeasonNotFoundError: if a requested season is below 2012.
 
     Example:
         Quick start::
@@ -1431,8 +1431,8 @@ def load_ncaa_baseball_linescore(seasons, return_as_pandas: bool = False):
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
-        if int(season) < 2016:
-            raise SeasonNotFoundError("season cannot be less than 2016")
+        if int(season) < 2012:
+            raise SeasonNotFoundError("season cannot be less than 2012")
         df = _read_release_parquet(
             f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_baseball_linescore/ncaa_baseball_linescore_{season}.parquet"
         )
@@ -1459,7 +1459,7 @@ def load_ncaa_baseball_team_stats(seasons, return_as_pandas: bool = False):
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_team_stats
 
     Args:
-        seasons: an int or iterable of seasons (>= 2016).
+        seasons: an int or iterable of seasons (>= 2012).
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -1485,7 +1485,7 @@ def load_ncaa_baseball_team_stats(seasons, return_as_pandas: bool = False):
         |season       |Int64  |
 
     Raises:
-        SeasonNotFoundError: if a requested season is below 2016.
+        SeasonNotFoundError: if a requested season is below 2012.
 
     Example:
         Quick start::
@@ -1494,8 +1494,8 @@ def load_ncaa_baseball_team_stats(seasons, return_as_pandas: bool = False):
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
-        if int(season) < 2016:
-            raise SeasonNotFoundError("season cannot be less than 2016")
+        if int(season) < 2012:
+            raise SeasonNotFoundError("season cannot be less than 2012")
         df = _read_release_parquet(
             f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_baseball_team_stats/ncaa_baseball_team_stats_{season}.parquet"
         )
@@ -1522,7 +1522,7 @@ def load_ncaa_baseball_player_stats(seasons, return_as_pandas: bool = False):
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_player_stats
 
     Args:
-        seasons: an int or iterable of seasons (>= 2016).
+        seasons: an int or iterable of seasons (>= 2012).
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -1592,7 +1592,7 @@ def load_ncaa_baseball_player_stats(seasons, return_as_pandas: bool = False):
         |season        |Int64  |
 
     Raises:
-        SeasonNotFoundError: if a requested season is below 2016.
+        SeasonNotFoundError: if a requested season is below 2012.
 
     Example:
         Quick start::
@@ -1601,8 +1601,8 @@ def load_ncaa_baseball_player_stats(seasons, return_as_pandas: bool = False):
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
-        if int(season) < 2016:
-            raise SeasonNotFoundError("season cannot be less than 2016")
+        if int(season) < 2012:
+            raise SeasonNotFoundError("season cannot be less than 2012")
         df = _read_release_parquet(
             f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_baseball_player_stats/ncaa_baseball_player_stats_{season}.parquet"
         )
@@ -1629,7 +1629,7 @@ def load_ncaa_baseball_situational_stats(seasons, return_as_pandas: bool = False
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_situational_stats
 
     Args:
-        seasons: an int or iterable of seasons (>= 2016).
+        seasons: an int or iterable of seasons (>= 2012).
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -1673,7 +1673,7 @@ def load_ncaa_baseball_situational_stats(seasons, return_as_pandas: bool = False
         |season         |Int64  |
 
     Raises:
-        SeasonNotFoundError: if a requested season is below 2016.
+        SeasonNotFoundError: if a requested season is below 2012.
 
     Example:
         Quick start::
@@ -1682,8 +1682,8 @@ def load_ncaa_baseball_situational_stats(seasons, return_as_pandas: bool = False
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
-        if int(season) < 2016:
-            raise SeasonNotFoundError("season cannot be less than 2016")
+        if int(season) < 2012:
+            raise SeasonNotFoundError("season cannot be less than 2012")
         df = _read_release_parquet(
             f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_baseball_situational_stats/ncaa_baseball_situational_stats_{season}.parquet"
         )
@@ -1712,7 +1712,7 @@ def load_ncaa_baseball_games(seasons, return_as_pandas: bool = False):
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_games
 
     Args:
-        seasons: an int or iterable of seasons (>= 2016).
+        seasons: an int or iterable of seasons (>= 2012).
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -1733,7 +1733,7 @@ def load_ncaa_baseball_games(seasons, return_as_pandas: bool = False):
         |home_final   |Int64  |
 
     Raises:
-        SeasonNotFoundError: if a requested season is below 2016.
+        SeasonNotFoundError: if a requested season is below 2012.
 
     Example:
         Quick start::
@@ -1742,8 +1742,8 @@ def load_ncaa_baseball_games(seasons, return_as_pandas: bool = False):
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
-        if int(season) < 2016:
-            raise SeasonNotFoundError("season cannot be less than 2016")
+        if int(season) < 2012:
+            raise SeasonNotFoundError("season cannot be less than 2012")
         df = _read_release_parquet(
             f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_baseball_games/ncaa_baseball_games_{season}.parquet"
         )
