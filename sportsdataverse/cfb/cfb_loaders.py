@@ -5762,7 +5762,7 @@ def load_cfb_adjusted_breakdowns(seasons, return_as_pandas: bool = False):
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_adjusted_breakdowns
 
     Args:
-        seasons: an int or iterable of seasons (>= 2014).
+        seasons: an int or iterable of seasons (>= 2004).
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -5905,8 +5905,11 @@ def load_cfb_adjusted_breakdowns(seasons, return_as_pandas: bool = False):
         |iso_ppp_def_n                |Int64   |
         |iso_ppp_def_rank             |Float64 |
 
+    Note:
+        Seasons 2004+. 2004-2013 sit outside the tier fit (2014-2023): the frozen tiers and k apply to them unchanged. Play-by-play covers 67% of FBS-vs-FBS games in 2004 (50 teams have fewer than 6 games with play-by-play; 16 in 2005, 15 in 2006), 85% in 2005, 87% in 2006 and 90% in 2007 (97-100% from 2008), so before 2008 the opponent adjustment rests on partial schedules. On split-half reliability 2004 (only 20 of the 26 published breakdown-sides meet their tier's floor; standard-down defense 0.480) and 2007 (18 of 26; mean 0.492) fall below every 2014-2025 season, and success_rush offense's adjusted value is below 0.50 in 2009 (0.465) and 2010 (0.461). A 2026-10-11 audit found pre-2014 play-by-play yardage agreed poorly with the ESPN box score (2004-2006 near zero), before the 2026-11-22/23 rebuild and not re-measured since; these breakdowns use EPA, down and period, not yardage.
+
     Raises:
-        SeasonNotFoundError: if a requested season is below 2014.
+        SeasonNotFoundError: if a requested season is below 2004.
 
     Example:
         Quick start::
@@ -5915,8 +5918,8 @@ def load_cfb_adjusted_breakdowns(seasons, return_as_pandas: bool = False):
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
-        if int(season) < 2014:
-            raise SeasonNotFoundError("season cannot be less than 2014")
+        if int(season) < 2004:
+            raise SeasonNotFoundError("season cannot be less than 2004")
         df = _read_release_parquet(
             f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_adjusted_breakdowns/cfb_adjusted_breakdowns_{season}.parquet"
         )
