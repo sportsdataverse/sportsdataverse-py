@@ -33,9 +33,9 @@ CASES += [("wbb", g) for g in (401364640, 400509734, 293170052, 273130043, 28343
 ]
 # 2024 WNBA Finals G5, the committed Site v2 summary (tests/fixtures/espn/README.md): sub-second clocks
 SUMMARIES = {("wnba", 401726992): BB.parent / "summary_wnba.json"}
-# Columns every season of the four releases carries.
+# Columns every season of the four releases carries (play_id: derived from id at load, not shipped).
 CORE = {
-    "game_play_number", "id", "sequence_number", "type_id", "type_text", "text", "away_score", "home_score",
+    "game_play_number", "id", "play_id", "sequence_number", "type_id", "type_text", "text", "away_score", "home_score",
     "period_number", "clock_display_value", "scoring_play", "shooting_play", "score_value", "team_id",
     "athlete_id_1", "athlete_id_2", "game_id", "season", "season_type", "home_team_id", "away_team_id",
     "game_spread", "home_team_spread", "game_date", "game_date_time", "coordinate_x", "coordinate_y",
@@ -88,6 +88,9 @@ def test_default_is_the_release_frame(monkeypatch: pytest.MonkeyPatch, lg: str, 
     assert df.schema["id"] == pl.Int64 and df.schema["team_id"] == pl.Int32 == df.schema["athlete_id_1"]
 
     assert df["id"].to_list() == [int(p["id"]) for p in raw["plays"]]
+    # play_id: the id again, as an Int64, right after it (the name the game-story / WP frames use)
+    assert df.schema["play_id"] == pl.Int64 and df["play_id"].to_list() == df["id"].to_list()
+    assert df.columns.index("play_id") == df.columns.index("id") + 1
     assert df["game_id"].unique().to_list() == [gid]
     comp = raw["header"]["competitions"][0]
     home = next(c for c in comp["competitors"] if c["homeAway"] == "home")

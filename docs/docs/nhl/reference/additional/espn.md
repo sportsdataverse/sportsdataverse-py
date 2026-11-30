@@ -144,7 +144,7 @@ espn_nhl_pbp() - Pull the game by id. Data from API endpoints - `nhl/playbyplay`
 
 **Returns**
 
-Dictionary of game data with keys - "gameId", "plays", "boxscore", "header", "broadcasts", "videos", "playByPlaySource", "standings", "leaders", "seasonseries", "pickcenter", "againstTheSpread", "odds", "onIce", "gameInfo", "season"
+Dictionary of game data with keys - "gameId", "plays", "boxscore", "header", "broadcasts", "videos", "playByPlaySource", "standings", "leaders", "seasonseries", "pickcenter", "againstTheSpread", "odds", "onIce", "gameInfo", "season". Each play carries the Int64 ESPN play `id` and, right after it, `play_id` (the same value).
 
 **Example**
 

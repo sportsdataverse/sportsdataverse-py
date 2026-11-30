@@ -521,6 +521,7 @@ Release: [espn_cfb_model_pbp](https://github.com/sportsdataverse/sportsdataverse
 |---|---|---|
 | `game_id` | Int64 | ESPN game identifier. |
 | `id` | String | 247Sports referencing id for the recruit. |
+| `play_id` | Int64 | ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use; sdv-py adds it at load when the release does not ship it. |
 | `sequenceNumber` | String |  |
 | `game_play_number` | Int64 | Sequential play number within the game (excludes timeouts/end markers). |
 | `drive.id` | String | ESPN's drive identifier, formed as the game id followed by the drive's sequence number within that game. |

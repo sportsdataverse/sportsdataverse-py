@@ -9452,6 +9452,8 @@ load_cfb_model_pbp:
   passer_player_name: Display name of the passer -- the FIRST participant in that role on the play.
   passing_down: True on second and eight or longer, third and five or longer, or fourth and five or longer, the standard obvious-passing-situation
     flag.
+  play_id: ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use;
+    sdv-py adds it at load when the release does not ship it.
   scored_date: Date on which the play was scored by the models.
   start.TimeSecsRem: Seconds remaining in the half from ESPN's clock stamp for this play, which is the end-of-play time in 2005
     and 2007+ (the snap time in 2004 and most of 2006); tops out at 1800.
@@ -9930,6 +9932,8 @@ load_cfb_pbp:
   penalty_yards_signed: Penalty yardage parsed from the play text with era-aware bounds; the printed sign is retained but
     is not a reliable enforcement direction.
   period.number: Period (quarter) number in which the play occurred.
+  play_id: ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use;
+    sdv-py adds it at load when the release does not ship it.
   pointAfterAttempt.abbreviation: ESPN abbreviation of the point-after attempt type; drives the extra-point / two-point result
     derivation.
   pointAfterAttempt.id: ESPN identifier for the point-after attempt type on the scoring play.
@@ -41637,6 +41641,8 @@ load_mbb_pbp:
     and null on each game's first play.
   lead_period: Period number of the next play in the same game (period_number shifted back one row within game_id), and null
     on each game's final play.
+  play_id: ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use;
+    sdv-py adds it at load when the release does not ship it.
   points_attempted: Point value at stake on the shot attempt (3 for threes, 2 for other field goals, 1 for free throws), from
     the ESPN play type.
   pregame_home_prob: Model's pre-game win probability for the home team (0-1), constant within a game. Present only on assets published with the WP model (2003, 2006-07 to 2019-20 and the 2021+ republishes); absent on other seasons (rules/mbb.yaml#mbb-2003-pbp-wp-columns).
@@ -42141,6 +42147,8 @@ load_nba_pbp:
   away_timeout_called: Whether the play is a timeout called by the away team.
   home_score: Home team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
   home_timeout_called: Whether the play is a timeout called by the home team.
+  play_id: ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use;
+    sdv-py adds it at load when the release does not ship it.
   points_attempted: Point value attempted on the shot (2 or 3; 1 for a free throw).
   score_source: "Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays and equal to the official final on the last play) or 'espn' (ESPN's per-play values, kept when the rebuild misses the final or the game has no final). Absent from seasons published before the repair. Select it by name: it is the play-by-play builder's last column, but a release can carry columns after it."
   short_description: Short text description of the play from ESPN.
@@ -49754,6 +49762,8 @@ load_wbb_pbp:
   espn_tie_percentage: ESPN's published tie probability; present in the feed but always 0.0 in the published asset.
   home_score: Home team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
   home_timeout_called: Flag set on plays where a timeout was charged to the home team.
+  play_id: ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use;
+    sdv-py adds it at load when the release does not ship it.
   points_attempted: Point value at stake on the shot attempt (3 for threes, 2 for other field goals, 1 for free throws), from
     the ESPN play type.
   pregame_home_prob: Model's pre-game win probability for the home team (0-1), constant within a game. Present only on assets published with the WP model (2012-13 onward); absent on earlier seasons (rules/wbb.yaml#wbb-2013-pbp-wp-columns).
@@ -49979,6 +49989,8 @@ load_wnba_pbp:
   away_timeout_called: True when the play is a timeout charged to the away team.
   home_score: Home team's score after the play. Rebuilt from the scoring plays in feed order when that reaches the official final (score_source 'rebuilt'), otherwise ESPN's per-play value (score_source 'espn'). Seasons published before the repair carry ESPN's per-play value.
   home_timeout_called: True when the play is a timeout charged to the home team.
+  play_id: ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use;
+    sdv-py adds it at load when the release does not ship it.
   points_attempted: Point value at stake on the play's shot attempt (1, 2, or 3); 0 for non-shooting plays.
   score_source: "Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays and equal to the official final on the last play) or 'espn' (ESPN's per-play values, kept when the rebuild misses the final or the game has no final). Absent from seasons published before the repair. Select it by name: it is the play-by-play builder's last column, but a release can carry columns after it."
   score_value: Point value of the attempt (1 / 2 / 3), carried even on misses (a missed free throw still shows 1); use scoring_play

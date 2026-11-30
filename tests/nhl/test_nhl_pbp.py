@@ -127,3 +127,15 @@ def test_clock_remaining_matches_nhl_api_time_remaining(game_id: int, monkeypatc
     matched = [(k, r) for k, r in pairs if k in espn]
     assert len(matched) >= floor
     assert [(k, r) for k, r in matched if espn[k] != r] == []
+
+
+@pytest.mark.parametrize("game_id", sorted(CAPTURES))
+def test_every_play_carries_play_id_the_espn_id(game_id: int, monkeypatch: pytest.MonkeyPatch) -> None:
+    """``play_id`` is the ESPN play ``id`` (Int64), right after it, on every play."""
+    summary = json.loads(CAPTURES[game_id].read_text(encoding="utf-8"))
+    monkeypatch.setattr(nhl_pbp, "_download_json", lambda *a, **k: summary)
+    plays = nhl_pbp.espn_nhl_pbp(game_id)["plays"]
+    keys = list(plays[0])
+    assert keys.index("play_id") == keys.index("id") + 1
+    assert [p["play_id"] for p in plays] == [p["id"] for p in plays] == [int(p["id"]) for p in summary["plays"]]
+    assert pl.DataFrame(plays, infer_schema_length=None).schema["play_id"] == pl.Int64

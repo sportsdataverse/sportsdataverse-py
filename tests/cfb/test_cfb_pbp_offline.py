@@ -2003,3 +2003,14 @@ def test_a_frame_missing_a_snapshot_key_is_left_alone():
     assert _drop_feed_snapshot_copies(feed).height < feed.height
     sparse = feed.drop("end.yardLine")
     assert_frame_equal(_drop_feed_snapshot_copies(sparse), sparse)
+
+
+def test_processed_plays_carry_play_id_the_espn_id():
+    """``play_id`` is the play ``id`` as an Int64, right after it, in the frame and the plays dicts."""
+    proc = _process_capture(401628455)
+    df = proc.plays_frame
+    assert df.schema["play_id"] == pl.Int64
+    assert df.columns.index("play_id") == df.columns.index("id") + 1
+    assert df["play_id"].to_list() == df["id"].cast(pl.Int64).to_list()
+    assert df["play_id"].null_count() == 0 and df["play_id"].n_unique() == df.height
+    assert [p["play_id"] for p in proc.json["plays"]] == df["play_id"].to_list()
