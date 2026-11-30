@@ -151,12 +151,22 @@ def test_game_roster_entries_reads_the_team_pages_not_each_athlete(monkeypatch):
         comp: {"items": [{"id": "52", "$ref": f"{comp}/52"}, {"id": "2641", "$ref": f"{comp}/2641"}]},
         f"{comp}/52/roster": {
             "entries": [
-                {**_roster_entry(101), "displayName": "B. Glenn", "position": {"$ref": "http://core/positions/8"}}
+                {
+                    **_roster_entry(101),
+                    "displayName": "B. Glenn",
+                    "jersey": "94",
+                    "position": {"$ref": "http://core/positions/8"},
+                }
             ]
         },
         f"{comp}/2641/roster": {
             "entries": [
-                {**_roster_entry(201), "displayName": "K. Smith", "position": {"$ref": "http://core/positions/21"}}
+                {
+                    **_roster_entry(201),
+                    "displayName": "K. Smith",
+                    "jersey": "7",
+                    "position": {"$ref": "http://core/positions/21"},
+                }
             ]
         },
     }
@@ -171,8 +181,20 @@ def test_game_roster_entries_reads_the_team_pages_not_each_athlete(monkeypatch):
     out = cgr._game_roster_entries(9)
     assert calls == [comp, f"{comp}/52/roster", f"{comp}/2641/roster"]
     assert out.to_dicts() == [
-        {"athlete_id": 101, "team_id": 52, "full_name": "B. Glenn", "position_href": "http://core/positions/8"},
-        {"athlete_id": 201, "team_id": 2641, "full_name": "K. Smith", "position_href": "http://core/positions/21"},
+        {
+            "athlete_id": 101,
+            "team_id": 52,
+            "full_name": "B. Glenn",
+            "position_href": "http://core/positions/8",
+            "jersey": "94",
+        },
+        {
+            "athlete_id": 201,
+            "team_id": 2641,
+            "full_name": "K. Smith",
+            "position_href": "http://core/positions/21",
+            "jersey": "7",
+        },
     ]
 
 

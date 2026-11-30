@@ -1945,15 +1945,58 @@ _RECOVERER_RUN_RE = re.compile(r"[A-Za-z&][A-Za-z&.'\-]*(?:\s+[A-Z][A-Za-z.'\-]*
 _RECOVERER_JERSEY_RE = re.compile(r"(?:[A-Za-z&][A-Za-z&.'\-]*\s+)?#(\d{1,2})\s+([A-Za-z])\.\s?([A-Za-z][A-Za-z'\-]*)")
 
 
-def _jersey_key(jersey, first, last):
-    """``"#91 j williams"``: jersey, first initial, first word of the surname, as box and text both spell it."""
+def _jersey_key(jersey, first, last, *, initial=True):
+    """``"#91 j williams"``: jersey, first initial, first word of the surname, as box and text both spell it.
+
+    ``initial=False`` gives ``"#91 williams"``, jersey + surname only (the hurrier match: a nickname's
+    initial need not be the roster first name's).
+    """
     surname = _norm_player_name(last).split()
-    initial = _norm_player_name(first)[:1]
+    first_initial = _norm_player_name(first)[:1]
     number = str(jersey or "").strip()
-    if not number or not initial or not surname:
+    if not number or not surname or (initial and not first_initial):
         return None
     number = str(int(number)) if number.isdigit() else number  # "07" is "#7"; a box jersey can be "9F"
-    return f"#{number} {initial} {surname[0]}"
+    return f"#{number} {first_initial} {surname[0]}" if initial else f"#{number} {surname[0]}"
+
+
+#: A name as the 2025+ vendor text writes it: "B.Mohr", "M.Abou Jaoude", "J.van den Berg", "A.Holmes Jr.",
+#: "R.Aguirre, Jr.". A suffix, a lowercase particle or a capitalised word continues it; any other word ends it
+#: ("PENALTY", "and", "for", "return"), as do a comma (other than before a suffix), a period and "(". In the 2025-26
+#: text the only multi-word surname it reads is "Abou Jaoude"; a capitalised clause word straight after a name
+#: ("B.Mohr End Of Play", no comma) would join it, and none does.
+_JERSEY_FORM_NAME = (
+    r"[A-Za-z]\.\s?[A-Za-z][A-Za-z'\-]*"
+    r"(?:,?\s(?:(?:Jr|Sr)\.?|(?:III|II|IV|V)\b)|\s(?:(?:van|von|den|der|de|la|le|du|del)\b|[A-Z][a-z][A-Za-z'\-]*))*"
+)
+#: "QB hurried by #94 B.Mohr" / "hurried by #8 J.Fedd and #59 J.Lopez" (2025+ text; no play names a third).
+#: Only "hurried by" folds case (the inline toggle): the name rules above need case.
+_QB_HURRY_JERSEY_RE = (
+    rf"(?i:hurried by)\s+#(?P<jersey>\d{{1,2}})\s+(?P<name>{_JERSEY_FORM_NAME})"
+    rf"(?:\s+and\s+#(?P<jersey2>\d{{1,2}})\s+(?P<name2>{_JERSEY_FORM_NAME}))?"
+)
+#: The pre-2014 form, a full name: "hurried by Kalvin Cressel.", "hurried by T.J. Greenstone.". Two to four
+#: capitalised words, so "hurried by Team.", "hurried by PENALTY SYR ..." and the 2022-24 "hurried by HARVEY,
+#: Jahfari" give no name.
+_QB_HURRY_FULL_NAME_RE = r"(?i:hurried by)\s+(?P<name>[A-Z][A-Za-z.'\-]*(?:\s[A-Z][a-z][A-Za-z'\-]*){1,3})"
+
+
+def _qb_hurrier_cols():
+    """``qb_hurry_player_name`` / ``_jersey`` (and ``...2`` for a second hurrier), read from the play text.
+
+    The ids come later, in ``__attach_player_ids``, from the defense's roster and box score.
+    """
+    jersey_form = pl.col("text").str.extract_groups(_QB_HURRY_JERSEY_RE)
+    return [
+        pl.coalesce(jersey_form.struct.field("name"), pl.col("text").str.extract(_QB_HURRY_FULL_NAME_RE, 1)).alias(
+            "qb_hurry_player_name"
+        ),
+        jersey_form.struct.field("jersey").alias("qb_hurry_player_jersey"),
+        pl.lit(None, dtype=pl.Int64).alias("qb_hurry_player_id"),
+        jersey_form.struct.field("name2").alias("qb_hurry_player_name2"),
+        jersey_form.struct.field("jersey2").alias("qb_hurry_player_jersey2"),
+        pl.lit(None, dtype=pl.Int64).alias("qb_hurry_player_id2"),
+    ]
 
 
 def _box_recoverer_side(text, start, box_sides):
@@ -6431,6 +6474,9 @@ class CFBPlayProcess(object):
                 # QB pressured into a hurried throw -- ESPN appends "QB hurried by
                 # #NN X.Name" to the play text. A whitespace-bounded flag (null text
                 # -> False) so it stays a clean boolean for downstream filters/models.
+                # It records hurried incompletions far more than pressures: on 2026 FBS
+                # Weeks 1-12 it is on 21.8% of incompletions, 1.0% of completions and 2.8%
+                # of sacks, and 236 of 1,517 FBS defense-games have none.
                 qb_hurry=pl.col("text").str.contains(r"(?i)\shurried by\s").fill_null(False),
                 # --- Change of possession via turnover
                 turnover_vec=pl.col("type.text").is_in(turnover_vec),
@@ -6480,6 +6526,8 @@ class CFBPlayProcess(object):
                     _espn_text.jersey_fg_yards(),
                 ),
             )
+            # who hurried the throw: name + jersey from the text, the id later from the defense's roster
+            .with_columns(_qb_hurrier_cols())
             .with_columns(
                 pl.when(pl.col("fg_attempt") == True)
                 .then(pl.col("yds_fg") - 17)
@@ -11087,12 +11135,21 @@ class CFBPlayProcess(object):
         # ponytail: the offence's roster, so a lateral on an interception or fumble return falls back
         # to the globally unique name. A lateral_team column if those need their side.
         ("lateral_player_name", "lateral_player_id", "pos_team"),
+        # the name tiers are the hurrier's fallback: __attach_player_ids tries jersey + surname first
+        ("qb_hurry_player_name", "qb_hurry_player_id", "def_pos_team"),
+        ("qb_hurry_player_name2", "qb_hurry_player_id2", "def_pos_team"),
     ]
 
+    #: (name_col, jersey_col, id_col) of the players the text names by jersey ("#94 B.Mohr"), matched to
+    #: the defense's roster and box score on jersey + surname before the name tiers.
+    _JERSEY_ID_COLS = (
+        ("qb_hurry_player_name", "qb_hurry_player_jersey", "qb_hurry_player_id"),
+        ("qb_hurry_player_name2", "qb_hurry_player_jersey2", "qb_hurry_player_id2"),
+    )
+
     @staticmethod
-    def __roster_records(roster):
-        """Normalize a roster (list / ``{"data": [...]}`` / DataFrame) into a list
-        of ``(normalized_full_name, athlete_id:int, team_id:str)`` tuples."""
+    def __roster_rows(roster):
+        """A roster (list / ``{"data": [...]}`` / DataFrame) as a list of dicts."""
         if roster is None:
             return []
         if hasattr(roster, "to_dicts"):  # polars DataFrame
@@ -11103,10 +11160,14 @@ class CFBPlayProcess(object):
             rows = roster.get("data") or []
         else:
             rows = roster
+        return [a for a in rows if isinstance(a, dict)]
+
+    @classmethod
+    def __roster_records(cls, roster):
+        """Normalize a roster (list / ``{"data": [...]}`` / DataFrame) into a list
+        of ``(normalized_full_name, athlete_id:int, team_id:str)`` tuples."""
         out = []
-        for a in rows:
-            if not isinstance(a, dict):
-                continue
+        for a in cls.__roster_rows(roster):
             aid = a.get("athlete_id") if a.get("athlete_id") is not None else a.get("id")
             name = a.get("full_name") or a.get("athlete_display_name") or a.get("displayName")
             tid = a.get("team_id") if a.get("team_id") is not None else a.get("teamId")
@@ -11118,6 +11179,42 @@ class CFBPlayProcess(object):
             except (TypeError, ValueError):
                 continue
         return out
+
+    def __jersey_ids(self, roster):
+        """``(jersey + surname key, team_id) -> athlete_id`` from the roster and the box score.
+
+        The key is ``_jersey_key(..., initial=False)``. The roster's surname is ``last_name`` when it has one,
+        else its name less the first word ("B. Glenn"); the box score gives ``jersey`` and ``lastName``. A key
+        two athletes share on one team is left out.
+        """
+        from collections import defaultdict
+
+        keys = defaultdict(set)
+
+        def add(jersey, last, team_id, athlete_id):
+            key = _jersey_key(jersey, None, last, initial=False)
+            try:
+                if key and athlete_id is not None:
+                    keys[(key, str(team_id))].add(int(athlete_id))
+            except (TypeError, ValueError):
+                pass
+
+        for a in self.__roster_rows(roster):
+            name = a.get("full_name") or a.get("athlete_display_name") or a.get("displayName") or ""
+            add(
+                a.get("jersey"),
+                a.get("last_name") or " ".join(str(name).split()[1:]),
+                a.get("team_id") if a.get("team_id") is not None else a.get("teamId"),
+                a.get("athlete_id") if a.get("athlete_id") is not None else a.get("id"),
+            )
+        box = (getattr(self, "json", None) or {}).get("boxscore") or {}
+        for team in box.get("players") or []:
+            team_id = (team.get("team") or {}).get("id")
+            for stat in team.get("statistics") or []:
+                for entry in stat.get("athletes") or []:
+                    a = entry.get("athlete") or {}
+                    add(a.get("jersey"), a.get("lastName"), team_id, a.get("id"))
+        return {k: next(iter(v)) for k, v in keys.items() if len(v) == 1}
 
     def __boxscore_records(self):
         """Secondary id source: ESPN's per-player box score, same tuple shape as
@@ -11372,6 +11469,30 @@ class CFBPlayProcess(object):
             play_df = play_df.with_columns(exprs).drop(
                 [c for c in play_df.columns if c.startswith("__res_")],
             )
+
+        return self.__attach_jersey_ids(play_df, roster)
+
+    def __attach_jersey_ids(self, play_df, roster):
+        """Step 5 of ``__attach_player_ids``: a player the text names by jersey ("#94 B.Mohr") gets the
+        defense's athlete with that jersey and surname, ahead of the name tiers of step 4 (which stay the
+        fallback, and the only match for a pre-2014 full name)."""
+        jersey_lu = self.__jersey_ids(roster)
+        for name_col, jersey_col, id_col in self._JERSEY_ID_COLS:
+            if not jersey_lu or not {name_col, jersey_col, id_col, "def_pos_team"} <= set(play_df.columns):
+                continue
+            by_jersey = pl.struct(
+                pl.col(jersey_col).alias("_j"),
+                pl.col(name_col).alias("_n"),
+                pl.col("def_pos_team").cast(pl.Utf8).alias("_t"),
+            ).map_elements(
+                lambda s: (
+                    None
+                    if s["_j"] is None or not s["_n"]
+                    else jersey_lu.get((_jersey_key(s["_j"], None, s["_n"].split(".", 1)[-1], initial=False), s["_t"]))
+                ),
+                return_dtype=pl.Int64,
+            )
+            play_df = play_df.with_columns(pl.coalesce(by_jersey, pl.col(id_col)).alias(id_col))
         return play_df
 
     # cfb4th decision-surface columns appended to 4th-down plays when
@@ -11529,6 +11650,15 @@ class CFBPlayProcess(object):
             fewer of them than the summary's drive plays. Key a play on ``id`` (``play_id``,
             right after it, is the same value as an Int64): before 2005 ``sequenceNumber`` restarts
             with every drive.
+
+            ``qb_hurry`` and the hurrier columns (``qb_hurry_player_name`` / ``_jersey`` /
+            ``_id``, and ``...2`` for a second hurrier) come from ESPN's "hurried by" phrase,
+            which records hurried incompletions, not every pressure: on 2026 FBS Weeks 1-12 it
+            is on 8.6% of dropbacks (7.7-9.7% by conference), 21.8% of incompletions, 1.0% of
+            completions and 2.8% of sacks, and 236 of 1,517 FBS defense-games have none. A
+            count of hurries is a floor, not a pressure rate. The hurrier's id is the defense's
+            athlete with that jersey and surname in the game roster or box score (98.5% of the
+            2026 names), else a name match on the defense.
 
         Example:
             Quick start::

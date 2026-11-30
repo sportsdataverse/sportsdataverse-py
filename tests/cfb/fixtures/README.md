@@ -170,6 +170,9 @@ growing prefixes, 889 rows), 400756912 (Miami @ Florida Atlantic, 2015; one comp
 (Wisconsin @ Penn State, 2018; back-to-back timeouts at 0:03, both real) and 400547745 (Louisville @ Clemson, 2014; a
 copy filed ahead of the penalty that set it up). They are not `summary_*` files either: the whole-game oracle would
 read their snapshot noise as the game.
+`qb_hurry/game_roster_401754579.json.gz` is the game roster of 401754579 (Georgia Tech @ NC State, 2025), from
+`cfbfastR-cfb-raw/cfb/game_rosters/json/401754579.json` at `b598a0f3c0`, cut to `athlete_id`, `team_id`, `full_name`,
+`last_name` and `jersey`, for the hurrier's roster match (`tests/cfb/test_cfb_qb_hurrier.py`).
 `fair_catch/` holds 5 trimmed captures with its own README, for the kickoff fair-catch spot rule
 (`tests/cfb/test_cfb_kickoff_fair_catch_spot.py`); they are not `summary_*` files either.
 `ot_timeouts/` holds 2 trimmed captures (the `trimmed` form above, from `cfbfastR-cfb-raw/cfb/json/raw/<id>.json` at
