@@ -75,7 +75,7 @@ def _named_role(v: pl.DataFrame, e2n: dict[str, str], abbr: pl.Expr, roles: Sequ
     """Add ``_r_<out>``: the play's ESPN athlete among ``roles`` whose name the text's abbreviation names.
 
     The Gamebook writes ``Ja.Reed`` for Jalen Reed: the initials start the first name and the surname follows,
-    dropping a suffix ("Will Anderson Jr." is W.Anderson) and a hyphen's tail ("Joseph-Day" is Joseph). ``abbr`` is the
+    dropping a suffix ("Will Anderson Jr." is W.Anderson) and a hyphen's tail ("Joseph-Day" is Joseph), in any case. ``abbr`` is the
     abbreviation per play (null for none), ``e2n`` ESPN athlete id -> display name, ``roles`` the ``_r_<role>`` lists
     searched in order; the first athlete that matches wins.
     """
@@ -87,10 +87,11 @@ def _named_role(v: pl.DataFrame, e2n: dict[str, str], abbr: pl.Expr, roles: Sequ
         .explode("_e", empty_as_null=False)
         .drop_nulls("_e")
     )
-    full = pl.col("_e").replace_strict(e2n, default=None, return_dtype=pl.Utf8).str.splitn(" ", 2)
-    rest = full.struct[1].str.replace(r"\s+(?:Jr\.?|Sr\.?|II|III|IV|V)$", "")
-    sur = pl.col("_b").struct[1]
-    same = full.struct[0].str.starts_with(pl.col("_b").struct[0]) & (
+    # case-folded: the text can capitalize a surname ESPN does not ("D.PAYNE" is Daron Payne)
+    full = pl.col("_e").replace_strict(e2n, default=None, return_dtype=pl.Utf8).str.to_lowercase().str.splitn(" ", 2)
+    rest = full.struct[1].str.replace(r"\s+(?:jr\.?|sr\.?|ii|iii|iv|v)$", "")
+    sur = pl.col("_b").struct[1].str.to_lowercase()
+    same = full.struct[0].str.starts_with(pl.col("_b").struct[0].str.to_lowercase()) & (
         (rest == sur) | rest.str.starts_with(pl.format("{}-", sur))
     )
     hit = t.filter(same.fill_null(False)).group_by("_i").agg(pl.col("_e").first().alias("_h"))

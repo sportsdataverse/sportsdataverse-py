@@ -170,6 +170,7 @@ def test_a_reversed_fumble_is_no_fumble():
     assert reversed_sack.height == 1
     assert reversed_sack["fumble_vec"].to_list() == [False]
     assert reversed_sack["fumble_player_id"].is_null().all()
+    assert reversed_sack["fumble_player_name"].is_null().all()
     nv = _nflverse(LIVE).filter(pl.col("desc").str.contains(r"Herbert sacked .*FUMBLES"))
     assert nv.height == 1 and nv["fumbled_1_player_id"].is_null().all()
 

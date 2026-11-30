@@ -354,8 +354,8 @@ _NFL_KICK_RETURNER_RE = (
     + r") (?:to [A-Z]|ran ob|pushed ob|MUFFS|\(didn't|for )"
 )
 _NFL_FG_KICKER_RE = r"(" + _NFL_NAME + r") \d{1,2} yard field goal"
-# 2025 on the Gamebook puts the blocker in parentheses: "field goal is BLOCKED (93-S.Harris)"
-_NFL_FG_BLOCK_RE = r"field goal is BLOCKED (?:by |\()(" + _NFL_NAME + r")"
+# 2025 on the text puts the blocker in parentheses ("field goal is BLOCKED (J.Carter)"; nflverse's desc adds a jersey)
+_NFL_FG_BLOCK_RE = r"field goal is BLOCKED (?:by |\((?:\d+-)?)(" + _NFL_NAME + r")"
 _NFL_XP_KICKER_RE = r"(" + _NFL_NAME + r") extra point is"
 _NFL_INT_RETURN_YDS_RE = r"INTERCEPTED by .*? for (-?\d+) yards?"
 _NFL_FUMBLE_RETURN_YDS_RE = r"(?:RECOVERED|recovered) by [^.]*\. [^.]*? for (-?\d+) yards?"
@@ -5110,7 +5110,8 @@ class NFLPlayProcess(object):
                         .otherwise(None),
                     ),
                 )
-                .otherwise(pl.col("fumble_player")),
+                # no fumble in the ruling that stands (a reversed one): no fumbler either
+                .otherwise(None),
                 punter_player=pl.coalesce(
                     pl.col("text").str.extract(_NFL_PUNTER_RE, 1),
                     _abbreviated_name(_NFL_TAGGED_PUNTER_RE),
