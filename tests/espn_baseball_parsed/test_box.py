@@ -14,8 +14,11 @@ import pytest
 from sportsdataverse.baseball._espn_baseball_parsed import (
     PLAYER_BOX_SCHEMA,
     TEAM_BOX_SCHEMA,
+    _game_meta,
     _janitor_name,
     _janitor_names,
+    _r_chr,
+    _to_int,
 )
 from sportsdataverse.baseball.college_baseball import (
     espn_college_baseball_player_box,
@@ -150,3 +153,67 @@ def test_janitor_names(raw, clean):
 
 def test_janitor_dedupes_like_r():
     assert _janitor_names(["H", "h", "H"]) == ["h", "h_2", "h_3"]
+
+
+# R's values (Rscript, options(scipen = 999) as baseballr's wrappers set it), 2026-11-30.
+@pytest.mark.parametrize(
+    ("value", "r"),
+    [
+        (0.1, "0.1"),
+        (1 / 3, "0.333333333333333"),
+        (1e-7, "0.0000001"),
+        (1.2345678901234568e17, "123456789012345680"),
+        (2.5, "2.5"),
+        (3.0, "3"),
+        (1e20, "100000000000000000000"),
+        (-0.000123456, "-0.000123456"),
+        (True, "TRUE"),
+        (7, "7"),
+        (None, None),
+    ],
+)
+def test_r_as_character(value, r):
+    assert _r_chr(value) == r
+
+
+@pytest.mark.parametrize(
+    ("value", "r"), [("Inf", None), ("3.9", 3), ("-2", -2), ("x", None), ("2147483647", 2147483647)]
+)
+def test_r_as_integer(value, r):
+    assert _to_int(value) == r
+
+
+def test_janitor_repeats_the_dedupe_until_unique():
+    assert _janitor_names(["H", "h_2", "H"]) == ["h", "h_2", "h_2_2"]  # janitor::make_clean_names
+
+
+def test_espn_dates_with_seconds_parse():
+    # baseballr's lubridate::ymd_hm() makes these NA; ESPN's summary sends HH:MM, its Core API seconds too.
+    meta = _game_meta({"header": {"competitions": [{"date": "2024-06-17T22:40:00Z"}]}})
+    assert str(meta["game_date"]) == "2024-06-17" and meta["game_date_time"].hour == 18
+
+
+def test_player_box_keeps_the_documented_columns_without_a_pitching_group():
+    payload = summary_payload("mlb", MLB_GAMES["regular"])
+    for team in payload["boxscore"]["players"]:
+        team["statistics"] = [g for g in team["statistics"] if g.get("type") == "batting"]
+    box = helper_espn_mlb_player_box(payload)
+    assert box.height > 0
+    assert list(box.columns) == list(PLAYER_BOX_SCHEMA)
+    assert box["ip"].null_count() == box.height
+
+
+def test_player_box_stat_named_like_a_fixed_column_is_renamed_not_overwritten():
+    payload = summary_payload("mlb", MLB_GAMES["regular"])
+    group = payload["boxscore"]["players"][0]["statistics"][0]
+    group["names"] = [*group["names"], "Starter"]
+    for athlete in group["athletes"]:
+        athlete["stats"] = [*athlete["stats"], "x"]
+    box = helper_espn_mlb_player_box(payload)
+    assert box.schema["starter"] == pl.Boolean
+    assert box["starter_2"].drop_nulls().unique().to_list() == ["x"]
+
+
+def test_non_object_entries_are_skipped():
+    assert helper_espn_mlb_team_box({"boxscore": {"teams": ["x"]}}).height == 0
+    assert helper_espn_mlb_player_box({"boxscore": {"players": ["x", {"statistics": ["y"]}]}}).height == 0

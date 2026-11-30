@@ -15,9 +15,11 @@ as baseballr keeps them (``"2-4"``, ``".286"``, ``"6.1"`` are not numbers).
 from __future__ import annotations
 
 import json
+import math
 import re
 import unicodedata
 from datetime import datetime, timezone
+from decimal import Decimal
 from typing import Any, Iterable, Mapping
 from zoneinfo import ZoneInfo
 
@@ -66,38 +68,49 @@ def _as_payload(payload: Mapping[str, Any] | str | bytes | None) -> dict[str, An
 
 
 def _to_int(value: Any) -> int | None:
-    """R ``suppressWarnings(as.integer(x))``: whole numbers and numeric text; anything else None."""
+    """R ``suppressWarnings(as.integer(x))`` of one JSON scalar: whole numbers and numeric text.
+
+    Non-finite, non-numeric and boolean values are None, as R's ``NA``. Unlike R, a value past
+    the 32-bit integer range is kept (an ESPN id is an ``Int64`` here; R would make it ``NA``).
+    """
     if value is None or isinstance(value, bool):
         return None
     if isinstance(value, int):
         return value
-    if isinstance(value, float):
-        return int(value) if value == value and abs(value) < 2**63 else None
     try:
-        return int(float(str(value).strip()))
+        number = value if isinstance(value, float) else float(str(value).strip())
     except ValueError:
         return None
+    return int(number) if math.isfinite(number) else None
 
 
 def _r_chr(value: Any) -> str | None:
-    """R ``as.character(x)[1]`` of one JSON scalar: ``3.0`` -> ``"3"``, ``True`` -> ``"TRUE"``."""
+    """R ``as.character(x)[1]`` of one JSON scalar, as baseballr's ``options(scipen = 999)`` prints it.
+
+    ``3.0`` -> ``"3"``, ``1/3`` -> ``"0.333333333333333"`` (15 significant digits), ``1e-07`` ->
+    ``"0.0000001"`` (never scientific), ``True`` -> ``"TRUE"``.
+    """
     if value is None:
         return None
     if isinstance(value, bool):
         return "TRUE" if value else "FALSE"
     if isinstance(value, float):
-        if value != value:
-            return None
-        if value.is_integer() and abs(value) < 1e15:
+        if not math.isfinite(value):
+            return None if value != value else ("Inf" if value > 0 else "-Inf")
+        if value.is_integer():
             return str(int(value))
-        text = format(value, ".15g")
-        if "e" in text:
-            mant, exp = text.split("e")
-            text = f"{mant}e{exp[0]}{exp[1:].zfill(2)}"
-        return text
+        return _positional(format(value, ".15g"))
     if isinstance(value, (dict, list)):
         return json.dumps(value)
     return str(value)
+
+
+def _positional(text: str) -> str:
+    """A ``%.15g`` number written without an exponent (R with ``scipen = 999``)."""
+    if "e" not in text:
+        return text
+    fixed = format(Decimal(text), "f")
+    return fixed.rstrip("0").rstrip(".") if "." in fixed else fixed
 
 
 def _bool(value: Any) -> bool | None:
@@ -128,13 +141,16 @@ def _janitor_name(name: str) -> str:
 
 
 def _janitor_names(names: Iterable[str]) -> list[str]:
-    """``janitor::clean_names()`` over a frame's names, duplicates suffixed ``_2``, ``_3``, ..."""
-    out: list[str] = []
-    seen: dict[str, int] = {}
-    for name in (_janitor_name(n) for n in names):
-        count = seen.get(name, 0) + 1
-        seen[name] = count
-        out.append(name if count == 1 else f"{name}_{count}")
+    """``janitor::clean_names()`` over a frame's names: a repeat is suffixed ``_2``, ``_3``, ...,
+    and the pass is repeated until no two names collide (``H, h_2, H`` -> ``h, h_2, h_2_2``)."""
+    out = [_janitor_name(n) for n in names]
+    while len(set(out)) < len(out):
+        seen: dict[str, int] = {}
+        nxt = []
+        for name in out:
+            seen[name] = seen.get(name, 0) + 1
+            nxt.append(name if seen[name] == 1 else f"{name}_{seen[name]}")
+        out = nxt
     return out
 
 
@@ -299,7 +315,7 @@ def helper_espn_baseball_team_box(payload: Mapping[str, Any] | str | bytes | Non
     meta = _game_meta(game)
     competitors = {_to_int(c.get("id")): c for c in _competition(game).get("competitors") or [] if isinstance(c, dict)}
     rows: list[dict[str, Any]] = []
-    for tb in teams:
+    for tb in (t for t in teams if isinstance(t, Mapping)):
         tm = tb.get("team") or {}
         row: dict[str, Any] = {
             **meta,
@@ -315,11 +331,11 @@ def helper_espn_baseball_team_box(payload: Mapping[str, Any] | str | bytes | Non
             "team_alternate_color": tm.get("alternateColor"),
             "team_logo": tm.get("logo"),
         }
-        for grp in tb.get("statistics") or []:
+        for grp in (g for g in tb.get("statistics") or [] if isinstance(g, Mapping)):
             gname = grp.get("name")
             if gname is None or not grp.get("stats"):
                 continue
-            for stat in grp["stats"]:
+            for stat in (x for x in grp["stats"] if isinstance(x, Mapping)):
                 name = stat.get("name")
                 if name is None:
                     continue
@@ -385,14 +401,14 @@ def helper_espn_baseball_player_box(payload: Mapping[str, Any] | str | bytes | N
     meta = _game_meta(game)
     rows: list[dict[str, Any]] = []
     stat_names: dict[str, None] = {}
-    for tb in players:
+    for tb in (t for t in players if isinstance(t, Mapping)):
         tm = tb.get("team") or {}
-        for grp in tb.get("statistics") or []:
+        for grp in (g for g in tb.get("statistics") or [] if isinstance(g, Mapping)):
             gtype = grp.get("type")
             if gtype is None:
                 gtype = grp.get("name")
             names = [str(n) for n in grp.get("names") or []]
-            for a in grp.get("athletes") or []:
+            for a in (x for x in grp.get("athletes") or [] if isinstance(x, Mapping)):
                 atl = a.get("athlete") or {}
                 pos = a.get("position")
                 if pos is None:
@@ -417,11 +433,14 @@ def helper_espn_baseball_player_box(payload: Mapping[str, Any] | str | bytes | N
                 }
                 # baseballr pairs the values with ESPN's column names only when the counts agree.
                 if names and len(stats) == len(names):
-                    for name, value in zip(_janitor_names(names), stats):
+                    clean = _janitor_names([*_PLAYER_BOX_HEAD, *names])[len(_PLAYER_BOX_HEAD) :]
+                    for name, value in zip(clean, stats):
                         row[name] = _r_chr(value)
                         stat_names[name] = None
                 rows.append(row)
     if not rows:
         return _empty(PLAYER_BOX_SCHEMA)
-    order = list(_PLAYER_BOX_HEAD) + [n for n in stat_names if n not in _PLAYER_BOX_HEAD]
+    # the documented box-score columns always, null where ESPN sent none (a game with no pitching
+    # group, say), then any further column ESPN sends, as baseballr adds it
+    order = [*_PLAYER_BOX_HEAD, *_PLAYER_BOX_STATS, *(n for n in stat_names if n not in PLAYER_BOX_SCHEMA)]
     return _frame(rows, PLAYER_BOX_SCHEMA, order)

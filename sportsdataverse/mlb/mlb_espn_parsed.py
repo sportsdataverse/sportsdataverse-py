@@ -29,7 +29,7 @@ __all__ = [
 ]
 
 
-def helper_espn_mlb_team_box(resp: Mapping[str, Any] | str | bytes) -> pl.DataFrame:
+def helper_espn_mlb_team_box(resp: Mapping[str, Any] | str | bytes | None) -> pl.DataFrame:
     """Parse one game's ESPN ``summary`` payload into the team box score.
 
     The baseballr helper of the same name (``baseballr::helper_espn_mlb_team_box``), for a payload
@@ -41,6 +41,9 @@ def helper_espn_mlb_team_box(resp: Mapping[str, Any] | str | bytes) -> pl.DataFr
     Returns:
         pl.DataFrame: One row per team; see :func:`espn_mlb_team_box` for the columns. A zero-row
         frame with the documented columns when the payload has no team box score.
+
+    Raises:
+        ValueError: ``resp`` is text that is not JSON (``json.JSONDecodeError``).
 
     Example:
         Quick start::
@@ -57,7 +60,7 @@ def helper_espn_mlb_team_box(resp: Mapping[str, Any] | str | bytes) -> pl.DataFr
     return helper_espn_baseball_team_box(resp)
 
 
-def helper_espn_mlb_player_box(resp: Mapping[str, Any] | str | bytes) -> pl.DataFrame:
+def helper_espn_mlb_player_box(resp: Mapping[str, Any] | str | bytes | None) -> pl.DataFrame:
     """Parse one game's ESPN ``summary`` payload into the player box score.
 
     The baseballr helper of the same name (``baseballr::helper_espn_mlb_player_box``), for a payload
@@ -69,6 +72,9 @@ def helper_espn_mlb_player_box(resp: Mapping[str, Any] | str | bytes) -> pl.Data
     Returns:
         pl.DataFrame: One row per athlete and side; see :func:`espn_mlb_player_box` for the columns.
         A zero-row frame with the documented columns when the payload lists no athletes.
+
+    Raises:
+        ValueError: ``resp`` is text that is not JSON (``json.JSONDecodeError``).
 
     Example:
         Quick start::
@@ -94,7 +100,8 @@ def espn_mlb_team_box(game_id: int | str, return_as_pandas: bool = False, **kwar
 
     Args:
         game_id: ESPN game (event) id, from :func:`espn_mlb_schedule` or :func:`espn_mlb_scoreboard`.
-        return_as_pandas: Return a pandas frame (nullable ids kept integer) instead of polars.
+        return_as_pandas: Return a pandas frame instead of polars (pyarrow-backed columns, so the
+            nullable ids stay integers).
         **kwargs: Forwarded to the HTTP download (``timeout``, ``proxy``, ...).
 
     Returns:
@@ -105,7 +112,8 @@ def espn_mlb_team_box(game_id: int | str, return_as_pandas: bool = False, **kwar
         180 for MLB and about 70 for college games), then ``home_away``, ``team_score``,
         ``team_winner`` and the ``opponent_*`` columns. Stat values are ESPN's display text, as
         baseballr keeps them. A zero-row frame with the documented columns when ESPN has no box
-        score for the game.
+        score for the game. The stat columns vary by game, so stack games with
+        ``pl.concat(frames, how="diagonal")``.
 
     Raises:
         NoDataError: ESPN answered 404 for the game.
@@ -141,7 +149,8 @@ def espn_mlb_player_box(
 
     Args:
         game_id: ESPN game (event) id, from :func:`espn_mlb_schedule` or :func:`espn_mlb_scoreboard`.
-        return_as_pandas: Return a pandas frame (nullable ids kept integer) instead of polars.
+        return_as_pandas: Return a pandas frame instead of polars (pyarrow-backed columns, so the
+            nullable ids stay integers).
         **kwargs: Forwarded to the HTTP download (``timeout``, ``proxy``, ...).
 
     Returns:
@@ -166,6 +175,7 @@ def espn_mlb_player_box(
 
         Pipeline next step (one line)::
 
+            import polars as pl
             player_box.filter(pl.col("stat_group") == "pitching").select("athlete_display_name", "ip", "k")
 
     See Also:

@@ -37,7 +37,8 @@ def espn_college_baseball_team_box(
 
     Args:
         game_id: ESPN game (event) id, from :func:`espn_college_baseball_scoreboard`.
-        return_as_pandas: Return a pandas frame (nullable ids kept integer) instead of polars.
+        return_as_pandas: Return a pandas frame instead of polars (pyarrow-backed columns, so the
+            nullable ids stay integers).
         **kwargs: Forwarded to the HTTP download (``timeout``, ``proxy``, ...).
 
     Returns:
@@ -83,7 +84,8 @@ def espn_college_baseball_player_box(
 
     Args:
         game_id: ESPN game (event) id, from :func:`espn_college_baseball_scoreboard`.
-        return_as_pandas: Return a pandas frame (nullable ids kept integer) instead of polars.
+        return_as_pandas: Return a pandas frame instead of polars (pyarrow-backed columns, so the
+            nullable ids stay integers).
         **kwargs: Forwarded to the HTTP download (``timeout``, ``proxy``, ...).
 
     Returns:
@@ -104,6 +106,7 @@ def espn_college_baseball_player_box(
 
         Pipeline next step (one line)::
 
+            import polars as pl
             player_box.filter(pl.col("stat_group") == "batting").select("athlete_display_name", "h_ab", "rbi")
 
     See Also:

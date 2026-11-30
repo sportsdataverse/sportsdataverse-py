@@ -55,3 +55,6 @@ which makes no request (a URL missing from `urls.json` stops the run); add `--ca
 A test compares sdv-py with baseballr column by column, and asserts a column baseballr gets wrong against the ESPN
 payload instead, naming the R bug. The box scores agree on every column. baseballr returns `NULL` for the player box
 of a game ESPN lists no athletes for (401627878); sdv-py returns the documented columns with no rows.
+
+The parsers also read an ESPN date with seconds (`2024-06-17T22:40:00Z`), which baseballr's `lubridate::ymd_hm()`
+turns into `NA`; the summary sends `HH:MM` today, so the fixtures do not carry one (`test_espn_dates_with_seconds_parse`).

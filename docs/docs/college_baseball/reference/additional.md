@@ -26,7 +26,7 @@ request.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `game_id` | `int \| str` |  | ESPN game (event) id, from `espn_college_baseball_scoreboard`. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame (nullable ids kept integer) instead of polars. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars (pyarrow-backed columns, so the nullable ids stay integers). |
 
 **Returns**
 
@@ -86,6 +86,7 @@ print(player_box.shape)
 
 # Pipeline next step (one line)
 
+import polars as pl
 player_box.filter(pl.col("stat_group") == "batting").select("athlete_display_name", "h_ab", "rbi")
 ```
 
@@ -104,7 +105,7 @@ ESPN reports for the game, and the opponent's identity and score. One request.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `game_id` | `int \| str` |  | ESPN game (event) id, from `espn_college_baseball_scoreboard`. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame (nullable ids kept integer) instead of polars. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars (pyarrow-backed columns, so the nullable ids stay integers). |
 
 **Returns**
 

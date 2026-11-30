@@ -136,7 +136,7 @@ and side, batters then pitchers for the first team listed, then the second team.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `game_id` | `int \| str` |  | ESPN game (event) id, from `espn_mlb_schedule` or `espn_mlb_scoreboard`. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame (nullable ids kept integer) instead of polars. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars (pyarrow-backed columns, so the nullable ids stay integers). |
 
 **Returns**
 
@@ -196,6 +196,7 @@ print(player_box.shape)
 
 # Pipeline next step (one line)
 
+import polars as pl
 player_box.filter(pl.col("stat_group") == "pitching").select("athlete_display_name", "ip", "k")
 ```
 
@@ -459,11 +460,11 @@ the game, and the opponent's identity and score. One request.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `game_id` | `int \| str` |  | ESPN game (event) id, from `espn_mlb_schedule` or `espn_mlb_scoreboard`. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame (nullable ids kept integer) instead of polars. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars (pyarrow-backed columns, so the nullable ids stay integers). |
 
 **Returns**
 
-Two rows, one per team. `game_id`, `season`, `season_type`, `game_date` (US/Eastern date of the first pitch), `game_date_time`, the `team_*` identity columns, then one text column per stat named `<group>_<stat>` (`batting_hits`, `pitching_strikeouts`, `fielding_errors`, ...; ESPN sends about 180 for MLB and about 70 for college games), then `home_away`, `team_score`, `team_winner` and the `opponent_*` columns. Stat values are ESPN's display text, as baseballr keeps them. A zero-row frame with the documented columns when ESPN has no box score for the game.
+Two rows, one per team. `game_id`, `season`, `season_type`, `game_date` (US/Eastern date of the first pitch), `game_date_time`, the `team_*` identity columns, then one text column per stat named `<group>_<stat>` (`batting_hits`, `pitching_strikeouts`, `fielding_errors`, ...; ESPN sends about 180 for MLB and about 70 for college games), then `home_away`, `team_score`, `team_winner` and the `opponent_*` columns. Stat values are ESPN's display text, as baseballr keeps them. A zero-row frame with the documented columns when ESPN has no box score for the game. The stat columns vary by game, so stack games with `pl.concat(frames, how="diagonal")`.
 
 | col_name | type | description |
 |---|---|---|
