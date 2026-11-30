@@ -1,0 +1,977 @@
+nba_401616465:
+  teams:
+    4:
+      sc_fga: 16
+      sc_fgm: 6
+      sc_fg3a: 4
+      sc_fg3m: 1
+      sc_fta: 4
+      sc_ftm: 3
+      sc_fg_pts: 13
+      sc_ft_pts: 3
+      sc_ast: 1
+      sc_pts: 16
+      sc_poss: 16
+    30:
+      sc_fga: 10
+      sc_fgm: 4
+      sc_fg3a: 3
+      sc_fg3m: 1
+      sc_fta: 3
+      sc_ftm: 3
+      sc_fg_pts: 9
+      sc_ft_pts: 3
+      sc_ast: 2
+      sc_pts: 12
+      sc_poss: 12
+  players:
+    '4_3978':
+      sc_fta: 2
+      sc_ftm: 2
+      sc_ft_pts: 2
+    '4_6478':
+      sc_fga: 5
+      sc_fgm: 3
+      sc_fg_pts: 6
+    '4_6585':
+      sc_fga: 4
+      sc_fgm: 2
+      sc_fta: 2
+      sc_ftm: 1
+      sc_fg_pts: 4
+      sc_ft_pts: 1
+    '4_2528693':
+      sc_fga: 1
+    '4_2991350':
+      sc_fga: 2
+      sc_fgm: 1
+      sc_fg3a: 1
+      sc_fg3m: 1
+      sc_fg_pts: 3
+      sc_ast: 1
+    '4_3133635':
+      sc_fga: 1
+      sc_fg3a: 1
+    '4_4395651':
+      sc_fga: 2
+      sc_fg3a: 2
+    '4_4431687':
+      sc_fga: 1
+    '30_4249':
+      sc_fga: 1
+    '30_4305':
+      sc_ast: 1
+    '30_3074752':
+      sc_fga: 3
+      sc_fgm: 2
+      sc_fta: 1
+      sc_ftm: 1
+      sc_fg_pts: 4
+      sc_ft_pts: 1
+    '30_4066383':
+      sc_fga: 1
+      sc_fg3a: 1
+    '30_4278076':
+      sc_fga: 3
+      sc_fgm: 1
+      sc_fta: 2
+      sc_ftm: 2
+      sc_fg_pts: 2
+      sc_ft_pts: 2
+    '30_4278078':
+      sc_fga: 1
+      sc_fg3a: 1
+      sc_ast: 1
+    '30_4576086':
+      sc_fga: 1
+      sc_fgm: 1
+      sc_fg3a: 1
+      sc_fg3m: 1
+      sc_fg_pts: 3
+  coverage:
+    and_one_ft:
+    - 145
+    assisted_sc_make:
+    - 142
+    - 314
+    - 451
+    dead_ball_reb_between_fts:
+    - 219
+    - 290
+    ft_by_offensive_rebounder:
+    - 360
+    - 362
+    missed_last_ft_oreb:
+    - 363
+    - 477
+    putback_or_tip_make:
+    - 10
+    - 21
+    - 125
+    - 158
+    - 260
+    reb_at_zero:
+    - 347
+    team_oreb:
+    - 371
+    - 445
+    two_or_more_orebs:
+    - 9
+    - 60
+    - 150
+    - 155
+    - 363
+    - 371
+    - 403
+    - 422
+nba_401703371:
+  teams:
+    8:
+      sc_fga: 12
+      sc_fgm: 4
+      sc_fg3a: 4
+      sc_fg3m: 1
+      sc_fta: 7
+      sc_ftm: 7
+      sc_fg_pts: 9
+      sc_ft_pts: 7
+      sc_ast: 1
+      sc_pts: 16
+      sc_poss: 14
+    14:
+      sc_fga: 12
+      sc_fgm: 2
+      sc_fg3a: 3
+      sc_fg3m: 0
+      sc_fta: 2
+      sc_ftm: 1
+      sc_fg_pts: 4
+      sc_ft_pts: 1
+      sc_ast: 0
+      sc_pts: 5
+      sc_poss: 11
+  players:
+    '8_6440':
+      sc_fga: 2
+    '8_3899664':
+      sc_fga: 1
+      sc_fg3a: 1
+    '8_3907822':
+      sc_fga: 1
+      sc_fg3a: 1
+    '8_4432166':
+      sc_fga: 2
+      sc_fgm: 1
+      sc_fg3a: 2
+      sc_fg3m: 1
+      sc_fg_pts: 3
+    '8_4432810':
+      sc_fga: 4
+      sc_fgm: 2
+      sc_fta: 5
+      sc_ftm: 5
+      sc_fg_pts: 4
+      sc_ft_pts: 5
+    '8_4433218':
+      sc_fta: 2
+      sc_ftm: 2
+      sc_ft_pts: 2
+      sc_ast: 1
+    '8_4433621':
+      sc_fga: 2
+      sc_fgm: 1
+      sc_fg_pts: 2
+    '14_3074752':
+      sc_fga: 2
+      sc_fg3a: 2
+    '14_3157465':
+      sc_fga: 3
+      sc_fgm: 1
+      sc_fg3a: 1
+      sc_fg_pts: 2
+    '14_4066261':
+      sc_fga: 2
+      sc_fgm: 1
+      sc_fta: 2
+      sc_ftm: 1
+      sc_fg_pts: 2
+      sc_ft_pts: 1
+    '14_4395725':
+      sc_fga: 1
+    '14_4432848':
+      sc_fga: 1
+    '14_4601025':
+      sc_fga: 3
+  coverage:
+    and_one_ft:
+    - 222
+    assisted_sc_make:
+    - 178
+    dead_ball_reb_between_fts:
+    - 467
+    - 476
+    - 504
+    ft_by_offensive_rebounder:
+    - 198
+    - 200
+    - 475
+    - 477
+    putback_or_tip_make:
+    - 168
+    - 220
+    - 415
+    - 460
+    reb_at_zero:
+    - 332
+    - 432
+    sc_play_in_ot:
+    - 441
+    - 460
+    team_oreb:
+    - 50
+    - 79
+    - 172
+    - 211
+    - 256
+    two_or_more_orebs:
+    - 165
+    - 217
+    - 274
+    - 363
+wnba_401620350:
+  teams:
+    9:
+      sc_fga: 5
+      sc_fgm: 1
+      sc_fg3a: 0
+      sc_fg3m: 0
+      sc_fta: 0
+      sc_ftm: 0
+      sc_fg_pts: 2
+      sc_ft_pts: 0
+      sc_ast: 0
+      sc_pts: 2
+      sc_poss: 4
+    19:
+      sc_fga: 12
+      sc_fgm: 3
+      sc_fg3a: 2
+      sc_fg3m: 0
+      sc_fta: 0
+      sc_ftm: 0
+      sc_fg_pts: 6
+      sc_ft_pts: 0
+      sc_ast: 0
+      sc_pts: 6
+      sc_poss: 10
+  players:
+    '9_2529622':
+      sc_fga: 1
+      sc_fgm: 1
+      sc_fg_pts: 2
+    '9_2999101':
+      sc_fga: 2
+    '9_4066533':
+      sc_fga: 2
+    '19_3058902':
+      sc_fga: 1
+      sc_fg3a: 1
+    '19_3058908':
+      sc_fga: 1
+      sc_fg3a: 1
+    '19_3904576':
+      sc_fga: 1
+      sc_fgm: 1
+      sc_fg_pts: 2
+    '19_4280892':
+      sc_fga: 4
+    '19_4433402':
+      sc_fga: 4
+      sc_fgm: 1
+      sc_fg_pts: 2
+    '19_4433405':
+      sc_fga: 1
+      sc_fgm: 1
+      sc_fg_pts: 2
+  coverage:
+    dead_ball_reb_between_fts:
+    - 93
+    - 196
+    putback_or_tip_make:
+    - 10
+    - 80
+    reb_at_zero:
+    - 251
+    team_oreb:
+    - 7
+    - 22
+    - 62
+    - 187
+    - 292
+    two_or_more_orebs:
+    - 9
+    - 41
+    - 64
+    - 267
+    - 307
+wnba_401620226:
+  teams:
+    8:
+      sc_fga: 8
+      sc_fgm: 4
+      sc_fg3a: 3
+      sc_fg3m: 0
+      sc_fta: 4
+      sc_ftm: 2
+      sc_fg_pts: 8
+      sc_ft_pts: 2
+      sc_ast: 2
+      sc_pts: 10
+      sc_poss: 13
+    14:
+      sc_fga: 7
+      sc_fgm: 5
+      sc_fg3a: 1
+      sc_fg3m: 0
+      sc_fta: 4
+      sc_ftm: 4
+      sc_fg_pts: 10
+      sc_ft_pts: 4
+      sc_ast: 2
+      sc_pts: 14
+      sc_poss: 10
+  players:
+    '8_2529205':
+      sc_fga: 1
+      sc_fg3a: 1
+      sc_ast: 1
+    '8_2987891':
+      sc_fga: 1
+      sc_ast: 1
+    '8_3906972':
+      sc_fga: 1
+      sc_fg3a: 1
+    '8_3917450':
+      sc_fga: 4
+      sc_fgm: 3
+      sc_fg3a: 1
+      sc_fta: 2
+      sc_ftm: 1
+      sc_fg_pts: 6
+      sc_ft_pts: 1
+    '8_4433635':
+      sc_fta: 2
+      sc_ftm: 1
+      sc_ft_pts: 1
+    '8_5017721':
+      sc_fga: 1
+      sc_fgm: 1
+      sc_fg_pts: 2
+    '14_887':
+      sc_fga: 1
+      sc_fg3a: 1
+    '14_1068':
+      sc_fga: 2
+      sc_fgm: 2
+      sc_fg_pts: 4
+    '14_2987869':
+      sc_fga: 1
+      sc_fta: 2
+      sc_ftm: 2
+      sc_ft_pts: 2
+    '14_4420318':
+      sc_fga: 1
+      sc_fgm: 1
+      sc_fta: 2
+      sc_ftm: 2
+      sc_fg_pts: 2
+      sc_ft_pts: 2
+      sc_ast: 2
+    '14_4432830':
+      sc_fga: 2
+      sc_fgm: 2
+      sc_fg_pts: 4
+  coverage:
+    assisted_sc_make:
+    - 22
+    - 267
+    - 299
+    - 314
+    dead_ball_reb_between_fts:
+    - 341
+    - 370
+    - 396
+    - 500
+    ft_by_offensive_rebounder:
+    - 219
+    - 220
+    - 436
+    - 437
+    putback_or_tip_make:
+    - 59
+    - 99
+    - 122
+    reb_at_zero:
+    - 200
+    sc_play_in_ot:
+    - 422
+    team_oreb:
+    - 20
+    - 40
+    - 80
+    - 148
+    - 178
+    - 458
+    two_or_more_orebs:
+    - 58
+    - 313
+mbb_401721104:
+  teams:
+    2130:
+      sc_fga: 14
+      sc_fgm: 6
+      sc_fg3a: 4
+      sc_fg3m: 1
+      sc_fta: 4
+      sc_ftm: 3
+      sc_fg_pts: 13
+      sc_ft_pts: 3
+      sc_ast: 3
+      sc_pts: 16
+      sc_poss: 11
+    2115:
+      sc_fga: 4
+      sc_fgm: 3
+      sc_fg3a: 0
+      sc_fg3m: 0
+      sc_fta: 0
+      sc_ftm: 0
+      sc_fg_pts: 6
+      sc_ft_pts: 0
+      sc_ast: 2
+      sc_pts: 6
+      sc_poss: 4
+  players:
+    '2115_4896534':
+      sc_fga: 2
+      sc_fgm: 2
+      sc_fg_pts: 4
+    '2115_4896536':
+      sc_fga: 2
+      sc_fgm: 1
+      sc_fg_pts: 2
+    '2115_5177229':
+      sc_ast: 1
+    '2115_5177231':
+      sc_ast: 1
+    '2130_4433257':
+      sc_fga: 5
+      sc_fgm: 2
+      sc_fg3a: 1
+      sc_fg3m: 1
+      sc_fg_pts: 5
+    '2130_4703207':
+      sc_fga: 1
+      sc_fgm: 1
+      sc_fta: 1
+      sc_ftm: 1
+      sc_fg_pts: 2
+      sc_ft_pts: 1
+    '2130_5107520':
+      sc_fga: 3
+      sc_fg3a: 2
+    '2130_5108787':
+      sc_ast: 2
+    '2130_5241708':
+      sc_fga: 5
+      sc_fgm: 3
+      sc_fg3a: 1
+      sc_fta: 3
+      sc_ftm: 2
+      sc_fg_pts: 6
+      sc_ft_pts: 2
+      sc_ast: 1
+  coverage:
+    and_one_ft:
+    - 382
+    assisted_sc_make:
+    - 18
+    - 145
+    - 273
+    - 293
+    - 378
+    dead_ball_reb_between_fts:
+    - 302
+    ft_by_offensive_rebounder:
+    - 132
+    - 133
+    missed_last_ft_oreb:
+    - 82
+    - 83
+    putback_or_tip_make:
+    - 63
+    - 74
+    - 187
+    team_oreb:
+    - 243
+    two_or_more_orebs:
+    - 17
+    - 72
+    - 129
+mbb_401700195:
+  teams:
+    338:
+      sc_fga: 8
+      sc_fgm: 3
+      sc_fg3a: 2
+      sc_fg3m: 0
+      sc_fta: 13
+      sc_ftm: 7
+      sc_fg_pts: 6
+      sc_ft_pts: 7
+      sc_ast: 0
+      sc_pts: 13
+      sc_poss: 12
+    2534:
+      sc_fga: 10
+      sc_fgm: 4
+      sc_fg3a: 2
+      sc_fg3m: 1
+      sc_fta: 10
+      sc_ftm: 6
+      sc_fg_pts: 9
+      sc_ft_pts: 6
+      sc_ast: 1
+      sc_pts: 15
+      sc_poss: 15
+  players:
+    '338_4432400':
+      sc_fga: 1
+    '338_4703831':
+      sc_fga: 1
+      sc_fg3a: 1
+    '338_4741885':
+      sc_fga: 4
+      sc_fgm: 2
+      sc_fg_pts: 4
+    '338_5106660':
+      sc_fga: 1
+      sc_fg3a: 1
+      sc_fta: 2
+      sc_ftm: 2
+      sc_ft_pts: 2
+    '338_5242125':
+      sc_fta: 5
+      sc_ftm: 1
+      sc_ft_pts: 1
+    '338_5242126':
+      sc_fga: 1
+      sc_fgm: 1
+      sc_fta: 2
+      sc_ftm: 2
+      sc_fg_pts: 2
+      sc_ft_pts: 2
+    '338_5242127':
+      sc_fta: 4
+      sc_ftm: 2
+      sc_ft_pts: 2
+    '2534_5105876':
+      sc_fga: 4
+      sc_fgm: 2
+      sc_fta: 3
+      sc_ftm: 3
+      sc_fg_pts: 4
+      sc_ft_pts: 3
+    '2534_5105879':
+      sc_fga: 2
+      sc_fgm: 1
+      sc_fg3a: 2
+      sc_fg3m: 1
+      sc_fg_pts: 3
+    '2534_5106265':
+      sc_fga: 1
+      sc_fta: 2
+    '2534_5176274':
+      sc_fga: 1
+      sc_fgm: 1
+      sc_fta: 3
+      sc_ftm: 1
+      sc_fg_pts: 2
+      sc_ft_pts: 1
+      sc_ast: 1
+    '2534_5176774':
+      sc_fta: 2
+      sc_ftm: 2
+      sc_ft_pts: 2
+    '2534_5242605':
+      sc_fga: 1
+    '2534_5242610':
+      sc_fga: 1
+  coverage:
+    and_one_ft:
+    - 340
+    - 348
+    assisted_sc_make:
+    - 221
+    dead_ball_reb_between_fts:
+    - 110
+    - 155
+    - 163
+    - 183
+    - 237
+    - 281
+    - 385
+    - 387
+    ft_by_offensive_rebounder:
+    - 267
+    - 306
+    - 307
+    - 348
+    - 349
+    - 384
+    - 386
+    missed_last_ft_oreb:
+    - 112
+    - 283
+    sc_play_in_ot:
+    - 399
+    - 409
+    team_oreb:
+    - 43
+    - 107
+    - 112
+    - 135
+    - 145
+    - 200
+    - 220
+    - 225
+    - 246
+    - 283
+    - 315
+    - 319
+    - 408
+    two_or_more_orebs:
+    - 14
+    - 112
+    - 168
+wbb_401724564:
+  teams:
+    2390:
+      sc_fga: 9
+      sc_fgm: 4
+      sc_fg3a: 3
+      sc_fg3m: 2
+      sc_fta: 0
+      sc_ftm: 0
+      sc_fg_pts: 10
+      sc_ft_pts: 0
+      sc_ast: 2
+      sc_pts: 10
+      sc_poss: 11
+    153:
+      sc_fga: 10
+      sc_fgm: 5
+      sc_fg3a: 5
+      sc_fg3m: 1
+      sc_fta: 6
+      sc_ftm: 4
+      sc_fg_pts: 11
+      sc_ft_pts: 4
+      sc_ast: 3
+      sc_pts: 15
+      sc_poss: 13
+  players:
+    '153_4433409':
+      sc_fga: 1
+      sc_fg3a: 1
+    '153_4433489':
+      sc_fga: 3
+      sc_fgm: 2
+      sc_fg3a: 1
+      sc_fta: 2
+      sc_ftm: 1
+      sc_fg_pts: 4
+      sc_ft_pts: 1
+      sc_ast: 2
+    '153_4898548':
+      sc_fga: 3
+      sc_fgm: 2
+      sc_fta: 4
+      sc_ftm: 3
+      sc_fg_pts: 4
+      sc_ft_pts: 3
+    '153_5105740':
+      sc_fga: 1
+      sc_fgm: 1
+      sc_fg3a: 1
+      sc_fg3m: 1
+      sc_fg_pts: 3
+    '153_5174423':
+      sc_ast: 1
+    '153_5238302':
+      sc_fga: 2
+      sc_fg3a: 2
+    '2390_4433372':
+      sc_fga: 1
+      sc_fg3a: 1
+      sc_ast: 1
+    '2390_4433415':
+      sc_fga: 2
+      sc_fgm: 1
+      sc_fg_pts: 2
+    '2390_4433428':
+      sc_fga: 1
+    '2390_4433658':
+      sc_fga: 1
+      sc_fgm: 1
+      sc_fg_pts: 2
+      sc_ast: 1
+    '2390_4898555':
+      sc_fga: 4
+      sc_fgm: 2
+      sc_fg3a: 2
+      sc_fg3m: 2
+      sc_fg_pts: 6
+  coverage:
+    assisted_sc_make:
+    - 12
+    - 27
+    - 175
+    - 227
+    - 315
+    dead_ball_reb_between_fts:
+    - 56
+    - 83
+    - 112
+    - 126
+    - 235
+    - 256
+    - 297
+    ft_by_offensive_rebounder:
+    - 111
+    - 113
+    - 209
+    - 210
+    team_oreb:
+    - 11
+    - 80
+    - 308
+    two_or_more_orebs:
+    - 26
+    - 308
+    - 314
+wbb_401718040:
+  teams:
+    2717:
+      sc_fga: 10
+      sc_fgm: 8
+      sc_fg3a: 1
+      sc_fg3m: 1
+      sc_fta: 8
+      sc_ftm: 8
+      sc_fg_pts: 17
+      sc_ft_pts: 8
+      sc_ast: 5
+      sc_pts: 25
+      sc_poss: 16
+    2576:
+      sc_fga: 4
+      sc_fgm: 1
+      sc_fg3a: 0
+      sc_fg3m: 0
+      sc_fta: 2
+      sc_ftm: 2
+      sc_fg_pts: 2
+      sc_ft_pts: 2
+      sc_ast: 0
+      sc_pts: 4
+      sc_poss: 5
+  players:
+    '2576_5185830':
+      sc_fga: 1
+    '2576_5185831':
+      sc_fga: 1
+    '2576_5255120':
+      sc_fga: 2
+      sc_fgm: 1
+      sc_fta: 2
+      sc_ftm: 2
+      sc_fg_pts: 2
+      sc_ft_pts: 2
+    '2717_4433754':
+      sc_fga: 2
+      sc_fgm: 2
+      sc_fta: 6
+      sc_ftm: 6
+      sc_fg_pts: 4
+      sc_ft_pts: 6
+    '2717_4704301':
+      sc_fga: 2
+      sc_fgm: 1
+      sc_fta: 2
+      sc_ftm: 2
+      sc_fg_pts: 2
+      sc_ft_pts: 2
+      sc_ast: 2
+    '2717_4900406':
+      sc_fga: 1
+      sc_fgm: 1
+      sc_fg_pts: 2
+      sc_ast: 1
+    '2717_5107928':
+      sc_fga: 1
+      sc_fgm: 1
+      sc_fg3a: 1
+      sc_fg3m: 1
+      sc_fg_pts: 3
+      sc_ast: 1
+    '2717_5177948':
+      sc_fga: 3
+      sc_fgm: 2
+      sc_fg_pts: 4
+    '2717_5177949':
+      sc_ast: 1
+    '2717_5243523':
+      sc_fga: 1
+      sc_fgm: 1
+      sc_fg_pts: 2
+  coverage:
+    assisted_sc_make:
+    - 14
+    - 79
+    - 89
+    - 124
+    - 217
+    dead_ball_reb_between_fts:
+    - 41
+    - 241
+    - 273
+    - 316
+    - 342
+    ft_by_offensive_rebounder:
+    - 5
+    - 6
+    - 159
+    - 160
+    - 203
+    - 204
+    - 249
+    - 250
+    - 287
+    - 288
+    missed_last_ft_oreb:
+    - 243
+    team_oreb:
+    - 108
+    two_or_more_orebs:
+    - 78
+wbb_401700493:
+  teams:
+    2534:
+      sc_fga: 12
+      sc_fgm: 5
+      sc_fg3a: 0
+      sc_fg3m: 0
+      sc_fta: 6
+      sc_ftm: 3
+      sc_fg_pts: 10
+      sc_ft_pts: 3
+      sc_ast: 2
+      sc_pts: 13
+      sc_poss: 16
+    338:
+      sc_fga: 6
+      sc_fgm: 2
+      sc_fg3a: 0
+      sc_fg3m: 0
+      sc_fta: 0
+      sc_ftm: 0
+      sc_fg_pts: 4
+      sc_ft_pts: 0
+      sc_ast: 0
+      sc_pts: 4
+      sc_poss: 8
+  players:
+    '338_4683157':
+      sc_fga: 1
+      sc_fgm: 1
+      sc_fg_pts: 2
+    '338_4704240':
+      sc_fga: 1
+    '338_4898937':
+      sc_fga: 4
+      sc_fgm: 1
+      sc_fg_pts: 2
+    '2534_4595751':
+      sc_fga: 1
+    '2534_4704550':
+      sc_fta: 4
+      sc_ftm: 2
+      sc_ft_pts: 2
+      sc_ast: 1
+    '2534_5107488':
+      sc_fga: 1
+      sc_fta: 2
+      sc_ftm: 1
+      sc_ft_pts: 1
+    '2534_5108133':
+      sc_fga: 3
+      sc_fgm: 1
+      sc_fg_pts: 2
+    '2534_5239982':
+      sc_fga: 2
+      sc_fgm: 2
+      sc_fg_pts: 4
+    '2534_5239983':
+      sc_fga: 3
+      sc_fgm: 1
+      sc_fg_pts: 2
+    '2534_5239984':
+      sc_fga: 1
+      sc_fgm: 1
+      sc_fg_pts: 2
+      sc_ast: 1
+    '2534_5239985':
+      sc_fga: 1
+  coverage:
+    assisted_sc_make:
+    - 245
+    - 336
+    dead_ball_reb_between_fts:
+    - 17
+    - 39
+    - 125
+    - 173
+    - 197
+    - 214
+    - 230
+    - 257
+    - 350
+    - 442
+    - 447
+    ft_by_offensive_rebounder:
+    - 379
+    - 441
+    - 443
+    missed_last_ft_oreb:
+    - 380
+    sc_play_in_ot:
+    - 404
+    - 408
+    - 418
+    - 438
+    team_oreb:
+    - 157
+    - 273
+    - 335
+    - 380
+    - 407
+    - 417
+    two_or_more_orebs:
+    - 73
+    - 244
+    - 250
+    - 275
+    - 335
+    - 380
+    - 439
