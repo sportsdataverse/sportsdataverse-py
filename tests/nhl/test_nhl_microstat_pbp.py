@@ -123,6 +123,12 @@ def test_refuses_a_game_that_is_not_final(raw_2023020001: dict) -> None:
     with pytest.raises(ValueError, match="not final"):
         nhl_web_pbp_to_microstat(live)
     assert nhl_web_pbp_to_microstat(live, require_final=False).height == 328
+    # An absent or null state is not known to be final either.
+    absent = {k: v for k, v in raw_2023020001.items() if k != "gameState"}
+    for payload in (absent, {**raw_2023020001, "gameState": None}):
+        with pytest.raises(ValueError, match="not final"):
+            nhl_web_pbp_to_microstat(payload)
+        assert nhl_web_pbp_to_microstat(payload, require_final=False).height == 328
 
 
 def test_penalty_and_assist_fields_carry_values(raw_scf_g7: dict) -> None:

@@ -125,7 +125,7 @@ _FINAL_STATES = frozenset({"FINAL", "OFF"})
 def _convert_one(payload: Mapping[str, Any], *, require_final: bool) -> pl.DataFrame:
     game_id = _id_to_str(payload.get("id"))
     state = payload.get("gameState")
-    if require_final and state is not None and state not in _FINAL_STATES:
+    if require_final and state not in _FINAL_STATES:
         raise ValueError(
             f"game {game_id} is not final (gameState={state!r}); its plays would be partial. "
             "Pass only finished games, or require_final=False."
