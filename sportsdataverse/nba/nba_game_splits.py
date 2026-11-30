@@ -16,7 +16,10 @@ Definitions:
   college, where 0.44 undercounts the one-and-one trips. A technical free throw neither starts nor
   ends a possession; its points land in ``non_possession_points`` when the shooting team was on
   defense. ESPN's college feed has no technical marker on its free throws, so a college technical
-  counts as a possession of the shooting team.
+  counts as a possession of the shooting team. A possession's points are the rise of the offense's
+  highest score so far on its plays (the running high, as the game story counts), so a stale row
+  that dips the running score and the next row that restores it add nothing; ``points`` is the
+  last running score.
 * **Transition** -- the possession started live (after a made shot, a defensive rebound or a steal;
   not a period's first) and took its first field-goal attempt within
   :data:`TRANSITION_WINDOW_SECONDS` of the change of possession, with no timeout in between.
@@ -223,7 +226,10 @@ _HEAVE = r"(?i)\bheave\b"
 
 
 def _flags(pbp: pl.DataFrame) -> pl.DataFrame:
-    """Every play with its event flags (``_fga``, ``_ft``, ``_tov``, ...) and its score change per side."""
+    """Every play with its event flags (``_fga``, ``_ft``, ``_tov``, ...) and its points per side (``_dh`` / ``_da``).
+
+    The points are :func:`_score_rise` of the forward-filled running score (``_hs`` / ``_as``) of one game.
+    """
     tt, txt = pl.col("type_text").fill_null(""), pl.col("text").fill_null("")
     shoot = pl.col("shooting_play").fill_null(False)
     is_ft = shoot & tt.str.contains("(?i)free ?throw")
@@ -259,9 +265,28 @@ def _flags(pbp: pl.DataFrame) -> pl.DataFrame:
         tt.str.contains("(?i)rebound").alias("_reb"),
         (txt.str.contains("(?i)steal") | (beside(1) | beside(-1)).fill_null(False)).alias("_stolen"),
         tt.str.contains("(?i)time ?out").cast(pl.Int64).cum_sum().alias("_timeouts"),
-        (pl.col("_hs") - pl.col("_hs").shift(1, fill_value=0)).alias("_dh"),
-        (pl.col("_as") - pl.col("_as").shift(1, fill_value=0)).alias("_da"),
+        _score_rise("_hs").alias("_dh"),
+        _score_rise("_as").alias("_da"),
     )
+
+
+def _score_rise(score: str) -> pl.Expr:
+    """A play's points for one side of one game: the rise of that side's highest score so far (the running high).
+
+    ESPN sometimes writes a row after a score with the pre-score total (a stale score) and restores it on the
+    next row, often the other team's. The raw change gives the dip to the scoring possession and the restore to
+    the next one, where the scorer's change is not read; the running high gives the dip and the restore nothing.
+    A real downward correction (a three ruled a two) keeps the removed point where it was scored and takes it off
+    that side's next score instead. The game story's second-chance count
+    (:mod:`~sportsdataverse.nba.nba_second_chance`) reads the same ``_dh`` / ``_da``.
+    """
+    best = pl.col(score).cum_max()
+    return best - best.shift(1, fill_value=0)
+
+
+def _final_points(rows: pl.DataFrame) -> tuple[int, int]:
+    """Each side's points (home, away): the last running score, whatever its rises add up to."""
+    return (int(rows["_hs"][-1]), int(rows["_as"][-1])) if rows.height else (0, 0)
 
 
 def _split_events(pbp: pl.DataFrame) -> pl.DataFrame:
@@ -423,7 +448,7 @@ def _offense_rows(poss: pl.DataFrame) -> pl.DataFrame:
 
 def _score_rows(rows: pl.DataFrame, home: int, away: int) -> dict[str, dict[int, int]]:
     """``points``, ``largest_lead`` and ``max_run`` per team, from the running score."""
-    total = rows.select(pl.col("_dh").sum(), pl.col("_da").sum()).row(0)
+    total = _final_points(rows)
     margin = rows["_hs"] - rows["_as"]
     score = rows.select(
         pl.lit("g").alias("game_id"),

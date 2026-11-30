@@ -157,12 +157,9 @@ def _window(rows: pl.DataFrame) -> pl.DataFrame:
     Adds ``_offense`` (the possession's team), ``_chance`` (1 + the possession's offensive rebounds before the
     row), ``_scp`` (the possession has one), ``_win`` (``_chance >= 2``), ``_cnt`` (a window play by the
     offense), ``_ftc`` (a free throw by its play type), ``_pts`` (its event points as a counted made shot) and
-    ``_own_rise`` (the rise of the offense's highest score so far in the game). Every tag but ``_pts`` is null
-    where the row belongs to no possession.
+    ``_own_rise`` (the rise of the offense's highest score so far in the game: ``_split_events``' ``_dh`` /
+    ``_da``, counted per game). Every tag but ``_pts`` is null where the row belongs to no possession.
     """
-    rise = {
-        s: (pl.col(s).cum_max() - pl.col(s).cum_max().shift(1, fill_value=0)).over("game_id") for s in ("_hs", "_as")
-    }
     poss = ["game_id", "_poss"]
     offense = rows.filter(pl.col("_new") == True).select(*poss, pl.col("_team").alias("_offense"))
     oreb = pl.col("_oreb").cast(pl.Int64)
@@ -170,7 +167,7 @@ def _window(rows: pl.DataFrame) -> pl.DataFrame:
     tagged = rows.join(offense, on=poss, how="left", maintain_order="left").with_columns(
         pl.when(in_poss).then(1 + oreb.cum_sum().over(poss) - oreb).alias("_chance"),
         pl.when(in_poss).then(pl.col("_oreb").any().over(poss)).alias("_scp"),
-        pl.when(pl.col("_offense") == pl.col("_home")).then(rise["_hs"]).otherwise(rise["_as"]).alias("_own_rise"),
+        pl.when(pl.col("_offense") == pl.col("_home")).then(pl.col("_dh")).otherwise(pl.col("_da")).alias("_own_rise"),
     )
     shot = (pl.col("_fga") == True) & (pl.col("_heave_miss") == False)
     tagged = tagged.with_columns(

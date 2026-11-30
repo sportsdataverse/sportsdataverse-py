@@ -214,3 +214,36 @@ def test_only_a_heave_leaves_the_shot_counts(monkeypatch: pytest.MonkeyPatch) ->
     box = dict(f["team_box"].select(pl.col("team_id").cast(pl.Int32), "field_goals_attempted").iter_rows())
     for team, fga in f["team_game_splits"].select("team_id", "fga").iter_rows():
         assert fga == box[team]
+
+
+#: The seven college team-games where a stale score row (ESPN writes the pre-score total after a score and the
+#: next row restores it) cost the offense points: (league, game, team, second_chance_pts). The expected points
+#: are the raw-delta points plus what each stale possession lost (its made-shot points minus its raw score
+#: changes, counted by hand from the plays in the comments); fixtures in tests/fixtures/stale_score/ (README).
+STALE = [
+    ("wbb", 401823988, 2272, 18),  # 188 free throw 31; 189 team rebound 30; 190 restores 31 (raw 0, events 1)
+    ("wbb", 401724048, 269, 15),  # 17 free throw 7; 18 layup 6; 19 restores 7 (raw 2, events 3)
+    ("mbb", 401714381, 28, 15),  # 124 free throw 34; 127 substitution 33; 129 restores 34 (raw 2, events 3)
+    ("mbb", 401723745, 2428, 20),  # 258 layup 42; 259 foul 40; 260 restores 42 (raw 0, events 2)
+    ("mbb", 401724356, 2230, 13),  # 258 free throw 44; 259 foul 42; 260 free throw 43; 261 restores 44
+    ("mbb", 401724804, 221, 9),  # 244 free throw 39; 245 foul 37; 246 free throw 38; 247 restores 39
+    ("mbb", 401725561, 202, 12),  # 159 jumper 32; 160 team rebound 30; 161 restores 32 (raw 0, events 2)
+]
+STALE_FIX = Path(__file__).resolve().parents[1] / "fixtures" / "stale_score"
+
+
+@pytest.mark.parametrize(("lg", "gid", "team", "sc_whole"), STALE)
+def test_a_stale_score_row_keeps_the_possession_points(lg: str, gid: int, team: int, sc_whole: int) -> None:
+    """A possession scores the rise of the offense's highest score so far, as the game story does."""
+    pbp, tb, pb = (pl.read_parquet(STALE_FIX / f"{lg}_{gid}_{k}.parquet") for k in ("pbp", "team_box", "player_box"))
+    box = tb.select(pl.col("team_id").cast(pl.Int32), pl.col("team_score").cast(pl.Int64))
+    rows = gs.team_game_splits(gp.shot_coordinates(pbp), pb, league=lg).join(box, on="team_id")
+    assert rows.height == 2
+    for r in rows.iter_rows(named=True):
+        assert r["points"] == r["team_score"]
+        poss_pts = r["points"] - r["non_possession_points"]
+        assert r["second_chance_pts"] + r["first_chance_pts"] == poss_pts
+        assert r["transition_pts"] + r["half_court_pts"] == poss_pts
+        assert 0 <= r["sc_pts"] <= r["second_chance_pts"]  # gate I6: the window's points sit inside the possessions'
+    me = rows.filter(pl.col("team_id") == team).row(0, named=True)
+    assert me["second_chance_pts"] == sc_whole
