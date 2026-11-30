@@ -106,3 +106,27 @@ columns:
 - name: sub_deviate
   type: integer
   description: ''
+- name: points_in_paint
+  type: Int8
+  description: ''
+- name: from_turnover
+  type: Int8
+  description: ''
+- name: second_chance
+  type: Int8
+  description: ''
+- name: fast_break
+  type: Int8
+  description: ''
+- name: in_penalty
+  type: Int8
+  description: ''
+- name: foul_subtype
+  type: character
+  description: ''
+- name: turnover_subtype
+  type: character
+  description: ''
+- name: free_throws_awarded
+  type: Int8
+  description: ''

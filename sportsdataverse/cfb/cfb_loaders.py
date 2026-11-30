@@ -414,6 +414,62 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |text_tackler_1_player_name              |String  |
         |text_tackler_2_player_name              |String  |
         |text_penalty_player_name                |String  |
+        |passer_player_jersey                    |String  |
+        |passer_player_position                  |String  |
+        |rusher_player_jersey                    |String  |
+        |rusher_player_position                  |String  |
+        |receiver_player_jersey                  |String  |
+        |receiver_player_position                |String  |
+        |fumble_player_jersey                    |String  |
+        |fumble_player_position                  |String  |
+        |sack_player_jersey                      |String  |
+        |sack_player_position                    |String  |
+        |sack_player_jersey2                     |String  |
+        |sack_player_position2                   |String  |
+        |interception_player_jersey              |String  |
+        |interception_player_position            |String  |
+        |pass_breakup_player_jersey              |String  |
+        |pass_breakup_player_position            |String  |
+        |fumble_forced_player_jersey             |String  |
+        |fumble_forced_player_position           |String  |
+        |fumble_recovered_player_jersey          |String  |
+        |fumble_recovered_player_position        |String  |
+        |qb_hurry_player_position                |String  |
+        |qb_hurry_player_position2               |String  |
+        |fg_kicker_player_jersey                 |String  |
+        |fg_kicker_player_position               |String  |
+        |punter_player_jersey                    |String  |
+        |punter_player_position                  |String  |
+        |kickoff_player_jersey                   |String  |
+        |kickoff_player_position                 |String  |
+        |kickoff_return_player_jersey            |String  |
+        |kickoff_return_player_position          |String  |
+        |punt_return_player_jersey               |String  |
+        |punt_return_player_position             |String  |
+        |solo_tackle_1_player_jersey             |String  |
+        |solo_tackle_1_player_position           |String  |
+        |tackle_with_assist_1_player_jersey      |String  |
+        |tackle_with_assist_1_player_position    |String  |
+        |assist_tackle_1_player_jersey           |String  |
+        |assist_tackle_1_player_position         |String  |
+        |assist_tackle_2_player_jersey           |String  |
+        |assist_tackle_2_player_position         |String  |
+        |tackle_for_loss_1_player_jersey         |String  |
+        |tackle_for_loss_1_player_position       |String  |
+        |tackle_for_loss_2_player_jersey         |String  |
+        |tackle_for_loss_2_player_position       |String  |
+        |penalty_player_jersey                   |String  |
+        |penalty_player_position                 |String  |
+        |td_player_jersey                        |String  |
+        |td_player_position                      |String  |
+        |two_point_passer_player_jersey          |String  |
+        |two_point_passer_player_position        |String  |
+        |two_point_rusher_player_jersey          |String  |
+        |two_point_rusher_player_position        |String  |
+        |two_point_receiver_player_jersey        |String  |
+        |two_point_receiver_player_position      |String  |
+        |xp_kicker_player_jersey                 |String  |
+        |xp_kicker_player_position               |String  |
         |fg_attempt                              |Boolean |
         |pos_unit                                |String  |
         |def_pos_unit                            |String  |

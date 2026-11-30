@@ -50,6 +50,7 @@ from typing import Any, Callable, Literal, Optional, overload, Protocol, Sequenc
 import polars as pl
 
 from sportsdataverse.mbb.mbb_ncaa_event_lineups import _event_walk
+from sportsdataverse.mbb.mbb_ncaa_qualifiers import _QUALIFIER_SCHEMA, _add_qualifiers
 
 from sportsdataverse.errors import AssetFetchError, NoDataError, UnsupportedPageFormatWarning
 from sportsdataverse.scrape.ncaa.identity import _utf8_id
@@ -65,10 +66,9 @@ __all__ = [
     "ncaa_mbb_play_by_play",
 ]
 
-#: Output contract — snake_case rename of bigballR's 35-column ``scrape_game``
-#: frame (``Half_Status`` → ``period``); mirrored by the parity oracle helper
-#: ``tests/mbb/_bigballr_oracle.py``.
-PBP_SCHEMA: "dict[str, type[pl.DataType]]" = {
+#: bigballR's 35-column ``scrape_game`` frame, snake_cased (``Half_Status`` →
+#: ``period``); mirrored by the parity oracle helper ``tests/mbb/_bigballr_oracle.py``.
+_BIGBALLR_SCHEMA: "dict[str, type[pl.DataType]]" = {
     "game_id": pl.Utf8,
     "game_date": pl.Utf8,
     "home": pl.Utf8,
@@ -105,6 +105,9 @@ PBP_SCHEMA: "dict[str, type[pl.DataType]]" = {
     "is_garbage_time": pl.Boolean,
     "sub_deviate": pl.Int64,
 }
+
+#: Output contract: the bigballR columns, then the LiveStats qualifier columns.
+PBP_SCHEMA: "dict[str, type[pl.DataType]]" = {**_BIGBALLR_SCHEMA, **_QUALIFIER_SCHEMA}
 
 _MBB_PERIOD_MODEL: "tuple[int, int, int]" = (2, 1200, 300)
 
@@ -613,7 +616,7 @@ def _assemble(
     *,
     no_player: bool,
 ) -> pl.DataFrame:
-    """Build the 35-column contract frame from the processed row dicts."""
+    """Build the contract frame (bigballR's 35 columns plus the qualifiers) from the row dicts."""
     n = len(rows)
     data: "dict[str, list[Any]]" = {
         "game_id": [game_id] * n,
@@ -657,7 +660,7 @@ def _assemble(
         data["status"] = [status] * n
         data["is_garbage_time"] = [r["is_garbage_time"] for r in rows]
     data["sub_deviate"] = [sub_deviate] * n
-    return pl.DataFrame(data, schema=PBP_SCHEMA)
+    return _add_qualifiers(pl.DataFrame(data, schema=_BIGBALLR_SCHEMA))
 
 
 def _unsupported_layout(tables: "list[list[list[str]]]", n_reg: int) -> Optional[str]:
@@ -721,9 +724,9 @@ def parse_ncaa_bb_game_pbp(
     first, headed ``1st Half`` ... ``Total``) is NOT read.
 
     Returns:
-        A 35-column polars frame, one row per event in bigballR's arranged
-        order; a zero-row frame with the documented schema when the page has
-        no usable play-by-play.
+        A 43-column polars frame (bigballR's 35, then the 8 LiveStats qualifier
+        columns), one row per event in bigballR's arranged order; a zero-row
+        frame with the documented schema when the page has no usable play-by-play.
 
     Warns:
         UnsupportedPageFormatWarning: The page has tables but no line score
@@ -1370,7 +1373,7 @@ def ncaa_mbb_game_pbp(
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        The 35-column play-by-play frame (zero rows when the game is not
+        The 43-column play-by-play frame (zero rows when the game is not
         found).
 
     Raises:

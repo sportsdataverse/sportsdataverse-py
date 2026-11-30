@@ -1269,13 +1269,13 @@ Attach WBB chart shots onto the pbp frame (pure delegation).
 
 See `sportsdataverse.mbb.mbb_ncaa_shots.ncaa_mbb_join_pbp_shots`
 for the matching rules (FG-only, within-second same-result sequence) and
-the joined 40-column contract.
+the joined contract (the pbp columns plus five shot columns).
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | 35-column snake_case pbp frame (`ncaa_wbb_play_by_play`). |
+| `pbp` | `DataFrame` |  | Snake_case pbp frame (`ncaa_wbb_play_by_play`). |
 | `shots` | `DataFrame` |  | Shots frame from `ncaa_wbb_shot_locations`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
@@ -1320,6 +1320,14 @@ The pbp frame with shot columns attached (unmatched rows NA-filled).
 | `status` | String | Status label. |
 | `is_garbage_time` | Boolean |  |
 | `sub_deviate` | Int64 |  |
+| `points_in_paint` | Int8 | 1 when the event's stats.ncaa.org (LiveStats) description carries the pointsinthepaint qualifier, else 0; null on a pre-LiveStats (V1) page, which has no qualifiers. Same flag as the NBA / WNBA CDN qualifier of that name. |
+| `from_turnover` | Int8 | 1 when the description carries the fromturnover qualifier (the shot or free throw came off a turnover), else 0; null on a V1 page. |
+| `second_chance` | Int8 | 1 when the description carries the 2ndchance qualifier (the shot or free throw came after an offensive rebound), else 0; null on a V1 page. |
+| `fast_break` | Int8 | 1 when the description carries the fastbreak qualifier, else 0; null on a V1 page. The vendor's own tag, independent of is_transition, which bigballR derives from the possession's timing. |
+| `in_penalty` | Int8 | Always null for stats.ncaa.org, which ships no penalty or bonus qualifier; kept so the column set matches the NBA / WNBA CDN play-by-play. |
+| `foul_subtype` | String | The LiveStats foul type on a foul row, the lower-case token after "foul" (e.g., "personal", "offensive", "technical", "flagrant1"); null on every other row and on V1 pages. |
+| `turnover_subtype` | String | The LiveStats turnover type on a turnover row, the lower-case token after "turnover" (e.g., "badpass", "lostball", "travel", "offensive", "shotclock"); null on every other row and on V1 pages. |
+| `free_throws_awarded` | Int8 | Free throws a foul awards, read from its 1freethrow / 2freethrow / 3freethrow token; null when the foul row carries none (a one-and-one, or a foul with no free throws) and on non-foul rows. |
 | `team` | String | Team-side label or team identifier. |
 | `player` | String | Player name. |
 | `x` | Float64 | X. |
@@ -1600,59 +1608,4 @@ All games' shots row-bound (zero-row schema frame when none found).
 from sportsdataverse.wbb.wbb_ncaa_shots import ncaa_wbb_shot_locations
 shots = ncaa_wbb_shot_locations(["5722355"])
 print(shots.shape)
-```
-
-### ncaa_wbb_team_roster {#ncaa_wbb_team_roster}
-
-`ncaa_wbb_team_roster(team_id: 'Optional[int]' = None, *, team: 'Optional[str]' = None, season: 'Optional[str]' = None, fetcher: "Optional['NcaaFetcher']" = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
-
-Scrape a women's team roster from stats.ncaa.org.
-
-Port of wbigballR `get_team_roster` with name resolution fixed to the
-WBB crosswalk (see the module docstring). The roster parser itself is
-league-agnostic; algorithm detail:
-`sportsdataverse.mbb.mbb_ncaa_schedule.ncaa_mbb_team_roster`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `team_id` | `Optional[int]` | `None` | stats.ncaa.org team id (changes every season). |
-| `team` | `Optional[str]` | `None` | School name, e.g. `"South Carolina"`. |
-| `season` | `Optional[str]` | `None` | Season string, e.g. `"2024-25"`; required with `team`. |
-| `fetcher` | `Optional['NcaaFetcher']` | `None` | Injectable `~sportsdataverse.mbb.mbb_ncaa_fetch. NcaaFetcher`; defaults to a fresh browser-transport fetcher. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per player — see `~sportsdataverse.mbb.mbb_ncaa_schedule.parse_ncaa_bb_team_roster` for the column contract.
-
-| col_name | type | description |
-|---|---|---|
-| `gp` | String | Games played. |
-| `gs` | String | Games started. |
-| `jersey` | String | Jersey number worn by the player. |
-| `name` | String | Display name. |
-| `class` | String | College class / draft eligibility note. |
-| `position` | String | Listed roster position (G, F, C, etc.). |
-| `height` | String | Player height (string e.g. '6-2' or inches). |
-| `hometown` | String | Player hometown. |
-| `high_school` | String |  |
-| `player` | String | Player name. |
-| `clean_name` | String |  |
-| `ht_inches` | Int64 |  |
-| `player_id` | String | Unique player identifier. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | Neither `team_id` nor a resolvable `team`/`season` pair was given. |
-
-**Example**
-
-```python
-from sportsdataverse.wbb.wbb_ncaa_schedule import ncaa_wbb_team_roster
-df = ncaa_wbb_team_roster(team="South Carolina", season="2024-25")
-print(df.select("jersey", "player", "ht_inches").head())
 ```

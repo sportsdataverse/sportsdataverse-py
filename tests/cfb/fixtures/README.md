@@ -151,7 +151,7 @@ names, captured 2026-11-30, in `tests/cfb/cbs_pbp/test_participants.py`),
 `participants/` subfolder has its own README),
 `participants_401856682.json` (`tests/cfb/test_cfb_box_score_denominators.py`,
 `tests/cfb/test_cfb_jersey_special_teams.py`, `tests/cfb/test_cfb_player_slots.py`), `player_slots/plays.json`
-(`tests/cfb/test_cfb_player_slots.py`: 17 plays from 14 games of 2025-26, captured 2026-11-30, one per slot rule:
+(`tests/cfb/test_cfb_player_slots.py`: 20 plays from 12 games of 2025-26, captured 2026-11-30, one per slot rule:
 each play's processed columns from `CFBPlayProcess` on the ESPN summary, its core-v2 `participants` pivoted by
 `play_participants_from_items` (only the non-empty roles kept), and its row in the `espn_cfb_play_participants`
 release, whose lists are text) and `fox_cfb_event_41616_data.json`
@@ -180,6 +180,8 @@ read their snapshot noise as the game.
 `qb_hurry/game_roster_401754579.json.gz` is the game roster of 401754579 (Georgia Tech @ NC State, 2025), from
 `cfbfastR-cfb-raw/cfb/game_rosters/json/401754579.json` at `b598a0f3c0`, cut to `athlete_id`, `team_id`, `full_name`,
 `last_name` and `jersey`, for the hurrier's roster match (`tests/cfb/test_cfb_qb_hurrier.py`).
+`actor_details/` holds 2 trimmed captures, their rosters and one participants frame, with its own README, for the
+actor slots' jerseys and positions (`tests/cfb/test_cfb_actor_details.py`); they are not `summary_*` files.
 `fair_catch/` holds 5 trimmed captures with its own README, for the kickoff fair-catch spot rule
 (`tests/cfb/test_cfb_kickoff_fair_catch_spot.py`); they are not `summary_*` files either.
 `ot_timeouts/` holds 2 trimmed captures (the `trimmed` form above, from `cfbfastR-cfb-raw/cfb/json/raw/<id>.json` at

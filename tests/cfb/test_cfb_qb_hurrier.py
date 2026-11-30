@@ -23,6 +23,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from sportsdataverse.cfb import cfb_actor_details
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _qb_hurrier_cols
 
 # a fixture's pregame odds or play order are not what these tests read
@@ -141,7 +142,7 @@ def test_the_roster_jersey_keys_read_last_name_or_the_name_less_its_first_word()
 
 def test_the_jersey_match_finds_a_surname_the_name_tiers_miss(monkeypatch):
     """Georgia Tech's '#99 J.van den Berg' (2025): jersey 99 + surname 'van' finds him in the box score;
-    the name tiers alone (the jersey step switched off) do not."""
+    the name tiers alone (both jersey steps switched off: the hurrier's and cfb_actor_details') do not."""
     pid = 401754571116
     got = _row(_plays("summary_401754571.json"), pid)
     assert (got["qb_hurry_player_name"], got["qb_hurry_player_jersey"], got["qb_hurry_player_id"]) == (
@@ -150,6 +151,7 @@ def test_the_jersey_match_finds_a_surname_the_name_tiers_miss(monkeypatch):
         4875381,
     )
     monkeypatch.setattr(CFBPlayProcess, "_JERSEY_ID_COLS", ())
+    monkeypatch.setattr(cfb_actor_details, "_fill_ids", lambda play_df, *_: play_df)
     assert _row(_plays("summary_401754571.json"), pid)["qb_hurry_player_id"] is None
 
 

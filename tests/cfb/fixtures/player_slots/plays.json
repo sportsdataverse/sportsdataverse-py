@@ -11,7 +11,10 @@
    "completion": true,
    "statYardage": 28,
    "penalty_flag": false,
-   "penalty_no_play": false
+   "penalty_no_play": false,
+   "text_tackler_1_player_name": null,
+   "text_tackler_2_player_name": null,
+   "text_penalty_player_name": null
   },
   {
    "case": "two_point_pass_failed",
@@ -24,7 +27,10 @@
    "completion": false,
    "statYardage": 12,
    "penalty_flag": false,
-   "penalty_no_play": false
+   "penalty_no_play": false,
+   "text_tackler_1_player_name": null,
+   "text_tackler_2_player_name": null,
+   "text_penalty_player_name": null
   },
   {
    "case": "two_point_rush",
@@ -37,7 +43,10 @@
    "completion": false,
    "statYardage": 6,
    "penalty_flag": false,
-   "penalty_no_play": false
+   "penalty_no_play": false,
+   "text_tackler_1_player_name": null,
+   "text_tackler_2_player_name": null,
+   "text_penalty_player_name": null
   },
   {
    "case": "extra_point_good",
@@ -50,7 +59,10 @@
    "completion": true,
    "statYardage": 23,
    "penalty_flag": false,
-   "penalty_no_play": false
+   "penalty_no_play": false,
+   "text_tackler_1_player_name": null,
+   "text_tackler_2_player_name": null,
+   "text_penalty_player_name": null
   },
   {
    "case": "extra_point_missed",
@@ -63,7 +75,10 @@
    "completion": true,
    "statYardage": 67,
    "penalty_flag": false,
-   "penalty_no_play": false
+   "penalty_no_play": false,
+   "text_tackler_1_player_name": null,
+   "text_tackler_2_player_name": null,
+   "text_penalty_player_name": null
   },
   {
    "case": "penalty_vendor_text",
@@ -76,7 +91,10 @@
    "completion": false,
    "statYardage": -12,
    "penalty_flag": true,
-   "penalty_no_play": false
+   "penalty_no_play": false,
+   "text_tackler_1_player_name": null,
+   "text_tackler_2_player_name": null,
+   "text_penalty_player_name": "J.Mateer"
   },
   {
    "case": "penalty_plain_text",
@@ -89,7 +107,10 @@
    "completion": false,
    "statYardage": -9,
    "penalty_flag": true,
-   "penalty_no_play": false
+   "penalty_no_play": false,
+   "text_tackler_1_player_name": null,
+   "text_tackler_2_player_name": null,
+   "text_penalty_player_name": "Joey Aguilar"
   },
   {
    "case": "penalty_plain_yards",
@@ -102,7 +123,10 @@
    "completion": false,
    "statYardage": 5,
    "penalty_flag": true,
-   "penalty_no_play": false
+   "penalty_no_play": false,
+   "text_tackler_1_player_name": null,
+   "text_tackler_2_player_name": null,
+   "text_penalty_player_name": null
   },
   {
    "case": "penalty_last_first",
@@ -115,7 +139,10 @@
    "completion": false,
    "statYardage": -15,
    "penalty_flag": true,
-   "penalty_no_play": true
+   "penalty_no_play": true,
+   "text_tackler_1_player_name": "Sanford,Daymion",
+   "text_tackler_2_player_name": "Brooks,Dalton",
+   "text_penalty_player_name": "Platt,Jaden"
   },
   {
    "case": "penalty_participant",
@@ -128,7 +155,10 @@
    "completion": true,
    "statYardage": 21,
    "penalty_flag": true,
-   "penalty_no_play": false
+   "penalty_no_play": false,
+   "text_tackler_1_player_name": null,
+   "text_tackler_2_player_name": null,
+   "text_penalty_player_name": "Whit Weeks"
   },
   {
    "case": "three_man_tackle",
@@ -141,7 +171,10 @@
    "completion": false,
    "statYardage": 8,
    "penalty_flag": false,
-   "penalty_no_play": false
+   "penalty_no_play": false,
+   "text_tackler_1_player_name": "P.Bowen",
+   "text_tackler_2_player_name": "D.Stone",
+   "text_penalty_player_name": null
   },
   {
    "case": "split_sack",
@@ -154,7 +187,10 @@
    "completion": false,
    "statYardage": -9,
    "penalty_flag": false,
-   "penalty_no_play": false
+   "penalty_no_play": false,
+   "text_tackler_1_player_name": null,
+   "text_tackler_2_player_name": null,
+   "text_penalty_player_name": null
   },
   {
    "case": "lone_sack",
@@ -167,7 +203,10 @@
    "completion": false,
    "statYardage": -8,
    "penalty_flag": false,
-   "penalty_no_play": false
+   "penalty_no_play": false,
+   "text_tackler_1_player_name": null,
+   "text_tackler_2_player_name": null,
+   "text_penalty_player_name": null
   },
   {
    "case": "shared_tackle_for_loss",
@@ -180,7 +219,10 @@
    "completion": false,
    "statYardage": -2,
    "penalty_flag": false,
-   "penalty_no_play": false
+   "penalty_no_play": false,
+   "text_tackler_1_player_name": null,
+   "text_tackler_2_player_name": null,
+   "text_penalty_player_name": null
   },
   {
    "case": "no_play_with_tackler",
@@ -193,7 +235,10 @@
    "completion": false,
    "statYardage": 15,
    "penalty_flag": true,
-   "penalty_no_play": true
+   "penalty_no_play": true,
+   "text_tackler_1_player_name": "N.Hill-Green",
+   "text_tackler_2_player_name": null,
+   "text_penalty_player_name": "K.Helms"
   },
   {
    "case": "rushing_touchdown",
@@ -206,7 +251,10 @@
    "completion": false,
    "statYardage": 4,
    "penalty_flag": false,
-   "penalty_no_play": false
+   "penalty_no_play": false,
+   "text_tackler_1_player_name": null,
+   "text_tackler_2_player_name": null,
+   "text_penalty_player_name": null
   },
   {
    "case": "touchdown_with_pat_no_play",
@@ -219,7 +267,58 @@
    "completion": true,
    "statYardage": 49,
    "penalty_flag": true,
-   "penalty_no_play": true
+   "penalty_no_play": true,
+   "text_tackler_1_player_name": null,
+   "text_tackler_2_player_name": null,
+   "text_penalty_player_name": "K.Smith"
+  },
+  {
+   "case": "text_solo_tackle",
+   "game_id": 401752766,
+   "id": 401752766192,
+   "text": "(12:49) #91 P.Woodring kickoff 65 yards to the TEX00 #21 R.Niblett return 59 yards to the UGA41 (#4 K.Bolden) PENALTY TEX Holding (#24 W.Roberson) 9 yards from TEX18 to TEX09",
+   "pointAfterAttempt.text": null,
+   "td_play": false,
+   "rush": false,
+   "completion": false,
+   "statYardage": 18,
+   "penalty_flag": true,
+   "penalty_no_play": false,
+   "text_tackler_1_player_name": "K.Bolden",
+   "text_tackler_2_player_name": null,
+   "text_penalty_player_name": "W.Roberson"
+  },
+  {
+   "case": "text_shared_tackle",
+   "game_id": 401752765,
+   "id": 401752765659,
+   "text": "(10:31) No Huddle-Shotgun #24 X.Robinson rush right for 4 yards gain to the OU 45 (#0 D.Lawson; #11 J.Renaud)",
+   "pointAfterAttempt.text": null,
+   "td_play": false,
+   "rush": true,
+   "completion": false,
+   "statYardage": 4,
+   "penalty_flag": false,
+   "penalty_no_play": false,
+   "text_tackler_1_player_name": "D.Lawson",
+   "text_tackler_2_player_name": "J.Renaud",
+   "text_penalty_player_name": null
+  },
+  {
+   "case": "text_tackle_for_loss",
+   "game_id": 401756953,
+   "id": 401756953264,
+   "text": "(11:38) No Huddle-Shotgun #5 J.Nixon rush right for 3 yards loss to the UCF45 (#1 A.McCarty)",
+   "pointAfterAttempt.text": null,
+   "td_play": false,
+   "rush": true,
+   "completion": false,
+   "statYardage": -3,
+   "penalty_flag": false,
+   "penalty_no_play": false,
+   "text_tackler_1_player_name": "A.McCarty",
+   "text_tackler_2_player_name": null,
+   "text_penalty_player_name": null
   }
  ],
  "participants": [
@@ -552,6 +651,42 @@
    "pat_scorer_player_ids": [
     "5153845"
    ]
+  },
+  {
+   "game_id": 401752766,
+   "play_id": 401752766192,
+   "kicker_player_names": [
+    "Peyton Woodring"
+   ],
+   "returner_player_names": [
+    "Ryan Niblett"
+   ],
+   "kicker_player_ids": [
+    "5077226"
+   ],
+   "returner_player_ids": [
+    "4899367"
+   ]
+  },
+  {
+   "game_id": 401752765,
+   "play_id": 401752765659,
+   "rusher_player_names": [
+    "Xavier Robinson"
+   ],
+   "rusher_player_ids": [
+    "5122554"
+   ]
+  },
+  {
+   "game_id": 401756953,
+   "play_id": 401756953264,
+   "rusher_player_names": [
+    "Jaden Nixon"
+   ],
+   "rusher_player_ids": [
+    "4683165"
+   ]
   }
  ],
  "participants_release": [
@@ -702,6 +837,26 @@
    "receiver_player_ids": "['5121664']",
    "scorer_player_ids": "['5121664']",
    "pat_scorer_player_ids": "['5153845']"
+  },
+  {
+   "game_id": 401752766,
+   "play_id": 401752766192,
+   "kicker_player_names": "['Peyton Woodring']",
+   "returner_player_names": "['Ryan Niblett']",
+   "kicker_player_ids": "['5077226']",
+   "returner_player_ids": "['4899367']"
+  },
+  {
+   "game_id": 401752765,
+   "play_id": 401752765659,
+   "rusher_player_names": "['Xavier Robinson']",
+   "rusher_player_ids": "['5122554']"
+  },
+  {
+   "game_id": 401756953,
+   "play_id": 401756953264,
+   "rusher_player_names": "['Jaden Nixon']",
+   "rusher_player_ids": "['4683165']"
   }
  ]
 }

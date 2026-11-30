@@ -29,7 +29,7 @@ from __future__ import annotations
 import polars as pl
 import pytest
 
-from sportsdataverse.mbb.mbb_ncaa_game_pbp import PBP_SCHEMA, parse_ncaa_bb_game_pbp
+from sportsdataverse.mbb.mbb_ncaa_game_pbp import _BIGBALLR_SCHEMA, PBP_SCHEMA, parse_ncaa_bb_game_pbp
 from tests.mbb._bigballr_oracle import (
     GAMES,
     HTML_DIR,
@@ -72,7 +72,7 @@ def test_wbb_pbp_parity(game_id: str, oracle: pl.DataFrame) -> None:
 
     assert got.columns == list(PBP_SCHEMA)
     assert got.height == exp.height, f"row count {got.height} != oracle {exp.height}"
-    strict = [c for c in PBP_SCHEMA if c not in WBB_CLOCK_TAINTED and c != "event_type"] + PROMOTED_TO_STRICT
+    strict = [c for c in _BIGBALLR_SCHEMA if c not in WBB_CLOCK_TAINTED and c != "event_type"] + PROMOTED_TO_STRICT
     for col in strict:
         assert got[col].to_list() == exp[col].to_list(), f"column {col!r} diverges"
 

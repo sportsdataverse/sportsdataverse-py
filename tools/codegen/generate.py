@@ -1079,6 +1079,14 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
     # espn_<lg>_pbp returns the load_<lg>_pbp release frame plus the processor's role columns
     # (_espn_basketball_roles.ROLE_COLUMNS), which are described under espn_<lg>_pbp itself.
     **{f"{lg}/espn_{lg}_pbp": (f"load_{lg}_pbp", frozenset()) for lg in ("nba", "wnba", "mbb", "wbb")},
+    # The stats.ncaa.org basketball pbp frames share parse_ncaa_bb_game_pbp's qualifier columns, described once
+    # under ncaa_mbb_game_pbp; the bigballR columns stay on the hoopR / wehoop descriptions.
+    **{
+        f"{lg}/ncaa_{lg}_{s}": ("ncaa_mbb_game_pbp", frozenset())
+        for lg in ("mbb", "wbb")
+        for s in ("game_pbp", "play_by_play", "join_pbp_shots")
+        if (lg, s) != ("mbb", "game_pbp")
+    },
 }
 
 
