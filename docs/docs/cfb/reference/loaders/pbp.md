@@ -379,6 +379,29 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `xp_attempt` | Boolean | Whether an extra-point kick was attempted on the play. |
 | `xp_made` | Boolean | Whether the extra-point kick was successful. |
 | `xp_kicker_player_name` | String | Name of the kicker attempting the extra point. |
+| `xp_kicker_player_id` | Int64 | ESPN athlete id of the extra-point kicker (ESPN `patScorer` on the touchdown row's extra point). Null before 2014 and on a no-play. |
+| `solo_tackle_1_player_id` | Int64 | ESPN athlete id of the tackler on a play where ESPN names a `tackler` and no `assistedBy`, or the lone sacker. Null before 2014 (no ESPN participants) and on a no-play. |
+| `solo_tackle_1_player_name` | String | Name of the tackler on a play where ESPN names a `tackler` and no `assistedBy`, or the lone sacker. Null before 2014 (no ESPN participants) and on a no-play. |
+| `tackle_with_assist_1_player_id` | Int64 | ESPN athlete id of the `tackler` when ESPN also names `assistedBy` (from 2025; ESPN mostly lists the tackler under `assistedBy` too, and there he is left out); null on CFB's usual shared tackle, two `assistedBy` and no `tackler`. Null before 2014 (no ESPN participants) and on a no-play. |
+| `tackle_with_assist_1_player_name` | String | Name of the `tackler` when ESPN also names `assistedBy` (from 2025; ESPN mostly lists the tackler under `assistedBy` too, and there he is left out); null on CFB's usual shared tackle, two `assistedBy` and no `tackler`. Null before 2014 (no ESPN participants) and on a no-play. |
+| `assist_tackle_1_player_id` | Int64 | ESPN athlete id of the first assisting tackler (ESPN `assistedBy`), or the first sacker on a split sack. Null before 2014 (no ESPN participants) and on a no-play. |
+| `assist_tackle_1_player_name` | String | Name of the first assisting tackler (ESPN `assistedBy`), or the first sacker on a split sack. Null before 2014 (no ESPN participants) and on a no-play. |
+| `assist_tackle_2_player_id` | Int64 | ESPN athlete id of the second assisting tackler (ESPN `assistedBy`), or the second sacker on a split sack. Null before 2014 (no ESPN participants) and on a no-play. |
+| `assist_tackle_2_player_name` | String | Name of the second assisting tackler (ESPN `assistedBy`), or the second sacker on a split sack. Null before 2014 (no ESPN participants) and on a no-play. |
+| `tackle_for_loss_1_player_id` | Int64 | ESPN athlete id of the player credited with the tackle for loss: the sacker (the first of two on a split sack), or on a rush or reception that lost yards the tackler, else the first assistant. Null before 2014 (no ESPN participants) and on a no-play. |
+| `tackle_for_loss_1_player_name` | String | Name of the player credited with the tackle for loss: the sacker (the first of two on a split sack), or on a rush or reception that lost yards the tackler, else the first assistant. Null before 2014 (no ESPN participants) and on a no-play. |
+| `tackle_for_loss_2_player_id` | Int64 | ESPN athlete id of the second player sharing a tackle for loss: the second sacker on a split sack; on a rush or reception that lost yards, the first assistant when ESPN names a `tackler`, else the second assistant. Null before 2014 (no ESPN participants) and on a no-play. |
+| `tackle_for_loss_2_player_name` | String | Name of the second player sharing a tackle for loss: the second sacker on a split sack; on a rush or reception that lost yards, the first assistant when ESPN names a `tackler`, else the second assistant. Null before 2014 (no ESPN participants) and on a no-play. |
+| `penalty_player_id` | Int64 | ESPN athlete id of the penalized player (ESPN `penalized`; never more than one a play). Kept on a no-play; null before 2014 and when the flag has no participant. |
+| `penalty_player_name` | String | Name of the penalized player: ESPN's `penalized` participant, else the name in the penalty text (`PENALTY UCF Holding (#73 H.Tabansi)` gives `H.Tabansi`, the jersey dropped), whose id then stays null. |
+| `td_player_id` | Int64 | ESPN athlete id of the player who scored the touchdown (ESPN `scorer`). Null before 2014. |
+| `td_player_name` | String | Name of the player who scored the touchdown (ESPN `scorer`). Null before 2014. |
+| `two_point_passer_player_id` | Int64 | ESPN athlete id of the passer on the two-point try (ESPN `patPasser`, on the touchdown row). Null before 2014. |
+| `two_point_passer_player_name` | String | Name of the passer on the two-point try (ESPN `patPasser`, on the touchdown row). Null before 2014. |
+| `two_point_rusher_player_id` | Int64 | ESPN athlete id of the ball carrier on a two-point run (ESPN `patScorer`, on the touchdown row). Null before 2014. |
+| `two_point_rusher_player_name` | String | Name of the ball carrier on a two-point run (ESPN `patScorer`, on the touchdown row). Null before 2014. |
+| `two_point_receiver_player_id` | Int64 | ESPN athlete id of the receiver ESPN names on a two-point pass (`patScorer`, on the touchdown row). Null before 2014. |
+| `two_point_receiver_player_name` | String | Name of the receiver ESPN names on a two-point pass (`patScorer`, on the touchdown row). Null before 2014. |
 | `kicking_team` | Int64 | Team id of the kicking team on kickoff, punt, and field-goal plays. |
 | `return_team` | Int64 | Team id of the returning side; set on interception, fumble, kickoff, punt, and blocked-kick returns. |
 | `fumble_or_muff` | Boolean | Whether the play includes a fumble or a muffed kick or punt (widened beyond ESPN's fumble play types). |

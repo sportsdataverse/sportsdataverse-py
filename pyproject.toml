@@ -552,6 +552,7 @@ files = [
     "sportsdataverse/football/espn_text.py",
     "sportsdataverse/football/tendencies.py",
     "sportsdataverse/football/player_slots.py",
+    "sportsdataverse/cfb/cfb_player_slots.py",
     "sportsdataverse/cfb/cfb_ncaa_pbp.py",
     "sportsdataverse/cfb/cfb_text_features.py",
     "sportsdataverse/cfb/cfb_ncaa_box.py",

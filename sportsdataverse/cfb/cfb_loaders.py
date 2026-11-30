@@ -473,6 +473,29 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |xp_attempt                              |Boolean |
         |xp_made                                 |Boolean |
         |xp_kicker_player_name                   |String  |
+        |xp_kicker_player_id                     |Int64   |
+        |solo_tackle_1_player_id                 |Int64   |
+        |solo_tackle_1_player_name               |String  |
+        |tackle_with_assist_1_player_id          |Int64   |
+        |tackle_with_assist_1_player_name        |String  |
+        |assist_tackle_1_player_id               |Int64   |
+        |assist_tackle_1_player_name             |String  |
+        |assist_tackle_2_player_id               |Int64   |
+        |assist_tackle_2_player_name             |String  |
+        |tackle_for_loss_1_player_id             |Int64   |
+        |tackle_for_loss_1_player_name           |String  |
+        |tackle_for_loss_2_player_id             |Int64   |
+        |tackle_for_loss_2_player_name           |String  |
+        |penalty_player_id                       |Int64   |
+        |penalty_player_name                     |String  |
+        |td_player_id                            |Int64   |
+        |td_player_name                          |String  |
+        |two_point_passer_player_id              |Int64   |
+        |two_point_passer_player_name            |String  |
+        |two_point_rusher_player_id              |Int64   |
+        |two_point_rusher_player_name            |String  |
+        |two_point_receiver_player_id            |Int64   |
+        |two_point_receiver_player_name          |String  |
         |kicking_team                            |Int64   |
         |return_team                             |Int64   |
         |fumble_or_muff                          |Boolean |
@@ -707,9 +730,9 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_pbp")
-    from sportsdataverse.cfb._season_type import _attach_season_type  # deferred: the hook may call this module
+    from sportsdataverse.cfb.cfb_player_slots import _load_cfb_pbp_post_hook  # deferred: the hook may call this module
 
-    out = _attach_season_type(out)
+    out = _load_cfb_pbp_post_hook(out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
