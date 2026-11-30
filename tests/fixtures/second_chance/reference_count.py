@@ -33,11 +33,9 @@ COUNTS = ("sc_fga", "sc_fgm", "sc_fg3a", "sc_fg3m", "sc_fta", "sc_ftm", "sc_fg_p
 def _kind(r: dict) -> str | None:
     """The shot kind of a play: a field-goal attempt, a free throw or a technical free throw."""
     t, x = r["type_text"] or "", r["text"] or ""
-    if not r["shooting_play"]:
-        return None
-    if not re.search(r"(?i)free ?throw", t):
-        return "fga"
-    return "tech" if re.search(r"(?i)technical", t) or re.search(r"(?i)technical", x) else "ft"
+    if re.search(r"(?i)free ?throw", t):  # by its play type: some college feeds mark no free throw a shooting play
+        return "tech" if re.search(r"(?i)technical", t) or re.search(r"(?i)technical", x) else "ft"
+    return "fga" if r["shooting_play"] else None
 
 
 def _three(r: dict, has_pa: bool) -> bool:
@@ -83,6 +81,10 @@ def walk(pbp: pl.DataFrame) -> tuple[dict, dict, dict]:
         reb = bool(re.search(r"(?i)rebound", t))
         names = (k == "fga" or k == "ft" or tov or reb) and r["team_id"] in (home, away)
         prev_shot = last_shot
+        if offense is not None and r["period_number"] != period:  # a possession ends with its period
+            if poss_has_oreb:
+                team[offense]["sc_poss"] += 1
+            offense, orebs, poss_has_oreb = None, 0, False
         window_before = orebs >= 1  # the window opens after the first offensive rebound row
         if names and (r["team_id"] != offense or r["period_number"] != period):
             if offense is not None and poss_has_oreb:

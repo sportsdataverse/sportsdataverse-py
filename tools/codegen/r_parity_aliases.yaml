@@ -4,6 +4,43 @@
 # - NFL: sdv's canonical `load_nfl_*` loaders map to nflreadr's bare `load_*` (nflreadpy-style).
 # - MLB: most `mlb_*` wrappers match baseballr's names (identity), but the statsapi wrappers below
 #   name the same endpoint differently, so they need the mlb: section.
+cfb:
+  # cfbfastR names diverging from sdv-py's (cfbfastR-cran-parity-audit 06 P1-2, 2026-10-31).
+  # cfbfastR prefixes the ESPN release loaders load_espn_cfb_*; sdv-py names them load_cfb_*.
+  # load_cfb_pbp_r (the CFBD-built pbp release) links R's load_cfb_pbp, which reads it.
+  # Not aliased, because R exports the same name (an alias would shadow it): Python's
+  # load_cfb_pbp (the ESPN release; R's twin is load_espn_cfb_pbp) and load_cfb_rosters
+  # (the ESPN release; R's fetches CFBD rosters live). Audit 06 P1-1, an owner decision.
+  card_era_contract: cfb_card_era_contract
+  card_features: cfb_card_features
+  load_cfb_adv_defensive: load_espn_cfb_adv_defensive
+  load_cfb_adv_defensive_players: load_espn_cfb_adv_defensive_players
+  load_cfb_adv_drives: load_espn_cfb_adv_drives
+  load_cfb_adv_passing: load_espn_cfb_adv_passing
+  load_cfb_adv_receiving: load_espn_cfb_adv_receiving
+  load_cfb_adv_rushing: load_espn_cfb_adv_rushing
+  load_cfb_adv_situational: load_espn_cfb_adv_situational
+  load_cfb_adv_specialists: load_espn_cfb_adv_specialists
+  load_cfb_adv_team: load_espn_cfb_adv_team
+  load_cfb_adv_team_gamelog: load_espn_cfb_adv_team_gamelog
+  load_cfb_adv_turnover: load_espn_cfb_adv_turnover
+  load_cfb_betting: load_espn_cfb_betting
+  load_cfb_drives: load_espn_cfb_drives
+  load_cfb_game_rosters: load_espn_cfb_game_rosters
+  load_cfb_linescores: load_espn_cfb_linescores
+  load_cfb_model_pbp: load_espn_cfb_model_pbp
+  load_cfb_passing: load_espn_cfb_passing
+  load_cfb_pbp_r: load_cfb_pbp
+  load_cfb_percentiles: load_espn_cfb_percentiles
+  load_cfb_play_participants: load_espn_cfb_play_participants
+  load_cfb_player_box: load_espn_cfb_player_box
+  load_cfb_power_index: load_espn_cfb_power_index
+  load_cfb_receiving: load_espn_cfb_receiving
+  load_cfb_rosters_cfbd: load_cfb_rosters
+  load_cfb_rushing: load_espn_cfb_rushing
+  load_cfb_team_box: load_espn_cfb_team_box
+  load_cfb_team_summaries: load_espn_cfb_team_summaries
+  load_model_card: cfb_model_card
 college_baseball:
   # baseballr names for the same ESPN college-baseball endpoint (checked against both sources' paths, 2026-11-30).
   espn_college_baseball_season_coaches: espn_college_baseball_coaches

@@ -422,6 +422,7 @@ cfbfastR:
 - cfb_card_features
 - cfb_card_reset_cache
 - cfb_clear_model_cache
+- cfb_game_story
 - cfb_model_card
 - cfbd_api_key_info
 - cfbd_betting_ats
