@@ -10056,6 +10056,65 @@ load_cfb_pbp:
   punt_return_player_name: Name of the player returning the punt, when the punt was returned.
   punt_return_player_position: 'ESPN position abbreviation of the punt returner ("QB", "WR", "CB", ...): the play
     participant''s position, else the game roster''s for punt_return_player_id.'
+  solo_tackle_1_player_jersey: 'Jersey number of the solo tackler, as text: the play text''s ("#12 K.Russell" ->
+    "12"), else the game roster''s or box score''s for solo_tackle_1_player_id; null when neither has one.'
+  solo_tackle_1_player_position: 'ESPN position abbreviation of the solo tackler ("QB", "WR", "CB", ...): the play
+    participant''s position, else the game roster''s for solo_tackle_1_player_id.'
+  tackle_with_assist_1_player_jersey: 'Jersey number of the tackler credited with an assisted tackle, as text: the
+    play text''s ("#12 K.Russell" -> "12"), else the game roster''s or box score''s for
+    tackle_with_assist_1_player_id; null when neither has one.'
+  tackle_with_assist_1_player_position: 'ESPN position abbreviation of the tackler credited with an assisted tackle
+    ("QB", "WR", "CB", ...): the play participant''s position, else the game roster''s for
+    tackle_with_assist_1_player_id.'
+  assist_tackle_1_player_jersey: 'Jersey number of the first assisting tackler, as text: the play text''s ("#12
+    K.Russell" -> "12"), else the game roster''s or box score''s for assist_tackle_1_player_id; null when neither has
+    one.'
+  assist_tackle_1_player_position: 'ESPN position abbreviation of the first assisting tackler ("QB", "WR", "CB", ...):
+    the play participant''s position, else the game roster''s for assist_tackle_1_player_id.'
+  assist_tackle_2_player_jersey: 'Jersey number of the second assisting tackler, as text: the play text''s ("#12
+    K.Russell" -> "12"), else the game roster''s or box score''s for assist_tackle_2_player_id; null when neither has
+    one.'
+  assist_tackle_2_player_position: 'ESPN position abbreviation of the second assisting tackler ("QB", "WR", "CB",
+    ...): the play participant''s position, else the game roster''s for assist_tackle_2_player_id.'
+  tackle_for_loss_1_player_jersey: 'Jersey number of the first player credited with the tackle for loss, as text: the
+    play text''s ("#12 K.Russell" -> "12"), else the game roster''s or box score''s for tackle_for_loss_1_player_id;
+    null when neither has one.'
+  tackle_for_loss_1_player_position: 'ESPN position abbreviation of the first player credited with the tackle for loss
+    ("QB", "WR", "CB", ...): the play participant''s position, else the game roster''s for
+    tackle_for_loss_1_player_id.'
+  tackle_for_loss_2_player_jersey: 'Jersey number of the second player credited with the tackle for loss, as text: the
+    play text''s ("#12 K.Russell" -> "12"), else the game roster''s or box score''s for tackle_for_loss_2_player_id;
+    null when neither has one.'
+  tackle_for_loss_2_player_position: 'ESPN position abbreviation of the second player credited with the tackle for
+    loss ("QB", "WR", "CB", ...): the play participant''s position, else the game roster''s for
+    tackle_for_loss_2_player_id.'
+  penalty_player_jersey: 'Jersey number of the penalized player, as text: the play text''s ("#12 K.Russell" -> "12"),
+    else the game roster''s or box score''s for penalty_player_id; null when neither has one.'
+  penalty_player_position: 'ESPN position abbreviation of the penalized player ("QB", "WR", "CB", ...): the play
+    participant''s position, else the game roster''s for penalty_player_id.'
+  td_player_jersey: 'Jersey number of the touchdown scorer, as text: the play text''s ("#12 K.Russell" -> "12"), else
+    the game roster''s or box score''s for td_player_id; null when neither has one.'
+  td_player_position: 'ESPN position abbreviation of the touchdown scorer ("QB", "WR", "CB", ...): the play
+    participant''s position, else the game roster''s for td_player_id.'
+  two_point_passer_player_jersey: 'Jersey number of the two-point conversion passer, as text: the play text''s ("#12
+    K.Russell" -> "12"), else the game roster''s or box score''s for two_point_passer_player_id; null when neither has
+    one.'
+  two_point_passer_player_position: 'ESPN position abbreviation of the two-point conversion passer ("QB", "WR", "CB",
+    ...): the play participant''s position, else the game roster''s for two_point_passer_player_id.'
+  two_point_rusher_player_jersey: 'Jersey number of the two-point conversion rusher, as text: the play text''s ("#12
+    K.Russell" -> "12"), else the game roster''s or box score''s for two_point_rusher_player_id; null when neither has
+    one.'
+  two_point_rusher_player_position: 'ESPN position abbreviation of the two-point conversion rusher ("QB", "WR", "CB",
+    ...): the play participant''s position, else the game roster''s for two_point_rusher_player_id.'
+  two_point_receiver_player_jersey: 'Jersey number of the two-point conversion receiver, as text: the play text''s
+    ("#12 K.Russell" -> "12"), else the game roster''s or box score''s for two_point_receiver_player_id; null when
+    neither has one.'
+  two_point_receiver_player_position: 'ESPN position abbreviation of the two-point conversion receiver ("QB", "WR",
+    "CB", ...): the play participant''s position, else the game roster''s for two_point_receiver_player_id.'
+  xp_kicker_player_jersey: 'Jersey number of the extra-point kicker, as text: the play text''s ("#12 K.Russell" ->
+    "12"), else the game roster''s or box score''s for xp_kicker_player_id; null when neither has one.'
+  xp_kicker_player_position: 'ESPN position abbreviation of the extra-point kicker ("QB", "WR", "CB", ...): the play
+    participant''s position, else the game roster''s for xp_kicker_player_id.'
   punt_return_team: Team id of the punt-returning side.
   punt_team: Team id punting the ball (the kicking team).
   punt_wp: Win probability of punting, from the bundled punt-outcome distribution.

@@ -107,6 +107,23 @@ def test_the_jersey_key_strips_leading_zeros_but_keeps_all_zero_jerseys_apart():
     assert got == ["7", "7", "0", "00", "10", None]
 
 
+def test_participant_slots_get_jerseys_and_positions(osu_tex):
+    """The tackle / TFL / touchdown / XP-kicker slots (cfb_player_slots) get the same two columns; a slot
+    suffixed ``_2`` is its own slot, not the ``..._name2`` family (``sack2`` is)."""
+    assert _cols("assist_tackle_2") == (
+        "assist_tackle_2_player_name",
+        "assist_tackle_2_player_id",
+        "assist_tackle_2_player_jersey",
+        "assist_tackle_2_player_position",
+    )
+    assert _cols("sack2")[0] == "sack_player_name2"
+    for slot in ("solo_tackle_1", "tackle_for_loss_1", "td", "xp_kicker"):
+        named = osu_tex.filter(pl.col(f"{slot}_player_name").is_not_null())
+        assert named.height > 0, slot
+        assert named[f"{slot}_player_jersey"].null_count() == 0, slot
+        assert named[f"{slot}_player_position"].null_count() == 0, slot
+
+
 def test_text_tokens_map_each_player_to_a_jersey(osu_tex):
     # "(14:55) No Huddle-Shotgun #16 A.Manning pass complete short right to #0 R.Brown ... fumbled by #0 R.Brown at
     # TEX18 forced by #25 J.Timmons recovered by OSU #25 J.Timmons at TEX18, End Of Play. ..."
@@ -119,9 +136,19 @@ def test_text_tokens_map_each_player_to_a_jersey(osu_tex):
 def test_vendor_form_every_slot_gets_a_jersey_and_every_participant_a_position(osu_tex):
     slots = _slots(osu_tex)
     assert slots.height > 250
-    assert slots["jersey"].null_count() == 0
+    # every slot has a jersey, except a participant the text does not name and the box score does not list
+    # (no game roster here): "(#28 J.Cryer)" tackles while ESPN credits Jett Walker with the assist
+    box = _box_jerseys(FIX / "summary_401856682.json")
+    missing = slots.filter(pl.col("jersey").is_null())
+    assert missing.select("role", "name").rows() == [("assist_tackle_1", "Jett Walker")]
+    assert missing["aid"].item() not in box
     with_id = slots.filter(pl.col("aid").is_not_null())
-    assert with_id["pos"].null_count() == 0  # the participants feed's position.$ref, for every participant
+    # the participants feed's position.$ref, for every participant but the assisting tacklers: the feed keeps
+    # one position per role, the first assistedBy's, which from 2025 is the tackler listed again, so an
+    # assistant's position comes from the game roster (absent here)
+    assists = pl.col("role").str.starts_with("assist_tackle_")
+    assert with_id.filter(~assists)["pos"].null_count() == 0
+    assert with_id.filter(assists)["pos"].null_count() <= 6
     row = osu_tex.filter(pl.col("text").str.contains("#16 A.Manning pass complete short right to #0 R.Brown"))
     got = row.select("passer_player_name", "passer_player_jersey", "passer_player_position").row(0)
     assert got == ("Arch Manning", "16", "QB")

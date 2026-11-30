@@ -44,7 +44,7 @@ __all__ = ["ACTOR_ROLES", "add_actor_jersey_position", "game_athletes"]
 #: Actor slot prefix -> the play column holding that actor's team id (the team whose roster a jersey
 #: is looked up on). A trailing ``2`` names the second slot: ``sack2`` is ``sack_player_name2`` /
 #: ``sack_player_jersey2``. A new actor slot (tackler, penalized player, scorer) adds its prefix here.
-ACTOR_ROLES: dict[str, str] = {
+ACTOR_ROLES: dict[str, str | None] = {
     "passer": "pos_team",
     "rusher": "pos_team",
     "receiver": "pos_team",
@@ -64,6 +64,21 @@ ACTOR_ROLES: dict[str, str] = {
     "kickoff": "kicking_team",
     "kickoff_return": "return_team",
     "punt_return": "punt_return_team",
+    # the nflverse-named participant slots (cfb_player_slots); tacklers on a return are the kicking team's,
+    # which def_pos_team misses: that only skips the jersey -> id lookup
+    "solo_tackle_1": "def_pos_team",
+    "tackle_with_assist_1": "def_pos_team",
+    "assist_tackle_1": "def_pos_team",
+    "assist_tackle_2": "def_pos_team",
+    "tackle_for_loss_1": "def_pos_team",
+    "tackle_for_loss_2": "def_pos_team",
+    "two_point_passer": "pos_team",
+    "two_point_rusher": "pos_team",
+    "two_point_receiver": "pos_team",
+    "xp_kicker": "pos_team",
+    # either team's player, so no jersey -> id lookup (a text-named penalized player keeps a null id)
+    "penalty": None,
+    "td": None,
 }
 
 #: "#12 K.Russell" in vendor text; group 1 the jersey, group 2 the name.
@@ -85,8 +100,11 @@ _ATHLETE_SCHEMA = {
 
 
 def _cols(role: str) -> tuple[str, str, str, str]:
-    """``(name, id, jersey, position)`` columns of a slot prefix (``sack2`` -> ``sack_player_name2`` ...)."""
-    base, n = (role[:-1], "2") if role.endswith("2") else (role, "")
+    """``(name, id, jersey, position)`` columns of a slot prefix (``sack2`` -> ``sack_player_name2`` ...).
+
+    Only a bare trailing ``2`` names the second family; ``assist_tackle_2`` is a slot of its own.
+    """
+    base, n = (role[:-1], "2") if role.endswith("2") and not role.endswith("_2") else (role, "")
     return (f"{base}_player_name{n}", f"{base}_player_id{n}", f"{base}_player_jersey{n}", f"{base}_player_position{n}")
 
 
@@ -238,14 +256,14 @@ def _assert_key_dtypes(left: pl.DataFrame, right: pl.DataFrame, keys: list[tuple
 
 
 def add_actor_jersey_position(
-    play_df: pl.DataFrame, roles: Mapping[str, str], athletes: pl.DataFrame | None = None
+    play_df: pl.DataFrame, roles: Mapping[str, str | None], athletes: pl.DataFrame | None = None
 ) -> pl.DataFrame:
     """Add ``{role}_player_jersey`` and ``{role}_player_position`` for each actor slot, and fill ids from jerseys.
 
     Args:
         play_df: A CFB play frame with ``text`` and the slots' ``{role}_player_name`` / ``_id`` columns.
         roles: Slot prefix -> team-id column (:data:`ACTOR_ROLES`). A role whose name column is absent is
-            skipped; a role without its team column gets jersey and position but no id fill.
+            skipped; a role whose team column is ``None`` or absent gets jersey and position but no id fill.
         athletes: :func:`game_athletes` of the game. Without it only the text jersey is filled.
 
     Returns:
@@ -284,10 +302,10 @@ def add_actor_jersey_position(
     return play_df
 
 
-def _fill_ids(play_df: pl.DataFrame, role: str, team_col: str, by_jersey: pl.DataFrame) -> pl.DataFrame:
+def _fill_ids(play_df: pl.DataFrame, role: str, team_col: str | None, by_jersey: pl.DataFrame) -> pl.DataFrame:
     """Pass 2: a null id from the role team's athlete with the text's jersey and surname."""
     name_col, id_col, jersey_col, _ = _cols(role)
-    if team_col not in play_df.columns or by_jersey.height == 0:
+    if team_col is None or team_col not in play_df.columns or by_jersey.height == 0:
         return play_df
     keyed = play_df.with_columns(
         _team=pl.col(team_col).cast(pl.Int64, strict=False),
