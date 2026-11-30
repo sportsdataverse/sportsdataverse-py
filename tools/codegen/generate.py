@@ -2318,6 +2318,7 @@ class _LoaderView:
         self.id_int64 = ld.id_int64
         self.id_int32 = ld.id_int32
         self.column_aliases = ld.column_aliases
+        self.post_hook = tuple(ld.post_hook.split(":")) if ld.post_hook else None
         self.single = _loader_is_single(ld)
         has_table = ld.fn in _loader_schemas()
         self.empty = f'_empty_from_schema("loader_schemas:{ld.fn}")' if has_table else "pl.DataFrame()"
@@ -3003,6 +3004,9 @@ def refresh_loader_schemas() -> int:
                     + [{"name": n, "type": kinds.get(n) or kinds[o]} for n, o in live.items()]
                     + [{"name": o, "type": kinds.get(o) or kinds[n]} for n, o in live.items()]
                 )
+            # post_hook columns are added after read; document them when the footer lacks them.
+            have = {e["name"] for e in got}
+            got += [{"name": n, "type": t} for n, t in ld.post_hook_columns.items() if n not in have]
         if got is None:
             failed.append(ld.fn)
             if ld.fn in prev:

@@ -10,6 +10,11 @@ toc_max_heading_level: 2
 ## load_cfb_pbp
 
 Release: [espn_cfb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_pbp) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_{season}.parquet`
+
+:::caution[Coverage]
+ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls bowl and playoff games into a through-week-N cut. Lower-division playoff rounds also run as postseason weeks that overlap the regular-season numbers (2025: D-II and D-III rounds in postseason weeks 13-14, from November 22), while FBS conference championships are regular-season week 15. Filter season_type == 'regular' (or season_type_id == 2) before a week filter. season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load; a game the schedule lacks takes the label of the play-by-play's own seasonType.
+:::
+
 ### Returns {#load_cfb_pbp-returns}
 
 | col_name | type | description |
@@ -521,6 +526,8 @@ Release: [espn_cfb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/
 | `two_pt_recommendation` | String | Point-after recommendation: "go_for_2" when two_pt_wp exceeds xp_wp, otherwise "kick_xp". |
 | `two_pt_wp_diff` | Float64 | two_pt_wp minus xp_wp; positive favors going for two. |
 | `mediaId` | String | Identifier of the ESPN media item (video clip) attached to the play in ESPN's play feed, passed through as published; null when no clip is attached. |
+| `season_type` | String | The game's season-type label from load_cfb_schedule, joined on game_id at load: "regular", "postseason", "offseason" (all-star games), and 2020's "spring_regular" / "spring_postseason". ESPN restarts week at 1 for the postseason, so filter season_type == "regular" before a week <= N cut. |
+| `season_type_id` | Int64 | load_cfb_schedule's season-type integer for the game (1 preseason, 2 regular, 3 postseason, 4 offseason, 5 and 6 for 2020's spring regular season and postseason), joined on game_id at load. Equals seasonType; a game the schedule lacks takes seasonType's value. |
 
 ```python
 load_cfb_pbp(seasons=2024)

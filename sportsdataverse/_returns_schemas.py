@@ -5028,6 +5028,8 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "two_pt_recommendation": pl.String,
         "two_pt_wp_diff": pl.Float64,
         "mediaId": pl.String,
+        "season_type": pl.String,
+        "season_type_id": pl.Int64,
     },
     "loader_schemas:load_cfb_pbp_r": {
         "year": pl.Int32,
@@ -5589,6 +5591,8 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "yardsPerPassAttempt": pl.String,
         "passingTouchdowns": pl.String,
         "adjQBR": pl.String,
+        "season_type": pl.String,
+        "season_type_id": pl.Int64,
     },
     "loader_schemas:load_cfb_power_index": {
         "season": pl.Int64,

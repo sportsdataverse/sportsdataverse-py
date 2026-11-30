@@ -277,6 +277,13 @@ class Loader:
     # names whichever one the release ships (see ``_alias_columns``), so callers keep working for the
     # one-release deprecation window. Drop the entry when the old names are removed.
     column_aliases: Dict[str, str] = field(default_factory=dict)
+    # ``module:function`` applied to the concatenated frame before it is returned, for columns
+    # the release does not ship but the loader adds (cfb pbp/box: the schedule's season type).
+    # Imported inside the loader, so the hook may itself call this league's loaders.
+    post_hook: Optional[str] = None
+    # ``{name: dtype}`` the post_hook adds: appended to a re-captured schema when the footer
+    # lacks them, so the returns table documents what the loader returns.
+    post_hook_columns: Dict[str, str] = field(default_factory=dict)
     # What the sdv-py loader does when a requested season has no published asset:
     # ``skip`` (default; the generated loaders -- the season is dropped) or ``raise``
     # (the hand-written nfl_loaders -- ``NoDataError``). Machine-readable so ports
@@ -609,6 +616,8 @@ def load_releases(path: Path) -> ReleasesConfig:
             id_int64=list(ld.get("id_int64", []) or []),
             id_int32=list(ld.get("id_int32", []) or []),
             column_aliases=dict(ld.get("column_aliases", {}) or {}),
+            post_hook=ld.get("post_hook"),
+            post_hook_columns=dict(ld.get("post_hook_columns", {}) or {}),
             on_missing=_on_missing(ld),
         )
         for ld in raw["loaders"]

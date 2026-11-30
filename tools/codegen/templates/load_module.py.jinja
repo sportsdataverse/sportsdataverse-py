@@ -99,6 +99,11 @@ def {{ ld.fn }}(seasons, return_as_pandas: bool = False):
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(out, {{ ld.id_int32|py_repr }})
 {% endif %}
+{% if ld.post_hook %}
+    from {{ ld.post_hook[0] }} import {{ ld.post_hook[1] }}  # deferred: the hook may call this module
+
+    out = {{ ld.post_hook[1] }}(out)
+{% endif %}
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 {% endif %}
 {% endfor %}
