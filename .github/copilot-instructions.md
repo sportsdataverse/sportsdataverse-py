@@ -230,7 +230,8 @@ dirs use the league-aware END-year convention, and an empty `{}` payload is
 never persisted. WNBA engine fetchers share the store. Read-only means OFFLINE:
 no writes and no fetches — a miss raises `errors.RawStoreMissError` instead of
 silently completing the build from the live API, and so does every fetch when no
-store root is set. The `*_READONLY` flags are on for `1`/`true`/`yes` only.
+store root is set (an `http(s)://` root returns `{}` on a miss). The `*_READONLY` flags are on
+for `1`/`true`/`yes` only.
 
 ## NFL — nflreadpy Parity
 
