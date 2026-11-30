@@ -294,6 +294,29 @@ _TD_POINTS = 7.0  # TD + expected PAT; 2-pt / missed-PAT variance is noise here
 _FG_POINTS = 3.0
 
 
+def _with_team_ids(pbp: pl.DataFrame) -> pl.DataFrame:
+    """Return ``pbp`` with the offense / defense ESPN ids in ``pos_team`` / ``def_pos_team`` as Int64.
+
+    The ``load_cfb_pbp`` release names the teams in ``pos_team`` /
+    ``def_pos_team`` and carries the ids in ``pos_team_id`` /
+    ``def_pos_team_id``, so those win when present. Older frames hold the
+    ids in ``pos_team`` itself (sometimes as Float64: never stringify a
+    float), which still works.
+
+    Raises:
+        ValueError: ``pos_team`` holds names and the id columns are absent.
+    """
+    if {"pos_team_id", "def_pos_team_id"} <= set(pbp.columns):
+        pbp = pbp.with_columns(pos_team=pl.col("pos_team_id"), def_pos_team=pl.col("def_pos_team_id"))
+    try:
+        return pbp.with_columns(pl.col("pos_team").cast(pl.Int64), pl.col("def_pos_team").cast(pl.Int64))
+    except pl.exceptions.InvalidOperationError as exc:
+        raise ValueError(
+            "pos_team / def_pos_team hold team names and the frame has no pos_team_id / def_pos_team_id; "
+            "pass the load_cfb_pbp frame with its id columns"
+        ) from exc
+
+
 def cfb_scoring_opportunities(pbp: pl.DataFrame) -> pl.DataFrame:
     """Per team-game scoring-opportunity rate and finishing efficiency.
 
@@ -309,14 +332,18 @@ def cfb_scoring_opportunities(pbp: pl.DataFrame) -> pl.DataFrame:
       (finishing). Teams with no opportunity get a null, never a 0.
 
     Args:
-        pbp: Play frame carrying ``game_id``, ``pos_team``,
-            ``def_pos_team``, ``drive.id``, ``start.yardsToEndzone``,
-            ``touchdown`` and ``fg_made``.
+        pbp: Play frame carrying ``game_id``, ``pos_team_id`` /
+            ``def_pos_team_id`` (or the ids in ``pos_team`` /
+            ``def_pos_team``), ``drive.id``, ``start.yardsToEndzone``,
+            ``touchdown`` and ``fg_made``. The ``load_cfb_pbp`` frame works as is.
 
     Returns:
         One row per (game, offense): ``game_id`` / ``off_team_id`` /
         ``def_team_id`` (Utf8), ``drives``, ``scoring_opps``,
         ``opp_rate``, ``points``, ``points_per_opp``.
+
+    Raises:
+        ValueError: ``pos_team`` holds team names and the id columns are absent.
 
     Example:
         Quick start::
@@ -325,13 +352,15 @@ def cfb_scoring_opportunities(pbp: pl.DataFrame) -> pl.DataFrame:
             from sportsdataverse.wexp.features import cfb_scoring_opportunities
             eff = cfb_scoring_opportunities(pl.read_parquet("pbp_2019.parquet"))
     """
-    plays = pbp.drop_nulls(["drive.id", "pos_team", "def_pos_team"]).with_columns(
-        pl.col("game_id").cast(pl.Int64),
-        pl.col("pos_team").cast(pl.Int64),
-        pl.col("def_pos_team").cast(pl.Int64),
-        pl.col("start.yardsToEndzone").cast(pl.Float64).alias("ytg"),
-        pl.col("touchdown").cast(pl.Boolean).fill_null(False).alias("td"),
-        pl.col("fg_made").cast(pl.Boolean).fill_null(False).alias("fg"),
+    plays = (
+        _with_team_ids(pbp)
+        .drop_nulls(["drive.id", "pos_team", "def_pos_team"])
+        .with_columns(
+            pl.col("game_id").cast(pl.Int64),
+            pl.col("start.yardsToEndzone").cast(pl.Float64).alias("ytg"),
+            pl.col("touchdown").cast(pl.Boolean).fill_null(False).alias("td"),
+            pl.col("fg_made").cast(pl.Boolean).fill_null(False).alias("fg"),
+        )
     )
     drives = plays.group_by("game_id", "drive.id").agg(
         off=pl.col("pos_team").first(),

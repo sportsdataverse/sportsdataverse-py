@@ -604,7 +604,7 @@ every drive):
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | Play frame with `game_id`, `pos_team`, `def_pos_team`, `drive.id`, `EPA`, `EP_start`, `game_play_number`, `period`, `pos_team_score`, `def_pos_team_score`. `pos_team` / `def_pos_team` must hold the ESPN team ids: the `load_cfb_pbp` release carries the display names there and the ids in `pos_team_id` / `def_pos_team_id` (see the Example). |
+| `pbp` | `DataFrame` |  | Play frame with `game_id`, `pos_team_id` / `def_pos_team_id` (or the ids in `pos_team` / `def_pos_team`), `drive.id`, `EPA`, `EP_start`, `game_play_number`, `period`, `pos_team_score`, `def_pos_team_score`. The `load_cfb_pbp` frame works as is. |
 
 **Returns**
 
@@ -625,15 +625,18 @@ One row per (game, drive): `game_id` / `drive.id`, `off` / `deft` (raw Int64 ids
 | `garbage` | Boolean | True when the drive started in garbage time, \|margin_start\| beyond the per-quarter band (overtime uses the fourth quarter's). |
 | `clock_kill` | Boolean | True for a half's last drive of 3 or fewer plays that gained no expected points (a kneel-down signature). |
 
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `pos_team` holds team names and the id columns are absent. |
+
 **Example**
 
 ```python
-import polars as pl
 from sportsdataverse.cfb import load_cfb_pbp
 from sportsdataverse.wexp.engines import cfb_drive_deltas
-pbp = load_cfb_pbp(seasons=[2024])
-# the release names the teams in pos_team; this function reads their ESPN ids there
-drives = cfb_drive_deltas(pbp.with_columns(pos_team=pl.col("pos_team_id"), def_pos_team=pl.col("def_pos_team_id")))
+drives = cfb_drive_deltas(load_cfb_pbp(seasons=[2024]))
 ```
 
 ### cfb_drive_ep_responses {#cfb_drive_ep_responses}
@@ -669,7 +672,7 @@ for every team, on either response.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | Play frame with `game_id`, `pos_team`, `def_pos_team`, `drive.id`, `EPA`, `EP_start`, `game_play_number`, as `cfb_drive_deltas` takes it: `pos_team` / `def_pos_team` hold the ESPN team ids (`pos_team_id` / `def_pos_team_id` in the `load_cfb_pbp` release). |
+| `pbp` | `DataFrame` |  | Play frame as `cfb_drive_deltas` takes it (the `load_cfb_pbp` frame works as is). |
 
 **Returns**
 
@@ -687,12 +690,9 @@ One row per (game, offense): `game_id` (Utf8), `off_team_id` / `def_team_id` (Ut
 **Example**
 
 ```python
-import polars as pl
 from sportsdataverse.cfb import load_cfb_pbp
 from sportsdataverse.wexp.engines import cfb_drive_ep_responses
-pbp = load_cfb_pbp(seasons=[2024])
-# the release names the teams in pos_team; this function reads their ESPN ids there
-rows = cfb_drive_ep_responses(pbp.with_columns(pos_team=pl.col("pos_team_id"), def_pos_team=pl.col("def_pos_team_id")))
+rows = cfb_drive_ep_responses(load_cfb_pbp(seasons=[2024]))
 ```
 
 ### cfb_market_oracle_from_lines {#cfb_market_oracle_from_lines}
@@ -1318,12 +1318,10 @@ One row per game with both sides observed: `game_id` (Utf8), `pg_we` (home-persp
 **Example**
 
 ```python
-import polars as pl
 from sportsdataverse.cfb import load_cfb_pbp
 from sportsdataverse.wexp import build_cfb_market_oracle, cfb_drive_deltas, postgame_we
 oracle = build_cfb_market_oracle([2024])
-pbp = load_cfb_pbp(seasons=[2024])
-drives = cfb_drive_deltas(pbp.with_columns(pos_team=pl.col("pos_team_id"), def_pos_team=pl.col("def_pos_team_id")))
+drives = cfb_drive_deltas(load_cfb_pbp(seasons=[2024]))
 we = postgame_we(drives, oracle)
 
 # Drive bootstrap instead of the normal approximation
@@ -1481,11 +1479,9 @@ Vintage table: `season` / `as_of_week` / `team_id` (Utf8) / `off_coef` / `def_co
 **Example**
 
 ```python
-import polars as pl
 from sportsdataverse.cfb import load_cfb_pbp
 from sportsdataverse.wexp import build_cfb_market_oracle, cfb_drive_ep_responses, response_ridge_vintages
 oracle = build_cfb_market_oracle([2024])
-pbp = load_cfb_pbp(seasons=[2024])
-rows = cfb_drive_ep_responses(pbp.with_columns(pos_team=pl.col("pos_team_id"), def_pos_team=pl.col("def_pos_team_id")))
+rows = cfb_drive_ep_responses(load_cfb_pbp(seasons=[2024]))
 vint = response_ridge_vintages(rows, oracle, lam=1.0)
 ```

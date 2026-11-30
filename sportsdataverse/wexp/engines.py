@@ -28,6 +28,7 @@ from sportsdataverse._common.ratings import opponent_adjusted_ridge
 from sportsdataverse.cfb.cfb_advanced_constants import GARBAGE_TIME_MARGIN
 from sportsdataverse.wexp.backtest import WeekPredictor, elo_predictor, normalize_walk_weeks
 from sportsdataverse.wexp.elo import EloConfig
+from sportsdataverse.wexp.features import _with_team_ids
 from sportsdataverse.wexp.store import VintageStore
 from sportsdataverse.wexp.variants import VariantConfig
 
@@ -209,12 +210,11 @@ def cfb_drive_deltas(pbp: pl.DataFrame) -> pl.DataFrame:
       non-positive delta (kneel / clock-kill signature).
 
     Args:
-        pbp: Play frame with ``game_id``, ``pos_team``, ``def_pos_team``,
-            ``drive.id``, ``EPA``, ``EP_start``, ``game_play_number``,
-            ``period``, ``pos_team_score``, ``def_pos_team_score``.
-            ``pos_team`` / ``def_pos_team`` must hold the ESPN team ids: the
-            ``load_cfb_pbp`` release carries the display names there and the
-            ids in ``pos_team_id`` / ``def_pos_team_id`` (see the Example).
+        pbp: Play frame with ``game_id``, ``pos_team_id`` /
+            ``def_pos_team_id`` (or the ids in ``pos_team`` /
+            ``def_pos_team``), ``drive.id``, ``EPA``, ``EP_start``,
+            ``game_play_number``, ``period``, ``pos_team_score``,
+            ``def_pos_team_score``. The ``load_cfb_pbp`` frame works as is.
 
     Returns:
         One row per (game, drive): ``game_id`` / ``drive.id``, ``off`` /
@@ -222,24 +222,22 @@ def cfb_drive_deltas(pbp: pl.DataFrame) -> pl.DataFrame:
         ``period`` / ``margin_start`` / ``plays``, and the ``garbage`` /
         ``clock_kill`` flags.
 
+    Raises:
+        ValueError: ``pos_team`` holds team names and the id columns are absent.
+
     Example:
         Quick start::
 
-            import polars as pl
             from sportsdataverse.cfb import load_cfb_pbp
             from sportsdataverse.wexp.engines import cfb_drive_deltas
-            pbp = load_cfb_pbp(seasons=[2024])
-            # the release names the teams in pos_team; this function reads their ESPN ids there
-            drives = cfb_drive_deltas(pbp.with_columns(pos_team=pl.col("pos_team_id"), def_pos_team=pl.col("def_pos_team_id")))
+            drives = cfb_drive_deltas(load_cfb_pbp(seasons=[2024]))
     """
     return (
-        pbp.drop_nulls(["EPA", "EP_start", "drive.id", "pos_team", "def_pos_team"])
-        # dtype boundary: early-season releases ship ids as Float64 — pin
-        # Int64 here so multi-season concats agree (never stringify a float)
+        # dtype boundary: team ids pinned Int64 (early releases ship Float64 ids; never stringify a float)
+        _with_team_ids(pbp)
+        .drop_nulls(["EPA", "EP_start", "drive.id", "pos_team", "def_pos_team"])
         .with_columns(
             pl.col("game_id").cast(pl.Int64),
-            pl.col("pos_team").cast(pl.Int64),
-            pl.col("def_pos_team").cast(pl.Int64),
             pl.col("EPA").cast(pl.Float64),
             pl.col("EP_start").cast(pl.Float64),
         )
@@ -298,11 +296,8 @@ def cfb_drive_ep_responses(pbp: pl.DataFrame) -> pl.DataFrame:
     for every team, on either response.
 
     Args:
-        pbp: Play frame with ``game_id``, ``pos_team``, ``def_pos_team``,
-            ``drive.id``, ``EPA``, ``EP_start``, ``game_play_number``, as
-            :func:`cfb_drive_deltas` takes it: ``pos_team`` / ``def_pos_team``
-            hold the ESPN team ids (``pos_team_id`` / ``def_pos_team_id`` in the
-            ``load_cfb_pbp`` release).
+        pbp: Play frame as :func:`cfb_drive_deltas` takes it (the
+            ``load_cfb_pbp`` frame works as is).
 
     Returns:
         One row per (game, offense): ``game_id`` (Utf8), ``off_team_id`` /
@@ -312,12 +307,9 @@ def cfb_drive_ep_responses(pbp: pl.DataFrame) -> pl.DataFrame:
     Example:
         Quick start::
 
-            import polars as pl
             from sportsdataverse.cfb import load_cfb_pbp
             from sportsdataverse.wexp.engines import cfb_drive_ep_responses
-            pbp = load_cfb_pbp(seasons=[2024])
-            # the release names the teams in pos_team; this function reads their ESPN ids there
-            rows = cfb_drive_ep_responses(pbp.with_columns(pos_team=pl.col("pos_team_id"), def_pos_team=pl.col("def_pos_team_id")))
+            rows = cfb_drive_ep_responses(load_cfb_pbp(seasons=[2024]))
     """
     drives = cfb_drive_deltas(pbp)
     return (
@@ -372,12 +364,10 @@ def response_ridge_vintages(
     Example:
         Quick start::
 
-            import polars as pl
             from sportsdataverse.cfb import load_cfb_pbp
             from sportsdataverse.wexp import build_cfb_market_oracle, cfb_drive_ep_responses, response_ridge_vintages
             oracle = build_cfb_market_oracle([2024])
-            pbp = load_cfb_pbp(seasons=[2024])
-            rows = cfb_drive_ep_responses(pbp.with_columns(pos_team=pl.col("pos_team_id"), def_pos_team=pl.col("def_pos_team_id")))
+            rows = cfb_drive_ep_responses(load_cfb_pbp(seasons=[2024]))
             vint = response_ridge_vintages(rows, oracle, lam=1.0)
     """
     games = normalize_walk_weeks(oracle).select(
