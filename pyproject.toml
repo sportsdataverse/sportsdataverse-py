@@ -550,6 +550,7 @@ files = [
     "sportsdataverse/football/usage_box.py",
     "sportsdataverse/football/espn_text.py",
     "sportsdataverse/football/tendencies.py",
+    "sportsdataverse/football/player_slots.py",
     "sportsdataverse/cfb/cfb_ncaa_pbp.py",
     "sportsdataverse/cfb/cfb_ncaa_box.py",
     "sportsdataverse/cfb/cfb_ncaa_cfbfastr.py",
