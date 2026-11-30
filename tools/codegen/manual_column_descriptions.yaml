@@ -82346,8 +82346,11 @@ build_nfl_season:
     parsed from the play text.
   fumble_forced_player_id: ESPN athlete id of the player who forced the fumble (the play's participants, else matched
     by name in the game's box score).
-  fumble_player_id: ESPN athlete id of the player who fumbled, matched by name and team in the game's box score.
-  fumble_player_name: Name of the player who fumbled or muffed, parsed from the play text; null on non-fumble plays.
+  fumble_player_id: ESPN athlete id of the player who fumbled -- ESPN's fumbler participant, else matched by name and
+    team in the game's box score.
+  fumble_player_name: Name of the player who fumbled or muffed -- ESPN's fumbler participant, else parsed from the
+    play text (the ball carrier the ruling that stands names before FUMBLES, a return's returner); null on non-fumble
+    plays.
   fumble_recovered_player_id: ESPN athlete id of the player who recovered the fumble (the play's participants, else
     matched by name in the game's box score).
   fumble_recovered_player_name: Name of the player who recovered the fumble -- ESPN's per-play participant name,
@@ -82485,6 +82488,36 @@ build_nfl_season:
   yds_rushed: Rushing yards credited on a rush (ESPN's statYardage on a plain run, the gain to the spot of an
     offensive foul, 0 when a penalty wiped it out); null on non-rush plays.
   yds_sacked: Yards lost on the sack, as a negative number; null on other plays.
+  solo_tackle_1_player_id: ESPN athlete id of the solo tackler -- ESPN's lone tackler with no assist, or a lone sacker
+    with no tackler (nflverse's rule); null on a no-play.
+  solo_tackle_1_player_name: Name of the solo tackler, ESPN's participant display name.
+  tackle_with_assist_1_player_id: ESPN athlete id of the tackler on an assisted tackle (ESPN's tackler when it also lists
+    an assisted_by).
+  tackle_with_assist_1_player_name: Name of the tackler on an assisted tackle, ESPN's participant display name.
+  assist_tackle_1_player_id: ESPN athlete id of the first assisting tackler (ESPN's first assisted_by, or the first of two
+    split sackers).
+  assist_tackle_1_player_name: Name of the first assisting tackler, ESPN's participant display name.
+  assist_tackle_2_player_id: ESPN athlete id of the second assisting tackler (ESPN's second assisted_by, or the second of
+    two split sackers).
+  assist_tackle_2_player_name: Name of the second assisting tackler, ESPN's participant display name.
+  tackle_for_loss_1_player_id: ESPN athlete id credited with the tackle for loss -- the tackler on a tackled-for-loss
+    run, or a lone sacker on a sack for lost yards (nflverse's rule).
+  tackle_for_loss_1_player_name: Name of the player credited with the tackle for loss, ESPN's participant display name.
+  tackle_for_loss_2_player_id: Second tackle-for-loss credit, kept for nflverse's schema; nflverse credits one player per
+    play (0 of 79,831 2025-26 plays fill it), so it is null.
+  tackle_for_loss_2_player_name: Name of the second tackle-for-loss credit; null (see tackle_for_loss_2_player_id).
+  penalty_player_id: ESPN athlete id of the penalized player (ESPN's penalized participant), kept on a no-play.
+  penalty_player_name: Name of the penalized player, ESPN's participant display name.
+  td_player_id: ESPN athlete id of the player who scored the touchdown (ESPN's scorer participant); null off touchdowns.
+  td_player_name: Name of the touchdown scorer, ESPN's participant display name.
+  blocked_player_id: ESPN athlete id of the player who blocked a kick or punt (ESPN's blocker participant).
+  blocked_player_name: Name of the player who blocked the kick, ESPN's participant display name.
+  holder_player_id: ESPN athlete id of the holder on a field goal or extra point (ESPN's holder participant; an SDV
+    extension, nflverse has no holder column). On a touchdown row it is the try's holder.
+  holder_player_name: Name of the holder, ESPN's participant display name.
+  long_snapper_player_id: ESPN athlete id of the long snapper on a field goal or extra point (ESPN's snapper
+    participant; an SDV extension, nflverse has no long-snapper column). On a touchdown row it is the try's snapper.
+  long_snapper_player_name: Name of the long snapper, ESPN's participant display name.
 # calculate_epa adds nflverse-style lowercase aliases of the EP pair.
 calculate_epa:
   ep_end: Alias of EP_end -- expected points for the start-of-play offense at the end of the play; on a score, the

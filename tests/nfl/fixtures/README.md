@@ -17,6 +17,7 @@
   - [Roof without a venue id (`roof/`)](#roof-without-a-venue-id-roof)
   - [Box-score conventions (`box_convention/`)](#box-score-conventions-box_convention)
   - [Lateral credit names (`lateral_names/`)](#lateral-credit-names-lateral_names)
+  - [Participant slots (`participant_slots/`)](#participant-slots-participant_slots)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -435,3 +436,16 @@ subdirectory so the whole-game oracle does not pick them up.
 |---|---|---|
 | 401671772 | "B.Purdy pass short left to R.Bell ... Lateral to E.Saubert" | the catcher (R.Bell, 4372063) keeps the credit and reads "Ronnie Bell" |
 | 401671642 | "J.Goff pass short left to A.St. Brown ... Lateral to J.Williams" | id 4374302 reads "Amon-Ra St. Brown", not the text's "A.St. Brown" |
+
+## Participant slots (`participant_slots/`)
+
+One 2026 game, 2026_03_LAC_BUF (ESPN 401872953), fetched 2026-11-30 for `tests/nfl/test_nfl_participant_slots.py`. It
+sits in a subdirectory so the whole-game oracle does not pick it up. It carries what the 2014-2024 view captures lack:
+holder and snapper participants (4 kicks), and two fumbles the replay reversed, for which ESPN lists no fumbler.
+
+| file | source | shape |
+|---|---|---|
+| `summary_401872953_trimmed.json.gz` | `https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401872953`, trimmed to the whole-game captures' keys | |
+| `participants_401872953.parquet` | `espn_nfl_play_participants(401872953)` (the live list form: `{role}_player_ids` / `_names` are lists), the `play_id` and `*_player_id(s)` / `*_player_name(s)` columns | 159 x 77 |
+| `players_401872953.parquet` | `load_nfl_players()` rows whose `espn_id` the participants list: `gsis_id`, `espn_id`, `display_name`, `short_name` | 74 x 4 |
+| `nflverse_2026_03_LAC_BUF.parquet` | `load_nfl_pbp([2026])` rows of the game: `game_id`, `play_id` (Int64), `desc` and the slot `*_player_id` columns | 175 x 13 |
