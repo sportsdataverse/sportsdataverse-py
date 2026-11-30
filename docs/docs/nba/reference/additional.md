@@ -246,7 +246,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [train_box_prior](additional/models-and-calculators-4.md#train_box_prior) | Possession-weighted ridge of the career target on the box-prior features, cross-fit by player. |
 | [train_spm](additional/models-and-calculators-4.md#train_spm) | Ridge-fit box features onto `o_rapm` and `d_rapm` (two regressions). |
 | [validate_model](additional/models-and-calculators-4.md#validate_model) | Run the selected oracles and assemble a `ValidationReport`. |
-| [walk_forward](additional/models-and-calculators-4.md#walk_forward) | Oracle 6: time-ordered "predict tomorrow" retrodiction. |
+| [walk_forward](additional/models-and-calculators-5.md#walk_forward) | Oracle 6: time-ordered "predict tomorrow" retrodiction. |
 | [win_prob_from_margin](additional/models-and-calculators-5.md#win_prob_from_margin) | Home win probability from an expected margin (normal-CDF closed form). |
 | [wp_variants](additional/models-and-calculators-5.md#wp_variants) | Two extra per-play home WP columns for one game: naive (prior 0.5) and market-anchored. |
 

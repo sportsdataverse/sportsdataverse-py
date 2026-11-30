@@ -157,8 +157,8 @@ def _window(rows: pl.DataFrame) -> pl.DataFrame:
     Adds ``_offense`` (the possession's team), ``_chance`` (1 + the possession's offensive rebounds before the
     row), ``_scp`` (the possession has one), ``_win`` (``_chance >= 2``), ``_cnt`` (a window play by the
     offense), ``_ftc`` (a free throw by its play type), ``_pts`` (its event points as a counted made shot) and
-    ``_own_rise`` (the rise of the offense's highest score so far in the game). Every tag but ``_pts`` is null
-    where the row belongs to no possession.
+    ``_own_rise`` (the rise of the offense's highest score so far in the game). Every tag but ``_pts`` and
+    ``_own_rise`` (read only on window rows) is null where the row belongs to no possession.
     """
     rise = {
         s: (pl.col(s).cum_max() - pl.col(s).cum_max().shift(1, fill_value=0)).over("game_id") for s in ("_hs", "_as")
@@ -564,7 +564,7 @@ def player_second_chance_box(
     Raises:
         ValueError: If the league is unknown.
         polars.exceptions.ColumnNotFoundError: If a column the count reads is missing (``athlete_id_1`` and
-            ``athlete_id_2`` included).
+            ``athlete_id_2`` included), or a supplied ``player_box`` lacks ``game_id``, ``team_id`` or ``athlete_id``.
 
     Example:
         Quick start::
@@ -599,9 +599,9 @@ def _season_keys(frame: pl.DataFrame) -> pl.DataFrame:
     """
     for c in ("season", "season_type"):
         col = frame.get_column(c)
-        if col.dtype.is_float() or isinstance(col.dtype, pl.Decimal):
-            v = col.cast(pl.Float64)
-            bad = v.filter(v.is_not_null() & (v != v.floor()))
+        if col.dtype.is_float() or isinstance(col.dtype, pl.Decimal) or col.dtype == pl.String:
+            v = col.cast(pl.Float64, strict=False)  # a string that is no number stays for the cast to reject
+            bad = v.filter(v.is_not_null() & (~v.is_finite() | (v != v.floor())))
             if bad.len():
                 raise ValueError(f"{c} must be a whole number; got {bad[0]}")
     return frame.with_columns(pl.col("season", "season_type").cast(pl.Int64))
@@ -635,7 +635,8 @@ def team_second_chance_season(team_box: pl.DataFrame) -> pl.DataFrame:
     Raises:
         polars.exceptions.ColumnNotFoundError: If ``game_id``, ``team_id``, ``season``, ``season_type`` or a count
             is missing.
-        ValueError: If ``season`` or ``season_type`` holds a fractional number (2.5).
+        ValueError: If ``season`` or ``season_type`` holds a fractional number (2.5, or "2.5"), NaN or infinity.
+        polars.exceptions.InvalidOperationError: If a string ``season`` or ``season_type`` is not a number.
 
     Example:
         Quick start::
@@ -709,7 +710,8 @@ def player_second_chance_season(player_box: pl.DataFrame) -> pl.DataFrame:
     Raises:
         polars.exceptions.ColumnNotFoundError: If ``game_id``, ``athlete_id``, ``team_id``, ``season``,
             ``season_type`` or a count is missing.
-        ValueError: If ``season`` or ``season_type`` holds a fractional number (2.5).
+        ValueError: If ``season`` or ``season_type`` holds a fractional number (2.5, or "2.5"), NaN or infinity.
+        polars.exceptions.InvalidOperationError: If a string ``season`` or ``season_type`` is not a number.
 
     Example:
         Quick start::

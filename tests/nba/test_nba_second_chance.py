@@ -243,6 +243,11 @@ def test_free_throws_a_college_feed_marks_as_no_shot_name_the_offense() -> None:
     located = pbp.with_columns(pl.lit(None, dtype=pl.Float64).alias(c) for c in ("x_legacy", "y_legacy"))
     splits = team_game_splits(located, league="mbb")
     assert sorted(splits.select("team_id", "fta", "ftm").rows()) == [(55, 30, 26), (2348, 18, 13)]
+    # a trip that opens a possession is the shooting team's: 62 each (52 before), within 5% of the official box's
+    # FGA - ORB + TOV + 0.44 FTA (55 62.2, 2348 63.9)
+    assert sorted(splits.select("team_id", "possessions").rows()) == [(55, 62), (2348, 62)]
+    for tid, est in ((55, 47 - 10 + 12 + 0.44 * 30), (2348, 56 - 12 + 12 + 0.44 * 18)):
+        assert 0.95 <= splits.filter(pl.col("team_id") == tid)["possessions"][0] / est <= 1.05, tid
 
 
 def test_a_possession_ends_with_its_period() -> None:
@@ -267,13 +272,24 @@ def test_a_possession_ends_with_its_period() -> None:
     ref = _reference_walk(pbp, 4)
     for tid, r in team.items():
         assert {k: r[k] for k in ref[tid]} == ref[tid], tid
+    # a play that names the offense is its own possession's even without a period (Deandre Ayton's turnover, 258)
+    no_period = pl.when(pl.col("game_play_number") == 258).then(None).otherwise(pl.col("period_number"))
+    ayton = second_chance_plays(pbp.with_columns(no_period.alias("period_number"))).filter(
+        pl.col("game_play_number") == 258
+    )
+    assert ayton["possession_number"].to_list() == [112] and ayton["offense_team_id"].to_list() == [13]
+    # the splits: Reaves' point is a non-possession point, out of the Lakers' second-chance possession points
+    located = pbp.with_columns(pl.lit(None, dtype=pl.Float64).alias(c) for c in ("x_legacy", "y_legacy"))
+    lal = team_game_splits(located).filter(pl.col("team_id") == 13).row(0, named=True)
+    assert (lal["non_possession_points"], lal["second_chance_pts"], lal["sc_pts"]) == (1, 24, 24)
 
 
 def test_an_empty_player_box_is_an_empty_roster() -> None:
     """A supplied box gives its players only, so a game with no box rows gives none, alone or with a boxed game.
 
-    MBB 401724704 (2024-25) has plays but no player box in the release: alone with its (empty) box it gave the
-    nine players on its counted plays, beside a boxed game none.
+    The motivating case is MBB 401724704 (2024-25), which has plays but no player box in the release: alone with
+    its (empty) box it gave the nine players on its counted plays, beside a boxed game none. The fixtures here stand
+    in for it.
     """
     a, _, box_a = _frames("nba", "401703371")
     b, _, _ = _frames("wnba", "401620350")

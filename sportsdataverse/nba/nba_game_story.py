@@ -27,7 +27,7 @@ a game where either side lacks one of the four factors' counts gets no accountin
 on a possession after its first offensive rebound (team rebounds included; not the dead-ball one between two
 free throws, one after a technical free throw or one with no time left), free throws included. Possessions
 are :func:`~sportsdataverse.nba.nba_game_splits.team_game_splits`'. On the 2024-25 NBA regular season (the
-Cup final left out, as NBA stats leaves it out) the team totals come to 34,803 against NBA stats' published
+Cup final left out, as NBA stats leaves it out) the team totals come to 34,800 against NBA stats' published
 34,786 second-chance points, at most 7 apart for any team over 82 games. A game without plays drops the edge.
 
 The moment is the play with the largest ``|wp_delta|`` from

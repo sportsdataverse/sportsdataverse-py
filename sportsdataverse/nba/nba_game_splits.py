@@ -9,8 +9,9 @@ Game on Paper processor) returns both.
 
 Definitions:
 
-* **Possession** -- counted, not estimated. A field-goal attempt, a free throw, a turnover or a
-  rebound names the offense (a defensive rebound is the new offense's first play), and a possession
+* **Possession** -- counted, not estimated. A field-goal attempt, a free throw (by its play type), a
+  turnover or a rebound names the offense (a defensive rebound is the new offense's first play; a play before
+  its period's first such play belongs to no possession), and a possession
   runs until the next such play is the other team's or the period ends. On the test fixtures the
   count runs 0.95-1.01 of the box estimate (FGA - ORB + TOV + 0.44 FTA) in the pros and 0.99-1.05 in
   college, where 0.44 undercounts the one-and-one trips. A technical free throw neither starts nor
@@ -298,7 +299,8 @@ def _split_events(pbp: pl.DataFrame) -> pl.DataFrame:
     )
     tagged = (
         rows.join_asof(ev.select("_i", "_poss", per.alias("_poss_per")), on="_i", strategy="backward")
-        .with_columns(pl.when(pl.col("_poss_per") == per).then(pl.col("_poss")).alias("_poss"))
+        # an offense-naming play is its own possession's, whatever its period (null included)
+        .with_columns(pl.when(pl.col("_off") | (pl.col("_poss_per") == per)).then(pl.col("_poss")).alias("_poss"))
         .drop("_poss_per")
     )
     return tagged.join(ev.select("_i", "_new", "_oreb"), on="_i", how="left", maintain_order="left").with_columns(
