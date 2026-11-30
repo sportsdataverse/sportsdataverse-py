@@ -1631,7 +1631,7 @@ loaders:
   base: sdv_releases
   url: ncaa_baseball_pbp/ncaa_baseball_pbp_{season}.parquet
   tag: ncaa_baseball_pbp
-  min_season: 2016
+  min_season: 2012
   example_args:
     seasons: 2023
 - fn: load_ncaa_baseball_schedule
@@ -1639,7 +1639,7 @@ loaders:
   base: sdv_releases
   url: ncaa_baseball_schedules/ncaa_baseball_schedule_{season}.parquet
   tag: ncaa_baseball_schedules
-  min_season: 2012
+  min_season: 2011
   example_args:
     seasons: 2023
 - fn: load_ncaa_baseball_teams
@@ -1647,7 +1647,7 @@ loaders:
   base: sdv_releases
   url: ncaa_baseball_teams/ncaa_baseball_teams_{season}.parquet
   tag: ncaa_baseball_teams
-  min_season: 2016
+  min_season: 2011
   example_args:
     seasons: 2025
 - fn: load_ncaa_baseball_rosters
@@ -1655,7 +1655,7 @@ loaders:
   base: sdv_releases
   url: ncaa_baseball_rosters/ncaa_baseball_rosters_{season}.parquet
   tag: ncaa_baseball_rosters
-  min_season: 2016
+  min_season: 2011
   example_args:
     seasons: 2025
 - fn: load_ncaa_baseball_linescore
@@ -1663,7 +1663,7 @@ loaders:
   base: sdv_releases
   url: ncaa_baseball_linescore/ncaa_baseball_linescore_{season}.parquet
   tag: ncaa_baseball_linescore
-  min_season: 2016
+  min_season: 2012
   example_args:
     seasons: 2025
 - fn: load_ncaa_baseball_team_stats
@@ -1671,7 +1671,7 @@ loaders:
   base: sdv_releases
   url: ncaa_baseball_team_stats/ncaa_baseball_team_stats_{season}.parquet
   tag: ncaa_baseball_team_stats
-  min_season: 2016
+  min_season: 2012
   example_args:
     seasons: 2025
 - fn: load_ncaa_baseball_player_stats
@@ -1679,7 +1679,7 @@ loaders:
   base: sdv_releases
   url: ncaa_baseball_player_stats/ncaa_baseball_player_stats_{season}.parquet
   tag: ncaa_baseball_player_stats
-  min_season: 2016
+  min_season: 2012
   example_args:
     seasons: 2025
 - fn: load_ncaa_baseball_situational_stats
@@ -1687,7 +1687,7 @@ loaders:
   base: sdv_releases
   url: ncaa_baseball_situational_stats/ncaa_baseball_situational_stats_{season}.parquet
   tag: ncaa_baseball_situational_stats
-  min_season: 2016
+  min_season: 2012
   example_args:
     seasons: 2025
 - fn: load_ncaa_baseball_games
@@ -1695,7 +1695,7 @@ loaders:
   base: sdv_releases
   url: ncaa_baseball_games/ncaa_baseball_games_{season}.parquet
   tag: ncaa_baseball_games
-  min_season: 2016
+  min_season: 2012
   example_args:
     seasons: 2024
 - fn: load_nba_player_impact
