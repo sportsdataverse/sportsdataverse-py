@@ -195,7 +195,8 @@ class RawStoreMissError(SportsDataverseError):
 
     Read-only mode (``SDV_PY_NBA_RAW_JSON_READONLY`` /
     ``SDV_PY_WNBA_RAW_JSON_READONLY``, or ``raw_store_readonly=True``) means
-    *offline*: the committed store is the only source. A miss therefore cannot
+    *offline*: the committed store is the only source, so read-only with no
+    store root set raises on every fetch. A miss therefore cannot
     be filled — silently falling back to the live API would make a build that
     looks reproducible partly live, and returning an empty payload would make
     an incomplete compile look complete. Both are the failure mode this error

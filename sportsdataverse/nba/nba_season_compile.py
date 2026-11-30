@@ -1,7 +1,7 @@
 """Resumable, cached, throttled full-season possession compiler.
 
 Mirrors ``nfl/nfl_build.py``: per-game parquet cache keyed by
-``(game_id, PIPELINE_VERSION)`` is the resume mechanism; a killed run skips
+``(game_id, lineup_source, PIPELINE_VERSION)`` is the resume mechanism; a killed run skips
 already-compiled games. Best-effort — a failing/empty game is logged and skipped.
 """
 
@@ -57,8 +57,9 @@ def _default_cache_dir() -> Path:
     return Path(root) / "possessions"
 
 
-def _game_cache_key(game_id: str) -> str:
-    return f"{game_id}__v{PIPELINE_VERSION}.parquet"
+def _game_cache_key(game_id: str, lineup_source: str = "auto") -> str:
+    # lineup_source is in the name: a "rotation" compile must not be served a "pbp" one's lineups.
+    return f"{game_id}__{lineup_source}__v{PIPELINE_VERSION}.parquet"
 
 
 def _index_select(frame: pl.DataFrame) -> pl.DataFrame:
@@ -76,10 +77,16 @@ def _index_select(frame: pl.DataFrame) -> pl.DataFrame:
     ).unique(subset=["game_id"], keep="first", maintain_order=True)
 
 
-def _season_index_from_store(season: int, season_type: str, raw_store_dir: "RawStoreDir") -> Optional[pl.DataFrame]:
+def _season_index_from_store(
+    season: int, season_type: str, raw_store_dir: "RawStoreDir", league_id: str = "00"
+) -> Optional[pl.DataFrame]:
     """``(game_id, game_date)`` index from a COMMITTED leaguegamelog in the raw
-    store (local dir or ``http(s)://`` base), or ``None`` when the store is unset
-    or the capture is absent.
+    store (local dir or ``http(s)://`` base), or ``None`` when the store is unset,
+    the capture is absent, or it holds no game of *league_id*.
+
+    The store path carries no league, so a store of another league's log (the
+    NBA store read for a G League compile) is told apart by the game ids' league
+    prefix (``"00"`` / ``"10"`` / ``"20"``) rather than compiled under the wrong tag.
 
     Lets discovery run clone-free / offline (CI) off the same committed tree the
     per-game compile reads — closing the one stats.nba.com call the compile would
@@ -103,7 +110,7 @@ def _season_index_from_store(season: int, season_type: str, raw_store_dir: "RawS
     )
     if parsed is None or "game_id" not in parsed.columns:
         return None
-    idx = _index_select(parsed)
+    idx = _index_select(parsed).filter(pl.col("game_id").str.zfill(10).str.starts_with(league_id))
     return idx if not idx.is_empty() else None
 
 
@@ -114,6 +121,7 @@ def _season_game_index(
     proxy_url: Optional[str] = None,
     raw_store_dir: "RawStoreDir" = None,
     league_id: str = "00",
+    raw_store_readonly: Optional[bool] = None,
 ) -> pl.DataFrame:
     """``(game_id, game_date)`` index for a season from leaguegamelog (monkeypatchable).
 
@@ -133,13 +141,30 @@ def _season_game_index(
             leaguegamelog the live call is skipped entirely.
         league_id: stats ``LeagueID``: ``"00"`` NBA, ``"10"`` WNBA (read from
             stats.wnba.com, season as the plain year), ``"20"`` G League.
+        raw_store_readonly: Read-only means offline: with no committed
+            leaguegamelog for this league in the store, raise instead of calling
+            the live API. ``None`` defers to ``SDV_PY_NBA_RAW_JSON_READONLY``.
 
     Returns:
         Polars DataFrame with ``game_id: Utf8`` and ``game_date: Date``.
+
+    Raises:
+        RawStoreMissError: Read-only and the store holds no leaguegamelog for
+            this season, season type and league.
     """
-    from_store = _season_index_from_store(season, season_type, raw_store_dir)
+    from_store = _season_index_from_store(season, season_type, raw_store_dir, league_id)
     if from_store is not None:
         return from_store
+    from .nba_possessions import _env_flag
+
+    readonly = _env_flag("SDV_PY_NBA_RAW_JSON_READONLY") if raw_store_readonly is None else raw_store_readonly
+    if readonly:
+        from sportsdataverse.errors import RawStoreMissError
+
+        raise RawStoreMissError(
+            f"raw store read-only: no leaguegamelog for season {season} {season_type!r}, league {league_id!r}. "
+            "Capture it in the -raw repo, or drop read-only to allow a live discovery call."
+        )
 
     if league_id == "10":
         from sportsdataverse.wnba.wnba_stats import wnba_stats_leaguegamelog as leaguegamelog
@@ -270,6 +295,8 @@ def compile_nba_season(
             :class:`~sportsdataverse.errors.RawStoreMissError`, which this
             loop's per-game handler logs and skips (so an uncaptured game is
             visibly skipped instead of silently completed from the live API).
+            Discovery is offline too: with no committed leaguegamelog for the
+            season and league, the compile raises ``RawStoreMissError``.
             ``None`` defers to ``SDV_PY_NBA_RAW_JSON_READONLY``.
         league_id: stats ``LeagueID`` sent to game discovery and every per-game
             fetch: ``"00"`` NBA (default), ``"10"`` WNBA (``season`` is then the
@@ -282,6 +309,8 @@ def compile_nba_season(
 
     Raises:
         ValueError: If ``league_id`` is not one of ``"00"``, ``"10"``, ``"20"``.
+        RawStoreMissError: Read-only (``raw_store_readonly`` or the env var) and
+            the store holds no leaguegamelog for this season and league.
         ValueError: If any compiled possession's ``game_id`` is missing (or has a
             null) ``game_date`` in the season index — surfaced as an explicit
             error rather than silently emitting null dates.
@@ -325,6 +354,7 @@ def compile_nba_season(
         proxy_url=proxy_provider() if proxy_provider is not None else None,
         raw_store_dir=raw_store_dir,
         league_id=league_id,
+        raw_store_readonly=raw_store_readonly,
     )
     # dedupe preserving order
     game_ids = list(dict.fromkeys(index["game_id"].to_list()))
@@ -333,7 +363,7 @@ def compile_nba_season(
     total = len(game_ids)
 
     for i, gid in enumerate(game_ids, 1):
-        cache_path = cdir / _game_cache_key(gid)
+        cache_path = cdir / _game_cache_key(gid, lineup_source)
 
         # --- cache hit ---
         if resume and cache_path.exists():

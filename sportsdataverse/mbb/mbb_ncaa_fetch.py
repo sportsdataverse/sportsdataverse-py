@@ -1374,8 +1374,7 @@ class NcaaFetcher:
         """Fetch *path* (bare path or full stats.ncaa.org URL), cache-first.
 
         Args:
-            path: e.g. ``"contests/4690813/play_by_play"`` or a full
-                ``https://stats.ncaa.org/...`` URL.
+            path: e.g. ``"contests/4690813/play_by_play"`` or a full ``https://stats.ncaa.org/...`` URL.
             force: Bypass the cache and re-fetch, overwriting the cache file.
 
         Returns:
@@ -1392,11 +1391,10 @@ class NcaaFetcher:
                 proxy in the pool looked banned, the pool was exhausted on
                 transport errors or bm-verify challenges that did not clear, or
                 the Terms gate could not be passed.
-            ImportError: An optional dependency the selected transport needs is
-                not installed -- patchright for the browser transport. Raised
-                immediately rather than rotated on: no amount of proxy rotation
-                installs a package, and reporting it as a pool exhaustion reads
-                as a ban. Carries the install instruction.
+            ImportError: An optional dependency the selected transport needs is not installed -- patchright
+                for the browser transport. Raised immediately rather than rotated on: no amount of proxy
+                rotation installs a package, and reporting it as a pool exhaustion reads as a ban. Carries the
+                install instruction.
         """
         cache_file = cached_path(path, cache_dir=self.config.cache_dir)
         if cache_file.exists() and not force:
@@ -1426,7 +1424,9 @@ class NcaaFetcher:
                 logger.warning("%s -- backing off %.0f s (%d/%d)", exc, backoff, attempt + 1, retries)
                 time.sleep(backoff)
         cache_file.parent.mkdir(parents=True, exist_ok=True)
-        cache_file.write_text(text, encoding="utf-8")
+        tmp = cache_file.with_name(cache_file.name + ".tmp")
+        tmp.write_text(text, encoding="utf-8")
+        os.replace(tmp, cache_file)  # atomic: a killed write must not leave a torn page the cache accepts
         return text
 
     def fetch_game_pbp(self, contest_id: object, *, legacy: bool = False, force: bool = False) -> str:
