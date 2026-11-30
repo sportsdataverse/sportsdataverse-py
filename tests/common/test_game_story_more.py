@@ -13,7 +13,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse._common.game_story import GAME_STORY_SCHEMAS
+from sportsdataverse._common.game_story import GAME_STORY_SCHEMAS, drop_rows_without_game_id
 from sportsdataverse.mlb.mlb_game_story import mlb_game_story
 from sportsdataverse.nhl.nhl_game_story import nhl_game_story
 from sportsdataverse.pwhl.pwhl_game_story import pwhl_game_story
@@ -316,6 +316,27 @@ def test_rows_without_a_game_id_are_dropped_with_a_warning(league: str) -> None:
     assert sum("game_id" in str(w.message) for w in rec) == 1
     assert got["summary"]["game_id"].null_count() == 0
     for k in got:
+        assert got[k].equals(want[k]), k
+
+
+def test_nan_and_blank_game_ids_count_as_missing() -> None:
+    """A pandas-built float id keeps NaN and a string id can be blank: both belong to no game."""
+    fl = pl.DataFrame({"game_id": [1.0, float("nan"), None, 2.0]})
+    st = pl.DataFrame({"game_id": ["1", "", "  ", None, "2"]})
+    with pytest.warns(UserWarning, match=r"dropped rows without a game_id \(2 fl, 3 st\)$"):
+        f2, s2 = drop_rows_without_game_id(fl=fl, st=st)
+    assert f2["game_id"].to_list() == [1.0, 2.0]
+    assert s2["game_id"].to_list() == ["1", "2"]
+
+
+def test_mlb_pbp_that_already_has_game_id_works() -> None:
+    """pbp and schedule key on game_pk; a stray game_id column next to it must not collide with the rename."""
+    pbp, sched, wpa, re24 = (_read(f"mlb_{k}_games.parquet") for k in ("pbp", "schedule", "wpa", "re24"))
+    want = mlb_game_story(pbp, sched, wpa, re24)
+    got = mlb_game_story(
+        pbp.with_columns(game_id=pl.col("game_pk")), sched.with_columns(game_id=pl.col("game_pk")), wpa, re24
+    )
+    for k in want:
         assert got[k].equals(want[k]), k
 
 

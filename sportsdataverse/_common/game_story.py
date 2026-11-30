@@ -219,7 +219,8 @@ def drop_rows_without_game_id(**frames: pl.DataFrame) -> list[pl.DataFrame]:
 
     Warns once (:class:`UserWarning`), counting the dropped rows per frame by keyword, when any are dropped; a
     frame without a ``game_id`` column is returned as given. Every adapter calls it on its raw inputs, so a
-    stray row never becomes a game of its own in any sport.
+    stray row never becomes a game of its own in any sport. Missing means null, NaN in a float id (a frame
+    built from pandas keeps NaN), or a blank string in a string id.
 
     Args:
         **frames: The inputs by name (the name is what the warning reports).
@@ -227,11 +228,20 @@ def drop_rows_without_game_id(**frames: pl.DataFrame) -> list[pl.DataFrame]:
     Returns:
         The filtered frames, in keyword order.
     """
-    counts = {k: f[_G].null_count() if _G in f.columns else 0 for k, f in frames.items()}
+
+    def missing(f: pl.DataFrame) -> pl.Expr:
+        c, t = pl.col(_G), f.schema[_G]
+        if t.is_float():
+            return c.is_null() | c.is_nan()
+        if t == pl.String:
+            return c.is_null() | (c.str.strip_chars() == "")
+        return c.is_null()
+
+    counts = {k: f.select(missing(f).sum()).item() if _G in f.columns else 0 for k, f in frames.items()}
     dropped = ", ".join(f"{n} {k}" for k, n in counts.items() if n)
     if dropped:
         warnings.warn(f"game_story: dropped rows without a game_id ({dropped})", UserWarning, stacklevel=3)
-    return [f.filter(pl.col(_G).is_not_null()) if counts[k] else f for k, f in frames.items()]
+    return [f.filter(~missing(f)) if counts[k] else f for k, f in frames.items()]
 
 
 def _sides(games: pl.DataFrame) -> pl.DataFrame:
