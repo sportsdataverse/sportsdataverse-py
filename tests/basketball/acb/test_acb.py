@@ -852,6 +852,9 @@ def test_a_connection_failure_names_the_exception_class_only(site, monkeypatch):
     with pytest.raises(AssetFetchError) as exc:
         acb_pkg.acb_pbp(match_id=MATCH)
     assert "ConnectionError" in str(exc.value) and "secret" not in str(exc.value)
+    # The shared _transport_errors chains the cause (it was `from None`): redacted, never the raw query.
+    assert isinstance(exc.value.__cause__, requests.ConnectionError)
+    assert "secret=1" not in str(exc.value.__cause__)
 
 
 @pytest.mark.parametrize(

@@ -237,6 +237,24 @@ def test_a_dropped_connection_is_retried(monkeypatch, _offline):
     assert [c[0] for c in http.calls] == ["GET", "POST", "POST"] and "sleep 2" in _offline
 
 
+def test_a_dead_connection_error_is_redacted_before_chaining(_offline):
+    def dead():
+        raise OSError("Failed to connect via http://user:pr0xy-pa55@proxy:8080")
+
+    with pytest.raises(AssetFetchError) as ei:
+        R._send(f"{REST}/game/header/", dead)
+    assert isinstance(ei.value.__cause__, OSError) and "pr0xy-pa55" not in str(ei.value.__cause__)
+
+
+def test_an_http_date_retry_after_is_honoured():
+    from datetime import datetime, timedelta, timezone
+    from email.utils import format_datetime
+
+    resp = _Resp(429, text="busy")
+    resp.headers["retry-after"] = format_datetime(datetime.now(timezone.utc) + timedelta(seconds=60), usegmt=True)
+    assert 50 < R._retry_after(resp) <= 60
+
+
 def test_the_session_prime_is_retried(monkeypatch, _offline):
     homes = [_Resp(503, text="busy"), ConnectionResetError("reset"), _Resp(text=f'"bitrix_sessid":"{SID}"')]
     http = _http(monkeypatch, _Resp(body=_rest("game__header.json")), homes=homes)

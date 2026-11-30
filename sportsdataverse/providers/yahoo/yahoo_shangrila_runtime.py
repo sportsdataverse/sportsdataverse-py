@@ -27,7 +27,7 @@ from typing import Any, Dict, Optional
 
 from sportsdataverse._codegen_runtime import _CHROME_UA, _download_json, _where
 from sportsdataverse.dl_utils import download
-from sportsdataverse.errors import AssetFetchError
+from sportsdataverse.errors import AssetFetchError, _graphql_failure
 
 __all__ = ["_get"]
 
@@ -61,7 +61,7 @@ def _get(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> Di
             ``{"errors": [...]}`` a bad persisted query gets. An error body is not data.
         AssetFetchError: any other non-2xx or a connection failure after retries, or
             a 2xx whose body is empty (not 204/205), not JSON, not a JSON object, or a GraphQL
-            ``{"errors": [...]}`` envelope with no ``data``.
+            ``{"errors": [...]}`` envelope whose ``data`` is null or holds only nulls.
 
     Example:
         Quick start::
@@ -75,9 +75,7 @@ def _get(url: str, params: Optional[Dict[str, Any]] = None, **kwargs: Any) -> Di
     body = _download_json(download, url, params=query, headers=headers, **kwargs)
     if not isinstance(body, dict):  # every Shangrila route answers {"data": ...}
         raise AssetFetchError(f"{_where(url)} answered a JSON array where an object was expected")
-    errors = body.get("errors")
-    if errors and not body.get("data"):  # a 200 GraphQL error envelope is a failed request, not "no rows"
-        first = errors[0] if isinstance(errors, list) else errors
-        message = first.get("message", first) if isinstance(first, dict) else first
-        raise AssetFetchError(f"{_where(url)} answered HTTP 200 with GraphQL errors: {message}")
+    failure = _graphql_failure(body)
+    if failure is not None:  # a 200 GraphQL error envelope is a failed request, not "no rows"
+        raise AssetFetchError(f"{_where(url)} answered HTTP 200 with GraphQL errors: {failure}")
     return body

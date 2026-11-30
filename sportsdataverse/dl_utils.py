@@ -543,10 +543,13 @@ def download(
             # now instead of retrying it with backoff for ~50 s (A-L30).
             _redact_exception(e)
             raise
-        except requests.exceptions.InvalidJSONError as e:
-            # An unencodable ``json_body`` (``float("nan")``) is an OSError in requests, but it is a
-            # bad request: it fails the same way on every retry.
+        except (requests.exceptions.InvalidJSONError, TypeError) as e:
+            # An unencodable ``json_body`` is a bad request that fails the same way on every retry:
+            # ``float("nan")`` is requests' InvalidJSONError (an OSError), a ``date`` / ``Decimal``
+            # json's TypeError. Any other TypeError is a programming error: raised now, not retried.
             _redact_exception(e)
+            if isinstance(e, TypeError) and json_body is None:
+                raise
             raise ValueError(f"the request body is not valid JSON: {e}") from e
         except Exception as e:  # noqa: BLE001 -- the retry loop: redacted, retried, and the last one raised after the loop
             # Before anything logs or re-raises it: requests quotes the URL, key and all.
