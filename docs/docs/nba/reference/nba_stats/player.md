@@ -607,7 +607,7 @@ Player career stats.
 | `vs_team_name` | String |  |
 | `vs_team_abbreviation` | String |  |
 | `stat` | String | Stat. |
-| `stats_value` | Int64 |  |
+| `stat_value` | Int64 | Stat value. |
 | `stat_order` | Int64 |  |
 | `date_est` | String |  |
 
@@ -622,7 +622,7 @@ Player career stats.
 | `vs_team_name` | String |  |
 | `vs_team_abbreviation` | String |  |
 | `stat` | String | Stat. |
-| `stats_value` | Int64 |  |
+| `stat_value` | Int64 | Stat value. |
 | `stat_order` | Int64 |  |
 | `date_est` | String |  |
 

@@ -9,9 +9,9 @@ description: "sdv-py College baseball: endpoint references, dataset loaders and 
 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
-| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 122 | none |
+| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 124 | none |
 | [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 3 | none (Terms gate + rate rotation) |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 4 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 6 | — |
 
 ## ESPN {#espn}
 
@@ -22,6 +22,7 @@ description: "sdv-py College baseball: endpoint references, dataset loaders and 
 | [ESPN core API (v2)](reference/core) | 87 |
 | [ESPN FPI API (fitt v3)](reference/fitt) | 1 |
 | [ESPN CDN API (cdn.espn.com)](reference/cdn) | 4 |
+| [Hand-written wrappers](reference/additional) | 2 |
 
 ## stats.ncaa.org {#stats-ncaa-org}
 
@@ -70,6 +71,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ba
 | [`espn_college_baseball_leaders`](reference/web#espn_college_baseball_leaders) | [`espn_college_baseball_leaders`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_leaders.html) |
 | [`espn_college_baseball_news`](reference/site#espn_college_baseball_news) | [`espn_college_baseball_news`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_news.html) |
 | [`espn_college_baseball_player_awards`](reference/core/player#espn_college_baseball_player_awards) | [`espn_college_baseball_player_awards`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_player_awards.html) |
+| [`espn_college_baseball_player_box`](reference/additional#espn_college_baseball_player_box) | [`espn_college_baseball_player_box`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_player_box.html) |
 | [`espn_college_baseball_player_career_stats`](reference/core/player#espn_college_baseball_player_career_stats) | [`espn_college_baseball_player_career_stats`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_player_career_stats.html) |
 | [`espn_college_baseball_player_eventlog`](reference/core/player#espn_college_baseball_player_eventlog) | [`espn_college_baseball_player_eventlog`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_player_eventlog.html) |
 | [`espn_college_baseball_player_gamelog`](reference/web#espn_college_baseball_player_gamelog) | [`espn_college_baseball_player_gamelog`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_player_gamelog.html) |
@@ -79,18 +81,24 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ba
 | [`espn_college_baseball_player_splits`](reference/web#espn_college_baseball_player_splits) | [`espn_college_baseball_player_splits`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_player_splits.html) |
 | [`espn_college_baseball_player_statisticslog`](reference/core/player#espn_college_baseball_player_statisticslog) | [`espn_college_baseball_player_statisticslog`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_player_statisticslog.html) |
 | [`espn_college_baseball_scoreboard`](reference/site#espn_college_baseball_scoreboard) | [`espn_college_baseball_scoreboard`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_scoreboard.html) |
+| [`espn_college_baseball_season_coaches`](reference/core/season#espn_college_baseball_season_coaches) | [`espn_college_baseball_coaches`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_coaches.html) |
 | [`espn_college_baseball_season_group`](reference/core/season#espn_college_baseball_season_group) | [`espn_college_baseball_season_group`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_season_group.html) |
 | [`espn_college_baseball_season_group_children`](reference/core/season#espn_college_baseball_season_group_children) | [`espn_college_baseball_season_group_children`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_season_group_children.html) |
 | [`espn_college_baseball_season_group_teams`](reference/core/season#espn_college_baseball_season_group_teams) | [`espn_college_baseball_season_group_teams`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_season_group_teams.html) |
 | [`espn_college_baseball_season_groups`](reference/core/season#espn_college_baseball_season_groups) | [`espn_college_baseball_season_groups`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_season_groups.html) |
 | [`espn_college_baseball_season_info`](reference/core/season#espn_college_baseball_season_info) | [`espn_college_baseball_season_info`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_season_info.html) |
+| [`espn_college_baseball_season_players`](reference/core/season#espn_college_baseball_season_players) | [`espn_college_baseball_athletes_index`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_athletes_index.html) |
 | [`espn_college_baseball_season_type`](reference/core/season#espn_college_baseball_season_type) | [`espn_college_baseball_season_type`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_season_type.html) |
+| [`espn_college_baseball_season_type_leaders`](reference/core/season#espn_college_baseball_season_type_leaders) | [`espn_college_baseball_season_leaders`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_season_leaders.html) |
 | [`espn_college_baseball_season_types`](reference/core/season#espn_college_baseball_season_types) | [`espn_college_baseball_season_types`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_season_types.html) |
 | [`espn_college_baseball_season_week`](reference/core/season#espn_college_baseball_season_week) | [`espn_college_baseball_season_week`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_season_week.html) |
+| [`espn_college_baseball_season_week_rankings`](reference/core/season#espn_college_baseball_season_week_rankings) | [`espn_college_baseball_week_rankings`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_week_rankings.html) |
 | [`espn_college_baseball_season_weeks`](reference/core/season#espn_college_baseball_season_weeks) | [`espn_college_baseball_season_weeks`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_season_weeks.html) |
 | [`espn_college_baseball_seasons`](reference/core/other#espn_college_baseball_seasons) | [`espn_college_baseball_seasons`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_seasons.html) |
 | [`espn_college_baseball_standings`](reference/site#espn_college_baseball_standings) | [`espn_college_baseball_standings`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_standings.html) |
+| [`espn_college_baseball_summary`](reference/site#espn_college_baseball_summary) | [`espn_college_baseball_game_all`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_game_all.html) |
 | [`espn_college_baseball_team`](reference/site#espn_college_baseball_team) | [`espn_college_baseball_team`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_team.html) |
+| [`espn_college_baseball_team_box`](reference/additional#espn_college_baseball_team_box) | [`espn_college_baseball_team_box`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_team_box.html) |
 | [`espn_college_baseball_team_leaders`](reference/site#espn_college_baseball_team_leaders) | [`espn_college_baseball_team_leaders`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_team_leaders.html) |
 | [`espn_college_baseball_team_news`](reference/site#espn_college_baseball_team_news) | [`espn_college_baseball_team_news`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_team_news.html) |
 | [`espn_college_baseball_team_record`](reference/site#espn_college_baseball_team_record) | [`espn_college_baseball_team_record`](https://billpetti.github.io/baseballr/reference/espn_college_baseball_team_record.html) |

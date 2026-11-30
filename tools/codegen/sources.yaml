@@ -51,6 +51,8 @@ providers:
       - sportsdataverse.cfb.cfb_game_rosters
       - sportsdataverse.mbb.mbb_game_rosters
       - sportsdataverse.mlb.mlb_game_rosters
+      - sportsdataverse.mlb.mlb_espn_parsed
+      - sportsdataverse.baseball.college_baseball.college_baseball_espn_parsed
       - sportsdataverse.nba.nba_game_rosters
       - sportsdataverse.nfl.nfl_game_rosters
       - sportsdataverse.nhl.nhl_game_rosters
@@ -816,6 +818,7 @@ categories:
       - sportsdataverse.nfl.nfl_pbp
       - sportsdataverse.nfl.espn_nflverse_view
       - sportsdataverse.nhl.nhl_pbp
+      - sportsdataverse.nhl.nhl_microstat_pbp
       - sportsdataverse.wbb.wbb_ncaa_game_pbp
       - sportsdataverse.wbb.wbb_pbp
       - sportsdataverse.wnba.wnba_pbp

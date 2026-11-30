@@ -26,6 +26,32 @@ def test_parse_all_result_sets_returns_dict():
     assert isinstance(out["SeasonTotalsRegularSeason"], pl.DataFrame)
 
 
+def test_parse_highs_stats_value_renamed_to_stat_value():
+    # The capture's SeasonHighs / CareerHighs use the older layout (no GAME_ID,
+    # STATS_VALUE); the parser emits the documented ``stat_value`` either way.
+    out = parse_nba_stats_result_sets(_load("cap_playercareerstats_nba.json"))
+    for name in ("SeasonHighs", "CareerHighs"):
+        df = out[name]
+        assert df.height == 1
+        assert "stat_value" in df.columns
+        assert "stats_value" not in df.columns
+        assert df["stat_value"].null_count() == 0
+
+
+def test_parse_highs_keeps_both_spellings_when_both_sent():
+    raw = {
+        "resultSets": [
+            {"name": "SeasonHighs", "headers": ["STAT", "STAT_VALUE", "STATS_VALUE"], "rowSet": [["PTS", 30, 31]]},
+            {"name": "NextGame", "headers": ["GAME_ID", "STATS_VALUE"], "rowSet": []},
+        ]
+    }
+    out = parse_nba_stats_result_sets(raw)
+    assert out["SeasonHighs"].columns == ["stat", "stat_value", "stats_value"]
+    assert out["SeasonHighs"].row(0) == ("PTS", 30, 31)
+    assert out["NextGame"].columns == ["game_id", "stat_value"]
+    assert out["NextGame"].height == 0
+
+
 def test_parse_empty_payload_zero_row_frame():
     df = parse_nba_stats_result_sets({}, result_set="X")
     assert isinstance(df, pl.DataFrame) and df.height == 0

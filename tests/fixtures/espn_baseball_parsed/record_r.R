@@ -1,0 +1,130 @@
+#!/usr/bin/env Rscript
+# Record baseballr's parsed ESPN baseball tables on committed ESPN responses.
+#
+#   Rscript tests/fixtures/espn_baseball_parsed/record_r.R <baseballr checkout> [--capture]
+#
+# baseballr is loaded from the checkout with pkgload::load_all(), and its one HTTP entry point,
+# baseballr:::.retry_request(), is replaced by a reader over urls.json: each request is answered
+# from the gzipped body under espn/, so R parses exactly the bytes the Python parity tests parse.
+# A URL missing from urls.json stops the run. --capture is the only network path: it fetches a
+# missing URL from ESPN (one request a second), saves the body under espn/ and adds it to urls.json.
+#
+# Every call in CALLS writes r/<function>__<argument values>.parquet (a named list writes one file
+# per element, suffixed __<element name>; a NULL result writes an empty <...>.null marker).
+
+suppressPackageStartupMessages({
+  library(jsonlite)
+  library(arrow)
+})
+
+args <- commandArgs(trailingOnly = TRUE)
+if (length(args) < 1L) stop("usage: record_r.R <baseballr checkout> [--capture]")
+bbr_dir <- normalizePath(args[[1]])
+capture <- "--capture" %in% args
+
+here <- local({
+  f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
+  dirname(normalizePath(f))
+})
+urls_path <- file.path(here, "urls.json")
+espn_dir <- file.path(here, "espn")
+out_dir <- file.path(here, "r")
+dir.create(espn_dir, showWarnings = FALSE)
+dir.create(out_dir, showWarnings = FALSE)
+
+# URL -> fixture key: drop the scheme, the lang/region query parameters baseballr's core helpers
+# add, and sort the rest, so http/https and parameter order do not matter. The Python tests build
+# the same key (tests/espn_baseball_parsed/_fixtures.py).
+url_key <- function(url) {
+  url <- sub("^https?://", "", url)
+  parts <- strsplit(url, "?", fixed = TRUE)[[1]]
+  path <- sub("/+$", "", parts[[1]])
+  if (length(parts) < 2L || !nzchar(parts[[2]])) return(path)
+  q <- strsplit(parts[[2]], "&", fixed = TRUE)[[1]]
+  q <- q[nzchar(q) & !grepl("^(lang|region)=", q)]
+  if (length(q) == 0L) return(path)
+  paste0(path, "?", paste(sort(q), collapse = "&"))
+}
+key_file <- function(key) {
+  stem <- gsub("[^A-Za-z0-9]+", "_", sub("^[^/]+/", "", key))
+  if (nchar(stem) > 120L) stem <- substr(stem, nchar(stem) - 119L, nchar(stem))
+  paste0(stem, ".json.gz")
+}
+
+urls <- if (file.exists(urls_path)) jsonlite::read_json(urls_path) else list()
+
+fake_retry_request <- function(url, params = list(), headers = NULL, timeout = 60, proxy = NULL) {
+  full <- url
+  if (length(params) > 0L) {
+    q <- paste0(names(params), "=", vapply(params, as.character, character(1)), collapse = "&")
+    full <- paste0(url, if (grepl("?", url, fixed = TRUE)) "&" else "?", q)
+  }
+  key <- url_key(full)
+  hit <- urls[[key]]
+  if (is.null(hit)) {
+    if (!capture) stop("no fixture for ", key, " (run with --capture)")
+    Sys.sleep(1)
+    resp <- httr2::request(full) |>
+      httr2::req_user_agent("sdv-py parity fixtures") |>
+      httr2::req_timeout(60) |>
+      httr2::req_error(is_error = function(resp) FALSE) |>
+      httr2::req_perform()
+    status <- httr2::resp_status(resp)
+    body <- httr2::resp_body_raw(resp)
+    file <- key_file(key)
+    con <- gzfile(file.path(espn_dir, file), "wb")
+    writeBin(body, con)
+    close(con)
+    hit <- list(file = file, status = status)
+    urls[[key]] <<- hit
+    jsonlite::write_json(urls[order(names(urls))], urls_path, auto_unbox = TRUE, pretty = TRUE)
+    message("captured ", status, " ", key)
+  }
+  con <- gzfile(file.path(espn_dir, hit$file), "rb")
+  body <- readBin(con, "raw", n = 64L * 1024L * 1024L)
+  close(con)
+  httr2::response(
+    status_code = as.integer(hit$status), url = full,
+    headers = list(`Content-Type` = "application/json"), body = body
+  )
+}
+
+pkgload::load_all(bbr_dir, quiet = TRUE, export_all = FALSE)
+ns <- asNamespace("baseballr")
+unlockBinding(".retry_request", ns)
+assign(".retry_request", fake_retry_request, envir = ns)
+lockBinding(".retry_request", ns)
+
+MLB <- c(regular = 401569534, postseason = 401701044, extra = 401569560)
+COLLEGE <- c(regular = 401632269, postseason = 401675653, extra = 401628775, sparse = 401627878)
+
+CALLS <- c(
+  lapply(MLB, function(g) list(fn = "espn_mlb_team_box", args = list(game_id = g))),
+  lapply(MLB, function(g) list(fn = "espn_mlb_player_box", args = list(game_id = g))),
+  lapply(COLLEGE, function(g) list(fn = "espn_college_baseball_team_box", args = list(game_id = g))),
+  lapply(COLLEGE, function(g) list(fn = "espn_college_baseball_player_box", args = list(game_id = g)))
+)
+
+write_one <- function(x, stem) {
+  # a re-recorded call can change between NULL and a frame: never leave the other artifact behind
+  unlink(file.path(out_dir, paste0(stem, c(".null", ".parquet"))))
+  if (is.null(x)) {
+    file.create(file.path(out_dir, paste0(stem, ".null")))
+    return(invisible())
+  }
+  x <- as.data.frame(x)
+  attr(x, "baseballr_type") <- NULL
+  attr(x, "baseballr_timestamp") <- NULL
+  arrow::write_parquet(x, file.path(out_dir, paste0(stem, ".parquet")))
+}
+
+for (call in CALLS) {
+  stem <- paste(c(call$fn, vapply(call$args, as.character, character(1))), collapse = "__")
+  res <- do.call(getExportedValue("baseballr", call$fn), call$args)
+  if (is.data.frame(res) || is.null(res)) {
+    write_one(res, stem)
+  } else {
+    for (nm in names(res)) write_one(res[[nm]], paste0(stem, "__", nm))
+  }
+  message("recorded ", stem)
+}

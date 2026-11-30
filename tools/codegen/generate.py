@@ -1097,6 +1097,10 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
     },
     **{f"wexp/{s}": ("nfl_market_oracle_from_schedule", frozenset()) for s in ("elo_ratings", "baseline_probs")},
     **{f"wexp/{s}": ("result_rows", frozenset()) for s in ("score_baselines", "score_probs")},
+    # baseballr's parsed ESPN box scores: the college twins return the MLB functions' frames (college
+    # ESPN sends a subset of the MLB stat columns).
+    "college_baseball/espn_college_baseball_team_box": ("espn_mlb_team_box", frozenset()),
+    "college_baseball/espn_college_baseball_player_box": ("espn_mlb_player_box", frozenset()),
 }
 
 

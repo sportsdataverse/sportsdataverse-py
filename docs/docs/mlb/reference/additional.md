@@ -16,8 +16,10 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [espn_mlb_calendar](additional/espn.md#espn_mlb_calendar) | espn_mlb_calendar - look up the MLB game-day calendar for a season. |
 | [espn_mlb_game_rosters](additional/espn.md#espn_mlb_game_rosters) | espn_mlb_game_rosters - pull the active game rosters for both teams. |
 | [espn_mlb_pbp](additional/espn.md#espn_mlb_pbp) | espn_mlb_pbp - pull the full ESPN game-summary payload for one MLB game. |
+| [espn_mlb_player_box](additional/espn.md#espn_mlb_player_box) | Pull one MLB game's player box score from ESPN's `summary` endpoint. |
 | [espn_mlb_player_stats](additional/espn.md#espn_mlb_player_stats) | Pull an MLB athlete's ESPN **season** stat line as one wide row. |
 | [espn_mlb_schedule](additional/espn.md#espn_mlb_schedule) | espn_mlb_schedule - look up the MLB schedule for a given date or season-year. |
+| [espn_mlb_team_box](additional/espn.md#espn_mlb_team_box) | Pull one MLB game's team box score from ESPN's `summary` endpoint. |
 | [espn_mlb_teams](additional/espn.md#espn_mlb_teams) | espn_mlb_teams - look up MLB teams from ESPN's Site v2 API. |
 
 ## MLB Stats API

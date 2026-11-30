@@ -603,6 +603,8 @@ mlb:
   espn_mlb_player_stats: {athlete_id: 42470, season: 2024}
   espn_mlb_schedule: {}
   espn_mlb_teams: {}
+  espn_mlb_team_box: {game_id: 401569534}  # 2 rows x 199 cols
+  espn_mlb_player_box: {game_id: 401569534}  # 26 rows x 35 cols
   # load_* dataset loaders with no `seasons` default need an explicit season.
   load_mlb_pbp: {seasons: 2024}
   load_mlb_player_boxscore: {seasons: 2024}
@@ -651,10 +653,12 @@ nhl:
   nhl_xg: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}}  # 1116285 rows x 96 cols
   prepare_xg_features: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}}  # 117951 rows x 133 cols
   add_shot_geometry: {df: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}}  # 1116285 rows x 96 cols
-  nhl_expected_assists: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}}  # 0 rows x 7 cols
-  nhl_faceoff_value: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}}  # 0 rows x 6 cols
-  nhl_penalty_value: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}}  # 0 rows x 9 cols
-  nhl_zone_transitions: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}}  # 0 rows x 7 cols
+  nhl_expected_assists: {pbp: {$call: nhl.nhl_microstat_pbp, args: {game_ids: [2023020001, 2023020002]}}}
+  nhl_faceoff_value: {pbp: {$call: nhl.nhl_microstat_pbp, args: {game_ids: [2023020001, 2023020002]}}}
+  nhl_penalty_value: {pbp: {$call: nhl.nhl_microstat_pbp, args: {game_ids: [2023020001, 2023020002]}}}
+  nhl_zone_transitions: {pbp: {$call: nhl.nhl_microstat_pbp, args: {game_ids: [2023020001, 2023020002]}}}
+  nhl_microstat_pbp: {game_ids: [2023020001]}  # 328 rows x 23 cols
+  nhl_web_pbp_to_microstat: {payloads: {$call: nhl.nhl_web_pbp, args: {game_id: 2023020001, return_parsed: false}}}  # 328 rows x 23 cols
   in_game_features: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}, pregame_home_prob: {$call: nhl.win_prob_from_margin, args: {exp_margin: 0.3}}}  # 1116285 rows x 7 cols
   nhl_in_game_win_prob: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}, pregame_home_prob: {$call: nhl.win_prob_from_margin, args: {exp_margin: 0.3}}}  # 1116285 rows x 1 cols
   as_of_ratings_split: {df: {$call: nhl.load_nhl_schedules, args: {seasons: 2025}}, cutoff_date: "2025-01-01", date_col: game_date}  # 600 rows x 35 cols
@@ -671,6 +675,7 @@ nhl:
 # game_id=2 is a completed 2025 PWHL regular-season game with shifts/TOI/Corsi/PBP data.
 # pwhl_transactions and pwhl_playoff_bracket have upstream parse errors; captured what works.
 pwhl:
+  pwhl_goalie_gsax: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}, shifts: {$call: pwhl.load_pwhl_shifts, args: {seasons: 2025}}}
   pwhl_game_story: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2026}}, schedule: {$call: pwhl.load_pwhl_schedules, args: {seasons: 2026}}, skater_box: {$call: pwhl.load_pwhl_skater_boxscores, args: {seasons: 2026}}, xg_shots: {$call: pwhl.load_pwhl_xg_pbp, args: {seasons: 2026}}}  # dict of frames -> hand_authored
   pwhl_schedule: {season: 2025}
   pwhl_pbp: {game_id: 2}
@@ -759,6 +764,8 @@ college_baseball:
   college_baseball_state: {plays: {$call: college_baseball.espn_college_baseball_game_plays, args: {event_id: 401874444, return_parsed: false}}}  # 71 rows x 10 cols
   college_baseball_re24: {state: {$call: college_baseball.college_baseball_state, args: {plays: {$call: college_baseball.espn_college_baseball_game_plays, args: {event_id: 401874444, return_parsed: false}}}}}  # 12 rows x 4 cols
   college_baseball_wpa: {}  # 0 rows x 6 cols (schema-only: no producer of the game-level results frame)
+  espn_college_baseball_team_box: {game_id: 401675653}  # 2 rows x 96 cols
+  espn_college_baseball_player_box: {game_id: 401675653}  # 28 rows x 35 cols
 
 f1:
   f1_laps: {season: "2024", round: "1"}  # 1129 rows x 17 cols
