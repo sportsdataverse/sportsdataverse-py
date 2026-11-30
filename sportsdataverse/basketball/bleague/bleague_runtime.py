@@ -81,7 +81,7 @@ def _redact(obj: Any, path: str = "") -> Any:
 # ----------------------------------------------------------------------------- transport
 def _fetch(url: str, params: Optional[Dict[str, Any]] = None) -> Any:
     """GET through the throttled session; every attempt waits its turn. Returns the final response."""
-    try:
+    with _rt._transport_errors(url):  # redacted, chained AssetFetchError
         return download(
             url,
             params=params,
@@ -91,10 +91,6 @@ def _fetch(url: str, params: Optional[Dict[str, Any]] = None) -> Any:
             retry_statuses=RETRY_STATUSES,
             cache_ttl=0,
         )
-    except OSError as exc:  # requests' RequestException subclasses OSError
-        raise AssetFetchError(
-            f"{_rt._where(url)}: fetch failed after {ATTEMPTS} attempts: {type(exc).__name__}"
-        ) from None
 
 
 def _status(url: str, resp: Any) -> None:
