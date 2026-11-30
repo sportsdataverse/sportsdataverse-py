@@ -596,6 +596,10 @@ def _on_missing(ld: dict) -> str:
 def load_releases(path: Path) -> ReleasesConfig:
     """Load the dataset-loader manifest (releases.yaml)."""
     raw = _read_yaml(path)
+    for ld in raw["loaders"]:
+        hook = ld.get("post_hook")
+        if hook is not None and (hook.count(":") != 1 or not all(hook.split(":"))):
+            raise ValueError(f"{ld['fn']}: post_hook must be 'module:function', got {hook!r}")
     loaders = [
         Loader(
             fn=ld["fn"],

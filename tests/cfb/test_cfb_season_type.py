@@ -105,6 +105,33 @@ def test_no_season_resolved_gives_the_documented_empty_frame(monkeypatch):
     assert out.schema["season_type"] == pl.String and out.schema["season_type_id"] == pl.Int64
 
 
+def test_pbp_values_come_from_the_schedule_not_seasontype(monkeypatch):
+    # a schedule label that disagrees with seasonType wins, so the join (not the fallback) is what fills it
+    sched = _sched().with_columns(
+        season_type=pl.when(pl.col("game_id") == FCS_FINAL).then(pl.lit("offseason")).otherwise("season_type")
+    )
+    monkeypatch.setattr(st, "load_cfb_schedule", lambda s: sched)
+    raw = pl.read_parquet(FIX / "pbp_2024.parquet")
+    out = st._attach_season_type(raw)
+    assert set(out.filter(pl.col("game_id") == FCS_FINAL)["season_type"]) == {"offseason"}
+    no_type = st._attach_season_type(raw.drop("seasonType"))
+    assert no_type.filter(pl.col("game_id") == BOWL)["season_type_id"].to_list() == [3, 3, 3]
+
+
+def test_duplicate_schedule_rows_do_not_fan_out(monkeypatch):
+    monkeypatch.setattr(st, "load_cfb_schedule", lambda s: pl.concat([_sched(), _sched()]))
+    raw = pl.read_parquet(FIX / "player_box_2024.parquet")
+    assert st._attach_season_type(raw).height == raw.height
+
+
+def test_one_column_shipped_is_rederived_and_empty_input_gets_typed_nulls(schedule):
+    raw = pl.read_parquet(FIX / "player_box_2024.parquet").with_columns(season_type=pl.lit("bogus"))
+    out = st._attach_season_type(raw)
+    assert "bogus" not in out["season_type"].to_list() and out["season_type_id"].null_count() == 0
+    empty = st._attach_season_type(raw.drop("season_type").clear())
+    assert empty.schema["season_type"] == pl.String and empty.schema["season_type_id"] == pl.Int64
+
+
 def test_game_id_dtype_mismatch_raises(schedule):
     df = pl.DataFrame({"game_id": [str(REGULAR)], "season": [2024]})
     with pytest.raises(TypeError, match="game_id dtype"):

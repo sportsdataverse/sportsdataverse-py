@@ -3406,8 +3406,10 @@ class CFBPlayProcess(object):
                 season=pbp_txt.get("header").get("season").get("year"),
                 seasonType=pbp_txt.get("header").get("season").get("type"),
                 # load_cfb_schedule's names and dtypes: ESPN restarts `week` at 1 for the postseason.
-                season_type=pl.lit(_CFB_SEASON_TYPE_LABELS.get(pbp_txt["header"]["season"].get("type")), pl.String),
-                season_type_id=pl.lit(pbp_txt["header"]["season"].get("type"), pl.Int64),
+                season_type=pl.lit(
+                    _CFB_SEASON_TYPE_LABELS.get(pbp_txt.get("header").get("season").get("type")), pl.String
+                ),
+                season_type_id=pl.lit(pbp_txt.get("header").get("season").get("type"), pl.Int64),
                 week=pbp_txt.get("header").get("week"),
                 status_type_completed=pbp_txt.get("header")
                 .get("competitions")[0]
