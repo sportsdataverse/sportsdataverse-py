@@ -145,7 +145,7 @@ def _norm(path: str) -> str:
 def touching(rows: List[Dict[str, Any]], paths: List[str]) -> List[Dict[str, Any]]:
     """The rows whose source ``file`` or test file is one of ``paths`` (repo-relative)."""
     norm = {_norm(p) for p in paths}
-    return [r for r in rows if r["file"] in norm or test_file_of(r) in norm]
+    return [r for r in rows if _norm(r["file"]) in norm or _norm(test_file_of(r)) in norm]
 
 
 def _git(args: List[str], root: Path, what: str) -> str:
@@ -155,23 +155,31 @@ def _git(args: List[str], root: Path, what: str) -> str:
     return out.stdout
 
 
-def changed_paths(ref: str, root: Path) -> List[str]:
-    """Files ``HEAD`` changed since its merge base with ``ref`` (CI: ``HEAD^1`` on a PR merge commit = the PR's diff).
+def merge_base(ref: str, root: Path) -> str:
+    """The commit ``HEAD`` branched from ``ref`` (CI: ``HEAD^1`` on a PR merge commit, which is its own merge base).
 
-    ``ref...HEAD``, so ``--changed-since origin/main`` on a branch ignores what main gained since the branch point.
+    Both the changed paths and the registry comparison start here, so ``--changed-since origin/main`` on a branch
+    ignores what main gained since the branch point.
+    """
+    return _git(["merge-base", ref, "HEAD"], root, f"--changed-since {ref}").strip()
+
+
+def changed_paths(base: str, root: Path) -> List[str]:
+    """Files that differ between ``base`` and ``HEAD``.
+
     Commit to commit, never the working tree: the CI lint job runs ``ruff check`` (``fix = true``) first,
     and a file it rewrites in the checkout must not select rows. ``-z``: paths with spaces or non-ASCII.
     """
-    out = _git(["diff", "--name-only", "-z", f"{ref}...HEAD"], root, f"--changed-since {ref}")
+    out = _git(["diff", "--name-only", "-z", base, "HEAD"], root, f"--changed-since {base}")
     return [_norm(p) for p in out.split("\0") if p]
 
 
-def changed_rows(rows: List[Dict[str, Any]], ref: str, registry_rel: str, root: Path) -> List[Dict[str, Any]]:
-    """The rows that are new, or differ from the same id's row in the registry at ``ref``."""
+def changed_rows(rows: List[Dict[str, Any]], base: str, registry_rel: str, root: Path) -> List[Dict[str, Any]]:
+    """The rows that are new, or differ from the same id's row in the registry at ``base``."""
     shown = subprocess.run(
-        ["git", "show", f"{ref}:{registry_rel}"], cwd=root, capture_output=True, encoding="utf-8", errors="replace"
+        ["git", "show", f"{base}:{registry_rel}"], cwd=root, capture_output=True, encoding="utf-8", errors="replace"
     )
-    if shown.returncode:  # the registry does not exist at ref (the ref itself was checked by changed_paths)
+    if shown.returncode:  # the registry does not exist at base (the commit itself was resolved by merge_base)
         return rows
     old = {r["id"]: r for r in (yaml.load(shown.stdout, Loader=_StrictLoader) or [])}  # noqa: S506 -- SafeLoader subclass
     return [r for r in rows if old.get(r["id"]) != r]
@@ -282,9 +290,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         "--max-rows", type=int, help="run at most this many of the selected rows (the nightly full run covers the rest)"
     )
     args = ap.parse_args(argv)
+    if args.max_rows is not None and args.max_rows < 1:
+        ap.error(f"--max-rows {args.max_rows}: must be at least 1")
 
     rows = select(load_registry(args.registry), args.only)
-    paths = changed_paths(args.changed_since, args.root) if args.changed_since else args.paths
+    base = merge_base(args.changed_since, args.root) if args.changed_since else None
+    paths = changed_paths(base, args.root) if base else args.paths
     if paths is not None:
         try:
             registry_rel = args.registry.resolve().relative_to(args.root.resolve()).as_posix()
@@ -294,7 +305,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         first: List[Dict[str, Any]] = []
         if registry_rel and registry_rel in paths:
             # an edited registry: against a ref, only its new/edited rows; from pre-commit (no ref), every row
-            first = changed_rows(rows, args.changed_since, registry_rel, args.root) if args.changed_since else rows
+            first = changed_rows(rows, base, registry_rel, args.root) if base else rows
         ids = {r["id"] for r in first}
         rows = first + [r for r in touching(rows, paths) if r["id"] not in ids]
         if not rows:  # nothing this change can break; an empty selection is not an error here

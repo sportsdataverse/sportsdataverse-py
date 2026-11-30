@@ -21,7 +21,7 @@
 # It does so only when the PR head contains the upstream tip and the base does
 # not yet; an ordinary task PR gets no allowance. main carries baseline/ too
 # (coverage-devel.json, scoreboard-devel.json, scoreboard-program-setup-base.json):
-# a push to main gates against the checkout's own baseline/coverage-devel.json.
+# the nightly / dispatch coverage run gates against the checkout's own baseline/coverage-devel.json.
 # The allowance covers the WHOLE PR: one that merges the upstream tip AND
 # carries task commits is treated as a sync, so never merge the upstream into
 # a task PR. With two baselines the scoreboard table shows the change against
@@ -158,6 +158,7 @@ jobs:
     name: coverage delta (offline suite)
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 90  # ~42 min measured (2026-11-16..30)
     steps:
       - uses: actions/checkout@v5
       - name: Install uv
@@ -361,7 +362,9 @@ jobs:
     # issue labelled `nightly:red` instead of waiting for someone to read the Actions tab.
     name: nightly red -> tracking issue
     needs: [coverage, mutants]
-    if: ${{ !cancelled() && github.event_name == 'schedule' && (needs.coverage.result == 'failure' || needs.mutants.result == 'failure') }}
+    # != 'success', not == 'failure': a job or shard that hits timeout-minutes ends `cancelled`, and the
+    # matrix result with it. !cancelled() still skips a run cancelled as a whole.
+    if: ${{ !cancelled() && github.event_name == 'schedule' && (needs.coverage.result != 'success' || needs.mutants.result != 'success') }}
     runs-on: ubuntu-latest
     permissions:
       issues: write

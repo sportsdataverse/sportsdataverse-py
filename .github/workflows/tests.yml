@@ -11,8 +11,9 @@
 # tests/codegen/conftest.py; the jobs below carry the rest.
 #
 #   offline  ubuntu, parallel, no live network. ~18 min, so main pushes only since
-#            2026-11-03 (PRs get ruff + mypy, the codegen drift check and the 3.10 floor).
-#   live     moved to live-tests.yml (ubuntu, live APIs, main pushes + dispatch).
+#            2026-11-03 (PRs get ruff + mypy + the guard tests + the mutation-registry dry-run,
+#            the codegen drift check and the 3.10 floor).
+#   live     moved to live-tests.yml (dispatch) and live-tests-cron.yml (nightly) since 2026-11-30.
 #
 # SCOPE (still narrowed, unchanged by this split): the suite runs on 3.13.2 only and
 # Windows is NOT exercised; the `floor-import` job below imports the package on the

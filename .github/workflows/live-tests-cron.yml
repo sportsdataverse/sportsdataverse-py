@@ -7,7 +7,7 @@
 # silently renames a column, NHL EDGE goes 404, MLB Stats API moves an
 # endpoint. On failure, the workflow opens (or updates) a single
 # tracking issue labeled `live-tests:drift`, instead of opening a new
-# issue every week.
+# issue every night.
 #
 # Triggers:
 #   * schedule  — nightly 09:00 UTC (04:00 ET) so a regression is visible

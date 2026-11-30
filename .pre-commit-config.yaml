@@ -134,9 +134,9 @@ repos:
         entry: uv run --frozen python tools/hooks/check_private_refs.py
         language: system
         stages: [pre-commit]
-      # A staged edit that breaks a mutation-registry row (the snippet no longer occurs exactly once, the
-      # test file moved): the dry-run of just the rows whose source or test file is staged (~1 s). An edited
-      # registry re-checks every row. The full dry-run runs at pre-push and in the PR lint job.
+      # A staged edit that breaks a mutation-registry row's snippet (it no longer occurs exactly once): the
+      # dry-run of just the rows whose source or test file is staged (~1 s). An edited registry re-checks
+      # every row. A moved or deleted test file is caught by the full dry-run at pre-push and in the PR lint job.
       - id: mutation-registry-snippets
         name: mutation registry rows touching the staged files still apply
         entry: uv run --frozen python tools/run_mutants.py --dry-run --paths

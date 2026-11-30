@@ -100,7 +100,7 @@ including the conda-forge feedstock submission flow.
 ### Coverage numbers
 
 The README shows two coverage badges. Both come from the `coverage delta (offline suite)`
-job in `.github/workflows/quality.yml` on the latest push to `main`; its
+job in `.github/workflows/quality.yml` on the nightly (scheduled) run on `main`; its
 `publish coverage badge (main only)` job writes them to the orphan `badges` branch as
 shields.io endpoint JSON. Neither number is measured anywhere else.
 
@@ -206,9 +206,9 @@ are intentionally migrating).
 - **Tests for new live-API modules** go under `tests/<pkg>/` (mirroring the
   source layout) and use the `skip_if_no_live` decorator from
   `tests/conftest.py`. Live tests are gated by the `SDV_PY_LIVE_TESTS=1`
-  environment variable, which `live-tests.yml` sets on pushes to main and
-  manual runs (not on PRs; opt out with a `workflow_dispatch`
-  `live_tests=false`) and `live-tests-cron.yml` always sets; `nba_stats` /
+  environment variable, which `live-tests.yml` sets on manual runs (never on
+  PRs; opt out with a `workflow_dispatch` `live_tests=false`) and the nightly
+  `live-tests-cron.yml` always sets; `nba_stats` /
   `wnba_stats` / `nbagl_stats` live tests use the separate
   `SDV_PY_NBA_STATS_LIVE=1` gate that no workflow sets. The gates keep PR CI
   and routine local runs off upstream APIs.
@@ -237,17 +237,23 @@ are intentionally migrating).
 ## Quality gates (`quality.yml`)
 
 `.github/workflows/quality.yml` runs on every pull request into `main` or a `devel-*` branch,
-on pushes to those branches, and on manual dispatch. Its gating jobs:
+on pushes to those branches, in the merge queue, nightly (`schedule`, 08:00 UTC) and on manual
+dispatch. Its jobs:
 
 - **`ruff + mypy`**: the quality scoreboard (below), `ruff check` and `ruff format --check` over
   `sportsdataverse/ tests/ tools/`, `uv run --frozen mypy` (the `[tool.mypy] files` ratchet) and
   `pytest tests/contracts/`. The install step is `uv sync --locked`, so a stale `uv.lock` fails here.
-- **`coverage delta (offline suite)`**: the offline suite once under pytest-cov
+  It then runs the `guard` tests (`tools/hooks/run_guards.py`), the full mutation-registry dry-run,
+  and, on a PR or merge-queue run, the registry rows the diff touches (`--changed-since HEAD^1
+  --max-rows 20`).
+- **`coverage delta (offline suite)`** (nightly and on dispatch, not on merges): the offline suite once under pytest-cov
   (`pytest -n auto --dist loadgroup --ignore=tests/codegen --cov=sportsdataverse`), then the
   scoreboard with `--coverage-json`. It uploads `coverage.json` + `scoreboard-ci.json` as the
   `coverage-scoreboard` artifact; on `main` the `publish coverage badge` job turns that into the
   README badges (see [Coverage numbers](#coverage-numbers)).
-- **`mutation registry (I/N)`**: see [Mutation registry](#mutation-registry).
+- **`mutation registry (I/N)`** (nightly and on dispatch): see [Mutation registry](#mutation-registry).
+- **`nightly red -> tracking issue`**: a red nightly coverage or mutants run opens, or comments on,
+  one issue labelled `nightly:red`.
 
 ### The scoreboard and its baselines
 
@@ -321,10 +327,18 @@ uv run --frozen python tools/run_mutants.py --list                      # print 
 uv run --frozen python tools/run_mutants.py --dry-run                   # validate every snippet + test path
 uv run --frozen python tools/run_mutants.py --only <id|finding|group>   # one row, finding or group
 uv run --frozen python tools/run_mutants.py --shard 2/12                # one round-robin CI shard
+uv run --frozen python tools/run_mutants.py --dry-run --paths a.py b.py  # rows touching these files
+uv run --frozen python tools/run_mutants.py --changed-since origin/main # rows this branch touches
 uv run --frozen python tools/run_mutants.py                             # every row (slow: ~20 s a row)
 ```
 
-In CI the `mutants` job is a 12-shard matrix; each shard runs `--shard I/N` with I/N taken from
+`--changed-since REF` selects the rows whose source or test file changed in `REF...HEAD`, plus the
+registry rows that are new or edited; `--max-rows N` caps the selection. The pre-commit hook dry-runs
+the rows touching the staged files, pre-push dry-runs every row, and a PR runs the dry-run plus its
+touched rows. The full registry runs nightly; `gh workflow run quality.yml --ref <branch>` runs it
+for a branch.
+
+In CI the nightly `mutants` job is a 12-shard matrix; each shard runs `--shard I/N` with I/N taken from
 `strategy.job-index` / `strategy.job-total`, so editing the matrix can never leave a row unrun.
 When the slowest shard nears the job's `timeout-minutes`, add a shard or raise the timeout.
 
