@@ -56,7 +56,7 @@ def _golden(name: str) -> pl.DataFrame:
 class FakePbpFetcher:
     """Offline fetcher for the game-pbp shims (fixture-backed)."""
 
-    def fetch_game_pbp(self, game_id: object) -> str:
+    def fetch_game_pbp(self, game_id: object, *, force: bool = False) -> str:
         return (HTML_DIR / f"pbp_{game_id}.html").read_text(encoding="utf-8")
 
 

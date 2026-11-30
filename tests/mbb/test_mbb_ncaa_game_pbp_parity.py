@@ -65,7 +65,7 @@ class _FixtureFetcher:
     def __init__(self) -> None:
         self.calls: list[str] = []
 
-    def fetch_game_pbp(self, contest_id: object) -> str:
+    def fetch_game_pbp(self, contest_id: object, *, force: bool = False) -> str:
         self.calls.append(str(contest_id))
         path = HTML_DIR / f"pbp_{contest_id}.html"
         if not path.exists():

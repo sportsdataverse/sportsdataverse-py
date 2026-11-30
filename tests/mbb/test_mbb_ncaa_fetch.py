@@ -1552,3 +1552,23 @@ def test_vocabulary_proxybonanza_rejected_request_is_a_value_error(status: int, 
         else f"status={status}",
     ):
         load_proxybonanza_pool("key", "pkg123", transport=transport)
+
+
+def test_cache_write_is_atomic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A kill mid-write must not leave a truncated page under the cache name.
+
+    ``_cached_page_usable`` accepts any 10 KB+ head of a page, so a torn file written in
+    place would be served as a hit on every later run.
+    """
+    transport = FakeTransport([(200, _CLEAN * 20)])
+    fetcher = NcaaFetcher(_cfg(tmp_path, transport))
+    real_write = Path.write_text
+
+    def torn_write(self: Path, data: str, *args: object, **kwargs: object) -> int:
+        real_write(self, data[: len(data) // 2], *args, **kwargs)  # type: ignore[arg-type]
+        raise KeyboardInterrupt  # the process is killed mid-write
+
+    monkeypatch.setattr(Path, "write_text", torn_write)
+    with pytest.raises(KeyboardInterrupt):
+        fetcher.fetch_html("contests/1/play_by_play")
+    assert not cached_path("contests/1/play_by_play", cache_dir=tmp_path).exists()
