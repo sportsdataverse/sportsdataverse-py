@@ -291,13 +291,13 @@ def _trusted_fumble_parts(parts: pl.DataFrame, play_df: Optional[pl.DataFrame] =
     surname = (
         _surname(pl.col("fumbler_player_name")) if "fumbler_player_name" in parts.columns else pl.lit(None, pl.Utf8)
     )
-    names_other = rec_seg.is_not_null() & (rec_seg.str.contains(surname, literal=True).fill_null(False) == False)  # noqa: E712
+    names_other = rec_seg.is_not_null() & (rec_seg.str.contains(surname, literal=True).fill_null(False) == False)
     opponent = (
         (pl.col("_tf_type.text") == "Fumble Recovery (Opponent)").fill_null(False)
         if "type.text" in ctx_cols
         else pl.lit(False)
     )
-    completed = (pl.col("_tf_completion") == True).fill_null(False) if "completion" in ctx_cols else pl.lit(False)  # noqa: E712
+    completed = (pl.col("_tf_completion") == True).fill_null(False) if "completion" in ctx_cols else pl.lit(False)
     fum = _sid(parts, "fumbler_player_id")
     copied = (_sid(parts, "recoverer_player_id") == fum).fill_null(False) & (names_other | opponent)
     passer = (fum == _sid(parts, "passer_player_id")).fill_null(False) & completed
@@ -347,7 +347,7 @@ def _add_cfb_fumbler(
     if "type.text" in out.columns:
         base = base & (pl.col("type.text") != "Penalty").fill_null(True)
     if "text" in out.columns:
-        base = base & (pl.col("text").fill_null("").str.contains(_LATERAL_RE) == False)  # noqa: E712
+        base = base & (pl.col("text").fill_null("").str.contains(_LATERAL_RE) == False)
     old_name = pl.col("fumble_player_name") if "fumble_player_name" in out.columns else pl.lit(None, pl.Utf8)
     old_id = (
         pl.col("fumble_player_id").cast(pl.Int64, strict=False)
@@ -356,7 +356,7 @@ def _add_cfb_fumbler(
     )
     text_sur = _surname(old_name)
     agree = text_sur.is_not_null() & (_surname(pl.col("_fum_name")) == text_sur).fill_null(False)
-    gap = text_sur.is_null() & (pl.col("_fum_eq_rec").fill_null(False) == False)  # noqa: E712
+    gap = text_sur.is_null() & (pl.col("_fum_eq_rec").fill_null(False) == False)
     return out.with_columns(
         pl.when(base & gap).then(pl.col("_fum_name")).otherwise(old_name).alias("fumble_player_name"),
         pl.when(base & (agree | gap)).then(pl.col("_fum_id")).otherwise(old_id).alias("fumble_player_id"),
