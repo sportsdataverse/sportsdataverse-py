@@ -348,6 +348,27 @@ def test_upload_retries_only_transient_gh_errors(monkeypatch, tmp_path, stderr, 
     assert len(attempts) == calls and len(sleeps) == calls - 1
 
 
+def test_upload_no_overwrite_never_clobbers_an_existing_asset(monkeypatch, tmp_path):
+    """``overwrite=False`` + ``already_exists`` on attempt 1 raises; it used to retry with ``--clobber``."""
+    calls: list[list[str]] = []
+    monkeypatch.setattr(release.time, "sleep", lambda s: None)
+    monkeypatch.setenv("SPORTSDATAVERSE.UPLOAD.MAX_TIMES", "4")
+
+    def exists_invoke(args, **kwargs):
+        calls.append(list(args))
+        if "--clobber" in args:
+            return ""
+        stderr = "HTTP 422: Validation Failed\n[{'resource': 'ReleaseAsset', 'code': 'already_exists'}]"
+        raise release._GhCliError(f"The GitHub CLI errored (exit 1): {stderr}", stderr)
+
+    monkeypatch.setattr(release, "_invoke_gh", exists_invoke)
+    data_file = tmp_path / "d.csv"
+    data_file.write_text("a\n1\n")
+    with pytest.raises(RuntimeError, match="already_exists"):
+        release.sportsdataverse_upload([data_file], tag="t", overwrite=False)
+    assert len(calls) == 1 and not any("--clobber" in c for c in calls)
+
+
 def test_upload_judges_gh_stderr_not_the_command_line(monkeypatch, tmp_path):
     """A tag or path that reads like a permanent error must not stop the retries of a 502."""
     attempts: list[int] = []

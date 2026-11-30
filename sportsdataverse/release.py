@@ -102,6 +102,8 @@ def _gh_permanent(exc: Exception) -> bool:
     permission such as "Resource not accessible by integration"), a 422 other than
     ``already_exists`` (the next attempt clobbers that asset), and no gh at all. Anything else
     (5xx, 429, a rate-limit 403, a dropped connection, a timeout) is retried.
+    ``sportsdataverse_upload`` also treats ``already_exists`` as permanent on a first attempt
+    made with ``overwrite=False``, where clobbering would replace an asset the caller kept.
     """
     if not isinstance(exc, _GhCliError):
         return "not available on your machine" in str(exc)
@@ -520,9 +522,11 @@ def sportsdataverse_upload(
         pkg_function: Related package function name, uploaded as
             ``package_function.txt`` / ``.json`` sidecars when given.
         repo: Target repository. Defaults to ``sportsdataverse/sportsdataverse-data``.
-        overwrite: Pass ``--clobber`` so existing assets are replaced. Retry
-            attempts always clobber regardless — a failed attempt may have
-            landed some files already, and re-uploading them must succeed.
+        overwrite: Pass ``--clobber`` so existing assets are replaced. With
+            ``False``, an asset that already exists on the first attempt
+            raises (HTTP 422 ``already_exists``) and is never replaced. Retry
+            attempts after any other failure always clobber — a failed attempt
+            may have landed some files already, and re-uploading them must succeed.
 
     Returns:
         True when files were uploaded, False when none existed.
@@ -566,7 +570,10 @@ def sportsdataverse_upload(
         try:
             return _upload_once(force_clobber=attempt > 1)
         except Exception as exc:
-            if attempt == max_times or _gh_permanent(exc):
+            # without overwrite, an asset that existed before attempt 1 must stay: retrying
+            # would clobber it. Later attempts clobber, so the 422 is gh-only there.
+            exists = isinstance(exc, _GhCliError) and "already_exists" in exc.stderr
+            if attempt == max_times or _gh_permanent(exc) or (exists and attempt == 1 and not overwrite):
                 raise
             # purrr::rate_backoff: pause after the k-th failure is
             # pause_base * 2^k, floored at pause_min, capped at 60s.

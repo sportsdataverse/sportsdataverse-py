@@ -3449,11 +3449,21 @@
   group: codegen-runtime
   finding: C-L56
   file: sportsdataverse/release.py
-  snippet: 'if attempt == max_times or _gh_permanent(exc):'
-  mutant: 'if attempt == max_times:'
+  snippet: 'if attempt == max_times or _gh_permanent(exc) or'
+  mutant: 'if attempt == max_times or'
   test: tests/release/test_release_parity.py -k retries_only_transient
   expected: kill
   note: every gh error was retried 20 times (~645 s of sleeps on a 404)
+
+- id: upload-no-overwrite-keeps-existing-asset
+  group: codegen-runtime
+  finding: audit-2026-11-30-18
+  file: sportsdataverse/release.py
+  snippet: '(exists and attempt == 1 and not overwrite)'
+  mutant: 'False'
+  test: tests/release/test_release_parity.py -k no_overwrite_never_clobbers
+  expected: kill
+  note: overwrite=False retried an already_exists 422 with --clobber and replaced the published asset
 
 - id: fourth-down-missing-model-warns
   group: codegen-runtime
