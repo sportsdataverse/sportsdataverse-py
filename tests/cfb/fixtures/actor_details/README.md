@@ -1,3 +1,11 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+
+- [Actor jersey and position captures](#actor-jersey-and-position-captures)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
 # Actor jersey and position captures
 
 Real ESPN college-football captures for `tests/cfb/test_cfb_actor_details.py`, which also reads `../summary_401856682.json`
