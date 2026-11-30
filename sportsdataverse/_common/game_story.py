@@ -25,8 +25,9 @@ accounting the package already ships, and map their frames onto four inputs, all
 * ``moment`` -- the play with the largest ``|wpa|`` (earliest on ties; ``rule`` ``"max_abs_wpa"``). A
   game with no ``wpa`` falls back to ``"deciding_score"``: the winner's first score after the last
   play it was level or behind after, so the winner leads on every play from it to the end (a score
-  correction is not a score). A tie with no ``wpa``, or plays that never leave the winner ahead, have
-  no moment row.
+  correction is not a score). A tie with no ``wpa`` has no moment row, nor do plays that end with the
+  winner level or behind, or whose winner never scores again after it was last level or behind (its
+  lead came from a correction to the other side's score).
 * ``periods`` -- each period's points from the running score (its last score less the previous
   period's), so the periods sum to the play-by-play's final. A period after regulation is overtime.
 * ``runs`` -- each side's largest unanswered run. A score correction (the running score going down)
@@ -388,7 +389,9 @@ def _moment(sides: pl.DataFrame, sc: pl.DataFrame) -> pl.DataFrame:
             .alias("_m")
         )
         .with_columns(pl.int_range(pl.len(), dtype=pl.Int64).over(_G).alias("_i"))
-        # the last play the winner was level or behind after (-1: 0-0 before the first play)
+        # the last play the winner was level or behind after (-1: 0-0 before the first play).
+        # ponytail: a stale row that reads level or behind late in a game moves the moment to the winner's next
+        # score; skipping rows whose running score goes back would keep it, at the cost of real corrections.
         .with_columns(pl.when(pl.col("_m") <= 0).then(pl.col("_i")).max().over(_G).fill_null(-1).alias("_k"))
     )
     # the winner's first own score after that play: every play from it on has the winner ahead, so a lead a later

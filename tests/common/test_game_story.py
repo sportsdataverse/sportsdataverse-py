@@ -317,19 +317,20 @@ def test_football_each_official_final_stands_alone() -> None:
 
 
 def _bb_fixture(name: str) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
-    return tuple(pl.read_parquet(FB / f"{name}_{k}.parquet") for k in ("pbp", "team_box", "player_box"))
+    pbp, tb, pb = (pl.read_parquet(FB / f"{name}_{k}.parquet") for k in ("pbp", "team_box", "player_box"))
+    return pbp, tb, pb
 
 
 @pytest.mark.parametrize(
-    ("lg", "name", "order", "text"),
+    ("lg", "name", "order", "old", "text"),
     [
         # stale repeats of first-quarter plays dip the running score; the home side trails 13-15 before this three
-        ("nba", "nba_401616465", 51, "Torrey Craig makes 25-foot three point jumper"),
+        ("nba", "nba_401616465", 51, 14, "Torrey Craig makes 25-foot three point jumper"),
         # free throws tie it 7-7, one stale row drops them, then this layup puts the away side ahead for good
-        ("wbb", "wbb_401724564", 31, "Maria Gakdeng made Layup"),
+        ("wbb", "wbb_401724564", 31, 27, "Maria Gakdeng made Layup"),
     ],
 )
-def test_deciding_score_is_the_lead_the_winner_keeps(lg: str, name: str, order: int, text: str) -> None:
+def test_deciding_score_is_the_lead_the_winner_keeps(lg: str, name: str, order: int, old: int, text: str) -> None:
     """Without win probability the moment is the winner's first score after it was last level or behind.
 
     On these released games the old rule (the last go-ahead row that was a winner's score) picked an early lead the
@@ -346,7 +347,8 @@ def test_deciding_score_is_the_lead_the_winner_keeps(lg: str, name: str, order: 
     lead = (run["home_score"] - run["away_score"]) * sign
     after = run["game_play_number"] >= order
     assert (lead.filter(after) > 0).all()  # ahead on every play from the moment to the end
-    assert (lead.filter(~after) <= 0).any()  # and level or behind at some play before it
+    # the old rule's pick, a lead the winner lost or let be tied later
+    assert (lead.filter(run["game_play_number"] > old) <= 0).any()
 
 
 @pytest.mark.parametrize("sport", ["football", "basketball"])
@@ -372,9 +374,12 @@ def test_rows_without_a_game_id_are_dropped_with_a_warning(sport: str) -> None:
             .otherwise(pl.col("game_id"))
             .alias("game_id")
         )
-        with pytest.warns(UserWarning, match=r"dropped rows without a game_id \(3 pbp\)$"):
-            got = nba_game_story(bad, tb, pb)
-        want = nba_game_story(bad.filter(pl.col("game_id").is_not_null()), tb, pb)
+        bad_pb = pb.with_columns(
+            pl.when(pl.int_range(pl.len()) == 0).then(None).otherwise(pl.col("game_id")).alias("game_id")
+        )
+        with pytest.warns(UserWarning, match=r"dropped rows without a game_id \(3 pbp, 1 player_box\)$"):
+            got = nba_game_story(bad, tb, bad_pb)
+        want = nba_game_story(bad.filter(pl.col("game_id").is_not_null()), tb, pb.slice(1))
     assert got["summary"]["game_id"].null_count() == 0
     for k in got:
         assert got[k].equals(want[k]), k
