@@ -3457,7 +3457,7 @@
 
 - id: upload-no-overwrite-keeps-existing-asset
   group: codegen-runtime
-  finding: audit-2026-11-30-18
+  finding: '#1399'
   file: sportsdataverse/release.py
   snippet: '(exists and attempt == 1 and not overwrite)'
   mutant: 'False'
