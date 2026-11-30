@@ -1109,9 +1109,34 @@ Play by play v3.
 
 ### Returns {#nba_stats_playbyplayv3-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_nba_stats_result_sets`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: the committed capture tests/fixtures/nba_stats/endpoints/playbyplayv3.json is not a resultSets envelope (top-level keys: game, meta), which parse_nba_stats_result_sets does not read, so the parsed output is empty; use return_parsed=False for the raw payload.
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Unique game identifier. |
+| `video_available` | Int64 | Video available. |
+| `action_number` | Int64 | Sequential action number within a game (V3 PBP). |
+| `clock` | String | Game clock value. |
+| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
+| `team_id` | Int64 | Unique team identifier. |
+| `team_tricode` | String | Three-letter team code (e.g. 'LAS' / 'NYL'). |
+| `person_id` | Int64 | Unique player identifier (V3 endpoints). |
+| `player_name` | String | Player name. |
+| `player_name_i` | String | Player name i. |
+| `x_legacy` | Int64 | V2-format X coordinate (preserved for V3-to-V2 compatibility). |
+| `y_legacy` | Int64 | V2-format Y coordinate (preserved for V3-to-V2 compatibility). |
+| `shot_distance` | Int64 | Shot distance from the basket, in feet. |
+| `shot_result` | String | Shot result ('Made' / 'Missed'). |
+| `is_field_goal` | Int64 | 1 if the action was a field goal; 0 otherwise. |
+| `score_home` | String | Score home. |
+| `score_away` | String | Score away. |
+| `points_total` | Int64 | Running total of points scored. |
+| `location` | String | Location. |
+| `description` | String | Long-form description text. |
+| `action_type` | String | Action type label (e.g. 'Made Shot', 'Substitution'). |
+| `sub_type` | String | Action sub-type label. |
+| `shot_value` | Int64 | Point value of the shot (2 or 3). |
+| `action_id` | Int64 | Unique action identifier within a game (V3 PBP). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

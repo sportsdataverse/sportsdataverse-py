@@ -1,7 +1,75 @@
-columns: []
+columns:
+- description: ''
+  name: game_id
+  type: character
+- description: ''
+  name: video_available
+  type: integer
+- description: ''
+  name: action_number
+  type: integer
+- description: ''
+  name: clock
+  type: character
+- description: ''
+  name: period
+  type: integer
+- description: ''
+  name: team_id
+  type: integer
+- description: ''
+  name: team_tricode
+  type: character
+- description: ''
+  name: person_id
+  type: integer
+- description: ''
+  name: player_name
+  type: character
+- description: ''
+  name: player_name_i
+  type: character
+- description: ''
+  name: x_legacy
+  type: integer
+- description: ''
+  name: y_legacy
+  type: integer
+- description: ''
+  name: shot_distance
+  type: integer
+- description: ''
+  name: shot_result
+  type: character
+- description: ''
+  name: is_field_goal
+  type: integer
+- description: ''
+  name: score_home
+  type: character
+- description: ''
+  name: score_away
+  type: character
+- description: ''
+  name: points_total
+  type: integer
+- description: ''
+  name: location
+  type: character
+- description: ''
+  name: description
+  type: character
+- description: ''
+  name: action_type
+  type: character
+- description: ''
+  name: sub_type
+  type: character
+- description: ''
+  name: shot_value
+  type: integer
+- description: ''
+  name: action_id
+  type: integer
 kind: dataframe
 schema: playbyplayv3
-unverified: 'the committed capture tests/fixtures/wnba_stats/endpoints/playbyplayv3.json
-  is not a resultSets envelope (top-level keys: game, meta), which parse_nba_stats_result_sets
-  does not read, so the parsed output is empty; use return_parsed=False for the raw
-  payload'

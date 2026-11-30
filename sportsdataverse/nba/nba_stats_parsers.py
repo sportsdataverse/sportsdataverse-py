@@ -6,7 +6,7 @@ the parser also normalizes the family's two non-uniform shapes — the shot-loca
 endpoints' single-dict ``resultSets`` with 2-level grouped headers (flattened to
 composite columns like ``less_than_5_ft_fgm``), ``scoreboardv3``'s ``scoreboard.games``
 feed (one row per game), and ``scheduleleaguev2``'s ``leagueSchedule.gameDates[].games[]``
-feed (also one row per game), and the video endpoints'
+feed (also one row per game), ``playbyplayv3``'s ``game.actions`` feed (one row per action), and the video endpoints'
 (``videodetailsasset``/``videoevents``/``videoeventsasset``) dict envelope
 ``{Meta: {videoUrls: [...]}, playlist: [...]}`` (returned as a
 ``{"videoUrls": ..., "playlist": ...}`` dict of frames). Honors the universal parser contract: polars by default, pandas
@@ -74,6 +74,10 @@ def _result_sets(raw: dict) -> list:
     if isinstance(ls, dict) and isinstance(ls.get("gameDates"), list):
         # scheduleleaguev2 has no resultSets envelope either — see below
         return [_league_schedule_result_set(ls)]
+    game = raw.get("game")
+    if isinstance(game, dict) and isinstance(game.get("actions"), list):
+        # playbyplayv3 is {meta, game: {gameId, videoAvailable, actions: [...]}}: one row per action
+        return [_play_by_play_v3_result_set(game)]
     for key, val in raw.items():
         # the stats *v3 boxscore family (boxScoreTraditional/Advanced/Misc/
         # Scoring/Usage/PlayerTrack/Matchups/Summary) has no resultSets
@@ -81,6 +85,28 @@ def _result_sets(raw: dict) -> list:
         if key.startswith("boxScore") and isinstance(val, dict):
             return _boxscore_v3_result_sets(val)
     return []
+
+
+def _play_by_play_v3_result_set(game: dict) -> dict:
+    """Synthesize a ``PlayByPlay`` result set from a ``playbyplayv3`` ``game`` block.
+
+    Each action becomes a row, led by the game's scalar fields (``gameId``); an action's own
+    field of the same name (``videoAvailable``) wins. Nested values are JSON-stringified.
+
+    Args:
+        game: The dict under the payload's ``game`` key.
+
+    Returns:
+        A result-set dict (``name``/``headers``/``rowSet``).
+    """
+    meta = {k: v for k, v in game.items() if not isinstance(v, (dict, list))}
+    rows = [
+        {**meta, **{k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in a.items()}}
+        for a in game["actions"]
+        if isinstance(a, dict)
+    ]
+    headers = list(dict.fromkeys([*meta, *(k for r in rows for k in r)]))
+    return {"name": "PlayByPlay", "headers": headers, "rowSet": [[r.get(h) for h in headers] for r in rows]}
 
 
 def _boxscore_v3_result_sets(box: dict) -> list:

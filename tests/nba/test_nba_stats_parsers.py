@@ -162,3 +162,17 @@ def test_a_result_set_that_is_not_an_object_warns():
     with pytest.warns(SchemaDriftWarning, match=r"parse_nba_stats_result_sets: resultSets\[\]"):
         got = parse_nba_stats_result_sets({"resultSets": [str(rs), *raw["resultSets"]]}, result_set=rs["name"])
     assert got.equals(want)
+
+
+def test_playbyplayv3_game_actions_become_one_row_per_action():
+    """``playbyplayv3`` is ``{meta, game: {gameId, videoAvailable, actions}}``, not a resultSets envelope.
+
+    It parsed to a (0, 0) frame before the shape was read; the raw payload (``return_parsed=False``) was fine.
+    """
+    raw = json.loads((Path(__file__).parents[1] / "fixtures/nba_engine/0022100001/playbyplayv3.json").read_text())
+    df = parse_nba_stats_result_sets(raw)
+    assert df.height == len(raw["game"]["actions"]) == 511
+    assert df.columns[:3] == ["game_id", "video_available", "action_number"]
+    assert df["game_id"].unique().to_list() == ["0022100001"]
+    assert df["action_number"].to_list() == [a["actionNumber"] for a in raw["game"]["actions"]]
+    assert {"person_id", "shot_distance", "action_type", "sub_type", "description"} <= set(df.columns)

@@ -12232,8 +12232,8 @@
   "wnba_stats_leaguestandingsv3-raises": "league",
   "wnba_stats_playbyplayv2": "other",
   "wnba_stats_playbyplayv2-raises": "other",
-  "wnba_stats_playbyplayv3": "other",
-  "wnba_stats_playbyplayv3-raises": "other",
+  "wnba_stats_playbyplayv3": "other-2",
+  "wnba_stats_playbyplayv3-raises": "other-2",
   "wnba_stats_playerawards": "player",
   "wnba_stats_playerawards-raises": "player",
   "wnba_stats_playercareerbycollegerollup": "player",
@@ -12332,8 +12332,8 @@
   "wnba_stats_teamvsplayer-raises": "team",
   "wnba_stats_teamyearbyyearstats": "team",
   "wnba_stats_teamyearbyyearstats-raises": "team",
-  "wnba_stats_videostatus": "other",
-  "wnba_stats_videostatus-raises": "other"
+  "wnba_stats_videostatus": "other-2",
+  "wnba_stats_videostatus-raises": "other-2"
  },
  "/docs/wwc/reference/core": {
   "espn_wwc_award": "other",

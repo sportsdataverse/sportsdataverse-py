@@ -23,9 +23,34 @@ Play by play v3.
 
 ### Returns {#nbagl_stats_playbyplayv3-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_nbagl_stats_result_sets`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: the committed capture tests/fixtures/nbagl_stats/endpoints/playbyplayv3.json is not a resultSets envelope (top-level keys: game, meta), which parse_nba_stats_result_sets does not read, so the parsed output is empty; use return_parsed=False for the raw payload.
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String |  |
+| `video_available` | Int64 |  |
+| `action_number` | Int64 |  |
+| `clock` | String |  |
+| `period` | Int64 |  |
+| `team_id` | Int64 |  |
+| `team_tricode` | String |  |
+| `person_id` | Int64 |  |
+| `player_name` | String |  |
+| `player_name_i` | String |  |
+| `x_legacy` | Int64 |  |
+| `y_legacy` | Int64 |  |
+| `shot_distance` | Int64 |  |
+| `shot_result` | String |  |
+| `is_field_goal` | Int64 |  |
+| `score_home` | String |  |
+| `score_away` | String |  |
+| `points_total` | Int64 |  |
+| `location` | String |  |
+| `description` | String |  |
+| `action_type` | String |  |
+| `sub_type` | String |  |
+| `shot_value` | Int64 |  |
+| `action_id` | Int64 |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
