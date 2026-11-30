@@ -115,7 +115,7 @@ def ncaa_wbb_game_pbp(
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        The 43-column play-by-play frame (zero rows when the game is not found).
+        The 44-column play-by-play frame (zero rows when the game is not found).
 
     Raises:
         ValueError: ``game_id`` is not an integral contest id (``None``,

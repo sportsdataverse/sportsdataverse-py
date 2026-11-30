@@ -24,13 +24,14 @@ _QUALIFIER_TOKENS: "dict[str, Optional[str]]" = {
 _QUALIFIER_SCHEMA: "dict[str, type[pl.DataType]]" = {
     **dict.fromkeys(_QUALIFIER_TOKENS, pl.Int8),
     "foul_subtype": pl.Utf8,
+    "foul_descriptor": pl.Utf8,
     "turnover_subtype": pl.Utf8,
     "free_throws_awarded": pl.Int8,
 }
 
 
 def _add_qualifiers(df: pl.DataFrame) -> pl.DataFrame:
-    """Append the qualifier flags, foul / turnover subtypes and free throws awarded.
+    """Append the qualifier flags, foul / turnover subtypes, foul descriptor and free throws awarded.
 
     A V2 (LiveStats) description reads ``Name, <lower-case tokens>``, e.g.
     ``Jo Doe, 2pt layup 2ndchance;pointsinthepaint;  made`` or
@@ -45,9 +46,20 @@ def _add_qualifiers(df: pl.DataFrame) -> pl.DataFrame:
         else pl.lit(None, dtype=pl.Int8).alias(col)
         for col, tok in _QUALIFIER_TOKENS.items()
     ]
+    # the tokens after the foul type (shooting, looseball, oneandone, flagrant1, classa, ...), minus the
+    # free-throw count (its own column) and the "Technical" the vendor glues onto coach / bench / admin
+    # fouls ("foul benchTechnical classa;2freethrow;")
+    descriptor = (
+        desc.str.extract(r"(?:^|, )foul [a-z0-9]+(.*)$", 1)
+        .str.replace_all(r"\b[123]freethrow\b|\bTechnical\b", "")
+        .str.replace_all(r"[ ;]+", ";")
+        .str.strip_chars(";")
+        .str.to_lowercase()
+    )
     return df.with_columns(
         *flags,
         desc.str.extract(r"(?:^|, )foul ([a-z0-9]+)", 1).alias("foul_subtype"),
+        pl.when(descriptor != "").then(descriptor).alias("foul_descriptor"),
         desc.str.extract(r"(?:^|, )turnover ([a-z0-9]+)", 1).alias("turnover_subtype"),
         desc.str.extract(r"\b([123])freethrow", 1).cast(pl.Int8).alias("free_throws_awarded"),
     )

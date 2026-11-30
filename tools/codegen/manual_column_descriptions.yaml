@@ -85742,6 +85742,9 @@ ncaa_mbb_game_pbp:
     the NBA / WNBA CDN play-by-play.
   foul_subtype: The LiveStats foul type on a foul row, the lower-case token after "foul" (e.g., "personal", "offensive",
     "technical", "flagrant1"); null on every other row and on V1 pages.
+  foul_descriptor: The LiveStats qualifiers after the foul type, lower-case and ';'-joined in vendor order (e.g., "shooting",
+    "oneandone", "looseball", "flagrant1", "classa", "looseball;oneandone"), without the free-throw count (free_throws_awarded)
+    and the "Technical" repeated on coach / bench / admin fouls; null when the foul carries none, on other rows and on V1 pages.
   turnover_subtype: The LiveStats turnover type on a turnover row, the lower-case token after "turnover" (e.g., "badpass",
     "lostball", "travel", "offensive", "shotclock"); null on every other row and on V1 pages.
   free_throws_awarded: Free throws a foul awards, read from its 1freethrow / 2freethrow / 3freethrow token; null when the
