@@ -122,6 +122,12 @@ def test_participant_slots_get_jerseys_and_positions(osu_tex):
         "assist_tackle_2_player_position",
     )
     assert _cols("sack2")[0] == "sack_player_name2"
+    # an interception return's tackler is the throwing team's (Texas's #83 S.Shannon stops OSU's returner): the
+    # text names him (#1420) and the team defending at the play's end finds his id
+    row = osu_tex.filter(pl.col("id") == 40185668274).select(
+        "solo_tackle_1_player_name", "solo_tackle_1_player_jersey", "solo_tackle_1_player_id"
+    )
+    assert row.row(0) == ("S.Shannon", "83", 4921318)
     for slot in ("solo_tackle_1", "tackle_for_loss_1", "td", "xp_kicker"):
         named = osu_tex.filter(pl.col(f"{slot}_player_name").is_not_null())
         assert named.height > 0, slot
@@ -204,6 +210,24 @@ def test_a_fair_catcher_the_participants_omit_gets_an_id_from_jersey_and_surname
         aid = row["kickoff_return_player_id"] or row["punt_return_player_id"]
         assert aid is not None and roster[aid]["jersey"] == "1" and roster[aid]["last_name"] == "Branch"
         assert "1" in (row["kickoff_return_player_jersey"], row["punt_return_player_jersey"])
+
+
+def test_the_kick_crew_gets_jersey_id_and_position_from_the_text_and_roster():
+    """ "(H: #19 J.Bouwmeester, LS: #48 L.St. Louis)": the holder and long snapper the text names are the kicking
+    team's roster athletes with that jersey and surname, on field goals and on the extra point riding a touchdown
+    row (whose kicking_team is null, so the team with the ball is read)."""
+    df = _plays(AD / "401752766_trimmed.json.gz", game_roster=_load(AD / "roster_401752766.json.gz"))
+    roster = {r["athlete_id"]: r for r in _load(AD / "roster_401752766.json.gz")}
+    for slot in ("holder", "long_snapper"):
+        crew = df.filter(pl.col(f"{slot}_player_name").is_not_null())
+        assert crew.height == 6, slot
+        assert crew.filter(pl.col("kicking_team").is_null()).height > 0  # extra points on touchdown rows
+        for row in crew.iter_rows(named=True):
+            athlete = roster[row[f"{slot}_player_id"]]
+            assert athlete["jersey"] == row[f"{slot}_player_jersey"]
+            assert _name_key(row[f"{slot}_player_name"])[1] == _name_key(athlete["full_name"])[1]
+            assert row[f"{slot}_player_position"] is not None
+    assert df.schema["holder_player_id"] == df.schema["long_snapper_player_id"] == pl.Int64
 
 
 def test_a_plain_form_kickoff_fair_catcher_is_named_and_matched():

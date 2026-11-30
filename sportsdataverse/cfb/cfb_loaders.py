@@ -470,6 +470,12 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |two_point_receiver_player_position      |String  |
         |xp_kicker_player_jersey                 |String  |
         |xp_kicker_player_position               |String  |
+        |holder_player_id                        |Int64   |
+        |holder_player_jersey                    |String  |
+        |holder_player_position                  |String  |
+        |long_snapper_player_id                  |Int64   |
+        |long_snapper_player_jersey              |String  |
+        |long_snapper_player_position            |String  |
         |fg_attempt                              |Boolean |
         |pos_unit                                |String  |
         |def_pos_unit                            |String  |
