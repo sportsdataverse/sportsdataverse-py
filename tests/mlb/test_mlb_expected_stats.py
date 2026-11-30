@@ -88,6 +88,7 @@ def test_mlb_expected_stats_schema_and_pandas() -> None:
                 "launch_angle": [10.0, 15.0, None, None],
                 "woba_value": [0.9, 0.0, 0.7, 0.0],
                 "woba_denom": [1.0, 1.0, 1.0, 1.0],
+                "game_type": ["R", "R", "R", "R"],
             }
         )
 
@@ -129,7 +130,8 @@ def test_mlb_expected_stats_empty_pull_returns_documented_schema() -> None:
 
 def _pitchy_puller_factory(rows: dict):
     def _puller(start_dt: str, end_dt: str, *, player_type: str = "batter") -> pl.DataFrame:
-        return pl.DataFrame(rows)
+        # Synthetic regular-season rows (the builder selects game_type "R" by default).
+        return pl.DataFrame(rows).with_columns(pl.lit("R").alias("game_type"))
 
     return _puller
 

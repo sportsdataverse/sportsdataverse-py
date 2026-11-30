@@ -14,7 +14,14 @@ import polars as pl
 
 from sportsdataverse._temporal import as_date
 
-from sportsdataverse.mlb.mlb_hitting_constants import GRID, MLB_TEAM_ID_BY_ABBREV, spray_angle
+from sportsdataverse.mlb.mlb_hitting_constants import (
+    GRID,
+    MLB_TEAM_ID_BY_ABBREV,
+    filter_season_type,
+    season_type_fit_frame,
+    season_type_game_types,
+    spray_angle,
+)
 from sportsdataverse.mlb.mlb_statcast import mlb_statcast_leaderboard_park_factors
 from sportsdataverse.mlb.mlb_statcast_extra import mlb_statcast_search
 
@@ -181,6 +188,7 @@ def mlb_expected_home_runs(
     *,
     puller: Optional[Callable[..., pl.DataFrame]] = ...,
     park_factors: Optional[pl.DataFrame] = ...,
+    season_type: str = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 @overload
@@ -190,6 +198,7 @@ def mlb_expected_home_runs(
     *,
     puller: Optional[Callable[..., pl.DataFrame]] = ...,
     park_factors: Optional[pl.DataFrame] = ...,
+    season_type: str = ...,
     return_as_pandas: Literal[True],
 ) -> "pd.DataFrame": ...
 def mlb_expected_home_runs(
@@ -198,6 +207,7 @@ def mlb_expected_home_runs(
     *,
     puller: Optional[Callable[..., pl.DataFrame]] = None,
     park_factors: Optional[pl.DataFrame] = None,
+    season_type: str = "regular",
     return_as_pandas: bool = False,
 ) -> Union[pl.DataFrame, "pd.DataFrame"]:
     """Per player-season park-neutral xHR, park-adjusted xHR, and HR-above-expected.
@@ -209,6 +219,15 @@ def mlb_expected_home_runs(
     via ``hr_factor`` (index 100 = neutral, joined on the Statcast
     ``home_team`` abbreviation -> MLBAM team id), then aggregates per batter.
 
+    Season type: the pull is first cut to one season type by Savant's
+    ``game_type`` (:func:`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`),
+    so spring training, exhibition and All-Star batted balls never count. The
+    HR-probability grid is always fit on the pull's REGULAR-season batted
+    balls; a ``season_type="postseason"`` table scores postseason batted balls
+    against that grid, because one postseason (about 2,000 batted balls)
+    cannot fill an EV x LA x spray grid. A pull with no regular-season rows
+    falls back to a postseason-only grid, with a ``UserWarning``.
+
     Args:
         start_dt: Pull start date, ``YYYY-MM-DD``.
         end_dt: Pull end date, ``YYYY-MM-DD``.
@@ -217,12 +236,20 @@ def mlb_expected_home_runs(
         park_factors: Pre-fetched park-factors frame (``team_id``, ``hr_factor``);
             if ``None``, fetched via
             :func:`sportsdataverse.mlb.mlb_statcast.mlb_statcast_leaderboard_park_factors`.
+        season_type: ``"regular"`` (default, ``game_type == "R"``) or
+            ``"postseason"`` (``game_type`` in ``F``/``D``/``L``/``W``).
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        One row per (``batter``, ``season``): ``hr``, ``xhr_neutral``,
-        ``xhr_park_adj``, ``hr_above_expected`` (``hr - xhr_neutral``). Empty
-        pull returns a zero-row frame with the documented schema.
+        One row per (``batter``, ``season``) over the chosen season type's
+        batted balls only: ``hr``, ``xhr_neutral``, ``xhr_park_adj``,
+        ``hr_above_expected`` (``hr - xhr_neutral``). An empty pull, or one
+        with no rows of that season type, returns a zero-row frame with the
+        documented schema.
+
+    Raises:
+        ValueError: ``season_type`` is unknown, or the pull has rows but no
+            ``game_type`` column.
 
     Example:
         Quick start::
@@ -241,6 +268,7 @@ def mlb_expected_home_runs(
 
         .. _baseballr: https://baseballr.sportsdataverse.org
     """
+    season_type_game_types(season_type)
     puller = puller or mlb_statcast_search
     pitches = puller(start_dt, end_dt, player_type="batter")
     if pitches is None or pitches.height == 0:
@@ -256,10 +284,18 @@ def mlb_expected_home_runs(
         season_expr = pl.col("game_date").str.to_date().dt.year().cast(pl.Int64)
     else:
         season_expr = as_date(pl.col("game_date")).dt.year().cast(pl.Int64)
-    pitches = pitches.with_columns(season_expr.alias("season"))
+    pitches = _add_hr_bins(pitches.with_columns(season_expr.alias("season")))
 
-    pitches = _add_hr_bins(pitches)
-    grid = build_hr_grid(pitches)
+    # Season type by Savant game_type, never by date: the grid is fit on the
+    # regular season and scores the chosen season type's batted balls.
+    scored = filter_season_type(pitches, season_type)
+    if scored.height == 0:
+        empty = pl.DataFrame(schema=_EXPECTED_HR_SCHEMA)
+        if return_as_pandas:
+            return empty.to_pandas()
+        return empty
+    grid = build_hr_grid(season_type_fit_frame(pitches, season_type))
+    pitches = scored
 
     bip_mask = (
         (pl.col("type") == "X")

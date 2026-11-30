@@ -22,6 +22,7 @@ from sportsdataverse.mlb.mlb_pitching_constants import (
     STUFF_LEAGUE_SD_RV,
     STUFF_PLUS_ARTIFACT,
 )
+from sportsdataverse.mlb.mlb_hitting_constants import filter_season_type, season_type_game_types
 
 if TYPE_CHECKING:  # pragma: no cover -- annotation-only imports
     import pandas as pd
@@ -99,20 +100,41 @@ def _load_stuff_booster(models_dir: Optional[str] = None):  # type: ignore[no-un
 
 @overload
 def mlb_stuff_plus(
-    pitches: pl.DataFrame, *, level: Literal["pitch"] = "pitch", return_as_pandas: Literal[False] = False
+    pitches: pl.DataFrame,
+    *,
+    level: Literal["pitch"] = "pitch",
+    season_type: str = "regular",
+    return_as_pandas: Literal[False] = False,
 ) -> pl.DataFrame: ...
 @overload
 def mlb_stuff_plus(
-    pitches: pl.DataFrame, *, level: Literal["arsenal"], return_as_pandas: Literal[False] = False
+    pitches: pl.DataFrame,
+    *,
+    level: Literal["arsenal"],
+    season_type: str = "regular",
+    return_as_pandas: Literal[False] = False,
 ) -> pl.DataFrame: ...
 @overload
 def mlb_stuff_plus(
-    pitches: pl.DataFrame, *, level: str = "pitch", return_as_pandas: Literal[True]
+    pitches: pl.DataFrame, *, level: str = "pitch", season_type: str = "regular", return_as_pandas: Literal[True]
 ) -> "pd.DataFrame": ...
 def mlb_stuff_plus(
-    pitches: pl.DataFrame, *, level: str = "pitch", return_as_pandas: bool = False
+    pitches: pl.DataFrame, *, level: str = "pitch", season_type: str = "regular", return_as_pandas: bool = False
 ) -> "Union[pl.DataFrame, pd.DataFrame]":
     """Score pitches with the bundled Stuff+ (①) run-value model.
+
+    Season type: the frame is first cut to one season type by Savant's
+    ``game_type`` (:func:`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`),
+    so spring training, exhibition and All-Star pitches never count. The
+    booster is bundled and nothing is fit on the frame: a
+    ``season_type="postseason"`` table scores postseason pitches with the same
+    regular-season-trained booster and the same fixed league mean / SD
+    "+"-scale constants, so 100 still means a league-average regular-season
+    pitch. The ``*_z`` inputs from
+    :func:`sportsdataverse.mlb.mlb_pitch_features.pitch_features` are
+    standardized against each pitcher's regular-season pitches, so a
+    postseason pitch is measured against that pitcher's regular-season
+    baseline.
 
     Args:
         pitches: Output of :func:`sportsdataverse.mlb.mlb_pitch_features.pitch_features`
@@ -120,13 +142,20 @@ def mlb_stuff_plus(
             ``release_pos_x_z``, ``release_pos_z_z``, ``extension_z``).
         level: ``"pitch"`` (default) for per-pitch output, or ``"arsenal"``
             for a per ``(pitcher, pitch_type)`` mean.
+        season_type: ``"regular"`` (default, ``game_type == "R"``) or
+            ``"postseason"`` (``game_type`` in ``F``/``D``/``L``/``W``).
         return_as_pandas: When ``True``, return a ``pandas.DataFrame``.
 
     Returns:
         ``pitcher``, ``pitch_type``, ``stuff_rv_hat``, ``stuff_plus`` — one
         row per pitch (``level="pitch"``) or per pitcher-pitchtype
-        (``level="arsenal"``). Empty input returns a zero-row frame with the
-        documented schema.
+        (``level="arsenal"``), over the chosen season type's pitches only.
+        Empty input, or input with no pitches of that season type, returns a
+        zero-row frame with the documented schema.
+
+    Raises:
+        ValueError: ``season_type`` is unknown, or ``pitches`` has rows but no
+            ``game_type`` column.
 
     Example:
         Quick start::
@@ -146,6 +175,9 @@ def mlb_stuff_plus(
 
         .. _baseballr: https://baseballr.sportsdataverse.org
     """
+    season_type_game_types(season_type)
+    if pitches is not None and pitches.height > 0:
+        pitches = filter_season_type(pitches, season_type)
     if pitches is None or pitches.height == 0:
         schema = _EMPTY_SCHEMA_ARSENAL if level == "arsenal" else _EMPTY_SCHEMA_PITCH
         out = pl.DataFrame(schema=schema)

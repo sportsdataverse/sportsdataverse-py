@@ -205,6 +205,16 @@ def mlb_batter_projection(
     on a supplied ``history`` frame -- this convenience path is intended for
     callers who already maintain an age-joined roster history).
 
+    Season type: the projection is regular season only, by construction. It
+    reads ``mlb_expected_stats`` history, which is built from regular-season
+    plate appearances by default (the ``None`` path below asks for
+    ``season_type="regular"`` explicitly), and it projects a regular-season
+    line. There is deliberately no postseason projection: a batter's
+    postseason is at most about 70 plate appearances against a handful of
+    opponents, which is no basis for a forecast, and whether he plays in it at
+    all depends on his team. A supplied ``history`` must be built from
+    regular-season expected stats too.
+
     Args:
         target_season: The season being projected.
         history: Pre-built player-season history (``batter``, ``season``,
@@ -236,7 +246,7 @@ def mlb_batter_projection(
     if history is None:
         frames = []
         for yr in (target_season - 3, target_season - 2, target_season - 1):
-            frames.append(mlb_expected_stats(f"{yr}-01-01", f"{yr}-12-01"))
+            frames.append(mlb_expected_stats(f"{yr}-01-01", f"{yr}-12-01", season_type="regular"))
         history = pl.concat(frames, how="diagonal_relaxed") if frames else pl.DataFrame()
 
     if history is None or history.height == 0:

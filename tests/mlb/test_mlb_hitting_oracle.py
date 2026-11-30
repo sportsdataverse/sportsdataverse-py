@@ -42,7 +42,9 @@ FIX = Path(__file__).parent.parent / "fixtures" / "mlb_hitting"
 
 
 def _sample() -> pl.DataFrame:
-    return pl.read_parquet(FIX / "statcast_sample_2024.parquet")
+    # The fixture predates game_type capture; all 276 of its 2024-06-01..21
+    # games are regular-season (game_type "R" in the producer's raw Savant months).
+    return pl.read_parquet(FIX / "statcast_sample_2024.parquet").with_columns(pl.lit("R").alias("game_type"))
 
 
 # ---------------------------------------------------------------------------

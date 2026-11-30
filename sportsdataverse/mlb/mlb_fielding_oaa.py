@@ -35,6 +35,12 @@ import numpy as np
 import polars as pl
 from scipy.optimize import minimize
 
+from sportsdataverse.mlb.mlb_hitting_constants import (
+    filter_season_type,
+    season_type_fit_frame,
+    season_type_game_types,
+)
+
 if TYPE_CHECKING:
     import pandas as pd
 
@@ -149,17 +155,27 @@ def catch_prob_surface(
     )
 
 
-def _oaa_feature_matrix(f: "pl.DataFrame") -> "np.ndarray":
+def _ev_fill(f: "pl.DataFrame") -> float:
+    """Mean exit velocity of ``f`` -- the null-fill for an untracked ``launch_speed``."""
+    if "launch_speed" not in f.columns or f.height == 0:
+        return 0.0
+    ev = f["launch_speed"].to_numpy().astype(float)
+    if not np.isfinite(ev).any():
+        return 0.0
+    return float(np.nanmean(ev))
+
+
+def _oaa_feature_matrix(f: "pl.DataFrame", ev_fill: "float | None" = None) -> "np.ndarray":
     """Per-position catch logistic features: landing distance (+ cubic), launch
     angle, exit velocity, spray angle, and distance x (angle / |spray|)
-    interactions -- exit velocity x launch angle proxy hang time."""
+    interactions -- exit velocity x launch angle proxy hang time. A null exit
+    velocity takes ``ev_fill`` (default: the mean of ``f`` itself)."""
     dist = f["hit_dist"].to_numpy().astype(float)
     la = f["launch_angle"].to_numpy().astype(float)
     spray = f["spray_angle"].to_numpy().astype(float)
     if "launch_speed" in f.columns:
         ev = f["launch_speed"].to_numpy().astype(float)
-        m = float(np.nanmean(ev)) if np.isfinite(np.nanmean(ev)) else 0.0
-        ev = np.nan_to_num(ev, nan=m)
+        ev = np.nan_to_num(ev, nan=_ev_fill(f) if ev_fill is None else ev_fill)
     else:
         ev = np.zeros(len(dist))
     return np.column_stack(
@@ -167,9 +183,11 @@ def _oaa_feature_matrix(f: "pl.DataFrame") -> "np.ndarray":
     )
 
 
-def _fit_catch_logistic(x: "np.ndarray", y: "np.ndarray", l2: float) -> "np.ndarray":
-    """L2-regularized logistic P(out | features); returns fitted P for each row of ``x``."""
-    xs = (x - x.mean(0)) / (x.std(0) + 1e-9)
+def _fit_catch_params(x: "np.ndarray", y: "np.ndarray", l2: float) -> "tuple[np.ndarray, np.ndarray, np.ndarray]":
+    """Fit the L2-regularized logistic P(out | features): ``(mean, sd, theta)`` of the fit."""
+    mu = x.mean(0)
+    sd = x.std(0) + 1e-9
+    xs = (x - mu) / sd
 
     def _neg_log_loss(theta: "np.ndarray") -> float:
         z = xs @ theta[:-1] + theta[-1]
@@ -177,12 +195,27 @@ def _fit_catch_logistic(x: "np.ndarray", y: "np.ndarray", l2: float) -> "np.ndar
         return float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)) + l2 * np.sum(theta[:-1] ** 2))
 
     res = minimize(_neg_log_loss, np.zeros(x.shape[1] + 1), method="L-BFGS-B")
-    z = xs @ res.x[:-1] + res.x[-1]
+    return mu, sd, res.x
+
+
+def _predict_catch(x: "np.ndarray", params: "tuple[np.ndarray, np.ndarray, np.ndarray]") -> "np.ndarray":
+    """P(out) for each row of ``x`` under a :func:`_fit_catch_params` fit."""
+    mu, sd, theta = params
+    z = ((x - mu) / sd) @ theta[:-1] + theta[-1]
     return np.clip(1.0 / (1.0 + np.exp(-z)), 1e-9, 1 - 1e-9)
 
 
-def _direction_expr(scored: "pl.DataFrame") -> "pl.Expr":
+def _fit_catch_logistic(x: "np.ndarray", y: "np.ndarray", l2: float) -> "np.ndarray":
+    """L2-regularized logistic P(out | features); returns fitted P for each row of ``x``."""
+    return _predict_catch(x, _fit_catch_params(x, y, l2))
+
+
+def _direction_expr() -> "pl.Expr":
     """Classify each ball in play as ``in`` / ``back`` / ``lateral`` for the fielder.
+
+    Reads ``_ref_med_dist`` / ``_ref_med_spray``: the position's median landing
+    spot over the balls in play the catch model was FIT on (the regular
+    season), which the caller joins on by ``position``.
 
     **Documented approximation.** Savant splits directional OAA against the
     fielder's tracked START position; the public feed has no start coordinates
@@ -203,8 +236,8 @@ def _direction_expr(scored: "pl.DataFrame") -> "pl.Expr":
     the same ``out_gain`` values and never re-fits -- so per-direction OAA sums
     exactly to the undirected OAA for every fielder-position.
     """
-    med_dist = pl.col("hit_dist").median().over("position")
-    med_spray = pl.col("spray_angle").median().over("position")
+    med_dist = pl.col("_ref_med_dist")
+    med_spray = pl.col("_ref_med_spray")
     depth = pl.col("hit_dist") - med_dist
     lateral = pl.col("hit_dist") * (pl.col("spray_angle") - med_spray)
     return (
@@ -217,12 +250,42 @@ def _direction_expr(scored: "pl.DataFrame") -> "pl.Expr":
     )
 
 
+def _prepare_oaa_frame(bip: "pl.DataFrame") -> "pl.DataFrame":
+    """Trajectory features + responsible fielder id, keeping the rows the OAA model can score."""
+    if bip.height == 0:
+        return bip
+    f = bip_trajectory_features(bip)
+
+    # Resolve the responsible fielder id dynamically from fielder_{position}.
+    fielder_cols = [c for c in f.columns if c.startswith("fielder_") and c[len("fielder_") :].isdigit()]
+    if fielder_cols:
+        f = f.with_columns(
+            pl.coalesce(
+                [pl.when(pl.col("position") == int(c[len("fielder_") :])).then(pl.col(c)) for c in fielder_cols]
+            )
+            .cast(pl.Int64, strict=False)
+            .cast(pl.Utf8)
+            .alias("fielder_id")
+        )
+    else:
+        f = f.with_columns(pl.lit(None, dtype=pl.Utf8).alias("fielder_id"))
+
+    return f.filter(
+        pl.col("fielder_id").is_not_null()
+        & pl.col("position").is_not_null()
+        & pl.col("hit_dist").is_not_null()
+        & pl.col("launch_angle").is_not_null()
+        & pl.col("spray_angle").is_not_null()
+    )
+
+
 def mlb_fielding_oaa(
     bip: "pl.DataFrame",
     *,
     l2: float = 1e-4,
     min_fit: int = 50,
     by_direction: bool = False,
+    season_type: str = "regular",
     return_as_pandas: bool = False,
 ) -> "Union[pl.DataFrame, pd.DataFrame]":
     """Per-fielder outs above average from a per-position catch-probability logistic.
@@ -237,10 +300,23 @@ def mlb_fielding_oaa(
     dynamically from the responsible position's ``fielder_{position}`` column
     (cast ``Utf8`` at the boundary).
 
+    Season type: the frame is first cut to one season type by Savant's
+    ``game_type`` (:func:`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`),
+    so spring training, exhibition and All-Star balls in play never count. The
+    per-position catch logistic is always FIT on the frame's regular-season
+    balls in play. A ``season_type="postseason"`` table scores postseason
+    balls in play against that regular-season fit, and splits directions
+    against the regular-season median landing spots: a postseason has about
+    2,000 balls in play over nine positions, so a per-position fit on it would
+    be noise, and a catch's difficulty does not change in October. A frame
+    with no regular-season rows falls back to fitting on the postseason rows,
+    with a ``UserWarning``.
+
     Args:
         bip: Balls-in-play frame with ``hc_x``/``hc_y``, ``hit_distance_sc``,
             ``launch_angle``, ``launch_speed``, ``hit_location``, ``events``,
-            and the ``fielder_1``..``fielder_9`` responsible-player columns.
+            ``game_type``, and the ``fielder_1``..``fielder_9``
+            responsible-player columns.
             MiLB input (e.g.
             :func:`sportsdataverse.mlb.mlb_statcast_extra.mlb_statcast_search_minors`)
             runs through the same function -- there is no Savant OAA
@@ -255,16 +331,23 @@ def mlb_fielding_oaa(
             lacks (a documented approximation). The split re-groups the same
             scored balls in play, so the three rows sum exactly to the
             undirected ``oaa``. Defaults to ``False``.
+        season_type: ``"regular"`` (default, ``game_type == "R"``) or
+            ``"postseason"`` (``game_type`` in ``F``/``D``/``L``/``W``).
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
         pl.DataFrame: one row per ``(fielder_id, position)`` -- or per
         ``(fielder_id, position, direction)`` when ``by_direction=True`` --
-        with ``opportunities`` and ``oaa``. The rendered column table comes
+        with ``opportunities`` and ``oaa``, over the chosen season type's
+        balls in play only. The rendered column table comes
         from the committed returns schema
         (``tools/codegen/schemas/autodoc/mlb/mlb_fielding_oaa.yaml``); a
         Markdown table written here would be collapsed onto one line by the
         docs renderer, which joins the lines of a ``Returns:`` block.
+
+    Raises:
+        ValueError: ``season_type`` is unknown, or ``bip`` has rows but no
+            ``game_type`` column.
 
     Example:
         Quick start::
@@ -286,48 +369,40 @@ def mlb_fielding_oaa(
 
         .. _baseballr: https://baseballr.sportsdataverse.org
     """
+    season_type_game_types(season_type)
+    empty = pl.DataFrame(schema=_OAA_SCHEMA)
     if bip.height == 0:
-        out = pl.DataFrame(schema=_OAA_SCHEMA)
-        return out.to_pandas() if return_as_pandas else out
+        return empty.to_pandas() if return_as_pandas else empty
 
-    f = bip_trajectory_features(bip)
-
-    # Resolve the responsible fielder id dynamically from fielder_{position}.
-    fielder_cols = [c for c in f.columns if c.startswith("fielder_") and c[len("fielder_") :].isdigit()]
-    if fielder_cols:
-        f = f.with_columns(
-            pl.coalesce(
-                [pl.when(pl.col("position") == int(c[len("fielder_") :])).then(pl.col(c)) for c in fielder_cols]
-            )
-            .cast(pl.Int64, strict=False)
-            .cast(pl.Utf8)
-            .alias("fielder_id")
-        )
-    else:
-        f = f.with_columns(pl.lit(None, dtype=pl.Utf8).alias("fielder_id"))
-
-    f = f.filter(
-        pl.col("fielder_id").is_not_null()
-        & pl.col("position").is_not_null()
-        & pl.col("hit_dist").is_not_null()
-        & pl.col("launch_angle").is_not_null()
-        & pl.col("spray_angle").is_not_null()
-    )
+    # Select the season type by Savant game_type, never by date, and score its
+    # balls in play against a catch model fit on the regular season.
+    f = _prepare_oaa_frame(filter_season_type(bip, season_type))
     if f.height == 0:
-        out = pl.DataFrame(schema=_OAA_SCHEMA)
-        return out.to_pandas() if return_as_pandas else out
+        return empty.to_pandas() if return_as_pandas else empty
+    f_fit = f if season_type == "regular" else _prepare_oaa_frame(season_type_fit_frame(bip, season_type))
 
     # Per-position smooth logistic P(out | trajectory). Expected out probability
     # is deliberately position-scoped (an infielder's and a center fielder's
     # catch surfaces are unrelated); the fielder's own outs above that surface
-    # are the OAA signal.
-    x = _oaa_feature_matrix(f)
+    # are the OAA signal. For the regular season the fit and scored frames are
+    # the same rows, so each ball's p_catch is its in-sample fitted value.
+    ev_fill = _ev_fill(f_fit)
+    x = _oaa_feature_matrix(f, ev_fill)
+    x_fit = x if f_fit is f else _oaa_feature_matrix(f_fit, ev_fill)
     y = f["is_out"].to_numpy().astype(float)
+    y_fit = f_fit["is_out"].to_numpy().astype(float)
     pos = f["position"].to_numpy()
+    pos_fit = f_fit["position"].to_numpy()
     p_catch: np.ndarray = np.empty(len(y), dtype=float)
     for pv in np.unique(pos):
         mask = pos == pv
-        p_catch[mask] = _fit_catch_logistic(x[mask], y[mask], l2) if mask.sum() >= min_fit else y[mask].mean()
+        fit_mask = pos_fit == pv
+        if fit_mask.sum() >= min_fit:
+            p_catch[mask] = _predict_catch(x[mask], _fit_catch_params(x_fit[fit_mask], y_fit[fit_mask], l2))
+        elif fit_mask.any():
+            p_catch[mask] = y_fit[fit_mask].mean()
+        else:
+            p_catch[mask] = y[mask].mean()
 
     scored = f.with_columns(pl.Series("p_catch", p_catch)).with_columns(
         (pl.col("is_out") - pl.col("p_catch")).alias("out_gain")
@@ -335,7 +410,20 @@ def mlb_fielding_oaa(
 
     keys = ["fielder_id", "position"]
     if by_direction:
-        scored = scored.with_columns(_direction_expr(scored))
+        # The position's typical landing spot comes from the fit rows; a
+        # position the fit rows never saw falls back to its own scored rows.
+        ref = f_fit.group_by("position").agg(
+            pl.col("hit_dist").median().alias("_ref_med_dist"),
+            pl.col("spray_angle").median().alias("_ref_med_spray"),
+        )
+        assert scored.schema["position"] == ref.schema["position"]
+        scored = scored.join(ref, on="position", how="left").with_columns(
+            pl.coalesce(pl.col("_ref_med_dist"), pl.col("hit_dist").median().over("position")).alias("_ref_med_dist"),
+            pl.coalesce(pl.col("_ref_med_spray"), pl.col("spray_angle").median().over("position")).alias(
+                "_ref_med_spray"
+            ),
+        )
+        scored = scored.with_columns(_direction_expr())
         keys = ["fielder_id", "position", "direction"]
 
     out = (

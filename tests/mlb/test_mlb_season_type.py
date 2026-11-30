@@ -1,0 +1,248 @@
+"""Season-type selection for the MLB model builders (regular season vs postseason).
+
+Every builder on the whole-year Savant pull selects its season type by Savant's
+``game_type``: ``regular`` is ``R`` only, ``postseason`` is ``F``/``D``/``L``/``W``,
+and spring training (``S``), exhibitions (``E``) and the All-Star Game (``A``)
+belong to neither. The fixture is real Savant rows (12 games of 2025, every
+game type; see ``tests/fixtures/mlb_statcast/README.md``), never synthetic.
+"""
+
+from __future__ import annotations
+
+import warnings
+
+import numpy as np
+import polars as pl
+import pytest
+
+from sportsdataverse.mlb.mlb_catcher_framing import mlb_catcher_framing
+from sportsdataverse.mlb.mlb_command_plus import mlb_command_plus
+from sportsdataverse.mlb.mlb_expected_home_runs import mlb_expected_home_runs
+from sportsdataverse.mlb.mlb_expected_stats import mlb_expected_stats
+from sportsdataverse.mlb.mlb_fielding_oaa import _prepare_oaa_frame, mlb_fielding_oaa
+from sportsdataverse.mlb.mlb_hitting_constants import (
+    MLB_SEASON_TYPE_GAME_TYPES,
+    filter_season_type,
+    season_type_fit_frame,
+)
+from sportsdataverse.mlb.mlb_pitch_era import mlb_pitch_era, siera_like, x_era
+from sportsdataverse.mlb.mlb_pitch_features import pitch_features
+from sportsdataverse.mlb.mlb_stuff_plus import STUFF_FEATURES, mlb_stuff_plus
+
+FIXTURE = "tests/fixtures/mlb_statcast/search_game_types_2025.parquet"
+POSTSEASON = ["F", "D", "L", "W"]
+NEITHER = ["S", "E", "A"]
+#: park factors are only a multiplier on xHR; a flat 100 keeps the test offline.
+FLAT_PARKS = pl.DataFrame({"team_id": [108], "hr_factor": [100.0]})
+
+
+@pytest.fixture(scope="module")
+def pitches() -> pl.DataFrame:
+    return pl.read_parquet(FIXTURE)
+
+
+def _puller(frame: pl.DataFrame):
+    return lambda start_dt, end_dt, **kw: frame
+
+
+def _pa_end(frame: pl.DataFrame) -> pl.DataFrame:
+    return frame.filter(pl.col("events").is_not_null() & (pl.col("events") != ""))
+
+
+def _of(frame: pl.DataFrame, codes) -> pl.DataFrame:
+    return frame.filter(pl.col("game_type").is_in(list(codes)))
+
+
+def test_fixture_holds_every_game_type(pitches: pl.DataFrame) -> None:
+    assert set(pitches["game_type"].unique()) == {"S", "E", "R", "A", "F", "D", "L", "W"}
+
+
+def test_season_type_mapping() -> None:
+    assert MLB_SEASON_TYPE_GAME_TYPES == {"regular": ("R",), "postseason": ("F", "D", "L", "W")}
+
+
+def test_regular_excludes_every_other_game_type(pitches: pl.DataFrame) -> None:
+    reg = filter_season_type(pitches)
+    assert set(reg["game_type"].unique()) == {"R"}
+    assert reg.height == _of(pitches, ["R"]).height
+    assert reg.columns == pitches.columns
+
+
+def test_postseason_holds_only_postseason_game_types(pitches: pl.DataFrame) -> None:
+    post = filter_season_type(pitches, "postseason")
+    assert set(post["game_type"].unique()) == set(POSTSEASON)
+    assert post.height == _of(pitches, POSTSEASON).height
+    # spring training, exhibition and All-Star rows are in neither table
+    both = filter_season_type(pitches).height + post.height
+    assert both == pitches.height - _of(pitches, NEITHER).height
+
+
+def test_unknown_season_type_raises(pitches: pl.DataFrame) -> None:
+    with pytest.raises(ValueError, match="unknown season_type"):
+        filter_season_type(pitches, "spring")
+    with pytest.raises(ValueError, match="unknown season_type"):
+        mlb_expected_stats("2025-01-01", "2025-12-01", puller=_puller(pitches), season_type="playoffs")
+
+
+def _builders():
+    return {
+        "filter_season_type": lambda f: filter_season_type(f),
+        "mlb_expected_stats": lambda f: mlb_expected_stats("2025-01-01", "2025-12-01", puller=_puller(f)),
+        "mlb_expected_home_runs": lambda f: mlb_expected_home_runs(
+            "2025-01-01", "2025-12-01", puller=_puller(f), park_factors=FLAT_PARKS
+        ),
+        "mlb_stuff_plus": lambda f: mlb_stuff_plus(pitch_features(f), level="arsenal"),
+        "mlb_command_plus": lambda f: mlb_command_plus(pitch_features(f), level="pitcher"),
+        "x_era": lambda f: x_era(f, 2025),
+        "siera_like": lambda f: siera_like(f, 2025),
+        "mlb_pitch_era": lambda f: mlb_pitch_era(f, 2025),
+        "mlb_fielding_oaa": lambda f: mlb_fielding_oaa(f.filter(pl.col("type") == "X")),
+        "mlb_catcher_framing": lambda f: mlb_catcher_framing(f),
+    }
+
+
+@pytest.mark.parametrize("name", list(_builders()))
+def test_missing_game_type_column_raises(pitches: pl.DataFrame, name: str) -> None:
+    with pytest.raises(ValueError, match="game_type"):
+        _builders()[name](pitches.drop("game_type"))
+
+
+def test_expected_stats_regular_pa_equals_regular_pa_enders(pitches: pl.DataFrame) -> None:
+    out = mlb_expected_stats("2025-01-01", "2025-12-01", puller=_puller(pitches))
+    want = _pa_end(_of(pitches, ["R"]))
+    assert out["pa"].sum() == want.height == 234
+    assert set(out["batter"]) == set(want["batter"])
+
+
+def test_expected_stats_postseason_pa_equals_postseason_pa_enders(pitches: pl.DataFrame) -> None:
+    out = mlb_expected_stats("2025-01-01", "2025-12-01", puller=_puller(pitches), season_type="postseason")
+    want = _pa_end(_of(pitches, POSTSEASON))
+    assert out["pa"].sum() == want.height == 295
+    assert set(out["batter"]) == set(want["batter"])
+
+
+def test_expected_stats_postseason_scores_against_the_regular_season_grid(pitches: pl.DataFrame) -> None:
+    """Dropping S/E/A rows leaves the postseason table unchanged; dropping the
+    regular season changes it (the grid is fit on R) and warns."""
+    full = mlb_expected_stats("2025-01-01", "2025-12-01", puller=_puller(pitches), season_type="postseason")
+    no_spring = pitches.filter(~pl.col("game_type").is_in(NEITHER))
+    same = mlb_expected_stats("2025-01-01", "2025-12-01", puller=_puller(no_spring), season_type="postseason")
+    assert full.sort("batter").equals(same.sort("batter"))
+    post_only = _of(pitches, POSTSEASON)
+    with pytest.warns(UserWarning, match="no regular-season"):
+        own = mlb_expected_stats("2025-01-01", "2025-12-01", puller=_puller(post_only), season_type="postseason")
+    assert own["pa"].sum() == full["pa"].sum()
+    assert not np.allclose(own.sort("batter")["xwoba"].to_numpy(), full.sort("batter")["xwoba"].to_numpy())
+
+
+def test_expected_home_runs_count_only_the_season_type(pitches: pl.DataFrame) -> None:
+    for season_type, codes in (("regular", ["R"]), ("postseason", POSTSEASON)):
+        out = mlb_expected_home_runs(
+            "2025-01-01", "2025-12-01", puller=_puller(pitches), park_factors=FLAT_PARKS, season_type=season_type
+        )
+        hrs = _of(pitches, codes).filter(
+            (pl.col("type") == "X")
+            & (pl.col("events") == "home_run")
+            & pl.col("launch_speed").is_not_null()
+            & pl.col("launch_angle").is_not_null()
+            & pl.col("hc_x").is_not_null()
+        )
+        assert out["hr"].sum() == hrs.height
+        assert set(out["batter"]) <= set(_of(pitches, codes)["batter"])
+
+
+def test_stuff_and_command_plus_score_only_the_season_type(pitches: pl.DataFrame) -> None:
+    feats = pitch_features(pitches)
+    for season_type, codes in (("regular", ["R"]), ("postseason", POSTSEASON)):
+        scoreable = _of(feats, codes).filter(pl.all_horizontal([pl.col(c).is_not_null() for c in STUFF_FEATURES]))
+        stuff = mlb_stuff_plus(feats, season_type=season_type)
+        assert stuff.height == scoreable.height
+        command = mlb_command_plus(feats, level="pitcher", season_type=season_type)
+        assert set(command["pitcher"]) <= set(_of(pitches, codes)["pitcher"])
+        assert set(mlb_stuff_plus(feats, level="arsenal", season_type=season_type)["pitcher"]) <= set(
+            _of(pitches, codes)["pitcher"]
+        )
+
+
+def test_pitch_features_regular_baseline_ignores_spring_training(pitches: pl.DataFrame) -> None:
+    """A pitcher's regular-season z-scores must not move when his spring
+    training / exhibition / postseason pitches are in the same frame."""
+    shared = set(_of(pitches, ["R"])["pitcher"]) & set(_of(pitches, ["S", "E"])["pitcher"])
+    assert shared, "fixture must hold a pitcher with both spring and regular-season pitches"
+    key = ["game_pk", "at_bat_number", "pitch_number"]
+    whole = _of(pitch_features(pitches), ["R"]).sort(key)
+    alone = pitch_features(_of(pitches, ["R"])).sort(key)
+    for z in STUFF_FEATURES:
+        np.testing.assert_allclose(whole[z].to_numpy(), alone[z].to_numpy(), rtol=0, atol=1e-12)
+
+
+# 2025 has no committed league baseline yet; the nearest season stands in (a UserWarning).
+@pytest.mark.filterwarnings("ignore:No committed pitching baseline")
+def test_x_era_and_siera_use_only_the_season_type(pitches: pl.DataFrame) -> None:
+    for season_type, codes in (("regular", ["R"]), ("postseason", POSTSEASON)):
+        rows = _of(pitches, codes)
+        want = (
+            rows.filter(pl.col("estimated_woba_using_speedangle").is_not_null())
+            .group_by("pitcher")
+            .agg(pl.col("estimated_woba_using_speedangle").mean().alias("want"))
+        )
+        got = x_era(pitches, 2025, season_type=season_type).join(want, on="pitcher", how="full", coalesce=True)
+        assert got.height == want.height
+        np.testing.assert_allclose(got["x_woba"].to_numpy(), got["want"].to_numpy())
+        siera = siera_like(pitches, 2025, season_type=season_type)
+        assert set(siera["pitcher"]) == set(_pa_end(rows)["pitcher"])
+        assert mlb_pitch_era(pitches, 2025, season_type=season_type).height == max(siera.height, want.height)
+
+
+def test_fielding_oaa_opportunities_cover_only_the_season_type(pitches: pl.DataFrame) -> None:
+    bip = pitches.filter(pl.col("type") == "X")
+    for season_type, codes in (("regular", ["R"]), ("postseason", POSTSEASON)):
+        want = _prepare_oaa_frame(_of(bip, codes)).height
+        oaa = mlb_fielding_oaa(bip, season_type=season_type)
+        assert oaa["opportunities"].sum() == want
+        split = mlb_fielding_oaa(bip, by_direction=True, season_type=season_type)
+        assert split["opportunities"].sum() == want
+        assert split["oaa"].sum() == pytest.approx(oaa["oaa"].sum())
+
+
+def test_fielding_oaa_postseason_scores_against_the_regular_season_fit(pitches: pl.DataFrame) -> None:
+    bip = pitches.filter(pl.col("type") == "X")
+    full = mlb_fielding_oaa(bip, season_type="postseason", min_fit=20).sort("fielder_id", "position")
+    no_spring = mlb_fielding_oaa(
+        bip.filter(~pl.col("game_type").is_in(NEITHER)), season_type="postseason", min_fit=20
+    ).sort("fielder_id", "position")
+    assert full.equals(no_spring)
+    with pytest.warns(UserWarning, match="no regular-season"):
+        own = mlb_fielding_oaa(_of(bip, POSTSEASON), season_type="postseason", min_fit=20)
+    own = own.sort("fielder_id", "position")
+    assert own["opportunities"].to_list() == full["opportunities"].to_list()
+    assert not np.allclose(own["oaa"].to_numpy(), full["oaa"].to_numpy())
+
+
+def test_catcher_framing_takes_cover_only_the_season_type(pitches: pl.DataFrame) -> None:
+    zone = ["plate_x", "plate_z", "sz_top", "sz_bot"]
+    for season_type, codes in (("regular", ["R"]), ("postseason", POSTSEASON)):
+        takes = _of(pitches, codes).filter(
+            pl.col("description").is_in(["called_strike", "ball"])
+            & pl.all_horizontal([pl.col(c).is_not_null() for c in zone])
+        )
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            out = mlb_catcher_framing(pitches, season_type=season_type)
+        assert out["takes"].sum() == takes.height
+        assert set(out["catcher_id"]) == {str(c) for c in takes["fielder_2"].unique()}
+
+
+def test_catcher_framing_postseason_scores_against_the_regular_season_zone(pitches: pl.DataFrame) -> None:
+    full = mlb_catcher_framing(pitches, season_type="postseason").sort("catcher_id")
+    no_spring = pitches.filter(~pl.col("game_type").is_in(NEITHER))
+    assert full.equals(mlb_catcher_framing(no_spring, season_type="postseason").sort("catcher_id"))
+    with pytest.warns(UserWarning, match="no regular-season"):
+        own = mlb_catcher_framing(_of(pitches, POSTSEASON), season_type="postseason").sort("catcher_id")
+    assert own["takes"].to_list() == full["takes"].to_list()
+    assert not np.allclose(own["strikes_gained"].to_numpy(), full["strikes_gained"].to_numpy())
+
+
+def test_season_type_fit_frame_is_the_regular_season(pitches: pl.DataFrame) -> None:
+    assert set(season_type_fit_frame(pitches, "postseason")["game_type"].unique()) == {"R"}
+    assert set(season_type_fit_frame(pitches, "regular")["game_type"].unique()) == {"R"}

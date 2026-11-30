@@ -91,6 +91,7 @@ def test_command_plus_corner_pitch_scores_above_middle_middle():
             "balls": [0, 0],
             "strikes": [0, 0],
             "delta_run_exp": [0.0, 0.0],
+            "game_type": ["R", "R"],
         }
     )
     out = mlb_command_plus(pitch_features(df))
