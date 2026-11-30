@@ -37,3 +37,8 @@ Coverage (every case in at least one game): putback or tip make, and-one free th
 throws by the offensive rebounder, an offensive rebound of a missed last free throw, a team offensive rebound, two
 or more offensive rebounds in a possession, an assisted second-chance make, a second-chance play in overtime, a
 dead-ball team rebound between free throws (opens no window) and a rebound at 0.0 (opens no window).
+
+`mbb_401700233_pbp.parquet` (2024-25 MBB, pilot season) was added after the pilot run found college feeds that
+mark every free throw `shooting_play` false (332 of 6,136 MBB 2024-25 games): the count reads a free throw by its
+play type, and this game's 2348 second-chance free throws (plays 126, 232, 360, 361, 378, 400, 401) guard it. It
+has no reference count in `hand_counts.yaml`.

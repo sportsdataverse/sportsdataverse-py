@@ -207,3 +207,18 @@ def test_before_tip_off_and_bad_input() -> None:
         player_second_chance_box(pbp.drop("athlete_id_2"))
     with pytest.raises(ValueError, match="league"):
         second_chance_plays(pbp, league="nhl")
+
+
+def test_free_throws_a_college_feed_marks_as_no_shot_still_count() -> None:
+    """MBB 401700233 (2024-25) marks every free throw ``shooting_play`` false: they still count, by play type.
+
+    Read through ``_split_events``' ``_ft`` alone, 2348's seven second-chance free throws (plays 126, 232, 360,
+    361, 378, 400, 401) would go uncounted and ``sc_pts_unattributed`` would be 7 (5.5% of the 2024-25 MBB
+    team-games looked like this before the fix).
+    """
+    pbp = pl.read_parquet(SC / "mbb_401700233_pbp.parquet")
+    team = {r["team_id"]: r for r in team_second_chance_box(pbp, league="mbb").iter_rows(named=True)}
+    assert team[2348]["sc_ftm"] >= 7
+    assert all(r["sc_pts_unattributed"] == 0 for r in team.values())
+    plays = second_chance_plays(pbp, league="mbb").filter(pl.col("game_play_number").is_in([126, 232, 360, 361]))
+    assert (plays["sc_play_pts"] == 1).all()

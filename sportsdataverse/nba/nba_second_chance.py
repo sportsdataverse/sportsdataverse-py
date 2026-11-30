@@ -14,8 +14,9 @@ of a trip, one after a technical free throw or one with no time left.
   end of the possession (the rebound row itself is not in it). ``is_second_chance_play`` marks the window;
   a defensive foul or substitution in it is marked but counts nothing.
 * **Counted** -- the window's plays by the offense: ``sc_fga`` / ``sc_fgm`` / ``sc_fg3a`` / ``sc_fg3m`` (a
-  missed end-of-period heave is no attempt, as the box leaves it out), ``sc_fta`` / ``sc_ftm`` (technical
-  free throws by the offense included), ``sc_fg_pts = 2 * sc_fgm + sc_fg3m``, ``sc_ft_pts = sc_ftm``, and
+  missed end-of-period heave is no attempt, as the box leaves it out), ``sc_fta`` / ``sc_ftm`` (a free throw
+  by its play type, as some college feeds mark no free throw a shooting play; technical free throws by the
+  offense included), ``sc_fg_pts = 2 * sc_fgm + sc_fg3m``, ``sc_ft_pts = sc_ftm``, and
   ``sc_ast``: the made field goals whose text credits an assist and that name the passer (``athlete_id_2``).
   The shooter (``athlete_id_1``) gets the field goals and free throws, the passer the assist.
 * **Points** -- a player's ``sc_pts`` is ``sc_fg_pts + sc_ft_pts``. A team's ``sc_pts`` reads the running
@@ -142,8 +143,9 @@ def _window(rows: pl.DataFrame) -> pl.DataFrame:
 
     Adds ``_offense`` (the possession's team), ``_chance`` (1 + the possession's offensive rebounds before the
     row), ``_scp`` (the possession has one), ``_win`` (``_chance >= 2``), ``_cnt`` (a window play by the
-    offense), ``_pts`` (its event points as a counted made shot) and ``_own_rise`` (the rise of the offense's
-    highest score so far in the game). Every tag but ``_pts`` is null where the row belongs to no possession.
+    offense), ``_ftc`` (a free throw by its play type), ``_pts`` (its event points as a counted made shot) and
+    ``_own_rise`` (the rise of the offense's highest score so far in the game). Every tag but ``_pts`` is null
+    where the row belongs to no possession.
     """
     rise = {
         s: (pl.col(s).cum_max() - pl.col(s).cum_max().shift(1, fill_value=0)).over("game_id") for s in ("_hs", "_as")
@@ -158,14 +160,17 @@ def _window(rows: pl.DataFrame) -> pl.DataFrame:
         pl.when(pl.col("_offense") == pl.col("_home")).then(rise["_hs"]).otherwise(rise["_as"]).alias("_own_rise"),
     )
     shot = (pl.col("_fga") == True) & (pl.col("_heave_miss") == False)
-    tagged = tagged.with_columns((pl.col("_chance") >= 2).alias("_win")).with_columns(
-        ((pl.col("_win") == True) & (pl.col("_team") == pl.col("_offense"))).alias("_cnt")
-    )
+    tagged = tagged.with_columns(
+        (pl.col("_chance") >= 2).alias("_win"),
+        # a free throw by its play type: some college feeds leave shooting_play false on every free throw, which
+        # _split_events' _ft (and so the possessions) reads; the count must not drop those points
+        pl.col("type_text").fill_null("").str.contains("(?i)free ?throw").alias("_ftc"),
+    ).with_columns(((pl.col("_win") == True) & (pl.col("_team") == pl.col("_offense"))).alias("_cnt"))
     made = (pl.col("_cnt") == True) & (pl.col("_made") == True)
     return tagged.with_columns(
         pl.when(made & shot)
         .then(2 + pl.col("_three").cast(pl.Int64))
-        .when(made & (pl.col("_ft") == True))
+        .when(made & (pl.col("_ftc") == True))
         .then(1)
         .otherwise(0)
         .cast(pl.Int64)
@@ -199,7 +204,7 @@ def _games(pbp: pl.DataFrame) -> pl.DataFrame:
 def _counts(cnt: pl.DataFrame, by: list[str]) -> pl.DataFrame:
     """The counted events' sums per ``by`` (no ``sc_pts``, ``sc_poss`` or ``sc_ast``)."""
     shot = (pl.col("_fga") == True) & (pl.col("_heave_miss") == False)
-    made, three, ft = pl.col("_made") == True, pl.col("_three") == True, pl.col("_ft") == True
+    made, three, ft = pl.col("_made") == True, pl.col("_three") == True, pl.col("_ftc") == True
     return cnt.group_by(by).agg(
         shot.sum().cast(pl.Int64).alias("sc_fga"),
         (shot & made).sum().cast(pl.Int64).alias("sc_fgm"),
