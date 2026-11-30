@@ -3247,6 +3247,11 @@ enrich_nfl_pbp:
     down; 0 when spread_line is missing.
   wp_fail: Fourth downs only. Possession team's win probability if going for it fails to convert.
   wp_succeed: Fourth downs only. Possession team's win probability if going for it converts.
+enrich_pbp:
+  game_season: Calendar year of game_date, not the season's end year (a game on 2024-12-01 gives 2024); game_season_id
+    identifies the season itself.
+  is_goal_twin: True on the feed's twin shot row of a goal (the feed writes a goal as a goal row plus a shot row);
+    drop these rows for a deduplicated event stream, keep them for official shots-on-goal counts.
 env_adjusted_make_prob:
   base_make_prob: Shipped fg_model make probability (with nfl4th long-kick clamps applied).
   exp_make_prob: Environment-adjusted make probability (logit shift for long-kick clamp correction, wind, temperature and
