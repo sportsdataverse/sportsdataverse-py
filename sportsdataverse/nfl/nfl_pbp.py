@@ -71,6 +71,7 @@ from sportsdataverse.football.espn_text import before_turnover as _before_turnov
 from sportsdataverse.football.espn_text import returned_for_touchdown as _returned_for_touchdown
 from sportsdataverse.football.play_participants import coalesce_participants as _coalesce_participants
 from sportsdataverse.football.play_participants import _LATERAL_RE, _LATERAL_ROLES
+from sportsdataverse.nfl.nfl_participant_slots import add_participant_slots as _add_participant_slots
 from sportsdataverse.football.usage_box import SECTIONS as _USAGE_SECTIONS
 from sportsdataverse.football.usage_box import create_usage_box as _create_usage_box
 from sportsdataverse.football.series import add_series_data as _add_series_data
@@ -1104,6 +1105,24 @@ qbr_model.load_model(qbr_model_file)
 
 logger = logging.getLogger("sdv.nfl_pbp")
 logger.addHandler(logging.NullHandler())
+
+
+def _pre_fumble_carrier() -> pl.Expr:
+    """The ball carrier the standing ruling's text names before ``FUMBLES``: the passer sacked, the receiver or runner.
+
+    ESPN types a fumble return touchdown or a fumble on a penalized play by the result, so the play flags miss its
+    carrier. Only the ruling that stands counts: after "the play was REVERSED." the text restates the play, and a
+    fumble the replay took away (ESPN types it "Pass Incompletion" and lists no fumbler, nflverse has none) gets none.
+    """
+    ruling = pl.col("text").fill_null("").str.split("REVERSED.").list.last()
+    pre = ruling.str.split("FUMBLES").list.first()
+    return pl.when(ruling.str.contains("FUMBLES", literal=True)).then(
+        pl.coalesce(
+            pre.str.extract(r"(" + _NFL_NAME + r") sacked\b", 1),
+            pre.str.extract(r"\bpass\b[^.]*? to (" + _NFL_NAME + r")", 1),
+            pre.str.extract(r"(" + _NFL_NAME + r") " + _NFL_RUSH_DIRECTION, 1),
+        )
+    )
 
 
 def _aborted_snap_carrier() -> pl.Expr:
@@ -5079,7 +5098,12 @@ class NFLPlayProcess(object):
                         .then(pl.col("receiver_player"))
                         .otherwise(None),
                         pl.when(pl.col("rush") == True).then(pl.col("rush_player")).otherwise(None),
-                        pl.col("fumble_player"),
+                        pl.when(pl.col("fumble_vec") == True).then(_pre_fumble_carrier()),
+                        # the first pass's 25-character window, only when it reads as a name (a return's
+                        # "... (C.Griffin). FUMBLES (C.Griffin)" leaves "(C.Griffin).", the forcer)
+                        pl.when(pl.col("fumble_player").str.strip_chars().str.contains("^" + _NFL_NAME))
+                        .then(pl.col("fumble_player"))
+                        .otherwise(None),
                     ),
                 )
                 .otherwise(pl.col("fumble_player")),
@@ -5151,7 +5175,13 @@ class NFLPlayProcess(object):
                 punt_block_player_name=pl.col("punt_block_player").str.strip_chars(),
                 punt_return_player_name=pl.col("punt_return_player").str.strip_chars(),
                 punt_block_return_player_name=pl.col("punt_block_return_player").str.strip_chars(),
-                fumble_player_name=pl.col("fumble_player").str.strip_chars(),
+                # a return's fumbler is its returner: "B.Witherspoon to JAX 28 for 20 yards (C.Griffin). FUMBLES"
+                fumble_player_name=pl.coalesce(
+                    pl.col("fumble_player"),
+                    pl.when(pl.col("fumble_vec") == True).then(
+                        pl.coalesce("kickoff_return_player", "punt_return_player")
+                    ),
+                ).str.strip_chars(),
                 fumble_forced_player_name=pl.col("fumble_forced_player").str.strip_chars(),
                 fumble_recovered_player_name=pl.col("fumble_recovered_player").str.strip_chars(),
             )
@@ -5399,6 +5429,24 @@ class NFLPlayProcess(object):
         except Exception as exc:
             logging.debug(f"{self.gameId}: __join_participants fallback -- {exc}")
             return play_df
+
+    def __add_participant_slots(self, play_df):
+        """nflverse-named tackle, penalty, touchdown, block, holder and snapper slots from ESPN's participants.
+
+        See :func:`sportsdataverse.nfl.nfl_participant_slots.add_participant_slots`; it also fills
+        ``fumble_player_*`` from ESPN's ``fumbler``. The columns are always added, null when the
+        participants are unavailable. It reads the participants even when the name join fell back: it
+        takes the release's JSON-text ids, which ``coalesce_participants`` does not. Participants it
+        cannot read (float ids, a malformed frame) leave the slots null with a warning, as the join falls back.
+        """
+        parts = getattr(self, "participants", None)
+        try:
+            if parts is not None and not hasattr(parts, "height"):
+                parts = pl.DataFrame(parts)
+            return _add_participant_slots(play_df, parts)
+        except (ValueError, TypeError, pl.exceptions.PolarsError) as exc:
+            logger.warning(f"{self.gameId}: participant slots left null -- {exc}")
+            return _add_participant_slots(play_df, None)
 
     def __attach_player_ids(self, play_df):
         """Attach ESPN athlete ids to every extracted ``*_player_name``.
@@ -8945,6 +8993,7 @@ class NFLPlayProcess(object):
                     .pipe(self.__add_two_pt_probs)
                     .pipe(self.__process_qbr)
                     .pipe(self.__join_participants)
+                    .pipe(self.__add_participant_slots)
                     .pipe(self.__attach_player_ids)
                 )
                 self.ran_pipeline = True

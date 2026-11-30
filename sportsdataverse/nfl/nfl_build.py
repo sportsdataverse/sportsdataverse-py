@@ -47,7 +47,9 @@ if TYPE_CHECKING:
 #      0-1 difference and mix scales in a season frame.
 # 5 -> a game's frame is NFLPlayProcess.plays_frame with its documented dtypes, not one re-inferred
 #      from the plays dicts: a v4 frame would keep its all-null `*_player_id` columns as pl.Null.
-PIPELINE_VERSION: int = 5
+# 6 -> the frame carries ESPN's participant slots (tacklers, tackles for loss, penalty, td, blocked, holder,
+#      long snapper) and takes fumble_player_* from ESPN's fumbler.
+PIPELINE_VERSION: int = 6
 
 logger = logging.getLogger("sdv.nfl_build")
 logger.addHandler(logging.NullHandler())
