@@ -153,7 +153,7 @@ repos:
         name: codegen drift check (generated wrappers in sync with metadata)
         entry: uv run python tools/codegen/generate.py --check
         language: system
-        files: ^(tools/codegen/(endpoints|schemas|templates)/.*|tools/codegen/[^/]*\.py|CHANGELOG\.md)$
+        files: ^(tools/codegen/(endpoints|schemas|templates)/.*|tools/codegen/[^/]*\.(py|ya?ml)|tools/hooks/sync_docs_changelog\.py|CHANGELOG\.md)$
         pass_filenames: false
       # commit-msg: enforce Conventional Commits + forbid AI Co-Authored-By
       # trailers (both are CLAUDE.md rules that were previously unenforced).
@@ -176,7 +176,9 @@ repos:
         name: codegen drift check (pre-push)
         entry: uv run python tools/codegen/generate.py --check
         language: system
-        files: ^(tools/codegen/(endpoints|schemas|templates)/.*|tools/codegen/[^/]*\.py|CHANGELOG\.md|docs/docs/.*)$
+        # sportsdataverse/: the reference pages render the package's docstrings and __all__. changelog.d/: the
+        # leak gate scans the fragments (pre-push only, so a fragment commit does not pay for --check).
+        files: ^(tools/codegen/(endpoints|schemas|templates)/.*|tools/codegen/[^/]*\.(py|ya?ml)|tools/hooks/sync_docs_changelog\.py|CHANGELOG\.md|changelog\.d/[^/]*\.md|docs/docs/.*|sportsdataverse/.*\.py)$
         pass_filenames: false
         stages: [pre-push]
       # pre-push: the /preflight offline guard. Runs the ID-type / name-matching

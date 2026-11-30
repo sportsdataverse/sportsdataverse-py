@@ -332,8 +332,13 @@ class LeaguesConfig:
 _PATH_TOKEN = re.compile(r"\{(\w+)\}")
 
 
+# libyaml's safe loader when PyYAML was built with it: the docs render parses the endpoint YAMLs ~2,000 times,
+# and the pure-Python parser was a quarter of its time (A-36). Same constructor and resolver, so the same values.
+YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
 def _read_yaml(path: Path) -> dict:
-    return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    return yaml.load(Path(path).read_text(encoding="utf-8"), Loader=YAML_LOADER)
 
 
 def load_parameters(path: Path) -> Dict[str, Param]:

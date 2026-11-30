@@ -106,3 +106,37 @@ def test_the_drift_hooks_still_match_their_original_inputs(hook_id):
 
 def test_the_prepush_hook_still_matches_the_docs_tree():
     assert re.search(_hook("codegen-drift-prepush")["files"], "docs/docs/nfl/index.md")
+
+
+@pytest.mark.parametrize("hook_id", ["sdv-codegen", "codegen-drift-prepush"])
+@pytest.mark.parametrize(
+    "path",
+    [
+        "tools/codegen/manual_column_descriptions.yaml",
+        "tools/codegen/sources.yaml",
+        "tools/codegen/coverage_allowlist.yaml",
+        "tools/codegen/r_exports.yaml",
+        "tools/codegen/r_column_descriptions.yaml",
+        "tools/codegen/espn_rename_map.yaml",
+        "tools/hooks/sync_docs_changelog.py",
+    ],
+)
+def test_the_drift_hooks_match_every_top_level_codegen_input(hook_id, path):
+    """A-31: the top-level codegen YAMLs and the changelog renderer feed ``--check`` too."""
+    assert re.search(_hook(hook_id)["files"], path), f"{hook_id} does not fire on {path}"
+
+
+def test_the_prepush_hook_matches_a_public_docstring():
+    """A-31: the reference pages render package docstrings and ``__all__``, so a package edit is a codegen input."""
+    assert re.search(_hook("codegen-drift-prepush")["files"], "sportsdataverse/nfl/nfl_loaders.py")
+
+
+def test_the_prepush_hook_matches_a_changelog_fragment():
+    """The leak gate scans ``changelog.d/*.md``, so a fragment is a ``--check`` input at pre-push."""
+    assert re.search(_hook("codegen-drift-prepush")["files"], "changelog.d/x.fixed.md")
+
+
+@pytest.mark.parametrize("hook_id", ["sdv-codegen", "codegen-drift-prepush"])
+def test_the_drift_hooks_skip_unrelated_files(hook_id):
+    for path in ("tools/codegen/notes/x.md", "tools/hooks/check_commit_msg.py", "tests/codegen/test_x.py"):
+        assert not re.search(_hook(hook_id)["files"], path), f"{hook_id} fires on {path}"

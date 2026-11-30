@@ -300,6 +300,14 @@ def test_sdv_docs_db_expands_tilde(monkeypatch, tmp_path):
     assert idx.locate() == tmp_path / "d.sqlite"
 
 
+def test_verify_accepts_a_path_with_uri_special_characters(tmp_path):
+    """A-33: ``verify`` must open the file it was given, not the part of the path before a ``#``."""
+    odd = tmp_path / "a#b"
+    odd.mkdir()
+    db = make_tiny_db(odd / "tiny.sqlite")
+    idx.verify(db, {})
+
+
 def test_index_opens_a_path_with_uri_special_characters(tmp_path):
     from sdv_docs.index import Index
     from tests.sdv_docs.conftest import make_tiny_db

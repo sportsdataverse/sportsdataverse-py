@@ -70,6 +70,8 @@ def test_ledger_lifecycle_fields_are_consistent() -> None:
             lambda r: r.update(status="baseline_tied", baseline=None, primary_metric=None, adoption_margin=None),
             "baseline_tied without a baseline",
         ),
+        # A-37: a positive margin needs the note to call it a tie as a word, not a substring
+        (lambda r: r.update(adoption_margin=0.01, lifecycle_note="beats the baseline on all properties"), "tie"),
     ],
 )
 def test_check_ledger_catches_each_bad_row(edit, needle: str) -> None:  # type: ignore[no-untyped-def]
@@ -78,6 +80,20 @@ def test_check_ledger_catches_each_bad_row(edit, needle: str) -> None:  # type: 
     edit(row)
     problems = retire.check_ledger(ledger)
     assert len(problems) == 1 and needle in problems[0], problems
+
+
+@pytest.mark.parametrize("note", ["Tied with the baseline by construction.", "a tie within noise", "it ties"])
+def test_a_positive_margin_called_a_tie_in_any_case_passes(note: str) -> None:
+    ledger = copy.deepcopy(_ledger())
+    retire.ledger_row(ledger, "nba", "pro_season_sim").update(adoption_margin=0.01, lifecycle_note=note)
+    assert retire.check_ledger(ledger) == []
+
+
+def test_a_non_string_note_is_reported_not_raised() -> None:
+    ledger = copy.deepcopy(_ledger())
+    retire.ledger_row(ledger, "nba", "pro_season_sim").update(adoption_margin=0.01, lifecycle_note=[])
+    problems = retire.check_ledger(ledger)
+    assert any("lifecycle_note" in p for p in problems) and any("tie" in p for p in problems), problems
 
 
 def test_baseline_tied_is_a_ledger_status_with_the_margin_trigger_only(capsys) -> None:  # type: ignore[no-untyped-def]

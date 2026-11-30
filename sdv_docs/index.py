@@ -216,7 +216,7 @@ def verify(path: Path, manifest: dict) -> None:
     (when present) and is a sound index of our schema."""
     _check(path, manifest.get("db_size"), manifest.get("db_sha256"), "index")
     try:
-        con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        con = sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)  # a raw path breaks on `#` / `?`
         try:
             ok = con.execute("PRAGMA integrity_check").fetchone()[0]
             row = con.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()
