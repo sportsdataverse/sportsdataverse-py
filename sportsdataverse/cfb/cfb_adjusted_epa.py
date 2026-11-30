@@ -41,13 +41,14 @@ dropped 24% of plays, many while the game was within three scores; the margin
 rule drops about 9%, none in a one-score game.
 
 ``method="pre598"`` keeps the fit these functions used before sportsdataverse-py
-#598, unchanged, for nfl-data's NFL team summaries: ``0.1 <= wp_before <= 0.9``,
+#598, unchanged: ``0.1 <= wp_before <= 0.9``,
 the standardized dropped-reference-level ridge at lambda 0.035, and weeks ordered
 by ``week`` alone, with a team's own EPA on every play. It reads ``wp_before``
 instead of ``period`` / ``pos_score_diff_start`` and does not need ``seasonType``.
-#598 was validated on CFB only. On NFL regular seasons 2014-2023 (the same walk-forward) the current fit beat
-pre598 by 0.088 points of MAE, 95% CI [0.015, 0.170], and by 0.127 on 2024-2025; pre598 stays only until nfl-data's
-team summaries move to the current fit (:func:`sportsdataverse.nfl.nfl_adjusted_epa_ledger` is its NFL ledger).
+The current fit also passed its NFL pre-registered test: on NFL regular seasons 2014-2023 (walk-forward) it beat
+pre598 by 0.088 points of MAE, 95% CI [0.015, 0.170], and by 0.127 on the 2024-2025 holdout. nfl-data's NFL team
+summaries now use ``method="current"`` (:func:`sportsdataverse.nfl.nfl_adjusted_epa_ledger` is its NFL ledger);
+pre598 is kept only to reproduce older output.
 """
 
 from __future__ import annotations
@@ -429,8 +430,8 @@ def cfb_adjusted_epa(
             ridge with the first team id as the reference level, lambda
             0.035, own EPA on every play). pre598 reads ``wp_before``
             instead of ``period`` / ``pos_score_diff_start``.
-            It exists for nfl-data's NFL team summaries, is not validated for
-            NFL either, and is kept only for continuity until NFL is validated.
+            It is kept only to reproduce older output; nfl-data's NFL team
+            summaries now use ``"current"``, which beat it on NFL.
         return_as_pandas: Return a pandas ``DataFrame`` instead of polars.
 
     Returns:
@@ -450,9 +451,9 @@ def cfb_adjusted_epa(
             pbp = cfb.load_cfb_pbp(seasons=[2023])
             cfb.cfb_adjusted_epa(pbp).sort("net_adj_epa_rank").head()
 
-        NFL team summaries (the pre-#598 method; reads wp_before)::
+        Reproduce the pre-#598 fit (reads wp_before)::
 
-            cfb.cfb_adjusted_epa(nfl_plays, method="pre598")
+            cfb.cfb_adjusted_epa(plays, method="pre598")
 
     See Also:
         * `cfbfastR`_ -- the R implementation this ports (``adjust_epa``).
@@ -546,8 +547,8 @@ def cfb_adjusted_epa_by_game(
             the old week order: it sorts by ``week`` alone and does not read
             ``seasonType``, so postseason games that restart at week 1 are fit
             with (and leak into) the regular season, exactly as before. It
-            exists for nfl-data's NFL team summaries, is not validated for NFL
-            either, and is kept only for continuity until NFL is validated.
+            is kept only to reproduce older output; nfl-data's NFL team
+            summaries now use ``"current"``, which beat it on NFL.
         return_as_pandas: Return a pandas ``DataFrame`` instead of polars.
 
     Returns:
