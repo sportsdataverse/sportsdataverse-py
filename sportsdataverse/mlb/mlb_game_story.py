@@ -105,8 +105,8 @@ def _states(pbp: pl.DataFrame, re24: pl.DataFrame, games: pl.DataFrame) -> pl.Da
         pl.col("season").cast(pl.Int64),
         pl.col("base_state").cast(pl.Utf8),
         pl.col("outs").cast(pl.Int64),
-        pl.col("re"),
-    )
+        pl.col("re").cast(pl.Float64).fill_nan(None),
+    ).unique(["season", "base_state", "outs"], keep="first", maintain_order=True)  # a repeated row never doubles a PA
     half = ["game_id", "inning", "half"]
     out = (
         st.join(pa, on=["game_id", "at_bat_index"], how="left")
@@ -229,8 +229,8 @@ def _inputs(
     w = wpa.select(
         pl.col("game_id").cast(pl.Int64),
         (pl.col("at_bat_index").cast(pl.Int64) - 1).alias("at_bat_index"),
-        pl.col("wpa"),
-    )
+        pl.col("wpa").cast(pl.Float64).fill_nan(None),
+    ).unique(["game_id", "at_bat_index"], keep="first", maintain_order=True)
     st = st.join(w, on=["game_id", "at_bat_index"], how="left")
     plays = st.select(
         "game_id",

@@ -319,3 +319,11 @@ def test_soccer_summary_without_a_game_id_is_skipped_with_a_warning() -> None:
     want = soccer_game_story(raw[1:])
     for k in got:
         assert got[k].equals(want[k]), k
+
+
+def test_mlb_repeated_wpa_and_re24_rows_count_once() -> None:
+    pbp, sched, wpa, re24 = (_read(f"mlb_{k}_games.parquet") for k in ("pbp", "schedule", "wpa", "re24"))
+    once = mlb_game_story(pbp, sched, wpa, re24)
+    twice = mlb_game_story(pbp, sched, pl.concat([wpa, wpa]), pl.concat([re24, re24]))
+    for k in once:
+        assert twice[k].equals(once[k]), k
