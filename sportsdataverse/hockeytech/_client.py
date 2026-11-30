@@ -121,12 +121,28 @@ def hockeytech_api(
     max_retries: int = 3,
     **kwargs,
 ) -> Union[Dict[str, Any], list]:
-    """Fetch + parse one HockeyTech feed call.
+    """Fetch and parse one HockeyTech feed call: the chokepoint every league family requests through.
 
-    Returns the parsed JSON (dict or list). The one reply the source sends for
-    "this key never has that feed" -- the plain-text ``Feed type access denied.``
-    (MJHL's public key on ``gc``) -- returns ``{}``, which every parser reads as a
-    zero-row frame.
+    Adds the league's key, ``client_code`` and ``site_id``, strips the JSONP wrapper,
+    and leaves at least the client's rate-limit interval between requests from this
+    process. The key never appears in an error message.
+
+    Args:
+        league: HockeyTech league code (``"pwhl"``, ``"ahl"``, ``"echl"``, ...).
+        feed: The feed name: ``"modulekit"``, ``"gc"`` or ``"statviewfeed"``.
+        view: The view within the feed (``"seasons"``, ``"schedule"``, ``"gamesummary"``,
+            ``"gameCenterPlayByPlay"``, ...). The ``gc`` feed sends it as ``tab=``, the
+            others as ``view=``.
+        params: Extra query parameters (``{"season_id": 5}``, ``{"game_id": 2}``). A
+            ``None`` value is dropped.
+        timeout: Seconds to wait for each response.
+        max_retries: Retries on a transport error or a retryable status.
+        **kwargs: Accepted for compatibility and ignored.
+
+    Returns:
+        dict or list: The parsed JSON. The one reply the source sends for "this key never
+        has that feed" -- the plain-text ``Feed type access denied.`` (MJHL's public key
+        on ``gc``) -- returns ``{}``, which every parser reads as a zero-row frame.
 
     Raises:
         ValueError: ``league`` is not in the registry (before any request).
@@ -135,6 +151,17 @@ def hockeytech_api(
             error, a non-2xx status that outlived the retries (403, 429, 5xx), an
             empty or unparseable body, or an HTTP-200 error sentinel
             (``Undefined Tab <view>`` / ``InvalidView error: <view>``).
+
+    Example:
+        The PWHL's season list, raw::
+
+            from sportsdataverse.hockeytech import hockeytech_api
+            payload = hockeytech_api("pwhl", "modulekit", "seasons")
+            [s["season_name"] for s in payload["SiteKit"]["Seasons"]][:3]
+
+    See Also:
+        * :func:`resolve_season_id` -- season end year to ``season_id``
+        * ``sportsdataverse.pwhl`` -- the parsed per-league wrappers built on this call
     """
     global _last_request_ts
     url = _build_url(league, feed, view, params)

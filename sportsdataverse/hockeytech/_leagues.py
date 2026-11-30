@@ -38,6 +38,36 @@ LeagueCode = Literal[
 
 @dataclass(frozen=True)
 class LeagueConfig:
+    """One HockeyTech league's connection settings (a frozen dataclass).
+
+    The registry ``LEAGUES`` maps each league code to one of these; every request the
+    league's family makes is built from it.
+
+    Args:
+        name: Display name (``"PWHL"``, ``"ECHL"``).
+        client_code: The feed's ``client_code`` query value (QMJHL's is ``"lhjmq"``).
+        api_key: The public web-client key shipped in the league site's JavaScript.
+            ``SDV_<LEAGUE>_API_KEY`` overrides it at request time.
+        league_id: The ``league_id`` the standings query takes (not the scorebar row's
+            ``league_id``, which is a different namespace).
+        site_id: The feed's ``site_id`` query value.
+        base_url: The feed endpoint (``lscluster.hockeytech.com`` or ``cluster.leaguestat.com``).
+        pbp_style: Payload-dialect label, ``"hockeytech_a"`` or ``"hockeytech_b"``. Both parse
+            through the same play-by-play parser onto one 600x300 canvas.
+        ot_period_length: Regular-season overtime length in seconds, from the league's rulebook.
+            Informational: no parser reads it.
+
+    Example:
+        Read a league's settings::
+
+            from sportsdataverse.hockeytech import LEAGUES
+            cfg = LEAGUES["echl"]
+            cfg.name, cfg.league_id, cfg.pbp_style
+
+    See Also:
+        * :func:`hockeytech_api` -- builds every request from these settings
+    """
+
     name: str
     client_code: str
     api_key: str
@@ -188,8 +218,9 @@ def _fetch_seasons_raw(league: str):
 
 
 def resolve_season_id(league: str, season=None, game_type: str = "regular", season_id=None):
-    """Resolve an end-year ``season`` (e.g. 2025) to the integer HockeyTech
-    ``season_id``. An explicit ``season_id`` short-circuits. PWHL falls back to a
+    """Resolve an end-year ``season`` (e.g. 2025) to the integer HockeyTech ``season_id``.
+
+    An explicit ``season_id`` short-circuits. PWHL falls back to a
     hardcoded table if the live feed lacks the season, or if the feed fails (with a
     ``UserWarning`` naming the failure; a season the table lacks re-raises the fetch
     error); every other league re-raises the fetch error (``AssetFetchError`` / ``NoDataError``).
@@ -201,6 +232,31 @@ def resolve_season_id(league: str, season=None, game_type: str = "regular", seas
     years, feed order. Divisions listed side by side for one year with neither marker are
     not told apart: BCHL 2024 resolves to "2023-24 BC Regular Season" but "2024 AB
     Playoffs", GOJHL 2008 to its GHL conference; pass ``season_id`` for the others.
+
+    Args:
+        league: HockeyTech league code (``"pwhl"``, ``"ahl"``, ``"echl"``, ...).
+        season: End year of the season (2025 = the 2024-25 season). Required unless
+            ``season_id`` is given.
+        game_type: ``"regular"`` (default), ``"playoffs"``, ``"preseason"`` or ``"exhibition"``.
+        season_id: A known HockeyTech season id, returned as is without a request.
+
+    Returns:
+        int: The HockeyTech ``season_id``.
+
+    Raises:
+        ValueError: Neither ``season`` nor ``season_id`` was given, ``league`` is not
+            registered, or the feed lists no season matching ``season`` and ``game_type``.
+        AssetFetchError: The seasons feed failed (outside the PWHL fallback table).
+        NoDataError: The seasons feed answered HTTP 404 (outside the PWHL fallback table).
+
+    Example:
+        The id of the ECHL's 2024-25 playoffs::
+
+            from sportsdataverse.hockeytech import resolve_season_id
+            sid = resolve_season_id("echl", season=2025, game_type="playoffs")
+
+    See Also:
+        * :func:`hockeytech_api` -- the ``modulekit/seasons`` request behind the lookup
     """
     if season_id is not None:
         return int(season_id)

@@ -789,3 +789,7 @@ soccer:
   soccer_xthreat_rate: {actions: {$call: soccer.soccer_spadl, args: {dataset: {$call: soccer.soccer_open_dataset, args: {provider: statsbomb, match_id: 8658}}}}}  # 1709 rows x 18 cols
 elh:
   elh_game_ids: {season: 2025}
+
+# --- the shared HockeyTech core (docs/docs/reference/subpackages/hockeytech.md) ---
+hockeytech:
+  enrich_pbp: {df: {$call: hockeytech._parsers.parse_pbp, args: {payload: {$call: hockeytech.hockeytech_api, args: {league: pwhl, feed: statviewfeed, view: gameCenterPlayByPlay, params: {game_id: 2, league_id: ""}}}, pbp_style: hockeytech_a, game_id: 2}}, league: pwhl, game_id: 2}  # 123 rows x 101 cols

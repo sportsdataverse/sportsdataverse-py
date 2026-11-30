@@ -9614,7 +9614,6 @@
   "set_default_ttl": "cache-and-configuration",
   "shot_attempts": "analytics",
   "shot_events": "analytics",
-  "validate_game": "validation",
   "wch_ratings": "models-and-calculators",
   "xfl_pbp": "espn"
  },
