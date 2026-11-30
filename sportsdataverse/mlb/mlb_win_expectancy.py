@@ -72,7 +72,11 @@ def build_we_table(states: pl.DataFrame, results: pl.DataFrame, *, laplace: floa
         laplace: Additive smoothing constant (default 1.0).
 
     Returns:
-        pl.DataFrame: one row per observed state bucket.
+        pl.DataFrame: one row per observed state bucket; a bucket no plate
+        appearance reached has no row. The WE lookup in
+        :func:`mlb_win_expectancy` and :func:`leverage_index` scores such a
+        bucket with a logistic prior in ``score_diff_bucket``
+        (``0.5 + 0.5 * tanh(0.4 * score_diff_bucket)``), not null.
 
         | Column | Type | Description |
         |---|---|---|
@@ -154,6 +158,10 @@ def mlb_win_expectancy(
         own WPA swing (e.g. a walk-off) would never be captured by
         :func:`mlb_win_probability_added`'s per-game diff, and the
         game-level WPA sum would not telescope to the exact +-0.5 identity.
+        The table is built only from games with a ``results`` row: a play of a
+        game missing from ``results`` (or with a null score) is looked up in the
+        table built from the other games, gets the prior only if none of them
+        reached its bucket, and its game gets no terminal row.
 
         | Column | Type | Description |
         |---|---|---|
@@ -210,6 +218,8 @@ def mlb_win_probability_added(
 
     ``wpa_i = home_win_exp_i - home_win_exp_{i-1}`` within each game (the
     first play of a game is measured against the neutral 0.5 baseline).
+    ``wpa`` is null where ``home_win_exp`` is null on that row or the one
+    before it.
 
     Args:
         we: Output of :func:`mlb_win_expectancy` (needs ``game_id``,
@@ -220,7 +230,8 @@ def mlb_win_probability_added(
         return_as_pandas: Return ``pandas.DataFrame`` instead of polars.
 
     Returns:
-        pl.DataFrame: one row per plate appearance.
+        pl.DataFrame: one row per input row: on :func:`mlb_win_expectancy`
+        output, one per plate appearance plus the game's terminal row.
 
         | Column | Type | Description |
         |---|---|---|
@@ -268,6 +279,8 @@ def leverage_index(
             difference on low-swing states (the game's first PA moves WE by about 0.02); the
             published ``mlb_leverage_index`` tables pass one pooled across the 2015-2026
             regular seasons, while the swings are still averaged over the season's own PAs.
+            A bucket missing from this table is scored with the logistic prior
+            :func:`build_we_table` describes, not null.
         return_as_pandas: Return ``pandas.DataFrame`` instead of polars.
 
     Returns:

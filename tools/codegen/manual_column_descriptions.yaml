@@ -3724,6 +3724,364 @@ espn_nba_player_stats:
   offensive_avg48_three_point_field_goals_attempted: Player's average three-point field goal attempts per 48 minutes played.
   offensive_avg48_three_point_field_goals_made: Player's average three-point field goals made per 48 minutes played.
   offensive_avg48_turnovers: Player's average turnovers committed per 48 minutes played.
+espn_mlb_team_box:
+  game_id: ESPN game (event) id.
+  season: Season (four-digit year) of the game, from the summary header.
+  season_type: 'ESPN season type of the game: 1 preseason, 2 regular season, 3 postseason (MLB); ESPN files the college postseason
+    under other types (the 2024 Men''s College World Series final is 6).'
+  game_date: US/Eastern calendar date of the scheduled first pitch.
+  game_date_time: Scheduled first pitch, US/Eastern.
+  team_id: ESPN team id of the team the row reports.
+  team_uid: ESPN universal team id (UID), e.g. s:1~l:10~t:24.
+  team_slug: URL slug of the team, e.g. st-louis-cardinals.
+  team_location: Team city or school, e.g. St. Louis.
+  team_name: Team nickname, e.g. Cardinals.
+  team_abbreviation: Team abbreviation, e.g. STL.
+  team_display_name: Full team name, e.g. St. Louis Cardinals.
+  team_short_display_name: Short team name, e.g. Cardinals.
+  team_color: 'Team primary color, hex without the leading #.'
+  team_alternate_color: 'Team alternate color, hex without the leading #.'
+  team_logo: URL of the team logo.
+  batting_games_played: 'Team batting: Games Played (GP). ESPN''s display text.'
+  batting_team_games_played: 'Team batting: Team Games Played (G). The number of games played by a team. ESPN''s display text.'
+  batting_hit_by_pitch: 'Team batting: Hit By Pitch (HBP). The number of times a player has been by a pitch. ESPN''s display
+    text.'
+  batting_ground_balls: 'Team batting: Ground Balls (GO). The number of ground outs made by a player or team. ESPN''s display
+    text.'
+  batting_strikeouts: 'Team batting: Strikeouts (SO). The number of times a player strikes out. ESPN''s display text.'
+  batting_rb_is: 'Team batting: Runs Batted In (RBI). The number of runs scored by a batter''s play. ESPN''s display text.'
+  batting_sac_hits: 'Team batting: Sacrifice Hit (SH). The number of sacrifice bunts that allow baserunners to advance. ESPN''s
+    display text.'
+  batting_hits: 'Team batting: Hits (H). The number of hits. ESPN''s display text.'
+  batting_stolen_bases: 'Team batting: Stolen Bases (SB). The number of bases stolen. ESPN''s display text.'
+  batting_walks: 'Team batting: Walks (BB). The number of times a batter reaches base on four balls. ESPN''s display text.'
+  batting_catcher_interference: 'Team batting: Catcher Interference (CI). ESPN''s display text.'
+  batting_runs: 'Team batting: Runs (R). The number of runs scored. ESPN''s display text.'
+  batting_gid_ps: 'Team batting: Ground Into Double Play (GIDP). The number of times a batter grounds into a double play.
+    ESPN''s display text.'
+  batting_sac_flies: 'Team batting: Sacrifice Flies (SF). The number of fly outs on which a runner scored (a
+    sacrifice fly). ESPN''s display text.'
+  batting_at_bats: 'Team batting: At Bats (AB). The number of times a batter comes up to bat not counting walks and sacrifices.
+    ESPN''s display text.'
+  batting_home_runs: 'Team batting: Home Runs (HR). The number of hits that allowed the batter to round the bases and score
+    without the aid of an error of the defense. ESPN''s display text.'
+  batting_grand_slam_home_runs: 'Team batting: Grand Slam Home Runs (GSHR). The number of hits that allowed the batter and
+    3 of his teammates to round the bases and score without the aid of an error of the defense. ESPN''s display text.'
+  batting_runners_left_on_base: 'Team batting: Runners Left On Base (LOB). The number runners remain on base after the batter
+    makes an out at the plate. ESPN''s display text.'
+  batting_triples: 'Team batting: Triples (3B). The number of hits that result in the batter reaching 3rd base without the
+    aid of an error. ESPN''s display text.'
+  batting_game_winning_rb_is: 'Team batting: Game Winning RBIs (GW RBI). The number of times a batter has a RBI that results
+    in the batter''s team winning the game. ESPN''s display text.'
+  batting_intentional_walks: 'Team batting: Intentional Walks (IBB). The number of times that a batter is walked by four intentionally
+    thrown balls by the pitcher. ESPN''s display text.'
+  batting_doubles: 'Team batting: Doubles (2B). The number of times that a batter reaches second base as the result of a hit
+    without an error being committed. ESPN''s display text.'
+  batting_fly_balls: 'Team batting: Fly Balls (FO). The number of time a batter flies out. ESPN''s display text.'
+  batting_caught_stealing: 'Team batting: Caught Stealing (CS). The number of times that a baserunner attempts to steal a
+    base but is thrown out. ESPN''s display text.'
+  batting_pitches: 'Team batting: Pitches (P). The number of pitches faced. ESPN''s display text.'
+  batting_games_started: 'Team batting: Games Started (GS). The number of games that a batter starts. ESPN''s display text.'
+  batting_pinch_at_bats: 'Team batting: Pinch At Bats (PAB). The number of times a batter has come in off the bench to pinch
+    hit for another batter. ESPN''s display text.'
+  batting_pinch_hits: 'Team batting: Pinch Hits (PH). The number of times a batter has in off the bench to pinch hit for another
+    batter and gotten a hit. ESPN''s display text.'
+  batting_player_rating: 'Team batting: Player Rating (RTG). ESPN''s display text.'
+  batting_is_qualified: 'Team batting: Is Qualified (QUAL). Whether a batter is qualified in terms of at bats. ESPN''s display
+    text.'
+  batting_is_qualified_steals: 'Team batting: Is Qualified In Steals (QUAL STL). Whether a player is qualified in number of
+    stolen base attempts. ESPN''s display text.'
+  batting_total_bases: 'Team batting: Total Bases (TB). The number of bases calculated as 1 for a 1B, 2 for a 2B, 3 for a
+    3B and 4 for a HR. ESPN''s display text.'
+  batting_plate_appearances: 'Team batting: Plate Appearances (PA). The number of times a batter comes up to bat. ESPN''s
+    display text.'
+  batting_projected_home_runs: 'Team batting: Projected Home Runs (PROJ HR). The number of home runs is expected to accumulate.
+    ESPN''s display text.'
+  batting_extra_base_hits: 'Team batting: Extra Base Hits (XBH). The number of hits that are greater than singles. ESPN''s
+    display text.'
+  batting_runs_created: 'Team batting: Runs Created (RC). The estimate of how many runs a player has created. ESPN''s display
+    text.'
+  batting_avg: 'Team batting: Batting Average (AVG). The average number of times the batter reached successfully on base due
+    to a hit: hits / atBats. ESPN''s display text.'
+  batting_pinch_avg: 'Team batting: Pinch Hit Average (PH%). The batting when a batter pinch hits. ESPN''s display text.'
+  batting_slug_avg: 'Team batting: Slugging Percentage (SLG). Slugging percentage is a metric that is meant to measuring how
+    many bases the hitter safely advances to after making contact with the ball: (totalBases / atBats). ESPN''s display text.'
+  batting_secondary_avg: 'Team batting: Secondary Average (SECA). The average of extra bases gained via hits, walks and stolen
+    bases versus at bats. ESPN''s display text.'
+  batting_on_base_pct: 'Team batting: On Base Percentage (OBP): (hits + walks + hit by pitch) / (at bats + walks + hit by
+    pitch + sacrifice flies). ESPN''s display text.'
+  batting_ops: 'Team batting: OBP Pct + SLG Pct (OPS). The average calculated by adding up on-base percentage and slugging
+    percentage. ESPN''s display text.'
+  batting_ground_to_fly_ratio: 'Team batting: Ground To Fly Ball Ratio (GO/FO). The ratio of ground outs to fly outs. ESPN''s
+    display text.'
+  batting_runs_created_per27outs: 'Team batting: Runs Created Per 27 Outs (RC/27). The estimated number of runs created per
+    27 outs played. ESPN''s display text.'
+  batting_batter_rating: 'Team batting: Batter Rating (RTG). ESPN''s display text.'
+  batting_at_bats_per_home_run: 'Team batting: At Bats Per Home Run (AB/HR). The ratio of at bats per home run hit. ESPN''s
+    display text.'
+  batting_stolen_base_pct: 'Team batting: Stolen Base Percentage (SB%). The percentage of stolen bases successfully stolen
+    by a baserunner. ESPN''s display text.'
+  batting_pitches_per_plate_appearance: 'Team batting: Pitches Per Plate Appearance (P/PA). The average number of pitches
+    a batter sees per plate appearance. ESPN''s display text.'
+  batting_isolated_power: 'Team batting: Isolated Power (ISOP). The measure of a batter''s ability to hit for extra bases,
+    calculated by subtracting batting average from slugging percentage. ESPN''s display text.'
+  batting_walk_to_strikeout_ratio: 'Team batting: Walk To Strikeout Ratio (BB/K). The number of walks to the number of strikeouts
+    by a batter. ESPN''s display text.'
+  batting_walks_per_plate_appearance: 'Team batting: Walks Per Plate Appearance (BB/PA). The ratio of walks to plate appearances
+    for a batter. ESPN''s display text.'
+  batting_secondary_avg_minus_ba: 'Team batting: Secondary Average Minus Batting Average (SECMBA). The metric calculated by
+    subtracting batitng average from secondary average. ESPN''s display text.'
+  batting_runs_produced: 'Team batting: Runs Produced (RP). The estimation of how many runs a batter has contributed. ESPN''s
+    display text.'
+  batting_runs_ratio: 'Team batting: Runs Ratio (RR). The ratio of runs scored to plate appearances by a batter. ESPN''s display
+    text.'
+  batting_patience_ratio: 'Team batting: Patience Ratio (PR). The metric that attempts to measure a batter''s patience. ESPN''s
+    display text.'
+  batting_bipa: 'Team batting: Balls In Play Average (BIPA). The average of a batter when the ball is put in play or batting
+    average without factoring at bats that result in a home run or a strikeout. ESPN''s display text.'
+  batting_mlb_rating: 'Team batting: MLB Rating (MLB). The MLB rating. ESPN''s display text.'
+  batting_off_warbr: 'Team batting: Offensive Wins Above Replacement (OWAR). ESPN''s display text.'
+  batting_warbr: 'Team batting: Wins Above Replacement (WAR). ESPN''s display text.'
+  pitching_games_played: 'Team pitching: Games Played (GP). ESPN''s display text.'
+  pitching_team_games_played: 'Team pitching: Team Games Played (G). The number of games played by a team. ESPN''s display
+    text.'
+  pitching_saves: 'Team pitching: Saves (SV). The number of times a pitcher enters and finishes the game without surrendering
+    the lead in a save opportunity. ESPN''s display text.'
+  pitching_ground_balls: 'Team pitching: Ground Balls (GB). The number of ground balls hit against a pitcher. ESPN''s display
+    text.'
+  pitching_strikeouts: 'Team pitching: Strikeouts (K). The number of times the pitcher struck out a batter. ESPN''s display
+    text.'
+  pitching_sac_flies: 'Team pitching: Sacrifice Flies (SF). The number of sacrifice flies surrendered. ESPN''s display text.'
+  pitching_losses: 'Team pitching: Losses (L). The number of losses for a pitcher. ESPN''s display text.'
+  pitching_hits: 'Team pitching: Hits (H). The number of hits surrendered by a pitcher. ESPN''s display text.'
+  pitching_earned_runs: 'Team pitching: Earned runs (ER). The number of earned runs surrendered by a pitcher. ESPN''s display
+    text.'
+  pitching_batters_hit: 'Team pitching: Batters Hit (BH). The number of batters hit by a pitcher. ESPN''s display text.'
+  pitching_walks: 'Team pitching: Walks (BB). The number of times a pitcher surrenders a base on balls. ESPN''s display text.'
+  pitching_runs: 'Team pitching: Runs (R). The number of runs allowed by a pitcher. ESPN''s display text.'
+  pitching_stolen_bases: 'Team pitching: Stolen Bases (SB). The number of times a pitcher allows a baserunner to steal a base.
+    ESPN''s display text.'
+  pitching_caught_stealing: 'Team pitching: Caught Stealing (CS). The number of times a pitcher gets out a baserunner trying
+    to steal a base. ESPN''s display text.'
+  pitching_sac_bunts: 'Team pitching: Sacrifice Bunts (SH). The number of times a sacrifce bunt is allowed by a pitcher. ESPN''s
+    display text.'
+  pitching_save_opportunities: 'Team pitching: Save Opportunities (SVOP). The number of times a pitcher enters the game with
+    a lead of fewer than 4 runs and pitches at least one inning; enters the game with the potentional tying run on base, at
+    bat, or on deck; or pitches three or more innings with a lead. ESPN''s display text.'
+  pitching_home_runs: 'Team pitching: Home Runs (HR). The number of times a pitcher has allowed a home run. ESPN''s display
+    text.'
+  pitching_triples: 'Team pitching: Triples (3B). The number of triples surrendered by the picher. ESPN''s display text.'
+  pitching_finishes: 'Team pitching: Finishes (FIN). The number of times that a pitcher finishes the game. ESPN''s display
+    text.'
+  pitching_balks: 'Team pitching: Balks (BK). The number of times that a pitcher balks. ESPN''s display text.'
+  pitching_intentional_walks: 'Team pitching: Intentional Walks (IBB). The number of times that a pitcher has intentionally
+    walked a batter. ESPN''s display text.'
+  pitching_fly_balls: 'Team pitching: Fly Balls (FB). The number of fly balls a pitcher has produced. ESPN''s display text.'
+  pitching_batters_faced: 'Team pitching: Batters Faced (TBF). The number of batters faced by a pitcher. ESPN''s display text.'
+  pitching_holds: 'Team pitching: Holds (HLD). The number of times a pitcher enters the game with the lead, gets at least
+    an out and leaves the game wihtout having given up the lead. ESPN''s display text.'
+  pitching_doubles: 'Team pitching: Doubles (2B). The number of doubles allowed by a pitcher. ESPN''s display text.'
+  pitching_wins: 'Team pitching: Wins (W). The number of times the pitcher was attributed with a win. ESPN''s display text.'
+  pitching_complete_games: 'Team pitching: Complete Games (CG). The number of times that pitcher starts and finishes a game.
+    ESPN''s display text.'
+  pitching_perfect_games: 'Team pitching: Perfect Games (PG). The number of times the pitcher pitches a complete games shutout
+    victory that lasts a minimum of nine innings in which no opposing player reaches base for any reason. ESPN''s display
+    text.'
+  pitching_wild_pitches: 'Team pitching: Wild Pitches (WP). The number of times that a pitcher pitches a wild pitch. ESPN''s
+    display text.'
+  pitching_rb_is: 'Team pitching: Runs Batted In (RBI). The number of runs scored due to the actions of the batter. ESPN''s
+    display text.'
+  pitching_third_innings: 'Team pitching: Third Innings Pitched (TIP). The number of third innings pitched. ESPN''s display
+    text.'
+  pitching_team_earned_runs: 'Team pitching: Earned Runs (ER). The number of earned runs allowed. ESPN''s display text.'
+  pitching_shutouts: 'Team pitching: Shutouts (SHO). The number of times that a pitcher allows zero runs. ESPN''s display
+    text.'
+  pitching_pickoff_attempts: 'Team pitching: Pickoff Attempts (POA). The number of times that a pitcher throws over to try
+    and pickoff a baserunner. ESPN''s display text.'
+  pitching_pitches: 'Team pitching: Pitches (P). The number of pitches a pitcher throws. ESPN''s display text.'
+  pitching_run_support: 'Team pitching: Run Support (RSUP). The average number of runs scored while the pitcher is pitching.
+    ESPN''s display text.'
+  pitching_catcher_interference: 'Team pitching: Catcher Interference (CI). The number of times there is catcher interference.
+    ESPN''s display text.'
+  pitching_pitches_as_starter: 'Team pitching: Pitches As Starter (PAS). The number of pitches thrown by a pitcher when they
+    start a game. ESPN''s display text.'
+  pitching_games_started: 'Team pitching: Games Started (GS). The number of games started by a pitcher. ESPN''s display text.'
+  pitching_avg_game_score: 'Team pitching: Game Score (GSC). The average game score for a pitcher. ESPN''s display text.'
+  pitching_quality_starts: 'Team pitching: Quality Starts (QS). The number of quality starts for a pitcher. ESPN''s display
+    text.'
+  pitching_inherited_runners: 'Team pitching: Inherited Runners (IR). The number of baserunners when a relief pitcher enters
+    the game. ESPN''s display text.'
+  pitching_inherited_runners_scored: 'Team pitching: Inherited Runners Scored (IRS). The number of inherited runners who scored.
+    ESPN''s display text.'
+  pitching_player_rating: 'Team pitching: Player Rating (RTG). The rating of a pitcher. ESPN''s display text.'
+  pitching_at_bats: 'Team pitching: At Bats (AB). The number of at bats. ESPN''s display text.'
+  pitching_opponent_total_bases: 'Team pitching: Total Bases (TB). The number of bases allowed by the pitcher. ESPN''s display
+    text.'
+  pitching_is_qualified: 'Team pitching: Is Qualified (QUAL). Whether a player is qualified as a pitcher. ESPN''s display
+    text.'
+  pitching_is_qualified_saves: 'Team pitching: Is Qualified (QUAL). Whether a player is qualified for saves. ESPN''s display
+    text.'
+  pitching_full_innings: 'Team pitching: Full Innings (FI). The number of full innings pitched by a pitcher. ESPN''s display
+    text.'
+  pitching_part_innings: 'Team pitching: Partial Innings (PI). The number of times a pitcher pitches a part of an inning.
+    ESPN''s display text.'
+  pitching_blown_saves: 'Team pitching: Blown Saves (BLSV). The number of times a pitchers has a save opportunity and surrenders
+    the lead. ESPN''s display text.'
+  pitching_innings: 'Team pitching: Innings pitched (IP). The number of innings pitched. ESPN''s display text.'
+  pitching_era: 'Team pitching: Earned Run Average (ERA). The average number of runs a pitcher yields per 9 innings thrown.
+    ESPN''s display text.'
+  pitching_whip: 'Team pitching: Walks Plus Hits Per Inning Pitched (WHIP). The number representing walks plus hits divided
+    by innings pitched. ESPN''s display text.'
+  pitching_win_pct: 'Team pitching: Win Percentage (W%). The percentage of wins for a pitcher. ESPN''s display text.'
+  pitching_caught_stealing_pct: 'Team pitching: Caught Stealing Percentage (CS%). The percentage of baserunners caught stealing.
+    ESPN''s display text.'
+  pitching_ground_to_fly_ratio: 'Team pitching: Ground To Fly Ball Ratio (G/F). The number of ground balls to fly balls. ESPN''s
+    display text.'
+  pitching_pitches_per_start: 'Team pitching: Pitches Per Start (P/S). The average number of pitches per game started by a
+    pitcher. ESPN''s display text.'
+  pitching_pitches_per_inning: 'Team pitching: Pitches Per Inning (P/I). The average number of pitches per inning. ESPN''s
+    display text.'
+  pitching_pitches_per_plate_appearance: 'Team pitching: Pitches Per Plate Appearance (P/PA). The average number of pitches
+    per plate appearance for a pitcher. ESPN''s display text.'
+  pitching_run_support_avg: 'Team pitching: Run Support Average (RSA). The average run support a pitcher receives per game.
+    ESPN''s display text.'
+  pitching_opponent_avg: 'Team pitching: Opponent Batting Average (OBA). The opponent''s batting average for a pitcher. ESPN''s
+    display text.'
+  pitching_opponent_slug_avg: 'Team pitching: Opponent''s Slugging pct. (OSLUG). The opponent''s slugging percentage for a
+    pitcher. ESPN''s display text.'
+  pitching_opponent_on_base_pct: 'Team pitching: Opponent''s On-base pct. (OOBP). THe opponent''s on base percentage for a
+    pitcher. ESPN''s display text.'
+  pitching_opponent_ops: 'Team pitching: Opponent''s OPB Pct + SLG Pct (OOPS). The opponent''s on base percentage plus slugging
+    percentage for a pitcher. ESPN''s display text.'
+  pitching_save_pct: 'Team pitching: Save Percentage (SV%). The percentage of save opportunities that are saved. ESPN''s display
+    text.'
+  pitching_strikeouts_per_nine_innings: 'Team pitching: Strikeouts Per 9 Innings (K/9). The average number of strikeouts for
+    a pitcher per 9 innings. ESPN''s display text.'
+  pitching_strikeout_to_walk_ratio: 'Team pitching: Strikeout To Walk Ratio (K/BB). The ratio of strikeouts to walks by a
+    pitcher. ESPN''s display text.'
+  pitching_tough_losses: 'Team pitching: Tough Losses (TL). The number of losses in games that are quality starts by the pitcher.
+    ESPN''s display text.'
+  pitching_cheap_wins: 'Team pitching: Cheap Wins (CW). The number of wins that are not quality starts by the pitcher. ESPN''s
+    display text.'
+  pitching_save_opportunities_per_win: 'Team pitching: Save Opportunities Per Win (SVOP/W). The number of save opportunities
+    per win. ESPN''s display text.'
+  pitching_bipa: 'Team pitching: Balls In Play Average (BIPA). The batter''s batting average when facing the pitcher without
+    taking into account home runs or strikeouts. ESPN''s display text.'
+  pitching_total_bases: 'Team pitching: Total Bases (TB). The number of bases allowed by a pitcher. ESPN''s display text.'
+  pitching_pitch_count: 'Team pitching: Pitch Count (PC). The number of pitches thrown. ESPN''s display text.'
+  pitching_strikes: 'Team pitching: Strikes (S). The number of strikes thrown. ESPN''s display text.'
+  pitching_strike_pitch_ratio: 'Team pitching: Strike To Pitch Ratio (S/P). The ratio of strikes thrown to pitches thrown.
+    ESPN''s display text.'
+  pitching_warbr: 'Team pitching: Wins Above Replacement (WAR). ESPN''s display text.'
+  fielding_games_played: 'Team fielding: Games Played (GP). ESPN''s display text.'
+  fielding_team_games_played: 'Team fielding: Team Games Played (G). The number of games played by a team. ESPN''s display
+    text.'
+  fielding_double_plays: 'Team fielding: Double Plays (DP). The number of double plays a fielder has been a part of as either
+    the assister or putouter. ESPN''s display text.'
+  fielding_opportunities: 'Team fielding: Opportunities (OPP). The number of opportunites. ESPN''s display text.'
+  fielding_errors: 'Team fielding: Errors (E). The number of times a fielder fails to make the play they are expected to make.
+    ESPN''s display text.'
+  fielding_passed_balls: 'Team fielding: Passed Balls (PB). The number of times the ball is dropped or passes by the catcher.
+    ESPN''s display text.'
+  fielding_assists: 'Team fielding: Assists (A). The number of times a fielder is involved in an out when the fielder is not
+    the putouter. ESPN''s display text.'
+  fielding_outfield_assists: 'Team fielding: Outfield Assists (OA). The number of times an outfielder fielder is involved
+    in an out when the fielder is not the putouter. ESPN''s display text.'
+  fielding_pickoffs: 'Team fielding: Pickoffs (PO). The number of times that a pitcher or catcher throws over and picks off
+    a baserunner. ESPN''s display text.'
+  fielding_putouts: 'Team fielding: Putouts (PO). The number of times the fielder tags or forces the out of a baserunner.
+    ESPN''s display text.'
+  fielding_outs_on_field: 'Team fielding: Outs On Field (OOF). The number of outs on field. ESPN''s display text.'
+  fielding_triple_plays: 'Team fielding: TP. The number of times that a fielder is involved in a triple play. ESPN''s display
+    text.'
+  fielding_balls_in_zone: 'Team fielding: Balls In Zone (BIZ). The number of balls that were batted into a fielder''s zone.
+    ESPN''s display text.'
+  fielding_extra_bases: 'Team fielding: Extra Bases (XB). The number of extra base hits allowed. ESPN''s display text.'
+  fielding_outs_made: 'Team fielding: Outs Made (OM). The number of outs made by a fielder. ESPN''s display text.'
+  fielding_hits: 'Team fielding: Hits (H). The number of hits surrendered. ESPN''s display text.'
+  fielding_total_bases: 'Team fielding: Total Bases (TB). The number of bases allowed. ESPN''s display text.'
+  fielding_games_started: 'Team fielding: Games Started (GS). The number of games started by a fielder. ESPN''s display text.'
+  fielding_catcher_third_innings_played: 'Team fielding: Third Innings Played (TIP). The number of third innings played by
+    a catcher. ESPN''s display text.'
+  fielding_catcher_caught_stealing: 'Team fielding: Caught Stealing (CS). The number of times a catcher throws a baserunner
+    trying to steal a base. ESPN''s display text.'
+  fielding_catcher_stolen_bases_allowed: 'Team fielding: Stolen Bases Allowed (SBA). The number of stolen bases that a catcher
+    allows. ESPN''s display text.'
+  fielding_catcher_earned_runs: 'Team fielding: Earned Runs (ER). The number of runs allowed by the catcher that aren''t the
+    result of an error or passed ball. ESPN''s display text.'
+  fielding_is_qualified: 'Team fielding: Qualified (QUAL). Whether a player is qualified as a fielder. ESPN''s display text.'
+  fielding_is_qualified_catcher: 'Team fielding: Qualified Catcher (QUAL). Whether a player qualifies a catcher. ESPN''s display
+    text.'
+  fielding_is_qualified_pitcher: 'Team fielding: Qualified Pitcher (QUAL). Whether a player qualifies as a pitcher. ESPN''s
+    display text.'
+  fielding_successful_chances: 'Team fielding: Successful Chances (SC). The number of outs involved in calculated by assists
+    plus putouts. ESPN''s display text.'
+  fielding_total_chances: 'Team fielding: Total Chances (TC). The number of chances a fielder has to make an out calculated
+    by assists plus putouts plus errors. ESPN''s display text.'
+  fielding_full_innings_played: 'Team fielding: Full Innings (FIP). The number of fully completed innings by a fielder. ESPN''s
+    display text.'
+  fielding_part_innings_played: 'Team fielding: Part Innings Played (PIP). The number of at least partial innings played by
+    a fielder. ESPN''s display text.'
+  fielding_fielding_pct: 'Team fielding: Fielding Percentage (FP). The percentage of plays made by a fielder given the total
+    number of chances. ESPN''s display text.'
+  fielding_range_factor: 'Team fielding: Range Factor (RF). The estimation of how much field a fielder can cover. ESPN''s
+    display text.'
+  fielding_zone_rating: 'Team fielding: Zone Rating (ZR). The metric used to estimate the ability of a fielder to defend a
+    zone on the field. ESPN''s display text.'
+  fielding_catcher_caught_stealing_pct: 'Team fielding: Caught Stealing Percentage (CS%). The percentage of baserunners caught
+    by the catcher given the total number of steal attempts. ESPN''s display text.'
+  fielding_catcher_era: 'Team fielding: Earned Run Average (ERA). The number of earned runs multipled by 9 divided by the
+    number of innings caught. ESPN''s display text.'
+  fielding_def_warbr: 'Team fielding: Defensive Wins Above Replacement (DWAR). ESPN''s display text.'
+  home_away: Whether the team was the home or the away side (home / away).
+  team_score: Runs the team scored in the game.
+  team_winner: True when the team won the game.
+  opponent_team_id: ESPN team id of the opponent.
+  opponent_team_location: Opponent city or school.
+  opponent_team_name: Opponent nickname.
+  opponent_team_abbreviation: Opponent abbreviation.
+  opponent_team_display_name: Full name of the opponent, e.g. Chicago Cubs.
+  opponent_team_logo: URL of the opponent's logo.
+  opponent_team_color: 'Opponent primary color, hex without the leading #.'
+  opponent_team_alternate_color: 'Opponent alternate color, hex without the leading #.'
+  opponent_team_score: Runs the opponent scored in the game.
+espn_mlb_player_box:
+  game_id: ESPN game (event) id.
+  season: Season (four-digit year) of the game, from the summary header.
+  season_type: 'ESPN season type of the game: 1 preseason, 2 regular season, 3 postseason (MLB); ESPN files the college postseason
+    under other types (the 2024 Men''s College World Series final is 6).'
+  game_date: US/Eastern calendar date of the scheduled first pitch.
+  game_date_time: Scheduled first pitch, US/Eastern.
+  stat_group: 'Which side of the box score the row reports: batting or pitching. A two-way player has one row for each.'
+  team_id: ESPN team id of the athlete's team.
+  team_name: Team nickname, e.g. Cardinals.
+  team_abbreviation: Team abbreviation, e.g. STL.
+  team_display_name: Full team name, e.g. St. Louis Cardinals.
+  athlete_id: ESPN athlete id of the player the row reports.
+  athlete_display_name: Athlete's full name.
+  athlete_short_name: Athlete's short name, e.g. N. Arenado.
+  athlete_position_name: Position the athlete played in the game, e.g. Third Base or Pitcher.
+  athlete_position_abbreviation: Abbreviation of the position the athlete played, e.g. 3B or P.
+  starter: True when the athlete started the game (on the batting side, was in the starting lineup).
+  bat_order: Spot in the batting order, 1-9; a substitute takes the spot of the player he replaced. Null on pitching rows.
+  active: ESPN's active flag for the athlete's box-score entry.
+  h_ab: 'Batting: hits and at-bats as text, e.g. 2-4.'
+  ab: 'Batting: at-bats.'
+  r: 'Runs: scored by the batter on a batting row, allowed by the pitcher on a pitching row.'
+  h: 'Hits: by the batter on a batting row, allowed by the pitcher on a pitching row.'
+  rbi: 'Batting: runs batted in.'
+  hr: 'Home runs: hit by the batter on a batting row, allowed by the pitcher on a pitching row.'
+  bb: 'Walks: drawn by the batter on a batting row, issued by the pitcher on a pitching row.'
+  k: 'Strikeouts: by the batter on a batting row, by the pitcher on a pitching row.'
+  number_p: 'Batting: pitches the batter saw (ESPN''s #P).'
+  avg: 'Batting: the batter''s season batting average through the game, ESPN''s display text (e.g. .286).'
+  obp: 'Batting: the batter''s season on-base percentage through the game.'
+  slg: 'Batting: the batter''s season slugging percentage through the game.'
+  ip: 'Pitching: innings pitched, in ESPN''s thirds notation (6.1 = six and one third).'
+  er: 'Pitching: earned runs allowed.'
+  pc_st: 'Pitching: pitches and strikes thrown, e.g. 95-58.'
+  era: 'Pitching: the pitcher''s season ERA through the game.'
+  pc: 'Pitching: pitches thrown.'
 espn_mlb_schedule:
   away_score: 'Away team score from the ESPN scoreboard: the final score for a completed game, the live score for one in progress (string).'
   home_score: 'Home team score from the ESPN scoreboard: the final score for a completed game, the live score for one in progress (string).'
@@ -83196,6 +83554,58 @@ nhl_goalie_saves:
   saves_lo: Lower end of the central interval, the (1 - coverage) / 2 quantile of the predicted saves.
   saves_hi: Upper end of the central interval, the (1 + coverage) / 2 quantile of the predicted saves.
   coverage: Central probability the saves_lo-saves_hi interval was built for (the coverage argument, 0.8 by default).
+nhl_microstat_pbp:
+  game_id: NHL game id as a string (e.g. "2023020001"), from the payload's id.
+  season: Season's end year (2024 for 2023-24), as the loaders and release tags use it.
+  event_idx: 0-based position of the play within its game, in the feed's order.
+  period: Period number. 1-3 are regulation and 4 is overtime; in the playoffs 5 and up are further overtimes, while a regular-season shootout is logged as period 5.
+  time_in_period: Clock time elapsed in the period, as "MM:SS".
+  type_desc_key: api-web event type (e.g. "faceoff", "shot-on-goal", "goal", "penalty", "giveaway").
+  event_owner_team_id: NHL team id of the team the event belongs to (the faceoff winner's team, the shooting team, the
+    penalized team).
+  zone_code: Zone of the event from the owning team's point of view, "O" (offensive), "D" (defensive) or "N" (neutral).
+  x_coord: Rink x coordinate of the event in feet, -100 to 100, from the feed (not normalized for direction).
+  y_coord: Rink y coordinate of the event in feet, -42.5 to 42.5.
+  situation_code: Four digits, away goalie in net (1/0), away skaters, home skaters, home goalie in net (e.g. "1551" at
+    five on five).
+  home_team_id: NHL team id of the home team, from the payload's homeTeam.id.
+  home_team_defending_side: Side of the rink the home team defends in this period, "left" or "right".
+  winning_player_id: NHL player id of the faceoff winner.
+  losing_player_id: NHL player id of the faceoff loser.
+  scoring_player_id: NHL player id of the goal scorer.
+  assist1_player_id: NHL player id of the primary assister on a goal.
+  assist2_player_id: NHL player id of the secondary assister on a goal.
+  shooting_player_id: NHL player id of the shooter on a shot, missed shot or blocked shot.
+  committed_player_id: NHL player id of the player who committed the penalty.
+  drawn_player_id: NHL player id of the player who drew the penalty.
+  penalty_type_code: api-web penalty class code (e.g. "MIN" minor, "MAJ" major, "BEN" bench minor, "PS" penalty shot).
+  shot_type: Shot type the feed records (e.g. "wrist", "snap", "slap", "backhand", "tip-in").
+nhl_web_pbp_to_microstat:
+  game_id: NHL game id as a string (e.g. "2023020001"), from the payload's id.
+  season: Season's end year (2024 for 2023-24), as the loaders and release tags use it.
+  event_idx: 0-based position of the play within its game, in the feed's order.
+  period: Period number. 1-3 are regulation and 4 is overtime; in the playoffs 5 and up are further overtimes, while a regular-season shootout is logged as period 5.
+  time_in_period: Clock time elapsed in the period, as "MM:SS".
+  type_desc_key: api-web event type (e.g. "faceoff", "shot-on-goal", "goal", "penalty", "giveaway").
+  event_owner_team_id: NHL team id of the team the event belongs to (the faceoff winner's team, the shooting team, the
+    penalized team).
+  zone_code: Zone of the event from the owning team's point of view, "O" (offensive), "D" (defensive) or "N" (neutral).
+  x_coord: Rink x coordinate of the event in feet, -100 to 100, from the feed (not normalized for direction).
+  y_coord: Rink y coordinate of the event in feet, -42.5 to 42.5.
+  situation_code: Four digits, away goalie in net (1/0), away skaters, home skaters, home goalie in net (e.g. "1551" at
+    five on five).
+  home_team_id: NHL team id of the home team, from the payload's homeTeam.id.
+  home_team_defending_side: Side of the rink the home team defends in this period, "left" or "right".
+  winning_player_id: NHL player id of the faceoff winner.
+  losing_player_id: NHL player id of the faceoff loser.
+  scoring_player_id: NHL player id of the goal scorer.
+  assist1_player_id: NHL player id of the primary assister on a goal.
+  assist2_player_id: NHL player id of the secondary assister on a goal.
+  shooting_player_id: NHL player id of the shooter on a shot, missed shot or blocked shot.
+  committed_player_id: NHL player id of the player who committed the penalty.
+  drawn_player_id: NHL player id of the player who drew the penalty.
+  penalty_type_code: api-web penalty class code (e.g. "MIN" minor, "MAJ" major, "BEN" bench minor, "PS" penalty shot).
+  shot_type: Shot type the feed records (e.g. "wrist", "snap", "slap", "backhand", "tip-in").
 nhl_score_distribution:
   game_id: Game id, the input predictions' game_id with its dtype kept.
   rank: Scoreline's rank within the game, 1 for the most likely final score.
@@ -85964,3 +86374,19 @@ load_nhl_pbp_lite:
     are not counted, so the score stays level through the shootout and the goal the official final credits the winner
     is on no row; in earlier seasons the deciding shootout goal often adds it. Take a shootout game's final score from
     load_nhl_schedule.
+nhl_goalie_gsax:
+  player_id: Goalie's player id.
+  goalie: Full name of the goalie the shots were credited to (the defending side's goalie on each shot).
+  shots: Unblocked shots faced (on-net shots for PWHL input), excluding empty-net shots.
+  xga: Expected goals against, the sum of xg over the shots faced.
+  ga: Goals allowed on those shots.
+  gsax: Goals saved above expected, xga minus ga.
+  gsax_per_60: gsax per 60 minutes of the event-span time-on-ice proxy.
+pwhl_goalie_gsax:
+  player_id: Goalie's player id.
+  goalie: Full name of the goalie the shots were credited to (the defending side's goalie on each shot).
+  shots: Unblocked shots faced (on-net shots for PWHL input), excluding empty-net shots.
+  xga: Expected goals against, the sum of xg over the shots faced.
+  ga: Goals allowed on those shots.
+  gsax: Goals saved above expected, xga minus ga.
+  gsax_per_60: gsax per 60 minutes of the event-span time-on-ice proxy.

@@ -34,10 +34,13 @@ def test_pwhl_xg_is_a_league_pwhl_partial_of_nhl_xg():
     assert pwhl_xg.keywords.get("league") == "pwhl"
 
 
-def test_pwhl_goalie_gsax_is_a_league_pwhl_partial_of_nhl_goalie_gsax():
-    assert isinstance(pwhl_goalie_gsax, functools.partial)
-    assert pwhl_goalie_gsax.func is nhl_goalie_gsax
-    assert pwhl_goalie_gsax.keywords.get("league") == "pwhl"
+def test_pwhl_goalie_gsax_passes_nhl_shaped_input_to_nhl_goalie_gsax():
+    # NHL-shaped input skips the HockeyTech adapter and is scored with the borrowed boosters
+    pbp = pl.read_parquet(FIX / "pbp_sample.parquet")
+    got = pwhl_goalie_gsax(pbp, pl.DataFrame(), model_dir=MODELS)
+    want = nhl_goalie_gsax(pbp, pl.DataFrame(), model_dir=MODELS, league="pwhl")
+    assert got.height > 0
+    assert got.sort("player_id").equals(want.sort("player_id"))
 
 
 def test_pwhl_xg_runs_on_a_pwhl_shaped_synthetic_frame_via_borrowed_nhl_boosters():

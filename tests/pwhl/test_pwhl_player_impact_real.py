@@ -24,6 +24,7 @@ from sportsdataverse.nhl.nhl_special_teams import nhl_special_teams_value
 from sportsdataverse.nhl.nhl_unit_ratings import nhl_unit_ratings
 from sportsdataverse.pwhl._impact_contract import adapt_pwhl_impact_inputs
 from sportsdataverse.pwhl.pwhl_player_impact import (
+    pwhl_goalie_gsax,
     pwhl_skater_rapm,
     pwhl_skater_war,
     pwhl_special_teams_value,
@@ -172,3 +173,21 @@ def test_skater_war_faceoffs_and_penalties_match_the_feed(pbp, shifts):
         ((pl.col("faceoffs") - pl.col("faceoffs_war")).abs() > 1e-9)
         | ((pl.col("pens") - pl.col("pens_war")).abs() > 1e-9)
     ).is_empty()
+
+
+def test_goalie_gsax_credits_each_shot_to_the_feed_goalie(pbp, shifts):
+    gsax = pwhl_goalie_gsax(pbp, shifts, model_dir=MODELS)
+
+    # one row per goalie the feed names on an on-net shot; HockeyTech's shot `goalie_id` is the goalie
+    # who faced it, so the shot / goal counts and the xG sum follow from the feed directly
+    events, _ = adapt_pwhl_impact_inputs(pbp, shifts)
+    on_net = pbp.filter(pl.col("event") == "shot")
+    faced = events.filter(pl.col("event_type").is_in(["SHOT", "GOAL"]) & (pl.col("empty_net") == False))
+    assert gsax.schema["player_id"] == gsax.schema["shots"] == pl.Int64
+    assert set(gsax["player_id"].to_list()) == set(on_net["goalie_id"].drop_nulls().to_list())
+    assert gsax["shots"].sum() == faced.height > 250
+    assert gsax["ga"].sum() == faced.filter(pl.col("event_type") == "GOAL").height > 0
+    assert abs(gsax["xga"].sum() - faced["xg"].sum()) < 1e-9
+    assert gsax.filter((pl.col("gsax") - (pl.col("xga") - pl.col("ga"))).abs() > 1e-9).is_empty()
+    assert gsax["goalie"].is_null().sum() == 0
+    assert gsax["gsax_per_60"].is_not_null().all()

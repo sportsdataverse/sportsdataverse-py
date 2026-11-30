@@ -81,7 +81,9 @@ generated API-endpoint wrappers (those have their own reference pages).
 
 | Function | Summary |
 |---|---|
+| [nhl_microstat_pbp](additional/play-by-play-processing.md#nhl_microstat_pbp) | Fetch NHL games from api-web and return their plays in the microstat pbp contract. |
 | [nhl_pbp_disk](additional/play-by-play-processing.md#nhl_pbp_disk) | Read a saved ESPN NHL play-by-play payload from disk. |
+| [nhl_web_pbp_to_microstat](additional/play-by-play-processing.md#nhl_web_pbp_to_microstat) | Convert raw api-web play-by-play payloads to the microstat pbp contract. |
 
 ## Models and calculators
 

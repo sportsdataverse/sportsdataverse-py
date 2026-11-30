@@ -367,6 +367,7 @@ from sportsdataverse.nhl import nhl_game_total as nhl_game_total  # noqa: F401
 from sportsdataverse.nhl import nhl_goalie_gsax as nhl_goalie_gsax  # noqa: F401
 from sportsdataverse.nhl import nhl_goalie_saves as nhl_goalie_saves  # noqa: F401
 from sportsdataverse.nhl import nhl_in_game_win_prob as nhl_in_game_win_prob  # noqa: F401
+from sportsdataverse.nhl import nhl_microstat_pbp as nhl_microstat_pbp  # noqa: F401
 from sportsdataverse.nhl import nhl_pbp_disk as nhl_pbp_disk  # noqa: F401
 from sportsdataverse.nhl import nhl_penalty_value as nhl_penalty_value  # noqa: F401
 from sportsdataverse.nhl import nhl_player_props as nhl_player_props  # noqa: F401
@@ -388,6 +389,7 @@ from sportsdataverse.nhl import nhl_stats_rest_ping as nhl_stats_rest_ping  # no
 from sportsdataverse.nhl import nhl_team_ratings as nhl_team_ratings  # noqa: F401
 from sportsdataverse.nhl import nhl_total_goals_distribution as nhl_total_goals_distribution  # noqa: F401
 from sportsdataverse.nhl import nhl_unit_ratings as nhl_unit_ratings  # noqa: F401
+from sportsdataverse.nhl import nhl_web_pbp_to_microstat as nhl_web_pbp_to_microstat  # noqa: F401
 from sportsdataverse.nhl import nhl_xg as nhl_xg  # noqa: F401
 from sportsdataverse.nhl import nhl_zone_transitions as nhl_zone_transitions  # noqa: F401
 from sportsdataverse.nhl import normalize_team_roster_columns as normalize_team_roster_columns  # noqa: F401
@@ -698,6 +700,7 @@ __all__ = [
     "nhl_goalie_saves",
     "nhl_in_game_win_prob",
     "nhl_landing",
+    "nhl_microstat_pbp",
     "nhl_pbp_disk",
     "nhl_penalty_value",
     "nhl_player_game_log",
@@ -794,6 +797,7 @@ __all__ = [
     "nhl_total_goals_distribution",
     "nhl_unit_ratings",
     "nhl_web_pbp",
+    "nhl_web_pbp_to_microstat",
     "nhl_web_schedule",
     "nhl_xg",
     "nhl_zone_transitions",
