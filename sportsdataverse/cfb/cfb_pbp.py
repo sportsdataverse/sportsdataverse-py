@@ -2760,6 +2760,17 @@ from sportsdataverse.cfb.cfb_actor_details import add_actor_jersey_position as _
 from sportsdataverse.cfb.cfb_actor_details import game_athletes as _game_athletes
 from sportsdataverse.football.play_participants import coalesce_participants as _coalesce_participants  # noqa: E402
 from sportsdataverse.cfb.cfb_player_slots import _add_cfb_fumbler, _add_cfb_player_slots, _trusted_fumble_parts
+
+#: The recoverer named after "recovered by [TEAM] [#NN]": one to three capitalised tokens ("Jalen Timmons",
+#: "J. Smith"). Tried FIRST, so a full name is never cut to one token.
+_RECOVERED_BY_NAME_RE = (
+    r"(?i)recovered by\s+(?:(?-i:[A-Z]{2,6})\s+)?(?:#\d+\s+)?((?-i:[A-Z][\w'.\-]*(?:\s[A-Z][\w'.\-]*){1,2}))"
+)
+#: The vendor form "recovered by OSU #25 J.Timmons at TEX18": one "F.Last" token the two-token capture misses.
+#: Only fills what :data:`_RECOVERED_BY_NAME_RE` leaves null.
+_RECOVERED_BY_ONE_TOKEN_RE = (
+    r"(?i)recovered by\s+\S+\s+#\d+\s+((?-i:[A-Z][\w'.\-]*(?:\s(?:Jr\.?|Sr\.?|II|III|IV|V)\b)?))"
+)
 from sportsdataverse.football.usage_box import SECTIONS as _USAGE_SECTIONS  # noqa: E402
 from sportsdataverse.football.usage_box import create_usage_box as _create_usage_box  # noqa: E402
 from sportsdataverse.football.series import add_series_data as _add_series_data  # noqa: E402
@@ -7914,14 +7925,15 @@ class CFBPlayProcess(object):
                 .then(None)
                 .otherwise(
                     pl.coalesce(
-                        # the vendor form names one "F.Last" token after the team and jersey ("recovered by OSU #25
-                        # J.Timmons at TEX18", "recovered by Mizzou #1 M.Burks"): the two-token capture below misses it
                         pl.col("text").str.extract(
-                            r"(?i)recovered by\s+\S+\s+#\d+\s+((?-i:[A-Z][\w'.\-]*(?:\s(?:Jr\.?|Sr\.?|II|III|IV|V)\b)?))",
+                            _RECOVERED_BY_NAME_RE,
                             1,
                         ),
+                        # the vendor form names one "F.Last" token after the team and jersey ("recovered by OSU #25
+                        # J.Timmons at TEX18", "recovered by Mizzou #1 M.Burks"), which the two-token capture above
+                        # misses. It runs SECOND so a full name ("#25 Jalen Timmons") is never cut to one token.
                         pl.col("text").str.extract(
-                            r"(?i)recovered by\s+(?:(?-i:[A-Z]{2,6})\s+)?(?:#\d+\s+)?((?-i:[A-Z][\w'.\-]*(?:\s[A-Z][\w'.\-]*){1,2}))",
+                            _RECOVERED_BY_ONE_TOKEN_RE,
                             1,
                         ),
                         pl.col("fumble_recovered_player"),
@@ -11171,8 +11183,8 @@ class CFBPlayProcess(object):
             # just for the names participants lack, and a roster 404 no longer nulls real ids (audit #27). The
             # coalesce hands ids back as Utf8; the boundary dtype is Int64.
             # the fumble roles ESPN files wrong are dropped first, so the text's recoverer stands (2025-26)
-            trusted = _trusted_fumble_parts(parts)
-            joined = _add_cfb_fumbler(_coalesce_participants(play_df, trusted, prefer_ids=True), trusted)
+            trusted = _trusted_fumble_parts(parts, play_df)
+            joined = _add_cfb_fumbler(_coalesce_participants(play_df, trusted, prefer_ids=True), trusted, parts)
             return joined.with_columns(
                 pl.col(c).cast(pl.Int64, strict=False)
                 for c in joined.columns
