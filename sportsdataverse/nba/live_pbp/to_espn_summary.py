@@ -23,6 +23,28 @@ ESPN's NBA / WNBA play-by-play IS the league's liveData feed re-skinned: on ever
 * **Order.** liveData's array order (its ``orderNumber``), which is ESPN's except for 65 same-clock rows
   in 32 games, so a technical foul, its free throw and the substitutions after it keep ESPN's order.
 
+What the feed says and ESPN's summary has no slot for rides on every play as extra keys, which
+``helper_<lg>_pbp`` passes through, so the processed pbp of a live-served game carries these columns. A
+plain ESPN game has none of them (null after a diagonal concat):
+
+| column | type | description |
+|---|---|---|
+| foul_drawn_player_id | Int32 | ESPN athlete id of the player fouled (liveData ``foulDrawnPersonId``); null when no foul was drawn or the person is not in the id map |
+| foul_drawn_player_name | String | that player's name (the id map's, else liveData's ``foulDrawnPlayerName``) |
+| official_id | Int32 | NBA / WNBA person id of the referee who called the foul, turnover or violation (liveData ``officialId``; not an ESPN id) |
+| shot_distance | Float64 | shot distance in feet, to two decimals (liveData ``shotDistance``, field goals only) |
+| shot_area | String | liveData court ``area`` of the action (``Restricted Area``, ``Mid-Range``...); absent from NBA 2026-27 feeds |
+| shot_area_detail | String | liveData ``areaDetail`` (``0-8 Center``...) |
+| possession_team_id | Int32 | ESPN team id of the team in possession (liveData ``possession``) |
+| points_in_paint | Int8 | 1 when liveData tags the play ``pointsinthepaint``, else 0 |
+| from_turnover | Int8 | 1 when tagged ``fromturnover`` (a play off the opponent's turnover), else 0 |
+| second_chance | Int8 | 1 when tagged ``2ndchance`` (after an offensive rebound), else 0 |
+| fast_break | Int8 | 1 when tagged ``fastbreak``, else 0 |
+| in_penalty | Int8 | 1 when tagged ``inpenalty`` (the fouling team is in the bonus), else 0 |
+
+The four rows ESPN folds away (steal, block, substitution in, period start) never carry a foul drawn,
+an official or a shot distance, and their only qualifier is ``startperiod``.
+
 What the feed cannot say is in :data:`~sportsdataverse.basketball.sources.contract.KNOWN_LOSSY` for
 ``("nba" | "wnba", "live")``, measured by ``tests/basketball/test_sources_live.py`` against ESPN on the
 same games: liveData has no neutral-site flag (``neutralSite`` is emitted False), no team colors or logos,
@@ -273,6 +295,15 @@ _SEASON_TYPES = {"2": 2, "4": 3, "5": 5, "6": 2}
 
 #: ESPN's missing-coordinate pair, carried on every play without a located shot.
 _NO_COORDINATE = {"x": -214748340, "y": -214748365}
+
+#: liveData ``qualifiers`` tag -> the play key (and, snake-cased, the processed column) it sets to 1.
+_QUALIFIERS = {
+    "pointsinthepaint": "pointsInPaint",
+    "fromturnover": "fromTurnover",
+    "2ndchance": "secondChance",
+    "fastbreak": "fastBreak",
+    "inpenalty": "inPenalty",
+}
 
 _CLOCK = re.compile(r"^PT(\d+)M(\d+(?:\.\d+)?)S$")
 _POINTS = {"3pt": 3, "2pt": 2, "freethrow": 1, "heave": 3}
@@ -680,6 +711,7 @@ def _plays(
             _open_sub(row, a, ids, waiting_ins.get(key), open_subs.setdefault(key, []))
         elif parts := _participants(a, ids):
             row["participants"] = [{"athlete": {"id": i}} for i in parts]
+        row.update(_detail(a, ids, by_live_team))  # last, so the existing keys keep their order
         plays.append(row)
     for row in plays:
         row.pop("_out_name", None)
@@ -720,6 +752,30 @@ def _play_row(
     if a.get("teamId") in by_live_team:
         row["team"] = {"id": by_live_team[a["teamId"]]}
     return row
+
+
+def _detail(a: Mapping[str, Any], ids: _Ids, by_live_team: dict) -> dict[str, Any]:
+    """The liveData detail ESPN's summary has no slot for, as flat play keys.
+
+    Their processed columns and dtypes are :data:`sportsdataverse.wbb.wbb_play_by_play._LIVE_DETAIL_DTYPES`.
+
+    ``helper_<lg>_pbp`` passes unknown play keys through, so each becomes a column of the processed pbp
+    (snake-cased: ``foulDrawnPlayerId`` -> ``foul_drawn_player_id``). Every play carries every key, so a
+    game's column set does not depend on which actions it happened to have.
+    """
+    drawn_id, drawn_name = ids.player(a.get("foulDrawnPersonId"), a.get("foulDrawnPlayerName"))
+    official = a.get("officialId")
+    tags = {str(q).lower() for q in a.get("qualifiers") or []}
+    return {
+        "foulDrawnPlayerId": drawn_id,
+        "foulDrawnPlayerName": drawn_name,
+        "officialId": str(official) if official else None,
+        "shotDistance": a.get("shotDistance"),
+        "shotArea": a.get("area") or None,
+        "shotAreaDetail": a.get("areaDetail") or None,
+        "possessionTeamId": by_live_team.get(a.get("possession")),
+        **{key: int(tag in tags) for tag, key in _QUALIFIERS.items()},
+    }
 
 
 def _open_sub(row: dict, out: Mapping[str, Any], ids: _Ids, waiting: Optional[list], pending: list) -> None:

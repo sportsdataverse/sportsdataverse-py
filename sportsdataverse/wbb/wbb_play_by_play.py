@@ -99,6 +99,22 @@ _BOOLEAN_COLS: tuple[str, ...] = (
     "away_timeout_called",
 )
 _LINE_COLS: tuple[str, ...] = ("game_spread", "home_favorite", "home_team_spread")
+# Detail only the cdn.nba.com / cdn.wnba.com live adapter (basketball.sources ``source="live"``) carries;
+# an ESPN summary has none of these keys, so the plain-ESPN frame never has the columns.
+_LIVE_DETAIL_DTYPES: dict[str, pl.DataType] = {
+    "foul_drawn_player_id": pl.Int32(),
+    "foul_drawn_player_name": pl.String(),
+    "official_id": pl.Int32(),
+    "shot_distance": pl.Float64(),
+    "shot_area": pl.String(),
+    "shot_area_detail": pl.String(),
+    "possession_team_id": pl.Int32(),
+    "points_in_paint": pl.Int8(),
+    "from_turnover": pl.Int8(),
+    "second_chance": pl.Int8(),
+    "fast_break": pl.Int8(),
+    "in_penalty": pl.Int8(),
+}
 
 # Appended (as all-null Float64) only when a payload ships no coordinates at
 # all. Order matters: it is the order the R creation script's season-level
@@ -300,6 +316,7 @@ def _basketball_play_by_play(
         + [pl.col(c).cast(pl.Int64, strict=False) for c in _INT64_COLS if c in df.columns]
         + [pl.col(c).cast(pl.Float64, strict=False) for c in float64_cols if c in df.columns]
         + [pl.col(c).cast(pl.Boolean, strict=False) for c in _BOOLEAN_COLS if c in df.columns]
+        + [pl.col(c).cast(t, strict=False) for c, t in _LIVE_DETAIL_DTYPES.items() if c in df.columns]
     )
     return _repair_running_score(_null_unavailable_line(df), competitors)
 
