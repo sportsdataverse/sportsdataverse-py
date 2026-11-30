@@ -329,8 +329,17 @@ def _load_booster_from(path: Path) -> "Booster":
     return b
 
 
-@lru_cache(maxsize=4)
 def _load_model(name: str, models_dir: Optional[Union[str, Path]] = None) -> "Booster":
+    """Load a named XGBoost Booster; see :func:`_load_model_cached` for the resolution order.
+
+    Normalizes ``models_dir`` before the cache lookup, so ``_load_model(name)``,
+    ``_load_model(name, None)`` and a ``str`` / ``Path`` spelling of one directory share one entry.
+    """
+    return _load_model_cached(name, None if models_dir is None else Path(models_dir))
+
+
+@lru_cache(maxsize=None)  # one enrich loads ~10 boosters; a bounded cache evicted each before its reuse
+def _load_model_cached(name: str, models_dir: Optional[Path]) -> "Booster":
     """Load a named XGBoost Booster, with download-on-demand for large models.
 
     Resolution order:
@@ -346,13 +355,9 @@ def _load_model(name: str, models_dir: Optional[Union[str, Path]] = None) -> "Bo
        FileNotFoundError`` still degrade gracefully.
     5. Otherwise raise :class:`FileNotFoundError`.
 
-    Cached per process via :func:`functools.lru_cache`, keyed on
-    ``(name, models_dir)`` — a ``str`` ``models_dir`` is coerced to ``Path`` so
-    the cache key is stable; ``None`` stays ``None``.
+    Cached per process, unbounded, keyed on ``(name, models_dir)`` with ``models_dir``
+    already a ``Path`` or ``None`` (:func:`_load_model` normalizes it).
     """
-    if isinstance(models_dir, str):
-        models_dir = Path(models_dir)
-
     # 1. Explicit override directory.
     if models_dir is not None:
         override = models_dir / name
@@ -408,6 +413,11 @@ def _load_model(name: str, models_dir: Optional[Union[str, Path]] = None) -> "Bo
         f"It is not registered for download in _MODEL_URLS. Run the play_level training pipeline to "
         f"produce the bundled model files, or pass models_dir= pointing at a directory containing it."
     )
+
+
+# Callers and tests reset / inspect the cache through the public-facing name.
+_load_model.cache_clear = _load_model_cached.cache_clear  # type: ignore[attr-defined]
+_load_model.cache_info = _load_model_cached.cache_info  # type: ignore[attr-defined]
 
 
 # ---------------------------------------------------------------------------
@@ -1998,7 +2008,7 @@ def calculate_xpass(
             Optional: ``roof`` (for the roof dummies), ``pass`` / ``rush``
             (the 0/1 dropback / rush indicators used by ``pass_oe``).
         models_dir: Optional directory to load ``xpass_model.ubj`` from
-            instead of downloading / caching it (offline or custom model).
+            instead of the bundled copy (a custom model).
         return_as_pandas: When ``True``, return a ``pandas.DataFrame``.
 
     Returns:
@@ -4711,11 +4721,11 @@ def enrich_nfl_pbp(
         * ``xpass`` — expected dropback (pass) probability from the
           ``binary:logistic`` xpass model (faithful to nflfastR's ``add_xpass``;
           null outside the ``valid_play`` filter — ``season < 2006`` or any
-          required input null; float64).  ``xpass_model.ubj`` is **not** bundled
-          — on first use it is downloaded from the ``nfl_model_artifacts``
-          GitHub release and cached under ``<cache_dir>/models/``.  If the model
-          is unavailable offline the xpass step is skipped with a
-          ``RuntimeWarning`` and ``xpass`` / ``pass_oe`` stay null.
+          required input null; float64).  ``xpass_model.ubj`` is bundled with the
+          package (no download); a ``models_dir`` without it falls back to the
+          bundled copy.  Only when no copy can be found (a stripped install) is the
+          xpass step skipped, with a ``RuntimeWarning``, and ``xpass`` / ``pass_oe``
+          stay null.
         * ``pass_oe`` — dropback percent over expected, ``100 * (pass - xpass)``
           (null when ``xpass`` is null and when ``rush == 0 & pass == 0``;
           float64).

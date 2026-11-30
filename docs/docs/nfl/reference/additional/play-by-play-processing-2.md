@@ -19,7 +19,9 @@ The `source` parameter determines which input parameter is required:
 - `source="shield"` — requires *seasons* and *raw_dir*; *game_ids* must be `None`.
 
 For ESPN games the function either loads a previously cached plays frame or
-processes the game fresh via `NFLPlayProcess`.  Individual game failures
+processes the game fresh via `NFLPlayProcess`.  Only a finished game is
+cached (every play's `status_type_completed` true), so an in-progress or
+empty game is processed again on the next call.  Individual game failures
 are logged and skipped so a single bad game does not abort the whole season
 build.  The per-game frames are concatenated with `how="diagonal_relaxed"`
 (schema union, missing columns filled with `null`) so games with slightly

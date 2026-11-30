@@ -3539,21 +3539,21 @@
   group: codegen-runtime
   finding: C-M23
   file: sportsdataverse/nfl/cache.py
-  snippet: '                    return frame.to_pandas() if return_as_pandas else frame.clone()'
-  mutant: '                    return frame.to_pandas() if return_as_pandas else frame'
+  snippet: "return frame.clone()  # a caller's in-place edit"
+  mutant: "return frame  # a caller's in-place edit"
   test: tests/nfl/test_nfl_cache.py -k memory_loader_copy_on_hit
   expected: kill
-  note: the memory cache returned the stored frame (`a is b`)
+  note: the memory cache returned the stored frame (`a is b`); a loader hit goes through cache_get
 
 - id: nfl-cache-loader-copy-on-miss
   group: codegen-runtime
   finding: C-M23
   file: sportsdataverse/nfl/cache.py
-  snippet: "            _MEMORY[key] = (time.time(), frame)\n            return frame.to_pandas() if return_as_pandas else frame.clone()"
-  mutant: "            _MEMORY[key] = (time.time(), frame)\n            return frame.to_pandas() if return_as_pandas else frame"
+  snippet: '_MEMORY[key] = (time.time(), frame.clone())'
+  mutant: '_MEMORY[key] = (time.time(), frame)'
   test: tests/nfl/test_nfl_cache.py -k memory_loader_copy_on_hit
   expected: kill
-  note: the first caller got the stored object, so its edit reached the next hit
+  note: the first caller got the stored object, so its edit reached the next hit; a loader miss goes through cache_put
 
 - id: nfl-cache-get-copy-on-hit
   group: codegen-runtime
@@ -3599,8 +3599,8 @@
   group: codegen-runtime
   finding: C-L43
   file: sportsdataverse/nfl/cache.py
-  snippet: '                    with contextlib.suppress(OSError):'
-  mutant: '                    with contextlib.suppress(ImportError):'
+  snippet: 'with contextlib.suppress(OSError):'
+  mutant: 'with contextlib.suppress(ImportError):'
   test: tests/nfl/test_nfl_cache.py -k corrupt_parquet_with_a_locked
   expected: kill
   note: a locked corrupt entry escaped as PermissionError
