@@ -973,7 +973,7 @@ frames:
     name: stat
     type: character
   - description: ''
-    name: stats_value
+    name: stat_value
     type: integer
   - description: ''
     name: stat_order
@@ -1005,7 +1005,7 @@ frames:
     name: stat
     type: character
   - description: ''
-    name: stats_value
+    name: stat_value
     type: integer
   - description: ''
     name: stat_order
