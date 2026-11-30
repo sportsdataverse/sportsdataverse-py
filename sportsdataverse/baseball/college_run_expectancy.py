@@ -101,7 +101,9 @@ def run_value(
             ``base_state``/``outs`` and ``run_expectancy`` or ``re`` columns).
 
     Returns:
-        float: the run value of the event.
+        float: the run value of the event; NaN when either state has no
+        run expectancy in the matrix (never scored as 0; only a state with
+        3 outs is).
 
     Example:
         Quick start::
