@@ -276,8 +276,9 @@ def nhl_microstat_pbp(
     :func:`nhl_web_pbp_to_microstat`. The result is the input that
     ``nhl_expected_assists``, ``nhl_faceoff_value``, ``nhl_penalty_value`` and
     ``nhl_zone_transitions`` take. A failed request raises (see Raises) rather
-    than dropping the game, so a season built from this is either whole or an
-    error.
+    than dropping the game, and with ``require_final`` so does a game that is
+    not final. A game whose feed holds no plays (or, with
+    ``require_final=False``, one not yet started) contributes no rows.
 
     Args:
         game_ids: One NHL game id or an iterable of them (e.g. 2023020001). A
