@@ -327,9 +327,10 @@ espn_wnba_pbp() - Pull one game's play-by-play from ESPN's `wnba/summary` endpoi
 
 By default the plays come back as the frame the `espn_wnba_pbp` release publishes (what
 `~sportsdataverse.wnba.load_wnba_pbp` reads): snake_case columns, Int32 team / athlete /
-game ids, the Int64 play `id`, sub-second Float64 clocks, `game_date` / `game_date_time`,
-the wehoop shot coordinates, `athlete_name_{1,2,3}`, and `home_score` / `away_score`
-rebuilt from the scoring plays when that reproduces the final (`score_source` says which).
+game ids, the Int64 play `id` and its `play_id` copy, sub-second Float64 clocks,
+`game_date` / `game_date_time`, the wehoop shot coordinates, `athlete_name_{1,2,3}`, and
+`home_score` / `away_score` rebuilt from the scoring plays when that reproduces the final
+(`score_source` says which).
 
 **Parameters**
 

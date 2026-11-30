@@ -25,7 +25,7 @@ def espn_nba_pbp(game_id: int, raw: bool = False, return_parsed: bool = True, re
 
     By default the plays come back as the frame the ``espn_nba_pbp`` release publishes (what
     :func:`~sportsdataverse.nba.load_nba_pbp` reads): snake_case columns, Int32 team / athlete /
-    game ids, the Int64 play ``id``, ``game_date`` / ``game_date_time``, the hoopR shot
+    game ids, the Int64 play ``id`` and its ``play_id`` copy, ``game_date`` / ``game_date_time``, the hoopR shot
     coordinates, ``athlete_name_{1,2,3}``, and ``home_score`` / ``away_score`` rebuilt from the
     scoring plays when that reproduces the final (``score_source`` says which).
 

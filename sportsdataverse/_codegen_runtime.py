@@ -156,6 +156,29 @@ def _alias_columns(df: pl.DataFrame, aliases: Dict[str, str]) -> pl.DataFrame:
     return df.select([c for c in df.columns if c not in front] + front)
 
 
+def _with_play_id(df: pl.DataFrame) -> pl.DataFrame:
+    """Add ``play_id``, an Int64 copy of the ESPN play ``id``, right after ``id``.
+
+    The ESPN play-by-play frames key a play on ``id``; ``play_id`` is the same value under the name the
+    game-story and win-probability frames (and the R packages' play-by-play) use. A frame that already
+    carries ``play_id`` keeps it untouched, whatever it means there, and a frame with no ``id`` is
+    returned as is. ``id`` keeps its own dtype (``load_cfb_model_pbp`` ships it as a String); the cast
+    is strict, so a non-numeric id raises instead of turning into a null key.
+
+    Args:
+        df: a play-by-play frame (may be empty).
+
+    Returns:
+        ``df`` with ``play_id`` (Int64) placed immediately after ``id``.
+    """
+    if "play_id" in df.columns or "id" not in df.columns:
+        return df
+    cols = df.columns
+    at = cols.index("id") + 1
+    df = df.with_columns(pl.col("id").cast(pl.Int64).alias("play_id"))
+    return df.select([*cols[:at], "play_id", *cols[at:]])
+
+
 def _cast_id_columns(df: pl.DataFrame, where: str, text_ids: Any = (), stacklevel: int = 3) -> pl.DataFrame:
     """Every ``id`` / ``*_id`` column of a parser's frame through :func:`_cast_ids_int64` (task 5.2).
 

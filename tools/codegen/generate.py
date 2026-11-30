@@ -2318,6 +2318,7 @@ class _LoaderView:
         self.id_int64 = ld.id_int64
         self.id_int32 = ld.id_int32
         self.column_aliases = ld.column_aliases
+        self.play_id_from_id = ld.play_id_from_id
         self.single = _loader_is_single(ld)
         has_table = ld.fn in _loader_schemas()
         self.empty = f'_empty_from_schema("loader_schemas:{ld.fn}")' if has_table else "pl.DataFrame()"
@@ -3003,6 +3004,10 @@ def refresh_loader_schemas() -> int:
                     + [{"name": n, "type": kinds.get(n) or kinds[o]} for n, o in live.items()]
                     + [{"name": o, "type": kinds.get(o) or kinds[n]} for n, o in live.items()]
                 )
+            # play_id_from_id: the loader derives play_id from id, so a footer without it still documents it
+            names = [e["name"] for e in got]
+            if ld.play_id_from_id and "id" in names and "play_id" not in names:
+                got.insert(names.index("id") + 1, {"name": "play_id", "type": "Int64"})
         if got is None:
             failed.append(ld.fn)
             if ld.fn in prev:

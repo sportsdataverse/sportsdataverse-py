@@ -528,7 +528,7 @@ from sportsdataverse.cfb.model_vars import (
     wp_start_columns,
     wp_start_touchback_columns,
 )
-from sportsdataverse._codegen_runtime import _download_json, _empty_from_schema
+from sportsdataverse._codegen_runtime import _download_json, _empty_from_schema, _with_play_id
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import DefaultOddsWarning as _DefaultOddsWarning  # private alias: cfb_pbp is star-imported
 from sportsdataverse.errors import PlayOrderWarning as _PlayOrderWarning  # private alias, as above
@@ -11643,8 +11643,9 @@ class CFBPlayProcess(object):
             given ``return_keys``, only those keys are returned. Its ``plays`` are
             the feed's plays without the administrative rows (coin toss, period and
             game markers, drive banners) and ESPN's duplicate copies, so there are
-            fewer of them than the summary's drive plays. Key a play on ``id``:
-            before 2005 ``sequenceNumber`` restarts with every drive.
+            fewer of them than the summary's drive plays. Key a play on ``id`` (``play_id``,
+            right after it, is the same value as an Int64): before 2005 ``sequenceNumber`` restarts
+            with every drive.
 
             ``qb_hurry`` and the hurrier columns (``qb_hurry_player_name`` / ``_jersey`` /
             ``_id``, and ``...2`` for a second hurrier) come from ESPN's "hurried by" phrase,
@@ -11749,7 +11750,8 @@ class CFBPlayProcess(object):
                     self.plays_json = self.__add_two_pt_probs(self.plays_json)
                 self.ran_pipeline = True
                 advBoxScore = self.plays_json.pipe(self.create_box_score)
-                self.plays_json = self.plays_json.pipe(self.__documented_dtypes)
+                # play_id: the play id under the name the game-story / win-probability frames use
+                self.plays_json = self.plays_json.pipe(self.__documented_dtypes).pipe(_with_play_id)
                 # Keep the enriched polars frame: plays_json becomes a list of
                 # dicts below (and callers mutate it), so consumers that need
                 # to re-aggregate windows (Game on Paper's ?span= boxes filter
