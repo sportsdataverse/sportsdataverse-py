@@ -1,7 +1,7 @@
 ---
 title: "NHL — additional Python functions — Analytics"
 sidebar_label: "Analytics"
-sidebar_position: 8
+sidebar_position: 9
 description: "NHL — additional Python functions — Analytics — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NHL — additional Python functions — Analytics

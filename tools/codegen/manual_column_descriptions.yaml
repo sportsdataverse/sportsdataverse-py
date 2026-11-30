@@ -83554,6 +83554,20 @@ nhl_goalie_saves:
   saves_lo: Lower end of the central interval, the (1 - coverage) / 2 quantile of the predicted saves.
   saves_hi: Upper end of the central interval, the (1 + coverage) / 2 quantile of the predicted saves.
   coverage: Central probability the saves_lo-saves_hi interval was built for (the coverage argument, 0.8 by default).
+nhl_team_ratings_history:
+  season: Season's end year (2024 for 2023-24).
+  as_of_date: Date the snapshot is for; the ratings use only that season's regular-season games strictly before it.
+  team: Team abbreviation (e.g. "TOR").
+  adj_xgf: Opponent-adjusted even-strength xG for per game, shrunk toward the league mean by games played.
+  adj_xga: Opponent-adjusted even-strength xG against per game, shrunk toward the league mean by games played.
+  adj_xg_net: adj_xgf minus adj_xga.
+  adj_gf: Opponent-adjusted even-strength goals for per game, shrunk the same way (a sanity rating beside the xG one).
+  adj_ga: Opponent-adjusted even-strength goals against per game, shrunk the same way.
+  games: Regular-season games the team played before as_of_date.
+  off_rank: Rank of adj_xgf among the teams rated on that date, 1 the highest.
+  def_rank: Rank of adj_xga among the teams rated on that date, 1 the lowest.
+  net_rank: Rank of adj_xg_net among the teams rated on that date, 1 the highest.
+  net_z: adj_xg_net as a z-score across the teams rated on that date.
 nhl_microstat_pbp:
   game_id: NHL game id as a string (e.g. "2023020001"), from the payload's id.
   season: Season's end year (2024 for 2023-24), as the loaders and release tags use it.
