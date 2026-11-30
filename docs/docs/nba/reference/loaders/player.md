@@ -306,7 +306,7 @@ One season-less file: every player id another source (fox, nba_stats, yahoo) use
 | `source_team_id` | String | The source's own team id when the matching leg gives one (the season's stats.ncaa.org team id; the Fox / Yahoo / CBS team for the NFL); null otherwise. |
 | `valid_from` | Int32 | First season the id is on that team, inclusive (ENDING year: 2025 = the 2024-25 season). |
 | `valid_to` | Int32 | Last season the id is on that team, inclusive (ENDING year: 2025 = the 2024-25 season). A gap or a change of match method splits the window into two rows. |
-| `match_method` | String | The matching leg's own method (exact_name, fuzzy_jw, the NCAA tiers name_jersey / name / last_jersey / jaro_winkler, CFB rosters name); crosswalk for a leg that names none; propagated when a pair matched in another season was carried to this provider id; override for a hand-verified override. |
+| `match_method` | String | The matching leg's own method (exact_name, fuzzy_jw, name_order, the NCAA tiers name_jersey / name / last_jersey / jaro_winkler, CFB rosters name); crosswalk for a leg that names none; propagated when a pair matched in another season was carried to this provider id; override for a hand-verified override. |
 | `match_confidence` | Float64 | The leg's own match confidence where it gives one (the lowest in the window); the NCAA tiers score 1.0 / 0.95 / 0.9 / 0.85; null otherwise. |
 | `evidence` | String | The release asset or sportsdataverse/sdv-reference-data file the row came from. |
 

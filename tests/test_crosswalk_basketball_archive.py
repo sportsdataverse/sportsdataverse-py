@@ -14,7 +14,11 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse._crosswalk_basketball_archive import build_archive_crosswalks, read_stats_archive
+from sportsdataverse._crosswalk_basketball_archive import (
+    build_archive_crosswalks,
+    read_stats_archive,
+    vote_block_matches,
+)
 from sportsdataverse.nba import nba_crosswalk, nba_crosswalks_from_archive
 from sportsdataverse.wnba import wnba_crosswalk, wnba_crosswalks_from_archive
 
@@ -119,6 +123,86 @@ def test_season_vote_tie_is_left_unmatched() -> None:
     assert row["match_method"].to_list() == ["unmatched"]
     ids = dict(zip(player["espn_athlete_id"], player["nba_player_id"]))
     assert ids["3975"] == "201939"  # Curry, matched in both games, is untouched
+
+
+def test_name_written_in_the_other_order_matches() -> None:
+    """ESPN's "Yang Hansen" is Stats' "Hansen Yang" (DEN-POR 2025-10-31, POR-GSW 2025-11-21).
+
+    Neither the exact nor the Jaro-Winkler tier pairs them, which left him out of the
+    released 2025-26 and 2026-27 crosswalks; the order-free tier does.
+    """
+    schedule = pl.read_parquet(F / "espn" / "nba_schedule_2026.parquet")
+    rosters = pl.read_parquet(F / "espn" / "nba_game_rosters_2026.parquet")
+    player = nba_crosswalks_from_archive(2026, schedule, rosters, F / "nba_stats" / "json")["player"]
+    yang = player.filter(pl.col("espn_athlete_id") == "5217746")
+    assert yang.select("nba_player_id", "nba_player_name", "match_method", "match_confidence").rows() == [
+        ("1642905", "Hansen Yang", "name_order", 1.0)
+    ]
+    assert player.select("espn_team_id", "espn_athlete_id").is_duplicated().sum() == 0
+    # every other athlete in the two games still matches on the exact name
+    others = player.filter(pl.col("espn_athlete_id") != "5217746")
+    assert others.height > 40
+    assert others["match_method"].unique().to_list() == ["exact_name"]
+
+
+def test_name_order_tier_needs_one_open_candidate_with_two_tokens() -> None:
+    """The order-free tier only takes a unique leftover pair, and never a one-word name."""
+    left = pl.DataFrame(
+        {
+            "block": ["g1|22"] * 3,
+            "espn_team_id": [22] * 3,
+            "id": ["e1", "e2", "e3"],
+            "name_key": ["yang hansen", "li wei", "nene"],
+            "jersey": [None, None, None],
+        },
+        schema_overrides={"jersey": pl.Utf8},
+    )
+    right = pl.DataFrame(
+        {
+            "block": ["g1|22"] * 4,
+            "id": ["s1", "s2", "s3", "s4"],
+            "name_key": ["hansen yang", "wei li", "wei li", "nene"],
+            "jersey": [None, None, None, None],
+        },
+        schema_overrides={"jersey": pl.Utf8},
+    )
+    got = vote_block_matches(left, right).sort("espn_athlete_id")
+    # e2 has two "wei li" candidates, so it is left open; e3 matches exactly on its one token
+    assert got.select("espn_athlete_id", "right_id", "match_method").rows() == [
+        ("e1", "s1", "name_order"),
+        ("e3", "s4", "exact_name"),
+    ]
+
+
+def test_reordered_name_outvotes_a_jaro_winkler_candidate() -> None:
+    """One game pairs Yang by reordered name, another by Jaro-Winkler to someone else.
+
+    Each candidate has one game and no exact match, so only the reordered-name count
+    decides the vote; without it the two would tie and Yang would be left unmatched.
+    """
+    left = pl.DataFrame(
+        {
+            "block": ["g1|22", "g2|22"],
+            "espn_team_id": [22, 22],
+            "id": ["e1", "e1"],
+            "name_key": ["yang hansen", "yang hansen"],
+            "jersey": [None, None],
+        },
+        schema_overrides={"jersey": pl.Utf8},
+    )
+    right = pl.DataFrame(
+        {
+            "block": ["g1|22", "g2|22"],
+            "id": ["s1", "s2"],
+            "name_key": ["hansen yang", "yang hansan"],
+            "jersey": [None, None],
+        },
+        schema_overrides={"jersey": pl.Utf8},
+    )
+    got = vote_block_matches(left, right)
+    assert got.select("espn_athlete_id", "right_id", "match_method", "match_confidence").rows() == [
+        ("e1", "s1", "name_order", 0.5)
+    ]
 
 
 # The real 2015 NBA All-Star game (ESPN 400606285, East 31 v West 32) and LeBron's roster

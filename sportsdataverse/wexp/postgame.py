@@ -62,12 +62,10 @@ def postgame_we(
     Example:
         Quick start::
 
-            import polars as pl
             from sportsdataverse.cfb import load_cfb_pbp
             from sportsdataverse.wexp import build_cfb_market_oracle, cfb_drive_deltas, postgame_we
             oracle = build_cfb_market_oracle([2024])
-            pbp = load_cfb_pbp(seasons=[2024])
-            drives = cfb_drive_deltas(pbp.with_columns(pos_team=pl.col("pos_team_id"), def_pos_team=pl.col("def_pos_team_id")))
+            drives = cfb_drive_deltas(load_cfb_pbp(seasons=[2024]))
             we = postgame_we(drives, oracle)
 
         Drive bootstrap instead of the normal approximation::

@@ -42573,9 +42573,9 @@ load_nba_player_aliases:
   league: League code of the table ("nba").
   match_confidence: The leg's own match confidence where it gives one (the lowest in the window); the NCAA tiers score 1.0
     / 0.95 / 0.9 / 0.85; null otherwise.
-  match_method: The matching leg's own method (exact_name, fuzzy_jw, the NCAA tiers name_jersey / name / last_jersey / jaro_winkler,
-    CFB rosters name); crosswalk for a leg that names none; propagated when a pair matched in another season was carried to
-    this provider id; override for a hand-verified override.
+  match_method: The matching leg's own method (exact_name, fuzzy_jw, name_order, the NCAA tiers name_jersey / name /
+    last_jersey / jaro_winkler, CFB rosters name); crosswalk for a leg that names none; propagated when a pair matched in
+    another season was carried to this provider id; override for a hand-verified override.
   source: 'Provider whose player id this is (in this table: fox, nba_stats, yahoo).'
   source_player_id: The source's own player id (e.g. Yahoo nba.p.5637, Fox 76284). It means something only within its source,
     so filter on source first.
@@ -50440,9 +50440,9 @@ load_wnba_player_aliases:
   league: League code of the table ("wnba").
   match_confidence: The leg's own match confidence where it gives one (the lowest in the window); the NCAA tiers score 1.0
     / 0.95 / 0.9 / 0.85; null otherwise.
-  match_method: The matching leg's own method (exact_name, fuzzy_jw, the NCAA tiers name_jersey / name / last_jersey / jaro_winkler,
-    CFB rosters name); crosswalk for a leg that names none; propagated when a pair matched in another season was carried to
-    this provider id; override for a hand-verified override.
+  match_method: The matching leg's own method (exact_name, fuzzy_jw, name_order, the NCAA tiers name_jersey / name /
+    last_jersey / jaro_winkler, CFB rosters name); crosswalk for a leg that names none; propagated when a pair matched in
+    another season was carried to this provider id; override for a hand-verified override.
   source: 'Provider whose player id this is (in this table: fox, wnba_stats, yahoo).'
   source_player_id: The source's own player id (e.g. Yahoo wnba.p.5010, Fox 76284). It means something only within its source,
     so filter on source first.
