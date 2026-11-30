@@ -35,11 +35,16 @@ from sportsdataverse.cfb.cfb_actor_details import (
 )
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
 
-# The fixtures carry no market spread, so processing warns DefaultOddsWarning "no pregame spread"
+# Five fixtures carry no market spread, so processing warns DefaultOddsWarning with exactly this message
 # (asserted by test_cfb_pbp_offline.py::test_default_odds_warn); these tests read player columns, not odds.
-pytestmark = pytest.mark.filterwarnings(
-    r"ignore:CFB game \d+. no pregame spread is available:sportsdataverse.errors.DefaultOddsWarning"
+# The message is matched whole, ids and values included; the regex escape x3a is its colon (a filter
+# splits on a bare one).
+_NO_SPREAD = (
+    r"CFB game (401752671|401752738|401752766|401752844|401754579)\x3a no pregame spread is available "
+    r"\(odds_source='default', gameSpreadAvailable=False\); EPA/WP use spread 2\.5 / total 55\.5, which no "
+    r"market set\. Make it an error with warnings\.simplefilter\('error', DefaultOddsWarning\)\.$"
 )
+pytestmark = pytest.mark.filterwarnings(f"ignore:{_NO_SPREAD}:sportsdataverse.errors.DefaultOddsWarning")
 
 FIX = Path(__file__).parent / "fixtures"
 AD = FIX / "actor_details"
