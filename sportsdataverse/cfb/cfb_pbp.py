@@ -532,6 +532,7 @@ from sportsdataverse._codegen_runtime import _download_json, _empty_from_schema,
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import DefaultOddsWarning as _DefaultOddsWarning  # private alias: cfb_pbp is star-imported
 from sportsdataverse.errors import PlayOrderWarning as _PlayOrderWarning  # private alias, as above
+from sportsdataverse.errors import NoDataError as _NoDataError  # private alias, as above
 
 ep_model_file = _cfb_resource_filename("sportsdataverse", "cfb/models/ep_model.ubj")
 wp_spread_file = _cfb_resource_filename("sportsdataverse", "cfb/models/wp_spread.ubj")
@@ -11134,7 +11135,7 @@ class CFBPlayProcess(object):
             return joined.with_columns(
                 pl.col(c).cast(pl.Int64, strict=False)
                 for c in joined.columns
-                if (c.endswith("_player_id") or c.endswith("_player_id2")) and joined.schema[c] == pl.Utf8
+                if c.endswith(("_player_id", "_player_id2")) and joined.schema[c] == pl.Utf8
             )
         except Exception as exc:
             logger.warning(f"{self.gameId}: participants unavailable, names fall back to the play text -- {exc}")
@@ -11379,12 +11380,8 @@ class CFBPlayProcess(object):
                 # team-roster pages, not espn_cfb_game_rosters' one request per athlete (~230); kept
                 # for the usage box, which reads positions and tacklers' teams from it
                 roster = self.game_roster = _game_roster_entries(self.gameId)
-            except Exception as exc:  # pragma: no cover - network dependent
-                from sportsdataverse.errors import NoDataError
-
-                # no roster published (routine before 2014) is the answer, not a failure: only a failed fetch warns
-                log = logger.debug if isinstance(exc, NoDataError) else logger.warning
-                log(f"{self.gameId}: no roster, ids come from participants and the box score only -- {exc}")
+            except Exception as exc:  # pragma: no cover - network dependent; NoDataError = none published (pre-2014)
+                (logger.debug if isinstance(exc, _NoDataError) else logger.warning)(f"{self.gameId} no roster: {exc}")
                 roster = None
         # Roster first, box score second. Both feed the same set-valued lookups
         # below, so order only affects which source seeds a name -- and since the
