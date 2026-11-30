@@ -78,6 +78,7 @@ from sportsdataverse.nhl.nhl_prediction_constants import (
 from sportsdataverse.nhl.nhl_team_ratings import (
     adjust_rate_opponent,
     nhl_team_ratings,
+    nhl_team_ratings_history,
     team_game_xg_rates,
 )
 from sportsdataverse.nhl.nhl_market import (

@@ -387,6 +387,7 @@ from sportsdataverse.nhl import nhl_stats_rest_config as nhl_stats_rest_config  
 from sportsdataverse.nhl import nhl_stats_rest_content_module as nhl_stats_rest_content_module  # noqa: F401
 from sportsdataverse.nhl import nhl_stats_rest_ping as nhl_stats_rest_ping  # noqa: F401
 from sportsdataverse.nhl import nhl_team_ratings as nhl_team_ratings  # noqa: F401
+from sportsdataverse.nhl import nhl_team_ratings_history as nhl_team_ratings_history  # noqa: F401
 from sportsdataverse.nhl import nhl_total_goals_distribution as nhl_total_goals_distribution  # noqa: F401
 from sportsdataverse.nhl import nhl_unit_ratings as nhl_unit_ratings  # noqa: F401
 from sportsdataverse.nhl import nhl_web_pbp_to_microstat as nhl_web_pbp_to_microstat  # noqa: F401
@@ -794,6 +795,7 @@ __all__ = [
     "nhl_stats_rest_team_by_id",
     "nhl_stats_rest_team_report",
     "nhl_team_ratings",
+    "nhl_team_ratings_history",
     "nhl_total_goals_distribution",
     "nhl_unit_ratings",
     "nhl_web_pbp",
