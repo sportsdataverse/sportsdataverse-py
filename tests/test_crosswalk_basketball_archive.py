@@ -174,6 +174,37 @@ def test_name_order_tier_needs_one_open_candidate_with_two_tokens() -> None:
     ]
 
 
+def test_reordered_name_outvotes_a_jaro_winkler_candidate() -> None:
+    """One game pairs Yang by reordered name, another by Jaro-Winkler to someone else.
+
+    Each candidate has one game and no exact match, so only the reordered-name count
+    decides the vote; without it the two would tie and Yang would be left unmatched.
+    """
+    left = pl.DataFrame(
+        {
+            "block": ["g1|22", "g2|22"],
+            "espn_team_id": [22, 22],
+            "id": ["e1", "e1"],
+            "name_key": ["yang hansen", "yang hansen"],
+            "jersey": [None, None],
+        },
+        schema_overrides={"jersey": pl.Utf8},
+    )
+    right = pl.DataFrame(
+        {
+            "block": ["g1|22", "g2|22"],
+            "id": ["s1", "s2"],
+            "name_key": ["hansen yang", "yang hansan"],
+            "jersey": [None, None],
+        },
+        schema_overrides={"jersey": pl.Utf8},
+    )
+    got = vote_block_matches(left, right)
+    assert got.select("espn_athlete_id", "right_id", "match_method", "match_confidence").rows() == [
+        ("e1", "s1", "name_order", 0.5)
+    ]
+
+
 # The real 2015 NBA All-Star game (ESPN 400606285, East 31 v West 32) and LeBron's roster
 # row in it, copied from hoopR-nba-data schedules / game_rosters 2015. ESPN types this
 # game "STD", so only the game graph can tell it apart from a franchise game.
