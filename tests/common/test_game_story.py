@@ -415,3 +415,13 @@ def test_second_chance_points_counted_from_the_plays(lg: str, name: str, want: d
         pbp.filter(pl.col("type_text").str.contains("(?i)jump ball|start|substitution")),
     ):
         assert "second_chance_points" not in nba_game_story(plays, tb, pb, league=lg)["edges"]["edge"].to_list()
+    # one shot coordinate without the other (and no points_attempted) still counts: the missing one is added
+    half = pbp.drop("y_legacy", "points_attempted", strict=False)
+    if "x_legacy" not in half.columns:
+        half = half.with_columns(x_legacy=pl.lit(None, pl.Float64))
+    sc2 = (
+        nba_game_story(half, tb, pb, league=lg)["edges"]
+        .filter(pl.col("edge") == "second_chance_points")
+        .row(0, named=True)
+    )
+    assert {sc2["winner_team_id"]: sc2["winner_value"], sc2["loser_team_id"]: sc2["loser_value"]} == want

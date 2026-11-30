@@ -202,8 +202,10 @@ def _second_chance(pbp: pl.DataFrame, games: pl.DataFrame) -> pl.DataFrame:
         .with_columns(pl.col("game_id").cast(pl.Int64))
         .join(games.select("game_id", "home_team_id", "away_team_id"), on="game_id", how="inner", maintain_order="left")
     )
-    if "x_legacy" not in pbp.columns:  # read only for the three-point flag, which this count does not use
-        pbp = pbp.with_columns(pl.lit(None, dtype=pl.Float64).alias(c) for c in ("x_legacy", "y_legacy"))
+    # read only for the three-point flag, which this count does not use: add whichever coordinate is missing
+    pbp = pbp.with_columns(
+        pl.lit(None, dtype=pl.Float64).alias(c) for c in ("x_legacy", "y_legacy") if c not in pbp.columns
+    )
     rise = [
         (pl.col(s).cum_max() - pl.col(s).cum_max().shift(1, fill_value=0)).alias(f"_rise{s}") for s in ("_hs", "_as")
     ]
@@ -355,8 +357,9 @@ def nba_game_story(
         polars.exceptions.ColumnNotFoundError: If a frame lacks a column named above (``pbp``'s ``id``,
             ``game_play_number``, ``period_number``, ``clock_display_value``, ``team_id``, ``text``,
             ``home_score``, ``away_score``; the boxes' ids, counts and ``team_home_away``). Plays without
-            ``type_text``, ``shooting_play``, ``scoring_play`` or a period clock
-            (``start_quarter_seconds_remaining``) do not raise: they only drop ``second_chance_points``.
+            ``type_text``, ``shooting_play`` or ``scoring_play`` do not raise: they only drop
+            ``second_chance_points``. So do plays without a period clock (``start_quarter_seconds_remaining``)
+            that already carry ``wp_delta``; without ``wp_delta`` the plays are scored first, which needs the clock.
 
     Example:
         Quick start::

@@ -187,7 +187,7 @@ How the winner won it, for one or many basketball games: edges in points, the mo
 | Exception | Description |
 |---|---|
 | `ValueError` | If `league` is not one of the four. |
-| `polars.exceptions.ColumnNotFoundError` | If a frame lacks a column named above (`pbp`'s `id`, `game_play_number`, `period_number`, `clock_display_value`, `team_id`, `text`, `home_score`, `away_score`; the boxes' ids, counts and `team_home_away`). Plays without `type_text`, `shooting_play`, `scoring_play` or a period clock (`start_quarter_seconds_remaining`) do not raise: they only drop `second_chance_points`. |
+| `polars.exceptions.ColumnNotFoundError` | If a frame lacks a column named above (`pbp`'s `id`, `game_play_number`, `period_number`, `clock_display_value`, `team_id`, `text`, `home_score`, `away_score`; the boxes' ids, counts and `team_home_away`). Plays without `type_text`, `shooting_play` or `scoring_play` do not raise: they only drop `second_chance_points`. So do plays without a period clock (`start_quarter_seconds_remaining`) that already carry `wp_delta`; without `wp_delta` the plays are scored first, which needs the clock. |
 
 **Example**
 
