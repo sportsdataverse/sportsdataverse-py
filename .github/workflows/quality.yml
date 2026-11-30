@@ -139,6 +139,8 @@ jobs:
         run: uv run --frozen python tools/run_mutants.py --dry-run
       - name: mutation rows this change touches (source, test or registry row edited)
         # Capped so one large change can't hold the lint job for an hour; the nightly run covers the rest.
+        # HEAD^1 is the base only for a merge commit (PR) or a squash/merge-method queue entry. A rebase-method
+        # merge queue would select from the PR's last commit alone, so the queue ruleset uses squash or merge.
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
         timeout-minutes: 20
         env:
