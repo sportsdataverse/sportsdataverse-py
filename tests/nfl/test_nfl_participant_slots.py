@@ -209,3 +209,14 @@ def test_the_release_json_text_and_list_ids_give_the_same_slots():
     a = add_participant_slots(plays.drop(cols), parts).select(cols)
     b = add_participant_slots(plays.drop(cols), text).select(cols)
     assert a.equals(b) and a["solo_tackle_1_player_name"].is_not_null().sum() > 30
+
+
+def test_unreadable_participants_leave_the_slots_null_with_a_warning(caplog):
+    """Float athlete ids (``"123.0"`` would never match) are refused: the slots stay null, the processor carries on."""
+    parts = _read(GAMES[LIVE][2]).with_columns(pl.col("tackler_player_ids").cast(pl.List(pl.Float64)))
+    proc = NFLPlayProcess(gameId=LIVE, participants=parts)
+    proc.espn_nfl_pbp(summary=_summary(LIVE))
+    with caplog.at_level("WARNING", logger="sdv.nfl_pbp"):
+        proc.run_processing_pipeline()
+    assert "participant slots left null" in caplog.text
+    assert proc.plays_frame["solo_tackle_1_player_id"].is_null().all()

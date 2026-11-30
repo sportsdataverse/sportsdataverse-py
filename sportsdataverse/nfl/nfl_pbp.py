@@ -5436,12 +5436,17 @@ class NFLPlayProcess(object):
         See :func:`sportsdataverse.nfl.nfl_participant_slots.add_participant_slots`; it also fills
         ``fumble_player_*`` from ESPN's ``fumbler``. The columns are always added, null when the
         participants are unavailable. It reads the participants even when the name join fell back: it
-        takes the release's JSON-text ids, which ``coalesce_participants`` does not.
+        takes the release's JSON-text ids, which ``coalesce_participants`` does not. Participants it
+        cannot read (float ids, a malformed frame) leave the slots null with a warning, as the join falls back.
         """
         parts = getattr(self, "participants", None)
-        if parts is not None and not hasattr(parts, "height"):
-            parts = pl.DataFrame(parts)
-        return _add_participant_slots(play_df, parts)
+        try:
+            if parts is not None and not hasattr(parts, "height"):
+                parts = pl.DataFrame(parts)
+            return _add_participant_slots(play_df, parts)
+        except (ValueError, TypeError, pl.exceptions.PolarsError) as exc:
+            logger.warning(f"{self.gameId}: participant slots left null -- {exc}")
+            return _add_participant_slots(play_df, None)
 
     def __attach_player_ids(self, play_df):
         """Attach ESPN athlete ids to every extracted ``*_player_name``.
