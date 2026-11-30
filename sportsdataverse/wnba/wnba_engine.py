@@ -33,7 +33,7 @@ from sportsdataverse.nba.nba_lineups import (
     boxscore_home_away,
     parse_rotation_resultsets,
 )
-from sportsdataverse.nba.nba_possessions import attach_possession_lineups, build_possessions
+from sportsdataverse.nba.nba_possessions import _env_flag, attach_possession_lineups, build_possessions
 from sportsdataverse.nba.nba_rapm import nba_rapm
 
 _WNBA_LEAGUE_ID = "10"
@@ -50,7 +50,8 @@ _WNBA_LEAGUE_ID = "10"
 # function in this module rather than reaching stats.wnba.com, so a "read the
 # committed store" compile can't silently complete itself over the network.
 # Resolving the WNBA env here (not via the store's own NBA-named fallback)
-# keeps the namespaces separate: unset -> store off, never an NBA-env bleed.
+# keeps the namespaces separate: unset -> store off, never an NBA-env bleed
+# (and read-only with it unset raises on every fetch: offline with nothing to read).
 
 
 def _wnba_store_dir() -> str:
@@ -63,9 +64,11 @@ def _wnba_readonly() -> bool:
 
     Read-only means the committed store is the only source: an uncaptured game
     raises :class:`~sportsdataverse.errors.RawStoreMissError` instead of hitting
-    stats.wnba.com. Default is write-on-miss (fetch + persist).
+    stats.wnba.com, and so does every fetch when ``SDV_PY_WNBA_RAW_JSON_DIR`` is
+    unset. On for ``1`` / ``true`` / ``yes`` only, so ``0`` / ``false`` stay
+    write-on-miss (fetch + persist), the default.
     """
-    return bool(os.environ.get("SDV_PY_WNBA_RAW_JSON_READONLY"))
+    return _env_flag("SDV_PY_WNBA_RAW_JSON_READONLY")
 
 
 # ---------------------------------------------------------------------------

@@ -258,3 +258,51 @@ def test_season_frame_empty_rowset_returns_none(tmp_path):
         encoding="utf-8",
     )
     assert npo.nba_raw_store_season_frame("playerindex", 2024, raw_store_dir=str(tmp_path)) is None
+
+
+def test_season_index_from_store_ignores_another_leagues_log(tmp_path, monkeypatch):
+    # The store path carries no league: a G League compile with the NBA store set
+    # read the NBA leaguegamelog and compiled NBA games tagged G League.
+    p = tmp_path / "leaguegamelog" / "2024" / "regular-season.json"
+    p.parent.mkdir(parents=True)
+    p.write_text(json.dumps(_leaguegamelog_raw()), encoding="utf-8")
+    assert nsc._season_index_from_store(2024, "Regular Season", str(tmp_path), "00") is not None
+    assert nsc._season_index_from_store(2024, "Regular Season", str(tmp_path), "20") is None
+
+    import sportsdataverse.nba.nba_stats as ns
+
+    live = pl.DataFrame({"game_id": ["2022300001"], "game_date": ["2023-11-10"]})
+    seen = {}
+
+    def fake_log(**kwargs):
+        seen.update(kwargs)
+        return live
+
+    monkeypatch.setattr(ns, "nba_stats_leaguegamelog", fake_log)
+    idx = nsc._season_game_index(2024, "Regular Season", raw_store_dir=str(tmp_path), league_id="20")
+    assert idx["game_id"].to_list() == ["2022300001"]
+    assert seen["league_id"] == "20"
+
+
+def test_readonly_discovery_raises_instead_of_a_live_call(tmp_path, monkeypatch):
+    # Read-only is offline: discovery with no committed log for this league
+    # (here only the NBA log is captured) must not reach stats.nba.com.
+    import pytest
+
+    import sportsdataverse.nba.nba_stats as ns
+    from sportsdataverse.errors import RawStoreMissError
+
+    p = tmp_path / "leaguegamelog" / "2024" / "regular-season.json"
+    p.parent.mkdir(parents=True)
+    p.write_text(json.dumps(_leaguegamelog_raw()), encoding="utf-8")
+    monkeypatch.setattr(ns, "nba_stats_leaguegamelog", lambda **k: _boom())
+    with pytest.raises(RawStoreMissError, match="league '20'"):
+        nsc._season_game_index(
+            2024, "Regular Season", raw_store_dir=str(tmp_path), league_id="20", raw_store_readonly=True
+        )
+    monkeypatch.setenv("SDV_PY_NBA_RAW_JSON_READONLY", "1")
+    with pytest.raises(RawStoreMissError):
+        nsc.compile_nba_season(2024, league_id="20", raw_store_dir=str(tmp_path), cache_dir=str(tmp_path / "c"))
+    # the NBA compile itself is still served from the store offline
+    idx = nsc._season_game_index(2024, "Regular Season", raw_store_dir=str(tmp_path), league_id="00")
+    assert idx["game_id"].to_list() == ["0022300001", "0022300002"]

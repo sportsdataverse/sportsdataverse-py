@@ -828,17 +828,19 @@ from sportsdataverse.hockey.bchl import bchl_pbp   # per-league module
 
 Per-game stats.nba.com fetches in the possessions / season-compile path route
 through `_through_raw_store` (`nba/nba_possessions.py`): with the store unset
-it is exactly `fetch()`; with a store root set, payloads persist as JSON and
+(and read-only off) it is exactly `fetch()`; with a store root set, payloads persist as JSON and
 re-reads hit disk before the network. WNBA engine fetchers route through the
 same store.
 
 - **Env/args**: generic root `SDV_PY_NBA_RAW_JSON_DIR`; per-endpoint
   `SDV_PY_NBA_RAW_JSON_DIR_{ENDPOINT}` (upper-cased slug, beats the generic);
-  `SDV_PY_NBA_RAW_JSON_READONLY=1` for read-only. Explicit
+  `SDV_PY_NBA_RAW_JSON_READONLY` for read-only (on for `1`/`true`/`yes` only; `0`/`false`
+  stay off). Explicit
   `raw_store_dir` / `raw_store_readonly` args beat env; `""` force-disables.
 - **`readonly` means OFFLINE — no writes AND no fetches** (0.1.1 BREAKING).
   A hit is served from the store; a miss raises `errors.RawStoreMissError`
-  naming the endpoint + game id. It used to suppress only the persist, so a
+  naming the endpoint + game id, and with NO store root (unset or `""`) every fetch raises
+  (it used to fall through to `fetch()`). It used to suppress only the persist, so a
   partially-captured store completed itself over the network and an "offline"
   build was neither offline nor reproducible. Per-game compile loops catch and
   skip, so an uncaptured game is now a visible log line. URL store roots keep

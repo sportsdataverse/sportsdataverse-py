@@ -336,7 +336,7 @@ def _get(
     elif status != 200:
         reason = ""
     else:
-        reason = " with a body that is not JSON" if payload is None else " with an empty object"
+        reason = " with an empty object"  # a non-JSON body already raised in _json_text
     warnings.warn(
         f"{url} answered HTTP {status}{reason}; returning {{}}. {host} answers this way when a "
         "parameter it needs is missing or invalid (most often Season), and when it throttles.",
