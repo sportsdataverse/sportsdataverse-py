@@ -1,3 +1,11 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+
+- [NCAA CFB adapter fixtures](#ncaa-cfb-adapter-fixtures)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
 # NCAA CFB adapter fixtures
 
 Real `stats.ncaa.org` contest bundles from the `ncaa-mfb-football-raw` archive
