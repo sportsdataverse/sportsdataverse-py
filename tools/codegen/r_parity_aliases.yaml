@@ -301,6 +301,10 @@ nhl:
   nhl_draft_tracker_picks_now: nhl_draft_tracker
   nhl_edge_cat_goalie_detail: nhl_cat_edge_goalie_detail
   nhl_edge_cat_skater_detail: nhl_cat_edge_skater_detail
+  # sdv-py nhl_game_story builds the win-probability game-story frames that fastRhockey
+  # ports as nhl_pbp_game_story; fastRhockey's own nhl_game_story wraps the api-web
+  # /v1/wsc/game-story endpoint, so the same name is a different function there.
+  nhl_game_story: nhl_pbp_game_story
   nhl_goalie_leaders: nhl_goalie_stats_leaders
   nhl_landing: nhl_gamecenter_landing
   nhl_player_landing: nhl_player_info
@@ -360,6 +364,7 @@ pwhl:
   pwhl_game_shifts: pwhl_game_shifts
   pwhl_player_toi: pwhl_player_toi
   pwhl_game_corsi: pwhl_game_corsi
+  pwhl_game_story: pwhl_game_story
 wbb:
   # wehoop names diverging from sdv-py's (wehoop-cran-parity-audit 06, 2026-11-01): the ESPN box / season-stats
   # loaders say boxscore / season_stats where wehoop says box / stats; Her Hoop Stats is hhs_ in wehoop.
