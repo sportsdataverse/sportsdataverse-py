@@ -63,9 +63,9 @@ PINNED: dict[str, list[tuple[Any, ...]]] = {
 #: Observed on the season captures: went, held, other.
 SEASON_COUNTS = {"nba_2024": (2476, 1274, 1073), "wnba_2025": (470, 428, 307)}
 
-#: ``rules="mekonen"`` on the NBA 2023-24 capture: went, held, other. Moving the 34-40 start, the
+#: ``rules="strict_window"`` on the NBA 2023-24 capture: went, held, other. Moving the 34-40 start, the
 #: 7-second shot or the late margin of 10 moves them.
-MEKONEN_COUNTS = (660, 752, 996)
+STRICT_WINDOW_COUNTS = (660, 752, 996)
 
 #: NBA 2023-24 window possessions followed by another possession of the same team in the period (4 of
 #: the 10 still get the ball back after the opponent has had it).
@@ -234,11 +234,11 @@ def test_change_clock_is_add_possession_flags_clock(seasons: dict[str, pl.DataFr
         ).item()
 
 
-def test_mekonen_rules_row_by_row() -> None:
-    """ACC-2026-0075's rules restated over every row: rounded change clock 34-40, 7-second first
+def test_strict_window_rules_row_by_row() -> None:
+    """The strict_window rules restated over every row: rounded change clock 34-40, 7-second first
     shot, rounded 24-second end, 4th-quarter margin 10. The counts pin the constants."""
     poss, pbp = _season("nba_2024")
-    out = add_two_for_one_flags(poss, pbp, rules="mekonen")
+    out = add_two_for_one_flags(poss, pbp, rules="strict_window")
     c, end = pl.col("change_clock"), pl.col("end_seconds_remaining")
     sts = c - pl.col("first_shot_clock")
     late_ok = (pl.col("period") != 4) | (pl.col("margin_at_change").abs() <= 10)
@@ -253,7 +253,7 @@ def test_mekonen_rules_row_by_row() -> None:
     )
     assert out.select(want.eq_missing(pl.col("two_for_one")).all()).item()
     vc = dict(out.group_by("two_for_one").len().drop_nulls("two_for_one").iter_rows())
-    assert (vc["went"], vc["held"], vc["other"]) == MEKONEN_COUNTS
+    assert (vc["went"], vc["held"], vc["other"]) == STRICT_WINDOW_COUNTS
 
 
 def test_row_order_does_not_change_the_flags() -> None:

@@ -406,11 +406,11 @@ TWO_FOR_ONE_GO_FLOOR: Final[float] = 27.0
 #: The one shot clock the window and floor are calibrated for (NBA, WNBA, G League).
 TWO_FOR_ONE_SHOT_CLOCK: Final[float] = 24.0
 
-#: ACC-2026-0075's rules (``source/data_transformations.ipynb`` cell 7): start clock 34-40 s, a
-#: first shot within 7 s, an end at 24 s or less for ``held``, and the 4th quarter only within 10.
-_MEKONEN_START: Final[tuple[float, float]] = (34.0, 40.0)
-_MEKONEN_SHOT_SECONDS: Final[float] = 7.0
-_MEKONEN_LATE_MARGIN: Final[int] = 10
+#: ``rules="strict_window"``: change clock 34-40 s, a first shot within 7 s, an end at 24 s or less
+#: for ``held``, and the 4th quarter only within 10.
+_STRICT_START: Final[tuple[float, float]] = (34.0, 40.0)
+_STRICT_SHOT_SECONDS: Final[float] = 7.0
+_STRICT_LATE_MARGIN: Final[int] = 10
 
 _TFO_POSS_COLS: Final[list[str]] = [
     "game_id",
@@ -459,14 +459,12 @@ def add_two_for_one_flags(
     ``window[0] < change_clock <= window[1]``; ``"went"`` when ``first_shot_clock >= go_floor``,
     ``"held"`` when not went and the possession ends with 24 or fewer seconds left (the
     opponent can hold for the last shot), ``"other"`` otherwise (an early turnover or foul
-    trip, or an end between 24 and ``go_floor``). ``rules="mekonen"`` approximates ACC-2026-0075:
-    the change clock rounded half-to-even (as numpy does) in 34-40 s, ``"went"`` for a first
-    shot within 7 s, ``"held"`` for a later first shot and a rounded end clock of 24 or less,
-    and in the 4th quarter only when ``|margin_at_change| <= 10``. The study's "start clock" is
-    its possession's first event, and its possessions open with the defensive rebound or steal
-    (625 of its 778 rows) that ours give to the previous possession, so it is our change clock
-    (``tools/models/nba_two_for_one_parity.py``: 713 of its 778 rows match one of ours and 604 of
-    those agree; the study times some first shots by possession length, which this does not).
+    trip, or an end between 24 and ``go_floor``). ``rules="strict_window"`` is a narrower,
+    fixed-rule variant for comparison with tables built that way: the change clock rounded
+    half-to-even (as numpy does) in 34-40 s, ``"went"`` for a first shot within 7 s, ``"held"``
+    for a later first shot and a rounded end clock of 24 or less, and in the 4th quarter only
+    when ``|margin_at_change| <= 10``; ``window`` and ``go_floor`` are ignored
+    (``tools/models/nba_two_for_one_parity.py`` checks it against a published 2025-26 table).
 
     In the window: **extra_possession** (Boolean), the offense has the ball again after the
     defense has had it, in the same period, on a possession whose change clock is above 0 (a
@@ -485,9 +483,10 @@ def add_two_for_one_flags(
             ``event_type``, ``seconds_remaining``, ``score_home`` and ``score_away``.
         window: ``(lo, hi]`` on the change clock for ``rules="sdv"``. Default
             :data:`TWO_FOR_ONE_WINDOW`.
-        go_floor: The first-shot clock at or above which a possession went 2-for-1. Default
-            :data:`TWO_FOR_ONE_GO_FLOOR`.
-        rules: ``"sdv"`` (default) or ``"mekonen"`` (ACC-2026-0075's definition, approximated, for parity).
+        go_floor: The first-shot clock at or above which a possession went 2-for-1, for
+            ``rules="sdv"``. Default :data:`TWO_FOR_ONE_GO_FLOOR`.
+        rules: ``"sdv"`` (default, the calibrated window and floor) or ``"strict_window"`` (the
+            fixed 34-40 s, 7-second variant above).
         shot_clock: Must be 24.0: the window and floor are calibrated for that shot clock only.
 
     Returns:
@@ -510,14 +509,13 @@ def add_two_for_one_flags(
             poss = add_two_for_one_flags(raw, load_nba_stats_pbp(2026))
             print(poss.group_by("two_for_one").len())
 
-        The study's definition, for comparison::
+        The fixed-rule variant, for comparison::
 
-            mek = add_two_for_one_flags(raw, load_nba_stats_pbp(2026), rules="mekonen")
+            strict = add_two_for_one_flags(raw, load_nba_stats_pbp(2026), rules="strict_window")
 
         See Also:
-            * `NBA-2for1-Analysis`_ -- the 2025-26 study the ``mekonen`` rules approximate.
-
-        .. _NBA-2for1-Analysis: https://github.com/NathanielMekonen/NBA-2for1-Analysis
+            * :func:`two_for_one_summary` -- go rate, extra-possession rate and clock-matched net.
+            * :func:`add_possession_flags` -- ``seconds_to_first_shot``, timed from the same change clock.
     """
     _check_tfo_inputs(possessions, pbp, rules, shot_clock)
     if possessions.is_empty():
@@ -558,8 +556,8 @@ def _per_possession(
 
 def _check_tfo_inputs(possessions: pl.DataFrame, pbp: pl.DataFrame, rules: str, shot_clock: float) -> None:
     """:func:`add_two_for_one_flags`'s argument and column checks (see its ``Raises``)."""
-    if rules not in ("sdv", "mekonen"):
-        raise ValueError(f"rules must be 'sdv' or 'mekonen', not {rules!r}")
+    if rules not in ("sdv", "strict_window"):
+        raise ValueError(f"rules must be 'sdv' or 'strict_window', not {rules!r}")
     if shot_clock != TWO_FOR_ONE_SHOT_CLOCK:
         raise ValueError(f"the 2-for-1 window is calibrated for a 24-second shot clock only, not {shot_clock}")
     for name, frame, cols in (("possessions", possessions, _TFO_POSS_COLS), ("pbp", pbp, _PBP_COLS)):
@@ -725,7 +723,7 @@ def _margin_at_change(p: pl.DataFrame, ev: pl.DataFrame) -> pl.DataFrame:
 
 
 def _choice(rules: str, window: tuple[float, float], go_floor: float) -> pl.Expr:
-    """``went`` / ``held`` / ``other``, null outside the window, under the sdv or ACC-2026-0075 rules."""
+    """``went`` / ``held`` / ``other``, null outside the window, under the sdv or strict_window rules."""
     c, end = pl.col("change_clock"), pl.col("end_seconds_remaining")
     if rules == "sdv":
         in_window = (c > window[0]) & (c <= window[1])
@@ -733,11 +731,11 @@ def _choice(rules: str, window: tuple[float, float], go_floor: float) -> pl.Expr
         held = end <= TWO_FOR_ONE_SHOT_CLOCK
     else:
         sts = pl.col("seconds_to_first_shot")
-        late_ok = (pl.col("period") != 4) | (pl.col("margin_at_change").abs() <= _MEKONEN_LATE_MARGIN)
-        # the study's possession starts at the rebound or steal: our change of possession
-        in_window = c.round(0, mode="half_to_even").is_between(*_MEKONEN_START) & late_ok
-        went = sts <= _MEKONEN_SHOT_SECONDS
-        held = (sts > _MEKONEN_SHOT_SECONDS) & (end.round(0, mode="half_to_even") <= TWO_FOR_ONE_SHOT_CLOCK)
+        late_ok = (pl.col("period") != 4) | (pl.col("margin_at_change").abs() <= _STRICT_LATE_MARGIN)
+        # a possession counted from the rebound or steal: our change of possession
+        in_window = c.round(0, mode="half_to_even").is_between(*_STRICT_START) & late_ok
+        went = sts <= _STRICT_SHOT_SECONDS
+        held = (sts > _STRICT_SHOT_SECONDS) & (end.round(0, mode="half_to_even") <= TWO_FOR_ONE_SHOT_CLOCK)
     inw = in_window.fill_null(False)
     return (
         pl.when(inw & went.fill_null(False))
@@ -832,9 +830,7 @@ def two_for_one_summary(
             two_for_one_summary(poss).sort("go_rate", descending=True).head()
 
         See Also:
-            * `NBA-2for1-Analysis`_ -- the 2025-26 study behind the comparison.
-
-        .. _NBA-2for1-Analysis: https://github.com/NathanielMekonen/NBA-2for1-Analysis
+            * :func:`add_two_for_one_flags` -- the flags this summarises.
     """
     if n_boot < 1:
         raise ValueError(f"n_boot must be at least 1, not {n_boot}")

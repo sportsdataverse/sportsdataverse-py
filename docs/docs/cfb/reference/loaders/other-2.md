@@ -1,11 +1,11 @@
 ---
-title: "CFB dataset loaders — Other: passing–groups"
-sidebar_label: "Other: passing–groups"
+title: "CFB dataset loaders — Other: passing–ratings_weekly"
+sidebar_label: "Other: passing–ratings_weekly"
 sidebar_position: 17
-description: "CFB dataset loaders — Other: passing–groups — function reference in sdv-py, the SportsDataverse Python package."
+description: "CFB dataset loaders — Other: passing–ratings_weekly — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# CFB dataset loaders — Other: passing–groups
+# CFB dataset loaders — Other: passing–ratings_weekly
 
 ## load_cfb_passing
 
@@ -364,74 +364,4 @@ Release: [cfb_ratings_weekly](https://github.com/sportsdataverse/sportsdataverse
 
 ```python
 load_cfb_ratings_weekly(seasons=2024)
-```
-
-## load_cfb_special_teams_phase
-
-Release: [cfb_special_teams_phase](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_special_teams_phase) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_special_teams_phase/cfb_special_teams_phase_{season}.parquet`
-
-:::caution[Coverage]
-Every phase is low-reliability on one season (shrunk split-half .19-.41 on 2014-2023). Kick returns are labelled noisier: the one phase whose shrunk value is less reliable split-half than its raw value on 2014-2023 (.259 vs .267), so read a kick return value or rank as a weak signal. A team with no opportunity in a phase (or no rated FG attempt) gets a trailing rank with no meaning: filter on the phase's _n (or fg_att) not null.
-:::
-
-### Returns {#load_cfb_special_teams_phase-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season the values cover (the year the season starts): its FBS-vs-FBS games in the released play-by-play when the release was built. |
-| `team_id` | Int64 | ESPN team id of the rated team (Int64). |
-| `pos_team` | String | The team's name as the play-by-play carries it. |
-| `games` | Int64 | The team's FBS-vs-FBS games in the season's play-by-play (FCS opponents and one corrupt 2024 game are not counted): the per-game denominator. |
-| `punt_n` | Int64 | Opportunities in the phase: punts with EPA outside garbage time (the n in the shrinkage); null when none. |
-| `punt_epa_raw` | Float64 | Raw value: the punting team's EPA per punt, mean over its opportunities outside garbage time; null when none. |
-| `punt_epa_shrunk` | Float64 | Display value: punt EPA per opportunity shrunk toward the season's league mean of the phase by n / (n + 63.1); null when none. |
-| `punt_epa_per_game` | Float64 | The shrunk punt EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game; null when none. |
-| `punt_rank` | Float64 | Rank of punt_epa_shrunk among the season's rated teams (highest = 1, ties averaged); a team with no opportunity gets a trailing rank with no meaning, so filter on punt_n not null. |
-| `kickoff_n` | Int64 | Opportunities in the phase: kickoffs with EPA outside garbage time (the n in the shrinkage); null when none. |
-| `kickoff_epa_raw` | Float64 | Raw value: the kicking team's EPA per kickoff (the negative of the receiving team's EPA on the play), mean over its opportunities outside garbage time; null when none. |
-| `kickoff_epa_shrunk` | Float64 | Display value: kickoff EPA per opportunity shrunk toward the season's league mean of the phase by n / (n + 160.2); null when none. |
-| `kickoff_epa_per_game` | Float64 | The shrunk kickoff EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game; null when none. |
-| `kickoff_rank` | Float64 | Rank of kickoff_epa_shrunk among the season's rated teams (highest = 1, ties averaged); a team with no opportunity gets a trailing rank with no meaning, so filter on kickoff_n not null. |
-| `punt_return_n` | Int64 | Opportunities in the phase: opponent punts received with EPA outside garbage time (the n in the shrinkage); null when none. |
-| `punt_return_epa_raw` | Float64 | Raw value: the receiving team's EPA per punt received (the negative of the punting team's EPA), mean over its opportunities outside garbage time; null when none. |
-| `punt_return_epa_shrunk` | Float64 | Display value: punt return EPA per opportunity shrunk toward the season's league mean of the phase by n / (n + 215.6); null when none. |
-| `punt_return_epa_per_game` | Float64 | The shrunk punt return EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game; null when none. |
-| `punt_return_rank` | Float64 | Rank of punt_return_epa_shrunk among the season's rated teams (highest = 1, ties averaged); a team with no opportunity gets a trailing rank with no meaning, so filter on punt_return_n not null. |
-| `kick_return_n` | Int64 | Opportunities in the phase: opponent kickoffs received with EPA outside garbage time (the n in the shrinkage); null when none. |
-| `kick_return_epa_raw` | Float64 | Raw value: the receiving team's EPA per kickoff received, mean over its opportunities outside garbage time; null when none. |
-| `kick_return_epa_shrunk` | Float64 | Display value: kick return EPA per opportunity shrunk toward the season's league mean of the phase by n / (n + 119.5); null when none. Labelled noisier: kick returns are the one phase whose shrunk value was less reliable split-half than the raw value on 2014-2023 (.259 vs .267), so read it as a weak signal. |
-| `kick_return_epa_per_game` | Float64 | The shrunk kick return EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game; null when none. Noisier phase: see kick_return_epa_shrunk. |
-| `kick_return_rank` | Float64 | Rank of kick_return_epa_shrunk among the season's rated teams (highest = 1, ties averaged); a team with no opportunity gets a trailing rank with no meaning, so filter on kick_return_n not null. Noisier phase: see kick_return_epa_shrunk. |
-| `st_epa_per_game` | Float64 | Special-teams EPA per game: the sum of the four phases' per-game values (a phase with no opportunities adds 0), kick returns included. Field goals are not included. |
-| `st_rank` | Float64 | Rank of st_epa_per_game (highest = 1, ties averaged). |
-| `fg_att` | Int64 | Field-goal attempts rated: attempts outside garbage time with EPA, a make probability and a kicker id; null when none. |
-| `fg_moe_raw` | Float64 | Raw field-goal makes over expected per attempt: mean of fg_made minus fg_make_prob over the team's rated attempts; null when none. |
-| `fg_moe_shrunk` | Float64 | Display value: each kicker's makes over expected per attempt shrunk toward the season's league mean with a beta-binomial prior of 118.6 attempts (n / (n + 118.6)), averaged over the team's kickers by attempts; null when none. |
-| `fg_rank` | Float64 | Rank of fg_moe_shrunk (highest = 1, ties averaged); a team with no rated attempt gets a trailing rank with no meaning, so filter on fg_att not null. |
-
-```python
-load_cfb_special_teams_phase(seasons=2024)
-```
-
-## load_cfb_groups
-
-Release: [cfb_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_groups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_groups/cfb_groups.parquet`
-
-:::caution[Coverage]
-One season-less file: one row per group lineage (the league, subdivisions, conferences, divisions) with the first and last season it had members. group_id is SDV's own id (e.g. cfb:big-ten) and names a lineage: a rename that keeps continuity keeps the id, a new body gets a new one, and notes records each call. Seasons are the STARTING year (2025 = the fall 2025 season).
-:::
-
-### Returns {#load_cfb_groups-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `league` | String | League code of the table ("cfb"); the prefix of every group_id in it. |
-| `group_id` | String | SDV group id, {league}:{slug}. It names a lineage: renames that keep continuity keep the id, and a new body (a new conference, or a merger the sources treat as new) gets a new one. |
-| `level` | String | Hierarchy level of the group: "league", "subdivision", "conference" or "division". |
-| `first_season` | Int32 | First season in which the group had at least one member (STARTING year: 2025 = the fall 2025 season). |
-| `last_season` | Int32 | Last season in which the group had at least one member (STARTING year: 2025 = the fall 2025 season). |
-| `notes` | String | Builder notes on the group: the lineage decisions behind its group_id and any source caveats. |
-
-```python
-load_cfb_groups()
 ```

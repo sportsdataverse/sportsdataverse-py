@@ -395,6 +395,18 @@ loaders:
   - game_id
   - team_id
   - opponent_id
+# Opponent-adjusted team breakdowns (success rate, down, half and play-type splits), shrunk for
+# display (sdv-py cfb_adjusted_breakdowns, stage 69 of cfbfastR-cfb-data). One row per team-season.
+- fn: load_cfb_adjusted_breakdowns
+  league: cfb
+  base: sdv_releases
+  url: cfb_adjusted_breakdowns/cfb_adjusted_breakdowns_{season}.parquet
+  tag: cfb_adjusted_breakdowns
+  min_season: 2014
+  example_args:
+    seasons: 2024
+  id_int64:
+  - team_id
 # Special teams by phase (sdv-py cfb_special_teams_phase, stage 70 of cfbfastR-cfb-data): punt,
 # kickoff, punt return and kick return EPA shrunk per phase, FG makes over expected. One row per
 # team-season, FBS-vs-FBS games. Kick returns are labelled noisier (see the column descriptions).

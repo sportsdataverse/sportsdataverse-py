@@ -217,6 +217,12 @@ def test_dominance_ratings(plays, ratings) -> None:
     assert j.select(pl.corr("adj_dominance", "dominance")).item() < 0.95
 
 
+def test_rating_intervals_warns_experimental(plays) -> None:
+    with pytest.warns(UserWarning, match="experimental"):
+        rating_intervals(plays, n_boot=20, seed=1)
+
+
+@pytest.mark.filterwarnings("ignore:rating_intervals is experimental:UserWarning")
 def test_rating_intervals(plays, ratings) -> None:
     iv = rating_intervals(plays, n_boot=200, seed=1)
     j = iv.join(ratings, on="team_id", suffix="_eff")

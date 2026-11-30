@@ -61,6 +61,7 @@ __all__ = [
     "load_cfb_ratings_weekly",
     "load_cfb_team_summaries_weekly",
     "load_cfb_team_adjustment_ledger",
+    "load_cfb_adjusted_breakdowns",
     "load_cfb_special_teams_phase",
     "load_cfb_usage_players",
     "load_cfb_usage_position_groups",
@@ -5690,6 +5691,190 @@ def load_cfb_team_adjustment_ledger(seasons, return_as_pandas: bool = False):
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["game_id", "team_id", "opponent_id"])
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_adjusted_breakdowns(seasons, return_as_pandas: bool = False):
+    """Load cfb_adjusted_breakdowns (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_adjusted_breakdowns
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2014).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                     |type    |
+        |:----------------------------|:-------|
+        |season                       |Int64   |
+        |team_id                      |Int64   |
+        |pos_team                     |String  |
+        |epa_all_off_raw              |Float64 |
+        |epa_all_off_adj              |Float64 |
+        |epa_all_off_shrunk           |Float64 |
+        |epa_all_off_n                |Int64   |
+        |epa_all_off_rank             |Float64 |
+        |epa_all_def_raw              |Float64 |
+        |epa_all_def_adj              |Float64 |
+        |epa_all_def_shrunk           |Float64 |
+        |epa_all_def_n                |Int64   |
+        |epa_all_def_rank             |Float64 |
+        |success_all_off_raw          |Float64 |
+        |success_all_off_adj          |Float64 |
+        |success_all_off_shrunk       |Float64 |
+        |success_all_off_n            |Int64   |
+        |success_all_off_rank         |Float64 |
+        |success_all_def_raw          |Float64 |
+        |success_all_def_adj          |Float64 |
+        |success_all_def_shrunk       |Float64 |
+        |success_all_def_n            |Int64   |
+        |success_all_def_rank         |Float64 |
+        |epa_early_down_off_raw       |Float64 |
+        |epa_early_down_off_adj       |Float64 |
+        |epa_early_down_off_shrunk    |Float64 |
+        |epa_early_down_off_n         |Int64   |
+        |epa_early_down_off_rank      |Float64 |
+        |epa_early_down_def_raw       |Float64 |
+        |epa_early_down_def_adj       |Float64 |
+        |epa_early_down_def_shrunk    |Float64 |
+        |epa_early_down_def_n         |Int64   |
+        |epa_early_down_def_rank      |Float64 |
+        |epa_standard_down_off_raw    |Float64 |
+        |epa_standard_down_off_adj    |Float64 |
+        |epa_standard_down_off_shrunk |Float64 |
+        |epa_standard_down_off_n      |Int64   |
+        |epa_standard_down_off_rank   |Float64 |
+        |epa_standard_down_def_raw    |Float64 |
+        |epa_standard_down_def_adj    |Float64 |
+        |epa_standard_down_def_shrunk |Float64 |
+        |epa_standard_down_def_n      |Int64   |
+        |epa_standard_down_def_rank   |Float64 |
+        |epa_first_half_off_raw       |Float64 |
+        |epa_first_half_off_adj       |Float64 |
+        |epa_first_half_off_shrunk    |Float64 |
+        |epa_first_half_off_n         |Int64   |
+        |epa_first_half_off_rank      |Float64 |
+        |epa_first_half_def_raw       |Float64 |
+        |epa_first_half_def_adj       |Float64 |
+        |epa_first_half_def_shrunk    |Float64 |
+        |epa_first_half_def_n         |Int64   |
+        |epa_first_half_def_rank      |Float64 |
+        |epa_pass_off_raw             |Float64 |
+        |epa_pass_off_adj             |Float64 |
+        |epa_pass_off_shrunk          |Float64 |
+        |epa_pass_off_n               |Int64   |
+        |epa_pass_off_rank            |Float64 |
+        |success_pass_off_raw         |Float64 |
+        |success_pass_off_adj         |Float64 |
+        |success_pass_off_shrunk      |Float64 |
+        |success_pass_off_n           |Int64   |
+        |success_pass_off_rank        |Float64 |
+        |epa_rush_off_raw             |Float64 |
+        |epa_rush_off_adj             |Float64 |
+        |epa_rush_off_shrunk          |Float64 |
+        |epa_rush_off_n               |Int64   |
+        |epa_rush_off_rank            |Float64 |
+        |epa_rush_def_raw             |Float64 |
+        |epa_rush_def_adj             |Float64 |
+        |epa_rush_def_shrunk          |Float64 |
+        |epa_rush_def_n               |Int64   |
+        |epa_rush_def_rank            |Float64 |
+        |success_rush_off_raw         |Float64 |
+        |success_rush_off_adj         |Float64 |
+        |success_rush_off_shrunk      |Float64 |
+        |success_rush_off_n           |Int64   |
+        |success_rush_off_rank        |Float64 |
+        |success_rush_def_raw         |Float64 |
+        |success_rush_def_adj         |Float64 |
+        |success_rush_def_shrunk      |Float64 |
+        |success_rush_def_n           |Int64   |
+        |success_rush_def_rank        |Float64 |
+        |epa_pass_def_raw             |Float64 |
+        |epa_pass_def_adj             |Float64 |
+        |epa_pass_def_shrunk          |Float64 |
+        |epa_pass_def_n               |Int64   |
+        |epa_pass_def_rank            |Float64 |
+        |success_pass_def_raw         |Float64 |
+        |success_pass_def_adj         |Float64 |
+        |success_pass_def_shrunk      |Float64 |
+        |success_pass_def_n           |Int64   |
+        |success_pass_def_rank        |Float64 |
+        |epa_passing_down_off_raw     |Float64 |
+        |epa_passing_down_off_adj     |Float64 |
+        |epa_passing_down_off_shrunk  |Float64 |
+        |epa_passing_down_off_n       |Int64   |
+        |epa_passing_down_off_rank    |Float64 |
+        |epa_q1_off_raw               |Float64 |
+        |epa_q1_off_adj               |Float64 |
+        |epa_q1_off_shrunk            |Float64 |
+        |epa_q1_off_n                 |Int64   |
+        |epa_q1_off_rank              |Float64 |
+        |explosive_rate_off_raw       |Float64 |
+        |explosive_rate_off_adj       |Float64 |
+        |explosive_rate_off_shrunk    |Float64 |
+        |explosive_rate_off_n         |Int64   |
+        |explosive_rate_off_rank      |Float64 |
+        |success_late_down_off_raw    |Float64 |
+        |success_late_down_off_adj    |Float64 |
+        |success_late_down_off_shrunk |Float64 |
+        |success_late_down_off_n      |Int64   |
+        |success_late_down_off_rank   |Float64 |
+        |success_late_down_def_raw    |Float64 |
+        |success_late_down_def_adj    |Float64 |
+        |success_late_down_def_shrunk |Float64 |
+        |success_late_down_def_n      |Int64   |
+        |success_late_down_def_rank   |Float64 |
+        |epa_q2_off_raw               |Float64 |
+        |epa_q2_off_adj               |Float64 |
+        |epa_q2_off_shrunk            |Float64 |
+        |epa_q2_off_n                 |Int64   |
+        |epa_q2_off_rank              |Float64 |
+        |epa_q2_def_raw               |Float64 |
+        |epa_q2_def_adj               |Float64 |
+        |epa_q2_def_shrunk            |Float64 |
+        |epa_q2_def_n                 |Int64   |
+        |epa_q2_def_rank              |Float64 |
+        |iso_ppp_def_raw              |Float64 |
+        |iso_ppp_def_adj              |Float64 |
+        |iso_ppp_def_shrunk           |Float64 |
+        |iso_ppp_def_n                |Int64   |
+        |iso_ppp_def_rank             |Float64 |
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2014.
+
+    Example:
+        Quick start::
+
+            load_cfb_adjusted_breakdowns(seasons=2024)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2014:
+            raise SeasonNotFoundError("season cannot be less than 2014")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_adjusted_breakdowns/cfb_adjusted_breakdowns_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_adjusted_breakdowns: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_adjusted_breakdowns")
+    )
+    # Producers shipped this id with differing dtypes across releases; pin it here
+    # so a cross-dataset join cannot silently match nothing.
+    out = _cast_ids_int64(out, ["team_id"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 

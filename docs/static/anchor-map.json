@@ -977,6 +977,7 @@
   "espn_cfb_week_rankings-raises": "other"
  },
  "/docs/cfb/reference/loaders": {
+  "load_cfb_adjusted_breakdowns": "other-3",
   "load_cfb_adv_defensive": "adv",
   "load_cfb_adv_defensive_players": "adv",
   "load_cfb_adv_drives": "adv",
@@ -996,7 +997,7 @@
   "load_cfb_game_rosters": "other",
   "load_cfb_group_aliases": "other-3",
   "load_cfb_group_seasons": "other-3",
-  "load_cfb_groups": "other-2",
+  "load_cfb_groups": "other-3",
   "load_cfb_linescores": "other",
   "load_cfb_model_pbp": "other",
   "load_cfb_passing": "other-2",
@@ -1018,7 +1019,7 @@
   "load_cfb_rushing": "other-2",
   "load_cfb_schedule": "schedule",
   "load_cfb_schedule_crosswalk": "schedule",
-  "load_cfb_special_teams_phase": "other-2",
+  "load_cfb_special_teams_phase": "other-3",
   "load_cfb_team_adjustment_ledger": "team-4",
   "load_cfb_team_aliases": "team-6",
   "load_cfb_team_box": "team",
