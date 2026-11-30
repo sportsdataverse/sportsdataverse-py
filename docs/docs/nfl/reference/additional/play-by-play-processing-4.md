@@ -212,13 +212,13 @@ One row per ESPN play (plus one per split try) in nflverse's column names, flags
 | `kicker_player_name` | String | String name for the kicker on FG or kickoff. |
 | `blocked_player_id` | String | Unique identifier for the player that blocked the punt or FG. |
 | `blocked_player_name` | String | String name for the player that blocked the punt or FG. |
-| `tackle_for_loss_1_player_id` | String | GSIS id of the tackler on a tackle for loss, or of a lone sacker on a sack for loss. |
+| `tackle_for_loss_1_player_id` | String | GSIS id of the tackler on a run or completed pass that loses yards (not a fumble), or of a lone sacker on a sack for loss. |
 | `tackle_for_loss_1_player_name` | String | String name for one of the potential players with the tackle for loss. |
 | `forced_fumble_player_1_player_id` | String | Unique identifier of one of the players with a forced fumble. |
 | `forced_fumble_player_1_player_name` | String | String name of one of the players with a forced fumble. |
 | `solo_tackle_1_player_id` | String | GSIS id of the tackler on a tackle with no ESPN assist (or the lone sacker when ESPN names no tackler). |
 | `solo_tackle_1_player_name` | String | String name of one of the players with a solo tackle. |
-| `tackle_with_assist_1_player_id` | String | GSIS id of ESPN's tackler on a tackle ESPN also credits an assist on. |
+| `tackle_with_assist_1_player_id` | String | GSIS id of the tackler on an assisted tackle -- ESPN's tackler beside an assisted_by, or, where ESPN lists only the assister, its other participant the text's "(A, B)" names first. |
 | `tackle_with_assist_1_player_name` | String | String name of one of the players with a tackle with assist. |
 | `assist_tackle_1_player_id` | String | GSIS id of ESPN's first assisted_by participant (or the first of two sackers). |
 | `assist_tackle_1_player_name` | String | String name of one of the players with a tackle assist. |

@@ -25,6 +25,7 @@ from sportsdataverse.football.player_slots import (
 )
 from sportsdataverse.nfl.datasets import team_abbr_mapping
 from sportsdataverse.nfl.model_vars import PAT_FIRST_SEASON_FROM_15, PAT_YARDLINE_POST_2015
+from sportsdataverse.nfl.nfl_participant_slots import _TACKLE_LEAD, _named_role, _nfl_slot_rules
 from sportsdataverse.nfl.nfl_pbp import _espn_play_type_nfl, split_pat_rows
 from sportsdataverse.nfl.shield_pbp.description import add_description_features, add_pass_rush
 from sportsdataverse.nfl.shield_pbp.drives import drive_level_tmp_result, last_or_first_result, swapped_posteam
@@ -881,23 +882,7 @@ def _bracket_hitter(v: pl.DataFrame, e2n: dict[str, str]) -> pl.DataFrame:
     which one by initials and surname. Measured on 2025: 99.7% of bracketed hits found, 99.9% of them nflverse's
     (2024, with no ``other``: 2.4% found, from a defender's own role).
     """
-    abbr = pl.col("desc").str.extract(_BRACKET, 1).str.strip_chars().str.splitn(".", 2)
-    cand = pl.concat_list([pl.col(f"_r_{r}") for r in _HITTER_ROLES])
-    t = (
-        v.select(pl.int_range(pl.len(), dtype=pl.UInt32).alias("_i"), abbr.alias("_b"), cand.alias("_e"))
-        .filter(pl.col("_b").struct[1].is_not_null())
-        .explode("_e", empty_as_null=False)
-        .drop_nulls("_e")
-    )
-    full = pl.col("_e").replace_strict(e2n, default=None, return_dtype=pl.Utf8).str.splitn(" ", 2)
-    # the Gamebook drops a suffix ("Will Anderson Jr." is W.Anderson) and a hyphen's tail ("Joseph-Day" is Joseph)
-    rest, sur = full.struct[1].str.replace(r"\s+(?:Jr\.?|Sr\.?|II|III|IV|V)$", ""), pl.col("_b").struct[1]
-    same = full.struct[0].str.starts_with(pl.col("_b").struct[0]) & (
-        (rest == sur) | rest.str.starts_with(pl.format("{}-", sur))
-    )
-    hit = t.filter(same.fill_null(False)).group_by("_i").agg(pl.col("_e").first().alias("_h"))
-    v = v.with_row_index("_i").join(hit, on="_i", how="left", maintain_order="left")
-    return v.with_columns(pl.concat_list("_h").list.drop_nulls().alias("_r_hitter")).drop("_i", "_h")
+    return _named_role(v, e2n, pl.col("desc").str.extract(_BRACKET, 1), _HITTER_ROLES, "hitter")
 
 
 #: The Gamebook kick line names its holder and long snapper: ``extra point is GOOD, Center-T.Sieg, Holder-B.Anger.``
@@ -923,9 +908,11 @@ def _add_players(
     v = view.with_columns(key.alias("_key"))
     assert v.schema["_key"] == roles.schema["_key"] == pl.Int64
     v = _bracket_hitter(v.join(roles, on="_key", how="left"), e2n)
+    v = _named_role(v, e2n, pl.col("desc").str.extract(_TACKLE_LEAD, 1), ("other",), "tackle_lead")
     r, f = _role_id, _flag
     # a sack's hitter is its (first) sacker: 99.3% of nflverse's on 2024-2025; ESPN never lists a third assister
     rules = {
+        **_nfl_slot_rules(),
         "assist_tackle_3": r("assisted_by", 2),
         "assist_tackle_4": r("assisted_by", 3),
         "qb_hit_1": pl.when(f("qb_hit") & f("sack")).then(r("sacked_by")).when(f("qb_hit")).then(r("hitter")),
@@ -943,7 +930,7 @@ def _add_players(
         if s in crew:  # the text's Gamebook form (``T.Sieg``) when ESPN lists none, or no name for its athlete
             name = pl.coalesce(name, pl.when(crew[s]).then(pl.col("desc").str.extract(_KICK_CREW[s], 1)))
         named += [g.alias(f"{s}_player_id"), name.alias(f"{s}_player_name")]
-    v = v.with_columns(named).drop("_key", *[c for c in roles.columns if c != "_key"], "_r_hitter")
+    v = v.with_columns(named).drop("_key", *[c for c in roles.columns if c != "_key"], "_r_hitter", "_r_tackle_lead")
     # the defenders' side: the punting team on a punt, the passing team on an interception, else the defense
     swap = (pl.col("play_type") == "punt") | (pl.col("interception") == 1)
     defense = pl.when(swap.fill_null(False)).then(pl.col("posteam")).otherwise(pl.col("defteam"))

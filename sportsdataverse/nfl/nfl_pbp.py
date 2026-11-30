@@ -354,7 +354,8 @@ _NFL_KICK_RETURNER_RE = (
     + r") (?:to [A-Z]|ran ob|pushed ob|MUFFS|\(didn't|for )"
 )
 _NFL_FG_KICKER_RE = r"(" + _NFL_NAME + r") \d{1,2} yard field goal"
-_NFL_FG_BLOCK_RE = r"field goal is BLOCKED by (" + _NFL_NAME + r")"
+# 2025 on the Gamebook puts the blocker in parentheses: "field goal is BLOCKED (93-S.Harris)"
+_NFL_FG_BLOCK_RE = r"field goal is BLOCKED (?:by |\()(" + _NFL_NAME + r")"
 _NFL_XP_KICKER_RE = r"(" + _NFL_NAME + r") extra point is"
 _NFL_INT_RETURN_YDS_RE = r"INTERCEPTED by .*? for (-?\d+) yards?"
 _NFL_FUMBLE_RETURN_YDS_RE = r"(?:RECOVERED|recovered) by [^.]*\. [^.]*? for (-?\d+) yards?"
@@ -1107,14 +1108,30 @@ logger = logging.getLogger("sdv.nfl_pbp")
 logger.addHandler(logging.NullHandler())
 
 
+def _standing_ruling(text: pl.Expr) -> pl.Expr:
+    """The play text of the ruling that stands: after "... and the play was REVERSED." the text restates the play.
+
+    A fumble the replay took away (2025-26: 14 of 100 fumble texts) is no fumble: ESPN types the play by the final
+    ruling ("Pass Incompletion"), lists no fumbler, and nflverse has neither the fumble nor the fumbler.
+    """
+    return text.fill_null("").str.replace(r"(?s)^.*\bthe play was REVERSED\.", "")
+
+
+def _muffed_punt() -> pl.Expr:
+    """A punt its returner muffs ("29-B.Codrington MUFFS catch"): nflverse's fumble, the muffer its fumbled_1.
+
+    Read from the text, not the ``punt`` flag: ESPN types a muff the kicking team recovers by the recovery.
+    """
+    return _standing_ruling(pl.col("text")).str.contains(r"\bpunts\b.*\bMUFFS\b")
+
+
 def _pre_fumble_carrier() -> pl.Expr:
     """The ball carrier the standing ruling's text names before ``FUMBLES``: the passer sacked, the receiver or runner.
 
     ESPN types a fumble return touchdown or a fumble on a penalized play by the result, so the play flags miss its
-    carrier. Only the ruling that stands counts: after "the play was REVERSED." the text restates the play, and a
-    fumble the replay took away (ESPN types it "Pass Incompletion" and lists no fumbler, nflverse has none) gets none.
+    carrier. Only the ruling that stands counts (:func:`_standing_ruling`).
     """
-    ruling = pl.col("text").fill_null("").str.split("REVERSED.").list.last()
+    ruling = _standing_ruling(pl.col("text"))
     pre = ruling.str.split("FUMBLES").list.first()
     return pl.when(ruling.str.contains("FUMBLES", literal=True)).then(
         pl.coalesce(
@@ -2721,23 +2738,8 @@ class NFLPlayProcess(object):
                 safety=pl.col("text").str.contains("(?i)safety")
                 | ((pl.col("type.text") == "Safety") & (pl.col("scoringPlay") == True))
                 | pl.col("_untyped_safety"),
-                fumble_vec=pl.when(pl.col("text").str.contains("(?i)fumble"))
-                .then(True)
-                .when(
-                    (pl.col("text").str.contains("(?i)fumble")).and_(
-                        pl.col("type.text") == "Rush",
-                        pl.col("start.pos_team.id") != pl.col("end.pos_team.id"),
-                    ),
-                )
-                .then(True)
-                .when(
-                    (pl.col("text").str.contains("(?i)fumble")).and_(
-                        pl.col("type.text") == "Sack",
-                        pl.col("start.pos_team.id") != pl.col("end.pos_team.id"),
-                    ),
-                )
-                .then(True)
-                .otherwise(False),
+                # the ruling that stands: a fumble the replay reversed is no fumble (14 of 100 fumble texts, 2025-26)
+                fumble_vec=_standing_ruling(pl.col("text")).str.contains("(?i)fumble"),
                 forced_fumble=pl.when(pl.col("text").str.contains("(?i)forced by")).then(True).otherwise(False),
                 # --- Kicks----
                 kickoff_play=pl.col("type.text").is_in(kickoff_vec),
@@ -5084,7 +5086,9 @@ class NFLPlayProcess(object):
                     _abbreviated_name(_NFL_TAGGED_RECOVERER_RE),
                     pl.col("fumble_recovered_player"),
                 ),
-                fumble_player=pl.when(pl.col("fumble_vec") == True)
+                # a muffed punt is nflverse's fumble (its fumbled_1 is the muffer); a muffed kickoff is not, and
+                # fumble_vec counts neither (on a punt, a muff the receivers keep would read as a lost fumble)
+                fumble_player=pl.when((pl.col("fumble_vec") == True) | _muffed_punt())
                 .then(
                     pl.coalesce(
                         pl.col("text").str.extract(_NFL_FUMBLER_RE, 1),
@@ -8993,8 +8997,8 @@ class NFLPlayProcess(object):
                     .pipe(self.__add_two_pt_probs)
                     .pipe(self.__process_qbr)
                     .pipe(self.__join_participants)
-                    .pipe(self.__add_participant_slots)
                     .pipe(self.__attach_player_ids)
+                    .pipe(self.__add_participant_slots)
                 )
                 self.ran_pipeline = True
                 advBoxScore = self.plays_json.pipe(self.create_box_score)
