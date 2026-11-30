@@ -19,6 +19,7 @@ import pytest
 
 import sportsdataverse.cfb._season_type as st
 from sportsdataverse.cfb import cfb_loaders
+from sportsdataverse.cfb.cfb_player_slots import _SLOT_COLUMNS
 
 FIX = Path(__file__).parent / "fixtures" / "season_type"
 REGULAR, BOWL, FCS_SEMI, FCS_FINAL = 401628319, 401677077, 401729786, 401680057
@@ -116,6 +117,9 @@ def test_row_order_and_count_are_kept(schedule, releases):
     assert out.height == raw.height
     assert out.select(raw.columns).equals(raw)
     assert out["season_type_id"].to_list() == out["seasonType"].to_list()
+    # an asset that predates the player slots still returns them, null, with their documented dtypes
+    assert {c: out.schema[c] for c in _SLOT_COLUMNS} == _SLOT_COLUMNS
+    assert out.select(pl.col(list(_SLOT_COLUMNS)).null_count().sum()).row(0) == (out.height,) * len(_SLOT_COLUMNS)
 
 
 def test_week_filter_alone_leaks_the_postseason(schedule, releases):

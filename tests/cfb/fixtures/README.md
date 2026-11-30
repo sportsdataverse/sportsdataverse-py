@@ -149,7 +149,7 @@ docstrings of the tests that read them: `cbs_cfb/` (`tests/cfb/cbs_pbp/test_to_e
 `participants/` subfolder has its own README),
 `participants_401856682.json` (`tests/cfb/test_cfb_box_score_denominators.py`,
 `tests/cfb/test_cfb_jersey_special_teams.py`, `tests/cfb/test_cfb_player_slots.py`), `player_slots/plays.json`
-(`tests/cfb/test_cfb_player_slots.py`: 16 plays from 13 games of 2025-26, captured 2026-11-30, one per slot rule:
+(`tests/cfb/test_cfb_player_slots.py`: 17 plays from 14 games of 2025-26, captured 2026-11-30, one per slot rule:
 each play's processed columns from `CFBPlayProcess` on the ESPN summary, its core-v2 `participants` pivoted by
 `play_participants_from_items` (only the non-empty roles kept), and its row in the `espn_cfb_play_participants`
 release, whose lists are text) and `fox_cfb_event_41616_data.json`

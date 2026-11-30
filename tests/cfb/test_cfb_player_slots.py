@@ -2,7 +2,7 @@
 
 Fixtures (real ESPN captures, see ``tests/cfb/fixtures/README.md``):
 
-* ``player_slots/plays.json``: 16 real plays from 2025-26 games (one per rule), each with the processed play
+* ``player_slots/plays.json``: 17 real plays from 2025-26 games (one per rule), each with the processed play
   columns the rules read, the game's core-v2 participants for the play (list form) and the same play's row in
   the ``espn_cfb_play_participants`` release (its text form).
 * ``summary_401856682.json`` + ``participants_401856682.json`` (Ohio State @ Texas, 2026) for the whole pipeline,
@@ -94,6 +94,8 @@ def _ids(row: dict) -> dict[str, int]:
         # a NO PLAY keeps only the penalized player, not the tackler of the wiped-out run
         ("no_play_with_tackler", {"penalty": 4873418}),
         ("penalty_participant", {"penalty": 4871034}),
+        # TOUCHDOWN, then a penalty on the try marked "NO PLAY": the touchdown stood, so its scorer stays
+        ("touchdown_with_pat_no_play", {"td": 5121664}),
     ],
 )
 def test_slot_ids(slots, case, expected):
@@ -134,6 +136,10 @@ def test_release_text_lists_give_the_same_slots(slots):
     assert len(cases) >= 12
     for case in cases:
         assert _ids(release[case]) == _ids(slots[case]), case
+    # names come from the release's own text lists: one name, and the second / first of two
+    assert release["two_point_pass_good"]["two_point_receiver_player_name"] == "Zachariah Branch"
+    assert release["split_sack"]["assist_tackle_2_player_name"] == "Patrick Payton"
+    assert release["shared_tackle_for_loss"]["assist_tackle_1_player_name"] == "KD Johnson"
 
 
 def test_no_participants_leaves_slots_null_but_reads_the_penalty_text():

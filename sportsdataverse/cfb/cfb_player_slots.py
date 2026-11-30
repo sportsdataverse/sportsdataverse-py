@@ -42,6 +42,13 @@ CFB_SLOTS = (
     "two_point_receiver",
     "xp_kicker",
 )
+#: The slot columns and their dtypes, as the processor emits them.
+_SLOT_COLUMNS: dict[str, pl.DataType] = {
+    c: t
+    for s in CFB_SLOTS
+    for c, t in ((f"{s}_player_id", pl.Int64()), (f"{s}_player_name", pl.String()))
+    if c != "xp_kicker_player_name"  # an existing text column, not a slot
+}
 #: The penalized player in the text: vendor ``PENALTY UCF Holding (#73 H.Tabansi)``, plain ``LSU Penalty, Personal
 #: Foul (Whit Weeks)``, and ``Last,First`` (``(Fatheree II,Reuben)``). Digits may not sit between the foul and the
 #: parenthesis, so ``5 yards from ... (#12 X)`` never reads a later parenthesis as the penalized player.
@@ -175,8 +182,9 @@ def _add_cfb_player_slots(play_df: pl.DataFrame, parts: Optional[pl.DataFrame] =
         view = play_df.join(lists, how="left", left_on="id", right_on="_key").with_columns(_tackler_lists())
         if "play_type" not in view.columns:
             # the shared layer nulls every slot but ``penalty`` on a no-play (nflverse's play_type), which ESPN's
-            # box score agrees with: SOLO and TOT match more athletes with a no-play's tacklers left out
-            no_play = _flag("penalty_no_play", view)
+            # box score agrees with: SOLO and TOT match more athletes with a no-play's tacklers left out. A touchdown
+            # that stood is not one: its "NO PLAY" is a penalty on the try, and the scorer and PAT slots stay
+            no_play = _flag("penalty_no_play", view) & ~_flag("td_play", view)
             view = view.with_columns(pl.when(no_play).then(pl.lit("no_play")).alias("play_type"))
         ids = {s: e for s, e in _player_slots(view, _cfb_rules(view)).items() if s in CFB_SLOTS}
         names = _id_names(parts)
@@ -199,3 +207,15 @@ def _add_cfb_player_slots(play_df: pl.DataFrame, parts: Optional[pl.DataFrame] =
             if c in out.columns and c not in play_df.columns
         ],
     )
+
+
+def _load_cfb_pbp_post_hook(df: pl.DataFrame) -> pl.DataFrame:
+    """``load_cfb_pbp``'s post hook: every slot column, null where a season's asset predates it, then season type.
+
+    An asset published before the slots existed has none of them, and ``diagonal_relaxed`` fills a gap only when
+    another season carries the column; this keeps the documented columns on every result.
+    """
+    from sportsdataverse.cfb._season_type import _attach_season_type  # deferred: it loads the schedule module
+
+    df = df.with_columns(pl.lit(None, t).alias(c) for c, t in _SLOT_COLUMNS.items() if c not in df.columns)
+    return _attach_season_type(df)

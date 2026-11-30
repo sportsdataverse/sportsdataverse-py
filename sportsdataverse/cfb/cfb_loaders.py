@@ -686,9 +686,9 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_pbp")
-    from sportsdataverse.cfb._season_type import _attach_season_type  # deferred: the hook may call this module
+    from sportsdataverse.cfb.cfb_player_slots import _load_cfb_pbp_post_hook  # deferred: the hook may call this module
 
-    out = _attach_season_type(out)
+    out = _load_cfb_pbp_post_hook(out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
