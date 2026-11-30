@@ -310,8 +310,9 @@ def _actor_names(r: dict[str, Any], is_sack: bool, teams: list[str] | None = Non
 
     Tacklers follow ESPN's CFB participant encoding: one name is a solo tackle, two are two
     assisted tackles (``assist_tackle_1/2``; NCAA never names a third, so the nflverse
-    ``tackle_with_assist_1`` slot has nothing to hold here), and on a sack the bracketed names are the sackers, filed only under ``sack_player_*``
-    so the tackle columns never count a sack twice. ``formation`` stays the page's own label
+    ``tackle_with_assist_1`` slot has nothing to hold here), and on a sack the bracketed names
+    are the sackers, filed only under ``sack_player_*`` so the tackle columns never count a sack
+    twice. ``formation`` stays the page's own label
     ("Shotgun", "No Huddle-Shotgun", ...). A team the page prints in a player's place ("... return
     0 yards (WestConn).") names no player, so it is dropped rather than written as "TEAM".
     """
