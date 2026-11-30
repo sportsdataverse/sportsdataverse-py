@@ -627,6 +627,11 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |two_pt_recommendation                   |String  |
         |two_pt_wp_diff                          |Float64 |
         |mediaId                                 |String  |
+        |season_type                             |String  |
+        |season_type_id                          |Int64   |
+
+    Note:
+        ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls bowl and playoff games into a through-week-N cut. Lower-division playoff rounds also run as postseason weeks that overlap the regular-season numbers (2025: D-II and D-III rounds in postseason weeks 13-14, from November 22), while FBS conference championships are regular-season week 15. Filter season_type == 'regular' (or season_type_id == 2) before a week filter. season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load; a game the schedule lacks takes the label of the play-by-play's own seasonType. ESPN labels FCS playoff rounds before the semifinals as regular season (2025: weeks 14-16), so season_type does not mark them; the schedule's notes name the round.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.
@@ -657,6 +662,9 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_cfb_pbp")
+    from sportsdataverse.cfb._season_type import _attach_season_type  # deferred: the hook may call this module
+
+    out = _attach_season_type(out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1761,6 +1769,11 @@ def load_cfb_player_box(seasons, return_as_pandas: bool = False):
         |yardsPerPassAttempt                |String |
         |passingTouchdowns                  |String |
         |adjQBR                             |String |
+        |season_type                        |String |
+        |season_type_id                     |Int64  |
+
+    Note:
+        The box carries no week column; season_type and season_type_id are load_cfb_schedule's columns, joined on game_id at load (null for a game the schedule lacks). ESPN restarts the week number at 1 for the postseason, and lower-division playoff rounds run as postseason weeks that overlap the regular-season numbers, so join the schedule's week and filter season_type == 'regular' (or season_type_id == 2) before any through-week-N cut. ESPN labels FCS playoff rounds before the semifinals as regular season (2025: weeks 14-16), so season_type does not mark them; the schedule's notes name the round.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.
@@ -1791,6 +1804,9 @@ def load_cfb_player_box(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_player_box")
     )
+    from sportsdataverse.cfb._season_type import _attach_season_type  # deferred: the hook may call this module
+
+    out = _attach_season_type(out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 

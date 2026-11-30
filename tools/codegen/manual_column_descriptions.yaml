@@ -9988,6 +9988,12 @@ load_cfb_pbp:
   scoringType.name: ESPN's name for the scoring type (e.g. touchdown, field goal).
   scrimmage_play: True when the play is a play from scrimmage rather than a special-teams or administrative row.
   seasonType: ESPN season type for the game (2 = regular season, 3 = postseason).
+  season_type: 'The game''s season-type label from load_cfb_schedule, joined on game_id at load: "regular", "postseason",
+    "offseason" (all-star games), and 2020''s "spring_regular" / "spring_postseason". ESPN restarts week at 1 for the
+    postseason, so filter season_type == "regular" before a week <= N cut.'
+  season_type_id: load_cfb_schedule's season-type integer for the game (1 preseason, 2 regular, 3 postseason, 4 offseason,
+    5 and 6 for 2020's spring regular season and postseason), joined on game_id at load. Equals seasonType; a game the
+    schedule lacks takes seasonType's value.
   second_level_yards: 'The ball carrier''s half of yards 5-10 of a rush (the line takes the other half); 0 on carries of 4
     yards or fewer. Assets published before the 2026-10 line-yards fix carry the old band here: half of yards 4-8 in college
     football, half of yards 5-8 in the NFL (where the old parts came up half a yard short of the carry).'
@@ -10304,6 +10310,11 @@ load_cfb_player_box:
   rushingTouchdowns: Rushing touchdowns.
   rushingYards: Net rushing yards gained.
   sacks: Sacks credited to the player (ESPN box score).
+  season_type: 'The game''s season-type label from load_cfb_schedule, joined on game_id at load: "regular", "postseason",
+    "offseason" (all-star games), and 2020''s "spring_regular" / "spring_postseason". Null for a game the schedule lacks.
+    The box has no week column; join the schedule''s week and filter season_type == "regular" before a through-week cut.'
+  season_type_id: load_cfb_schedule's season-type integer for the game (1 preseason, 2 regular, 3 postseason, 4 offseason,
+    5 and 6 for 2020's spring regular season and postseason), joined on game_id at load. Null for a game the schedule lacks.
   soloTackles: Player's solo (unassisted) tackles (ESPN box score).
   stat_1: First value of ESPN's raw athlete stats array, written only when the category's key list does not line up with the
     stats list; on those rows the named per-category columns are all null.

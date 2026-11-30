@@ -4920,6 +4920,10 @@ load_cfb_pbp:
   type: Float64
 - name: mediaId
   type: String
+- name: season_type
+  type: String
+- name: season_type_id
+  type: Int64
 load_cfb_pbp_r:
 - name: year
   type: Int32
@@ -6027,6 +6031,10 @@ load_cfb_player_box:
   type: String
 - name: adjQBR
   type: String
+- name: season_type
+  type: String
+- name: season_type_id
+  type: Int64
 load_cfb_power_index:
 - name: season
   type: Int64
