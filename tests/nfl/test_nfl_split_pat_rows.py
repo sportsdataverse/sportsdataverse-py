@@ -249,3 +249,16 @@ def test_processor_shape_end_possession_wins_over_defense_score_play():
     pats = out.filter(pl.col("pat_of_id").is_not_null())
     assert pats["pos_team"].to_list() == [7, 8] and pats["def_pos_team"].to_list() == [8, 7]
     assert out.schema["pos_team"] == pl.Int64 and out.schema["def_pos_team"] == pl.Int32  # dtypes kept
+
+
+def test_a_game_with_no_two_point_try_splits_despite_an_all_null_result_column():
+    """A game with no two-point try reads ``two_point_conv_result`` as dtype Null; the split try is String.
+
+    ``how="diagonal"`` raised ``SchemaError: type String is incompatible with expected type Null`` here
+    (31 of 48 sampled 2025-26 games, e.g. 401772942).
+    """
+    plays = _plays().filter(~pl.col("two_point_attempt")).with_columns(pl.lit(None).alias("two_point_conv_result"))
+    assert plays.schema["two_point_conv_result"] == pl.Null
+    out = split_pat_rows(plays)
+    assert out.filter(pl.col("pat_of_id").is_not_null())["pat_of_id"].to_list() == [401100, 401300]
+    assert out.schema["two_point_conv_result"] == pl.String

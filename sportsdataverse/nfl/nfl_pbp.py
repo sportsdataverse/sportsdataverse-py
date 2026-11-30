@@ -1462,7 +1462,10 @@ def split_pat_rows(plays: pl.DataFrame) -> pl.DataFrame:
         key,
     )
     return (
-        pl.concat([cleared.with_columns(_pat_ord=pl.lit(0)), pat.with_columns(_pat_ord=pl.lit(1))], how="diagonal")
+        # relaxed: a game with no two-point try reads two_point_conv_result as Null; the split try is String
+        pl.concat(
+            [cleared.with_columns(_pat_ord=pl.lit(0)), pat.with_columns(_pat_ord=pl.lit(1))], how="diagonal_relaxed"
+        )
         .sort(["_pat_row", "_pat_ord"])
         .drop("_pat_row", "_pat_ord", "_pat_folded")
     )
