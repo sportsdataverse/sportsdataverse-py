@@ -846,6 +846,9 @@ def _espn_names(df: pl.DataFrame, participants: Optional[pl.DataFrame]) -> dict[
             name = f"{base}_names" if many else f"{base}_name"
             if not c.endswith("_player_ids" if many else "_player_id") or name not in src.columns:
                 continue
+            dt = src.schema[c]
+            if (dt.inner if isinstance(dt, pl.List) else dt) in (pl.Float32, pl.Float64):
+                continue  # a float id cannot name anyone ("123.0"); a slot's role column is refused elsewhere
             e = _id_list(pl.col(c), src.schema[c], c) if many else _str_id(pl.col(c), src.schema[c], c)
             n = _name_list(pl.col(name), src.schema[name]) if many else pl.col(name).cast(pl.Utf8)
             t = src.select(e.alias("e"), n.alias("n"))

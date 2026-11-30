@@ -636,3 +636,15 @@ def test_espn_player_ids_fill_the_slots_with_espn_ids():
     assert "qb_hit" in plain.columns
     with pytest.raises(ValueError, match="not both"):
         _release_2025(players=_players_2025(), espn_player_ids=True)
+
+
+def test_a_float_id_the_slots_never_read_does_not_refuse_the_frame():
+    """A float ``*_player_id`` the slots never read (``fg_return_player_id``) is skipped when naming, not refused."""
+    d = FIX / "espn_nflverse_view"
+    plays = pl.read_parquet(d / f"espn_pbp_{HIT_2025}.parquet")
+    assert "fg_return_player_id" in plays.columns
+    floated = plays.with_columns(pl.col("fg_return_player_id").cast(pl.Float64))
+    parts = pl.read_parquet(d / f"play_participants_{HIT_2025}.parquet")
+    for kw in ({"players": _players_2025()}, {"espn_player_ids": True}):
+        want = espn_nfl_pbp_nflverse(plays, participants=parts, **kw)
+        assert espn_nfl_pbp_nflverse(floated, participants=parts, **kw).equals(want)
