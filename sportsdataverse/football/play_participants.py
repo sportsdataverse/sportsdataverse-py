@@ -666,7 +666,13 @@ def coalesce_participants(play_df: pl.DataFrame, parts: pl.DataFrame, *, prefer_
                 .otherwise(pl.coalesce(pl.col(pd_part).str.strip_chars(), pl.col("pass_breakup_player_name")))
                 .alias("pass_breakup_player_name"),
             )
-    if prefer_ids and "sacked_by_player_names" in parts.columns and "sack_player_name2" in play_df.columns:
+    if (
+        prefer_ids
+        and "sacked_by_player_names" in parts.columns
+        # a caller-supplied row list can carry the list family as text: no second sacker to read then
+        and isinstance(parts.schema["sacked_by_player_names"], pl.List)
+        and "sack_player_name2" in play_df.columns
+    ):
         # a split sack ships two ``sackedBy`` participants; the scalar column above
         # carries only the first, so the second name comes from the list family
         second = parts.select(
@@ -674,7 +680,7 @@ def coalesce_participants(play_df: pl.DataFrame, parts: pl.DataFrame, *, prefer_
             pl.col("sacked_by_player_names").list.get(1, null_on_oob=True).alias("_sack2_part"),
             (
                 pl.col("sacked_by_player_ids").list.get(1, null_on_oob=True).alias("_sack2_id_part")
-                if "sacked_by_player_ids" in parts.columns
+                if isinstance(parts.schema.get("sacked_by_player_ids"), pl.List)
                 else pl.lit(None, dtype=pl.Utf8).alias("_sack2_id_part")
             ),
         )

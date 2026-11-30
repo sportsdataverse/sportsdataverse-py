@@ -323,7 +323,7 @@ participants module instead.
 For rebuilding games from on-disk raw JSON without re-hitting ESPN:
 
 - `espn_cfb_pbp(raw=True)` keeps `injuries` + `gameNotes` in the allowlist
-  (`incoming_keys_expected`); default `[]` when absent.
+  (`_SUMMARY_KEYS`); default `[]` when absent.
 - `self.odds_source` (`summary_pickcenter` | `core_odds_api` | `default` |
   `injected`) records spread provenance and is also written to the returned
   payload (`pbp_txt["odds_source"]`).
