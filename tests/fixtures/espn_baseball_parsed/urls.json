@@ -1,0 +1,30 @@
+{
+  "site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/summary?event=401627878": {
+    "file": "apis_site_v2_sports_baseball_college_baseball_summary_event_401627878.json.gz",
+    "status": 200
+  },
+  "site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/summary?event=401628775": {
+    "file": "apis_site_v2_sports_baseball_college_baseball_summary_event_401628775.json.gz",
+    "status": 200
+  },
+  "site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/summary?event=401632269": {
+    "file": "apis_site_v2_sports_baseball_college_baseball_summary_event_401632269.json.gz",
+    "status": 200
+  },
+  "site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/summary?event=401675653": {
+    "file": "apis_site_v2_sports_baseball_college_baseball_summary_event_401675653.json.gz",
+    "status": 200
+  },
+  "site.api.espn.com/apis/site/v2/sports/baseball/mlb/summary?event=401569534": {
+    "file": "apis_site_v2_sports_baseball_mlb_summary_event_401569534.json.gz",
+    "status": 200
+  },
+  "site.api.espn.com/apis/site/v2/sports/baseball/mlb/summary?event=401569560": {
+    "file": "apis_site_v2_sports_baseball_mlb_summary_event_401569560.json.gz",
+    "status": 200
+  },
+  "site.api.espn.com/apis/site/v2/sports/baseball/mlb/summary?event=401701044": {
+    "file": "apis_site_v2_sports_baseball_mlb_summary_event_401701044.json.gz",
+    "status": 200
+  }
+}

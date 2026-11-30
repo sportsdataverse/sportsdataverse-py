@@ -603,6 +603,8 @@ mlb:
   espn_mlb_player_stats: {athlete_id: 42470, season: 2024}
   espn_mlb_schedule: {}
   espn_mlb_teams: {}
+  espn_mlb_team_box: {game_id: 401569534}  # 2 rows x 199 cols
+  espn_mlb_player_box: {game_id: 401569534}  # 26 rows x 35 cols
   # load_* dataset loaders with no `seasons` default need an explicit season.
   load_mlb_pbp: {seasons: 2024}
   load_mlb_player_boxscore: {seasons: 2024}
@@ -761,6 +763,8 @@ college_baseball:
   college_baseball_state: {plays: {$call: college_baseball.espn_college_baseball_game_plays, args: {event_id: 401874444, return_parsed: false}}}  # 71 rows x 10 cols
   college_baseball_re24: {state: {$call: college_baseball.college_baseball_state, args: {plays: {$call: college_baseball.espn_college_baseball_game_plays, args: {event_id: 401874444, return_parsed: false}}}}}  # 12 rows x 4 cols
   college_baseball_wpa: {}  # 0 rows x 6 cols (schema-only: no producer of the game-level results frame)
+  espn_college_baseball_team_box: {game_id: 401675653}  # 2 rows x 96 cols
+  espn_college_baseball_player_box: {game_id: 401675653}  # 28 rows x 35 cols
 
 f1:
   f1_laps: {season: "2024", round: "1"}  # 1129 rows x 17 cols
