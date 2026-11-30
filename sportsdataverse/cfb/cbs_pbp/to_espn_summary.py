@@ -36,7 +36,9 @@ Documented divergences from a real ESPN summary (measured, ``s2-cbs-cfb`` gate):
 * **Text grammar is CBS's**, not ESPN's ("rushed for 5 yards. Tackled by ..." vs "rush right
   for 5 yards gain to the TEX09"), so every column the processor regexes out of the text
   degrades -- :data:`...contract.KNOWN_LOSSY` for ``("cfb", "cbs")``, stamped into provenance.
-  Game state, EP, EPA and WP do not depend on it.
+  Game state, EP, EPA and WP do not depend on it. The players do not have to come from the text:
+  the adapter hands the processor a ``participants=`` frame built from CBS's typed subplays and
+  the text's tackle / foul / fumble clauses (:mod:`...cbs_pbp.participants`), names only.
 * **No FCS-hosted coverage, and none before 2018.** CBS answers those with a ``404`` body and
   no ``plays`` key; the adapter detects that shape and hands over.
 * ``boxscore`` is empty: ESPN's box is the only source of ESPN athlete ids, and CBS carries
@@ -50,7 +52,8 @@ Documented divergences from a real ESPN summary (measured, ``s2-cbs-cfb`` gate):
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any
+from collections.abc import Mapping, Sequence
 
 from sportsdataverse._codegen_runtime import _id_text
 from sportsdataverse.cfb.cbs_pbp.teams import _cbs_team
@@ -110,14 +113,14 @@ _POINTS = {"Touchdown": 6, "FieldGoal": 3, "Safety": 2}
 _FG_ESPN_OFFSET, _FG_SNAP_OFFSET = 18, 8
 
 
-def _subplays(play: Mapping[str, Any]) -> Tuple[List[Mapping[str, Any]], List[str]]:
+def _subplays(play: Mapping[str, Any]) -> tuple[list[Mapping[str, Any]], list[str]]:
     """``(subplays, their types)`` in CBS's own order."""
     raw = (play.get("subplays") or {}).get("subplay") or []
     subplays = [s for s in raw if isinstance(s, Mapping)]
     return subplays, [str(s.get("type") or "") for s in subplays]
 
 
-def _score_type(play: Mapping[str, Any], types: Sequence[str], text: str) -> Optional[str]:
+def _score_type(play: Mapping[str, Any], types: Sequence[str], text: str) -> str | None:
     """CBS's ``score_type``, or the same label derived from the subplays and the text.
 
     ``score_type`` is absent from every payload before about 2020 -- read literally those
@@ -141,7 +144,7 @@ def _score_type(play: Mapping[str, Any], types: Sequence[str], text: str) -> Opt
     return "Touchdown"
 
 
-def _espn_type_id(types: Sequence[str], score_type: Optional[str], own_recovery: bool, text: str) -> str:
+def _espn_type_id(types: Sequence[str], score_type: str | None, own_recovery: bool, text: str) -> str:
     """ESPN ``type.id`` for one CBS play, from its subplay types and its scoring type.
 
     An interception arrives from CBS as ``Interception`` + ``InterceptionReturn``, and a punt
@@ -214,7 +217,7 @@ def _stat_yardage(types: Sequence[str], subplays: Sequence[Mapping[str, Any]]) -
     return head or 0
 
 
-def _field_goal_line_of_scrimmage(text: str, kick_spot: Optional[int]) -> Optional[int]:
+def _field_goal_line_of_scrimmage(text: str, kick_spot: int | None) -> int | None:
     """Yards to the end zone at the **snap** of a field goal.
 
     CBS states the kick spot, 8 yards behind where ESPN puts the snap (``kick distance - 10``
@@ -230,7 +233,7 @@ def _field_goal_line_of_scrimmage(text: str, kick_spot: Optional[int]) -> Option
     return max(0, min(100, kick_spot - _FG_SNAP_OFFSET))
 
 
-def _trailing_end(play: Dict[str, Any], home_id: str, away_id: str) -> Dict[str, Any]:
+def _trailing_end(play: dict[str, Any], home_id: str, away_id: str) -> dict[str, Any]:
     """The end state of a play the feed states no next snap for, from its own yardage.
 
     Fires on the last row of every final and on the newest row of every live poll -- the row
@@ -269,7 +272,7 @@ def _trailing_end(play: Dict[str, Any], home_id: str, away_id: str) -> Dict[str,
     }
 
 
-def _fill_end_state(plays: List[Dict[str, Any]], home_id: str, away_id: str) -> None:
+def _fill_end_state(plays: list[dict[str, Any]], home_id: str, away_id: str) -> None:
     """Fill every play's ``end`` from the **next** snap's start, across drive boundaries.
 
     CBS states no end state at all, so the next snap is it -- which is how ESPN builds its own,
@@ -341,14 +344,14 @@ def _period_end_type_id(period: int, is_last: bool) -> str:
 
 
 def _synthesize_admin_rows(
-    emitted: List[Dict[str, Any]],
-    timeouts: List[Tuple[Optional[int], Optional[int]]],
+    emitted: list[dict[str, Any]],
+    timeouts: list[tuple[int | None, int | None]],
     home_id: str,
     away_id: str,
     names: Mapping[str, str],
     final: bool,
-    notes: List[str],
-) -> List[Dict[str, Any]]:
+    notes: list[str],
+) -> list[dict[str, Any]]:
     """Insert the admin rows CBS never emits: team timeouts and the end of each period.
 
     CBS ships **no** administrative row of any kind, but it states
@@ -368,7 +371,7 @@ def _synthesize_admin_rows(
     names the club the way ESPN writes it ("Timeout Ohio State, clock 3:30"), because
     ``cfb_pbp`` charges a timeout by matching that token against the header's own name parts.
     """
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     previous = timeouts[0] if timeouts else (None, None)
     glitches = 0
     for index, play in enumerate(emitted):
@@ -404,7 +407,7 @@ def _synthesize_admin_rows(
     return out
 
 
-def _competitor(side: str, order: int, espn_team_id: str, score: Mapping[str, Any], winner: bool) -> Dict[str, Any]:
+def _competitor(side: str, order: int, espn_team_id: str, score: Mapping[str, Any], winner: bool) -> dict[str, Any]:
     """One ``header.competitions[0].competitors[]`` entry, home first.
 
     The location and the mascot come from the committed ESPN <-> CBS snapshot, never from the
@@ -451,8 +454,8 @@ def _header(
     idmap_row: Mapping[str, Any],
     home_id: str,
     away_id: str,
-    period: Optional[int],
-) -> Dict[str, Any]:
+    period: int | None,
+) -> dict[str, Any]:
     """The renderable ``header``: season / week / competitors / status."""
     status_block = scoreboard.get("game_status") or {}
     home_score = _int((status_block.get("homescore") or {}).get("total")) or 0
@@ -492,7 +495,7 @@ def _header(
     }
 
 
-def _drive_teams(plays: Sequence[Mapping[str, Any]], drives: Optional[Sequence[Mapping[str, Any]]]) -> Dict[str, str]:
+def _drive_teams(plays: Sequence[Mapping[str, Any]], drives: Sequence[Mapping[str, Any]] | None) -> dict[str, str]:
     """CBS drive id -> the CBS team id that had the ball on that drive.
 
     The **drive** owns possession, not the play row: CBS's top-level ``team_in_possession`` is
@@ -509,7 +512,7 @@ def _drive_teams(plays: Sequence[Mapping[str, Any]], drives: Optional[Sequence[M
     stated = {str(d.get("id")): str(d.get("team_id")) for d in (drives or []) if d.get("team_id")}
     if stated:
         return stated
-    votes: Dict[str, Dict[str, int]] = {}
+    votes: dict[str, dict[str, int]] = {}
     for play in plays:
         _subs, types = _subplays(play)
         if types and types[0] in ("Kickoff", "Punt"):
@@ -524,8 +527,8 @@ def _drive_teams(plays: Sequence[Mapping[str, Any]], drives: Optional[Sequence[M
 
 
 def _drive(
-    event_id: str, index: int, cbs_drive: Mapping[str, Any], plays: List[Dict[str, Any]], abbr: Optional[str]
-) -> Dict[str, Any]:
+    event_id: str, index: int, cbs_drive: Mapping[str, Any], plays: list[dict[str, Any]], abbr: str | None
+) -> dict[str, Any]:
     """One ``drives.previous[]`` / ``drives.current`` entry; ESPN's drive id is ``{event}{n}``."""
     result = cbs_drive.get("result")
     first, last = (plays[0] if plays else {}), (plays[-1] if plays else {})
@@ -560,7 +563,7 @@ def _drive(
     }
 
 
-def _venue(game: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
+def _venue(game: Mapping[str, Any] | None) -> dict[str, Any]:
     """``gameInfo.venue`` from the optional ``resource/game/{id}`` body's ``meta``."""
     meta = (game or {}).get("meta") or {}
     return {
@@ -573,13 +576,14 @@ def _venue(game: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
 
 def _cbs_cfb_to_espn_summary(
     plays: Sequence[Mapping[str, Any]],
-    drives: Optional[Sequence[Mapping[str, Any]]],
+    drives: Sequence[Mapping[str, Any]] | None,
     scoreboard: Mapping[str, Any],
     idmap_row: Mapping[str, Any],
     *,
-    game: Optional[Mapping[str, Any]] = None,
-    odds: Optional[Mapping[str, Any]] = None,
-) -> Tuple[Dict[str, Any], List[str]]:
+    game: Mapping[str, Any] | None = None,
+    odds: Mapping[str, Any] | None = None,
+    collect: list[tuple[dict[str, Any], Mapping[str, Any], str, bool]] | None = None,
+) -> tuple[dict[str, Any], list[str]]:
     """Project one CBS NAPI college-football game (final or in progress) onto an ESPN summary.
 
     Args:
@@ -597,6 +601,10 @@ def _cbs_cfb_to_espn_summary(
         game: the optional ``resource/game/{cbs_game_id}`` body, for the venue.
         odds: ``{gameSpread, overUnder, homeFavorite, gameSpreadAvailable, overUnderAvailable}`` (a stored closing
             line). Becomes the summary's one-provider ``pickcenter``.
+        collect: when a list, receives ``(emitted ESPN row, CBS play, kind, touchdown)`` for every
+            CBS play kept -- ``kind`` ``"play"`` for a row of its own, ``"try"`` for a point-after
+            folded into its touchdown -- so the adapter can build the participants frame keyed by
+            the row ids assigned here (:func:`...cbs_pbp.participants._cbs_participants`).
 
     Returns:
         ``(summary, notes)``.
@@ -611,7 +619,7 @@ def _cbs_cfb_to_espn_summary(
         ValueError: the scoreboard block states no home/away CBS team id (possession could
             not be attributed to either club).
     """
-    notes: List[str] = []
+    notes: list[str] = []
     event_id = _id_text(idmap_row["espn_event_id"])
     home_id, away_id = _id_text(idmap_row["home_espn_team_id"]), _id_text(idmap_row["away_espn_team_id"])
     home_cbs = str((scoreboard.get("hometeam") or {}).get("id") or "")
@@ -631,14 +639,14 @@ def _cbs_cfb_to_espn_summary(
     drive_teams = _drive_teams(ordered, drives)
     drive_meta = {str(d.get("id")): d for d in (drives or []) if isinstance(d, Mapping)}
 
-    emitted: List[Dict[str, Any]] = []
-    timeouts: List[Tuple[Optional[int], Optional[int]]] = []
-    drive_of: List[str] = []
+    emitted: list[dict[str, Any]] = []
+    timeouts: list[tuple[int | None, int | None]] = []
+    drive_of: list[str] = []
     home_points = away_points = 0
-    last_touchdown: Optional[int] = None
-    last_yard_line: Optional[int] = None
-    last_team: Optional[str] = None
-    last_drive: Optional[str] = None
+    last_touchdown: int | None = None
+    last_yard_line: int | None = None
+    last_team: str | None = None
+    last_drive: str | None = None
     no_counters = True
 
     for play in ordered:
@@ -674,6 +682,8 @@ def _cbs_cfb_to_espn_summary(
                 notes.append(f"play {play.get('id')}: point-after row with no touchdown to fold into")
                 continue
             target = emitted[last_touchdown]
+            if collect is not None:
+                collect.append((target, play, "try", False))
             good = play.get("score_on_play") == "Yes"
             points, after = _point_after(two_point, text, good)
             suffix = _try_suffix(two_point, text, good)
@@ -724,7 +734,7 @@ def _cbs_cfb_to_espn_summary(
             down, distance = 1, 10
         type_id = _espn_type_id(types, score_type, own_recovery, text)
         scored = score_type in _POINTS and play.get("score_on_play") == "Yes"
-        credited: Optional[str] = espn_offense
+        credited: str | None = espn_offense
         if scored:
             if score_type == "Safety":
                 credited = away_id if is_home else home_id
@@ -732,7 +742,7 @@ def _cbs_cfb_to_espn_summary(
                 credited = away_id if is_home else home_id
             home_points += _POINTS[str(score_type)] if credited == home_id else 0
             away_points += _POINTS[str(score_type)] if credited != home_id else 0
-        row: Dict[str, Any] = {
+        row: dict[str, Any] = {
             "id": None,
             "sequenceNumber": None,
             "type": _type_object(ESPN_PLAY_TYPES, type_id),
@@ -760,6 +770,8 @@ def _cbs_cfb_to_espn_summary(
         if scored:
             row["_scoring_team"] = credited
         emitted.append(row)
+        if collect is not None:
+            collect.append((row, play, "play", bool(scored) and score_type == "Touchdown"))
         home_left = _int(play.get("home_timeouts_remaining"), None)
         away_left = _int(play.get("away_timeouts_remaining"), None)
         no_counters = no_counters and home_left is None and away_left is None
@@ -780,7 +792,7 @@ def _cbs_cfb_to_espn_summary(
         row["sequenceNumber"] = str(number * 100)
 
     # a synthesized admin row belongs to the drive of the play it follows
-    grouped: Dict[str, List[Dict[str, Any]]] = {}
+    grouped: dict[str, list[dict[str, Any]]] = {}
     current_drive = drive_of[0] if drive_of else ""
     for row in all_rows:
         current_drive = drive_by_row.get(id(row), current_drive)
@@ -809,14 +821,14 @@ def _cbs_cfb_to_espn_summary(
             f"final ({stated_home}-{stated_away})"
         )
 
-    previous: List[Dict[str, Any]] = []
+    previous: list[dict[str, Any]] = []
     for index, (key, meta) in enumerate(ordered_drives, start=1):
         rows = grouped.get(key) or []
         owner = espn_of.get(str(meta.get("team_id") or drive_teams.get(key) or ""))
         previous.append(
             _drive(event_id, index, meta, rows, (_cbs_team(owner) or (0, None, "", ""))[1] if owner else None)
         )
-    current: Optional[Dict[str, Any]] = None
+    current: dict[str, Any] | None = None
     if previous and not final:
         # a live payload's last drive is still open: it becomes ``drives.current`` so Game on
         # Paper renders it as the current drive and the processor still sees its plays. The
@@ -846,7 +858,7 @@ def _cbs_cfb_to_espn_summary(
     }, notes
 
 
-def _spot(subplays: Sequence[Mapping[str, Any]], types: Sequence[str], offense_cbs: str, text: str) -> Optional[int]:
+def _spot(subplays: Sequence[Mapping[str, Any]], types: Sequence[str], offense_cbs: str, text: str) -> int | None:
     """Yards to the end zone at the snap, in the **offence's** frame.
 
     Every CBS subplay states its yardage in its own club's frame and names that club, so the
@@ -897,7 +909,7 @@ def _try_suffix(two_point: bool, text: str, good: bool) -> str:
     return f"({kicker} KICK)".strip() if good else f"({kicker} PAT MISSED)".strip()
 
 
-def _point_after(two_point: bool, text: str, good: bool) -> Tuple[int, Optional[Dict[str, Any]]]:
+def _point_after(two_point: bool, text: str, good: bool) -> tuple[int, dict[str, Any] | None]:
     """``(points, ESPN pointAfterAttempt)`` for a folded CBS try row.
 
     Whether the try was good is CBS's own ``score_on_play``, not a phrase in the text: the
@@ -930,6 +942,36 @@ def _has_coverage(bundle: Mapping[str, Any]) -> bool:
     return bool(_napi_list(bundle.get("plays"), "plays"))
 
 
+def _adapted_participants(
+    espn_id: int,
+    collected: Sequence[tuple[dict[str, Any], Mapping[str, Any], str, bool]],
+    idmap_row: Mapping[str, Any],
+    passed: Any,
+) -> Any:
+    """The ``participants=`` frame for an adapted game: CBS's own actors, under the caller's.
+
+    Dispatch hands every source the same caller frame, keyed by ESPN play ids, which never
+    match the ``{event}{n:04d}`` ids this adapter assigns -- passing it through alone threw
+    away CBS's typed subplays and joined nothing. So the frame is built from the subplays;
+    a caller row whose ``play_id`` IS one of this game's ids still wins for its play.
+    """
+    import polars as pl
+
+    from sportsdataverse.cfb.cbs_pbp.participants import ATHLETE_MAP_KEY, _cbs_participants
+
+    athlete_ids = idmap_row.get(ATHLETE_MAP_KEY)
+    built = _cbs_participants(int(espn_id), collected, athlete_ids if isinstance(athlete_ids, Mapping) else None)
+    if not isinstance(passed, pl.DataFrame) or passed.is_empty() or "play_id" not in passed.columns:
+        return built
+    ours = passed.filter(pl.col("play_id").cast(pl.Int64, strict=False).is_in(built["play_id"].implode()))
+    if ours.is_empty():
+        return built
+    ours = ours.with_columns(pl.col("play_id").cast(pl.Int64, strict=False))
+    return pl.concat([ours, built], how="diagonal_relaxed").unique(
+        subset=["play_id"], keep="first", maintain_order=True
+    )
+
+
 def _cbs_adapter(league: str, espn_id: int, ctx: Any) -> Any:
     """Dispatch adapter for ``source="cbs"`` (CFB). Registered in :mod:`...sources.dispatch`.
 
@@ -942,6 +984,8 @@ def _cbs_adapter(league: str, espn_id: int, ctx: Any) -> Any:
 
     Returns:
         An :class:`...dispatch.AdaptedGame` carrying the ESPN-shaped ``summary``, the
+        ``participants`` frame built from CBS's subplays and text (:func:`_adapted_participants`;
+        ESPN athlete ids only where the id-map row maps a CBS id, else null), the
         ``native_ids`` provenance (``cbs_game_id``, how it was resolved and, on the scrape
         path, the scoreboard URL / ``data-enhanced`` flag / weeks tried) and the adapter's
         own ``notes``.
@@ -982,7 +1026,7 @@ def _cbs_adapter(league: str, espn_id: int, ctx: Any) -> Any:
     resolved_by = "payload" if cbs_game_id else None
     if cbs_game_id is None:
         cbs_game_id, resolved_by = (stored, "idmap") if (stored := _id_text(row.get("cbs_game_id"))) else (None, None)
-    scoreboard_provenance: Dict[str, Any] = {}
+    scoreboard_provenance: dict[str, Any] = {}
     if cbs_game_id is None and payload is None:
         from sportsdataverse.cfb.cbs_pbp.game_id import _resolve_cbs_game_id
 
@@ -1029,6 +1073,8 @@ def _cbs_adapter(league: str, espn_id: int, ctx: Any) -> Any:
         row,
         game=game_body,
         odds=odds,
+        # bound inline: _cbs_adapter sits at the PLR0915 cap of 50 statements
+        collect=(collected := []),
     )
     everything = summary["drives"]["previous"] + [d for d in (summary["drives"].get("current"),) if d]
     if not any(d.get("plays") for d in everything):
@@ -1037,7 +1083,7 @@ def _cbs_adapter(league: str, espn_id: int, ctx: Any) -> Any:
         raise SourceUnavailable(f"cfb {espn_id}: cbs drive chart carries no plays yet")
     return AdaptedGame(
         summary=summary,
-        participants=ctx.participants,
+        participants=_adapted_participants(espn_id, collected, row, ctx.participants),
         odds_override=odds,
         native_ids={
             "espn_event_id": str(espn_id),
