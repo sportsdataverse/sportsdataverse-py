@@ -67,6 +67,16 @@ def test_postgame_we_on_release_drives(release):
     assert we["401628323"] > 0.5 > we["401628347"]
 
 
+def test_release_concat_with_older_shape_keeps_every_game(release):
+    """Release rows (names + ids) stacked on older rows (ids in pos_team, no id columns)."""
+    older = pl.read_parquet(FIXDIR / "cfb_pbp_drive_sample.parquet")
+    mixed = pl.concat([release, older], how="diagonal_relaxed")
+    assert mixed["pos_team_id"].null_count() == older.height  # the older rows carry no id column
+    drives = cfb_drive_deltas(mixed)
+    assert set(drives["game_id"].unique().to_list()) == {401628323, 401628347, 401110720, 401112224}
+    assert drives.filter(pl.col("game_id") < 401600000).equals(cfb_drive_deltas(older))
+
+
 def test_names_without_ids_raise_a_clear_error(release):
     names_only = release.drop("pos_team_id", "def_pos_team_id")
     with pytest.raises(ValueError, match="pos_team_id"):

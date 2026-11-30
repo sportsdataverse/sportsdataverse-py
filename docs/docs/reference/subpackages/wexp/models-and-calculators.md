@@ -629,7 +629,7 @@ One row per (game, drive): `game_id` / `drive.id`, `off` / `deft` (raw Int64 ids
 
 | Exception | Description |
 |---|---|
-| `ValueError` | `pos_team` holds team names and the id columns are absent. |
+| `ValueError` | A row's team is a name with no `pos_team_id` / `def_pos_team_id` to read the id from. |
 
 **Example**
 
@@ -686,6 +686,12 @@ One row per (game, offense): `game_id` (Utf8), `off_team_id` / `def_team_id` (Ut
 | `resp` | Float64 | Mean expected points added per drive by this offense in this game. |
 | `resp_pct` | Float64 | Mean share of available drive expected points captured, delta / (7 - start_ep) averaged over the offense's drives. |
 | `drives` | Int64 | Drives the offense had in the game. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | As `cfb_drive_deltas` (a team name with no id column). |
 
 **Example**
 

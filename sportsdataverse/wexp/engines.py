@@ -223,7 +223,8 @@ def cfb_drive_deltas(pbp: pl.DataFrame) -> pl.DataFrame:
         ``clock_kill`` flags.
 
     Raises:
-        ValueError: ``pos_team`` holds team names and the id columns are absent.
+        ValueError: A row's team is a name with no ``pos_team_id`` /
+            ``def_pos_team_id`` to read the id from.
 
     Example:
         Quick start::
@@ -233,9 +234,8 @@ def cfb_drive_deltas(pbp: pl.DataFrame) -> pl.DataFrame:
             drives = cfb_drive_deltas(load_cfb_pbp(seasons=[2024]))
     """
     return (
-        # dtype boundary: team ids pinned Int64 (early releases ship Float64 ids; never stringify a float)
-        _with_team_ids(pbp)
-        .drop_nulls(["EPA", "EP_start", "drive.id", "pos_team", "def_pos_team"])
+        # dtype boundary: team ids pinned Int64 (some frames carry Float64 ids; never stringify a float)
+        _with_team_ids(pbp, ["EPA", "EP_start", "drive.id"])
         .with_columns(
             pl.col("game_id").cast(pl.Int64),
             pl.col("EPA").cast(pl.Float64),
@@ -303,6 +303,9 @@ def cfb_drive_ep_responses(pbp: pl.DataFrame) -> pl.DataFrame:
         One row per (game, offense): ``game_id`` (Utf8), ``off_team_id`` /
         ``def_team_id`` (Utf8, cast from the raw Int64 ESPN ids),
         ``resp`` / ``resp_pct`` (Float64), ``drives`` (Int64 count).
+
+    Raises:
+        ValueError: As :func:`cfb_drive_deltas` (a team name with no id column).
 
     Example:
         Quick start::
