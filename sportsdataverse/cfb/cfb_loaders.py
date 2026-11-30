@@ -394,6 +394,12 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |pass_direction                          |String  |
         |rush_direction                          |String  |
         |qb_hurry                                |Boolean |
+        |qb_hurry_player_name                    |String  |
+        |qb_hurry_player_jersey                  |String  |
+        |qb_hurry_player_id                      |Int64   |
+        |qb_hurry_player_name2                   |String  |
+        |qb_hurry_player_jersey2                 |String  |
+        |qb_hurry_player_id2                     |Int64   |
         |fg_attempt                              |Boolean |
         |pos_unit                                |String  |
         |def_pos_unit                            |String  |
