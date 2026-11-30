@@ -280,7 +280,9 @@ def mlb_run_expectancy_matrix(
         return_as_pandas: Return ``pandas.DataFrame`` instead of polars.
 
     Returns:
-        pl.DataFrame: up to 24 rows (base_state x outs).
+        pl.DataFrame: up to 24 rows (base_state x outs), one per state with at
+        least one plate appearance. A state with none gets no row, never a 0
+        ``re``: treat it as missing (:func:`run_value` returns NaN for it).
 
         | Column | Type | Description |
         |---|---|---|
@@ -353,6 +355,7 @@ def run_value(
         float: the run value of the event; NaN when either state has no
         ``re`` in the matrix, whether its row is missing (the empirical matrix
         emits only observed states) or null (the Markov fit never reached it).
+        An unseen state is never scored as 0; only a state with 3 outs is.
 
     Example:
         Quick start::

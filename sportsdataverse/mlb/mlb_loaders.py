@@ -79,6 +79,9 @@ def load_mlb_re24_matrix(seasons, return_as_pandas: bool = False):
         |n          |UInt32  |
         |season     |Int64   |
 
+    Note:
+        One row per base-out state with at least one plate appearance; every published season has all 24. A state with none would have no row, never a 0: joining plays onto it leaves re null, and sdv-py treats an unseen state as missing (run_value returns NaN).
+
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
 
@@ -136,6 +139,9 @@ def load_mlb_we_table(seasons, return_as_pandas: bool = False):
         |thin              |Boolean |
         |season            |Int64   |
 
+    Note:
+        One row per observed state bucket (inning capped at 9, half, base state, outs, score difference clipped to +-6); a bucket no plate appearance reached has no row (2026: 4,970 of 5,616). sdv-py's WE lookup (mlb_win_expectancy, leverage_index) scores a bucket missing from the table it is given with a logistic prior in the score difference, not null.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
 
@@ -185,6 +191,9 @@ def load_mlb_wpa(seasons, return_as_pandas: bool = False):
         |at_bat_index |Int64   |
         |wpa          |Float64 |
         |season       |Int64   |
+
+    Note:
+        One row per plate appearance. Each value is the change in home win expectancy read from that season's own load_mlb_we_table, which covers every bucket the season's plays reach, so no row falls back to the prior or is null.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.

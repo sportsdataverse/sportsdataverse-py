@@ -174,7 +174,7 @@ Empirical, Laplace-smoothed home win-expectancy table.
 
 **Returns**
 
-one row per observed state bucket. | Column | Type | Description | |---|---|---| | inning_capped | Int64 | Inning, capped at 9 | | half | Utf8 | `"top"` or `"bottom"` | | base_state | Utf8 | 3-char base occupancy | | outs_start | Int64 | Outs before the play (0-2) | | score_diff_bucket | Int64 | home - away score, clipped to [-6, 6] | | home_win_exp | Float64 | Laplace-smoothed P(home wins \| state) | | n | Int64 | Plate appearances observed in this bucket |
+one row per observed state bucket; a bucket no plate appearance reached has no row. The WE lookup in `mlb_win_expectancy` and `leverage_index` scores such a bucket with a logistic prior in `score_diff_bucket` (`0.5 + 0.5 * tanh(0.4 * score_diff_bucket)`), not null. | Column | Type | Description | |---|---|---| | inning_capped | Int64 | Inning, capped at 9 | | half | Utf8 | `"top"` or `"bottom"` | | base_state | Utf8 | 3-char base occupancy | | outs_start | Int64 | Outs before the play (0-2) | | score_diff_bucket | Int64 | home - away score, clipped to [-6, 6] | | home_win_exp | Float64 | Laplace-smoothed P(home wins \| state) | | n | Int64 | Plate appearances observed in this bucket |
 
 | col_name | type | description |
 |---|---|---|
@@ -280,7 +280,7 @@ if it lost, 0.5 for a game called tied), read from that PA's
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `states` | `DataFrame` |  | Output of `sportsdataverse.mlb.mlb_run_expectancy.pbp_base_out_states`. |
-| `we_table` | `DataFrame` |  | Output of `build_we_table`. A single season's table is noisy to difference on low-swing states (the game's first PA moves WE by about 0.02); the published `mlb_leverage_index` tables pass one pooled across the 2015-2026 regular seasons, while the swings are still averaged over the season's own PAs. |
+| `we_table` | `DataFrame` |  | Output of `build_we_table`. A single season's table is noisy to difference on low-swing states (the game's first PA moves WE by about 0.02); the published `mlb_leverage_index` tables pass one pooled across the 2015-2026 regular seasons, while the swings are still averaged over the season's own PAs. A bucket missing from this table is scored with the logistic prior `build_we_table` describes, not null. |
 | `return_as_pandas` | `bool` | `False` | Return `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -880,7 +880,7 @@ artifact**.
 
 **Returns**
 
-up to 24 rows (base_state x outs). | Column | Type | Description | |---|---|---| | base_state | Utf8 | 3-char base occupancy (e.g. `"1_3"`) | | outs | Int64 | Outs at the start of the state (0-2) | | re | Float64 | Mean runs scored through the end of the half-inning | | n | Int64 | Number of plate appearances observed in this state |
+up to 24 rows (base_state x outs), one per state with at least one plate appearance. A state with none gets no row, never a 0 `re`: treat it as missing (`run_value` returns NaN for it). | Column | Type | Description | |---|---|---| | base_state | Utf8 | 3-char base occupancy (e.g. `"1_3"`) | | outs | Int64 | Outs at the start of the state (0-2) | | re | Float64 | Mean runs scored through the end of the half-inning | | n | Int64 | Number of plate appearances observed in this state |
 
 | col_name | type | description |
 |---|---|---|
@@ -1096,7 +1096,7 @@ Per-play home win expectancy from the empirical state table.
 
 **Returns**
 
-one row per plate appearance, **plus one terminal "game over" row per game** (`at_bat_index` = last real PA's index + 1, `home_win_exp` pinned to the actual final outcome: 1.0 if home won, 0.0 otherwise). Without this anchor, the last real play's own WPA swing (e.g. a walk-off) would never be captured by `mlb_win_probability_added`'s per-game diff, and the game-level WPA sum would not telescope to the exact +-0.5 identity. | Column | Type | Description | |---|---|---| | game_id | Utf8 | Game identifier | | at_bat_index | Int64 | Game-global sequential PA index (last row is a synthetic terminal marker) | | half | Utf8 | `"top"` or `"bottom"` (offense side); the terminal row repeats the last real half | | home_win_exp | Float64 | P(home team wins \| state before the play); 1.0/0.0 on the terminal row |
+one row per plate appearance, **plus one terminal "game over" row per game** (`at_bat_index` = last real PA's index + 1, `home_win_exp` pinned to the actual final outcome: 1.0 if home won, 0.0 otherwise). Without this anchor, the last real play's own WPA swing (e.g. a walk-off) would never be captured by `mlb_win_probability_added`'s per-game diff, and the game-level WPA sum would not telescope to the exact +-0.5 identity. The table is built from the same plays it scores, so every play's bucket is in it and `home_win_exp` is never null. | Column | Type | Description | |---|---|---| | game_id | Utf8 | Game identifier | | at_bat_index | Int64 | Game-global sequential PA index (last row is a synthetic terminal marker) | | half | Utf8 | `"top"` or `"bottom"` (offense side); the terminal row repeats the last real half | | home_win_exp | Float64 | P(home team wins \| state before the play); 1.0/0.0 on the terminal row |
 
 | col_name | type | description |
 |---|---|---|
@@ -1130,6 +1130,8 @@ Per-play win-probability-added from a `mlb_win_expectancy` frame.
 
 `wpa_i = home_win_exp_i - home_win_exp_{i-1}` within each game (the
 first play of a game is measured against the neutral 0.5 baseline).
+`wpa` is null only where an input `home_win_exp` is null, which
+`mlb_win_expectancy` output never is.
 
 **Parameters**
 
@@ -1267,7 +1269,7 @@ individual plays against this spine's RE24 matrix.
 
 **Returns**
 
-the run value of the event; NaN when either state has no `re` in the matrix, whether its row is missing (the empirical matrix emits only observed states) or null (the Markov fit never reached it).
+the run value of the event; NaN when either state has no `re` in the matrix, whether its row is missing (the empirical matrix emits only observed states) or null (the Markov fit never reached it). An unseen state is never scored as 0; only a state with 3 outs is.
 
 **Example**
 
