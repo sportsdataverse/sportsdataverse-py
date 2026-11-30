@@ -100,8 +100,10 @@ def _gh_permanent(exc: Exception) -> bool:
     purrr::insistently retries everything; sleeping ~645 s on a 404 is not parity worth keeping.
     Permanent: HTTP 400 / 401 / 404, a missing release, a 403 that is not a rate limit (a
     permission such as "Resource not accessible by integration"), a 422 other than
-    ``already_exists`` (the next attempt clobbers that asset), and no gh at all. Anything else
+    ``already_exists`` (with ``overwrite=True`` the next attempt clobbers that asset), and no gh at all. Anything else
     (5xx, 429, a rate-limit 403, a dropped connection, a timeout) is retried.
+    ``sportsdataverse_upload`` also treats ``already_exists`` as permanent with
+    ``overwrite=False``, where it means the asset predates the upload and must not be replaced.
     """
     if not isinstance(exc, _GhCliError):
         return "not available on your machine" in str(exc)
@@ -227,21 +229,26 @@ def gh_cli_release_upload(
             from sportsdataverse.release import gh_cli_release_upload
             gh_cli_release_upload(["pbp_2024.parquet"], tag="espn_cfb_pbp")
     """
+    return _gh_upload(files, tag, repo, lambda _path: overwrite)
+
+
+def _gh_upload(files: Iterable[str | Path], tag: str, repo: str, clobber: Callable[[Path], bool]) -> bool:
+    """``gh_cli_release_upload`` with ``--clobber`` decided per file (``clobber`` sees each path gh is sent)."""
     paths = [Path(f) for f in files]
     missing = [p for p in paths if not p.is_file()]
     if missing:
         warnings.warn(
             f"The following files are missing: {[str(p) for p in missing]}",
-            stacklevel=2,
+            stacklevel=3,
         )
     paths = [p for p in paths if p.is_file()]
     if not paths:
-        warnings.warn("There's nothing left to upload. Exiting!", stacklevel=2)
+        warnings.warn("There's nothing left to upload. Exiting!", stacklevel=3)
         return False
 
     for path in paths:
         args = ["release", "upload", tag, str(path), "-R", repo]
-        if overwrite:
+        if clobber(path):
             args.append("--clobber")
         _invoke_gh(args)
     return True
@@ -510,7 +517,8 @@ def sportsdataverse_upload(
     ``zzz.R`` retry wrapping: the whole upload (sidecar creation included) is
     retried with exponential backoff (a permanent gh failure -- HTTP
     400/401/404, a non-rate-limit 403, a 422 other than ``already_exists``, a
-    missing release, no gh -- raises at once), configured by
+    missing release, no gh, and with ``overwrite=False`` an existing asset --
+    raises at once), configured by
     the same env vars the R package reads — ``SPORTSDATAVERSE.UPLOAD.INSIST`` (default ``"true"``),
     ``.PAUSE_BASE`` (0.05), ``.PAUSE_MIN`` (1), ``.MAX_TIMES`` (20).
 
@@ -520,9 +528,14 @@ def sportsdataverse_upload(
         pkg_function: Related package function name, uploaded as
             ``package_function.txt`` / ``.json`` sidecars when given.
         repo: Target repository. Defaults to ``sportsdataverse/sportsdataverse-data``.
-        overwrite: Pass ``--clobber`` so existing assets are replaced. Retry
-            attempts always clobber regardless — a failed attempt may have
-            landed some files already, and re-uploading them must succeed.
+        overwrite: Pass ``--clobber`` so existing assets are replaced. With
+            ``False``, a data file gh reports as existing (HTTP 422
+            ``already_exists``) raises and is not replaced; the timestamp and
+            package-function sidecars are always replaced. A retry after any
+            other failure clobbers the files an earlier attempt already sent,
+            since those may have landed and re-uploading them must succeed;
+            so a pre-existing file whose first upload failed transiently
+            (before gh could report it as existing) is replaced on the retry.
 
     Returns:
         True when files were uploaded, False when none existed.
@@ -547,26 +560,34 @@ def sportsdataverse_upload(
     pause_min = float(os.environ.get("SPORTSDATAVERSE.UPLOAD.PAUSE_MIN", "1"))
     max_times = int(float(os.environ.get("SPORTSDATAVERSE.UPLOAD.MAX_TIMES", "20"))) if insist else 1
 
-    def _upload_once(force_clobber: bool) -> bool:
+    sent: set[str] = set()  # asset names any attempt has handed to gh
+
+    def _upload_once() -> bool:
+        prior = frozenset(sent)
+
+        def _clobber(path: Path) -> bool:
+            sent.add(path.name)
+            # sidecars are the tag's metadata, refreshed on every upload. A retry replaces
+            # what an earlier attempt sent (it may have landed; without --clobber it would
+            # fail forever). Without overwrite, a data file gh has not been sent yet may
+            # predate this upload and must stay.
+            return overwrite or path in sidecars or path.name in prior
+
         temp_dir = Path(tempfile.mkdtemp(prefix="sdv_release_"))
         try:
             sidecars = write_release_sidecars(temp_dir, pkg_function)
-            return gh_cli_release_upload(
-                [*files, *sidecars],
-                tag=tag,
-                repo=repo,
-                # retries re-upload files a failed earlier attempt may have
-                # already landed; without --clobber those would fail forever
-                overwrite=overwrite or force_clobber,
-            )
+            return _gh_upload([*files, *sidecars], tag, repo, _clobber)
         finally:
             shutil.rmtree(temp_dir, ignore_errors=True)
 
     for attempt in range(1, max_times + 1):
         try:
-            return _upload_once(force_clobber=attempt > 1)
+            return _upload_once()
         except Exception as exc:
-            if attempt == max_times or _gh_permanent(exc):
+            # a call made without --clobber hit an asset that predates this upload: keep it.
+            # The API says ``already_exists``; gh's own pre-check says "... already exists".
+            exists = isinstance(exc, _GhCliError) and bool(re.search(r"already[_ ]exists", exc.stderr))
+            if attempt == max_times or _gh_permanent(exc) or (exists and not overwrite):
                 raise
             # purrr::rate_backoff: pause after the k-th failure is
             # pause_base * 2^k, floored at pause_min, capped at 60s.
