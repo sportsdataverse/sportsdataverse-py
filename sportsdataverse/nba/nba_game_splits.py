@@ -23,7 +23,14 @@ Definitions:
   **Half-court** is every other possession.
 * **Second chance** -- the possession had an offensive rebound, team rebounds included, but not the
   dead-ball one between two free throws of a trip, one after a technical free throw, or one with no
-  time left. **First chance** is every other possession.
+  time left. **First chance** is every other possession. ``second_chance_pts`` is the whole
+  possession's points (before the rebound too); for the points after the rebound use ``sc_pts``.
+* **Second-chance stats** -- the ``sc_*`` columns are
+  :func:`~sportsdataverse.nba.nba_second_chance.team_second_chance_box`' and
+  :func:`~sportsdataverse.nba.nba_second_chance.player_second_chance_box`': the offense's plays after
+  its first offensive rebound of the possession. Like every split here they read the plays in the order
+  given (play order, as the loaders and the game page give them); the box functions sort each game by
+  ``game_play_number`` first.
 * **Live turnover** -- a steal is credited on it: in the turnover's text, or (college) a ``Steal``
   play by the other team beside it within :data:`STEAL_GAP_SECONDS`. ``pts_off_live_tov`` /
   ``pts_off_dead_tov`` are the points a team scored on possessions started by the opponent's live /
@@ -93,6 +100,29 @@ _ZONES: tuple[str, ...] = (
     "layup_dunk",
 )
 
+#: The second-chance counts of a player row (:mod:`sportsdataverse.nba.nba_second_chance`), in column order.
+_SC_COUNTS: tuple[str, ...] = (
+    "sc_fga",
+    "sc_fgm",
+    "sc_fg3a",
+    "sc_fg3m",
+    "sc_fta",
+    "sc_ftm",
+    "sc_fg_pts",
+    "sc_ft_pts",
+    "sc_pts",
+    "sc_ast",
+)
+#: the second-chance columns a team row carries after its ids (``team_second_chance_box``'s)
+_SC_TEAM_SCHEMA: dict[str, pl.DataType] = {
+    **{c: pl.Int64 for c in ("sc_poss", *_SC_COUNTS, "sc_pts_unattributed")},
+    **{c: pl.Float64 for c in ("sc_fg_pct", "sc_fg3_pct", "sc_ft_pct", "sc_ppp")},
+    **{f"opp_{c}": pl.Int64 for c in ("sc_poss", *_SC_COUNTS)},
+    **{c: pl.Float64 for c in ("opp_sc_fg_pct", "opp_sc_ppp")},
+}
+#: the second-chance columns a player row carries after its ids (``player_second_chance_box``'s)
+_SC_PLAYER_SCHEMA: dict[str, pl.DataType] = {**{c: pl.Int64 for c in _SC_COUNTS}, "sc_fg_pct": pl.Float64}
+
 _TEAM_SPLITS_SCHEMA: dict[str, pl.DataType] = {
     "game_id": pl.Int32,
     "team_id": pl.Int32,
@@ -128,6 +158,7 @@ _TEAM_SPLITS_SCHEMA: dict[str, pl.DataType] = {
     "bench_points": pl.Int64,
     "largest_lead": pl.Int64,
     "max_run": pl.Int64,
+    **_SC_TEAM_SCHEMA,
 }
 _PLAYER_SPLITS_SCHEMA: dict[str, pl.DataType] = {
     "game_id": pl.Int32,
@@ -153,6 +184,7 @@ _PLAYER_SPLITS_SCHEMA: dict[str, pl.DataType] = {
     "tov": pl.Int64,
     "live_tov": pl.Int64,
     **{f"{m}_per100": pl.Float64 for m in ("pts", "ast", "reb", "tov")},
+    **_SC_PLAYER_SCHEMA,
 }
 
 
@@ -479,8 +511,9 @@ def team_game_splits(
     Returns:
         One row per team: ``game_id``, ``team_id``, the totals, the four families as
         ``<family>_poss`` / ``_pts`` / ``_ppp``, the turnover, zone, assist and free-throw columns,
-        ``bench_points``, ``largest_lead`` and ``max_run``; an empty frame with those columns before
-        tip-off.
+        ``bench_points``, ``largest_lead`` and ``max_run``, then the second-chance columns of
+        :func:`~sportsdataverse.nba.nba_second_chance.team_second_chance_box` (``sc_poss`` ...
+        ``opp_sc_ppp``); an empty frame with those columns before tip-off.
 
     Raises:
         ValueError: If the league is unknown or ``pbp`` holds more than one game.
@@ -517,8 +550,15 @@ def team_game_splits(
     if pbp["game_id"].n_unique() > 1:
         raise ValueError(f"team_game_splits reads one game; got {pbp['game_id'].n_unique()} game_id values")
     reg = regulation_periods if regulation_periods is not None else game_regulation_periods(lg, season=_box_season(pbp))
+    from sportsdataverse.nba.nba_second_chance import _team_box, _window  # imports this module
+
     rows = _split_events(pbp)
     out = _team_rows(rows, _possessions(rows, lg, reg), player_box)
+    sc = _team_box(_window(rows) if rows["_new"].any() else pl.DataFrame()).drop("game_id", "opp_team_id")
+    assert out.schema["team_id"] == sc.schema["team_id"]
+    out = out.join(sc, on="team_id", how="left", maintain_order="left").with_columns(
+        pl.col([c for c, dt in _SC_TEAM_SCHEMA.items() if dt == pl.Int64]).fill_null(0)
+    )
     return out.with_columns(
         (pl.col("tov") - pl.col("live_tov")).alias("dead_tov"),
         *[_ratio(pl.col(f"{z}_fgm"), pl.col(f"{z}_fga")).alias(f"{z}_fg_pct") for z in _ZONES],
@@ -608,7 +648,9 @@ def player_game_splits(
     Returns:
         One row per player: ``game_id``, ``athlete_id``, ``team_id``, ``minutes``, ``est_possessions``,
         the shot, assist, rebound and turnover counts and shares, and ``pts`` / ``ast`` / ``reb`` /
-        ``tov_per100``; an empty frame with those columns when there are no plays and no box.
+        ``tov_per100``, then the second-chance columns of
+        :func:`~sportsdataverse.nba.nba_second_chance.player_second_chance_box` (``sc_fga`` ...
+        ``sc_fg_pct``); an empty frame with those columns when there are no plays and no box.
 
     Raises:
         ValueError: If the league is unknown or ``pbp`` holds more than one game.
@@ -633,6 +675,8 @@ def player_game_splits(
         .. _hoopR: https://hoopR.sportsdataverse.org
         .. _wehoop: https://wehoop.sportsdataverse.org
     """
+    from sportsdataverse.nba.nba_second_chance import _player_box, _window  # imports this module
+
     lg = _resolve_league(league, None)
     box = player_box if player_box is not None and player_box.height and "athlete_id" in player_box.columns else None
     if pbp.height == 0 and box is None:
@@ -647,8 +691,12 @@ def player_game_splits(
     game_id = int(src["game_id"][0])
     if pbp.height:
         team = team_game_splits(pbp, league=lg, regulation_periods=regulation_periods).select("team_id", "possessions")
-        rows = _split_events(pbp).filter(pl.col("_team").is_in(team["team_id"].to_list()))
+        events = _split_events(pbp)
+        rows = events.filter(pl.col("_team").is_in(team["team_id"].to_list()))
         counted = _player_counts(rows, box)
+        sc = _player_box(_window(events) if events["_new"].any() else pl.DataFrame(), None).drop("game_id")
+        assert all(counted.schema[k] == sc.schema[k] for k in key)
+        counted = counted.join(sc, on=key, how="full", coalesce=True)
     if box is not None:
         minutes = pl.col("minutes").cast(pl.Float64) if "minutes" in box.columns else pl.lit(None, dtype=pl.Float64)
         players = box.select(
@@ -674,6 +722,7 @@ def player_game_splits(
             _ratio(pl.col("rim_assisted_fgm"), pl.col("rim_fgm")).alias("rim_assisted_share"),
             _ratio(pl.col("fg3_assisted_fgm"), pl.col("fg3m")).alias("fg3_assisted_share"),
             *[_ratio(100.0 * pl.col(src), pl.col("est_possessions")).alias(f"{m}_per100") for m, src in per100],
+            _ratio(pl.col("sc_fgm"), pl.col("sc_fga")).alias("sc_fg_pct"),
         )
         .select([pl.col(c).cast(dt) for c, dt in _PLAYER_SPLITS_SCHEMA.items()])
     )

@@ -1,0 +1,22 @@
+schema: second_chance_plays
+kind: dataframe
+hand_authored: true
+columns:
+- name: possession_number
+  type: integer
+  description: ''
+- name: offense_team_id
+  type: integer
+  description: ''
+- name: chance_number
+  type: integer
+  description: ''
+- name: is_second_chance_possession
+  type: logical
+  description: ''
+- name: is_second_chance_play
+  type: logical
+  description: ''
+- name: sc_play_pts
+  type: integer
+  description: ''

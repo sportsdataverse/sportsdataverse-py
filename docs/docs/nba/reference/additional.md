@@ -228,6 +228,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [ot_adjusted_seconds](additional/models-and-calculators-4.md#ot_adjusted_seconds) | Tag overtime rows and give them the overtime period clock as their seconds remaining. |
 | [player_game_rates](additional/models-and-calculators-4.md#player_game_rates) | True-shooting and usage for every boxed player of one game. |
 | [player_props](additional/models-and-calculators-4.md#player_props) | Per ESPN game x athlete x stat: the closing player-prop line, its prices and the no-vig over probability. |
+| [player_second_chance_box](additional/models-and-calculators-4.md#player_second_chance_box) | Second-chance field goals, free throws and points per shooter, and assists per passer, per game. |
+| [player_second_chance_season](additional/models-and-calculators-4.md#player_second_chance_season) | Second-chance totals per player, team, season and season type, summed from `player_second_chance_box`. |
 | [predict_margin](additional/models-and-calculators-4.md#predict_margin) | Expected home-minus-away margin from two adjusted net ratings. |
 | [predict_total](additional/models-and-calculators-4.md#predict_total) | Expected total points from adjusted ratings and paces. |
 | [raw_game_efficiency](additional/models-and-calculators-4.md#raw_game_efficiency) | Per-team, per-game possessions + raw offensive/defensive rating. |
@@ -236,14 +238,17 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [score_win_prob](additional/models-and-calculators-4.md#score_win_prob) | Per-play home win probability, its play-to-play delta, and the prior, for one game. |
 | [season_game_excitement](additional/models-and-calculators-4.md#season_game_excitement) | Every game's excitement index, lead changes and biggest swing, ranked within its season. |
 | [season_gram](additional/models-and-calculators-4.md#season_gram) | The `SeasonGram` of a possession frame (rows with a full lineup). |
+| [second_chance_plays](additional/models-and-calculators-4.md#second_chance_plays) | The plays with their possession, chance number and second-chance flags (works mid-game). |
 | [shot_coordinates](additional/models-and-calculators-4.md#shot_coordinates) | Shot locations in the court frame the Game on Paper hex chart uses. |
 | [team_game_rates](additional/models-and-calculators-4.md#team_game_rates) | Four factors, possessions, ratings and pace for both teams of one game. |
+| [team_second_chance_box](additional/models-and-calculators-4.md#team_second_chance_box) | Second-chance possessions, field goals, free throws, points and assists per team and game (works mid-game). |
+| [team_second_chance_season](additional/models-and-calculators-4.md#team_second_chance_season) | Second-chance totals per team, season and season type, summed from `team_second_chance_box`. |
 | [train_box_prior](additional/models-and-calculators-4.md#train_box_prior) | Possession-weighted ridge of the career target on the box-prior features, cross-fit by player. |
 | [train_spm](additional/models-and-calculators-4.md#train_spm) | Ridge-fit box features onto `o_rapm` and `d_rapm` (two regressions). |
 | [validate_model](additional/models-and-calculators-4.md#validate_model) | Run the selected oracles and assemble a `ValidationReport`. |
 | [walk_forward](additional/models-and-calculators-4.md#walk_forward) | Oracle 6: time-ordered "predict tomorrow" retrodiction. |
-| [win_prob_from_margin](additional/models-and-calculators-4.md#win_prob_from_margin) | Home win probability from an expected margin (normal-CDF closed form). |
-| [wp_variants](additional/models-and-calculators-4.md#wp_variants) | Two extra per-play home WP columns for one game: naive (prior 0.5) and market-anchored. |
+| [win_prob_from_margin](additional/models-and-calculators-5.md#win_prob_from_margin) | Home win probability from an expected margin (normal-CDF closed form). |
+| [wp_variants](additional/models-and-calculators-5.md#wp_variants) | Two extra per-play home WP columns for one game: naive (prior 0.5) and market-anchored. |
 
 ## Analytics
 

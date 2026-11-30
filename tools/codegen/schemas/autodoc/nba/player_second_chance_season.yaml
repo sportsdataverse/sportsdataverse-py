@@ -1,0 +1,55 @@
+schema: player_second_chance_season
+kind: dataframe
+hand_authored: true
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: season_type
+  type: integer
+  description: ''
+- name: athlete_id
+  type: integer
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: games
+  type: integer
+  description: ''
+- name: sc_fga
+  type: integer
+  description: ''
+- name: sc_fgm
+  type: integer
+  description: ''
+- name: sc_fg3a
+  type: integer
+  description: ''
+- name: sc_fg3m
+  type: integer
+  description: ''
+- name: sc_fta
+  type: integer
+  description: ''
+- name: sc_ftm
+  type: integer
+  description: ''
+- name: sc_fg_pts
+  type: integer
+  description: ''
+- name: sc_ft_pts
+  type: integer
+  description: ''
+- name: sc_pts
+  type: integer
+  description: ''
+- name: sc_ast
+  type: integer
+  description: ''
+- name: sc_fg_pct
+  type: double
+  description: ''
+- name: sc_pts_per_game
+  type: double
+  description: ''

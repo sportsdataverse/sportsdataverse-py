@@ -18,7 +18,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 | [Basketball-Reference](#basketball-reference) | `www.basketball-reference.com` | 9 | none (slow, owner agreement) |
 | [RealGM](#realgm) | `basketball.realgm.com` | 18 | none |
 | [Public model datasets](#public-model-datasets) | `dunksandthrees.com` | 7 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 296 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 301 | — |
 
 ## ESPN {#espn}
 
@@ -159,6 +159,8 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`ot_adjusted_seconds`](reference/additional/models-and-calculators-4#ot_adjusted_seconds)
 - [`player_game_rates`](reference/additional/models-and-calculators-4#player_game_rates)
 - [`player_props`](reference/additional/models-and-calculators-4#player_props)
+- [`player_second_chance_box`](reference/additional/models-and-calculators-4#player_second_chance_box)
+- [`player_second_chance_season`](reference/additional/models-and-calculators-4#player_second_chance_season)
 - [`predict_margin`](reference/additional/models-and-calculators-4#predict_margin)
 - [`predict_total`](reference/additional/models-and-calculators-4#predict_total)
 - [`raw_game_efficiency`](reference/additional/models-and-calculators-4#raw_game_efficiency)
@@ -167,14 +169,17 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`score_win_prob`](reference/additional/models-and-calculators-4#score_win_prob)
 - [`season_game_excitement`](reference/additional/models-and-calculators-4#season_game_excitement)
 - [`season_gram`](reference/additional/models-and-calculators-4#season_gram)
+- [`second_chance_plays`](reference/additional/models-and-calculators-4#second_chance_plays)
 - [`shot_coordinates`](reference/additional/models-and-calculators-4#shot_coordinates)
 - [`team_game_rates`](reference/additional/models-and-calculators-4#team_game_rates)
+- [`team_second_chance_box`](reference/additional/models-and-calculators-4#team_second_chance_box)
+- [`team_second_chance_season`](reference/additional/models-and-calculators-4#team_second_chance_season)
 - [`train_box_prior`](reference/additional/models-and-calculators-4#train_box_prior)
 - [`train_spm`](reference/additional/models-and-calculators-4#train_spm)
 - [`validate_model`](reference/additional/models-and-calculators-4#validate_model)
 - [`walk_forward`](reference/additional/models-and-calculators-4#walk_forward)
-- [`win_prob_from_margin`](reference/additional/models-and-calculators-4#win_prob_from_margin)
-- [`wp_variants`](reference/additional/models-and-calculators-4#wp_variants)
+- [`win_prob_from_margin`](reference/additional/models-and-calculators-5#win_prob_from_margin)
+- [`wp_variants`](reference/additional/models-and-calculators-5#wp_variants)
 
 ### Analytics {#analytics}
 

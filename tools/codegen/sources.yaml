@@ -875,6 +875,7 @@ categories:
       - sportsdataverse.nba.nba_game_predict
       - sportsdataverse.nba.nba_game_page
       - sportsdataverse.nba.nba_game_splits
+      - sportsdataverse.nba.nba_second_chance
       - sportsdataverse.nba.nba_game_lines
       - sportsdataverse.nba.nba_game_expected
       - sportsdataverse.wbb.wbb_game_predict
