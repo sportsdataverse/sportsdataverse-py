@@ -85918,7 +85918,7 @@ ncaa_mbb_game_pbp:
     foul row carries none (a one-and-one, or a foul with no free throws) and on non-foul rows.
 nhl_goalie_gsax:
   player_id: Goalie's player id.
-  goalie: Goalie's name.
+  goalie: Full name of the goalie the shots were credited to (the defending side's goalie on each shot).
   shots: Unblocked shots faced (on-net shots for PWHL input), excluding empty-net shots.
   xga: Expected goals against, the sum of xg over the shots faced.
   ga: Goals allowed on those shots.
@@ -85926,7 +85926,7 @@ nhl_goalie_gsax:
   gsax_per_60: gsax per 60 minutes of the event-span time-on-ice proxy.
 pwhl_goalie_gsax:
   player_id: Goalie's player id.
-  goalie: Goalie's name.
+  goalie: Full name of the goalie the shots were credited to (the defending side's goalie on each shot).
   shots: Unblocked shots faced (on-net shots for PWHL input), excluding empty-net shots.
   xga: Expected goals against, the sum of xg over the shots faced.
   ga: Goals allowed on those shots.

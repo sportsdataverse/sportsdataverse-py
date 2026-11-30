@@ -719,7 +719,7 @@ rest of the player-impact spine but is not currently required for TOI.
 | col_name | type | description |
 |---|---|---|
 | `player_id` | Int64 | Goalie's player id. |
-| `goalie` | String | Goalie's name. |
+| `goalie` | String | Full name of the goalie the shots were credited to (the defending side's goalie on each shot). |
 | `shots` | Int64 | Unblocked shots faced (on-net shots for PWHL input), excluding empty-net shots. |
 | `xga` | Float64 | Expected goals against, the sum of xg over the shots faced. |
 | `ga` | Int64 | Goals allowed on those shots. |
