@@ -115,3 +115,29 @@ def test_fetch_one_request_per_game_in_order(
     single = nhl_microstat_pbp(2023020001, return_as_pandas=True)
     assert calls == [(2023020001, False)]
     assert len(single) == 328
+
+
+def test_refuses_a_game_that_is_not_final(raw_2023020001: dict) -> None:
+    assert raw_2023020001["gameState"] in ("FINAL", "OFF")
+    live = {**raw_2023020001, "gameState": "LIVE"}
+    with pytest.raises(ValueError, match="not final"):
+        nhl_web_pbp_to_microstat(live)
+    assert nhl_web_pbp_to_microstat(live, require_final=False).height == 328
+
+
+def test_penalty_and_assist_fields_carry_values(raw_scf_g7: dict) -> None:
+    # The four models also return rows when a field they read is all-null, so
+    # check the fields themselves on the recorded game.
+    got = nhl_web_pbp_to_microstat(raw_scf_g7)
+    plays = raw_scf_g7["plays"]
+    penalties = [p for p in plays if p["typeDescKey"] == "penalty"]
+    goals = [p for p in plays if p["typeDescKey"] == "goal"]
+    assisted = [g for g in goals if "assist1PlayerId" in g["details"]]
+    assert penalties and assisted
+    pen = got.filter(pl.col("type_desc_key") == "penalty")
+    assert pen["penalty_type_code"].is_not_null().sum() == len(penalties)
+    assert pen["committed_player_id"].is_not_null().sum() == sum(
+        "committedByPlayerId" in p["details"] for p in penalties
+    )
+    assert got["assist1_player_id"].is_not_null().sum() == len(assisted)
+    assert got["scoring_player_id"].is_not_null().sum() == len(goals)

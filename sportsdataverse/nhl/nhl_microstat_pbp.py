@@ -119,8 +119,17 @@ def _season_end_year(payload: Mapping[str, Any], game_id: str) -> int:
     return int(game_id[:4]) + 1
 
 
-def _convert_one(payload: Mapping[str, Any]) -> pl.DataFrame:
+_FINAL_STATES = frozenset({"FINAL", "OFF"})
+
+
+def _convert_one(payload: Mapping[str, Any], *, require_final: bool) -> pl.DataFrame:
     game_id = _id_to_str(payload.get("id"))
+    state = payload.get("gameState")
+    if require_final and state is not None and state not in _FINAL_STATES:
+        raise ValueError(
+            f"game {game_id} is not final (gameState={state!r}); its plays would be partial. "
+            "Pass only finished games, or require_final=False."
+        )
     plays = payload.get("plays") or []
     if game_id is None or not plays:
         return pl.DataFrame(schema=MICROSTAT_PBP_SCHEMA)
@@ -146,17 +155,20 @@ def _convert_one(payload: Mapping[str, Any]) -> pl.DataFrame:
 def nhl_web_pbp_to_microstat(
     payloads: Union[Mapping[str, Any], Iterable[Mapping[str, Any]]],
     *,
+    require_final: bool = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 @overload
 def nhl_web_pbp_to_microstat(
     payloads: Union[Mapping[str, Any], Iterable[Mapping[str, Any]]],
     *,
+    require_final: bool = ...,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 def nhl_web_pbp_to_microstat(
     payloads: Union[Mapping[str, Any], Iterable[Mapping[str, Any]]],
     *,
+    require_final: bool = True,
     return_as_pandas: bool = False,
 ) -> Union[pl.DataFrame, pd.DataFrame]:
     """Convert raw api-web play-by-play payloads to the microstat pbp contract.
@@ -165,12 +177,17 @@ def nhl_web_pbp_to_microstat(
     ``nhl_web_pbp(game_id, return_parsed=False)`` (or read from disk). Plays
     keep the feed's order, and ``event_idx`` numbers them from 0 within each
     game. ``game_id`` and ``home_team_id`` come from the payload's ``id`` and
-    ``homeTeam.id``. A payload with no plays (a game not yet started)
-    contributes no rows.
+    ``homeTeam.id``. ``game_id`` is a string, as in the fitting corpus (the
+    schedule loaders carry it as an integer: cast before joining). The models'
+    constants were fitted on regular-season games; the converter does not
+    filter by game type, so choose the games you pass.
 
     Args:
         payloads: One raw ``gamecenter/{game_id}/play-by-play`` JSON payload,
             or an iterable of them.
+        require_final: Refuse a payload whose ``gameState`` is not ``"FINAL"``
+            or ``"OFF"`` (a game not started or still in progress would give no
+            plays or only some). ``False`` converts whatever plays it holds.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
@@ -203,9 +220,14 @@ def nhl_web_pbp_to_microstat(
         |penalty_type_code        |String  |
         |shot_type                |String  |
 
+    Raises:
+        ValueError: With ``require_final``, a payload's game is not final; or a
+            payload's ``id`` is not an integer.
+
     Example:
         Quick start::
 
+            import polars as pl
             from sportsdataverse.nhl.nhl_api_web import nhl_web_pbp
             from sportsdataverse.nhl.nhl_microstat_pbp import nhl_web_pbp_to_microstat
 
@@ -219,7 +241,7 @@ def nhl_web_pbp_to_microstat(
     .. _nhl-api-py: https://github.com/coreyjs/nhl-api-py
     """
     items = [payloads] if isinstance(payloads, Mapping) else list(payloads)
-    frames = [_convert_one(p) for p in items]
+    frames = [_convert_one(p, require_final=require_final) for p in items]
     out = pl.concat(frames, how="vertical") if frames else pl.DataFrame(schema=MICROSTAT_PBP_SCHEMA)
     return out.to_pandas() if return_as_pandas else out
 
@@ -229,6 +251,7 @@ def nhl_microstat_pbp(
     game_ids: Union[int, Iterable[int]],
     *,
     sleep_seconds: float = ...,
+    require_final: bool = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 @overload
@@ -236,12 +259,14 @@ def nhl_microstat_pbp(
     game_ids: Union[int, Iterable[int]],
     *,
     sleep_seconds: float = ...,
+    require_final: bool = ...,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 def nhl_microstat_pbp(
     game_ids: Union[int, Iterable[int]],
     *,
     sleep_seconds: float = 0.25,
+    require_final: bool = True,
     return_as_pandas: bool = False,
 ) -> Union[pl.DataFrame, pd.DataFrame]:
     """Fetch NHL games from api-web and return their plays in the microstat pbp contract.
@@ -258,6 +283,8 @@ def nhl_microstat_pbp(
         game_ids: One NHL game id or an iterable of them (e.g. 2023020001). A
             season's ids come from ``load_nhl_schedules([season])["game_id"]``.
         sleep_seconds: Pause between requests, in seconds.
+        require_final: Refuse a game that is not final (see
+            :func:`nhl_web_pbp_to_microstat`). ``False`` keeps a partial game's plays.
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
@@ -293,6 +320,7 @@ def nhl_microstat_pbp(
     Raises:
         NoDataError: api-web answered 404 for a game id.
         AssetFetchError: A request failed after retries (e.g. 429 or 5xx).
+        ValueError: With ``require_final``, a game is not final.
 
     Example:
         Quick start::
@@ -314,10 +342,11 @@ def nhl_microstat_pbp(
     from sportsdataverse.nhl.nhl_api_web import nhl_web_pbp
 
     ids = [int(game_ids)] if isinstance(game_ids, (int, str)) else [int(g) for g in game_ids]
-    payloads = []
+    # Convert each game as it arrives, so a season never holds every raw payload at once.
+    frames = []
     for i, gid in enumerate(ids):
         if i and sleep_seconds > 0:
             time.sleep(sleep_seconds)
-        payloads.append(nhl_web_pbp(gid, return_parsed=False))
-    out = nhl_web_pbp_to_microstat(payloads)
+        frames.append(_convert_one(nhl_web_pbp(gid, return_parsed=False), require_final=require_final))
+    out = pl.concat(frames, how="vertical") if frames else pl.DataFrame(schema=MICROSTAT_PBP_SCHEMA)
     return out.to_pandas() if return_as_pandas else out

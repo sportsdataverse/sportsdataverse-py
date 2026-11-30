@@ -8,7 +8,7 @@ description: "NHL — additional Python functions — Play-by-play processing �
 
 ### nhl_microstat_pbp {#nhl_microstat_pbp}
 
-`nhl_microstat_pbp(game_ids: 'Union[int, Iterable[int]]', *, sleep_seconds: 'float' = 0.25, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nhl_microstat_pbp(game_ids: 'Union[int, Iterable[int]]', *, sleep_seconds: 'float' = 0.25, require_final: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
 
 Fetch NHL games from api-web and return their plays in the microstat pbp contract.
 
@@ -26,6 +26,7 @@ error.
 |---|---|---|---|
 | `game_ids` | `Union[int, Iterable[int]]` |  | One NHL game id or an iterable of them (e.g. 2023020001). A season's ids come from `load_nhl_schedules([season])["game_id"]`. |
 | `sleep_seconds` | `float` | `0.25` | Pause between requests, in seconds. |
+| `require_final` | `bool` | `True` | Refuse a game that is not final (see `nhl_web_pbp_to_microstat`). `False` keeps a partial game's plays. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -37,7 +38,7 @@ One row per play across the games, in the order the ids were given. Same columns
 | `game_id` | String | NHL game id as a string (e.g. "2023020001"), from the payload's id. |
 | `season` | Int64 | Season's end year (2024 for 2023-24), as the loaders and release tags use it. |
 | `event_idx` | Int64 | 0-based position of the play within its game, in the feed's order. |
-| `period` | Int64 | Period number (4 and up are overtime; a regular-season shootout is period 5). |
+| `period` | Int64 | Period number. 1-3 are regulation and 4 is overtime; in the playoffs 5 and up are further overtimes, while a regular-season shootout is logged as period 5. |
 | `time_in_period` | String | Clock time elapsed in the period, as "MM:SS". |
 | `type_desc_key` | String | api-web event type (e.g. "faceoff", "shot-on-goal", "goal", "penalty", "giveaway"). |
 | `event_owner_team_id` | String | NHL team id of the team the event belongs to (the faceoff winner's team, the shooting team, the penalized team). |
@@ -64,6 +65,7 @@ One row per play across the games, in the order the ids were given. Same columns
 |---|---|
 | `NoDataError` | Api-web answered 404 for a game id. |
 | `AssetFetchError` | A request failed after retries (e.g. 429 or 5xx). |
+| `ValueError` | With `require_final`, a game is not final. |
 
 **Example**
 
@@ -103,7 +105,7 @@ The payload exactly as saved (the raw ESPN summary JSON), ready for `helper_nhl_
 
 ### nhl_web_pbp_to_microstat {#nhl_web_pbp_to_microstat}
 
-`nhl_web_pbp_to_microstat(payloads: 'Union[Mapping[str, Any], Iterable[Mapping[str, Any]]]', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`nhl_web_pbp_to_microstat(payloads: 'Union[Mapping[str, Any], Iterable[Mapping[str, Any]]]', *, require_final: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
 
 Convert raw api-web play-by-play payloads to the microstat pbp contract.
 
@@ -111,14 +113,17 @@ No network access: pass payloads already fetched with
 `nhl_web_pbp(game_id, return_parsed=False)` (or read from disk). Plays
 keep the feed's order, and `event_idx` numbers them from 0 within each
 game. `game_id` and `home_team_id` come from the payload's `id` and
-`homeTeam.id`. A payload with no plays (a game not yet started)
-contributes no rows.
+`homeTeam.id`. `game_id` is a string, as in the fitting corpus (the
+schedule loaders carry it as an integer: cast before joining). The models'
+constants were fitted on regular-season games; the converter does not
+filter by game type, so choose the games you pass.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `payloads` | `Union[Mapping[str, Any], Iterable[Mapping[str, Any]]]` |  | One raw `gamecenter/{game_id}/play-by-play` JSON payload, or an iterable of them. |
+| `require_final` | `bool` | `True` | Refuse a payload whose `gameState` is not `"FINAL"` or `"OFF"` (a game not started or still in progress would give no plays or only some). `False` converts whatever plays it holds. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -130,7 +135,7 @@ One row per play, in the column order below. Zero payloads, or payloads with no 
 | `game_id` | String | NHL game id as a string (e.g. "2023020001"), from the payload's id. |
 | `season` | Int64 | Season's end year (2024 for 2023-24), as the loaders and release tags use it. |
 | `event_idx` | Int64 | 0-based position of the play within its game, in the feed's order. |
-| `period` | Int64 | Period number (4 and up are overtime; a regular-season shootout is period 5). |
+| `period` | Int64 | Period number. 1-3 are regulation and 4 is overtime; in the playoffs 5 and up are further overtimes, while a regular-season shootout is logged as period 5. |
 | `time_in_period` | String | Clock time elapsed in the period, as "MM:SS". |
 | `type_desc_key` | String | api-web event type (e.g. "faceoff", "shot-on-goal", "goal", "penalty", "giveaway"). |
 | `event_owner_team_id` | String | NHL team id of the team the event belongs to (the faceoff winner's team, the shooting team, the penalized team). |
@@ -151,9 +156,16 @@ One row per play, in the column order below. Zero payloads, or payloads with no 
 | `penalty_type_code` | String | api-web penalty class code (e.g. "MIN" minor, "MAJ" major, "BEN" bench minor, "PS" penalty shot). |
 | `shot_type` | String | Shot type the feed records (e.g. "wrist", "snap", "slap", "backhand", "tip-in"). |
 
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | With `require_final`, a payload's game is not final; or a payload's `id` is not an integer. |
+
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.nhl.nhl_api_web import nhl_web_pbp
 from sportsdataverse.nhl.nhl_microstat_pbp import nhl_web_pbp_to_microstat
 
