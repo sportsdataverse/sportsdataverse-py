@@ -1,11 +1,11 @@
 ---
-title: "CFB dataset loaders — Other: passing–player_aliases"
-sidebar_label: "Other: passing–player_aliases"
+title: "CFB dataset loaders — Other: passing–groups"
+sidebar_label: "Other: passing–groups"
 sidebar_position: 17
-description: "CFB dataset loaders — Other: passing–player_aliases — function reference in sdv-py, the SportsDataverse Python package."
+description: "CFB dataset loaders — Other: passing–groups — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# CFB dataset loaders — Other: passing–player_aliases
+# CFB dataset loaders — Other: passing–groups
 
 ## load_cfb_passing
 
@@ -366,6 +366,53 @@ Release: [cfb_ratings_weekly](https://github.com/sportsdataverse/sportsdataverse
 load_cfb_ratings_weekly(seasons=2024)
 ```
 
+## load_cfb_special_teams_phase
+
+Release: [cfb_special_teams_phase](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_special_teams_phase) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_special_teams_phase/cfb_special_teams_phase_{season}.parquet`
+
+:::caution[Coverage]
+Every phase is low-reliability on one season (split-half .16-.41 on 2014-2023). Kick returns are the noisiest: the one phase whose shrunk value is less reliable split-half than its raw value on 2014-2023 (.259 vs .267), so read a kick return value or rank as a weak signal. A team with no opportunity in a phase (or no rated FG attempt) gets a trailing rank with no meaning: filter on the phase's _n (or fg_att) not null.
+:::
+
+### Returns {#load_cfb_special_teams_phase-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season the values cover (the year the season starts); every value uses the whole season. |
+| `team_id` | Int64 | ESPN team id of the rated team (Int64). |
+| `pos_team` | String | The team's name as the play-by-play carries it. |
+| `games` | Int64 | The team's FBS-vs-FBS games in the season's play-by-play (FCS opponents are not counted): the per-game denominator. |
+| `punt_n` | Int64 | Opportunities in the phase: punts outside garbage time (the n in the shrinkage); null when none. |
+| `punt_epa_raw` | Float64 | Raw value: the punting team's EPA per punt, mean over its opportunities outside garbage time; null when none. |
+| `punt_epa_shrunk` | Float64 | Display value: punt EPA per opportunity shrunk toward the season's league mean of the phase by n / (n + 63.1); null when none. |
+| `punt_epa_per_game` | Float64 | The shrunk punt EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game; null when none. |
+| `punt_rank` | Float64 | Rank of punt_epa_shrunk among the season's rated teams (highest = 1, ties averaged); a team with no opportunity gets a trailing rank with no meaning, so filter on punt_n not null. |
+| `kickoff_n` | Int64 | Opportunities in the phase: kickoffs outside garbage time (the n in the shrinkage); null when none. |
+| `kickoff_epa_raw` | Float64 | Raw value: the kicking team's EPA per kickoff (the negative of the receiving team's EPA on the play), mean over its opportunities outside garbage time; null when none. |
+| `kickoff_epa_shrunk` | Float64 | Display value: kickoff EPA per opportunity shrunk toward the season's league mean of the phase by n / (n + 160.2); null when none. |
+| `kickoff_epa_per_game` | Float64 | The shrunk kickoff EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game; null when none. |
+| `kickoff_rank` | Float64 | Rank of kickoff_epa_shrunk among the season's rated teams (highest = 1, ties averaged); a team with no opportunity gets a trailing rank with no meaning, so filter on kickoff_n not null. |
+| `punt_return_n` | Int64 | Opportunities in the phase: opponent punts received outside garbage time (the n in the shrinkage); null when none. |
+| `punt_return_epa_raw` | Float64 | Raw value: the receiving team's EPA per punt received (the negative of the punting team's EPA), mean over its opportunities outside garbage time; null when none. |
+| `punt_return_epa_shrunk` | Float64 | Display value: punt return EPA per opportunity shrunk toward the season's league mean of the phase by n / (n + 215.6); null when none. |
+| `punt_return_epa_per_game` | Float64 | The shrunk punt return EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game; null when none. |
+| `punt_return_rank` | Float64 | Rank of punt_return_epa_shrunk among the season's rated teams (highest = 1, ties averaged); a team with no opportunity gets a trailing rank with no meaning, so filter on punt_return_n not null. |
+| `kick_return_n` | Int64 | Opportunities in the phase: opponent kickoffs received outside garbage time (the n in the shrinkage); null when none. |
+| `kick_return_epa_raw` | Float64 | Raw value: the receiving team's EPA per kickoff received, mean over its opportunities outside garbage time; null when none. |
+| `kick_return_epa_shrunk` | Float64 | Display value: kick return EPA per opportunity shrunk toward the season's league mean of the phase by n / (n + 119.5); null when none. Kick returns are the noisiest phase: on 2014-2023 the shrunk value was less reliable split-half than the raw value (.259 vs .267), the one phase that fails that check; read it as a weak signal. |
+| `kick_return_epa_per_game` | Float64 | The shrunk kick return EPA per opportunity above the league mean, times the team's opportunities per game: EPA the phase adds per game; null when none. Kick returns are the noisiest phase: on 2014-2023 the shrunk value was less reliable split-half than the raw value (.259 vs .267), the one phase that fails that check; read it as a weak signal. |
+| `kick_return_rank` | Float64 | Rank of kick_return_epa_shrunk among the season's rated teams (highest = 1, ties averaged); a team with no opportunity gets a trailing rank with no meaning, so filter on kick_return_n not null. Kick returns are the noisiest phase: on 2014-2023 the shrunk value was less reliable split-half than the raw value (.259 vs .267), the one phase that fails that check; read it as a weak signal. |
+| `st_epa_per_game` | Float64 | Special-teams EPA per game: the sum of the four phases' per-game values (a phase with no opportunities adds 0), kick returns included. Field goals are not included. |
+| `st_rank` | Float64 | Rank of st_epa_per_game (highest = 1, ties averaged). |
+| `fg_att` | Int64 | Field-goal attempts rated: attempts outside garbage time with EPA, a make probability and a kicker id; null when none. |
+| `fg_moe_raw` | Float64 | Raw field-goal makes over expected per attempt: mean of fg_made minus fg_make_prob over the team's rated attempts. |
+| `fg_moe_shrunk` | Float64 | Display value: each kicker's makes over expected per attempt shrunk toward the season's league mean with a beta-binomial prior of 118.6 attempts (n / (n + 118.6)), averaged over the team's kickers by attempts. |
+| `fg_rank` | Float64 | Rank of fg_moe_shrunk (highest = 1, ties averaged); a team with no rated attempt gets a trailing rank with no meaning, so filter on fg_att not null. |
+
+```python
+load_cfb_special_teams_phase(seasons=2024)
+```
+
 ## load_cfb_groups
 
 Release: [cfb_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_groups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_groups/cfb_groups.parquet`
@@ -387,84 +434,4 @@ One season-less file: one row per group lineage (the league, subdivisions, confe
 
 ```python
 load_cfb_groups()
-```
-
-## load_cfb_group_seasons
-
-Release: [cfb_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_groups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_groups/cfb_group_seasons.parquet`
-
-:::caution[Coverage]
-One season-less file: one row per group per season it existed, with its name, short name, abbreviation and parent group AS OF that season (never today's label applied to the past) and its member count. season is the STARTING year (2025 = the fall 2025 season).
-:::
-
-### Returns {#load_cfb_group_seasons-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `league` | String | League code of the table ("cfb"); the prefix of every group_id in it. |
-| `group_id` | String | SDV group id, {league}:{slug}. It names a lineage: renames that keep continuity keep the id, and a new body (a new conference, or a merger the sources treat as new) gets a new one. |
-| `season` | Int32 | Season the row describes (STARTING year: 2025 = the fall 2025 season). |
-| `level` | String | Hierarchy level of the group: "league", "subdivision", "conference" or "division". |
-| `name` | String | Full name of the group as of that season -- the label in use then, not today's name. |
-| `short_name` | String | Short display name of the group as of that season. |
-| `abbreviation` | String | Abbreviation of the group as of that season. |
-| `parent_group_id` | String | group_id one level up as of that season (division -> conference -> subdivision -> league); null at the top level or where no higher group applied that season. |
-| `n_teams` | Int32 | Number of member teams in the group that season. |
-
-```python
-load_cfb_group_seasons()
-```
-
-## load_cfb_group_aliases
-
-Release: [cfb_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_groups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_groups/cfb_group_aliases.parquet`
-
-:::caution[Coverage]
-One season-less file: every name, abbreviation, slug and source id that a source (cfbd, espn, sdv) uses for a group, each with the seasons it is valid for (valid_from / valid_to, inclusive; null = unbounded). Match a source's conference or division label here to reach group_id.
-:::
-
-### Returns {#load_cfb_group_aliases-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `league` | String | League code of the table ("cfb"); the prefix of every group_id in it. |
-| `group_id` | String | SDV group id, {league}:{slug}. It names a lineage: renames that keep continuity keep the id, and a new body (a new conference, or a merger the sources treat as new) gets a new one. |
-| `source` | String | Source that uses this label or id (in this table: cfbd, espn, sdv); "sdv" marks SDV's own labels. |
-| `source_id` | String | The source's own id for the group (ESPN group id, NCAA conf_id, CFBD id, MLB division id) when it has one; null otherwise. |
-| `name_kind` | String | Kind of label in value: "name", "short_name", "abbreviation", "slug" or "code". |
-| `value` | String | The label exactly as the source writes it; match a source's conference or division label against it to reach group_id. |
-| `valid_from` | Int32 | First season the alias is valid for, inclusive (STARTING year: 2025 = the fall 2025 season); null = unbounded. |
-| `valid_to` | Int32 | Last season the alias is valid for, inclusive (STARTING year: 2025 = the fall 2025 season); null = unbounded (still in use). |
-
-```python
-load_cfb_group_aliases()
-```
-
-## load_cfb_player_aliases
-
-Release: [cfb_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_groups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_groups/cfb_player_aliases.parquet`
-
-:::caution[Coverage]
-One season-less file: every player id another source (cbs, fox, ncaa, yahoo) uses for an ESPN athlete (athlete_id, a string; athlete_id_source = espn), with the ESPN team the match was made on (team_id) and the seasons it held (valid_from / valid_to, inclusive). match_method and match_confidence carry the matching leg's own method and score. Filter on source before joining on source_player_id. stats.ncaa.org roster ids (source ncaa) are new every season. Seasons are the STARTING year (2025 = the fall 2025 season).
-:::
-
-### Returns {#load_cfb_player_aliases-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `league` | String | League code of the table ("cfb"). |
-| `athlete_id` | String | ESPN athlete id the provider id points to, as a string (e.g. "4433134"). Join on it to reach ESPN player data; the ESPN player loaders (load_cfb_player_box and its siblings) carry it as Int64, so cast first with pl.col("athlete_id").cast(pl.Int64). |
-| `athlete_id_source` | String | Id space of athlete_id; always "espn" in this table. |
-| `source` | String | Provider whose player id this is (in this table: cbs, fox, ncaa, yahoo). |
-| `source_player_id` | String | The source's own player id (e.g. Yahoo ncaaf.p.316907, Fox 76284). It means something only within its source, so filter on source first. stats.ncaa.org roster ids (source ncaa) are new every season. |
-| `team_id` | String | ESPN team id (a string) the athlete was on in these seasons: the team block the match was made in, an ESPN team-season of load_cfb_team_group_seasons. |
-| `source_team_id` | String | The source's own team id when the matching leg gives one (the season's stats.ncaa.org team id; the Fox / Yahoo / CBS team for the NFL); null otherwise. |
-| `valid_from` | Int32 | First season the id is on that team, inclusive (STARTING year: 2025 = the fall 2025 season). |
-| `valid_to` | Int32 | Last season the id is on that team, inclusive (STARTING year: 2025 = the fall 2025 season). A gap or a change of match method splits the window into two rows. |
-| `match_method` | String | The matching leg's own method (exact_name, fuzzy_jw, the NCAA tiers name_jersey / name / last_jersey / jaro_winkler, CFB rosters name); crosswalk for a leg that names none; propagated when a pair matched in another season was carried to this provider id; override for a hand-verified override. |
-| `match_confidence` | Float64 | The leg's own match confidence where it gives one (the lowest in the window); the NCAA tiers score 1.0 / 0.95 / 0.9 / 0.85; null otherwise. |
-| `evidence` | String | The release asset or sportsdataverse/sdv-reference-data file the row came from. |
-
-```python
-load_cfb_player_aliases()
 ```

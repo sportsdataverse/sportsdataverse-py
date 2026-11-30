@@ -61,6 +61,7 @@ __all__ = [
     "load_cfb_ratings_weekly",
     "load_cfb_team_summaries_weekly",
     "load_cfb_team_adjustment_ledger",
+    "load_cfb_special_teams_phase",
     "load_cfb_usage_players",
     "load_cfb_usage_position_groups",
     "load_cfb_usage_tackles",
@@ -5689,6 +5690,90 @@ def load_cfb_team_adjustment_ledger(seasons, return_as_pandas: bool = False):
     # Producers shipped this id with differing dtypes across releases; pin it here
     # so a cross-dataset join cannot silently match nothing.
     out = _cast_ids_int64(out, ["game_id", "team_id", "opponent_id"])
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_special_teams_phase(seasons, return_as_pandas: bool = False):
+    """Load cfb_special_teams_phase (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_special_teams_phase
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2014).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                 |type    |
+        |:------------------------|:-------|
+        |season                   |Int64   |
+        |team_id                  |Int64   |
+        |pos_team                 |String  |
+        |games                    |Int64   |
+        |punt_n                   |Int64   |
+        |punt_epa_raw             |Float64 |
+        |punt_epa_shrunk          |Float64 |
+        |punt_epa_per_game        |Float64 |
+        |punt_rank                |Float64 |
+        |kickoff_n                |Int64   |
+        |kickoff_epa_raw          |Float64 |
+        |kickoff_epa_shrunk       |Float64 |
+        |kickoff_epa_per_game     |Float64 |
+        |kickoff_rank             |Float64 |
+        |punt_return_n            |Int64   |
+        |punt_return_epa_raw      |Float64 |
+        |punt_return_epa_shrunk   |Float64 |
+        |punt_return_epa_per_game |Float64 |
+        |punt_return_rank         |Float64 |
+        |kick_return_n            |Int64   |
+        |kick_return_epa_raw      |Float64 |
+        |kick_return_epa_shrunk   |Float64 |
+        |kick_return_epa_per_game |Float64 |
+        |kick_return_rank         |Float64 |
+        |st_epa_per_game          |Float64 |
+        |st_rank                  |Float64 |
+        |fg_att                   |Int64   |
+        |fg_moe_raw               |Float64 |
+        |fg_moe_shrunk            |Float64 |
+        |fg_rank                  |Float64 |
+
+    Note:
+        Every phase is low-reliability on one season (split-half .16-.41 on 2014-2023). Kick returns are the noisiest: the one phase whose shrunk value is less reliable split-half than its raw value on 2014-2023 (.259 vs .267), so read a kick return value or rank as a weak signal. A team with no opportunity in a phase (or no rated FG attempt) gets a trailing rank with no meaning: filter on the phase's _n (or fg_att) not null.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2014.
+
+    Example:
+        Quick start::
+
+            load_cfb_special_teams_phase(seasons=2024)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2014:
+            raise SeasonNotFoundError("season cannot be less than 2014")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_special_teams_phase/cfb_special_teams_phase_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_special_teams_phase: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_special_teams_phase")
+    )
+    # Producers shipped this id with differing dtypes across releases; pin it here
+    # so a cross-dataset join cannot silently match nothing.
+    out = _cast_ids_int64(out, ["team_id"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
