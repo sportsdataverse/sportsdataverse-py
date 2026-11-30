@@ -724,7 +724,7 @@ def parse_ncaa_bb_game_pbp(
     first, headed ``1st Half`` ... ``Total``) is NOT read.
 
     Returns:
-        A 43-column polars frame (bigballR's 35, then the 8 LiveStats qualifier
+        A 44-column polars frame (bigballR's 35, then the 9 LiveStats qualifier
         columns), one row per event in bigballR's arranged order; a zero-row
         frame with the documented schema when the page has no usable play-by-play.
 
@@ -1373,7 +1373,7 @@ def ncaa_mbb_game_pbp(
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        The 43-column play-by-play frame (zero rows when the game is not
+        The 44-column play-by-play frame (zero rows when the game is not
         found).
 
     Raises:

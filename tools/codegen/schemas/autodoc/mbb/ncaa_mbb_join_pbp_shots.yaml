@@ -124,6 +124,9 @@ columns:
 - name: foul_subtype
   type: character
   description: ''
+- name: foul_descriptor
+  type: character
+  description: ''
 - name: turnover_subtype
   type: character
   description: ''
