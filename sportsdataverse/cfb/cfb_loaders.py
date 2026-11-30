@@ -5740,7 +5740,7 @@ def load_cfb_special_teams_phase(seasons, return_as_pandas: bool = False):
         |fg_rank                  |Float64 |
 
     Note:
-        Every phase is low-reliability on one season (split-half .16-.41 on 2014-2023). Kick returns are the noisiest: the one phase whose shrunk value is less reliable split-half than its raw value on 2014-2023 (.259 vs .267), so read a kick return value or rank as a weak signal. A team with no opportunity in a phase (or no rated FG attempt) gets a trailing rank with no meaning: filter on the phase's _n (or fg_att) not null.
+        Every phase is low-reliability on one season (shrunk split-half .19-.41 on 2014-2023). Kick returns are labelled noisier: the one phase whose shrunk value is less reliable split-half than its raw value on 2014-2023 (.259 vs .267), so read a kick return value or rank as a weak signal. A team with no opportunity in a phase (or no rated FG attempt) gets a trailing rank with no meaning: filter on the phase's _n (or fg_att) not null.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2014.
