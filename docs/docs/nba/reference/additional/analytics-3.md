@@ -93,7 +93,7 @@ How the winner won it, for one or many basketball games: edges in points, the mo
 
 **Returns**
 
-`{"summary", "edges", "moment", "periods", "runs", "performers"}`, the frames of `~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`. Edges are the four accounting parts (`shooting`, `turnovers`, `rebounding`, `free_throws`, which add up to the margin) and the box's point splits, ranked by `points_worth`. Periods are quarters (`Q1`) or halves (`H1`), then `OT`, `OT2`. Rows of any frame without a `game_id` are dropped with a `UserWarning`.
+`{"summary", "edges", "moment", "periods", "runs", "performers"}`, the frames of `~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`. Edges are the four accounting parts (`shooting`, `turnovers`, `rebounding`, `free_throws`, which add up to the margin), the box's point splits and `second_chance_points` (counted from the plays), ranked by `points_worth`. Periods are quarters (`Q1`) or halves (`H1`), then `OT`, `OT2`. Rows of any frame without a `game_id` are dropped with a `UserWarning`.
 
 `summary`:
 
@@ -119,7 +119,7 @@ How the winner won it, for one or many basketball games: edges in points, the mo
 | `game_id` | Int64 | The game's ESPN game id. |
 | `winner_team_id` | Int64 | Winning team's id (null on a tie, where the edges read from the home side's view). |
 | `loser_team_id` | Int64 | Losing team's id (null on a tie). |
-| `edge` | String | Edge name. Accounting: shooting, turnovers, rebounding, free_throws (the four-factor parts priced at the game's own pooled rates, adding up to the margin exactly). Splits: three_pt_points, points_off_turnovers, fast_break_points, points_in_paint (box points). |
+| `edge` | String | Edge name. Accounting: shooting, turnovers, rebounding, free_throws (the four-factor parts priced at the game's own pooled rates, adding up to the margin exactly). Splits: three_pt_points, points_off_turnovers, fast_break_points, points_in_paint (box points), second_chance_points (counted from the plays: points after an offensive rebound on the same possession). |
 | `kind` | String | accounting for edges that split the game between them (their points_worth add up to the margin, exactly or nearly; see the function's docstring), split for overlapping cuts. |
 | `unit` | String | Always points: the scoring unit the edges are priced in. |
 | `winner_value` | Float64 | Winner's value for the edge in the edge's own unit: points for a points edge, a rate for a rate edge. |
@@ -187,7 +187,7 @@ How the winner won it, for one or many basketball games: edges in points, the mo
 | Exception | Description |
 |---|---|
 | `ValueError` | If `league` is not one of the four. |
-| `polars.exceptions.ColumnNotFoundError` | If a frame lacks a column named above (`pbp`'s `id`, `game_play_number`, `period_number`, `clock_display_value`, `team_id`, `text`, `home_score`, `away_score`; the boxes' ids, counts and `team_home_away`). A `pbp` without `wp_delta` is scored by `~sportsdataverse.nba.nba_game_page.score_win_prob`, so it also needs that function's columns (`home_team_spread`, `game_spread_available`, `start_game_seconds_remaining`, the period clock, `home_team_id`). |
+| `polars.exceptions.ColumnNotFoundError` | If a frame lacks a column named above (`pbp`'s `id`, `game_play_number`, `period_number`, `clock_display_value`, `team_id`, `text`, `home_score`, `away_score`; the boxes' ids, counts and `team_home_away`). A `pbp` without `wp_delta` is scored by `~sportsdataverse.nba.nba_game_page.score_win_prob`, so it also needs that function's columns (`home_team_spread`, `game_spread_available`, `start_game_seconds_remaining`, the period clock, `home_team_id`). Plays without `type_text`, `shooting_play` or `scoring_play` do not raise: they only drop `second_chance_points`, as does a pbp that carries `wp_delta` but no period clock (`start_quarter_seconds_remaining`). |
 
 **Example**
 
