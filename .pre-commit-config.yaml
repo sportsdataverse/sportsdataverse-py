@@ -13,6 +13,9 @@
 # Install all three stages with a plain `pre-commit install` (the local
 # commit-msg + pre-push hooks below need their stages wired, not just pre-commit).
 default_install_hook_types: [pre-commit, commit-msg, pre-push]
+# A hook with no `stages:` runs at every installed stage, so the whole file-hook set ran again at
+# commit-msg and at pre-push. Those run once, at commit; the commit-msg and pre-push hooks say their stage.
+default_stages: [pre-commit]
 
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
