@@ -1,0 +1,427 @@
+"""Parsed ESPN baseball tables shared by the MLB and college baseball modules.
+
+Polars ports of baseballr's parsed ESPN tables (``baseballr/R/espn_mlb_box_helpers.R`` and the
+``espn_mlb_*`` / ``espn_college_baseball_*`` functions over them). Both leagues read the same ESPN
+payload shapes, so every parser here takes the payload and the public functions in
+``sportsdataverse.mlb.mlb_espn_parsed`` and
+``sportsdataverse.baseball.college_baseball.college_baseball_espn_parsed`` only fix the league.
+
+Column names follow ``janitor::clean_names()`` (:func:`_janitor_names`), so a payload-driven stat
+column has the name baseballr gives it. Every ``id`` / ``*_id`` column is ``Int64``; season,
+season type, scores and batting order are ``Int32`` (R ``integer``); ESPN's stat values stay text,
+as baseballr keeps them (``"2-4"``, ``".286"``, ``"6.1"`` are not numbers).
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import unicodedata
+from datetime import datetime, timezone
+from typing import Any, Iterable, Mapping
+from zoneinfo import ZoneInfo
+
+import polars as pl
+
+from sportsdataverse._codegen_runtime import _download_json
+from sportsdataverse.dl_utils import download
+
+__all__: list[str] = []
+
+_EASTERN = ZoneInfo("America/New_York")
+_DATETIME = pl.Datetime("us", "America/New_York")
+
+#: ESPN's URL slug per sdv-py league key.
+LEAGUE_SLUGS: dict[str, str] = {"mlb": "mlb", "college_baseball": "college-baseball"}
+
+_SUMMARY_URL = "https://site.api.espn.com/apis/site/v2/sports/baseball/{slug}/summary?event={game_id}"
+
+
+# --------------------------------------------------------------------------------------------------
+# fetch
+# --------------------------------------------------------------------------------------------------
+
+
+def _fetch_json(url: str, **kwargs: Any) -> Any:
+    """The decoded JSON body of ``url`` (the one network call every function here makes)."""
+    return _download_json(download, url, **kwargs)
+
+
+def _summary_json(league: str, game_id: int | str, **kwargs: Any) -> dict[str, Any]:
+    """One game's ESPN Site v2 ``summary`` payload."""
+    payload = _fetch_json(_SUMMARY_URL.format(slug=LEAGUE_SLUGS[league], game_id=game_id), **kwargs)
+    return payload if isinstance(payload, dict) else {}
+
+
+def _as_payload(payload: Mapping[str, Any] | str | bytes | None) -> dict[str, Any]:
+    """A summary payload as a dict (baseballr's helpers take the response text; accept both)."""
+    if isinstance(payload, (str, bytes)):
+        payload = json.loads(payload)
+    return dict(payload) if isinstance(payload, Mapping) else {}
+
+
+# --------------------------------------------------------------------------------------------------
+# value coercion (R semantics)
+# --------------------------------------------------------------------------------------------------
+
+
+def _to_int(value: Any) -> int | None:
+    """R ``suppressWarnings(as.integer(x))``: whole numbers and numeric text; anything else None."""
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value) if value == value and abs(value) < 2**63 else None
+    try:
+        return int(float(str(value).strip()))
+    except ValueError:
+        return None
+
+
+def _r_chr(value: Any) -> str | None:
+    """R ``as.character(x)[1]`` of one JSON scalar: ``3.0`` -> ``"3"``, ``True`` -> ``"TRUE"``."""
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        return "TRUE" if value else "FALSE"
+    if isinstance(value, float):
+        if value != value:
+            return None
+        if value.is_integer() and abs(value) < 1e15:
+            return str(int(value))
+        text = format(value, ".15g")
+        if "e" in text:
+            mant, exp = text.split("e")
+            text = f"{mant}e{exp[0]}{exp[1:].zfill(2)}"
+        return text
+    if isinstance(value, (dict, list)):
+        return json.dumps(value)
+    return str(value)
+
+
+def _bool(value: Any) -> bool | None:
+    return value if isinstance(value, bool) else None
+
+
+# --------------------------------------------------------------------------------------------------
+# names (janitor::clean_names)
+# --------------------------------------------------------------------------------------------------
+
+
+def _janitor_name(name: str) -> str:
+    """One column name as ``janitor::clean_names()`` (snake case, ``numerals = "asis"``) writes it.
+
+    ``"H-AB"`` -> ``h_ab``, ``"#P"`` -> ``number_p``, ``"batting_RBIs"`` -> ``batting_rb_is``,
+    ``"runsCreatedPer27Outs"`` -> ``runs_created_per27outs`` (a digit is no word boundary, which
+    is where this differs from :func:`sportsdataverse.dl_utils.underscore`).
+    """
+    text = name.replace("'", "").replace('"', "").replace("%", "_percent_").replace("#", "_number_")
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
+    text = re.sub(r"[^A-Za-z0-9]+", "_", text).strip("_")
+    if text[:1].isdigit():
+        text = "x" + text
+    text = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", text)
+    text = re.sub(r"([a-z])([A-Z])", r"\1_\2", text)
+    text = re.sub(r"_+", "_", text.lower()).strip("_")
+    return text or "x"
+
+
+def _janitor_names(names: Iterable[str]) -> list[str]:
+    """``janitor::clean_names()`` over a frame's names, duplicates suffixed ``_2``, ``_3``, ..."""
+    out: list[str] = []
+    seen: dict[str, int] = {}
+    for name in (_janitor_name(n) for n in names):
+        count = seen.get(name, 0) + 1
+        seen[name] = count
+        out.append(name if count == 1 else f"{name}_{count}")
+    return out
+
+
+# --------------------------------------------------------------------------------------------------
+# game header
+# --------------------------------------------------------------------------------------------------
+
+
+def _parse_espn_datetime(raw: Any) -> datetime | None:
+    """ESPN's ``2024-06-15T18:20Z`` (seconds optional) as an aware US/Eastern datetime."""
+    if not isinstance(raw, str) or not raw:
+        return None
+    text = raw.strip().rstrip("Z")
+    for fmt in ("%Y-%m-%dT%H:%M:%S", "%Y-%m-%dT%H:%M"):
+        try:
+            return datetime.strptime(text[:19], fmt).replace(tzinfo=timezone.utc).astimezone(_EASTERN)
+        except ValueError:
+            continue
+    return None
+
+
+def _competition(payload: Mapping[str, Any]) -> dict[str, Any]:
+    comps = (payload.get("header") or {}).get("competitions") or []
+    return comps[0] if comps and isinstance(comps[0], dict) else {}
+
+
+def _game_meta(payload: Mapping[str, Any]) -> dict[str, Any]:
+    """``game_id``, ``season``, ``season_type``, ``game_date``, ``game_date_time`` from the header.
+
+    ``game_date`` is the US/Eastern calendar date of the first pitch, as baseballr takes it.
+    """
+    header = payload.get("header") or {}
+    season = header.get("season") or {}
+    when = _parse_espn_datetime(_competition(payload).get("date"))
+    return {
+        "game_id": _to_int(header.get("id")),
+        "season": _to_int(season.get("year")),
+        "season_type": _to_int(season.get("type")),
+        "game_date": when.date() if when else None,
+        "game_date_time": when,
+    }
+
+
+_META_SCHEMA: dict[str, pl.DataType] = {
+    "game_id": pl.Int64(),
+    "season": pl.Int32(),
+    "season_type": pl.Int32(),
+    "game_date": pl.Date(),
+    "game_date_time": _DATETIME,
+}
+
+
+# --------------------------------------------------------------------------------------------------
+# frame assembly
+# --------------------------------------------------------------------------------------------------
+
+
+def _series(name: str, values: list[Any], dtype: pl.DataType) -> pl.Series:
+    """One column: text through R's ``as.character``, datetimes kept as US/Eastern instants."""
+    if isinstance(dtype, pl.Datetime):
+        utc = [v.astimezone(timezone.utc).replace(tzinfo=None) if isinstance(v, datetime) else None for v in values]
+        return (
+            pl.Series(name, utc, dtype=pl.Datetime("us"))
+            .dt.replace_time_zone("UTC")
+            .dt.convert_time_zone("America/New_York")
+        )
+    if dtype == pl.String:
+        return pl.Series(name, [_r_chr(v) for v in values], dtype=pl.String)
+    return pl.Series(name, values, dtype=dtype, strict=False)
+
+
+def _frame(
+    rows: list[dict[str, Any]], schema: Mapping[str, pl.DataType], order: list[str] | None = None
+) -> pl.DataFrame:
+    """Rows -> polars frame, the way baseballr's ``dplyr::bind_rows() |> janitor::clean_names()`` does.
+
+    Columns come in ``order`` (default: the documented ``schema`` columns, then every other key in
+    first-appearance order); a documented column keeps its ``schema`` dtype and any other is text.
+    """
+    if order is None:
+        seen: dict[str, None] = dict.fromkeys(schema)
+        for row in rows:
+            seen.update(dict.fromkeys(row))
+        order = list(seen)
+    return pl.DataFrame(
+        [
+            _series(new, [row.get(old) for row in rows], schema.get(old, pl.String()))
+            for old, new in zip(order, _janitor_names(order))
+        ]
+    )
+
+
+def _empty(schema: Mapping[str, pl.DataType]) -> pl.DataFrame:
+    return pl.DataFrame(schema=dict(schema))
+
+
+def _to_pandas(frame: pl.DataFrame, return_as_pandas: bool) -> Any:
+    """polars by default; pandas with nullable ids (``use_pyarrow_extension_array``) on request."""
+    return frame.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else frame
+
+
+# --------------------------------------------------------------------------------------------------
+# team box
+# --------------------------------------------------------------------------------------------------
+
+_TEAM_BOX_HEAD: dict[str, pl.DataType] = {
+    **_META_SCHEMA,
+    "team_id": pl.Int64(),
+    "team_uid": pl.String(),
+    "team_slug": pl.String(),
+    "team_location": pl.String(),
+    "team_name": pl.String(),
+    "team_abbreviation": pl.String(),
+    "team_display_name": pl.String(),
+    "team_short_display_name": pl.String(),
+    "team_color": pl.String(),
+    "team_alternate_color": pl.String(),
+    "team_logo": pl.String(),
+}
+_TEAM_BOX_TAIL: dict[str, pl.DataType] = {
+    "home_away": pl.String(),
+    "team_score": pl.Int32(),
+    "team_winner": pl.Boolean(),
+    "opponent_team_id": pl.Int64(),
+    "opponent_team_location": pl.String(),
+    "opponent_team_name": pl.String(),
+    "opponent_team_abbreviation": pl.String(),
+    "opponent_team_display_name": pl.String(),
+    "opponent_team_logo": pl.String(),
+    "opponent_team_color": pl.String(),
+    "opponent_team_alternate_color": pl.String(),
+    "opponent_team_score": pl.Int32(),
+}
+#: The documented team-box columns; the ``batting_*`` / ``pitching_*`` / ``fielding_*`` stat
+#: columns ESPN sends sit between the head and these tail columns.
+TEAM_BOX_SCHEMA: dict[str, pl.DataType] = {**_TEAM_BOX_HEAD, **_TEAM_BOX_TAIL}
+
+_OPPONENT_COLS = (
+    "team_id",
+    "team_location",
+    "team_name",
+    "team_abbreviation",
+    "team_display_name",
+    "team_logo",
+    "team_color",
+    "team_alternate_color",
+    "team_score",
+)
+
+
+def helper_espn_baseball_team_box(payload: Mapping[str, Any] | str | bytes | None) -> pl.DataFrame:
+    """One row per team from a summary payload's ``boxscore.teams`` (``helper_espn_mlb_team_box``).
+
+    ESPN groups a baseball team's statistics by side (``batting`` / ``pitching`` / ``fielding``);
+    each stat becomes a ``<group>_<stat>`` text column holding its ``displayValue``. A zero-row
+    frame with :data:`TEAM_BOX_SCHEMA` when the payload has no team box score.
+    """
+    game = _as_payload(payload)
+    teams = (game.get("boxscore") or {}).get("teams") or []
+    if not teams:
+        return _empty(TEAM_BOX_SCHEMA)
+    meta = _game_meta(game)
+    competitors = {_to_int(c.get("id")): c for c in _competition(game).get("competitors") or [] if isinstance(c, dict)}
+    rows: list[dict[str, Any]] = []
+    for tb in teams:
+        tm = tb.get("team") or {}
+        row: dict[str, Any] = {
+            **meta,
+            "team_id": _to_int(tm.get("id")),
+            "team_uid": tm.get("uid"),
+            "team_slug": tm.get("slug"),
+            "team_location": tm.get("location"),
+            "team_name": tm.get("name"),
+            "team_abbreviation": tm.get("abbreviation"),
+            "team_display_name": tm.get("displayName"),
+            "team_short_display_name": tm.get("shortDisplayName"),
+            "team_color": tm.get("color"),
+            "team_alternate_color": tm.get("alternateColor"),
+            "team_logo": tm.get("logo"),
+        }
+        for grp in tb.get("statistics") or []:
+            gname = grp.get("name")
+            if gname is None or not grp.get("stats"):
+                continue
+            for stat in grp["stats"]:
+                name = stat.get("name")
+                if name is None:
+                    continue
+                value = stat.get("displayValue")
+                row[f"{gname}_{name}"] = _r_chr(value if value is not None else stat.get("value"))
+        rows.append(row)
+    for row in rows:
+        comp = competitors.get(row["team_id"]) or {}
+        row["home_away"] = comp.get("homeAway")
+        row["team_score"] = _to_int(comp.get("score"))
+        row["team_winner"] = _bool(comp.get("winner"))
+    if len(rows) == 2:
+        for row, other in ((rows[0], rows[1]), (rows[1], rows[0])):
+            for col in _OPPONENT_COLS:
+                row[f"opponent_{col}"] = other[col]
+    order = list(_TEAM_BOX_HEAD)
+    for row in rows:
+        order += [k for k in row if k not in TEAM_BOX_SCHEMA and k not in order]
+    order += list(_TEAM_BOX_TAIL)
+    return _frame(rows, TEAM_BOX_SCHEMA, order)
+
+
+# --------------------------------------------------------------------------------------------------
+# player box
+# --------------------------------------------------------------------------------------------------
+
+_PLAYER_BOX_HEAD: dict[str, pl.DataType] = {
+    **_META_SCHEMA,
+    "stat_group": pl.String(),
+    "team_id": pl.Int64(),
+    "team_name": pl.String(),
+    "team_abbreviation": pl.String(),
+    "team_display_name": pl.String(),
+    "athlete_id": pl.Int64(),
+    "athlete_display_name": pl.String(),
+    "athlete_short_name": pl.String(),
+    "athlete_position_name": pl.String(),
+    "athlete_position_abbreviation": pl.String(),
+    "starter": pl.Boolean(),
+    "bat_order": pl.Int32(),
+    "active": pl.Boolean(),
+}
+_PLAYER_BOX_STATS = (
+    "h_ab", "ab", "r", "h", "rbi", "hr", "bb", "k", "number_p", "avg", "obp", "slg",
+    "ip", "er", "pc_st", "era", "pc",
+)  # fmt: skip
+#: The documented player-box columns (ESPN's batting and pitching box-score columns, as text).
+PLAYER_BOX_SCHEMA: dict[str, pl.DataType] = {
+    **_PLAYER_BOX_HEAD,
+    **{name: pl.String() for name in _PLAYER_BOX_STATS},
+}
+
+
+def helper_espn_baseball_player_box(payload: Mapping[str, Any] | str | bytes | None) -> pl.DataFrame:
+    """One row per athlete and side from ``boxscore.players`` (``helper_espn_mlb_player_box``).
+
+    A two-way player has a ``batting`` row and a ``pitching`` row (``stat_group``); the two sides
+    share the ``h`` / ``r`` / ``bb`` / ``k`` / ``hr`` columns. A zero-row frame with
+    :data:`PLAYER_BOX_SCHEMA` when the payload lists no athletes.
+    """
+    game = _as_payload(payload)
+    players = (game.get("boxscore") or {}).get("players") or []
+    meta = _game_meta(game)
+    rows: list[dict[str, Any]] = []
+    stat_names: dict[str, None] = {}
+    for tb in players:
+        tm = tb.get("team") or {}
+        for grp in tb.get("statistics") or []:
+            gtype = grp.get("type")
+            if gtype is None:
+                gtype = grp.get("name")
+            names = [str(n) for n in grp.get("names") or []]
+            for a in grp.get("athletes") or []:
+                atl = a.get("athlete") or {}
+                pos = a.get("position")
+                if pos is None:
+                    pos = atl.get("position")
+                pos = pos or {}
+                stats = a.get("stats") or []
+                row: dict[str, Any] = {
+                    **meta,
+                    "stat_group": gtype,
+                    "team_id": _to_int(tm.get("id")),
+                    "team_name": tm.get("name"),
+                    "team_abbreviation": tm.get("abbreviation"),
+                    "team_display_name": tm.get("displayName"),
+                    "athlete_id": _to_int(atl.get("id")),
+                    "athlete_display_name": atl.get("displayName"),
+                    "athlete_short_name": atl.get("shortName"),
+                    "athlete_position_name": pos.get("name"),
+                    "athlete_position_abbreviation": pos.get("abbreviation"),
+                    "starter": _bool(a.get("starter")),
+                    "bat_order": _to_int(a.get("batOrder")),
+                    "active": _bool(a.get("active")),
+                }
+                # baseballr pairs the values with ESPN's column names only when the counts agree.
+                if names and len(stats) == len(names):
+                    for name, value in zip(_janitor_names(names), stats):
+                        row[name] = _r_chr(value)
+                        stat_names[name] = None
+                rows.append(row)
+    if not rows:
+        return _empty(PLAYER_BOX_SCHEMA)
+    order = list(_PLAYER_BOX_HEAD) + [n for n in stat_names if n not in _PLAYER_BOX_HEAD]
+    return _frame(rows, PLAYER_BOX_SCHEMA, order)

@@ -288,8 +288,10 @@ from sportsdataverse.mlb import download as download  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_calendar as espn_mlb_calendar  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_game_rosters as espn_mlb_game_rosters  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_pbp as espn_mlb_pbp  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_player_box as espn_mlb_player_box  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_player_stats as espn_mlb_player_stats  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_schedule as espn_mlb_schedule  # noqa: F401
+from sportsdataverse.mlb import espn_mlb_team_box as espn_mlb_team_box  # noqa: F401
 from sportsdataverse.mlb import espn_mlb_teams as espn_mlb_teams  # noqa: F401
 from sportsdataverse.mlb import event_run_value as event_run_value  # noqa: F401
 from sportsdataverse.mlb import fit_zone_model as fit_zone_model  # noqa: F401
@@ -310,6 +312,8 @@ from sportsdataverse.mlb import fox_mlb_scorechip as fox_mlb_scorechip  # noqa: 
 from sportsdataverse.mlb import fox_mlb_scores_segment as fox_mlb_scores_segment  # noqa: F401
 from sportsdataverse.mlb import fox_mlb_team_header as fox_mlb_team_header  # noqa: F401
 from sportsdataverse.mlb import fox_mlb_teamnav as fox_mlb_teamnav  # noqa: F401
+from sportsdataverse.mlb import helper_espn_mlb_player_box as helper_espn_mlb_player_box  # noqa: F401
+from sportsdataverse.mlb import helper_espn_mlb_team_box as helper_espn_mlb_team_box  # noqa: F401
 from sportsdataverse.mlb import leverage_index as leverage_index  # noqa: F401
 from sportsdataverse.mlb import load_mlb_batter_projection as load_mlb_batter_projection  # noqa: F401
 from sportsdataverse.mlb import load_mlb_catcher_framing as load_mlb_catcher_framing  # noqa: F401
@@ -491,6 +495,7 @@ __all__ = [
     "espn_mlb_pbp",
     "espn_mlb_player_awards",
     "espn_mlb_player_bio",
+    "espn_mlb_player_box",
     "espn_mlb_player_career_stats",
     "espn_mlb_player_contracts",
     "espn_mlb_player_core",
@@ -546,6 +551,7 @@ __all__ = [
     "espn_mlb_summary",
     "espn_mlb_talentpicks",
     "espn_mlb_team",
+    "espn_mlb_team_box",
     "espn_mlb_team_core",
     "espn_mlb_team_depthcharts",
     "espn_mlb_team_history",
@@ -588,6 +594,8 @@ __all__ = [
     "fox_mlb_team_roster",
     "fox_mlb_team_stats",
     "fox_mlb_teamnav",
+    "helper_espn_mlb_player_box",
+    "helper_espn_mlb_team_box",
     "leverage_index",
     "load_mlb_batter_projection",
     "load_mlb_catcher_framing",
