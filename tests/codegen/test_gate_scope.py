@@ -68,3 +68,19 @@ def test_a_generic_schema_is_parsed_once_for_every_league():
 def test_the_coverage_allowlist_is_read_once():
     """A-36: ``_coverage_allowlist`` was re-read for every autodoc scope (~217 times per ``--check``)."""
     assert generate._coverage_allowlist() is generate._coverage_allowlist()
+
+
+def test_a_subpackage_scope_is_checked_against_its_one_page(tmp_path, monkeypatch):
+    """A non-league subpackage has no ``docs/docs/<scope>`` dir: its corpus is ``reference/subpackages/<scope>.md``."""
+    page = tmp_path / "reference" / "subpackages" / "validation.md"
+    page.parent.mkdir(parents=True)
+    page.write_text("### Finding {#Finding}\n", encoding="utf-8", newline="\n")
+    (tmp_path / "validation").mkdir()
+    (tmp_path / "validation" / "index.md").write_text("### Rule {#Rule}\n", encoding="utf-8", newline="\n")
+    monkeypatch.setattr(generate, "DOCS", tmp_path)
+    generate._docs_corpus.cache_clear()
+    try:
+        corpus = generate._docs_corpus("validation")
+        assert generate._is_documented("Finding", corpus) and not generate._is_documented("Rule", corpus)
+    finally:
+        generate._docs_corpus.cache_clear()

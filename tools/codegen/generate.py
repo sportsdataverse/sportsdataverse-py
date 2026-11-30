@@ -750,6 +750,8 @@ _LEAGUE_R_PACKAGE = {
     "ncaa": "hoopR",
     # Hockey: the HockeyTech league families, PWHL/PHF and the NHL all read fastRhockey.
     **{lg: "fastRhockey" for lg in ("pwhl", "phf", *_HOCKEYTECH_MODULE_LEAGUES)},
+    # ... and so does the shared HockeyTech core (its subpackage page's enrich_pbp table).
+    "hockeytech": "fastRhockey",
 }
 
 # The European hockey league homes (the 2026-10 intake): one docs/registry prefix
@@ -3538,6 +3540,36 @@ def _live_stale() -> list[str]:
 # on any undocumented in-scope function (allowlist for cross-cutting internals).
 # ===========================================================================
 
+# Non-league subpackages: each is one generated page, ``reference/subpackages/<scope>.md`` (the sidebar lists
+# that directory), and no league directory, leagues.json row or discover.py entry. Its in-scope names are
+# checked against that page alone. ``{scope: (page title, one-paragraph intro)}``.
+_SUBPACKAGE_DOCS_DIR = "reference/subpackages"
+_SUBPACKAGE_HOMES: dict[str, tuple[str, str]] = {
+    "hockeytech": (
+        "HockeyTech core",
+        "The shared HockeyTech / LeagueStat client behind the PWHL and the 19 minor and junior league families"
+        " (`sportsdataverse.hockey.<league>`): the request chokepoint, the league registry, season-id"
+        " resolution and the play-by-play enrichment (game meta, coordinates, clock, shot geometry, on-ice skaters)"
+        " every family's `<league>_pbp` applies.",
+    ),
+    "registry": (
+        "Metric registry",
+        "The metric registry: one YAML file of metric definitions, resolved to its effective form and"
+        " rendered to TypeScript for the web apps. The [metric registry guide](../../architecture/metric-registry.md)"
+        " explains the schema.",
+    ),
+    "schemas": (
+        "Raw-payload schemas",
+        "The bundled raw-payload schemas (`sportsdataverse/schemas/raw/*.yaml`) and the validator that checks a"
+        " captured payload against one before it is stored.",
+    ),
+    "validation": (
+        "Validation",
+        "The per-game validation gate: invariant rules over a game's play-by-play and box score, the findings"
+        " they raise, and the report `validate_game` returns.",
+    ),
+}
+
 # The 8 documented sport leagues. (pwhl is loader-only and has no module of its
 # own to import; its load_pwhl_* loaders surface at the package top level and are
 # checked as package-level/global names against the whole docs corpus.)
@@ -3573,6 +3605,7 @@ _COVERAGE_LEAGUES = [
     # Joined in 0.2.0 (A-32): every public name already has a reference block on its own league pages.
     "golf",
     "lacrosse",
+    *_SUBPACKAGE_HOMES,
 ]
 
 # Top-level ``sportsdataverse`` subpackages the coverage, sources and returns gates do NOT enumerate as a
@@ -3585,10 +3618,6 @@ _COVERAGE_EXEMPT_SUBPACKAGES: dict[str, str] = {
     "cricket": "re-exported at the top level and gated as package-level names; some are documented on other league pages",
     "nbagl": "re-exported at the top level and gated as package-level names; some are documented on other league pages",
     # Undocumented today; joining the gates means writing their docs (tracked follow-up).
-    "hockeytech": "the shared HockeyTech core; its public names have no reference block",
-    "registry": "the metric registry; its public names have no reference block",
-    "schemas": "raw-payload schema validators; their public names have no reference block",
-    "validation": "pbp/box invariant sweeps; their public classes have no reference block",
     "wexp": "win-expectancy engines; their public callables have no reference block",
 }
 
@@ -3702,7 +3731,11 @@ def _docs_corpus(league: str | None) -> str:
     ``league`` selects ``docs/docs/{league}/**/*.md``; ``None`` selects the whole
     ``docs/docs/**/*.md`` corpus (for package-level names). Only the live
     ``docs/docs/`` tree is searched -- ``docs/versioned_docs/`` is deliberately
-    excluded. Returns ``""`` when the directory does not exist."""
+    excluded. Returns ``""`` when the directory does not exist. A :data:`_SUBPACKAGE_HOMES` scope selects
+    its one page, ``docs/docs/reference/subpackages/<scope>.md``."""
+    if league in _SUBPACKAGE_HOMES:
+        page = DOCS / _SUBPACKAGE_DOCS_DIR / f"{league}.md"
+        return page.read_text(encoding="utf-8") if page.exists() else ""
     base = DOCS / league if league else DOCS
     if not base.exists():
         return ""
@@ -5310,15 +5343,27 @@ def render_autodoc_page(prefix: str | None, corpus: str) -> str | None:
     if not names:
         return None
     groups = _autodoc_groups(prefix, names)
+    sidebar_label = intro = None
     if prefix is None:
         title = "Package — additional Python functions"
         module = "sportsdataverse"
+    elif prefix in _SUBPACKAGE_HOMES:
+        title, intro = _SUBPACKAGE_HOMES[prefix]
+        sidebar_label, module = title, f"sportsdataverse.{prefix}"
     else:
         title = f"{_doc_display_name(prefix)} — additional Python functions"
         module = _home_module(prefix)
     minted = any(fn.get("minted") for g in groups for fn in g["functions"])
     template = render.ENV.get_template("autodoc_page.md.jinja")
-    return template.render(title=title, module=module, sidebar_position=50, groups=groups, minted=minted)
+    return template.render(
+        title=title,
+        module=module,
+        sidebar_position=50,
+        sidebar_label=sidebar_label,
+        intro=intro,
+        groups=groups,
+        minted=minted,
+    )
 
 
 def _autodoc_names_by_scope() -> dict[str | None, list[str]]:
@@ -5358,6 +5403,12 @@ def _autodoc_names_by_scope() -> dict[str | None, list[str]]:
             category_rows=_league_category_rows(prefix, names),
         )
         result[prefix] = names
+    for scope in _SUBPACKAGE_HOMES:
+        # As _render_docs_all does: the page joins the corpus the global set is judged against.
+        result[scope] = _autodoc_names(scope, "")
+        page = render_autodoc_page(scope, "")
+        if page is not None:
+            out[f"{_SUBPACKAGE_DOCS_DIR}/{scope}.md"] = page
     out["reference/parameters.md"] = render_parameters_page()
     global_corpus = "\n".join(c for rel, c in out.items() if rel.endswith(".md")) + "\n" + preserved
     result[None] = _autodoc_names(None, global_corpus)
@@ -6391,6 +6442,12 @@ def _render_docs_all() -> dict[str, str]:
         )
         if apis or loaders or autodoc is not None:
             out[f"{prefix}/reference/_category_.json"] = render_category("Reference", 1, True)
+    for scope in _SUBPACKAGE_HOMES:
+        # Nothing else documents a subpackage, so its page holds every in-scope name.
+        autodoc_by_scope[scope] = _autodoc_names(scope, "")
+        page = render_autodoc_page(scope, "")
+        if page is not None:
+            out[f"{_SUBPACKAGE_DOCS_DIR}/{scope}.md"] = page
     out["reference/parameters.md"] = render_parameters_page()
     # Package-level (global) autodoc page for hand-written package-level helpers
     # not found anywhere in the corpus: every rendered .md plus the preserved

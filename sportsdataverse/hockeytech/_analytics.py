@@ -919,28 +919,40 @@ def enrich_pbp(
     Callers that need test isolation should fetch both payloads via their own
     (patchable) ``hockeytech_api`` reference and pass them in.
 
-    Parameters
-    ----------
-    df:
-        Raw frame produced by ``parse_pbp``.
-    league:
-        HockeyTech league code (e.g. ``"pwhl"``, ``"ohl"``, ``"whl"``).
-    game_id:
-        Numeric game identifier.
-    meta_payload:
-        Optional pre-fetched ``gc/gamesummary`` JSON dict.  Fetched live when
-        ``None``.
-    shifts_payload:
-        Optional pre-fetched ``modulekit/gameshifts`` JSON dict.  Fetched live
-        when ``None``.  Pass ``{}`` to suppress on-ice computation entirely.
-    return_as_pandas:
-        When ``True`` return a ``pandas.DataFrame``; otherwise return a
-        :class:`polars.DataFrame`.
+    Args:
+        df: Raw frame produced by ``parse_pbp``.
+        league: HockeyTech league code (e.g. ``"pwhl"``, ``"ohl"``, ``"whl"``).
+        game_id: Numeric game identifier.
+        meta_payload: Optional pre-fetched ``gc/gamesummary`` JSON dict. Fetched live
+            when ``None``.
+        shifts_payload: Optional pre-fetched ``modulekit/gameshifts`` JSON dict. Fetched
+            live when ``None``. Pass ``{}`` to suppress on-ice computation entirely.
+        return_as_pandas: When ``True`` return a ``pandas.DataFrame``; otherwise a
+            ``polars.DataFrame``.
 
-    Returns
-    -------
-    polars.DataFrame | pandas.DataFrame
-        Enriched play-by-play frame.
+    Returns:
+        polars.DataFrame or pandas.DataFrame: The play-by-play frame with the columns
+        above added, one row per event, the same rows as ``df``.
+
+    Raises:
+        ValueError: A live fetch was needed and ``league`` is not registered, or the host
+            answered HTTP 400 / 422.
+        AssetFetchError: A live ``gamesummary`` or ``gameshifts`` fetch failed (only when
+            that payload was not passed in).
+        NoDataError: A live fetch answered HTTP 404.
+
+    Example:
+        Enrich a parsed PWHL game, as ``pwhl_pbp`` does::
+
+            from sportsdataverse.hockeytech import enrich_pbp, hockeytech_api
+            from sportsdataverse.hockeytech._parsers import parse_pbp
+
+            raw = hockeytech_api("pwhl", "statviewfeed", "gameCenterPlayByPlay", {"game_id": 2, "league_id": ""})
+            df = enrich_pbp(parse_pbp(raw, pbp_style="hockeytech_a", game_id=2), "pwhl", 2)
+            df.select("event", "shot_distance", "shot_angle").head()
+
+    See Also:
+        * ``sportsdataverse.pwhl.pwhl_pbp`` -- fetches, parses and enriches one game
     """
     # Import here to avoid top-level circular dependency risk.
     # _analytics is imported by pwhl_api which also imports hockeytech_api;

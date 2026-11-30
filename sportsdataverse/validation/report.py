@@ -37,19 +37,20 @@ SOURCES = ("espn", "shield", "cbs", "yahoo", "fox", "ncaa")
 
 @dataclass(frozen=True)
 class Rule:
-    """Scope metadata for one invariant rule.
+    """Scope metadata for one invariant rule (a frozen dataclass).
 
-    Returns:
-        A dataclass with these fields.
+    The packaged rules live in ``RULE_SCOPE``, keyed by ``id``; :func:`validate_game`
+    reads each one's scope to decide whether the rule runs and at what severity.
 
-        | field | type | description |
-        |---|---|---|
-        | id | str | the rule's stable ``<group>.<name>`` identifier |
-        | severity | Severity | severity inside the rule's scope (``error`` / ``warn`` / ``info``) |
-        | era_scope | dict[str, tuple[int, int]] or None | ``{league: (first_season, last_season)}`` the rule is meaningful in; outside it the finding is demoted to ``warn``. None = every league and season |
-        | leagues | tuple[str, ...] | leagues the rule applies to at all; others skip it |
-        | sources | tuple[str, ...] | sources the rule applies to at all; others skip it |
-        | note | str | why the rule is scoped this way |
+    Args:
+        id: The rule's stable ``<group>.<name>`` identifier.
+        severity: Severity inside the rule's scope (``error`` / ``warn`` / ``info``).
+        era_scope: ``{league: (first_season, last_season)}`` the rule is meaningful in;
+            outside it the finding is demoted to ``warn``, and a league missing from the
+            map is always ``warn``. ``None`` means every league and season.
+        leagues: Leagues the rule applies to at all; others skip it.
+        sources: Sources the rule applies to at all; others skip it.
+        note: Why the rule is scoped this way.
 
     Example:
         How a rule's scope sets a game's severity::
@@ -70,10 +71,28 @@ class Rule:
     note: str = ""
 
     def applies(self, league: str, source: str) -> bool:
+        """True when the rule runs at all for this league and source.
+
+        Args:
+            league: The game's league (``"nfl"`` or ``"cfb"``).
+            source: The source the game was processed from (``"espn"``, ``"ncaa"``, ...).
+
+        Returns:
+            bool: True when both are in the rule's ``leagues`` and ``sources``.
+        """
         return league in self.leagues and source in self.sources
 
     def severity_for(self, league: str, season: int | None) -> Severity:
-        """The rule's severity for this game: demoted to ``warn`` outside ``era_scope``."""
+        """The rule's severity for this game: demoted to ``warn`` outside ``era_scope``.
+
+        Args:
+            league: The game's league.
+            season: The game's season; ``None`` keeps the rule's own severity.
+
+        Returns:
+            Severity: ``severity`` inside the era scope, ``warn`` outside it or for a league the
+            scope does not list; an ``info`` rule stays ``info``.
+        """
         if self.severity is Severity.INFO or self.era_scope is None:
             return self.severity
         window = self.era_scope.get(league)
@@ -398,19 +417,15 @@ def _as_source(frame: pl.DataFrame, source: str) -> pl.DataFrame:
 
 @dataclass(frozen=True)
 class Finding:
-    """One rule that fired on one game.
+    """One rule that fired on one game (a frozen dataclass; :func:`validate_game` builds them).
 
-    Returns:
-        A dataclass with these fields.
-
-        | field | type | description |
-        |---|---|---|
-        | rule_id | str | the rule's stable ``<group>.<name>`` identifier |
-        | severity | str | ``"error"``, ``"warn"`` or ``"info"`` after era / league / source scoping |
-        | n_rows | int | rows (or teams / games) that broke the rule |
-        | n_checked | int | rows the rule applied to -- the denominator behind ``n_rows`` |
-        | sample_row_ids | list | up to five offending play ids (or the sample's own keys) |
-        | message | str | the definition the rows break |
+    Args:
+        rule_id: The rule's stable ``<group>.<name>`` identifier.
+        severity: ``"error"``, ``"warn"`` or ``"info"`` after era / league / source scoping.
+        n_rows: Rows (or teams / games) that broke the rule.
+        n_checked: Rows the rule applied to -- the denominator behind ``n_rows``.
+        sample_row_ids: Up to five offending play ids (or the sample's own keys).
+        message: The definition the rows break.
 
     Example:
         The findings on a report::
@@ -436,6 +451,11 @@ class Finding:
     message: str = ""
 
     def to_dict(self) -> dict[str, Any]:
+        """The finding as a plain dict.
+
+        Returns:
+            dict: One key per field, ``sample_row_ids`` copied to a new list.
+        """
         return {
             "rule_id": self.rule_id,
             "severity": self.severity,
@@ -448,24 +468,21 @@ class Finding:
 
 @dataclass(frozen=True)
 class GameReport:
-    """The per-game verdict :func:`validate_game` returns.
+    """The per-game verdict :func:`validate_game` returns (a frozen dataclass).
 
-    Returns:
-        A dataclass with these fields.
-
-        | field | type | description |
-        |---|---|---|
-        | game_id | int or None | the game's ESPN id |
-        | league | str | ``"nfl"`` or ``"cfb"`` |
-        | source | str | the source the game was processed from (``"espn"`` by default) |
-        | season | int or None | the season the era scoping was resolved against |
-        | processing_version | str | the installed ``sportsdataverse`` version that produced the frame |
-        | n_rows | int | rows in the validated frame |
-        | ok | bool | True when no rule fired at ``error`` severity |
-        | errors | list[Finding] | findings at ``error`` severity |
-        | warnings | list[Finding] | findings at ``warn`` severity (``info`` findings are counted, not listed) |
-        | counts_by_rule | dict[str, int] | violation count per fired rule, whatever its severity |
-        | not_applicable | list[str] | rules the source cannot support, skipped with a reason in :data:`NOT_APPLICABLE` -- a declared skip, not a silent one |
+    Args:
+        game_id: The game's ESPN id, or ``None`` when neither the frame nor the header carries one.
+        league: ``"nfl"`` or ``"cfb"``.
+        source: The source the game was processed from (``"espn"`` by default).
+        season: The season the era scoping was resolved against, or ``None``.
+        processing_version: The installed ``sportsdataverse`` version that produced the frame.
+        n_rows: Rows in the validated frame.
+        ok: True when no rule fired at ``error`` severity.
+        errors: Findings at ``error`` severity.
+        warnings: Findings at ``warn`` severity (``info`` findings are counted, not listed).
+        counts_by_rule: Violation count per fired rule, whatever its severity.
+        not_applicable: Rules the source cannot support, skipped with a reason in
+            ``NOT_APPLICABLE`` -- a declared skip, not a silent one.
 
     Example:
         Gate a processed game and serialise the verdict::
@@ -496,7 +513,12 @@ class GameReport:
     not_applicable: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
-        """A stable, JSON-serialisable dict (key order is part of the contract)."""
+        """A stable, JSON-serialisable dict (key order is part of the contract).
+
+        Returns:
+            dict: The fields, plus ``n_errors`` / ``n_warnings`` / ``n_not_applicable`` counts, with
+            each finding as its ``to_dict()`` and ``counts_by_rule`` sorted by rule id.
+        """
         return {
             "game_id": self.game_id,
             "league": self.league,
@@ -515,7 +537,11 @@ class GameReport:
         }
 
     def to_row(self) -> dict[str, Any]:
-        """One flat row for a ``<family>_qa_{season}`` asset (no nested values)."""
+        """One flat row for a ``<family>_qa_{season}`` asset (no nested values).
+
+        Returns:
+            dict: The scalar fields and counts, with the failed and warned rule ids as sorted lists.
+        """
         return {
             "game_id": self.game_id,
             "league": self.league,
