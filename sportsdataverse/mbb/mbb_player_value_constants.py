@@ -70,6 +70,9 @@ class PlayerValueConstants:
     bundle_prefix: str
 
 
+# Seeded with the spine in #186 (e44f3e42bca), not fitted: no script fits these. bubble_recruit_rank fills a
+# missing recruit rank in the untracked dev/mbb_player_value/fit_{recruiting,draft}.py, which write it into
+# the artifacts as bubble_rank; nothing reads pace_baseline.
 PLAYER_VALUE_CONSTANTS: dict[str, PlayerValueConstants] = {
     "mens": PlayerValueConstants(pace_baseline=67.0, bubble_recruit_rank=150, bundle_prefix="mbb"),
     "womens": PlayerValueConstants(pace_baseline=70.0, bubble_recruit_rank=120, bundle_prefix="wbb"),
@@ -200,10 +203,13 @@ def player_per100_features(season_stats: pl.DataFrame) -> pl.DataFrame:
         return pl.DataFrame(schema=_FEATURE_SCHEMA)
     fga = pl.col("field_goals_attempted")
     fta = pl.col("free_throws_attempted")
-    # The pro weight, not the college 0.475: the box-BPM model was fit on these features. A box-BPM refit at
-    # 0.475 (2026-11-26, pre-registered gate: Spearman / MAE vs the 2025 external BPM within 2 team-clustered
-    # SEs of the shipped model) passed for men (0.8809 -> 0.8819, MAE 1.425 -> 1.414) and failed for women
-    # (0.9070 -> 0.9055, MAE 1.638 -> 1.650; a 0.44 refit on the same releases does worse, 0.9047 / 1.660).
+    # The pro weight, not the college 0.475: the box-BPM model was fit on these features. Its artifacts
+    # (mbb/models/{mbb,wbb}_box_bpm.json, #186) were fit by dev/mbb_player_value/fit_box_bpm.py, which is
+    # untracked, so no fitting script is in the repo (docs/docs/architecture/model-lineage.md, Known gaps);
+    # nor is the script the 2026-11-26 refit ran. A box-BPM refit at 0.475 (2026-11-26, pre-registered gate:
+    # Spearman / MAE vs the 2025 external BPM within 2 team-clustered SEs of the shipped model) passed for men
+    # (0.8809 -> 0.8819, MAE 1.425 -> 1.414) and failed for women (0.9070 -> 0.9055, MAE 1.638 -> 1.650; a
+    # 0.44 refit on the same releases does worse, 0.9047 / 1.660).
     # One weight serves both leagues, so 0.44 stays; see sportsdataverse._common.possessions.
     poss_used = fga + PRO_FT_POSSESSION_WEIGHT * fta + pl.col("turnovers")
     shots = pl.col("fga_rim") + pl.col("fga_mid") + pl.col("fga_three")

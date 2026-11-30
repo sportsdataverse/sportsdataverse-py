@@ -71,9 +71,11 @@ __all__ = [
 #: The box stats the tables carry: output prefix -> ESPN player box column.
 STATS: dict[str, str] = {"pts": "points", "reb": "rebounds", "ast": "assists"}
 # The pro weight in every league, college too: EXPECTED_COEFS were fit on usage with it. A refit at the
-# college 0.475 (2026-11-26, pre-registered gate: every holdout MAE and MSE within 2 athlete-clustered SEs)
-# failed on assists: mbb ast MSE +0.00009 (SE 0.000008), wbb +0.00006 (SE 0.000007), though points
-# improved (mbb MAE 2.4327 -> 2.4235). 0.44 stays; see sportsdataverse._common.possessions.
+# college 0.475 (2026-11-26, tools/fit_player_box_expected.py --league mbb|wbb on its SPANS, train 2022-2024,
+# holdout 2025-2026, the paired holdout comparison by a one-off script that is not in the repo;
+# pre-registered gate: every holdout MAE and MSE within 2 athlete-clustered SEs) failed on assists: mbb
+# ast MSE +0.00009 (SE 0.000008), wbb +0.00006 (SE 0.000007), though points improved (mbb MAE 2.4327 ->
+# 2.4235). 0.44 stays; see sportsdataverse._common.possessions.
 FT_WEIGHT = PRO_FT_POSSESSION_WEIGHT
 #: A game usage below this (percent) is read as this in the model's log: a player who used nothing
 #: still rebounds and passes.
@@ -82,9 +84,10 @@ USG_FLOOR = 1.0
 FIT_MIN_RATE_GAMES = 5
 LEAGUES = ("nba", "wnba", "mbb", "wbb")
 
-# Fitted by tools/fit_player_box_expected.py on the train seasons of its SPANS; refit and paste,
-# never hand-tune. tests/fixtures/bb_player_box_expected/<lg>_fit.json holds the fit and its holdout
-# scores, and the tests pin these to it.
+# Fitted by tools/fit_player_box_expected.py on the train seasons of its SPANS (2022-2024, WNBA
+# 2021-2023) in sportsdataverse-py #1191 (e3f17549a61); refit and paste, never hand-tune.
+# tests/fixtures/bb_player_box_expected/<lg>_fit.json holds the fit and its holdout scores, and the
+# tests pin these to it.
 #: League -> stat -> ``(a, b_usg, b_min)`` of the model in the module docstring.
 EXPECTED_COEFS: dict[str, dict[str, tuple[float, float, float]]] = {
     "nba": {"pts": (-0.0119, 1.0355, 0.1725), "reb": (0.008, 0.1938, 0.009), "ast": (-0.0051, -0.0244, 0.0738)},
