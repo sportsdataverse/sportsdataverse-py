@@ -32,11 +32,18 @@ on:
     branches: [main, "devel-*"]
   push:
     branches: [main, "devel-*"]
+  merge_group:
+  # The coverage job and the mutation registry run here, nightly, not on every merge (2026-11-30: they
+  # were ~68% of all runner minutes, 12+1 jobs per merge on a 20-runner org pool). A PR runs the
+  # registry dry-run plus the rows its diff touches instead (lint job).
+  schedule:
+    - cron: "0 8 * * *" # 08:00 UTC = 03:00 ET
   workflow_dispatch:
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  # A push to main runs to completion, so every merge refreshes the coverage badge
-  # (coverage-badge below); PR and devel-* runs still cancel their predecessor.
+  # The event is in the group so a merge's push run can never replace a pending nightly run.
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  # main runs to completion (the nightly coverage run refreshes the badge); PR, merge-queue and
+  # devel-* runs still cancel their predecessor.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 permissions:
   contents: read
@@ -51,6 +58,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          # HEAD^1 = the base side of a PR merge commit (or the previous commit on a push), for the
+          # mutation rows this change touches (last step)
+          fetch-depth: 2
       - name: changelog.d fragment house style (3 lines, `- **Area:**` lead, trailing `(#PR)`)
         # Stdlib only and first, so a fragment off the style fails in seconds.
         run: python3 tools/hooks/sync_docs_changelog.py --check
@@ -67,8 +78,11 @@ jobs:
       - name: Baselines from the base branch (a pull request cannot lower its own bar)
         env:
           BASE_REF: ${{ github.base_ref }}
+          QUEUE_BASE: ${{ github.event.merge_group.base_ref }}
         run: |
           mkdir -p /tmp/baseline
+          # a merge-queue run has no github.base_ref; its base is merge_group.base_ref (refs/heads/<branch>)
+          BASE_REF="${BASE_REF:-${QUEUE_BASE#refs/heads/}}"
           if [ -z "$BASE_REF" ]; then
             cp baseline/scoreboard-devel.json /tmp/baseline/scoreboard-devel.json
             cp baseline/scoreboard-devel.json /tmp/baseline/gate.json
@@ -115,6 +129,20 @@ jobs:
         run: uv run --frozen mypy
       - name: validation harness contract tests
         run: uv run --frozen pytest tests/contracts/ -q
+      - name: guard tests (private references, season literals, changelog style, notebooks)
+        # The same command as the guard-tests-prepush hook. These turned main red after merges while the
+        # offline suite that holds them ran on main only.
+        run: uv run --frozen python tools/hooks/run_guards.py
+      - name: mutation registry dry-run (every row's snippet occurs once, its test exists)
+        run: uv run --frozen python tools/run_mutants.py --dry-run
+      - name: mutation rows this change touches (source, test or registry row edited)
+        # Capped so one large change can't hold the lint job for an hour; the nightly run covers the rest.
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: |
+          set -o pipefail
+          uv run --frozen python tools/run_mutants.py --changed-since HEAD^1 --max-rows 20 | tee -a "$GITHUB_STEP_SUMMARY"
 
   coverage:
     # Option A (owner decision 2026-10-09): a parallel job, not a step of the
@@ -122,10 +150,10 @@ jobs:
     # offline suite is enforced exactly as in tests.yml: live tests skip at
     # collection time because SDV_PY_LIVE_TESTS is unset here, and
     # tests/codegen + the drift test are left to codegen.yml.
-    # Over 5 min on average, so pull requests skip it (owner decision 2026-11-03); it runs on main
-    # pushes, and `gh workflow run <file> --ref <branch>` runs it for a branch on demand.
+    # Nightly (schedule) and on demand: `gh workflow run quality.yml --ref <branch>` runs it for a branch.
+    # It was a second full offline run on every merge (tests.yml runs the suite there).
     name: coverage delta (offline suite)
-    if: ${{ github.event_name != 'pull_request' }}
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -180,7 +208,7 @@ jobs:
             scoreboard-ci.json
 
   coverage-badge:
-    # Publishes the two coverage numbers of a main push as shields.io endpoint JSON on
+    # Publishes the two coverage numbers of the nightly main run as shields.io endpoint JSON on
     # the orphan `badges` branch (README badges read them from raw.githubusercontent.com),
     # the same pattern as the star-history branch. It reuses the coverage job's artifact,
     # never re-runs the suite, and is the only job here holding a write token.
@@ -191,7 +219,7 @@ jobs:
     # Runs after a failed coverage job too (a failed test or gate still measured something),
     # so the badge shows a drop instead of keeping the older, higher number. When no artifact
     # was uploaded, download-artifact fails and nothing is published.
-    if: ${{ !cancelled() && needs.coverage.result != 'skipped' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    if: ${{ !cancelled() && needs.coverage.result != 'skipped' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -287,10 +315,12 @@ jobs:
     # 10-25: at 714 rows (~71/shard) shard 1 finished at 30m05s on run 40176467860 ("70 killed,
     # 0 survived") and was cancelled by the limit at 10 shards. Timeout -> 45; with the 12 shards above
     # (~22 s/row) that holds to roughly 1,400 rows.
-    # Over 5 min on average, so pull requests skip it (owner decision 2026-11-03); it runs on main
-    # pushes, and `gh workflow run <file> --ref <branch>` runs it for a branch on demand.
+    # 2026-11-30: nightly (schedule) and on demand, not on every merge -- on merges it was 61% of all
+    # runner minutes (12 shards x ~34 min) and 24% of shards went red on main, after the merge. A PR now
+    # runs the dry-run plus the rows its diff touches (lint job), and the pre-commit/pre-push hooks run
+    # the dry-run. `gh workflow run quality.yml --ref <branch>` runs the full registry for a branch.
     name: mutation registry (${{ matrix.shard }}/${{ strategy.job-total }})
-    if: ${{ github.event_name != 'pull_request' }}
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:

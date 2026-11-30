@@ -11972,8 +11972,8 @@
   group: nflverse-pbp-columns
   finding: nfl-model-pbp-columns
   file: sportsdataverse/nfl/shield_pbp/features.py
-  snippet: 'home_timeouts_remaining=(per_half - pl.col("_home_used")),'
-  mutant: 'home_timeouts_remaining=(per_half - pl.col("_away_used")),'
+  snippet: 'home_timeouts_remaining=(pl.col("_per_half") - pl.col("_home_used")),'
+  mutant: 'home_timeouts_remaining=(pl.col("_per_half") - pl.col("_away_used")),'
   test: tests/nfl/shield_pbp/test_nflverse_columns.py::test_game_state_columns_match_nflverse
   expected: kill
   note: The home side's timeouts would count the visitors' timeouts.
@@ -12175,8 +12175,8 @@
   group: bb-runner-clauses
   finding: bb-runner-clause-split
   file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
-  snippet: "if _THEN_SCORED_RE.search(c):"
-  mutant: "if False:"
+  snippet: '                _THEN_SCORED_RE.search(c)'
+  mutant: '                False'
   test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k runner_clauses"
   expected: kill
   note: "An 'advanced to third, scored on an error' clause counts no run."
@@ -12205,7 +12205,7 @@
   group: bb-runner-clauses
   finding: bb-runner-clause-split
   file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
-  snippet: "elif _OUT_RE.search(c.lower()):  # \"BIRKOFER advanced to third, out at home rf to ss to c.\""
+  snippet: "elif is_out:  # \"BIRKOFER advanced to third, out at home rf to ss to c.\""
   mutant: "elif False:"
   test: "tests/baseball/test_college_baseball_ncaa_pbp.py::test_runner_led_row_and_out_after_advance"
   expected: kill

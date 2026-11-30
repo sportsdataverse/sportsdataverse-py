@@ -6,9 +6,10 @@
 # the weekly schedule leg and the drift tracking issue.
 name: live tests
 
+# 2026-11-30: no longer on every push to main (54 runs in two weeks, ~111 min each, 52 red on
+# upstream drift a PR author cannot act on). live-tests-cron.yml runs the suite nightly and keeps
+# the drift issue; this workflow stays for an on-demand run.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       live_tests:

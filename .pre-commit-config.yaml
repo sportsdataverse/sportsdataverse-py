@@ -124,6 +124,22 @@ repos:
         language: system
         files: ^changelog\.d/
         pass_filenames: false
+      # The private-reference guard on the staged files only (instant). tests/test_no_private_references.py
+      # runs the same check over every tracked file, at pre-push (run_guards below) and in the PR lint job.
+      - id: private-references
+        name: no private reference material in tracked files
+        entry: uv run --frozen python tools/hooks/check_private_refs.py
+        language: system
+        stages: [pre-commit]
+      # A staged edit that breaks a mutation-registry row (the snippet no longer occurs exactly once, the
+      # test file moved): the dry-run of just the rows whose source or test file is staged (~1 s). An edited
+      # registry re-checks every row. The full dry-run runs at pre-push and in the PR lint job.
+      - id: mutation-registry-snippets
+        name: mutation registry rows touching the staged files still apply
+        entry: uv run --frozen python tools/run_mutants.py --dry-run --paths
+        language: system
+        files: \.(py|ya?ml|json|md)$
+        stages: [pre-commit]
       # Gate: the committed generated wrappers must stay in sync with the codegen
       # metadata (endpoint YAML / schema / template). Runs `--check` (re-render to a
       # temp dir + byte-diff) rather than write-mode, so it fails clearly on drift
@@ -184,6 +200,22 @@ repos:
         entry: uv run --frozen pytest tests/contracts/ -q
         language: system
         files: ^(tools/validation/|tests/contracts/).*$
+        pass_filenames: false
+        stages: [pre-push]
+      # pre-push: the repo-wide `guard` tests (private references, inline season literals, changelog
+      # fragment style, notebooks; ~30 s) and the full mutation-registry dry-run (~30 s). Both turned main
+      # red post-merge when they ran only there; the PR lint job runs the same two commands.
+      - id: guard-tests-prepush
+        name: guard tests (pre-push)
+        entry: uv run --frozen python tools/hooks/run_guards.py
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+      - id: mutation-registry-dry-run-prepush
+        name: mutation registry dry-run, every row (pre-push)
+        entry: uv run --frozen python tools/run_mutants.py --dry-run
+        language: system
+        files: ^(sportsdataverse/|tests/|tools/)
         pass_filenames: false
         stages: [pre-push]
 # - repo: https://github.com/nbQA-dev/nbQA

@@ -31,6 +31,11 @@ Usage::
     uv run --frozen python tools/run_mutants.py --shard 2/8  # rows 1, 9, 17, ... (0-based) of N CI shards (the matrix width)
     uv run --frozen python tools/run_mutants.py --list     # print the rows, run nothing
     uv run --frozen python tools/run_mutants.py --dry-run  # validate snippets + tests, run nothing
+    uv run --frozen python tools/run_mutants.py --dry-run --paths a.py b.py  # rows touching these files (pre-commit)
+    uv run --frozen python tools/run_mutants.py --changed-since HEAD^1        # rows the PR touches (PR CI)
+
+The full registry runs nightly (``quality.yml``, schedule); a PR runs the dry-run over every row plus
+the rows its diff touches, so a stale snippet or a weakened test is caught before the merge.
 """
 
 from __future__ import annotations
@@ -129,6 +134,43 @@ def shard(rows: List[Dict[str, Any]], spec: Optional[str]) -> List[Dict[str, Any
     return picked
 
 
+def test_file_of(row: Dict[str, Any]) -> str:
+    return shlex.split(row["test"])[0].split("::")[0]
+
+
+def _norm(path: str) -> str:
+    return path.replace("\\", "/").removeprefix("./")
+
+
+def touching(rows: List[Dict[str, Any]], paths: List[str]) -> List[Dict[str, Any]]:
+    """The rows whose source ``file`` or test file is one of ``paths`` (repo-relative)."""
+    norm = {_norm(p) for p in paths}
+    return [r for r in rows if r["file"] in norm or test_file_of(r) in norm]
+
+
+def _git(args: List[str], root: Path, what: str) -> str:
+    out = subprocess.run(["git", *args], cwd=root, capture_output=True, encoding="utf-8", errors="replace", check=False)
+    if out.returncode:
+        raise SystemExit(f"{what}: git {args[0]} failed: {out.stderr.strip()}")
+    return out.stdout
+
+
+def changed_paths(ref: str, root: Path) -> List[str]:
+    """Files that differ between ``ref`` and the working tree (CI: ``HEAD^1`` on a PR merge commit = the PR's diff)."""
+    return [_norm(p) for p in _git(["diff", "--name-only", ref], root, f"--changed-since {ref}").split()]
+
+
+def changed_rows(rows: List[Dict[str, Any]], ref: str, registry_rel: str, root: Path) -> List[Dict[str, Any]]:
+    """The rows that are new, or differ from the same id's row in the registry at ``ref``."""
+    shown = subprocess.run(
+        ["git", "show", f"{ref}:{registry_rel}"], cwd=root, capture_output=True, encoding="utf-8", errors="replace"
+    )
+    if shown.returncode:  # the registry does not exist at ref (the ref itself was checked by changed_paths)
+        return rows
+    old = {r["id"]: r for r in (yaml.load(shown.stdout, Loader=_StrictLoader) or [])}  # noqa: S506 -- SafeLoader subclass
+    return [r for r in rows if old.get(r["id"]) != r]
+
+
 def mutate(text: str, row: Dict[str, Any]) -> str:
     return text.replace(row["snippet"], row["mutant"], 1)
 
@@ -147,7 +189,7 @@ def check_site(row: Dict[str, Any], root: Path) -> Optional[str]:
             compile(mutate(text, row), row["file"], "exec")
         except SyntaxError as e:
             return f"mutant does not compile: {e.msg} (line {e.lineno})"
-    test_file = shlex.split(row["test"])[0].split("::")[0]
+    test_file = test_file_of(row)
     if not (root / test_file).exists():
         return f"test not found: {test_file}"
     return None
@@ -219,9 +261,45 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--shard", help="run shard I/N (1-based, round-robin) of the selected rows")
     ap.add_argument("--list", action="store_true", help="print the rows and exit")
     ap.add_argument("--dry-run", action="store_true", help="validate every snippet and test path; run nothing")
+    picker = ap.add_mutually_exclusive_group()
+    picker.add_argument(
+        "--paths",
+        nargs="*",
+        help="only the rows whose source or test file is one of these (pre-commit passes the staged files)",
+    )
+    picker.add_argument(
+        "--changed-since",
+        metavar="REF",
+        help="only the rows whose source or test file differs from REF, or whose registry row is new or edited",
+    )
+    ap.add_argument(
+        "--max-rows", type=int, help="run at most this many of the selected rows (the nightly full run covers the rest)"
+    )
     args = ap.parse_args(argv)
 
-    rows = shard(select(load_registry(args.registry), args.only), args.shard)
+    rows = select(load_registry(args.registry), args.only)
+    paths = changed_paths(args.changed_since, args.root) if args.changed_since else args.paths
+    if paths is not None:
+        try:
+            registry_rel = args.registry.resolve().relative_to(args.root.resolve()).as_posix()
+        except ValueError:
+            registry_rel = ""
+        paths = [_norm(p) for p in paths]
+        first: List[Dict[str, Any]] = []
+        if registry_rel and registry_rel in paths:
+            # an edited registry: against a ref, only its new/edited rows; from pre-commit (no ref), every row
+            first = changed_rows(rows, args.changed_since, registry_rel, args.root) if args.changed_since else rows
+        ids = {r["id"] for r in first}
+        rows = first + [r for r in touching(rows, paths) if r["id"] not in ids]
+        if not rows:  # nothing this change can break; an empty selection is not an error here
+            print(f"REGISTRY: no row touches the {len(paths)} changed path(s)")
+            return 0
+    if args.max_rows is not None and len(rows) > args.max_rows:
+        print(
+            f"REGISTRY: {len(rows)} rows selected; running the first {args.max_rows} (the nightly run covers the rest)"
+        )
+        rows = rows[: args.max_rows]
+    rows = shard(rows, args.shard)
     print(f"REGISTRY: {len(rows)} rows ({args.registry}){f' shard {args.shard}' if args.shard else ''}")
     if args.list or args.dry_run:
         bad = 0

@@ -27,6 +27,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
   workflow_dispatch:
 
 # Cancel superseded runs on the same ref, except on main: each merge used to kill the
@@ -43,7 +44,7 @@ jobs:
     # Over 5 min on average, so pull requests skip it (owner decision 2026-11-03); it runs on main
     # pushes, and `gh workflow run <file> --ref <branch>` runs it for a branch on demand.
     name: pytest (offline, parallel)
-    if: ${{ github.event_name != 'pull_request' }}
+    if: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -102,7 +103,7 @@ jobs:
     # Over 5 min on average, so pull requests skip it (owner decision 2026-11-03); it runs on main
     # pushes, and `gh workflow run <file> --ref <branch>` runs it for a branch on demand.
     name: pytest (whole-game oracles)
-    if: ${{ github.event_name != 'pull_request' }}
+    if: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30  # ~6 min on main (2026-10-30)
     steps:

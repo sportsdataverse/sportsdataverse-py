@@ -1,8 +1,8 @@
 # Weekly drift detector for the live-API tests in tests/test_espn_live.py
 # (and any other test gated by SDV_PY_LIVE_TESTS=1).
 #
-# live-tests.yml already runs the live suite on every push to main and
-# on workflow_dispatch (never on PRs). This workflow adds the *schedule* leg so
+# live-tests.yml runs the live suite on workflow_dispatch only (never on PRs; no
+# longer on every push to main since 2026-11-30). This workflow is the *schedule* leg so
 # upstream API drift surfaces even when the repo is quiet — e.g. ESPN
 # silently renames a column, NHL EDGE goes 404, MLB Stats API moves an
 # endpoint. On failure, the workflow opens (or updates) a single
@@ -10,14 +10,14 @@
 # issue every week.
 #
 # Triggers:
-#   * schedule  — every Monday 13:00 UTC (08:00 ET) so a Mon-AM regression
-#                 is visible before downstream users hit it.
+#   * schedule  — nightly 09:00 UTC (04:00 ET) so a regression is visible
+#                 before the working day, and before downstream users hit it.
 #   * workflow_dispatch — manual trigger when you want to verify drift
 #                         outside the schedule cadence.
 name: live-tests-cron
 on:
   schedule:
-    - cron: "0 13 * * 1" # Every Monday at 13:00 UTC
+    - cron: "0 9 * * *" # Nightly, 09:00 UTC (04:00 ET), after the quality nightly
   workflow_dispatch:
 permissions:
   contents: read # each job below widens only what it needs

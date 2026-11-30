@@ -8,6 +8,7 @@
 name: codegen
 on:
   pull_request:
+  merge_group:
   push:
     branches: [main]
   workflow_dispatch:
@@ -40,17 +41,16 @@ jobs:
         # run here: a new public DataFrame function without a returns table or example args, a blank or
         # filler column description, or a pointer to private material otherwise passes the PR and turns
         # main red after the merge.
-        if: ${{ github.event_name == 'pull_request' }}
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
         run: >-
           uv run --frozen pytest -q --durations=5
           tests/codegen/test_autodoc_schema_coverage.py::test_every_dataframe_autodoc_function_has_a_schema
           tests/codegen/test_autodoc_schema_coverage.py::test_every_dataframe_autodoc_function_has_example_args_or_takes_none
           tests/codegen/test_manual_descriptions.py
-          tests/test_no_private_references.py
       - name: Codegen test suite
         # ~15 min, so pull requests run only the drift check above (owner decision 2026-11-03).
         # The subprocess --check test repeats the step above; it still guards a bare local `pytest`.
-        if: ${{ github.event_name != 'pull_request' }}
+        if: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
         run: uv run --frozen pytest tests/codegen/ -q --deselect tests/codegen/test_check.py::test_codegen_drift_clean
 
   release-audit:
@@ -58,8 +58,8 @@ jobs:
     runs-on: ubuntu-latest
     # Network audit against the live release list. Non-blocking: a newly-published
     # sportsdataverse-data release that lacks a loader should surface here without
-    # red-failing unrelated PRs.
-    continue-on-error: true
+    # red-failing unrelated PRs. continue-on-error sits on the STEP: on the job it still posted a
+    # red check on ~40% of PRs (2026-11-16..30), which trains everyone to read red as noise.
     permissions:
       contents: read
     steps:
@@ -75,6 +75,7 @@ jobs:
       - name: Install project + extras + dep groups
         run: uv sync --all-extras --all-groups --frozen --python 3.13.2
       - name: Audit release manifest vs live release list
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: uv run --frozen python tools/codegen/generate.py --audit-releases
