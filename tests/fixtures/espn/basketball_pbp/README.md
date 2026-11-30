@@ -35,6 +35,7 @@ raw captures. They live apart because `tests/basketball/test_sources.py` runs ev
 | `nba_400829116.json.gz` | hoopR-nba-raw @ 2db1b380436, 2015-16 regular season | every scoring free throw ships `scoreValue: 0`; ESPN's running score dips 7 times and ends 112-105 vs official 114-105 |
 | `nba_401704638.json.gz` | hoopR-nba-raw @ 1fa774d21de, 2024-25 regular season | the scoring plays sum to 104-139 against an official 104-140: the rebuild must be rejected |
 | `wnba_240618004.json.gz` | wehoop-wnba-raw @ 9bc2a03e0, 2004-06-18, two halves | ESPN's score falls once and ends 61-69 vs official 63-69; 245 rows short |
+| `mbb_401829435.json.gz` | live Site v2 `mens-college-basketball/summary?event=401829435` captured 2026-11-30 (one request), 2025-12-15 BRYN @ SAM (51-106), gzipped, untrimmed | a make credited to no shooter, "team  makes 23-foot three point jumper (Derek Curtis assists)", ships the assister alone in slot 1 (`tests/test_espn_basketball_roles.py`) |
 | `mbb_401829457.json.gz` | hoopR-mbb-raw @ 11e4542f967, 2025-11-23 CCU vs UND, neutral site | every ESPN row carries the header away team's score in `homeScore` (ends 75-58; official UND home 58, CCU 75) |
 | `wbb_400550784.json.gz` | wehoop-wbb-raw @ f6e7d5dc342, 2013-14, two halves | the last two rows were never re-based: ESPN ends 52-54, official 54-56 |
 | `wnba_250603003.json.gz` | `espn_wnba_pbp(250603003, raw=True)` captured 2026-10-12, 2005-06-03 NYL @ TUL | WNBA halves era (`format.regulation.periods` 2); one OT (period 3); End Period tied 54-54 at period 2; no pickcenter; not neutral |
