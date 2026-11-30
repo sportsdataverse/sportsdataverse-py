@@ -25,9 +25,10 @@ def espn_wnba_pbp(
 
     By default the plays come back as the frame the ``espn_wnba_pbp`` release publishes (what
     :func:`~sportsdataverse.wnba.load_wnba_pbp` reads): snake_case columns, Int32 team / athlete /
-    game ids, the Int64 play ``id``, sub-second Float64 clocks, ``game_date`` / ``game_date_time``,
-    the wehoop shot coordinates, ``athlete_name_{1,2,3}``, and ``home_score`` / ``away_score``
-    rebuilt from the scoring plays when that reproduces the final (``score_source`` says which).
+    game ids, the Int64 play ``id`` and its ``play_id`` copy, sub-second Float64 clocks,
+    ``game_date`` / ``game_date_time``, the wehoop shot coordinates, ``athlete_name_{1,2,3}``, and
+    ``home_score`` / ``away_score`` rebuilt from the scoring plays when that reproduces the final
+    (``score_source`` says which).
 
     Args:
         game_id (int): Unique game_id, can be obtained from wnba_schedule().

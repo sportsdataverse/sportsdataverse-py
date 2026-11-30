@@ -284,6 +284,9 @@ class Loader:
     # ``{name: dtype}`` the post_hook adds: appended to a re-captured schema when the footer
     # lacks them, so the returns table documents what the loader returns.
     post_hook_columns: Dict[str, str] = field(default_factory=dict)
+    # An ESPN play-by-play release: the loader adds ``play_id``, an Int64 copy of the play ``id``,
+    # right after ``id`` when the release does not ship one (see ``_with_play_id``).
+    play_id_from_id: bool = False
     # What the sdv-py loader does when a requested season has no published asset:
     # ``skip`` (default; the generated loaders -- the season is dropped) or ``raise``
     # (the hand-written nfl_loaders -- ``NoDataError``). Machine-readable so ports
@@ -622,6 +625,7 @@ def load_releases(path: Path) -> ReleasesConfig:
             column_aliases=dict(ld.get("column_aliases", {}) or {}),
             post_hook=ld.get("post_hook"),
             post_hook_columns=dict(ld.get("post_hook_columns", {}) or {}),
+            play_id_from_id=bool(ld.get("play_id_from_id", False)),
             on_missing=_on_missing(ld),
         )
         for ld in raw["loaders"]

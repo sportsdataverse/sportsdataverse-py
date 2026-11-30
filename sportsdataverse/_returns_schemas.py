@@ -4378,6 +4378,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
     "loader_schemas:load_cfb_model_pbp": {
         "game_id": pl.Int64,
         "id": pl.String,
+        "play_id": pl.Int64,
         "sequenceNumber": pl.String,
         "game_play_number": pl.Int64,
         "drive.id": pl.String,
@@ -4639,6 +4640,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "lead_wp_before": pl.Float64,
         "lead_pos_team2": pl.Int64,
         "id": pl.Int64,
+        "play_id": pl.Int64,
         "sequenceNumber": pl.Int64,
         "text": pl.String,
         "awayScore": pl.Int64,
@@ -8809,6 +8811,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
     "loader_schemas:load_mbb_pbp": {
         "game_play_number": pl.Int32,
         "id": pl.Int64,
+        "play_id": pl.Int64,
         "sequence_number": pl.Int32,
         "type_id": pl.Int32,
         "type_text": pl.String,
@@ -9871,6 +9874,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
     "loader_schemas:load_nba_pbp": {
         "game_play_number": pl.Int32,
         "id": pl.Int64,
+        "play_id": pl.Int64,
         "sequence_number": pl.Int32,
         "type_id": pl.Int32,
         "type_text": pl.String,
@@ -14979,6 +14983,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
     "loader_schemas:load_wbb_pbp": {
         "game_play_number": pl.Int32,
         "id": pl.Int64,
+        "play_id": pl.Int64,
         "sequence_number": pl.Int32,
         "type_id": pl.Int32,
         "type_text": pl.String,
@@ -15655,6 +15660,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
     "loader_schemas:load_wnba_pbp": {
         "game_play_number": pl.Int32,
         "id": pl.Int64,
+        "play_id": pl.Int64,
         "sequence_number": pl.Int32,
         "type_id": pl.Int32,
         "type_text": pl.String,

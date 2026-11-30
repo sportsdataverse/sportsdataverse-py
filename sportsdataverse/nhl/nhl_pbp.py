@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _download_json
+from sportsdataverse._codegen_runtime import _download_json, _with_play_id
 from sportsdataverse.dl_utils import download, flatten_json_iterative, key_check
 
 
@@ -44,7 +44,8 @@ def espn_nhl_pbp(game_id: int, raw=False, **kwargs) -> Dict:
     Returns:
         Dict: Dictionary of game data with keys - "gameId", "plays", "boxscore", "header", "broadcasts",
          "videos", "playByPlaySource", "standings", "leaders", "seasonseries", "pickcenter", "againstTheSpread",
-         "odds", "onIce", "gameInfo", "season"
+         "odds", "onIce", "gameInfo", "season". Each play carries the Int64 ESPN play ``id`` and, right
+         after it, ``play_id`` (the same value).
 
     Example:
         Pull a single game's parsed feed (Stanley Cup Finals 2023 game)::
@@ -374,5 +375,6 @@ def helper_nhl_pbp_features(game_id, pbp_txt, init):
             for s in ("period", "game")
         ]
     )
-
+    # play_id: the play id under the name the game-story / win-probability frames use (a copy of id)
+    pbp_txt["plays"] = _with_play_id(pbp_txt["plays"])
     return pbp_txt

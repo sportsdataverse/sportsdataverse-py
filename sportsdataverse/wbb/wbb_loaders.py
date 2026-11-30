@@ -14,6 +14,7 @@ from sportsdataverse._codegen_runtime import (
     _cast_ids_int64,  # noqa: F401  (used only by loaders declaring id_int64)
     _empty_from_schema,  # noqa: F401
     _read_release_parquet,
+    _with_play_id,  # noqa: F401  (used only by loaders declaring play_id_from_id)
     cli_warn,
 )
 
@@ -75,6 +76,7 @@ def load_wbb_pbp(seasons, return_as_pandas: bool = False):
         |:-------------------------------|:------------------------------------------------------|
         |game_play_number                |Int32                                                  |
         |id                              |Int64                                                  |
+        |play_id                         |Int64                                                  |
         |sequence_number                 |Int32                                                  |
         |type_id                         |Int32                                                  |
         |type_text                       |String                                                 |
@@ -163,6 +165,10 @@ def load_wbb_pbp(seasons, return_as_pandas: bool = False):
         if df is None:
             missing.append(season)
             continue
+        # play_id: the play id under the name the game-story / win-probability frames use (an Int64
+        # copy of id, right after it). Per season, so a season that ships its own play_id keeps it
+        # and an older one without it still gets one.
+        df = _with_play_id(df)
         frames.append(df)
     if missing:
         cli_warn("load_wbb_pbp: no data for season(s) {missing} (skipped)".format(missing=missing))

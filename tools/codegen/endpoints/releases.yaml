@@ -11,6 +11,7 @@ loaders:
   base: sdv_releases
   url: espn_cfb_pbp/play_by_play_{season}.parquet
   tag: espn_cfb_pbp
+  play_id_from_id: true
   min_season: 2004
   example_args:
     seasons: 2024
@@ -311,6 +312,7 @@ loaders:
   base: sdv_releases
   url: espn_cfb_model_pbp/model_pbp_{season}.parquet
   tag: espn_cfb_model_pbp
+  play_id_from_id: true
   min_season: 2004
   example_args:
     seasons: 2024
@@ -554,6 +556,7 @@ loaders:
   base: sdv_releases
   url: espn_mens_college_basketball_pbp/play_by_play_{season}.parquet
   tag: espn_mens_college_basketball_pbp
+  play_id_from_id: true
   dataset_page: hoopR-mbb-data/pbp
   min_season: 2003
   notes: "Published seasons: every season from the floor except 2004 and 2005, which the release has no asset for; a request for one is skipped with a warning."
@@ -748,6 +751,7 @@ loaders:
   base: sdv_releases
   url: espn_nba_pbp/play_by_play_{season}.parquet
   tag: espn_nba_pbp
+  play_id_from_id: true
   dataset_page: hoopR-nba-data/pbp
   min_season: 2002
   example_args:
@@ -816,6 +820,7 @@ loaders:
   base: sdv_releases
   url: espn_womens_college_basketball_pbp/play_by_play_{season}.parquet
   tag: espn_womens_college_basketball_pbp
+  play_id_from_id: true
   dataset_page: wehoop-wbb-data/pbp
   min_season: 2004
   example_args:
@@ -868,6 +873,7 @@ loaders:
   base: sdv_releases
   url: espn_wnba_pbp/play_by_play_{season}.parquet
   tag: espn_wnba_pbp
+  play_id_from_id: true
   dataset_page: wehoop-wnba-data/pbp
   min_season: 2002
   example_args:
