@@ -17,7 +17,7 @@ REL = Path("tools/codegen/endpoints/releases.yaml")
 _BASE = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/"
 
 # The first published asset of each loader whose floor sat above it (checked with
-# ``gh release view <tag>`` on 2026-11-04). The paths are spelled out so a releases.yaml
+# ``gh release view <tag>`` on 2026-11-04; NCAA baseball on 2026-11-30). The paths are spelled out so a releases.yaml
 # regression cannot pass by echo.
 _FIRST_SEASON_ASSETS = {
     "load_cfb_power_index": ("cfb", "espn_cfb_power_index/power_index_2005.parquet"),
@@ -34,17 +34,18 @@ _FIRST_SEASON_ASSETS = {
     "load_nba_schedule_crosswalk": ("nba", "nba_crosswalk/nba_schedule_crosswalk_2002.parquet"),
     "load_nba_team_boxscore": ("nba", "espn_nba_team_boxscores/team_box_1994.parquet"),
     "load_nba_team_crosswalk": ("nba", "nba_crosswalk/nba_team_crosswalk_2002.parquet"),
-    "load_ncaa_baseball_games": ("mlb", "ncaa_baseball_games/ncaa_baseball_games_2016.parquet"),
-    "load_ncaa_baseball_linescore": ("mlb", "ncaa_baseball_linescore/ncaa_baseball_linescore_2016.parquet"),
-    "load_ncaa_baseball_pbp": ("mlb", "ncaa_baseball_pbp/ncaa_baseball_pbp_2016.parquet"),
-    "load_ncaa_baseball_player_stats": ("mlb", "ncaa_baseball_player_stats/ncaa_baseball_player_stats_2016.parquet"),
-    "load_ncaa_baseball_rosters": ("mlb", "ncaa_baseball_rosters/ncaa_baseball_rosters_2016.parquet"),
+    "load_ncaa_baseball_games": ("mlb", "ncaa_baseball_games/ncaa_baseball_games_2012.parquet"),
+    "load_ncaa_baseball_linescore": ("mlb", "ncaa_baseball_linescore/ncaa_baseball_linescore_2012.parquet"),
+    "load_ncaa_baseball_pbp": ("mlb", "ncaa_baseball_pbp/ncaa_baseball_pbp_2012.parquet"),
+    "load_ncaa_baseball_player_stats": ("mlb", "ncaa_baseball_player_stats/ncaa_baseball_player_stats_2012.parquet"),
+    "load_ncaa_baseball_rosters": ("mlb", "ncaa_baseball_rosters/ncaa_baseball_rosters_2011.parquet"),
+    "load_ncaa_baseball_schedule": ("mlb", "ncaa_baseball_schedules/ncaa_baseball_schedule_2011.parquet"),
     "load_ncaa_baseball_situational_stats": (
         "mlb",
-        "ncaa_baseball_situational_stats/ncaa_baseball_situational_stats_2016.parquet",
+        "ncaa_baseball_situational_stats/ncaa_baseball_situational_stats_2012.parquet",
     ),
-    "load_ncaa_baseball_team_stats": ("mlb", "ncaa_baseball_team_stats/ncaa_baseball_team_stats_2016.parquet"),
-    "load_ncaa_baseball_teams": ("mlb", "ncaa_baseball_teams/ncaa_baseball_teams_2016.parquet"),
+    "load_ncaa_baseball_team_stats": ("mlb", "ncaa_baseball_team_stats/ncaa_baseball_team_stats_2012.parquet"),
+    "load_ncaa_baseball_teams": ("mlb", "ncaa_baseball_teams/ncaa_baseball_teams_2011.parquet"),
     "load_wbb_schedule": ("wbb", "espn_womens_college_basketball_schedules/wbb_schedule_2001.parquet"),
     "load_wbb_team_crosswalk": ("wbb", "wbb_crosswalk/wbb_team_crosswalk_2002.parquet"),
     "load_wnba_schedule": ("wnba", "espn_wnba_schedules/wnba_schedule_1997.parquet"),
