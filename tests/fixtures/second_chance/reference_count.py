@@ -162,7 +162,7 @@ def main() -> None:
                 for (t, a), c in sorted(players.items())
                 if any(c.values())
             },
-            "coverage": {k: v for k, v in sorted(cover.items())},
+            "coverage": dict(sorted(cover.items())),
         }
     (HERE / "hand_counts.yaml").write_text(yaml.safe_dump(out, sort_keys=False), encoding="utf-8")
 

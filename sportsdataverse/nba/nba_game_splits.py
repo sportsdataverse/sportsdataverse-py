@@ -115,13 +115,13 @@ _SC_COUNTS: tuple[str, ...] = (
 )
 #: the second-chance columns a team row carries after its ids (``team_second_chance_box``'s)
 _SC_TEAM_SCHEMA: dict[str, pl.DataType] = {
-    **{c: pl.Int64 for c in ("sc_poss", *_SC_COUNTS, "sc_pts_unattributed")},
-    **{c: pl.Float64 for c in ("sc_fg_pct", "sc_fg3_pct", "sc_ft_pct", "sc_ppp")},
+    **dict.fromkeys(("sc_poss", *_SC_COUNTS, "sc_pts_unattributed"), pl.Int64),
+    **dict.fromkeys(("sc_fg_pct", "sc_fg3_pct", "sc_ft_pct", "sc_ppp"), pl.Float64),
     **{f"opp_{c}": pl.Int64 for c in ("sc_poss", *_SC_COUNTS)},
-    **{c: pl.Float64 for c in ("opp_sc_fg_pct", "opp_sc_ppp")},
+    **dict.fromkeys(("opp_sc_fg_pct", "opp_sc_ppp"), pl.Float64),
 }
 #: the second-chance columns a player row carries after its ids (``player_second_chance_box``'s)
-_SC_PLAYER_SCHEMA: dict[str, pl.DataType] = {**{c: pl.Int64 for c in _SC_COUNTS}, "sc_fg_pct": pl.Float64}
+_SC_PLAYER_SCHEMA: dict[str, pl.DataType] = {**dict.fromkeys(_SC_COUNTS, pl.Int64), "sc_fg_pct": pl.Float64}
 
 _TEAM_SPLITS_SCHEMA: dict[str, pl.DataType] = {
     "game_id": pl.Int32,
@@ -618,6 +618,18 @@ def _player_counts(rows: pl.DataFrame, box: pl.DataFrame | None) -> pl.DataFrame
     return other.join(shots, on=key, how="full", coalesce=True).join(ast, on=key, how="full", coalesce=True)
 
 
+def _player_rows(pbp: pl.DataFrame, box: pl.DataFrame | None, teams: pl.Series) -> pl.DataFrame:
+    """:func:`_player_counts` of the ``teams``' plays, joined to the game's ``sc_*`` (``player_second_chance_box``'s)."""
+    from sportsdataverse.nba.nba_second_chance import _player_box, _window  # imports this module
+
+    events = _split_events(pbp)
+    counted = _player_counts(events.filter(pl.col("_team").is_in(teams.to_list())), box)
+    key = ["athlete_id", "team_id"]
+    sc = _player_box(_window(events) if events["_new"].any() else pl.DataFrame(), None).drop("game_id")
+    assert all(counted.schema[k] == sc.schema[k] for k in key)
+    return counted.join(sc, on=key, how="full", coalesce=True)
+
+
 def player_game_splits(
     pbp: pl.DataFrame,
     player_box: pl.DataFrame | None = None,
@@ -648,9 +660,8 @@ def player_game_splits(
     Returns:
         One row per player: ``game_id``, ``athlete_id``, ``team_id``, ``minutes``, ``est_possessions``,
         the shot, assist, rebound and turnover counts and shares, and ``pts`` / ``ast`` / ``reb`` /
-        ``tov_per100``, then the second-chance columns of
-        :func:`~sportsdataverse.nba.nba_second_chance.player_second_chance_box` (``sc_fga`` ...
-        ``sc_fg_pct``); an empty frame with those columns when there are no plays and no box.
+        ``tov_per100``, then ``player_second_chance_box``'s ``sc_fga`` ... ``sc_fg_pct``; an empty frame with
+        those columns when there are no plays and no box.
 
     Raises:
         ValueError: If the league is unknown or ``pbp`` holds more than one game.
@@ -675,8 +686,6 @@ def player_game_splits(
         .. _hoopR: https://hoopR.sportsdataverse.org
         .. _wehoop: https://wehoop.sportsdataverse.org
     """
-    from sportsdataverse.nba.nba_second_chance import _player_box, _window  # imports this module
-
     lg = _resolve_league(league, None)
     box = player_box if player_box is not None and player_box.height and "athlete_id" in player_box.columns else None
     if pbp.height == 0 and box is None:
@@ -691,12 +700,7 @@ def player_game_splits(
     game_id = int(src["game_id"][0])
     if pbp.height:
         team = team_game_splits(pbp, league=lg, regulation_periods=regulation_periods).select("team_id", "possessions")
-        events = _split_events(pbp)
-        rows = events.filter(pl.col("_team").is_in(team["team_id"].to_list()))
-        counted = _player_counts(rows, box)
-        sc = _player_box(_window(events) if events["_new"].any() else pl.DataFrame(), None).drop("game_id")
-        assert all(counted.schema[k] == sc.schema[k] for k in key)
-        counted = counted.join(sc, on=key, how="full", coalesce=True)
+        counted = _player_rows(pbp, box, team["team_id"])
     if box is not None:
         minutes = pl.col("minutes").cast(pl.Float64) if "minutes" in box.columns else pl.lit(None, dtype=pl.Float64)
         players = box.select(

@@ -301,7 +301,7 @@ def _player_box(tagged: pl.DataFrame, player_box: pl.DataFrame | None) -> pl.Dat
     every player on a counted play.
     """
     key = ["game_id", "team_id", "athlete_id"]
-    empty = pl.DataFrame(schema={k: pl.Int32 for k in key})
+    empty = pl.DataFrame(schema=dict.fromkeys(key, pl.Int32))
     counted = empty
     if tagged.height:
         cnt = tagged.filter(pl.col("_cnt") == True).with_columns(
