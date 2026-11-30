@@ -3552,14 +3552,14 @@ _COVERAGE_EXEMPT_SUBPACKAGES: dict[str, str] = {
     "analytics": "exports no public callable in its own namespace",
     "parsed": "deprecated generated alias modules; importing them warns",
     "scrape": "capture and persist layers; exports no public callable in its own namespace",
-    "cricket": "re-exported at the top level and gated as package-level names; 4 are documented on other league pages",
-    "nbagl": "re-exported at the top level and gated as package-level names; 4 are documented on other league pages",
+    "cricket": "re-exported at the top level and gated as package-level names; some are documented on other league pages",
+    "nbagl": "re-exported at the top level and gated as package-level names; some are documented on other league pages",
     # Undocumented today; joining the gates means writing their docs (tracked follow-up).
-    "hockeytech": "the shared HockeyTech core; 4 public names have no reference block",
-    "registry": "the metric registry; 4 public names have no reference block",
-    "schemas": "raw-payload schema validators; 2 public names have no reference block",
-    "validation": "pbp/box invariant sweeps; 3 public classes have no reference block",
-    "wexp": "win-expectancy engines; 41 public callables have no reference block",
+    "hockeytech": "the shared HockeyTech core; its public names have no reference block",
+    "registry": "the metric registry; its public names have no reference block",
+    "schemas": "raw-payload schema validators; their public names have no reference block",
+    "validation": "pbp/box invariant sweeps; their public classes have no reference block",
+    "wexp": "win-expectancy engines; their public callables have no reference block",
 }
 
 

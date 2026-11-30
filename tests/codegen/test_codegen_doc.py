@@ -131,6 +131,11 @@ def test_the_prepush_hook_matches_a_public_docstring():
     assert re.search(_hook("codegen-drift-prepush")["files"], "sportsdataverse/nfl/nfl_loaders.py")
 
 
+def test_the_prepush_hook_matches_a_changelog_fragment():
+    """The leak gate scans ``changelog.d/*.md``, so a fragment is a ``--check`` input at pre-push."""
+    assert re.search(_hook("codegen-drift-prepush")["files"], "changelog.d/x.fixed.md")
+
+
 @pytest.mark.parametrize("hook_id", ["sdv-codegen", "codegen-drift-prepush"])
 def test_the_drift_hooks_skip_unrelated_files(hook_id):
     for path in ("tools/codegen/notes/x.md", "tools/hooks/check_commit_msg.py", "tests/codegen/test_x.py"):

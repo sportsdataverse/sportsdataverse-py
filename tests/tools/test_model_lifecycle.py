@@ -82,6 +82,13 @@ def test_check_ledger_catches_each_bad_row(edit, needle: str) -> None:  # type: 
     assert len(problems) == 1 and needle in problems[0], problems
 
 
+@pytest.mark.parametrize("note", ["Tied with the baseline by construction.", "a tie within noise", "it ties"])
+def test_a_positive_margin_called_a_tie_in_any_case_passes(note: str) -> None:
+    ledger = copy.deepcopy(_ledger())
+    retire.ledger_row(ledger, "nba", "pro_season_sim").update(adoption_margin=0.01, lifecycle_note=note)
+    assert retire.check_ledger(ledger) == []
+
+
 def test_baseline_tied_is_a_ledger_status_with_the_margin_trigger_only(capsys) -> None:  # type: ignore[no-untyped-def]
     """The draft / rookie pick curves ship as ``baseline_tied``: the check accepts it and the CLI passes it on."""
     ledger = _ledger()

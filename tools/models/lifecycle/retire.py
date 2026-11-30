@@ -97,7 +97,7 @@ def check_ledger(ledger: Mapping[str, Any]) -> list[str]:
                 problems.append(f"{name}: adoption_margin without a baseline")
             if not isinstance(margin, (int, float)) or not math.isfinite(margin):
                 problems.append(f"{name}: adoption_margin {margin!r} is not a finite number")
-            elif margin > 0 and not re.search(r"\bti(e|ed|es)\b", row["lifecycle_note"]):
+            elif margin > 0 and not re.search(r"(?i)\bti(e|ed|es)\b", row["lifecycle_note"]):
                 problems.append(f"{name}: adoption_margin > 0 (model worse) without the note calling it a tie")
         reserved = row.get("reserved_seasons", [])
         if not isinstance(reserved, list) or not all(isinstance(s, int) and not isinstance(s, bool) for s in reserved):
