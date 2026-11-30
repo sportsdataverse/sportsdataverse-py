@@ -22,8 +22,10 @@ parquet, 2002+) and the local stats.wnba.com JSON archive
 Teams pair by game-date co-occurrence (`match_method` `game_dates`),
 games join on (US-Eastern date, home ESPN team, away ESPN team), and
 players match inside each matched (game, team) on normalized name and
-jersey, then vote across the season into one row per ESPN athlete per
-team (`match_confidence` = the share of matched games that agree).
+jersey (a name written in another word order matches as `name_order`
+when no other unmatched name in that game and team has the same words),
+then vote across the season into one row per ESPN athlete per team
+(`match_confidence` = the share of matched games that agree).
 All-Star and other exhibition sides are left out of the team and player
 crosswalks; their games stay in the schedule. Yahoo columns stay null
 unless `yahoo=True` (Yahoo WNBA team ids differ from ESPN's), and Fox

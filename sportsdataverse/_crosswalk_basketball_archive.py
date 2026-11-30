@@ -21,8 +21,10 @@ Matching, in order:
    the league module's own ``_assemble_schedule_crosswalk``.
 3. **Players** match inside each matched (game, team) -- about 15 names a side --
    on normalized name, tie-broken by jersey, with
-   :func:`~sportsdataverse._common_crosswalk_basketball.fuzzy_match`. The per-game
-   pairs are then voted into one row per ESPN athlete per team.
+   :func:`~sportsdataverse._common_crosswalk_basketball.fuzzy_match`. A name the
+   two sources write in a different word order (ESPN "Yang Hansen", Stats "Hansen
+   Yang") pairs in a last tier when no other leftover on either side has those words. The
+   per-game pairs are then voted into one row per ESPN athlete per team.
 
 Exhibition sides (All-Star, Rising Stars, ``TEAM SPOON``...) are dropped from the
 team and player crosswalks: they never play a franchise, so they fall outside the
@@ -454,14 +456,58 @@ def _player_crosswalk(
     )
 
 
+def _order_free(key: Optional[str]) -> Optional[str]:
+    """A normalized name with its words sorted, or ``None`` for a name of fewer than two words."""
+    words = (key or "").split()
+    return " ".join(sorted(words)) if len(words) >= 2 else None
+
+
+def _match_name_order(pairs: pl.DataFrame, left: pl.DataFrame, right: pl.DataFrame) -> pl.DataFrame:
+    """Pair a block's leftovers whose names have the same words in another order.
+
+    ESPN writes some names family-name first where Stats writes it last (ESPN
+    "Yang Hansen", Stats "Hansen Yang"), so neither the exact nor the Jaro-Winkler
+    tier pairs them. An unmatched ESPN row takes an unused row of the other source
+    when their sorted words agree and that word set belongs to exactly one open row
+    on each side; anything ambiguous stays unmatched.
+    """
+    open_left = set(pairs.filter(pl.col("right_id").is_null())["left_id"].to_list())
+    if not open_left:
+        return pairs
+    used = set(pairs["right_id"].drop_nulls().to_list())
+    lefts: Dict[str, List[str]] = {}
+    for lid, key in zip(left["id"].to_list(), left["name_key"].to_list(), strict=True):
+        sorted_key = _order_free(key)
+        if lid is not None and str(lid) in open_left and sorted_key is not None:
+            lefts.setdefault(sorted_key, []).append(str(lid))
+    rights: Dict[str, List[str]] = {}
+    for rid, key in zip(right["id"].to_list(), right["name_key"].to_list(), strict=True):
+        sorted_key = _order_free(key)
+        if rid is not None and str(rid) not in used and sorted_key is not None:
+            rights.setdefault(sorted_key, []).append(str(rid))
+    found = {ls[0]: rights[k][0] for k, ls in lefts.items() if len(ls) == 1 and len(rights.get(k, [])) == 1}
+    if not found:
+        return pairs
+    hit = pl.col("left_id").is_in(list(found))
+    return pairs.with_columns(
+        pl.when(hit)
+        .then(pl.col("left_id").replace_strict(found, default=None))
+        .otherwise(pl.col("right_id"))
+        .alias("right_id"),
+        pl.when(hit).then(pl.lit("name_order")).otherwise(pl.col("match_method")).alias("match_method"),
+        pl.when(hit).then(pl.lit(1.0)).otherwise(pl.col("match_confidence")).alias("match_confidence"),
+    )
+
+
 def vote_block_matches(left: pl.DataFrame, right: pl.DataFrame, min_confidence: float = 0.92) -> pl.DataFrame:
     """Match players inside each (game, team) block, then vote the season into one id per ESPN athlete.
 
     Each block (one ESPN game x one ESPN team, about 15 names a side) is matched with
     :func:`~sportsdataverse._common_crosswalk_basketball.fuzzy_match` (exact name first,
-    jersey tie-break, then Jaro-Winkler at ``min_confidence``). Across the season, the
-    candidate an athlete matched most often wins; a tie between the top two is left
-    unmatched rather than guessed.
+    jersey tie-break, then Jaro-Winkler at ``min_confidence``), then a last tier pairs a
+    leftover whose name has the same words in another order (``name_order``) when no
+    other leftover on either side has those words. Across the season, the candidate an athlete matched
+    most often wins; a tie between the top two is left unmatched rather than guessed.
 
     Args:
         left: ESPN rows: ``block``, ``espn_team_id``, ``id`` (ESPN athlete id),
@@ -473,15 +519,16 @@ def vote_block_matches(left: pl.DataFrame, right: pl.DataFrame, min_confidence: 
     Returns:
         One row per voted (``espn_team_id``, ``espn_athlete_id``) with ``right_id``,
         ``match_method`` (``exact_name`` when at least half the agreeing games
-        matched exactly, else ``fuzzy_jw``) and ``match_confidence`` (the share of
+        matched exactly, else ``name_order`` when at least half matched on the
+        reordered name, else ``fuzzy_jw``) and ``match_confidence`` (the share of
         the athlete's matched games that agree on ``right_id``).
     """
     by_block = right.partition_by("block", as_dict=True)
     empty_right = right.clear()
-    pair_frames = [
-        fuzzy_match(lf, by_block.get(key, empty_right), min_confidence, exact_tiebreak=True)
-        for key, lf in left.partition_by("block", as_dict=True).items()
-    ]
+    pair_frames = []
+    for key, lf in left.partition_by("block", as_dict=True).items():
+        rf = by_block.get(key, empty_right)
+        pair_frames.append(_match_name_order(fuzzy_match(lf, rf, min_confidence, exact_tiebreak=True), lf, rf))
     game_pairs = (
         pl.concat(pair_frames)
         if pair_frames
@@ -505,11 +552,21 @@ def vote_block_matches(left: pl.DataFrame, right: pl.DataFrame, min_confidence: 
     return (
         game_pairs.filter(pl.col("right_id").is_not_null())
         .group_by(["espn_team_id", "left_id", "right_id"])
-        .agg(pl.len().alias("n"), (pl.col("match_method") == "exact_name").sum().alias("n_exact"))
-        .sort(["n", "n_exact", "right_id"], descending=[True, True, False])
+        .agg(
+            pl.len().alias("n"),
+            (pl.col("match_method") == "exact_name").sum().alias("n_exact"),
+            (pl.col("match_method") == "name_order").sum().alias("n_order"),
+        )
+        # More games first, then more exact-name games, then more reordered-name games
+        # (both score 1.0, so either outranks a Jaro-Winkler pair).
+        .sort(["n", "n_exact", "n_order", "right_id"], descending=[True, True, True, False])
         # A tie between the top two candidates is left unmatched rather than guessed.
         .with_columns(
-            ((pl.col("n").shift(-1) == pl.col("n")) & (pl.col("n_exact").shift(-1) == pl.col("n_exact")))
+            (
+                (pl.col("n").shift(-1) == pl.col("n"))
+                & (pl.col("n_exact").shift(-1) == pl.col("n_exact"))
+                & (pl.col("n_order").shift(-1) == pl.col("n_order"))
+            )
             .over(["espn_team_id", "left_id"])
             .fill_null(False)
             .alias("_tied")
@@ -524,6 +581,8 @@ def vote_block_matches(left: pl.DataFrame, right: pl.DataFrame, min_confidence: 
             pl.col("right_id"),
             pl.when(pl.col("n_exact") * 2 >= pl.col("n"))
             .then(pl.lit("exact_name"))
+            .when(pl.col("n_order") * 2 >= pl.col("n"))
+            .then(pl.lit("name_order"))
             .otherwise(pl.lit("fuzzy_jw"))
             .alias("match_method"),
             (pl.col("n") / pl.col("n_games")).alias("match_confidence"),

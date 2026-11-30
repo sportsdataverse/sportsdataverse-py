@@ -681,8 +681,11 @@ def nba_crosswalks_from_archive(
       ``stats_only``).
     * **Players** match inside each matched (game, team) on normalized name,
       tie-broken by jersey, then vote across the season into one row per ESPN
-      athlete per team. ``match_confidence`` is the share of that athlete's
-      matched games that agree on the chosen ``nba_player_id``.
+      athlete per team. A name the two sources write in another word order
+      (ESPN "Yang Hansen", Stats "Hansen Yang") matches as ``name_order`` when
+      no other unmatched name in that game and team has the same words.
+      ``match_confidence`` is the share of that athlete's matched games that
+      agree on the chosen ``nba_player_id``.
 
     All-Star and other exhibition sides are left out of the team and player
     crosswalks (they never play a franchise); their games stay in the
