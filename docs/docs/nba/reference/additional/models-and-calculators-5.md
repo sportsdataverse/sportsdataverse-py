@@ -1,10 +1,46 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: win_prob–wp_variants"
-sidebar_label: "Models and calculators: win_prob–wp_variants"
+title: "NBA — additional Python functions — Models and calculators: walk_forward–wp_variants"
+sidebar_label: "Models and calculators: walk_forward–wp_variants"
 sidebar_position: 15
-description: "NBA — additional Python functions — Models and calculators: win_prob–wp_variants — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: walk_forward–wp_variants — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: win_prob–wp_variants
+# NBA — additional Python functions — Models and calculators: walk_forward–wp_variants
+
+### walk_forward {#walk_forward}
+
+`walk_forward(model: 'AnyModel', possessions: 'pl.DataFrame', *, checkpoint_dates: 'Optional[List[datetime.date]]' = None, horizon_days: 'int' = 14, min_games_before_first_checkpoint: 'int' = 15) -> 'WalkForwardResult'`
+
+Oracle 6: time-ordered "predict tomorrow" retrodiction.
+
+For each checkpoint date D: fit on games with `game_date <= D`, predict
+games with `D < game_date <= D + horizon_days`, aggregate to
+per-(game, team) margins -- reusing `_fit_on` / `_design_with_ids`
+/ `predict_points` / `_team_game_margins` (the same machinery
+`retrodiction` uses). `carry_forward_rmse` reapplies the PREVIOUS
+checkpoint's fit (no refit) to the current window. `random_fold_rmse` is
+`retrodiction`'s pooled game-margin RMSE on the same possessions.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `model` | `AnyModel` |  | A harness model (`RapmModel`/`RatingsModel`/`PriorModel`). |
+| `possessions` | `DataFrame` |  | A season possession+lineup frame with `game_date` (from `compile_nba_season`), `game_id`, `offense_team_id`, `points`, and the ten lineup columns. |
+| `checkpoint_dates` | `Optional[List[date]]` | `None` | Explicit checkpoint grid; derived from `possessions` via `horizon_days`/`min_games_before_first_checkpoint` when `None` (default). |
+| `horizon_days` | `int` | `14` | Days-ahead prediction window per checkpoint (default 14). |
+| `min_games_before_first_checkpoint` | `int` | `15` | Distinct-game-date index of the first checkpoint when deriving the default grid (default 15, "~game 15 of the season"). |
+
+**Returns**
+
+`WalkForwardResult`. All metrics `nan` and counts `0` when `possessions` is empty, lacks a `game_date` column, or the derived/given grid produces zero non-degenerate checkpoints.
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_model_validation import RidgeRapmModel, walk_forward
+res = walk_forward(RidgeRapmModel(), season_possessions)
+print(res.game_margin_rmse, res.carry_forward_rmse, res.random_fold_rmse)
+```
 
 ### win_prob_from_margin {#win_prob_from_margin}
 
