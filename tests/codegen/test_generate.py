@@ -243,6 +243,46 @@ def test_autodoc_capture_summary_reports_thin_capture(tmp_path, monkeypatch, cap
     assert "autodoc merge nfl.f: 1 new, 1 retained, 1 types preserved" in out
 
 
+def test_loader_schema_refresh_keeps_the_derived_play_id(tmp_path, monkeypatch):
+    """A ``play_id_from_id`` loader documents ``play_id`` right after ``id``; a footer that ships one is kept."""
+    import polars as pl
+    import yaml
+
+    from tools.codegen import spec
+
+    cols = {"pbp_2026.parquet": ["game_id", "id", "text"], "own_2026.parquet": ["id", "text", "play_id"]}
+
+    def fake_schema(url):
+        name = url.rsplit("/", 1)[-1]
+        if name not in cols:
+            raise FileNotFoundError(url)
+        return {c: pl.String if c == "text" else pl.Int64 for c in cols[name]}
+
+    rel = spec.ReleasesConfig(
+        bases={"b": "https://example.invalid/"},
+        loaders=[
+            spec.Loader(
+                fn=f"load_{n}", league="nba", base="b", url=f"{n}_{{season}}.parquet", tag="t", play_id_from_id=True
+            )
+            for n in ("pbp", "own")
+        ],
+    )
+    monkeypatch.setattr(generate, "ENDPOINTS", tmp_path / "endpoints")
+    monkeypatch.setattr(generate.spec, "load_releases", lambda path: rel)
+    monkeypatch.setattr(generate, "_remote_parquet_schema", fake_schema)
+
+    assert generate.refresh_loader_schemas() == 0
+
+    written = yaml.safe_load((tmp_path / "schemas" / "loader_schemas.yaml").read_text(encoding="utf-8"))
+    assert written["load_pbp"] == [
+        {"name": "game_id", "type": "Int64"},
+        {"name": "id", "type": "Int64"},
+        {"name": "play_id", "type": "Int64"},
+        {"name": "text", "type": "String"},
+    ]
+    assert [c["name"] for c in written["load_own"]] == ["id", "text", "play_id"]
+
+
 def test_loader_schema_refresh_captures_the_richest_season(tmp_path, monkeypatch):
     """Capture the season with the most columns, not the newest one that resolves.
 

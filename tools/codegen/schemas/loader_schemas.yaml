@@ -3610,6 +3610,8 @@ load_cfb_model_pbp:
   type: Int64
 - name: id
   type: String
+- name: play_id
+  type: Int64
 - name: sequenceNumber
   type: String
 - name: game_play_number
@@ -4125,6 +4127,8 @@ load_cfb_pbp:
 - name: lead_pos_team2
   type: Int64
 - name: id
+  type: Int64
+- name: play_id
   type: Int64
 - name: sequenceNumber
   type: Int64
@@ -12523,6 +12527,8 @@ load_mbb_pbp:
   type: Int32
 - name: id
   type: Int64
+- name: play_id
+  type: Int64
 - name: sequence_number
   type: Int32
 - name: type_id
@@ -14502,6 +14508,8 @@ load_nba_pbp:
 - name: game_play_number
   type: Int32
 - name: id
+  type: Int64
+- name: play_id
   type: Int64
 - name: sequence_number
   type: Int32
@@ -30388,6 +30396,8 @@ load_wbb_pbp:
   type: Int32
 - name: id
   type: Int64
+- name: play_id
+  type: Int64
 - name: sequence_number
   type: Int32
 - name: type_id
@@ -31667,6 +31677,8 @@ load_wnba_pbp:
 - name: game_play_number
   type: Int32
 - name: id
+  type: Int64
+- name: play_id
   type: Int64
 - name: sequence_number
   type: Int32

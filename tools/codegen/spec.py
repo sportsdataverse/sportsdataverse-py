@@ -277,6 +277,9 @@ class Loader:
     # names whichever one the release ships (see ``_alias_columns``), so callers keep working for the
     # one-release deprecation window. Drop the entry when the old names are removed.
     column_aliases: Dict[str, str] = field(default_factory=dict)
+    # An ESPN play-by-play release: the loader adds ``play_id``, an Int64 copy of the play ``id``,
+    # right after ``id`` when the release does not ship one (see ``_with_play_id``).
+    play_id_from_id: bool = False
     # What the sdv-py loader does when a requested season has no published asset:
     # ``skip`` (default; the generated loaders -- the season is dropped) or ``raise``
     # (the hand-written nfl_loaders -- ``NoDataError``). Machine-readable so ports
@@ -609,6 +612,7 @@ def load_releases(path: Path) -> ReleasesConfig:
             id_int64=list(ld.get("id_int64", []) or []),
             id_int32=list(ld.get("id_int32", []) or []),
             column_aliases=dict(ld.get("column_aliases", {}) or {}),
+            play_id_from_id=bool(ld.get("play_id_from_id", False)),
             on_missing=_on_missing(ld),
         )
         for ld in raw["loaders"]
