@@ -8,7 +8,7 @@ description: "NFL — additional Python functions — Play-by-play processing: e
 
 ### espn_nfl_pbp_nflverse {#espn_nfl_pbp_nflverse}
 
-`espn_nfl_pbp_nflverse(plays: 'pl.DataFrame', schedule: 'Optional[pl.DataFrame]' = None, *, split_pats: 'bool' = True, participants: 'Optional[pl.DataFrame]' = None, players: 'Optional[pl.DataFrame]' = None, enrich: 'bool' = False) -> 'pl.DataFrame'`
+`espn_nfl_pbp_nflverse(plays: 'pl.DataFrame', schedule: 'Optional[pl.DataFrame]' = None, *, split_pats: 'bool' = True, participants: 'Optional[pl.DataFrame]' = None, players: 'Optional[pl.DataFrame]' = None, enrich: 'bool' = False, espn_player_ids: 'bool' = False) -> 'pl.DataFrame'`
 
 ESPN NFL play-by-play in nflverse `play_by_play` names, conventions and dtypes.
 
@@ -19,9 +19,8 @@ description columns (`run_gap`, `shotgun`, `out_of_bounds`, `penalty_type`, ...)
 detail, with `schedule` nflverse's game columns (nflfastR's `add_game_data`), with `players` the
 GSIS player ids and names, and with `enrich` nflfastR's model columns
 (`~sportsdataverse.nfl.ep_wp.enrich_nfl_pbp`: EP / EPA / WP / WPA, try values, the air / YAC
-splits). It is additive: the cfbfastR-shape ESPN frame is not changed. Nothing is fetched unless
-`enrich` needs the xYAC model, which is not bundled (it is downloaded and cached on first use; without
-ESPN air yards its step is skipped).
+splits). It is additive: the cfbfastR-shape ESPN frame is not changed. Nothing is fetched unless `enrich`
+needs the unbundled xYAC model (cached on first use; skipped without ESPN air yards).
 
 Conventions follow nflverse, not ESPN: `game_id` is nflverse's `YYYY_WW_AWAY_HOME` and `play_id` the
 GSIS play id ESPN embeds in its play `id` (2006 on), so the frame joins nflverse `play_by_play` on
@@ -43,7 +42,11 @@ Players: ESPN participant roles go to nflverse's slots by rules measured on whol
 `half_sack_1/2`, a no-play keeps only the penalized player, a split try takes its touchdown's PAT players),
 and ESPN athlete ids go to GSIS through the players table's `espn_id`, never by name. `fixed_drive` is
 ESPN's own drive number, `fixed_drive_result` / `series` nflfastR's cascades on it. ESPN's air yards are
-empty, so `cp` / `cpoe` / xYAC / the air-yards splits stay null; `qb_hit` and jersey numbers are not built.
+empty, so `cp` / `cpoe` / xYAC / the air-yards splits stay null; jersey numbers are not built. `qb_hit`
+is a bracketed hitter in the text (`[J.Verse]`) or a sack, on a play that counts (precision 0.97, recall
+0.99 on 2024-2025; pre-2009 stub texts have no brackets); its `qb_hit_1` is the sacker, else ESPN's `other`
+participant the bracket names (2025 on). `holder` / `long_snapper` are SDV's, not nflverse's: ESPN's
+`holder` / `snapper` on a kick, else the text's `Holder-` / `Center-` name.
 
 **Parameters**
 
@@ -52,13 +55,14 @@ empty, so `cp` / `cpoe` / xYAC / the air-yards splits stay null; `qb_hit` and je
 | `plays` | `DataFrame` |  | `NFLPlayProcess(...).plays_frame` or the `espn_nfl_pbp` release (one or many games). |
 | `schedule` | `Optional[DataFrame]` | `None` | The nflverse schedule (`~sportsdataverse.nfl.load_nfl_schedule`). Adds the game columns, and supplies `nflverse_game_id` (from its `espn` id) when `plays` has none (`NFLPlayProcess` stamps it from ESPN's header since this release). |
 | `split_pats` | `bool` | `True` | Give each folded PAT / two-point try its own row, as nflverse does (default `True`). |
-| `participants` | `Optional[DataFrame]` | `None` | `~sportsdataverse.nfl.espn_nfl_play_participants` output (one or many games, or the `espn_nfl_play_participants` release), keyed on the ESPN play id. Its roles win; without it (or for a role it leaves empty) the processor's own athlete ids are read. Used only with `players`. |
-| `players` | `Optional[DataFrame]` | `None` | The nflverse players table (`~sportsdataverse.nfl.load_nfl_players`; `gsis_id`, `espn_id` and `short_name`). Adds the `<slot>_player_id` / `_player_name` columns and the tackler / fumble teams. |
+| `participants` | `Optional[DataFrame]` | `None` | `~sportsdataverse.nfl.espn_nfl_play_participants` output (one or many games, or the `espn_nfl_play_participants` release), keyed on the ESPN play id. Its roles win; without it (or for a role it leaves empty) the processor's own athlete ids are read. Used only by player slots. |
+| `players` | `Optional[DataFrame]` | `None` | The nflverse players table (`~sportsdataverse.nfl.load_nfl_players`; `gsis_id`, `espn_id` and `short_name`). Adds the `<slot>_player_id` / `_player_name` columns, the tackler / fumble teams and `player_id_source`. |
 | `enrich` | `bool` | `False` | Run `~sportsdataverse.nfl.ep_wp.enrich_nfl_pbp` (without the fourth-down surface, which nflverse's play-by-play does not carry) on the view (default `False`). |
+| `espn_player_ids` | `bool` | `False` | Without `players`, fill the slots with ESPN's ids and names (`player_id_source`). |
 
 **Returns**
 
-One row per ESPN play (plus one per split try) in nflverse's column names, flags as `Int64` 0/1, measures as `Float64`, ids and names as strings, plus `espn_game_id` / `espn_play_id` to join back to ESPN. The schedule columns are present only with `schedule`, the player columns only with `players`, the model columns only with `enrich`.
+One row per ESPN play (plus one per split try) in nflverse's column names, flags as `Int64` 0/1, measures as `Float64`, ids and names as strings, plus `espn_game_id` / `espn_play_id` to join back to ESPN. The schedule columns are present only with `schedule`, the player columns only with `players` / `espn_player_ids`, the model columns only with `enrich`.
 
 | col_name | type | description |
 |---|---|---|
@@ -144,6 +148,7 @@ One row per ESPN play (plus one per split try) in nflverse's column names, flags
 | `fourth_down_failed` | Int64 | 0/1 flag: fourth-down pass or run that did not convert. |
 | `aborted_play` | Int64 | 0/1 flag: aborted snap (the text contains Aborted, nflfastR's rule). |
 | `drive_ended_with_score` | Int64 | 0/1 flag: the play's drive ended in a score. |
+| `qb_hit` | Int64 | 0/1 flag: QB hit, a bracketed hitter in the text ([J.Verse]) or a sack, on a play that is not nullified. |
 | `desc` | String | ESPN's play text (close to, but not, the NFL feed's description nflverse carries). |
 | `field_goal_result` | String | made, missed or blocked. |
 | `extra_point_result` | String | good, failed or blocked. |
@@ -235,13 +240,26 @@ One row per ESPN play (plus one per split try) in nflverse's column names, flags
 | `penalty_player_name` | String | String name for the player with the penalty. |
 | `td_player_id` | String | Unique identifier of the player who scored a touchdown. |
 | `td_player_name` | String | String name of the player who scored a touchdown. |
+| `assist_tackle_3_player_id` | String | GSIS id of ESPN's third assisted_by participant (ESPN lists at most two, so null in practice). |
+| `assist_tackle_3_player_name` | String | Name of the player in assist_tackle_3_player_id. |
+| `assist_tackle_4_player_id` | String | GSIS id of ESPN's fourth assisted_by participant (ESPN lists at most two, so null in practice). |
+| `assist_tackle_4_player_name` | String | Name of the player in assist_tackle_4_player_id. |
+| `qb_hit_1_player_id` | String | GSIS id of the QB hitter, the first sacker on a sack, else the play's ESPN participant the text's bracket names (ESPN's other role, 2025 on; earlier seasons mostly null). |
+| `qb_hit_1_player_name` | String | Name of the QB hitter in qb_hit_1_player_id. |
+| `holder_player_id` | String | SDV extension (not an nflverse column) -- id of ESPN's holder participant on a field goal or extra point. |
+| `holder_player_name` | String | SDV extension -- name of the holder; the text's Holder- name when ESPN lists none. |
+| `long_snapper_player_id` | String | SDV extension (not an nflverse column) -- id of ESPN's snapper participant on a field goal or extra point (ESPN lists no punt snapper). |
+| `long_snapper_player_name` | String | SDV extension -- name of the long snapper on a kick or punt; the text's Center- name when ESPN lists none. |
 | `solo_tackle_1_team` | String | Team of one of the players with a solo tackle. |
 | `tackle_with_assist_1_team` | String | Team of one of the players with a tackle with assist. |
 | `assist_tackle_1_team` | String | Team of one of the players with a tackle assist. |
 | `assist_tackle_2_team` | String | Team of one of the players with a tackle assist. |
+| `assist_tackle_3_team` | String | Team of the player in assist_tackle_3_player_id. |
+| `assist_tackle_4_team` | String | Team of the player in assist_tackle_4_player_id. |
 | `forced_fumble_player_1_team` | String | Team of one of the players with a forced fumble. |
 | `fumbled_1_team` | String | Team of one of the first player with a fumble. |
 | `fumble_recovery_1_team` | String | Team of one of the players with a fumble recovery. |
+| `player_id_source` | String | SDV extension -- gsis when the player ids are GSIS (players given), espn when they are ESPN athlete ids (espn_player_ids=True); never mix the two. |
 | `run_gap` | String | String indicator for line gap of run: end, guard, or tackle |
 | `shotgun` | Int64 | Binary indicator for whether or not the play was in shotgun formation. |
 | `no_huddle` | Int64 | Binary indicator for whether or not the play was in no_huddle formation. |
@@ -365,7 +383,7 @@ One row per ESPN play (plus one per split try) in nflverse's column names, flags
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If `plays` lacks the processor's columns, or carries no `nflverse_game_id` and no `schedule` (with `game_id` and `espn`) is given or the schedule lacks one of its games, or an id column is a float (a play / game id, or an athlete id in `plays`, `participants` or `players`), or `players` lacks `gsis_id` / `espn_id`, or a split try's synthetic id is already a play's (`~sportsdataverse.nfl.split_pat_rows`). |
+| `ValueError` | If `plays` lacks the processor's columns, or a `nflverse_game_id` with no `schedule` (`game_id`, `espn`) that has its games; an id column is a float (a play / game id, or an athlete id in `plays`, `participants` or `players`); `players` lacks `gsis_id` / `espn_id` or is given with `espn_player_ids`; a split try's id is a play's (`~sportsdataverse.nfl.split_pat_rows`). |
 
 **Example**
 
@@ -379,10 +397,6 @@ pbp = espn_nfl_pbp_nflverse(proc.plays_frame, load_nfl_schedule([2024]))
 # With GSIS player ids from ESPN's participants, and the model columns
 
 from sportsdataverse.nfl import espn_nfl_play_participants, load_nfl_players
-pbp = espn_nfl_pbp_nflverse(
-    proc.plays_frame,
-    participants=espn_nfl_play_participants(401671740),
-    players=load_nfl_players(),
-    enrich=True,
-)
+parts, players = espn_nfl_play_participants(401671740), load_nfl_players()
+pbp = espn_nfl_pbp_nflverse(proc.plays_frame, participants=parts, players=players, enrich=True)
 ```

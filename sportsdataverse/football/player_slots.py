@@ -62,6 +62,9 @@ _PARTICIPANT_ROLES = (
     "pat_passer",
     "pat_rusher",
     "pat_scorer",
+    "holder",
+    "snapper",
+    "other",  # NFL 2025 on: the QB hitter in the text's brackets, among others
 )
 _ROLES = tuple(dict.fromkeys((*_PARTICIPANT_ROLES, *_PROCESSOR_ROLE_IDS)))
 
