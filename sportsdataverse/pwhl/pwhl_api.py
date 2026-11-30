@@ -17,7 +17,7 @@ from sportsdataverse.errors import NoDataError
 from sportsdataverse.hockeytech import hockeytech_api, resolve_season_id
 from sportsdataverse.hockeytech import _parsers as P
 from sportsdataverse.hockeytech._analytics import enrich_pbp
-from sportsdataverse.hockeytech._leagues import _season_id_from_payload, most_recent_season_yr
+from sportsdataverse.hockeytech._leagues import LEAGUES, _season_id_from_payload, most_recent_season_yr
 
 __all__ = [
     "pwhl_schedule",
@@ -43,6 +43,7 @@ __all__ = [
 ]
 
 _LG = "pwhl"
+_LEAGUE_ID = LEAGUES[_LG].league_id  # the registry's, as the shared family sends
 
 
 def pwhl_season_id(return_as_pandas: bool = False) -> Any:
@@ -296,7 +297,7 @@ def pwhl_standings(
             "groupTeamsBy": "division",
             "context": "overall",
             "special": "false",
-            "league_id": 1,
+            "league_id": _LEAGUE_ID,
             "sort": "points",
             "season": sid,
         },
@@ -574,7 +575,7 @@ def pwhl_scorebar(return_as_pandas: bool = False) -> Any:
             _LG,
             "modulekit",
             "scorebar",
-            {"numberofdaysback": 3, "numberofdaysahead": 3, "limit": 100, "league_id": 1},
+            {"numberofdaysback": 3, "numberofdaysahead": 3, "limit": 100, "league_id": _LEAGUE_ID},
         ),
         return_as_pandas,
     )
@@ -936,7 +937,9 @@ def pwhl_transactions(return_as_pandas: bool = False) -> Any:
 
         .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
-    return P.parse_transactions(hockeytech_api(_LG, "modulekit", "transactions", {"league_id": 1}), return_as_pandas)
+    return P.parse_transactions(
+        hockeytech_api(_LG, "modulekit", "transactions", {"league_id": _LEAGUE_ID}), return_as_pandas
+    )
 
 
 def pwhl_playoff_bracket(
@@ -991,6 +994,6 @@ def pwhl_playoff_bracket(
         season_id = int(playoffs.sort(["season_yr", "season_id"])["season_id"][-1])
     sid = resolve_season_id(_LG, season=season, game_type="playoffs", season_id=season_id)
     return P.parse_playoff_bracket(
-        hockeytech_api(_LG, "modulekit", "brackets", {"season_id": sid, "league_id": 1}),
+        hockeytech_api(_LG, "modulekit", "brackets", {"season_id": sid, "league_id": _LEAGUE_ID}),
         return_as_pandas,
     )
