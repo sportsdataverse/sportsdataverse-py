@@ -61,7 +61,7 @@ import polars as pl
 from sportsdataverse.mbb.mbb_shot_quality_constants import get_constants
 from sportsdataverse.nba.nba_game_page import _box_season, _ratio, _resolve_league, game_regulation_periods
 from sportsdataverse._common.possessions import TS_FT_WEIGHT
-from sportsdataverse.nba.nba_game_splits import _possessions, _split_events
+from sportsdataverse.nba.nba_game_splits import _final_points, _possessions, _split_events
 from sportsdataverse.nba.nba_shot_zones import add_shot_zones
 
 __all__ = [
@@ -376,7 +376,7 @@ def _expected_rows(rows: pl.DataFrame, poss: pl.DataFrame, shots: pl.DataFrame) 
         .agg(pl.len().cast(pl.Int64).alias("fta"), pl.col("_made").sum().cast(pl.Int64).alias("ftm"))
     )
     home, away = int(rows["_home"][0]), int(rows["_away"][0])
-    total = rows.select(pl.col("_dh").sum(), pl.col("_da").sum()).row(0)
+    total = _final_points(rows)
     out = pl.DataFrame(
         {"team_id": [home, away], "points": [int(total[0]), int(total[1])]},
         schema={"team_id": pl.Int32, "points": pl.Int64},

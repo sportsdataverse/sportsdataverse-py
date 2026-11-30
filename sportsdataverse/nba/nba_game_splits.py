@@ -16,7 +16,11 @@ Definitions:
   college, where 0.44 undercounts the one-and-one trips. A technical free throw neither starts nor
   ends a possession; its points land in ``non_possession_points`` when the shooting team was on
   defense. ESPN's college feed has no technical marker on its free throws, so a college technical
-  counts as a possession of the shooting team.
+  counts as a possession of the shooting team. A possession's points are the rises of the offense's
+  kept score on its plays (its highest score so far, capped at the highest it reaches later), so a
+  stale row that dips the running score and the row that restores it add nothing, and a score the
+  side never gets back to is taken off where it was scored; a stretch the feed wrote with the sides
+  swapped is put back first. ``points`` is the last running score.
 * **Transition** -- the possession started live (after a made shot, a defensive rebound or a steal;
   not a period's first) and took its first field-goal attempt within
   :data:`TRANSITION_WINDOW_SECONDS` of the change of possession, with no timeout in between.
@@ -223,7 +227,11 @@ _HEAVE = r"(?i)\bheave\b"
 
 
 def _flags(pbp: pl.DataFrame) -> pl.DataFrame:
-    """Every play with its event flags (``_fga``, ``_ft``, ``_tov``, ...) and its score change per side."""
+    """Every play with its event flags (``_fga``, ``_ft``, ``_tov``, ...) and its points per side (``_dh`` / ``_da``).
+
+    The points are :func:`_score_rise` of the forward-filled running score (``_hs`` / ``_as``) of one game, after
+    :func:`_unswapped` puts a stretch the feed wrote with the sides swapped back on its own side.
+    """
     tt, txt = pl.col("type_text").fill_null(""), pl.col("text").fill_null("")
     shoot = pl.col("shooting_play").fill_null(False)
     is_ft = shoot & tt.str.contains("(?i)free ?throw")
@@ -242,7 +250,7 @@ def _flags(pbp: pl.DataFrame) -> pl.DataFrame:
             for c, a in (("home_score", "_hs"), ("away_score", "_as"))
         ],
     )
-    return rows.with_columns(
+    return rows.with_columns(*_unswapped()).with_columns(
         (shoot & ~is_ft).alias("_fga"),
         # the official box (NBA's heave rule) charges no attempt for a missed end-of-period heave
         (
@@ -259,9 +267,65 @@ def _flags(pbp: pl.DataFrame) -> pl.DataFrame:
         tt.str.contains("(?i)rebound").alias("_reb"),
         (txt.str.contains("(?i)steal") | (beside(1) | beside(-1)).fill_null(False)).alias("_stolen"),
         tt.str.contains("(?i)time ?out").cast(pl.Int64).cum_sum().alias("_timeouts"),
-        (pl.col("_hs") - pl.col("_hs").shift(1, fill_value=0)).alias("_dh"),
-        (pl.col("_as") - pl.col("_as").shift(1, fill_value=0)).alias("_da"),
+        _score_rise("_hs").alias("_dh"),
+        _score_rise("_as").alias("_da"),
     )
+
+
+#: the least gap between the sides' scores that :func:`_unswapped` reads as a switch (one play adds at most 3)
+_SWAP_GAP = 4
+
+
+def _unswapped() -> list[pl.Expr]:
+    """``_hs`` / ``_as`` with every stretch the feed wrote with the sides swapped put back.
+
+    Some college feeds carry each team's score in the other's column for a stretch, then switch at one row
+    (MBB 401824858: 5-10 then 10-5, 401829458: 9-21 then 21-9). A row whose two scores are the previous row's
+    exchanged is a switch when they differ by more than one play can add (:data:`_SWAP_GAP` or more): a score
+    of up to three beside a stale row of the other side can exchange them too (NBA 401810087: 73-75, a dunk
+    and a stale row, 75-73). The last stretch is taken as right (it ends on the final score). A stretch with an
+    odd number of switches after it is swapped back only when its own scoring plays say so: more of them raise
+    the other team's column than the scorer's (so a missed switch into a stretch never flips the rows before it
+    that were right).
+    """
+    h, a = pl.col("_hs"), pl.col("_as")
+    switch = ((h == a.shift(1)) & (a == h.shift(1)) & ((h - a).abs() >= _SWAP_GAP)).fill_null(False).cast(pl.Int64)
+    after = switch.reverse().cum_sum().reverse() - switch  # the switches after the row; constant on a stretch
+    up_h, up_a = (h.diff() > 0).fill_null(False), (a.diff() > 0).fill_null(False)
+    scored = pl.col("scoring_play").fill_null(False) == True
+    team = pl.col("team_id").cast(pl.Int64, strict=False)
+    by_home, by_away = (
+        scored & (team == pl.col("home_team_id").cast(pl.Int64)),
+        scored & (team == pl.col("away_team_id").cast(pl.Int64)),
+    )
+    wrong = ((by_home & up_a & ~up_h) | (by_away & up_h & ~up_a)).fill_null(False).cast(pl.Int64)
+    right = ((by_home & up_h & ~up_a) | (by_away & up_a & ~up_h)).fill_null(False).cast(pl.Int64)
+    flip = (after % 2 == 1) & (wrong.sum().over(after) > right.sum().over(after))
+    return [pl.when(flip).then(a).otherwise(h).alias("_hs"), pl.when(flip).then(h).otherwise(a).alias("_as")]
+
+
+def _score_rise(score: str) -> pl.Expr:
+    """A play's points for one side of one game: the rise of the side's level, the score it keeps.
+
+    The level is the side's highest score so far, capped at the highest score it reaches on a later row (the
+    last row keeps its own score), so it never falls and the rises add up to the last score. ESPN sometimes
+    writes a row after a score with the pre-score total (a stale score) and restores it on a later row, often
+    the other team's: the raw change gives the dip to the scoring possession and the restore to the next one,
+    where the scorer's change is not read; the level ignores a dip the score recovers from. A score the side
+    never gets back to (a rescinded free throw at the end, a three ruled a two) is taken off where it was
+    scored: the level rises only to what the score keeps. A game whose score never falls gets its raw changes.
+    The game story's second-chance count (:mod:`~sportsdataverse.nba.nba_second_chance`) reads the same
+    ``_dh`` / ``_da``.
+    """
+    s = pl.col(score)
+    later = s.reverse().cum_max().reverse().shift(-1)  # the highest score on a later row
+    level = pl.min_horizontal(s.cum_max(), later.fill_null(s)).reverse().cum_min().reverse()
+    return level - level.shift(1, fill_value=0)
+
+
+def _final_points(rows: pl.DataFrame) -> tuple[int, int]:
+    """Each side's points (home, away): the last running score, whatever its rises add up to."""
+    return (int(rows["_hs"][-1]), int(rows["_as"][-1])) if rows.height else (0, 0)
 
 
 def _split_events(pbp: pl.DataFrame) -> pl.DataFrame:
@@ -423,7 +487,7 @@ def _offense_rows(poss: pl.DataFrame) -> pl.DataFrame:
 
 def _score_rows(rows: pl.DataFrame, home: int, away: int) -> dict[str, dict[int, int]]:
     """``points``, ``largest_lead`` and ``max_run`` per team, from the running score."""
-    total = rows.select(pl.col("_dh").sum(), pl.col("_da").sum()).row(0)
+    total = _final_points(rows)
     margin = rows["_hs"] - rows["_as"]
     score = rows.select(
         pl.lit("g").alias("game_id"),
