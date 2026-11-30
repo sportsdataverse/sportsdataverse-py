@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gzip
+import re
 from pathlib import Path
 
 import polars as pl
@@ -47,16 +48,14 @@ def test_flags_match_raw_token_counts(game_id: str) -> None:
 
 @pytest.mark.parametrize("game_id", list(GAMES))
 def test_subtypes_fill_every_tagged_row(game_id: str) -> None:
-    _, df = _parse(game_id)
-    desc = df["event_description"].fill_null("")
-    for col, pattern in (
-        ("foul_subtype", ", foul "),
-        ("turnover_subtype", ", turnover "),
-        ("free_throws_awarded", "[123]freethrow"),
-    ):
-        assert df[col].is_not_null().to_list() == desc.str.contains(pattern).to_list(), col
+    html, df = _parse(game_id)
+    # counted on the raw page (``<b>Jo Doe,</b> foul personal``), independent of the parser's patterns
+    assert df["foul_subtype"].is_not_null().sum() == len(re.findall(r",(?:</b>)? foul ", html))
+    assert df["turnover_subtype"].is_not_null().sum() == len(re.findall(r",(?:</b>)? turnover ", html))
+    assert df["free_throws_awarded"].is_not_null().sum() == sum(html.count(f"{n}freethrow") for n in "123")
     assert set(df.filter(pl.col("foul_subtype").is_not_null())["event_type"]) <= {"Commits Foul", "Team Foul"}
     assert set(df.filter(pl.col("turnover_subtype").is_not_null())["event_type"]) == {"Turnover"}
+    assert set(df.filter(pl.col("free_throws_awarded").is_not_null())["event_type"]) == {"Commits Foul"}
 
 
 def test_values_on_known_rows() -> None:
@@ -70,9 +69,16 @@ def test_values_on_known_rows() -> None:
     assert lostball.height > 0 and lostball["turnover_subtype"].unique().to_list() == ["lostball"]
 
 
-def test_v1_rows_leave_flags_null() -> None:
-    """A V1 row (``LAST,FIRST made Layup``) carries no vendor tokens: null, not a false 0."""
-    df = _add_qualifiers(pl.DataFrame({"event_description": ["DOE,JO made Layup", "Jo Doe, 2pt layup   made", None]}))
-    assert df["points_in_paint"].to_list() == [None, 0, None]
-    assert df["fast_break"].to_list() == [None, 0, None]
-    assert df["foul_subtype"].null_count() == 3
+@pytest.mark.parametrize("game_id", ["1107641", "514736"])  # 2009-10 and 2014-15 pre-LiveStats pages
+def test_v1_pages_leave_every_column_null(game_id: str) -> None:
+    """A V1 page (``WEST,NICOLAS missed Layup``) carries no vendor tokens: null, not a false 0."""
+    html = gzip.decompress((FIXTURES / "qualifiers" / f"pbp_{game_id}.html.gz").read_bytes()).decode("utf-8")
+    df = parse_ncaa_bb_game_pbp(html, game_id)
+    assert df.height > 400
+    for col in [*_QUALIFIER_TOKENS, "foul_subtype", "turnover_subtype", "free_throws_awarded"]:
+        assert df[col].null_count() == df.height, col
+
+
+def test_null_description_stays_null() -> None:
+    df = _add_qualifiers(pl.DataFrame({"event_description": ["Jo Doe, 2pt layup   made", None]}))
+    assert df["points_in_paint"].to_list() == [0, None]

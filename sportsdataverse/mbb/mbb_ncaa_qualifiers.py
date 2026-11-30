@@ -49,5 +49,5 @@ def _add_qualifiers(df: pl.DataFrame) -> pl.DataFrame:
         *flags,
         desc.str.extract(r"(?:^|, )foul ([a-z0-9]+)", 1).alias("foul_subtype"),
         desc.str.extract(r"(?:^|, )turnover ([a-z0-9]+)", 1).alias("turnover_subtype"),
-        desc.str.extract(r"([123])freethrow", 1).cast(pl.Int8).alias("free_throws_awarded"),
+        desc.str.extract(r"\b([123])freethrow", 1).cast(pl.Int8).alias("free_throws_awarded"),
     )

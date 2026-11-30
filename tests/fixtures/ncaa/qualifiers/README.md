@@ -18,6 +18,7 @@ Play-by-play pages (`https://stats.ncaa.org/contests/{id}/play_by_play`), gzippe
 | MBB | 2026-27 | 6607173, 6607592 |
 | WBB | 2025-26 | 6387146, 6387150 |
 | WBB | 2026-27 | 6607281, 6607283 |
+| MBB | 2009-10, 2014-15 | 1107641, 514736 (pre-LiveStats V1 text, no qualifiers) |
 
 Used by `tests/mbb/test_mbb_ncaa_qualifiers.py` to check the qualifier flags and foul / turnover subtypes
 that `parse_ncaa_bb_game_pbp` reads from `event_description` against the raw token counts in each page.
