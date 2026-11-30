@@ -43,13 +43,13 @@ __all__ = ["ACTOR_ROLES", "add_actor_jersey_position", "game_athletes"]
 
 #: Actor slot prefix -> the play column holding that actor's team id (the team whose roster a jersey
 #: is looked up on). A trailing ``2`` names the second slot: ``sack2`` is ``sack_player_name2`` /
-#: ``sack_player_jersey2``. The participant-slot PR adds its tackle / penalty / scorer prefixes here.
+#: ``sack_player_jersey2``. A new actor slot (tackler, penalized player, scorer) adds its prefix here.
 ACTOR_ROLES: dict[str, str] = {
     "passer": "pos_team",
     "rusher": "pos_team",
     "receiver": "pos_team",
-    # ponytail: pos_team guesses a fumbler's team (a punt returner's differs); a wrong team only
-    # misses the jersey -> id lookup, it never matches another team's player
+    # pos_team is a guess for a fumbler (a punt returner's team differs); a wrong team only misses
+    # the jersey -> id lookup, it never matches another team's player
     "fumble": "pos_team",
     "sack": "def_pos_team",
     "sack2": "def_pos_team",
