@@ -675,6 +675,7 @@ nhl:
 # game_id=2 is a completed 2025 PWHL regular-season game with shifts/TOI/Corsi/PBP data.
 # pwhl_transactions and pwhl_playoff_bracket have upstream parse errors; captured what works.
 pwhl:
+  pwhl_goalie_gsax: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}, shifts: {$call: pwhl.load_pwhl_shifts, args: {seasons: 2025}}}
   pwhl_game_story: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2026}}, schedule: {$call: pwhl.load_pwhl_schedules, args: {seasons: 2026}}, skater_box: {$call: pwhl.load_pwhl_skater_boxscores, args: {seasons: 2026}}, xg_shots: {$call: pwhl.load_pwhl_xg_pbp, args: {seasons: 2026}}}  # dict of frames -> hand_authored
   pwhl_schedule: {season: 2025}
   pwhl_pbp: {game_id: 2}
