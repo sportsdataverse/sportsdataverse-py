@@ -196,6 +196,15 @@ columns:
 - name: kickoff_out_of_bounds
   type: integer
   description: ''
+- name: kickoff_short_of_landing_zone
+  type: integer
+  description: ''
+- name: kickoff_landing_zone_touchback
+  type: integer
+  description: ''
+- name: kickoff_end_zone_touchback
+  type: integer
+  description: ''
 - name: extra_point_good
   type: integer
   description: ''

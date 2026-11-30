@@ -683,6 +683,22 @@ STAT_ID_EFFECTS: Dict[int, List[tuple[str, str]]] = {
     406: [("defensive_extra_point_conv", "ONE")],
     410: [("kickoff_attempt", "ONE"), ("kicker_player_id", "PID"), ("kicker_player_name", "PNAME")],
     420: [("two_point_return", "ONE"), ("two_point_attempt", "ONE")],
+    # The 2024 dynamic kickoff's statIds (nflfastR maps none of them; its switch ends at 420). Each rides with the
+    # kickoff's own ids, which already set kickoff_attempt / kicker / kick_distance / return_team (41 + 93 on a short
+    # kick; 410 + 44 + 51 on a touchback), so they add only which kind of kickoff it was. Kicking and receiving team
+    # each get an id of the pair (422/424, 423/425, 426/427); both set the one flag. Measured on nfl-raw 2022-2026:
+    # none before 2024; 2024 421 x20, 422/424 x43, 423/425 x1837; 2025 421 x46, 422/424 x87, 426/427 x523;
+    # 2026 (to week 13) 421 x34, 422/424 x62, 426/427 x312.
+    # 421: "short of landing zone" -- the kick lands short of the landing zone (a penalty; ball at the 40)
+    421: [("kickoff_short_of_landing_zone", "ONE"), ("kickoff_attempt", "ONE")],
+    # 422 / 424: "to landing zone to end zone" -- lands in the landing zone, rolls into the end zone (touchback, 20)
+    422: [("kickoff_landing_zone_touchback", "ONE")],
+    424: [("kickoff_landing_zone_touchback", "ONE")],
+    # 423 / 425 (2024, touchback to the 30) and 426 / 427 (2025 on, to the 35): into or through the end zone in the air
+    423: [("kickoff_end_zone_touchback", "ONE")],
+    425: [("kickoff_end_zone_touchback", "ONE")],
+    426: [("kickoff_end_zone_touchback", "ONE")],
+    427: [("kickoff_end_zone_touchback", "ONE")],
 }
 
 # nflfastR td_ids() (calculate_stats.R) — the statIds that count toward def_tds /

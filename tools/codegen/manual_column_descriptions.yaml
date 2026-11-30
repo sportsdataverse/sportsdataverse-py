@@ -82952,6 +82952,13 @@ calculate_epa:
 shield_nfl_pbp:
   aborted_play: Binary indicator (1/0) that the play description contains "Aborted" (a botched snap or exchange),
     nflfastR's clean_pbp rule.
+  kickoff_end_zone_touchback: Binary indicator (1/0) that a kickoff went into or through the end zone in the air for a
+    touchback under the 2024 dynamic kickoff (Shield statIds 423/425 in 2024, ball at the 30; 426/427 from 2025, at the
+    35). 0 before 2024.
+  kickoff_landing_zone_touchback: Binary indicator (1/0) that a kickoff landed in the landing zone and went into the end
+    zone for a touchback at the 20 (Shield statIds 422/424, 2024 on). 0 before 2024.
+  kickoff_short_of_landing_zone: Binary indicator (1/0) that a kickoff landed short of the landing zone, a penalty that
+    puts the ball at the receiving team's 40 (Shield statId 421, 2024 on). 0 before 2024.
   play_type_nfl: nflverse NFL play type (PASS, RUSH, SACK, INTERCEPTION, KICK_OFF, PENALTY, TIMEOUT, ...) -- the Shield
     feed's playType with an intercepted pass labelled INTERCEPTION, as nflverse labels it.
 split_pat_rows:

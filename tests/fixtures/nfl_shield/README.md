@@ -33,6 +33,7 @@ payload bodies, gzipped verbatim (no trimming).
 | `2003_19_CAR_STL.json.gz` | 2003 divisional round CAR @ STL (final, double overtime) | `FINAL` | `nfl-raw` committed library `nfl/raw/2003/2003_19_CAR_STL.json` (blob `9538ae1e`); STL calls three timeouts in the first overtime period, so a postseason overtime holds three, not two (`test_overtime_timeouts.py`) |
 | `2025_20_BUF_DEN.json.gz` | 2025 divisional round BUF @ DEN (final, overtime) | `FINAL` | `nfl-raw` committed library `nfl/raw/2025/2025_20_BUF_DEN.json` (blob `896cd18b`); BUF's third overtime timeout must leave 0 remaining, not -1 (`test_overtime_timeouts.py`) |
 | `2024_17_DEN_CIN.json.gz` | 2024 wk17 DEN @ CIN (final, regular-season overtime) | `FINAL` | `nfl-raw` committed library `nfl/raw/2024/2024_17_DEN_CIN.json` (blob `4f4199f6`); a regular-season overtime starts each team at two timeouts (`test_overtime_timeouts.py`) |
+| `2025_01_CAR_JAX.json.gz` | 2025 wk1 CAR @ JAX (final) | `FINAL` | `nfl-raw` committed library `nfl/raw/2025/2025_01_CAR_JAX.json` (blob `ed13dd17`); every dynamic-kickoff statId kind: a kick short of the landing zone (421, play 2190), two landing-zone touchbacks (422/424, plays 2131 and 3534) and an end-zone touchback to the 35 (426/427, play 4082) (`test_dynamic_kickoff.py`) |
 
 The four `2026_02_DET_BUF` files are the live-path fixtures: the Q2 in-progress one exercises
 open-drive possession, the held-back game-outcome columns, the current-situation row
