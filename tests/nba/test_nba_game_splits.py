@@ -224,7 +224,9 @@ STALE = [
     ("wbb", 401823988, 2272, 18),  # 188 free throw 31; 189 team rebound 30; 190 restores 31 (raw 0, events 1)
     ("wbb", 401724048, 269, 15),  # 17 free throw 7; 18 layup 6; 19 restores 7 (raw 2, events 3)
     ("mbb", 401714381, 28, 15),  # 124 free throw 34; 127 substitution 33; 129 restores 34 (raw 2, events 3)
-    ("mbb", 401723745, 2428, 20),  # 258 layup 42; 259 foul 40; 260 restores 42 (raw 0, events 2)
+    # 258 layup 42; 259 foul 40; 260 restores 42 (raw 0, events 2). 19, not 20, since #1430: the feed marks every
+    # free throw non-shooting, and 2415's free throws (40-41, 113-116) now name their own possessions
+    ("mbb", 401723745, 2428, 19),
     ("mbb", 401724356, 2230, 13),  # 258 free throw 44; 259 foul 42; 260 free throw 43; 261 restores 44
     ("mbb", 401724804, 221, 9),  # 244 free throw 39; 245 foul 37; 246 free throw 38; 247 restores 39
     ("mbb", 401725561, 202, 12),  # 159 jumper 32; 160 team rebound 30; 161 restores 32 (raw 0, events 2)
