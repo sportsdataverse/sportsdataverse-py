@@ -690,7 +690,7 @@ out_pwhl = nhl_expected_assists(pwhl_pbp, league="pwhl")
 
 ### nhl_goalie_gsax {#nhl_goalie_gsax}
 
-`nhl_goalie_gsax(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_goalie_gsax(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', xg_scored: 'bool' = False, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
 
 Per-goalie goals-saved-above-expected (GSAx) for the games in `pbp`.
 
@@ -709,6 +709,7 @@ rest of the player-impact spine but is not currently required for TOI.
 | `shifts` | `DataFrame` |  | a `load_nhl_shifts`-shaped frame (currently unused; accepted for interface parity -- see the module docstring). |
 | `model_dir` | `str \| None` | `None` | passed through to `nhl_xg` (booster directory). |
 | `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"`. |
+| `xg_scored` | `bool` | `False` | `pbp` already carries the shot `xg` to use (the PWHL adapter scores HockeyTech shots with its own model), so skip the `nhl_xg` re-score. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 
 **Returns**

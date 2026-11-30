@@ -62,6 +62,12 @@ IMPACT_PBP_CONTRACT: dict[str, pl.DataType] = {
     "away_skaters": pl.Int64(),
     "event_player_1_id": pl.Int64(),
     "event_player_2_id": pl.Int64(),
+    # the goalie who faced an on-net shot (HockeyTech's shot `goalie_id`), on the defending side;
+    # null on every other row and on empty-net shots, which `nhl_goalie_gsax` reads as "no goalie"
+    "home_goalie_id": pl.Int64(),
+    "away_goalie_id": pl.Int64(),
+    "home_goalie": pl.Utf8(),
+    "away_goalie": pl.Utf8(),
 }
 
 #: Columns (and dtypes) ``build_stints`` reads off the shift chart.
@@ -156,6 +162,11 @@ def adapt_pwhl_pbp(pbp: pl.DataFrame, *, xg_model: Any = None) -> pl.DataFrame:
     valid = pl.col("strength_state_valid") == True
     next_is_goal = pl.col("event").shift(-1).over("game_id") == "goal"
     home_won = pl.col("home_win") == "1"
+    goalie_name = (
+        pl.concat_str([pl.col("goalie_first"), pl.col("goalie_last")], separator=" ")
+        if {"goalie_first", "goalie_last"} <= set(pbp.columns)
+        else pl.lit(None, dtype=pl.Utf8)
+    )
 
     out = (
         pbp.with_columns(_empty_net=pl.when(next_is_goal).then(pl.col("empty_net").shift(-1).over("game_id")))
@@ -186,6 +197,7 @@ def adapt_pwhl_pbp(pbp: pl.DataFrame, *, xg_model: Any = None) -> pl.DataFrame:
             x_fixed=pl.col("x_coord_fixed").cast(pl.Float64),
             xg=pl.when(pl.col("event") == "penaltyshot").then(pl.lit(_PS_DEFAULT)).otherwise(pl.col("_xg")),
             empty_net=(pl.col("_empty_net") == "1").fill_null(False),
+            _faced=shot & ((pl.col("_empty_net") == "1").fill_null(False) == False),
             strength_state=pl.when(valid).then(pl.col("strength_state")),
             home_skaters=pl.when(valid).then(pl.col("skaters_home").cast(pl.Int64)),
             away_skaters=pl.when(valid).then(pl.col("skaters_away").cast(pl.Int64)),
@@ -197,6 +209,12 @@ def adapt_pwhl_pbp(pbp: pl.DataFrame, *, xg_model: Any = None) -> pl.DataFrame:
             event_player_2_id=pl.when((pl.col("event") == "faceoff") & (home_won == False))
             .then(pl.col("player_id"))
             .cast(pl.Int64),
+        )
+        .with_columns(
+            home_goalie_id=pl.when(pl.col("_faced") & is_home.not_()).then(pl.col("goalie_id")).cast(pl.Int64),
+            away_goalie_id=pl.when(pl.col("_faced") & is_home).then(pl.col("goalie_id")).cast(pl.Int64),
+            home_goalie=pl.when(pl.col("_faced") & is_home.not_()).then(goalie_name),
+            away_goalie=pl.when(pl.col("_faced") & is_home).then(goalie_name),
         )
         .sort("_row")
         .with_columns(pl.col("game_id").cast(pl.Int64))

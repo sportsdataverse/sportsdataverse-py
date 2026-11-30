@@ -94,7 +94,7 @@ def _aggregate_gsax(scored: pl.DataFrame) -> pl.DataFrame:
     return (
         unblocked.group_by("defending_goalie_id", "defending_goalie_name")
         .agg(
-            shots=pl.len(),
+            shots=pl.len().cast(pl.Int64),
             xga=pl.col("xg").sum(),
             ga=(pl.col("event_type") == "GOAL").sum().cast(pl.Int64),
         )
@@ -146,6 +146,7 @@ def nhl_goalie_gsax(
     *,
     model_dir: "str | None" = None,
     league: str = "nhl",
+    xg_scored: bool = False,
     return_as_pandas: bool = False,
 ) -> "pl.DataFrame | pd.DataFrame":
     """Per-goalie goals-saved-above-expected (GSAx) for the games in ``pbp``.
@@ -164,6 +165,8 @@ def nhl_goalie_gsax(
             interface parity -- see the module docstring).
         model_dir: passed through to ``nhl_xg`` (booster directory).
         league: ``"nhl"`` or ``"pwhl"``.
+        xg_scored: ``pbp`` already carries the shot ``xg`` to use (the PWHL adapter scores
+            HockeyTech shots with its own model), so skip the ``nhl_xg`` re-score.
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -195,7 +198,7 @@ def nhl_goalie_gsax(
     if pbp.height == 0:
         return pl.DataFrame(schema=_GSAX_SCHEMA)
 
-    scored = nhl_xg(pbp, model_dir=model_dir, league=league)
+    scored = pbp if xg_scored else nhl_xg(pbp, model_dir=model_dir, league=league)
     agg = _aggregate_gsax(scored)
     if agg.height == 0:
         return pl.DataFrame(schema=_GSAX_SCHEMA)

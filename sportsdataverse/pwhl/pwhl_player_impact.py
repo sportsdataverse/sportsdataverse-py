@@ -78,27 +78,50 @@ Example:
         scored = pwhl_xg(pwhl_pbp, model_dir="tests/fixtures/nhl_player_impact/xg_models")
 """
 
-#: ④ goalie GSAx, closed-form off the borrowed-booster xG.
-pwhl_goalie_gsax = functools.partial(nhl_goalie_gsax, league="pwhl")
-pwhl_goalie_gsax.__doc__ = """PWHL shim over :func:`sportsdataverse.nhl.nhl_gsax.nhl_goalie_gsax` with ``league='pwhl'``.
 
-Args:
-    pbp: a PWHL play-by-play frame shaped like ``load_nhl_pbp_full``.
-    shifts: a PWHL shift-chart frame shaped like ``load_nhl_shifts`` (currently unused --
-        see :func:`nhl_goalie_gsax`'s TOI-proxy note).
-    model_dir: booster directory passed through to the borrowed NHL xG boosters.
-    return_as_pandas: return a pandas DataFrame instead of polars.
+def pwhl_goalie_gsax(
+    pbp: pl.DataFrame,
+    shifts: pl.DataFrame,
+    *,
+    model_dir: "str | None" = None,
+    xg_model: Any = None,
+    **kwargs: Any,
+) -> "pl.DataFrame | pd.DataFrame":
+    """④ PWHL goalie GSAx -- shim over :func:`nhl_goalie_gsax` with ``league='pwhl'``.
 
-Returns:
-    Same schema as :func:`nhl_goalie_gsax`: ``player_id:Int64, goalie:Utf8, shots:Int64,
-    xga:Float64, ga:Int64, gsax:Float64, gsax_per_60:Float64``.
+    A ``load_pwhl_pbp`` frame is adapted like the other shims (see the module docstring): each
+    on-net shot is credited to the goalie HockeyTech names on it (``goalie_id``), empty-net shots
+    to no goalie, and its ``xg`` is the PWHL coordinate model. ``gsax_per_60`` uses
+    :func:`nhl_goalie_gsax`'s event-span TOI proxy, which on HockeyTech input spans the first to
+    the last shot a goalie faced.
 
-Example:
-    Quick start::
+    Args:
+        pbp: a ``load_pwhl_pbp`` frame (adapted, see the module docstring) or a frame
+            already shaped like ``load_nhl_pbp_full``.
+        shifts: the matching ``load_pwhl_shifts`` frame, or one shaped like ``load_nhl_shifts``
+            (unused by the GSAx math -- see :func:`nhl_goalie_gsax`'s TOI-proxy note).
+        model_dir: booster directory for NHL-shaped input (the borrowed NHL xG boosters).
+        xg_model: a fitted ``PwhlCoordXGModel`` scoring HockeyTech input; ``None`` fits one on
+            ``pbp`` (see :func:`sportsdataverse.pwhl.pwhl_xg_proxy.pwhl_shot_xg`). That default is
+            an in-sample fit; for a backtest, pass a model fit on prior seasons only.
+        **kwargs: forwarded to :func:`nhl_goalie_gsax` (e.g. ``return_as_pandas``).
 
-        from sportsdataverse.pwhl.pwhl_player_impact import pwhl_goalie_gsax
-        gsax = pwhl_goalie_gsax(pwhl_pbp, pwhl_shifts)
-"""
+    Returns:
+        Same schema as :func:`nhl_goalie_gsax`: ``player_id:Int64, goalie:Utf8, shots:Int64,
+        xga:Float64, ga:Int64, gsax:Float64, gsax_per_60:Float64``.
+
+    Raises:
+        ValueError: a HockeyTech pbp column the NHL contract needs is missing.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_shifts
+            from sportsdataverse.pwhl.pwhl_player_impact import pwhl_goalie_gsax
+            gsax = pwhl_goalie_gsax(load_pwhl_pbp(2025), load_pwhl_shifts(2025))
+    """
+    pbp, shifts, xg_scored = _adapted(pbp, shifts, xg_model)
+    return nhl_goalie_gsax(pbp, shifts, model_dir=model_dir, league="pwhl", xg_scored=xg_scored, **kwargs)
 
 
 def _adapted(pbp: pl.DataFrame, shifts: pl.DataFrame, xg_model: Any) -> tuple[pl.DataFrame, pl.DataFrame, bool]:
