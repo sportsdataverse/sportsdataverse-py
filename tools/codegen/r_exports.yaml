@@ -293,6 +293,7 @@ baseballr:
 - mlb_game_pace
 - mlb_game_pks
 - mlb_game_status_codes
+- mlb_game_story
 - mlb_game_timecodes
 - mlb_game_types
 - mlb_game_wp
