@@ -12,8 +12,8 @@ columns:
   type: double
   description: ''
 - name: n_drives_home
-  type: integer
+  type: Int64
   description: ''
 - name: n_drives_away
-  type: integer
+  type: Int64
   description: ''

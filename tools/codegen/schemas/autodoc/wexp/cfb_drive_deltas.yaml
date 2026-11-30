@@ -3,16 +3,16 @@ kind: dataframe
 hand_authored: true
 columns:
 - name: game_id
-  type: integer
+  type: Int64
   description: ''
 - name: drive.id
   type: character
   description: ''
 - name: 'off'
-  type: integer
+  type: Int64
   description: ''
 - name: deft
-  type: integer
+  type: Int64
   description: ''
 - name: delta
   type: double
@@ -21,13 +21,13 @@ columns:
   type: double
   description: ''
 - name: period
-  type: integer
+  type: Int64
   description: ''
 - name: margin_start
-  type: integer
+  type: Int64
   description: ''
 - name: plays
-  type: integer
+  type: Int64
   description: ''
 - name: pct
   type: double

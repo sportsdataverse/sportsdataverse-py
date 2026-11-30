@@ -14,7 +14,7 @@ columns:
   type: character
   description: ''
 - name: season
-  type: integer
+  type: Int32
   description: ''
 - name: week_slice
   type: character
@@ -29,5 +29,5 @@ columns:
   type: double
   description: ''
 - name: n
-  type: integer
+  type: Int64
   description: ''

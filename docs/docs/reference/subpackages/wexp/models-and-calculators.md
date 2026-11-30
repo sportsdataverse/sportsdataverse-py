@@ -235,8 +235,8 @@ supplied.
 |---|---|---|
 | `league` | String | League of the game, "nfl" or "cfb". |
 | `game_id` | String | Game id as text (nflverse game_id for the NFL, ESPN game id for college football). |
-| `season` | Int64 | Season of the game. |
-| `week` | Int64 | Week of the game as the schedule numbers it (college football postseason weeks restart at 1; the walk-forward driver offsets them). |
+| `season` | Int32 | Season of the game. |
+| `week` | Int32 | Week of the game as the schedule numbers it (college football postseason weeks restart at 1; the walk-forward driver offsets them). |
 | `season_type` | String | Season type label from the schedule (nflverse game_type such as "REG" or "WC"; ESPN season type for college football). |
 | `home_team` | String | Home team (the nflverse abbreviation for the NFL, the ESPN team name, such as "Alabama", for college football). |
 | `away_team` | String | Away team, in the same form as home_team. |
@@ -245,7 +245,7 @@ supplied.
 | `neutral_site` | Boolean | Whether the game was played at a neutral site (no home-field advantage applied). |
 | `fbs_vs_fbs` | Boolean | Whether both teams are FBS (always true for the NFL). |
 | `home_margin` | Float64 | Final home score minus away score; null for an unplayed game. |
-| `home_win` | Int64 | 1 when the home team won, 0 when it lost, null on a tie or an unplayed game. |
+| `home_win` | Int8 | 1 when the home team won, 0 when it lost, null on a tie or an unplayed game. |
 | `spread_close` | Float64 | Closing spread as the expected home margin (positive = home favored). |
 | `total_close` | Float64 | Closing over/under total. |
 | `ml_home_close` | Float64 | Closing home moneyline (American odds). |
@@ -253,7 +253,7 @@ supplied.
 | `spread_open` | Float64 | Opening spread as the expected home margin; null where the source holds no open (every NFL game, thin college football coverage before 2021). |
 | `p_close_spread` | Float64 | Home win probability from the closing spread through a normal link on the margin SD. |
 | `p_close_ml` | Float64 | Vig-removed home win probability from the closing moneylines. |
-| `p_close` | Float64 | Market home win probability, the logit-space blend of p_close_spread (70%) and p_close_ml (30%) where both exist, else whichever exists. |
+| `p_close` | Float64 | Market home win probability, the logit-space blend of p_close_spread and p_close_ml weighted by blend_weight (default 0.7 on the spread) where both exist, else whichever exists. |
 | `p_coin_flip` | Float64 | Coin-flip baseline, 0.5 for every game. |
 | `p_home_rule` | Float64 | Home-rule baseline, the league's constant home win rate (0.5 at neutral sites). |
 | `p_market_close` | Float64 | Closing-market baseline, equal to p_close. |
@@ -320,8 +320,8 @@ The oracle frame.
 |---|---|---|
 | `league` | String | League of the game, "nfl" or "cfb". |
 | `game_id` | String | Game id as text (nflverse game_id for the NFL, ESPN game id for college football). |
-| `season` | Int64 | Season of the game. |
-| `week` | Int64 | Week of the game as the schedule numbers it (college football postseason weeks restart at 1; the walk-forward driver offsets them). |
+| `season` | Int32 | Season of the game. |
+| `week` | Int32 | Week of the game as the schedule numbers it (college football postseason weeks restart at 1; the walk-forward driver offsets them). |
 | `season_type` | String | Season type label from the schedule (nflverse game_type such as "REG" or "WC"; ESPN season type for college football). |
 | `home_team` | String | Home team (the nflverse abbreviation for the NFL, the ESPN team name, such as "Alabama", for college football). |
 | `away_team` | String | Away team, in the same form as home_team. |
@@ -330,7 +330,7 @@ The oracle frame.
 | `neutral_site` | Boolean | Whether the game was played at a neutral site (no home-field advantage applied). |
 | `fbs_vs_fbs` | Boolean | Whether both teams are FBS (always true for the NFL). |
 | `home_margin` | Float64 | Final home score minus away score; null for an unplayed game. |
-| `home_win` | Int64 | 1 when the home team won, 0 when it lost, null on a tie or an unplayed game. |
+| `home_win` | Int8 | 1 when the home team won, 0 when it lost, null on a tie or an unplayed game. |
 | `spread_close` | Float64 | Closing spread as the expected home margin (positive = home favored). |
 | `total_close` | Float64 | Closing over/under total. |
 | `ml_home_close` | Float64 | Closing home moneyline (American odds). |
@@ -338,7 +338,7 @@ The oracle frame.
 | `spread_open` | Float64 | Opening spread as the expected home margin; null where the source holds no open (every NFL game, thin college football coverage before 2021). |
 | `p_close_spread` | Float64 | Home win probability from the closing spread through a normal link on the margin SD. |
 | `p_close_ml` | Float64 | Vig-removed home win probability from the closing moneylines. |
-| `p_close` | Float64 | Market home win probability, the logit-space blend of p_close_spread (70%) and p_close_ml (30%) where both exist, else whichever exists. |
+| `p_close` | Float64 | Market home win probability, the logit-space blend of p_close_spread and p_close_ml weighted by blend_weight (default 0.7 on the spread) where both exist, else whichever exists. |
 
 **Example**
 
@@ -367,8 +367,8 @@ The oracle frame.
 |---|---|---|
 | `league` | String | League of the game, "nfl" or "cfb". |
 | `game_id` | String | Game id as text (nflverse game_id for the NFL, ESPN game id for college football). |
-| `season` | Int64 | Season of the game. |
-| `week` | Int64 | Week of the game as the schedule numbers it (college football postseason weeks restart at 1; the walk-forward driver offsets them). |
+| `season` | Int32 | Season of the game. |
+| `week` | Int32 | Week of the game as the schedule numbers it (college football postseason weeks restart at 1; the walk-forward driver offsets them). |
 | `season_type` | String | Season type label from the schedule (nflverse game_type such as "REG" or "WC"; ESPN season type for college football). |
 | `home_team` | String | Home team (the nflverse abbreviation for the NFL, the ESPN team name, such as "Alabama", for college football). |
 | `away_team` | String | Away team, in the same form as home_team. |
@@ -377,7 +377,7 @@ The oracle frame.
 | `neutral_site` | Boolean | Whether the game was played at a neutral site (no home-field advantage applied). |
 | `fbs_vs_fbs` | Boolean | Whether both teams are FBS (always true for the NFL). |
 | `home_margin` | Float64 | Final home score minus away score; null for an unplayed game. |
-| `home_win` | Int64 | 1 when the home team won, 0 when it lost, null on a tie or an unplayed game. |
+| `home_win` | Int8 | 1 when the home team won, 0 when it lost, null on a tie or an unplayed game. |
 | `spread_close` | Float64 | Closing spread as the expected home margin (positive = home favored). |
 | `total_close` | Float64 | Closing over/under total. |
 | `ml_home_close` | Float64 | Closing home moneyline (American odds). |
@@ -385,7 +385,7 @@ The oracle frame.
 | `spread_open` | Float64 | Opening spread as the expected home margin; null where the source holds no open (every NFL game, thin college football coverage before 2021). |
 | `p_close_spread` | Float64 | Home win probability from the closing spread through a normal link on the margin SD. |
 | `p_close_ml` | Float64 | Vig-removed home win probability from the closing moneylines. |
-| `p_close` | Float64 | Market home win probability, the logit-space blend of p_close_spread (70%) and p_close_ml (30%) where both exist, else whichever exists. |
+| `p_close` | Float64 | Market home win probability, the logit-space blend of p_close_spread and p_close_ml weighted by blend_weight (default 0.7 on the spread) where both exist, else whichever exists. |
 
 **Example**
 
@@ -462,7 +462,7 @@ A `polars.DataFrame` with columns `bin_mid`, `mean_pred`, `mean_actual`, `n` (on
 | `bin_mid` | Float64 | Midpoint of the equal-width predicted-probability bin (0.05, 0.15, ... with the default 10 bins). |
 | `mean_pred` | Float64 | Mean predicted probability of the rows in the bin. |
 | `mean_actual` | Float64 | Observed outcome rate of the rows in the bin; a calibrated model has it close to mean_pred. |
-| `n` | Int64 | Rows in the bin. Empty bins emit no row. |
+| `n` | UInt32 | Rows in the bin. Empty bins emit no row. |
 
 **Example**
 
@@ -508,9 +508,9 @@ One row per `(season, team_id, week)` for weeks `1..last_week+1` with `carry_wei
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season the weight applies to (the season being predicted, whose prior season's metrics are carried). |
+| `season` | Int32 | Season the weight applies to (the season being predicted, whose prior season's metrics are carried). |
 | `team_id` | String | Team id as text (the ESPN id for college football). |
-| `week` | Int64 | Week of the season, 1 through last_week + 1. |
+| `week` | Int32 | Week of the season, 1 through last_week + 1. |
 | `carry_weight` | Float64 | Share of last season's metrics to keep this week (0-1), the continuity credence times the week ramp; exactly 0 in week last_week + 1. |
 
 **Raises**
@@ -560,7 +560,7 @@ from games. The id -> display-name map comes from the oracle itself
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season the prior applies to; built from preseason talent and returning production only. |
+| `season` | Int32 | Season the prior applies to; built from preseason talent and returning production only. |
 | `team` | String | Team display name, matched to the oracle's home_team / away_team. |
 | `prior_shift` | Float64 | Elo rating points added once at the team's season entry, beta_talent times the talent z-score plus beta_returning times the centered returning-production share; 0 for a missing input. |
 
@@ -726,8 +726,8 @@ The oracle frame per the module contract.
 |---|---|---|
 | `league` | String | League of the game, "nfl" or "cfb". |
 | `game_id` | String | Game id as text (nflverse game_id for the NFL, ESPN game id for college football). |
-| `season` | Int64 | Season of the game. |
-| `week` | Int64 | Week of the game as the schedule numbers it (college football postseason weeks restart at 1; the walk-forward driver offsets them). |
+| `season` | Int32 | Season of the game. |
+| `week` | Int32 | Week of the game as the schedule numbers it (college football postseason weeks restart at 1; the walk-forward driver offsets them). |
 | `season_type` | String | Season type label from the schedule (nflverse game_type such as "REG" or "WC"; ESPN season type for college football). |
 | `home_team` | String | Home team (the nflverse abbreviation for the NFL, the ESPN team name, such as "Alabama", for college football). |
 | `away_team` | String | Away team, in the same form as home_team. |
@@ -736,7 +736,7 @@ The oracle frame per the module contract.
 | `neutral_site` | Boolean | Whether the game was played at a neutral site (no home-field advantage applied). |
 | `fbs_vs_fbs` | Boolean | Whether both teams are FBS (always true for the NFL). |
 | `home_margin` | Float64 | Final home score minus away score; null for an unplayed game. |
-| `home_win` | Int64 | 1 when the home team won, 0 when it lost, null on a tie or an unplayed game. |
+| `home_win` | Int8 | 1 when the home team won, 0 when it lost, null on a tie or an unplayed game. |
 | `spread_close` | Float64 | Closing spread as the expected home margin (positive = home favored). |
 | `total_close` | Float64 | Closing over/under total. |
 | `ml_home_close` | Float64 | Closing home moneyline (American odds). |
@@ -744,7 +744,7 @@ The oracle frame per the module contract.
 | `spread_open` | Float64 | Opening spread as the expected home margin; null where the source holds no open (every NFL game, thin college football coverage before 2021). |
 | `p_close_spread` | Float64 | Home win probability from the closing spread through a normal link on the margin SD. |
 | `p_close_ml` | Float64 | Vig-removed home win probability from the closing moneylines. |
-| `p_close` | Float64 | Market home win probability, the logit-space blend of p_close_spread (70%) and p_close_ml (30%) where both exist, else whichever exists. |
+| `p_close` | Float64 | Market home win probability, the logit-space blend of p_close_spread and p_close_ml weighted by blend_weight (default 0.7 on the spread) where both exist, else whichever exists. |
 
 **Example**
 
@@ -937,8 +937,8 @@ The input rows (original order) with `home_elo_pre`, `away_elo_pre`, `p_home` ap
 |---|---|---|
 | `league` | String | League of the game, "nfl" or "cfb". |
 | `game_id` | String | Game id as text (nflverse game_id for the NFL, ESPN game id for college football). |
-| `season` | Int64 | Season of the game. |
-| `week` | Int64 | Week of the game as the schedule numbers it (college football postseason weeks restart at 1; the walk-forward driver offsets them). |
+| `season` | Int32 | Season of the game. |
+| `week` | Int32 | Week of the game as the schedule numbers it (college football postseason weeks restart at 1; the walk-forward driver offsets them). |
 | `season_type` | String | Season type label from the schedule (nflverse game_type such as "REG" or "WC"; ESPN season type for college football). |
 | `home_team` | String | Home team (the nflverse abbreviation for the NFL, the ESPN team name, such as "Alabama", for college football). |
 | `away_team` | String | Away team, in the same form as home_team. |
@@ -947,7 +947,7 @@ The input rows (original order) with `home_elo_pre`, `away_elo_pre`, `p_home` ap
 | `neutral_site` | Boolean | Whether the game was played at a neutral site (no home-field advantage applied). |
 | `fbs_vs_fbs` | Boolean | Whether both teams are FBS (always true for the NFL). |
 | `home_margin` | Float64 | Final home score minus away score; null for an unplayed game. |
-| `home_win` | Int64 | 1 when the home team won, 0 when it lost, null on a tie or an unplayed game. |
+| `home_win` | Int8 | 1 when the home team won, 0 when it lost, null on a tie or an unplayed game. |
 | `spread_close` | Float64 | Closing spread as the expected home margin (positive = home favored). |
 | `total_close` | Float64 | Closing over/under total. |
 | `ml_home_close` | Float64 | Closing home moneyline (American odds). |
@@ -955,7 +955,7 @@ The input rows (original order) with `home_elo_pre`, `away_elo_pre`, `p_home` ap
 | `spread_open` | Float64 | Opening spread as the expected home margin; null where the source holds no open (every NFL game, thin college football coverage before 2021). |
 | `p_close_spread` | Float64 | Home win probability from the closing spread through a normal link on the margin SD. |
 | `p_close_ml` | Float64 | Vig-removed home win probability from the closing moneylines. |
-| `p_close` | Float64 | Market home win probability, the logit-space blend of p_close_spread (70%) and p_close_ml (30%) where both exist, else whichever exists. |
+| `p_close` | Float64 | Market home win probability, the logit-space blend of p_close_spread and p_close_ml weighted by blend_weight (default 0.7 on the spread) where both exist, else whichever exists. |
 | `home_elo_pre` | Float64 | Home team's Elo rating before the game (never includes the game's own result). |
 | `away_elo_pre` | Float64 | Away team's Elo rating before the game. |
 | `p_home` | Float64 | Elo home win probability from the pre-game ratings and home-field advantage. |
@@ -1023,7 +1023,7 @@ A `polars.DataFrame` with columns `bucket`, `mean_pred`, `mean_actual`, `n`, `ab
 | `bucket` | String | The favorite's predicted win probability band in percent ("50-60", "60-70", ... "90-100"), the favorite being the side the model gives at least 0.5. |
 | `mean_pred` | Float64 | Mean predicted win probability of the favorites in the band. |
 | `mean_actual` | Float64 | Share of those favorites that won. |
-| `n` | Int64 | Games in the band. Empty bands emit no row. |
+| `n` | UInt32 | Games in the band. Empty bands emit no row. |
 | `abs_gap` | Float64 | Absolute difference between mean_pred and mean_actual. |
 
 **Example**
@@ -1211,14 +1211,15 @@ A vintage table registrable on `~sportsdataverse.wexp.store.VintageStore`.
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season of the vintage (Int32). |
-| `as_of_week` | Int64 | The input table's as_of_week, passed through; the view does not check which games it was built from. |
+| `season` | Int32 | Season of the vintage (Int32). |
+| `as_of_week` | Int32 | The input table's as_of_week, passed through; the view does not check which games it was built from. |
 | `team_id` | String | The input table's team_id, as text. |
 | `off_coef` | Float64 | scale times the team's net rating, so expected margin is scale times the net difference plus hfa. |
 | `def_coef` | Float64 | Minus scale times the team's net rating. |
 | `intercept` | Float64 | Always 0.0; the view folds the expected margin into off_coef, def_coef and hfa. |
 | `hfa` | Float64 | The hfa argument, the same on every row. |
 | `lam` | Float64 | The input table's lam stamp, passed through when present. |
+| `cap` | Float64 | The input table's cap stamp, passed through when present; ratings_predictor checks it against the variant's cap. |
 | `close_filter` | Float64 | The input table's close_filter stamp, passed through when present. |
 
 **Example**
@@ -1254,8 +1255,8 @@ The oracle frame per the module contract (`spread_open` all null — nflverse ho
 |---|---|---|
 | `league` | String | League of the game, "nfl" or "cfb". |
 | `game_id` | String | Game id as text (nflverse game_id for the NFL, ESPN game id for college football). |
-| `season` | Int64 | Season of the game. |
-| `week` | Int64 | Week of the game as the schedule numbers it (college football postseason weeks restart at 1; the walk-forward driver offsets them). |
+| `season` | Int32 | Season of the game. |
+| `week` | Int32 | Week of the game as the schedule numbers it (college football postseason weeks restart at 1; the walk-forward driver offsets them). |
 | `season_type` | String | Season type label from the schedule (nflverse game_type such as "REG" or "WC"; ESPN season type for college football). |
 | `home_team` | String | Home team (the nflverse abbreviation for the NFL, the ESPN team name, such as "Alabama", for college football). |
 | `away_team` | String | Away team, in the same form as home_team. |
@@ -1264,7 +1265,7 @@ The oracle frame per the module contract (`spread_open` all null — nflverse ho
 | `neutral_site` | Boolean | Whether the game was played at a neutral site (no home-field advantage applied). |
 | `fbs_vs_fbs` | Boolean | Whether both teams are FBS (always true for the NFL). |
 | `home_margin` | Float64 | Final home score minus away score; null for an unplayed game. |
-| `home_win` | Int64 | 1 when the home team won, 0 when it lost, null on a tie or an unplayed game. |
+| `home_win` | Int8 | 1 when the home team won, 0 when it lost, null on a tie or an unplayed game. |
 | `spread_close` | Float64 | Closing spread as the expected home margin (positive = home favored). |
 | `total_close` | Float64 | Closing over/under total. |
 | `ml_home_close` | Float64 | Closing home moneyline (American odds). |
@@ -1272,7 +1273,7 @@ The oracle frame per the module contract (`spread_open` all null — nflverse ho
 | `spread_open` | Float64 | Opening spread as the expected home margin; null where the source holds no open (every NFL game, thin college football coverage before 2021). |
 | `p_close_spread` | Float64 | Home win probability from the closing spread through a normal link on the margin SD. |
 | `p_close_ml` | Float64 | Vig-removed home win probability from the closing moneylines. |
-| `p_close` | Float64 | Market home win probability, the logit-space blend of p_close_spread (70%) and p_close_ml (30%) where both exist, else whichever exists. |
+| `p_close` | Float64 | Market home win probability, the logit-space blend of p_close_spread and p_close_ml weighted by blend_weight (default 0.7 on the spread) where both exist, else whichever exists. |
 
 **Example**
 
@@ -1472,8 +1473,8 @@ Vintage table: `season` / `as_of_week` / `team_id` (Utf8) / `off_coef` / `def_co
 | `off_coef` | Float64 | Team's offensive coefficient in the response's units (mean expected points added per drive for "resp", share of available drive expected points for "resp_pct"). |
 | `def_coef` | Float64 | Team's defensive coefficient in the response's units. |
 | `adj_net` | Float64 | off_coef minus def_coef, in the response's units. |
-| `season` | Int64 | Season of the vintage. |
-| `as_of_week` | Int64 | Week the vintage is for; it was fit only on games from weeks strictly before it (postseason weeks offset so they come last). |
+| `season` | Int32 | Season of the vintage. |
+| `as_of_week` | Int32 | Week the vintage is for; it was fit only on games from weeks strictly before it (postseason weeks offset so they come last). |
 | `intercept` | Float64 | Fitted intercept of the vintage, the same on every row of it. |
 | `hfa` | Float64 | Fitted home-field term of the vintage in the response's units, the same on every row of it. |
 | `lam` | Float64 | Ridge penalty the vintage was fit with. |

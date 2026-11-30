@@ -15,10 +15,10 @@ columns:
   type: double
   description: ''
 - name: season
-  type: integer
+  type: Int32
   description: ''
 - name: as_of_week
-  type: integer
+  type: Int32
   description: ''
 - name: intercept
   type: double

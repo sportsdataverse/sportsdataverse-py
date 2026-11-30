@@ -8,10 +8,10 @@ columns:
   type: character
   description: ''
 - name: season
-  type: integer
+  type: Int32
   description: ''
 - name: week
-  type: integer
+  type: Int32
   description: ''
 - name: season_type
   type: character
@@ -38,7 +38,7 @@ columns:
   type: double
   description: ''
 - name: home_win
-  type: integer
+  type: Int8
   description: ''
 - name: spread_close
   type: double

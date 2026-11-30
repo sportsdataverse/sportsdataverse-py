@@ -561,6 +561,8 @@ net_vintages_view:
   intercept: Always 0.0; the view folds the expected margin into off_coef, def_coef and hfa.
   hfa: The hfa argument, the same on every row.
   lam: The input table's lam stamp, passed through when present.
+  cap: The input table's cap stamp, passed through when present; ratings_predictor checks it against the variant's
+    cap.
   close_filter: The input table's close_filter stamp, passed through when present.
 nfl_market_oracle_from_schedule:
   league: League of the game, "nfl" or "cfb".
@@ -588,8 +590,8 @@ nfl_market_oracle_from_schedule:
     college football coverage before 2021).
   p_close_spread: Home win probability from the closing spread through a normal link on the margin SD.
   p_close_ml: Vig-removed home win probability from the closing moneylines.
-  p_close: Market home win probability, the logit-space blend of p_close_spread (70%) and p_close_ml (30%) where both
-    exist, else whichever exists.
+  p_close: Market home win probability, the logit-space blend of p_close_spread and p_close_ml weighted by blend_weight
+    (default 0.7 on the spread) where both exist, else whichever exists.
 postgame_we:
   game_id: Game id as text.
   pg_we: Home team's deserved-win probability from the two sides' per-drive expected-points deltas.
@@ -623,7 +625,8 @@ result_rows:
   n: Games scored (ties and null probabilities dropped).
 ridge_margin_vintages:
   season: Season of the vintage.
-  as_of_week: Week the vintage is for; it was fit only on games from weeks strictly before it.
+  as_of_week: Week the vintage is for; its current-season games all come from weeks strictly before it (history_seasons
+    can add earlier seasons' games, from any week).
   team_id: The team as the oracle's home_team / away_team names it (the nflverse abbreviation for the NFL, the team
     name, not the ESPN id, for college football).
   off_coef: Team's offensive coefficient in margin points.

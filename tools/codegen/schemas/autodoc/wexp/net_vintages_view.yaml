@@ -3,10 +3,10 @@ kind: dataframe
 hand_authored: true
 columns:
 - name: season
-  type: integer
+  type: Int32
   description: ''
 - name: as_of_week
-  type: integer
+  type: Int32
   description: ''
 - name: team_id
   type: character
@@ -24,6 +24,9 @@ columns:
   type: double
   description: ''
 - name: lam
+  type: double
+  description: ''
+- name: cap
   type: double
   description: ''
 - name: close_filter

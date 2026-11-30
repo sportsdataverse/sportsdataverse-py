@@ -2,10 +2,10 @@ schema: ridge_margin_vintages
 kind: dataframe
 columns:
 - name: season
-  type: integer
+  type: Int32
   description: ''
 - name: as_of_week
-  type: integer
+  type: Int32
   description: ''
 - name: team_id
   type: character

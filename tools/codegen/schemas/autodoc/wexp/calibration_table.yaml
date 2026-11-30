@@ -12,5 +12,5 @@ columns:
   type: double
   description: ''
 - name: n
-  type: integer
+  type: UInt32
   description: ''

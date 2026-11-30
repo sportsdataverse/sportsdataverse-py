@@ -12,7 +12,7 @@ columns:
   type: double
   description: ''
 - name: n
-  type: integer
+  type: UInt32
   description: ''
 - name: abs_gap
   type: double

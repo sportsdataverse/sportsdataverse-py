@@ -18,5 +18,5 @@ columns:
   type: double
   description: ''
 - name: drives
-  type: integer
+  type: Int64
   description: ''

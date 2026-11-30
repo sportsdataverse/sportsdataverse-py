@@ -2,7 +2,7 @@ schema: cfb_continuity_shifts
 kind: dataframe
 columns:
 - name: season
-  type: integer
+  type: Int32
   description: ''
 - name: team
   type: character
