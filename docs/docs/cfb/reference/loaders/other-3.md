@@ -10,6 +10,11 @@ toc_max_heading_level: 2
 ## load_cfb_adjusted_breakdowns
 
 Release: [cfb_adjusted_breakdowns](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_adjusted_breakdowns) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_adjusted_breakdowns/cfb_adjusted_breakdowns_{season}.parquet`
+
+:::caution[Coverage]
+Seasons 2004+. 2004-2013 sit outside the tier fit (2014-2023): the frozen tiers and k apply to them unchanged. Play-by-play covers 67% of FBS-vs-FBS games in 2004 (50 teams have fewer than 6), 85% in 2005, 87% in 2006 and 90% in 2007 (97-100% from 2008), so before 2008 the opponent adjustment rests on partial schedules. On split-half reliability 2004 (20 of the 26 published breakdown-sides at their tier's floor; standard-down defense 0.480) and 2007 (18 of 26; mean 0.492) fall below every 2014-2025 season, and success_rush offense's adjusted value is below 0.50 in 2009 (0.465) and 2010 (0.461). Pre-2014 play-by-play yardage agrees poorly with the ESPN box score (2004-2006 near zero); these breakdowns use EPA, down and period, not yardage.
+:::
+
 ### Returns {#load_cfb_adjusted_breakdowns-returns}
 
 | col_name | type | description |
