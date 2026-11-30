@@ -3,7 +3,8 @@ HTML into a tidy polars frame.
 
 Structured, cfbfastR-style: one row per play with drive context + down/distance/
 yard_line + play_type + players (rusher/passer/receiver/kicker/punter/returner/
-tacklers) + directions + yards + kick/FG details + scoring/turnover/penalty/first-
+tacklers, plus the hurriers, pass breakup, fumble forcer, holder and long snapper
+the text names) + directions + yards + kick/FG details + scoring/turnover/penalty/first-
 down/out-of-bounds flags, keeping the raw ``play_text`` for anything not yet lifted.
 
 **Provenance.** Original sdv-py code (no upstream port). The HTML source is the
@@ -295,6 +296,17 @@ _PENALTY_RE = re.compile(
     re.I,
 )
 
+#: Defensive / special-teams actors the text names outside the tackler parentheses. All
+#: measured on the 2024 + 2025 sample bundles (``ncaa-mfb-football-raw``):
+#: "QB hurried by Walker,Jailin." (28 plays; "... by A and B" for two hurriers),
+#: "broken up by Wright,Ceyair." (41), "forced by Walker,Jailin" (3) and the try's
+#: "(H: Evans,James, LS: Langston,Mark)" (54).
+_HURRY_RE = re.compile(rf"QB hurried by (?P<h1>{_NAME})(?: and (?P<h2>{_NAME}))?")
+_BROKEN_UP_RE = re.compile(rf"broken up by (?P<p>{_NAME})")
+_FORCED_BY_RE = re.compile(rf"forced by (?P<p>{_NAME})")
+_HOLDER_RE = re.compile(rf"\(H: (?P<p>{_NAME})")
+_LONG_SNAPPER_RE = re.compile(rf"\bLS: (?P<p>{_NAME})")
+
 _DECOMP_KEYS = (
     "play_type",
     "clock",
@@ -312,6 +324,12 @@ _DECOMP_KEYS = (
     "pass_direction",
     "tackler_1",
     "tackler_2",
+    "hurrier_1",
+    "hurrier_2",
+    "broken_up_by",
+    "forced_by",
+    "holder",
+    "long_snapper",
     "kick_yards",
     "return_yards",
     "punt_yards",
@@ -398,6 +416,29 @@ def _tacklers(text: str) -> "tuple[str | None, str | None]":
     return names[0], (names[1] if len(names) > 1 else None)
 
 
+def _named_actors(text: str) -> dict[str, str | None]:
+    """The hurriers, pass breakup, fumble forcer, holder and long snapper the text names.
+
+    Read from the play only, before any penalty note (as :func:`_tacklers` does), so a
+    flag's "(Last,First)" never lands here; names are cleaned like every other actor.
+    """
+    pre = text.split("PENALTY")[0]
+    hurry = _HURRY_RE.search(pre)
+    found = {
+        "hurrier_1": hurry.group("h1") if hurry else None,
+        "hurrier_2": hurry.group("h2") if hurry else None,
+    }
+    for key, pattern in (
+        ("broken_up_by", _BROKEN_UP_RE),
+        ("forced_by", _FORCED_BY_RE),
+        ("holder", _HOLDER_RE),
+        ("long_snapper", _LONG_SNAPPER_RE),
+    ):
+        m = pattern.search(pre)
+        found[key] = m.group("p") if m else None
+    return {k: _clean_name(v) for k, v in found.items()}
+
+
 def _decompose_play_text(text: str) -> "dict":
     out: "dict" = dict.fromkeys(_DECOMP_KEYS)
     cm = _CLOCK_RE.match(text)
@@ -444,6 +485,7 @@ def _decompose_play_text(text: str) -> "dict":
     elif out["is_fumble"] and "recovered by" in tl:
         out["turnover_type"] = "fumble"  # settled per game once the side codes are known
     out["tackler_1"], out["tackler_2"] = _tacklers(text)
+    out.update(_named_actors(text))
     out["end_yard_line"] = _end_yard_line(text)
     pm = _PENALTY_RE.search(text)
     if pm:
@@ -573,6 +615,12 @@ PBP_SCHEMA: "dict[str, pl.DataType]" = {
     "pass_direction": pl.Utf8,
     "tackler_1": pl.Utf8,
     "tackler_2": pl.Utf8,
+    "hurrier_1": pl.Utf8,
+    "hurrier_2": pl.Utf8,
+    "broken_up_by": pl.Utf8,
+    "forced_by": pl.Utf8,
+    "holder": pl.Utf8,
+    "long_snapper": pl.Utf8,
     "kick_yards": pl.Int64,
     "return_yards": pl.Int64,
     "punt_yards": pl.Int64,

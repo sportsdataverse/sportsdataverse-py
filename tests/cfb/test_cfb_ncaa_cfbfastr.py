@@ -978,3 +978,75 @@ def test_fg_made_is_set_only_on_field_goal_attempts() -> None:
     assert df.filter(pl.col("penalty_no_play"))["fg_made"].null_count() == 15
     assert df.filter(pl.col("fg_inds") == False)["fg_made"].drop_nulls().len() == 0
     assert df.filter(pl.col("fg_inds") == True)["fg_made"].null_count() == 0
+
+
+# --- tacklers, defenders, penalized player and try unit (PR E, NCAA leg) ----------------------------
+
+_ACTOR_COLS = (
+    "solo_tackle_1_player_name",
+    "assist_tackle_1_player_name",
+    "assist_tackle_2_player_name",
+    "sack_player_name",
+    "sack_player_name2",
+    "qb_hurry_player_name",
+    "qb_hurry_player_name2",
+    "pass_breakup_player_name",
+    "fumble_forced_player_name",
+    "penalty_player_name",
+    "holder_player_name",
+    "long_snapper_player_name",
+)
+
+
+def test_tackles_take_espns_cfb_encoding_and_a_sack_is_never_a_tackle() -> None:
+    """One bracketed name is a solo tackle; two are two assisted tackles; a sack's are sackers."""
+    solo = assisted = sacks = 0
+    for cid in ALL_PBP_FIXTURES:
+        d = _frame(cid)
+        one = d.filter(pl.col("solo_tackle_1_player_name").is_not_null())
+        two = d.filter(pl.col("assist_tackle_1_player_name").is_not_null())
+        sack = d.filter(pl.col("sack_player_name").is_not_null())
+        assert one["assist_tackle_1_player_name"].null_count() == one.height, cid
+        assert two["assist_tackle_2_player_name"].null_count() == 0, cid
+        assert two["solo_tackle_1_player_name"].null_count() == two.height, cid
+        assert (
+            d.filter(
+                pl.col("assist_tackle_2_player_name").is_not_null() & pl.col("assist_tackle_1_player_name").is_null()
+            ).height
+            == 0
+        )
+        assert (sack["orig_play_type"] == "sack").all(), cid  # a NO PLAY sack keeps its sacker, sack=False
+        tackle_cols = ["solo_tackle_1_player_name", "assist_tackle_1_player_name", "assist_tackle_2_player_name"]
+        assert sack.select(pl.all_horizontal(pl.col(tackle_cols).is_null())).to_series().all(), cid
+        solo, assisted, sacks = solo + one.height, assisted + two.height, sacks + sack.height
+    assert solo > 300 and assisted > 50 and sacks > 10
+
+
+def test_actor_names_are_first_last_and_never_a_team() -> None:
+    """Every new name column is cfbfastR's "First Last"; a team printed in a tackler's place
+    ("... return 0 yards to the WSTCNN16 (WestConn).", contest 6386303) names no player."""
+    for cid in ALL_PBP_FIXTURES:
+        d = _frame(cid)
+        teams = set(d.get_column("pos_team").drop_nulls().to_list())
+        for col in _ACTOR_COLS:
+            names = d.get_column(col).drop_nulls()
+            assert not names.str.contains(",").any(), (cid, col)
+            assert not set(names.to_list()) & (teams | {"TEAM"}), (cid, col)
+    west = _frame("6386303").filter(pl.col("play_text").str.contains("(WestConn).", literal=True))
+    assert west.height == 1
+    assert west.select(pl.all_horizontal(pl.col(list(_ACTOR_COLS)).is_null())).item()
+
+
+def test_the_bundle_frame_keeps_formation_out_of_bounds_and_the_try_unit() -> None:
+    d = _bundle_frame("6386512")
+    text = pl.col("play_text")
+    shotgun = d.filter(text.str.contains(r"^(?:\(\d{2}:\d{2}\) )?Shotgun "))
+    assert shotgun.height > 20 and (shotgun["formation"] == "Shotgun").all()
+    oob = d.filter(text.str.contains("out of bounds") & ~text.str.contains("Original Play", literal=True))
+    assert oob.height > 5 and (oob["out_of_bounds"] == True).all()  # noqa: E712
+    tries = d.filter(text.str.contains("(H: ", literal=True))
+    assert tries.height > 0
+    assert tries["holder_player_name"].null_count() == 0
+    assert tries["long_snapper_player_name"].null_count() == 0
+    flagged = d.filter(text.str.contains(r"PENALTY \S+ [A-Za-z /'\-]+ \([A-Z][^()]*\) \d+ yards"))
+    assert flagged.height > 0 and flagged["penalty_player_name"].null_count() == 0

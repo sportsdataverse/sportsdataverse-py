@@ -9250,6 +9250,12 @@ def load_ncaa_mfb_pbp(seasons, return_as_pandas: bool = False):
         |pass_direction   |String  |
         |tackler_1        |String  |
         |tackler_2        |String  |
+        |hurrier_1        |String  |
+        |hurrier_2        |String  |
+        |broken_up_by     |String  |
+        |forced_by        |String  |
+        |holder           |String  |
+        |long_snapper     |String  |
         |kick_yards       |Int64   |
         |return_yards     |Int64   |
         |punt_yards       |Int64   |
@@ -9402,6 +9408,20 @@ def load_ncaa_mfb_pbp_cfbfastr(seasons, return_as_pandas: bool = False):
         |fg_kicker_player_name        |String  |
         |kickoff_player_name          |String  |
         |kickoff_returner_player_name |String  |
+        |solo_tackle_1_player_name    |String  |
+        |assist_tackle_1_player_name  |String  |
+        |assist_tackle_2_player_name  |String  |
+        |sack_player_name             |String  |
+        |sack_player_name2            |String  |
+        |qb_hurry_player_name         |String  |
+        |qb_hurry_player_name2        |String  |
+        |pass_breakup_player_name     |String  |
+        |fumble_forced_player_name    |String  |
+        |penalty_player_name          |String  |
+        |holder_player_name           |String  |
+        |long_snapper_player_name     |String  |
+        |formation                    |String  |
+        |out_of_bounds                |Boolean |
         |yds_rushed                   |Int64   |
         |yds_receiving                |Int64   |
         |yds_sacked                   |Int64   |

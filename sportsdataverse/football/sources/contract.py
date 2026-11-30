@@ -170,9 +170,8 @@ KNOWN_LOSSY: dict[tuple[str, str], tuple[str, ...]] = {
         "pass_breakup_player_name",
         "*_player_id",
     ),
+    # the adapter's participants frame (names only) now fills the sacker and FG kicker
     ("cfb", "ncaa"): (
-        "sack_player_name",
-        "fg_kicker_player_name",
         "kickoff_return_player_name",
         "yds_receiving",  # classic grammar only
         "*_player_id",

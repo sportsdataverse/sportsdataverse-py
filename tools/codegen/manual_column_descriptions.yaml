@@ -44296,17 +44296,24 @@ load_ncaa_mfb_linescore:
 load_ncaa_mfb_officials:
   season: Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted.
 load_ncaa_mfb_pbp:
+  broken_up_by: Name of the defender the text says broke up the pass ("broken up by Last,First"), as the page prints it.
   drive_scored: Whether the possession containing this play ended in points for the offense.
   fair_catch: Whether the returner called a fair catch on a kickoff or punt.
   fg_distance: Distance in yards of a field goal attempt.
+  forced_by: Name of the defender the text says forced the fumble ("forced by Last,First"), as the page prints it.
   formation: Offensive formation or personnel grouping reported for the play (e.g. 'Shotgun', 'I-Formation'), when the source
     narrative names it.
+  holder: 'Name of the holder on a kick try or field goal, from the text''s "(H: Last,First, LS: ...)" note.'
+  hurrier_1: Name of the defender the text says hurried the quarterback ("QB hurried by Last,First"). It records a hurried
+    throw, not every pressure.
+  hurrier_2: Name of the second hurrier, when the text names two ("QB hurried by A and B"); null otherwise.
   is_first_down: Whether the play resulted in a first down for the offense.
   is_fumble: Whether a fumble occurred on the play, regardless of which team recovered it.
   is_safety: Whether the play resulted in a safety.
   is_touchdown: Whether the play resulted in a touchdown.
   kick_yards: Yards traveled on a kickoff.
   kicker: Name of the player who kicked off, punted, or attempted the field goal/PAT on this play.
+  long_snapper: 'Name of the long snapper on a kick try or field goal, from the text''s "(H: ..., LS: Last,First)" note.'
   no_play: Whether the play was negated (e.g. by a penalty on the preceding down) and is excluded from drive/stat totals.
   pass_complete: Whether a pass attempt on this play was completed.
   pass_depth: Depth classification of a pass attempt (e.g. 'short', 'deep'), when the narrative reports it.
@@ -44325,12 +44332,33 @@ load_ncaa_mfb_pbp:
   yard_line_side: Which team's territory the ball was on at the snap ('OFF' own side, 'DEF' opponent side); pairs with yard_line_number
     for absolute field position.
 load_ncaa_mfb_pbp_cfbfastr:
+  assist_tackle_1_player_name: First of two tacklers the text names on a non-sack play ("First Last"). ESPN's CFB feed encodes
+    a shared tackle as two assisted tackles, so two names fill assist_tackle_1/2 and leave solo_tackle_1 null.
+  assist_tackle_2_player_name: Second of two tacklers the text names on a non-sack play ("First Last"); see assist_tackle_1_player_name.
   clock.minutes: Minutes remaining on the game clock at the start of the play (cfbfastR schema column).
   clock.seconds: Seconds remaining within the current minute on the game clock at the start of the play (cfbfastR schema column).
+  formation: The page's own formation label at the start of the play text ('Shotgun', 'No Huddle-Shotgun', 'Wildcat', 'Pistol',
+    ...); null when the text names none.
+  fumble_forced_player_name: Defender the text says forced the fumble ("forced by ..."), as "First Last".
+  holder_player_name: 'Holder on a kick try or field goal, from the text''s "(H: ..., LS: ...)" note, as "First Last". The try is its own row here, so the holder sits on the try row.'
+  long_snapper_player_name: 'Long snapper on a kick try or field goal, from the text''s "(H: ..., LS: ...)" note, as "First Last".'
   n_plays_in_game: Total number of plays in the game this row belongs to, repeated on every row for convenience.
   ot_synthesized: Whether this row's overtime clock/period fields were synthesized rather than sourced directly -- stats.ncaa.org
     reports no running clock in overtime, so OT plays are assigned a synthetic countdown.
+  out_of_bounds: Whether the play text says the ball carrier went out of bounds.
+  pass_breakup_player_name: Defender the text says broke up the pass ("broken up by ..."), as "First Last". An interceptor is
+    in interception_player_name instead.
+  penalty_player_name: Player the text names as penalized ("PENALTY TEAM Holding (Last,First) ..."), as "First Last"; null on
+    a team penalty or a play without one.
+  qb_hurry_player_name: Defender the text says hurried the quarterback ("QB hurried by ..."), as "First Last". It records a
+    hurried throw, not every pressure.
+  qb_hurry_player_name2: Second hurrier, when the text names two ("QB hurried by A and B"); null otherwise.
+  sack_player_name: The sacker -- the first name in a sack's tackler parentheses -- as "First Last". A sack's names are never
+    also counted in the tackle columns.
+  sack_player_name2: The second sacker on a split sack (two names in a sack's parentheses), as "First Last".
   season: Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted.
+  solo_tackle_1_player_name: The tackler, when the text names exactly one on a non-sack play, as "First Last" (ESPN's CFB
+    encoding of a solo tackle).
 load_ncaa_mfb_player_stats:
   asst_tack: Assisted tackles.
   fg_blocks_allowed: Field goals blocked against the player's unit.

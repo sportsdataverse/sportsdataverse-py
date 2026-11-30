@@ -3,9 +3,10 @@
 Takes the 49-column NCAA structural frame and emits as many of the ~330
 cfbfastR ``cfb_pbp`` columns as a raw-text parser can honestly produce -- ids,
 pos/def teams, period/clock, down/distance/yards_to_goal, running scores,
-participant names (cfbfastR "First Last" naming), play-type labels, and the
-flag family. Model outputs (EPA/WP/...) and ESPN-participant columns are out
-of scope by design.
+participant names (cfbfastR "First Last" naming, the tacklers, sackers, hurriers,
+pass breakup, forced fumble, penalized player, holder and long snapper among them),
+play-type labels, and the flag family. Model outputs (EPA/WP/...) and ESPN athlete
+ids are out of scope by design: NCAA states no ESPN id, and none is invented.
 
 Stateful derivations (period from quarter markers, running scores, play
 numbering) run in one ordered pass; window/lag columns are polars ops on top.
@@ -188,6 +189,21 @@ CFBFASTR_SCHEMA: "dict[str, pl.DataType]" = {
     "fg_kicker_player_name": pl.Utf8,
     "kickoff_player_name": pl.Utf8,
     "kickoff_returner_player_name": pl.Utf8,
+    # the defense and the try unit, also "First Last" (:func:`_actor_names`)
+    "solo_tackle_1_player_name": pl.Utf8,
+    "assist_tackle_1_player_name": pl.Utf8,
+    "assist_tackle_2_player_name": pl.Utf8,
+    "sack_player_name": pl.Utf8,
+    "sack_player_name2": pl.Utf8,
+    "qb_hurry_player_name": pl.Utf8,
+    "qb_hurry_player_name2": pl.Utf8,
+    "pass_breakup_player_name": pl.Utf8,
+    "fumble_forced_player_name": pl.Utf8,
+    "penalty_player_name": pl.Utf8,
+    "holder_player_name": pl.Utf8,
+    "long_snapper_player_name": pl.Utf8,
+    "formation": pl.Utf8,
+    "out_of_bounds": pl.Boolean,
     "yds_rushed": pl.Int64,
     "yds_receiving": pl.Int64,
     "yds_sacked": pl.Int64,
@@ -287,6 +303,43 @@ def _first_last(name: "str | None", *, teams: "Optional[list[str]]" = None) -> "
     else:
         parts = [name]
     return " ".join(_title_token(tok) for part in parts if part for tok in part.split())
+
+
+def _actor_names(r: dict[str, Any], is_sack: bool, teams: list[str] | None = None) -> dict[str, Any]:
+    """The parser's tacklers, defenders, penalized player and try unit as cfbfastR "First Last" columns.
+
+    Tacklers follow ESPN's CFB participant encoding: one name is a solo tackle, two are two
+    assisted tackles (``assist_tackle_1/2``; NCAA never names a third, so the nflverse
+    ``tackle_with_assist_1`` slot has nothing to hold here), and on a sack the bracketed names are the sackers, filed only under ``sack_player_*``
+    so the tackle columns never count a sack twice. ``formation`` stays the page's own label
+    ("Shotgun", "No Huddle-Shotgun", ...). A team the page prints in a player's place ("... return
+    0 yards (WestConn).") names no player, so it is dropped rather than written as "TEAM".
+    """
+
+    def player(name: str | None) -> str | None:
+        out = _first_last(name, teams=teams)
+        return None if out == "TEAM" else out
+
+    t1, t2 = player(r.get("tackler_1")), player(r.get("tackler_2"))
+    if t1 is None:
+        t1, t2 = t2, None
+    tackles = not is_sack and t1 is not None
+    return {
+        "solo_tackle_1_player_name": t1 if tackles and t2 is None else None,
+        "assist_tackle_1_player_name": t1 if tackles and t2 is not None else None,
+        "assist_tackle_2_player_name": t2 if tackles else None,
+        "sack_player_name": t1 if is_sack else None,
+        "sack_player_name2": t2 if is_sack else None,
+        "qb_hurry_player_name": player(r.get("hurrier_1")),
+        "qb_hurry_player_name2": player(r.get("hurrier_2")),
+        "pass_breakup_player_name": player(r.get("broken_up_by")),
+        "fumble_forced_player_name": player(r.get("forced_by")),
+        "penalty_player_name": player(r.get("penalty_player")),
+        "holder_player_name": player(r.get("holder")),
+        "long_snapper_player_name": player(r.get("long_snapper")),
+        "formation": r.get("formation"),
+        "out_of_bounds": r.get("out_of_bounds"),
+    }
 
 
 def _clock_secs(clock: "str | None") -> "int | None":
@@ -1090,6 +1143,7 @@ def to_cfbfastr(
                 "fg_kicker_player_name": _first_last(r["kicker"]) if pt in ("field_goal", "extra_point") else None,
                 "kickoff_player_name": _first_last(r["kicker"]) if pt == "kickoff" else None,
                 "kickoff_returner_player_name": _first_last(r["returner"]) if pt == "kickoff" else None,
+                **_actor_names(r, is_sack, teams),
                 "yds_rushed": r["yards_gained"] if is_rush else None,
                 "yds_receiving": r["yards_gained"] if completion else None,
                 "yds_sacked": -r["yards_gained"] if is_sack and r["yards_gained"] is not None else None,
