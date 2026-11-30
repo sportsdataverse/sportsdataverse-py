@@ -29,7 +29,7 @@ from typing import Any
 
 import numpy as np
 import scipy.sparse as sp
-from scipy.sparse.linalg import cg
+from scipy.sparse.linalg import spsolve
 from sportsdataverse._common.metrics import (
     calibration_table as calibration_table,
     spearman_corr as spearman_corr,
@@ -294,9 +294,12 @@ def team_fullname_to_abbr(name: str) -> str | None:
 def weighted_ridge(X: Any, y: np.ndarray, w: np.ndarray, lam: float) -> np.ndarray:
     """Solve the weighted ridge normal equations ``(X'WX + lam*I)^-1 X'Wy``.
 
-    Dense path (``numpy.linalg.solve``) for small/dense ``X``; conjugate-gradient
-    (``scipy.sparse.linalg.cg``) for ``scipy.sparse`` ``X`` (the skater-RAPM design
-    matrix, ~thousands of columns).
+    Dense path (``numpy.linalg.solve``) for small/dense ``X``; a direct sparse solve
+    (``scipy.sparse.linalg.spsolve``) for ``scipy.sparse`` ``X`` (the skater-RAPM design
+    matrix, ~thousands of columns). Both are exact to rounding. The sparse path used to
+    be conjugate gradient with scipy's default ``rtol=1e-5``, which stopped short of the
+    solution, so the coefficients depended on when the iteration stopped and no other
+    implementation (fastRhockey's R port) could match them.
 
     Args:
         X: design matrix, dense ``numpy.ndarray`` or any ``scipy.sparse`` matrix.
@@ -323,8 +326,7 @@ def weighted_ridge(X: Any, y: np.ndarray, w: np.ndarray, lam: float) -> np.ndarr
         A = (X.T @ W @ X).tocsc()
         A = A + lam * sp.identity(A.shape[0], format="csc")
         b = X.T @ (w * y)
-        beta, _ = cg(A, b, atol=1e-8, maxiter=10000)
-        return beta
+        return np.asarray(spsolve(A, b), dtype=float)
     X = np.asarray(X, float)
     A = X.T @ (w[:, None] * X) + lam * np.eye(X.shape[1])
     b = X.T @ (w * y)

@@ -50,6 +50,21 @@ def test_weighted_ridge_accepts_sparse():
     assert beta.shape == (2,)
 
 
+def test_weighted_ridge_sparse_solve_is_exact():
+    # A RAPM-shaped design: 0/1 on-ice indicators, stint-length weights, per-60 rates.
+    # The sparse path must equal the dense one to rounding; the old conjugate-gradient
+    # path (scipy's default rtol=1e-5) missed it by about 1e-4 here.
+    rng = np.random.default_rng(1)
+    dense = (rng.random((600, 80)) < 0.08).astype(float)
+    dense[:, -1] = 1.0
+    w = rng.integers(1, 120, 600).astype(float)
+    y = rng.gamma(0.4, 6.0, 600)
+    for lam in (10.0, 1000.0):
+        exact = weighted_ridge(dense, y, w, lam)
+        sparse = weighted_ridge(sp.csr_matrix(dense), y, w, lam)
+        np.testing.assert_allclose(sparse, exact, rtol=1e-9, atol=1e-11)
+
+
 def test_get_constants_resolves_both_leagues():
     nhl = get_constants("nhl")
     pwhl = get_constants("pwhl")
