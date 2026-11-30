@@ -4,6 +4,7 @@
 
 - [NHL microstat oracle corpus](#nhl-microstat-oracle-corpus)
   - [`pbp_2024_slice.parquet`](#pbp_2024_sliceparquet)
+  - [`web_pbp_2023020001.json`](#web_pbp_2023020001json)
   - [`edge_skater_detail_sample.parquet`](#edge_skater_detail_sampleparquet)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
@@ -36,6 +37,17 @@ suite once these files exist.
   Real api-web field names (`details.zoneCode`, `details.winningPlayerId`,
   etc.) are renamed to the contract names via `PBP_RENAME` in that script.
 - **Regenerate:** `SDV_PY_LIVE_TESTS=1 uv run python tools/models/nhl_microstat/capture_corpus.py`.
+
+## `web_pbp_2023020001.json`
+
+- **Source:** the raw `nhl_web_pbp(2023020001, return_parsed=False)` payload
+  (`api-web.nhle.com/v1/gamecenter/2023020001/play-by-play`), written compactly.
+- **Capture date:** 2026-11-30.
+- **Game:** 2023020001 (NSH @ TBL, 2023-10-10), the first game of `pbp_2024_slice.parquet`. 328 plays.
+- **Used by:** `tests/nhl/test_nhl_microstat_pbp.py`, which checks that the public converter
+  `nhl_web_pbp_to_microstat` reproduces this game's 328 corpus rows exactly. The one deliberate
+  difference is `season`: the corpus holds the start year (2023), the converter the end year (2024),
+  as the loaders and the release tags do.
 
 ## `edge_skater_detail_sample.parquet`
 

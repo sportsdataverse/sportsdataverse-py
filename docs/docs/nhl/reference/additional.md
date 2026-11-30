@@ -81,7 +81,9 @@ generated API-endpoint wrappers (those have their own reference pages).
 
 | Function | Summary |
 |---|---|
+| [nhl_microstat_pbp](additional/play-by-play-processing.md#nhl_microstat_pbp) | Fetch NHL games from api-web and return their plays in the microstat pbp contract. |
 | [nhl_pbp_disk](additional/play-by-play-processing.md#nhl_pbp_disk) | Read a saved ESPN NHL play-by-play payload from disk. |
+| [nhl_web_pbp_to_microstat](additional/play-by-play-processing.md#nhl_web_pbp_to_microstat) | Convert raw api-web play-by-play payloads to the microstat pbp contract. |
 
 ## Models and calculators
 
@@ -107,13 +109,14 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nhl_skater_rapm](additional/models-and-calculators.md#nhl_skater_rapm) | Per-skater xG-based Regularized Adjusted Plus-Minus (RAPM), per 60 minutes. |
 | [nhl_skater_war](additional/models-and-calculators.md#nhl_skater_war) | Per-skater GAR/WAR composite -- EV + special-teams + faceoffs + penalties. |
 | [nhl_team_ratings](additional/models-and-calculators.md#nhl_team_ratings) | Opponent-adjusted, shrunk even-strength xG (+ goal) team ratings. |
+| [nhl_team_ratings_history](additional/models-and-calculators.md#nhl_team_ratings_history) | The as-of team ratings for every game date of a season, from one load. |
 | [nhl_unit_ratings](additional/models-and-calculators.md#nhl_unit_ratings) | Per on-ice skater combination: observed xGF/xGA + shrinkage-blended summed RAPM. |
 | [nhl_xg](additional/models-and-calculators.md#nhl_xg) | Score every unblocked shot in `pbp` with the published `nhl_xg_models` boosters. |
 | [prepare_xg_features](additional/models-and-calculators.md#prepare_xg_features) | Port of `helper_nhl_prepare_xg_data` -- one row per unblocked shot, model features. |
-| [spearman_corr](additional/models-and-calculators.md#spearman_corr) | Spearman rank correlation between two arrays. |
-| [team_fullname_to_abbr](additional/models-and-calculators.md#team_fullname_to_abbr) | Map an NHL full team display name to its abbreviation, or `None` if unknown. |
-| [team_game_xg_rates](additional/models-and-calculators.md#team_game_xg_rates) | Per-(game, team) even-strength xG-for/against + realized goals. |
-| [weighted_ridge](additional/models-and-calculators.md#weighted_ridge) | Solve the weighted ridge normal equations `(X'WX + lam*I)^-1 X'Wy`. |
+| [spearman_corr](additional/models-and-calculators-2.md#spearman_corr) | Spearman rank correlation between two arrays. |
+| [team_fullname_to_abbr](additional/models-and-calculators-2.md#team_fullname_to_abbr) | Map an NHL full team display name to its abbreviation, or `None` if unknown. |
+| [team_game_xg_rates](additional/models-and-calculators-2.md#team_game_xg_rates) | Per-(game, team) even-strength xG-for/against + realized goals. |
+| [weighted_ridge](additional/models-and-calculators-2.md#weighted_ridge) | Solve the weighted ridge normal equations `(X'WX + lam*I)^-1 X'Wy`. |
 
 ## Analytics
 
