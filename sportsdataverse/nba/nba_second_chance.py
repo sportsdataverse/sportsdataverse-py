@@ -25,6 +25,9 @@ of a trip, one after a technical free throw or one with no time left.
   restores it add nothing. ``sc_pts_unattributed = sc_pts - sc_fg_pts - sc_ft_pts`` is the gap, 0 unless
   the feed's score and its plays disagree.
 
+Rows without a ``game_id`` (null, NaN or blank) belong to no game: every function here drops them from each
+input with a UserWarning counting them per input, as the game story does.
+
 ``team_game_splits``' ``second_chance_poss`` / ``second_chance_pts`` (every possession with an offensive
 rebound and all of its points, before the rebound too) and the situational ``is_second_chance`` (the
 possession's flag) keep their meaning; ``sc_poss`` equals ``second_chance_poss``.
@@ -43,6 +46,7 @@ from __future__ import annotations
 
 import polars as pl
 
+from sportsdataverse._common.game_story import drop_rows_without_game_id
 from sportsdataverse.nba.nba_game_page import _CLOCK_COLUMNS, _ratio, _resolve_league
 from sportsdataverse.nba.nba_game_splits import _SC_COUNTS, _SC_PLAYER_SCHEMA, _SC_TEAM_SCHEMA, _split_events
 
@@ -357,7 +361,8 @@ def second_chance_plays(pbp: pl.DataFrame, *, league: str | None = None) -> pl.D
     """The plays with their possession, chance number and second-chance flags (works mid-game).
 
     As the module docstring defines them. One or many games; each game's plays are read in
-    ``game_play_number`` order, and the rows come back in their input order.
+    ``game_play_number`` order, and the rows come back in their input order. Rows without a ``game_id`` are
+    dropped with a UserWarning.
 
     Args:
         pbp: Plays in the hoopR / wehoop pbp schema (``load_<league>_pbp`` or ``game_page_frames(...)["pbp"]``):
@@ -368,8 +373,8 @@ def second_chance_plays(pbp: pl.DataFrame, *, league: str | None = None) -> pl.D
         league: ``"nba"``, ``"wnba"``, ``"mbb"`` or ``"wbb"`` (default NBA); every league counts alike.
 
     Returns:
-        ``pbp`` plus these columns (null on a play before the game's first play that names an offense, where
-        ``sc_play_pts`` is 0):
+        ``pbp`` (less its rows without a ``game_id``) plus these columns (null on a play before the game's first
+        play that names an offense, where ``sc_play_pts`` is 0):
 
         |col_name                    |type    |description                                                  |
         |:---------------------------|:-------|:------------------------------------------------------------|
@@ -409,6 +414,7 @@ def second_chance_plays(pbp: pl.DataFrame, *, league: str | None = None) -> pl.D
     """
     _resolve_league(league, None)
     _require(pbp)
+    (pbp,) = drop_rows_without_game_id("second_chance", pbp=pbp)
     tagged = _games(pbp)
     tags = (
         tagged.select(
@@ -437,7 +443,8 @@ def team_second_chance_box(pbp: pl.DataFrame, *, league: str | None = None) -> p
     """Second-chance possessions, field goals, free throws, points and assists per team and game (works mid-game).
 
     As the module docstring defines them; ``sc_pts`` is the basketball game story's ``second_chance_points``.
-    Join it to the team box on ``game_id`` and ``team_id`` (both Int32, as the releases carry them).
+    Join it to the team box on ``game_id`` and ``team_id`` (both Int32, as the releases carry them). Rows without
+    a ``game_id`` are dropped with a UserWarning.
 
     Args:
         pbp: Plays in the hoopR / wehoop pbp schema, one or many games; see :func:`second_chance_plays`
@@ -504,6 +511,7 @@ def team_second_chance_box(pbp: pl.DataFrame, *, league: str | None = None) -> p
     """
     _resolve_league(league, None)
     _require(pbp)
+    (pbp,) = drop_rows_without_game_id("second_chance", pbp=pbp)
     return _team_box(_games(pbp))
 
 
@@ -515,7 +523,8 @@ def player_second_chance_box(
     As the module docstring defines them: the shooter (``athlete_id_1``) gets the field goals and free throws,
     the passer (``athlete_id_2`` on an assisted make) ``sc_ast``; ``sc_pts`` is ``sc_fg_pts + sc_ft_pts``. The
     players' counts add up to :func:`team_second_chance_box`'s wherever the plays name a shooter and passer of
-    the offense. Join it to the player box on ``game_id``, ``athlete_id`` and ``team_id``.
+    the offense. Join it to the player box on ``game_id``, ``athlete_id`` and ``team_id``. Rows without a
+    ``game_id`` (in ``pbp`` or ``player_box``) are dropped with a UserWarning.
 
     Args:
         pbp: Plays in the hoopR / wehoop pbp schema plus ``athlete_id_1`` / ``athlete_id_2``, one or many games;
@@ -575,13 +584,18 @@ def player_second_chance_box(
     """
     _resolve_league(league, None)
     _require(pbp, ("athlete_id_1", "athlete_id_2"))
+    if player_box is None:
+        (pbp,) = drop_rows_without_game_id("second_chance", pbp=pbp)
+    else:
+        pbp, player_box = drop_rows_without_game_id("second_chance", pbp=pbp, player_box=player_box)
     return _player_box(_games(pbp), player_box)
 
 
 def team_second_chance_season(team_box: pl.DataFrame) -> pl.DataFrame:
     """Second-chance totals per team, season and season type, summed from :func:`team_second_chance_box`.
 
-    The rates are recomputed from the sums, never averaged.
+    The rates are recomputed from the sums, never averaged. Rows without a ``game_id`` are dropped with a
+    UserWarning.
 
     Args:
         team_box: :func:`team_second_chance_box`'s rows with ``season`` and ``season_type`` (ESPN's: 2 regular,
@@ -623,6 +637,7 @@ def team_second_chance_season(team_box: pl.DataFrame) -> pl.DataFrame:
         .. _hoopR: https://hoopR.sportsdataverse.org
         .. _wehoop: https://wehoop.sportsdataverse.org
     """
+    (team_box,) = drop_rows_without_game_id("second_chance", team_box=team_box)
     counts = (*_TEAM_COUNTS, *_OPP_COUNTS)
     # a game without its points leaves the share null rather than over the games that have them
     points = (
@@ -652,7 +667,8 @@ def team_second_chance_season(team_box: pl.DataFrame) -> pl.DataFrame:
 def player_second_chance_season(player_box: pl.DataFrame) -> pl.DataFrame:
     """Second-chance totals per player, team, season and season type, summed from :func:`player_second_chance_box`.
 
-    A player traded within the season gets a row per team.
+    A player traded within the season gets a row per team. Rows without a ``game_id`` are dropped with a
+    UserWarning.
 
     Args:
         player_box: :func:`player_second_chance_box`'s rows with ``season`` and ``season_type`` joined on.
@@ -695,6 +711,7 @@ def player_second_chance_season(player_box: pl.DataFrame) -> pl.DataFrame:
         .. _hoopR: https://hoopR.sportsdataverse.org
         .. _wehoop: https://wehoop.sportsdataverse.org
     """
+    (player_box,) = drop_rows_without_game_id("second_chance", player_box=player_box)
     return (
         player_box.with_columns(
             pl.col("season", "season_type").cast(pl.Int64), pl.col("athlete_id", "team_id").cast(pl.Int32)

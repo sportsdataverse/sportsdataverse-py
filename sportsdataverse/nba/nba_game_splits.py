@@ -56,6 +56,7 @@ from __future__ import annotations
 import polars as pl
 
 from sportsdataverse._common.game_flow import _runs, _states
+from sportsdataverse._common.game_story import drop_rows_without_game_id
 from sportsdataverse.nba.nba_game_page import (
     _REGULATION_MINUTES,
     _box_season,
@@ -494,7 +495,8 @@ def team_game_splits(
     points off each, shot zones, assisted share, free throws, bench points, largest lead and biggest
     run, as the module docstring defines them. ``points`` is every point the team scored (the
     running score) and ``ppp`` is ``points / possessions``; each family's ``_pts`` add up to
-    ``points - non_possession_points``.
+    ``points - non_possession_points``. Rows without a ``game_id`` (in ``pbp`` or ``player_box``) are dropped
+    with a UserWarning.
 
     Args:
         pbp: One game's plays in the basketball pbp schema, after
@@ -545,6 +547,10 @@ def team_game_splits(
         .. _wehoop: https://wehoop.sportsdataverse.org
     """
     lg = _resolve_league(league, None)
+    if player_box is None:
+        (pbp,) = drop_rows_without_game_id("game_splits", pbp=pbp)
+    else:
+        pbp, player_box = drop_rows_without_game_id("game_splits", pbp=pbp, player_box=player_box)
     if pbp.height == 0:
         return pl.DataFrame(schema=_TEAM_SPLITS_SCHEMA)
     if pbp["game_id"].n_unique() > 1:
@@ -646,7 +652,8 @@ def player_game_splits(
     on-court count (that needs the lineup on each play): the team's counted possessions times the
     player's share of the team's minutes (``minutes`` over the team's minutes / 5), so a mid-game box
     gives the share so far. The per-100 rates divide by it and are null without minutes or before the
-    team has a counted possession.
+    team has a counted possession. Rows without a ``game_id`` (in ``pbp`` or ``player_box``) are dropped with a
+    UserWarning.
 
     Args:
         pbp: One game's plays, as :func:`team_game_splits` takes them (plus ``athlete_id_1`` /
@@ -687,6 +694,10 @@ def player_game_splits(
         .. _wehoop: https://wehoop.sportsdataverse.org
     """
     lg = _resolve_league(league, None)
+    if player_box is None:
+        (pbp,) = drop_rows_without_game_id("game_splits", pbp=pbp)
+    else:
+        pbp, player_box = drop_rows_without_game_id("game_splits", pbp=pbp, player_box=player_box)
     box = player_box if player_box is not None and player_box.height and "athlete_id" in player_box.columns else None
     if pbp.height == 0 and box is None:
         return pl.DataFrame(schema=_PLAYER_SPLITS_SCHEMA)
