@@ -22,6 +22,11 @@ report on 2022-2025. Everything is written to the model card, which the runtime
 reads, and the holdout is scored through the runtime itself, so the metrics are the
 shipped code's. The card also pins the sha256 of the boosters it corrects.
 
+The "before" values are the bundled boosters' own output on the published states
+(:func:`base_wp`), not the published ``wp_before``: that column is the processor's
+output, so it already carries this correction and comes from whichever boosters
+processed that release.
+
 **Refit whenever ``wp_spread.ubj`` or ``wp_naive.ubj`` changes** (the pin test in
 ``tests/cfb/test_cfb_wp_endgame.py`` fails until you do). If a retrain keeps the
 overtime games, this correction double-counts overtime and should be retired.
@@ -88,7 +93,7 @@ P_XP, P_2PT = 0.92, 0.46
 BOUNDS = (0.0, 0.01, 0.02, 0.03, 0.05, 0.08, 0.10)
 #: What was compared on 2022-25 while the method was designed (recorded, not hidden).
 CAVEATS = [
-    "The regulation boosters being corrected were trained on 2004-2025, so the 2022-25 holdout is "
+    "The regulation boosters being corrected were trained on 2004-2026, so the 2022-25 holdout is "
     "out of sample only for the correction (q, the spread slope, the drive model, the bound).",
     "During development the drive model's C (0.01-10), known vs inferred possession order and the "
     "try rates were compared on 2022-25 before the design was fixed; C = 1.0 is sklearn's default "
@@ -119,7 +124,6 @@ def load_states(root: Path, seasons: range) -> pl.DataFrame:
         "start.pos_team_spread",
         "scrimmage_play",
         "wp_before",
-        "wp_before_naive",
     ]
     out = []
     for s in seasons:
@@ -153,16 +157,38 @@ def load_states(root: Path, seasons: range) -> pl.DataFrame:
                 .any()
                 .over("game_id", "period", "start.pos_team.id"),
             )
-            .with_columns(ot_second=(pl.col("period") >= 5) & (pl.col("start.pos_team.id") != pl.col("first_team")))
+            .with_columns(
+                ot_second=(pl.col("period") >= 5) & (pl.col("start.pos_team.id") != pl.col("first_team")),
+                # the rows the processor scored; the value itself is recomputed by base_wp
+                published_wp=pl.col("wp_before").is_not_null(),
+            )
+            .drop("wp_before")
             .filter(pl.col("start.down").is_between(1, 4) & pl.col("won").is_not_null())
         )
         out.append(f)
     return pl.concat(out, how="diagonal_relaxed").with_columns(
         pl.col(c).cast(pl.Float64)
-        for c in dict.fromkeys(
-            [*Q_SOURCES.values(), *wp_start_columns, "start.pos_team_spread", "wp_before", "wp_before_naive"]
-        )
+        for c in dict.fromkeys([*Q_SOURCES.values(), *wp_start_columns, "start.pos_team_spread"])
     )
+
+
+def base_wp(states: pl.DataFrame, model_dir: Path) -> pl.DataFrame:
+    """``states`` plus ``wp_before`` / ``wp_before_naive``: the bundled boosters' own output.
+
+    The value the correction is applied to, fed the published state columns exactly as
+    ``cfb_pbp`` feeds the boosters (``model_vars.wp_start_columns``, renamed to the booster's
+    feature names; the 2H-kickoff flag as published).
+    """
+    X = states.select([pl.col(src).alias(name) for src, name in zip(wp_start_columns, wp_final_names)]).to_pandas()
+    out = {}
+    for col, name, feats in (
+        ("wp_before", "wp_spread.ubj", wp_final_names),
+        ("wp_before_naive", "wp_naive.ubj", wp_naive_final_names),
+    ):
+        booster = xgb.Booster()
+        booster.load_model(str(model_dir / name))
+        out[col] = pl.Series(col, booster.predict(xgb.DMatrix(X[list(feats)])).astype(np.float64))
+    return states.with_columns(**out)
 
 
 def between(f: pl.DataFrame, span) -> pl.DataFrame:
@@ -332,7 +358,7 @@ def fit(args: argparse.Namespace, regulation: pl.DataFrame, overtime: pl.DataFra
 
 def evaluate(args: argparse.Namespace, regulation: pl.DataFrame, overtime: pl.DataFrame) -> None:
     """Score the 2022-25 holdout with the SHIPPED runtime, and write the metrics into the card."""
-    hold = between(regulation, HOLDOUT).filter((pl.col("scrimmage_play") == True) & pl.col("wp_before").is_not_null())  # noqa: E712
+    hold = between(regulation, HOLDOUT).filter((pl.col("scrimmage_play") == True) & pl.col("published_wp"))  # noqa: E712
     X = hold.select([pl.col(src).alias(name) for src, name in zip(wp_start_columns, wp_final_names)])
     X_naive = X.select(wp_naive_final_names)
     hold = hold.with_columns(
@@ -455,7 +481,7 @@ def main() -> None:
     ap.add_argument("--skip-fit", action="store_true", help="re-score the holdout with the committed artifacts")
     args = ap.parse_args()
 
-    states = load_states(args.pbp_root, range(TRAIN[0], HOLDOUT[1] + 1))
+    states = base_wp(load_states(args.pbp_root, range(TRAIN[0], HOLDOUT[1] + 1)), args.out)
     regulation = states.filter(pl.col("period") <= 4)
     overtime = states.filter(
         (pl.col("period") >= 5)
