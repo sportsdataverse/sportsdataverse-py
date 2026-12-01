@@ -1,7 +1,7 @@
 {
   "model_type": "cpoe",
   "xgboost_version": "3.2.0",
-  "objective": null,
+  "objective": "binary:logistic",
   "features": [
     "down",
     "distance",
@@ -14,11 +14,24 @@
   ],
   "n_features": 8,
   "label": "completion",
-  "training_seasons": null,
+  "training_seasons": [
+    2004,
+    2026
+  ],
   "in_sample": true,
-  "in_sample_reason": "Fit by cfbfastR-cfb-data python/cfb_model_build/cpoe/cli.py, which trains the shipped booster on every season it loads ('Training on full dataset'; --loso only evaluates). The card did not record --seasons and the run that produced this booster is not logged, so the span is unknown (.github/workflows/cfb_model_pipeline.yml passes 2004 through the current year); no season was withheld.",
-  "n_training_rows": null,
-  "hyperparameters": null,
+  "in_sample_reason": "Fit by cfbfastR-cfb-data python/cfb_model_build/cpoe/cli.py (--variant both), which trains the shipped booster on every pass play it loads ('Training on full dataset'; --loso only evaluates): the cfbfastR-cfb-raw final JSONs for seasons 2004-2026, reprocessed with sdv-py 9d7bfe0093, 1,253,662 plays (the run's log; the per-season LOSO folds in loso_cv.json sum to it). No season was withheld, so every 2004-2026 score this booster produces is in-sample.",
+  "n_training_rows": 1253662,
+  "hyperparameters": {
+    "objective": "binary:logistic",
+    "eta": 0.025,
+    "gamma": 5,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "max_depth": 4,
+    "min_child_weight": 6,
+    "eval_metric": "logloss"
+  },
   "source": "cfb_final_json",
-  "trained_date": "2026-09-09"
+  "trained_date": "2026-12-01",
+  "xgb_device": "cuda"
 }

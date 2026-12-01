@@ -16,11 +16,11 @@
   "label": "next_score_label",
   "training_seasons": [
     2004,
-    2025
+    2026
   ],
   "in_sample": true,
-  "in_sample_reason": "Fit by cfbfastR-cfb-data python/cfb_model_build/model_training/cli.py train-ep on the whole training_frame (artifacts/pbp_full_v2.parquet: 22 seasons, 2004-2025, 2,219,971 rows); no season was withheld, so every 2004-2025 score this booster produces is in-sample. Out-of-season error is measured by leave-one-season-out CV (model_training/validate.py loso_cv), not by a holdout of this artifact.",
-  "n_training_rows": 2219971,
+  "in_sample_reason": "Fit by cfbfastR-cfb-data python/cfb_model_build/model_training/cli.py train-ep on the whole training_frame (python/pbp_full.parquet, the stage-10 corpus built from the cfbfastR-cfb-raw finals reprocessed with sdv-py 9d7bfe0093 (0.2.0b1+9d7bfe00.17): 23 seasons, 2004-2026, 2,336,419 rows); no season was withheld, so every 2004-2026 score this booster produces is in-sample. Out-of-season error is measured by leave-one-season-out CV (model_training/validate.py loso_cv), not by a holdout of this artifact.",
+  "n_training_rows": 2336419,
   "hyperparameters": {
     "booster": "gbtree",
     "objective": "multi:softprob",
@@ -34,7 +34,8 @@
     "min_child_weight": 1
   },
   "source": "cfb_final_json",
-  "trained_date": "2026-08-02",
+  "trained_date": "2026-12-01",
+  "xgb_device": "cuda",
   "num_boost_round": 525,
-  "training_frame": "artifacts/pbp_full_v2.parquet"
+  "training_frame": "pbp_full.parquet"
 }

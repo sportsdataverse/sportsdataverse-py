@@ -1,95 +1,95 @@
 {
   "model": "cfb_cp_model_air_yards",
-  "sha256": "578d329f4dca351299f9444e6a5afd376dc9001afd3d31330cb832af55457c0a",
+  "sha256": "63c3fd23f5ad58f17dc16034c170f3cb8fdbf96cb45ed1eed6af8375b16955ea",
   "method": "xgboost Booster.get_score: gain and cover are means per split, total_gain sums them, weight counts splits; a multiclass booster pools all its class trees",
   "features": [
     {
       "feature": "down",
-      "gain": 12.21434402,
-      "total_gain": 696.2175903,
-      "weight": 57.0,
-      "cover": 2099.166016,
-      "share_total_gain": 0.005967984142
+      "gain": 18.73021317,
+      "total_gain": 2603.499756,
+      "weight": 139.0,
+      "cover": 3958.654297,
+      "share_total_gain": 0.008184641923
     },
     {
       "feature": "distance",
-      "gain": 9.439735413,
-      "total_gain": 1047.810669,
-      "weight": 111.0,
-      "cover": 1463.608765,
-      "share_total_gain": 0.008981843526
+      "gain": 14.29416656,
+      "total_gain": 2244.184082,
+      "weight": 157.0,
+      "cover": 2377.75708,
+      "share_total_gain": 0.007055058515
     },
     {
       "feature": "yards_to_goal",
-      "gain": 21.54732513,
-      "total_gain": 5860.872559,
-      "weight": 272.0,
-      "cover": 1789.666016,
-      "share_total_gain": 0.05023945815
+      "gain": 36.08980942,
+      "total_gain": 16817.85156,
+      "weight": 466.0,
+      "cover": 4132.098145,
+      "share_total_gain": 0.05287040748
     },
     {
       "feature": "score_diff",
-      "gain": 8.987766266,
-      "total_gain": 1779.577637,
-      "weight": 198.0,
-      "cover": 1988.931519,
-      "share_total_gain": 0.01525455729
+      "gain": 12.69667149,
+      "total_gain": 4456.531738,
+      "weight": 351.0,
+      "cover": 4850.578125,
+      "share_total_gain": 0.01401003262
     },
     {
       "feature": "seconds_remaining",
-      "gain": 8.764677048,
-      "total_gain": 2489.168213,
-      "weight": 284.0,
-      "cover": 1822.036255,
-      "share_total_gain": 0.0213371748
+      "gain": 12.63529778,
+      "total_gain": 4814.04834,
+      "weight": 381.0,
+      "cover": 3977.185303,
+      "share_total_gain": 0.01513396027
     },
     {
       "feature": "is_home",
-      "gain": 6.184675694,
-      "total_gain": 129.8781891,
-      "weight": 21.0,
-      "cover": 785.4880981,
-      "share_total_gain": 0.001113317135
+      "gain": 9.270530701,
+      "total_gain": 296.6569824,
+      "weight": 32.0,
+      "cover": 6187.705566,
+      "share_total_gain": 0.000932602805
     },
     {
       "feature": "period",
-      "gain": 6.866611004,
-      "total_gain": 89.26594543,
-      "weight": 13.0,
-      "cover": 1029.255737,
-      "share_total_gain": 0.0007651885764
+      "gain": 7.742842197,
+      "total_gain": 286.4851685,
+      "weight": 37.0,
+      "cover": 3060.950928,
+      "share_total_gain": 0.0009006255963
     },
     {
       "feature": "passing_down",
-      "gain": 6.51113224,
-      "total_gain": 84.64472198,
-      "weight": 13.0,
-      "cover": 1429.812988,
-      "share_total_gain": 0.0007255754028
+      "gain": 7.900419235,
+      "total_gain": 276.514679,
+      "weight": 35.0,
+      "cover": 3712.158936,
+      "share_total_gain": 0.0008692812929
     },
     {
       "feature": "air_yards",
-      "gain": 93.74462891,
-      "total_gain": 46497.33594,
-      "weight": 496.0,
-      "cover": 2594.605713,
-      "share_total_gain": 0.3985756284
+      "gain": 173.4854736,
+      "total_gain": 126297.4297,
+      "weight": 728.0,
+      "cover": 5857.219727,
+      "share_total_gain": 0.3970421873
     },
     {
       "feature": "pass_is_middle",
-      "gain": 13.86720085,
-      "total_gain": 1539.259277,
-      "weight": 111.0,
-      "cover": 1117.903809,
-      "share_total_gain": 0.01319454591
+      "gain": 21.38899422,
+      "total_gain": 3764.463135,
+      "weight": 176.0,
+      "cover": 2381.243652,
+      "share_total_gain": 0.0118343713
     },
     {
       "feature": "qb_hurry",
-      "gain": 333.9924316,
-      "total_gain": 56444.72266,
-      "weight": 169.0,
-      "cover": 4241.112305,
-      "share_total_gain": 0.4838447267
+      "gain": 831.0535889,
+      "total_gain": 156238.0781,
+      "weight": 188.0,
+      "cover": 11488.43652,
+      "share_total_gain": 0.4911668309
     }
   ]
 }

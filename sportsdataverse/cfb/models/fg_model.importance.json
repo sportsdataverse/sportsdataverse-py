@@ -1,47 +1,47 @@
 {
   "model": "fg_model",
-  "sha256": "0da7e487cbda215447c88c8997e9e3872ad18033ba4115f735b40b4e946ff0a8",
+  "sha256": "e1a2268a49efcebeefb435ede6ccf1f9bbc1c767bd73d8abc8f7f0dc1a5dc6cd",
   "method": "xgboost Booster.get_score: gain and cover are means per split, total_gain sums them, weight counts splits; a multiclass booster pools all its class trees",
   "features": [
     {
       "feature": "yards_to_goal",
-      "gain": 77.8476944,
-      "total_gain": 20006.85742,
-      "weight": 257.0,
-      "cover": 3125.262939,
-      "share_total_gain": 0.9599428146
+      "gain": 88.35372162,
+      "total_gain": 21204.89258,
+      "weight": 240.0,
+      "cover": 3339.282471,
+      "share_total_gain": 0.9560371142
     },
     {
       "feature": "era0",
-      "gain": 5.622926712,
-      "total_gain": 202.425354,
-      "weight": 36.0,
-      "cover": 2607.102783,
-      "share_total_gain": 0.009712508065
+      "gain": 5.016708374,
+      "total_gain": 185.6182098,
+      "weight": 37.0,
+      "cover": 2920.682617,
+      "share_total_gain": 0.0083687242
     },
     {
       "feature": "era1",
-      "gain": 2.672394991,
-      "total_gain": 56.12029648,
-      "weight": 21.0,
-      "cover": 3197.692383,
-      "share_total_gain": 0.002692690522
+      "gain": 2.504309654,
+      "total_gain": 75.12928772,
+      "weight": 30.0,
+      "cover": 2441.86499,
+      "share_total_gain": 0.003387255425
     },
     {
       "feature": "era2",
-      "gain": 2.206567764,
-      "total_gain": 35.30508423,
-      "weight": 16.0,
-      "cover": 1488.385986,
-      "share_total_gain": 0.001693962285
+      "gain": 1.04865551,
+      "total_gain": 18.87579918,
+      "weight": 18.0,
+      "cover": 2100.853027,
+      "share_total_gain": 0.0008510283421
     },
     {
       "feature": "era3",
-      "gain": 9.169657707,
-      "total_gain": 541.0098267,
-      "weight": 59.0,
-      "cover": 1978.383301,
-      "share_total_gain": 0.02595802453
+      "gain": 11.03925419,
+      "total_gain": 695.4730225,
+      "weight": 63.0,
+      "cover": 1975.737793,
+      "share_total_gain": 0.03135587784
     }
   ]
 }

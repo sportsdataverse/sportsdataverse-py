@@ -17,10 +17,13 @@
   ],
   "n_features": 11,
   "label": "completion",
-  "training_seasons": null,
+  "training_seasons": [
+    2025,
+    2026
+  ],
   "in_sample": true,
-  "in_sample_reason": "Fit by cfbfastR-cfb-data python/cfb_model_build/cpoe/cli.py (air_yards variant) on every loaded play with air_yards from MIN_SEASON_AIR_YARDS = 2025 on; the upper season of the run is not recorded. No season was withheld.",
-  "n_training_rows": null,
+  "in_sample_reason": "Fit by cfbfastR-cfb-data python/cfb_model_build/cpoe/cli.py (air_yards variant) on every loaded play with air_yards from MIN_SEASON_AIR_YARDS = 2025 on: seasons 2025-2026 of the cfbfastR-cfb-raw final JSONs reprocessed with sdv-py 9d7bfe0093, 75,502 plays (2025: 23,954, 2026: 51,548). No season was withheld, so every score this booster produces on those seasons is in-sample; out-of-sample error is a GroupKFold(5) by game (cv_air_yards.json), not a holdout.",
+  "n_training_rows": 75502,
   "hyperparameters": {
     "objective": "binary:logistic",
     "eta": 0.025,
@@ -32,5 +35,6 @@
     "eval_metric": "logloss"
   },
   "source": "cfb_final_json",
-  "trained_date": "2026-09-07"
+  "trained_date": "2026-12-01",
+  "xgb_device": "cuda"
 }
