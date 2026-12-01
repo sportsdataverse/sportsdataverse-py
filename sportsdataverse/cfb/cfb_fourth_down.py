@@ -591,8 +591,8 @@ def get_go_wp(pbp_df) -> pd.DataFrame:
 
     period = state["period"].to_numpy().astype(float)
     recv = state["pos_team_receives_2H_kickoff"].to_numpy().astype(float)
-    recv = np.where((period <= 2) & (recv == 0) & to_mask, 1.0, recv)
-    recv = np.where((period <= 2) & (recv == 1) & to_mask, 0.0, recv)
+    # one toggle, as cfb4th's case_when: two sequential np.where calls flip every 0 -> 1 back to 0
+    recv = np.where((period <= 2) & to_mask, 1.0 - recv, recv)
 
     is_home = state["is_home"].to_numpy().astype(float)
     is_home = np.where(to_mask, 1.0 - is_home, is_home)
@@ -611,8 +611,8 @@ def get_go_wp(pbp_df) -> pd.DataFrame:
     td_pos_to = np.where(td_mask, new_def_to, new_pos_to)
     td_def_to = np.where(td_mask, new_pos_to, new_def_to)
     new_pos_to, new_def_to = td_pos_to, td_def_to
-    recv = np.where((period <= 2) & (recv == 0) & td_mask, 1.0, recv)
-    recv = np.where((period <= 2) & (recv == 1) & td_mask, 0.0, recv)
+    # one toggle, as cfb4th's case_when: two sequential np.where calls flip every 0 -> 1 back to 0
+    recv = np.where((period <= 2) & td_mask, 1.0 - recv, recv)
     is_home = np.where(td_mask, 1.0 - is_home, is_home)
     spread = np.where(td_mask, -spread, spread)
 
