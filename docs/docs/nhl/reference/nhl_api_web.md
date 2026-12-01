@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # NHL — NHL Web API
 
-`sportsdataverse.nhl` — 27 endpoints.
+`sportsdataverse.nhl` — 38 endpoints.
 
 ## Club
 
@@ -37,6 +37,21 @@ toc_max_heading_level: 2
 | [nhl_player_game_log](nhl_api_web/player.md#nhl_player_game_log) | Pull a player's game-by-game log. |
 | [nhl_player_spotlight](nhl_api_web/player.md#nhl_player_spotlight) | Pull the league's currently featured players. |
 
+## Playoff
+
+| Function | Summary |
+|---|---|
+| [nhl_playoff_series](nhl_api_web/playoff.md#nhl_playoff_series) | Pull a single playoff series payload. |
+| [nhl_playoff_bracket](nhl_api_web/playoff.md#nhl_playoff_bracket) | Pull the full Stanley Cup playoff bracket for one year. |
+| [nhl_playoff_carousel](nhl_api_web/playoff.md#nhl_playoff_carousel) | Pull the playoff series carousel (every series, round by round) for one season. |
+
+## Ppt
+
+| Function | Summary |
+|---|---|
+| [nhl_ppt_replay](nhl_api_web/ppt.md#nhl_ppt_replay) | Pull the replay metadata (game header plus goal, video clip and sprite links) for one game event. |
+| [nhl_ppt_replay_goal](nhl_api_web/ppt.md#nhl_ppt_replay_goal) | Pull the replay metadata for one goal event (the host redirects to the event replay). |
+
 ## Web
 
 | Function | Summary |
@@ -53,10 +68,16 @@ toc_max_heading_level: 2
 | [nhl_right_rail](nhl_api_web/other.md#nhl_right_rail) | Pull the gamecenter right-rail payload (in-game widgets). |
 | [nhl_score](nhl_api_web/other.md#nhl_score) | Pull the single-day scoreboard for `date`. |
 | [nhl_schedule_calendar](nhl_api_web/other.md#nhl_schedule_calendar) | Pull the calendar of game-days for the season. |
-| [nhl_playoff_series](nhl_api_web/other.md#nhl_playoff_series) | Pull a single playoff series payload. |
 | [nhl_standings](nhl_api_web/other.md#nhl_standings) | Pull the NHL standings. |
 | [nhl_standings_season](nhl_api_web/other.md#nhl_standings_season) | Pull the per-season standings cutover dates. |
 | [nhl_roster](nhl_api_web/other.md#nhl_roster) | Pull a team's roster. |
 | [nhl_roster_season](nhl_api_web/other.md#nhl_roster_season) | Pull every season a team has had on file. |
 | [nhl_skater_leaders](nhl_api_web/other.md#nhl_skater_leaders) | Pull skater stat leaders. |
 | [nhl_goalie_leaders](nhl_api_web/other.md#nhl_goalie_leaders) | Pull goalie stat leaders. |
+| [nhl_partner_game_odds](nhl_api_web/other.md#nhl_partner_game_odds) | Pull the NHL betting partner's current odds board for one country. |
+| [nhl_team_prospects](nhl_api_web/other.md#nhl_team_prospects) | Pull a team's prospect pool. |
+| [nhl_tv_schedule](nhl_api_web/other.md#nhl_tv_schedule) | Pull the NHL Network TV schedule for one day. |
+| [nhl_where_to_watch](nhl_api_web/other.md#nhl_where_to_watch) | Pull the NHL.com where-to-watch (streaming and broadcast availability) payload. |
+| [nhl_postal_lookup](nhl_api_web/other.md#nhl_postal_lookup) | Pull the teams holding local broadcast rights (with region and network type) for one postal or ZIP code. |
+| [nhl_location](nhl_api_web/other.md#nhl_location) | Pull the country the NHL web service places the caller in. |
+| [nhl_smartlinks](nhl_api_web/other.md#nhl_smartlinks) | Pull NHL.com smart-link routing entries, optionally for one handle. |

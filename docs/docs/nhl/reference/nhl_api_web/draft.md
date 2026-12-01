@@ -50,7 +50,7 @@ Pull NHL draft picks for a year (and optionally one round).
 | `last_name_default` | String | Player last name (default language). |
 | `team_common_name_fr` | String | Team common name (French localization). |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_draft_picks-raises}
 
@@ -103,7 +103,7 @@ Pull NHL Central Scouting rankings for a draft year.
 | `midterm_rank` | Float64 | Prospect's midterm draft ranking. |
 | `final_rank` | Float64 | Prospect's final draft ranking. |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_draft_rankings-raises}
 
@@ -159,7 +159,7 @@ Pull the current / most recent draft pick set.
 | `first_name_default` | String | Player first name (default language). |
 | `last_name_default` | String | Player last name (default language). |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_draft_picks_now-raises}
 
@@ -210,7 +210,7 @@ Pull the current Central Scouting rankings.
 | `midterm_rank` | Float64 | Prospect's midterm draft ranking. |
 | `final_rank` | Float64 | Prospect's final draft ranking. |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_draft_rankings_now-raises}
 
@@ -259,7 +259,7 @@ Pull the live draft-tracker pick list (during the draft itself).
 | `last_name_default` | String | Player last name (default language). |
 | `first_name_default` | String | Player first name (default language). |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_draft_tracker_picks_now-raises}
 

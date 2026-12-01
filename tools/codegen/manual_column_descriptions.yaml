@@ -86347,6 +86347,169 @@ ncaa_mbb_game_pbp:
     "lostball", "travel", "offensive", "shotclock"); null on every other row and on V1 pages.
   free_throws_awarded: Free throws a foul awards, read from its 1freethrow / 2freethrow / 3freethrow token; null when the
     foul row carries none (a one-and-one, or a foul with no free throws) and on non-foul rows.
+partner_game_odds:
+  current_odds_date: Date (YYYY-MM-DD) the NHL betting partner's odds board covers.
+  last_updated_utc: UTC timestamp at which the betting partner last refreshed the odds board.
+  odds_description: Market the odds line belongs to (e.g., 'MONEY_LINE_2_WAY', 'MONEY_LINE_2_WAY_TNB', 'MONEY_LINE_3_WAY',
+    'PUCK_LINE', 'OVER_UNDER'); null when the team carries no lines.
+  odds_value: American odds for the line (e.g., -145 or 114); null when the team carries no lines.
+  odds_qualifier: 'Qualifier of the line: the puck-line spread (e.g., ''+1.5''), the over/under total (e.g., ''O6.5''), ''Draw''
+    for the three-way draw price, or empty.'
+  betting_partner_accent_color: Accent color (hex) of the betting partner's branding.
+  betting_partner_bg_color: Background color (hex) of the betting partner's branding.
+  betting_partner_country: Country the betting partner's odds board is published for (e.g., 'USA').
+  betting_partner_image_url: URL of the betting partner's logo image.
+  betting_partner_name: Name of the NHL's official betting partner for the country (e.g., 'DraftKings').
+  betting_partner_partner_id: NHL api-web identifier of the betting partner.
+  betting_partner_site_url: Affiliate link to the betting partner's site.
+  betting_partner_text_color: Text color (hex) of the betting partner's branding.
+ppt_replay:
+  away_team_name_default: Away team common name (default locale, e.g., 'Canadiens').
+  home_team_name_default: Home team common name (default locale, e.g., 'Rangers').
+  goal_assists: Goal events only (a non-goal event's frame has no goal_* columns). JSON-encoded list of the goal's assists (player id, names, assists to date, sweater number).
+  goal_away_score: Goal events only (a non-goal event's frame has no goal_* columns). Away team's score after the goal.
+  goal_event_id: Goal events only (a non-goal event's frame has no goal_* columns). Play-by-play event id of the goal.
+  goal_first_name_default: Goal events only (a non-goal event's frame has no goal_* columns). Goal scorer's first name (default locale).
+  goal_goal_modifier: Goal events only (a non-goal event's frame has no goal_* columns). Modifier the feed attaches to the goal (e.g., 'none').
+  goal_goals_to_date: Goal events only (a non-goal event's frame has no goal_* columns). Goal scorer's season goal total, counting this goal.
+  goal_headshot: Goal events only (a non-goal event's frame has no goal_* columns). URL of the goal scorer's headshot image.
+  goal_highlight_clip: Goal events only (a non-goal event's frame has no goal_* columns). Video id of the goal's English highlight clip.
+  goal_highlight_clip_fr: Goal events only (a non-goal event's frame has no goal_* columns). Video id of the goal's French highlight clip.
+  goal_highlight_clip_sharing_url: Goal events only (a non-goal event's frame has no goal_* columns). NHL.com sharing URL of the goal's English highlight clip.
+  goal_highlight_clip_sharing_url_fr: Goal events only (a non-goal event's frame has no goal_* columns). NHL.com sharing URL of the goal's French highlight clip.
+  goal_home_score: Goal events only (a non-goal event's frame has no goal_* columns). Home team's score after the goal.
+  goal_home_team_defending_side: Goal events only (a non-goal event's frame has no goal_* columns). Side of the rink ('left' or 'right') the home team defends in the goal's period.
+  goal_is_home: Goal events only (a non-goal event's frame has no goal_* columns). True when the scoring team is the home team.
+  goal_last_name_default: Goal events only (a non-goal event's frame has no goal_* columns). Goal scorer's last name (default locale).
+  goal_leading_team_abbrev_default: Goal events only (a non-goal event's frame has no goal_* columns). Abbreviation of the team leading after the goal.
+  goal_logo_url: Goal events only (a non-goal event's frame has no goal_* columns). URL of the scoring team's logo.
+  goal_name_default: Goal events only (a non-goal event's frame has no goal_* columns). Goal scorer's display name (default locale, e.g., 'Z. Bolduc').
+  goal_period_descriptor_max_regulation_periods: Goal events only (a non-goal event's frame has no goal_* columns). Number of regulation periods in the game (3).
+  goal_period_descriptor_number: Goal events only (a non-goal event's frame has no goal_* columns). Period the goal was scored in.
+  goal_period_descriptor_period_type: Goal events only (a non-goal event's frame has no goal_* columns). Type of the period the goal was scored in ('REG', 'OT' or 'SO').
+  goal_player_id: Goal events only (a non-goal event's frame has no goal_* columns). NHL player id of the goal scorer.
+  goal_ppt_replay_url: Goal events only (a non-goal event's frame has no goal_* columns). URL of the goal's puck-and-player tracking replay sprite file.
+  goal_shot_type: Goal events only (a non-goal event's frame has no goal_* columns). Shot type of the goal (e.g., 'wrist', 'snap', 'slap').
+  goal_situation_code: 'Goal events only (a non-goal event''s frame has no goal_* columns). Four-digit on-ice situation code at the goal: away goalie, away skaters, home skaters, home goalie
+    (e.g., ''1551'').'
+  goal_strength: Goal events only (a non-goal event's frame has no goal_* columns). Strength the goal was scored at ('ev', 'pp' or 'sh').
+  goal_sweater_number: Goal events only (a non-goal event's frame has no goal_* columns). Goal scorer's sweater number.
+  goal_team_abbrev_default: Goal events only (a non-goal event's frame has no goal_* columns). Abbreviation of the scoring team.
+  goal_time_in_period: Goal events only (a non-goal event's frame has no goal_* columns). Elapsed time in the period at the goal (MM:SS).
+ppt_replay_goal:
+  away_team_name_default: Away team common name (default locale, e.g., 'Canadiens').
+  home_team_name_default: Home team common name (default locale, e.g., 'Rangers').
+  goal_assists: JSON-encoded list of the goal's assists (player id, names, assists to date, sweater number).
+  goal_away_score: Away team's score after the goal.
+  goal_event_id: Play-by-play event id of the goal.
+  goal_first_name_default: Goal scorer's first name (default locale).
+  goal_goal_modifier: Modifier the feed attaches to the goal (e.g., 'none').
+  goal_goals_to_date: Goal scorer's season goal total, counting this goal.
+  goal_headshot: URL of the goal scorer's headshot image.
+  goal_highlight_clip: Video id of the goal's English highlight clip.
+  goal_highlight_clip_fr: Video id of the goal's French highlight clip.
+  goal_highlight_clip_sharing_url: NHL.com sharing URL of the goal's English highlight clip.
+  goal_highlight_clip_sharing_url_fr: NHL.com sharing URL of the goal's French highlight clip.
+  goal_home_score: Home team's score after the goal.
+  goal_home_team_defending_side: Side of the rink ('left' or 'right') the home team defends in the goal's period.
+  goal_is_home: True when the scoring team is the home team.
+  goal_last_name_default: Goal scorer's last name (default locale).
+  goal_leading_team_abbrev_default: Abbreviation of the team leading after the goal.
+  goal_logo_url: URL of the scoring team's logo.
+  goal_name_default: Goal scorer's display name (default locale, e.g., 'Z. Bolduc').
+  goal_period_descriptor_max_regulation_periods: Number of regulation periods in the game (3).
+  goal_period_descriptor_number: Period the goal was scored in.
+  goal_period_descriptor_period_type: Type of the period the goal was scored in ('REG', 'OT' or 'SO').
+  goal_player_id: NHL player id of the goal scorer.
+  goal_ppt_replay_url: URL of the goal's puck-and-player tracking replay sprite file.
+  goal_shot_type: Shot type of the goal (e.g., 'wrist', 'snap', 'slap').
+  goal_situation_code: 'Four-digit on-ice situation code at the goal: away goalie, away skaters, home skaters, home goalie
+    (e.g., ''1551'').'
+  goal_strength: Strength the goal was scored at ('ev', 'pp' or 'sh').
+  goal_sweater_number: Goal scorer's sweater number.
+  goal_team_abbrev_default: Abbreviation of the scoring team.
+  goal_time_in_period: Elapsed time in the period at the goal (MM:SS).
+tv_schedule:
+  schedule_date: Day the TV schedule was requested for (YYYY-MM-DD).
+  broadcast_image_url: Image file name of the program's artwork (e.g., 'onthefly.png').
+  broadcast_status: Airing status of the program (e.g., 'LIVE'); empty for a non-live airing.
+  broadcast_type: Broadcast format of the airing (e.g., 'HD').
+  house_number: NHL Network's internal house number for the airing.
+  description: Program synopsis.
+  duration_seconds: Airing length in seconds.
+  end_time: Airing end, ISO 8601 local time without offset (e.g. "2025-04-01T01:00:00").
+  start_time: Airing start, ISO 8601 local time without offset (e.g. "2025-04-01T00:00:00").
+  title: Title of the program airing in this slot (e.g. "On The Fly").
+postal_lookup:
+  network_type: Regional broadcast network code the NHL assigns to the postal code (e.g., '50 MHT').
+  state_province: State or province of the postal code.
+  city: City of the looked-up postal code.
+  country: Country of the postal code, ISO alpha-2 (e.g. "US").
+  county: County of the postal code.
+  postal_code: The postal code looked up.
+  team_name_default: Club whose regional broadcasts reach this postal code (English name); one row per club.
+  team_name_fr: Same club name in French.
+playoff_bracket:
+  bottom_seed_rank: Seed rank of the lower-seeded team.
+  bottom_seed_rank_abbrev: Seed abbreviation of the lower-seeded team (e.g., 'D1', 'WC1').
+  bottom_seed_team_abbrev: Abbreviation of the lower-seeded team.
+  bottom_seed_team_common_name_default: Common name of the lower-seeded team (default locale).
+  bottom_seed_team_common_name_fr: Common name of the lower-seeded team (French).
+  bottom_seed_team_dark_logo: URL of the lower-seeded team's dark-background logo.
+  bottom_seed_team_id: NHL team id of the lower-seeded team.
+  bottom_seed_team_logo: URL of the lower-seeded team's logo.
+  bottom_seed_team_name_default: Full name of the lower-seeded team (default locale).
+  bottom_seed_team_name_fr: Full name of the lower-seeded team (French).
+  bottom_seed_team_place_name_with_preposition_default: Place name of the lower-seeded team (default locale).
+  bottom_seed_team_place_name_with_preposition_fr: Place name of the lower-seeded team with its French preposition (e.g.,
+    "d'Ottawa").
+  bottom_seed_wins: Series wins by the lower-seeded team.
+  losing_team_id: NHL team id of the team that lost the series; null while the series is undecided.
+  series_letter: Letter identifying the series within the bracket (A-H first round, I-L second round, M-N conference finals,
+    O the Stanley Cup Final).
+  series_logo: URL of the series logo; set on the conference final and Stanley Cup Final rows only.
+  series_logo_fr: URL of the French series logo; set on the conference final and Stanley Cup Final rows only.
+  series_url: NHL.com path of the series page.
+  top_seed_rank: Seed rank of the higher-seeded team.
+  top_seed_rank_abbrev: Seed abbreviation of the higher-seeded team (e.g., 'D1', 'WC1').
+  top_seed_team_abbrev: Abbreviation of the higher-seeded team.
+  top_seed_team_common_name_default: Common name of the higher-seeded team (default locale).
+  top_seed_team_dark_logo: URL of the higher-seeded team's dark-background logo.
+  top_seed_team_id: NHL team id of the higher-seeded team.
+  top_seed_team_logo: URL of the higher-seeded team's logo.
+  top_seed_team_name_default: Full name of the higher-seeded team (default locale).
+  top_seed_team_name_fr: Full name of the higher-seeded team (French).
+  top_seed_team_place_name_with_preposition_default: Place name of the higher-seeded team (default locale).
+  top_seed_team_place_name_with_preposition_fr: Place name of the higher-seeded team with its French preposition (e.g., "d'Ottawa").
+  top_seed_wins: Series wins by the higher-seeded team.
+  winning_team_id: NHL team id of the series winner; null while the series is undecided.
+  playoff_round: Playoff round the series belongs to.
+  series_abbrev: Short series label (e.g. "R1", "SCF").
+  series_title: Series title (e.g. "1st Round", "Stanley Cup Final").
+playoff_carousel:
+  bottom_seed_abbrev: Abbreviation of the lower-seeded team.
+  bottom_seed_dark_logo: URL of the lower-seeded team's dark-background logo.
+  bottom_seed_id: NHL team id of the lower-seeded team.
+  bottom_seed_logo: URL of the lower-seeded team's logo.
+  bottom_seed_wins: Series wins by the lower-seeded team.
+  current_round: Playoff round in progress (the last round played once the playoffs end).
+  losing_team_id: NHL team id of the team that lost the series; null while the series is undecided.
+  needed_to_win: Wins needed to take the series.
+  round_abbrev: Abbreviation of the series' round ('R1', 'R2', 'CF' or 'SCF').
+  round_label: Slug label of the series' round (e.g., '1st-round', 'stanley-cup-final').
+  series_label: Slug label of the series' round as the series carries it (e.g., '1st-round').
+  series_letter: Letter identifying the series within its round (e.g., 'A').
+  series_link: NHL.com path of the series page.
+  top_seed_abbrev: Abbreviation of the higher-seeded team.
+  top_seed_dark_logo: URL of the higher-seeded team's dark-background logo.
+  top_seed_id: NHL team id of the higher-seeded team.
+  top_seed_logo: URL of the higher-seeded team's logo.
+  top_seed_wins: Series wins by the higher-seeded team.
+  season_id: NHL season id, 8 digits (e.g. 20242025).
+  round_number: Playoff round number (1-4).
+  winning_team_id: NHL team id of the series winner; null while the series is undecided.
+location:
+  country: Country the requesting IP address resolves to, ISO alpha-2 (e.g. "US").
 load_nhl_pbp:
   event_type: 'Normalized NHL event type: GOAL, SHOT, MISSED_SHOT, BLOCKED_SHOT, FACEOFF, HIT, GIVEAWAY, TAKEAWAY, PENALTY, DELAYED_PENALTY,
     FAILED_SHOT_ATTEMPT, STOP, PERIOD_START, PERIOD_END, SHOOTOUT_COMPLETE, GAME_END, and CHANGE (shift changes,

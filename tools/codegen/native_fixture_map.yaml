@@ -101,6 +101,15 @@ mlb_api:
   draft_2024.json: draft
 
 nhl_api_web:
+  location.json: location
+  postal_lookup.json: postal_lookup
+  tv_schedule.json: tv_schedule
+  team_prospects.json: team_prospects
+  ppt_replay_goal.json: ppt_replay_goal
+  ppt_replay.json: ppt_replay
+  playoff_carousel.json: playoff_carousel
+  playoff_bracket.json: playoff_bracket
+  partner_game_odds.json: partner_game_odds
   # /gamecenter/2023030417/play-by-play   -> /v1/gamecenter/{game_id}/play-by-play
   pbp_2024_scf_g7.json: pbp
   # /gamecenter/2023030417/boxscore       -> /v1/gamecenter/{game_id}/boxscore

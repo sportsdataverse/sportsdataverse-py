@@ -190,10 +190,17 @@ from sportsdataverse.nhl import nhl_edge_team_zone_time_details as _raw_nhl_edge
 from sportsdataverse.nhl import nhl_edge_team_zone_time_top_10 as _raw_nhl_edge_team_zone_time_top_10
 from sportsdataverse.nhl import nhl_goalie_leaders as _raw_nhl_goalie_leaders
 from sportsdataverse.nhl import nhl_landing as _raw_nhl_landing
+from sportsdataverse.nhl import nhl_location as _raw_nhl_location
+from sportsdataverse.nhl import nhl_partner_game_odds as _raw_nhl_partner_game_odds
 from sportsdataverse.nhl import nhl_player_game_log as _raw_nhl_player_game_log
 from sportsdataverse.nhl import nhl_player_landing as _raw_nhl_player_landing
 from sportsdataverse.nhl import nhl_player_spotlight as _raw_nhl_player_spotlight
+from sportsdataverse.nhl import nhl_playoff_bracket as _raw_nhl_playoff_bracket
+from sportsdataverse.nhl import nhl_playoff_carousel as _raw_nhl_playoff_carousel
 from sportsdataverse.nhl import nhl_playoff_series as _raw_nhl_playoff_series
+from sportsdataverse.nhl import nhl_postal_lookup as _raw_nhl_postal_lookup
+from sportsdataverse.nhl import nhl_ppt_replay as _raw_nhl_ppt_replay
+from sportsdataverse.nhl import nhl_ppt_replay_goal as _raw_nhl_ppt_replay_goal
 from sportsdataverse.nhl import (
     nhl_records_all_time_record_vs_franchise as _raw_nhl_records_all_time_record_vs_franchise,
 )
@@ -251,6 +258,7 @@ from sportsdataverse.nhl import nhl_schedule_calendar as _raw_nhl_schedule_calen
 from sportsdataverse.nhl import nhl_score as _raw_nhl_score
 from sportsdataverse.nhl import nhl_scoreboard as _raw_nhl_scoreboard
 from sportsdataverse.nhl import nhl_skater_leaders as _raw_nhl_skater_leaders
+from sportsdataverse.nhl import nhl_smartlinks as _raw_nhl_smartlinks
 from sportsdataverse.nhl import nhl_standings as _raw_nhl_standings
 from sportsdataverse.nhl import nhl_standings_season as _raw_nhl_standings_season
 from sportsdataverse.nhl import nhl_stats_rest_country as _raw_nhl_stats_rest_country
@@ -270,8 +278,11 @@ from sportsdataverse.nhl import nhl_stats_rest_skater_report as _raw_nhl_stats_r
 from sportsdataverse.nhl import nhl_stats_rest_team as _raw_nhl_stats_rest_team
 from sportsdataverse.nhl import nhl_stats_rest_team_by_id as _raw_nhl_stats_rest_team_by_id
 from sportsdataverse.nhl import nhl_stats_rest_team_report as _raw_nhl_stats_rest_team_report
+from sportsdataverse.nhl import nhl_team_prospects as _raw_nhl_team_prospects
+from sportsdataverse.nhl import nhl_tv_schedule as _raw_nhl_tv_schedule
 from sportsdataverse.nhl import nhl_web_pbp as _raw_nhl_web_pbp
 from sportsdataverse.nhl import nhl_web_schedule as _raw_nhl_web_schedule
+from sportsdataverse.nhl import nhl_where_to_watch as _raw_nhl_where_to_watch
 from sportsdataverse.nhl import ImpactConfig as ImpactConfig  # noqa: F401
 from sportsdataverse.nhl import LeagueConstants as LeagueConstants  # noqa: F401
 from sportsdataverse.nhl import add_shot_geometry as add_shot_geometry  # noqa: F401
@@ -701,14 +712,21 @@ __all__ = [
     "nhl_goalie_saves",
     "nhl_in_game_win_prob",
     "nhl_landing",
+    "nhl_location",
     "nhl_microstat_pbp",
+    "nhl_partner_game_odds",
     "nhl_pbp_disk",
     "nhl_penalty_value",
     "nhl_player_game_log",
     "nhl_player_landing",
     "nhl_player_props",
     "nhl_player_spotlight",
+    "nhl_playoff_bracket",
+    "nhl_playoff_carousel",
     "nhl_playoff_series",
+    "nhl_postal_lookup",
+    "nhl_ppt_replay",
+    "nhl_ppt_replay_goal",
     "nhl_predict_games",
     "nhl_records_all_time_record_vs_franchise",
     "nhl_records_allstar_coach_career",
@@ -770,6 +788,7 @@ __all__ = [
     "nhl_skater_leaders",
     "nhl_skater_rapm",
     "nhl_skater_war",
+    "nhl_smartlinks",
     "nhl_special_teams_value",
     "nhl_standings",
     "nhl_standings_season",
@@ -794,13 +813,16 @@ __all__ = [
     "nhl_stats_rest_team",
     "nhl_stats_rest_team_by_id",
     "nhl_stats_rest_team_report",
+    "nhl_team_prospects",
     "nhl_team_ratings",
     "nhl_team_ratings_history",
     "nhl_total_goals_distribution",
+    "nhl_tv_schedule",
     "nhl_unit_ratings",
     "nhl_web_pbp",
     "nhl_web_pbp_to_microstat",
     "nhl_web_schedule",
+    "nhl_where_to_watch",
     "nhl_xg",
     "nhl_zone_transitions",
     "normalize_team_roster_columns",
@@ -3188,6 +3210,34 @@ def nhl_landing(*args, **kwargs):
     return _raw_nhl_landing(*args, **kwargs)
 
 
+def nhl_location(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nhl.nhl_location``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nhl.nhl_location` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nhl.nhl_location` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nhl_location(*args, **kwargs)
+
+
+def nhl_partner_game_odds(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nhl.nhl_partner_game_odds``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nhl.nhl_partner_game_odds` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nhl.nhl_partner_game_odds` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nhl_partner_game_odds(*args, **kwargs)
+
+
 def nhl_player_game_log(*args, **kwargs):
     """``return_parsed=True`` by default (parsed.* mirror of ``nhl.nhl_player_game_log``).
 
@@ -3230,6 +3280,34 @@ def nhl_player_spotlight(*args, **kwargs):
     return _raw_nhl_player_spotlight(*args, **kwargs)
 
 
+def nhl_playoff_bracket(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nhl.nhl_playoff_bracket``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nhl.nhl_playoff_bracket` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nhl.nhl_playoff_bracket` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nhl_playoff_bracket(*args, **kwargs)
+
+
+def nhl_playoff_carousel(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nhl.nhl_playoff_carousel``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nhl.nhl_playoff_carousel` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nhl.nhl_playoff_carousel` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nhl_playoff_carousel(*args, **kwargs)
+
+
 def nhl_playoff_series(*args, **kwargs):
     """``return_parsed=True`` by default (parsed.* mirror of ``nhl.nhl_playoff_series``).
 
@@ -3242,6 +3320,48 @@ def nhl_playoff_series(*args, **kwargs):
     """
     kwargs.setdefault("return_parsed", True)
     return _raw_nhl_playoff_series(*args, **kwargs)
+
+
+def nhl_postal_lookup(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nhl.nhl_postal_lookup``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nhl.nhl_postal_lookup` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nhl.nhl_postal_lookup` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nhl_postal_lookup(*args, **kwargs)
+
+
+def nhl_ppt_replay(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nhl.nhl_ppt_replay``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nhl.nhl_ppt_replay` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nhl.nhl_ppt_replay` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nhl_ppt_replay(*args, **kwargs)
+
+
+def nhl_ppt_replay_goal(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nhl.nhl_ppt_replay_goal``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nhl.nhl_ppt_replay_goal` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nhl.nhl_ppt_replay_goal` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nhl_ppt_replay_goal(*args, **kwargs)
 
 
 def nhl_records_all_time_record_vs_franchise(*args, **kwargs):
@@ -3958,6 +4078,20 @@ def nhl_skater_leaders(*args, **kwargs):
     return _raw_nhl_skater_leaders(*args, **kwargs)
 
 
+def nhl_smartlinks(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nhl.nhl_smartlinks``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nhl.nhl_smartlinks` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nhl.nhl_smartlinks` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nhl_smartlinks(*args, **kwargs)
+
+
 def nhl_standings(*args, **kwargs):
     """``return_parsed=True`` by default (parsed.* mirror of ``nhl.nhl_standings``).
 
@@ -4224,6 +4358,34 @@ def nhl_stats_rest_team_report(*args, **kwargs):
     return _raw_nhl_stats_rest_team_report(*args, **kwargs)
 
 
+def nhl_team_prospects(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nhl.nhl_team_prospects``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nhl.nhl_team_prospects` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nhl.nhl_team_prospects` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nhl_team_prospects(*args, **kwargs)
+
+
+def nhl_tv_schedule(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nhl.nhl_tv_schedule``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nhl.nhl_tv_schedule` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nhl.nhl_tv_schedule` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nhl_tv_schedule(*args, **kwargs)
+
+
 def nhl_web_pbp(*args, **kwargs):
     """``return_parsed=True`` by default (parsed.* mirror of ``nhl.nhl_web_pbp``).
 
@@ -4250,3 +4412,17 @@ def nhl_web_schedule(*args, **kwargs):
     """
     kwargs.setdefault("return_parsed", True)
     return _raw_nhl_web_schedule(*args, **kwargs)
+
+
+def nhl_where_to_watch(*args, **kwargs):
+    """``return_parsed=True`` by default (parsed.* mirror of ``nhl.nhl_where_to_watch``).
+
+    .. deprecated:: 0.0.54
+       Import :func:`sportsdataverse.nhl.nhl_where_to_watch` directly instead;
+       that function now returns a parsed DataFrame by default.
+
+    Pass ``return_parsed=False`` for the raw ``Dict``. See
+    :func:`sportsdataverse.nhl.nhl_where_to_watch` for full documentation.
+    """
+    kwargs.setdefault("return_parsed", True)
+    return _raw_nhl_where_to_watch(*args, **kwargs)

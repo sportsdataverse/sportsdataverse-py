@@ -4,6 +4,9 @@ name_pattern: nhl_{short}
 module: nhl_api_web
 parser_module: nhl.nhl_api_web_parsers
 qualifier: web
+docstring:
+  raw_doc: 'the raw JSON payload: a ``dict``, or a ``list`` for the endpoints that answer an array
+    (``nhl_postal_lookup``, ``nhl_smartlinks``)'
 runtime_imports:
 - _get
 - format_nhl_season
@@ -340,3 +343,128 @@ endpoints:
   summary: Pull the live draft-tracker pick list (during the draft itself).
   path: /v1/draft-tracker/picks/now
   parser: parse_nhl_web_draft_picks
+- short: partner_game_odds
+  returns_schema: native/nhl_api_web/partner_game_odds
+  summary: Pull the NHL betting partner's current odds board for one country.
+  path: /v1/partner-game/{country_code}/now
+  path_params:
+  - name: country_code
+    type: str
+    required: false
+    default: US
+    description: Two-letter country code whose betting partner's board to read (e.g. "US", "CA").
+  example_args:
+    country_code: US
+  parser: parse_nhl_web_partner_game_odds
+- short: playoff_bracket
+  returns_schema: native/nhl_api_web/playoff_bracket
+  summary: Pull the full Stanley Cup playoff bracket for one year.
+  path: /v1/playoff-bracket/{year}
+  path_params:
+  - name: year
+    type: int
+    required: true
+    description: Four-digit year the playoffs were played in (2025 for the 2025 playoffs).
+  example_args:
+    year: 2025
+  parser: parse_nhl_web_playoff_bracket
+- short: playoff_carousel
+  returns_schema: native/nhl_api_web/playoff_carousel
+  summary: Pull the playoff series carousel (every series, round by round) for one season.
+  path: /v1/playoff-series/carousel/{season}
+  path_params:
+  - name: season
+    type: int|str
+    required: true
+    transform: format_nhl_season
+  example_args:
+    season: 2025
+  parser: parse_nhl_web_playoff_carousel
+- short: ppt_replay
+  returns_schema: native/nhl_api_web/ppt_replay
+  summary: Pull the replay metadata (game header plus goal, video clip and sprite links) for one game event.
+  path: /v1/ppt-replay/{game_id}/{event_number}
+  path_params:
+  - name: game_id
+    type: int
+    required: true
+  - name: event_number
+    type: int
+    required: true
+    description: Event id of the play within the game (the play-by-play ``event_id``).
+  example_args:
+    game_id: 2025020500
+    event_number: 261
+  parser: parse_nhl_web_ppt_replay
+- short: ppt_replay_goal
+  returns_schema: native/nhl_api_web/ppt_replay_goal
+  summary: Pull the replay metadata for one goal event (the host redirects to the event replay).
+  path: /v1/ppt-replay/goal/{game_id}/{event_number}
+  path_params:
+  - name: game_id
+    type: int
+    required: true
+  - name: event_number
+    type: int
+    required: true
+    description: Event id of the goal within the game (the play-by-play ``event_id``).
+  example_args:
+    game_id: 2025020500
+    event_number: 261
+  parser: parse_nhl_web_ppt_replay
+- short: team_prospects
+  returns_schema: native/nhl_api_web/team_prospects
+  summary: Pull a team's prospect pool.
+  path: /v1/prospects/{team}
+  path_params:
+  - name: team
+    type: str
+    required: true
+  example_args:
+    team: EDM
+  parser: parse_nhl_web_team_prospects
+- short: tv_schedule
+  returns_schema: native/nhl_api_web/tv_schedule
+  summary: Pull the NHL Network TV schedule for one day.
+  path: /v1/network/tv-schedule/{date}
+  now_variant: /v1/network/tv-schedule/now
+  now_toggle: date
+  path_params:
+  - name: date
+    type: str
+    required: false
+  example_args:
+    date: '2025-04-01'
+  parser: parse_nhl_web_tv_schedule
+- short: where_to_watch
+  returns_schema: native/nhl_api_web/where_to_watch
+  summary: Pull the NHL.com where-to-watch (streaming and broadcast availability) payload.
+  path: /v1/where-to-watch
+  parser: parse_nhl_web_flat
+- short: postal_lookup
+  returns_schema: native/nhl_api_web/postal_lookup
+  summary: Pull the teams holding local broadcast rights (with region and network type) for one postal or ZIP code.
+  path: /v1/postal-lookup/{postal_code}
+  path_params:
+  - name: postal_code
+    type: str
+    required: true
+    description: Postal or ZIP code to look up (e.g. "10001").
+  example_args:
+    postal_code: '10001'
+  parser: parse_nhl_web_flat
+- short: location
+  returns_schema: native/nhl_api_web/location
+  summary: Pull the country the NHL web service places the caller in.
+  path: /v1/location
+  parser: parse_nhl_web_flat
+- short: smartlinks
+  returns_schema: native/nhl_api_web/smartlinks
+  summary: Pull NHL.com smart-link routing entries, optionally for one handle.
+  path: /v1/smartlinks
+  extra_params:
+  - name: handle
+    type: str
+    required: false
+    description: Smart-link handle to narrow the lookup to; omit for every entry.
+  parser: parse_nhl_web_flat

@@ -1,0 +1,752 @@
+{
+ "bracketLogo": "https://assets.nhle.com/logos/playoffs/png/scp-20242025-horizontal-banner-en.png",
+ "bracketLogoFr": "https://assets.nhle.com/logos/playoffs/png/scp-20242025-horizontal-banner-fr.png",
+ "series": [
+  {
+   "bottomSeedRank": 4,
+   "bottomSeedRankAbbrev": "WC1",
+   "bottomSeedTeam": {
+    "abbrev": "OTT",
+    "commonName": {
+     "default": "Senators",
+     "fr": "Sénateurs"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/OTT_dark.svg",
+    "id": 9,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/OTT_light.svg",
+    "name": {
+     "default": "Ottawa Senators",
+     "fr": "Sénateurs d'Ottawa"
+    },
+    "placeNameWithPreposition": {
+     "default": "Ottawa",
+     "fr": "d'Ottawa"
+    }
+   },
+   "bottomSeedWins": 2,
+   "losingTeamId": 9,
+   "playoffRound": 1,
+   "seriesAbbrev": "R1",
+   "seriesLetter": "A",
+   "seriesTitle": "1st Round",
+   "seriesUrl": "/schedule/playoff-series/2025/series-a/senators-vs-mapleleafs",
+   "topSeedRank": 1,
+   "topSeedRankAbbrev": "D1",
+   "topSeedTeam": {
+    "abbrev": "TOR",
+    "commonName": {
+     "default": "Maple Leafs"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/TOR_dark.svg",
+    "id": 10,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/TOR_light.svg",
+    "name": {
+     "default": "Toronto Maple Leafs",
+     "fr": "Maple Leafs de Toronto"
+    },
+    "placeNameWithPreposition": {
+     "default": "Toronto",
+     "fr": "de Toronto"
+    }
+   },
+   "topSeedWins": 4,
+   "winningTeamId": 10
+  },
+  {
+   "bottomSeedRank": 3,
+   "bottomSeedRankAbbrev": "D3",
+   "bottomSeedTeam": {
+    "abbrev": "FLA",
+    "commonName": {
+     "default": "Panthers"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/FLA_dark.svg",
+    "id": 13,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/FLA_light.svg",
+    "name": {
+     "default": "Florida Panthers",
+     "fr": "Panthers de la Floride"
+    },
+    "placeNameWithPreposition": {
+     "default": "Florida",
+     "fr": "de la Floride"
+    }
+   },
+   "bottomSeedWins": 4,
+   "losingTeamId": 14,
+   "playoffRound": 1,
+   "seriesAbbrev": "R1",
+   "seriesLetter": "B",
+   "seriesTitle": "1st Round",
+   "seriesUrl": "/schedule/playoff-series/2025/series-b/panthers-vs-lightning",
+   "topSeedRank": 2,
+   "topSeedRankAbbrev": "D2",
+   "topSeedTeam": {
+    "abbrev": "TBL",
+    "commonName": {
+     "default": "Lightning"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/TBL_dark.svg",
+    "id": 14,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/TBL_light.svg",
+    "name": {
+     "default": "Tampa Bay Lightning",
+     "fr": "Lightning de Tampa Bay"
+    },
+    "placeNameWithPreposition": {
+     "default": "Tampa Bay",
+     "fr": "de Tampa Bay"
+    }
+   },
+   "topSeedWins": 1,
+   "winningTeamId": 13
+  },
+  {
+   "bottomSeedRank": 4,
+   "bottomSeedRankAbbrev": "WC2",
+   "bottomSeedTeam": {
+    "abbrev": "MTL",
+    "commonName": {
+     "default": "Canadiens"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/MTL_dark.svg",
+    "id": 8,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/MTL_light.svg",
+    "name": {
+     "default": "Montréal Canadiens",
+     "fr": "Canadiens de Montréal"
+    },
+    "placeNameWithPreposition": {
+     "default": "Montréal",
+     "fr": "de Montréal"
+    }
+   },
+   "bottomSeedWins": 1,
+   "losingTeamId": 8,
+   "playoffRound": 1,
+   "seriesAbbrev": "R1",
+   "seriesLetter": "C",
+   "seriesTitle": "1st Round",
+   "seriesUrl": "/schedule/playoff-series/2025/series-c/canadiens-vs-capitals",
+   "topSeedRank": 1,
+   "topSeedRankAbbrev": "D1",
+   "topSeedTeam": {
+    "abbrev": "WSH",
+    "commonName": {
+     "default": "Capitals"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/WSH_secondary_dark.svg",
+    "id": 15,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/WSH_secondary_light.svg",
+    "name": {
+     "default": "Washington Capitals",
+     "fr": "Capitals de Washington"
+    },
+    "placeNameWithPreposition": {
+     "default": "Washington",
+     "fr": "de Washington"
+    }
+   },
+   "topSeedWins": 4,
+   "winningTeamId": 15
+  },
+  {
+   "bottomSeedRank": 3,
+   "bottomSeedRankAbbrev": "D3",
+   "bottomSeedTeam": {
+    "abbrev": "NJD",
+    "commonName": {
+     "default": "Devils"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/NJD_dark.svg",
+    "id": 1,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/NJD_light.svg",
+    "name": {
+     "default": "New Jersey Devils",
+     "fr": "Devils du New Jersey"
+    },
+    "placeNameWithPreposition": {
+     "default": "New Jersey",
+     "fr": "du New Jersey"
+    }
+   },
+   "bottomSeedWins": 1,
+   "losingTeamId": 1,
+   "playoffRound": 1,
+   "seriesAbbrev": "R1",
+   "seriesLetter": "D",
+   "seriesTitle": "1st Round",
+   "seriesUrl": "/schedule/playoff-series/2025/series-d/devils-vs-hurricanes",
+   "topSeedRank": 2,
+   "topSeedRankAbbrev": "D2",
+   "topSeedTeam": {
+    "abbrev": "CAR",
+    "commonName": {
+     "default": "Hurricanes"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/CAR_dark.svg",
+    "id": 12,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/CAR_light.svg",
+    "name": {
+     "default": "Carolina Hurricanes",
+     "fr": "Hurricanes de la Caroline"
+    },
+    "placeNameWithPreposition": {
+     "default": "Carolina",
+     "fr": "de la Caroline"
+    }
+   },
+   "topSeedWins": 4,
+   "winningTeamId": 12
+  },
+  {
+   "bottomSeedRank": 4,
+   "bottomSeedRankAbbrev": "WC2",
+   "bottomSeedTeam": {
+    "abbrev": "STL",
+    "commonName": {
+     "default": "Blues"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/STL_20082009-20242025_dark.svg",
+    "id": 19,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/STL_20082009-20242025_light.svg",
+    "name": {
+     "default": "St. Louis Blues",
+     "fr": "Blues de St. Louis"
+    },
+    "placeNameWithPreposition": {
+     "default": "St. Louis",
+     "fr": "de St. Louis"
+    }
+   },
+   "bottomSeedWins": 3,
+   "losingTeamId": 19,
+   "playoffRound": 1,
+   "seriesAbbrev": "R1",
+   "seriesLetter": "E",
+   "seriesTitle": "1st Round",
+   "seriesUrl": "/schedule/playoff-series/2025/series-e/blues-vs-jets",
+   "topSeedRank": 1,
+   "topSeedRankAbbrev": "D1",
+   "topSeedTeam": {
+    "abbrev": "WPG",
+    "commonName": {
+     "default": "Jets"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/WPG_dark.svg",
+    "id": 52,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/WPG_light.svg",
+    "name": {
+     "default": "Winnipeg Jets",
+     "fr": "Jets de Winnipeg"
+    },
+    "placeNameWithPreposition": {
+     "default": "Winnipeg",
+     "fr": "de Winnipeg"
+    }
+   },
+   "topSeedWins": 4,
+   "winningTeamId": 52
+  },
+  {
+   "bottomSeedRank": 3,
+   "bottomSeedRankAbbrev": "D3",
+   "bottomSeedTeam": {
+    "abbrev": "COL",
+    "commonName": {
+     "default": "Avalanche"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/COL_dark.svg",
+    "id": 21,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/COL_light.svg",
+    "name": {
+     "default": "Colorado Avalanche",
+     "fr": "Avalanche du Colorado"
+    },
+    "placeNameWithPreposition": {
+     "default": "Colorado",
+     "fr": "du Colorado"
+    }
+   },
+   "bottomSeedWins": 3,
+   "losingTeamId": 21,
+   "playoffRound": 1,
+   "seriesAbbrev": "R1",
+   "seriesLetter": "F",
+   "seriesTitle": "1st Round",
+   "seriesUrl": "/schedule/playoff-series/2025/series-f/avalanche-vs-stars",
+   "topSeedRank": 2,
+   "topSeedRankAbbrev": "D2",
+   "topSeedTeam": {
+    "abbrev": "DAL",
+    "commonName": {
+     "default": "Stars"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/DAL_dark.svg",
+    "id": 25,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/DAL_light.svg",
+    "name": {
+     "default": "Dallas Stars",
+     "fr": "Stars de Dallas"
+    },
+    "placeNameWithPreposition": {
+     "default": "Dallas",
+     "fr": "de Dallas"
+    }
+   },
+   "topSeedWins": 4,
+   "winningTeamId": 25
+  },
+  {
+   "bottomSeedRank": 4,
+   "bottomSeedRankAbbrev": "WC1",
+   "bottomSeedTeam": {
+    "abbrev": "MIN",
+    "commonName": {
+     "default": "Wild"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/MIN_dark.svg",
+    "id": 30,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/MIN_light.svg",
+    "name": {
+     "default": "Minnesota Wild",
+     "fr": "Wild du Minnesota"
+    },
+    "placeNameWithPreposition": {
+     "default": "Minnesota",
+     "fr": "du Minnesota"
+    }
+   },
+   "bottomSeedWins": 2,
+   "losingTeamId": 30,
+   "playoffRound": 1,
+   "seriesAbbrev": "R1",
+   "seriesLetter": "G",
+   "seriesTitle": "1st Round",
+   "seriesUrl": "/schedule/playoff-series/2025/series-g/wild-vs-goldenknights",
+   "topSeedRank": 1,
+   "topSeedRankAbbrev": "D1",
+   "topSeedTeam": {
+    "abbrev": "VGK",
+    "commonName": {
+     "default": "Golden Knights"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/VGK_dark.svg",
+    "id": 54,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/VGK_light.svg",
+    "name": {
+     "default": "Vegas Golden Knights",
+     "fr": "Golden Knights de Vegas"
+    },
+    "placeNameWithPreposition": {
+     "default": "Vegas",
+     "fr": "de Vegas"
+    }
+   },
+   "topSeedWins": 4,
+   "winningTeamId": 54
+  },
+  {
+   "bottomSeedRank": 3,
+   "bottomSeedRankAbbrev": "D3",
+   "bottomSeedTeam": {
+    "abbrev": "EDM",
+    "commonName": {
+     "default": "Oilers"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/EDM_dark.svg",
+    "id": 22,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/EDM_light.svg",
+    "name": {
+     "default": "Edmonton Oilers",
+     "fr": "Oilers d'Edmonton"
+    },
+    "placeNameWithPreposition": {
+     "default": "Edmonton",
+     "fr": "d'Edmonton"
+    }
+   },
+   "bottomSeedWins": 4,
+   "losingTeamId": 26,
+   "playoffRound": 1,
+   "seriesAbbrev": "R1",
+   "seriesLetter": "H",
+   "seriesTitle": "1st Round",
+   "seriesUrl": "/schedule/playoff-series/2025/series-h/oilers-vs-kings",
+   "topSeedRank": 2,
+   "topSeedRankAbbrev": "D2",
+   "topSeedTeam": {
+    "abbrev": "LAK",
+    "commonName": {
+     "default": "Kings"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/LAK_dark.svg",
+    "id": 26,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/LAK_light.svg",
+    "name": {
+     "default": "Los Angeles Kings",
+     "fr": "Kings de Los Angeles"
+    },
+    "placeNameWithPreposition": {
+     "default": "Los Angeles",
+     "fr": "de Los Angeles"
+    }
+   },
+   "topSeedWins": 2,
+   "winningTeamId": 22
+  },
+  {
+   "bottomSeedRank": 3,
+   "bottomSeedRankAbbrev": "D3",
+   "bottomSeedTeam": {
+    "abbrev": "FLA",
+    "commonName": {
+     "default": "Panthers"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/FLA_dark.svg",
+    "id": 13,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/FLA_light.svg",
+    "name": {
+     "default": "Florida Panthers",
+     "fr": "Panthers de la Floride"
+    },
+    "placeNameWithPreposition": {
+     "default": "Florida",
+     "fr": "de la Floride"
+    }
+   },
+   "bottomSeedWins": 4,
+   "losingTeamId": 10,
+   "playoffRound": 2,
+   "seriesAbbrev": "R2",
+   "seriesLetter": "I",
+   "seriesTitle": "2nd Round",
+   "seriesUrl": "/schedule/playoff-series/2025/series-i/panthers-vs-mapleleafs",
+   "topSeedRank": 1,
+   "topSeedRankAbbrev": "D1",
+   "topSeedTeam": {
+    "abbrev": "TOR",
+    "commonName": {
+     "default": "Maple Leafs"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/TOR_dark.svg",
+    "id": 10,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/TOR_light.svg",
+    "name": {
+     "default": "Toronto Maple Leafs",
+     "fr": "Maple Leafs de Toronto"
+    },
+    "placeNameWithPreposition": {
+     "default": "Toronto",
+     "fr": "de Toronto"
+    }
+   },
+   "topSeedWins": 3,
+   "winningTeamId": 13
+  },
+  {
+   "bottomSeedRank": 2,
+   "bottomSeedRankAbbrev": "D2",
+   "bottomSeedTeam": {
+    "abbrev": "CAR",
+    "commonName": {
+     "default": "Hurricanes"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/CAR_dark.svg",
+    "id": 12,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/CAR_light.svg",
+    "name": {
+     "default": "Carolina Hurricanes",
+     "fr": "Hurricanes de la Caroline"
+    },
+    "placeNameWithPreposition": {
+     "default": "Carolina",
+     "fr": "de la Caroline"
+    }
+   },
+   "bottomSeedWins": 4,
+   "losingTeamId": 15,
+   "playoffRound": 2,
+   "seriesAbbrev": "R2",
+   "seriesLetter": "J",
+   "seriesTitle": "2nd Round",
+   "seriesUrl": "/schedule/playoff-series/2025/series-j/hurricanes-vs-capitals",
+   "topSeedRank": 1,
+   "topSeedRankAbbrev": "D1",
+   "topSeedTeam": {
+    "abbrev": "WSH",
+    "commonName": {
+     "default": "Capitals"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/WSH_secondary_dark.svg",
+    "id": 15,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/WSH_secondary_light.svg",
+    "name": {
+     "default": "Washington Capitals",
+     "fr": "Capitals de Washington"
+    },
+    "placeNameWithPreposition": {
+     "default": "Washington",
+     "fr": "de Washington"
+    }
+   },
+   "topSeedWins": 1,
+   "winningTeamId": 12
+  },
+  {
+   "bottomSeedRank": 2,
+   "bottomSeedRankAbbrev": "D2",
+   "bottomSeedTeam": {
+    "abbrev": "DAL",
+    "commonName": {
+     "default": "Stars"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/DAL_dark.svg",
+    "id": 25,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/DAL_light.svg",
+    "name": {
+     "default": "Dallas Stars",
+     "fr": "Stars de Dallas"
+    },
+    "placeNameWithPreposition": {
+     "default": "Dallas",
+     "fr": "de Dallas"
+    }
+   },
+   "bottomSeedWins": 4,
+   "losingTeamId": 52,
+   "playoffRound": 2,
+   "seriesAbbrev": "R2",
+   "seriesLetter": "K",
+   "seriesTitle": "2nd Round",
+   "seriesUrl": "/schedule/playoff-series/2025/series-k/stars-vs-jets",
+   "topSeedRank": 1,
+   "topSeedRankAbbrev": "D1",
+   "topSeedTeam": {
+    "abbrev": "WPG",
+    "commonName": {
+     "default": "Jets"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/WPG_dark.svg",
+    "id": 52,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/WPG_light.svg",
+    "name": {
+     "default": "Winnipeg Jets",
+     "fr": "Jets de Winnipeg"
+    },
+    "placeNameWithPreposition": {
+     "default": "Winnipeg",
+     "fr": "de Winnipeg"
+    }
+   },
+   "topSeedWins": 2,
+   "winningTeamId": 25
+  },
+  {
+   "bottomSeedRank": 3,
+   "bottomSeedRankAbbrev": "D3",
+   "bottomSeedTeam": {
+    "abbrev": "EDM",
+    "commonName": {
+     "default": "Oilers"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/EDM_dark.svg",
+    "id": 22,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/EDM_light.svg",
+    "name": {
+     "default": "Edmonton Oilers",
+     "fr": "Oilers d'Edmonton"
+    },
+    "placeNameWithPreposition": {
+     "default": "Edmonton",
+     "fr": "d'Edmonton"
+    }
+   },
+   "bottomSeedWins": 4,
+   "losingTeamId": 54,
+   "playoffRound": 2,
+   "seriesAbbrev": "R2",
+   "seriesLetter": "L",
+   "seriesTitle": "2nd Round",
+   "seriesUrl": "/schedule/playoff-series/2025/series-l/oilers-vs-goldenknights",
+   "topSeedRank": 1,
+   "topSeedRankAbbrev": "D1",
+   "topSeedTeam": {
+    "abbrev": "VGK",
+    "commonName": {
+     "default": "Golden Knights"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/VGK_dark.svg",
+    "id": 54,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/VGK_light.svg",
+    "name": {
+     "default": "Vegas Golden Knights",
+     "fr": "Golden Knights de Vegas"
+    },
+    "placeNameWithPreposition": {
+     "default": "Vegas",
+     "fr": "de Vegas"
+    }
+   },
+   "topSeedWins": 1,
+   "winningTeamId": 22
+  },
+  {
+   "bottomSeedRank": 3,
+   "bottomSeedRankAbbrev": "D3",
+   "bottomSeedTeam": {
+    "abbrev": "FLA",
+    "commonName": {
+     "default": "Panthers"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/FLA_dark.svg",
+    "id": 13,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/FLA_light.svg",
+    "name": {
+     "default": "Florida Panthers",
+     "fr": "Panthers de la Floride"
+    },
+    "placeNameWithPreposition": {
+     "default": "Florida",
+     "fr": "de la Floride"
+    }
+   },
+   "bottomSeedWins": 4,
+   "conferenceAbbrev": "E",
+   "conferenceName": "Eastern",
+   "losingTeamId": 12,
+   "playoffRound": 3,
+   "seriesAbbrev": "ECF",
+   "seriesLetter": "M",
+   "seriesLogo": "https://assets.nhle.com/logos/playoffs/png/ecf-wordmark-en.png",
+   "seriesLogoFr": "https://assets.nhle.com/logos/playoffs/png/ecf-wordmark-fr.png",
+   "seriesTitle": "Eastern Conference Finals",
+   "seriesUrl": "/schedule/playoff-series/2025/series-m/panthers-vs-hurricanes",
+   "topSeedRank": 2,
+   "topSeedRankAbbrev": "D2",
+   "topSeedTeam": {
+    "abbrev": "CAR",
+    "commonName": {
+     "default": "Hurricanes"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/CAR_dark.svg",
+    "id": 12,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/CAR_light.svg",
+    "name": {
+     "default": "Carolina Hurricanes",
+     "fr": "Hurricanes de la Caroline"
+    },
+    "placeNameWithPreposition": {
+     "default": "Carolina",
+     "fr": "de la Caroline"
+    }
+   },
+   "topSeedWins": 1,
+   "winningTeamId": 13
+  },
+  {
+   "bottomSeedRank": 3,
+   "bottomSeedRankAbbrev": "D3",
+   "bottomSeedTeam": {
+    "abbrev": "EDM",
+    "commonName": {
+     "default": "Oilers"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/EDM_dark.svg",
+    "id": 22,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/EDM_light.svg",
+    "name": {
+     "default": "Edmonton Oilers",
+     "fr": "Oilers d'Edmonton"
+    },
+    "placeNameWithPreposition": {
+     "default": "Edmonton",
+     "fr": "d'Edmonton"
+    }
+   },
+   "bottomSeedWins": 4,
+   "conferenceAbbrev": "W",
+   "conferenceName": "Western",
+   "losingTeamId": 25,
+   "playoffRound": 3,
+   "seriesAbbrev": "WCF",
+   "seriesLetter": "N",
+   "seriesLogo": "https://assets.nhle.com/logos/playoffs/png/wcf-wordmark-en.png",
+   "seriesLogoFr": "https://assets.nhle.com/logos/playoffs/png/wcf-wordmark-fr.png",
+   "seriesTitle": "Western Conference Finals",
+   "seriesUrl": "/schedule/playoff-series/2025/series-n/oilers-vs-stars",
+   "topSeedRank": 2,
+   "topSeedRankAbbrev": "D2",
+   "topSeedTeam": {
+    "abbrev": "DAL",
+    "commonName": {
+     "default": "Stars"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/DAL_dark.svg",
+    "id": 25,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/DAL_light.svg",
+    "name": {
+     "default": "Dallas Stars",
+     "fr": "Stars de Dallas"
+    },
+    "placeNameWithPreposition": {
+     "default": "Dallas",
+     "fr": "de Dallas"
+    }
+   },
+   "topSeedWins": 1,
+   "winningTeamId": 22
+  },
+  {
+   "bottomSeedRank": 3,
+   "bottomSeedRankAbbrev": "D3",
+   "bottomSeedTeam": {
+    "abbrev": "FLA",
+    "commonName": {
+     "default": "Panthers"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/FLA_dark.svg",
+    "id": 13,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/FLA_light.svg",
+    "name": {
+     "default": "Florida Panthers",
+     "fr": "Panthers de la Floride"
+    },
+    "placeNameWithPreposition": {
+     "default": "Florida",
+     "fr": "de la Floride"
+    }
+   },
+   "bottomSeedWins": 4,
+   "losingTeamId": 22,
+   "playoffRound": 4,
+   "seriesAbbrev": "SCF",
+   "seriesLetter": "O",
+   "seriesLogo": "https://assets.nhle.com/logos/playoffs/png/SCP Logo.png",
+   "seriesLogoFr": "https://assets.nhle.com/logos/playoffs/png/SCP Logo.png",
+   "seriesTitle": "Stanley Cup Final",
+   "seriesUrl": "/schedule/playoff-series/2025/series-o/panthers-vs-oilers",
+   "topSeedRank": 3,
+   "topSeedRankAbbrev": "D3",
+   "topSeedTeam": {
+    "abbrev": "EDM",
+    "commonName": {
+     "default": "Oilers"
+    },
+    "darkLogo": "https://assets.nhle.com/logos/nhl/svg/EDM_dark.svg",
+    "id": 22,
+    "logo": "https://assets.nhle.com/logos/nhl/svg/EDM_light.svg",
+    "name": {
+     "default": "Edmonton Oilers",
+     "fr": "Oilers d'Edmonton"
+    },
+    "placeNameWithPreposition": {
+     "default": "Edmonton",
+     "fr": "d'Edmonton"
+    }
+   },
+   "topSeedWins": 2,
+   "winningTeamId": 13
+  }
+ ]
+}

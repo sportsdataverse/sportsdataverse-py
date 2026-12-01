@@ -1,7 +1,7 @@
 ---
 title: "NHL — NHL Web API — Web"
 sidebar_label: "Web"
-sidebar_position: 4
+sidebar_position: 6
 description: "NHL — NHL Web API — Web — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -74,7 +74,7 @@ Pull the play-by-play feed for one NHL game.
 | `details_highlight_clip_fr` | Float64 | NHL api-web identifier for the broadcast highlight clip associated with this play event in the play-by-play feed (French feed). |
 | `details_secondary_reason` | String | Secondary descriptive reason or sub-classification for the play event as provided in the NHL api-web play-by-play details (e.g., penalty sub-type). |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_web_pbp-raises}
 
@@ -169,7 +169,7 @@ Pull the week-of NHL schedule rooted at `date`.
 | `series_status_bottom_seed_wins` | Int64 | Number of wins accumulated by the lower-seeded team in the playoff series as of this scheduled game from the NHL api-web schedule endpoint. |
 | `series_status_game_number_of_series` | Int64 | Sequential game number within the playoff series for this scheduled game (e.g., 1 through 7 for a best-of-seven) from the NHL api-web schedule endpoint. |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_web_schedule-raises}
 

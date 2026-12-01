@@ -346,3 +346,197 @@ def test_schema_drift_warns_instead_of_reading_as_no_data(parser, fixture, key, 
     assert parse({**raw, key: [None] * len(raw[key])}).height == 0
     with pytest.warns(SchemaDriftWarning, match=f"{parser}: {key}"):
         assert parse({**raw, key: [str(row) for row in raw[key]]}).height == 0
+
+
+# ===========================================================================
+# fastRhockey api-web parity: playoffs, odds, replay, prospects, broadcast lookups
+# ===========================================================================
+
+
+def _mod():
+    import sportsdataverse.nhl.nhl_api_web_parsers as mod
+
+    return mod
+
+
+def test_parse_nhl_web_playoff_bracket_one_row_per_series():
+    raw = _load("playoff_bracket")
+    df = _mod().parse_nhl_web_playoff_bracket(raw)
+    assert df.height == len(raw["series"]) == 15
+    for col in ("series_letter", "playoff_round", "top_seed_team_abbrev", "bottom_seed_team_name_default"):
+        assert col in df.columns, col
+    for col in ("top_seed_team_id", "bottom_seed_team_id", "winning_team_id", "losing_team_id"):
+        assert df.schema[col] == pl.Int64, col
+    assert df["series_letter"].to_list() == [s["seriesLetter"] for s in raw["series"]]
+
+
+def test_parse_nhl_web_playoff_carousel_one_row_per_series_across_rounds():
+    raw = _load("playoff_carousel")
+    df = _mod().parse_nhl_web_playoff_carousel(raw)
+    assert df.height == sum(len(r["series"]) for r in raw["rounds"])
+    assert df.schema["season_id"] == pl.Int64
+    assert df["season_id"].unique().to_list() == [raw["seasonId"]]
+    for col in ("top_seed_id", "bottom_seed_id", "winning_team_id", "losing_team_id"):
+        assert df.schema[col] == pl.Int64, col
+    assert set(df["round_abbrev"].to_list()) == {r["roundAbbrev"] for r in raw["rounds"]}
+    # each series keeps its round's label
+    first = df.row(0, named=True)
+    assert (first["round_number"], first["round_label"]) == (1, raw["rounds"][0]["roundLabel"])
+
+
+def test_parse_nhl_web_partner_game_odds_one_row_per_game_team_line():
+    raw = _load("partner_game_odds")
+    df = _mod().parse_nhl_web_partner_game_odds(raw)
+    expected = sum(max(1, len(g[side].get("odds") or [])) for g in raw["games"] for side in ("homeTeam", "awayTeam"))
+    assert df.height == expected
+    for col in ("game_id", "team_id", "betting_partner_partner_id"):
+        assert df.schema[col] == pl.Int64, col
+    assert df.schema["odds_value"] == pl.Float64
+    assert set(df["home_away"].to_list()) == {"home", "away"}
+    assert df["game_id"].n_unique() == len(raw["games"])
+    assert df["betting_partner_name"].unique().to_list() == [raw["bettingPartner"]["name"]]
+
+
+def test_parse_nhl_web_partner_game_odds_keeps_a_team_with_no_lines():
+    raw = _load("partner_game_odds")
+    game = {**raw["games"][0], "homeTeam": {k: v for k, v in raw["games"][0]["homeTeam"].items() if k != "odds"}}
+    df = _mod().parse_nhl_web_partner_game_odds({**raw, "games": [game]})
+    home = df.filter(pl.col("home_away") == "home")
+    assert home.height == 1
+    assert home["odds_value"].to_list() == [None]
+
+
+@pytest.mark.parametrize("stem", ["ppt_replay", "ppt_replay_goal"])
+def test_parse_nhl_web_ppt_replay_single_row_with_goal(stem):
+    raw = _load(stem)
+    df = _mod().parse_nhl_web_ppt_replay(raw)
+    assert df.height == 1
+    assert "id" not in df.columns
+    for col in ("game_id", "away_team_id", "home_team_id", "goal_player_id", "goal_event_id"):
+        assert df.schema[col] == pl.Int64, col
+    row = df.row(0, named=True)
+    assert row["game_id"] == raw["id"]
+    assert row["goal_event_id"] == raw["goal"]["eventId"]
+    assert row["goal_player_id"] == raw["goal"]["playerId"]
+    assert df.schema["goal_assists"] == pl.String  # the list is stringified
+
+
+def test_parse_nhl_web_ppt_replay_non_goal_event_carries_header_only():
+    raw = {k: v for k, v in _load("ppt_replay").items() if k != "goal"}
+    df = _mod().parse_nhl_web_ppt_replay(raw)
+    assert df.height == 1
+    assert df["game_id"].to_list() == [raw["id"]]
+    assert not [c for c in df.columns if c.startswith("goal_")]
+
+
+def test_parse_nhl_web_team_prospects_merges_groups():
+    raw = _load("team_prospects")
+    df = _mod().parse_nhl_web_team_prospects(raw)
+    assert df.height == sum(len(raw[g]) for g in ("forwards", "defensemen", "goalies"))
+    assert df.schema["id"] == pl.Int64
+    assert set(df["prospect_group"].to_list()) == {g for g in ("forwards", "defensemen", "goalies") if raw[g]}
+    for col in ("first_name_default", "last_name_default", "position_code", "birth_date"):
+        assert col in df.columns, col
+
+
+def test_parse_nhl_web_tv_schedule_one_row_per_broadcast():
+    raw = _load("tv_schedule")
+    df = _mod().parse_nhl_web_tv_schedule(raw)
+    assert df.height == len(raw["broadcasts"])
+    assert df["schedule_date"].unique().to_list() == [raw["date"]]
+    assert df.schema["duration_seconds"] == pl.Int64
+    for col in ("start_time", "end_time", "title", "house_number", "broadcast_status"):
+        assert col in df.columns, col
+
+
+def test_parse_nhl_web_flat_postal_lookup_and_location():
+    raw = _load("postal_lookup")  # a bare array: one entry per team with local rights to the code
+    postal = _mod().parse_nhl_web_flat(raw)
+    assert postal.height == len(raw) == 3
+    assert postal["postal_code"].unique().to_list() == ["10001"]
+    assert postal["team_name_default"].to_list() == [r["teamName"]["default"] for r in raw]
+    for col in ("state_province", "network_type", "team_name_default", "city", "country"):
+        assert col in postal.columns, col
+    loc = _mod().parse_nhl_web_flat(_load("location"))
+    assert loc.columns == ["country"]
+    assert loc.height == 1
+
+
+def test_parse_nhl_web_flat_array_payload_gives_one_row_per_element():
+    # /v1/smartlinks answers a bare JSON array (empty as of 2026-11-30)
+    flat = _mod().parse_nhl_web_flat
+    assert flat([]).height == 0
+    rows = _load("playoff_bracket")["series"]
+    assert flat(rows).height == len(rows)
+
+
+@pytest.mark.parametrize(
+    "parser_name",
+    [
+        "parse_nhl_web_playoff_bracket",
+        "parse_nhl_web_playoff_carousel",
+        "parse_nhl_web_partner_game_odds",
+        "parse_nhl_web_ppt_replay",
+        "parse_nhl_web_team_prospects",
+        "parse_nhl_web_tv_schedule",
+        "parse_nhl_web_flat",
+    ],
+)
+@pytest.mark.parametrize("payload", [{}, None, []])
+def test_new_parsers_handle_empty_payload(parser_name, payload):
+    df = getattr(_mod(), parser_name)(payload)
+    assert isinstance(df, pl.DataFrame)
+    assert df.height == 0
+
+
+def test_new_parsers_keep_int64_ids_in_pandas():
+    import pandas as pd
+
+    df = _mod().parse_nhl_web_partner_game_odds(_load("partner_game_odds"), return_as_pandas=True)
+    assert isinstance(df, pd.DataFrame)
+    assert str(df["game_id"].dtype) == "Int64"
+    assert str(df["team_id"].dtype) == "Int64"
+
+
+def test_fastrhockey_parity_wrappers_registered():
+    from sportsdataverse import nhl
+    from sportsdataverse.nhl import parser_for_nhl_api_web
+
+    expected = {
+        "nhl_partner_game_odds": "parse_nhl_web_partner_game_odds",
+        "nhl_playoff_bracket": "parse_nhl_web_playoff_bracket",
+        "nhl_playoff_carousel": "parse_nhl_web_playoff_carousel",
+        "nhl_ppt_replay": "parse_nhl_web_ppt_replay",
+        "nhl_ppt_replay_goal": "parse_nhl_web_ppt_replay",
+        "nhl_team_prospects": "parse_nhl_web_team_prospects",
+        "nhl_tv_schedule": "parse_nhl_web_tv_schedule",
+        "nhl_where_to_watch": "parse_nhl_web_flat",
+        "nhl_postal_lookup": "parse_nhl_web_flat",
+        "nhl_location": "parse_nhl_web_flat",
+        "nhl_smartlinks": "parse_nhl_web_flat",
+    }
+    for fn_name, parser_name in expected.items():
+        assert callable(getattr(nhl, fn_name)), fn_name
+        assert parser_for_nhl_api_web(fn_name).__name__ == parser_name, fn_name
+
+
+@pytest.mark.parametrize(
+    ("parser", "payload"),
+    [
+        ("parse_nhl_web_team_prospects", {"forwards": 1, "defensemen": [1, None], "goalies": "x"}),
+        ("parse_nhl_web_playoff_carousel", {"rounds": [{"series": [1, None]}, {"series": 7}, 3]}),
+        ("parse_nhl_web_playoff_carousel", {"rounds": 5}),
+        ("parse_nhl_web_partner_game_odds", {"games": 1}),
+        ("parse_nhl_web_tv_schedule", {"broadcasts": 1}),
+    ],
+)
+def test_malformed_collections_give_an_empty_frame(parser, payload):
+    df = getattr(_mod(), parser)(payload)
+    assert df.height == 0
+
+
+def test_partner_game_odds_non_list_odds_keeps_one_null_odds_row():
+    payload = {"games": [{"gameId": 1, "homeTeam": {"id": 2, "odds": 1}, "awayTeam": {"id": 3, "odds": []}}]}
+    df = _mod().parse_nhl_web_partner_game_odds(payload)
+    assert df.height == 2
+    assert df["odds_value"].is_null().all()

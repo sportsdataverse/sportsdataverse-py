@@ -1,0 +1,27 @@
+schema: postal_lookup
+kind: dataframe
+columns:
+- name: city
+  type: character
+  description: ''
+- name: country
+  type: character
+  description: ''
+- name: county
+  type: character
+  description: ''
+- name: network_type
+  type: character
+  description: ''
+- name: postal_code
+  type: character
+  description: ''
+- name: state_province
+  type: character
+  description: ''
+- name: team_name_default
+  type: character
+  description: ''
+- name: team_name_fr
+  type: character
+  description: ''

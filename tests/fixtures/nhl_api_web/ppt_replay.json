@@ -1,0 +1,110 @@
+{
+ "awayTeam": {
+  "abbrev": "MTL",
+  "darkLogo": "https://assets.nhle.com/logos/nhl/svg/MTL_dark.svg",
+  "id": 8,
+  "logo": "https://assets.nhle.com/logos/nhl/svg/MTL_light.svg",
+  "name": {
+   "default": "Canadiens"
+  },
+  "placeName": {
+   "default": "Montréal"
+  },
+  "placeNameWithPreposition": {
+   "default": "Montréal",
+   "fr": "de Montréal"
+  }
+ },
+ "gameDate": "2025-12-13",
+ "gameState": "OFF",
+ "gameType": 2,
+ "goal": {
+  "assists": [
+   {
+    "assistsToDate": 27,
+    "firstName": {
+     "default": "Nick"
+    },
+    "lastName": {
+     "default": "Suzuki"
+    },
+    "name": {
+     "default": "N. Suzuki"
+    },
+    "playerId": 8480018,
+    "sweaterNumber": 14
+   },
+   {
+    "assistsToDate": 16,
+    "firstName": {
+     "default": "Cole"
+    },
+    "lastName": {
+     "default": "Caufield"
+    },
+    "name": {
+     "default": "C. Caufield"
+    },
+    "playerId": 8481540,
+    "sweaterNumber": 13
+   }
+  ],
+  "awayScore": 1,
+  "eventId": 261,
+  "firstName": {
+   "default": "Zachary"
+  },
+  "goalModifier": "none",
+  "goalsToDate": 7,
+  "headshot": "https://assets.nhle.com/mugs/nhl/20252026/MTL/8482737.png",
+  "highlightClip": 6386454736112,
+  "highlightClipFr": 6386454627112,
+  "highlightClipSharingUrl": "https://nhl.com/video/mtl-nyr-bolduc-scores-goal-against-igor-shesterkin-6386454736112",
+  "highlightClipSharingUrlFr": "https://nhl.com/fr/video/mtl-nyr-bolduc-marque-un-but-contre-igor-shesterkin-6386454627112",
+  "homeScore": 0,
+  "homeTeamDefendingSide": "right",
+  "isHome": false,
+  "lastName": {
+   "default": "Bolduc"
+  },
+  "leadingTeamAbbrev": {
+   "default": "MTL"
+  },
+  "logoUrl": "https://assets.nhle.com/logos/nhl/svg/MTL_light.svg",
+  "name": {
+   "default": "Z. Bolduc"
+  },
+  "periodDescriptor": {
+   "maxRegulationPeriods": 3,
+   "number": 1,
+   "periodType": "REG"
+  },
+  "playerId": 8482737,
+  "pptReplayUrl": "https://wsr.nhle.com/sprites/20252026/2025020500/ev261.json",
+  "shotType": "wrist",
+  "situationCode": "1551",
+  "strength": "ev",
+  "sweaterNumber": 76,
+  "teamAbbrev": {
+   "default": "MTL"
+  },
+  "timeInPeriod": "12:41"
+ },
+ "homeTeam": {
+  "abbrev": "NYR",
+  "darkLogo": "https://assets.nhle.com/logos/nhl/svg/NYR_dark.svg",
+  "id": 3,
+  "logo": "https://assets.nhle.com/logos/nhl/svg/NYR_light.svg",
+  "name": {
+   "default": "Rangers"
+  },
+  "placeName": {
+   "default": "New York"
+  },
+  "placeNameWithPreposition": {
+   "default": "New York",
+   "fr": "de New York"
+  }
+ },
+ "id": 2025020500
+}

@@ -156,7 +156,7 @@ Pull the player profile / overview.
 | `career_totals_playoffs_shorthanded_points` | Int64 | Career total shorthanded points (goals + assists while shorthanded) in NHL playoff games. |
 | `career_totals_playoffs_shots` | Int64 | Career total shots on goal taken by the player in NHL playoff games. |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_player_landing-raises}
 
@@ -215,7 +215,7 @@ Pull a player's game-by-game log.
 | `opponent_common_name_default` | String | Opponent team common name. |
 | `opponent_common_name_fr` | String | French-language common name of the opposing team in the player's individual game log entry from the NHL api-web feed. |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_player_game_log-raises}
 
@@ -262,7 +262,7 @@ Pull the league's currently featured players.
 | `name_fi` | String | Player name (Finnish localization). |
 | `name_sk` | String | Player name (Slovak localization). |
 
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+**`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
 ### Raises {#nhl_player_spotlight-raises}
 
