@@ -676,11 +676,9 @@
     the rule's first season moved off 2012 (the C-H4 bug's shape: 2012-13 scored at 80): 2012's 322590228 and
     2013's 332570254 go red in test_kickoff_touchback_spot_follows_the_rule (gate cfb-touchback-constant).
 
-# --- R829-5 / EX-3.1-a: the post-score kickoff in the CFB decision surfaces (plan task 3.11) -----
-# Each state reads TOUCHBACK_YARDLINE_BY_SEASON per row; the mutant restores cfb4th's unconditional 75,
-# which the owner ruled against (80 through 2011). The 2011 parametrisation goes red.
-# The 2H-kickoff flag after a failed go (turnover on downs) is ONE toggle (cfb4th's case_when). The mutant restores the two
-# sequential np.where calls, which flip every 0 -> 1 straight back to 0 (2026-12-01 gate investigation).
+# --- 2026-12-01 gate investigation (#1449): the 2H-kickoff flag on a fourth-down possession flip --------
+# ONE toggle (cfb4th's case_when). Each mutant restores the two sequential np.where calls, which flip
+# every 0 -> 1 straight back to 0. First the failed go (turnover on downs):
 - id: cfb-4th-go-2h-flag-single-toggle-to
   group: cfb-decision-2h-flag
   finding: gate-investigation-2026-12-01
@@ -691,8 +689,7 @@
   expected: kill
   note: the possession flip after a failed go (turnover on downs) (get_go_wp)
 
-# The 2H-kickoff flag after a go-for-it touchdown is ONE toggle (cfb4th's case_when). The mutant restores the two
-# sequential np.where calls, which flip every 0 -> 1 straight back to 0 (2026-12-01 gate investigation).
+# ... then the go-for-it touchdown:
 - id: cfb-4th-go-2h-flag-single-toggle-td
   group: cfb-decision-2h-flag
   finding: gate-investigation-2026-12-01
@@ -703,6 +700,9 @@
   expected: kill
   note: the possession flip after a go-for-it touchdown (get_go_wp)
 
+# --- R829-5 / EX-3.1-a: the post-score kickoff in the CFB decision surfaces (plan task 3.11) -----
+# Each state reads TOUCHBACK_YARDLINE_BY_SEASON per row; the mutant restores cfb4th's unconditional 75,
+# which the owner ruled against (80 through 2011). The 2011 parametrisation goes red.
 - id: cfb-4th-go-touchdown-kickoff-touchback-by-season
   group: cfb-decision-touchback
   finding: R829-5

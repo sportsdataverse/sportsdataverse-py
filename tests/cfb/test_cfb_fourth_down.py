@@ -458,24 +458,25 @@ def test_go_wp_is_nan_for_a_play_with_no_yard_line(fourth_down_rows):
 # tests/cfb/fixtures/README.md. Floors are the values measured on the slice
 # (2026-10-11, `get_4th_down_probs(slice)` vs the cfb4th columns), rounded to the
 # safe side at 1e-4 and never lowered (one exception: the 2026-12-01 retrain re-baselined the bounds
-# noted per row below, on the owner's approval; follow-up investigation pending). The surface is spread-sign-critical (the
+# noted per row below, on the owner's approval; investigated and re-measured in #1449). The surface is spread-sign-critical (the
 # live run: cfbfastR's opposite-sign `spread` collapses go_wp corr to 0.39), which a
 # bounds-only test cannot see; the level floors also catch an affine bias that keeps
 # the correlation at 1.0.
 CFB4TH_SLICE = Path(__file__).resolve().parent / "fixtures" / "cfb4th_2023_slice.csv"
 CFB4TH_FLOORS = {
     # column: (min corr, max MAE, max |diff|, min comparable rows)   measured corr / MAE / max
-    # Measured 2026-12-01 on the retrained boosters (2004-2026) with the get_go_wp 2H-flag toggle fixed and the
+    # Measured 2026-12-01 on the retrained boosters (2004-2026), with the get_go_wp 2H-flag toggle fixed and the
     # slice's 2H-kickoff flag regenerated to the published definition (it carried the retired `1 - is_home`).
-    # go/fg return to their pre-retrain bounds and the go_boost corr floor to 0.773. The rest are set by the
-    # rule above (measured, safe side at 1e-4) on the owner's approval for the full CFB retrain: go_boost
-    # MAE/max and punt_wp max are documented disagreement with cfb4th, an external 2020-era model: with
-    # both fixes, game results favour the retrained surface over the pre-retrain one on the same plays.
-    "go_wp": (0.995, 0.0171, 0.1298, 290),  # 0.99816 / 0.014170 / 0.113521 (n=293)
-    "fg_wp": (0.995, 0.0183, 0.1368, 290),  # 0.99769 / 0.015679 / 0.116208 (n=293)
-    "punt_wp": (0.995, 0.0211, 0.1621, 215),  # 0.99692 / 0.017954 / 0.162050 (n=218); max re-baselined, old 0.1517
-    "go_boost": (0.773, 0.9871, 6.8780, 290),  # 0.78159 / 0.987081 / 6.877976 (first difference, pct-pts);
-    # MAE/max re-baselined, old 0.9097 / 6.7208
+    # Every bound is the rule above (measured, safe side at 1e-4); all are tighter than before the retrain except
+    # punt_wp max and go_boost MAE/max, re-baselined on the owner's approval for the full CFB retrain. Those three
+    # are disagreement with cfb4th, not an input error: cfbfastR's flag (cfb4th's input) equals the regenerated
+    # flag on 169 of 170 first-half rows but never resets at halftime (1 on 67 of 132 second-half rows).
+    # pre-retrain bounds: go_wp 0.995 / 0.0171 / 0.1298, fg_wp 0.995 / 0.0183 / 0.1368,
+    # punt_wp 0.995 / 0.0211 / 0.1517, go_boost 0.773 / 0.9097 / 6.7208
+    "go_wp": (0.9981, 0.0142, 0.1136, 290),  # 0.99816 / 0.014170 / 0.113521 (n=293)
+    "fg_wp": (0.9976, 0.0157, 0.1163, 290),  # 0.99769 / 0.015679 / 0.116208 (n=293)
+    "punt_wp": (0.9969, 0.0180, 0.1621, 215),  # 0.99692 / 0.017954 / 0.162050 (n=218)
+    "go_boost": (0.7815, 0.9871, 6.8780, 290),  # 0.78159 / 0.987081 / 6.877976 (first difference, pct-pts)
 }
 
 
