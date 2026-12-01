@@ -880,7 +880,7 @@ Pull the NHL Network TV schedule for one day.
 | `end_time` | String | Airing end, ISO 8601 local time without offset (e.g. "2025-04-01T01:00:00"). |
 | `house_number` | String | NHL Network's internal house number for the airing. |
 | `start_time` | String | Airing start, ISO 8601 local time without offset (e.g. "2025-04-01T00:00:00"). |
-| `title` | String | Program title. |
+| `title` | String | Title of the program airing in this slot (e.g. "On The Fly"). |
 
 **`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 

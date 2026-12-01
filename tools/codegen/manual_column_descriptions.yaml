@@ -86439,7 +86439,7 @@ tv_schedule:
   duration_seconds: Airing length in seconds.
   end_time: Airing end, ISO 8601 local time without offset (e.g. "2025-04-01T01:00:00").
   start_time: Airing start, ISO 8601 local time without offset (e.g. "2025-04-01T00:00:00").
-  title: Program title.
+  title: Title of the program airing in this slot (e.g. "On The Fly").
 postal_lookup:
   network_type: Regional broadcast network code the NHL assigns to the postal code (e.g., '50 MHT').
   state_province: State or province of the postal code.
