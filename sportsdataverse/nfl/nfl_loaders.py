@@ -39,6 +39,7 @@ from sportsdataverse.config import (
     NFL_PFR_WEEK_DEF_URL,
     NFL_PFR_WEEK_PASS_URL,
     NFL_PFR_WEEK_REC_URL,
+    NFL_PERCENTILES_URL,
     NFL_PFR_WEEK_RUSH_URL,
     NFL_PLAYER_STATS_WEEK_URL,
     NFL_PLAYER_URL,
@@ -1954,6 +1955,56 @@ def load_nfl_ratings_weekly(seasons: List[int], return_as_pandas: bool = False) 
     """
     data = _concat_seasons(
         _fetch_nfl_seasons(seasons, 1999, lambda s: NFL_RATINGS_WEEKLY_URL.format(season=s), progress=False)
+    )
+    return data.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else data
+
+
+@cached_loader
+def load_nfl_percentiles(seasons: List[int], return_as_pandas: bool = False) -> pl.DataFrame:
+    """Load the SDV NFL team-game percentile ladder (1999+).
+
+    SDV-native dataset (no nflreadpy equivalent), built by nfl-data's stage 06
+    (``nfl_team_summaries``) and the NFL twin of
+    :func:`sportsdataverse.cfb.load_cfb_percentiles`: for each season, the value of
+    every per-game Binion box metric at each percentile 1-99 of that season's
+    regular-season team-games. Game on Paper ranks a game's box-score cells
+    against it. Rush metrics count a QB scramble as a carry, as sdv-py's box
+    score does.
+
+    Args:
+        seasons (List[int]): Seasons to load (1999 through the current season).
+            ``None`` loads the current season, ``True`` every published season, and
+            ``[]`` an empty frame (no request).
+        return_as_pandas (bool): If True, returns a pandas dataframe. If False, returns a polars dataframe.
+
+    Returns:
+        pl.DataFrame: One row per ``(season, pctile)``: ``pctile`` (0.01-0.99),
+        each metric's value at that percentile (``EPAplay``, ``success``,
+        ``play_stuffed``, ``run_stopped``, ``power_success`` ...) and ``season``.
+        ``power_success`` is cut only over team-games with 2+ power attempts.
+        ``seasons=[]`` gives an empty frame with no columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import load_nfl_percentiles
+            ladder = load_nfl_percentiles(seasons=[2024])
+            print(ladder.shape)
+
+        The median run-stop rate::
+
+            import polars as pl
+            ladder.filter(pl.col("pctile") == 0.5).select("season", "run_stopped")
+
+        See Also:
+            * `nflverse`_ -- companion data ecosystem for the NFL
+            * `nflfastR`_ -- R sister package for NFL play-by-play
+
+        .. _nflverse: https://nflverse.nflverse.com
+        .. _nflfastR: https://www.nflfastr.com
+    """
+    data = _concat_seasons(
+        _fetch_nfl_seasons(seasons, 1999, lambda s: NFL_PERCENTILES_URL.format(season=s), progress=False)
     )
     return data.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else data
 

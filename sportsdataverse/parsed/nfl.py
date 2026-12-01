@@ -281,6 +281,7 @@ from sportsdataverse.nfl import load_nfl_ngs as load_nfl_ngs  # noqa: F401
 from sportsdataverse.nfl import load_nfl_officials as load_nfl_officials  # noqa: F401
 from sportsdataverse.nfl import load_nfl_pbp as load_nfl_pbp  # noqa: F401
 from sportsdataverse.nfl import load_nfl_pbp_participation as load_nfl_pbp_participation  # noqa: F401
+from sportsdataverse.nfl import load_nfl_percentiles as load_nfl_percentiles  # noqa: F401
 from sportsdataverse.nfl import load_nfl_pfr_advstats as load_nfl_pfr_advstats  # noqa: F401
 from sportsdataverse.nfl import load_nfl_player_aliases as load_nfl_player_aliases  # noqa: F401
 from sportsdataverse.nfl import load_nfl_player_stats as load_nfl_player_stats  # noqa: F401
@@ -622,6 +623,7 @@ __all__ = [
     "load_nfl_officials",
     "load_nfl_pbp",
     "load_nfl_pbp_participation",
+    "load_nfl_percentiles",
     "load_nfl_pfr_advstats",
     "load_nfl_player_aliases",
     "load_nfl_player_stats",

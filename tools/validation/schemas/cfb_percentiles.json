@@ -25,5 +25,7 @@
   "yardsrush": "Float64",
   "lineyards": "Float64",
   "opportunity_run": "Float64",
-  "third_down_distance": "Float64"
+  "third_down_distance": "Float64",
+  "run_stopped": "Float64",
+  "power_success": "Float64"
 }

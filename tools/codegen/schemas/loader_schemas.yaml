@@ -5912,6 +5912,10 @@ load_cfb_percentiles:
   type: Float64
 - name: third_down_distance
   type: Float64
+- name: run_stopped
+  type: Float64
+- name: power_success
+  type: Float64
 load_cfb_play_participants:
 - name: game_id
   type: Int64
@@ -25656,6 +25660,67 @@ load_nfl_player_aliases:
   type: Float64
 - name: evidence
   type: String
+load_nfl_percentiles:
+- name: pctile
+  type: Float64
+- name: GEI
+  type: Float64
+- name: EPAplay
+  type: Float64
+- name: pass_success
+  type: Float64
+- name: rush_success
+  type: Float64
+- name: early_down_success
+  type: Float64
+- name: early_down_EPA
+  type: Float64
+- name: late_down_success
+  type: Float64
+- name: success
+  type: Float64
+- name: yardsplay
+  type: Float64
+- name: dropbacks
+  type: Float64
+- name: rushes
+  type: Float64
+- name: EPAdropback
+  type: Float64
+- name: EPArush
+  type: Float64
+- name: yardsdropback
+  type: Float64
+- name: pass_explosive
+  type: Float64
+- name: rush_explosive
+  type: Float64
+- name: explosive
+  type: Float64
+- name: third_down_success
+  type: Float64
+- name: red_zone_success
+  type: Float64
+- name: play_stuffed
+  type: Float64
+- name: nonExplosiveEpaPerPlay
+  type: Float64
+- name: havoc
+  type: Float64
+- name: yardsrush
+  type: Float64
+- name: lineyards
+  type: Float64
+- name: opportunity_run
+  type: Float64
+- name: third_down_distance
+  type: Float64
+- name: run_stopped
+  type: Float64
+- name: power_success
+  type: Float64
+- name: season
+  type: Int64
 load_nfl_ratings_weekly:
 - name: season
   type: Int64

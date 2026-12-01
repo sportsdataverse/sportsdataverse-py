@@ -2228,6 +2228,17 @@ loaders:
   min_season: 1999
   example_args:
     seasons: 2024
+# SDV-native team-game percentile ladder (nfl-data stage 06), the NFL twin of
+# load_cfb_percentiles: one row per percentile 1-99 of each per-game Binion box metric.
+- fn: load_nfl_percentiles
+  league: nfl
+  base: sdv_releases
+  url: nfl_percentiles/percentiles_{season}.parquet
+  tag: nfl_percentiles
+  on_missing: raise
+  min_season: 1999
+  example_args:
+    seasons: 2024
 # SDV-native Next Gen Stats (nfl-ngs-data): one unified loader over 16 tags
 # (dataset= selects the tag). Listed under the default dataset's tag; the
 # full dataset -> tag -> floor table lives in the loader docstring. The floor

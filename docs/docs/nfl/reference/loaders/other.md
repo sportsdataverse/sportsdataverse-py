@@ -1,11 +1,11 @@
 ---
-title: "NFL dataset loaders — Other"
-sidebar_label: "Other"
+title: "NFL dataset loaders — Other: model_pbp–group_seasons"
+sidebar_label: "Other: model_pbp–group_seasons"
 sidebar_position: 7
-description: "NFL dataset loaders — Other — function reference in sdv-py, the SportsDataverse Python package."
+description: "NFL dataset loaders — Other: model_pbp–group_seasons — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NFL dataset loaders — Other
+# NFL dataset loaders — Other: model_pbp–group_seasons
 
 ## load_nfl_model_pbp
 
@@ -378,6 +378,48 @@ Release: [nfl_ratings_weekly](https://github.com/sportsdataverse/sportsdataverse
 load_nfl_ratings_weekly(seasons=2024)
 ```
 
+## load_nfl_percentiles
+
+Release: [nfl_percentiles](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_percentiles) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_percentiles/percentiles_{season}.parquet`
+### Returns {#load_nfl_percentiles-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `pctile` | Float64 | Percentile level of the row, 0.01 to 0.99 (the 1st to 99th percentile). |
+| `GEI` | Float64 | Value of game excitement index at the percentile this row reports. |
+| `EPAplay` | Float64 | Value of EPA generated per play at the percentile this row reports. |
+| `pass_success` | Float64 | Value of success rate on pass plays at the percentile this row reports. |
+| `rush_success` | Float64 | Value of success rate on rush plays at the percentile this row reports. |
+| `early_down_success` | Float64 | Value of success rate on early downs at the percentile this row reports. |
+| `early_down_EPA` | Float64 | Value of EPA per early-down play at the percentile this row reports. |
+| `late_down_success` | Float64 | Value of success rate on late downs at the percentile this row reports. |
+| `success` | Float64 | Value of success rate across the team plays at the percentile this row reports. |
+| `yardsplay` | Float64 | Value of yards per play (an interception counts as 0 yards) at the percentile this row reports. |
+| `dropbacks` | Float64 | Value of dropbacks taken by the passer at the percentile this row reports. |
+| `rushes` | Float64 | Value of rushing attempts at the percentile this row reports. |
+| `EPAdropback` | Float64 | Value of EPA generated per dropback at the percentile this row reports. |
+| `EPArush` | Float64 | Value of EPA generated per rushing attempt at the percentile this row reports. |
+| `yardsdropback` | Float64 | Value of yards per dropback at the percentile this row reports. |
+| `pass_explosive` | Float64 | Value of explosive-play rate on pass plays at the percentile this row reports. |
+| `rush_explosive` | Float64 | Value of explosive-play rate on rush plays at the percentile this row reports. |
+| `explosive` | Float64 | Value of explosive-play rate at the percentile this row reports. |
+| `third_down_success` | Float64 | Value of success rate on third down at the percentile this row reports. |
+| `red_zone_success` | Float64 | Value of success rate in the red zone at the percentile this row reports. |
+| `play_stuffed` | Float64 | Value of run-stuff rate (the share of rushes stopped for 0 or fewer yards) at the percentile this row reports. |
+| `nonExplosiveEpaPerPlay` | Float64 | Value of EPA per play excluding explosive plays at the percentile this row reports. |
+| `havoc` | Float64 | Value of havoc rate at the percentile this row reports. |
+| `yardsrush` | Float64 | Value of yards per rush at the percentile this row reports. |
+| `lineyards` | Float64 | Value of line yards per rush at the percentile this row reports. |
+| `opportunity_run` | Float64 | Value of opportunity-run rate (the share of rushes gaining 4 or more yards) at the percentile this row reports. |
+| `third_down_distance` | Float64 | Value of average yards to go on third down at the percentile this row reports. |
+| `run_stopped` | Float64 | Value of the run-stop rate at the percentile this row reports. A team-game's rate is its share of carries (a QB scramble counts as a carry, as in sdv-py's box score) that gain 2 yards or fewer, the box score's rushing_stopped_rate. |
+| `power_success` | Float64 | Value of the power success rate at the percentile this row reports. A team-game's rate is its 3rd- and 4th-down carries with under 2 yards to go that gain the distance, over those carries (the box score's rushing_power_success_rate); team-games with fewer than 2 such attempts are left out. |
+| `season` | Int64 | Season of the ladder (the regular season the team-games come from). |
+
+```python
+load_nfl_percentiles(seasons=2024)
+```
+
 ## load_nfl_ngs
 
 Release: [nfl_ngs_passing](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_ngs_passing) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_ngs_passing/ngs_passing_{season}.parquet`
@@ -702,58 +744,4 @@ One season-less file: one row per group per season it existed, with its name, sh
 
 ```python
 load_nfl_group_seasons()
-```
-
-## load_nfl_group_aliases
-
-Release: [nfl_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_groups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_groups/nfl_group_aliases.parquet`
-
-:::caution[Coverage]
-One season-less file: every name, abbreviation, slug and source id that a source (espn, nflverse, sdv) uses for a group, each with the seasons it is valid for (valid_from / valid_to, inclusive; null = unbounded). Match a source's conference or division label here to reach group_id.
-:::
-
-### Returns {#load_nfl_group_aliases-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `league` | String | League code of the table ("nfl"); the prefix of every group_id in it. |
-| `group_id` | String | SDV group id, {league}:{slug}. It names a lineage: renames that keep continuity keep the id, and a new body (a new conference, or a merger the sources treat as new) gets a new one. |
-| `source` | String | Source that uses this label or id (in this table: espn, nflverse, sdv); "sdv" marks SDV's own labels. |
-| `source_id` | String | The source's own id for the group (ESPN group id, NCAA conf_id, CFBD id, MLB division id) when it has one; null otherwise. |
-| `name_kind` | String | Kind of label in value: "name", "short_name", "abbreviation", "slug" or "code". |
-| `value` | String | The label exactly as the source writes it; match a source's conference or division label against it to reach group_id. |
-| `valid_from` | Int32 | First season the alias is valid for, inclusive (STARTING year: 2025 = the 2025-26 season); null = unbounded. |
-| `valid_to` | Int32 | Last season the alias is valid for, inclusive (STARTING year: 2025 = the 2025-26 season); null = unbounded (still in use). |
-
-```python
-load_nfl_group_aliases()
-```
-
-## load_nfl_player_aliases
-
-Release: [nfl_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_groups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_groups/nfl_player_aliases.parquet`
-
-:::caution[Coverage]
-One season-less file: every player id another source (cbs, fox, yahoo) uses for an ESPN athlete (athlete_id, a string; athlete_id_source = espn), with the ESPN team the match was made on (team_id) and the seasons it held (valid_from / valid_to, inclusive). match_method and match_confidence carry the matching leg's own method and score. Filter on source before joining on source_player_id. Seasons are the STARTING year (2025 = the 2025-26 season).
-:::
-
-### Returns {#load_nfl_player_aliases-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `league` | String | League code of the table ("nfl"). |
-| `athlete_id` | String | ESPN athlete id the provider id points to, as a string (e.g. "4433134"). Join on it to reach ESPN player data. |
-| `athlete_id_source` | String | Id space of athlete_id; always "espn" in this table. |
-| `source` | String | Provider whose player id this is (in this table: cbs, fox, yahoo). |
-| `source_player_id` | String | The source's own player id (e.g. Yahoo nfl.p.8040, Fox 76284). It means something only within its source, so filter on source first. |
-| `team_id` | String | ESPN team id (a string) the athlete was on in these seasons: the team block the match was made in, an ESPN team-season of load_nfl_team_group_seasons. |
-| `source_team_id` | String | The source's own team id when the matching leg gives one (the season's stats.ncaa.org team id; the Fox / Yahoo / CBS team for the NFL); null otherwise. |
-| `valid_from` | Int32 | First season the id is on that team, inclusive (STARTING year: 2025 = the 2025-26 season). |
-| `valid_to` | Int32 | Last season the id is on that team, inclusive (STARTING year: 2025 = the 2025-26 season). A gap or a change of match method splits the window into two rows. |
-| `match_method` | String | The matching leg's own method (exact_name, fuzzy_jw, the NCAA tiers name_jersey / name / last_jersey / jaro_winkler, CFB rosters name); crosswalk for a leg that names none; propagated when a pair matched in another season was carried to this provider id; override for a hand-verified override. |
-| `match_confidence` | Float64 | The leg's own match confidence where it gives one (the lowest in the window); the NCAA tiers score 1.0 / 0.95 / 0.9 / 0.85; null otherwise. |
-| `evidence` | String | The release asset or sportsdataverse/sdv-reference-data file the row came from. |
-
-```python
-load_nfl_player_aliases()
 ```

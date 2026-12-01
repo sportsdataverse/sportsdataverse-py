@@ -124,7 +124,7 @@ Release: [espn_cfb_percentiles](https://github.com/sportsdataverse/sportsdataver
 
 | col_name | type | description |
 |---|---|---|
-| `pctile` | Float64 | Percentile bucket the row reports, from 0 to 100. |
+| `pctile` | Float64 | Percentile level of the row, 0.01 to 0.99 (the 1st to 99th percentile). |
 | `GEI` | Float64 | Value of game excitement index at the percentile this row reports. |
 | `EPAplay` | Float64 | Value of EPA generated per play at the percentile this row reports. |
 | `pass_success` | Float64 | Value of success rate on pass plays at the percentile this row reports. |
@@ -151,6 +151,8 @@ Release: [espn_cfb_percentiles](https://github.com/sportsdataverse/sportsdataver
 | `lineyards` | Float64 | Value of line yards per rush at the percentile this row reports. |
 | `opportunity_run` | Float64 | Value of opportunity-run rate (the share of rushes gaining 4 or more yards) at the percentile this row reports. |
 | `third_down_distance` | Float64 | Value of average yards to go on third down at the percentile this row reports. |
+| `run_stopped` | Float64 | Value of the run-stop rate at the percentile this row reports. A team-game's rate is its share of rushes that sdv-py flags stopped_run (2 yards or fewer; a rushing touchdown, fumbled run or safety is not a stop), the box score's rushing_stopped_rate. |
+| `power_success` | Float64 | Value of the power success rate at the percentile this row reports. A team-game's rate is its successful power-situation rushes over its power-situation rushes (the box score's rushing_power_success_rate); team-games with fewer than 2 power attempts are left out. |
 
 ```python
 load_cfb_percentiles(seasons=2024)

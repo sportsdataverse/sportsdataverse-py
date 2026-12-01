@@ -74,6 +74,8 @@ NFL_ESPN_QBR_WEEK_URL = f"{NFLVERSEGITHUB}espn_data/qbr_week_level.parquet"
 NFL_SDV_ESPN_QBR_SEASON_URL = SDVRELEASES + "nfl_espn_qbr/qbr_season_level.parquet"
 NFL_SDV_ESPN_QBR_WEEK_URL = SDVRELEASES + "nfl_espn_qbr/qbr_week_level.parquet"
 NFL_RATINGS_WEEKLY_URL = SDVRELEASES + "nfl_ratings_weekly/nfl_ratings_weekly_{season}.parquet"
+# SDV-native team-game percentile ladder (nfl-data stage 06), the twin of espn_cfb_percentiles.
+NFL_PERCENTILES_URL = SDVRELEASES + "nfl_percentiles/percentiles_{season}.parquet"
 # SDV-native Next Gen Stats (nfl-ngs-data): 12 nfl_ngs_* tags, per-season assets.
 # {tag}/{stem} come from nfl_loaders._NFL_NGS_DATASETS (stems are not all
 # derivable from the tag -- schedules publishes ngs_schedule_{season}).

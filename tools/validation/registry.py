@@ -328,6 +328,17 @@ DATASETS["cfb_percentiles"] = DatasetSpec(
     expected_constant_columns=(),
 )
 
+# nfl_percentiles (nfl-data stage 06) carries a season column, unlike the college ladder.
+DATASETS["nfl_percentiles"] = DatasetSpec(
+    name="nfl_percentiles",
+    domain="nfl",
+    parquet_glob="${SDV_VALIDATION_NFL_DATA_ROOT}/nfl/percentiles/percentiles_*.parquet",
+    schema=load_schema("nfl_percentiles"),
+    join_keys=("season", "pctile"),
+    oracle_domain="nfl",
+    expected_constant_columns=("season",),
+)
+
 # The passrate/rushrate/line_yards/opportunity_rate split cells are tautological
 # (pass-rate among pass plays == 1.0, etc.) — legitimately constant, not dead.
 _TEAM_SUMMARY_CONST = (
