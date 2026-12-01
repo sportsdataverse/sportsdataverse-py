@@ -3486,7 +3486,7 @@ def _wp_team(scored: pl.Expr) -> pl.Expr:
     )
 
 
-def _derive_wpa(df: pl.DataFrame) -> pl.DataFrame:
+def _derive_wpa(df: pl.DataFrame, *, keep_wp_team: bool = False) -> pl.DataFrame:
     """Derive home/away/def WP and ``wpa`` natively, per nflfastR.
 
     Mirrors ``add_wp_variables`` tail (``helper_add_ep_wp.R`` L1074-1184):
@@ -3503,6 +3503,12 @@ def _derive_wpa(df: pl.DataFrame) -> pl.DataFrame:
       ``-home_wpa``).  Kneels and end-of-game rows get NA ``wpa`` / ``vegas_wpa``.
 
     All leads are grouped by ``game_id`` so no value leaks across games.
+
+    Args:
+        df: nflverse-shape play-by-play with model ``wp`` / ``vegas_wp``.
+        keep_wp_team: Keep the team ``wp`` is relative to as ``_wp_team`` so
+            :func:`_add_wp_post` orients ``*_wp_post`` by the same team (nflfastR
+            ``tmp_posteam``) instead of re-deriving it after the fill-up.
     """
     grp = "game_id"
 
@@ -3594,6 +3600,8 @@ def _derive_wpa(df: pl.DataFrame) -> pl.DataFrame:
             pl.when(kneel_or_end).then(None).otherwise(pl.col("wpa")).alias("wpa"),
         )
 
+    if keep_wp_team:
+        df = df.rename({"_tmp_posteam": "_wp_team"})
     df = df.drop([c for c in ("_tmp_posteam", "_end_game", "_home_wpa") if c in df.columns])
 
     # Per-game cumulative rush/pass WPA totals (add_wp_variables L1252-1324) —
@@ -4283,17 +4291,23 @@ def _add_wp_post(df: pl.DataFrame) -> pl.DataFrame:
 
     Each side's WP after the play: its ``home_wp`` / ``away_wp`` plus ``wpa`` when it had the ball, minus it
     otherwise (null without a possession team). "Had the ball" is the team ``wpa`` is relative to
-    (:func:`_wp_team`, nflfastR #606), not a non-play row's own stale ``posteam``. A tied overtime play followed
-    by the game's end is 0.5 for both; the end-of-game row, and a ``no_play`` after a ``no_play``, repeat the
-    previous row's values.
+    (nflfastR #606 ``post_team``), not a non-play row's own stale ``posteam``: the ``_wp_team`` column
+    :func:`_derive_wpa` leaves with ``keep_wp_team=True`` (dropped here). Without it (a frame whose WP columns came
+    from elsewhere) the team is re-derived from the real plays, which differs only where a real play had no model
+    ``wp``. A tied overtime play followed by the game's end is 0.5 for both; the end-of-game row, and a ``no_play``
+    after a ``no_play``, repeat the previous row's values.
     """
     if not {"game_id", "posteam", "home_team", "away_team", "home_wp", "away_wp", "wpa"} <= set(df.columns):
-        return df
+        return df.drop("_wp_team", strict=False)
     grp = "game_id"
     # nflfastR: post_team <- fifelse(is.na(posteam), NA, tmp_posteam)
-    post_team = pl.when(pl.col("posteam").is_not_null()).then(
-        _wp_team(_is_real_play_expr(df)) if "down" in df.columns else pl.col("posteam")
-    )
+    if "_wp_team" in df.columns:
+        team_of_wp = pl.col("_wp_team")
+    elif "down" in df.columns:
+        team_of_wp = _wp_team(_is_real_play_expr(df))
+    else:
+        team_of_wp = pl.col("posteam")
+    post_team = pl.when(pl.col("posteam").is_not_null()).then(team_of_wp)
     # no desc: no end-of-game row to spot (a null text would null every row through _r_ifelse)
     lower = pl.col("desc").str.to_lowercase() if "desc" in df.columns else pl.lit("", pl.Utf8)
     end_game = r"(?:end of game)|(?:end game)"
@@ -4316,7 +4330,7 @@ def _add_wp_post(df: pl.DataFrame) -> pl.DataFrame:
         use_prior = use_prior | (no_play.shift(1).over(grp) & no_play)
     return df.with_columns(
         _r_ifelse(use_prior, pl.col(c).shift(1).over(grp), pl.col(c)).alias(c) for c in ("home_wp_post", "away_wp_post")
-    )
+    ).drop("_wp_team", strict=False)
 
 
 #: What nflfastR ``clean_pbp``'s player aliases read: its cleaned names and ids, the raw stat players and
@@ -4874,7 +4888,7 @@ def enrich_nfl_pbp(
 
     # 4. WPA + home/away/def WP — native lead-of-home-WP + posteam perspective.
     raw = raw.drop([c for c in ("home_wp", "away_wp", "def_wp", "wpa", "vegas_wpa") if c in raw.columns])
-    raw = _derive_wpa(raw)
+    raw = _derive_wpa(raw, keep_wp_team=True)
     raw = _add_wp_post(raw)
 
     # 4b. Air/YAC WPA family — nflfastR add_air_yac_wp_variables (a naive-WP

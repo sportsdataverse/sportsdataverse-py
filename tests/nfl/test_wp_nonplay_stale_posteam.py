@@ -24,11 +24,15 @@ FIXTURE = Path(__file__).resolve().parent / "fixtures" / "nfl_model_pbp" / "nonp
 DERIVED = ("home_wp", "vegas_home_wp", "wpa", "home_wp_post", "away_wp_post")
 
 
+def _inputs() -> pl.DataFrame:
+    raw = pl.read_parquet(FIXTURE)
+    return raw.drop([c for c in raw.columns if c.startswith(("released_", "nflverse_"))])
+
+
 @pytest.fixture(scope="module")
 def games() -> pl.DataFrame:
     raw = pl.read_parquet(FIXTURE)
-    inputs = raw.drop([c for c in raw.columns if c.startswith(("released_", "nflverse_"))])
-    out = _add_wp_post(_derive_wpa(inputs))
+    out = _add_wp_post(_derive_wpa(_inputs(), keep_wp_team=True))  # as enrich_nfl_pbp calls them
     keep = raw.select("game_id", "play_id", *[c for c in raw.columns if c.startswith(("released_", "nflverse_"))])
     return out.join(keep, on=["game_id", "play_id"], how="left").sort("game_id", "play_id")
 
@@ -72,7 +76,38 @@ def test_wpa_around_halftime_is_not_absurd(games: pl.DataFrame) -> None:
     assert _halftime(games)["wpa"].abs().max() < 1e-8
 
 
-def test_wp_post_uses_the_same_team_as_wpa(games: pl.DataFrame) -> None:
-    """home_wp_post = home_wp +/- wpa by the team wpa is relative to, so it lands on the next row's home_wp."""
+def test_wp_post_lands_on_the_next_rows_home_wp(games: pl.DataFrame) -> None:
+    """End to end, a halftime row's post-play WP is the kickoff's WP, and the helper column is gone.
+
+    This cannot see which side ``wpa`` is added to: the fixed derivation gives these rows ``wpa == 0``.
+    The side is pinned by ``test_wp_post_side_is_the_team_wpa_belongs_to``.
+    """
     h = games.with_columns(next_home_wp=pl.col("home_wp").shift(-1).over("game_id")).pipe(_halftime)
     assert (h["home_wp_post"] - h["next_home_wp"]).abs().max() < 1e-8
+    assert "_wp_team" not in games.columns
+
+
+def test_wp_post_side_is_the_team_wpa_belongs_to() -> None:
+    """``_add_wp_post`` adds ``wpa`` to the side of the team ``_derive_wpa`` oriented it by (nflfastR ``post_team``).
+
+    The two real halftime rows after ``_derive_wpa(keep_wp_team=True)``: ``posteam`` is the stale first-half
+    team and ``_wp_team`` the kickoff's (one home, one away). Through the pipeline their ``wpa`` is 0, so a
+    non-zero ``wpa`` is set here to make the side observable; taking it from ``posteam`` flips the sign.
+    """
+    derived = _derive_wpa(_inputs(), keep_wp_team=True)
+    derived = derived.with_columns(
+        wpa=pl.when(pl.col("desc") == "END QUARTER 2").then(pl.lit(0.05)).otherwise(pl.col("wpa"))
+    )
+    h = _halftime(derived)
+    assert h.height == 2
+    assert (h["_wp_team"] != h["posteam"]).all()
+    assert set(h["_wp_team"] == h["home_team"]) == {True, False}
+    out = _halftime(_add_wp_post(derived))
+    has_ball = pl.col("_wp_team") == pl.col("home_team")
+    expected = h.select(
+        home=pl.when(has_ball).then(pl.col("home_wp") + 0.05).otherwise(pl.col("home_wp") - 0.05),
+        away=pl.when(has_ball).then(pl.col("away_wp") - 0.05).otherwise(pl.col("away_wp") + 0.05),
+    )
+    assert (out["home_wp_post"] - expected["home"]).abs().max() < 1e-12
+    assert (out["away_wp_post"] - expected["away"]).abs().max() < 1e-12
+    assert "_wp_team" not in out.columns
