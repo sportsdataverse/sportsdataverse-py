@@ -100,6 +100,9 @@ A polars DataFrame, one row per play (plus, while `summary.phase` is `INGAME`, o
 | `punt_out_of_bounds` | Int64 | Binary indicator for if the punt went out of bounds. |
 | `kickoff_fair_catch` | Int64 | Binary indicator for if the kickoff was caught with a fair catch. |
 | `kickoff_out_of_bounds` | Int64 | Binary indicator for if the kickoff went out of bounds. |
+| `kickoff_short_of_landing_zone` | Int64 | Binary indicator (1/0) that a kickoff landed short of the landing zone, a penalty that puts the ball at the receiving team's 40 (Shield statId 421, 2024 on). 0 before 2024. |
+| `kickoff_landing_zone_touchback` | Int64 | Binary indicator (1/0) that a kickoff landed in the landing zone and went into the end zone for a touchback at the 20 (Shield statIds 422/424, 2024 on). 0 before 2024. |
+| `kickoff_end_zone_touchback` | Int64 | Binary indicator (1/0) that a kickoff went into or through the end zone in the air for a touchback under the 2024 dynamic kickoff (Shield statIds 423/425 in 2024, ball at the 30; 426/427 from 2025, at the 35). 0 before 2024. |
 | `extra_point_good` | Int64 |  |
 | `extra_point_failed` | Int64 |  |
 | `extra_point_blocked` | Int64 |  |

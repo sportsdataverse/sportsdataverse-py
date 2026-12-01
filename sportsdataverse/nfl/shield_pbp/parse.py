@@ -347,6 +347,10 @@ _BASE_INDICATORS = [
     "defensive_two_point_conv",
     "defensive_extra_point_attempt",
     "defensive_extra_point_conv",
+    # --- 2024 dynamic kickoff (stat ids 421-427; nflverse has no column for them) ---
+    "kickoff_short_of_landing_zone",
+    "kickoff_landing_zone_touchback",
+    "kickoff_end_zone_touchback",
 ]
 _BASE_NUMERICS = [
     "yards_gained",

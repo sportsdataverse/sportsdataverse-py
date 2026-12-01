@@ -2759,7 +2759,18 @@ from sportsdataverse.cfb.cfb_actor_details import ACTOR_ROLES as _ACTOR_ROLES
 from sportsdataverse.cfb.cfb_actor_details import add_actor_jersey_position as _add_actor_jersey_position
 from sportsdataverse.cfb.cfb_actor_details import game_athletes as _game_athletes
 from sportsdataverse.football.play_participants import coalesce_participants as _coalesce_participants  # noqa: E402
-from sportsdataverse.cfb.cfb_player_slots import _add_cfb_player_slots
+from sportsdataverse.cfb.cfb_player_slots import (
+    _RECOVERED_BY_JERSEY_RE,
+    _add_cfb_fumbler,
+    _add_cfb_player_slots,
+    _trusted_fumble_parts,
+)
+
+#: The recoverer named after "recovered by [TEAM] [#NN]" with no jersey to anchor on: two to three capitalised
+#: tokens. Tried AFTER ``cfb_player_slots._RECOVERED_BY_JERSEY_RE``.
+_RECOVERED_BY_NAME_RE = (
+    r"(?i)recovered by\s+(?:(?-i:[A-Z]{2,6})\s+)?(?:#\d+\s+)?((?-i:[A-Z][\w'.\-]*(?:\s[A-Z][\w'.\-]*){1,2}))"
+)
 from sportsdataverse.football.usage_box import SECTIONS as _USAGE_SECTIONS  # noqa: E402
 from sportsdataverse.football.usage_box import create_usage_box as _create_usage_box  # noqa: E402
 from sportsdataverse.football.series import add_series_data as _add_series_data  # noqa: E402
@@ -7914,10 +7925,10 @@ class CFBPlayProcess(object):
                 .then(None)
                 .otherwise(
                     pl.coalesce(
-                        pl.col("text").str.extract(
-                            r"(?i)recovered by\s+(?:(?-i:[A-Z]{2,6})\s+)?(?:#\d+\s+)?((?-i:[A-Z][\w'.\-]*(?:\s[A-Z][\w'.\-]*){1,2}))",
-                            1,
-                        ),
+                        # the jersey-anchored capture first (a two-token team is never the player, a full name is never
+                        # cut to one token), main's team-or-name capture only where the text has no jersey
+                        pl.col("text").str.extract(_RECOVERED_BY_JERSEY_RE, 1),
+                        pl.col("text").str.extract(_RECOVERED_BY_NAME_RE, 1),
                         pl.col("fumble_recovered_player"),
                     )
                 ),
@@ -11113,7 +11124,10 @@ class CFBPlayProcess(object):
             - ``fg_kicker_player_name``        <- ``kicker_player_name``
             - ``sack_player_name``             <- ``sacked_by_player_name``
             - ``fumble_forced_player_name``    <- ``forced_by_player_name``
-            - ``fumble_recovered_player_name`` <- ``recoverer_player_name`` (skipped if absent)
+            - ``fumble_recovered_player_name`` <- ``recoverer_player_name`` (skipped if absent; not when it is the
+              fumbler, a 2025-26 copy -- ``cfb_player_slots._trusted_fumble_parts``)
+            - ``fumble_player_name`` / ``_id`` <- ``fumbler_player_name`` / ``_id`` (2025 on, where the ruling that
+              stands has a fumble -- ``cfb_player_slots._add_cfb_fumbler``)
             - ``pass_breakup_player_name``     <- ``pass_defender_player_name`` (non-interception plays only)
             - ``interception_player_name``     <- ``pass_defender_player_name`` (interception plays — ESPN files the interceptor as the pass defender)
             - ``punt_return_player_name``      <- ``returner_player_name``
@@ -11161,7 +11175,9 @@ class CFBPlayProcess(object):
             # prefer_ids: ESPN's participant athlete ids win, so __attach_player_ids (null-fill only) needs a roster
             # just for the names participants lack, and a roster 404 no longer nulls real ids (audit #27). The
             # coalesce hands ids back as Utf8; the boundary dtype is Int64.
-            joined = _coalesce_participants(play_df, parts, prefer_ids=True)
+            # the fumble roles ESPN files wrong are dropped first, so the text's recoverer stands (2025-26)
+            trusted = _trusted_fumble_parts(parts, play_df)
+            joined = _add_cfb_fumbler(_coalesce_participants(play_df, trusted, prefer_ids=True), trusted, parts)
             return joined.with_columns(
                 pl.col(c).cast(pl.Int64, strict=False)
                 for c in joined.columns

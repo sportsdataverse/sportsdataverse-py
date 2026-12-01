@@ -83310,6 +83310,13 @@ calculate_epa:
 shield_nfl_pbp:
   aborted_play: Binary indicator (1/0) that the play description contains "Aborted" (a botched snap or exchange),
     nflfastR's clean_pbp rule.
+  kickoff_end_zone_touchback: Binary indicator (1/0) that a kickoff went into or through the end zone in the air for a
+    touchback under the 2024 dynamic kickoff (Shield statIds 423/425 in 2024, ball at the 30; 426/427 from 2025, at the
+    35). 0 before 2024.
+  kickoff_landing_zone_touchback: Binary indicator (1/0) that a kickoff landed in the landing zone and went into the end
+    zone for a touchback at the 20 (Shield statIds 422/424, 2024 on). 0 before 2024.
+  kickoff_short_of_landing_zone: Binary indicator (1/0) that a kickoff landed short of the landing zone, a penalty that
+    puts the ball at the receiving team's 40 (Shield statId 421, 2024 on). 0 before 2024.
   play_type_nfl: nflverse NFL play type (PASS, RUSH, SACK, INTERCEPTION, KICK_OFF, PENALTY, TIMEOUT, ...) -- the Shield
     feed's playType with an intercepted pass labelled INTERCEPTION, as nflverse labels it.
 split_pat_rows:
@@ -86504,6 +86511,54 @@ playoff_carousel:
   winning_team_id: NHL team id of the series winner; null while the series is undecided.
 location:
   country: Country the requesting IP address resolves to, ISO alpha-2 (e.g. "US").
+load_nhl_pbp:
+  event_type: 'Normalized NHL event type: GOAL, SHOT, MISSED_SHOT, BLOCKED_SHOT, FACEOFF, HIT, GIVEAWAY, TAKEAWAY, PENALTY, DELAYED_PENALTY,
+    FAILED_SHOT_ATTEMPT, STOP, PERIOD_START, PERIOD_END, SHOOTOUT_COMPLETE, GAME_END, and CHANGE (shift changes,
+    which load_nhl_pbp_lite drops). A shootout attempt that scores is GOAL with period_type SHOOTOUT;
+    exclude period_type == "SHOOTOUT" to count goals.'
+  period_type: 'REGULAR, OVERTIME or SHOOTOUT. Shootouts are regular season only and are period 5 (a playoff overtime
+    can also reach period 5, as OVERTIME); every shootout row has a null xg, and strength_state is
+    "1v0" or "0v1" (a few 2010 and 2020 rows read null or a skater count such as "5v5").'
+  home_score: Home goals after the event (a GOAL row includes its own goal). From season 2015 on, shootout goals
+    are not counted, so the score stays level through the shootout and the goal the official final credits the winner
+    is on no row; in earlier seasons the deciding shootout goal often adds it. Take a shootout game's final score from
+    load_nhl_schedule.
+  away_score: Away goals after the event (a GOAL row includes its own goal). From season 2015 on, shootout goals
+    are not counted, so the score stays level through the shootout and the goal the official final credits the winner
+    is on no row; in earlier seasons the deciding shootout goal often adds it. Take a shootout game's final score from
+    load_nhl_schedule.
+load_nhl_pbp_full:
+  event_type: 'Normalized NHL event type: GOAL, SHOT, MISSED_SHOT, BLOCKED_SHOT, FACEOFF, HIT, GIVEAWAY, TAKEAWAY, PENALTY, DELAYED_PENALTY,
+    FAILED_SHOT_ATTEMPT, STOP, PERIOD_START, PERIOD_END, SHOOTOUT_COMPLETE, GAME_END, and CHANGE (shift changes,
+    which load_nhl_pbp_lite drops). A shootout attempt that scores is GOAL with period_type SHOOTOUT;
+    exclude period_type == "SHOOTOUT" to count goals.'
+  period_type: 'REGULAR, OVERTIME or SHOOTOUT. Shootouts are regular season only and are period 5 (a playoff overtime
+    can also reach period 5, as OVERTIME); every shootout row has a null xg, and strength_state is
+    "1v0" or "0v1" (a few 2010 and 2020 rows read null or a skater count such as "5v5").'
+  home_score: Home goals after the event (a GOAL row includes its own goal). From season 2015 on, shootout goals
+    are not counted, so the score stays level through the shootout and the goal the official final credits the winner
+    is on no row; in earlier seasons the deciding shootout goal often adds it. Take a shootout game's final score from
+    load_nhl_schedule.
+  away_score: Away goals after the event (a GOAL row includes its own goal). From season 2015 on, shootout goals
+    are not counted, so the score stays level through the shootout and the goal the official final credits the winner
+    is on no row; in earlier seasons the deciding shootout goal often adds it. Take a shootout game's final score from
+    load_nhl_schedule.
+load_nhl_pbp_lite:
+  event_type: 'Normalized NHL event type: GOAL, SHOT, MISSED_SHOT, BLOCKED_SHOT, FACEOFF, HIT, GIVEAWAY, TAKEAWAY, PENALTY, DELAYED_PENALTY,
+    FAILED_SHOT_ATTEMPT, STOP, PERIOD_START, PERIOD_END, SHOOTOUT_COMPLETE, GAME_END (the lite release drops the CHANGE
+    shift rows that load_nhl_pbp_full carries). A shootout attempt that scores is GOAL with period_type SHOOTOUT;
+    exclude period_type == "SHOOTOUT" to count goals.'
+  period_type: 'REGULAR, OVERTIME or SHOOTOUT. Shootouts are regular season only and are period 5 (a playoff overtime
+    can also reach period 5, as OVERTIME); every shootout row has a null xg, and strength_state is
+    "1v0" or "0v1" (a few 2010 and 2020 rows read null or a skater count such as "5v5").'
+  home_score: Home goals after the event (a GOAL row includes its own goal). From season 2015 on, shootout goals
+    are not counted, so the score stays level through the shootout and the goal the official final credits the winner
+    is on no row; in earlier seasons the deciding shootout goal often adds it. Take a shootout game's final score from
+    load_nhl_schedule.
+  away_score: Away goals after the event (a GOAL row includes its own goal). From season 2015 on, shootout goals
+    are not counted, so the score stays level through the shootout and the goal the official final credits the winner
+    is on no row; in earlier seasons the deciding shootout goal often adds it. Take a shootout game's final score from
+    load_nhl_schedule.
 nhl_goalie_gsax:
   player_id: Goalie's player id.
   goalie: Full name of the goalie the shots were credited to (the defending side's goalie on each shot).
