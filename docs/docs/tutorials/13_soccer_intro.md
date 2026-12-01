@@ -104,7 +104,7 @@ from sportsdataverse.soccer import epl, mls, ucl, laliga, bundesliga
 print('polars version:', pl.__version__)
 ```
 
-    polars version: 2.0.0
+    polars version: 2.2.0
 
 
 ESPN's live endpoints are seasonal and occasionally rate-limited, so a tiny
@@ -899,8 +899,6 @@ pl.DataFrame(rows)
 
 
     ✅ Bundesliga standings
-
-
     ✅ Serie A standings
 
 

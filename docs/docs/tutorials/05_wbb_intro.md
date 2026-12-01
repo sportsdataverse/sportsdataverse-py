@@ -248,6 +248,8 @@ if pbp is not None and isinstance(pbp, dict) and pbp.get('plays'):
 ```
 
     ✅ championship pbp
+
+
     plays shape: (443, 60) | components: ['gameId', 'plays', 'winprobability', 'boxscore', 'header', 'format', 'broadcasts', 'videos']
 
 
@@ -333,45 +335,45 @@ rankings = safe('rankings (AP/Coaches poll)', wbb.espn_wbb_rankings)
     │ i64     ┆ str       ┆ ---        ┆ str       ┆   ┆ ---       ┆ ---       ┆ str       ┆ ---       │
     │         ┆           ┆ str        ┆           ┆   ┆ str       ┆ str       ┆           ┆ str       │
     ╞═════════╪═══════════╪════════════╪═══════════╪═══╪═══════════╪═══════════╪═══════════╪═══════════╡
-    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ SC        ┆ 73000a    ┆ https://a ┆ 2026-11-1 │
-    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 6T20:39Z  │
+    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ SC        ┆ 73000a    ┆ https://a ┆ 2026-11-3 │
+    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 0T20:09Z  │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ com/i/tea ┆           │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ mlo…      ┆           │
-    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ MICH      ┆ 00274c    ┆ https://a ┆ 2026-11-1 │
-    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 6T20:39Z  │
+    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ MICH      ┆ 00274c    ┆ https://a ┆ 2026-11-3 │
+    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 0T20:09Z  │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ com/i/tea ┆           │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ mlo…      ┆           │
-    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ LOU       ┆ c9001f    ┆ https://a ┆ 2026-11-1 │
-    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 6T20:39Z  │
+    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ LOU       ┆ c9001f    ┆ https://a ┆ 2026-11-3 │
+    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 0T20:09Z  │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ com/i/tea ┆           │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ mlo…      ┆           │
-    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ USC       ┆ 9d2235    ┆ https://a ┆ 2026-11-1 │
-    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 6T20:39Z  │
+    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ USC       ┆ 9d2235    ┆ https://a ┆ 2026-11-3 │
+    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 0T20:09Z  │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ com/i/tea ┆           │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ mlo…      ┆           │
-    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ DUKE      ┆ 00539b    ┆ https://a ┆ 2026-11-1 │
-    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 6T20:39Z  │
+    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ TEX       ┆ af5c37    ┆ https://a ┆ 2026-11-3 │
+    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 0T20:09Z  │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ com/i/tea ┆           │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ mlo…      ┆           │
     │ …       ┆ …         ┆ …          ┆ …         ┆ … ┆ …         ┆ …         ┆ …         ┆ …         │
-    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ IOWA      ┆ 231f20    ┆ https://a ┆ 2026-11-1 │
-    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 6T20:39Z  │
+    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ IOWA      ┆ 231f20    ┆ https://a ┆ 2026-11-3 │
+    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 0T20:09Z  │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ com/i/tea ┆           │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ mlo…      ┆           │
-    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ LSU       ┆ 461d76    ┆ https://a ┆ 2026-11-1 │
-    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 6T20:39Z  │
+    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ DUKE      ┆ 00539b    ┆ https://a ┆ 2026-11-3 │
+    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 0T20:09Z  │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ com/i/tea ┆           │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ mlo…      ┆           │
-    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ UCLA      ┆ 2774ae    ┆ https://a ┆ 2026-11-1 │
-    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 6T20:39Z  │
+    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ UCLA      ┆ 2774ae    ┆ https://a ┆ 2026-11-3 │
+    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 0T20:09Z  │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ com/i/tea ┆           │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ mlo…      ┆           │
-    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ VAN       ┆ 000000    ┆ https://a ┆ 2026-11-1 │
-    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 6T20:39Z  │
+    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ UK        ┆ 0033a0    ┆ https://a ┆ 2026-11-3 │
+    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 0T20:09Z  │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ com/i/tea ┆           │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ mlo…      ┆           │
-    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ UK        ┆ 0033a0    ┆ https://a ┆ 2026-11-1 │
-    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 6T20:39Z  │
+    │ 1       ┆ AP Top 25 ┆ AP Poll    ┆ ap        ┆ … ┆ ND        ┆ 062340    ┆ https://a ┆ 2026-11-3 │
+    │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ .espncdn. ┆ 0T20:09Z  │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ com/i/tea ┆           │
     │         ┆           ┆            ┆           ┆   ┆           ┆           ┆ mlo…      ┆           │
     └─────────┴───────────┴────────────┴───────────┴───┴───────────┴───────────┴───────────┴───────────┘
@@ -592,7 +594,7 @@ season_pbp = wbb.load_wbb_pbp(seasons=[2024])
 print('player_box:', player_box.shape, '| team_box:', team_box.shape, '| pbp:', season_pbp.shape)
 ```
 
-    player_box: (167412, 55) | team_box: (11796, 56) | pbp: (1908679, 70)
+    player_box: (167412, 55) | team_box: (11796, 56) | pbp: (1908679, 71)
 
 
 ### Recipe 1 — Win-probability ride of a championship 📈
@@ -711,16 +713,16 @@ top_scorers
     │ ---        ┆ ---                  ┆ ---                     ┆ ---   ┆ ---          ┆ ---  │
     │ i32        ┆ str                  ┆ str                     ┆ u32   ┆ i32          ┆ f64  │
     ╞════════════╪══════════════════════╪═════════════════════════╪═══════╪══════════════╪══════╡
-    │ 5109751    ┆ Lucia Llaveria       ┆ Bradley                 ┆ 32    ┆ 0            ┆ null │
-    │ 5175885    ┆ Ruthie Loomis-Goltl  ┆ Colorado                ┆ 34    ┆ 0            ┆ null │
-    │ 4899206    ┆ Hallie Majoros       ┆ Milwaukee               ┆ 32    ┆ 0            ┆ null │
-    │ 4900602    ┆ Marta Neira Martinez ┆ Bryant                  ┆ 30    ┆ 0            ┆ null │
-    │ 4704263    ┆ Sydneey Boykin       ┆ UT Martin               ┆ 33    ┆ 0            ┆ null │
-    │ 5174339    ┆ Jayda Johnson        ┆ Boston College          ┆ 33    ┆ 0            ┆ null │
-    │ 5178244    ┆ Ashala Moseberry     ┆ West Virginia           ┆ 33    ┆ 0            ┆ null │
-    │ 5178108    ┆ Rylee Sagester       ┆ Wright St               ┆ 33    ┆ 0            ┆ null │
-    │ 5174406    ┆ Danna Grenald        ┆ Clemson                 ┆ 31    ┆ 0            ┆ null │
-    │ 4704165    ┆ Lindsey Syrek        ┆ NJIT                    ┆ 30    ┆ 0            ┆ null │
+    │ 5108578    ┆ Sarah Adams          ┆ UL Monroe               ┆ 35    ┆ 0            ┆ null │
+    │ 5174723    ┆ Jaylen Ponder        ┆ Coastal Car             ┆ 33    ┆ 0            ┆ null │
+    │ 5174769    ┆ Eghosa Obasuyi       ┆ Georgia St              ┆ 30    ┆ 0            ┆ null │
+    │ 5107685    ┆ Mattie Olson         ┆ Montana St              ┆ 33    ┆ 0            ┆ null │
+    │ 5175542    ┆ Nia Anderson         ┆ CA Baptist              ┆ 32    ┆ 0            ┆ null │
+    │ 5178120    ┆ Emma Carman          ┆ Quinnipiac              ┆ 31    ┆ 0            ┆ null │
+    │ 5178514    ┆ McKenna Macon        ┆ W Michigan              ┆ 30    ┆ 0            ┆ null │
+    │ 4595808    ┆ Zya Nugent           ┆ West Virginia           ┆ 33    ┆ 0            ┆ null │
+    │ 4704030    ┆ Ciara Smith          ┆ Georgia St              ┆ 30    ┆ 0            ┆ null │
+    │ 4433784    ┆ Teaghan Flaherty     ┆ Georgetown              ┆ 35    ┆ 0            ┆ null │
     └────────────┴──────────────────────┴─────────────────────────┴───────┴──────────────┴──────┘
 
 
@@ -850,10 +852,10 @@ three_pt
     │ 149     ┆ Montana Lady Griz              ┆ 33    ┆ 357 ┆ 927  ┆ 38.5      │
     │ 66      ┆ Iowa State Cyclones            ┆ 33    ┆ 285 ┆ 745  ┆ 38.3      │
     │ 2086    ┆ Butler Bulldogs                ┆ 32    ┆ 266 ┆ 694  ┆ 38.3      │
-    │ 257     ┆ Richmond Spiders               ┆ 35    ┆ 320 ┆ 840  ┆ 38.1      │
     │ 2571    ┆ South Dakota State Jackrabbits ┆ 33    ┆ 223 ┆ 586  ┆ 38.1      │
+    │ 257     ┆ Richmond Spiders               ┆ 35    ┆ 320 ┆ 840  ┆ 38.1      │
     │ 2294    ┆ Iowa Hawkeyes                  ┆ 39    ┆ 426 ┆ 1132 ┆ 37.6      │
-    │ 127     ┆ Michigan State Spartans        ┆ 31    ┆ 283 ┆ 757  ┆ 37.4      │
+    │ 213     ┆ Penn State Lady Lions          ┆ 35    ┆ 294 ┆ 787  ┆ 37.4      │
     └─────────┴────────────────────────────────┴───────┴─────┴──────┴───────────┘
 
 
@@ -991,12 +993,12 @@ dd
     │ 4433402    ┆ Angel Reese          ┆ LSU                     ┆ 27             │
     │ 4705101    ┆ Macy McGlone         ┆ E Illinois              ┆ 26             │
     │ 4433403    ┆ Caitlin Clark        ┆ Iowa                    ┆ 24             │
-    │ 4684384    ┆ Aneesah Morrow       ┆ LSU                     ┆ 22             │
     │ 4898966    ┆ Adrianna Smith       ┆ Maine                   ┆ 22             │
-    │ 4899516    ┆ Akasha Davis         ┆ Lamar                   ┆ 20             │
-    │ 4433404    ┆ Cameron Brink        ┆ Stanford                ┆ 20             │
+    │ 4684384    ┆ Aneesah Morrow       ┆ LSU                     ┆ 22             │
     │ 4898391    ┆ Phillipina Kyei      ┆ Oregon                  ┆ 20             │
+    │ 4899516    ┆ Akasha Davis         ┆ Lamar                   ┆ 20             │
     │ 5108550    ┆ Serah Williams       ┆ Wisconsin               ┆ 20             │
+    │ 4433404    ┆ Cameron Brink        ┆ Stanford                ┆ 20             │
     └────────────┴──────────────────────┴─────────────────────────┴────────────────┘
 
 

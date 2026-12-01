@@ -248,22 +248,22 @@ else:
 
 
     shape: (10, 2)
-    ┌─────────────────┬────────┐
-    │ type_desc_key   ┆ events │
-    │ ---             ┆ ---    │
-    │ str             ┆ u32    │
-    ╞═════════════════╪════════╡
-    │ faceoff         ┆ 59     │
-    │ hit             ┆ 53     │
-    │ stoppage        ┆ 52     │
-    │ shot-on-goal    ┆ 42     │
-    │ missed-shot     ┆ 36     │
-    │ blocked-shot    ┆ 32     │
-    │ giveaway        ┆ 22     │
-    │ takeaway        ┆ 19     │
-    │ period-start    ┆ 3      │
-    │ delayed-penalty ┆ 3      │
-    └─────────────────┴────────┘
+    ┌───────────────┬────────┐
+    │ type_desc_key ┆ events │
+    │ ---           ┆ ---    │
+    │ str           ┆ u32    │
+    ╞═══════════════╪════════╡
+    │ faceoff       ┆ 59     │
+    │ hit           ┆ 53     │
+    │ stoppage      ┆ 52     │
+    │ shot-on-goal  ┆ 42     │
+    │ missed-shot   ┆ 36     │
+    │ blocked-shot  ┆ 32     │
+    │ giveaway      ┆ 22     │
+    │ takeaway      ┆ 19     │
+    │ penalty       ┆ 3      │
+    │ goal          ┆ 3      │
+    └───────────────┴────────┘
 
 
 
@@ -1004,16 +1004,16 @@ out
     │ ---                 ┆ ---          ┆ ---    ┆ ---    ┆ ---    ┆ ---  │
     │ str                 ┆ f64          ┆ f64    ┆ f64    ┆ f64    ┆ i64  │
     ╞═════════════════════╪══════════════╪════════╪════════╪════════╪══════╡
-    │ Montréal Canadiens  ┆ 7217.0       ┆ 3656.0 ┆ 2491.0 ┆ 8382.0 ┆ 23   │
-    │ Boston Bruins       ┆ 7056.0       ┆ 3495.0 ┆ 2533.0 ┆ 8018.0 ┆ 6    │
-    │ New York Rangers    ┆ 6991.0       ┆ 3122.0 ┆ 2868.0 ┆ 7245.0 ┆ 4    │
-    │ Toronto Maple Leafs ┆ 6948.0       ┆ 3115.0 ┆ 2838.0 ┆ 7225.0 ┆ 11   │
-    │ Detroit Red Wings   ┆ 6724.0       ┆ 3087.0 ┆ 2631.0 ┆ 7180.0 ┆ 11   │
-    │ Chicago Blackhawks  ┆ 6990.0       ┆ 2948.0 ┆ 3003.0 ┆ 6935.0 ┆ 6    │
-    │ Philadelphia Flyers ┆ 4604.0       ┆ 2255.0 ┆ 1646.0 ┆ 5213.0 ┆ 2    │
-    │ St. Louis Blues     ┆ 4603.0       ┆ 2148.0 ┆ 1810.0 ┆ 4941.0 ┆ 1    │
-    │ Pittsburgh Penguins ┆ 4601.0       ┆ 2109.0 ┆ 1894.0 ┆ 4816.0 ┆ 5    │
-    │ Buffalo Sabres      ┆ 4375.0       ┆ 2012.0 ┆ 1743.0 ┆ 4644.0 ┆ 0    │
+    │ Montréal Canadiens  ┆ 7224.0       ┆ 3658.0 ┆ 2496.0 ┆ 8386.0 ┆ 23   │
+    │ Boston Bruins       ┆ 7062.0       ┆ 3498.0 ┆ 2536.0 ┆ 8024.0 ┆ 6    │
+    │ New York Rangers    ┆ 6996.0       ┆ 3124.0 ┆ 2871.0 ┆ 7249.0 ┆ 4    │
+    │ Toronto Maple Leafs ┆ 6954.0       ┆ 3117.0 ┆ 2840.0 ┆ 7231.0 ┆ 11   │
+    │ Detroit Red Wings   ┆ 6729.0       ┆ 3089.0 ┆ 2634.0 ┆ 7184.0 ┆ 11   │
+    │ Chicago Blackhawks  ┆ 6997.0       ┆ 2954.0 ┆ 3004.0 ┆ 6947.0 ┆ 6    │
+    │ Philadelphia Flyers ┆ 4610.0       ┆ 2259.0 ┆ 1648.0 ┆ 5221.0 ┆ 2    │
+    │ St. Louis Blues     ┆ 4610.0       ┆ 2153.0 ┆ 1811.0 ┆ 4952.0 ┆ 1    │
+    │ Pittsburgh Penguins ┆ 4607.0       ┆ 2111.0 ┆ 1898.0 ┆ 4820.0 ┆ 5    │
+    │ Buffalo Sabres      ┆ 4381.0       ┆ 2015.0 ┆ 1746.0 ┆ 4650.0 ┆ 0    │
     └─────────────────────┴──────────────┴────────┴────────┴────────┴──────┘
 
 

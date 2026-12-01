@@ -131,18 +131,15 @@ gsb.select([c for c in cols if c in gsb.columns]).head() if gsb is not None and 
 
 
 
-    shape: (5, 5)
-    ┌───────────────────┬──────────────┬───────────────────────────────────┬────────────┬────────────┐
-    │ date              ┆ short_name   ┆ status_type_detail                ┆ home_score ┆ away_score │
-    │ ---               ┆ ---          ┆ ---                               ┆ ---        ┆ ---        │
-    │ str               ┆ str          ┆ str                               ┆ str        ┆ str        │
-    ╞═══════════════════╪══════════════╪═══════════════════════════════════╪════════════╪════════════╡
-    │ 2026-11-16T17:00Z ┆ OKL @ LAK    ┆ Final                             ┆ 127        ┆ 105        │
-    │ 2026-11-16T19:00Z ┆ RAP @ CAP    ┆ Final                             ┆ 106        ┆ 142        │
-    │ 2026-11-16T22:00Z ┆ OSC @ MXC    ┆ 6:39 - 2nd Quarter                ┆ 32         ┆ 35         │
-    │ 2026-11-17T00:00Z ┆ DEL @ LIN    ┆ Mon, November 16th at 7:00 PM EST ┆ 0          ┆ 0          │
-    │ 2026-11-17T02:00Z ┆ SLC @ VALLEY ┆ Mon, November 16th at 9:00 PM EST ┆ 0          ┆ 0          │
-    └───────────────────┴──────────────┴───────────────────────────────────┴────────────┴────────────┘
+    shape: (2, 5)
+    ┌───────────────────┬────────────┬────────────────────┬────────────┬────────────┐
+    │ date              ┆ short_name ┆ status_type_detail ┆ home_score ┆ away_score │
+    │ ---               ┆ ---        ┆ ---                ┆ ---        ┆ ---        │
+    │ str               ┆ str        ┆ str                ┆ str        ┆ str        │
+    ╞═══════════════════╪════════════╪════════════════════╪════════════╪════════════╡
+    │ 2026-12-01T00:00Z ┆ MNE @ CPS  ┆ Final              ┆ 103        ┆ 105        │
+    │ 2026-12-01T01:00Z ┆ MHU @ RGV  ┆ Final              ┆ 114        ┆ 110        │
+    └───────────────────┴────────────┴────────────────────┴────────────┴────────────┘
 
 
 
@@ -327,11 +324,11 @@ news.select("published", "headline") if news is not None and news.height else "n
     │ ---                  ┆ ---                                                           │
     │ str                  ┆ str                                                           │
     ╞══════════════════════╪═══════════════════════════════════════════════════════════════╡
-    │ 2026-11-16T22:25:27Z ┆ Cavaliers' Evan Mobley sidelined another 7-10 days with spra… │
-    │ 2026-11-16T18:53:06Z ┆ 76ers star LeBron James ruled out vs. Nets due to lower back… │
-    │ 2026-11-16T18:51:01Z ┆ Fantasy basketball adds and NBA bets: All eyes on Tyrese Max… │
-    │ 2026-11-16T17:58:31Z ┆ Bulls' Buzelis, Nets' Minott fined $25K each after making ob… │
-    │ 2026-11-16T17:54:25Z ┆ Grizzlies' GG Jackson to miss time with left foot fracture    │
+    │ 2026-12-01T03:40:32Z ┆ Jayson Tatum helps balanced Celtics bounce back with 125-101… │
+    │ 2026-12-01T03:34:31Z ┆ Sengun powers the Rockets past the Lakers 110-105 for their … │
+    │ 2026-12-01T03:15:31Z ┆ Coby White makes 7 3s and Hornets spoil debut of Wizards int… │
+    │ 2026-12-01T03:01:32Z ┆ Gilgeous-Alexander scores 31 as the Thunder beat the Nets 10… │
+    │ 2026-12-01T02:40:31Z ┆ John Collins scores season-high 33 points and banged-up Pist… │
     └──────────────────────┴───────────────────────────────────────────────────────────────┘
 
 
