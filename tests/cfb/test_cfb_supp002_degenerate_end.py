@@ -22,8 +22,9 @@ attribution called lost until EX-3.4-d, moves only under the possession predicat
 the one closing line ``ODDS``.
 
 Oracle for the ``MOVED`` rows: the ESPN feed's next real snap (id, down, distance, yards to the end zone,
-read from the payload, not from the processor). Their EPA is held within 0.1 of the processor's own EP
-at that snap minus ``EP_start``, and that snap's ``EP_between`` within 0.1 of 0 (the ball did not change
+read from the payload, not from the processor). Their EPA is held within ``EPA_ABS_TOL`` (0.1 until the 2026-12-01
+retrain, 0.1427 since) of the processor's own EP at that snap minus ``EP_start``, and that snap's ``EP_between``
+within it of 0 (the ball did not change
 hands between the two rows; on 401864518 and 401752886 a Timeout row filed under the defense sits in
 between, the EX-3.4-b case). Observed residuals: 0.084 at most (401864518671, whose ESPN end clock is
 EARLIER than its start clock); 0.1426 at most on the 2026-12-01 EP retrain, where the tolerance was re-baselined
@@ -49,7 +50,7 @@ from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
 
 FIX = Path(__file__).parent / "fixtures"
 ODDS = {"gameSpread": 1.5, "overUnder": 50.5, "homeFavorite": True, "gameSpreadAvailable": True}
-#: the fixed EPA within 0.1 of the next-snap value (addendum W-M6), and that snap's EP_between within 0.1 of 0
+#: the fixed EPA within EPA_ABS_TOL of the next-snap value (addendum W-M6), and that snap's EP_between within it of 0
 # Old bound 0.1 (residual 0.084 at most); new measured 0.14263 on 401752886602 (EPA vs next snap and that snap's
 # EP_between, both 0.14263; 401864518671 0.1168), 2026-12-01: re-baselined on the owner's approval for the full
 # CFB retrain; follow-up investigation pending.

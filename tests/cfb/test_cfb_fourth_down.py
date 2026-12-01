@@ -457,7 +457,8 @@ def test_go_wp_is_nan_for_a_play_with_no_yard_line(fourth_down_rows):
 # surface reads (302 rows; 293 with a finite oracle); provenance in
 # tests/cfb/fixtures/README.md. Floors are the values measured on the slice
 # (2026-10-11, `get_4th_down_probs(slice)` vs the cfb4th columns), rounded to the
-# safe side at 1e-4 and never lowered. The surface is spread-sign-critical (the
+# safe side at 1e-4 and never lowered (one exception: the 2026-12-01 retrain re-baselined the bounds
+# noted per row below, on the owner's approval; follow-up investigation pending). The surface is spread-sign-critical (the
 # live run: cfbfastR's opposite-sign `spread` collapses go_wp corr to 0.39), which a
 # bounds-only test cannot see; the level floors also catch an affine bias that keeps
 # the correlation at 1.0.
