@@ -123,12 +123,13 @@ def test_mirror_repair_across_an_admin_row_needs_the_stated_yardage(play_id):
     assert row["end.yardsToEndzone"] == stated == int(raw["end"]["yardsToEndzone"]), (row["end.yardsToEndzone"], stated)
 
 
-#: play id -> (game id, capture, end.down, end.yardsToEndzone, EPA) on origin/devel-cfb dd424de3e2: a declined flag
+#: play id -> (game id, capture, end.down, end.yardsToEndzone, EPA) on origin/devel-cfb dd424de3e2 (EPA re-pinned on the
+#: 2026-12-01 EP retrain): a declined flag
 #: filed after a turnover (an interception; a failed 4th down), so the next snap is the OTHER team's. Not EX-3.4-c's
 #: class (possession changed); a byte-stability pin, NOT an oracle (end.down 0 is the feed's, unrepaired)
 OTHER_TEAM_NEXT = {
-    401403973103977202: (401403973, "supp002/401403973_trimmed.json.gz", 0, 95, -5.249223709106445),
-    401520162104938303: (401520162, "supp002/401520162_trimmed.json.gz", 0, 87, -2.45228910446167),
+    401403973103977202: (401403973, "supp002/401403973_trimmed.json.gz", 0, 95, -5.3643341064453125),
+    401520162104938303: (401520162, "supp002/401520162_trimmed.json.gz", 0, 87, -2.5172629356384277),
 }
 
 
@@ -169,8 +170,8 @@ def test_degenerate_end_before_another_overtime_period_is_left_alone():
 
     400548284's OT1 "Devontae Booker run for 4 yds to the OrgSt 19" (degenerate end) is followed by the same
     team's 3rd & 4 at the 19, which ESPN files under OT2 (a period label error: the drive continues). The clause
-    keeps a period break in overtime, so the row keeps base's end (down 0, the own 99; EPA -2.80) where the next
-    snap would give 0.21. It is the only EPA row the clause decides in the 2,591-game sweep.
+    keeps a period break in overtime, so the row keeps base's end (down 0, the own 99; EPA -2.80, -2.24 on the
+    2026-12-01 EP) where the next snap would give 0.21. It is the only EPA row the clause decides in the 2,591-game sweep.
     """
     row = (
         _frame(400548284, "ex34/400548284_trimmed.json.gz")
@@ -178,7 +179,7 @@ def test_degenerate_end_before_another_overtime_period_is_left_alone():
         .row(0, named=True)
     )
     assert (row["end.down"], row["end.distance"], row["end.yardsToEndzone"]) == (0, 4, 99), row["end.down"]
-    assert abs(row["EPA"] - -2.8000831604003906) <= 1e-5, row["EPA"]
+    assert abs(row["EPA"] - -2.241607189178467) <= 1e-5, row["EPA"]
 
 
 @pytest.mark.xdist_group("cfb-ex34-401752915")
@@ -187,20 +188,22 @@ def test_degenerate_end_on_a_kick_is_left_alone():
 
     401752915's "K. Crimmins punt for 0 yds", filed on Illinois's 1st & 10 between a Wisconsin punt
     and Illinois's first snap (a stray record), has a degenerate end and the same team's 1st & 13 after it. A
-    punt record is no play whose end is the next snap, so the row keeps base's end (down 0, the 80; EPA 2.51);
+    punt record is no play whose end is the next snap, so the row keeps base's end (down 0, the 80; EPA 2.51, 2.68 on
+    the 2026-12-01 EP);
     taking the snap would score it 2.15. On the sweep the allowlist alone decides 4 EPA rows (this one and three
     ESPN rows typed "Fumble" whose text is a pass); the 4th-down punts it also guards are now excluded by the
     4th-down clause (R905-1) as well.
     """
     row = _frame(401752915, "ex34/401752915_trimmed.json.gz").filter(pl.col("id") == 401752915563).row(0, named=True)
     assert (row["end.down"], row["end.distance"], row["end.yardsToEndzone"]) == (0, 10, 80), row["end.down"]
-    assert abs(row["EPA"] - 2.5122759342193604) <= 1e-5, row["EPA"]
+    assert abs(row["EPA"] - 2.6808719635009766) <= 1e-5, row["EPA"]
 
 
 #: play id -> (game id, capture, end.yardsToEndzone, EPA) on origin/devel-cfb dd424de3e2 (base) and on this branch
+#: (EPA re-pinned on the 2026-12-01 EP retrain)
 FOURTH_DOWN_SHORT = {
-    401760417125: (401760417, "ex34/401760417_trimmed.json.gz", 66, -1.0722192525863647),  # "Br. Barnes run for 0 yds"
-    401760407697: (401760407, "ex34/401760407_trimmed.json.gz", 73, 0.22707229852676392),  # "L. Avant run for 0 yds"
+    401760417125: (401760417, "ex34/401760417_trimmed.json.gz", 66, -0.9391037225723267),  # "Br. Barnes run for 0 yds"
+    401760407697: (401760407, "ex34/401760407_trimmed.json.gz", 73, 0.30066877603530884),  # "L. Avant run for 0 yds"
 }
 
 

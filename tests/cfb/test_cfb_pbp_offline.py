@@ -1338,16 +1338,16 @@ def test_the_board_before_a_standalone_try_carries_the_overtime_correction() -> 
     """293182305 (2009): Kansas ties Nebraska 16-16 with 7:34 left; the extra point is its own
     row and a kickoff follows. The touchdown's wp_after is the board before the try, built
     from the kickoff view (``_board_at``) and put through the WP overtime correction like
-    every other regulation prediction. Pinned as observed on the committed card: without
-    the correction it reads 0.6262 (naive 0.6547).
+    every other regulation prediction. Pinned as observed on the committed card (re-pinned on the
+    2026-12-01 WP retrain): without the correction it reads 0.6312 (naive 0.6765).
     """
     plays = _offline_plays(293182305).sort("game_play_number")
     td = plays.filter(pl.col("game_play_number") == 142).row(0, named=True)
     xp = plays.filter(pl.col("game_play_number") == 143).row(0, named=True)
     assert "Dezmon Briscoe for 21 yards for a TOUCHDOWN" in td["text"] and xp["type.text"] == "Extra Point Good"
     assert td["period"] == 4 and td["pos_score_diff_start"] == -6
-    assert td["wp_after"] == pytest.approx(0.6220, abs=0.001)
-    assert td["wp_after_naive"] == pytest.approx(0.6463, abs=0.001)
+    assert td["wp_after"] == pytest.approx(0.6266, abs=0.001)
+    assert td["wp_after_naive"] == pytest.approx(0.6669, abs=0.001)
     assert xp["wp_before"] == pytest.approx(td["wp_after"], abs=1e-6)
 
 
@@ -1414,8 +1414,13 @@ def test_a_try_after_a_return_touchdown_starts_where_the_touchdown_ended() -> No
         assert tr["home_wp_before"] == pytest.approx(td["home_wp_after"], abs=1e-6), game_id
         assert tr["wp_before_naive"] == pytest.approx(1 - td["wp_after_naive"], abs=1e-6), game_id
         if try_type == "Extra Point Good":
-            # one point on top of the 0.92 the try was worth: a small gain, not a loss
-            assert 0 < tr["wpa"] < 0.02, tr["wpa"]
+            # one point on top of the 0.92 the try was worth: a small gain, not a loss. Old check a strict
+            # 0 < wpa; new measured -0.00041 on 243040265: the try is scored from the scorer's frame and the
+            # kickoff after it from the receiver's, and the retrained booster is not exactly antisymmetric
+            # between the two. 2026-12-01: re-baselined on the owner's approval for the full CFB retrain;
+            # follow-up investigation pending. Tolerance = the measured value rounded to the safe side at 1e-4;
+            # a real loss (USC's old -0.036) still fails.
+            assert -0.0005 < tr["wpa"] < 0.02, tr["wpa"]
 
 
 def test_a_return_touchdown_hands_over_the_scorers_board() -> None:
