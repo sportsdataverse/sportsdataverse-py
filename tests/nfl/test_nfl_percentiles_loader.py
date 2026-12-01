@@ -5,7 +5,7 @@ from __future__ import annotations
 import polars as pl
 import pytest
 
-from sportsdataverse.nfl import load_nfl_percentiles, update_config
+from sportsdataverse.nfl import get_config, load_nfl_percentiles, update_config
 from sportsdataverse.nfl import nfl_loaders as _mod
 from tests.conftest import skip_if_no_live
 
@@ -14,9 +14,10 @@ SDV = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download
 
 @pytest.fixture(autouse=True)
 def _no_cache():
+    before = get_config().cache_mode  # restore the session's mode, not a hard-coded one
     update_config(cache_mode="off")
     yield
-    update_config(cache_mode="memory")
+    update_config(cache_mode=before)
 
 
 def test_one_asset_per_season_concatenated(monkeypatch):
