@@ -743,8 +743,6 @@ else:
 
 
 
-
-
     shape: (10, 6)
     ┌─────────┬──────────────┬───────────────────┬────────┬─────────────┬──────┐
     │ team_id ┆ team_name    ┆ team_abbreviation ┆ losses ┆ win_percent ┆ wins │
@@ -1117,16 +1115,16 @@ else:
     │ ---     ┆ ---             ┆ ---               ┆ ---    ┆ ---         ┆ ---  │
     │ i64     ┆ str             ┆ str               ┆ f64    ┆ f64         ┆ f64  │
     ╞═════════╪═════════════════╪═══════════════════╪════════╪═════════════╪══════╡
-    │ 349     ┆ Black Knights   ┆ ARMY              ┆ 2.0    ┆ 0.8         ┆ 8.0  │
-    │ 2099    ┆ Golden Griffins ┆ CAN               ┆ 6.0    ┆ 0.4         ┆ 4.0  │
-    │ 2523    ┆ Colonials       ┆ RMU               ┆ 7.0    ┆ 0.363636    ┆ 4.0  │
-    │ 178     ┆ Tigers          ┆ RIT               ┆ 8.0    ┆ 0.272727    ┆ 3.0  │
-    │ 315     ┆ Purple Eagles   ┆ NIA               ┆ 5.0    ┆ 0.545455    ┆ 6.0  │
-    │ 2005    ┆ Falcons         ┆ AFA               ┆ 7.0    ┆ 0.416667    ┆ 5.0  │
-    │ 2060    ┆ Falcons         ┆ BENT              ┆ 6.0    ┆ 0.5         ┆ 6.0  │
-    │ 2529    ┆ Pioneers        ┆ SHU               ┆ 6.0    ┆ 0.5         ┆ 6.0  │
-    │ 107     ┆ Crusaders       ┆ HC                ┆ 9.0    ┆ 0.357143    ┆ 5.0  │
-    │ 127     ┆ Spartans        ┆ MSU               ┆ 3.0    ┆ 0.6666667   ┆ 6.0  │
+    │ 349     ┆ Black Knights   ┆ ARMY              ┆ 2.0    ┆ 0.8333333   ┆ 10.0 │
+    │ 178     ┆ Tigers          ┆ RIT               ┆ 10.0   ┆ 0.230769    ┆ 3.0  │
+    │ 2529    ┆ Pioneers        ┆ SHU               ┆ 8.0    ┆ 0.428571    ┆ 6.0  │
+    │ 2060    ┆ Falcons         ┆ BENT              ┆ 6.0    ┆ 0.6         ┆ 9.0  │
+    │ 2523    ┆ Colonials       ┆ RMU               ┆ 8.0    ┆ 0.466667    ┆ 7.0  │
+    │ 2005    ┆ Falcons         ┆ AFA               ┆ 10.0   ┆ 0.375       ┆ 6.0  │
+    │ 2099    ┆ Golden Griffins ┆ CAN               ┆ 10.0   ┆ 0.2857143   ┆ 4.0  │
+    │ 107     ┆ Crusaders       ┆ HC                ┆ 11.0   ┆ 0.3529412   ┆ 6.0  │
+    │ 315     ┆ Purple Eagles   ┆ NIA               ┆ 6.0    ┆ 0.6         ┆ 9.0  │
+    │ 127     ┆ Spartans        ┆ MSU               ┆ 4.0    ┆ 0.6363636   ┆ 7.0  │
     └─────────┴─────────────────┴───────────────────┴────────┴─────────────┴──────┘
 
 
@@ -1156,16 +1154,16 @@ else:
     │ ---     ┆ ---  ┆ ---    ┆ ---               ┆ ---            │
     │ i64     ┆ i64  ┆ f64    ┆ i64               ┆ str            │
     ╞═════════╪══════╪════════╪═══════════════════╪════════════════╡
-    │ 130     ┆ 1    ┆ 0.0    ┆ null              ┆ Wolverines     │
-    │ 275     ┆ 2    ┆ 0.0    ┆ null              ┆ Badgers        │
-    │ 2172    ┆ 3    ┆ 0.0    ┆ null              ┆ Pioneers       │
-    │ 2711    ┆ 4    ┆ 0.0    ┆ null              ┆ Broncos        │
+    │ 275     ┆ 1    ┆ 0.0    ┆ null              ┆ Badgers        │
+    │ 130     ┆ 2    ┆ 0.0    ┆ null              ┆ Wolverines     │
+    │ 2507    ┆ 3    ┆ 0.0    ┆ null              ┆ Friars         │
+    │ 159     ┆ 4    ┆ 0.0    ┆ null              ┆ Big Green      │
     │ 134     ┆ 5    ┆ 0.0    ┆ null              ┆ Bulldogs       │
-    │ 159     ┆ 6    ┆ 0.0    ┆ null              ┆ Big Green      │
-    │ 155     ┆ 7    ┆ 0.0    ┆ null              ┆ Fighting Hawks │
-    │ 2514    ┆ 8    ┆ 0.0    ┆ null              ┆ Bobcats        │
+    │ 2043    ┆ 6    ┆ 0.0    ┆ null              ┆ Vikings        │
+    │ 2172    ┆ 7    ┆ 0.0    ┆ null              ┆ Pioneers       │
+    │ 155     ┆ 8    ┆ 0.0    ┆ null              ┆ Fighting Hawks │
     │ 127     ┆ 9    ┆ 0.0    ┆ null              ┆ Spartans       │
-    │ 2043    ┆ 10   ┆ 0.0    ┆ null              ┆ Vikings        │
+    │ 2711    ┆ 10   ┆ 0.0    ┆ null              ┆ Broncos        │
     └─────────┴──────┴────────┴───────────────────┴────────────────┘
 
 
@@ -1416,15 +1414,15 @@ else:
     │ i64     ┆ i64  ┆ f64    ┆ i64               ┆ str            │
     ╞═════════╪══════╪════════╪═══════════════════╪════════════════╡
     │ 194     ┆ 1    ┆ 0.0    ┆ null              ┆ Buckeyes       │
-    │ 135     ┆ 2    ┆ 0.0    ┆ null              ┆ Golden Gophers │
-    │ 275     ┆ 3    ┆ 0.0    ┆ null              ┆ Badgers        │
+    │ 275     ┆ 2    ┆ 0.0    ┆ null              ┆ Badgers        │
+    │ 135     ┆ 3    ┆ 0.0    ┆ null              ┆ Golden Gophers │
     │ 163     ┆ 4    ┆ 0.0    ┆ null              ┆ Tigers         │
-    │ 111     ┆ 5    ┆ 0.0    ┆ null              ┆ Huskies        │
-    │ 2514    ┆ 6    ┆ 0.0    ┆ null              ┆ Bobcats        │
-    │ 213     ┆ 7    ┆ 0.0    ┆ null              ┆ Nittany Lions  │
-    │ 2137    ┆ 8    ┆ 0.0    ┆ null              ┆ Golden Knights │
-    │ 41      ┆ 9    ┆ 0.0    ┆ null              ┆ Huskies        │
-    │ 2142    ┆ 10   ┆ 0.0    ┆ null              ┆ Raiders        │
+    │ 2137    ┆ 5    ┆ 0.0    ┆ null              ┆ Golden Knights │
+    │ 111     ┆ 6    ┆ 0.0    ┆ null              ┆ Huskies        │
+    │ 41      ┆ 7    ┆ 0.0    ┆ null              ┆ Huskies        │
+    │ 213     ┆ 8    ┆ 0.0    ┆ null              ┆ Nittany Lions  │
+    │ 2514    ┆ 9    ┆ 0.0    ┆ null              ┆ Bobcats        │
+    │ 172     ┆ 10   ┆ 0.0    ┆ null              ┆ Big Red        │
     └─────────┴──────┴────────┴───────────────────┴────────────────┘
 
 
@@ -1476,13 +1474,19 @@ else:
 ```
 
     ✅ ufl teams
+
+
     ✅ xfl teams
     ✅ cfl teams
+
+
     ✅ college_baseball teams
 
 
     ✅ college_softball teams
     ✅ mch teams
+
+
     ✅ wch teams
     Total teams across all 7 leagues: 1067
 
@@ -1528,7 +1532,7 @@ else:
     print('no CFL games today (or offseason)')
 ```
 
-    ✅ today's CFL slate (20261116)
+    ✅ today's CFL slate (20261201)
     no CFL games today (or offseason)
 
 
@@ -1607,6 +1611,8 @@ _keys(injuries_cfl)
 
     ✅ UFL news
     <class 'polars.dataframe.frame.DataFrame'>
+
+
     ✅ CFL injuries
     <class 'polars.dataframe.frame.DataFrame'>
 
@@ -1672,7 +1678,7 @@ for name, mod in [('ufl', ufl), ('xfl', xfl), ('cfl', cfl),
       ufl                 : 113 wrappers
       xfl                 : 112 wrappers
       cfl                 : 112 wrappers
-      college_baseball    : 122 wrappers
+      college_baseball    : 124 wrappers
       college_softball    : 121 wrappers
       mch                 : 118 wrappers
       wch                 : 118 wrappers

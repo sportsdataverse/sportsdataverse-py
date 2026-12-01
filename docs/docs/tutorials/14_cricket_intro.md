@@ -80,7 +80,7 @@ IPL = "8048"
 print("polars", pl.__version__)
 ```
 
-    polars 2.0.0
+    polars 2.2.0
 
 
 The ESPN cricket feed is live and occasionally rate-limited, so a small `safe()`
@@ -309,7 +309,7 @@ if isinstance(summary_raw, dict):
 ```
 
     ✅ match summary 1535465
-    Top-level keys: ['notes', 'gameInfo', 'debuts', 'rosters', 'article', 'videos', 'matchcards', 'leaders', 'news', 'header', 'wallclockAvailable', 'meta', 'standings']
+    Top-level keys: ['notes', 'gameInfo', 'debuts', 'rosters', 'matchcards', 'leaders', 'article', 'videos', 'news', 'header', 'wallclockAvailable', 'meta', 'standings']
 
 
 ### Parsing all 8 sections at once
@@ -526,6 +526,8 @@ else:
 ```
 
     <class 'polars.dataframe.frame.DataFrame'> (11, 12)
+
+
     <class 'pandas.DataFrame'>
 
 
@@ -556,11 +558,11 @@ else:
     │ ---                             ┆ ---                  ┆ ---          │
     │ str                             ┆ str                  ┆ str          │
     ╞═════════════════════════════════╪══════════════════════╪══════════════╡
-    │ One for dad, one for daughter:… ┆ 2026-11-16T18:16:48Z ┆ Story        │
-    │ Litton: 'I always see crisis s… ┆ 2026-11-16T18:07:27Z ┆ HeadlineNews │
-    │ Bishnoi: 'Spinners also need t… ┆ 2026-11-16T17:06:19Z ┆ HeadlineNews │
-    │ LSG set to trade Shami to RR f… ┆ 2026-11-16T16:59:29Z ┆ HeadlineNews │
-    │ Gavin Larsen and the lost art … ┆ 2026-11-16T16:14:13Z ┆ Story        │
+    │ Stuart Law resigns as Nepal me… ┆ 2026-11-30T18:27:06Z ┆ HeadlineNews │
+    │ Taide's 53-ball 88 sets up com… ┆ 2026-11-30T16:40:05Z ┆ Recap        │
+    │ Prasad trumps Suryakumar and D… ┆ 2026-11-30T16:39:22Z ┆ Recap        │
+    │ Chahar leads Rajasthan's demol… ┆ 2026-11-30T16:39:52Z ┆ Recap        │
+    │ Litton: Bangladesh 'haven't co… ┆ 2026-11-30T16:24:14Z ┆ HeadlineNews │
     └─────────────────────────────────┴──────────────────────┴──────────────┘
 
 
