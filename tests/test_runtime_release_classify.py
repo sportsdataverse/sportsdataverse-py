@@ -30,12 +30,14 @@ import pytest
 from sportsdataverse import _codegen_runtime as rt
 from sportsdataverse import cache
 from sportsdataverse.dl_utils import _SHARED_SESSION
-from sportsdataverse.errors import AssetFetchError, NoDataError
+from sportsdataverse.errors import _ENVELOPE_PROBE_MAX, AssetFetchError, NoDataError
 from sportsdataverse.nfl import clear_cache, nfl_loaders, reset_config, update_config
 
 _FIXTURES = Path(__file__).resolve().parent / "fixtures" / "nfl_loaders"
 _CSV = (_FIXTURES / "db_playerids_slice.csv").read_bytes()  # real DynastyProcess rows
 _PARQUET = (_FIXTURES / "games_2023_2024_head3.parquet").read_bytes()  # real nflverse schedule rows
+# Its head, under the size probe in no_espn_data, so a binary body that still reaches the decode.
+_SMALL_PARQUET = _PARQUET[: _ENVELOPE_PROBE_MAX // 2]
 _OCTET = "application/octet-stream"
 # The same real asset with its footer metadata scrambled (length and magic intact): pyarrow
 # reports it as a plain OSError ("Couldn't deserialize thrift"), not ArrowInvalid.
@@ -105,6 +107,8 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             self._send(200, b"PAR1 this is not a parquet file PAR1", _OCTET)
         elif self.path == "/asset.parquet":
             self._send(200, _PARQUET, _OCTET)
+        elif self.path == "/small-asset.parquet":
+            self._send(200, _SMALL_PARQUET, _OCTET)
         else:
             self._send(500, b"unrouted")
 
@@ -340,10 +344,19 @@ def test_release_read_passes_the_http_timeout(monkeypatch):
 
 
 # A-L29: no_espn_data decoded every 2xx body as JSON, charset-scanning a binary asset first.
-def test_binary_body_is_never_decoded_as_json(server, monkeypatch):
+# A body over _ENVELOPE_PROBE_MAX is skipped by the size probe anyway, so only one well under it
+# (clear of the probe's comparison) shows the Content-Type guard at work.
+@pytest.mark.parametrize(
+    ("path", "body"),
+    [("/asset.parquet", _PARQUET), ("/small-asset.parquet", _SMALL_PARQUET)],
+    ids=["over-probe-max", "under-probe-max"],
+)
+def test_binary_body_is_never_decoded_as_json(server, monkeypatch, path, body):
     import requests
 
     from sportsdataverse.dl_utils import download
+
+    assert len(_PARQUET) > _ENVELOPE_PROBE_MAX  # else the two cases are one
 
     calls = {"n": 0}
     real_json = requests.Response.json
@@ -353,8 +366,8 @@ def test_binary_body_is_never_decoded_as_json(server, monkeypatch):
         return real_json(self, *a, **k)
 
     monkeypatch.setattr(requests.Response, "json", counting)
-    resp = download(server + "/asset.parquet")
-    assert resp.status_code == 200 and resp.content == _PARQUET
+    resp = download(server + path)
+    assert resp.status_code == 200 and resp.content == body
     assert calls["n"] == 0
 
 
