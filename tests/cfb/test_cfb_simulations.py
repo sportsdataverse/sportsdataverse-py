@@ -33,6 +33,55 @@ def _toy_unplayed() -> tuple[pl.DataFrame, pl.DataFrame]:
     return games, teams
 
 
+def _fcs_toy_partial() -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Toy season + FCS team F1 (one played game, a win over FBS A4); weeks 3+ of the FBS schedule unplayed.
+
+    Mirrors cfbseedR's "simulations never seed a non-FBS team" test (test-simulations.R).
+    """
+    games = pl.read_csv(FIXTURE_DIR / "toy_games.csv")
+    f1_game = pl.DataFrame(
+        {
+            "sim": [2024],
+            "week": [6],
+            "game_type": ["REG"],
+            "home_team": ["A4"],
+            "away_team": ["F1"],
+            "result": [-10],
+            "neutral": [0],
+        },
+        schema=games.schema,
+    )
+    games = (
+        pl.concat([games, f1_game])
+        .with_columns(pl.col("result").cast(pl.Float64))
+        .with_columns(
+            pl.when((pl.col("week") >= 3) & (pl.col("away_team") != "F1"))
+            .then(None)
+            .otherwise(pl.col("result"))
+            .alias("result")
+        )
+    )
+    teams = pl.concat(
+        [pl.read_csv(FIXTURE_DIR / "toy_teams.csv"), pl.DataFrame({"team": ["F1"], "conference": ["Big Sky"]})]
+    ).with_columns(pl.when(pl.col("team") == "F1").then(pl.lit("FCS")).otherwise(pl.lit("FBS")).alias("division"))
+    return games, teams
+
+
+@pytest.mark.parametrize("rankings", [None, pl.DataFrame({"team": ["F1"], "rank": [1]})])
+def test_simulations_never_seed_a_non_fbs_team(rankings: pl.DataFrame | None) -> None:
+    games, teams = _fcs_toy_partial()
+    out = cfb_simulations(games, teams, simulations=8, seed=7, playoff_seeds=4, rankings=rankings)
+    st = out["standings"]
+    f1 = st.filter(pl.col("team") == "F1")
+    # F1 stays 1-0 in every simulation, and is never in the field.
+    assert (f1["wins"] == 1).all()
+    assert f1["seed"].is_null().all()
+    assert out["overall"].filter(pl.col("team") == "F1")["made_playoff"].to_list() == [0.0]
+    # The field is still full: four FBS teams seeded in every simulation.
+    n_field = st.group_by("sim").agg(pl.col("seed").is_not_null().sum().alias("n"))
+    assert n_field["n"].unique().to_list() == [4]
+
+
 @pytest.fixture(scope="module")
 def sim_out() -> Dict[str, Any]:
     games, teams = _toy_unplayed()

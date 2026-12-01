@@ -104,8 +104,8 @@ havoc.sort("havoc_per_game_rank").select(
 
 Assign College Football Playoff seeds (12-team straight seeding, by season).
 
-Two selection rules, picked by `season`; both seed the field straight by
-ranking order (no champion bump to the top four):
+Two selection rules, picked by `season`; both seed the field straight by ranking order (no champion bump
+to the top four):
 
 * **2026+** (`season=None` or `>= 2026`, the current rule): the ACC,
   Big Ten, Big 12 and SEC champions are in regardless of ranking; so is
@@ -116,35 +116,30 @@ ranking order (no champion bump to the top four):
 * **2024-2025** (`season < 2026`): the 5 highest-ranked conference
   champions are guaranteed inclusion, the rest is at-large.
 
-An automatic qualifier ranked outside the top `playoff_seeds` displaces
-the lowest-ranked at-large team and takes the lowest seed. Conference
-names match both cfbd and short spellings (e.g. `"American Athletic"` /
-`"American"`).
+An automatic qualifier ranked outside the top `playoff_seeds` displaces the lowest-ranked at-large team
+and takes the lowest seed. Conference names match both cfbd and short spellings (e.g. `"American
+Athletic"` / `"American"`).
 
-When `rankings` is None the ordering falls back to the standings
-tiebreaker metrics — `win_pct` desc, then `sov`, `sos`, `pd`
-desc, then team name (documented deterministic fallback; a committee
-ranking is the intended input). Notre Dame's "ranked inside the field"
-test reads its position in that same ordering.
+When `rankings` is None the ordering falls back to the standings tiebreaker metrics — `win_pct` desc,
+then `sov`, `sos`, `pd` desc, then team name (documented deterministic fallback; a committee ranking
+is the intended input). Notre Dame's "ranked inside the field" test reads its committee `rank` when
+`rankings` is given, else its position in that ordering.
 
-Differs from cfbseedR 0.3.0's selection rule (`autobid`) in one place:
-cfbseedR tests Notre Dame's committee `rank` only (no bid without
-`rankings`). Both match Notre Dame as `"Notre Dame"` or `"87"`, and cfbseedR's
-`cfb_standings()` keys the rule by a `season`-keyed input as
-`cfb_standings` does here; its
-`cfb_simulations()` takes an explicit `autobid` (default `"2026"`)
-where `sportsdataverse.cfb.cfb_simulations` follows the season.
-Neither engine reads `postseason_eligible` when seeding: an ineligible team can still take a bid.
+Differs from cfbseedR's selection rule (`autobid`) in one place: without `rankings` cfbseedR gives
+Notre Dame no bid. Both match Notre Dame as `"Notre Dame"` or
+`"87"`, and cfbseedR's `cfb_standings()` keys the rule by a `season`-keyed input as
+`cfb_standings` does here; its `cfb_simulations()` takes an explicit `autobid` (default
+`"2026"`) where `sportsdataverse.cfb.cfb_simulations` follows the season. Neither engine reads
+`postseason_eligible` when seeding: an ineligible team can still take a bid.
 
-Called on its own, this function cannot see a season: pass `season=`
-for standings of a pre-2026 season (`cfb_standings(...,
-playoff_seeds=...)` reads it from `season`-keyed games instead).
+Called on its own, this function cannot see a season: pass `season=` for standings of a pre-2026 season
+(`cfb_standings(..., playoff_seeds=...)` reads it from `season`-keyed games instead).
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `standings` | `FrameLike` |  | Output of `cfb_standings` (needs `sim`, `team`, `conference`, `conf_champ`, `win_pct`, `sov`, `sos`, `pd`). |
+| `standings` | `FrameLike` |  | Output of `cfb_standings` (needs `sim`, `team`, `conference`, `conf_champ`, `win_pct`, `sov`, `sos`, `pd`). An optional `division` column (from `cfb_standings`' `teams`) restricts seeding to FBS: a row whose `division` is not `"FBS"` (any case, leading/trailing whitespace ignored) is never seeded; null stays eligible. |
 | `rankings` | `FrameLike \| None` | `None` | Optional frame with columns `team` and `rank` (1 = best). Unranked teams order after ranked ones by the fallback. |
 | `playoff_seeds` | `int` | `12` | Field size (default 12). Automatic qualifiers are capped at this size. |
 | `season` | `int \| None` | `None` | Season whose selection rule applies (default `None` = the current, 2026 rule). |
@@ -152,7 +147,7 @@ playoff_seeds=...)` reads it from `season`-keyed games instead).
 
 **Returns**
 
-The standings frame with a `seed` column (Int64; null for teams outside the field), sorted by sim and seed.
+The standings frame with a `seed` column (Int64; null outside the field, including every non-FBS row), sorted by sim and seed.
 
 | col_name | type | description |
 |---|---|---|
@@ -175,7 +170,7 @@ The standings frame with a `seed` column (Int64; null for teams outside the fiel
 | `sos` | Float64 | Strength of schedule, conference-REG-scoped (unlike nflseedR's overall version) - conference opponents' summed conference wins (ties half) over their summed conference games, one term per conference game played (pooled, as cfbseedR); 0.0 for independents. |
 | `conf_rank` | Int64 | Rank within the conference from the tiebreaker cascade (1 = best); null for independents. |
 | `conf_champ` | Boolean | Whether the team is its conference's champion - the CONF_CHAMP game winner when one was played, otherwise the conference's rank-1 team; always false for independents. |
-| `seed` | Int64 | College Football Playoff seed under the straight-seeding rule (1 = best); null for teams outside the field. From 2026 the ACC / Big Ten / Big 12 / SEC champions, the highest-ranked Group-of-6 team (champion or not) and a Notre Dame ranked within the field size are selected before at-large teams; before 2026, the five highest-ranked conference champions. Automatic qualifiers are capped at the field size. |
+| `seed` | Int64 | College Football Playoff seed under the straight-seeding rule (1 = best); null for teams outside the field. From 2026 the ACC / Big Ten / Big 12 / SEC champions, the highest-ranked Group-of-6 team (champion or not) and a Notre Dame ranked within the field size are selected before at-large teams; before 2026, the five highest-ranked conference champions. Automatic qualifiers are capped at the field size. Always null for a non-FBS division. |
 
 **Raises**
 
