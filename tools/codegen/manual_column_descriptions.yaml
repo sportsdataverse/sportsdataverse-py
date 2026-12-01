@@ -2009,8 +2009,6 @@ cfb_playoff_seeds:
   conf_ties: Ties in conference regular-season games.
   conf_wins: Wins in conference regular-season games.
   conference: Conference the team belongs to; null or "FBS Independents" marks an independent.
-  division: The team's division as given in the teams input's optional division column (only when it has one); a row whose
-    division is not FBS (any case, spaces ignored) is never CFP-seeded, a null division stays eligible.
   games: Total games played across all game types (regular season, conference championship and postseason).
   losses: Losses across all played games.
   pd: Point differential (points for minus points against, via game margins) summed over all played games.
@@ -2203,8 +2201,6 @@ cfb_standings:
   conf_ties: Ties in conference regular-season games.
   conf_wins: Wins in conference regular-season games.
   conference: Conference the team belongs to; null or "FBS Independents" marks an independent.
-  division: The team's division as given in the teams input's optional division column (only when it has one); a row whose
-    division is not FBS (any case, spaces ignored) is never CFP-seeded, a null division stays eligible.
   games: Total games played across all game types (regular season, conference championship and postseason).
   losses: Losses across all played games.
   pd: Point differential (points for minus points against, via game margins) summed over all played games.

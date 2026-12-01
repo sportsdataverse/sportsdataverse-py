@@ -139,7 +139,7 @@ Called on its own, this function cannot see a season: pass `season=` for standin
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `standings` | `FrameLike` |  | Output of `cfb_standings` (needs `sim`, `team`, `conference`, `conf_champ`, `win_pct`, `sov`, `sos`, `pd`). An optional `division` column (from `cfb_standings`' `teams`) restricts seeding to FBS: a row whose `division` is not `"FBS"` (any case, spaces ignored) is never seeded, whatever its rank; null stays eligible. |
+| `standings` | `FrameLike` |  | Output of `cfb_standings` (needs `sim`, `team`, `conference`, `conf_champ`, `win_pct`, `sov`, `sos`, `pd`). An optional `division` column (from `cfb_standings`' `teams`) restricts seeding to FBS: a row whose `division` is not `"FBS"` (any case, leading/trailing whitespace ignored) is never seeded; null stays eligible. |
 | `rankings` | `FrameLike \| None` | `None` | Optional frame with columns `team` and `rank` (1 = best). Unranked teams order after ranked ones by the fallback. |
 | `playoff_seeds` | `int` | `12` | Field size (default 12). Automatic qualifiers are capped at this size. |
 | `season` | `int \| None` | `None` | Season whose selection rule applies (default `None` = the current, 2026 rule). |

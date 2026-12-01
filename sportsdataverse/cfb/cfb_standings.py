@@ -1265,7 +1265,7 @@ def _seed_field(
 ) -> pl.DataFrame:
     """Select and straight-seed the field per sim; ``rule_2026`` (bool expr) picks the rule per row."""
     st = standings.drop("seed") if "seed" in standings.columns else standings
-    # cfbseedR #32: a non-"fbs" division (case/space-insensitive) is never seeded; null stays eligible.
+    # cfbseedR #32: a division other than "fbs" (any case, ends trimmed) is never seeded; null stays eligible.
     not_seedable = None
     if "division" in st.columns:
         fbs = pl.col("division").is_null() | (
@@ -1379,7 +1379,7 @@ def cfb_playoff_seeds(
         standings: Output of :func:`cfb_standings` (needs ``sim``, ``team``, ``conference``, ``conf_champ``,
             ``win_pct``, ``sov``, ``sos``, ``pd``). An optional ``division`` column (from
             :func:`cfb_standings`' ``teams``) restricts seeding to FBS: a row whose ``division`` is not
-            ``"FBS"`` (any case, spaces ignored) is never seeded, whatever its rank; null stays eligible.
+            ``"FBS"`` (any case, leading/trailing whitespace ignored) is never seeded; null stays eligible.
         rankings: Optional frame with columns ``team`` and ``rank`` (1 = best). Unranked teams order after
             ranked ones by the fallback.
         playoff_seeds: Field size (default 12). Automatic qualifiers are capped at this size.
