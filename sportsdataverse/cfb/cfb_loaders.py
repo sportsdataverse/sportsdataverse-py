@@ -3604,6 +3604,8 @@ def load_cfb_percentiles(seasons, return_as_pandas: bool = False):
         |lineyards              |Float64 |
         |opportunity_run        |Float64 |
         |third_down_distance    |Float64 |
+        |run_stopped            |Float64 |
+        |power_success          |Float64 |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.

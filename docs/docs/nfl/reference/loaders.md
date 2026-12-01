@@ -16,6 +16,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_nfl_pbp` | [pbp](https://github.com/nflverse/nflverse-data/releases/tag/pbp) | — |
 | `load_nfl_model_pbp` | [nfl_model_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_model_pbp) | — |
 | `load_nfl_ratings_weekly` | [nfl_ratings_weekly](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_ratings_weekly) | — |
+| `load_nfl_percentiles` | [nfl_percentiles](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_percentiles) | — |
 | `load_nfl_ngs` | [nfl_ngs_passing](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nfl_ngs_passing) | — |
 | `load_nfl_rosters` | [rosters](https://github.com/nflverse/nflverse-data/releases/tag/rosters) | — |
 | `load_nfl_weekly_rosters` | [weekly_rosters](https://github.com/nflverse/nflverse-data/releases/tag/weekly_rosters) | — |
@@ -89,6 +90,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 |---|---|
 | [load_nfl_model_pbp](loaders/other.md#load_nfl_model_pbp) | Release: nfl_model_pbp · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_model_pbp/model_pbp_{season}.parquet` |
 | [load_nfl_ratings_weekly](loaders/other.md#load_nfl_ratings_weekly) | Release: nfl_ratings_weekly · asset … |
+| [load_nfl_percentiles](loaders/other.md#load_nfl_percentiles) | Release: nfl_percentiles · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_percentiles/percentiles_{season}.parquet` |
 | [load_nfl_ngs](loaders/other.md#load_nfl_ngs) | Release: nfl_ngs_passing · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_ngs_passing/ngs_passing_{season}.parquet` |
 | [load_nfl_rosters](loaders/other.md#load_nfl_rosters) | Release: rosters · asset `https://github.com/nflverse/nflverse-data/releases/download/rosters/roster_{season}.parquet` |
 | [load_nfl_weekly_rosters](loaders/other.md#load_nfl_weekly_rosters) | Release: weekly_rosters · asset `https://github.com/nflverse/nflverse-data/releases/download/weekly_rosters/roster_weekly_{season}.parquet` |
@@ -98,5 +100,5 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_nfl_ftn_charting](loaders/other.md#load_nfl_ftn_charting) | Release: ftn_charting · asset `https://github.com/nflverse/nflverse-data/releases/download/ftn_charting/ftn_charting_{season}.parquet` |
 | [load_nfl_groups](loaders/other.md#load_nfl_groups) | Release: nfl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_groups/nfl_groups.parquet` |
 | [load_nfl_group_seasons](loaders/other.md#load_nfl_group_seasons) | Release: nfl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_groups/nfl_group_seasons.parquet` |
-| [load_nfl_group_aliases](loaders/other.md#load_nfl_group_aliases) | Release: nfl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_groups/nfl_group_aliases.parquet` |
-| [load_nfl_player_aliases](loaders/other.md#load_nfl_player_aliases) | Release: nfl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_groups/nfl_player_aliases.parquet` |
+| [load_nfl_group_aliases](loaders/other-2.md#load_nfl_group_aliases) | Release: nfl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_groups/nfl_group_aliases.parquet` |
+| [load_nfl_player_aliases](loaders/other-2.md#load_nfl_player_aliases) | Release: nfl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_groups/nfl_player_aliases.parquet` |

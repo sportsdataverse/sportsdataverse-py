@@ -5535,6 +5535,8 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "lineyards": pl.Float64,
         "opportunity_run": pl.Float64,
         "third_down_distance": pl.Float64,
+        "run_stopped": pl.Float64,
+        "power_success": pl.Float64,
     },
     "loader_schemas:load_cfb_play_participants": {
         "game_id": pl.Int64,

@@ -10919,7 +10919,7 @@ load_cfb_percentiles:
     reports.
   pass_explosive: Value of explosive-play rate on pass plays at the percentile this row reports.
   pass_success: Value of success rate on pass plays at the percentile this row reports.
-  pctile: Percentile bucket the row reports, from 0 to 100.
+  pctile: Percentile level of the row, 0.01 to 0.99 (the 1st to 99th percentile).
   play_stuffed: Value of run-stuff rate (the share of rushes stopped for 0 or fewer yards) at the percentile this row reports.
   red_zone_success: Value of success rate in the red zone at the percentile this row reports.
   rush_explosive: Value of explosive-play rate on rush plays at the percentile this row reports.
@@ -10927,6 +10927,12 @@ load_cfb_percentiles:
   rushes: Value of rushing attempts at the percentile this row reports.
   success: Value of success rate across the team plays at the percentile this row reports.
   third_down_distance: Value of average yards to go on third down at the percentile this row reports.
+  run_stopped: Value of the run-stop rate at the percentile this row reports. A team-game's rate is its share of rushes
+    that sdv-py flags stopped_run (2 yards or fewer; a rushing touchdown, fumbled run or safety is not a stop), the box
+    score's rushing_stopped_rate.
+  power_success: Value of the power success rate at the percentile this row reports. A team-game's rate is its successful
+    power-situation rushes over its power-situation rushes (the box score's rushing_power_success_rate); team-games
+    with fewer than 2 power attempts are left out.
   third_down_success: Value of success rate on third down at the percentile this row reports.
   yardsdropback: Value of yards per dropback at the percentile this row reports.
   yardsplay: Value of yards per play (an interception counts as 0 yards) at the percentile this row reports.
@@ -48077,6 +48083,42 @@ load_nfl_pbp:
     so a completed pass with cp 0.368 scores +63.2 and the same pass falling incomplete scores -36.8. Averaged over a passer's
     attempts it is the familiar CPOE of a few points either way; divide by 100 before combining it with 0-1 probabilities
     such as cp. Null on non-pass rows.
+load_nfl_percentiles:
+  pctile: Percentile level of the row, 0.01 to 0.99 (the 1st to 99th percentile).
+  GEI: Value of game excitement index at the percentile this row reports.
+  EPAplay: Value of EPA generated per play at the percentile this row reports.
+  pass_success: Value of success rate on pass plays at the percentile this row reports.
+  rush_success: Value of success rate on rush plays at the percentile this row reports.
+  early_down_success: Value of success rate on early downs at the percentile this row reports.
+  early_down_EPA: Value of EPA per early-down play at the percentile this row reports.
+  late_down_success: Value of success rate on late downs at the percentile this row reports.
+  success: Value of success rate across the team plays at the percentile this row reports.
+  yardsplay: Value of yards per play (an interception counts as 0 yards) at the percentile this row reports.
+  dropbacks: Value of dropbacks taken by the passer at the percentile this row reports.
+  rushes: Value of rushing attempts at the percentile this row reports.
+  EPAdropback: Value of EPA generated per dropback at the percentile this row reports.
+  EPArush: Value of EPA generated per rushing attempt at the percentile this row reports.
+  yardsdropback: Value of yards per dropback at the percentile this row reports.
+  pass_explosive: Value of explosive-play rate on pass plays at the percentile this row reports.
+  rush_explosive: Value of explosive-play rate on rush plays at the percentile this row reports.
+  explosive: Value of explosive-play rate at the percentile this row reports.
+  third_down_success: Value of success rate on third down at the percentile this row reports.
+  red_zone_success: Value of success rate in the red zone at the percentile this row reports.
+  play_stuffed: Value of run-stuff rate (the share of rushes stopped for 0 or fewer yards) at the percentile this row reports.
+  nonExplosiveEpaPerPlay: Value of EPA per play excluding explosive plays at the percentile this row reports.
+  havoc: Value of havoc rate at the percentile this row reports.
+  yardsrush: Value of yards per rush at the percentile this row reports.
+  lineyards: Value of line yards per rush at the percentile this row reports.
+  opportunity_run: Value of opportunity-run rate (the share of rushes gaining 4 or more yards) at the percentile this row
+    reports.
+  third_down_distance: Value of average yards to go on third down at the percentile this row reports.
+  run_stopped: Value of the run-stop rate at the percentile this row reports. A team-game's rate is its share of carries
+    (a QB scramble counts as a carry, as in sdv-py's box score) that gain 2 yards or fewer, the box score's
+    rushing_stopped_rate.
+  power_success: Value of the power success rate at the percentile this row reports. A team-game's rate is its 3rd- and
+    4th-down carries with under 2 yards to go that gain the distance, over those carries (the box score's
+    rushing_power_success_rate); team-games with fewer than 2 such attempts are left out.
+  season: Season of the ladder (the regular season the team-games come from).
 load_nfl_pfr_advstats:
   def_times_blitzed: Number of times the defensive player sent additional rushers on a blitz during the game or season period.
   def_times_hitqb: Number of times the defensive player made contact with the quarterback (hit on the QB) during pass rushes.
