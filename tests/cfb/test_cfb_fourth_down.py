@@ -465,15 +465,17 @@ def test_go_wp_is_nan_for_a_play_with_no_yard_line(fourth_down_rows):
 CFB4TH_SLICE = Path(__file__).resolve().parent / "fixtures" / "cfb4th_2023_slice.csv"
 CFB4TH_FLOORS = {
     # column: (min corr, max MAE, max |diff|, min comparable rows)   measured corr / MAE / max
-    # The bounds that moved were measured 2026-12-01 on the retrained boosters (2004-2026) and set by the rule
-    # above (measured, safe side at 1e-4): re-baselined on the owner's approval for the full CFB retrain;
-    # follow-up investigation pending.
-    # The old bounds are kept in each row's comment; corr floors of go/fg/punt did not move.
-    "go_wp": (0.995, 0.0192, 0.1607, 290),  # 0.99694 / 0.019177 / 0.160625 (n=293); old MAE 0.0171, max 0.1298
-    "fg_wp": (0.995, 0.0210, 0.1535, 290),  # 0.99610 / 0.020987 / 0.153494 (n=293); old MAE 0.0183, max 0.1368
-    "punt_wp": (0.995, 0.0227, 0.1517, 215),  # 0.99539 / 0.022661 / 0.139941 (n=218); old MAE 0.0211
-    "go_boost": (0.6999, 1.3593, 8.4760, 290),  # 0.69994 / 1.359266 / 8.475915 (first difference, pct-pts);
-    # old corr 0.773, MAE 0.9097, max 6.7208
+    # Measured 2026-12-01 on the retrained boosters (2004-2026) with the get_go_wp 2H-flag toggle fixed and the
+    # slice's 2H-kickoff flag regenerated to the published definition (it carried the retired `1 - is_home`).
+    # go/fg return to their pre-retrain bounds and the go_boost corr floor to 0.773. The rest are set by the
+    # rule above (measured, safe side at 1e-4) on the owner's approval for the full CFB retrain: go_boost
+    # MAE/max and punt_wp max are documented disagreement with cfb4th, an external 2020-era model: with
+    # both fixes, game results favour the retrained surface over the pre-retrain one on the same plays.
+    "go_wp": (0.995, 0.0171, 0.1298, 290),  # 0.99816 / 0.014170 / 0.113521 (n=293)
+    "fg_wp": (0.995, 0.0183, 0.1368, 290),  # 0.99769 / 0.015679 / 0.116208 (n=293)
+    "punt_wp": (0.995, 0.0211, 0.1621, 215),  # 0.99692 / 0.017954 / 0.162050 (n=218); max re-baselined, old 0.1517
+    "go_boost": (0.773, 0.9871, 6.8780, 290),  # 0.78159 / 0.987081 / 6.877976 (first difference, pct-pts);
+    # MAE/max re-baselined, old 0.9097 / 6.7208
 }
 
 
@@ -554,6 +556,30 @@ def test_go_touchdown_kicks_off_to_the_seasons_touchback(monkeypatch, season, sp
     # turnover on downs at 89-100 to go, so every state under 85 is the touchback.
     kickoffs = {y for y in seen[0].tolist() if y < 85}
     assert kickoffs == {spot}
+
+
+@requires_fd
+@pytest.mark.parametrize(("period", "recv", "flipped_recv"), [(2, 0.0, 1.0), (2, 1.0, 0.0), (3, 0.0, 0.0)])
+def test_go_branch_toggles_the_2h_kickoff_flag_for_the_new_offense(monkeypatch, period, recv, flipped_recv):
+    """A first-half failed go (or a touchdown) hands the ball over, so the other team's flag is the
+    opposite one; in the second half nobody is still waiting for that kickoff. Two sequential
+    np.where calls flipped every 0 -> 1 straight back to 0 (2026-12-01 gate investigation)."""
+    from sportsdataverse.cfb import cfb_fourth_down as m
+
+    seen = []
+    real = m._predict_wp
+
+    def spy(state, ep):
+        seen.append(state[["is_home", "pos_team_receives_2H_kickoff"]].to_numpy(dtype=float).copy())
+        return real(state, ep)
+
+    monkeypatch.setattr(m, "_predict_wp", spy)
+    get_go_wp(pl.DataFrame([_row(4, 10, 50, period=period, home=1.0, recv=recv)]))
+    rows = np.concatenate(seen)
+    kept, flipped = rows[rows[:, 0] == 1.0], rows[rows[:, 0] == 0.0]
+    assert len(kept) and len(flipped)  # conversions keep the ball, failures and touchdowns flip it
+    assert set(kept[:, 1]) == {recv}
+    assert set(flipped[:, 1]) == {flipped_recv}
 
 
 @pytest.mark.parametrize(("season", "spot"), [(2011, 80), (2012, 75)])

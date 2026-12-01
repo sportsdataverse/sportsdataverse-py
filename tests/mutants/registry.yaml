@@ -679,6 +679,30 @@
 # --- R829-5 / EX-3.1-a: the post-score kickoff in the CFB decision surfaces (plan task 3.11) -----
 # Each state reads TOUCHBACK_YARDLINE_BY_SEASON per row; the mutant restores cfb4th's unconditional 75,
 # which the owner ruled against (80 through 2011). The 2011 parametrisation goes red.
+# The 2H-kickoff flag after a failed go (turnover on downs) is ONE toggle (cfb4th's case_when). The mutant restores the two
+# sequential np.where calls, which flip every 0 -> 1 straight back to 0 (2026-12-01 gate investigation).
+- id: cfb-4th-go-2h-flag-single-toggle-to
+  group: cfb-decision-2h-flag
+  finding: gate-investigation-2026-12-01
+  file: sportsdataverse/cfb/cfb_fourth_down.py
+  snippet: 'recv = np.where((period <= 2) & to_mask, 1.0 - recv, recv)'
+  mutant: 'recv = np.where((period <= 2) & (recv == 0) & to_mask, 1.0, recv); recv = np.where((period <= 2) & (recv == 1) & to_mask, 0.0, recv)'
+  test: tests/cfb/test_cfb_fourth_down.py -k "toggles_the_2h_kickoff_flag"
+  expected: kill
+  note: the possession flip after a failed go (turnover on downs) (get_go_wp)
+
+# The 2H-kickoff flag after a go-for-it touchdown is ONE toggle (cfb4th's case_when). The mutant restores the two
+# sequential np.where calls, which flip every 0 -> 1 straight back to 0 (2026-12-01 gate investigation).
+- id: cfb-4th-go-2h-flag-single-toggle-td
+  group: cfb-decision-2h-flag
+  finding: gate-investigation-2026-12-01
+  file: sportsdataverse/cfb/cfb_fourth_down.py
+  snippet: 'recv = np.where((period <= 2) & td_mask, 1.0 - recv, recv)'
+  mutant: 'recv = np.where((period <= 2) & (recv == 0) & td_mask, 1.0, recv); recv = np.where((period <= 2) & (recv == 1) & td_mask, 0.0, recv)'
+  test: tests/cfb/test_cfb_fourth_down.py -k "toggles_the_2h_kickoff_flag"
+  expected: kill
+  note: the possession flip after a go-for-it touchdown (get_go_wp)
+
 - id: cfb-4th-go-touchdown-kickoff-touchback-by-season
   group: cfb-decision-touchback
   finding: R829-5

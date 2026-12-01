@@ -138,6 +138,11 @@ p <- cfb4th::add_4th_probs(f)   # -> cfb4th_oracle_2023.csv (sha256 prefix 0c3f8
   (`game_id, period, start.TimeSecsRem, start.down, start.distance, start.yardsToEndzone`; R ids are
   float-rounded, so `id_play` cannot be the key), deduplicated on that key: 302 rows (255 of the 412
   oracle games exist in the Python 2023 asset, W-H6), 293 with a finite oracle `go_wp`.
+- **2H-kickoff flag (regenerated 2026-12-01).** `start.pos_team_receives_2H_kickoff` was the release's old
+  `1 - is_home` value. It is now the published definition: true only in periods 1-2 for the possession team that
+  kicked off the first half (`firstHalfKickoffTeamId` in each game's cfbfastR-cfb-raw final; the possession team is
+  the home or away team by `start.is_home`). 173 of 302 rows changed (132 true->false, 41 false->true); no other
+  column changed. The retrained WP boosters read this flag, so a stale value mis-scored the 2023 slice.
 - The R `spread` is NOT an input here: its sign is opposite ESPN's `homeTeamSpread` (substituting it
   collapses `go_wp` corr to 0.39), so the Python inputs stay native.
 
