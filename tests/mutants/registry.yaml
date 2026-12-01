@@ -602,37 +602,41 @@
     kickoff, so this branch went unchecked. The period-3 oracle (the opening kicker takes the first
     second-half snap) covers 34 of them; the mutant (the first snap's offense) is red there.
 
-# --- C-NF-2 booster-input shim (review R781-1; removed by a retrain on the corrected flag (owner decision)) ------------------
-- id: cfb-wp-shim-pipeline
+# --- C-NF-2: the WP boosters read the corrected 2H-kickoff flag (shim retired by the 2026-12-01 retrain) -----
+# The 2026-12-01 wp_spread / wp_naive were trained on the corrected published flag, so each row below puts the
+# retired 1 - is_home shim back and must go red: the pins were re-observed with the flag fed as published.
+- id: cfb-wp-flag-pipeline
   finding: C-NF-2
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: 'tb, start, end = (_as_trained_2h_flag(x) for x in (tb, start, end))'
-  mutant: 'tb, start, end = tb, start, end'
+  snippet: 'end.columns = names'
+  mutant: 'end.columns = names; tb, start, end = (x.with_columns((pl.col("is_home") == False).alias("pos_team_receives_2H_kickoff")) for x in (tb, start, end))'
   test: tests/cfb/test_cfb_wp_endgame.py -k "regulation_surfaces and wp_before"
   expected: kill
   note: >-
-    The bundled WP boosters were trained with the flag equal to 1 - is_home on every row. Fed the
-    corrected flag, the pinned 401754554 wp_before / wp_before_naive move off their base values.
+    Feeding the retrained boosters 1 - is_home instead of the published flag moves the pinned
+    401754554 wp_before / wp_before_naive off their values.
 
-- id: cfb-wp-shim-fourth-down
+- id: cfb-wp-flag-fourth-down
   finding: C-NF-2
   file: sportsdataverse/cfb/cfb_fourth_down.py
-  snippet: 'out["pos_team_receives_2H_kickoff"] = ~out["is_home"].astype(bool)'
-  mutant: 'pass'
+  snippet: 'out[short] = df[src].to_numpy() if src in df.columns else np.nan'
+  mutant: |-
+    out[short] = df[src].to_numpy() if src in df.columns else np.nan
+        out["pos_team_receives_2H_kickoff"] = ~out["is_home"].astype(bool)
   test: tests/cfb/test_cfb_wp_endgame.py -k "regulation_surfaces and (punt_wp or go_wp or fg_wp)"
   expected: kill
   note: >-
-    The fourth-down state's WP input: fed the corrected flag, the pinned 401754554 punt/go/FG
-    values move off their base values.
+    The fourth-down state's WP input: fed 1 - is_home instead of the published flag, the pinned
+    401754554 punt/go/FG values move.
 
-- id: cfb-wp-shim-calculator
+- id: cfb-wp-flag-calculator
   finding: C-NF-2
   file: sportsdataverse/cfb/model_calculators.py
-  snippet: 'scored = prepared.with_columns(flag)'
-  mutant: 'scored = prepared'
-  test: tests/cfb/test_model_calculators.py -k "as_the_boosters_were_trained"
+  snippet: 'raw = predict_from_card(prepared, model, _booster_for(model))'
+  mutant: 'raw = predict_from_card(prepared.with_columns((1 - pl.col("is_home").cast(pl.Float64)).alias("pos_team_receives_2H_kickoff")) if model.startswith("wp") else prepared, model, _booster_for(model))'
+  test: tests/cfb/test_model_calculators.py -k "scores_the_callers_2h_flag"
   expected: kill
-  note: calculate_win_probability scores the flag as 1 - is_home, whatever the caller's column says.
+  note: calculate_win_probability scores the caller's flag as given, not 1 - is_home.
 
 # --- C-H4: the CFB kickoff touchback spot (the rule: 80 through 2011, 75 from 2012; main's #778) ------
 - id: cfb-kickoff-touchback-75-from-2012
@@ -6121,8 +6125,8 @@
   group: cfb-model-cards
   finding: C-L28
   file: sportsdataverse/cfb/models/ep_model.importance.json
-  snippet: '"total_gain": 8884716.0,'
-  mutant: '"total_gain": 8884717.0,'
+  snippet: '"total_gain": 9101154.0,'
+  mutant: '"total_gain": 9101155.0,'
   test: tests/cfb/test_model_cards.py -k "boosters_own"
   expected: kill
   note: every importance number is recomputed from the shipped booster by tools/cfb_model_importance.py

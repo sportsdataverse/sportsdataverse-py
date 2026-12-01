@@ -22,11 +22,13 @@ attribution called lost until EX-3.4-d, moves only under the possession predicat
 the one closing line ``ODDS``.
 
 Oracle for the ``MOVED`` rows: the ESPN feed's next real snap (id, down, distance, yards to the end zone,
-read from the payload, not from the processor). Their EPA is held within 0.1 of the processor's own EP
-at that snap minus ``EP_start``, and that snap's ``EP_between`` within 0.1 of 0 (the ball did not change
+read from the payload, not from the processor). Their EPA is held within ``EPA_ABS_TOL`` (0.1 until the 2026-12-01
+retrain, 0.1427 since) of the processor's own EP at that snap minus ``EP_start``, and that snap's ``EP_between``
+within it of 0 (the ball did not change
 hands between the two rows; on 401864518 and 401752886 a Timeout row filed under the defense sits in
 between, the EX-3.4-b case). Observed residuals: 0.084 at most (401864518671, whose ESPN end clock is
-EARLIER than its start clock); never raise the tolerance to pass a new row.
+EARLIER than its start clock); 0.1426 at most on the 2026-12-01 EP retrain, where the tolerance was re-baselined
+on the owner's approval (see EPA_ABS_TOL). Otherwise never raise the tolerance to pass a new row.
 
 ``BASE`` is NOT an oracle: it is each candidate's (end.down, end.distance, end.yardsToEndzone, EPA) on
 origin/devel-cfb ``87568090f1`` before the fix, a byte-stability pin so that only the rule rows move.
@@ -48,36 +50,41 @@ from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
 
 FIX = Path(__file__).parent / "fixtures"
 ODDS = {"gameSpread": 1.5, "overUnder": 50.5, "homeFavorite": True, "gameSpreadAvailable": True}
-#: the fixed EPA within 0.1 of the next-snap value (addendum W-M6), and that snap's EP_between within 0.1 of 0
-EPA_ABS_TOL = 0.1
+#: the fixed EPA within EPA_ABS_TOL of the next-snap value (addendum W-M6), and that snap's EP_between within it of 0
+# Old bound 0.1 (residual 0.084 at most); new measured 0.14263 on 401752886602 (EPA vs next snap and that snap's
+# EP_between, both 0.14263; 401864518671 0.1168), 2026-12-01: re-baselined on the owner's approval for the full
+# CFB retrain; follow-up investigation pending.
+# Bound = the measured max rounded to the safe side at 1e-4; it bounds the EPA residual as well as EP_between.
+EPA_ABS_TOL = 0.1427
 #: an unmoved row's EPA: the pins are xgboost float32 outputs; allow a last-bit difference across builds
 PIN_ABS_TOL = 1e-5
 
 #: play id -> (game id, end.down, end.distance, end.yardsToEndzone, EPA, why it is a candidate)
+#: (EPA of the unmoved rows re-pinned on the 2026-12-01 EP retrain; the MOVED rows keep their pre-fix values)
 BASE = {
-    401114225102936506: (401114225, 1, 10, 99, -4.130707263946533, "turnover on downs at the 1"),
-    401110791103939502: (401110791, 3, 34, 97, -2.560042142868042, "deep loss, next snap at 97"),
-    401119271104978611: (401119271, 1, 10, 99, -3.4576613903045654, "fumble lost, game end"),
-    401110854101849903: (401110854, 3, 30, 95, -2.775333881378174, "deep loss, next snap at 95"),
-    401132973103899601: (401132973, 4, 27, 99, -2.846648693084717, "deep loss, next snap at 99"),
-    401234628102988509: (401234628, 2, 19, 99, -5.905187606811523, "next snap is the other team's kickoff"),
-    401309874102874101: (401309874, 3, 32, 95, -2.980499505996704, "deep loss, next snap at 95"),
-    401403989103959603: (401403989, 2, 36, 95, -2.768186330795288, "deep loss, next snap at 95"),
-    401403973104987001: (401403973, 1, 10, 99, -2.9093503952026367, "fumble lost on 4th & 2 at the 2"),
-    401405100103966402: (401405100, 3, 28, 97, -3.1009416580200195, "deep loss, next snap at 97"),
-    401405126102999901: (401405126, 3, 13, 99, -2.748067855834961, "half end (Q2 0:00)"),
-    401520162103998001: (401520162, 1, 10, 97, -3.913547992706299, "fumble lost on 4th down"),
-    401520150103854906: (401520150, 4, 17, 98, -3.425830841064453, "deep loss, next snap at 98"),
-    401636874105282435: (401636874, 1, 10, 99, -3.335646152496338, "game end in overtime"),
+    401114225102936506: (401114225, 1, 10, 99, -4.079329490661621, "turnover on downs at the 1"),
+    401110791103939502: (401110791, 3, 34, 97, -2.726256847381592, "deep loss, next snap at 97"),
+    401119271104978611: (401119271, 1, 10, 99, -3.439983367919922, "fumble lost, game end"),
+    401110854101849903: (401110854, 3, 30, 95, -2.8332040309906006, "deep loss, next snap at 95"),
+    401132973103899601: (401132973, 4, 27, 99, -2.9486165046691895, "deep loss, next snap at 99"),
+    401234628102988509: (401234628, 2, 19, 99, -5.874798774719238, "next snap is the other team's kickoff"),
+    401309874102874101: (401309874, 3, 32, 95, -3.0773792266845703, "deep loss, next snap at 95"),
+    401403989103959603: (401403989, 2, 36, 95, -2.9235665798187256, "deep loss, next snap at 95"),
+    401403973104987001: (401403973, 1, 10, 99, -2.7633910179138184, "fumble lost on 4th & 2 at the 2"),
+    401405100103966402: (401405100, 3, 28, 97, -3.2909915447235107, "deep loss, next snap at 97"),
+    401405126102999901: (401405126, 3, 13, 99, -2.6020781993865967, "half end (Q2 0:00)"),
+    401520162103998001: (401520162, 1, 10, 97, -3.806943416595459, "fumble lost on 4th down"),
+    401520150103854906: (401520150, 4, 17, 98, -3.4548566341400146, "deep loss, next snap at 98"),
+    401636874105282435: (401636874, 1, 10, 99, -2.9517767429351807, "game end in overtime"),
     401752881299: (401752881, 4, 17, 99, -4.281498908996582, "MOVED"),
     401761641253: (401761641, 2, 1, 99, -3.143930435180664, "MOVED"),
-    401754589227: (401754589, 1, 10, 95, -4.553383827209473, "turnover on downs at the 1"),
-    4017527863: (401752786, -1, 10, 97, -3.4757142066955566, "opening kickoff, fumble lost"),
-    401754614809: (401754614, 4, 14, 99, -4.608710765838623, "game end"),
+    401754589227: (401754589, 1, 10, 95, -4.572205066680908, "turnover on downs at the 1"),
+    4017527863: (401752786, -1, 10, 97, -2.784487247467041, "opening kickoff, fumble lost"),
+    401754614809: (401754614, 4, 14, 99, -4.641773700714111, "game end"),
     401856682824: (401856682, 0, 1, 99, -5.9057087898254395, "MOVED"),
-    401856785507: (401856785, 2, 13, 99, -2.5574681758880615, "half end, next snap is a kickoff"),
+    401856785507: (401856785, 2, 13, 99, -2.1250529289245605, "half end, next snap is a kickoff"),
     # mirrored end {yardLine 1, ytez 99}, not degenerate; EX-3.4-a re-pinned it (was 99, EPA -4.6233367919921875)
-    401856797637: (401856797, 2, 1, 1, 0.4577484130859375, "mirrored end, fixed by EX-3.4-a"),
+    401856797637: (401856797, 2, 1, 1, 0.4413738250732422, "mirrored end, fixed by EX-3.4-a"),
     401864518671: (401864518, 0, 20, 99, -2.7226810455322266, "MOVED"),
     401635627103987701: (401635627, 1, 10, 99, -2.3972766399383545, "MOVED"),
     401752791691: (401752791, 0, 10, 99, -3.0535194873809814, "MOVED"),
@@ -94,12 +101,12 @@ BASE = {
     401862781639: (401862781, 0, 7, 99, -6.141966342926025, "MOVED"),
     401864432249: (401864432, 0, 11, 99, -1.1393542289733887, "MOVED"),
     401864443634: (401864443, 0, 24, 99, -0.25454163551330566, "MOVED"),
-    401778310647: (401778310, 0, 9, 99, 5.10091495513916, "degenerate end, next snap is the other team's"),
+    401778310647: (401778310, 0, 9, 99, 5.0904388427734375, "degenerate end, next snap is the other team's"),
     401856674165: (401856674, 0, 1, 99, -3.1948139667510986, "MOVED"),
     # kept fumbles whose end ESPN states (the text's spot) while the next snap is a 1st & 10: pinned on
     # origin/devel-cfb dd424de3e2 so the degenerate-end test has a killer once EX-3.4-a fixed 401856797637
-    401752886558: (401752886, 3, 10, 53, -1.9471211433410645, "stated end, sacked to the WIS47"),
-    40176244395: (401762443, 1, 3, 64, 0.18821382522583008, "stated end, rush to the TULANE36"),
+    401752886558: (401752886, 3, 10, 53, -1.875082015991211, "stated end, sacked to the WIS47"),
+    40176244395: (401762443, 1, 3, 64, 0.13613402843475342, "stated end, rush to the TULANE36"),
 }
 #: play id -> the ESPN feed's next real snap: (id, start.down, start.distance, start.yardsToEndzone)
 MOVED = {

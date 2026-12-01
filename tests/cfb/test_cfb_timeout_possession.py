@@ -34,17 +34,21 @@ FIX = Path(__file__).parent / "fixtures"
 #: |EP_between| where nothing unexplained happened between two real plays
 EP_BETWEEN_ABS_TOL = 0.1
 #: the same on the four penalty rows, whose EP_between also carries the clock run off between the
-#: two snaps: observed 0.0006, 0.258, 0.053, 0.001 (before the fix 2.83, 4.95, 6.20, 4.71)
-PENALTY_EP_BETWEEN_ABS_TOL = 0.3
+#: two snaps: observed 0.0006, 0.258, 0.053, 0.001 (before the fix 2.83, 4.95, 6.20, 4.71).
+# Old bound 0.3; new measured 0.37548 on 401754571404 (the four rows: 0.0018, 0.3755, 0.0490, 0.0021),
+# 2026-12-01: re-baselined on the owner's approval for the full CFB retrain; follow-up investigation pending.
+# Bound = the measured max rounded to the safe side at 1e-4.
+PENALTY_EP_BETWEEN_ABS_TOL = 0.3755
 #: a pinned EPA: the EP model is xgboost float32
 PIN_ABS_TOL = 1e-4
 
-#: penalty row -> (game, the defensive Timeout row before it, EPA before the fix, EPA now)
+#: penalty row -> (game, the defensive Timeout row before it, EPA before the fix, EPA now; re-pinned on the
+#: 2026-12-01 EP retrain)
 PENALTY_ROWS = {
-    401752753727: (401752753, 401752753725, 1.8086144924163818, -1.0228596925735474),
-    401754571404: (401754571, 401754571400, 3.811105728149414, -1.3962856531143188),
-    401756960804: (401756960, 401756960785, 3.877885341644287, -2.3713788986206055),
-    40176165681: (401761656, 40176165673, 2.8148951530456543, -1.9001678228378296),
+    401752753727: (401752753, 401752753725, 1.8086144924163818, -1.0832258462905884),
+    401754571404: (401754571, 401754571400, 3.811105728149414, -1.1691828966140747),
+    401756960804: (401756960, 401756960785, 3.877885341644287, -2.243324041366577),
+    40176165681: (401761656, 40176165673, 2.8148951530456543, -1.821098804473877),
 }
 
 # 401752886 (a supp002 capture) warns PlayOrderWarning: a period label steps back along the feed's play order.

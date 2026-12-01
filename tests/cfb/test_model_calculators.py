@@ -213,10 +213,10 @@ def test_win_probability_picks_the_spread_model_when_a_spread_is_present(monkeyp
     assert seen == ["wp_spread", "wp_naive"]
 
 
-def test_win_probability_scores_the_2h_flag_as_the_boosters_were_trained():
-    """C-NF-2 shim, removed by a retrain on the corrected flag (owner decision): wp_naive / wp_spread learned
-    pos_team_receives_2H_kickoff as 1 - is_home, so the calculator scores that whatever the
-    caller's (corrected) flag says, and hands the caller's column back unchanged."""
+def test_win_probability_scores_the_callers_2h_flag():
+    """C-NF-2: the 2026-12-01 retrain learned pos_team_receives_2H_kickoff as the corrected published flag,
+    so the calculator scores the caller's flag as given (the 1 - is_home shim is retired) and hands the
+    caller's column back unchanged."""
     state = {
         "TimeSecsRem": [1500.0],
         "adj_TimeSecsRem": [3300.0],
@@ -233,13 +233,13 @@ def test_win_probability_scores_the_2h_flag_as_the_boosters_were_trained():
     flagged = pl.DataFrame({**state, "pos_team_receives_2H_kickoff": [1.0]})
     unflagged = pl.DataFrame({**state, "pos_team_receives_2H_kickoff": [0.0]})
     booster = mc._booster_for("wp_naive")
-    # the booster itself reads the flag, so equal outputs below are the shim's doing
+    # the booster reads the flag, so a calculator that overrode it would score both rows alike
     assert (
         mc.predict_from_card(flagged, "wp_naive", booster)[0] != mc.predict_from_card(unflagged, "wp_naive", booster)[0]
     )
     out = mc.calculate_win_probability(flagged)
-    assert out["wp"][0] == mc.calculate_win_probability(unflagged)["wp"][0]
-    assert out["wp"][0] == mc.predict_from_card(unflagged, "wp_naive", booster)[0]
+    assert out["wp"][0] != mc.calculate_win_probability(unflagged)["wp"][0]
+    assert out["wp"][0] == mc.predict_from_card(flagged, "wp_naive", booster)[0]
     assert out["pos_team_receives_2H_kickoff"][0] == 1.0
 
 

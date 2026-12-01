@@ -1,111 +1,111 @@
 {
   "model": "wp_spread",
-  "sha256": "486699334ef9dcdaadc71331b4acd5f14660a5f2d6cea8f1d4969d7092a22c32",
+  "sha256": "e0895bd32fd12c730468f877209c6eeebffc27a80936c26d0996a2e4f2528a89",
   "method": "xgboost Booster.get_score: gain and cover are means per split, total_gain sums them, weight counts splits; a multiclass booster pools all its class trees",
   "features": [
     {
       "feature": "pos_team_receives_2H_kickoff",
-      "gain": 215.7464905,
-      "total_gain": 144765.8906,
-      "weight": 671.0,
-      "cover": 36028.00781,
-      "share_total_gain": 0.005152995445
+      "gain": 106.1746521,
+      "total_gain": 58820.75781,
+      "weight": 554.0,
+      "cover": 51142.22656,
+      "share_total_gain": 0.001976755522
     },
     {
       "feature": "spread_time",
-      "gain": 1545.427124,
-      "total_gain": 7098147.0,
-      "weight": 4593.0,
-      "cover": 42715.16406,
-      "share_total_gain": 0.252661169
+      "gain": 1635.863403,
+      "total_gain": 7320489.0,
+      "weight": 4475.0,
+      "cover": 45784.26953,
+      "share_total_gain": 0.2460154814
     },
     {
       "feature": "TimeSecsRem",
-      "gain": 51.93609238,
-      "total_gain": 98418.89844,
-      "weight": 1895.0,
-      "cover": 11147.45801,
-      "share_total_gain": 0.003503257108
+      "gain": 54.10224152,
+      "total_gain": 98466.07812,
+      "weight": 1820.0,
+      "cover": 11907.27832,
+      "share_total_gain": 0.003309093097
     },
     {
       "feature": "adj_TimeSecsRem",
-      "gain": 188.9922638,
-      "total_gain": 423153.6875,
-      "weight": 2239.0,
-      "cover": 21483.70117,
-      "share_total_gain": 0.01506231209
+      "gain": 159.0508881,
+      "total_gain": 396991.0,
+      "weight": 2496.0,
+      "cover": 22511.66602,
+      "share_total_gain": 0.01334144918
     },
     {
       "feature": "ExpScoreDiff_Time_Ratio",
-      "gain": 3486.13208,
-      "total_gain": 13397206.0,
-      "weight": 3843.0,
-      "cover": 41967.90234,
-      "share_total_gain": 0.476878505
+      "gain": 3606.502441,
+      "total_gain": 13243077.0,
+      "weight": 3672.0,
+      "cover": 46816.21484,
+      "share_total_gain": 0.4450525045
     },
     {
       "feature": "pos_score_diff_start",
-      "gain": 1870.672607,
-      "total_gain": 6508070.0,
-      "weight": 3479.0,
-      "cover": 52217.05078,
-      "share_total_gain": 0.2316571599
+      "gain": 2281.358398,
+      "total_gain": 8041788.0,
+      "weight": 3525.0,
+      "cover": 49144.86328,
+      "share_total_gain": 0.2702557639
     },
     {
       "feature": "down",
-      "gain": 47.52199554,
-      "total_gain": 17630.66016,
-      "weight": 371.0,
-      "cover": 81812.3125,
-      "share_total_gain": 0.0006275698722
+      "gain": 69.39544678,
+      "total_gain": 24912.96484,
+      "weight": 359.0,
+      "cover": 94657.50781,
+      "share_total_gain": 0.0008372357421
     },
     {
       "feature": "distance",
-      "gain": 19.43829346,
-      "total_gain": 9058.245117,
-      "weight": 466.0,
-      "cover": 39456.96484,
-      "share_total_gain": 0.0003224315868
+      "gain": 21.57546234,
+      "total_gain": 10615.12793,
+      "weight": 492.0,
+      "cover": 42975.39062,
+      "share_total_gain": 0.0003567365251
     },
     {
       "feature": "yards_to_goal",
-      "gain": 96.90498352,
-      "total_gain": 113088.1172,
-      "weight": 1167.0,
-      "cover": 39647.17578,
-      "share_total_gain": 0.004025413378
+      "gain": 99.16246796,
+      "total_gain": 116515.8984,
+      "weight": 1175.0,
+      "cover": 40261.48828,
+      "share_total_gain": 0.003915683071
     },
     {
       "feature": "is_home",
-      "gain": 226.9685211,
-      "total_gain": 65139.96484,
-      "weight": 287.0,
-      "cover": 42170.78516,
-      "share_total_gain": 0.002318681153
+      "gain": 353.5035706,
+      "total_gain": 226595.7969,
+      "weight": 641.0,
+      "cover": 52435.88672,
+      "share_total_gain": 0.007615075176
     },
     {
       "feature": "pos_team_timeouts_rem_before",
-      "gain": 31.39906693,
-      "total_gain": 22795.72266,
-      "weight": 726.0,
-      "cover": 37173.51172,
-      "share_total_gain": 0.0008114221831
+      "gain": 39.35610199,
+      "total_gain": 28100.25781,
+      "weight": 714.0,
+      "cover": 26361.02148,
+      "share_total_gain": 0.0009443492715
     },
     {
       "feature": "def_pos_team_timeouts_rem_before",
-      "gain": 23.96794128,
-      "total_gain": 17784.21289,
-      "weight": 742.0,
-      "cover": 31143.71875,
-      "share_total_gain": 0.0006330356386
+      "gain": 35.19911194,
+      "total_gain": 24780.17383,
+      "weight": 704.0,
+      "cover": 24143.73242,
+      "share_total_gain": 0.0008327731104
     },
     {
       "feature": "period",
-      "gain": 365.3339233,
-      "total_gain": 178282.9531,
-      "weight": 488.0,
-      "cover": 27474.40625,
-      "share_total_gain": 0.006346047687
+      "gain": 321.1296997,
+      "total_gain": 165060.6719,
+      "weight": 514.0,
+      "cover": 26281.80469,
+      "share_total_gain": 0.005547099471
     }
   ]
 }

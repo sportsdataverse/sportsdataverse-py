@@ -32,7 +32,7 @@
     2022,
     2025
   ],
-  "n_training_rows": 2448131,
+  "n_training_rows": 2443381,
   "hyperparameters": {
     "objective": "binary:logistic",
     "eval_metric": "logloss",
@@ -44,13 +44,13 @@
     "tree_method": "hist",
     "seed": 0
   },
-  "num_boost_round": 348,
+  "num_boost_round": 410,
   "source": "cfbfastR-cfb-data cfb/pbp/parquet/play_by_play_{season}.parquet (published)",
-  "trained_date": "2026-09-30",
+  "trained_date": "2026-12-01",
   "fitting_script": "tools/fit_cfb_wp_overtime.py",
   "corrects": {
-    "wp_spread.ubj": "486699334ef9dcdaadc71331b4acd5f14660a5f2d6cea8f1d4969d7092a22c32",
-    "wp_naive.ubj": "624ee14943302ed7f982e27257832e51e98a694da28bed007bcef389c2ceb897"
+    "wp_spread.ubj": "e0895bd32fd12c730468f877209c6eeebffc27a80936c26d0996a2e4f2528a89",
+    "wp_naive.ubj": "2a9473474ea168ba8a91e853f8a16ab28c823aa9b0ead8729087661ed284287e"
   },
   "overtime": {
     "spread_slope": 0.035248,
@@ -75,53 +75,53 @@
       ],
       "coef": [
         [
-          -0.760997,
-          0.179789,
-          -0.265434,
-          -0.56185,
-          -0.91391,
-          -0.222133,
-          -0.075671
+          -0.800566,
+          0.205483,
+          -0.261398,
+          -0.558946,
+          -0.905257,
+          -0.216021,
+          -0.085614
         ],
         [
-          0.089915,
-          -0.063152,
-          0.162615,
-          0.336974,
-          0.606519,
-          0.08115,
-          -0.005659
+          0.131807,
+          -0.103413,
+          0.167355,
+          0.342913,
+          0.620481,
+          0.099465,
+          -0.004867
         ],
         [
-          0.671081,
-          -0.116637,
-          0.10282,
-          0.224876,
-          0.307391,
-          0.140983,
-          0.08133
+          0.668759,
+          -0.10207,
+          0.094043,
+          0.216033,
+          0.284775,
+          0.116557,
+          0.090482
         ]
       ],
       "intercept": [
-        1.799547,
-        -0.622738,
-        -1.17681
+        1.799185,
+        -0.667682,
+        -1.131503
       ],
-      "training_rows": 7522
+      "training_rows": 7533
     },
     "live_bound": 0.1,
     "live_bound_train_logloss": {
-      "0.0": 0.73897,
-      "0.01": 0.68155,
-      "0.02": 0.67734,
-      "0.03": 0.67489,
-      "0.05": 0.67065,
-      "0.08": 0.6636,
-      "0.1": 0.65878
+      "0.0": 0.74072,
+      "0.01": 0.68094,
+      "0.02": 0.67654,
+      "0.03": 0.67399,
+      "0.05": 0.66968,
+      "0.08": 0.66274,
+      "0.1": 0.65805
     }
   },
   "caveats": [
-    "The regulation boosters being corrected were trained on 2004-2025, so the 2022-25 holdout is out of sample only for the correction (q, the spread slope, the drive model, the bound).",
+    "The regulation boosters being corrected were trained on 2004-2026, so the 2022-25 holdout is out of sample only for the correction (q, the spread slope, the drive model, the bound).",
     "During development the drive model's C (0.01-10), known vs inferred possession order and the try rates were compared on 2022-25 before the design was fixed; C = 1.0 is sklearn's default and the try rates are the ones cfb_pbp already pins.",
     "Overtime labels are noisy: ESPN's overtime feed has possession and score errors, so about 15% of live overtime snaps carry a margin their possession order cannot have.",
     "A trial q with the shipped features and hyperparameters was early-stopped on 2022-25 and its 2022-25 regulation calibration inspected before the design was fixed; the shipped q early-stops on 2019-21 only.",
@@ -131,85 +131,85 @@
   "holdout_metrics": {
     "regulation": {
       "before": {
-        "n": 480456,
-        "brier": 0.11295,
-        "logloss": 0.34643
+        "n": 480428,
+        "brier": 0.11281,
+        "logloss": 0.34625
       },
       "after": {
-        "n": 480456,
-        "brier": 0.11273,
-        "logloss": 0.34627
+        "n": 480428,
+        "brier": 0.11259,
+        "logloss": 0.34599
       },
       "brier_delta": {
-        "delta": -0.000217,
+        "delta": -0.00022,
         "ci95": [
-          -0.000371,
-          -2.4e-05
+          -0.000383,
+          -2.2e-05
         ]
       },
       "naive_before": {
-        "n": 480456,
-        "brier": 0.13726,
-        "logloss": 0.41244
+        "n": 480428,
+        "brier": 0.13695,
+        "logloss": 0.4119
       },
       "naive_after": {
-        "n": 480456,
-        "brier": 0.13707,
-        "logloss": 0.41183
+        "n": 480428,
+        "brier": 0.13671,
+        "logloss": 0.41111
       }
     },
     "q4": {
       "before": {
-        "n": 120259,
-        "brier": 0.07367,
-        "logloss": 0.23066
+        "n": 120265,
+        "brier": 0.07355,
+        "logloss": 0.23051
       },
       "after": {
-        "n": 120259,
-        "brier": 0.07289,
-        "logloss": 0.22814
+        "n": 120265,
+        "brier": 0.07273,
+        "logloss": 0.22766
       },
       "brier_delta": {
-        "delta": -0.000787,
+        "delta": -0.000822,
         "ci95": [
-          -0.001253,
-          -0.000307
+          -0.001285,
+          -0.000324
         ]
       }
     },
     "tied_last_2m": {
       "before": {
-        "n": 1339,
-        "brier": 0.24342,
-        "logloss": 0.72153
+        "n": 1340,
+        "brier": 0.24822,
+        "logloss": 0.75056
       },
       "after": {
-        "n": 1339,
-        "brier": 0.21476,
-        "logloss": 0.61882
+        "n": 1340,
+        "brier": 0.21431,
+        "logloss": 0.61788
       },
-      "won": 0.6475,
-      "mean_before": 0.7709,
-      "mean_after": 0.6467
+      "won": 0.6478,
+      "mean_before": 0.79,
+      "mean_after": 0.655
     },
     "overtime": {
       "before": {
-        "n": 1328,
-        "brier": 0.38457,
-        "logloss": 1.31093
+        "n": 1336,
+        "brier": 0.38631,
+        "logloss": 1.36039
       },
       "after": {
-        "n": 1328,
-        "brier": 0.22276,
-        "logloss": 0.64302
+        "n": 1336,
+        "brier": 0.22181,
+        "logloss": 0.6408
       },
       "flat_half": {
-        "n": 1328,
+        "n": 1336,
         "brier": 0.25,
         "logloss": 0.69315
       }
     },
-    "q_logloss_holdout": 0.15771
+    "q_logloss_holdout": 0.15823
   },
-  "sha256": "a6cc8d25af1871150cf1bc35af685f8b3ffe842b6ead69e5e64d5e81cba198b7"
+  "sha256": "89f1239f0349602f6a24b9de463504587fd897289f73a469e25434ec588bd638"
 }

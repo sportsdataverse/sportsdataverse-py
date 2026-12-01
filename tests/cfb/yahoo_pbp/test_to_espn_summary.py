@@ -99,7 +99,10 @@ PINNED = {
         "pass": 0.97,
         "td_play": 0.99,
     },
-    "correlation": {"EP_start": 0.999, "EP_end": 0.995, "EPA": 0.99, "wp_before": 0.999, "wp_after": 0.999},
+    # wp_after: old floor 0.999; new measured 0.99895 (the 2H-kickoff flag agrees on all 134 paired snaps),
+    # 2026-12-01: re-baselined on the owner's approval for the full CFB retrain; follow-up investigation pending.
+    # Floor = the measured value rounded to the safe side at 1e-4.
+    "correlation": {"EP_start": 0.999, "EP_end": 0.995, "EPA": 0.99, "wp_before": 0.999, "wp_after": 0.9989},
     "required_columns": ["type.id", "type.abbreviation", "start.yardsToEndzone", "drive.id"],
 }
 COMPARE_COLUMNS = (

@@ -597,10 +597,11 @@ def test_timeout_ending_boundary_ends_on_the_last_real_play(game_id, which):
 
 def test_timeout_ending_401752753_last_scrimmage_play_scores_minus_ep_start():
     # The kneel before 'Timeout Arkansas' kept EPA -1.195 (EP_end - EP_start); the play that ends the
-    # game without scoring scores -EP_start (the audit's measured -4.986, gaps-C p20/p24).
+    # game without scoring scores -EP_start (the audit's measured -4.986, gaps-C p20/p24; -5.053 on the
+    # 2026-12-01 EP retrain).
     rows = _frame(401752753)
     last = rows.filter(pl.col("type.text").fill_null("") != "Timeout").tail(1).row(0, named=True)
-    assert abs(last["EPA"] - -4.986) < 5e-4, last["EPA"]
+    assert abs(last["EPA"] - -5.053) < 5e-4, last["EPA"]
 
 
 @pytest.mark.parametrize("game_id", [g for g, which in _TIMEOUT_ENDINGS if which == "game"])

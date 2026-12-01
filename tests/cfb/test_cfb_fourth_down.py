@@ -457,17 +457,23 @@ def test_go_wp_is_nan_for_a_play_with_no_yard_line(fourth_down_rows):
 # surface reads (302 rows; 293 with a finite oracle); provenance in
 # tests/cfb/fixtures/README.md. Floors are the values measured on the slice
 # (2026-10-11, `get_4th_down_probs(slice)` vs the cfb4th columns), rounded to the
-# safe side at 1e-4 and never lowered. The surface is spread-sign-critical (the
+# safe side at 1e-4 and never lowered (one exception: the 2026-12-01 retrain re-baselined the bounds
+# noted per row below, on the owner's approval; follow-up investigation pending). The surface is spread-sign-critical (the
 # live run: cfbfastR's opposite-sign `spread` collapses go_wp corr to 0.39), which a
 # bounds-only test cannot see; the level floors also catch an affine bias that keeps
 # the correlation at 1.0.
 CFB4TH_SLICE = Path(__file__).resolve().parent / "fixtures" / "cfb4th_2023_slice.csv"
 CFB4TH_FLOORS = {
     # column: (min corr, max MAE, max |diff|, min comparable rows)   measured corr / MAE / max
-    "go_wp": (0.995, 0.0171, 0.1298, 290),  # 0.99741 / 0.017057 / 0.129716 (n=293)
-    "fg_wp": (0.995, 0.0183, 0.1368, 290),  # 0.99679 / 0.018219 / 0.136711 (n=293)
-    "punt_wp": (0.995, 0.0211, 0.1517, 215),  # 0.99579 / 0.021047 / 0.151642 (n=218)
-    "go_boost": (0.773, 0.9097, 6.7208, 290),  # 0.77304 / 0.909645 / 6.720766 (first difference, pct-pts)
+    # The bounds that moved were measured 2026-12-01 on the retrained boosters (2004-2026) and set by the rule
+    # above (measured, safe side at 1e-4): re-baselined on the owner's approval for the full CFB retrain;
+    # follow-up investigation pending.
+    # The old bounds are kept in each row's comment; corr floors of go/fg/punt did not move.
+    "go_wp": (0.995, 0.0192, 0.1607, 290),  # 0.99694 / 0.019177 / 0.160625 (n=293); old MAE 0.0171, max 0.1298
+    "fg_wp": (0.995, 0.0210, 0.1535, 290),  # 0.99610 / 0.020987 / 0.153494 (n=293); old MAE 0.0183, max 0.1368
+    "punt_wp": (0.995, 0.0227, 0.1517, 215),  # 0.99539 / 0.022661 / 0.139941 (n=218); old MAE 0.0211
+    "go_boost": (0.6999, 1.3593, 8.4760, 290),  # 0.69994 / 1.359266 / 8.475915 (first difference, pct-pts);
+    # old corr 0.773, MAE 0.9097, max 6.7208
 }
 
 

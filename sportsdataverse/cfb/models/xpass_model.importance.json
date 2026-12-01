@@ -1,63 +1,63 @@
 {
   "model": "xpass_model",
-  "sha256": "90a27a21e49d59e3f16fc28288414b49358340dcc4fe170a6e72cfef6a313ee5",
+  "sha256": "d61d096591edb63cb7f77a0c893ff224149367e4e0c1aa39d7e9f5114591e8fb",
   "method": "xgboost Booster.get_score: gain and cover are means per split, total_gain sums them, weight counts splits; a multiclass booster pools all its class trees",
   "features": [
     {
       "feature": "down",
-      "gain": 870.4744263,
-      "total_gain": 466574.2812,
-      "weight": 536.0,
-      "cover": 55400.35938,
-      "share_total_gain": 0.3044275373
+      "gain": 651.1010132,
+      "total_gain": 319039.5,
+      "weight": 490.0,
+      "cover": 65147.55469,
+      "share_total_gain": 0.1972083927
     },
     {
       "feature": "distance",
-      "gain": 591.2191162,
-      "total_gain": 366555.8438,
-      "weight": 620.0,
-      "cover": 87215.89062,
-      "share_total_gain": 0.2391681181
+      "gain": 882.0418091,
+      "total_gain": 562742.6875,
+      "weight": 638.0,
+      "cover": 87314.70312,
+      "share_total_gain": 0.347849031
     },
     {
       "feature": "yards_to_goal",
-      "gain": 165.3125153,
-      "total_gain": 130762.2031,
-      "weight": 791.0,
-      "cover": 54938.48438,
-      "share_total_gain": 0.08531892364
+      "gain": 173.3701172,
+      "total_gain": 130374.3281,
+      "weight": 752.0,
+      "cover": 66062.46875,
+      "share_total_gain": 0.08058849046
     },
     {
       "feature": "pos_score_diff",
-      "gain": 231.2425232,
-      "total_gain": 201643.4844,
-      "weight": 872.0,
-      "cover": 56823.48047,
-      "share_total_gain": 0.1315671091
+      "gain": 276.5465088,
+      "total_gain": 216812.4688,
+      "weight": 784.0,
+      "cover": 67258.38281,
+      "share_total_gain": 0.1340186356
     },
     {
       "feature": "TimeSecsRem",
-      "gain": 216.4754181,
-      "total_gain": 199806.8125,
-      "weight": 923.0,
-      "cover": 50765.65625,
-      "share_total_gain": 0.1303687287
+      "gain": 213.919754,
+      "total_gain": 198945.375,
+      "weight": 930.0,
+      "cover": 52138.47266,
+      "share_total_gain": 0.1229744206
     },
     {
       "feature": "era",
-      "gain": 26.94763947,
-      "total_gain": 6763.857422,
-      "weight": 251.0,
-      "cover": 36435.96875,
-      "share_total_gain": 0.004413240379
+      "gain": 26.52759743,
+      "total_gain": 7295.089355,
+      "weight": 275.0,
+      "cover": 25690.07812,
+      "share_total_gain": 0.004509325167
     },
     {
       "feature": "period",
-      "gain": 358.3078003,
-      "total_gain": 160521.8906,
-      "weight": 448.0,
-      "cover": 36400.37891,
-      "share_total_gain": 0.1047363428
+      "gain": 387.6200867,
+      "total_gain": 182569.0625,
+      "weight": 471.0,
+      "cover": 39011.50781,
+      "share_total_gain": 0.1128517045
     }
   ]
 }
