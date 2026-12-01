@@ -8391,7 +8391,7 @@
   "nhl_zone_transitions": "analytics",
   "predict_margin": "analytics",
   "predict_total": "analytics",
-  "prepare_xg_features": "models-and-calculators",
+  "prepare_xg_features": "models-and-calculators-2",
   "regulation_goal_means": "analytics",
   "scoreboard_event_parsing": "espn",
   "spearman_corr": "models-and-calculators-2",
