@@ -526,8 +526,17 @@ def test_fastrhockey_parity_wrappers_registered():
         ("parse_nhl_web_team_prospects", {"forwards": 1, "defensemen": [1, None], "goalies": "x"}),
         ("parse_nhl_web_playoff_carousel", {"rounds": [{"series": [1, None]}, {"series": 7}, 3]}),
         ("parse_nhl_web_playoff_carousel", {"rounds": 5}),
+        ("parse_nhl_web_partner_game_odds", {"games": 1}),
+        ("parse_nhl_web_tv_schedule", {"broadcasts": 1}),
     ],
 )
 def test_malformed_collections_give_an_empty_frame(parser, payload):
     df = getattr(_mod(), parser)(payload)
     assert df.height == 0
+
+
+def test_partner_game_odds_non_list_odds_keeps_one_null_odds_row():
+    payload = {"games": [{"gameId": 1, "homeTeam": {"id": 2, "odds": 1}, "awayTeam": {"id": 3, "odds": []}}]}
+    df = _mod().parse_nhl_web_partner_game_odds(payload)
+    assert df.height == 2
+    assert df["odds_value"].is_null().all()

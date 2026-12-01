@@ -86399,8 +86399,7 @@ ppt_replay:
 ppt_replay_goal:
   away_team_name_default: Away team common name (default locale, e.g., 'Canadiens').
   home_team_name_default: Home team common name (default locale, e.g., 'Rangers').
-  goal_assists: JSON-encoded list of the goal's assists (player id, names, assists to date, sweater number); null on a non-goal
-    event.
+  goal_assists: JSON-encoded list of the goal's assists (player id, names, assists to date, sweater number).
   goal_away_score: Away team's score after the goal.
   goal_event_id: Play-by-play event id of the goal.
   goal_first_name_default: Goal scorer's first name (default locale).

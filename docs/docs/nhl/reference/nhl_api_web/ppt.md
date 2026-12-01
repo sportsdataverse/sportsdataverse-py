@@ -123,7 +123,7 @@ Pull the replay metadata for one goal event (the host redirects to the event rep
 | `away_team_place_name_default` | String | Away team place name (default language). |
 | `away_team_place_name_with_preposition_default` | String | Away team place name with preposition (default). |
 | `away_team_place_name_with_preposition_fr` | String | Away team place name with preposition (French). |
-| `goal_assists` | String | JSON-encoded list of the goal's assists (player id, names, assists to date, sweater number); null on a non-goal event. |
+| `goal_assists` | String | JSON-encoded list of the goal's assists (player id, names, assists to date, sweater number). |
 | `goal_away_score` | Int64 | Away team's score after the goal. |
 | `goal_event_id` | Int64 | Play-by-play event id of the goal. |
 | `goal_first_name_default` | String | Goal scorer's first name (default locale). |

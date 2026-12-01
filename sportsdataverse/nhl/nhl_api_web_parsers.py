@@ -570,7 +570,8 @@ def parse_nhl_web_partner_game_odds(payload: Dict, return_as_pandas: bool = Fals
         "bettingPartner": payload.get("bettingPartner") or {},
     }
     rows = []
-    for game in payload.get("games") or []:
+    games = payload.get("games")
+    for game in games if isinstance(games, list) else []:
         if not isinstance(game, dict):
             continue
         game_ctx = {
@@ -584,7 +585,8 @@ def parse_nhl_web_partner_game_odds(payload: Dict, return_as_pandas: bool = Fals
             if not isinstance(team, dict):
                 continue
             team_info = {k: v for k, v in team.items() if k != "odds"}
-            lines = [o for o in team.get("odds") or [] if isinstance(o, dict)] or [{}]
+            odds = team.get("odds")
+            lines = [o for o in (odds if isinstance(odds, list) else []) if isinstance(o, dict)] or [{}]
             rows.extend(
                 {
                     **game_ctx,
@@ -646,7 +648,8 @@ def parse_nhl_web_tv_schedule(payload: Dict, return_as_pandas: bool = False) -> 
         return _empty_frame(return_as_pandas)
     day = payload.get("date")
     rows = []
-    for b in payload.get("broadcasts") or []:
+    broadcasts = payload.get("broadcasts")
+    for b in broadcasts if isinstance(broadcasts, list) else []:
         if not isinstance(b, dict):
             continue
         row = {"schedule_date": day}
