@@ -12090,11 +12090,21 @@
   group: nflverse-pbp-columns
   finding: nfl-model-pbp-columns
   file: sportsdataverse/nfl/ep_wp.py
-  snippet: 'post = _r_ifelse(pl.col("posteam") == team, wp + pl.col("wpa"), wp - pl.col("wpa"))'
-  mutant: 'post = _r_ifelse(pl.col("posteam") == team, wp - pl.col("wpa"), wp + pl.col("wpa"))'
+  snippet: 'post = _r_ifelse(post_team == team, wp + pl.col("wpa"), wp - pl.col("wpa"))'
+  mutant: 'post = _r_ifelse(post_team == team, wp - pl.col("wpa"), wp + pl.col("wpa"))'
   test: tests/nfl/test_ep_wp_nflverse_columns.py::test_wp_post_matches_nflverse
   expected: kill
   note: wpa is the possession team's; the other side's post-play WP moves the other way.
+
+- id: ep-wp-team-from-fill-row
+  group: nflverse-pbp-columns
+  finding: nfl-model-pbp-columns
+  file: sportsdataverse/nfl/ep_wp.py
+  snippet: 'df = df.with_columns(_wp_team(_is_real_play_expr(df) & pl.col("wp").is_not_null()).alias("_tmp_posteam"))'
+  mutant: 'df = df.with_columns(pl.col("posteam").alias("_tmp_posteam"))'
+  test: tests/nfl/test_wp_nonplay_stale_posteam.py::test_halftime_row_takes_the_next_plays_orientation
+  expected: kill
+  note: nflfastR #606; an END QUARTER 2 row with the first half's posteam would invert home_wp.
 
 - id: ep-vegas-home-wp-kept
   group: nflverse-pbp-columns
