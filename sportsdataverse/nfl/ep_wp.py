@@ -3470,13 +3470,30 @@ def _derive_qb_epa(df: pl.DataFrame) -> pl.DataFrame:
     return df.drop([c for c in ("_qbepa_idx", "_fixed_epa") if c in df.columns])
 
 
-def _derive_wpa(df: pl.DataFrame) -> pl.DataFrame:
+def _wp_team(scored: pl.Expr) -> pl.Expr:
+    """The possession team ``wp`` is relative to: ``posteam`` on ``scored`` rows, filled up per game.
+
+    nflfastR ``add_wp_variables`` (#606) nulls ``tmp_posteam`` wherever the model ``wp`` is NA or
+    ``posteam`` is NA and fills it up with ``wp``, so ``home_wp`` / ``wpa`` of a non-play row are
+    oriented by the team of the row its ``wp`` came from, never by the row's own stale ``posteam``.
+    """
+    return (
+        pl.when(scored & pl.col("posteam").is_not_null())
+        .then(pl.col("posteam"))
+        .otherwise(None)
+        .fill_null(strategy="backward")
+        .over("game_id")
+    )
+
+
+def _derive_wpa(df: pl.DataFrame, *, keep_wp_team: bool = False) -> pl.DataFrame:
     """Derive home/away/def WP and ``wpa`` natively, per nflfastR.
 
     Mirrors ``add_wp_variables`` tail (``helper_add_ep_wp.R`` L1074-1184):
 
-    * ``wp`` / ``vegas_wp`` filled *up* within each game; the possession team is
-      likewise filled up to resolve the NA-posteam terminal rows.
+    * ``wp`` / ``vegas_wp`` filled *up* within each game; the team they are relative
+      to is filled up from the same rows (:func:`_wp_team`), so a non-play row with a
+      stale or NA ``posteam`` is oriented by the play its ``wp`` came from.
     * ``home_wp`` / ``vegas_home_wp`` flip the possession-team WP into the home
       frame (``wp`` if ``posteam == home_team`` else ``1 - wp``).
     * On the end-of-game row both are set to ``final_value`` (1 / 0 / 0.5 by
@@ -3486,19 +3503,29 @@ def _derive_wpa(df: pl.DataFrame) -> pl.DataFrame:
       ``-home_wpa``).  Kneels and end-of-game rows get NA ``wpa`` / ``vegas_wpa``.
 
     All leads are grouped by ``game_id`` so no value leaks across games.
+
+    Args:
+        df: nflverse-shape play-by-play with model ``wp`` / ``vegas_wp``.
+        keep_wp_team: Keep the team ``wp`` is relative to as ``_wp_team`` so
+            :func:`_add_wp_post` orients ``*_wp_post`` by the same team (nflfastR
+            ``tmp_posteam``) instead of re-deriving it after the fill-up.
     """
     grp = "game_id"
+
+    # The team ``wp`` belongs to, taken from the same row ``wp`` is filled from (nflfastR #606): a
+    # non-play row (END QUARTER 2, a delay note) can carry a stale ``posteam`` while its filled-up
+    # ``wp`` is the next play's, which belongs to the other team. Computed before the fill-up,
+    # while the non-play rows still hold their own model score.
+    df = df.with_columns(_wp_team(_is_real_play_expr(df) & pl.col("wp").is_not_null()).alias("_tmp_posteam"))
 
     # NA the model-scored ``wp`` / ``vegas_wp`` on non-play (marker / timeout)
     # rows and fill UP per game (R: tidyr::fill .direction="up") so a real
     # play's lead never reads a garbage marker-row WP.
     df = _fill_up_nonplay(df, ("wp", "vegas_wp"))
 
-    df = df.with_columns(pl.col("posteam").alias("_tmp_posteam"))
     df = df.with_columns(
         pl.col("wp").fill_null(strategy="backward").over(grp),
         pl.col("vegas_wp").fill_null(strategy="backward").over(grp),
-        pl.col("_tmp_posteam").fill_null(strategy="backward").over(grp),
     )
 
     df = df.with_columns(
@@ -3573,6 +3600,8 @@ def _derive_wpa(df: pl.DataFrame) -> pl.DataFrame:
             pl.when(kneel_or_end).then(None).otherwise(pl.col("wpa")).alias("wpa"),
         )
 
+    if keep_wp_team:
+        df = df.rename({"_tmp_posteam": "_wp_team"})
     df = df.drop([c for c in ("_tmp_posteam", "_end_game", "_home_wpa") if c in df.columns])
 
     # Per-game cumulative rush/pass WPA totals (add_wp_variables L1252-1324) —
@@ -4261,19 +4290,31 @@ def _add_wp_post(df: pl.DataFrame) -> pl.DataFrame:
     """nflfastR's ``home_wp_post`` / ``away_wp_post`` (``add_wp_variables``, ``helper_add_ep_wp.R``).
 
     Each side's WP after the play: its ``home_wp`` / ``away_wp`` plus ``wpa`` when it had the ball, minus it
-    otherwise (null without a possession team). A tied overtime play followed by the game's end is 0.5 for both;
-    the end-of-game row, and a ``no_play`` after a ``no_play``, repeat the previous row's values.
+    otherwise (null without a possession team). "Had the ball" is the team ``wpa`` is relative to
+    (nflfastR #606 ``post_team``), not a non-play row's own stale ``posteam``: the ``_wp_team`` column
+    :func:`_derive_wpa` leaves with ``keep_wp_team=True`` (dropped here). Without it (a frame whose WP columns came
+    from elsewhere) the team is re-derived from the real plays, which differs only where a real play had no model
+    ``wp``. A tied overtime play followed by the game's end is 0.5 for both; the end-of-game row, and a ``no_play``
+    after a ``no_play``, repeat the previous row's values.
     """
     if not {"game_id", "posteam", "home_team", "away_team", "home_wp", "away_wp", "wpa"} <= set(df.columns):
-        return df
+        return df.drop("_wp_team", strict=False)
     grp = "game_id"
+    # nflfastR: post_team <- fifelse(is.na(posteam), NA, tmp_posteam)
+    if "_wp_team" in df.columns:
+        team_of_wp = pl.col("_wp_team")
+    elif "down" in df.columns:
+        team_of_wp = _wp_team(_is_real_play_expr(df))
+    else:
+        team_of_wp = pl.col("posteam")
+    post_team = pl.when(pl.col("posteam").is_not_null()).then(team_of_wp)
     # no desc: no end-of-game row to spot (a null text would null every row through _r_ifelse)
     lower = pl.col("desc").str.to_lowercase() if "desc" in df.columns else pl.lit("", pl.Utf8)
     end_game = r"(?:end of game)|(?:end game)"
     posts = {}
     for side in ("home", "away"):
         wp, team = pl.col(f"{side}_wp"), pl.col(f"{side}_team")
-        post = _r_ifelse(pl.col("posteam") == team, wp + pl.col("wpa"), wp - pl.col("wpa"))
+        post = _r_ifelse(post_team == team, wp + pl.col("wpa"), wp - pl.col("wpa"))
         if {"qtr", "score_differential_post"} <= set(df.columns):
             ot_tie = (
                 (pl.col("qtr") >= 5)
@@ -4289,7 +4330,7 @@ def _add_wp_post(df: pl.DataFrame) -> pl.DataFrame:
         use_prior = use_prior | (no_play.shift(1).over(grp) & no_play)
     return df.with_columns(
         _r_ifelse(use_prior, pl.col(c).shift(1).over(grp), pl.col(c)).alias(c) for c in ("home_wp_post", "away_wp_post")
-    )
+    ).drop("_wp_team", strict=False)
 
 
 #: What nflfastR ``clean_pbp``'s player aliases read: its cleaned names and ids, the raw stat players and
@@ -4847,7 +4888,7 @@ def enrich_nfl_pbp(
 
     # 4. WPA + home/away/def WP — native lead-of-home-WP + posteam perspective.
     raw = raw.drop([c for c in ("home_wp", "away_wp", "def_wp", "wpa", "vegas_wpa") if c in raw.columns])
-    raw = _derive_wpa(raw)
+    raw = _derive_wpa(raw, keep_wp_team=True)
     raw = _add_wp_post(raw)
 
     # 4b. Air/YAC WPA family — nflfastR add_air_yac_wp_variables (a naive-WP

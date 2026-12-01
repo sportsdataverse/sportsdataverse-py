@@ -18,6 +18,7 @@
   - [Box-score conventions (`box_convention/`)](#box-score-conventions-box_convention)
   - [Lateral credit names (`lateral_names/`)](#lateral-credit-names-lateral_names)
   - [Participant slots (`participant_slots/`)](#participant-slots-participant_slots)
+  - [Non-play rows with a stale `posteam` (`nfl_model_pbp/`)](#non-play-rows-with-a-stale-posteam-nfl_model_pbp)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -451,3 +452,18 @@ lack: holder and snapper participants (4 kicks), and two fumbles the replay reve
 | `nflverse_2026_03_LAC_BUF.parquet` | `load_nfl_pbp([2026])` rows of the game: `game_id`, `play_id` (Int64), `desc` and the slot `*_player_id` columns | 175 x 13 |
 | `summary_401772839_trimmed.json.gz`, `participants_401772839.parquet`, `players_401772839.parquet`, `nflverse_2025_03_LA_PHI.parquet` | 2025_03_LA_PHI (ESPN 401772839), the same four sources: two field goals "is BLOCKED (J.Carter)" with no ESPN blocker; the players rows also cover the box score's athletes | |
 | `summary_401772887_trimmed.json.gz`, `participants_401772887.parquet`, `players_401772887.parquet`, `nflverse_2025_12_MIN_GB.parquet` | 2025_12_MIN_GB (ESPN 401772887), the same four sources: a muffed punt the kicking team recovers, which ESPN does not type as a punt | |
+
+## Non-play rows with a stale `posteam` (`nfl_model_pbp/`)
+
+`nonplay_stale_posteam_2026.parquet` (354 x 29), read by `tests/nfl/test_wp_nonplay_stale_posteam.py`: games
+2026_01_ATL_PIT and 2026_01_CHI_CAR from the released `sportsdataverse/sportsdataverse-data` asset
+`nfl_model_pbp/model_pbp_2026.parquet` (asset updated 2026-11-29T23:44:34Z, read 2026-12-01). Both `END QUARTER 2`
+rows carry the first half's last possession team as `posteam` while their filled-up `wp` is the second-half
+kickoff's, which belongs to the other team (one stale team is home, one away). Columns: the inputs `_derive_wpa` /
+`_add_wp_post` read (`game_id`, `play_id`, `season`, `qtr`, `down`, `play_type`, `desc`, `posteam`, `defteam`,
+`home_team`, `away_team`, `home_score`, `away_score`, `sp`, `complete_pass`, `kickoff_attempt`,
+`extra_point_attempt`, `two_point_attempt`, `score_differential_post`, `wp`, `vegas_wp`), the released derived values
+as `released_home_wp`, `released_vegas_home_wp`, `released_wpa`, `released_home_wp_post`, `released_away_wp_post`,
+and nflverse's `home_wp`, `vegas_home_wp`, `wpa` for the same plays as `nflverse_*` (from
+`nflverse/nflverse-data` `pbp/play_by_play_2026.parquet`, asset updated 2026-12-01T05:30:59Z; whole-number Float64
+`play_id` cast to Int64 before a left join on `game_id`, `play_id`).
