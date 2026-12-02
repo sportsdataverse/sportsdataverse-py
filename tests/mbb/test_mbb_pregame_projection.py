@@ -204,7 +204,12 @@ def _cal_slope(p: np.ndarray, y: np.ndarray) -> float:
 
 
 def test_womens_probability_carries_the_temperature(wbb_on: pl.DataFrame) -> None:
-    """rated_home_prob = Phi(k * exp_home_margin / margin_sd), k = 1.1603, and it moved off the closed form."""
+    """rated_home_prob = Phi(k * exp_home_margin / margin_sd), k = 1.1603, and it moved off the closed form.
+
+    Observed on the fixture: 902 of 1101 games rated (199 with an unrated side stay null), and the
+    probability moved by more than 1e-4 on nearly every rated game. The floors (600 rated, 90% moved) sit
+    below the observed values. Never lower them; refresh the fixture instead.
+    """
     k, sd = PREGAME_PROB_CALIBRATION["womens"], get_constants("womens").margin_sd
     rated = wbb_on.filter(pl.col("rated_home_prob").is_not_null())
     assert rated.height > 600 and wbb_on.schema == pl.Schema(PREGAME_PROJECTION_SCHEMA)
@@ -232,14 +237,20 @@ def test_the_temperature_moves_only_the_probability(wbb_on: pl.DataFrame, monkey
 
 
 def test_mens_temperature_is_the_closed_form() -> None:
-    """Men did not pass the held-out rule: their probability stays mbb_predict_games' closed form."""
+    """Men did not pass the held-out rule, so their constant stays 1.0.
+
+    The men's code path (the closed form at abs 1e-12) is guarded by
+    ``test_blend_off_is_the_cards_number`` above.
+    """
     assert PREGAME_PROB_CALIBRATION["mens"] == 1.0
 
 
 def test_womens_temperature_improves_a_real_train_season() -> None:
     """On the real 2025 regular season (a TRAIN season; 2026 was the one held-out pass), the shipped k beats k = 1.
 
-    Reverting k to 1 makes both deltas zero, so this test fails.
+    Reverting k to 1 makes both deltas zero, so this test fails. Observed: log loss -0.0052 and old slope
+    1.27. The thresholds (-0.001, > 1.1) sit below those values. Never loosen them. This pins the shipped
+    constant on a season it was fit on; it is not a validation.
     """
     d = pl.read_parquet(WFIX / "pregame_calibration_2025.parquet")
     assert d.height > 5000 and d["game_id"].is_unique().all() and d["y"].is_in([0, 1]).all()

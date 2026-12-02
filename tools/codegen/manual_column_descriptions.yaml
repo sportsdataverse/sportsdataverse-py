@@ -82634,7 +82634,7 @@ mbb_pregame_projections:
   home_games: 'Home team''s games behind its rating (0 before its first game).'
   away_games: 'Away team''s games behind its rating.'
   exp_home_margin: 'Expected home margin in points, the producer''s closed form on the two ratings (positive favours the home team).'
-  rated_home_prob: 'Pregame home win probability, Phi(k * exp_home_margin / margin_sd) with the league''s fitted margin_sd and its pre-registered temperature k (PREGAME_PROB_CALIBRATION: 1.0 men, the closed form; 1.1603 women, fit 2015-2025 and held out on 2026); null when a side has no rating.'
+  rated_home_prob: 'Pregame home win probability, Phi(k * exp_home_margin / margin_sd) with the league''s fitted margin_sd and its pre-registered temperature k (PREGAME_PROB_CALIBRATION: 1.0 men, the closed form; 1.1603 women, fit on 2015-2020 and 2022-2025 and held out on 2026); null when a side has no rating.'
   home_team_id: 'ESPN home team id (Utf8, the mbb_ratings / wbb_ratings team_id key).'
   away_team_id: 'ESPN away team id (Utf8).'
   home_rating: 'Home team''s adjusted efficiency margin before the game with the preseason prior blended in (AdjEM, points per 100 over an average opponent); its prior alone before its first game.'

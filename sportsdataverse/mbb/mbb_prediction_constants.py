@@ -179,7 +179,9 @@ PRESEASON_PRIOR: dict[str, PreseasonPrior] = {
 #: in-game WP feature) do not change.
 #:
 #: Pre-registered 2026-12-02 (the candidates, train and held-out seasons and the decision rule were written
-#: down before any projection was built) and fit by ``tools/models/mbb_prediction/fit_pregame_calibration.py``:
+#: down before any projection was built) and fit by ``tools/models/mbb_prediction/fit_pregame_calibration.py``.
+#: The run's records are next to it: ``pregame_calibration_frozen.json`` (the train fit, committed before
+#: scoring) and ``pregame_calibration_holdout.json`` (the one 2026 pass).
 #:
 #: * **Fit:** ``k`` minimizes pooled TRAIN log loss over the regular seasons 2015-2020 and 2022-2025, on
 #:   the shipped projections with the prior blend. The ``k`` values were frozen and committed before
@@ -191,6 +193,17 @@ PRESEASON_PRIOR: dict[str, PreseasonPrior] = {
 #:   rules passed.
 #: * **Men, 1.0 (unchanged):** the train fit ``k`` = 1.1352 did not pass the held-out rule (log loss
 #:   -0.0009, SE 0.0007, not significant). The published probability stays the closed form.
+#:
+#: Caveats:
+#:
+#: * **The women's ``k`` reflects 2017 onward.** Women's per-season train slopes were 0.92 in 2015 and
+#:   2016, then 1.19-1.32 from 2017 to 2025.
+#: * **The women's home bias remains.** On 2026 the calibration intercept is -0.093 both before and after
+#:   ``k``: home teams win less often than predicted, roughly 2 points of probability near 0.5. A
+#:   temperature cannot fix an intercept. It points at the women's ``hfa`` (fit on 2024), which is a
+#:   separate refit.
+#: * **2026 was held out before.** It was also the holdout season for the preseason-prior and in-game-prior
+#:   decisions. No parameter here was fit on it.
 PREGAME_PROB_CALIBRATION: dict[str, float] = {"mens": 1.0, "womens": 1.1603}
 
 

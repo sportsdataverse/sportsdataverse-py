@@ -25,6 +25,10 @@ The stages run in order. The working directory is ``$SDV_PREGAME_CALIB_DIR``, or
     uv run python tools/models/mbb_prediction/fit_pregame_calibration.py score   # the one held-out pass
     uv run python tools/models/mbb_prediction/fit_pregame_calibration.py fixture --league wbb --season 2025
 
+The run that set the shipped constant is recorded next to this script.
+``pregame_calibration_frozen.json`` is the train fit, committed before scoring.
+``pregame_calibration_holdout.json`` is the one 2026 pass.
+
 ``score`` refuses to run unless ``frozen.json`` is committed and unmodified. It refuses to run a second
 time once ``results/holdout.json`` exists. ``fixture`` writes one TRAIN season's eligible games to
 ``tests/fixtures/wbb_prediction/pregame_calibration_<season>.parquet``. Those games pin the shipped
@@ -115,14 +119,18 @@ def _load(lg: str, seasons: list[int]) -> pl.DataFrame:
 
 
 def _arrays(df: pl.DataFrame, league: str) -> dict[str, np.ndarray]:
-    from sportsdataverse.mbb.mbb_prediction_constants import get_constants
+    from sportsdataverse.mbb.mbb_prediction_constants import PREGAME_PROB_CALIBRATION, get_constants
 
     sd = get_constants(league).margin_sd
     m = df.get_column("exp_home_margin").to_numpy()
-    p_old = df.get_column("rated_home_prob").to_numpy()
-    # silent-no-op guard: the published probability is exactly Phi(margin / margin_sd)
-    gap = float(np.max(np.abs(norm.cdf(m / sd) - p_old)))
-    assert gap < 1e-9, f"rated_home_prob is not Phi(exp_home_margin / margin_sd): max gap {gap}"
+    # "old" is the closed form Phi(margin / margin_sd), the probability the temperature is fit against.
+    # A re-run after PREGAME_PROB_CALIBRATION shipped reads a sharpened rated_home_prob, so the closed
+    # form is rebuilt from the margin. The silent-no-op guard checks that the published column is the
+    # shipped temperature applied to this margin.
+    p_old = norm.cdf(m / sd)
+    k_shipped = PREGAME_PROB_CALIBRATION[league]
+    gap = float(np.max(np.abs(norm.cdf(k_shipped * m / sd) - df.get_column("rated_home_prob").to_numpy())))
+    assert gap < 1e-9, f"rated_home_prob is not Phi({k_shipped} * exp_home_margin / margin_sd): max gap {gap}"
     w = df.get_column("prior_games").to_numpy()
     nh = df.get_column("home_games").to_numpy().astype(float)
     na = df.get_column("away_games").to_numpy().astype(float)
