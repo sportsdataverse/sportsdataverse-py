@@ -20,9 +20,28 @@ loser's.
   ``(rate - game rate) * plays * (e_s - e_f)``, the successes above the game's pooled rate priced at the
   game's own mean EPA of a successful play less an unsuccessful one.
 
-The moment is the play with the largest ``|wpa|`` (turned to the home side). The top performer is
-the player with the most EPA as passer, rusher or receiver combined (a target credits both;
-ties: touchdowns).
+The moment is the play with the largest ``|wpa|`` (turned to the home side), among the plays whose
+``wpa`` measures the play itself:
+
+* not a row that is no play (timeouts, the two-minute warning, end-of-period rows; defensive: their
+  ``wpa`` is 0 in the 2025-26 releases);
+* not before the game's first scrimmage play unless it scores: the opening kickoff's ``wp_before`` is the
+  pregame line, so its ``wpa`` is the step from the line to the in-game model, not the kick (in a
+  lopsided game that step outweighs every play);
+* where the frame has ``home_wp_before`` and ``home_wp_after``, not a play that leaves the score as it
+  was while its ``home_wp_after`` sits more than ``0.05`` from the ``home_wp_before`` of the next play in
+  the same period: the after-state was misread (a 2-yard gain parsed as ending at the 1, an onside kick
+  priced for the wrong team, the snap before a last-second field goal read as ending at the 1 with no
+  time left), so the ``wpa`` is not the play's. Timeout rows in between are passed over (their own
+  ``home_wp_before`` can be stale) and widen the tolerance to ``0.15``, since a timeout moves the next
+  play's starting state on its own; across a period break a play is not judged. ``0.05`` is a judgement
+  inside the working range (about 0.03 to 0.09: from 0.10 the Ohio State-Michigan 2026 misread at 0.091
+  passes); a play whose after-state is misread is left out, not re-measured.
+
+Field goals, punts, penalties and kick returns stay in, though the frame does not count them as
+scrimmage plays: a winning field goal is often the moment. A game where no play passes falls back
+to the ``deciding_score`` moment. The top performer is the player with the most EPA as passer,
+rusher or receiver combined (a target credits both; ties: touchdowns).
 """
 
 from __future__ import annotations
@@ -64,6 +83,23 @@ _EDGE_ORDER = (
     "red_zone",
     "late_downs",
 )
+#: rows that are no play: never the moment, and passed over when finding the play after one
+_NOT_PLAYS = (
+    "Timeout",
+    "Official Timeout",
+    "Two-minute warning",
+    "Two-Minute Warning",
+    "End Period",
+    "End of Half",
+    "End of Game",
+)
+#: a kickoff's text, college ("kickoff") or NFL ("kicks 65 yards")
+_KICK_TEXT = r"(?i)\bkickoff\b|\bkicks\b"
+#: the most a play's ``home_wp_after`` may sit from the next play's ``home_wp_before`` for its ``wpa`` to count
+_WP_AGREE = 0.05
+#: the same, when a timeout row sits between the play and the next (the 99.5th percentile of a clean play's gap
+#: across a timeout is 0.08 in college 2026 and 0.07 in the NFL 2025; a misread onside kick sits about 0.4 off)
+_WP_AGREE_ACROSS_TIMEOUT = 0.15
 
 
 def _plays(pbp: pl.DataFrame) -> pl.DataFrame:
@@ -183,6 +219,46 @@ def _players(p: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _moment_candidate(q: pl.DataFrame) -> pl.Expr:
+    """True on the plays of ``q`` whose ``wpa`` may be the moment (the rules in the module docstring).
+
+    The expression reads each play's neighbours, so it must run on ``q`` in game order (``game_id``, then
+    ``game_play_number``); ``q`` is read only for its column names.
+    """
+    g = "game_id"
+    not_play = pl.col("type.text").cast(pl.Utf8).is_in(_NOT_PLAYS).fill_null(False)
+    i = pl.int_range(pl.len(), dtype=pl.Int64).over(g)
+    # a kick the frame marks as a scrimmage play (an opening kickoff fumbled to the kicking team) is not a snap
+    kick = pl.col("text").cast(pl.Utf8).str.contains(_KICK_TEXT).fill_null(False)
+    first_snap = pl.when(_SCRIM & (kick == False)).then(i).min().over(g)
+    # a score: either side's running score above its highest before the play (0-0 at the start), so a stale
+    # row that dips back to an earlier score is not one, nor is the row after it that restores the score
+    scored = pl.lit(False)
+    for side in ("homeScore", "awayScore"):
+        run = pl.col(side).cast(pl.Int64, strict=False).forward_fill().fill_null(0)
+        scored = scored | (run > run.cum_max().shift(1, fill_value=0)).over(g)
+    ok = (not_play == False) & ((i >= first_snap) | scored).fill_null(False)
+    if {"home_wp_before", "home_wp_after"} <= set(q.columns):
+        # judged against the next play, in the same period: the college model's win probability steps at a
+        # quarter break on its own (2.3% of 2026's Q1-Q2 pairs move more than 0.05 across it, 0.3% within a
+        # quarter). A timeout row in between is passed over but moves that play's starting state (timeouts
+        # left, the clock), so the play is held to the wider _WP_AGREE_ACROSS_TIMEOUT there
+        # the next play's state, read on that play even where it is null (then the play is not judged): a NaN
+        # marks a play's missing value so the backward fill passes over timeout rows only
+        ref = not_play == False
+        wp_mark = pl.col("home_wp_before").cast(pl.Float64).fill_null(float("nan"))
+        nxt_wp = pl.when(ref).then(wp_mark).shift(-1).backward_fill().over(g).fill_nan(None)
+        period_mark = pl.col("period.number").cast(pl.Float64).fill_null(float("nan"))
+        nxt_period = pl.when(ref).then(period_mark).shift(-1).backward_fill().over(g).fill_nan(None)
+        adjacent = (not_play.shift(-1).over(g) == False).fill_null(False)
+        tol = pl.when(adjacent).then(pl.lit(_WP_AGREE)).otherwise(pl.lit(_WP_AGREE_ACROSS_TIMEOUT))
+        gap = (pl.col("home_wp_after") - nxt_wp).abs()
+        same_period = (nxt_period == pl.col("period.number").cast(pl.Float64)).fill_null(False)
+        misread = (same_period & (scored == False) & (gap > tol)).fill_null(False)
+        ok = ok & (misread == False)
+    return ok
+
+
 def _football_game_story(pbp: pl.DataFrame) -> dict[str, pl.DataFrame]:
     """:func:`cfb_game_story` without the pandas option: the frames for the ESPN-processed play frame ``pbp``."""
     (pbp,) = drop_rows_without_game_id(pbp=pbp)
@@ -212,7 +288,8 @@ def _football_game_story(pbp: pl.DataFrame) -> dict[str, pl.DataFrame]:
         pl.lit(_REGULATION, dtype=pl.Int64).alias("regulation_periods"),
     )
     home = pl.col("pos_team_id") == pl.col("homeTeamId")
-    plays = p.select(
+    q = p.sort("game_id", pl.col("game_play_number").cast(pl.Int64), maintain_order=True)  # game order
+    plays = q.select(
         "game_id",
         pl.col("id").cast(pl.Int64).alias("play_id"),
         pl.col("game_play_number").cast(pl.Int64).alias("order"),
@@ -222,7 +299,7 @@ def _football_game_story(pbp: pl.DataFrame) -> dict[str, pl.DataFrame]:
         pl.col("text").cast(pl.Utf8),
         pl.col("homeScore").cast(pl.Int64).alias("home_score"),
         pl.col("awayScore").cast(pl.Int64).alias("away_score"),
-        pl.when(pl.col("pos_team_id").is_null())
+        pl.when(pl.col("pos_team_id").is_null() | (_moment_candidate(q) == False))
         .then(None)
         .when(home)
         .then(pl.col("wpa"))
@@ -245,7 +322,9 @@ def cfb_game_story(
             ``pos_team_id`` (the processor's frame calls it ``pos_team``), ``homeTeamId``, ``awayTeamId``, ``homeScore``, ``awayScore``, ``EPA``, ``wpa``,
             ``scrimmage_play``, ``pass``, ``rush``, ``type.text``, ``is_pos_team_turnover``,
             ``EPA_explosive``, ``EPA_success``, ``start.yardsToEndzone``, ``late_down`` and the
-            ``passer`` / ``rusher`` / ``receiver`` ``_player_id`` / ``_player_name`` columns.
+            ``passer`` / ``rusher`` / ``receiver`` ``_player_id`` / ``_player_name`` columns. With
+            ``home_wp_before`` and ``home_wp_after`` too (both releases and the processor carry them), plays
+            whose after-state was misread are kept out of the moment.
         return_as_pandas: Return pandas frames instead of polars.
 
     Returns:
@@ -253,7 +332,11 @@ def cfb_game_story(
         :data:`~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`. Edges are the accounting
         phases (``passing``, ``rushing``, ``special_teams``, ``other``) and the splits
         (``turnovers``, ``explosive_plays``, ``success_rate``, ``red_zone``, ``late_downs``), each in
-        expected points and ranked by ``points_worth``. The final score is the release's
+        expected points and ranked by ``points_worth``. The moment is the largest-``|wpa|`` play from
+        the first snap on (an opening kickoff only if it scores), never a timeout row, and never a play
+        that leaves the score as it was while its ``home_wp_after`` sits more than 0.05 from the next
+        play's ``home_wp_before`` in the same period (0.15 across a timeout; see the module docstring). The
+        final score is the release's
         ``homeFinalScore`` / ``awayFinalScore`` where present, else the last running score. Plays
         without a ``game_id`` are dropped with a :class:`UserWarning`.
 

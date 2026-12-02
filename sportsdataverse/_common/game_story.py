@@ -11,7 +11,8 @@ accounting the package already ships, and map their frames onto four inputs, all
   ``kind`` is ``"accounting"`` for edges that partition the game (their winner-minus-loser worths add
   up to the margin, exactly or nearly, as each adapter documents) or ``"split"`` for overlapping cuts.
 * ``plays`` (:data:`PLAY_ROWS_SCHEMA`) -- one row per play in game order: the running score after it
-  and ``wpa``, the home win probability after the play less before it (null where unscored).
+  and ``wpa``, the home win probability after the play less before it (null where unscored, or where
+  the adapter rules the play out of the moment).
 * ``players`` (:data:`PLAYER_ROWS_SCHEMA`) -- one row per game and player: the adapter's performer
   ``metric``, its ``value`` and a ``tiebreak``.
 

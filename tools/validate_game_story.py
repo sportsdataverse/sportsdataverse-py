@@ -5,7 +5,10 @@ Gates (pre-registered in the game-story design spec):
 * G1 edge direction -- on decided games, the rank-1 edge has ``points_worth > 0``. Prints the share, its
   95% Wilson lower bound and the X that bound sets (rounded down to a whole percent).
 * G2 moment -- on games with any ``wpa``, the moment is the max-``|wpa|`` play recomputed here from the
-  input (earliest on ties). Must be 100%.
+  input (earliest on ties). Must be 100%. Football takes the max over the plays the adapter's
+  ``_moment_candidate`` admits (no opening-kickoff pregame step, no timeout rows, no misread after-state);
+  those rules are pinned by ``tests/common/test_game_story.py`` and the mutation registry, so G2 checks the
+  selection over them.
 * G3 periods -- on games whose play-by-play reaches the official final, the period sums equal it. Must be
   100%; games whose source ends on another score are counted and listed.
 
@@ -244,7 +247,7 @@ def _basketball(lg: str, season: int, data_dir: Path | None) -> tuple[dict, pl.D
 def _football(
     lg: str, season: int, data_dir: Path | None
 ) -> tuple[dict, pl.DataFrame, pl.DataFrame, pl.DataFrame | None]:
-    from sportsdataverse.cfb.cfb_game_story import _football_game_story
+    from sportsdataverse.cfb.cfb_game_story import _football_game_story, _moment_candidate, _plays
 
     tag = f"espn_{lg}_pbp"
     path = data_dir / f"{tag}_{season}.parquet" if data_dir else f"{_RELEASE}{tag}/play_by_play_{season}.parquet"
@@ -261,11 +264,12 @@ def _football(
         pbp = pbp.drop("homeFinalScore", "awayFinalScore", strict=False).join(sched, on="nflverse_game_id", how="left")
     story = _football_game_story(pbp)
     home = pl.col("pos_team_id") == pl.col("homeTeamId")
-    wp = pbp.select(
+    q = _plays(pbp).sort("game_id", pl.col("game_play_number").cast(pl.Int64), maintain_order=True)
+    wp = q.select(
         pl.col("game_id").cast(pl.Int64),
         pl.col("id").cast(pl.Int64).alias("play_id"),
         pl.col("game_play_number").cast(pl.Int64).alias("order"),
-        pl.when(pl.col("pos_team_id").is_null())
+        pl.when(pl.col("pos_team_id").is_null() | (_moment_candidate(q) == False))
         .then(None)
         .when(home)
         .then(pl.col("wpa"))
