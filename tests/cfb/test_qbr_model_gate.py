@@ -31,7 +31,7 @@ FIX = Path(__file__).parent / "fixtures"
 
 # The bundle this model replaced. The record must say it beat THIS model, not one picked
 # for the occasion. At the next swap, set this to the outgoing qbr_model.ubj's sha256.
-REPLACED_BUNDLE_SHA256 = "2abfde6836a27ca46ea301e8dbf8a7c4eb4b9c00dbb54548056cb78bf23f1714"
+REPLACED_BUNDLE_SHA256 = "0e8726fe6addfb140d6e5e18d36d10d9ec1ffb52568c6f7042cb4943f399e96b"
 
 
 def test_the_bundled_qbr_model_is_the_gated_candidate():
