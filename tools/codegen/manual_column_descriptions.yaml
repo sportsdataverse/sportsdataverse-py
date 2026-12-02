@@ -2961,6 +2961,7 @@ deserved_wins:
   deserved_wins: 'Sum of the team''s paper_share over the season: the wins the Paper Index says its play earned.'
   luck_wins: wins minus deserved_wins; positive means the team won more games than its play deserved.
   luck_z: 'luck_wins / sqrt(sum(p * (1 - p))) over the team''s game shares p: luck in standard deviations of a sum of independent Bernoulli(p) wins; null when that variance is 0.'
+  deserved_wins_sd: 'sqrt(sum(p * (1 - p))) over the team''s game shares p, the luck_z denominator: the spread of wins the model expects from game-to-game chance alone (not from uncertainty in the fitted weights); 0 when every share is 0 or 1.'
 draft_latest:
   next_up: Indicates whether this draft slot is the next pick to be made in the current draft.
   pick_display_pick_number: The formatted overall pick number displayed publicly for this draft selection.

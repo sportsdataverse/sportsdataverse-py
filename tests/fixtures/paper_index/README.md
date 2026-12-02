@@ -68,12 +68,11 @@ The GOP python oracle run on the parquet rows above: `paper_index.compute` from
 per game `homeId`, `awayId`, `homeShare`, `margins` and both sides' inputs
 (`home`, `away`), in oracle-JSON game order. Both files were written by this
 script, run from `game-on-paper-app/python` with GOP's venv and the two oracle
-JSONs beside the output:
+JSONs beside the output. GOP's venv must have `sportsdataverse` (it does: GOP's
+`python/pyproject.toml` depends on it) as well as GOP's own `paper_index`:
 
 ```python
-import json, polars as pl, paper_index as pi
-
-import os
+import json, os, polars as pl, paper_index as pi
 from sportsdataverse.analytics.paper_index import PBP_COLUMNS as COLS
 
 # the two local pbp trees, e.g. CFB_PBP_DIR=.../cfbfastR-cfb-data/cfb/pbp/parquet

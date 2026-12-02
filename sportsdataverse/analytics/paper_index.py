@@ -519,8 +519,11 @@ def deserved_wins(games: pl.DataFrame) -> pl.DataFrame:
     standard deviations; it is null when that variance is 0 (every share exactly 0
     or 1). ``deserved_wins_sd = sqrt(sum(p_i * (1 - p_i)))`` is that standard
     deviation itself, so ``deserved_wins +- 2 * deserved_wins_sd`` is the range the
-    model expects the team's wins to fall in by chance. It covers game-to-game
-    randomness only, not uncertainty in the fitted weights.
+    model expects the team's wins to fall in by chance: about 95% under its
+    independence assumption, a little less in practice (``luck_z``'s spread runs
+    1.03-1.11, below), and centered on ``deserved_wins``, so it carries the home-field
+    bias below too. It covers game-to-game randomness only, not uncertainty in the
+    fitted weights.
 
     Args:
         games: :func:`paper_index_games` output (needs ``season``, ``team_id``,

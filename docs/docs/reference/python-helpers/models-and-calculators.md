@@ -223,8 +223,11 @@ wins are a sum of independent Bernoulli(`p_i`) draws, so `luck_z` is luck in
 standard deviations; it is null when that variance is 0 (every share exactly 0
 or 1). `deserved_wins_sd = sqrt(sum(p_i * (1 - p_i)))` is that standard
 deviation itself, so `deserved_wins +- 2 * deserved_wins_sd` is the range the
-model expects the team's wins to fall in by chance. It covers game-to-game
-randomness only, not uncertainty in the fitted weights.
+model expects the team's wins to fall in by chance: about 95% under its
+independence assumption, a little less in practice (`luck_z`'s spread runs
+1.03-1.11, below), and centered on `deserved_wins`, so it carries the home-field
+bias below too. It covers game-to-game randomness only, not uncertainty in the
+fitted weights.
 
 **Parameters**
 
@@ -245,6 +248,7 @@ one row per `(season, team_id)`, sorted by them: `games`, `wins`, `deserved_wins
 | `deserved_wins` | Float64 | Sum of the team's paper_share over the season: the wins the Paper Index says its play earned. |
 | `luck_wins` | Float64 | wins minus deserved_wins; positive means the team won more games than its play deserved. |
 | `luck_z` | Float64 | luck_wins / sqrt(sum(p * (1 - p))) over the team's game shares p: luck in standard deviations of a sum of independent Bernoulli(p) wins; null when that variance is 0. |
+| `deserved_wins_sd` | Float64 | sqrt(sum(p * (1 - p))) over the team's game shares p, the luck_z denominator: the spread of wins the model expects from game-to-game chance alone (not from uncertainty in the fitted weights); 0 when every share is 0 or 1. |
 
 **Raises**
 
