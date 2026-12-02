@@ -389,7 +389,10 @@ def validate(lg: str, log: Callable[[str], None] = print) -> dict[str, Any]:
         "pick": {"hfa_prior_share": pick["hfa_prior_share"], "keep_unrated": pick["keep_unrated"]},
         "grid": grid,
     }
-    (HERE / f"in_game_wp_{lg}_validation.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    # LF on every platform: the card pins the sha256 of the fit report, and git stores it LF
+    (HERE / f"in_game_wp_{lg}_validation.json").write_text(
+        json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
     return report
 
 
@@ -650,7 +653,9 @@ def train(
         "holdout": _score_season(lg, holdout, models),
         "confirmation": _score_season(lg, CONFIRMATION_SEASON, models),
     }
-    (HERE / f"in_game_wp_{lg}_holdout.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    (HERE / f"in_game_wp_{lg}_holdout.json").write_text(
+        json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
 
     hold = _load_pbp(lg, holdout)
     reg = game_regulation_periods(lg, season=holdout)

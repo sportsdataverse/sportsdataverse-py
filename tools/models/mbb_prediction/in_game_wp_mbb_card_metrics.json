@@ -4,7 +4,7 @@
   "confirmation_season": 2024,
   "booster_sha256": "7ceb289f39904420e600174d6becb00bc1f06599ca013b20eea3dea773a55a2c",
   "replaced_booster_ref": "eb4207476e",
-  "fit_report_sha256": "f222923a4d0eec1f89c5ad6484c71b50f47a839c47a6343a7ab32361af54a1df",
+  "fit_report_sha256": "91536bf7ebfb786d78b3ca6a10e095b6cc0767af0bf261d488dde4e087a7df97",
   "xgboost_version": "3.3.0",
   "gate_rule": {
     "draws": 2000,

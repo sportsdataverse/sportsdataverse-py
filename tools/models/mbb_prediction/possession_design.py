@@ -110,4 +110,6 @@ if __name__ == "__main__":
     ap.add_argument("--league", default="mbb", choices=sorted(fit.LEAGUES))
     lg = ap.parse_args().league
     report = compare(lg)
-    (HERE / f"in_game_wp_{lg}_possession_design.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    (HERE / f"in_game_wp_{lg}_possession_design.json").write_text(
+        json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
