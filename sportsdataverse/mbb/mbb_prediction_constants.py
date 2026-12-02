@@ -29,6 +29,7 @@ from sportsdataverse._common.metrics import (
 __all__ = [
     "LEAGUE_CONSTANTS",
     "LeagueConstants",
+    "PREGAME_PROB_CALIBRATION",
     "PRESEASON_PRIOR",
     "PreseasonPrior",
     "as_of_ratings_split",
@@ -170,6 +171,27 @@ PRESEASON_PRIOR: dict[str, PreseasonPrior] = {
     "mens": PreseasonPrior(regression=0.9, new_team_quantile=0.23, weight=4.0, rating_sd=17.2),
     "womens": PreseasonPrior(regression=0.6, new_team_quantile=0.23, weight=3.0, rating_sd=17.27),
 }
+
+#: The pregame projection's probability temperature ``k``:
+#: ``rated_home_prob = Phi(k * exp_home_margin / margin_sd)``. It is applied only to
+#: :func:`~sportsdataverse.mbb.mbb_pregame_projection.college_pregame_projections` (the ``rated_priors``
+#: table). The margin, ``LEAGUE_CONSTANTS``, ``mbb_predict_games`` and the pbp ``pregame_home_prob`` (an
+#: in-game WP feature) do not change.
+#:
+#: Pre-registered 2026-12-02 (the candidates, train and held-out seasons and the decision rule were written
+#: down before any projection was built) and fit by ``tools/models/mbb_prediction/fit_pregame_calibration.py``:
+#:
+#: * **Fit:** ``k`` minimizes pooled TRAIN log loss over the regular seasons 2015-2020 and 2022-2025, on
+#:   the shipped projections with the prior blend. The ``k`` values were frozen and committed before
+#:   one scoring pass on 2026.
+#: * **The probability was under-confident.** It was not over-confident: the train calibration slope is
+#:   1.13 for men and 1.17 for women, so ``k > 1`` sharpens it.
+#: * **Women, 2026 held-out (5,585 games), adopted:** log loss 0.45485 -> 0.45133 (-0.0035, CR1 SE by game
+#:   date 0.0008), Brier 0.15050 -> 0.14988, calibration slope 1.227 -> 1.040. All four pre-registered
+#:   rules passed.
+#: * **Men, 1.0 (unchanged):** the train fit ``k`` = 1.1352 did not pass the held-out rule (log loss
+#:   -0.0009, SE 0.0007, not significant). The published probability stays the closed form.
+PREGAME_PROB_CALIBRATION: dict[str, float] = {"mens": 1.0, "womens": 1.1603}
 
 
 def get_constants(league: str) -> LeagueConstants:

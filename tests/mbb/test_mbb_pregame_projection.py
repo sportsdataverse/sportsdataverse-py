@@ -9,11 +9,14 @@ from __future__ import annotations
 import datetime
 from pathlib import Path
 
+import numpy as np
 import polars as pl
 import pytest
+from scipy.stats import norm
 
 from sportsdataverse.mbb import mbb_pregame_projection
 from sportsdataverse.mbb.mbb_game_predict import predict_margin, win_prob_from_margin
+from sportsdataverse.mbb.mbb_prediction_constants import PREGAME_PROB_CALIBRATION, get_constants
 from sportsdataverse.mbb.mbb_pregame_projection import (
     PREGAME_PROJECTION_SCHEMA,
     college_pregame_projections,
@@ -159,3 +162,95 @@ def test_wiring_reads_the_prior_only_when_blending(monkeypatch: pytest.MonkeyPat
     assert (mbb_pregame_projections(2027, prior_games=0)["prior_games"] == 0.0).all() and calls == [2027]
     with pytest.raises(ValueError, match="league"):
         mbb_pregame_projections(2027, league="mbb")
+
+
+# --- the women's pre-registered probability temperature (PREGAME_PROB_CALIBRATION) -----------------------
+# Pre-registered 2026-12-02 and fit by
+# tools/models/mbb_prediction/fit_pregame_calibration.py. The women's fixtures are the real 2026-27 season
+# through 2026-11-20 (build_pregame_projection_fixture.py --league womens) and the 2025 regular season's
+# eligible games, a TRAIN season (fit_pregame_calibration.py fixture --league wbb --season 2025).
+
+WFIX = Path(__file__).resolve().parents[1] / "fixtures" / "wbb_prediction"
+
+
+def _wbb(monkeypatch: pytest.MonkeyPatch | None = None, k: float | None = None) -> pl.DataFrame:
+    if monkeypatch is not None and k is not None:
+        monkeypatch.setitem(mbb_pregame_projection.PREGAME_PROB_CALIBRATION, "womens", k)
+    return college_pregame_projections(
+        pl.read_parquet(WFIX / "pregame_projection_schedule_2027.parquet"),
+        pl.read_parquet(WFIX / "pregame_projection_team_box_2027.parquet"),
+        league="womens",
+        prior=pl.read_parquet(WFIX / "pregame_projection_prior_2027.parquet"),
+    )
+
+
+@pytest.fixture(scope="module")
+def wbb_on() -> pl.DataFrame:
+    return _wbb()
+
+
+def _cal_slope(p: np.ndarray, y: np.ndarray) -> float:
+    """Logistic recalibration slope b in y ~ a + b * logit(p) (Newton-Raphson)."""
+    p = np.clip(p, 1e-9, 1 - 1e-9)
+    x = np.column_stack([np.ones_like(p), np.log(p / (1 - p))])
+    beta = np.zeros(2)
+    for _ in range(50):
+        mu = 1 / (1 + np.exp(-x @ beta))
+        step = np.linalg.solve((x * (mu * (1 - mu))[:, None]).T @ x, x.T @ (y - mu))
+        beta += step
+        if np.max(np.abs(step)) < 1e-10:
+            break
+    return float(beta[1])
+
+
+def test_womens_probability_carries_the_temperature(wbb_on: pl.DataFrame) -> None:
+    """rated_home_prob = Phi(k * exp_home_margin / margin_sd), k = 1.1603, and it moved off the closed form."""
+    k, sd = PREGAME_PROB_CALIBRATION["womens"], get_constants("womens").margin_sd
+    rated = wbb_on.filter(pl.col("rated_home_prob").is_not_null())
+    assert rated.height > 600 and wbb_on.schema == pl.Schema(PREGAME_PROJECTION_SCHEMA)
+    m = rated["exp_home_margin"].to_numpy()
+    p = rated["rated_home_prob"].to_numpy()
+    closed = norm.cdf(m / sd)
+    np.testing.assert_allclose(p, norm.cdf(k * m / sd), rtol=0, atol=1e-12)
+    assert (np.abs(p - closed) > 1e-4).mean() > 0.9  # silent no-op guard: the published number moved
+    assert (np.sign(p - 0.5) == np.sign(closed - 0.5)).all() and (np.abs(p - 0.5) >= np.abs(closed - 0.5)).all()
+    # a side with no rating still has no probability
+    assert wbb_on.filter(pl.col("exp_home_margin").is_null())["rated_home_prob"].is_null().all()
+
+
+def test_the_temperature_moves_only_the_probability(wbb_on: pl.DataFrame, monkeypatch: pytest.MonkeyPatch) -> None:
+    """With k = 1 the women's table is the closed form; every other column is identical either way."""
+    closed = _wbb(monkeypatch, 1.0)
+    assert closed.drop("rated_home_prob").equals(wbb_on.drop("rated_home_prob"))
+    rated = closed.filter(pl.col("rated_home_prob").is_not_null())
+    sd = get_constants("womens").margin_sd
+    for g in rated.head(200).iter_rows(named=True):
+        assert g["rated_home_prob"] == pytest.approx(
+            win_prob_from_margin(g["exp_home_margin"], league="womens"), abs=1e-12
+        )
+        assert g["rated_home_prob"] == pytest.approx(float(norm.cdf(g["exp_home_margin"] / sd)), abs=1e-12)
+
+
+def test_mens_temperature_is_the_closed_form() -> None:
+    """Men did not pass the held-out rule: their probability stays mbb_predict_games' closed form."""
+    assert PREGAME_PROB_CALIBRATION["mens"] == 1.0
+
+
+def test_womens_temperature_improves_a_real_train_season() -> None:
+    """On the real 2025 regular season (a TRAIN season; 2026 was the one held-out pass), the shipped k beats k = 1.
+
+    Reverting k to 1 makes both deltas zero, so this test fails.
+    """
+    d = pl.read_parquet(WFIX / "pregame_calibration_2025.parquet")
+    assert d.height > 5000 and d["game_id"].is_unique().all() and d["y"].is_in([0, 1]).all()
+    k, sd = PREGAME_PROB_CALIBRATION["womens"], get_constants("womens").margin_sd
+    m, y = d["exp_home_margin"].to_numpy(), d["y"].to_numpy().astype(float)
+    old, new = norm.cdf(m / sd), norm.cdf(k * m / sd)
+
+    def ll(p: np.ndarray) -> float:
+        p = np.clip(p, 1e-12, 1 - 1e-12)
+        return float(-(y * np.log(p) + (1 - y) * np.log(1 - p)).mean())
+
+    assert ll(new) < ll(old) - 0.001
+    assert abs(_cal_slope(new, y) - 1) < abs(_cal_slope(old, y) - 1)
+    assert _cal_slope(old, y) > 1.1  # the shipped closed form was under-confident on this season
