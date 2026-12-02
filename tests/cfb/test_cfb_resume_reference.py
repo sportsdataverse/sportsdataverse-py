@@ -127,6 +127,17 @@ def test_reference_slope_follows_games_played(schedule) -> None:
         assert abs(row["wins_above_bubble"] - before) > 0.05
 
 
+def test_no_slope_buckets_keeps_the_flat_slope(schedule) -> None:
+    """An era with an empty ``slope_by_games`` prices every game at the flat scale, as ``slope_for_games`` does."""
+    from dataclasses import replace
+
+    real = efficiency_ratings(pl.read_parquet(_FIX / "pbp_2023_sample.parquet")).select("team_id", "adj_net", "games")
+    cfg = replace(_CFG, slope_by_games={})
+    got = _resume_core(real, schedule, cfg, 2023)
+    flat = _resume_core(real.drop("games"), schedule, cfg, 2023)
+    assert got.select("team_id", "wins_above_bubble").equals(flat.select("team_id", "wins_above_bubble"))
+
+
 def test_poisson_binomial_matches_monte_carlo_on_real_teams(ratings: pl.DataFrame, schedule: pl.DataFrame) -> None:
     """Gate (a): exact tail within 0.002 of 100,000 simulated seasons, three teams x four references."""
     refs = _reference_ratings(ratings, schedule)

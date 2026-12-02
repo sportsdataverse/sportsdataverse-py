@@ -190,8 +190,9 @@ def _reference_rows(
     # season's end it priced every reference team ~20% too close to its opponents (2026 week 13: the 12th-best FBS
     # team 11.7 points above average instead of 14.4), which lifted wins_above_bubble most for weak schedules.
     slope = {ref: np.full(rows.height, config.net_points_scale) for ref in ("ref", "self")}
-    if has_games:
-        buckets = _slope_buckets(config=config)
+    # no buckets (an empty slope_by_games) keeps the flat slope, as slope_for_games does
+    buckets = _slope_buckets(config=config) if has_games else []
+    if buckets:
         top = max(hi for _, hi, _ in buckets)
         opp_g = rows["opp_g"].cast(pl.Float64).to_numpy()
         self_g = rows["self_g"].cast(pl.Float64).to_numpy()
