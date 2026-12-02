@@ -50,7 +50,7 @@ Every accessor returns **polars** by default (`return_as_pandas=True` for pandas
 ## 🔌 Setup
 
 ```sh
-pip install --pre sportsdataverse
+pip install sportsdataverse
 ```
 
 

@@ -176,7 +176,7 @@ fig.savefig("wp.png", dpi=120, bbox_inches="tight")
 ```
 
 With [sdvplot](https://sdvplot.sportsdataverse.org/)
-(`pip install --pre "sportsdataverse[sdvplot]"`), the same chart takes each side's team
+(`pip install "sportsdataverse[sdvplot]"`), the same chart takes each side's team
 color. `sdvplot.team_colors` resolves abbreviations, ESPN ids or names to hex colors.
 
 ```python

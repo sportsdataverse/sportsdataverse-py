@@ -46,11 +46,11 @@ same shape, so the SLB recipes below work for every one of them.
 ## 🔌 Setup
 
 ```sh
-pip install --pre "sportsdataverse[sdvplot,sportypy]"
+pip install "sportsdataverse[sdvplot,sportypy]"
 ```
 
 The `sdvplot` extra brings in sdvplot and matplotlib; the `sportypy` extra (GPL-3.0, kept separate on
-purpose) draws the court. `--pre` is needed while 0.2.0 is in beta.
+purpose) draws the court.
 
 
 ```python

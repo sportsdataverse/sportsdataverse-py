@@ -42,7 +42,7 @@ Here's the whole kit (click any name for the full reference):
 ## 🔑 Setup
 
 ```sh
-pip install --pre sportsdataverse
+pip install sportsdataverse
 ```
 
 The Odds API needs a key — grab a free one at

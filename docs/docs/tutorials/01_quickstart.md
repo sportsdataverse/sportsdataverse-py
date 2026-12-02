@@ -84,7 +84,7 @@ sport. 🎛️
 ## 🔌 Setup
 
 ```sh
-pip install --pre sportsdataverse
+pip install sportsdataverse
 # or
 uv add sportsdataverse
 ```

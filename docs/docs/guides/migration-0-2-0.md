@@ -7,12 +7,12 @@ description: "Every breaking change in sportsdataverse-py 0.2.0, with before and
 
 # Migrating to 0.2.0
 
-0.2.0 is the release after 0.1.4 (0.1.5 was never published; its changes ship in 0.2.0); it ships first as the
-`0.2.0b1` pre-release (`pip install --pre sportsdataverse`). It carries seventeen breaking changes, each recorded
-as a `changelog.d/*.breaking.md` fragment; the changes are on `main` already. This
-page takes them one at a time: what changed, who is affected, a before/after
-snippet and how to migrate. The fragments are the source of record, and the
-release's `CHANGELOG.md` section is built from them.
+0.2.0 is the release after 0.1.4 (0.1.5 was never published; its changes ship in 0.2.0); the `0.2.0b1`
+pre-release came first. The beta carried seventeen breaking changes, and this page takes them one at a time:
+what changed, who is affected, a before/after snippet and how to migrate. The final release adds more; each
+is a bullet under **Breaking changes** in the [0.2.0 release notes](https://py.sportsdataverse.org/CHANGELOG)
+that says what to change. Read both lists: the `0.2.0b1` and `0.2.0` sections of `CHANGELOG.md` are the
+source of record.
 
 Most code is affected by at most two of them: the [Int64 ids](#ids-are-int64-at-the-parser-boundary)
 and the [polars 2 floor](#polars-2-is-required). Read those first.

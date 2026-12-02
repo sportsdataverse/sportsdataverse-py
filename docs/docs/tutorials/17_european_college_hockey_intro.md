@@ -43,11 +43,10 @@ its END year (2026 is 2025-26) and space requests at least a second apart, so be
 ## 🔌 Setup
 
 ```sh
-pip install --pre "sportsdataverse[sdvplot]"
+pip install "sportsdataverse[sdvplot]"
 ```
 
-The `sdvplot` extra brings in sdvplot and matplotlib for the charts. `--pre` is needed while 0.2.0 is
-in beta.
+The `sdvplot` extra brings in sdvplot and matplotlib for the charts.
 
 
 ```python

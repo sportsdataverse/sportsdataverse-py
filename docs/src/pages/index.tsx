@@ -65,7 +65,7 @@ function QuickStart(): ReactNode {
         <h2 id="quickstart">Quickstart</h2>
         <div className="row">
           <div className="col col--5">
-            <CodeBlock language="bash">pip install --pre sportsdataverse</CodeBlock>
+            <CodeBlock language="bash">pip install sportsdataverse</CodeBlock>
             <p className={styles.note}>
               <code>--pre</code> installs the 0.2.0 beta, which these docs describe. See{' '}
               <Link to="/docs/guides/migration-0-2-0">Migrating to 0.2.0</Link>.

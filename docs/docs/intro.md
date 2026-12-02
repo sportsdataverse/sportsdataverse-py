@@ -33,11 +33,10 @@ especially for American football.
 ## Quickstart
 
 ```bash
-pip install --pre sportsdataverse
+pip install sportsdataverse
 ```
 
-`--pre` installs the 0.2.0 beta, which these docs describe. Without it pip picks the
-last stable release, 0.1.4.
+These docs describe 0.2.0. Coming from 0.1.4? Read [Migrating to 0.2.0](guides/migration-0-2-0.md).
 
 ```python
 # Today's NBA scoreboard: a polars DataFrame by default
@@ -195,11 +194,11 @@ than returning an error body or an empty dict.
 function signatures, provider endpoints and released datasets:
 
 ```bash
-claude mcp add sdv-docs -- uvx --from 'sportsdataverse[mcp]>=0.2.0b1' sdv-docs
+claude mcp add sdv-docs -- uvx --from 'sportsdataverse[mcp]>=0.2.0' sdv-docs
 ```
 
-It needs the `mcp` extra, sportsdataverse 0.2.0b1 or newer and Python >= 3.10.
-Without the `>=0.2.0b1` pin, uv resolves 0.1.4, which has no `sdv-docs`.
+It needs the `mcp` extra, sportsdataverse 0.2.0 or newer and Python >= 3.10.
+The `>=0.2.0` pin keeps uv from reusing a cached 0.1.4, which has no `sdv-docs`.
 
 ## Polars / pandas parser layer
 
@@ -240,8 +239,7 @@ namespace is a thin alias kept for back-compat. See
 
 ## Installation
 
-`pip install --pre sportsdataverse` (or `uv add --prerelease allow sportsdataverse`) while
-0.2.0 is in beta. The
+`pip install sportsdataverse` (or `uv add sportsdataverse`). The
 [Install & CLI guide](guides/install-and-cli.md) covers uv, the optional extras, the
 supported Python and polars versions, the `sdv` command line and the `sdv-docs` MCP
 server.

@@ -374,7 +374,7 @@ _README_CURRENT = [
     "### Errors",
     "AssetFetchError",
     "polars 2.x (`polars>=2.0,<3`)",
-    "pip install --pre sportsdataverse",
+    "pip install sportsdataverse",
     "uv sync --all-extras --dev",
     "`sportsdataverse.nbagl.nbagl_stats`",
     "`sportsdataverse.basketball.<home>`",
@@ -496,7 +496,7 @@ _SITE_STALE = {
 }
 
 _SITE_CURRENT = {
-    "intro": ["## Errors", "AssetFetchError", "sdv-docs", "is deprecated", "pip install --pre sportsdataverse"],
+    "intro": ["## Errors", "AssetFetchError", "sdv-docs", "is deprecated", "pip install sportsdataverse"],
     "qol": ["from sportsdataverse.nba import espn_nba_summary", "**deprecated**"],
     "espn": ["| CFB | 125 |", "default to `return_parsed=True`"],
     "parsers": ["21-section", "**Errors.**", "21 sub-frames"],

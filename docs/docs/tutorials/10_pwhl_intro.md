@@ -53,7 +53,7 @@ Everything returns a tidy **polars** `DataFrame` by default — pass `return_as_
 ## 🔌 Setup
 
 ```sh
-pip install --pre sportsdataverse
+pip install sportsdataverse
 ```
 
 No key, no config — just import and go.

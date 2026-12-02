@@ -62,9 +62,9 @@ Beyond aggregation and tidying, the project also exists to make open-source
 expected-points and win-probability models reproducible and benchmarkable,
 especially for American football.
 
-> **0.2.0 is in beta.** This README and the [docs](https://py.sportsdataverse.org) describe 0.2.0, published
-> on PyPI as the pre-release `0.2.0b1`. pip skips pre-releases unless you ask, so install it with
-> `pip install --pre sportsdataverse`. Release notes: [CHANGELOG](https://py.sportsdataverse.org/CHANGELOG).
+> This README and the [docs](https://py.sportsdataverse.org) describe 0.2.0. Coming from 0.1.4? Read the
+> [0.2.0 migration guide](https://py.sportsdataverse.org/docs/guides/migration-0-2-0). Release notes:
+> [CHANGELOG](https://py.sportsdataverse.org/CHANGELOG).
 
 ## **Supported leagues and data sources**
 
@@ -161,39 +161,35 @@ The package metadata lives entirely in [`pyproject.toml`](pyproject.toml)
 
 ### Standard install (pip)
 
-0.2.0 ships as the PyPI pre-release `0.2.0b1`, so pass `--pre`; without it pip installs the
-previous stable release (0.1.4), which this README does not describe.
-
 ```bash
-pip install --pre sportsdataverse
+pip install sportsdataverse
 ```
 
 With optional extras (defined in `[project.optional-dependencies]` in
 `pyproject.toml`):
 
 ```bash
-pip install --pre "sportsdataverse[all]"      # everything below EXCEPT mcp
-pip install --pre "sportsdataverse[models]"   # no-op (kept so sportsdataverse[models] installs keep working)
-pip install --pre "sportsdataverse[tests]"    # adds pytest, mypy, ruff, etc.
-pip install --pre "sportsdataverse[nflpro]"   # NFL Pro (pro.nfl.com) Next Gen Stats
-pip install --pre "sportsdataverse[pff]"      # Playwright, for the optional PFF Premium (LEGACY) headless login; the PFF Developer API needs no extra
-pip install "sportsdataverse[mcp]>=0.2.0b1"  # the sdv-docs MCP server (the pin also upgrades a 0.1.4 install)
-pip install --pre "sportsdataverse[soccer]"   # kloppy: soccer event / tracking data (soccer_open_events)
-pip install --pre "sportsdataverse[sdvplot]"  # sdvplot: team logos, colors and chart themes
-pip install --pre "sportsdataverse[sportypy]" # sportypy: draw pbp / shot coordinates on rulebook fields, rinks, courts (GPL-3.0)
+pip install "sportsdataverse[all]"      # everything below EXCEPT mcp
+pip install "sportsdataverse[models]"   # no-op (kept so sportsdataverse[models] installs keep working)
+pip install "sportsdataverse[tests]"    # adds pytest, mypy, ruff, etc.
+pip install "sportsdataverse[nflpro]"   # NFL Pro (pro.nfl.com) Next Gen Stats
+pip install "sportsdataverse[pff]"      # Playwright, for the optional PFF Premium (LEGACY) headless login; the PFF Developer API needs no extra
+pip install "sportsdataverse[mcp]>=0.2.0"   # the sdv-docs MCP server (the pin also upgrades a 0.1.4 install)
+pip install "sportsdataverse[soccer]"   # kloppy: soccer event / tracking data (soccer_open_events)
+pip install "sportsdataverse[sdvplot]"  # sdvplot: team logos, colors and chart themes
+pip install "sportsdataverse[sportypy]" # sportypy: draw pbp / shot coordinates on rulebook fields, rinks, courts (GPL-3.0)
 ```
 
 ### Modern install (uv — recommended)
 
-[uv](https://docs.astral.sh/uv/) is the fast, drop-in package manager we use day to day. A
-version specifier that names a pre-release lets uv pick the beta:
+[uv](https://docs.astral.sh/uv/) is the fast, drop-in package manager we use day to day:
 
 ```bash
 # Add to a uv-managed project:
-uv add "sportsdataverse>=0.2.0b1"
+uv add sportsdataverse
 
 # With extras:
-uv add "sportsdataverse[all]>=0.2.0b1"
+uv add "sportsdataverse[all]"
 
 # Or install the latest dev snapshot from GitHub:
 uv add "sportsdataverse @ git+https://github.com/sportsdataverse/sportsdataverse-py"
@@ -243,7 +239,7 @@ For deeper dev-environment detail (lint, mypy, dep-bumping workflow), see
   The generic parser also handles the family's non-uniform shapes, such as the
   shot-location endpoints' grouped (2-level) headers and the `scoreboardv3` game
   feed. Live calls to `stats.nba.com` require the `curl_cffi` package (TLS
-  fingerprint protection); install it via `pip install --pre "sportsdataverse[all]"`
+  fingerprint protection); install it via `pip install "sportsdataverse[all]"`
   or `pip install curl_cffi` separately.
 
 ### Errors
@@ -301,10 +297,10 @@ under [`examples/notebooks/`](examples/notebooks):
 - **sdv-docs MCP server:** exact answers about returned columns, Python and R functions, provider API endpoints (ESPN, stats.nba.com, NHL, MLB, …) and released datasets.
 
   ```bash
-  claude mcp add sdv-docs -- uvx --from 'sportsdataverse[mcp]>=0.2.0b1' sdv-docs
+  claude mcp add sdv-docs -- uvx --from 'sportsdataverse[mcp]>=0.2.0' sdv-docs
   ```
 
-  Needs 0.2.0b1 or newer (`pip install "sportsdataverse[mcp]>=0.2.0b1"`). The
+  Needs 0.2.0 or newer (`pip install "sportsdataverse[mcp]>=0.2.0"`). The
   server ships in the same wheel but never imports `sportsdataverse`, so it starts
   in about 1.5 s instead of the 4-12 s a full league import costs.
 

@@ -47,8 +47,8 @@ Every accessor returns a tidy **polars** `DataFrame` by default — pass `return
 ## 🔌 Setup
 
 ```sh
-pip install --pre sportsdataverse
-pip install --pre "sportsdataverse[sdvplot,sportypy]"   # optional: the shot chart
+pip install sportsdataverse
+pip install "sportsdataverse[sdvplot,sportypy]"   # optional: the shot chart
 ```
 
 That's it — the ESPN endpoints are public, so there's nothing to configure. 😊
@@ -738,7 +738,7 @@ the court `surface("wnba")` draws, here for the season's highest-volume shooter,
 
 
 ```python
-# Needs the plotting extra: pip install --pre "sportsdataverse[sdvplot,sportypy]"
+# Needs the plotting extra: pip install "sportsdataverse[sdvplot,sportypy]"
 from IPython.display import Markdown, display
 
 try:
@@ -751,7 +751,7 @@ except ImportError:
 # WNBA seasons are single years.
 stats_shots = None if plt is None else safe('stats shots release', lambda: sdv.wnba.load_wnba_stats_shots(seasons=SEASON))
 if plt is None or stats_shots is None or stats_shots.height == 0:
-    display(Markdown('_Shot chart skipped: it needs `pip install --pre "sportsdataverse[sdvplot,sportypy]"` and the shots release._'))
+    display(Markdown('_Shot chart skipped: it needs `pip install "sportsdataverse[sdvplot,sportypy]"` and the shots release._'))
 else:
     pid, player, team, _ = (stats_shots.group_by('person_id', 'player_name', 'team_tricode').len()
                             .sort('len', descending=True).row(0))

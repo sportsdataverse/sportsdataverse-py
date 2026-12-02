@@ -31,10 +31,8 @@ No account and no cookies. A private league answers HTTP 401 and is out of scope
 ## 🔌 Setup
 
 ```sh
-pip install --pre "sportsdataverse"
+pip install "sportsdataverse"
 ```
-
-`--pre` is needed while 0.2.0 is in beta.
 
 
 ```python

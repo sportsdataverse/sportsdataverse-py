@@ -58,8 +58,8 @@ Everything returns a tidy **polars** `DataFrame` by default — pass
 ## 🔌 Setup
 
 ```sh
-pip install --pre sportsdataverse
-pip install --pre "sportsdataverse[sdvplot]"   # optional: the win-probability chart
+pip install sportsdataverse
+pip install "sportsdataverse[sdvplot]"   # optional: the win-probability chart
 ```
 
 No API key required. The `load_cfb_*` loaders read public parquet from the
@@ -283,7 +283,7 @@ school's colour, so the area above 0.5 is the home team's and the area below the
 
 
 ```python
-# Needs the plotting extra: pip install --pre "sportsdataverse[sdvplot]"
+# Needs the plotting extra: pip install "sportsdataverse[sdvplot]"
 from IPython.display import Markdown, display
 
 try:
@@ -293,7 +293,7 @@ except ImportError:
     plt = None
 
 if plt is None or 'home_wp_before' not in pbp.columns:
-    display(Markdown('_Chart skipped: it needs `pip install --pre "sportsdataverse[sdvplot]"` and a loaded pbp season._'))
+    display(Markdown('_Chart skipped: it needs `pip install "sportsdataverse[sdvplot]"` and a loaded pbp season._'))
 else:
     game = pbp.filter((pl.col('homeTeamAbbrev') == 'MICH') & (pl.col('awayTeamAbbrev') == 'OSU'))
     if game.height == 0:  # another season loaded: chart its first game instead
