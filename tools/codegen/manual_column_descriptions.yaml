@@ -78283,6 +78283,9 @@ nba_score_rows:
   season: Season, named by the year it ends (the WNBA season is its calendar year).
   sec_left: 'The win-probability clock: seconds left in regulation, or in the overtime period.'
 ncaa_score_rows:
+  scoring_play: Whether the play scored (a made field goal or free throw), from the stats.ncaa.org event and result.
+  shooting_play: Whether the play is a field-goal attempt (jumper, layup, dunk or hook).
+  type_text: 'The stats.ncaa.org event in the ESPN play-by-play vocabulary the college in-game win probability''s possession input reads: rebounds, Steal, Turnover, FreeThrow, Dead Ball Rebound, Jumpball, or the event type as given.'
   away_score: Away running score after the play.
   away_team_id: The away team's id (stats.nba.com, or the ESPN team id for college; null for a non-D1 visitor).
   elapsed: Game-clock seconds run when the play happens, counted from the tip.

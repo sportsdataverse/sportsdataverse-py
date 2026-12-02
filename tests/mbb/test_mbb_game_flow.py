@@ -200,3 +200,23 @@ def test_public_functions_read_the_releases(monkeypatch: pytest.MonkeyPatch) -> 
         for kind, (module, name) in targets[lg].items():
             monkeypatch.setattr(module, name, lambda _seasons, _lg=lg, _k=kind: _read(_lg, _k))
         assert fn(2026).equals(_flow(lg))
+
+
+@pytest.mark.parametrize("lg", sorted(LEAGUES))
+def test_college_wp_reads_possession_from_the_ncaa_events(lg: str) -> None:
+    """Real stats.ncaa.org rows reach the college booster with who has the ball, and it moves the WP.
+
+    ``ncaa_score_rows`` maps the events onto the ESPN play columns the possession input reads; on 2025
+    the state then agrees with the team on the next shot, free throw or turnover on 0.818 (MBB) / 0.854
+    (WBB) of known events, against 0.51 for the event-team flag. Without the columns the WP is the
+    possession-blind one (and ``attach_home_wp`` warns).
+    """
+    import warnings
+
+    rows = ncaa_score_rows(_read(lg, "pbp"), _read(lg, "sched"), league=LEAGUES[lg])
+    assert {"type_text", "scoring_play", "shooting_play"} <= set(rows.columns)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # real rows carry the play columns: no possession warning
+        wp = attach_home_wp(rows, league=lg)["home_wp"]
+    blind = attach_home_wp(rows.drop("type_text", "scoring_play", "shooting_play"), league=lg)["home_wp"]
+    assert ((wp - blind).abs() > 1e-6).mean() > 0.5

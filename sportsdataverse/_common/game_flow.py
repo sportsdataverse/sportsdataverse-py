@@ -174,6 +174,8 @@ TEAM_SEASON_FLOW_SCHEMA: dict[str, pl.DataType] = {
 
 _G = "game_id"
 _NCAA = {"mbb": "mens", "wbb": "womens"}
+#: The play columns the college model's possession input reads (``mbb_game_predict.in_game_features``).
+_PLAY_COLS = ("type_text", "scoring_play", "shooting_play")
 _NBA = {"nba": "00", "wnba": "10"}
 
 
@@ -182,10 +184,12 @@ def attach_home_wp(rows: pl.DataFrame, *, league: str) -> pl.DataFrame:
 
     The models behind ``nba_game_page.score_win_prob`` (NBA / WNBA booster, college booster) on
     ``sec_left``, the running score and the event team, with a home-court-only prior from
-    ``nba_game_page.home_prior`` (0.5 at a neutral site). Row order is kept.
+    ``nba_game_page.home_prior`` (0.5 at a neutral site). The college booster also reads who has the
+    ball, from ``type_text`` / ``scoring_play`` / ``shooting_play`` when the rows carry them (the college
+    adapter's do); without them it scores possession as unknown and warns. Row order is kept.
 
     Args:
-        rows: Score rows (:data:`SCORE_ROWS_SCHEMA`, without ``home_wp``).
+        rows: Score rows (:data:`SCORE_ROWS_SCHEMA`, without ``home_wp``), in game order.
         league: ``"nba"``, ``"wnba"``, ``"mbb"`` or ``"wbb"``.
 
     Returns:
@@ -212,6 +216,8 @@ def attach_home_wp(rows: pl.DataFrame, *, league: str) -> pl.DataFrame:
             "away_score",
             pl.col("event_team_id").alias("team_id"),
             "home_team_id",
+            # the college model's possession input (ncaa_score_rows carries these), carried per game
+            *[c for c in ("game_id", *_PLAY_COLS) if c in part.columns],
         )
         if league in _NCAA:
             wp = mbb_in_game_win_prob(feats, prior, league=_NCAA[league])["home_win_prob"]
