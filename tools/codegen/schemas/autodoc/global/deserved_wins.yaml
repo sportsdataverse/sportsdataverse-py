@@ -23,3 +23,6 @@ columns:
 - name: luck_z
   type: double
   description: ''
+- name: deserved_wins_sd
+  type: double
+  description: ''

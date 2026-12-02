@@ -198,6 +198,7 @@ DESERVED_WINS_SCHEMA: dict[str, Any] = {
     "deserved_wins": pl.Float64,
     "luck_wins": pl.Float64,
     "luck_z": pl.Float64,
+    "deserved_wins_sd": pl.Float64,
 }
 
 
@@ -516,7 +517,15 @@ def deserved_wins(games: pl.DataFrame) -> pl.DataFrame:
     ``luck_z = luck_wins / sqrt(sum(p_i * (1 - p_i)))``. Under the model a season's
     wins are a sum of independent Bernoulli(``p_i``) draws, so ``luck_z`` is luck in
     standard deviations; it is null when that variance is 0 (every share exactly 0
-    or 1).
+    or 1). ``deserved_wins_sd = sqrt(sum(p_i * (1 - p_i)))`` is that standard
+    deviation itself, so ``deserved_wins +- 2 * deserved_wins_sd`` is the range the
+    model expects the team's wins to fall in by chance: roughly 95% if the games are
+    independent and the normal approximation holds (enough games, shares away from 0
+    and 1; eight games at p = 0.98 fall short of it). In practice ``luck_z``'s spread
+    runs 1.03-1.11 for college (a little under 95%) and 0.85-1.28 for the NFL (either
+    side), below. The band is centered on ``deserved_wins``, so it carries the
+    home-field bias below too, and it covers game-to-game randomness only, not
+    uncertainty in the fitted weights.
 
     Args:
         games: :func:`paper_index_games` output (needs ``season``, ``team_id``,
@@ -525,7 +534,7 @@ def deserved_wins(games: pl.DataFrame) -> pl.DataFrame:
 
     Returns:
         pl.DataFrame: one row per ``(season, team_id)``, sorted by them: ``games``,
-        ``wins``, ``deserved_wins``, ``luck_wins``, ``luck_z``
+        ``wins``, ``deserved_wins``, ``luck_wins``, ``luck_z``, ``deserved_wins_sd``
         (:data:`DESERVED_WINS_SCHEMA`; ``team_id`` keeps its dtype). An empty frame
         with the same columns when ``games`` is empty.
 
@@ -572,6 +581,7 @@ def deserved_wins(games: pl.DataFrame) -> pl.DataFrame:
         .with_columns(luck_wins=pl.col("wins") - pl.col("deserved_wins"))
         .with_columns(
             luck_z=pl.when(pl.col("_var") > 0).then(pl.col("luck_wins") / pl.col("_var").sqrt()),
+            deserved_wins_sd=pl.col("_var").sqrt(),
         )
     )
     return (
