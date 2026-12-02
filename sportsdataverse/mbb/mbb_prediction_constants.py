@@ -29,6 +29,7 @@ from sportsdataverse._common.metrics import (
 __all__ = [
     "LEAGUE_CONSTANTS",
     "LeagueConstants",
+    "PREGAME_PROB_CALIBRATION",
     "PRESEASON_PRIOR",
     "PreseasonPrior",
     "as_of_ratings_split",
@@ -170,6 +171,41 @@ PRESEASON_PRIOR: dict[str, PreseasonPrior] = {
     "mens": PreseasonPrior(regression=0.9, new_team_quantile=0.23, weight=4.0, rating_sd=17.2),
     "womens": PreseasonPrior(regression=0.6, new_team_quantile=0.23, weight=3.0, rating_sd=17.27),
 }
+
+#: The pregame projection's probability temperature ``k``:
+#: ``rated_home_prob = Phi(k * exp_home_margin / margin_sd)``. It is applied only to
+#: :func:`~sportsdataverse.mbb.mbb_pregame_projection.college_pregame_projections` (the ``rated_priors``
+#: table), and only with the default preseason-prior blend it was fit on. ``prior_games=0`` or a custom
+#: weight keeps the closed form. The margin, ``LEAGUE_CONSTANTS``, ``mbb_predict_games`` and the pbp ``pregame_home_prob`` (an
+#: in-game WP feature) do not change.
+#:
+#: Pre-registered 2026-12-02 (the candidates, train and held-out seasons and the decision rule were written
+#: down before any projection was built) and fit by ``tools/models/mbb_prediction/fit_pregame_calibration.py``.
+#: The run's records are next to it: ``pregame_calibration_frozen.json`` (the train fit, committed before
+#: scoring) and ``pregame_calibration_holdout.json`` (the one 2026 pass).
+#:
+#: * **Fit:** ``k`` minimizes pooled TRAIN log loss over the regular seasons 2015-2020 and 2022-2025, on
+#:   the shipped projections with the prior blend. The ``k`` values were frozen and committed before
+#:   one scoring pass on 2026.
+#: * **The probability was under-confident.** It was not over-confident: the train calibration slope is
+#:   1.13 for men and 1.17 for women, so ``k > 1`` sharpens it.
+#: * **Women, 2026 held-out (5,585 games), adopted:** log loss 0.45485 -> 0.45133 (-0.0035, CR1 SE by game
+#:   date 0.0008), Brier 0.15050 -> 0.14988, calibration slope 1.227 -> 1.040. All four pre-registered
+#:   rules passed.
+#: * **Men, 1.0 (unchanged):** the train fit ``k`` = 1.1352 did not pass the held-out rule (log loss
+#:   -0.0009, SE 0.0007, not significant). The published probability stays the closed form.
+#:
+#: Caveats:
+#:
+#: * **The women's ``k`` reflects 2017 onward.** Women's per-season train slopes were 0.92 in 2015 and
+#:   2016, then 1.19-1.32 from 2017 to 2025.
+#: * **The women's home bias remains.** On 2026 the calibration intercept is -0.093 both before and after
+#:   ``k``: home teams win less often than predicted, roughly 2 points of probability near 0.5. A
+#:   temperature cannot fix an intercept. It points at the women's ``hfa`` (fit on 2024), which is a
+#:   separate refit.
+#: * **2026 was held out before.** It was also the holdout season for the preseason-prior and in-game-prior
+#:   decisions. No parameter here was fit on it.
+PREGAME_PROB_CALIBRATION: dict[str, float] = {"mens": 1.0, "womens": 1.1603}
 
 
 def get_constants(league: str) -> LeagueConstants:
