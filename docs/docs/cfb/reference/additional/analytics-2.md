@@ -219,9 +219,8 @@ strength and rolls the games up into:
   `slope` the games-played slope `cfb_game_predict.predict_margin`
   uses for the opponent's games played (the fewer of the two teams' for
   `expected_wins`; the flat `net_points_scale` when the ratings carry
-  no `games`). `as_of_date`
-  splits completed from remaining games for these
-  columns only; the columns above use every completed game. The reference
+  no `games`). `as_of_date` splits completed from remaining games for
+  these columns only; the columns above use every completed game. The reference
   ratings come from the ratings passed in (pooled when several seasons are).
 - `win_quality` / `loss_quality` -- over the completed games, the sum
   across wins of the 12th-best team's probability of losing that game, and

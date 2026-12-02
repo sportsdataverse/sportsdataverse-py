@@ -144,11 +144,13 @@ def _slope_buckets(era: str = "modern", *, config: PredictConfig | None = None) 
     which bucket a game count falls in. ``config`` (when given) is read instead
     of the ``era`` lookup.
 
-    Keys are ``"lo-hi"`` with integer bounds. A malformed key raises here --
-    loudly, once, at the point the config is read -- rather than surfacing as a
-    confusing ``ValueError`` from deep inside a polars expression, or worse,
-    silently falling through to the flat scale for every row.
+    Keys are ``"lo-hi"`` with integer bounds and the ranges must not overlap. A
+    malformed or overlapping key raises here -- loudly, once, at the point the
+    config is read -- rather than surfacing as a confusing ``ValueError`` from
+    deep inside a polars expression, silently falling through to the flat scale
+    for every row, or letting the callers pick different buckets for one count.
     """
+    source = "the given config" if config else f"era {era!r}"
     out: list[tuple[int, int, float]] = []
     for key, slope in (config or get_constants(era)).slope_by_games.items():
         lo_s, _, hi_s = str(key).strip().partition("-")
@@ -156,11 +158,15 @@ def _slope_buckets(era: str = "modern", *, config: PredictConfig | None = None) 
             lo, hi = int(lo_s), int(hi_s)
         except ValueError as exc:  # noqa: PERF203 - config error, not a hot path
             raise ValueError(
-                f"slope_by_games key {key!r} for {'the given config' if config else f'era {era!r}'} is not the required "
+                f"slope_by_games key {key!r} for {source} is not the required "
                 "'lo-hi' integer-bounded form (e.g. '4-5', '8-20')."
             ) from exc
         out.append((lo, hi, float(slope)))
-    return sorted(out)
+    out.sort()
+    for (_, prev_hi, _), (lo, hi, _) in zip(out, out[1:]):
+        if lo <= prev_hi:
+            raise ValueError(f"slope_by_games buckets for {source} overlap at {lo}-{hi} (previous ends at {prev_hi}).")
+    return out
 
 
 def slope_for_games(games_played: float | None, *, era: str = "modern") -> float:

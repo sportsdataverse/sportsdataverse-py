@@ -245,10 +245,9 @@ def _schedule_strength(
     0 neutral): ``P = Phi((slope * (r_ref - r_j) + h * hfa_points) / margin_sd)``, ``slope`` the games-played slope
     :func:`cfb_game_predict.predict_margin` serves for the opponent's ``games`` (the fewer of the two teams' for the
     team's own rating; the top bucket past its bound; ``net_points_scale`` when the ratings carry no ``games``). An
-    unrated opponent
-    that is not FBS is a win, ``P = 1``; an unrated FBS opponent is left out. ``past`` games are completed ones
-    before ``as_of_date`` (every completed game when it
-    is ``None``); ``remaining`` the rest of the schedule.
+    unrated opponent that is not FBS is a win, ``P = 1``; an unrated FBS opponent is left out. ``past`` games are
+    completed ones before ``as_of_date`` (every completed game when it is ``None``); ``remaining`` the rest of the
+    schedule.
     """
     refs = _reference_ratings(ratings, schedule)
     rows = _reference_rows(ratings, schedule, config, as_of_date, refs)
@@ -446,9 +445,8 @@ def cfb_resume(
       ``slope`` the games-played slope :func:`cfb_game_predict.predict_margin`
       uses for the opponent's games played (the fewer of the two teams' for
       ``expected_wins``; the flat ``net_points_scale`` when the ratings carry
-      no ``games``). ``as_of_date``
-      splits completed from remaining games for these
-      columns only; the columns above use every completed game. The reference
+      no ``games``). ``as_of_date`` splits completed from remaining games for
+      these columns only; the columns above use every completed game. The reference
       ratings come from the ratings passed in (pooled when several seasons are).
     - ``win_quality`` / ``loss_quality`` -- over the completed games, the sum
       across wins of the 12th-best team's probability of losing that game, and
