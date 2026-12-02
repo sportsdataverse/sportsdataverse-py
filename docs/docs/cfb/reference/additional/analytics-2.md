@@ -213,8 +213,11 @@ strength and rolls the games up into:
 - reference-team schedule strength, record difficulty and
   `wins_above_bubble`: the win probability of a fixed reference team (the
   5th, 25th or 12th-best rated FBS team, or an average one) on the team's
-  schedule, `Phi((net_points_scale * (r_ref - r_opp) + h * hfa_points) /
-  margin_sd)`. `as_of_date` splits completed from remaining games for these
+  schedule, `Phi((slope * (r_ref - r_opp) + h * hfa_points) / margin_sd)`,
+  `slope` the games-played slope `cfb_game_predict.predict_margin`
+  uses for the fewer of the two teams' games played (the flat
+  `net_points_scale` when the ratings carry no `games`). `as_of_date`
+  splits completed from remaining games for these
   columns only; the columns above use every completed game. The reference
   ratings come from the ratings passed in (pooled when several seasons are).
 - `win_quality` / `loss_quality` -- over the completed games, the sum

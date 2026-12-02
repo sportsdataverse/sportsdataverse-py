@@ -27,6 +27,7 @@ from scipy.sparse.csgraph import connected_components
 from scipy.stats import norm
 
 from sportsdataverse.cfb.cfb_adjusted_epa import _ADJ_EPA_LAMBDA, _ADJ_REQUIRED, _fit_team_strengths, _prepare
+from sportsdataverse.cfb.cfb_game_predict import _slope_buckets
 from sportsdataverse.cfb.cfb_loaders import load_cfb_schedule
 from sportsdataverse.cfb.cfb_prediction_constants import PredictConfig, get_constants
 from sportsdataverse.cfb.cfb_ratings import cfb_ratings
@@ -175,12 +176,22 @@ def _reference_rows(
         for team, opp, sign in (("home", "away", 1), ("away", "home", -1))
     ]
     rows = pl.concat(sides).filter(pl.col("team_id").is_not_null())
-    opp = ratings.select(opp_team_id="team_id", opp_r="adj_net")
+    has_games = "games" in ratings.columns
+    opp = ratings.select(opp_team_id="team_id", opp_r="adj_net", **({"opp_g": "games"} if has_games else {}))
     assert rows.schema["opp_team_id"] == opp.schema["opp_team_id"]
-    own = ratings.select("team_id", self_r="adj_net")
+    own = ratings.select("team_id", self_r="adj_net", **({"self_g": "games"} if has_games else {}))
     assert rows.schema["team_id"] == own.schema["team_id"]
     rows = rows.join(opp, on="opp_team_id", how="left").join(own, on="team_id", how="left")
     opp_r, h = rows["opp_r"].to_numpy().astype(float), rows["h"].to_numpy()
+    # The slope predict_margin serves: by games behind the weaker rating in the game. The flat net_points_scale (the
+    # curve's average, attenuated by early-season noise) only when the ratings carry no game counts: at season's end
+    # it priced every reference team ~20% too close to its opponents (2026 week 13: the 12th-best FBS team 11.7 points
+    # above average instead of 14.4), which lifted wins_above_bubble most for teams with weak schedules.
+    slope = np.full(rows.height, config.net_points_scale)
+    if has_games:
+        games = rows.select(pl.min_horizontal("self_g", "opp_g").cast(pl.Float64)).to_series().to_numpy()
+        for lo, hi, s in _slope_buckets(config=config):
+            slope = np.where((games >= lo) & (games <= hi), s, slope)
     # An unrated opponent is a sure win only when it is not FBS (from the division columns when the schedule has
     # them); an unrated FBS opponent (say, early in a season) has no probability and is left out.
     fcs = ~rows["opp_fbs"].to_numpy() if "opp_fbs" in rows.columns else np.ones(rows.height, dtype=bool)
@@ -190,7 +201,7 @@ def _reference_rows(
         if r_ref is None:  # fewer rated teams than the reference needs: every column for it is null
             rows = rows.with_columns(pl.lit(None, dtype=pl.Float64).alias(f"_p_{ref}"))
             continue
-        margin = config.net_points_scale * (r_ref - opp_r) + h * config.hfa_points
+        margin = slope * (r_ref - opp_r) + h * config.hfa_points
         prob = np.where(np.isnan(opp_r), np.where(fcs, 1.0, np.nan), norm.cdf(margin / config.margin_sd))
         if ref == "self":
             prob = np.where(np.isnan(self_r), np.nan, prob)
@@ -224,7 +235,9 @@ def _schedule_strength(
     """Reference-team schedule strength, record difficulty and wins above bubble, one row per team.
 
     For a reference team of rating ``r_ref`` against opponent ``j`` at the rated team's site ``h`` (+1 home, -1 away,
-    0 neutral): ``P = Phi((net_points_scale * (r_ref - r_j) + h * hfa_points) / margin_sd)``. An unrated opponent
+    0 neutral): ``P = Phi((slope * (r_ref - r_j) + h * hfa_points) / margin_sd)``, ``slope`` the games-played slope
+    :func:`cfb_game_predict.predict_margin` serves for the fewer of the two teams' ``games`` (``net_points_scale``
+    when the ratings carry no ``games``). An unrated opponent
     that is not FBS is a win, ``P = 1``; an unrated FBS opponent is left out. ``past`` games are completed ones
     before ``as_of_date`` (every completed game when it
     is ``None``); ``remaining`` the rest of the schedule.
@@ -419,8 +432,11 @@ def cfb_resume(
     - reference-team schedule strength, record difficulty and
       ``wins_above_bubble``: the win probability of a fixed reference team (the
       5th, 25th or 12th-best rated FBS team, or an average one) on the team's
-      schedule, ``Phi((net_points_scale * (r_ref - r_opp) + h * hfa_points) /
-      margin_sd)``. ``as_of_date`` splits completed from remaining games for these
+      schedule, ``Phi((slope * (r_ref - r_opp) + h * hfa_points) / margin_sd)``,
+      ``slope`` the games-played slope :func:`cfb_game_predict.predict_margin`
+      uses for the fewer of the two teams' games played (the flat
+      ``net_points_scale`` when the ratings carry no ``games``). ``as_of_date``
+      splits completed from remaining games for these
       columns only; the columns above use every completed game. The reference
       ratings come from the ratings passed in (pooled when several seasons are).
     - ``win_quality`` / ``loss_quality`` -- over the completed games, the sum

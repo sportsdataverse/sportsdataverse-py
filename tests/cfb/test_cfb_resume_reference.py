@@ -14,6 +14,7 @@ import polars as pl
 import pytest
 from scipy.stats import norm
 
+from sportsdataverse.cfb.cfb_game_predict import slope_for_games
 from sportsdataverse.cfb.cfb_prediction_constants import get_constants
 from sportsdataverse.cfb.cfb_ratings import efficiency_ratings
 from sportsdataverse.cfb.cfb_resume import (
@@ -45,8 +46,13 @@ def resume(ratings: pl.DataFrame, schedule: pl.DataFrame) -> pl.DataFrame:
     return _resume_core(ratings, schedule, _CFG, 2023)
 
 
-def _games(ratings: pl.DataFrame, schedule: pl.DataFrame, team: str, r_ref: float) -> tuple[np.ndarray, int]:
-    """The team's completed games: the reference team's win probability in each (written out again) and its wins."""
+def _games(
+    ratings: pl.DataFrame, schedule: pl.DataFrame, team: str, r_ref: float, *, slope_by=None
+) -> tuple[np.ndarray, int]:
+    """The team's completed games: the reference team's win probability in each (written out again) and its wins.
+
+    ``slope_by(team, opp)`` gives each game's points slope; the flat ``net_points_scale`` when it is ``None``.
+    """
     p, wins = [], 0
     rmap = dict(zip(ratings["team_id"].to_list(), ratings["adj_net"].to_list(), strict=True))
     for g in schedule.filter((pl.col("home_team_id") == team) | (pl.col("away_team_id") == team)).iter_rows(named=True):
@@ -56,12 +62,43 @@ def _games(ratings: pl.DataFrame, schedule: pl.DataFrame, team: str, r_ref: floa
         mine, theirs = (g["home_score"], g["away_score"]) if home else (g["away_score"], g["home_score"])
         wins += int(mine > theirs)
         r_opp = rmap.get(opp)
-        p.append(
-            1.0
-            if r_opp is None
-            else norm.cdf((_CFG.net_points_scale * (r_ref - r_opp) + h * _CFG.hfa_points) / _CFG.margin_sd)
-        )
+        if r_opp is None:
+            p.append(1.0)
+            continue
+        slope = _CFG.net_points_scale if slope_by is None else slope_by(team, opp)
+        p.append(norm.cdf((slope * (r_ref - r_opp) + h * _CFG.hfa_points) / _CFG.margin_sd))
     return np.array(p), wins
+
+
+def test_reference_slope_follows_games_played(schedule) -> None:
+    """With game counts on the ratings, each game uses the games-played slope ``predict_margin`` serves for the fewer
+    of the two teams' games, not the flat ``net_points_scale`` (an early-season average that priced every reference
+    team ~20% too close to its opponents at season's end and inflated wins_above_bubble)."""
+    full = efficiency_ratings(pl.read_parquet(_FIX / "pbp_2023_sample.parquet")).select("team_id", "adj_net", "games")
+    # Michigan's first FBS opponent on two games: that one game must take the 0-3 slope.
+    first = schedule.filter(pl.col("home_team_id") == "130")["away_team_id"][0]
+    full = full.with_columns(games=pl.when(pl.col("team_id") == first).then(2).otherwise("games"))
+    gmap = dict(zip(full["team_id"].to_list(), full["games"].to_list(), strict=True))
+    used: set[float] = set()
+
+    def slope_by(team: str, opp: str) -> float:
+        used.add(s := slope_for_games(min(gmap[team], gmap[opp])))
+        return s
+
+    got = _resume_core(full, schedule, _CFG, 2023)
+    refs = _reference_ratings(full, schedule)
+    for team in _TEAMS:
+        row = got.filter(pl.col("team_id") == team).row(0, named=True)
+        p, wins = _games(full, schedule, team, refs["bubble"], slope_by=slope_by)
+        assert row["wins_above_bubble"] == pytest.approx(wins - p.sum(), abs=1e-12)
+        assert row["sos_bubble_past"] == pytest.approx(p.mean(), abs=1e-12)
+    assert used == {slope_for_games(2), slope_for_games(12)}
+    flat = _resume_core(full.drop("games"), schedule, _CFG, 2023).filter(pl.col("team_id").is_in(_TEAMS))
+    moved = (
+        got.filter(pl.col("team_id").is_in(_TEAMS)).sort("team_id")["wins_above_bubble"]
+        - flat.sort("team_id")["wins_above_bubble"]
+    )
+    assert moved.abs().min() > 0.05
 
 
 def test_poisson_binomial_matches_monte_carlo_on_real_teams(ratings: pl.DataFrame, schedule: pl.DataFrame) -> None:
