@@ -18,24 +18,24 @@
     {
       "hfa_prior_share": 0.0,
       "keep_unrated": false,
-      "rounds": 101,
+      "rounds": 95,
       "hfa_prior": {
         "plays": 2188711,
-        "brier": 0.13446422615968176,
-        "log_loss": 0.4056821797815312,
-        "calibration_intercept": 0.021195855775081637,
-        "calibration_slope": 0.9377393641408224,
-        "max_decile_gap": 0.03126976077037957
+        "brier": 0.13424924548072772,
+        "log_loss": 0.40509599692469384,
+        "calibration_intercept": 0.018247084571688617,
+        "calibration_slope": 0.9476961879446754,
+        "max_decile_gap": 0.02878867141155994
       },
       "rated_prior": {
         "plays": 2188711,
-        "brier": 0.12075205635211654,
-        "log_loss": 0.3701708327222029,
-        "calibration_intercept": 0.08477950707004246,
-        "calibration_slope": 0.9570102994225804,
-        "max_decile_gap": 0.030881749089808508
+        "brier": 0.12062823309649391,
+        "log_loss": 0.36980914834301165,
+        "calibration_intercept": 0.08272707825707891,
+        "calibration_slope": 0.9632634410287729,
+        "max_decile_gap": 0.029023889510162104
       },
-      "mean_log_loss": 0.3879265062518671,
+      "mean_log_loss": 0.38745257263385274,
       "best_minus_this": {
         "delta": 0.0,
         "ci95": [
@@ -48,29 +48,29 @@
     {
       "hfa_prior_share": 0.25,
       "keep_unrated": false,
-      "rounds": 95,
+      "rounds": 85,
       "hfa_prior": {
         "plays": 2188711,
-        "brier": 0.1348151441745857,
-        "log_loss": 0.40646891771425664,
-        "calibration_intercept": 0.12727462260807137,
-        "calibration_slope": 0.9080355826757123,
-        "max_decile_gap": 0.05279647423290146
+        "brier": 0.13456591856083808,
+        "log_loss": 0.4058060276556601,
+        "calibration_intercept": 0.12271034234438691,
+        "calibration_slope": 0.9212839586453981,
+        "max_decile_gap": 0.04816153942337914
       },
       "rated_prior": {
         "plays": 2188711,
-        "brier": 0.12117520446724328,
-        "log_loss": 0.3714242479538457,
-        "calibration_intercept": 0.0953177417195792,
-        "calibration_slope": 0.9487015351453854,
-        "max_decile_gap": 0.04674188423612746
+        "brier": 0.12102094983087931,
+        "log_loss": 0.3710227639830235,
+        "calibration_intercept": 0.08875825157426491,
+        "calibration_slope": 0.9565682998686348,
+        "max_decile_gap": 0.04062178830434027
       },
-      "mean_log_loss": 0.38894658283405115,
+      "mean_log_loss": 0.3884143958193418,
       "best_minus_this": {
-        "delta": -0.0010200765821840939,
+        "delta": -0.0009618231854890082,
         "ci95": [
-          -0.0016244275106934885,
-          -0.0003937460006274077
+          -0.0015310143168431806,
+          -0.0003576367676927732
         ]
       },
       "tied_with_best": false
@@ -78,29 +78,29 @@
     {
       "hfa_prior_share": 0.5,
       "keep_unrated": false,
-      "rounds": 75,
+      "rounds": 95,
       "hfa_prior": {
         "plays": 2188711,
-        "brier": 0.13480439798936342,
-        "log_loss": 0.40658282361125003,
-        "calibration_intercept": 0.13821318873528257,
-        "calibration_slope": 0.9249722724275014,
-        "max_decile_gap": 0.0547494124516458
+        "brier": 0.1346337479988345,
+        "log_loss": 0.4060474337920996,
+        "calibration_intercept": 0.14178582923229935,
+        "calibration_slope": 0.9167782212040771,
+        "max_decile_gap": 0.05544342748215664
       },
       "rated_prior": {
         "plays": 2188711,
-        "brier": 0.12174757129763972,
-        "log_loss": 0.3733851228503049,
-        "calibration_intercept": 0.07362600780753181,
-        "calibration_slope": 0.9565384386857672,
-        "max_decile_gap": 0.03752400495591918
+        "brier": 0.1216246027180306,
+        "log_loss": 0.37293688232840205,
+        "calibration_intercept": 0.07401469216926071,
+        "calibration_slope": 0.9452360678286917,
+        "max_decile_gap": 0.039032719453592546
       },
-      "mean_log_loss": 0.3899839732307775,
+      "mean_log_loss": 0.38949215806025084,
       "best_minus_this": {
-        "delta": -0.002057466978910403,
+        "delta": -0.002039585426398081,
         "ci95": [
-          -0.002740675751661772,
-          -0.0013583765214421448
+          -0.0027194014203713356,
+          -0.0013201949458634293
         ]
       },
       "tied_with_best": false
@@ -108,29 +108,29 @@
     {
       "hfa_prior_share": 0.0,
       "keep_unrated": true,
-      "rounds": 84,
+      "rounds": 104,
       "hfa_prior": {
         "plays": 2188711,
-        "brier": 0.13666830598589794,
-        "log_loss": 0.41230828969563865,
-        "calibration_intercept": -0.18681103844246416,
-        "calibration_slope": 0.8950821685309932,
-        "max_decile_gap": 0.08353857754335103
+        "brier": 0.13647637803812399,
+        "log_loss": 0.4117371976275701,
+        "calibration_intercept": -0.1841145441408092,
+        "calibration_slope": 0.8907255506768091,
+        "max_decile_gap": 0.08061798822603183
       },
       "rated_prior": {
         "plays": 2188711,
-        "brier": 0.12065867214894616,
-        "log_loss": 0.3702503208466459,
-        "calibration_intercept": 0.04286415692255101,
-        "calibration_slope": 0.9399582877848678,
-        "max_decile_gap": 0.029787530821050734
+        "brier": 0.1205355161170507,
+        "log_loss": 0.3698000264676974,
+        "calibration_intercept": 0.04480946817173126,
+        "calibration_slope": 0.9348568507082888,
+        "max_decile_gap": 0.029391338115468735
       },
-      "mean_log_loss": 0.3912793052711423,
+      "mean_log_loss": 0.39076861204763375,
       "best_minus_this": {
-        "delta": -0.003352799019275187,
+        "delta": -0.003316039413780979,
         "ci95": [
-          -0.004701345155677528,
-          -0.0019772870652231193
+          -0.004692967004528696,
+          -0.0019123868650610218
         ]
       },
       "tied_with_best": false
@@ -138,29 +138,29 @@
     {
       "hfa_prior_share": 0.25,
       "keep_unrated": true,
-      "rounds": 77,
+      "rounds": 89,
       "hfa_prior": {
         "plays": 2188711,
-        "brier": 0.134702482068473,
-        "log_loss": 0.40703462303600807,
-        "calibration_intercept": -0.011634750710678174,
-        "calibration_slope": 0.883661717915755,
-        "max_decile_gap": 0.03903231678768382
+        "brier": 0.13452887258818327,
+        "log_loss": 0.4064547916068027,
+        "calibration_intercept": -0.008612555548398994,
+        "calibration_slope": 0.882125696903856,
+        "max_decile_gap": 0.042043658813227
       },
       "rated_prior": {
         "plays": 2188711,
-        "brier": 0.12080125146996096,
-        "log_loss": 0.3707999901620186,
-        "calibration_intercept": 0.07555734401659941,
-        "calibration_slope": 0.9520979051616014,
-        "max_decile_gap": 0.033947020540113004
+        "brier": 0.12067434850407863,
+        "log_loss": 0.3703500804888161,
+        "calibration_intercept": 0.07898324661546956,
+        "calibration_slope": 0.9471143679960555,
+        "max_decile_gap": 0.03613182481645599
       },
-      "mean_log_loss": 0.38891730659901336,
+      "mean_log_loss": 0.38840243604780944,
       "best_minus_this": {
-        "delta": -0.0009908003471463176,
+        "delta": -0.000949863413956622,
         "ci95": [
-          -0.0015583227485238718,
-          -0.00044401829307948745
+          -0.0015617205407016349,
+          -0.0003593699788362911
         ]
       },
       "tied_with_best": false
@@ -168,29 +168,29 @@
     {
       "hfa_prior_share": 0.5,
       "keep_unrated": true,
-      "rounds": 70,
+      "rounds": 82,
       "hfa_prior": {
         "plays": 2188711,
-        "brier": 0.13455672456708143,
-        "log_loss": 0.4064296771776912,
-        "calibration_intercept": 0.04902460563254094,
-        "calibration_slope": 0.9038175576575703,
-        "max_decile_gap": 0.042320869738188854
+        "brier": 0.1343547642498299,
+        "log_loss": 0.4058200230381597,
+        "calibration_intercept": 0.056163862134985296,
+        "calibration_slope": 0.8988272988623242,
+        "max_decile_gap": 0.043572911675117426
       },
       "rated_prior": {
         "plays": 2188711,
-        "brier": 0.12162662746378686,
-        "log_loss": 0.3732552658432297,
-        "calibration_intercept": 0.06595037146558792,
-        "calibration_slope": 0.9573188851991363,
-        "max_decile_gap": 0.03822697140559003
+        "brier": 0.12145826809103581,
+        "log_loss": 0.3726058536206163,
+        "calibration_intercept": 0.06750552575106018,
+        "calibration_slope": 0.9479210528014197,
+        "max_decile_gap": 0.0379349131673124
       },
-      "mean_log_loss": 0.3898424715104605,
+      "mean_log_loss": 0.389212938329388,
       "best_minus_this": {
-        "delta": -0.0019159652585934127,
+        "delta": -0.001760365695535276,
         "ci95": [
-          -0.0024605524994214508,
-          -0.0013793003214739468
+          -0.0023181242792602963,
+          -0.0011874092658769695
         ]
       },
       "tied_with_best": false

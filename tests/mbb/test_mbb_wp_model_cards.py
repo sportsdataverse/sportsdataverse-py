@@ -84,9 +84,10 @@ HOLDOUT_GAMES = {"mbb": 6275, "wbb": 6011}
 # prior, 0.0093 vs 0.0086 (paired +0.0007, 95% [+0.0003, +0.0011]); first half, rated prior, 0.0117 vs 0.0075
 # (+0.0042, [+0.0014, +0.0055]). Brier is significantly better in every MBB block. Any other failing block, or one
 # of these passing, fails the test: change this only with the owner's call.
-KNOWN_FAILURES = {("mbb", "hfa"): {"abs_citl:2"}, ("mbb", "rated"): {"abs_citl:1"}}
+# the game-page prior's second-half block (abs_citl:2, upper 0.00109 on 2026-11-06) passes since the possession refit
+KNOWN_FAILURES = {("mbb", "rated"): {"abs_citl:1"}}
 # The accepted size: each exception's paired 95% upper bound may only shrink on a refit (observed 2026-11-06).
-ACCEPTED_UPPER = {("mbb", "hfa", "abs_citl:2"): 0.00109, ("mbb", "rated", "abs_citl:1"): 0.00552}
+ACCEPTED_UPPER = {("mbb", "rated", "abs_citl:1"): 0.00552}
 # observed 2026-11-06: games with an overtime row and with a final-minute row, the same under both priors; the
 # overtime block is the gate's least powered one
 BLOCK_GAMES = {"mbb": {"ot": 326, "final_minute": 6275}, "wbb": {"ot": 257, "final_minute": 6011}}

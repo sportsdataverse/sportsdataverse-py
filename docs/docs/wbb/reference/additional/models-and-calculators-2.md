@@ -621,12 +621,12 @@ Per-play in-game win-probability features from a `load_mbb_pbp` frame.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | Play-by-play frame with `start_game_seconds_remaining`, `home_score`, `away_score`, `team_id` (event team) and `home_team_id` (the `load_mbb_pbp` schema). |
+| `pbp` | `DataFrame` |  | Play-by-play frame with `start_game_seconds_remaining`, `home_score`, `away_score`, `team_id` (event team), `home_team_id`, `type_text`, `scoring_play` and `shooting_play` (the `load_mbb_pbp` schema), in play order. |
 | `pregame_home_prob` | `float` |  | The pregame home win probability (e.g. from `win_prob_from_margin`), encoded as a constant logit column. Clipped to `[1e-6, 1 - 1e-6]` so a saturated CDF (exact 0/1) cannot crash the logit. |
 
 **Returns**
 
-One row per input play: `score_diff` (home - away), `sec_left` (clipped at 0 -- overtime plays count as 0 seconds left; the game page gives overtime plays the period clock first), `sqrt_sec_left`, `pregame_logit`, `home_has_ball` (`Int8`; dead-ball / unknown-team plays are 0), `margin_per_sqrt_sec` (`score_diff / sqrt(sec_left + 1)`) and `sqrt_sec_left_60` (`sqrt(max(sec_left, 60))`). The same features as the NBA / WNBA model (`sportsdataverse.nba.nba_game_predict.in_game_features`).
+One row per input play: `score_diff` (home - away), `sec_left` (clipped at 0 -- overtime plays count as 0 seconds left; the game page gives overtime plays the period clock first), `sqrt_sec_left`, `pregame_logit`, `home_has_ball` (`Int8`; the event team is the home team; dead-ball / unknown-team plays are 0), `margin_per_sqrt_sec` (`score_diff / sqrt(sec_left + 1)`), `sqrt_sec_left_60` (`sqrt(max(sec_left, 60))`) and `home_possession` (`Int8`: who has the ball after the play, `1` home, `-1` away, `0` unknown; `0` on every row when `type_text`, `scoring_play` or `shooting_play` is missing). The NBA / WNBA columns (`sportsdataverse.nba.nba_game_predict.in_game_features`) plus `home_possession`, which the college model reads in place of `home_has_ball` (the event team of a made basket gives up the ball).
 
 | col_name | type | description |
 |---|---|---|
@@ -637,6 +637,7 @@ One row per input play: `score_diff` (home - away), `sec_left` (clipped at 0 -- 
 | `home_has_ball` | Int64 |  |
 | `margin_per_sqrt_sec` | Float64 | Score margin over the time left, score_diff / sqrt(sec_left + 1): a fixed lead grows as the clock runs down. The basketball in-game boosters read the final minute only through this column. |
 | `sqrt_sec_left_60` | Float64 | Square root of the seconds left, floored at one minute (sqrt(max(sec_left, 60))): the clock the basketball in-game boosters read outside the final minute. |
+| `home_possession` | Int64 | Who has the ball after the play: 1 home, -1 away, 0 unknown. A rebound or steal gives the ball to the play's team, a made field goal, turnover or free throw to the other team; a missed shot, jump ball or period end makes it unknown, and other plays keep it. College only: the college in-game boosters read it in place of home_has_ball. 0 on every row without type_text, scoring_play and shooting_play. |
 
 **Example**
 
@@ -1500,6 +1501,7 @@ One row per play: the five feature columns plus `home_win_prob` -- see the mbb c
 | `home_has_ball` | Int64 |  |
 | `margin_per_sqrt_sec` | Float64 | Score margin over the time left, score_diff / sqrt(sec_left + 1): a fixed lead grows as the clock runs down. The basketball in-game boosters read the final minute only through this column. |
 | `sqrt_sec_left_60` | Float64 | Square root of the seconds left, floored at one minute (sqrt(max(sec_left, 60))): the clock the basketball in-game boosters read outside the final minute. |
+| `home_possession` | Int64 | Who has the ball after the play: 1 home, -1 away, 0 unknown. A rebound or steal gives the ball to the play's team, a made field goal, turnover or free throw to the other team; a missed shot, jump ball or period end makes it unknown, and other plays keep it. College only: the college in-game boosters read it in place of home_has_ball. 0 on every row without type_text, scoring_play and shooting_play. |
 | `home_win_prob` | Float64 |  |
 
 **Example**

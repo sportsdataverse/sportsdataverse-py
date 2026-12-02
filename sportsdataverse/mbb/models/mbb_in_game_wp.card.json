@@ -6,7 +6,7 @@
     "score_diff",
     "sqrt_sec_left_60",
     "pregame_logit",
-    "home_has_ball",
+    "home_possession",
     "margin_per_sqrt_sec"
   ],
   "n_features": 5,
@@ -40,33 +40,33 @@
     "seed": 42,
     "monotone_constraints": "(1,0,1,1,1)"
   },
-  "num_boost_round": 101,
+  "num_boost_round": 95,
   "source": "sportsdataverse-data espn_mens_college_basketball_pbp releases",
   "fitting_script": "tools/models/mbb_prediction/train_in_game_wp.py",
   "card_script": "tools/models/mbb_prediction/wp_model_cards.py",
-  "sha256": "25bcdd8444792d01636832e4734f88e45b075e4b3aa489ee1e195224afac7ca8",
+  "sha256": "7ceb289f39904420e600174d6becb00bc1f06599ca013b20eea3dea773a55a2c",
   "fit_holdout": {
     "baseline_ref": "eb4207476e",
     "holdout": {
       "hfa_prior": {
         "refit": {
           "plays": 2903178,
-          "brier": 0.13245186569805506,
-          "log_loss": 0.3995693713338486,
-          "calibration_intercept": -0.001444389099550377,
-          "calibration_slope": 0.9901626275727113,
-          "max_decile_gap": 0.016295717802632614,
+          "brier": 0.1322403819103047,
+          "log_loss": 0.398998111476104,
+          "calibration_intercept": -0.0037208941307575044,
+          "calibration_slope": 0.9959858791453913,
+          "max_decile_gap": 0.013845379939251334,
           "brier_by_period": {
-            "1": 0.17345746572850948,
-            "2": 0.093598276819353,
-            "ot": 0.15217707000936437
+            "1": 0.173293117239857,
+            "2": 0.09335539196789955,
+            "ot": 0.1511520505469373
           },
           "games_scored": 6275,
           "games": 6275,
-          "horn_jump_share": 0.0,
-          "horn_step_median": 0.0008768982370384037,
-          "final_minute_pairs": 16939,
-          "final_minute_toward_share": 0.38526477359938605,
+          "horn_jump_share": 0.00015936254980079682,
+          "horn_step_median": 0.001375621766783297,
+          "final_minute_pairs": 13770,
+          "final_minute_toward_share": 0.4564270152505447,
           "final_minute_away_share": 0.0,
           "grid_violations": 0
         },
@@ -88,6 +88,27 @@
           "horn_step_median": 0.011632955633103848,
           "final_minute_pairs": 16939,
           "final_minute_toward_share": 0.28348780919770944,
+          "final_minute_away_share": 0.0,
+          "grid_violations": 0
+        },
+        "previous": {
+          "plays": 2903178,
+          "brier": 0.13245186569805506,
+          "log_loss": 0.3995693713338486,
+          "calibration_intercept": -0.001444389099550377,
+          "calibration_slope": 0.9901626275727113,
+          "max_decile_gap": 0.016295717802632614,
+          "brier_by_period": {
+            "1": 0.17345746572850948,
+            "2": 0.093598276819353,
+            "ot": 0.15217707000936437
+          },
+          "games_scored": 6275,
+          "games": 6275,
+          "horn_jump_share": 0.0,
+          "horn_step_median": 0.0008768982370384037,
+          "final_minute_pairs": 16939,
+          "final_minute_toward_share": 0.38526477359938605,
           "final_minute_away_share": 0.0,
           "grid_violations": 0
         },
@@ -114,33 +135,49 @@
         },
         "refit_vs_baseline": {
           "brier": {
-            "delta": -0.0004993052060462367,
+            "delta": -0.0007107889937966084,
             "ci95": [
-              -0.0008859274078288213,
-              -0.00012120370747416642
+              -0.0010946451610404822,
+              -0.0003387737241727634
             ]
           },
           "log_loss": {
-            "delta": -0.002137952552594921,
+            "delta": -0.0027092124103396415,
             "ci95": [
-              -0.0031235829490187587,
-              -0.001153742897792336
+              -0.003656558648748862,
+              -0.0017365306194234954
+            ]
+          }
+        },
+        "refit_vs_previous": {
+          "brier": {
+            "delta": -0.00021148378775037166,
+            "ci95": [
+              -0.0002360548392178387,
+              -0.00018781418313539746
+            ]
+          },
+          "log_loss": {
+            "delta": -0.0005712598577447206,
+            "ci95": [
+              -0.0006414292295364171,
+              -0.0005022941060011118
             ]
           }
         },
         "refit_vs_naive": {
           "brier": {
-            "delta": -0.001815206617961061,
+            "delta": -0.0020266904057114326,
             "ci95": [
-              -0.002656141841840846,
-              -0.0010251728979887545
+              -0.0028554000592693417,
+              -0.001239962775061768
             ]
           },
           "log_loss": {
-            "delta": -0.01192112289567027,
+            "delta": -0.012492382753414992,
             "ci95": [
-              -0.014849912590824004,
-              -0.009018019181305719
+              -0.015416931779067215,
+              -0.009627390128343814
             ]
           }
         }
@@ -148,22 +185,22 @@
       "rated_prior": {
         "refit": {
           "plays": 2903178,
-          "brier": 0.12005542919517058,
-          "log_loss": 0.3676502405649871,
-          "calibration_intercept": 0.05772394269596622,
-          "calibration_slope": 0.9561579987393886,
-          "max_decile_gap": 0.025872181137393258,
+          "brier": 0.11988496605268693,
+          "log_loss": 0.36712462656092737,
+          "calibration_intercept": 0.05729794534474442,
+          "calibration_slope": 0.9607324245785048,
+          "max_decile_gap": 0.02387307956063406,
           "brier_by_period": {
-            "1": 0.1521174347582002,
-            "2": 0.08946986646701291,
-            "ot": 0.14848143453419343
+            "1": 0.1520100363319233,
+            "2": 0.08925241022503969,
+            "ot": 0.14753654064741703
           },
           "games_scored": 6275,
           "games": 6275,
           "horn_jump_share": 0.00031872509960159364,
-          "horn_step_median": 0.0007953047752380371,
-          "final_minute_pairs": 16939,
-          "final_minute_toward_share": 0.3862093393942972,
+          "horn_step_median": 0.0012040138244628906,
+          "final_minute_pairs": 13770,
+          "final_minute_toward_share": 0.4572984749455338,
           "final_minute_away_share": 0.0,
           "grid_violations": 0
         },
@@ -185,6 +222,27 @@
           "horn_step_median": 0.010171688161790371,
           "final_minute_pairs": 16939,
           "final_minute_toward_share": 0.28348780919770944,
+          "final_minute_away_share": 0.0,
+          "grid_violations": 0
+        },
+        "previous": {
+          "plays": 2903178,
+          "brier": 0.12005542919517058,
+          "log_loss": 0.3676502405649871,
+          "calibration_intercept": 0.05772394269596622,
+          "calibration_slope": 0.9561579987393886,
+          "max_decile_gap": 0.025872181137393258,
+          "brier_by_period": {
+            "1": 0.1521174347582002,
+            "2": 0.08946986646701291,
+            "ot": 0.14848143453419343
+          },
+          "games_scored": 6275,
+          "games": 6275,
+          "horn_jump_share": 0.00031872509960159364,
+          "horn_step_median": 0.0007953047752380371,
+          "final_minute_pairs": 16939,
+          "final_minute_toward_share": 0.3862093393942972,
           "final_minute_away_share": 0.0,
           "grid_violations": 0
         },
@@ -211,33 +269,49 @@
         },
         "refit_vs_baseline": {
           "brier": {
-            "delta": -0.0016022608381228843,
+            "delta": -0.0017727239806065304,
             "ci95": [
-              -0.0024782231632807326,
-              -0.0007214624052019533
+              -0.0026604947959558618,
+              -0.0008823484973712911
             ]
           },
           "log_loss": {
-            "delta": -0.00633098659483692,
+            "delta": -0.006856600598896586,
             "ci95": [
-              -0.009279248872918396,
-              -0.0035382358410872014
+              -0.009836573961349798,
+              -0.004049609663657766
+            ]
+          }
+        },
+        "refit_vs_previous": {
+          "brier": {
+            "delta": -0.00017046314248364612,
+            "ci95": [
+              -0.0002055946942314066,
+              -0.00013536699347786542
+            ]
+          },
+          "log_loss": {
+            "delta": -0.0005256140040596651,
+            "ci95": [
+              -0.0006394141905379178,
+              -0.0004120529586462398
             ]
           }
         },
         "refit_vs_naive": {
           "brier": {
-            "delta": -0.0023140883286629295,
+            "delta": -0.0024845514711465755,
             "ci95": [
-              -0.0030941570295480126,
-              -0.001541782788058221
+              -0.003277392063133274,
+              -0.0017088663573653648
             ]
           },
           "log_loss": {
-            "delta": -0.019029748174895847,
+            "delta": -0.01955536217895551,
             "ci95": [
-              -0.024113259869716,
-              -0.014290368025538711
+              -0.024663284229346383,
+              -0.01478848768883096
             ]
           }
         }
@@ -247,22 +321,22 @@
       "hfa_prior": {
         "refit": {
           "plays": 1993755,
-          "brier": 0.13456569080556344,
-          "log_loss": 0.40501580362618766,
-          "calibration_intercept": 0.03707380843897318,
-          "calibration_slope": 0.9744176787544832,
-          "max_decile_gap": 0.01837099435100381,
+          "brier": 0.13435759366515704,
+          "log_loss": 0.40447093579125215,
+          "calibration_intercept": 0.03444749624171768,
+          "calibration_slope": 0.9804057746518255,
+          "max_decile_gap": 0.02000653045700751,
           "brier_by_period": {
-            "1": 0.1781361892498237,
-            "2": 0.09409619706862811,
-            "ot": 0.15695926914043395
+            "1": 0.17796128446283127,
+            "2": 0.09387224146672885,
+            "ot": 0.15593417818669147
           },
           "games_scored": 6149,
           "games": 5960,
           "horn_jump_share": 0.0003355704697986577,
-          "horn_step_median": 0.0008627176284790039,
-          "final_minute_pairs": 16033,
-          "final_minute_toward_share": 0.4105282854113391,
+          "horn_step_median": 0.0013557076454162598,
+          "final_minute_pairs": 12591,
+          "final_minute_toward_share": 0.4784369787943769,
           "final_minute_away_share": 0.0,
           "grid_violations": 0
         },
@@ -287,13 +361,34 @@
           "final_minute_away_share": 0.0,
           "grid_violations": 0
         },
+        "previous": {
+          "plays": 1993755,
+          "brier": 0.13456569080556344,
+          "log_loss": 0.40501580362618766,
+          "calibration_intercept": 0.03707380843897318,
+          "calibration_slope": 0.9744176787544832,
+          "max_decile_gap": 0.01837099435100381,
+          "brier_by_period": {
+            "1": 0.1781361892498237,
+            "2": 0.09409619706862811,
+            "ot": 0.15695926914043395
+          },
+          "games_scored": 6149,
+          "games": 5960,
+          "horn_jump_share": 0.0003355704697986577,
+          "horn_step_median": 0.0008627176284790039,
+          "final_minute_pairs": 16033,
+          "final_minute_toward_share": 0.4105282854113391,
+          "final_minute_away_share": 0.0,
+          "grid_violations": 0
+        },
         "naive": {
           "plays": 1993755,
           "brier": 0.13713221715251894,
           "log_loss": 0.4174336366149286,
           "calibration_intercept": 0.2992317346754371,
           "calibration_slope": 0.7412529930605947,
-          "max_decile_gap": 0.1093001639093304,
+          "max_decile_gap": 0.10930016390933031,
           "brier_by_period": {
             "1": 0.18113169212754907,
             "2": 0.09624324276947491,
@@ -310,33 +405,49 @@
         },
         "refit_vs_baseline": {
           "brier": {
-            "delta": -0.0007900143575939471,
+            "delta": -0.0009981114980003574,
             "ci95": [
-              -0.0011654688472781405,
-              -0.00040159467861866307
+              -0.0013687882525842273,
+              -0.0006149627752295163
             ]
           },
           "log_loss": {
-            "delta": -0.0029366240006993903,
+            "delta": -0.003481491835634948,
             "ci95": [
-              -0.0038213021112734388,
-              -0.002033339493789837
+              -0.00436588016916802,
+              -0.002591125020203263
+            ]
+          }
+        },
+        "refit_vs_previous": {
+          "brier": {
+            "delta": -0.0002080971404064104,
+            "ci95": [
+              -0.00022639743110395284,
+              -0.00018907175947384568
+            ]
+          },
+          "log_loss": {
+            "delta": -0.0005448678349355574,
+            "ci95": [
+              -0.0005954004175872538,
+              -0.0004944249388618178
             ]
           }
         },
         "refit_vs_naive": {
           "brier": {
-            "delta": -0.0025665263469554895,
+            "delta": -0.0027746234873619,
             "ci95": [
-              -0.0034368915377537565,
-              -0.0017124691381976054
+              -0.003639183131147356,
+              -0.0019285637423004588
             ]
           },
           "log_loss": {
-            "delta": -0.012417832988740864,
+            "delta": -0.01296270082367642,
             "ci95": [
-              -0.01519769264314768,
-              -0.00956814164934743
+              -0.015727863791912735,
+              -0.010091804734877871
             ]
           }
         }
@@ -344,22 +455,22 @@
       "rated_prior": {
         "refit": {
           "plays": 1993755,
-          "brier": 0.12399248202236891,
-          "log_loss": 0.37833322089500493,
-          "calibration_intercept": 0.1124738987960901,
-          "calibration_slope": 0.9294989495843341,
-          "max_decile_gap": 0.05133090212647001,
+          "brier": 0.12380150529430053,
+          "log_loss": 0.37777199277445944,
+          "calibration_intercept": 0.11159381080217352,
+          "calibration_slope": 0.9344652933622711,
+          "max_decile_gap": 0.04740508090409257,
           "brier_by_period": {
-            "1": 0.15900385845472895,
-            "2": 0.09117238404564872,
-            "ot": 0.15873073671602791
+            "1": 0.1588742397928817,
+            "2": 0.09093839408178099,
+            "ot": 0.1577925992441231
           },
           "games_scored": 6149,
           "games": 5960,
-          "horn_jump_share": 0.0003355704697986577,
-          "horn_step_median": 0.0007994597544893622,
-          "final_minute_pairs": 16033,
-          "final_minute_toward_share": 0.41071539948855484,
+          "horn_jump_share": 0.0005033557046979866,
+          "horn_step_median": 0.0012276768684387207,
+          "final_minute_pairs": 12591,
+          "final_minute_toward_share": 0.47827813517591933,
           "final_minute_away_share": 0.0,
           "grid_violations": 0
         },
@@ -381,6 +492,27 @@
           "horn_step_median": 0.010621845722198486,
           "final_minute_pairs": 16033,
           "final_minute_toward_share": 0.28572319590843887,
+          "final_minute_away_share": 0.0,
+          "grid_violations": 0
+        },
+        "previous": {
+          "plays": 1993755,
+          "brier": 0.12399248202236891,
+          "log_loss": 0.37833322089500493,
+          "calibration_intercept": 0.1124738987960901,
+          "calibration_slope": 0.9294989495843341,
+          "max_decile_gap": 0.05133090212647001,
+          "brier_by_period": {
+            "1": 0.15900385845472895,
+            "2": 0.09117238404564872,
+            "ot": 0.15873073671602791
+          },
+          "games_scored": 6149,
+          "games": 5960,
+          "horn_jump_share": 0.0003355704697986577,
+          "horn_step_median": 0.0007994597544893622,
+          "final_minute_pairs": 16033,
+          "final_minute_toward_share": 0.41071539948855484,
           "final_minute_away_share": 0.0,
           "grid_violations": 0
         },
@@ -407,33 +539,49 @@
         },
         "refit_vs_baseline": {
           "brier": {
-            "delta": -0.002578319691537854,
+            "delta": -0.0027692964196062435,
             "ci95": [
-              -0.0035831724724372438,
-              -0.0016179969102570572
+              -0.0037934632010082716,
+              -0.0017979813829928826
             ]
           },
           "log_loss": {
-            "delta": -0.009701506631524448,
+            "delta": -0.010262734752069935,
             "ci95": [
-              -0.0131424165994528,
-              -0.006442563392283096
+              -0.013750678866809144,
+              -0.006962101795312928
+            ]
+          }
+        },
+        "refit_vs_previous": {
+          "brier": {
+            "delta": -0.00019097672806838982,
+            "ci95": [
+              -0.00021966188542353452,
+              -0.00016193444768326768
+            ]
+          },
+          "log_loss": {
+            "delta": -0.0005612281205454874,
+            "ci95": [
+              -0.0006556504345089921,
+              -0.0004665913460486501
             ]
           }
         },
         "refit_vs_naive": {
           "brier": {
-            "delta": -0.0031834717636875314,
+            "delta": -0.003374448491755921,
             "ci95": [
-              -0.003989990930939454,
-              -0.0023567833915117587
+              -0.004193498865981449,
+              -0.0025512830803253723
             ]
           },
           "log_loss": {
-            "delta": -0.022039281642595235,
+            "delta": -0.022600509763140722,
             "ci95": [
-              -0.027496779534053065,
-              -0.017062046880511016
+              -0.028023407024273566,
+              -0.017587397627762198
             ]
           }
         }
@@ -452,40 +600,40 @@
       },
       "live": {
         "n": 2903178,
-        "brier": 0.13245,
-        "log_loss": 0.39957,
-        "calibration_slope": 0.9902,
-        "calibration_in_the_large": 0.0008
+        "brier": 0.13224,
+        "log_loss": 0.399,
+        "calibration_slope": 0.996,
+        "calibration_in_the_large": 0.0007
       },
       "by_period": {
         "1": {
           "n": 1395205,
-          "brier": 0.17346,
-          "log_loss": 0.51526,
-          "calibration_slope": 1.0135,
-          "calibration_in_the_large": -0.0083
+          "brier": 0.17329,
+          "log_loss": 0.51486,
+          "calibration_slope": 1.0178,
+          "calibration_in_the_large": -0.008
         },
         "2": {
           "n": 1484433,
-          "brier": 0.0936,
-          "log_loss": 0.28994,
-          "calibration_slope": 0.9698,
-          "calibration_in_the_large": 0.0093
+          "brier": 0.09336,
+          "log_loss": 0.28925,
+          "calibration_slope": 0.9766,
+          "calibration_in_the_large": 0.0089
         },
         "ot": {
           "n": 23540,
-          "brier": 0.15218,
-          "log_loss": 0.45611,
-          "calibration_slope": 0.8788,
-          "calibration_in_the_large": 0.0066
+          "brier": 0.15115,
+          "log_loss": 0.45295,
+          "calibration_slope": 0.8974,
+          "calibration_in_the_large": 0.0044
         }
       },
       "final_minute_of_regulation": {
         "n": 125726,
-        "brier": 0.03915,
-        "log_loss": 0.13218,
-        "calibration_slope": 0.9171,
-        "calibration_in_the_large": 0.0036
+        "brier": 0.0386,
+        "log_loss": 0.13025,
+        "calibration_slope": 0.9338,
+        "calibration_in_the_large": 0.0038
       },
       "final": {
         "rows": 12553,
@@ -494,71 +642,71 @@
       "reliability_deciles": [
         {
           "bin_mid": 0.05,
-          "mean_pred": 0.0282,
-          "mean_actual": 0.0314,
-          "n": 207813
+          "mean_pred": 0.0288,
+          "mean_actual": 0.031,
+          "n": 207823
         },
         {
           "bin_mid": 0.15,
-          "mean_pred": 0.152,
-          "mean_actual": 0.1628,
-          "n": 107622
+          "mean_pred": 0.1509,
+          "mean_actual": 0.1599,
+          "n": 102943
         },
         {
           "bin_mid": 0.25,
-          "mean_pred": 0.2581,
-          "mean_actual": 0.2489,
-          "n": 111958
+          "mean_pred": 0.2545,
+          "mean_actual": 0.2451,
+          "n": 112700
         },
         {
           "bin_mid": 0.35,
-          "mean_pred": 0.3539,
-          "mean_actual": 0.3528,
-          "n": 148917
+          "mean_pred": 0.3511,
+          "mean_actual": 0.3467,
+          "n": 151754
         },
         {
           "bin_mid": 0.45,
-          "mean_pred": 0.4508,
-          "mean_actual": 0.4597,
-          "n": 186430
+          "mean_pred": 0.4491,
+          "mean_actual": 0.4629,
+          "n": 186681
         },
         {
           "bin_mid": 0.55,
-          "mean_pred": 0.5477,
-          "mean_actual": 0.5493,
-          "n": 222741
+          "mean_pred": 0.5492,
+          "mean_actual": 0.5489,
+          "n": 227660
         },
         {
           "bin_mid": 0.65,
-          "mean_pred": 0.6532,
-          "mean_actual": 0.6517,
-          "n": 372224
+          "mean_pred": 0.6523,
+          "mean_actual": 0.649,
+          "n": 358145
         },
         {
           "bin_mid": 0.75,
-          "mean_pred": 0.755,
-          "mean_actual": 0.7387,
-          "n": 308299
+          "mean_pred": 0.7541,
+          "mean_actual": 0.7428,
+          "n": 326960
         },
         {
           "bin_mid": 0.85,
-          "mean_pred": 0.851,
-          "mean_actual": 0.851,
-          "n": 361340
+          "mean_pred": 0.8519,
+          "mean_actual": 0.8507,
+          "n": 346008
         },
         {
           "bin_mid": 0.95,
-          "mean_pred": 0.9762,
-          "mean_actual": 0.977,
-          "n": 875834
+          "mean_pred": 0.9755,
+          "mean_actual": 0.9766,
+          "n": 882504
         }
       ],
       "late_game": {
         "games": 6275,
-        "horn_jump_share": 0.0,
-        "horn_step_median": 0.00088,
-        "final_minute_pairs": 16939,
-        "final_minute_toward_share": 0.38526,
+        "horn_jump_share": 0.00016,
+        "horn_step_median": 0.00138,
+        "final_minute_pairs": 13770,
+        "final_minute_toward_share": 0.45643,
         "final_minute_away_share": 0.0
       }
     },
@@ -573,40 +721,40 @@
       },
       "live": {
         "n": 2903178,
-        "brier": 0.12006,
-        "log_loss": 0.36765,
-        "calibration_slope": 0.9562,
-        "calibration_in_the_large": -0.0049
+        "brier": 0.11988,
+        "log_loss": 0.36712,
+        "calibration_slope": 0.9607,
+        "calibration_in_the_large": -0.005
       },
       "by_period": {
         "1": {
           "n": 1395205,
-          "brier": 0.15212,
-          "log_loss": 0.46067,
-          "calibration_slope": 0.9961,
+          "brier": 0.15201,
+          "log_loss": 0.46035,
+          "calibration_slope": 0.9991,
           "calibration_in_the_large": -0.0117
         },
         "2": {
           "n": 1484433,
-          "brier": 0.08947,
-          "log_loss": 0.27898,
-          "calibration_slope": 0.9206,
-          "calibration_in_the_large": 0.0017
+          "brier": 0.08925,
+          "log_loss": 0.2783,
+          "calibration_slope": 0.9265,
+          "calibration_in_the_large": 0.0014
         },
         "ot": {
           "n": 23540,
-          "brier": 0.14848,
-          "log_loss": 0.44607,
-          "calibration_slope": 0.8876,
-          "calibration_in_the_large": -0.012
+          "brier": 0.14754,
+          "log_loss": 0.44299,
+          "calibration_slope": 0.9076,
+          "calibration_in_the_large": -0.0136
         }
       },
       "final_minute_of_regulation": {
         "n": 125726,
-        "brier": 0.03946,
-        "log_loss": 0.13325,
-        "calibration_slope": 0.912,
-        "calibration_in_the_large": 0.0013
+        "brier": 0.03888,
+        "log_loss": 0.13121,
+        "calibration_slope": 0.9291,
+        "calibration_in_the_large": 0.0016
       },
       "final": {
         "rows": 12553,
@@ -615,71 +763,71 @@
       "reliability_deciles": [
         {
           "bin_mid": 0.05,
-          "mean_pred": 0.0321,
+          "mean_pred": 0.0322,
           "mean_actual": 0.0406,
-          "n": 264042
+          "n": 265119
         },
         {
           "bin_mid": 0.15,
-          "mean_pred": 0.1505,
-          "mean_actual": 0.1747,
-          "n": 142596
+          "mean_pred": 0.1503,
+          "mean_actual": 0.1729,
+          "n": 136672
         },
         {
           "bin_mid": 0.25,
-          "mean_pred": 0.252,
-          "mean_actual": 0.2779,
-          "n": 132451
+          "mean_pred": 0.25,
+          "mean_actual": 0.2739,
+          "n": 132876
         },
         {
           "bin_mid": 0.35,
-          "mean_pred": 0.3525,
-          "mean_actual": 0.3685,
-          "n": 152278
+          "mean_pred": 0.3513,
+          "mean_actual": 0.3664,
+          "n": 157421
         },
         {
           "bin_mid": 0.45,
-          "mean_pred": 0.4503,
-          "mean_actual": 0.4608,
-          "n": 169732
+          "mean_pred": 0.45,
+          "mean_actual": 0.4626,
+          "n": 169818
         },
         {
           "bin_mid": 0.55,
-          "mean_pred": 0.5508,
-          "mean_actual": 0.5655,
-          "n": 190192
+          "mean_pred": 0.5505,
+          "mean_actual": 0.5627,
+          "n": 189673
         },
         {
           "bin_mid": 0.65,
-          "mean_pred": 0.6532,
-          "mean_actual": 0.6644,
-          "n": 228008
+          "mean_pred": 0.6526,
+          "mean_actual": 0.6642,
+          "n": 227246
         },
         {
           "bin_mid": 0.75,
-          "mean_pred": 0.7534,
-          "mean_actual": 0.7411,
-          "n": 245421
+          "mean_pred": 0.7533,
+          "mean_actual": 0.7459,
+          "n": 251160
         },
         {
           "bin_mid": 0.85,
-          "mean_pred": 0.8522,
-          "mean_actual": 0.844,
-          "n": 355819
+          "mean_pred": 0.8525,
+          "mean_actual": 0.8426,
+          "n": 348707
         },
         {
           "bin_mid": 0.95,
-          "mean_pred": 0.9746,
-          "mean_actual": 0.9759,
-          "n": 1022639
+          "mean_pred": 0.9743,
+          "mean_actual": 0.9763,
+          "n": 1024486
         }
       ],
       "late_game": {
         "games": 6275,
         "horn_jump_share": 0.00032,
-        "horn_step_median": 0.0008,
-        "final_minute_pairs": 16939,
-        "final_minute_toward_share": 0.38621,
+        "horn_step_median": 0.0012,
+        "final_minute_pairs": 13770,
+        "final_minute_toward_share": 0.4573,
         "final_minute_away_share": 0.0
       }
     }
@@ -696,40 +844,40 @@
       },
       "live": {
         "n": 1993755,
-        "brier": 0.13457,
-        "log_loss": 0.40502,
-        "calibration_slope": 0.9744,
+        "brier": 0.13436,
+        "log_loss": 0.40447,
+        "calibration_slope": 0.9804,
         "calibration_in_the_large": -0.0034
       },
       "by_period": {
         "1": {
           "n": 946277,
-          "brier": 0.17814,
-          "log_loss": 0.52733,
-          "calibration_slope": 0.9568,
-          "calibration_in_the_large": -0.0149
+          "brier": 0.17796,
+          "log_loss": 0.52691,
+          "calibration_slope": 0.9603,
+          "calibration_in_the_large": -0.0145
         },
         "2": {
           "n": 1029007,
-          "brier": 0.0941,
-          "log_loss": 0.29136,
-          "calibration_slope": 0.9814,
-          "calibration_in_the_large": 0.0065
+          "brier": 0.09387,
+          "log_loss": 0.29075,
+          "calibration_slope": 0.9888,
+          "calibration_in_the_large": 0.0062
         },
         "ot": {
           "n": 18471,
-          "brier": 0.15696,
-          "log_loss": 0.47019,
-          "calibration_slope": 0.8471,
-          "calibration_in_the_large": 0.0323
+          "brier": 0.15593,
+          "log_loss": 0.46718,
+          "calibration_slope": 0.8634,
+          "calibration_in_the_large": 0.0303
         }
       },
       "final_minute_of_regulation": {
         "n": 86022,
-        "brier": 0.0385,
-        "log_loss": 0.12762,
-        "calibration_slope": 0.9041,
-        "calibration_in_the_large": 0.0001
+        "brier": 0.03819,
+        "log_loss": 0.12633,
+        "calibration_slope": 0.9217,
+        "calibration_in_the_large": 0.0004
       },
       "final": {
         "rows": 10631,
@@ -738,71 +886,71 @@
       "reliability_deciles": [
         {
           "bin_mid": 0.05,
-          "mean_pred": 0.0281,
-          "mean_actual": 0.0286,
-          "n": 142617
+          "mean_pred": 0.0287,
+          "mean_actual": 0.0282,
+          "n": 142585
         },
         {
           "bin_mid": 0.15,
-          "mean_pred": 0.1521,
-          "mean_actual": 0.1683,
-          "n": 75707
+          "mean_pred": 0.1509,
+          "mean_actual": 0.1648,
+          "n": 72334
         },
         {
           "bin_mid": 0.25,
-          "mean_pred": 0.2581,
-          "mean_actual": 0.2734,
-          "n": 75553
+          "mean_pred": 0.2547,
+          "mean_actual": 0.2691,
+          "n": 76785
         },
         {
           "bin_mid": 0.35,
-          "mean_pred": 0.3539,
-          "mean_actual": 0.3719,
-          "n": 99709
+          "mean_pred": 0.3512,
+          "mean_actual": 0.3692,
+          "n": 100819
         },
         {
           "bin_mid": 0.45,
-          "mean_pred": 0.451,
+          "mean_pred": 0.4494,
           "mean_actual": 0.4694,
-          "n": 130431
+          "n": 131152
         },
         {
           "bin_mid": 0.55,
-          "mean_pred": 0.5482,
-          "mean_actual": 0.56,
-          "n": 159809
+          "mean_pred": 0.5495,
+          "mean_actual": 0.5563,
+          "n": 161460
         },
         {
           "bin_mid": 0.65,
-          "mean_pred": 0.6538,
-          "mean_actual": 0.6589,
-          "n": 258986
+          "mean_pred": 0.6524,
+          "mean_actual": 0.6575,
+          "n": 250784
         },
         {
           "bin_mid": 0.75,
-          "mean_pred": 0.7548,
-          "mean_actual": 0.7455,
-          "n": 213256
+          "mean_pred": 0.7539,
+          "mean_actual": 0.7497,
+          "n": 226331
         },
         {
           "bin_mid": 0.85,
-          "mean_pred": 0.8511,
-          "mean_actual": 0.8455,
-          "n": 252249
+          "mean_pred": 0.8522,
+          "mean_actual": 0.8457,
+          "n": 241923
         },
         {
           "bin_mid": 0.95,
-          "mean_pred": 0.9755,
-          "mean_actual": 0.9761,
-          "n": 585438
+          "mean_pred": 0.9747,
+          "mean_actual": 0.9756,
+          "n": 589582
         }
       ],
       "late_game": {
         "games": 5960,
         "horn_jump_share": 0.00034,
-        "horn_step_median": 0.00086,
-        "final_minute_pairs": 16031,
-        "final_minute_toward_share": 0.41045,
+        "horn_step_median": 0.00136,
+        "final_minute_pairs": 12590,
+        "final_minute_toward_share": 0.4784,
         "final_minute_away_share": 0.0
       }
     },
@@ -817,40 +965,40 @@
       },
       "live": {
         "n": 1993755,
-        "brier": 0.12399,
-        "log_loss": 0.37833,
-        "calibration_slope": 0.9295,
-        "calibration_in_the_large": -0.0105
+        "brier": 0.1238,
+        "log_loss": 0.37777,
+        "calibration_slope": 0.9345,
+        "calibration_in_the_large": -0.0106
       },
       "by_period": {
         "1": {
           "n": 946277,
-          "brier": 0.159,
-          "log_loss": 0.47982,
-          "calibration_slope": 0.9328,
+          "brier": 0.15887,
+          "log_loss": 0.47946,
+          "calibration_slope": 0.9351,
           "calibration_in_the_large": -0.0204
         },
         "2": {
           "n": 1029007,
-          "brier": 0.09117,
-          "log_loss": 0.28332,
-          "calibration_slope": 0.9254,
-          "calibration_in_the_large": -0.0019
+          "brier": 0.09094,
+          "log_loss": 0.28261,
+          "calibration_slope": 0.9324,
+          "calibration_in_the_large": -0.0021
         },
         "ot": {
           "n": 18471,
-          "brier": 0.15873,
-          "log_loss": 0.47263,
-          "calibration_slope": 0.7837,
-          "calibration_in_the_large": 0.0134
+          "brier": 0.15779,
+          "log_loss": 0.46959,
+          "calibration_slope": 0.7996,
+          "calibration_in_the_large": 0.0121
         }
       },
       "final_minute_of_regulation": {
         "n": 86022,
-        "brier": 0.03845,
-        "log_loss": 0.12761,
-        "calibration_slope": 0.9084,
-        "calibration_in_the_large": -0.0028
+        "brier": 0.03808,
+        "log_loss": 0.12619,
+        "calibration_slope": 0.9263,
+        "calibration_in_the_large": -0.0023
       },
       "final": {
         "rows": 10631,
@@ -859,71 +1007,71 @@
       "reliability_deciles": [
         {
           "bin_mid": 0.05,
-          "mean_pred": 0.0315,
+          "mean_pred": 0.0316,
           "mean_actual": 0.0455,
-          "n": 179238
+          "n": 179809
         },
         {
           "bin_mid": 0.15,
-          "mean_pred": 0.151,
-          "mean_actual": 0.2024,
-          "n": 99639
+          "mean_pred": 0.1505,
+          "mean_actual": 0.1979,
+          "n": 94928
         },
         {
           "bin_mid": 0.25,
-          "mean_pred": 0.2523,
-          "mean_actual": 0.2965,
-          "n": 92482
+          "mean_pred": 0.2498,
+          "mean_actual": 0.2938,
+          "n": 93430
         },
         {
           "bin_mid": 0.35,
-          "mean_pred": 0.3524,
-          "mean_actual": 0.3782,
-          "n": 103434
+          "mean_pred": 0.3513,
+          "mean_actual": 0.3778,
+          "n": 107538
         },
         {
           "bin_mid": 0.45,
           "mean_pred": 0.4501,
-          "mean_actual": 0.4762,
-          "n": 120465
+          "mean_actual": 0.4764,
+          "n": 120323
         },
         {
           "bin_mid": 0.55,
-          "mean_pred": 0.551,
-          "mean_actual": 0.564,
-          "n": 135612
+          "mean_pred": 0.5508,
+          "mean_actual": 0.5635,
+          "n": 134752
         },
         {
           "bin_mid": 0.65,
-          "mean_pred": 0.653,
-          "mean_actual": 0.6683,
-          "n": 162415
+          "mean_pred": 0.6524,
+          "mean_actual": 0.6681,
+          "n": 162283
         },
         {
           "bin_mid": 0.75,
-          "mean_pred": 0.7532,
-          "mean_actual": 0.7529,
-          "n": 172648
+          "mean_pred": 0.7531,
+          "mean_actual": 0.7541,
+          "n": 176044
         },
         {
           "bin_mid": 0.85,
-          "mean_pred": 0.8524,
-          "mean_actual": 0.8516,
-          "n": 251106
+          "mean_pred": 0.8528,
+          "mean_actual": 0.8532,
+          "n": 246931
         },
         {
           "bin_mid": 0.95,
-          "mean_pred": 0.974,
-          "mean_actual": 0.9731,
-          "n": 676716
+          "mean_pred": 0.9737,
+          "mean_actual": 0.973,
+          "n": 677717
         }
       ],
       "late_game": {
         "games": 5960,
-        "horn_jump_share": 0.00034,
-        "horn_step_median": 0.0008,
-        "final_minute_pairs": 16031,
-        "final_minute_toward_share": 0.41064,
+        "horn_jump_share": 0.0005,
+        "horn_step_median": 0.00123,
+        "final_minute_pairs": 12590,
+        "final_minute_toward_share": 0.47824,
         "final_minute_away_share": 0.0
       }
     }
@@ -935,224 +1083,224 @@
     "by_prior": {
       "hfa": {
         "abs_citl:1": {
-          "shipped": 0.00835,
+          "shipped": 0.00799,
           "replaced": 0.01128,
-          "paired_delta": -0.00293,
+          "paired_delta": -0.00328,
           "ci95": [
-            -0.00346,
-            -0.00027
+            -0.00381,
+            9e-05
           ],
           "pass": true
         },
         "abs_citl:2": {
-          "shipped": 0.00926,
+          "shipped": 0.00887,
           "replaced": 0.00856,
-          "paired_delta": 0.00069,
+          "paired_delta": 0.0003,
           "ci95": [
-            0.00026,
-            0.00109
+            -0.00012,
+            0.00069
           ],
-          "pass": false
+          "pass": true
         },
         "abs_citl:final_minute": {
-          "shipped": 0.00361,
+          "shipped": 0.00377,
           "replaced": 0.00854,
-          "paired_delta": -0.00493,
+          "paired_delta": -0.00478,
           "ci95": [
-            -0.00669,
-            -0.00134
+            -0.0066,
+            -0.00147
           ],
           "pass": true
         },
         "abs_citl:live": {
-          "shipped": 0.00077,
+          "shipped": 0.00073,
           "replaced": 0.00102,
-          "paired_delta": -0.00025,
+          "paired_delta": -0.00029,
           "ci95": [
-            -0.00218,
-            0.00205
+            -0.00213,
+            0.00199
           ],
           "pass": true
         },
         "abs_citl:ot": {
-          "shipped": 0.0066,
+          "shipped": 0.00437,
           "replaced": 0.0022,
-          "paired_delta": 0.00439,
+          "paired_delta": 0.00217,
           "ci95": [
-            -0.00839,
-            0.00707
+            -0.0063,
+            0.00492
           ],
           "pass": true
         },
         "brier:1": {
-          "shipped": 0.17346,
+          "shipped": 0.17329,
           "replaced": 0.17427,
-          "paired_delta": -0.00081,
+          "paired_delta": -0.00097,
           "ci95": [
-            -0.00138,
-            -0.00026
+            -0.00153,
+            -0.00043
           ],
           "pass": true
         },
         "brier:2": {
-          "shipped": 0.0936,
+          "shipped": 0.09336,
           "replaced": 0.09381,
-          "paired_delta": -0.00021,
+          "paired_delta": -0.00045,
           "ci95": [
-            -0.00052,
-            7e-05
+            -0.00076,
+            -0.00018
           ],
           "pass": true
         },
         "brier:final_minute": {
-          "shipped": 0.03915,
+          "shipped": 0.0386,
           "replaced": 0.04142,
-          "paired_delta": -0.00226,
+          "paired_delta": -0.00281,
           "ci95": [
-            -0.00312,
-            -0.00137
+            -0.00367,
+            -0.00188
           ],
           "pass": true
         },
         "brier:live": {
-          "shipped": 0.13245,
+          "shipped": 0.13224,
           "replaced": 0.13295,
-          "paired_delta": -0.0005,
+          "paired_delta": -0.00071,
           "ci95": [
-            -0.00089,
-            -0.00012
+            -0.00109,
+            -0.00034
           ],
           "pass": true
         },
         "brier:ot": {
-          "shipped": 0.15218,
+          "shipped": 0.15115,
           "replaced": 0.15257,
-          "paired_delta": -0.0004,
+          "paired_delta": -0.00142,
           "ci95": [
-            -0.00312,
-            0.0024
+            -0.00416,
+            0.00134
           ],
           "pass": true
         },
         "max_decile_gap:live": {
-          "shipped": 0.0163,
+          "shipped": 0.01385,
           "replaced": 0.03763,
-          "paired_delta": -0.02133,
+          "paired_delta": -0.02378,
           "ci95": [
-            -0.03471,
-            -0.00999
+            -0.03287,
+            -0.01062
           ],
           "pass": true
         }
       },
       "rated": {
         "abs_citl:1": {
-          "shipped": 0.01171,
+          "shipped": 0.01174,
           "replaced": 0.00749,
-          "paired_delta": 0.00422,
+          "paired_delta": 0.00425,
           "ci95": [
-            0.00135,
-            0.00552
+            0.0014,
+            0.00559
           ],
           "pass": false
         },
         "abs_citl:2": {
-          "shipped": 0.00166,
+          "shipped": 0.0014,
           "replaced": 0.00309,
-          "paired_delta": -0.00143,
+          "paired_delta": -0.00169,
           "ci95": [
-            -0.00226,
-            0.00175
+            -0.00252,
+            0.002
           ],
           "pass": true
         },
         "abs_citl:final_minute": {
-          "shipped": 0.0013,
+          "shipped": 0.0016,
           "replaced": 0.00345,
-          "paired_delta": -0.00215,
+          "paired_delta": -0.00186,
           "ci95": [
-            -0.00406,
-            0.00222
+            -0.00384,
+            0.00197
           ],
           "pass": true
         },
         "abs_citl:live": {
-          "shipped": 0.00488,
+          "shipped": 0.00504,
           "replaced": 0.00216,
-          "paired_delta": 0.00272,
+          "paired_delta": 0.00288,
           "ci95": [
-            -0.00312,
-            0.0036
+            -0.00327,
+            0.00376
           ],
           "pass": true
         },
         "abs_citl:ot": {
-          "shipped": 0.012,
+          "shipped": 0.01364,
           "replaced": 0.01766,
-          "paired_delta": -0.00566,
+          "paired_delta": -0.00402,
           "ci95": [
-            -0.01164,
-            0.00703
+            -0.00995,
+            0.00544
           ],
           "pass": true
         },
         "brier:1": {
-          "shipped": 0.15212,
+          "shipped": 0.15201,
           "replaced": 0.15411,
-          "paired_delta": -0.00199,
+          "paired_delta": -0.0021,
           "ci95": [
-            -0.00316,
-            -0.00076
+            -0.00327,
+            -0.00084
           ],
           "pass": true
         },
         "brier:2": {
-          "shipped": 0.08947,
+          "shipped": 0.08925,
           "replaced": 0.09072,
-          "paired_delta": -0.00125,
+          "paired_delta": -0.00146,
           "ci95": [
-            -0.00198,
-            -0.00054
+            -0.0022,
+            -0.00075
           ],
           "pass": true
         },
         "brier:final_minute": {
-          "shipped": 0.03946,
+          "shipped": 0.03888,
           "replaced": 0.0428,
-          "paired_delta": -0.00333,
+          "paired_delta": -0.00392,
           "ci95": [
-            -0.00444,
-            -0.00221
+            -0.00505,
+            -0.00277
           ],
           "pass": true
         },
         "brier:live": {
-          "shipped": 0.12006,
+          "shipped": 0.11988,
           "replaced": 0.12166,
-          "paired_delta": -0.0016,
+          "paired_delta": -0.00177,
           "ci95": [
-            -0.00248,
-            -0.00072
+            -0.00266,
+            -0.00088
           ],
           "pass": true
         },
         "brier:ot": {
-          "shipped": 0.14848,
+          "shipped": 0.14754,
           "replaced": 0.1497,
-          "paired_delta": -0.00122,
+          "paired_delta": -0.00217,
           "ci95": [
-            -0.0057,
-            0.00348
+            -0.00659,
+            0.00242
           ],
           "pass": true
         },
         "max_decile_gap:live": {
-          "shipped": 0.02587,
+          "shipped": 0.02387,
           "replaced": 0.02233,
-          "paired_delta": 0.00354,
+          "paired_delta": 0.00154,
           "ci95": [
-            -0.01371,
-            0.01946
+            -0.0169,
+            0.01707
           ],
           "pass": true
         }
@@ -1160,9 +1308,6 @@
     },
     "owner_accepted_exceptions": {
       "blocks": {
-        "hfa": [
-          "abs_citl:2"
-        ],
         "rated": [
           "abs_citl:1"
         ]
@@ -1183,224 +1328,224 @@
   "confirmation_gate_reported": {
     "hfa": {
       "abs_citl:1": {
-        "shipped": 0.01493,
+        "shipped": 0.01455,
         "replaced": 0.01812,
-        "paired_delta": -0.00318,
+        "paired_delta": -0.00357,
         "ci95": [
-          -0.00377,
-          -0.00259
+          -0.00416,
+          -0.00297
         ],
         "pass": true
       },
       "abs_citl:2": {
-        "shipped": 0.00652,
+        "shipped": 0.00619,
         "replaced": 0.00556,
-        "paired_delta": 0.00097,
+        "paired_delta": 0.00063,
         "ci95": [
-          -0.00077,
-          0.00135
+          -0.00061,
+          0.00101
         ],
         "pass": true
       },
       "abs_citl:final_minute": {
-        "shipped": 7e-05,
+        "shipped": 0.00039,
         "replaced": 0.00342,
-        "paired_delta": -0.00335,
+        "paired_delta": -0.00303,
         "ci95": [
-          -0.00482,
-          0.00342
+          -0.00452,
+          0.00313
         ],
         "pass": true
       },
       "abs_citl:live": {
-        "shipped": 0.00342,
+        "shipped": 0.00343,
         "replaced": 0.00547,
-        "paired_delta": -0.00205,
+        "paired_delta": -0.00204,
         "ci95": [
-          -0.00246,
-          0.0021
+          -0.00245,
+          0.00209
         ],
         "pass": true
       },
       "abs_citl:ot": {
-        "shipped": 0.03231,
+        "shipped": 0.03025,
         "replaced": 0.02843,
-        "paired_delta": 0.00388,
+        "paired_delta": 0.00182,
         "ci95": [
-          -0.00623,
-          0.00681
+          -0.00431,
+          0.00483
         ],
         "pass": true
       },
       "brier:1": {
-        "shipped": 0.17814,
+        "shipped": 0.17796,
         "replaced": 0.17936,
-        "paired_delta": -0.00123,
+        "paired_delta": -0.0014,
         "ci95": [
-          -0.00179,
-          -0.00062
+          -0.00197,
+          -0.00081
         ],
         "pass": true
       },
       "brier:2": {
-        "shipped": 0.0941,
+        "shipped": 0.09387,
         "replaced": 0.09447,
-        "paired_delta": -0.00038,
+        "paired_delta": -0.0006,
         "ci95": [
-          -0.00068,
-          -9e-05
+          -0.00089,
+          -0.00032
         ],
         "pass": true
       },
       "brier:final_minute": {
-        "shipped": 0.0385,
+        "shipped": 0.03819,
         "replaced": 0.04063,
-        "paired_delta": -0.00213,
+        "paired_delta": -0.00244,
         "ci95": [
-          -0.00288,
-          -0.0014
+          -0.00321,
+          -0.00168
         ],
         "pass": true
       },
       "brier:live": {
-        "shipped": 0.13457,
+        "shipped": 0.13436,
         "replaced": 0.13536,
-        "paired_delta": -0.00079,
+        "paired_delta": -0.001,
         "ci95": [
-          -0.00117,
-          -0.0004
+          -0.00137,
+          -0.00061
         ],
         "pass": true
       },
       "brier:ot": {
-        "shipped": 0.15696,
+        "shipped": 0.15593,
         "replaced": 0.15848,
-        "paired_delta": -0.00152,
+        "paired_delta": -0.00254,
         "ci95": [
-          -0.00398,
-          0.00098
+          -0.00495,
+          -8e-05
         ],
         "pass": true
       },
       "max_decile_gap:live": {
-        "shipped": 0.01837,
+        "shipped": 0.02001,
         "replaced": 0.04875,
-        "paired_delta": -0.03038,
+        "paired_delta": -0.02875,
         "ci95": [
-          -0.03815,
-          -0.01058
+          -0.03886,
+          -0.01199
         ],
         "pass": true
       }
     },
     "rated": {
       "abs_citl:1": {
-        "shipped": 0.0204,
+        "shipped": 0.02039,
         "replaced": 0.01675,
         "paired_delta": 0.00365,
         "ci95": [
-          0.00223,
-          0.0051
+          0.00221,
+          0.00511
         ],
         "pass": false
       },
       "abs_citl:2": {
-        "shipped": 0.00186,
+        "shipped": 0.00207,
         "replaced": 0.00156,
-        "paired_delta": 0.0003,
+        "paired_delta": 0.00051,
         "ci95": [
-          -0.00106,
-          0.00104
+          -0.00124,
+          0.00126
         ],
         "pass": true
       },
       "abs_citl:final_minute": {
-        "shipped": 0.00277,
+        "shipped": 0.0023,
         "replaced": 0.00311,
-        "paired_delta": -0.00034,
+        "paired_delta": -0.00081,
         "ci95": [
-          -0.00227,
-          0.00144
+          -0.00277,
+          0.00128
         ],
         "pass": true
       },
       "abs_citl:live": {
-        "shipped": 0.01051,
+        "shipped": 0.01064,
         "replaced": 0.00867,
-        "paired_delta": 0.00185,
+        "paired_delta": 0.00197,
         "ci95": [
-          0.00044,
-          0.00296
+          0.00056,
+          0.0031
         ],
         "pass": false
       },
       "abs_citl:ot": {
-        "shipped": 0.01339,
+        "shipped": 0.01206,
         "replaced": 0.00901,
-        "paired_delta": 0.00438,
+        "paired_delta": 0.00305,
         "ci95": [
-          -0.00941,
-          0.00901
+          -0.00815,
+          0.00774
         ],
         "pass": true
       },
       "brier:1": {
-        "shipped": 0.159,
+        "shipped": 0.15887,
         "replaced": 0.16211,
-        "paired_delta": -0.0031,
+        "paired_delta": -0.00323,
         "ci95": [
-          -0.0045,
-          -0.00177
+          -0.00465,
+          -0.00187
         ],
         "pass": true
       },
       "brier:2": {
-        "shipped": 0.09117,
+        "shipped": 0.09094,
         "replaced": 0.09327,
-        "paired_delta": -0.0021,
+        "paired_delta": -0.00233,
         "ci95": [
-          -0.00291,
-          -0.0013
+          -0.00315,
+          -0.00153
         ],
         "pass": true
       },
       "brier:final_minute": {
-        "shipped": 0.03845,
+        "shipped": 0.03808,
         "replaced": 0.04255,
-        "paired_delta": -0.0041,
+        "paired_delta": -0.00447,
         "ci95": [
-          -0.00526,
-          -0.00296
+          -0.00568,
+          -0.00333
         ],
         "pass": true
       },
       "brier:live": {
-        "shipped": 0.12399,
+        "shipped": 0.1238,
         "replaced": 0.12657,
-        "paired_delta": -0.00258,
+        "paired_delta": -0.00277,
         "ci95": [
-          -0.00358,
-          -0.00162
+          -0.00379,
+          -0.0018
         ],
         "pass": true
       },
       "brier:ot": {
-        "shipped": 0.15873,
+        "shipped": 0.15779,
         "replaced": 0.16115,
-        "paired_delta": -0.00242,
+        "paired_delta": -0.00336,
         "ci95": [
-          -0.00822,
-          0.00261
+          -0.00925,
+          0.00168
         ],
         "pass": true
       },
       "max_decile_gap:live": {
-        "shipped": 0.05133,
+        "shipped": 0.04741,
         "replaced": 0.03415,
-        "paired_delta": 0.01718,
+        "paired_delta": 0.01325,
         "ci95": [
-          -0.00138,
-          0.02575
+          -0.00356,
+          0.02192
         ],
         "pass": true
       }
@@ -1413,33 +1558,33 @@
   "rated_minus_hfa_in_game": {
     "holdout": {
       "brier": {
-        "delta": -0.012396436502884474,
+        "delta": -0.012355415857617751,
         "ci95": [
-          -0.014530531598325408,
-          -0.010388130361409858
+          -0.014456701557567609,
+          -0.010367208095242879
         ]
       },
       "log_loss": {
-        "delta": -0.03191913076886159,
+        "delta": -0.031873484915176525,
         "ci95": [
-          -0.037458421417603825,
-          -0.026826346696159974
+          -0.03738682776646862,
+          -0.026813181658133227
         ]
       }
     },
     "confirmation": {
       "brier": {
-        "delta": -0.010573208783194543,
+        "delta": -0.010556088370856523,
         "ci95": [
-          -0.01257673455185272,
-          -0.008561070766181313
+          -0.012558903499215412,
+          -0.008545743334402745
         ]
       },
       "log_loss": {
-        "delta": -0.02668258273118278,
+        "delta": -0.02669894301679271,
         "ci95": [
-          -0.03200978009582239,
-          -0.021440610713446485
+          -0.03200300164787225,
+          -0.02148837756782464
         ]
       }
     }
@@ -1625,7 +1770,7 @@
     "2024 (the confirmation season) is in no training season, but the pregame constants the rated prior reads were fit on it; its gate is reported, not gated.",
     "The holdout gate is a paired no-regression bar against the fixed booster this refit replaced (the card script's docstring): it is not an absolute calibration bar.",
     "The WBB 2024 release has two wrong horn rows (games 401574803 and 401601119), which the game page settles on their own score: settled Brier 0.0002 on that season.",
-    "2026 holdout gate (paired, the gate of record): two |calibration in the large| blocks are significantly worse than the replaced booster's, the second half under the game-page prior and the first half under the rated prior (holdout_gate.by_prior); Brier is significantly better in every block. They are owner-accepted exceptions, not passes (holdout_gate.owner_accepted_exceptions).",
+    "2026 holdout gate (paired, the gate of record): one |calibration in the large| block is significantly worse than the replaced booster's, the first half under the rated prior (holdout_gate.by_prior); Brier is significantly better in every block. It is an owner-accepted exception, not a pass (holdout_gate.owner_accepted_exceptions). The second half under the game-page prior, the other exception of the 64b223691e refit, passes since the possession refit.",
     "2024 confirmation, rated prior: the worst decile gap is worse than the replaced booster's at the point estimate and its paired 95% interval only just includes 0 (confirmation_gate_reported.rated, max_decile_gap:live): a weak pass. The first-draft unpaired rule passed it only through the replaced booster's wide band."
   ]
 }

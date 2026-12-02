@@ -22,6 +22,9 @@ columns:
 - name: sqrt_sec_left_60
   type: double
   description: ''
+- name: home_possession
+  type: integer
+  description: ''
 - name: home_win_prob
   type: double
   description: ''

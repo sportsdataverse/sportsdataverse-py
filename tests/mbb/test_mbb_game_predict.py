@@ -152,8 +152,12 @@ def test_in_game_features_columns_and_values():
         "home_has_ball",
         "margin_per_sqrt_sec",
         "sqrt_sec_left_60",
+        "home_possession",
     ]
     assert feats["score_diff"].to_list() == [0.0, 5.0, 2.0]
+    # no type_text / scoring_play / shooting_play: possession unknown on every row
+    assert feats["home_possession"].to_list() == [0, 0, 0]
+    assert feats.schema["home_possession"] == pl.Int8
     assert feats["sec_left"].to_list() == [2400.0, 1200.0, 30.0]
     assert feats["sqrt_sec_left"].to_list() == pytest.approx([math.sqrt(2400), math.sqrt(1200), math.sqrt(30)])
     assert feats["pregame_logit"].to_list() == pytest.approx([math.log(0.75 / 0.25)] * 3)

@@ -58,8 +58,9 @@ def in_game_features(pbp: pl.DataFrame, pregame_home_prob: float) -> pl.DataFram
 
     Args:
         pbp: Play-by-play frame with ``start_game_seconds_remaining``,
-            ``home_score``, ``away_score``, ``team_id`` (event team) and
-            ``home_team_id`` (the ``load_mbb_pbp`` schema).
+            ``home_score``, ``away_score``, ``team_id`` (event team),
+            ``home_team_id``, ``type_text``, ``scoring_play`` and
+            ``shooting_play`` (the ``load_mbb_pbp`` schema), in play order.
         pregame_home_prob: The pregame home win probability (e.g. from
             :func:`win_prob_from_margin`), encoded as a constant logit column.
             Clipped to ``[1e-6, 1 - 1e-6]`` so a saturated CDF (exact 0/1)
@@ -69,11 +70,16 @@ def in_game_features(pbp: pl.DataFrame, pregame_home_prob: float) -> pl.DataFram
         One row per input play: ``score_diff`` (home - away), ``sec_left``
         (clipped at 0 -- overtime plays count as 0 seconds left; the game page
         gives overtime plays the period clock first), ``sqrt_sec_left``,
-        ``pregame_logit``, ``home_has_ball`` (``Int8``; dead-ball /
-        unknown-team plays are 0), ``margin_per_sqrt_sec``
-        (``score_diff / sqrt(sec_left + 1)``) and ``sqrt_sec_left_60``
-        (``sqrt(max(sec_left, 60))``). The same features as the NBA / WNBA
-        model (:func:`sportsdataverse.nba.nba_game_predict.in_game_features`).
+        ``pregame_logit``, ``home_has_ball`` (``Int8``; the event team is the
+        home team; dead-ball / unknown-team plays are 0), ``margin_per_sqrt_sec``
+        (``score_diff / sqrt(sec_left + 1)``), ``sqrt_sec_left_60``
+        (``sqrt(max(sec_left, 60))``) and ``home_possession`` (``Int8``: who has
+        the ball after the play, ``1`` home, ``-1`` away, ``0`` unknown; ``0``
+        on every row when ``type_text``, ``scoring_play`` or ``shooting_play``
+        is missing). The NBA / WNBA columns
+        (:func:`sportsdataverse.nba.nba_game_predict.in_game_features`) plus
+        ``home_possession``, which the college model reads in place of
+        ``home_has_ball`` (the event team of a made basket gives up the ball).
 
     Example:
         Quick start::
@@ -83,7 +89,71 @@ def in_game_features(pbp: pl.DataFrame, pregame_home_prob: float) -> pl.DataFram
             pbp = load_mbb_pbp([2024]).filter(pl.col("game_id") == 401638643)
             feats = in_game_features(pbp, 0.62)
     """
-    return nba_in_game_features(pbp, pregame_home_prob)
+    return nba_in_game_features(pbp, pregame_home_prob).with_columns(_home_possession(pbp))
+
+
+# Plays after which the event team (``team_id``) has the ball, and plays after which its opponent
+# does. Measured on the 2025 MBB and 2026 WBB releases: the event team takes the next field-goal
+# attempt after 76-81% of rebounds and steals, and after 20-32% of made field goals, lost-ball
+# turnovers and free throws. Fouls, blocks, substitutions and timeouts are near 50% and do not
+# change the state. ``home_has_ball`` (the event team is home) is the wrong sign after a made basket.
+_GAINS_BALL = ("Defensive Rebound", "Offensive Rebound", "Steal")
+_UNKNOWN_AFTER = ("End Period", "End Game", "Jumpball", "Dead Ball Rebound")
+# The college boosters' inputs, in order (the NBA / WNBA list with ``home_possession`` in place of
+# ``home_has_ball``). Fitting script: tools/models/mbb_prediction/train_in_game_wp.py.
+_CBB_IN_GAME_FEATURES = ["score_diff", "sqrt_sec_left_60", "pregame_logit", "home_possession", "margin_per_sqrt_sec"]
+
+
+def _home_possession(pbp: pl.DataFrame) -> pl.Series:
+    """Who has the ball after each play: ``1`` home, ``-1`` away, ``0`` unknown (``Int8``).
+
+    Causal: each value reads only its own play and earlier plays of the same game, so a live game's
+    latest play gets the same value it will have in the finished game. A rebound or steal gives the
+    ball to the event team; a made field goal, a turnover or a free throw gives it to the other team;
+    a missed field goal (the rebound is pending), a jump ball, a dead-ball rebound or the end of a
+    period makes it unknown; any other play (fouls, blocks, substitutions, timeouts) keeps the
+    previous state. The first play of a game starts unknown.
+
+    Args:
+        pbp: Play-by-play in play order with ``team_id``, ``home_team_id``, ``type_text``,
+            ``scoring_play`` and ``shooting_play``. With ``game_id`` the state is carried per game.
+
+    Returns:
+        ``home_possession`` (``Int8``), one value per input row. A frame missing any of the play
+        columns gets ``0`` on every row.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mbb.mbb_game_predict import _home_possession
+            from sportsdataverse.mbb.mbb_loaders import load_mbb_pbp
+            pbp = load_mbb_pbp([2024]).filter(pl.col("game_id") == 401638643)
+            pbp.with_columns(_home_possession(pbp)).select("text", "home_possession")
+    """
+    need = ("team_id", "home_team_id", "type_text", "scoring_play", "shooting_play")
+    if any(c not in pbp.columns for c in need):
+        return pl.Series("home_possession", [0] * pbp.height, dtype=pl.Int8)
+    side = pl.when(pl.col("team_id").is_null()).then(None).when(pl.col("team_id") == pl.col("home_team_id"))
+    side = side.then(pl.lit(1, dtype=pl.Int8)).otherwise(pl.lit(-1, dtype=pl.Int8))
+    ft = pl.col("type_text").str.contains("FreeThrow").fill_null(False)
+    made = pl.col("scoring_play").cast(pl.Boolean).fill_null(False)
+    fga = pl.col("shooting_play").cast(pl.Boolean).fill_null(False) & ~ft
+    gains = pl.col("type_text").is_in(_GAINS_BALL).fill_null(False)
+    gives = (fga & made) | ft | pl.col("type_text").str.contains("Turnover").fill_null(False)
+    unknown = (fga & ~made) | pl.col("type_text").is_in(_UNKNOWN_AFTER).fill_null(False)
+    state = (
+        pl.when(gains)
+        .then(side.fill_null(0))
+        .when(gives)
+        .then((-side).fill_null(0))
+        .when(unknown)
+        .then(pl.lit(0, dtype=pl.Int8))
+        .otherwise(None)
+    )
+    carried = state.forward_fill()
+    if "game_id" in pbp.columns:
+        carried = carried.over("game_id")
+    return pbp.select(carried.fill_null(0).cast(pl.Int8).alias("home_possession")).to_series()
 
 
 @overload
@@ -130,7 +200,9 @@ def mbb_in_game_win_prob(
     Args:
         pbp: Play-by-play for ONE game in the ``load_mbb_pbp`` schema
             (``start_game_seconds_remaining``, ``home_score``, ``away_score``,
-            ``team_id``, ``home_team_id``).
+            ``team_id``, ``home_team_id``, ``type_text``, ``scoring_play``,
+            ``shooting_play``), in play order. Without the three play columns
+            ``home_possession`` is 0 (unknown) on every row.
         pregame_home_prob: Pregame home win probability (e.g. from
             :func:`win_prob_from_margin`).
         league: ``"mens"`` or ``"womens"`` (selects the bundled artifact).

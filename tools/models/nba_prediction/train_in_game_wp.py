@@ -203,10 +203,20 @@ def serve(league_id: str, pbp: pl.DataFrame, booster: xgb.Booster | None = None)
 
 
 def late_game_metrics(scored: pl.DataFrame, reg: int) -> dict[str, float]:
-    """Horn-jump share + final-minute monotonicity from ``score_win_prob`` output (one or many games)."""
+    """Horn-jump share + final-minute monotonicity from ``score_win_prob`` output (one or many games).
+
+    The possession held fixed across a pair is ``home_possession`` when the frame carries it (the college
+    boosters' input, attached by ``tools/models/mbb_prediction/train_in_game_wp.serve``), else the
+    event-team flag these boosters read (``home_has_ball``).
+    """
+    possession = (
+        pl.col("home_possession")
+        if "home_possession" in scored.columns
+        else (pl.col("team_id") == pl.col("home_team_id")).fill_null(False)
+    )
     s = scored.with_columns(
         (pl.col("home_score") - pl.col("away_score")).alias("_m"),
-        (pl.col("team_id") == pl.col("home_team_id")).fill_null(False).alias("_hb"),
+        possession.alias("_hb"),
         (
             pl.col("type_text").is_in(["End Game", "End Period"])
             & (pl.col("period_number") >= reg)
@@ -217,7 +227,7 @@ def late_game_metrics(scored: pl.DataFrame, reg: int) -> dict[str, float]:
     )
     horn = s.filter(pl.col("_settle")).group_by("game_id").agg(pl.col("wp_delta").abs().max().alias("step"))
     # final minute of the last regulation period or any overtime: consecutive model rows with the same
-    # nonzero lead and the same possession flag, clock strictly running down
+    # nonzero lead and the same possession, clock strictly running down
     m = s.filter(~pl.col("_settle") & (pl.col("period_number") >= reg)).with_columns(
         pl.col("_m", "_hb", "start_game_seconds_remaining", "home_win_prob", "period_number")
         .shift(1)

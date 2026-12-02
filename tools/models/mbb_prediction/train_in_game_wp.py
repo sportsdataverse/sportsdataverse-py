@@ -12,7 +12,7 @@ once as a second out-of-sample season. 2021 (the COVID season) is not used. The 
 model cards are ``wp_model_cards.py`` beside this script.
 
 This is the NBA / WNBA refit's contract (``tools/models/nba_prediction/train_in_game_wp.py``, #1075),
-applied to college: the same features (``_IN_GAME_FEATURES``), monotone constraints, xgboost params,
+applied to college: the same features and monotone constraints but for the possession input (4 below), xgboost params,
 early stopping on the last training season then a refit on every training season, the holdout scored
 through the serving path (``nba_game_page.score_win_prob``), and the same late-game metrics, imported
 from that script rather than re-implemented. College specifics:
@@ -38,7 +38,17 @@ from that script rather than re-implemented. College specifics:
    (unrated dropped, then the smallest share). MBB: share 0, unrated dropped (the best, 0.38793; every
    other cell is worse, keeping unrated games at share 0 moves the HFA-prior calibration intercept
    +0.021 -> -0.187). WBB: share 0.25, unrated dropped (0.34819, a tie with the best, 0.34795 with
-   unrated kept, whose HFA-prior intercept is -0.100 against +0.029).
+   unrated kept, whose HFA-prior intercept is -0.100 against +0.029). (Grid values from the
+   ``home_has_ball`` fit; the current values are in the validation reports.)
+4. Possession. The NBA feature ``home_has_ball`` (the play's event team is home) points the wrong way
+   in college pbp once the score is known: after a made basket or a free throw the event team gives
+   up the ball. Under its +1 constraint the 64b223691e boosters never split on it (gain 0.04 of
+   ~19,000 in a 2022 + 2023 fit). The college boosters read ``home_possession`` instead
+   (``mbb_game_predict._home_possession``: rebounds and steals give the ball to the event team, made
+   field goals, turnovers and free throws to the other team, a missed shot makes it unknown), with the
+   same +1 constraint. On the 2025 validation season (fit 2022 + 2023, MBB) it lowered the log loss
+   by 0.00036 (rated prior) and 0.00059 (game-page prior), both paired 95% intervals below 0, and
+   the last four minutes' by about 0.0012; an unconstrained ``home_has_ball`` changed neither.
 
 Replaces ``dev/mbb_prediction/train_in_game_wp.py`` (untracked): a 2023-only fit with a daily as-of
 prior and no clock transform, whose booster carried no lineage and held home WP flat in the final
@@ -78,7 +88,7 @@ from sportsdataverse.mbb.mbb_game_predict import in_game_features  # noqa: E402
 from sportsdataverse.mbb.mbb_prediction_constants import calibration_table, get_constants  # noqa: E402
 from sportsdataverse.nba import nba_game_page  # noqa: E402
 from sportsdataverse.nba.nba_game_page import game_regulation_periods, ot_adjusted_seconds, score_win_prob  # noqa: E402
-from sportsdataverse.nba.nba_game_predict import _IN_GAME_FEATURES  # noqa: E402
+from sportsdataverse.mbb.mbb_game_predict import _CBB_IN_GAME_FEATURES as _IN_GAME_FEATURES  # noqa: E402
 from tools.models.nba_prediction import train_in_game_wp as shared  # noqa: E402
 
 MODELS_DIR = REPO / "sportsdataverse" / "mbb" / "models"
@@ -94,10 +104,23 @@ LEAGUES: dict[str, dict[str, Any]] = {
 HFA_PRIOR_SHARE = {"mbb": 0.0, "wbb": 0.25}
 KEEP_UNRATED = {"mbb": False, "wbb": False}
 CONFIRMATION_SEASON = 2024
-# The last commit before this refit: the baseline the holdout gate compares against.
+# The commit before the 64b223691e refit: the fixed baseline the holdout gate compares against (the card
+# gate's replaced booster, fixed by the owner so the bar does not move with each refit; wp_model_cards.py).
 BASELINE_REF = "eb4207476e"
+# The boosters this possession refit replaces (64b223691e, shipped until this refit; they never split on
+# home_has_ball): scored as the ``previous`` comparator, the before / after of module docstring 4.
+PREVIOUS_REF = "64b223691e"
 REGULATION_SECONDS = 2400.0  # 40 minutes, both college leagues
 _CLOCKS = ("start_quarter_seconds_remaining", "start_period_seconds_remaining")
+# The play columns ``home_possession`` reads (module docstring, 4), beyond the NBA fixture columns.
+_PLAY_COLS = ("scoring_play", "shooting_play")
+# The NBA / WNBA constraints with home_possession (+1: the home team having the ball never lowers home WP)
+# in place of home_has_ball, and the same xgboost params otherwise.
+_MONOTONE = {"score_diff": 1, "sqrt_sec_left_60": 0, "pregame_logit": 1, "home_possession": 1, "margin_per_sqrt_sec": 1}
+_XGB_PARAMS: dict[str, Any] = {
+    **shared._XGB_PARAMS,
+    "monotone_constraints": "(" + ",".join(str(_MONOTONE[f]) for f in _IN_GAME_FEATURES) + ")",
+}
 
 Model = Union[xgb.Booster, str]  # a booster, or "naive" for the closed form
 # The validation grid (module docstring, 1 and 3): HFA-prior share x whether unrated games are kept.
@@ -121,7 +144,7 @@ def _load_pbp(lg: str, season: int) -> pl.DataFrame:
     else:
         from sportsdataverse.mbb.mbb_loaders import load_mbb_pbp as load
     raw = load([season])
-    cols = [c for c in (*shared.FIXTURE_COLS, *_CLOCKS) if c in raw.columns]
+    cols = [c for c in (*shared.FIXTURE_COLS, *_PLAY_COLS, *_CLOCKS) if c in raw.columns]
     pbp = (
         raw.select(list(dict.fromkeys(cols)))
         .with_columns(pl.col("game_id").cast(pl.Int64).cast(pl.Utf8))
@@ -227,13 +250,63 @@ def training_frame(
     }
 
 
+def _dmat(df: pl.DataFrame) -> xgb.DMatrix:
+    x = df.select(_IN_GAME_FEATURES).to_numpy()
+    return xgb.DMatrix(x, label=df["home_win"].to_numpy(), feature_names=_IN_GAME_FEATURES)
+
+
+def _early_stop_rounds(train: pl.DataFrame, val: pl.DataFrame) -> int:
+    """Boosting rounds by early stopping on the validation season's log loss (the NBA script's rule)."""
+    b = xgb.train(
+        _XGB_PARAMS,
+        _dmat(train),
+        shared._MAX_ROUNDS,
+        evals=[(_dmat(val), "val")],
+        early_stopping_rounds=30,
+        verbose_eval=False,
+    )
+    return int(b.best_iteration) + 1
+
+
+def grid_monotone_violations(booster: xgb.Booster) -> int:
+    """Final-minute grid steps where WP moves away from the leader as the clock runs down.
+
+    The NBA script's grid (``shared.grid_monotone_violations``) over every possession state (home,
+    away, unknown) instead of the two ``home_has_ball`` values; a booster read from either feature
+    list is scored on its own ``feature_names``.
+    """
+    secs = np.round(np.arange(60.0, 0.0, -0.1), 1)
+    # a home_has_ball booster has two distinct states (away / unknown both read 0): score each once
+    states = (-1, 0, 1) if "home_possession" in booster.feature_names else (0, 1)
+    bad = 0
+    for lead in [*range(-15, 0), *range(1, 16)]:
+        for logit in (-1.5, 0.0, 1.5):
+            for poss in states:
+                f = pl.DataFrame(
+                    {
+                        "score_diff": float(lead),
+                        "sec_left": secs,
+                        "pregame_logit": logit,
+                        "home_possession": poss,
+                        "home_has_ball": int(poss == 1),
+                    }
+                ).with_columns(
+                    pl.col("sec_left").sqrt().alias("sqrt_sec_left"),  # the eb4207476e boosters read it
+                    pl.col("sec_left").clip(lower_bound=60.0).sqrt().alias("sqrt_sec_left_60"),
+                    (pl.col("score_diff") / (pl.col("sec_left") + 1.0).sqrt()).alias("margin_per_sqrt_sec"),
+                )
+                p = booster.inplace_predict(f.select(booster.feature_names).to_numpy())
+                bad += int((np.diff(p) * math.copysign(1, lead) < -1e-6).sum())
+    return bad
+
+
 def _fit(frames: dict[int, pl.DataFrame]) -> tuple[xgb.Booster, int]:
     """Early-stop on the last season (fit on the rest), then refit on every season with that many rounds."""
     *fit_s, val_s = sorted(frames)
-    rounds = shared._early_stop_rounds(pl.concat([frames[s] for s in fit_s]), frames[val_s])
+    rounds = _early_stop_rounds(pl.concat([frames[s] for s in fit_s]), frames[val_s])
     return xgb.train(
-        shared._XGB_PARAMS,
-        shared._dmat(pl.concat(frames.values())),
+        _XGB_PARAMS,
+        _dmat(pl.concat(frames.values())),
         num_boost_round=rounds,
     ), rounds
 
@@ -263,8 +336,8 @@ def validate(lg: str, log: Callable[[str], None] = print) -> dict[str, Any]:
         for share in GRID_SHARES:
             frames = {s: training_frame(raws[s], share, keep, s)[0] for s in raws}
             tr = pl.concat([frames[2022], frames[2023]])
-            rounds = shared._early_stop_rounds(tr, frames[2025])
-            booster = xgb.train(shared._XGB_PARAMS, shared._dmat(tr), num_boost_round=rounds)
+            rounds = _early_stop_rounds(tr, frames[2025])
+            booster = xgb.train(_XGB_PARAMS, _dmat(tr), num_boost_round=rounds)
             cell: dict[str, Any] = {"hfa_prior_share": share, "keep_unrated": keep, "rounds": rounds}
             per_game = []
             for prior, df in served.items():
@@ -325,7 +398,8 @@ def serve(lg: str, pbp: pl.DataFrame, model: Model, priors: Optional[dict[str, f
     Each game passes its ``neutral_site`` (a frame without the column is not neutral), as the game
     page does. ``priors`` (game_id -> pregame home prob) replaces the game page's ``home_prior`` (HFA,
     the college releases carry no lines) with the release enrichment's prior; a game absent from it
-    takes the enrichment's flat HFA fallback.
+    takes the enrichment's flat HFA fallback. A booster that reads ``home_possession`` gets that column
+    on the output, so the final-minute gate holds the possession it reads fixed (module docstring, 4).
     """
     orig_art, orig_wp, orig_prior = (
         mbb_game_predict._load_wp_artifact,
@@ -354,7 +428,11 @@ def serve(lg: str, pbp: pl.DataFrame, model: Model, priors: Optional[dict[str, f
             orig_wp,
         )
         nba_game_page.home_prior = orig_prior
-    return pl.concat(out, how="diagonal_relaxed")
+    scored = pl.concat(out, how="diagonal_relaxed")
+    if isinstance(model, xgb.Booster) and "home_possession" in model.feature_names:
+        # the possession this booster reads, so shared.late_game_metrics holds it fixed across a pair
+        scored = scored.with_columns(mbb_game_predict._home_possession(scored))
+    return scored
 
 
 def _scored_rows(scored: pl.DataFrame, reg: int) -> pl.DataFrame:
@@ -451,7 +529,7 @@ def paired_deltas(a: pl.DataFrame, b: pl.DataFrame, seed: int = 0) -> dict[str, 
 
 
 def _grid(model: Model) -> Union[int, None]:
-    return shared.grid_monotone_violations(model) if isinstance(model, xgb.Booster) else None
+    return grid_monotone_violations(model) if isinstance(model, xgb.Booster) else None
 
 
 def _baseline(artifact: str, ref: str) -> xgb.Booster:
@@ -518,6 +596,7 @@ def train(
     models: dict[str, Model] = {
         "refit": booster,
         "baseline": _baseline(cfg["artifact"], baseline_ref),
+        "previous": _baseline(cfg["artifact"], PREVIOUS_REF),
         "naive": "naive",
     }
     report = {
@@ -531,11 +610,12 @@ def train(
             "prior and the naive model read were fit on it, and it precedes the 2025 training season"
         ),
         "baseline_ref": baseline_ref,
+        "previous_ref": PREVIOUS_REF,
         "artifact_sha256": hashlib.sha256(artifact.read_bytes()).hexdigest(),
         "rounds": rounds,
         "n_train_plays": int(sum(f.height for f in frames.values())),
         "train_stats": stats,
-        "params": shared._XGB_PARAMS,
+        "params": _XGB_PARAMS,
         "features": _IN_GAME_FEATURES,
         "hfa_prior_share": HFA_PRIOR_SHARE[lg],
         "keep_unrated": KEEP_UNRATED[lg],

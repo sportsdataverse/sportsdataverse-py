@@ -143,7 +143,9 @@ def _compile_season_wp(
     Args:
         pbp: ``load_mbb_pbp`` frame (needs ``game_id, game_play_number,
             start_game_seconds_remaining, home_score, away_score, team_id,
-            home_team_id``; all other columns pass through untouched).
+            home_team_id``, plus ``type_text, scoring_play, shooting_play`` for
+            the model's possession input; all other columns pass through
+            untouched, and existing WP columns are replaced in place).
         schedule: ``_normalize_schedule``'d schedule for the same season.
         team_box: Per-team boxscore for the same season.
         league: ``"mens"`` or ``"womens"``.
