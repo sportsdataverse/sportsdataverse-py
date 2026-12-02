@@ -13724,3 +13724,44 @@
   test: tests/nfl/shield_pbp/test_overtime_timeouts.py
   expected: kill
   note: Each postseason overtime period would reset to three timeouts instead of sharing a half's allowance.
+
+# --- game-story-football-moment: the moment is a play measured on its own (no pregame step, no misread after-state) ---
+- id: game-story-moment-misread-after-state
+  group: game-story-football-moment
+  finding: game-story-football-moment
+  file: sportsdataverse/cfb/cfb_game_story.py
+  snippet: '        ok = ok & ~misread'
+  mutant: '        ok = ok'
+  test: tests/common/test_game_story.py -k football_moment
+  expected: kill
+  note: Ohio State-Michigan 2026's 2-yard rush parsed as ending at the 1 (-10% WP) would be the moment again.
+
+- id: game-story-moment-reads-past-timeouts
+  group: game-story-football-moment
+  finding: game-story-football-moment
+  file: sportsdataverse/cfb/cfb_game_story.py
+  snippet: '        ref = is_play & pl.col("home_wp_before").is_not_null()'
+  mutant: '        ref = pl.col("home_wp_before").is_not_null()'
+  test: tests/common/test_game_story.py -k football_moment
+  expected: kill
+  note: Kansas-Baylor 2026's blocked field goal would be ruled out by the timeout row after it, whose WP jumps.
+
+- id: game-story-moment-from-the-first-snap
+  group: game-story-football-moment
+  finding: game-story-football-moment
+  file: sportsdataverse/cfb/cfb_game_story.py
+  snippet: '    ok = is_play & ((i >= first_snap) | scored).fill_null(False)'
+  mutant: '    ok = is_play'
+  test: tests/common/test_game_story.py -k football_moment
+  expected: kill
+  note: An opening kickoff's step from the pregame line to the in-game model would be the moment of a lopsided game.
+
+- id: game-story-moment-opening-score-stays
+  group: game-story-football-moment
+  finding: game-story-football-moment
+  file: sportsdataverse/cfb/cfb_game_story.py
+  snippet: '    ok = is_play & ((i >= first_snap) | scored).fill_null(False)'
+  mutant: '    ok = is_play & (i >= first_snap).fill_null(False)'
+  test: tests/common/test_game_story.py -k football_moment
+  expected: kill
+  note: UTSA-Colorado State 2026's opening kick-return touchdown would be ruled out with the kickoffs it outweighs.
