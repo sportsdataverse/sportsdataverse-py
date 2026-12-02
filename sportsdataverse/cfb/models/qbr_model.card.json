@@ -27,8 +27,8 @@
     1,
     4
   ],
-  "holdout_scope": "season 2026, season_type 2, weeks 1-4 (541 matched passer-games); disjoint from training_seasons. Fit and gated by cfbfastR-cfb-data python/cfb_model_build/model_training/train_qbr.py; record in gate_record.",
-  "n_training_rows": 32323,
+  "holdout_scope": "season 2026, season_type 2, weeks 1-4 (545 matched passer-games); disjoint from training_seasons. Fit and gated by cfbfastR-cfb-data python/cfb_model_build/model_training/train_qbr.py; record in gate_record.",
+  "n_training_rows": 32352,
   "hyperparameters": {
     "booster": "gbtree",
     "objective": "reg:squarederror",
@@ -39,7 +39,7 @@
     "min_child_weight": 1
   },
   "source": "adv_passing (served box score) + models/qbr/espn_qbr_labels.parquet",
-  "trained_date": "2026-09-30",
+  "trained_date": "2026-12-02",
   "era_contract": {
     "encoding": "one_hot",
     "cuts": [
@@ -63,5 +63,6 @@
   },
   "num_boost_round": 45,
   "arm": "no_spread",
-  "gate_record": "qbr_model.gate.json"
+  "gate_record": "qbr_model.gate.json",
+  "xgb_device": "cpu"
 }
