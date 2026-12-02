@@ -20,9 +20,22 @@ loser's.
   ``(rate - game rate) * plays * (e_s - e_f)``, the successes above the game's pooled rate priced at the
   game's own mean EPA of a successful play less an unsuccessful one.
 
-The moment is the play with the largest ``|wpa|`` (turned to the home side). The top performer is
-the player with the most EPA as passer, rusher or receiver combined (a target credits both;
-ties: touchdowns).
+The moment is the play with the largest ``|wpa|`` (turned to the home side), among the plays whose
+``wpa`` measures the play itself:
+
+* not a row that is no play (``Timeout``, ``Official Timeout``, ``Two-minute warning``);
+* not before the game's first scrimmage play unless it scores: the opening kickoff's ``wp_before`` is the
+  pregame line, so its ``wpa`` is the step from the line to the in-game model, not the kick (in a
+  lopsided game that step outweighs every play);
+* where the frame has ``home_wp_before`` and ``home_wp_after``, not a play that leaves the score as it
+  was while its ``home_wp_after`` sits more than ``0.05`` from the ``home_wp_before`` of the next play
+  (the next row that is a play) in the same period: the after-state was misread (a 2-yard gain parsed
+  as ending at the 1, an onside kick priced for the wrong team), so the ``wpa`` is not the play's.
+
+Field goals, punts, penalties and kick returns stay in, though the frame does not count them as
+scrimmage plays: a winning field goal is often the moment. A game where no play passes falls back
+to the ``deciding_score`` moment. The top performer is the player with the most EPA as passer,
+rusher or receiver combined (a target credits both; ties: touchdowns).
 """
 
 from __future__ import annotations
@@ -64,6 +77,10 @@ _EDGE_ORDER = (
     "red_zone",
     "late_downs",
 )
+#: rows that are no play: never the moment, and passed over when finding the play after one
+_NOT_PLAYS = ("Timeout", "Official Timeout", "Two-minute warning")
+#: the most a play's ``home_wp_after`` may sit from the next play's ``home_wp_before`` for its ``wpa`` to count
+_WP_AGREE = 0.05
 
 
 def _plays(pbp: pl.DataFrame) -> pl.DataFrame:
@@ -183,6 +200,30 @@ def _players(p: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _moment_candidate(p: pl.DataFrame) -> pl.Expr:
+    """True on the plays whose ``wpa`` may be the moment (the rules in the module docstring).
+
+    ``p`` must be in game order (``game_id``, ``game_play_number``): the windows read the rows around each play.
+    """
+    g = "game_id"
+    is_play = ~pl.col("type.text").cast(pl.Utf8).is_in(_NOT_PLAYS).fill_null(False)
+    i = pl.int_range(pl.len(), dtype=pl.Int64).over(g)
+    first_snap = pl.when(_SCRIM).then(i).min().over(g)
+    scored = pl.lit(False)
+    for side in ("homeScore", "awayScore"):  # the running score after the play against the row before (0-0 first)
+        scored = scored | (pl.col(side) != pl.col(side).shift(1, fill_value=0).over(g)).fill_null(False)
+    ok = is_play & ((i >= first_snap) | scored).fill_null(False)
+    if {"home_wp_before", "home_wp_after"} <= set(p.columns):
+        ref = is_play & pl.col("home_wp_before").is_not_null()
+        nxt_wp = pl.when(ref).then(pl.col("home_wp_before")).shift(-1).backward_fill().over(g)
+        nxt_period = pl.when(ref).then(pl.col("period.number")).shift(-1).backward_fill().over(g)
+        misread = (
+            (nxt_period == pl.col("period.number")) & ~scored & ((pl.col("home_wp_after") - nxt_wp).abs() > _WP_AGREE)
+        ).fill_null(False)
+        ok = ok & ~misread
+    return ok
+
+
 def _football_game_story(pbp: pl.DataFrame) -> dict[str, pl.DataFrame]:
     """:func:`cfb_game_story` without the pandas option: the frames for the ESPN-processed play frame ``pbp``."""
     (pbp,) = drop_rows_without_game_id(pbp=pbp)
@@ -212,6 +253,7 @@ def _football_game_story(pbp: pl.DataFrame) -> dict[str, pl.DataFrame]:
         pl.lit(_REGULATION, dtype=pl.Int64).alias("regulation_periods"),
     )
     home = pl.col("pos_team_id") == pl.col("homeTeamId")
+    p = p.sort("game_id", "game_play_number", maintain_order=True)
     plays = p.select(
         "game_id",
         pl.col("id").cast(pl.Int64).alias("play_id"),
@@ -222,7 +264,7 @@ def _football_game_story(pbp: pl.DataFrame) -> dict[str, pl.DataFrame]:
         pl.col("text").cast(pl.Utf8),
         pl.col("homeScore").cast(pl.Int64).alias("home_score"),
         pl.col("awayScore").cast(pl.Int64).alias("away_score"),
-        pl.when(pl.col("pos_team_id").is_null())
+        pl.when(pl.col("pos_team_id").is_null() | ~_moment_candidate(p))
         .then(None)
         .when(home)
         .then(pl.col("wpa"))
@@ -245,7 +287,9 @@ def cfb_game_story(
             ``pos_team_id`` (the processor's frame calls it ``pos_team``), ``homeTeamId``, ``awayTeamId``, ``homeScore``, ``awayScore``, ``EPA``, ``wpa``,
             ``scrimmage_play``, ``pass``, ``rush``, ``type.text``, ``is_pos_team_turnover``,
             ``EPA_explosive``, ``EPA_success``, ``start.yardsToEndzone``, ``late_down`` and the
-            ``passer`` / ``rusher`` / ``receiver`` ``_player_id`` / ``_player_name`` columns.
+            ``passer`` / ``rusher`` / ``receiver`` ``_player_id`` / ``_player_name`` columns. With
+            ``home_wp_before`` and ``home_wp_after`` too (both releases and the processor carry them), plays
+            whose after-state was misread are kept out of the moment.
         return_as_pandas: Return pandas frames instead of polars.
 
     Returns:
@@ -253,7 +297,10 @@ def cfb_game_story(
         :data:`~sportsdataverse._common.game_story.GAME_STORY_SCHEMAS`. Edges are the accounting
         phases (``passing``, ``rushing``, ``special_teams``, ``other``) and the splits
         (``turnovers``, ``explosive_plays``, ``success_rate``, ``red_zone``, ``late_downs``), each in
-        expected points and ranked by ``points_worth``. The final score is the release's
+        expected points and ranked by ``points_worth``. The moment is the largest-``|wpa|`` play from
+        the first snap on (an opening kickoff only if it scores), never a timeout row, and never a play
+        whose ``home_wp_after`` sits more than 0.05 from the next play's ``home_wp_before`` (see the module
+        docstring). The final score is the release's
         ``homeFinalScore`` / ``awayFinalScore`` where present, else the last running score. Plays
         without a ``game_id`` are dropped with a :class:`UserWarning`.
 

@@ -204,6 +204,70 @@ def test_football_tie_and_source_defects() -> None:
     assert (bad["home_score"], bad["away_score"]) == (14, 21) and not bad["periods_agree"]
 
 
+#: (league, game, the moment's game_play_number and type, the play the bare max-|wpa| rule picks instead or None)
+FOOTBALL_MOMENTS = [
+    # Ohio State 45, Michigan 0 (2026): the 2-yard rush on the third play was parsed as ending at the 1
+    # (end.yardsToEndzone 99, not 39), so its wpa reads -10%; the next snap starts 9 points of WP higher
+    ("cfb", 401858540, 20, "Field Goal Missed", (3, "Rush")),
+    # Texas Tech 33, Abilene Christian 10 (2026): the opening touchback's wpa is the step from the pregame line to the model
+    ("cfb", 401856770, 55, "Interception Return", (1, "Kickoff")),
+    # Duke 35, Stanford 7 (2026): an opening onside kick priced at 22% home WP; the first snap is at 82%
+    ("cfb", 401858231, 54, "Rushing Touchdown", (1, "Kickoff")),
+    # UTSA 59, Colorado State 45 (2026): the opening kickoff, returned for a touchdown, scores, so it stays the moment
+    ("cfb", 401860896, 1, "Kickoff Return Touchdown", None),
+    # Arizona 29, TCU 28 (2026): a muffed kickoff at 1:44 of the 4th agrees with the next snap and stays: kickoffs are not ruled out
+    ("cfb", 401856855, 173, "Kickoff", None),
+    # Kansas 25, Baylor 24 (2026): a blocked field goal, followed by a timeout row whose WP jumps; the next play agrees
+    ("cfb", 401856834, 193, "Blocked Field Goal", None),
+    # Denver 33, NY Giants 32 (2025): the spike at 0:03 read as -49%, right before the +43% walk-off field goal
+    ("nfl", 401772757, 215, "Field Goal Good", (214, "Pass Incompletion")),
+]
+
+
+def _moment_play(story: dict, pbp: pl.DataFrame, gid: int) -> tuple[int, str]:
+    m = story["moment"].filter(pl.col("game_id") == gid)
+    assert m.height == 1 and m["rule"][0] == "max_abs_wpa"
+    row = pbp.filter((pl.col("game_id") == gid) & (pl.col("id") == m["play_id"][0])).row(0, named=True)
+    return row["game_play_number"], row["type.text"]
+
+
+@pytest.mark.parametrize(("lg", "gid", "order", "kind", "old"), FOOTBALL_MOMENTS)
+def test_football_moment_is_a_play_measured_on_its_own(lg: str, gid: int, order: int, kind: str, old) -> None:
+    """The moment skips the opening kickoff's pregame step and plays whose after-state was misread (real 2025-26 games)."""
+    pbp = pl.read_parquet(FB / f"espn_{lg}_pbp_moment_games.parquet")
+    fn = cfb_game_story if lg == "cfb" else nfl_game_story
+    story = fn(pbp)
+    assert _moment_play(story, pbp, gid) == (order, kind)
+    game = pbp.filter(pl.col("game_id") == gid)
+    home = pl.col("pos_team_id") == pl.col("homeTeamId")
+    raw = game.select(
+        "id", pl.when(home).then(pl.col("wpa")).otherwise(-pl.col("wpa")).alias("wpa"), "game_play_number"
+    )
+    bare = raw.rename({"id": "play_id", "game_play_number": "order"})
+    first = game.filter(pl.col("id") == _true_moment(bare)).row(0, named=True)
+    # the bare rule picks the defect (or the same play, where the case is one the rules must keep)
+    assert (first["game_play_number"], first["type.text"]) == (old or (order, kind))
+
+
+def test_football_moment_reads_past_rows_that_are_no_play() -> None:
+    """401856834's blocked field goal is followed by a timeout row 9 points of WP away; the next play agrees with it."""
+    pbp = pl.read_parquet(FB / "espn_cfb_pbp_moment_games.parquet").filter(pl.col("game_id") == 401856834)
+    rows = pbp.sort("game_play_number").filter(pl.col("game_play_number") >= 193).head(3)
+    fg, timeout, snap = rows.iter_rows(named=True)
+    assert (fg["type.text"], timeout["type.text"]) == ("Blocked Field Goal", "Timeout")
+    assert abs(fg["home_wp_after"] - timeout["home_wp_before"]) > 0.05  # the row after it disagrees ...
+    assert abs(fg["home_wp_after"] - snap["home_wp_before"]) <= 0.05  # ... the play after it does not
+    assert _moment_play(cfb_game_story(pbp), pbp, 401856834) == (193, "Blocked Field Goal")
+
+
+def test_football_moment_without_the_wp_columns() -> None:
+    """A frame without ``home_wp_before`` / ``home_wp_after`` cannot be checked for misread plays; the other rules hold."""
+    pbp = pl.read_parquet(FB / "espn_cfb_pbp_moment_games.parquet").drop("home_wp_before", "home_wp_after")
+    story = cfb_game_story(pbp)
+    assert _moment_play(story, pbp, 401858540) == (3, "Rush")  # the misread rush is no longer caught
+    assert _moment_play(story, pbp, 401856770) == (55, "Interception Return")  # the pregame step still is
+
+
 def test_core_empty_and_missing_columns() -> None:
     def empty(schema: dict) -> pl.DataFrame:
         return pl.DataFrame(schema=schema)
