@@ -652,11 +652,11 @@ Points per unit of rating differential, given how many games back it.
 A single slope is wrong. An as-of rating built on two games is a far
 noisier predictor than one built on twelve, and OLS slopes attenuate
 toward zero as predictor noise grows -- so the correct multiplier is
-smaller early and grows through the season. Measured, walk-forward on
-2014-2025:
+smaller early and grows through the season. The fitted values are the
+era's `slope_by_games` (`CFB_CONSTANTS`; the 2026-11-25 modern refit):
 
-    0-3 games -> 10.62      6-7 games -> 42.00
-    4-5 games -> 26.06      8+  games -> 54.49
+    0-3 games -> 31.88      6-7 games  -> 45.18
+    4-5 games -> 37.89      8-20 games -> 49.61
 
 **Parameters**
 

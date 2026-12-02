@@ -22,6 +22,7 @@ from sportsdataverse.cfb.cfb_resume import (
     _normalize_schedule,
     _poisson_binomial_tail,
     _reference_ratings,
+    _reference_rows,
     _resume_core,
 )
 
@@ -70,35 +71,60 @@ def _games(
     return np.array(p), wins
 
 
+_TOP = 20  # the top games-played bucket's upper bound ("8-20")
+
+
 def test_reference_slope_follows_games_played(schedule) -> None:
-    """With game counts on the ratings, each game uses the games-played slope ``predict_margin`` serves for the fewer
-    of the two teams' games, not the flat ``net_points_scale`` (an early-season average that priced every reference
-    team ~20% too close to its opponents at season's end and inflated wins_above_bubble)."""
+    """With game counts on the ratings, each game takes the games-played slope ``predict_margin`` serves: the
+    opponent's count for a fixed reference team, the fewer of the two for the team's own rating, the top bucket past
+    its bound. Not the flat ``net_points_scale``, the whole curve's average, which priced every reference team ~20%
+    too close to its opponents at season's end and inflated wins_above_bubble."""
     full = efficiency_ratings(pl.read_parquet(_FIX / "pbp_2023_sample.parquet")).select("team_id", "adj_net", "games")
-    # Michigan's first FBS opponent on two games: that one game must take the 0-3 slope.
-    first = schedule.filter(pl.col("home_team_id") == "130")["away_team_id"][0]
-    full = full.with_columns(games=pl.when(pl.col("team_id") == first).then(2).otherwise("games"))
+    mich = schedule.filter((pl.col("home_team_id") == "130") | (pl.col("away_team_id") == "130"))
+    rated = set(full["team_id"].to_list())
+    opps = [a if h == "130" else h for h, a in zip(mich["home_team_id"], mich["away_team_id"], strict=True)]
+    opps = [o for o in opps if o in rated]
+    # both sides of each bucket edge (3|4, 7|8), the top bound (20) and a pooled count past it (25) on Michigan's
+    # opponents; Michigan itself on 5, which may move only its own expected wins, never a fixed reference's odds
+    edges = (3, 4, 7, 8, 20, 25)
+    assert len(opps) >= len(edges)
+    counts = {**dict(zip(opps, edges, strict=False)), "130": 5}
+    full = full.with_columns(
+        games=pl.col("team_id").replace_strict(counts, default=pl.col("games"), return_dtype=pl.Int64)
+    )
     gmap = dict(zip(full["team_id"].to_list(), full["games"].to_list(), strict=True))
-    used: set[float] = set()
+    assert len({slope_for_games(c) for c in (3, 4, 7, 8)}) == 4
 
-    def slope_by(team: str, opp: str) -> float:
-        used.add(s := slope_for_games(min(gmap[team], gmap[opp])))
-        return s
-
-    got = _resume_core(full, schedule, _CFG, 2023)
     refs = _reference_ratings(full, schedule)
+    rows = _reference_rows(full, schedule, _CFG, None, refs).filter(pl.col("team_id") == "130")
+    checked = 0
+    for r in rows.iter_rows(named=True):
+        if r["opp_r"] is None:  # FCS: a sure win whatever the slope
+            continue
+        g = gmap[r["opp_team_id"]]
+        for col, r_ref, s in (
+            ("_p_bubble", refs["bubble"], slope_for_games(min(g, _TOP))),
+            ("_p_self", r["self_r"], slope_for_games(min(g, 5))),
+        ):
+            want = norm.cdf((s * (r_ref - r["opp_r"]) + r["h"] * _CFG.hfa_points) / _CFG.margin_sd)
+            assert r[col] == pytest.approx(want, abs=1e-12), (g, col)
+        checked += 1
+    assert checked == len(opps)
+
+    # On the real counts: wins_above_bubble is the written-out sum with the opponent's slope, and it moved off the
+    # flat-slope value for every team checked.
+    real = efficiency_ratings(pl.read_parquet(_FIX / "pbp_2023_sample.parquet")).select("team_id", "adj_net", "games")
+    g0 = dict(zip(real["team_id"].to_list(), real["games"].to_list(), strict=True))
+    got = _resume_core(real, schedule, _CFG, 2023)
+    flat = _resume_core(real.drop("games"), schedule, _CFG, 2023)
+    bubble = _reference_ratings(real, schedule)["bubble"]
     for team in _TEAMS:
+        p, wins = _games(real, schedule, team, bubble, slope_by=lambda _t, o: slope_for_games(min(g0[o], _TOP)))
         row = got.filter(pl.col("team_id") == team).row(0, named=True)
-        p, wins = _games(full, schedule, team, refs["bubble"], slope_by=slope_by)
         assert row["wins_above_bubble"] == pytest.approx(wins - p.sum(), abs=1e-12)
         assert row["sos_bubble_past"] == pytest.approx(p.mean(), abs=1e-12)
-    assert used == {slope_for_games(2), slope_for_games(12)}
-    flat = _resume_core(full.drop("games"), schedule, _CFG, 2023).filter(pl.col("team_id").is_in(_TEAMS))
-    moved = (
-        got.filter(pl.col("team_id").is_in(_TEAMS)).sort("team_id")["wins_above_bubble"]
-        - flat.sort("team_id")["wins_above_bubble"]
-    )
-    assert moved.abs().min() > 0.05
+        before = flat.filter(pl.col("team_id") == team)["wins_above_bubble"].item()
+        assert abs(row["wins_above_bubble"] - before) > 0.05
 
 
 def test_poisson_binomial_matches_monte_carlo_on_real_teams(ratings: pl.DataFrame, schedule: pl.DataFrame) -> None:

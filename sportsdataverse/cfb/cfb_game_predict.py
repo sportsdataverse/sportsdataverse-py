@@ -156,7 +156,7 @@ def _slope_buckets(era: str = "modern", *, config: PredictConfig | None = None) 
             lo, hi = int(lo_s), int(hi_s)
         except ValueError as exc:  # noqa: PERF203 - config error, not a hot path
             raise ValueError(
-                f"slope_by_games key {key!r} for era {era!r} is not the required "
+                f"slope_by_games key {key!r} for {'the given config' if config else f'era {era!r}'} is not the required "
                 "'lo-hi' integer-bounded form (e.g. '4-5', '8-20')."
             ) from exc
         out.append((lo, hi, float(slope)))
@@ -169,11 +169,11 @@ def slope_for_games(games_played: float | None, *, era: str = "modern") -> float
     A single slope is wrong. An as-of rating built on two games is a far
     noisier predictor than one built on twelve, and OLS slopes attenuate
     toward zero as predictor noise grows -- so the correct multiplier is
-    smaller early and grows through the season. Measured, walk-forward on
-    2014-2025:
+    smaller early and grows through the season. The fitted values are the
+    era's ``slope_by_games`` (``CFB_CONSTANTS``; the 2026-11-25 modern refit):
 
-        0-3 games -> 10.62      6-7 games -> 42.00
-        4-5 games -> 26.06      8+  games -> 54.49
+        0-3 games -> 31.88      6-7 games  -> 45.18
+        4-5 games -> 37.89      8-20 games -> 49.61
 
     Args:
         games_played: Games behind the as-of rating. When two ratings back a
