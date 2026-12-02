@@ -17,6 +17,7 @@ only free knob for probabilities.
 
 from __future__ import annotations
 
+import itertools
 import warnings
 
 from typing import Literal, overload
@@ -25,7 +26,7 @@ import pandas as pd
 import polars as pl
 from scipy.stats import norm
 
-from sportsdataverse.cfb.cfb_prediction_constants import get_constants
+from sportsdataverse.cfb.cfb_prediction_constants import PredictConfig, get_constants
 
 __all__ = [
     "assert_rating_scale",
@@ -135,30 +136,38 @@ def assert_rating_scale(ratings: pl.DataFrame, *, era: str = "modern", tol: floa
     return ratio
 
 
-def _slope_buckets(era: str = "modern") -> list[tuple[int, int, float]]:
+def _slope_buckets(era: str = "modern", *, config: PredictConfig | None = None) -> list[tuple[int, int, float]]:
     """Parse ``slope_by_games`` into sorted ``(lo, hi, slope)`` triples.
 
-    One parser, shared by the scalar :func:`slope_for_games` and the vectorised
-    expression in :func:`cfb_predict_games`, so the two can never disagree
-    about which bucket a game count falls in.
+    One parser, shared by the scalar :func:`slope_for_games`, the vectorised
+    expression in :func:`cfb_predict_games` and the résumé reference teams in
+    :mod:`sportsdataverse.cfb.cfb_resume`, so they can never disagree about
+    which bucket a game count falls in. ``config`` (when given) is read instead
+    of the ``era`` lookup.
 
-    Keys are ``"lo-hi"`` with integer bounds. A malformed key raises here --
-    loudly, once, at the point the config is read -- rather than surfacing as a
-    confusing ``ValueError`` from deep inside a polars expression, or worse,
-    silently falling through to the flat scale for every row.
+    Keys are ``"lo-hi"`` with integer bounds and the ranges must not overlap. A
+    malformed or overlapping key raises here -- loudly, once, at the point the
+    config is read -- rather than surfacing as a confusing ``ValueError`` from
+    deep inside a polars expression, silently falling through to the flat scale
+    for every row, or letting the callers pick different buckets for one count.
     """
+    source = "the given config" if config else f"era {era!r}"
     out: list[tuple[int, int, float]] = []
-    for key, slope in get_constants(era).slope_by_games.items():
+    for key, slope in (config or get_constants(era)).slope_by_games.items():
         lo_s, _, hi_s = str(key).strip().partition("-")
         try:
             lo, hi = int(lo_s), int(hi_s)
         except ValueError as exc:  # noqa: PERF203 - config error, not a hot path
             raise ValueError(
-                f"slope_by_games key {key!r} for era {era!r} is not the required "
+                f"slope_by_games key {key!r} for {source} is not the required "
                 "'lo-hi' integer-bounded form (e.g. '4-5', '8-20')."
             ) from exc
         out.append((lo, hi, float(slope)))
-    return sorted(out)
+    out.sort()
+    for (_, prev_hi, _), (lo, hi, _) in itertools.pairwise(out):
+        if lo <= prev_hi:
+            raise ValueError(f"slope_by_games buckets for {source} overlap at {lo}-{hi} (previous ends at {prev_hi}).")
+    return out
 
 
 def slope_for_games(games_played: float | None, *, era: str = "modern") -> float:
@@ -167,11 +176,11 @@ def slope_for_games(games_played: float | None, *, era: str = "modern") -> float
     A single slope is wrong. An as-of rating built on two games is a far
     noisier predictor than one built on twelve, and OLS slopes attenuate
     toward zero as predictor noise grows -- so the correct multiplier is
-    smaller early and grows through the season. Measured, walk-forward on
-    2014-2025:
+    smaller early and grows through the season. The fitted values are the
+    era's ``slope_by_games`` (``CFB_CONSTANTS``; the 2026-11-25 modern refit):
 
-        0-3 games -> 10.62      6-7 games -> 42.00
-        4-5 games -> 26.06      8+  games -> 54.49
+        0-3 games -> 31.88      6-7 games  -> 45.18
+        4-5 games -> 37.89      8-20 games -> 49.61
 
     Args:
         games_played: Games behind the as-of rating. When two ratings back a

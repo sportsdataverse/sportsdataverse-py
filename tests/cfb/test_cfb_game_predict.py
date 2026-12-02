@@ -105,6 +105,19 @@ def test_slope_without_games_played_is_the_flat_scale() -> None:
     assert slope_for_games(None) == _C.net_points_scale
 
 
+def test_overlapping_slope_buckets_raise() -> None:
+    """Overlapping ranges would let the scalar lookup (first match) and the vectorised ones (last match) disagree."""
+    from dataclasses import replace
+
+    from sportsdataverse.cfb.cfb_game_predict import _slope_buckets
+
+    assert _slope_buckets(config=_C) == _slope_buckets()
+    with pytest.raises(ValueError, match="overlap at 4-9"):
+        _slope_buckets(config=replace(_C, slope_by_games={"0-5": 30.0, "4-9": 40.0}))
+    with pytest.raises(ValueError, match="the given config"):
+        _slope_buckets(config=replace(_C, slope_by_games={"0-x": 30.0}))
+
+
 def test_rating_scale_gate_passes_on_fitted_scale_and_fires_on_a_rescale() -> None:
     """The gate must be silent on correct data and loud on drifted data.
 

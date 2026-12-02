@@ -207,15 +207,20 @@ strength and rolls the games up into:
   the era `quality_win_threshold`.
 - `game_control` -- mean postgame win expectancy `Phi(actual_margin /
   margin_sd)`, i.e. how *dominant* the results were, not just win/loss.
-- `wab` -- wins above bubble: actual wins minus the expected wins of a
-  bubble-quality team (`bubble_adj_net`) playing the same schedule, using the
-  Phase-2 predictors with the HFA applied on the team's actual home/away side.
+- `wab` -- legacy wins above a fixed rating: actual wins minus the expected
+  wins of a team rated `bubble_adj_net` (0.0 in the modern era, an average
+  team) playing the same schedule, priced the original flat way (the flat
+  `net_points_scale` slope, `2 * hfa_epa` home field on the team's actual
+  side). Kept for compatibility; `wins_above_bubble` is the bubble measure.
 - reference-team schedule strength, record difficulty and
   `wins_above_bubble`: the win probability of a fixed reference team (the
   5th, 25th or 12th-best rated FBS team, or an average one) on the team's
-  schedule, `Phi((net_points_scale * (r_ref - r_opp) + h * hfa_points) /
-  margin_sd)`. `as_of_date` splits completed from remaining games for these
-  columns only; the columns above use every completed game. The reference
+  schedule, `Phi((slope * (r_ref - r_opp) + h * hfa_points) / margin_sd)`,
+  `slope` the games-played slope `cfb_game_predict.predict_margin`
+  uses for the opponent's games played (the fewer of the two teams' for
+  `expected_wins`; the flat `net_points_scale` when the ratings carry
+  no `games`). `as_of_date` splits completed from remaining games for
+  these columns only; the columns above use every completed game. The reference
   ratings come from the ratings passed in (pooled when several seasons are).
 - `win_quality` / `loss_quality` -- over the completed games, the sum
   across wins of the 12th-best team's probability of losing that game, and
