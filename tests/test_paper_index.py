@@ -450,6 +450,8 @@ def test_holdout_seasons_clear_the_fit_gates(league):
     if league == "nfl":  # the fit's own pbp: its holdout Brier, reproduced
         assert round(brier, 4) == prov["holdout_brier"]
     luck = deserved_wins(games).filter(pl.col("games") >= 8)
+    # not vacuous: every holdout season has teams to check (an empty frame would skip the loop)
+    assert set(luck["season"].unique().to_list()) == set(prov["holdout_seasons"]), luck["season"].unique()
     for s, z in luck.group_by("season").agg(pl.col("luck_z")).iter_rows():
         zs = pl.Series(z)
         beyond = (zs.abs() > 2).mean()
