@@ -175,7 +175,8 @@ PRESEASON_PRIOR: dict[str, PreseasonPrior] = {
 #: The pregame projection's probability temperature ``k``:
 #: ``rated_home_prob = Phi(k * exp_home_margin / margin_sd)``. It is applied only to
 #: :func:`~sportsdataverse.mbb.mbb_pregame_projection.college_pregame_projections` (the ``rated_priors``
-#: table). The margin, ``LEAGUE_CONSTANTS``, ``mbb_predict_games`` and the pbp ``pregame_home_prob`` (an
+#: table), and only with the default preseason-prior blend it was fit on. ``prior_games=0`` or a custom
+#: weight keeps the closed form. The margin, ``LEAGUE_CONSTANTS``, ``mbb_predict_games`` and the pbp ``pregame_home_prob`` (an
 #: in-game WP feature) do not change.
 #:
 #: Pre-registered 2026-12-02 (the candidates, train and held-out seasons and the decision rule were written

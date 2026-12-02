@@ -38,11 +38,13 @@ constant in ``tests/mbb/test_mbb_pregame_projection.py``.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import math
 import os
 import subprocess
 import sys
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import numpy as np
@@ -65,6 +67,30 @@ SEED = 20261202
 N_BOOT = 2000
 MATURE_GAMES = 20
 EPS = 1e-12
+
+
+# ------------------------------------------------------------------------------------ file io
+def _atomic(path: Path, write: Callable[[Path], object]) -> None:
+    """Write to a sibling temp file, then replace ``path``: an interrupted write never leaves a partial file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    write(tmp)
+    os.replace(tmp, path)
+
+
+@contextlib.contextmanager
+def _lock(path: Path) -> Iterator[None]:
+    """An exclusive lock file (O_EXCL); a stale one from a crashed run is removed by hand."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        sys.exit(f"{path} exists: another fit is running (remove it if a previous run crashed)")
+    try:
+        yield
+    finally:
+        os.close(fd)
+        path.unlink(missing_ok=True)
 
 
 # --------------------------------------------------------------------------------------- build
@@ -105,7 +131,7 @@ def build(lg: str, season: int) -> Path:
         )
     )
     CACHE.mkdir(parents=True, exist_ok=True)
-    rows.write_parquet(out)
+    _atomic(out, lambda tmp: rows.write_parquet(tmp))
     print(f"{lg} {season}: {proj.height} projected, {rows.height} eligible", flush=True)
     return out
 
@@ -119,7 +145,7 @@ def _load(lg: str, seasons: list[int]) -> pl.DataFrame:
 
 
 def _arrays(df: pl.DataFrame, league: str) -> dict[str, np.ndarray]:
-    from sportsdataverse.mbb.mbb_prediction_constants import PREGAME_PROB_CALIBRATION, get_constants
+    from sportsdataverse.mbb.mbb_prediction_constants import PREGAME_PROB_CALIBRATION, PRESEASON_PRIOR, get_constants
 
     sd = get_constants(league).margin_sd
     m = df.get_column("exp_home_margin").to_numpy()
@@ -128,9 +154,12 @@ def _arrays(df: pl.DataFrame, league: str) -> dict[str, np.ndarray]:
     # form is rebuilt from the margin. The silent-no-op guard checks that the published column is the
     # shipped temperature applied to this margin.
     p_old = norm.cdf(m / sd)
-    k_shipped = PREGAME_PROB_CALIBRATION[league]
-    gap = float(np.max(np.abs(norm.cdf(k_shipped * m / sd) - df.get_column("rated_home_prob").to_numpy())))
-    assert gap < 1e-9, f"rated_home_prob is not Phi({k_shipped} * exp_home_margin / margin_sd): max gap {gap}"
+    # the temperature ships only with the default prior blend (college_pregame_projections); other rows are
+    # the closed form
+    w_default = PRESEASON_PRIOR[league].weight
+    k_row = np.where(df.get_column("prior_games").to_numpy() == w_default, PREGAME_PROB_CALIBRATION[league], 1.0)
+    gap = float(np.max(np.abs(norm.cdf(k_row * m / sd) - df.get_column("rated_home_prob").to_numpy())))
+    assert gap < 1e-9, f"rated_home_prob is not the shipped Phi(k * exp_home_margin / margin_sd): max gap {gap}"
     w = df.get_column("prior_games").to_numpy()
     nh = df.get_column("home_games").to_numpy().astype(float)
     na = df.get_column("away_games").to_numpy().astype(float)
@@ -184,7 +213,8 @@ def cal_slope(p: np.ndarray, y: np.ndarray) -> tuple[float, float]:
 
 def ece(p: np.ndarray, y: np.ndarray, bins: int = 10) -> tuple[float, list[dict[str, float]]]:
     idx = np.minimum((p * bins).astype(int), bins - 1)
-    tab, e = [], 0.0
+    tab: list[dict[str, float]] = []
+    e = 0.0
     for b in range(bins):
         sel = idx == b
         n = int(sel.sum())
@@ -302,7 +332,7 @@ def score_league(lg: str, frozen: dict) -> dict:
     d_mat, se_mat = cr1(ll(new[mat], y[mat]) - ll(old[mat], y[mat]), a["date"][mat])
     e_old, t_old = ece(old, y)
     e_new, t_new = ece(new, y)
-    strata = {}
+    strata: dict[str, dict[str, float]] = {}
     for name, sel in {
         "min_games_0_4": a["min_games"] < 5,
         "min_games_5_9": (a["min_games"] >= 5) & (a["min_games"] < 10),
@@ -379,32 +409,38 @@ def main() -> None:
     if args.cmd == "fixture":
         if args.season not in TRAIN:
             sys.exit(f"the fixture is a TRAIN season ({TRAIN}); the held-out {HOLDOUT} is not copied out")
-        out = FIXTURES / f"{args.league}_prediction" / f"pregame_calibration_{args.season}.parquet"
+        dest = FIXTURES / f"{args.league}_prediction" / f"pregame_calibration_{args.season}.parquet"
         build(args.league, args.season)
         pl.read_parquet(CACHE / f"{args.league}_{args.season}.parquet").select(FIXTURE_COLS).sort(
             "game_date", "game_id"
-        ).write_parquet(out)
-        print(out)
+        ).write_parquet(dest)
+        print(dest)
     elif args.cmd == "build":
         for s in args.seasons:
             build(args.league, s)
     elif args.cmd == "fit":
-        frozen = json.loads(FROZEN.read_text()) if FROZEN.exists() else {}
-        if args.league in frozen:
-            sys.exit(f"{args.league} is already frozen; a refit after freezing is not allowed")
-        frozen[args.league] = fit(args.league)
-        FROZEN.write_text(json.dumps(frozen, indent=1) + "\n")
+        with _lock(HERE / ".fit.lock"):  # concurrent fits of the two leagues must not drop each other
+            frozen = json.loads(FROZEN.read_text()) if FROZEN.exists() else {}
+            if args.league in frozen:
+                sys.exit(f"{args.league} is already frozen; a refit after freezing is not allowed")
+            frozen[args.league] = fit(args.league)
+            _atomic(FROZEN, lambda tmp: tmp.write_text(json.dumps(frozen, indent=1) + "\n"))
         print(json.dumps(frozen[args.league], indent=1))
     else:
-        if HOLDOUT_OUT.exists():
-            sys.exit("the held-out season has already been scored; it is scored once")
+        RESULTS.mkdir(parents=True, exist_ok=True)
+        claim = RESULTS / ".scoring.claim"
+        if HOLDOUT_OUT.exists() or claim.exists():
+            sys.exit("the held-out season has already been scored (or a pass is in progress); it is scored once")
+        try:  # atomically claim the one pass; the claim is never released, so a crash cannot re-open it
+            os.close(os.open(claim, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+        except FileExistsError:
+            sys.exit("another scoring pass claimed the held-out season")
         if not (FROZEN.exists() and _committed_clean(FROZEN)):
             sys.exit("frozen.json must be committed and unmodified before the held-out pass")
         frozen = json.loads(FROZEN.read_text())
         assert set(frozen) == set(LEAGUES), f"freeze both leagues first: {sorted(frozen)}"
         out = {lg: score_league(lg, frozen[lg]) for lg in LEAGUES}
-        RESULTS.mkdir(parents=True, exist_ok=True)
-        HOLDOUT_OUT.write_text(json.dumps(out, indent=1) + "\n")
+        _atomic(HOLDOUT_OUT, lambda tmp: tmp.write_text(json.dumps(out, indent=1) + "\n"))
         for lg, r in out.items():
             print(
                 lg,

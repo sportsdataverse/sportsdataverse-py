@@ -12,6 +12,10 @@ pre-registered temperature,
 because the prior-blended probability was under-confident (2026 held-out slope 1.23 -> 1.04). Men use
 1.0, the closed form, so the men's probability equals ``mbb_predict_games``. The margin is unchanged.
 
+``k`` applies only with the default prior blend, which is the configuration it was fit and held out on.
+``prior_games=0``, a custom weight, or a season with no prior available keeps the closed form
+``Phi(margin / margin_sd)``.
+
 **The rating.** The adjusted-efficiency engine (:mod:`sportsdataverse.mbb.mbb_team_ratings`)
 over the season's completed games dated strictly before ``as_of_date``, with the season sim's
 preseason prior blended in (:func:`~sportsdataverse.mbb.mbb_team_ratings.load_preseason_prior`):
@@ -188,7 +192,10 @@ def college_pregame_projections(
     ]
     rated = pl.concat(frames, how="diagonal_relaxed")
     # The published probability carries the league's pre-registered temperature (1.0 men: the closed form).
-    k = PREGAME_PROB_CALIBRATION[league]
+    # It was fit and held out on the default prior blend only; any other blend (prior_games=0, a custom
+    # weight, or no prior available) keeps the closed form.
+    default_blend = pri is not None and pg == PRESEASON_PRIOR[league].weight
+    k = PREGAME_PROB_CALIBRATION[league] if default_blend else 1.0
     margin = rated.get_column("exp_margin").cast(pl.Float64).to_numpy()
     prob = pl.Series("rated_home_prob", norm.cdf(k * margin / c.margin_sd), dtype=pl.Float64, nan_to_null=True)
     return (

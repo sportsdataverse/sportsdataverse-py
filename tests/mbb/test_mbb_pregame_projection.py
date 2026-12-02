@@ -265,3 +265,34 @@ def test_womens_temperature_improves_a_real_train_season() -> None:
     assert ll(new) < ll(old) - 0.001
     assert abs(_cal_slope(new, y) - 1) < abs(_cal_slope(old, y) - 1)
     assert _cal_slope(old, y) > 1.1  # the shipped closed form was under-confident on this season
+
+
+def test_shipped_temperatures_are_the_frozen_run() -> None:
+    """The constants equal the train fit committed before the held-out pass, and the held-out verdicts.
+
+    tools/models/mbb_prediction/pregame_calibration_frozen.json and pregame_calibration_holdout.json are the
+    run's records. A nearby k (say 1.20) would satisfy the shape tests above; it does not satisfy this.
+    """
+    import json
+
+    tools = Path(__file__).resolve().parents[2] / "tools" / "models" / "mbb_prediction"
+    frozen = json.loads((tools / "pregame_calibration_frozen.json").read_text(encoding="utf-8"))
+    holdout = json.loads((tools / "pregame_calibration_holdout.json").read_text(encoding="utf-8"))
+    assert frozen["wbb"]["selected"] == "C1" and holdout["wbb"]["verdict"] == "ADOPT"
+    assert PREGAME_PROB_CALIBRATION["womens"] == frozen["wbb"]["C1"]["k"] == 1.1603
+    assert holdout["mbb"]["verdict"] == "NO CHANGE" and PREGAME_PROB_CALIBRATION["mens"] == 1.0
+
+
+def test_womens_temperature_only_on_the_default_blend() -> None:
+    """k was fit and held out on the default prior blend; prior_games=0 or a custom weight is the closed form."""
+    sched = pl.read_parquet(WFIX / "pregame_projection_schedule_2027.parquet")
+    box = pl.read_parquet(WFIX / "pregame_projection_team_box_2027.parquet")
+    prior = pl.read_parquet(WFIX / "pregame_projection_prior_2027.parquet")
+    sd = get_constants("womens").margin_sd
+    for pg in (0, 6):
+        out = college_pregame_projections(sched, box, league="womens", prior=prior, prior_games=pg)
+        rated = out.filter(pl.col("rated_home_prob").is_not_null())
+        assert rated.height > 600
+        np.testing.assert_allclose(
+            rated["rated_home_prob"].to_numpy(), norm.cdf(rated["exp_home_margin"].to_numpy() / sd), rtol=0, atol=1e-12
+        )
