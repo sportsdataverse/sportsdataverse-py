@@ -24,7 +24,13 @@ from sportsdataverse._common.game_story import (
     PLAYER_ROWS_SCHEMA,
     game_story,
 )
-from sportsdataverse.cfb.cfb_game_story import cfb_game_story
+from sportsdataverse.cfb.cfb_game_story import (
+    _WP_AGREE,
+    _WP_AGREE_ACROSS_TIMEOUT,
+    _moment_candidate,
+    _plays,
+    cfb_game_story,
+)
 from sportsdataverse.nba.nba_game_page import game_page_frames
 from sportsdataverse.nba.nba_game_story import nba_game_story
 from sportsdataverse.nfl.nfl_game_story import nfl_game_story
@@ -209,18 +215,29 @@ FOOTBALL_MOMENTS = [
     # Ohio State 45, Michigan 0 (2026): the 2-yard rush on the third play was parsed as ending at the 1
     # (end.yardsToEndzone 99, not 39), so its wpa reads -10%; the next snap starts 9 points of WP higher
     ("cfb", 401858540, 20, "Field Goal Missed", (3, "Rush")),
-    # Texas Tech 33, Abilene Christian 10 (2026): the opening touchback's wpa is the step from the pregame line to the model
+    # Texas Tech 33, Abilene Christian 10 (2026): the opening touchback's wpa is the step from the pregame line
     ("cfb", 401856770, 55, "Interception Return", (1, "Kickoff")),
     # Duke 35, Stanford 7 (2026): an opening onside kick priced at 22% home WP; the first snap is at 82%
     ("cfb", 401858231, 54, "Rushing Touchdown", (1, "Kickoff")),
-    # UTSA 59, Colorado State 45 (2026): the opening kickoff, returned for a touchdown, scores, so it stays the moment
+    # UTSA 59, Colorado State 45 (2026): the opening kickoff, returned for a touchdown, scores: it stays the moment
     ("cfb", 401860896, 1, "Kickoff Return Touchdown", None),
-    # Arizona 29, TCU 28 (2026): a muffed kickoff at 1:44 of the 4th agrees with the next snap and stays: kickoffs are not ruled out
+    # Arizona 29, TCU 28 (2026): a muffed kickoff at 1:44 of the 4th agrees with the next snap and stays
     ("cfb", 401856855, 173, "Kickoff", None),
-    # Kansas 25, Baylor 24 (2026): a blocked field goal, followed by a timeout row whose WP jumps; the next play agrees
-    ("cfb", 401856834, 193, "Blocked Field Goal", None),
+    # Michigan State 21, Northwestern 24 (2026): a blocked field goal at 1:00 of the 4th (-29%), then a timeout row
+    # carrying a stale 71% home WP; the snap after the timeout starts exactly where the kick left it, and that
+    # snap is what the kick is judged against
+    ("cfb", 401858491, 161, "Blocked Field Goal", None),
+    # Iowa State 51, Oklahoma State 49 (2026): a 2nd-quarter onside kick read as 26% -> 74% home WP; past the timeout
+    # the next snap starts at 34%, so the kick is ruled out and a 0:44 deep pass is the moment
+    ("cfb", 401856847, 199, "Pass Reception", (51, "Kickoff")),
     # Denver 33, NY Giants 32 (2025): the spike at 0:03 read as -49%, right before the +43% walk-off field goal
     ("nfl", 401772757, 215, "Field Goal Good", (214, "Pass Incompletion")),
+    # Jacksonville 24, Buffalo 27 (2025): Allen's 4th-and-1 run to the 1 at 1:10 (+29%), then Jacksonville's last
+    # timeout moves the next snap's WP 6 points: across a timeout the wider tolerance holds, so the run stays
+    ("nfl", 401772977, 163, "Rush", None),
+    # Chicago 22, Green Bay 16 (2025): the go-ahead touchdown at 0:24 sits 13 points of WP from the kickoff after
+    # it; a play that scores is never ruled out
+    ("nfl", 401772613, 171, "Passing Touchdown", None),
 ]
 
 
@@ -231,13 +248,15 @@ def _moment_play(story: dict, pbp: pl.DataFrame, gid: int) -> tuple[int, str]:
     return row["game_play_number"], row["type.text"]
 
 
+def _story_of(lg: str, pbp: pl.DataFrame) -> dict:
+    return (cfb_game_story if lg == "cfb" else nfl_game_story)(pbp)
+
+
 @pytest.mark.parametrize(("lg", "gid", "order", "kind", "old"), FOOTBALL_MOMENTS)
 def test_football_moment_is_a_play_measured_on_its_own(lg: str, gid: int, order: int, kind: str, old) -> None:
     """The moment skips the opening kickoff's pregame step and plays whose after-state was misread (real 2025-26 games)."""
     pbp = pl.read_parquet(FB / f"espn_{lg}_pbp_moment_games.parquet")
-    fn = cfb_game_story if lg == "cfb" else nfl_game_story
-    story = fn(pbp)
-    assert _moment_play(story, pbp, gid) == (order, kind)
+    assert _moment_play(_story_of(lg, pbp), pbp, gid) == (order, kind)
     game = pbp.filter(pl.col("game_id") == gid)
     home = pl.col("pos_team_id") == pl.col("homeTeamId")
     raw = game.select(
@@ -249,15 +268,54 @@ def test_football_moment_is_a_play_measured_on_its_own(lg: str, gid: int, order:
     assert (first["game_play_number"], first["type.text"]) == (old or (order, kind))
 
 
-def test_football_moment_reads_past_rows_that_are_no_play() -> None:
-    """401856834's blocked field goal is followed by a timeout row 9 points of WP away; the next play agrees with it."""
-    pbp = pl.read_parquet(FB / "espn_cfb_pbp_moment_games.parquet").filter(pl.col("game_id") == 401856834)
-    rows = pbp.sort("game_play_number").filter(pl.col("game_play_number") >= 193).head(3)
-    fg, timeout, snap = rows.iter_rows(named=True)
-    assert (fg["type.text"], timeout["type.text"]) == ("Blocked Field Goal", "Timeout")
-    assert abs(fg["home_wp_after"] - timeout["home_wp_before"]) > 0.05  # the row after it disagrees ...
-    assert abs(fg["home_wp_after"] - snap["home_wp_before"]) <= 0.05  # ... the play after it does not
-    assert _moment_play(cfb_game_story(pbp), pbp, 401856834) == (193, "Blocked Field Goal")
+def _rows(lg: str, gid: int, first: int, n: int) -> list[dict]:
+    """The play numbered ``first`` and the ``n`` rows after it, in game order (play numbers skip at period ends)."""
+    game = pl.read_parquet(FB / f"espn_{lg}_pbp_moment_games.parquet").filter(pl.col("game_id") == gid)
+    return list(
+        game.sort("game_play_number").filter(pl.col("game_play_number") >= first).head(n + 1).iter_rows(named=True)
+    )
+
+
+@pytest.mark.parametrize(
+    ("lg", "gid", "order", "after", "low", "high"),
+    [
+        # judged against the timeout row itself, the blocked field goal would be ruled out even across a timeout
+        ("cfb", 401858491, 161, ["Timeout"], _WP_AGREE_ACROSS_TIMEOUT, 1.0),
+        # past the timeout, Allen's run is beyond the adjacent tolerance and within the one across a timeout
+        ("nfl", 401772977, 163, ["Timeout", "Rushing Touchdown"], _WP_AGREE, _WP_AGREE_ACROSS_TIMEOUT),
+        # the touchdown disagrees with the kickoff right after it, and it scores
+        ("nfl", 401772613, 171, ["Kickoff"], _WP_AGREE, 1.0),
+        # the onside kick is beyond even the across-a-timeout tolerance
+        ("cfb", 401856847, 51, ["Timeout", "Rush"], _WP_AGREE_ACROSS_TIMEOUT, 1.0),
+    ],
+)
+def test_football_moment_cases_sit_where_the_rules_decide(
+    lg: str, gid: int, order: int, after: list[str], low: float, high: float
+) -> None:
+    """Each case's gap to the last row listed lies in (low, high]: the rule it exercises decides it."""
+    play, *later = _rows(lg, gid, order, len(after))
+    assert [r["type.text"] for r in later] == after
+    assert low < abs(play["home_wp_after"] - later[-1]["home_wp_before"]) <= high
+
+
+def test_football_moment_keeps_a_play_before_a_quarter_break() -> None:
+    """Auburn 26, Arkansas 23 (2026): the pass at 0:13 of the 1st sits 0.052 from the 2nd quarter's first snap; kept."""
+    pbp = pl.read_parquet(FB / "espn_cfb_pbp_moment_games.parquet").filter(pl.col("game_id") == 401856738)
+    play, after = _rows("cfb", 401856738, 39, 1)
+    assert (play["period.number"], after["period.number"], after["type.text"]) == (1, 2, "Rush")
+    assert abs(play["home_wp_after"] - after["home_wp_before"]) > _WP_AGREE
+    q = _plays(pbp).sort("game_id", "game_play_number")
+    ok = q.with_columns(_moment_candidate(q).alias("ok")).filter(pl.col("game_play_number") == 39)["ok"]
+    assert ok.to_list() == [True]
+
+
+@pytest.mark.parametrize("lg", ["cfb", "nfl"])
+def test_football_moment_does_not_depend_on_row_order(lg: str) -> None:
+    """The rules read each play's neighbours in game order, whatever order the frame arrives in."""
+    pbp = pl.read_parquet(FB / f"espn_{lg}_pbp_moment_games.parquet")
+    want = _story_of(lg, pbp)["moment"].select("game_id", "play_id")
+    got = _story_of(lg, pbp.sample(fraction=1.0, shuffle=True, seed=7))["moment"].select("game_id", "play_id")
+    assert got.sort("game_id").equals(want.sort("game_id"))
 
 
 def test_football_moment_without_the_wp_columns() -> None:

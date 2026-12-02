@@ -13730,28 +13730,68 @@
   group: game-story-football-moment
   finding: game-story-football-moment
   file: sportsdataverse/cfb/cfb_game_story.py
-  snippet: '        ok = ok & ~misread'
+  snippet: '        ok = ok & (misread == False)'
   mutant: '        ok = ok'
   test: tests/common/test_game_story.py -k football_moment
   expected: kill
   note: Ohio State-Michigan 2026's 2-yard rush parsed as ending at the 1 (-10% WP) would be the moment again.
 
-- id: game-story-moment-reads-past-timeouts
+- id: game-story-moment-timeout-row-is-not-the-reference
   group: game-story-football-moment
   finding: game-story-football-moment
   file: sportsdataverse/cfb/cfb_game_story.py
-  snippet: '        ref = is_play & pl.col("home_wp_before").is_not_null()'
+  snippet: '        ref = (not_play == False) & pl.col("home_wp_before").is_not_null()'
   mutant: '        ref = pl.col("home_wp_before").is_not_null()'
   test: tests/common/test_game_story.py -k football_moment
   expected: kill
-  note: Kansas-Baylor 2026's blocked field goal would be ruled out by the timeout row after it, whose WP jumps.
+  note: Michigan State-Northwestern 2026's blocked field goal would be judged against the stale timeout row after it (31 points off).
+
+- id: game-story-moment-wider-tolerance-across-a-timeout
+  group: game-story-football-moment
+  finding: game-story-football-moment
+  file: sportsdataverse/cfb/cfb_game_story.py
+  snippet: '        tol = pl.when(adjacent).then(pl.lit(_WP_AGREE)).otherwise(pl.lit(_WP_AGREE_ACROSS_TIMEOUT))'
+  mutant: '        tol = pl.lit(_WP_AGREE)'
+  test: tests/common/test_game_story.py -k football_moment
+  expected: kill
+  note: Allen's 4th-and-1 run (2025, +29%) would be ruled out by the 6-point step Jacksonville's last timeout puts before the next snap.
+
+- id: game-story-moment-judged-across-a-timeout
+  group: game-story-football-moment
+  finding: game-story-football-moment
+  file: sportsdataverse/cfb/cfb_game_story.py
+  snippet: '        tol = pl.when(adjacent).then(pl.lit(_WP_AGREE)).otherwise(pl.lit(_WP_AGREE_ACROSS_TIMEOUT))'
+  mutant: '        tol = pl.when(adjacent).then(pl.lit(_WP_AGREE)).otherwise(pl.lit(9.0))'
+  test: tests/common/test_game_story.py -k football_moment
+  expected: kill
+  note: Iowa State-Oklahoma State 2026's onside kick read 48 points off, then a timeout, would be the moment again.
+
+- id: game-story-moment-scoring-play-never-ruled-out
+  group: game-story-football-moment
+  finding: game-story-football-moment
+  file: sportsdataverse/cfb/cfb_game_story.py
+  snippet: 'same_period & (scored == False) & (gap'
+  mutant: 'same_period & (gap'
+  test: tests/common/test_game_story.py -k football_moment
+  expected: kill
+  note: Chicago-Green Bay 2025's go-ahead touchdown, 13 points of WP from the kickoff after it, would be ruled out.
+
+- id: game-story-moment-period-break-not-judged
+  group: game-story-football-moment
+  finding: game-story-football-moment
+  file: sportsdataverse/cfb/cfb_game_story.py
+  snippet: '        misread = (same_period & (scored == False)'
+  mutant: '        misread = ((scored == False)'
+  test: tests/common/test_game_story.py -k football_moment
+  expected: kill
+  note: Auburn-Arkansas 2026's pass at 0:13 of the 1st would be ruled out by the college model's step at the quarter break.
 
 - id: game-story-moment-from-the-first-snap
   group: game-story-football-moment
   finding: game-story-football-moment
   file: sportsdataverse/cfb/cfb_game_story.py
-  snippet: '    ok = is_play & ((i >= first_snap) | scored).fill_null(False)'
-  mutant: '    ok = is_play'
+  snippet: '    ok = (not_play == False) & ((i >= first_snap) | scored).fill_null(False)'
+  mutant: '    ok = not_play == False'
   test: tests/common/test_game_story.py -k football_moment
   expected: kill
   note: An opening kickoff's step from the pregame line to the in-game model would be the moment of a lopsided game.
@@ -13760,8 +13800,18 @@
   group: game-story-football-moment
   finding: game-story-football-moment
   file: sportsdataverse/cfb/cfb_game_story.py
-  snippet: '    ok = is_play & ((i >= first_snap) | scored).fill_null(False)'
-  mutant: '    ok = is_play & (i >= first_snap).fill_null(False)'
+  snippet: '    ok = (not_play == False) & ((i >= first_snap) | scored).fill_null(False)'
+  mutant: '    ok = (not_play == False) & (i >= first_snap).fill_null(False)'
   test: tests/common/test_game_story.py -k football_moment
   expected: kill
   note: UTSA-Colorado State 2026's opening kick-return touchdown would be ruled out with the kickoffs it outweighs.
+
+- id: game-story-moment-game-order
+  group: game-story-football-moment
+  finding: game-story-football-moment
+  file: sportsdataverse/cfb/cfb_game_story.py
+  snippet: '    q = p.sort("game_id", pl.col("game_play_number").cast(pl.Int64), maintain_order=True)  # game order'
+  mutant: '    q = p'
+  test: tests/common/test_game_story.py -k football_moment
+  expected: kill
+  note: A frame that arrives out of game order would compare each play with the wrong neighbour.

@@ -23,14 +23,20 @@ loser's.
 The moment is the play with the largest ``|wpa|`` (turned to the home side), among the plays whose
 ``wpa`` measures the play itself:
 
-* not a row that is no play (``Timeout``, ``Official Timeout``, ``Two-minute warning``);
+* not a row that is no play (timeouts, the two-minute warning, end-of-period rows; defensive: their
+  ``wpa`` is 0 in the 2025-26 releases);
 * not before the game's first scrimmage play unless it scores: the opening kickoff's ``wp_before`` is the
   pregame line, so its ``wpa`` is the step from the line to the in-game model, not the kick (in a
   lopsided game that step outweighs every play);
 * where the frame has ``home_wp_before`` and ``home_wp_after``, not a play that leaves the score as it
-  was while its ``home_wp_after`` sits more than ``0.05`` from the ``home_wp_before`` of the next play
-  (the next row that is a play) in the same period: the after-state was misread (a 2-yard gain parsed
-  as ending at the 1, an onside kick priced for the wrong team), so the ``wpa`` is not the play's.
+  was while its ``home_wp_after`` sits more than ``0.05`` from the ``home_wp_before`` of the next play in
+  the same period: the after-state was misread (a 2-yard gain parsed as ending at the 1, an onside kick
+  priced for the wrong team, the snap before a last-second field goal read as ending at the 1 with no
+  time left), so the ``wpa`` is not the play's. Timeout rows in between are passed over (their own
+  ``home_wp_before`` can be stale) and widen the tolerance to ``0.15``, since a timeout moves the next
+  play's starting state on its own; across a period break a play is not judged. ``0.05`` is a judgement
+  inside the working range (about 0.03 to 0.09: from 0.10 the Ohio State-Michigan 2026 misread at 0.091
+  passes); a play whose after-state is misread is left out, not re-measured.
 
 Field goals, punts, penalties and kick returns stay in, though the frame does not count them as
 scrimmage plays: a winning field goal is often the moment. A game where no play passes falls back
@@ -78,9 +84,20 @@ _EDGE_ORDER = (
     "late_downs",
 )
 #: rows that are no play: never the moment, and passed over when finding the play after one
-_NOT_PLAYS = ("Timeout", "Official Timeout", "Two-minute warning")
+_NOT_PLAYS = (
+    "Timeout",
+    "Official Timeout",
+    "Two-minute warning",
+    "Two-Minute Warning",
+    "End Period",
+    "End of Half",
+    "End of Game",
+)
 #: the most a play's ``home_wp_after`` may sit from the next play's ``home_wp_before`` for its ``wpa`` to count
 _WP_AGREE = 0.05
+#: the same, when a timeout row sits between the play and the next (the 99.5th percentile of a clean play's gap
+#: across a timeout is 0.08 in college 2026 and 0.07 in the NFL 2025; a misread onside kick sits about 0.4 off)
+_WP_AGREE_ACROSS_TIMEOUT = 0.15
 
 
 def _plays(pbp: pl.DataFrame) -> pl.DataFrame:
@@ -200,28 +217,37 @@ def _players(p: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _moment_candidate(p: pl.DataFrame) -> pl.Expr:
-    """True on the plays whose ``wpa`` may be the moment (the rules in the module docstring).
+def _moment_candidate(q: pl.DataFrame) -> pl.Expr:
+    """True on the plays of ``q`` whose ``wpa`` may be the moment (the rules in the module docstring).
 
-    ``p`` must be in game order (``game_id``, ``game_play_number``): the windows read the rows around each play.
+    The expression reads each play's neighbours, so it must run on ``q`` in game order (``game_id``, then
+    ``game_play_number``); ``q`` is read only for its column names.
     """
     g = "game_id"
-    is_play = ~pl.col("type.text").cast(pl.Utf8).is_in(_NOT_PLAYS).fill_null(False)
+    not_play = pl.col("type.text").cast(pl.Utf8).is_in(_NOT_PLAYS).fill_null(False)
     i = pl.int_range(pl.len(), dtype=pl.Int64).over(g)
     first_snap = pl.when(_SCRIM).then(i).min().over(g)
+    # a score: either side's running score above its highest before the play (0-0 at the start), so a stale
+    # row that dips back to an earlier score is not one, nor is the row after it that restores the score
     scored = pl.lit(False)
-    for side in ("homeScore", "awayScore"):  # the running score after the play against the row before (0-0 first)
-        run = pl.col(side).cast(pl.Int64, strict=False).forward_fill()
-        scored = scored | (run.over(g) != run.shift(1, fill_value=0).over(g)).fill_null(False)
-    ok = is_play & ((i >= first_snap) | scored).fill_null(False)
-    if {"home_wp_before", "home_wp_after"} <= set(p.columns):
-        ref = is_play & pl.col("home_wp_before").is_not_null()
+    for side in ("homeScore", "awayScore"):
+        run = pl.col(side).cast(pl.Int64, strict=False).forward_fill().fill_null(0)
+        scored = scored | (run > run.cum_max().shift(1, fill_value=0)).over(g)
+    ok = (not_play == False) & ((i >= first_snap) | scored).fill_null(False)
+    if {"home_wp_before", "home_wp_after"} <= set(q.columns):
+        # judged against the next play, in the same period: the college model's win probability steps at a
+        # quarter break on its own (2.3% of 2026's Q1-Q2 pairs move more than 0.05 across it, 0.3% within a
+        # quarter). A timeout row in between is passed over but moves that play's starting state (timeouts
+        # left, the clock), so the play is held to the wider _WP_AGREE_ACROSS_TIMEOUT there
+        ref = (not_play == False) & pl.col("home_wp_before").is_not_null()
         nxt_wp = pl.when(ref).then(pl.col("home_wp_before")).shift(-1).backward_fill().over(g)
         nxt_period = pl.when(ref).then(pl.col("period.number")).shift(-1).backward_fill().over(g)
-        misread = (
-            (nxt_period == pl.col("period.number")) & ~scored & ((pl.col("home_wp_after") - nxt_wp).abs() > _WP_AGREE)
-        ).fill_null(False)
-        ok = ok & ~misread
+        adjacent = (not_play.shift(-1).over(g) == False).fill_null(False)
+        tol = pl.when(adjacent).then(pl.lit(_WP_AGREE)).otherwise(pl.lit(_WP_AGREE_ACROSS_TIMEOUT))
+        gap = (pl.col("home_wp_after") - nxt_wp).abs()
+        same_period = (nxt_period == pl.col("period.number")).fill_null(False)
+        misread = (same_period & (scored == False) & (gap > tol)).fill_null(False)
+        ok = ok & (misread == False)
     return ok
 
 
@@ -254,7 +280,7 @@ def _football_game_story(pbp: pl.DataFrame) -> dict[str, pl.DataFrame]:
         pl.lit(_REGULATION, dtype=pl.Int64).alias("regulation_periods"),
     )
     home = pl.col("pos_team_id") == pl.col("homeTeamId")
-    q = p.sort("game_id", "game_play_number", maintain_order=True)  # game order, for the moment's windows
+    q = p.sort("game_id", pl.col("game_play_number").cast(pl.Int64), maintain_order=True)  # game order
     plays = q.select(
         "game_id",
         pl.col("id").cast(pl.Int64).alias("play_id"),
@@ -301,7 +327,8 @@ def cfb_game_story(
         expected points and ranked by ``points_worth``. The moment is the largest-``|wpa|`` play from
         the first snap on (an opening kickoff only if it scores), never a timeout row, and never a play
         that leaves the score as it was while its ``home_wp_after`` sits more than 0.05 from the next
-        play's ``home_wp_before`` in the same period (see the module docstring). The final score is the release's
+        play's ``home_wp_before`` in the same period (0.15 across a timeout; see the module docstring). The
+        final score is the release's
         ``homeFinalScore`` / ``awayFinalScore`` where present, else the last running score. Plays
         without a ``game_id`` are dropped with a :class:`UserWarning`.
 
