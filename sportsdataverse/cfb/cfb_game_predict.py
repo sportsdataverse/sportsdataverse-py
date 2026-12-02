@@ -17,6 +17,7 @@ only free knob for probabilities.
 
 from __future__ import annotations
 
+import itertools
 import warnings
 
 from typing import Literal, overload
@@ -163,7 +164,7 @@ def _slope_buckets(era: str = "modern", *, config: PredictConfig | None = None) 
             ) from exc
         out.append((lo, hi, float(slope)))
     out.sort()
-    for (_, prev_hi, _), (lo, hi, _) in zip(out, out[1:]):
+    for (_, prev_hi, _), (lo, hi, _) in itertools.pairwise(out):
         if lo <= prev_hi:
             raise ValueError(f"slope_by_games buckets for {source} overlap at {lo}-{hi} (previous ends at {prev_hi}).")
     return out
