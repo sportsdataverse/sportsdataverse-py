@@ -2,10 +2,19 @@
 
 The game page's pregame card and the bracket print the producer's closed-form projection
 (:func:`~sportsdataverse.mbb.mbb_game_predict.mbb_predict_games`:
-``margin = em_scale * (home AdjEM - away AdjEM) + hfa``, no home term at a neutral site, and
-``P(home) = Phi(margin / margin_sd)``, with the fitted
+``margin = em_scale * (home AdjEM - away AdjEM) + hfa``, no home term at a neutral site, with the fitted
 :data:`~sportsdataverse.mbb.mbb_prediction_constants.LEAGUE_CONSTANTS`). This module publishes
 that number per game so the site reads it instead of computing it.
+
+**The probability.** ``P(home) = Phi(k * margin / margin_sd)``, where ``k`` is the league's
+pre-registered temperature,
+:data:`~sportsdataverse.mbb.mbb_prediction_constants.PREGAME_PROB_CALIBRATION`. Women use 1.1603,
+because the prior-blended probability was under-confident (2026 held-out slope 1.23 -> 1.04). Men use
+1.0, the closed form, so the men's probability equals ``mbb_predict_games``. The margin is unchanged.
+
+``k`` applies only with the default prior blend, which is the configuration it was fit and held out on.
+``prior_games=0``, a custom weight, or a season with no prior available keeps the closed form
+``Phi(margin / margin_sd)``.
 
 **The rating.** The adjusted-efficiency engine (:mod:`sportsdataverse.mbb.mbb_team_ratings`)
 over the season's completed games dated strictly before ``as_of_date``, with the season sim's
@@ -25,10 +34,11 @@ import datetime
 from typing import TYPE_CHECKING, Literal, overload
 
 import polars as pl
+from scipy.stats import norm
 
 from sportsdataverse._common.ratings import id_text
 from sportsdataverse.mbb.mbb_game_predict import mbb_predict_games
-from sportsdataverse.mbb.mbb_prediction_constants import PRESEASON_PRIOR, get_constants
+from sportsdataverse.mbb.mbb_prediction_constants import PREGAME_PROB_CALIBRATION, PRESEASON_PRIOR, get_constants
 from sportsdataverse.mbb.mbb_team_ratings import (
     _league_loaders,
     _normalize_schedule,
@@ -181,13 +191,20 @@ def college_pregame_projections(
         for (cutoff,), sub in games.group_by("as_of_date", maintain_order=True)
     ]
     rated = pl.concat(frames, how="diagonal_relaxed")
+    # The published probability carries the league's pre-registered temperature (1.0 men: the closed form).
+    # It was fit and held out on the default prior blend only; any other blend (prior_games=0, a custom
+    # weight, or no prior available) keeps the closed form.
+    default_blend = pri is not None and pg == PRESEASON_PRIOR[league].weight
+    k = PREGAME_PROB_CALIBRATION[league] if default_blend else 1.0
+    margin = rated.get_column("exp_margin").cast(pl.Float64).to_numpy()
+    prob = pl.Series("rated_home_prob", norm.cdf(k * margin / c.margin_sd), dtype=pl.Float64, nan_to_null=True)
     return (
         rated.with_columns(
             pl.col("game_id").cast(pl.Int32),
             pl.lit(pg).alias("prior_games"),
             pl.when(pl.col("neutral_site") == True).then(0.0).otherwise(c.hfa).alias("hfa"),  # noqa: E712
             pl.col("exp_margin").alias("exp_home_margin"),
-            pl.col("home_win_prob").fill_nan(None).alias("rated_home_prob"),
+            prob,
         )
         .with_columns(pl.col("home_games", "away_games").fill_null(0))
         .select(list(PREGAME_PROJECTION_SCHEMA))

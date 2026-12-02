@@ -1165,7 +1165,7 @@ One row per game of the ESPN schedule release (scheduled games included): `seaso
 | `prior_games` | Float64 | The preseason prior's weight in games (4 men, 3 women); 0 when the blend is off or the previous season is not released. |
 | `hfa` | Float64 | Home-court term in points (the league's fitted hfa), 0 at a neutral site. |
 | `exp_home_margin` | Float64 | Expected home margin in points, the producer's closed form on the two ratings (positive favours the home team). |
-| `rated_home_prob` | Float64 | Pregame home win probability, Phi(exp_home_margin / margin_sd) with the league's fitted margin_sd; null when a side has no rating. |
+| `rated_home_prob` | Float64 | Pregame home win probability, Phi(k * exp_home_margin / margin_sd) with the league's fitted margin_sd and its pre-registered temperature k (PREGAME_PROB_CALIBRATION: 1.0 men, the closed form; 1.1603 women, fit on 2015-2020 and 2022-2025 and held out on 2026); null when a side has no rating. |
 
 **Raises**
 

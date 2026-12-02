@@ -1123,4 +1123,5 @@ files = [
     "sdv_cli/render.py",
     # 4.4
     "sportsdataverse/providers/cbs/cbs_napi_runtime.py",
+    "tools/models/mbb_prediction/fit_pregame_calibration.py",
 ]
