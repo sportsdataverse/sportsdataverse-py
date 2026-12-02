@@ -24,10 +24,10 @@
     2026
   ],
   "holdout_weeks": [
-    1,
-    4
+    5,
+    14
   ],
-  "holdout_scope": "season 2026, season_type 2, weeks 1-4 (545 matched passer-games); disjoint from training_seasons. Fit and gated by cfbfastR-cfb-data python/cfb_model_build/model_training/train_qbr.py; record in gate_record.",
+  "holdout_scope": "season 2026, season_type 2, weeks 5-14 (1110 matched passer-games; ESPN had no week-14 labels at capture); disjoint from training_seasons. Fit by cfbfastR-cfb-data python/cfb_model_build/model_training/train_qbr.py and gated, without refitting, by its regate-qbr under models/qbr/PREREG_xqbr_regate_2026_r2.md (R2); record in gate_record.",
   "n_training_rows": 32352,
   "hyperparameters": {
     "booster": "gbtree",
