@@ -243,13 +243,17 @@ def _moment_candidate(q: pl.DataFrame) -> pl.Expr:
         # quarter break on its own (2.3% of 2026's Q1-Q2 pairs move more than 0.05 across it, 0.3% within a
         # quarter). A timeout row in between is passed over but moves that play's starting state (timeouts
         # left, the clock), so the play is held to the wider _WP_AGREE_ACROSS_TIMEOUT there
-        ref = not_play == False  # the next play, even where its home_wp_before is null (then it is not judged)
-        nxt_wp = pl.when(ref).then(pl.col("home_wp_before")).shift(-1).backward_fill().over(g)
-        nxt_period = pl.when(ref).then(pl.col("period.number")).shift(-1).backward_fill().over(g)
+        # the next play's state, read on that play even where it is null (then the play is not judged): a NaN
+        # marks a play's missing value so the backward fill passes over timeout rows only
+        ref = not_play == False
+        wp_mark = pl.col("home_wp_before").cast(pl.Float64).fill_null(float("nan"))
+        nxt_wp = pl.when(ref).then(wp_mark).shift(-1).backward_fill().over(g).fill_nan(None)
+        period_mark = pl.col("period.number").cast(pl.Float64).fill_null(float("nan"))
+        nxt_period = pl.when(ref).then(period_mark).shift(-1).backward_fill().over(g).fill_nan(None)
         adjacent = (not_play.shift(-1).over(g) == False).fill_null(False)
         tol = pl.when(adjacent).then(pl.lit(_WP_AGREE)).otherwise(pl.lit(_WP_AGREE_ACROSS_TIMEOUT))
         gap = (pl.col("home_wp_after") - nxt_wp).abs()
-        same_period = (nxt_period == pl.col("period.number")).fill_null(False)
+        same_period = (nxt_period == pl.col("period.number").cast(pl.Float64)).fill_null(False)
         misread = (same_period & (scored == False) & (gap > tol)).fill_null(False)
         ok = ok & (misread == False)
     return ok

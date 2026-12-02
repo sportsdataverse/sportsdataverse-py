@@ -13740,7 +13740,7 @@
   group: game-story-football-moment
   finding: game-story-football-moment
   file: sportsdataverse/cfb/cfb_game_story.py
-  snippet: '        ref = not_play == False  # the next play, even where its home_wp_before is null (then it is not judged)'
+  snippet: '        ref = not_play == False'
   mutant: '        ref = pl.lit(True)'
   test: tests/common/test_game_story.py -k football_moment
   expected: kill
@@ -13825,3 +13825,13 @@
   test: tests/common/test_game_story.py -k football_moment
   expected: kill
   note: Georgia-Western Kentucky 2026's opening kickoff, fumbled and marked a scrimmage play, would be the moment again.
+
+- id: game-story-moment-next-play-without-wp
+  group: game-story-football-moment
+  finding: game-story-football-moment
+  file: sportsdataverse/cfb/cfb_game_story.py
+  snippet: '        wp_mark = pl.col("home_wp_before").cast(pl.Float64).fill_null(float("nan"))'
+  mutant: '        wp_mark = pl.col("home_wp_before").cast(pl.Float64)'
+  test: tests/common/test_game_story.py -k football_moment
+  expected: kill
+  note: A play whose next play has no WP would be compared with a later play's WP instead of left unjudged.

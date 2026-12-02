@@ -321,6 +321,14 @@ def test_football_moment_does_not_depend_on_row_order(lg: str) -> None:
     assert got.sort("game_id").equals(want.sort("game_id"))
 
 
+def test_football_moment_does_not_judge_against_a_play_without_wp() -> None:
+    """A play whose next play has no ``home_wp_before`` is not judged (not compared with a later play's WP)."""
+    pbp = pl.read_parquet(FB / "espn_cfb_pbp_moment_games.parquet").filter(pl.col("game_id") == 401858540)
+    blank = pl.when(pl.col("game_play_number") == 4).then(None).otherwise(pl.col("home_wp_before"))
+    story = cfb_game_story(pbp.with_columns(blank.alias("home_wp_before")))
+    assert _moment_play(story, pbp, 401858540) == (3, "Rush")  # the snap after the misread rush is blank
+
+
 def test_football_moment_without_the_wp_columns() -> None:
     """A frame without ``home_wp_before`` / ``home_wp_after`` cannot be checked for misread plays; the other rules hold."""
     pbp = pl.read_parquet(FB / "espn_cfb_pbp_moment_games.parquet").drop("home_wp_before", "home_wp_after")
