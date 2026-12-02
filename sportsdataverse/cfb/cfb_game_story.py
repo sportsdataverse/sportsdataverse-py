@@ -211,7 +211,8 @@ def _moment_candidate(p: pl.DataFrame) -> pl.Expr:
     first_snap = pl.when(_SCRIM).then(i).min().over(g)
     scored = pl.lit(False)
     for side in ("homeScore", "awayScore"):  # the running score after the play against the row before (0-0 first)
-        scored = scored | (pl.col(side) != pl.col(side).shift(1, fill_value=0).over(g)).fill_null(False)
+        run = pl.col(side).cast(pl.Int64, strict=False).forward_fill()
+        scored = scored | (run.over(g) != run.shift(1, fill_value=0).over(g)).fill_null(False)
     ok = is_play & ((i >= first_snap) | scored).fill_null(False)
     if {"home_wp_before", "home_wp_after"} <= set(p.columns):
         ref = is_play & pl.col("home_wp_before").is_not_null()
@@ -253,8 +254,8 @@ def _football_game_story(pbp: pl.DataFrame) -> dict[str, pl.DataFrame]:
         pl.lit(_REGULATION, dtype=pl.Int64).alias("regulation_periods"),
     )
     home = pl.col("pos_team_id") == pl.col("homeTeamId")
-    p = p.sort("game_id", "game_play_number", maintain_order=True)
-    plays = p.select(
+    q = p.sort("game_id", "game_play_number", maintain_order=True)  # game order, for the moment's windows
+    plays = q.select(
         "game_id",
         pl.col("id").cast(pl.Int64).alias("play_id"),
         pl.col("game_play_number").cast(pl.Int64).alias("order"),
@@ -264,7 +265,7 @@ def _football_game_story(pbp: pl.DataFrame) -> dict[str, pl.DataFrame]:
         pl.col("text").cast(pl.Utf8),
         pl.col("homeScore").cast(pl.Int64).alias("home_score"),
         pl.col("awayScore").cast(pl.Int64).alias("away_score"),
-        pl.when(pl.col("pos_team_id").is_null() | ~_moment_candidate(p))
+        pl.when(pl.col("pos_team_id").is_null() | ~_moment_candidate(q))
         .then(None)
         .when(home)
         .then(pl.col("wpa"))
@@ -299,8 +300,8 @@ def cfb_game_story(
         (``turnovers``, ``explosive_plays``, ``success_rate``, ``red_zone``, ``late_downs``), each in
         expected points and ranked by ``points_worth``. The moment is the largest-``|wpa|`` play from
         the first snap on (an opening kickoff only if it scores), never a timeout row, and never a play
-        whose ``home_wp_after`` sits more than 0.05 from the next play's ``home_wp_before`` (see the module
-        docstring). The final score is the release's
+        that leaves the score as it was while its ``home_wp_after`` sits more than 0.05 from the next
+        play's ``home_wp_before`` in the same period (see the module docstring). The final score is the release's
         ``homeFinalScore`` / ``awayFinalScore`` where present, else the last running score. Plays
         without a ``game_id`` are dropped with a :class:`UserWarning`.
 
