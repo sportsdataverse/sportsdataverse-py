@@ -40,7 +40,7 @@ holds each model's gates, retrain date and cadence. Each booster here ships a
 | `sportsdataverse/cfb/models/fg_model.ubj` | `model_training/train_fg.py` | the 2026-12-01 retrain (#1448) | no |
 | `sportsdataverse/cfb/models/two_pt_model.ubj` | `model_training/train_two_pt.py` | the 2026-12-01 retrain (#1448) | no |
 | `sportsdataverse/cfb/models/xpass_model.ubj` | `model_training/train_xpass.py` | the 2026-12-01 retrain (#1448) | no |
-| `sportsdataverse/cfb/models/qbr_model.ubj` | `model_training/train_qbr.py` | `291ad943e0` | yes |
+| `sportsdataverse/cfb/models/qbr_model.ubj` | `model_training/train_qbr.py` (gate record `qbr_model.gate.json`) | the 2026-12-02 refit (#1460) | no (`cfb_model_artifacts` carries the 2026-09-30 fit until the bundle is re-synced) |
 | `sportsdataverse/cfb/models/wp_ot_reach.ubj` | sdv-py `tools/fit_cfb_wp_overtime.py` | refit against the 2026-12-01 WP boosters (#1448) | n/a (bundle only; the card pins the sha256 of the boosters it corrects) |
 
 The eight boosters of the 2026-12-01 retrain (EP, both WP variants, FG, xPass, two-point and
@@ -48,9 +48,9 @@ the game-state CP model trained on 2004-2026 finals reprocessed with sdv-py `9d7
 air-yards CP model on the 2025-2026 plays that carry air yards) are newer than the
 `espn_cfb_model_artifacts` assets of the same name, so the release is not their source; their
 cards record the training frame and seasons. `fd_model` and `qbr_model` were not part of that
-retrain. `qbr_model` reads EPA-derived features (`qbr_epa`, `pass_epa`, ...), which it was
-trained on with the previous EP model; since this retrain it is fed EPA from the new one, so its
-inputs have shifted and it is due a retrain.
+retrain. `qbr_model` reads EPA-derived features (`qbr_epa`, `pass_epa`, ...), so it was refit on
+2026-12-02 (#1460) on the `adv_passing` rows republished with the new EP model's EPA, and gated
+against the outgoing fit on the frozen 2026 weeks 1-4 holdout (`qbr_model.gate.json`).
 
 ### NFL (`sportsdataverse/nfl/models/`, 9)
 
