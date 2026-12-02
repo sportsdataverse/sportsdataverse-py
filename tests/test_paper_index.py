@@ -111,6 +111,22 @@ def test_bundled_curve_is_the_fitted_curve(league):
     assert hashlib.sha256(raw).hexdigest() == want["sha256"]
 
 
+#: sha256 of each oracle fixture's canonical JSON (sorted keys, compact separators, so git's
+#: line-ending conversion cannot move it). Game on Paper's python/tests/test_paper_index.py pins
+#: the same two values, so a refit there fails its own test until the new fixtures and WEIGHTS
+#: are ported here and both pins move together.
+ORACLE_SHA256 = {
+    "cfb": "f43e18a4af93c40aa28987a55411cedaa19bdc7f80aca626e202d38567108f5e",
+    "nfl": "a13bb9528754d8dac7e8a6698571a8d761fce1548c842c3e899fb93006035c57",
+}
+
+
+def test_oracle_fixtures_are_the_pinned_copies(league):
+    """The bundled oracle is the copy Game on Paper pins (see ORACLE_SHA256)."""
+    canonical = json.dumps(ORACLE[league], sort_keys=True, separators=(",", ":")).encode()
+    assert hashlib.sha256(canonical).hexdigest() == ORACLE_SHA256[league]
+
+
 # ------------------------------------------------------------ oracle replay
 
 
@@ -382,11 +398,14 @@ def test_deserved_wins_hand_computed():
     assert a["luck_wins"] == pytest.approx(0.3, abs=1e-12)
     # var = .8*.2 + .3*.7 + .6*.4 = 0.61
     assert a["luck_z"] == pytest.approx(0.3 / math.sqrt(0.61), abs=1e-12)
+    assert a["deserved_wins_sd"] == pytest.approx(math.sqrt(0.61), abs=1e-12)
     b = out.filter(pl.col("team_id") == "B").row(0, named=True)
     assert (b["games"], b["wins"], b["luck_wins"]) == (1, 0, -0.25)
     assert b["luck_z"] == pytest.approx(-0.25 / math.sqrt(0.25 * 0.75), abs=1e-12)
     # every share exactly 1: zero variance, no z
     assert out.filter(pl.col("season") == 2025)["luck_z"].to_list() == [None]
+    # ...and a zero spread, not a null one: the band collapses onto deserved_wins
+    assert out.filter(pl.col("season") == 2025)["deserved_wins_sd"].to_list() == [0.0]
     assert out.select("season", "team_id").rows() == [(2024, "A"), (2024, "B"), (2025, "A")]
 
 

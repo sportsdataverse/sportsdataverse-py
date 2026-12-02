@@ -32,6 +32,10 @@ Verbatim copies of Game on Paper's trainer fixtures, written by
   trainer's `expectedHomeShare`.
 - The shipped weights are rounded to 4 decimals, so GOP's own oracle test
   asserts shares to `5e-4`; `tests/test_paper_index.py` keeps that tolerance.
+- Pinned: `tests/test_paper_index.py` `ORACLE_SHA256` holds the sha256 of each file's
+  canonical JSON (sorted keys, compact separators), and Game on Paper's
+  `python/tests/test_paper_index.py` pins the same values. A refit in Game on Paper
+  changes its fixture, fails its pin, and so cannot land without this port being updated.
 
 ## `oracle_games_pbp_cfb.parquet` and `oracle_games_pbp_nfl.parquet`
 
@@ -69,9 +73,13 @@ JSONs beside the output:
 ```python
 import json, polars as pl, paper_index as pi
 
-SRC = {"cfb": ("paper_index_oracle.json", "<cfbfastR-cfb-data>/cfb/pbp/parquet/play_by_play_{s}.parquet"),
-       "nfl": ("paper_index_oracle_nfl.json", "<nfl-data>/out/espn_nfl/pbp/play_by_play_{s}.parquet")}
-COLS = [...]  # sportsdataverse.paper_index.PBP_COLUMNS
+import os
+from sportsdataverse.analytics.paper_index import PBP_COLUMNS as COLS
+
+# the two local pbp trees, e.g. CFB_PBP_DIR=.../cfbfastR-cfb-data/cfb/pbp/parquet
+# and NFL_PBP_DIR=.../nfl-data/out/espn_nfl/pbp
+SRC = {"cfb": ("paper_index_oracle.json", os.environ["CFB_PBP_DIR"] + "/play_by_play_{s}.parquet"),
+       "nfl": ("paper_index_oracle_nfl.json", os.environ["NFL_PBP_DIR"] + "/play_by_play_{s}.parquet")}
 for lg, (fx, src) in SRC.items():
     frames, oracle = [], []
     for g in json.load(open(fx))["games"]:
