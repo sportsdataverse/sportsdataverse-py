@@ -27,6 +27,11 @@ from sportsdataverse.wbb import wbb_loaders
 from sportsdataverse.wbb.wbb_game_flow import wbb_game_flow
 from tests.nba.test_nba_game_flow import flow_kills, flow_runs, recount_kills, recount_runs
 
+# synthetic play-by-play frames here carry no type_text / scoring_play / shooting_play, so the college
+# possession input is unknown on every play; the warning is asserted in
+# tests/mbb/test_mbb_home_possession.py::test_missing_play_columns_read_as_unknown
+pytestmark = pytest.mark.filterwarnings(r"ignore:home_possession\x3a no:UserWarning")
+
 FLOW = Path(__file__).resolve().parents[1] / "fixtures" / "bb_game_flow"
 LEAGUES = {"mbb": "mens", "wbb": "womens"}
 #: ESPN writes lead_changes 0 / lead_percentage 0.0 for a team that led 96% of 6459088.

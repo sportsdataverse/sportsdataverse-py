@@ -4,7 +4,7 @@
   "confirmation_season": 2024,
   "booster_sha256": "7ceb289f39904420e600174d6becb00bc1f06599ca013b20eea3dea773a55a2c",
   "replaced_booster_ref": "eb4207476e",
-  "fit_report_sha256": "f433170d5e476f696d1c175c341ed543b496015184329755af83a96f0f52853c",
+  "fit_report_sha256": "f222923a4d0eec1f89c5ad6484c71b50f47a839c47a6343a7ab32361af54a1df",
   "xgboost_version": "3.3.0",
   "gate_rule": {
     "draws": 2000,
@@ -132,7 +132,25 @@
           "horn_step_median": 0.00136,
           "final_minute_pairs": 12590,
           "final_minute_toward_share": 0.4784,
-          "final_minute_away_share": 0.0
+          "final_minute_away_share": 0.0,
+          "by_pairing": {
+            "event_team": {
+              "games": 5960,
+              "horn_jump_share": 0.00034,
+              "horn_step_median": 0.00136,
+              "final_minute_pairs": 16031,
+              "final_minute_toward_share": 0.5573,
+              "final_minute_away_share": 0.22101
+            },
+            "home_possession": {
+              "games": 5960,
+              "horn_jump_share": 0.00034,
+              "horn_step_median": 0.00136,
+              "final_minute_pairs": 12590,
+              "final_minute_toward_share": 0.4784,
+              "final_minute_away_share": 0.0
+            }
+          }
         }
       },
       "rated": {
@@ -253,7 +271,25 @@
           "horn_step_median": 0.00123,
           "final_minute_pairs": 12590,
           "final_minute_toward_share": 0.47824,
-          "final_minute_away_share": 0.0
+          "final_minute_away_share": 0.0,
+          "by_pairing": {
+            "event_team": {
+              "games": 5960,
+              "horn_jump_share": 0.0005,
+              "horn_step_median": 0.00123,
+              "final_minute_pairs": 16031,
+              "final_minute_toward_share": 0.54569,
+              "final_minute_away_share": 0.21034
+            },
+            "home_possession": {
+              "games": 5960,
+              "horn_jump_share": 0.0005,
+              "horn_step_median": 0.00123,
+              "final_minute_pairs": 12590,
+              "final_minute_toward_share": 0.47824,
+              "final_minute_away_share": 0.0
+            }
+          }
         }
       }
     },
@@ -621,7 +657,25 @@
           "horn_step_median": 0.00138,
           "final_minute_pairs": 13770,
           "final_minute_toward_share": 0.45643,
-          "final_minute_away_share": 0.0
+          "final_minute_away_share": 0.0,
+          "by_pairing": {
+            "event_team": {
+              "games": 6275,
+              "horn_jump_share": 0.00016,
+              "horn_step_median": 0.00138,
+              "final_minute_pairs": 16939,
+              "final_minute_toward_share": 0.54177,
+              "final_minute_away_share": 0.22965
+            },
+            "home_possession": {
+              "games": 6275,
+              "horn_jump_share": 0.00016,
+              "horn_step_median": 0.00138,
+              "final_minute_pairs": 13770,
+              "final_minute_toward_share": 0.45643,
+              "final_minute_away_share": 0.0
+            }
+          }
         }
       },
       "rated": {
@@ -742,7 +796,25 @@
           "horn_step_median": 0.0012,
           "final_minute_pairs": 13770,
           "final_minute_toward_share": 0.4573,
-          "final_minute_away_share": 0.0
+          "final_minute_away_share": 0.0,
+          "by_pairing": {
+            "event_team": {
+              "games": 6275,
+              "horn_jump_share": 0.00032,
+              "horn_step_median": 0.0012,
+              "final_minute_pairs": 16939,
+              "final_minute_toward_share": 0.52896,
+              "final_minute_away_share": 0.21654
+            },
+            "home_possession": {
+              "games": 6275,
+              "horn_jump_share": 0.00032,
+              "horn_step_median": 0.0012,
+              "final_minute_pairs": 13770,
+              "final_minute_toward_share": 0.4573,
+              "final_minute_away_share": 0.0
+            }
+          }
         }
       }
     },

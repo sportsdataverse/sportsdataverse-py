@@ -202,21 +202,22 @@ def serve(league_id: str, pbp: pl.DataFrame, booster: xgb.Booster | None = None)
     return pl.concat(out, how="diagonal_relaxed")
 
 
-def late_game_metrics(scored: pl.DataFrame, reg: int) -> dict[str, float]:
+def late_game_metrics(scored: pl.DataFrame, reg: int, possession: str | None = None) -> dict[str, float]:
     """Horn-jump share + final-minute monotonicity from ``score_win_prob`` output (one or many games).
 
-    The possession held fixed across a pair is ``home_possession`` when the frame carries it (the college
-    boosters' input, attached by ``tools/models/mbb_prediction/train_in_game_wp.serve``), else the
-    event-team flag these boosters read (``home_has_ball``).
+    A final-minute pair holds the lead and the possession fixed: by default the event-team flag these
+    boosters read (``home_has_ball``); ``possession`` names a column of ``scored`` to hold instead (the
+    college boosters' ``home_possession``, ``tools/models/mbb_prediction/train_in_game_wp.py``). Within the
+    final minute the clock reaches the boosters only through ``margin_per_sqrt_sec`` (+1 constrained), so
+    ``final_minute_away_share`` is 0 by construction when the pair holds the booster's own inputs: the gate
+    checks that the constraint is in place.
     """
-    possession = (
-        pl.col("home_possession")
-        if "home_possession" in scored.columns
-        else (pl.col("team_id") == pl.col("home_team_id")).fill_null(False)
+    held = (
+        pl.col(possession) if possession is not None else (pl.col("team_id") == pl.col("home_team_id")).fill_null(False)
     )
     s = scored.with_columns(
         (pl.col("home_score") - pl.col("away_score")).alias("_m"),
-        possession.alias("_hb"),
+        held.alias("_hb"),
         (
             pl.col("type_text").is_in(["End Game", "End Period"])
             & (pl.col("period_number") >= reg)

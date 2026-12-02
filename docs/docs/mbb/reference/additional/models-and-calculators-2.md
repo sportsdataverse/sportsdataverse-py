@@ -1038,9 +1038,10 @@ Scores `in_game_features` through the committed artifact
 `wbb_in_game_wp.ubj` women's): a shallow monotone-constrained xgboost
 booster fit by `tools/models/mbb_prediction/train_in_game_wp.py` on
 2022, 2023 and 2025, held out on 2026 (2024, the pregame constants' fit
-season and the confirmation season, is in neither). It is the NBA / WNBA model's contract: within the
-final minute the clock reaches the model only through
-`margin_per_sqrt_sec`, so at a fixed lead the probability moves toward
+season and the confirmation season, is in neither). It is the NBA / WNBA model's contract, except that
+the college booster reads `home_possession` (who has the ball) in place of `home_has_ball`: within
+the final minute the clock reaches the model only through
+`margin_per_sqrt_sec`, so at a fixed lead and possession the probability moves toward
 the leader as time runs out. This is the raw model output: it never
 applies the game result (`nba_game_page.score_win_prob` settles a
 finished game's last play).
@@ -1049,7 +1050,7 @@ finished game's last play).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | Play-by-play for ONE game in the `load_mbb_pbp` schema (`start_game_seconds_remaining`, `home_score`, `away_score`, `team_id`, `home_team_id`, `type_text`, `scoring_play`, `shooting_play`), in play order. Without the three play columns `home_possession` is 0 (unknown) on every row. |
+| `pbp` | `DataFrame` |  | Play-by-play for ONE game in the `load_mbb_pbp` schema (`start_game_seconds_remaining`, `home_score`, `away_score`, `team_id`, `home_team_id`, `type_text`, `scoring_play`, `shooting_play`), in play order. Without any of the three play columns `home_possession` is 0 (unknown) on every row, with a `UserWarning`. |
 | `pregame_home_prob` | `float` |  | Pregame home win probability (e.g. from `win_prob_from_margin`). |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the bundled artifact). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
@@ -1079,6 +1080,7 @@ One row per play: the `in_game_features` columns plus `home_win_prob`.
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.mbb.mbb_game_predict import mbb_in_game_win_prob
 from sportsdataverse.mbb.mbb_loaders import load_mbb_pbp
 pbp = load_mbb_pbp([2024]).filter(pl.col("game_id") == 401638643)

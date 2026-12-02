@@ -12,6 +12,7 @@ functions are league-agnostic (``league="mens"`` / ``"womens"``).
 from __future__ import annotations
 
 import json
+import warnings
 from functools import lru_cache
 from importlib.resources import files
 from typing import Any, Literal, Union, overload
@@ -93,10 +94,12 @@ def in_game_features(pbp: pl.DataFrame, pregame_home_prob: float) -> pl.DataFram
 
 
 # Plays after which the event team (``team_id``) has the ball, and plays after which its opponent
-# does. Measured on the 2025 MBB and 2026 WBB releases: the event team takes the next field-goal
-# attempt after 76-81% of rebounds and steals, and after 20-32% of made field goals, lost-ball
-# turnovers and free throws. Fouls, blocks, substitutions and timeouts are near 50% and do not
-# change the state. ``home_has_ball`` (the event team is home) is the wrong sign after a made basket.
+# does. Measured on the 2025 MBB and WBB releases (a training season): the event team takes the next
+# field-goal attempt after 75-81% of rebounds and steals, and after 20-31% of made field goals,
+# lost-ball turnovers and free throws. Fouls, blocks, substitutions and timeouts are near 50% and do
+# not change the state. ``home_has_ball`` (the event team is home) is the wrong sign after a made
+# basket. A jump ball's play text names its winner, but the feed's team on it is the winner only half
+# the time (0.51), so it is read as unknown.
 _GAINS_BALL = ("Defensive Rebound", "Offensive Rebound", "Steal")
 _UNKNOWN_AFTER = ("End Period", "End Game", "Jumpball", "Dead Ball Rebound")
 # The college boosters' inputs, in order (the NBA / WNBA list with ``home_possession`` in place of
@@ -120,26 +123,40 @@ def _home_possession(pbp: pl.DataFrame) -> pl.Series:
 
     Returns:
         ``home_possession`` (``Int8``), one value per input row. A frame missing any of the play
-        columns gets ``0`` on every row.
+        columns gets ``0`` on every row, with a ``UserWarning`` naming them: the college boosters
+        then score every play as possession unknown. A play with no ``team_id`` or no
+        ``home_team_id`` is unknown when it would set the state.
+
+    Warns:
+        UserWarning: If any of ``type_text``, ``scoring_play``, ``shooting_play``, ``team_id`` or
+            ``home_team_id`` is missing.
 
     Example:
         Quick start::
 
+            import polars as pl
             from sportsdataverse.mbb.mbb_game_predict import _home_possession
             from sportsdataverse.mbb.mbb_loaders import load_mbb_pbp
             pbp = load_mbb_pbp([2024]).filter(pl.col("game_id") == 401638643)
             pbp.with_columns(_home_possession(pbp)).select("text", "home_possession")
     """
     need = ("team_id", "home_team_id", "type_text", "scoring_play", "shooting_play")
-    if any(c not in pbp.columns for c in need):
+    missing = [c for c in need if c not in pbp.columns]
+    if missing:
+        warnings.warn(
+            f"home_possession: no {missing} in the play-by-play; possession is unknown (0) on every play",
+            UserWarning,
+            stacklevel=2,
+        )
         return pl.Series("home_possession", [0] * pbp.height, dtype=pl.Int8)
-    side = pl.when(pl.col("team_id").is_null()).then(None).when(pl.col("team_id") == pl.col("home_team_id"))
+    no_side = pl.col("team_id").is_null() | pl.col("home_team_id").is_null()
+    side = pl.when(no_side).then(None).when(pl.col("team_id") == pl.col("home_team_id"))
     side = side.then(pl.lit(1, dtype=pl.Int8)).otherwise(pl.lit(-1, dtype=pl.Int8))
-    ft = pl.col("type_text").str.contains("FreeThrow").fill_null(False)
+    ft = pl.col("type_text").str.contains("FreeThrow", literal=True).fill_null(False)
     made = pl.col("scoring_play").cast(pl.Boolean).fill_null(False)
     fga = pl.col("shooting_play").cast(pl.Boolean).fill_null(False) & ~ft
     gains = pl.col("type_text").is_in(_GAINS_BALL).fill_null(False)
-    gives = (fga & made) | ft | pl.col("type_text").str.contains("Turnover").fill_null(False)
+    gives = (fga & made) | ft | pl.col("type_text").str.contains("Turnover", literal=True).fill_null(False)
     unknown = (fga & ~made) | pl.col("type_text").is_in(_UNKNOWN_AFTER).fill_null(False)
     state = (
         pl.when(gains)
@@ -190,9 +207,10 @@ def mbb_in_game_win_prob(
     ``wbb_in_game_wp.ubj`` women's): a shallow monotone-constrained xgboost
     booster fit by ``tools/models/mbb_prediction/train_in_game_wp.py`` on
     2022, 2023 and 2025, held out on 2026 (2024, the pregame constants' fit
-    season and the confirmation season, is in neither). It is the NBA / WNBA model's contract: within the
-    final minute the clock reaches the model only through
-    ``margin_per_sqrt_sec``, so at a fixed lead the probability moves toward
+    season and the confirmation season, is in neither). It is the NBA / WNBA model's contract, except that
+    the college booster reads ``home_possession`` (who has the ball) in place of ``home_has_ball``: within
+    the final minute the clock reaches the model only through
+    ``margin_per_sqrt_sec``, so at a fixed lead and possession the probability moves toward
     the leader as time runs out. This is the raw model output: it never
     applies the game result (``nba_game_page.score_win_prob`` settles a
     finished game's last play).
@@ -201,8 +219,8 @@ def mbb_in_game_win_prob(
         pbp: Play-by-play for ONE game in the ``load_mbb_pbp`` schema
             (``start_game_seconds_remaining``, ``home_score``, ``away_score``,
             ``team_id``, ``home_team_id``, ``type_text``, ``scoring_play``,
-            ``shooting_play``), in play order. Without the three play columns
-            ``home_possession`` is 0 (unknown) on every row.
+            ``shooting_play``), in play order. Without any of the three play columns
+            ``home_possession`` is 0 (unknown) on every row, with a ``UserWarning``.
         pregame_home_prob: Pregame home win probability (e.g. from
             :func:`win_prob_from_margin`).
         league: ``"mens"`` or ``"womens"`` (selects the bundled artifact).
@@ -215,9 +233,13 @@ def mbb_in_game_win_prob(
         ImportError: If the bundled artifact is an xgboost tree (``.ubj``) and
             ``xgboost`` is not installed (``pip install sportsdataverse[models]``).
 
+    Warns:
+        UserWarning: If ``pbp`` lacks a play column ``home_possession`` reads (see Args).
+
     Example:
         Quick start::
 
+            import polars as pl
             from sportsdataverse.mbb.mbb_game_predict import mbb_in_game_win_prob
             from sportsdataverse.mbb.mbb_loaders import load_mbb_pbp
             pbp = load_mbb_pbp([2024]).filter(pl.col("game_id") == 401638643)

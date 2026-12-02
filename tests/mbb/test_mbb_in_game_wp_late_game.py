@@ -69,7 +69,7 @@ def _report(lg: str, kind: str = "holdout") -> dict[str, Any]:
 
 def _late(fit: Any, lg: str, model: Any) -> dict[str, float]:
     rows = pl.read_parquet(ROOT / "tests" / "fixtures" / f"{lg}_prediction" / f"{lg}_late_game_{HOLDOUT}.parquet")
-    return fit.shared.late_game_metrics(fit.serve(lg, rows, model), fit.game_regulation_periods(lg, season=HOLDOUT))
+    return fit.late_metrics(fit.serve(lg, rows, model), fit.game_regulation_periods(lg, season=HOLDOUT), model)
 
 
 @pytest.mark.parametrize("lg", sorted(LEAGUES))
@@ -126,8 +126,9 @@ def test_final_minute_grid_moves_toward_the_leader(fit: Any, lg: str, baseline_v
 
 # (floor at 0.1 s, minimum rise over the final minute). Observed (refit, home +1, prior 0.55, the trailing
 # team's ball after its defensive rebound): at 0.1 s MBB 0.963 / WBB 0.974, rise 0.315 / 0.358. Floors:
-# observed less 0.03 / 0.06. (The 64b223691e boosters, blind to possession: 0.970 / 0.980, rise 0.278 / 0.308.)
-ONE_POINT = {"mbb": (0.933, 0.255), "wbb": (0.944, 0.298)}
+# observed less 0.03 / 0.06, never below the floors set on the 64b223691e boosters (horn 0.939 / 0.949; those
+# boosters, blind to possession, read 0.970 / 0.980 and rose 0.278 / 0.308).
+ONE_POINT = {"mbb": (0.939, 0.255), "wbb": (0.949, 0.298)}
 
 
 @pytest.mark.parametrize("lg", sorted(LEAGUES))
@@ -158,10 +159,13 @@ def test_one_point_lead_converges_at_the_horn(lg: str) -> None:
 
 
 # (games, minimum toward-the-leader share) on the late-game fixture (every 2026 holdout game). A pair holds the
-# lead and the possession the booster reads fixed (home_possession for the refit). Observed, refit: horn share
-# MBB 0.00016 / WBB 0.00017, toward 0.456 / 0.427 (13,770 / 11,878 pairs), away 0 / 0. 64b223691e: horn
-# 0 / 0.00017, toward 0.385 / 0.352. Baseline: horn 0.066 / 0.047, toward 0.283 / 0.317, away 0 / 0.045.
-# Gates: horn share <= 0.005; away == 0; toward >= observed less 0.03.
+# lead and the possession the booster reads fixed (fit.late_metrics: home_possession for the refit, the event-team
+# flag for the boosters before it). Observed, refit: horn share MBB 0.00016 / WBB 0.00017, toward 0.456 / 0.427
+# (13,770 / 11,878 pairs), away 0 / 0. Like for like (the report's by_pairing, home_possession pairs) the
+# 64b223691e boosters read 0.459 / 0.425: the toward share is a property of the pairing, not a gain of the refit.
+# Baseline (event-team pairs): horn 0.066 / 0.047, toward 0.283 / 0.317, away 0 / 0.045. Gates: horn share <=
+# 0.005; away == 0 (structural: the clock reaches the boosters only through the +1 margin_per_sqrt_sec); toward >=
+# observed less 0.03.
 LATE = {"mbb": (6275, 0.426), "wbb": (6011, 0.397)}
 
 

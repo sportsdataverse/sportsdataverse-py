@@ -154,6 +154,13 @@ LEAGUE_CAVEATS = {
 }
 
 
+def _rounded(d: Any) -> Any:
+    """Floats to 5 places, nested (the card JSON's precision)."""
+    if isinstance(d, dict):
+        return {k: _rounded(v) for k, v in d.items()}
+    return round(d, 5) if isinstance(d, float) else d
+
+
 def baseline(lg: str) -> Any:
     """The booster this refit replaced (the bundled model at ``fit.BASELINE_REF``), from its test fixture."""
     import xgboost as xgb
@@ -298,7 +305,9 @@ def evaluate(lg: str) -> dict[str, Any]:
         blocks, gates, sums = {}, {}, {}
         for name, pm in (("hfa", None), ("rated", priors)):
             new = _labelled(lg, pbp, shipped, pm)
-            blocks[name] = pro.card_metrics(lg, new)
+            # the final-minute pairs hold the possession the shipped booster reads (fit.late_metrics), and
+            # record both pairings; pro.card_metrics holds the NBA booster's event-team flag
+            blocks[name] = pro.card_metrics(lg, new) | {"late_game": _rounded(fit.late_metrics(new, reg, shipped))}
             a, b = _blocks(new, reg), _blocks(_labelled(lg, pbp, replaced, pm), reg)
             gates[name] = gate_from_sums(a, b)
             if role == "holdout":

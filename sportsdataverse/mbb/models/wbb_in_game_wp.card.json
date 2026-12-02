@@ -70,6 +70,24 @@
           "final_minute_pairs": 11878,
           "final_minute_toward_share": 0.4265027782454959,
           "final_minute_away_share": 0.0,
+          "by_pairing": {
+            "event_team": {
+              "games": 6011,
+              "horn_jump_share": 0.00016636167027116953,
+              "horn_step_median": 0.00036656856536865234,
+              "final_minute_pairs": 17057,
+              "final_minute_toward_share": 0.5838658615231284,
+              "final_minute_away_share": 0.25268218326786657
+            },
+            "home_possession": {
+              "games": 6011,
+              "horn_jump_share": 0.00016636167027116953,
+              "horn_step_median": 0.00036656856536865234,
+              "final_minute_pairs": 11878,
+              "final_minute_toward_share": 0.4265027782454959,
+              "final_minute_away_share": 0.0
+            }
+          },
           "grid_violations": 0
         },
         "baseline": {
@@ -93,6 +111,24 @@
           "final_minute_pairs": 17057,
           "final_minute_toward_share": 0.3169373277833148,
           "final_minute_away_share": 0.04531863750952688,
+          "by_pairing": {
+            "event_team": {
+              "games": 6011,
+              "horn_jump_share": 0.04691399101646981,
+              "horn_step_median": 0.008407811634242535,
+              "final_minute_pairs": 17057,
+              "final_minute_toward_share": 0.3169373277833148,
+              "final_minute_away_share": 0.04531863750952688
+            },
+            "home_possession": {
+              "games": 6011,
+              "horn_jump_share": 0.04691399101646981,
+              "horn_step_median": 0.008407811634242535,
+              "final_minute_pairs": 11878,
+              "final_minute_toward_share": 0.26645899983162147,
+              "final_minute_away_share": 0.02710894089914127
+            }
+          },
           "grid_violations": 94
         },
         "previous": {
@@ -116,6 +152,24 @@
           "final_minute_pairs": 17057,
           "final_minute_toward_share": 0.3523480096148209,
           "final_minute_away_share": 0.0,
+          "by_pairing": {
+            "event_team": {
+              "games": 6011,
+              "horn_jump_share": 0.00016636167027116953,
+              "horn_step_median": 0.0003600120544433594,
+              "final_minute_pairs": 17057,
+              "final_minute_toward_share": 0.3523480096148209,
+              "final_minute_away_share": 0.0
+            },
+            "home_possession": {
+              "games": 6011,
+              "horn_jump_share": 0.00016636167027116953,
+              "horn_step_median": 0.0003600120544433594,
+              "final_minute_pairs": 11878,
+              "final_minute_toward_share": 0.4253241286411854,
+              "final_minute_away_share": 0.0
+            }
+          },
           "grid_violations": 0
         },
         "naive": {
@@ -124,7 +178,7 @@
           "log_loss": 0.36746957989204887,
           "calibration_intercept": 0.044409378692436136,
           "calibration_slope": 0.9980548835384258,
-          "max_decile_gap": 0.021909524749147535,
+          "max_decile_gap": 0.021909524749147646,
           "brier_by_period": {
             "1": 0.19421079073924027,
             "2": 0.14004613843553537,
@@ -139,6 +193,24 @@
           "final_minute_pairs": 17057,
           "final_minute_toward_share": 0.3410330069766078,
           "final_minute_away_share": 0.0,
+          "by_pairing": {
+            "event_team": {
+              "games": 6011,
+              "horn_jump_share": 0.0,
+              "horn_step_median": 0.0,
+              "final_minute_pairs": 17057,
+              "final_minute_toward_share": 0.3410330069766078,
+              "final_minute_away_share": 0.0
+            },
+            "home_possession": {
+              "games": 6011,
+              "horn_jump_share": 0.0,
+              "horn_step_median": 0.0,
+              "final_minute_pairs": 11878,
+              "final_minute_toward_share": 0.45942077790873886,
+              "final_minute_away_share": 0.0
+            }
+          },
           "grid_violations": null
         },
         "refit_vs_baseline": {
@@ -212,6 +284,24 @@
           "final_minute_pairs": 11878,
           "final_minute_toward_share": 0.4257450749284391,
           "final_minute_away_share": 0.0,
+          "by_pairing": {
+            "event_team": {
+              "games": 6011,
+              "horn_jump_share": 0.0008318083513558476,
+              "horn_step_median": 0.0003267526626586914,
+              "final_minute_pairs": 17057,
+              "final_minute_toward_share": 0.5588321510230404,
+              "final_minute_away_share": 0.23597350061558303
+            },
+            "home_possession": {
+              "games": 6011,
+              "horn_jump_share": 0.0008318083513558476,
+              "horn_step_median": 0.0003267526626586914,
+              "final_minute_pairs": 11878,
+              "final_minute_toward_share": 0.4257450749284391,
+              "final_minute_away_share": 0.0
+            }
+          },
           "grid_violations": 0
         },
         "baseline": {
@@ -235,6 +325,24 @@
           "final_minute_pairs": 17057,
           "final_minute_toward_share": 0.3080260303687636,
           "final_minute_away_share": 0.04824998534326083,
+          "by_pairing": {
+            "event_team": {
+              "games": 6011,
+              "horn_jump_share": 0.0524039261354184,
+              "horn_step_median": 0.006274521350860596,
+              "final_minute_pairs": 17057,
+              "final_minute_toward_share": 0.3080260303687636,
+              "final_minute_away_share": 0.04824998534326083
+            },
+            "home_possession": {
+              "games": 6011,
+              "horn_jump_share": 0.0524039261354184,
+              "horn_step_median": 0.006274521350860596,
+              "final_minute_pairs": 11878,
+              "final_minute_toward_share": 0.2597238592355615,
+              "final_minute_away_share": 0.030392321939720492
+            }
+          },
           "grid_violations": 94
         },
         "previous": {
@@ -258,6 +366,24 @@
           "final_minute_pairs": 17057,
           "final_minute_toward_share": 0.3508237087412792,
           "final_minute_away_share": 0.0,
+          "by_pairing": {
+            "event_team": {
+              "games": 6011,
+              "horn_jump_share": 0.00033272334054233906,
+              "horn_step_median": 0.00032700144220143557,
+              "final_minute_pairs": 17057,
+              "final_minute_toward_share": 0.3508237087412792,
+              "final_minute_away_share": 0.0
+            },
+            "home_possession": {
+              "games": 6011,
+              "horn_jump_share": 0.00033272334054233906,
+              "horn_step_median": 0.00032700144220143557,
+              "final_minute_pairs": 11878,
+              "final_minute_toward_share": 0.42355615423471965,
+              "final_minute_away_share": 0.0
+            }
+          },
           "grid_violations": 0
         },
         "naive": {
@@ -266,7 +392,7 @@
           "log_loss": 0.32037188493309116,
           "calibration_intercept": 0.07587690812237369,
           "calibration_slope": 0.8335312841003137,
-          "max_decile_gap": 0.04166719496491833,
+          "max_decile_gap": 0.041667194964918386,
           "brier_by_period": {
             "1": 0.14513696074114096,
             "2": 0.11838192047102587,
@@ -281,6 +407,24 @@
           "final_minute_pairs": 17057,
           "final_minute_toward_share": 0.3378671513161752,
           "final_minute_away_share": 0.0,
+          "by_pairing": {
+            "event_team": {
+              "games": 6011,
+              "horn_jump_share": 0.0,
+              "horn_step_median": 0.0,
+              "final_minute_pairs": 17057,
+              "final_minute_toward_share": 0.3378671513161752,
+              "final_minute_away_share": 0.0
+            },
+            "home_possession": {
+              "games": 6011,
+              "horn_jump_share": 0.0,
+              "horn_step_median": 0.0,
+              "final_minute_pairs": 11878,
+              "final_minute_toward_share": 0.45546388280855366,
+              "final_minute_away_share": 0.0
+            }
+          },
           "grid_violations": null
         },
         "refit_vs_baseline": {
@@ -356,6 +500,24 @@
           "final_minute_pairs": 11337,
           "final_minute_toward_share": 0.4303607656346476,
           "final_minute_away_share": 0.0,
+          "by_pairing": {
+            "event_team": {
+              "games": 5558,
+              "horn_jump_share": 0.0008996041741633681,
+              "horn_step_median": 0.0003687143325805664,
+              "final_minute_pairs": 15873,
+              "final_minute_toward_share": 0.5909405909405909,
+              "final_minute_away_share": 0.2545202545202545
+            },
+            "home_possession": {
+              "games": 5558,
+              "horn_jump_share": 0.0008996041741633681,
+              "horn_step_median": 0.0003687143325805664,
+              "final_minute_pairs": 11337,
+              "final_minute_toward_share": 0.4303607656346476,
+              "final_minute_away_share": 0.0
+            }
+          },
           "grid_violations": 0
         },
         "baseline": {
@@ -379,6 +541,24 @@
           "final_minute_pairs": 15873,
           "final_minute_toward_share": 0.32967932967932967,
           "final_minute_away_share": 0.04510804510804511,
+          "by_pairing": {
+            "event_team": {
+              "games": 5558,
+              "horn_jump_share": 0.04318100035984167,
+              "horn_step_median": 0.009002381935715675,
+              "final_minute_pairs": 15873,
+              "final_minute_toward_share": 0.32967932967932967,
+              "final_minute_away_share": 0.04510804510804511
+            },
+            "home_possession": {
+              "games": 5558,
+              "horn_jump_share": 0.04318100035984167,
+              "horn_step_median": 0.009002381935715675,
+              "final_minute_pairs": 11337,
+              "final_minute_toward_share": 0.2785569374614095,
+              "final_minute_away_share": 0.029637470230219634
+            }
+          },
           "grid_violations": 94
         },
         "previous": {
@@ -402,6 +582,24 @@
           "final_minute_pairs": 15873,
           "final_minute_toward_share": 0.36565236565236564,
           "final_minute_away_share": 0.0,
+          "by_pairing": {
+            "event_team": {
+              "games": 5558,
+              "horn_jump_share": 0.0007196833393306944,
+              "horn_step_median": 0.00037875218549743295,
+              "final_minute_pairs": 15873,
+              "final_minute_toward_share": 0.36565236565236564,
+              "final_minute_away_share": 0.0
+            },
+            "home_possession": {
+              "games": 5558,
+              "horn_jump_share": 0.0007196833393306944,
+              "horn_step_median": 0.00037875218549743295,
+              "final_minute_pairs": 11337,
+              "final_minute_toward_share": 0.4318602804974861,
+              "final_minute_away_share": 0.0
+            }
+          },
           "grid_violations": 0
         },
         "naive": {
@@ -410,7 +608,7 @@
           "log_loss": 0.3790575663615795,
           "calibration_intercept": 0.12697201138355022,
           "calibration_slope": 0.9527586238332416,
-          "max_decile_gap": 0.03740900414894732,
+          "max_decile_gap": 0.0374090041489471,
           "brier_by_period": {
             "1": 0.1954797279282952,
             "2": 0.1453034742752778,
@@ -425,6 +623,24 @@
           "final_minute_pairs": 15873,
           "final_minute_toward_share": 0.34574434574434576,
           "final_minute_away_share": 0.0,
+          "by_pairing": {
+            "event_team": {
+              "games": 5558,
+              "horn_jump_share": 0.0007196833393306944,
+              "horn_step_median": 0.0,
+              "final_minute_pairs": 15873,
+              "final_minute_toward_share": 0.34574434574434576,
+              "final_minute_away_share": 0.0
+            },
+            "home_possession": {
+              "games": 5558,
+              "horn_jump_share": 0.0007196833393306944,
+              "horn_step_median": 0.0,
+              "final_minute_pairs": 11337,
+              "final_minute_toward_share": 0.455852518302902,
+              "final_minute_away_share": 0.0
+            }
+          },
           "grid_violations": null
         },
         "refit_vs_baseline": {
@@ -498,6 +714,24 @@
           "final_minute_pairs": 11337,
           "final_minute_toward_share": 0.42859663050189645,
           "final_minute_away_share": 0.0,
+          "by_pairing": {
+            "event_team": {
+              "games": 5558,
+              "horn_jump_share": 0.0010795250089960418,
+              "horn_step_median": 0.00034749507904052734,
+              "final_minute_pairs": 15873,
+              "final_minute_toward_share": 0.5679455679455679,
+              "final_minute_away_share": 0.23757323757323756
+            },
+            "home_possession": {
+              "games": 5558,
+              "horn_jump_share": 0.0010795250089960418,
+              "horn_step_median": 0.00034749507904052734,
+              "final_minute_pairs": 11337,
+              "final_minute_toward_share": 0.42859663050189645,
+              "final_minute_away_share": 0.0
+            }
+          },
           "grid_violations": 0
         },
         "baseline": {
@@ -521,6 +755,24 @@
           "final_minute_pairs": 15873,
           "final_minute_toward_share": 0.3201033201033201,
           "final_minute_away_share": 0.049266049266049265,
+          "by_pairing": {
+            "event_team": {
+              "games": 5558,
+              "horn_jump_share": 0.050017992083483266,
+              "horn_step_median": 0.007064410485327244,
+              "final_minute_pairs": 15873,
+              "final_minute_toward_share": 0.3201033201033201,
+              "final_minute_away_share": 0.049266049266049265
+            },
+            "home_possession": {
+              "games": 5558,
+              "horn_jump_share": 0.050017992083483266,
+              "horn_step_median": 0.007064410485327244,
+              "final_minute_pairs": 11337,
+              "final_minute_toward_share": 0.27282349827996827,
+              "final_minute_away_share": 0.03254829319925907
+            }
+          },
           "grid_violations": 94
         },
         "previous": {
@@ -544,6 +796,24 @@
           "final_minute_pairs": 15873,
           "final_minute_toward_share": 0.3643293643293643,
           "final_minute_away_share": 0.0,
+          "by_pairing": {
+            "event_team": {
+              "games": 5558,
+              "horn_jump_share": 0.0008996041741633681,
+              "horn_step_median": 0.00035262107849121094,
+              "final_minute_pairs": 15873,
+              "final_minute_toward_share": 0.3643293643293643,
+              "final_minute_away_share": 0.0
+            },
+            "home_possession": {
+              "games": 5558,
+              "horn_jump_share": 0.0008996041741633681,
+              "horn_step_median": 0.00035262107849121094,
+              "final_minute_pairs": 11337,
+              "final_minute_toward_share": 0.4297433183381847,
+              "final_minute_away_share": 0.0
+            }
+          },
           "grid_violations": 0
         },
         "naive": {
@@ -552,7 +822,7 @@
           "log_loss": 0.33107398584743014,
           "calibration_intercept": 0.16342972417691176,
           "calibration_slope": 0.8310270433802595,
-          "max_decile_gap": 0.05253593871322543,
+          "max_decile_gap": 0.0525359387132254,
           "brier_by_period": {
             "1": 0.15016113994337676,
             "2": 0.12351948147287808,
@@ -567,6 +837,24 @@
           "final_minute_pairs": 15873,
           "final_minute_toward_share": 0.34486234486234485,
           "final_minute_away_share": 0.0,
+          "by_pairing": {
+            "event_team": {
+              "games": 5558,
+              "horn_jump_share": 0.0007196833393306944,
+              "horn_step_median": 0.0,
+              "final_minute_pairs": 15873,
+              "final_minute_toward_share": 0.34486234486234485,
+              "final_minute_away_share": 0.0
+            },
+            "home_possession": {
+              "games": 5558,
+              "horn_jump_share": 0.0007196833393306944,
+              "horn_step_median": 0.0,
+              "final_minute_pairs": 11337,
+              "final_minute_toward_share": 0.45488224397988886,
+              "final_minute_away_share": 0.0
+            }
+          },
           "grid_violations": null
         },
         "refit_vs_baseline": {
@@ -753,7 +1041,25 @@
         "horn_step_median": 0.00037,
         "final_minute_pairs": 11878,
         "final_minute_toward_share": 0.4265,
-        "final_minute_away_share": 0.0
+        "final_minute_away_share": 0.0,
+        "by_pairing": {
+          "event_team": {
+            "games": 6011,
+            "horn_jump_share": 0.00017,
+            "horn_step_median": 0.00037,
+            "final_minute_pairs": 17057,
+            "final_minute_toward_share": 0.58387,
+            "final_minute_away_share": 0.25268
+          },
+          "home_possession": {
+            "games": 6011,
+            "horn_jump_share": 0.00017,
+            "horn_step_median": 0.00037,
+            "final_minute_pairs": 11878,
+            "final_minute_toward_share": 0.4265,
+            "final_minute_away_share": 0.0
+          }
+        }
       }
     },
     "rated": {
@@ -888,7 +1194,25 @@
         "horn_step_median": 0.00033,
         "final_minute_pairs": 11878,
         "final_minute_toward_share": 0.42575,
-        "final_minute_away_share": 0.0
+        "final_minute_away_share": 0.0,
+        "by_pairing": {
+          "event_team": {
+            "games": 6011,
+            "horn_jump_share": 0.00083,
+            "horn_step_median": 0.00033,
+            "final_minute_pairs": 17057,
+            "final_minute_toward_share": 0.55883,
+            "final_minute_away_share": 0.23597
+          },
+          "home_possession": {
+            "games": 6011,
+            "horn_jump_share": 0.00083,
+            "horn_step_median": 0.00033,
+            "final_minute_pairs": 11878,
+            "final_minute_toward_share": 0.42575,
+            "final_minute_away_share": 0.0
+          }
+        }
       }
     }
   },
@@ -1025,7 +1349,25 @@
         "horn_step_median": 0.00037,
         "final_minute_pairs": 11333,
         "final_minute_toward_share": 0.43025,
-        "final_minute_away_share": 0.0
+        "final_minute_away_share": 0.0,
+        "by_pairing": {
+          "event_team": {
+            "games": 5558,
+            "horn_jump_share": 0.0009,
+            "horn_step_median": 0.00037,
+            "final_minute_pairs": 15864,
+            "final_minute_toward_share": 0.59096,
+            "final_minute_away_share": 0.25448
+          },
+          "home_possession": {
+            "games": 5558,
+            "horn_jump_share": 0.0009,
+            "horn_step_median": 0.00037,
+            "final_minute_pairs": 11333,
+            "final_minute_toward_share": 0.43025,
+            "final_minute_away_share": 0.0
+          }
+        }
       }
     },
     "rated": {
@@ -1160,7 +1502,25 @@
         "horn_step_median": 0.00035,
         "final_minute_pairs": 11333,
         "final_minute_toward_share": 0.42848,
-        "final_minute_away_share": 0.0
+        "final_minute_away_share": 0.0,
+        "by_pairing": {
+          "event_team": {
+            "games": 5558,
+            "horn_jump_share": 0.00108,
+            "horn_step_median": 0.00035,
+            "final_minute_pairs": 15864,
+            "final_minute_toward_share": 0.56795,
+            "final_minute_away_share": 0.23752
+          },
+          "home_possession": {
+            "games": 5558,
+            "horn_jump_share": 0.00108,
+            "horn_step_median": 0.00035,
+            "final_minute_pairs": 11333,
+            "final_minute_toward_share": 0.42848,
+            "final_minute_away_share": 0.0
+          }
+        }
       }
     }
   },

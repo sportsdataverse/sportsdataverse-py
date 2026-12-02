@@ -12,10 +12,10 @@ once as a second out-of-sample season. 2021 (the COVID season) is not used. The 
 model cards are ``wp_model_cards.py`` beside this script.
 
 This is the NBA / WNBA refit's contract (``tools/models/nba_prediction/train_in_game_wp.py``, #1075),
-applied to college: the same features and monotone constraints but for the possession input (4 below), xgboost params,
-early stopping on the last training season then a refit on every training season, the holdout scored
-through the serving path (``nba_game_page.score_win_prob``), and the same late-game metrics, imported
-from that script rather than re-implemented. College specifics:
+applied to college. The features and monotone constraints are the NBA ones except the possession input
+(4 below). The xgboost params, early stopping on the last training season then a refit on every training
+season, the holdout scored through the serving path (``nba_game_page.score_win_prob``) and the late-game
+metrics are the NBA script's, imported rather than re-implemented. College specifics:
 
 1. Prior. The weekly as-of ratings prior the college release enrichment serves
    (``mbb_win_prob._pregame_probs``: games rated on games strictly before the Monday of their week).
@@ -42,13 +42,18 @@ from that script rather than re-implemented. College specifics:
    ``home_has_ball`` fit; the current values are in the validation reports.)
 4. Possession. The NBA feature ``home_has_ball`` (the play's event team is home) points the wrong way
    in college pbp once the score is known: after a made basket or a free throw the event team gives
-   up the ball. Under its +1 constraint the 64b223691e boosters never split on it (gain 0.04 of
-   ~19,000 in a 2022 + 2023 fit). The college boosters read ``home_possession`` instead
+   up the ball. Under its +1 constraint the 64b223691e boosters never split on it (total gain 0.04 MBB,
+   0 WBB in a 2022 + 2023 fit; ``home_possession`` in its place: 10,244 / 9,475). The college boosters read
+   ``home_possession`` instead
    (``mbb_game_predict._home_possession``: rebounds and steals give the ball to the event team, made
    field goals, turnovers and free throws to the other team, a missed shot makes it unknown), with the
    same +1 constraint. On the 2025 validation season (fit 2022 + 2023, MBB) it lowered the log loss
    by 0.00036 (rated prior) and 0.00059 (game-page prior), both paired 95% intervals below 0, and
-   the last four minutes' by about 0.0012; an unconstrained ``home_has_ball`` changed neither.
+   the last four minutes' by about 0.0012; an unconstrained ``home_has_ball`` changed neither
+   (``possession_design.py``, ``in_game_wp_<lg>_possession_design.json``; WBB -0.00042 / -0.00064). The
+   play-type rules were set on the 2025 releases, a training season. The final-minute gate holds the
+   possession each booster reads (:func:`late_metrics`), and the report scores every model under both
+   pairings.
 
 Replaces ``dev/mbb_prediction/train_in_game_wp.py`` (untracked): a 2023-only fit with a daily as-of
 prior and no clock transform, whose booster carried no lineage and held home WP flat in the final
@@ -144,6 +149,9 @@ def _load_pbp(lg: str, season: int) -> pl.DataFrame:
     else:
         from sportsdataverse.mbb.mbb_loaders import load_mbb_pbp as load
     raw = load([season])
+    missing = [c for c in ("type_text", *_PLAY_COLS) if c not in raw.columns]
+    if missing:  # home_possession would be 0 on every play: a possession-blind fit
+        raise ValueError(f"{lg} {season} pbp has no {missing}: the possession input needs them")
     cols = [c for c in (*shared.FIXTURE_COLS, *_PLAY_COLS, *_CLOCKS) if c in raw.columns]
     pbp = (
         raw.select(list(dict.fromkeys(cols)))
@@ -209,7 +217,9 @@ def season_raw(lg: str, season: int) -> tuple[pl.DataFrame, dict[str, int]]:
     out = []
     for (gid,), g in tagged.join(_finished(tagged), on="game_id").group_by("game_id", maintain_order=True):
         hfa = _hfa_prior(lg, bool(g["neutral_site"][0]))
-        f = in_game_features(g, priors.get(gid, hfa)).select(_IN_GAME_FEATURES)
+        # home_has_ball and sec_left ride along for the design comparison (possession_design.py); _dmat never
+        # reads them
+        f = in_game_features(g, priors.get(gid, hfa)).select(*_IN_GAME_FEATURES, "home_has_ball", "sec_left")
         out.append(
             f.with_columns(
                 g["home_win"],
@@ -398,8 +408,8 @@ def serve(lg: str, pbp: pl.DataFrame, model: Model, priors: Optional[dict[str, f
     Each game passes its ``neutral_site`` (a frame without the column is not neutral), as the game
     page does. ``priors`` (game_id -> pregame home prob) replaces the game page's ``home_prior`` (HFA,
     the college releases carry no lines) with the release enrichment's prior; a game absent from it
-    takes the enrichment's flat HFA fallback. A booster that reads ``home_possession`` gets that column
-    on the output, so the final-minute gate holds the possession it reads fixed (module docstring, 4).
+    takes the enrichment's flat HFA fallback. The output carries ``home_possession`` for every model, so the
+    final-minute gate can hold the possession each booster reads (:func:`late_metrics`).
     """
     orig_art, orig_wp, orig_prior = (
         mbb_game_predict._load_wp_artifact,
@@ -428,11 +438,29 @@ def serve(lg: str, pbp: pl.DataFrame, model: Model, priors: Optional[dict[str, f
             orig_wp,
         )
         nba_game_page.home_prior = orig_prior
-    scored = pl.concat(out, how="diagonal_relaxed")
-    if isinstance(model, xgb.Booster) and "home_possession" in model.feature_names:
-        # the possession this booster reads, so shared.late_game_metrics holds it fixed across a pair
-        scored = scored.with_columns(mbb_game_predict._home_possession(scored))
-    return scored
+    # every model's output carries home_possession, so a late-game pair can hold either possession fixed
+    return pl.concat(out, how="diagonal_relaxed").pipe(lambda f: f.with_columns(mbb_game_predict._home_possession(f)))
+
+
+def reads_possession(model: Model) -> bool:
+    """Whether ``model`` reads ``home_possession`` (the refit) rather than ``home_has_ball``."""
+    return isinstance(model, xgb.Booster) and "home_possession" in model.feature_names
+
+
+def late_metrics(scored: pl.DataFrame, reg: int, model: Model) -> dict[str, Any]:
+    """``shared.late_game_metrics`` holding the possession ``model`` reads, plus both pairings for comparison.
+
+    The gate holds the booster's own possession input fixed across a final-minute pair (``home_possession``
+    for the refit, the event-team flag for the boosters before it). ``by_pairing`` scores every model under
+    both pairings, so toward-the-leader shares compare like with like (module docstring, 4).
+    """
+    own = shared.late_game_metrics(scored, reg, "home_possession" if reads_possession(model) else None)
+    return own | {
+        "by_pairing": {
+            "event_team": shared.late_game_metrics(scored, reg),
+            "home_possession": shared.late_game_metrics(scored, reg, "home_possession"),
+        }
+    }
 
 
 def _scored_rows(scored: pl.DataFrame, reg: int) -> pl.DataFrame:
@@ -500,7 +528,7 @@ def _score(
         "brier_by_period": by_period,
         "games_scored": rows["game_id"].n_unique(),
     }
-    return metrics | shared.late_game_metrics(scored, reg), _game_sums(rows)
+    return metrics | late_metrics(scored, reg, model), _game_sums(rows)
 
 
 def holdout_metrics(

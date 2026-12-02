@@ -19,6 +19,11 @@ import pytest
 from sportsdataverse.mbb.mbb_game_predict import mbb_in_game_win_prob, predict_margin, win_prob_from_margin
 from sportsdataverse.mbb.mbb_win_prob import _WP_COLS, _compile_season_wp, build_mbb_season_wp
 
+# synthetic play-by-play frames here carry no type_text / scoring_play / shooting_play, so the college
+# possession input is unknown on every play; the warning is asserted in
+# tests/mbb/test_mbb_home_possession.py::test_missing_play_columns_read_as_unknown
+pytestmark = pytest.mark.filterwarnings(r"ignore:home_possession\x3a no:UserWarning")
+
 _MON1 = datetime.date(2024, 1, 1)  # Monday
 _MON3 = datetime.date(2024, 1, 15)  # two weeks later (Monday)
 
