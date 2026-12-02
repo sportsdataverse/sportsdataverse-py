@@ -99,9 +99,14 @@ def in_game_features(pbp: pl.DataFrame, pregame_home_prob: float) -> pl.DataFram
 # lost-ball turnovers and free throws. Fouls, blocks, substitutions and timeouts are near 50% and do
 # not change the state. ``home_has_ball`` (the event team is home) is the wrong sign after a made
 # basket. A jump ball's play text names its winner, but the feed's team on it is the winner only half
-# the time (0.51), so it is read as unknown.
+# the time (0.51), so it is read as unknown. A free throw ends its trip (the ball goes over) only when
+# the previous play, substitutions and timeouts skipped, is a free throw or a made field goal by the
+# same team (the second of two, an and-one); otherwise the shooter keeps the ball for the next attempt
+# (NCAA rule 8-4). On 2025 free-throw rows that reads the next offensive action's team 0.739 (MBB) /
+# 0.737 (WBB) of the time, against 0.534 / 0.522 for "every free throw gives the ball over".
 _GAINS_BALL = ("Defensive Rebound", "Offensive Rebound", "Steal")
 _UNKNOWN_AFTER = ("End Period", "End Game", "Jumpball", "Dead Ball Rebound")
+_NOT_A_PLAY = ("Substitution", "ShortTimeOut", "RegularTimeOut", "OfficialTVTimeOut")
 # The college boosters' inputs, in order (the NBA / WNBA list with ``home_possession`` in place of
 # ``home_has_ball``). Fitting script: tools/models/mbb_prediction/train_in_game_wp.py.
 _CBB_IN_GAME_FEATURES = ["score_diff", "sqrt_sec_left_60", "pregame_logit", "home_possession", "margin_per_sqrt_sec"]
@@ -112,9 +117,11 @@ def _home_possession(pbp: pl.DataFrame) -> pl.Series:
 
     Causal: each value reads only its own play and earlier plays of the same game, so a live game's
     latest play gets the same value it will have in the finished game. A rebound or steal gives the
-    ball to the event team; a made field goal, a turnover or a free throw gives it to the other team;
-    a missed field goal (the rebound is pending), a jump ball, a dead-ball rebound or the end of a
-    period makes it unknown; any other play (fouls, blocks, substitutions, timeouts) keeps the
+    ball to the event team; a made field goal or a turnover gives it to the other team. A free throw
+    gives it to the other team when it ends the trip (the previous play, substitutions and timeouts
+    skipped, is a free throw or a made field goal by the same team), and otherwise leaves it with the
+    shooter. A missed field goal (the rebound is pending), a jump ball, a dead-ball rebound or the end
+    of a period makes it unknown; any other play (fouls, blocks, substitutions, timeouts) keeps the
     previous state. The first play of a game starts unknown.
 
     Args:
@@ -152,11 +159,22 @@ def _home_possession(pbp: pl.DataFrame) -> pl.Series:
     no_side = pl.col("team_id").is_null() | pl.col("home_team_id").is_null()
     side = pl.when(no_side).then(None).when(pl.col("team_id") == pl.col("home_team_id"))
     side = side.then(pl.lit(1, dtype=pl.Int8)).otherwise(pl.lit(-1, dtype=pl.Int8))
+
+    def by_game(e: pl.Expr) -> pl.Expr:
+        return e.over("game_id") if "game_id" in pbp.columns else e
+
     ft = pl.col("type_text").str.contains("FreeThrow", literal=True).fill_null(False)
     made = pl.col("scoring_play").cast(pl.Boolean).fill_null(False)
     fga = pl.col("shooting_play").cast(pl.Boolean).fill_null(False) & ~ft
-    gains = pl.col("type_text").is_in(_GAINS_BALL).fill_null(False)
-    gives = (fga & made) | ft | pl.col("type_text").str.contains("Turnover", literal=True).fill_null(False)
+    # the previous play that is a play (substitutions and timeouts skipped): was it a free throw or a
+    # made field goal, and whose
+    play = ~pl.col("type_text").is_in(_NOT_A_PLAY).fill_null(False)
+    prev_ft = by_game(pl.when(play).then(ft).otherwise(None).shift(1).forward_fill()).fill_null(False)
+    prev_fg = by_game(pl.when(play).then(fga & made).otherwise(None).shift(1).forward_fill()).fill_null(False)
+    prev_team = by_game(pl.when(play).then(pl.col("team_id")).otherwise(None).shift(1).forward_fill())
+    trip_ends = ft & (prev_ft | prev_fg) & (prev_team == pl.col("team_id")).fill_null(False)
+    gains = pl.col("type_text").is_in(_GAINS_BALL).fill_null(False) | (ft & ~trip_ends)
+    gives = (fga & made) | trip_ends | pl.col("type_text").str.contains("Turnover", literal=True).fill_null(False)
     unknown = (fga & ~made) | pl.col("type_text").is_in(_UNKNOWN_AFTER).fill_null(False)
     state = (
         pl.when(gains)
@@ -167,9 +185,7 @@ def _home_possession(pbp: pl.DataFrame) -> pl.Series:
         .then(pl.lit(0, dtype=pl.Int8))
         .otherwise(None)
     )
-    carried = state.forward_fill()
-    if "game_id" in pbp.columns:
-        carried = carried.over("game_id")
+    carried = by_game(state.forward_fill())
     return pbp.select(carried.fill_null(0).cast(pl.Int8).alias("home_possession")).to_series()
 
 

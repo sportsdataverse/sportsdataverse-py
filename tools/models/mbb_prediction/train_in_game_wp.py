@@ -43,14 +43,14 @@ metrics are the NBA script's, imported rather than re-implemented. College speci
 4. Possession. The NBA feature ``home_has_ball`` (the play's event team is home) points the wrong way
    in college pbp once the score is known: after a made basket or a free throw the event team gives
    up the ball. Under its +1 constraint the 64b223691e boosters never split on it (total gain 0.04 MBB,
-   0 WBB in a 2022 + 2023 fit; ``home_possession`` in its place: 10,244 / 9,475). The college boosters read
+   0 WBB in a 2022 + 2023 fit; ``home_possession`` in its place: 12,180 / 10,668). The college boosters read
    ``home_possession`` instead
    (``mbb_game_predict._home_possession``: rebounds and steals give the ball to the event team, made
    field goals, turnovers and free throws to the other team, a missed shot makes it unknown), with the
    same +1 constraint. On the 2025 validation season (fit 2022 + 2023, MBB) it lowered the log loss
-   by 0.00036 (rated prior) and 0.00059 (game-page prior), both paired 95% intervals below 0, and
+   by 0.00037 (rated prior) and 0.00073 (game-page prior), both paired 95% intervals below 0, and
    the last four minutes' by about 0.0012; an unconstrained ``home_has_ball`` changed neither
-   (``possession_design.py``, ``in_game_wp_<lg>_possession_design.json``; WBB -0.00042 / -0.00064). The
+   (``possession_design.py``, ``in_game_wp_<lg>_possession_design.json``; WBB -0.00052 / -0.00058). The
    play-type rules were set on the 2025 releases, a training season. The final-minute gate holds the
    possession each booster reads (:func:`late_metrics`), and the report scores every model under both
    pairings.

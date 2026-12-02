@@ -23,5 +23,5 @@ columns:
   type: double
   description: ''
 - name: home_possession
-  type: integer
+  type: Int8
   description: ''

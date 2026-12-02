@@ -86,8 +86,9 @@ HOLDOUT_GAMES = {"mbb": 6275, "wbb": 6011}
 # of these passing, fails the test: change this only with the owner's call.
 # the game-page prior's second-half block (abs_citl:2, upper 0.00109 on 2026-11-06) passes since the possession refit
 KNOWN_FAILURES = {("mbb", "rated"): {"abs_citl:1"}}
-# The accepted size: each exception's paired 95% upper bound may only shrink on a refit (observed 2026-11-06).
-ACCEPTED_UPPER = {("mbb", "rated", "abs_citl:1"): 0.00552}
+# The accepted size: each exception's paired 95% upper bound may only shrink on a refit (0.00552 observed
+# 2026-11-06; 0.00524 on the possession refit, 2026-12-02).
+ACCEPTED_UPPER = {("mbb", "rated", "abs_citl:1"): 0.00524}
 # observed 2026-11-06: games with an overtime row and with a final-minute row, the same under both priors; the
 # overtime block is the gate's least powered one
 BLOCK_GAMES = {"mbb": {"ot": 326, "final_minute": 6275}, "wbb": {"ot": 257, "final_minute": 6011}}

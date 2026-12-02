@@ -1078,7 +1078,7 @@ Rows in `~sportsdataverse._common.game_flow.SCORE_ROWS_SCHEMA`, without `home_wp
 | `event_team_id` | Int64 | The play's team (the model's ball side); 0 or null for a team-less play. |
 | `home_score` | Int64 | Home running score after the play. |
 | `away_score` | Int64 | Away running score after the play. |
-| `type_text` | string | The stats.ncaa.org event in the ESPN play-by-play vocabulary the college in-game win probability's possession input reads: rebounds, Steal, Turnover, FreeThrow, Dead Ball Rebound, Jumpball, or the event type as given. |
+| `type_text` | string | The stats.ncaa.org event in the ESPN play-by-play vocabulary the college in-game win probability's possession input reads: rebounds, Steal, Turnover, FreeThrow, Dead Ball Rebound, Jumpball, Substitution and the timeouts, or the event type as given. |
 | `scoring_play` | boolean | Whether the play scored (a made field goal or free throw), from the stats.ncaa.org event and result. |
 | `shooting_play` | boolean | Whether the play is a field-goal attempt (jumper, layup, dunk or hook). |
 

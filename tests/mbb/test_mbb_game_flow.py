@@ -207,7 +207,7 @@ def test_college_wp_reads_possession_from_the_ncaa_events(lg: str) -> None:
     """Real stats.ncaa.org rows reach the college booster with who has the ball, and it moves the WP.
 
     ``ncaa_score_rows`` maps the events onto the ESPN play columns the possession input reads; on 2025
-    the state then agrees with the team on the next shot, free throw or turnover on 0.818 (MBB) / 0.854
+    the state then agrees with the team on the next shot, free throw or turnover on 0.875 (MBB) / 0.881
     (WBB) of known events, against 0.51 for the event-team flag. Without the columns the WP is the
     possession-blind one (and ``attach_home_wp`` warns).
     """

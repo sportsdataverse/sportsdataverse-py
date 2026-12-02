@@ -132,6 +132,13 @@ _NCAA_EVENT_TYPES = {
     "Turnover": "Turnover",
     "Free Throw": "FreeThrow",
     "Deadball Rebound": "Dead Ball Rebound",
+    # skipped when the possession rule looks for the play before a free throw
+    "Enters Game": "Substitution",
+    "Leaves Game": "Substitution",
+    "Timeout": "ShortTimeOut",
+    "Media Timeout": "OfficialTVTimeOut",
+    "Second Timeout": "ShortTimeOut",
+    "Team Timeout": "ShortTimeOut",
 }
 _NCAA_SHOTS = ("Three Point Jumper", "Two Point Jumper", "Layup", "Dunk", "Hook")
 

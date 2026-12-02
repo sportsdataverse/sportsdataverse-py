@@ -58,8 +58,8 @@ def test_opening_plays_read_by_hand() -> None:
         1,  # Reyes (QUIN) turnover: MSM ball
         1,  # technical foul: unchanged
         -1,  # Hobbs (MSM) turnover: QUIN ball
-        1,  # Otieno made free throw: MSM ball (the first of two: the next play sets it again)
-        1,  # Otieno made free throw
+        -1,  # Otieno made free throw, the first of two: QUIN keeps the ball for the second
+        1,  # Otieno made free throw, the second (the play before is his free throw): MSM ball
     ]
     assert [v for _, v in got] == want, got
 
@@ -68,8 +68,8 @@ def test_opening_plays_read_by_hand() -> None:
 def test_agrees_with_the_next_offensive_action(lg: str) -> None:
     """Where the state is known, its side is the team that next shoots or turns the ball over.
 
-    Observed: 0.918 (MBB) / 0.875 (WBB) of 220 / 409 known plays; the misses are mostly the first of two
-    free throws, which a causal read cannot tell from the last. The event-team flag ``home_has_ball``
+    Observed: 0.941 (MBB) / 0.888 (WBB) of 220 / 409 known plays (0.918 / 0.875 when every free throw gave
+    the ball over, before the trip-end rule). The event-team flag ``home_has_ball``
     agrees on 0.440 / 0.463 of plays: worse than a coin, the defect this feature replaces.
     """
     g = _game(lg)

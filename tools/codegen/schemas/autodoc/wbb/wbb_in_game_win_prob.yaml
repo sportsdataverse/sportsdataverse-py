@@ -23,7 +23,7 @@ columns:
   type: double
   description: ''
 - name: home_possession
-  type: integer
+  type: Int8
   description: ''
 - name: home_win_prob
   type: double

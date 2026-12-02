@@ -125,10 +125,10 @@ def test_final_minute_grid_moves_toward_the_leader(fit: Any, lg: str, baseline_v
 
 
 # (floor at 0.1 s, minimum rise over the final minute). Observed (refit, home +1, prior 0.55, the trailing
-# team's ball after its defensive rebound): at 0.1 s MBB 0.963 / WBB 0.974, rise 0.315 / 0.358. Floors:
+# team's ball after its defensive rebound): at 0.1 s MBB 0.963 / WBB 0.975, rise 0.317 / 0.350. Floors:
 # observed less 0.03 / 0.06, never below the floors set on the 64b223691e boosters (horn 0.939 / 0.949; those
 # boosters, blind to possession, read 0.970 / 0.980 and rose 0.278 / 0.308).
-ONE_POINT = {"mbb": (0.939, 0.255), "wbb": (0.949, 0.298)}
+ONE_POINT = {"mbb": (0.939, 0.257), "wbb": (0.949, 0.298)}
 
 
 @pytest.mark.parametrize("lg", sorted(LEAGUES))
@@ -160,13 +160,13 @@ def test_one_point_lead_converges_at_the_horn(lg: str) -> None:
 
 # (games, minimum toward-the-leader share) on the late-game fixture (every 2026 holdout game). A pair holds the
 # lead and the possession the booster reads fixed (fit.late_metrics: home_possession for the refit, the event-team
-# flag for the boosters before it). Observed, refit: horn share MBB 0.00016 / WBB 0.00017, toward 0.456 / 0.427
-# (13,770 / 11,878 pairs), away 0 / 0. Like for like (the report's by_pairing, home_possession pairs) the
-# 64b223691e boosters read 0.459 / 0.425: the toward share is a property of the pairing, not a gain of the refit.
+# flag for the boosters before it). Observed, refit: horn share MBB 0.00016 / WBB 0, toward 0.475 / 0.412
+# (13,082 / 11,678 pairs), away 0 / 0. Like for like (the report's by_pairing, home_possession pairs) the
+# 64b223691e boosters read 0.475 / 0.431: the toward share is a property of the pairing, not a gain of the refit.
 # Baseline (event-team pairs): horn 0.066 / 0.047, toward 0.283 / 0.317, away 0 / 0.045. Gates: horn share <=
 # 0.005; away == 0 (structural: the clock reaches the boosters only through the +1 margin_per_sqrt_sec); toward >=
-# observed less 0.03.
-LATE = {"mbb": (6275, 0.426), "wbb": (6011, 0.397)}
+# observed less 0.03, never below an earlier floor (WBB keeps 0.397).
+LATE = {"mbb": (6275, 0.445), "wbb": (6011, 0.397)}
 
 
 @pytest.mark.parametrize("lg", sorted(LEAGUES))
@@ -287,8 +287,8 @@ def _possession_effect(booster: Any, col: str, hi: int, lo: int) -> np.ndarray:
 
 
 # Observed mean lift of home WP from the home team having the ball (home_possession 1 vs -1) over the grid:
-# MBB 0.0331 / WBB 0.0346 (max 0.100 / 0.130). Floor: observed less 0.01.
-POSSESSION_LIFT = {"mbb": 0.023, "wbb": 0.024}
+# MBB 0.0361 / WBB 0.0343 (max 0.112 / 0.122). Floor: observed less 0.01.
+POSSESSION_LIFT = {"mbb": 0.026, "wbb": 0.024}
 
 
 @pytest.mark.parametrize("lg", sorted(LEAGUES))
