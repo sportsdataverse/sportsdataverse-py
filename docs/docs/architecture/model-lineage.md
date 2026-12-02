@@ -49,8 +49,10 @@ air-yards CP model on the 2025-2026 plays that carry air yards) are newer than t
 `espn_cfb_model_artifacts` assets of the same name, so the release is not their source; their
 cards record the training frame and seasons. `fd_model` and `qbr_model` were not part of that
 retrain. `qbr_model` reads EPA-derived features (`qbr_epa`, `pass_epa`, ...), so it was refit on
-2026-12-02 (#1460) on the `adv_passing` rows republished with the new EP model's EPA, and gated
-against the outgoing fit on the frozen 2026 weeks 1-4 holdout (`qbr_model.gate.json`).
+2026-12-02 (#1460) on the `adv_passing` rows republished with the new EP model's EPA. Its gate record
+(`qbr_model.gate.json`) comes from cfbfastR-cfb-data's R2 pre-registration. That re-gates the same bytes
+against the outgoing fit on a fresh holdout, 2026 weeks 5-14, because R1's weeks 1-4 had already been spent
+choosing between arms.
 
 ### NFL (`sportsdataverse/nfl/models/`, 9)
 
