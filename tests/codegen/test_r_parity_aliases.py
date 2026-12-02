@@ -66,6 +66,15 @@ def test_single_package_basketball_and_baseball_homes_map_their_r_package():
         assert lg not in generate._R_PARITY_PACKAGE
 
 
+# Same name, different function: the alias is the correct link and replacing identity is the point. Each entry
+# carries its reason in r_parity_aliases.yaml.
+_DELIBERATE_SHADOWS = {
+    # sdv-py's win-probability game story is fastRhockey's nhl_pbp_game_story; fastRhockey's own
+    # nhl_game_story wraps the api-web /v1/wsc/game-story endpoint (#1432).
+    ("nhl", "nhl_game_story", "nhl_pbp_game_story"),
+}
+
+
 def test_no_alias_shadows_a_same_name_r_export():
     """An alias wins over identity, so aliasing a name the R package also exports would replace the correct link."""
     aliases = yaml.safe_load((CODEGEN / "r_parity_aliases.yaml").read_text(encoding="utf-8"))
@@ -76,4 +85,6 @@ def test_no_alias_shadows_a_same_name_r_export():
         for py, r in pairs.items()
         if py != r and py in set(exports.get(generate._R_PARITY_PACKAGE[league], []))
     )
-    assert shadowed == []
+    assert [s for s in shadowed if s not in _DELIBERATE_SHADOWS] == []
+    # An allowance that no longer shadows anything is stale: drop it with the alias.
+    assert _DELIBERATE_SHADOWS <= set(shadowed)
