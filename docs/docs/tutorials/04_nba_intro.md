@@ -54,8 +54,8 @@ releases — fast and reliable. Click any name for the full reference.
 ## 🔌 Setup
 
 ```sh
-pip install --pre sportsdataverse
-pip install --pre "sportsdataverse[sdvplot,sportypy]"   # optional: the shot chart
+pip install sportsdataverse
+pip install "sportsdataverse[sdvplot,sportypy]"   # optional: the shot chart
 ```
 
 No API key needed — ESPN's public endpoints and the data releases are open. 😊
@@ -648,7 +648,7 @@ the court `surface("nba")` draws, here for the season's highest-volume shooter, 
 
 
 ```python
-# Needs the plotting extra: pip install --pre "sportsdataverse[sdvplot,sportypy]"
+# Needs the plotting extra: pip install "sportsdataverse[sdvplot,sportypy]"
 from IPython.display import Markdown, display
 
 try:
@@ -661,7 +661,7 @@ except ImportError:
 # The stats-shots release takes the START year: SEASON - 2 is the last complete season.
 stats_shots = None if plt is None else safe('stats shots release', lambda: sdv.nba.load_nba_stats_shots(seasons=SEASON - 2))
 if plt is None or stats_shots is None or stats_shots.height == 0:
-    display(Markdown('_Shot chart skipped: it needs `pip install --pre "sportsdataverse[sdvplot,sportypy]"` and the shots release._'))
+    display(Markdown('_Shot chart skipped: it needs `pip install "sportsdataverse[sdvplot,sportypy]"` and the shots release._'))
 else:
     pid, player, team, _ = (stats_shots.group_by('person_id', 'player_name', 'team_tricode').len()
                             .sort('len', descending=True).row(0))

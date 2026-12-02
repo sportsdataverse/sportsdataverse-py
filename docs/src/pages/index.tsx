@@ -65,9 +65,10 @@ function QuickStart(): ReactNode {
         <h2 id="quickstart">Quickstart</h2>
         <div className="row">
           <div className="col col--5">
-            <CodeBlock language="bash">pip install --pre sportsdataverse</CodeBlock>
+            <CodeBlock language="bash">pip install sportsdataverse</CodeBlock>
             <p className={styles.note}>
-              <code>--pre</code> installs the 0.2.0 beta, which these docs describe. See{' '}
+              These docs describe 0.2.0. Upgrading from 0.1.4 or the beta? Run{' '}
+              <code>pip install -U sportsdataverse</code> and see{' '}
               <Link to="/docs/guides/migration-0-2-0">Migrating to 0.2.0</Link>.
             </p>
           </div>

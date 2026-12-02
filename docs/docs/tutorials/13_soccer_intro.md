@@ -79,8 +79,8 @@ most commonly used entry points.
 ## 🔌 Setup
 
 ```sh
-pip install --pre sportsdataverse
-pip install --pre "sportsdataverse[soccer,sdvplot,sportypy]"   # optional: event data + the shot map
+pip install sportsdataverse
+pip install "sportsdataverse[soccer,sdvplot,sportypy]"   # optional: event data + the shot map
 ```
 
 No API key required. All calls go to ESPN's public endpoints.
@@ -1174,7 +1174,7 @@ dropped: it is recorded from the defending side.
 
 
 ```python
-# Needs the plotting extra: pip install --pre "sportsdataverse[soccer,sdvplot,sportypy]"
+# Needs the plotting extra: pip install "sportsdataverse[soccer,sdvplot,sportypy]"
 from IPython.display import Markdown, display
 
 try:
@@ -1187,7 +1187,7 @@ except ImportError:
 shots = None if plt is None else safe('StatsBomb shots in StatsBomb units',
                                      lambda: soccer_open_events('statsbomb', 8658, coordinates='statsbomb'))
 if plt is None or shots is None:
-    display(Markdown('_Shot map skipped: it needs `pip install --pre "sportsdataverse[soccer,sdvplot,sportypy]"`._'))
+    display(Markdown('_Shot map skipped: it needs `pip install "sportsdataverse[soccer,sdvplot,sportypy]"`._'))
 else:
     TEAMS = {'771': ('France', '#0055a4'), '785': ('Croatia', '#c8102e')}  # StatsBomb team ids of match 8658
     shots = (shots.filter((pl.col('event_type') == 'SHOT') & (pl.col('result') != 'OWN_GOAL'))

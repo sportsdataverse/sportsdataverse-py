@@ -62,7 +62,7 @@ All other `espn_cricket_*` wrappers reuse the universal parsers (`parse_news`,
 ## 🔌 Setup
 
 ```sh
-pip install --pre sportsdataverse
+pip install sportsdataverse
 ```
 
 No API key required.

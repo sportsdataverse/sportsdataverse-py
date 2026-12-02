@@ -39,7 +39,7 @@ it places no orders.
 ## 🔌 Setup
 
 ```sh
-pip install --pre sportsdataverse matplotlib
+pip install sportsdataverse matplotlib
 ```
 
 matplotlib is only for the charts. The Kalshi and Polymarket helpers take their paging arguments

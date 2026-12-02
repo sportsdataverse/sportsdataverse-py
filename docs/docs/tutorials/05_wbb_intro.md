@@ -47,7 +47,7 @@ Every accessor returns a tidy **polars** `DataFrame` by default — pass `return
 ## 🔌 Setup
 
 ```sh
-pip install --pre sportsdataverse
+pip install sportsdataverse
 ```
 
 **No API key needed** — the ESPN endpoints and the parquet releases are all public. 😊

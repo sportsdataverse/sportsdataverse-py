@@ -66,7 +66,7 @@ function surface is identical across all seven leagues below.
 ## 🔌 Setup
 
 ```sh
-pip install --pre sportsdataverse
+pip install sportsdataverse
 ```
 
 No API key required — all seven leagues hit ESPN's public endpoints.

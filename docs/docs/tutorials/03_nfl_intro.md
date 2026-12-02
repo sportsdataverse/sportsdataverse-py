@@ -62,8 +62,8 @@ full reference.
 ## 🔌 Setup
 
 ```sh
-pip install --pre sportsdataverse
-pip install --pre "sportsdataverse[sdvplot]"   # optional: the win-probability chart
+pip install sportsdataverse
+pip install "sportsdataverse[sdvplot]"   # optional: the win-probability chart
 ```
 
 **No API key needed** — the native `api.nfl.com` wrappers mint a fresh
@@ -558,7 +558,7 @@ nflverse's `home_wp` is the home side's win probability on each play. [sdvplot](
 
 
 ```python
-# Needs the plotting extra: pip install --pre "sportsdataverse[sdvplot]"
+# Needs the plotting extra: pip install "sportsdataverse[sdvplot]"
 from IPython.display import Markdown, display
 
 try:
@@ -568,7 +568,7 @@ except ImportError:
     plt = None
 
 if plt is None:
-    display(Markdown('_Chart skipped: it needs `pip install --pre "sportsdataverse[sdvplot]"`._'))
+    display(Markdown('_Chart skipped: it needs `pip install "sportsdataverse[sdvplot]"`._'))
 else:
     last = pbp.filter(pl.col("week") == pbp["week"].max())
     wp = last.filter(pl.col("game_id") == last["game_id"][0]).drop_nulls("home_wp")

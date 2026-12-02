@@ -67,8 +67,8 @@ are the **premium native NHL feed** — start there.
 ## 🔌 Setup
 
 ```sh
-pip install --pre sportsdataverse
-pip install --pre "sportsdataverse[sdvplot,sportypy]"   # optional: the rink shot map
+pip install sportsdataverse
+pip install "sportsdataverse[sdvplot,sportypy]"   # optional: the rink shot map
 ```
 
 No API key needed — the NHL's public feeds ship ready to go. 😊
@@ -198,7 +198,7 @@ The schedule frame from above supplies the team abbreviations for the colours.
 
 
 ```python
-# Needs the plotting extra: pip install --pre "sportsdataverse[sdvplot,sportypy]"
+# Needs the plotting extra: pip install "sportsdataverse[sdvplot,sportypy]"
 from IPython.display import Markdown, display
 
 try:
@@ -209,7 +209,7 @@ except ImportError:
     plt = None
 
 if plt is None or pbp is None or sched is None:
-    display(Markdown('_Shot map skipped: it needs `pip install --pre "sportsdataverse[sdvplot,sportypy]"` and the pbp + schedule above._'))
+    display(Markdown('_Shot map skipped: it needs `pip install "sportsdataverse[sdvplot,sportypy]"` and the pbp + schedule above._'))
 else:
     game = sched.filter(pl.col('id') == NATIVE_GAME).row(0, named=True)
     home_id, home, away = game['home_team_id'], game['home_team_abbrev'], game['away_team_abbrev']

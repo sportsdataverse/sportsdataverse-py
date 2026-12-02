@@ -54,7 +54,7 @@ full reference:
 ## 🔌 Setup
 
 ```sh
-pip install --pre sportsdataverse
+pip install sportsdataverse
 ```
 
 **No API key needed** for any of the premium MLB endpoints — the MLB Stats API

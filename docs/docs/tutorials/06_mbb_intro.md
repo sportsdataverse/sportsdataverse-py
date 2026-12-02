@@ -64,7 +64,7 @@ no live API). Click any name for the full reference.
 ## 🔌 Setup
 
 ```sh
-pip install --pre sportsdataverse
+pip install sportsdataverse
 ```
 
 No API key needed — ESPN, Fox and the parquet loaders are all open. 😊
