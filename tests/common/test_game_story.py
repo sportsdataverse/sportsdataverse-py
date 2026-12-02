@@ -217,6 +217,9 @@ FOOTBALL_MOMENTS = [
     ("cfb", 401858540, 20, "Field Goal Missed", (3, "Rush")),
     # Texas Tech 33, Abilene Christian 10 (2026): the opening touchback's wpa is the step from the pregame line
     ("cfb", 401856770, 55, "Interception Return", (1, "Kickoff")),
+    # Georgia 70, Western Kentucky 20 (2026): the opening kickoff, fumbled to Georgia, is marked a scrimmage play;
+    # its +2.4% is mostly the pregame step, so it is not the first snap and not the moment
+    ("cfb", 401856673, 4, "Passing Touchdown", (1, "Fumble Recovery (Opponent)")),
     # Duke 35, Stanford 7 (2026): an opening onside kick priced at 22% home WP; the first snap is at 82%
     ("cfb", 401858231, 54, "Rushing Touchdown", (1, "Kickoff")),
     # UTSA 59, Colorado State 45 (2026): the opening kickoff, returned for a touchdown, scores: it stays the moment

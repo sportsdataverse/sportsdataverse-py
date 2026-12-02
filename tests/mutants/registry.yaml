@@ -13740,8 +13740,8 @@
   group: game-story-football-moment
   finding: game-story-football-moment
   file: sportsdataverse/cfb/cfb_game_story.py
-  snippet: '        ref = (not_play == False) & pl.col("home_wp_before").is_not_null()'
-  mutant: '        ref = pl.col("home_wp_before").is_not_null()'
+  snippet: '        ref = not_play == False  # the next play, even where its home_wp_before is null (then it is not judged)'
+  mutant: '        ref = pl.lit(True)'
   test: tests/common/test_game_story.py -k football_moment
   expected: kill
   note: Michigan State-Northwestern 2026's blocked field goal would be judged against the stale timeout row after it (31 points off).
@@ -13815,3 +13815,13 @@
   test: tests/common/test_game_story.py -k football_moment
   expected: kill
   note: A frame that arrives out of game order would compare each play with the wrong neighbour.
+
+- id: game-story-moment-a-kickoff-is-not-the-first-snap
+  group: game-story-football-moment
+  finding: game-story-football-moment
+  file: sportsdataverse/cfb/cfb_game_story.py
+  snippet: '    first_snap = pl.when(_SCRIM & (kick == False)).then(i).min().over(g)'
+  mutant: '    first_snap = pl.when(_SCRIM).then(i).min().over(g)'
+  test: tests/common/test_game_story.py -k football_moment
+  expected: kill
+  note: Georgia-Western Kentucky 2026's opening kickoff, fumbled and marked a scrimmage play, would be the moment again.

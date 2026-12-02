@@ -93,6 +93,8 @@ _NOT_PLAYS = (
     "End of Half",
     "End of Game",
 )
+#: a kickoff's text, college ("kickoff") or NFL ("kicks 65 yards")
+_KICK_TEXT = r"(?i)\bkickoff\b|\bkicks\b"
 #: the most a play's ``home_wp_after`` may sit from the next play's ``home_wp_before`` for its ``wpa`` to count
 _WP_AGREE = 0.05
 #: the same, when a timeout row sits between the play and the next (the 99.5th percentile of a clean play's gap
@@ -226,7 +228,9 @@ def _moment_candidate(q: pl.DataFrame) -> pl.Expr:
     g = "game_id"
     not_play = pl.col("type.text").cast(pl.Utf8).is_in(_NOT_PLAYS).fill_null(False)
     i = pl.int_range(pl.len(), dtype=pl.Int64).over(g)
-    first_snap = pl.when(_SCRIM).then(i).min().over(g)
+    # a kick the frame marks as a scrimmage play (an opening kickoff fumbled to the kicking team) is not a snap
+    kick = pl.col("text").cast(pl.Utf8).str.contains(_KICK_TEXT).fill_null(False)
+    first_snap = pl.when(_SCRIM & (kick == False)).then(i).min().over(g)
     # a score: either side's running score above its highest before the play (0-0 at the start), so a stale
     # row that dips back to an earlier score is not one, nor is the row after it that restores the score
     scored = pl.lit(False)
@@ -239,7 +243,7 @@ def _moment_candidate(q: pl.DataFrame) -> pl.Expr:
         # quarter break on its own (2.3% of 2026's Q1-Q2 pairs move more than 0.05 across it, 0.3% within a
         # quarter). A timeout row in between is passed over but moves that play's starting state (timeouts
         # left, the clock), so the play is held to the wider _WP_AGREE_ACROSS_TIMEOUT there
-        ref = (not_play == False) & pl.col("home_wp_before").is_not_null()
+        ref = not_play == False  # the next play, even where its home_wp_before is null (then it is not judged)
         nxt_wp = pl.when(ref).then(pl.col("home_wp_before")).shift(-1).backward_fill().over(g)
         nxt_period = pl.when(ref).then(pl.col("period.number")).shift(-1).backward_fill().over(g)
         adjacent = (not_play.shift(-1).over(g) == False).fill_null(False)
@@ -291,7 +295,7 @@ def _football_game_story(pbp: pl.DataFrame) -> dict[str, pl.DataFrame]:
         pl.col("text").cast(pl.Utf8),
         pl.col("homeScore").cast(pl.Int64).alias("home_score"),
         pl.col("awayScore").cast(pl.Int64).alias("away_score"),
-        pl.when(pl.col("pos_team_id").is_null() | ~_moment_candidate(q))
+        pl.when(pl.col("pos_team_id").is_null() | (_moment_candidate(q) == False))
         .then(None)
         .when(home)
         .then(pl.col("wpa"))
