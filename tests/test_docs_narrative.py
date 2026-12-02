@@ -7,6 +7,7 @@ replaces -- that is how the old counts (29 leagues, 3,334 wrappers, six parser m
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -591,3 +592,30 @@ def test_claude_md_data_sources_names_every_registry_provider():
         and not any(n.lower() in flat_body for n in (e.label, e.key, *e.flat_apis))
     ]
     assert not missing, f"CLAUDE.md's Data sources section omits: {missing}"
+
+
+_PYPROJECT_VERSION = re.search(
+    r'^version = "([^"]+)"$', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.M
+).group(1)
+_PRE_RELEASE_WORDING = re.compile(r"install --pre\b|--prerelease allow|is in beta")
+
+
+@pytest.mark.skipif(
+    re.search(r"(a|b|rc)\d+$", _PYPROJECT_VERSION) is not None,
+    reason=f"{_PYPROJECT_VERSION} is a pre-release: the docs may send users to it with --pre",
+)
+def test_a_final_release_does_not_send_users_to_a_pre_release():
+    """Once pyproject names a final version, no install surface says --pre or 'is in beta'."""
+    surfaces = [
+        ROOT / "README.md",
+        ROOT / "docs" / "docusaurus.config.ts",
+        ROOT / "docs" / "src" / "pages" / "index.tsx",
+        *sorted((ROOT / "docs" / "docs").rglob("*.md")),
+        *sorted((ROOT / "examples" / "notebooks").glob("*.ipynb")),
+    ]
+    hits = [
+        f"{path.relative_to(ROOT).as_posix()}: {m.group(0)}"
+        for path in surfaces
+        for m in _PRE_RELEASE_WORDING.finditer(path.read_text(encoding="utf-8"))
+    ]
+    assert not hits, hits

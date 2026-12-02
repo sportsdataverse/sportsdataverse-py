@@ -524,9 +524,8 @@ snapshot, followed by a GitHub Release once it has merged to `main`.
 
 **1. Pick the version.** Pending `changelog.d/*.breaking.md` fragments force a minor (or major)
 bump: `tools/release_changelog.py` refuses to release them as a patch of the newest
-`## x.y.z Release` heading. 0.1.4 is the newest version on PyPI and breaking fragments are
-pending, so the next release is **0.2.0**. It ships first as the PyPI pre-release **`0.2.0b1`**
-(a PEP 440 beta; see "Pre-releases" below), and the final `0.2.0` follows it.
+`## x.y.z Release` heading. That is how 0.2.0 came after 0.1.4: first as the PyPI pre-release
+**`0.2.0b1`** (a PEP 440 beta; see "Pre-releases" below), then as the final `0.2.0`.
 
 **2. Bump the version** in `pyproject.toml` (`[project] version`) and in `recipe/meta.yaml`
 (`{% set version = "..." %}`; `tools/check_recipe_mirror.py` asserts the two match), then re-lock
@@ -579,6 +578,11 @@ gh release create v<x.y.z> --target main --title "sportsdataverse-py <x.y.z>" --
 wheel with `uv build` and uploads them to PyPI through Trusted Publishing (the `pypi`
 environment; no token). A manual `workflow_dispatch` only builds and uploads the artifacts, as
 a dry run, and never publishes; the rolling `docs-index` release is skipped.
+
+Publish the release right after the merge. The merge deploys the docs, which already describe the new
+version, so until PyPI has it an install pinned to that version (such as `"sportsdataverse[mcp]>=0.2.0"`)
+fails and an unpinned one gets the previous release. Check `pip index versions sportsdataverse` once the
+`publish` run finishes.
 
 **Pre-releases (`0.2.0b1`).** A beta follows the same five steps with a PEP 440 pre-release
 version, with three differences:

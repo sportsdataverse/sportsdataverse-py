@@ -2,23 +2,51 @@
 title: Migrating to 0.2.0
 sidebar_label: Migrating to 0.2.0
 sidebar_position: 2
-description: "Every breaking change in sportsdataverse-py 0.2.0, with before and after code and how to migrate."
+description: "The breaking changes in sportsdataverse-py 0.2.0, with before and after code and how to migrate."
 ---
 
 # Migrating to 0.2.0
 
-0.2.0 is the release after 0.1.4 (0.1.5 was never published; its changes ship in 0.2.0); the `0.2.0b1`
-pre-release came first. The beta carried seventeen breaking changes, and this page takes them one at a time:
-what changed, who is affected, a before/after snippet and how to migrate. The final release adds more; each
-is a bullet under **Breaking changes** in the [0.2.0 release notes](https://py.sportsdataverse.org/CHANGELOG)
-that says what to change. Read both lists: the `0.2.0b1` and `0.2.0` sections of `CHANGELOG.md` are the
-source of record.
+0.2.0 is the first stable release since 0.1.4 (0.1.5 was never published; its changes ship in 0.2.0); the
+`0.2.0b1` pre-release came before it. Upgrade with `pip install -U sportsdataverse`. The sections below take the
+breaking changes most code meets one at a time: what changed, who is affected, a before/after snippet and how
+to migrate. [Since the beta](#since-the-beta) lists the ones 0.2.0 made after `0.2.0b1`. The full lists are the
+**Breaking changes** groups of the [0.2.0 release notes](https://py.sportsdataverse.org/CHANGELOG) and the
+[0.2.0b1 release notes](https://py.sportsdataverse.org/changelog-archive#020b1-release-october-26-2026), which
+are the source of record.
 
 Most code is affected by at most two of them: the [Int64 ids](#ids-are-int64-at-the-parser-boundary)
 and the [polars 2 floor](#polars-2-is-required). Read those first.
 
 In the snippets, `# 0.1.x` marks code that shows the old behaviour (it is not meant
 to be run against 0.2.0) and `# 0.2.0` marks the replacement.
+
+## Since the beta
+
+0.2.0 made these breaking changes after `0.2.0b1`. Each bullet says what to change.
+
+- **ESPN basketball pbp:** `espn_mbb_pbp()`, `espn_nba_pbp()`, `espn_wbb_pbp()` and `espn_wnba_pbp()` return the
+  release play-by-play frame; see [the section below](#espn-mbb--nba--wbb--wnba-pbp-return-the-release-frame).
+  (#1045, #1048)
+- **PWHL / HockeyTech pbp:** live `pwhl_pbp` and every `<league>_pbp` return `x_coord` / `y_coord` in feet; the raw
+  600x300 canvas stays in `x_coord_original` / `y_coord_original`. Drop any manual `/3 - 100` conversion. (#1049)
+- **NFL Shield pbp (`nfl_model_pbp`):** `drive_start_yard_line` / `drive_end_yard_line` are nflverse's text
+  (`"BAL 20"`), drive transitions use nflverse's codes, team columns name LV / LAC / LA in every season and playoff
+  weeks run 18-22. Republish every season together; never mix them. (#1028)
+- **Basketball RAPM:** plain RAPM fits at one ridge penalty per league (`RAPM_PENALTY`: NBA 2,683, WNBA 1,931), so
+  values fit before are not comparable with these. (#1121)
+- **CFB playoff seeds:** `cfb_playoff_seeds` without `season`, and `sim`-keyed standings, use the 2026 CFP rule and
+  the current conference tiebreakers; pass `season=2025` for the previous ones. `CONFERENCE_TIEBREAKERS` values are
+  season-scoped epoch lists (`{"from", "rungs", "pool"}`), not rung lists. (#1058)
+- **CFB ratings:** `efficiency_ratings` / `cfb_ratings` run the `cfb_adjusted_epa` fit and leave score-margin garbage
+  time out (the input needs `period` and `pos_score_diff_start`); `CFB_CONSTANTS` are refit and
+  `RatingsConfig.min/max_competitive_wp` are removed. (#1296, #1300)
+- **NBA draft model:** `nba_draft_model` and `nba_rookie_projection` project from the draft pick, one row per
+  drafted pick; combine data is no longer read, `draft_prob` is gone and a non-NBA `league` raises. (#1322)
+- **NCAA basketball scrapers:** a custom `fetcher=` passed to the play-by-play drivers must accept
+  `fetch_game_pbp(id, force=True)`. (#1406)
+- **NBA / WNBA raw store:** read-only mode with no store root raises `RawStoreMissError` instead of fetching live,
+  and a read-only `compile_nba_season` with no captured leaguegamelog raises. (#1406)
 
 ## Ids are Int64 at the parser boundary
 

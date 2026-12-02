@@ -286,14 +286,6 @@ const config: Config = {
       respectPrefersColorScheme: true,
     },
     image: 'img/Sportsdataverse_gh.jpg',
-    // A pre-release notice for the default (main) docs, which describe the 0.2.0 beta.
-    announcementBar: {
-      id: 'beta-0-2-0b1',
-      content:
-        'sportsdataverse-py 0.2.0 is in beta: <code>pip install --pre sportsdataverse</code>. ' +
-        '<a href="/docs/guides/migration-0-2-0">What changed</a>',
-      isCloseable: true,
-    },
     // Social metadata Docusaurus does not emit on its own. og:image alone renders
     // a bare card on several platforms; the type, site name, image dimensions and
     // Twitter attribution are what make the preview complete.

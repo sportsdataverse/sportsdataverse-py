@@ -36,7 +36,8 @@ especially for American football.
 pip install sportsdataverse
 ```
 
-These docs describe 0.2.0. Coming from 0.1.4? Read [Migrating to 0.2.0](guides/migration-0-2-0.md).
+These docs describe 0.2.0. Upgrading from 0.1.4 or the 0.2.0b1 beta? Run `pip install -U sportsdataverse`
+and read [Migrating to 0.2.0](guides/migration-0-2-0.md).
 
 ```python
 # Today's NBA scoreboard: a polars DataFrame by default

@@ -62,7 +62,8 @@ Beyond aggregation and tidying, the project also exists to make open-source
 expected-points and win-probability models reproducible and benchmarkable,
 especially for American football.
 
-> This README and the [docs](https://py.sportsdataverse.org) describe 0.2.0. Coming from 0.1.4? Read the
+> This README and the [docs](https://py.sportsdataverse.org) describe 0.2.0. Upgrading from 0.1.4 or the
+> 0.2.0b1 beta? Run `pip install -U sportsdataverse` and read the
 > [0.2.0 migration guide](https://py.sportsdataverse.org/docs/guides/migration-0-2-0). Release notes:
 > [CHANGELOG](https://py.sportsdataverse.org/CHANGELOG).
 
@@ -174,7 +175,7 @@ pip install "sportsdataverse[models]"   # no-op (kept so sportsdataverse[models]
 pip install "sportsdataverse[tests]"    # adds pytest, mypy, ruff, etc.
 pip install "sportsdataverse[nflpro]"   # NFL Pro (pro.nfl.com) Next Gen Stats
 pip install "sportsdataverse[pff]"      # Playwright, for the optional PFF Premium (LEGACY) headless login; the PFF Developer API needs no extra
-pip install "sportsdataverse[mcp]>=0.2.0"   # the sdv-docs MCP server (the pin also upgrades a 0.1.4 install)
+pip install "sportsdataverse[mcp]>=0.2.0"    # the sdv-docs MCP server (the pin also upgrades a 0.1.4 install)
 pip install "sportsdataverse[soccer]"   # kloppy: soccer event / tracking data (soccer_open_events)
 pip install "sportsdataverse[sdvplot]"  # sdvplot: team logos, colors and chart themes
 pip install "sportsdataverse[sportypy]" # sportypy: draw pbp / shot coordinates on rulebook fields, rinks, courts (GPL-3.0)

@@ -10,11 +10,11 @@ The newest releases. Changes merged since 0.2.0 are under [Unreleased](/changelo
 
 **Highlights**
 
-0.2.0 is the final release that follows 0.2.0b1, and the first stable release since 0.1.4. `pip install sportsdataverse`
-now installs it, with no `--pre`. Read the [0.2.0 migration guide](https://py.sportsdataverse.org/docs/guides/migration-0-2-0)
-and the breaking changes in both the 0.2.0b1 and 0.2.0 sections below before you upgrade.
+0.2.0 is the stable release after the 0.2.0b1 beta, and the first stable release since 0.1.4. `pip install -U
+sportsdataverse` installs it, with no `--pre`. Before you upgrade, read the [0.2.0 migration guide](https://py.sportsdataverse.org/docs/guides/migration-0-2-0)
+and the breaking changes in this section and in the 0.2.0b1 section (on the docs site, in the changelog archive).
 
-- **Breaking changes since the beta.** `espn_{mbb,wbb,nba,wnba}_pbp()` return the release play-by-play frame (the old
+- **Breaking changes since the beta, among them:** `espn_{mbb,wbb,nba,wnba}_pbp()` return the release play-by-play frame (the old
   dict is `return_parsed=False`). Live `pwhl_pbp` and every HockeyTech `<league>_pbp` return `x_coord` / `y_coord` in
   feet. CFB ratings are refit (`efficiency_ratings` runs the `cfb_adjusted_epa` fit and leaves garbage time out), and
   `cfb_playoff_seeds` uses the 2026 CFP rule by default. `nba_draft_model` projects from the draft pick, plain RAPM fits
