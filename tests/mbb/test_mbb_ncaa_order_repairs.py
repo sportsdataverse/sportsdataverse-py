@@ -204,6 +204,91 @@ def test_r3_guards_hold_on_the_real_tick(change) -> None:
     assert _moved(tick) == []
 
 
+def test_r3_skips_a_rebound_an_earlier_unrebounded_miss_may_own() -> None:
+    tick = _gillis_tick()
+    team = next(r["event_team"] for r in tick if r["event_type"] == "Offensive Rebound")
+    shot = {
+        **tick[0],
+        "game_seconds": tick[0]["game_seconds"] - 2,
+        "event_type": "Layup",
+        "event_result": "missed",
+        "event_team": team,
+    }
+    rows = [shot, *tick]
+    _oreb_after_missed_last_ft(rows, _is_bad_foul)
+    assert not any(r.get("order_repair") for r in rows)
+
+
+def test_r3_moves_a_rebound_once_across_two_trips_in_one_second() -> None:
+    tick = _gillis_tick()
+    team = next(r["event_team"] for r in tick if r["event_type"] == "Offensive Rebound")
+    trip = [r for r in tick if r["event_type"] == "Free Throw"]
+    foul = {
+        **tick[0],
+        "event_type": "Commits Foul",
+        "event_result": None,
+        "event_team": "OTHER",
+        "event_description": "foul personal",
+    }
+    rows = [*tick, foul, *({**r} for r in trip)]
+    _oreb_after_missed_last_ft(rows, _is_bad_foul)
+    order = [(r["event_type"], r["event_team"] == team) for r in rows]
+    reb = order.index(("Offensive Rebound", True))
+    assert order[reb - 1] == ("Free Throw", True) and order[reb + 1] == ("Commits Foul", False)
+    assert sum(1 for r in rows if r.get("order_repair")) == 1
+
+
+def test_r3_leaves_a_rebound_behind_an_earlier_rebounded_trip() -> None:
+    # The first trip has its own rebound in the second, so the earlier offensive rebound is not
+    # that trip's; the second trip must not reach past the first to take it either.
+    tick = _gillis_tick()
+    trip = [r for r in tick if r["event_type"] == "Free Throw"]
+    dead = {
+        **trip[-1],
+        "event_type": "Deadball Rebound",
+        "event_result": None,
+        "event_team": "OTHER",
+        "event_description": "rebound deadball",
+    }
+    foul = {
+        **tick[0],
+        "event_type": "Commits Foul",
+        "event_result": None,
+        "event_team": "OTHER",
+        "event_description": "foul personal",
+    }
+    rows = [*tick, dead, foul, *({**r} for r in trip)]
+    _oreb_after_missed_last_ft(rows, _is_bad_foul)
+    assert not any(r.get("order_repair") for r in rows)
+
+
+def test_carried_score_keeps_substitution_groups_whole() -> None:
+    # Scoreless subs keep bigballR's last-in-second slot: carrying a score into them split
+    # 180935's sub groups around a trip (a shooter left between his own FTs).
+    off, on = _parse("180935"), _parse("180935", order_repairs=True)
+
+    def lineup_changes(df: pl.DataFrame, side: str) -> int:
+        lu = df.select(pl.concat_list([f"{side}_{i}" for i in range(1, 6)]).list.sort().list.join("|")).to_series()
+        return int((lu != lu.shift(1)).sum())
+
+    def leaves_then_acts(df: pl.DataFrame) -> int:
+        rows, n = df.to_dicts(), 0
+        for i, r in enumerate(rows):
+            if r["event_type"] == "Leaves Game":
+                tick = (r["period"], r["game_seconds"])
+                n += any(
+                    (p["period"], p["game_seconds"]) == tick
+                    and p["player_1"] == r["player_1"]
+                    and p["event_type"] != "Enters Game"
+                    for p in rows[i + 1 :]
+                )
+        return n
+
+    for side in ("home", "away"):
+        assert lineup_changes(on, side) == lineup_changes(off, side)
+    assert leaves_then_acts(on) == leaves_then_acts(off) == 0
+
+
 def test_empty_page_carries_the_order_columns() -> None:
     assert parse_ncaa_bb_game_pbp("", "0", order_repairs=True).columns == [
         *PBP_SCHEMA,

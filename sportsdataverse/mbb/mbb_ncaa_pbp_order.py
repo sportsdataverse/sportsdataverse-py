@@ -49,8 +49,8 @@ def _carry_sort_scores(rows: "list[dict[str, Any]]") -> None:
     """Set each row's ``_sort_score``, in place on the rows in page order.
 
     A row without a score sorts on the last score posted before it on the page (the page is
-    clock-ordered across seconds), instead of last within its tie as in bigballR. A scoreless
-    assist instead takes the score of its own team's made field goal in the same second (the
+    clock-ordered across seconds), instead of last within its tie as in bigballR; a scoreless
+    substitution keeps the bigballR slot. A scoreless assist instead takes the score of its own team's made field goal in the same second (the
     page may list the assist first), so the assist merge, which reads the row before the
     assist, still finds the basket. Only the sort key changes; every row keeps its null score.
     """
@@ -58,7 +58,10 @@ def _carry_sort_scores(rows: "list[dict[str, Any]]") -> None:
     for r in rows:
         last_hs = last_hs if r["home_score"] is None else r["home_score"]
         last_aw = last_aw if r["away_score"] is None else r["away_score"]
-        r["_sort_score"] = (last_hs, last_aw)
+        # A scoreless substitution keeps bigballR's slot (last in its second): page order
+        # inside a second is not game order, and carrying a score into a sub group splits it.
+        scoreless_sub = r["event_type"] in _SUB_TYPES and r["home_score"] is None
+        r["_sort_score"] = (None, None) if scoreless_sub else (last_hs, last_aw)
     for i, r in enumerate(rows):
         if r["event_type"] != "Assist" or r["home_score"] is not None:
             continue
@@ -94,10 +97,12 @@ def _oreb_after_missed_last_ft(rows: "list[dict[str, Any]]", is_bad_foul: "Calla
     (MBB 3953854: rebound, FT 1of2 made, FT 2of2 missed). Inside one (period, second)
     tick, an offensive rebound by the shooting team that sits before that team's missed
     last FT, sorts on the same score, and has no rebound after the FT in the tick moves to
-    just after the FT. A tick with a technical or flagrant foul (``is_bad_foul``), or with a
-    missed field goal by the shooting team (whose rebound it may be), is skipped. Only that row moves; its ``order_repair`` is set. Pages before 2019 carry no
-    "NofM" label, so nothing fires on them. Idempotent: a moved rebound follows its FT,
-    so the no-rebound-after condition no longer holds.
+    just after the trip's last FT. Skipped: a tick with a technical or flagrant foul
+    (``is_bad_foul``); a shooting team with a miss the rebound may belong to instead
+    (``_owns_its_rebound``); a rebound behind an earlier trip of the same team, or one
+    already moved. Only that row moves; its ``order_repair`` is set. Pages before 2019
+    carry no "NofM" label, so nothing fires on them. Idempotent: a moved rebound follows
+    its FT, so the no-rebound-after condition no longer holds.
     """
     start = 0
     while start < len(rows):
@@ -110,34 +115,56 @@ def _oreb_after_missed_last_ft(rows: "list[dict[str, Any]]", is_bad_foul: "Calla
         # second an earlier offensive rebound may be genuine: leave such ticks alone.
         fts = [] if any(is_bad_foul(r) for r in tick) else [r for r in tick if _is_missed_last_ft(r)]
         for ft in fts:
+            team, score = ft["event_team"], _score_key(ft)
+            if _owns_its_rebound(rows, start, tick, team):
+                continue
             k = next(n for n, r in enumerate(tick) if r is ft)
             if any("Rebound" in (r["event_type"] or "") for r in tick[k + 1 :]):
                 continue
-            # A missed field goal by the shooting team in the same second (a putback
-            # fouled on the rebound) may own the offensive rebound: leave the tick alone.
-            if any(
-                r["event_type"] in _FG_TYPES and r["event_result"] == "missed" and r["event_team"] == ft["event_team"]
-                for r in tick
-            ):
-                continue
-            score = _score_key(ft)
-            m = next(
-                (
-                    n
-                    for n in range(k - 1, -1, -1)
-                    if tick[n]["event_type"] == "Offensive Rebound"
-                    and tick[n]["event_team"] == ft["event_team"]
-                    and _score_key(tick[n]) == score
-                ),
-                None,
-            )
+
+            def _trip_ft(r: "dict[str, Any]") -> bool:
+                return r["event_type"] == "Free Throw" and r["event_team"] == team and _score_key(r) == score
+
+            lo = k  # the trip: this team's contiguous FTs at this score (a page may list 2of2 first)
+            while lo > 0 and _trip_ft(tick[lo - 1]):
+                lo -= 1
+            m = None
+            for n in range(lo - 1, -1, -1):
+                r = tick[n]
+                if r["event_type"] == "Free Throw" and r["event_team"] == team:
+                    break  # an earlier trip: its rebound is not this one's
+                if r["event_type"] == "Offensive Rebound" and r["event_team"] == team and _score_key(r) == score:
+                    m = None if r.get("order_repair") else n
+                    break
             if m is None:
                 continue
             reb = tick.pop(m)
             reb["order_repair"] = "oreb_after_missed_last_ft"
-            tick.insert(k, reb)  # the pop moved the FT to k - 1, so k is just after it
+            hi = k - 1  # the pop shifted the trip left by one
+            while hi + 1 < len(tick) and _trip_ft(tick[hi + 1]):
+                hi += 1
+            tick.insert(hi + 1, reb)
         rows[start:end] = tick
         start = end
+
+
+def _owns_its_rebound(rows: "list[dict[str, Any]]", start: int, tick: "list[dict[str, Any]]", team: Any) -> bool:
+    """Whether ``team`` has a miss that an offensive rebound in ``tick`` may belong to instead.
+
+    That is a missed field goal by ``team`` inside the tick (a putback fouled on the rebound),
+    or ``team``'s last miss before the tick in its period when no rebound follows it.
+    """
+    if any(r["event_type"] in _FG_TYPES and r["event_result"] == "missed" and r["event_team"] == team for r in tick):
+        return True
+    period = tick[0]["period"]
+    for r in reversed(rows[:start]):
+        if r["period"] != period:
+            return False
+        if "Rebound" in (r["event_type"] or ""):
+            return False
+        if r["event_result"] == "missed" and (r["event_type"] in _FG_TYPES or _is_missed_last_ft(r)):
+            return r["event_team"] == team
+    return False
 
 
 def _order_series(rows: "list[dict[str, Any]]") -> "list[pl.Series]":
