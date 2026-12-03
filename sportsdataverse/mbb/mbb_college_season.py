@@ -486,7 +486,7 @@ def net_estimate() -> pl.Expr:
     ratings engine's AdjEM for the efficiency half, weighted as :data:`NET_ESTIMATE_WEIGHTS`
     (fitted to the men's 2024 NET, see there). Apply it to a Division I frame with ``adj_em`` and
     ``wab``; :func:`season_resume` rates both without the preseason prior, since the real NET has
-    no preseason component.
+    none (a team with no box score yet keeps its prior rating, and so enters the z-scores with it).
 
     Returns:
         A Float64 expression named ``net_estimate`` (higher is better).
