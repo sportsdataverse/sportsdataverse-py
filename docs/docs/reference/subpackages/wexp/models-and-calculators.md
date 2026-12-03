@@ -22,7 +22,7 @@ Tunable Elo parameters (all seeds, none sacred).
 | `init` | `float` | `1500.0` | Rating for a team's first-ever appearance. |
 | `carryover` | `float` | `0.67` | Fraction of (rating - init) kept across seasons (0 = full reset, 1 = no reversion; seed ~0.53). |
 | `mov_mult` | `bool` | `True` | Apply the margin-of-victory multiplier. |
-| `season_start_group` | `Optional[str]` | `None` | Column stem naming each team's group, such as `"conference"` (read from `home_<stem>` / `away_<stem>`). When set, a returning team regresses toward its group's mean instead of `init`: `target + carryover * (rating - target)`, where `target` is the mean end-of-season rating of last season's teams in its group. A team's group is the last label it carried, so the target uses last season's alignment; a group with fewer than `min_group_size` of last season's teams, or a null or empty label, falls back to `init` (the league mean). `None` (the default) keeps the league-mean target. The 2026-12-03 season-start study chose the conference mean for college (MBB, WBB, CFB) and the league mean for the pros. |
+| `season_start_group` | `Optional[str]` | `None` | Column stem naming each team's group, such as `"conference"` (read from `home_<stem>` / `away_<stem>`). When set, a returning team regresses toward its group's mean instead of `init`: `target + carryover * (rating - target)`, where `target` is the mean end-of-season rating of last season's teams in its group. A team's group is the last label it carried, so the target uses last season's alignment; a group with fewer than `min_group_size` of last season's teams, or a team that never carried a label, falls back to `init`: the league mean, since Elo is zero-sum from a common start. A team keeps its last non-empty label, and a team first seen in a later season starts at `init`. `None` (the default) keeps the league-mean target. The 2026-12-03 season-start study chose the conference mean for college (MBB, WBB, CFB) and the league mean for the pros. |
 | `min_group_size` | `int` | `7` | Smallest group whose mean is used (`MIN_GROUP_SIZE`). |
 
 **Raises**
@@ -985,11 +985,22 @@ from sportsdataverse.wexp import EloConfig, build_nfl_market_oracle, elo_ratings
 games = build_nfl_market_oracle([2022, 2023])
 rated = elo_ratings(games, EloConfig(k=9.1, z=402, carryover=0.53))
 
-# College: regress toward the conference mean
+# College: regress toward the conference mean (ESPN restarts postseason weeks at 1, so walk by a per-season date rank instead)
 
+import polars as pl
 from sportsdataverse.cfb import load_cfb_schedule
-sched = load_cfb_schedule([2023, 2024])  # carries home_conference / away_conference
-cfg = EloConfig(carryover=0.67, season_start_group="conference")
+games = (
+    load_cfb_schedule([2023, 2024])
+    .filter(pl.col("completed") == True)
+    .select(
+        "game_id", "season", "home_conference", "away_conference",
+        home_team=pl.col("home_id"), away_team=pl.col("away_id"),
+        neutral_site=pl.col("neutral_site").fill_null(False),
+        home_margin=pl.col("home_points").cast(pl.Float64) - pl.col("away_points").cast(pl.Float64),
+        week=pl.col("start_date").rank("dense").over("season"),
+    )
+)
+rated = elo_ratings(games, EloConfig(carryover=0.67, season_start_group="conference"))
 ```
 
 ### enumerate_variants {#enumerate_variants}

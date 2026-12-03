@@ -221,6 +221,47 @@ def test_elo_season_start_target_ignores_this_seasons_games_and_old_teams():
     assert rated.filter(pl.col("game_id") == "o5")["home_elo_pre"].item() == pytest.approx(1500.0)
 
 
+def _season_one_ends() -> dict[str, float]:
+    # each team plays once in season 1: replaying it as a no-reversion season 2 exposes every end rating
+    s1 = _conference_games().filter(pl.col("season") == 1)
+    replay = elo_ratings(pl.concat([s1, s1.with_columns(season=2)]), EloConfig(carryover=1.0))
+    replay = replay.filter(pl.col("season") == 2)
+    ends = dict(zip(replay["home_team"], replay["home_elo_pre"], strict=True))
+    return ends | dict(zip(replay["away_team"], replay["away_elo_pre"], strict=True))
+
+
+def test_elo_partial_carryover_shrinks_toward_the_group_mean():
+    ends = _season_one_ends()
+    a_mean = sum(v for t, v in ends.items() if t.startswith("A")) / 8
+    out = elo_ratings(_conference_games(), EloConfig(carryover=0.5, season_start_group="conference"))
+    g5 = out.filter(pl.col("game_id") == "g5").row(0, named=True)
+    # target + c * (rating - target), with the A mean (not init) as the target
+    assert g5["home_elo_pre"] == pytest.approx(a_mean + 0.5 * (ends["A0"] - a_mean))
+    assert g5["away_elo_pre"] == pytest.approx(a_mean + 0.5 * (ends["A1"] - a_mean))
+    assert g5["home_elo_pre"] != pytest.approx(1500.0 + 0.5 * (ends["A0"] - 1500.0))
+
+
+def test_elo_min_group_size_is_inclusive():
+    # group A has exactly eight of last season's teams
+    games = _conference_games()
+    at = elo_ratings(games, EloConfig(carryover=0.0, season_start_group="conference", min_group_size=8))
+    over = elo_ratings(games, EloConfig(carryover=0.0, season_start_group="conference", min_group_size=9))
+    assert at.filter(pl.col("game_id") == "g5")["home_elo_pre"].item() > 1500.0  # 8 >= 8: the A mean
+    assert over.filter(pl.col("game_id") == "g5")["home_elo_pre"].item() == pytest.approx(1500.0)  # 8 < 9
+
+
+def test_elo_predictor_carries_the_group_columns():
+    from sportsdataverse.wexp.backtest import elo_predictor
+
+    games = _conference_games()
+    cfg = EloConfig(carryover=0.0, season_start_group="conference")
+    history = games.filter(pl.col("season") == 1)
+    slate = games.filter(pl.col("season") == 2)
+    got = elo_predictor(cfg)(history, slate, None)
+    want = elo_ratings(games, cfg).filter(pl.col("season") == 2)["p_home"]
+    assert got.to_list() == pytest.approx(want.to_list())
+
+
 def test_elo_min_group_size_must_be_positive():
     with pytest.raises(ValueError, match="min_group_size"):
         EloConfig(min_group_size=0)
