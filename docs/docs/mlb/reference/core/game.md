@@ -289,12 +289,12 @@ ESPN endpoint.
 
 | col_name | type | description |
 |---|---|---|
-| `period` | Int64 | Inning number. |
-| `$ref` | String |  |
-| `value` | Float64 | Numeric value. |
-| `display_value` | String | Human-readable value. |
-| `source_id` | Int64 | Source id. |
-| `source_description` | String | Source description. |
+| `period` | Int64 | Period number (1-4 = quarters in basketball; higher numbers are overtime periods). |
+| `$ref` | String | Core v2 URL of this period's linescore resource. |
+| `value` | Float64 | Points the competitor scored in the period. |
+| `display_value` | String | The period's points as ESPN displays them (a string, e.g., "24"). |
+| `source_id` | Int64 | ESPN id of the linescore's data source (e.g., 1). |
+| `source_description` | String | ESPN's name for the linescore's data source (e.g., "Basic/Manual"). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

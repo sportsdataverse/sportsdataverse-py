@@ -641,6 +641,16 @@
    "venue_indoor": "Boolean"
   }
  },
+ "event_competitor_linescores_nba": {
+  "": {
+   "period": "Int64",
+   "$ref": "String",
+   "value": "Float64",
+   "display_value": "String",
+   "source_id": "Int64",
+   "source_description": "String"
+  }
+ },
  "event_competitor_nba": {
   "": {
    "$ref": "String",
