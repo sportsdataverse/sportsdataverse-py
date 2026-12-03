@@ -42191,8 +42191,9 @@ mbb_strength_of_schedule:
   games: Games behind the ratings (every played game with a usable box score).
   losses: Losses in played games, against every opponent.
   net_estimate: 'NET-style score: 0.8 * z(AdjEM) + 0.2 * z(WAB) within the season (the NET''s efficiency and results halves;
-    weights fitted to the men''s 2024 NET). Both are rated without the preseason prior, as the real NET has none, so they
-    differ from the adj_em / wab columns. Higher is better.'
+    weights fitted to the men''s 2024 NET). Both are rated without the preseason prior, as the real NET has none (a team
+    with no box score yet keeps its prior rating), so with a prior they differ from the adj_em / wab columns. Higher is
+    better.'
   net_estimate_n: 'Sample size of net_estimate: the team''s Division I games.'
   net_estimate_pct: 'Percentile of net_estimate within the season: 100 * (n + 1 - rank) / (n + 1).'
   net_estimate_rank: 'Rank of net_estimate (the NET-estimate ranking the quads use) within the season among Division I teams:
@@ -42335,8 +42336,9 @@ wbb_strength_of_schedule:
   games: Games behind the ratings (every played game with a usable box score).
   losses: Losses in played games, against every opponent.
   net_estimate: 'NET-style score: 0.8 * z(AdjEM) + 0.2 * z(WAB) within the season (the NET''s efficiency and results halves;
-    weights fitted to the men''s 2024 NET). Both are rated without the preseason prior, as the real NET has none, so they
-    differ from the adj_em / wab columns. Higher is better.'
+    weights fitted to the men''s 2024 NET). Both are rated without the preseason prior, as the real NET has none (a team
+    with no box score yet keeps its prior rating), so with a prior they differ from the adj_em / wab columns. Higher is
+    better.'
   net_estimate_n: 'Sample size of net_estimate: the team''s Division I games.'
   net_estimate_pct: 'Percentile of net_estimate within the season: 100 * (n + 1 - rank) / (n + 1).'
   net_estimate_rank: 'Rank of net_estimate (the NET-estimate ranking the quads use) within the season among Division I teams:

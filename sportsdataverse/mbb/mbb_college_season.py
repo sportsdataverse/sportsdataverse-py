@@ -529,7 +529,7 @@ def season_resume(
 
     The ratings come from :mod:`sportsdataverse.mbb.mbb_team_ratings` (every played game),
     shrunk toward ``prior`` when one is given (:func:`season_prior`). The NET estimate's AdjEM and WAB
-    are rated without it (a team with no box score yet keeps its prior), so they differ from ``adj_em`` / ``wab``.
+    are rated without it (a team with no box score yet keeps its prior), so with a prior they differ from ``adj_em``.
     SoS, WAB and the quads come from
     :func:`~sportsdataverse.mbb.mbb_strength_of_schedule.strength_of_schedule` over Division I
     games, with the opponent ranked by :func:`net_estimate` as the NCAA ranks by NET.

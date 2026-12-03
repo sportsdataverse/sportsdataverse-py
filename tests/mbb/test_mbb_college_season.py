@@ -561,8 +561,9 @@ def test_2025_rpi_and_net_estimate_out_of_sample(lg, corpus_2025, prior_2024):
     em_only = spearman_corr(bare["adj_em_rank"].to_numpy(), bare["o_net"].to_numpy())
     # observed, the NET estimate without the prior: men 0.99616 (AdjEM alone, also without it, 0.99383),
     # women 0.99352 (0.99227). With the prior in the NET too: men 0.99394 on the conference
-    # target, 0.9946 on the league target; women 0.9931. Four pseudo-games of prior out of ~34 move the
-    # end-of-season AdjEM a little away from the NET, which has none.
+    # target, 0.9946 on the league target; women 0.9931. A few pseudo-games of prior (4 men, 3 women) out of
+    # ~34 move the end-of-season AdjEM a little away from the NET, which has none. Margins over the floors
+    # are ~5e-5 / ~2e-5, so a red run here after a polars rank or float-order change is drift, not a regression.
     assert net >= {"mbb": 0.9961, "wbb": 0.9935}[lg], net
     assert net > em_only  # the WAB share earns its place out of sample
     if lg == "wbb":
@@ -739,24 +740,25 @@ def test_prior_edge_cases_are_explicit(prior_2024, corpus_2025):
         preseason_prior(eff, teams, prev_teams.drop("conference_id"), target="conference")
 
 
-def test_net_estimate_keeps_the_prior_for_a_team_without_a_box_score(prior_2024, lg):
+def test_net_estimate_keeps_the_prior_for_a_team_without_a_box_score():
     """A team with a result but no box score yet is rated by the prior alone: the NET keeps that rating.
 
-    Three days into 2025 four men's teams (Bowling Green, Southern Miss, TCU, Florida A&M) have a
-    W-L record, a Division I opponent and no box row. Dropping them would null their SoS, WAB and
-    NET and turn a game against them into Quad 4. (A fifth such team has played no Division I
-    opponent, so it has none of the three with or without the prior.)
+    Three days into 2025 four men's teams (Bowling Green, Southern Miss, TCU, Florida A&M: two games
+    with no box rows) have a W-L record, a Division I opponent and no box row. Dropping them would
+    drop them from the résumé's SoS, WAB, NET and quads, and keep them from ever being Quad 1 in the
+    season sim. The ranks pin the fallback value: the prior rating, not a fill. (Bryant has played only a
+    non-Division I opponent, so it has none of the three with or without the prior. No women's 2025
+    team has a result and no box row on days 1-39, so this is men's only.)
     """
-    if lg == "wbb":
-        return  # no such team in the women's 2025 release
     sched = pl.read_parquet(f"{FIX}/bb_college_season/mbb_schedule_2025.parquet")
     box = pl.read_parquet(f"{FIX}/bb_college_season/mbb_team_box_2025.parquet")
     start = split_season(sched)[0]["date"].min()
     r = season_inputs(
-        sched, box, league="mens", as_of_date=start + datetime.timedelta(days=3), prior_season=prior_2024
+        sched, box, league="mens", as_of_date=start + datetime.timedelta(days=3), prior_season=_load("mbb")
     ).resume
     nobox = r.filter((pl.col("adj_em_n") == 0) & (pl.col("wins") + pl.col("losses") > 0) & (pl.col("sos_n") > 0))
-    assert nobox.height == 4
+    ranks = dict(zip(nobox["team_id"].to_list(), nobox["net_estimate_rank"].to_list(), strict=True))
+    assert ranks == {"2628": 79, "2572": 146, "189": 190, "50": 205}, ranks  # TCU, USM, BGSU, FAMU
     assert nobox.select("net_estimate", "sos", "wab").null_count().sum_horizontal().item() == 0
 
 
