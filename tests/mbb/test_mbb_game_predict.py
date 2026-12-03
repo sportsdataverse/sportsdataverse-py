@@ -17,6 +17,11 @@ from sportsdataverse.mbb.mbb_game_predict import (
 )
 from sportsdataverse.mbb.mbb_prediction_constants import get_constants
 
+# synthetic play-by-play frames here carry no type_text / scoring_play / shooting_play, so the college
+# possession input is unknown on every play; the warning is asserted in
+# tests/mbb/test_mbb_home_possession.py::test_missing_play_columns_read_as_unknown
+pytestmark = pytest.mark.filterwarnings(r"ignore:home_possession\x3a no:UserWarning")
+
 
 def _ratings() -> pl.DataFrame:
     return pl.DataFrame(
@@ -143,7 +148,8 @@ def _pbp() -> pl.DataFrame:
 
 
 def test_in_game_features_columns_and_values():
-    feats = in_game_features(_pbp(), 0.75)
+    with pytest.warns(UserWarning, match="home_possession"):
+        feats = in_game_features(_pbp(), 0.75)
     assert feats.columns == [
         "score_diff",
         "sec_left",
@@ -152,8 +158,12 @@ def test_in_game_features_columns_and_values():
         "home_has_ball",
         "margin_per_sqrt_sec",
         "sqrt_sec_left_60",
+        "home_possession",
     ]
     assert feats["score_diff"].to_list() == [0.0, 5.0, 2.0]
+    # no type_text / scoring_play / shooting_play: possession unknown on every row
+    assert feats["home_possession"].to_list() == [0, 0, 0]
+    assert feats.schema["home_possession"] == pl.Int8
     assert feats["sec_left"].to_list() == [2400.0, 1200.0, 30.0]
     assert feats["sqrt_sec_left"].to_list() == pytest.approx([math.sqrt(2400), math.sqrt(1200), math.sqrt(30)])
     assert feats["pregame_logit"].to_list() == pytest.approx([math.log(0.75 / 0.25)] * 3)

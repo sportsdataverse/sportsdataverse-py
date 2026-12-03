@@ -37,3 +37,12 @@ columns:
 - name: away_score
   type: integer
   description: ''
+- name: type_text
+  type: string
+  description: ''
+- name: scoring_play
+  type: boolean
+  description: ''
+- name: shooting_play
+  type: boolean
+  description: ''

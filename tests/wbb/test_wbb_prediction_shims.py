@@ -6,6 +6,7 @@ FUNCTION, so ``from sportsdataverse.wbb import wbb_team_ratings`` would not
 yield the module.
 """
 
+import pytest
 import importlib
 
 import numpy as np
@@ -13,6 +14,11 @@ import polars as pl
 
 from sportsdataverse.mbb.mbb_bracketology import project_bracket as mbb_project_bracket
 from sportsdataverse.wbb.wbb_bracketology import project_bracket as wbb_project_bracket
+
+# synthetic play-by-play frames here carry no type_text / scoring_play / shooting_play, so the college
+# possession input is unknown on every play; the warning is asserted in
+# tests/mbb/test_mbb_home_possession.py::test_missing_play_columns_read_as_unknown
+pytestmark = pytest.mark.filterwarnings(r"ignore:home_possession\x3a no:UserWarning")
 
 mbb_game_predict = importlib.import_module("sportsdataverse.mbb.mbb_game_predict")
 mbb_prediction_constants = importlib.import_module("sportsdataverse.mbb.mbb_prediction_constants")

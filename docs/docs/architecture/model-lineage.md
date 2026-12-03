@@ -83,8 +83,8 @@ the gates and cadence. No NFL booster ships a card in sdv-py.
 | `sportsdataverse/mbb/models/mbb_epv.ubj` | sdv-py `tools/models/nba_epv/train_epv.py --league-id mbb` (train 2022-2024, holdout 2025, confirmation 2026; as-of scoring level; gates, partition and importance beside it) | #1118 |
 | `sportsdataverse/mbb/models/wbb_epv.ubj` | sdv-py `tools/models/nba_epv/train_epv.py --league-id wbb` (train 2022-2024, holdout 2025, confirmation 2026; as-of scoring level; gates, partition and importance beside it) | #1118 |
 | `sportsdataverse/nba/models/nba_shot_make.ubj` | sdv-py `tools/models/nba_shot_value/train_shot_make.py --league-id 00` (train 2023-2025, holdout 2026, monitor 2027; gated walk-forward 2019-2026 against the zone table it replaces as `score_shot_xpoints`'s NBA default, threes on the zone value; report, partition and importance beside it. Three gate-2 misses, 2019, 2021 and 2023, are owner-accepted exceptions (`OWNER_ACCEPTED`, owner ruling 2026-11-25). The WNBA fit failed its gates and ships no booster: `shot_make_wnba_holdout.json`. Cadence: TODO, no workflow runs the fitter; refit after each complete season, moving the train, holdout and walk seasons forward, then refit `TALENT_SHRINKAGE_K["00"]`) | #1311 |
-| `sportsdataverse/mbb/models/mbb_in_game_wp.ubj` | sdv-py `tools/models/mbb_prediction/train_in_game_wp.py --league mbb` (train 2022, 2023, 2025; holdout 2026; confirmation 2024) | #1104 |
-| `sportsdataverse/mbb/models/wbb_in_game_wp.ubj` | sdv-py `tools/models/mbb_prediction/train_in_game_wp.py --league wbb` (same seasons) | #1104 |
+| `sportsdataverse/mbb/models/mbb_in_game_wp.ubj` | sdv-py `tools/models/mbb_prediction/train_in_game_wp.py --league mbb` (train 2022, 2023, 2025; holdout 2026; confirmation 2024; possession input `home_possession` since #1459, design comparison `possession_design.py`) | #1104, refit #1459 |
+| `sportsdataverse/mbb/models/wbb_in_game_wp.ubj` | sdv-py `tools/models/mbb_prediction/train_in_game_wp.py --league wbb` (same seasons and possession input) | #1104, refit #1459 |
 | `sportsdataverse/mlb/models/mlb_stuff_plus.ubj` | sdv-py `tools/models/mlb_pitching/fit_stuff_plus.py`, names re-attached by `tools/models/mlb_pitching/relabel_boosters.py` (`9c883ae281`) | `9c883ae281` |
 | `sportsdataverse/mlb/models/mlb_command_plus.ubj` | sdv-py `tools/models/mlb_pitching/fit_command_plus.py`, names re-attached by `tools/models/mlb_pitching/relabel_boosters.py` (`9c883ae281`) | `9c883ae281` |
 
@@ -94,7 +94,7 @@ scoring and the booster: NBA and WNBA by sdv-py `tools/models/nba_prediction/wp_
 (`tests/mbb/test_mbb_wp_model_cards.py`, which also holds the college holdout gate). Each test fails on a stale
 card. The other five ship none.
 
-The college refit (#1104) has a pre-registered confirmation season, 2027 (owner decision, 2026-11-09): once
+The college refit (#1104; possession refit #1459) has a pre-registered confirmation season, 2027 (owner decision, 2026-11-09): once
 it is complete, the 2026 holdout gate (the same rule, blocks and fixed replaced booster) is run on it once,
 with nothing re-tuned in between. The reason is the gate's power: the overtime block holds only 326 MBB /
 257 WBB holdout games, and 52 gate cells (22 MBB, 30 WBB) at a one-sided 2.5% false-failure rate expect

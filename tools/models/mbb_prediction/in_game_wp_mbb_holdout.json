@@ -10,8 +10,9 @@
   "confirmation_season": 2024,
   "confirmation_note": "2024 is in no training season, but the pregame constants (hfa, margin_sd, em_scale) that the rated prior and the naive model read were fit on it, and it precedes the 2025 training season",
   "baseline_ref": "eb4207476e",
-  "artifact_sha256": "25bcdd8444792d01636832e4734f88e45b075e4b3aa489ee1e195224afac7ca8",
-  "rounds": 101,
+  "previous_ref": "64b223691e",
+  "artifact_sha256": "0e1d4924271aa0152c5f83ca2ba397c7e8339861586123e03697b4d84ce42df7",
+  "rounds": 104,
   "n_train_plays": 5370793,
   "train_stats": {
     "2022": {
@@ -53,7 +54,7 @@
     "score_diff",
     "sqrt_sec_left_60",
     "pregame_logit",
-    "home_has_ball",
+    "home_possession",
     "margin_per_sqrt_sec"
   ],
   "hfa_prior_share": 0.0,
@@ -62,23 +63,41 @@
     "hfa_prior": {
       "refit": {
         "plays": 2903178,
-        "brier": 0.13245186569805506,
-        "log_loss": 0.3995693713338486,
-        "calibration_intercept": -0.001444389099550377,
-        "calibration_slope": 0.9901626275727113,
-        "max_decile_gap": 0.016295717802632614,
+        "brier": 0.13218772246724814,
+        "log_loss": 0.3988374627024513,
+        "calibration_intercept": -0.003622571470914713,
+        "calibration_slope": 0.9915495684985312,
+        "max_decile_gap": 0.01276839098111826,
         "brier_by_period": {
-          "1": 0.17345746572850948,
-          "2": 0.093598276819353,
-          "ot": 0.15217707000936437
+          "1": 0.17319601313896346,
+          "2": 0.0933432610624788,
+          "ot": 0.15117787496662569
         },
         "games_scored": 6275,
         "games": 6275,
-        "horn_jump_share": 0.0,
-        "horn_step_median": 0.0008768982370384037,
-        "final_minute_pairs": 16939,
-        "final_minute_toward_share": 0.38526477359938605,
+        "horn_jump_share": 0.00015936254980079682,
+        "horn_step_median": 0.0008140206336975098,
+        "final_minute_pairs": 13082,
+        "final_minute_toward_share": 0.4752331447790858,
         "final_minute_away_share": 0.0,
+        "by_pairing": {
+          "event_team": {
+            "games": 6275,
+            "horn_jump_share": 0.00015936254980079682,
+            "horn_step_median": 0.0008140206336975098,
+            "final_minute_pairs": 16939,
+            "final_minute_toward_share": 0.5458999940964638,
+            "final_minute_away_share": 0.23183186728850583
+          },
+          "home_possession": {
+            "games": 6275,
+            "horn_jump_share": 0.00015936254980079682,
+            "horn_step_median": 0.0008140206336975098,
+            "final_minute_pairs": 13082,
+            "final_minute_toward_share": 0.4752331447790858,
+            "final_minute_away_share": 0.0
+          }
+        },
         "grid_violations": 0
       },
       "baseline": {
@@ -100,6 +119,63 @@
         "final_minute_pairs": 16939,
         "final_minute_toward_share": 0.28348780919770944,
         "final_minute_away_share": 0.0,
+        "by_pairing": {
+          "event_team": {
+            "games": 6275,
+            "horn_jump_share": 0.06645418326693227,
+            "horn_step_median": 0.011632955633103848,
+            "final_minute_pairs": 16939,
+            "final_minute_toward_share": 0.28348780919770944,
+            "final_minute_away_share": 0.0
+          },
+          "home_possession": {
+            "games": 6275,
+            "horn_jump_share": 0.06645418326693227,
+            "horn_step_median": 0.011632955633103848,
+            "final_minute_pairs": 13082,
+            "final_minute_toward_share": 0.5299648371808592,
+            "final_minute_away_share": 0.12681547164042195
+          }
+        },
+        "grid_violations": 0
+      },
+      "previous": {
+        "plays": 2903178,
+        "brier": 0.13245186569805506,
+        "log_loss": 0.3995693713338486,
+        "calibration_intercept": -0.001444389099550377,
+        "calibration_slope": 0.9901626275727113,
+        "max_decile_gap": 0.016295717802632614,
+        "brier_by_period": {
+          "1": 0.17345746572850948,
+          "2": 0.093598276819353,
+          "ot": 0.15217707000936437
+        },
+        "games_scored": 6275,
+        "games": 6275,
+        "horn_jump_share": 0.0,
+        "horn_step_median": 0.0008768982370384037,
+        "final_minute_pairs": 16939,
+        "final_minute_toward_share": 0.38526477359938605,
+        "final_minute_away_share": 0.0,
+        "by_pairing": {
+          "event_team": {
+            "games": 6275,
+            "horn_jump_share": 0.0,
+            "horn_step_median": 0.0008768982370384037,
+            "final_minute_pairs": 16939,
+            "final_minute_toward_share": 0.38526477359938605,
+            "final_minute_away_share": 0.0
+          },
+          "home_possession": {
+            "games": 6275,
+            "horn_jump_share": 0.0,
+            "horn_step_median": 0.0008768982370384037,
+            "final_minute_pairs": 13082,
+            "final_minute_toward_share": 0.47530958569026144,
+            "final_minute_away_share": 0.0
+          }
+        },
         "grid_violations": 0
       },
       "naive": {
@@ -108,7 +184,7 @@
         "log_loss": 0.411490494229519,
         "calibration_intercept": 0.2655964807003288,
         "calibration_slope": 0.752579070826472,
-        "max_decile_gap": 0.08604964342189386,
+        "max_decile_gap": 0.0860496434218938,
         "brier_by_period": {
           "1": 0.17542464220067744,
           "2": 0.09525399613120338,
@@ -121,37 +197,71 @@
         "final_minute_pairs": 16939,
         "final_minute_toward_share": 0.35987956786114883,
         "final_minute_away_share": 0.0,
+        "by_pairing": {
+          "event_team": {
+            "games": 6275,
+            "horn_jump_share": 0.0,
+            "horn_step_median": 0.0,
+            "final_minute_pairs": 16939,
+            "final_minute_toward_share": 0.35987956786114883,
+            "final_minute_away_share": 0.0
+          },
+          "home_possession": {
+            "games": 6275,
+            "horn_jump_share": 0.0,
+            "horn_step_median": 0.0,
+            "final_minute_pairs": 13082,
+            "final_minute_toward_share": 0.46850634459562757,
+            "final_minute_away_share": 0.0
+          }
+        },
         "grid_violations": null
       },
       "refit_vs_baseline": {
         "brier": {
-          "delta": -0.0004993052060462367,
+          "delta": -0.0007634484368531814,
           "ci95": [
-            -0.0008859274078288213,
-            -0.00012120370747416642
+            -0.0011527166886699841,
+            -0.00038590317460845974
           ]
         },
         "log_loss": {
-          "delta": -0.002137952552594921,
+          "delta": -0.0028698611839923136,
           "ci95": [
-            -0.0031235829490187587,
-            -0.001153742897792336
+            -0.0038342115846389116,
+            -0.0018976642554029536
+          ]
+        }
+      },
+      "refit_vs_previous": {
+        "brier": {
+          "delta": -0.0002641432308069445,
+          "ci95": [
+            -0.0002900113601556852,
+            -0.00023975076846947103
+          ]
+        },
+        "log_loss": {
+          "delta": -0.000731908631397393,
+          "ci95": [
+            -0.0008004408116921706,
+            -0.0006663074649287228
           ]
         }
       },
       "refit_vs_naive": {
         "brier": {
-          "delta": -0.001815206617961061,
+          "delta": -0.0020793498487680054,
           "ci95": [
-            -0.002656141841840846,
-            -0.0010251728979887545
+            -0.0029158029647958386,
+            -0.0012925855700900376
           ]
         },
         "log_loss": {
-          "delta": -0.01192112289567027,
+          "delta": -0.012653031527067664,
           "ci95": [
-            -0.014849912590824004,
-            -0.009018019181305719
+            -0.0156016864142686,
+            -0.009787413694909864
           ]
         }
       }
@@ -159,23 +269,41 @@
     "rated_prior": {
       "refit": {
         "plays": 2903178,
-        "brier": 0.12005542919517058,
-        "log_loss": 0.3676502405649871,
-        "calibration_intercept": 0.05772394269596622,
-        "calibration_slope": 0.9561579987393886,
-        "max_decile_gap": 0.025872181137393258,
+        "brier": 0.11986227583766089,
+        "log_loss": 0.3670919513363817,
+        "calibration_intercept": 0.05794524963363157,
+        "calibration_slope": 0.9555075620028812,
+        "max_decile_gap": 0.025785551749062163,
         "brier_by_period": {
-          "1": 0.1521174347582002,
-          "2": 0.08946986646701291,
-          "ot": 0.14848143453419343
+          "1": 0.1519516328658073,
+          "2": 0.08926069675869171,
+          "ot": 0.14767716387829094
         },
         "games_scored": 6275,
         "games": 6275,
-        "horn_jump_share": 0.00031872509960159364,
-        "horn_step_median": 0.0007953047752380371,
-        "final_minute_pairs": 16939,
-        "final_minute_toward_share": 0.3862093393942972,
+        "horn_jump_share": 0.00047808764940239046,
+        "horn_step_median": 0.0007391571998596191,
+        "final_minute_pairs": 13082,
+        "final_minute_toward_share": 0.4771441675584773,
         "final_minute_away_share": 0.0,
+        "by_pairing": {
+          "event_team": {
+            "games": 6275,
+            "horn_jump_share": 0.00047808764940239046,
+            "horn_step_median": 0.0007391571998596191,
+            "final_minute_pairs": 16939,
+            "final_minute_toward_share": 0.5431253320739122,
+            "final_minute_away_share": 0.23059212468268492
+          },
+          "home_possession": {
+            "games": 6275,
+            "horn_jump_share": 0.00047808764940239046,
+            "horn_step_median": 0.0007391571998596191,
+            "final_minute_pairs": 13082,
+            "final_minute_toward_share": 0.4771441675584773,
+            "final_minute_away_share": 0.0
+          }
+        },
         "grid_violations": 0
       },
       "baseline": {
@@ -197,6 +325,63 @@
         "final_minute_pairs": 16939,
         "final_minute_toward_share": 0.28348780919770944,
         "final_minute_away_share": 0.0,
+        "by_pairing": {
+          "event_team": {
+            "games": 6275,
+            "horn_jump_share": 0.07171314741035857,
+            "horn_step_median": 0.010171688161790371,
+            "final_minute_pairs": 16939,
+            "final_minute_toward_share": 0.28348780919770944,
+            "final_minute_away_share": 0.0
+          },
+          "home_possession": {
+            "games": 6275,
+            "horn_jump_share": 0.07171314741035857,
+            "horn_step_median": 0.010171688161790371,
+            "final_minute_pairs": 13082,
+            "final_minute_toward_share": 0.5243082097538603,
+            "final_minute_away_share": 0.13247209906742088
+          }
+        },
+        "grid_violations": 0
+      },
+      "previous": {
+        "plays": 2903178,
+        "brier": 0.12005542919517058,
+        "log_loss": 0.3676502405649871,
+        "calibration_intercept": 0.05772394269596622,
+        "calibration_slope": 0.9561579987393886,
+        "max_decile_gap": 0.025872181137393258,
+        "brier_by_period": {
+          "1": 0.1521174347582002,
+          "2": 0.08946986646701291,
+          "ot": 0.14848143453419343
+        },
+        "games_scored": 6275,
+        "games": 6275,
+        "horn_jump_share": 0.00031872509960159364,
+        "horn_step_median": 0.0007953047752380371,
+        "final_minute_pairs": 16939,
+        "final_minute_toward_share": 0.3862093393942972,
+        "final_minute_away_share": 0.0,
+        "by_pairing": {
+          "event_team": {
+            "games": 6275,
+            "horn_jump_share": 0.00031872509960159364,
+            "horn_step_median": 0.0007953047752380371,
+            "final_minute_pairs": 16939,
+            "final_minute_toward_share": 0.3862093393942972,
+            "final_minute_away_share": 0.0
+          },
+          "home_possession": {
+            "games": 6275,
+            "horn_jump_share": 0.00031872509960159364,
+            "horn_step_median": 0.0007953047752380371,
+            "final_minute_pairs": 13082,
+            "final_minute_toward_share": 0.47599755389084236,
+            "final_minute_away_share": 0.0
+          }
+        },
         "grid_violations": 0
       },
       "naive": {
@@ -218,37 +403,71 @@
         "final_minute_pairs": 16939,
         "final_minute_toward_share": 0.35840368380660015,
         "final_minute_away_share": 5.903536218194698e-05,
+        "by_pairing": {
+          "event_team": {
+            "games": 6275,
+            "horn_jump_share": 0.0,
+            "horn_step_median": 0.0,
+            "final_minute_pairs": 16939,
+            "final_minute_toward_share": 0.35840368380660015,
+            "final_minute_away_share": 5.903536218194698e-05
+          },
+          "home_possession": {
+            "games": 6275,
+            "horn_jump_share": 0.0,
+            "horn_step_median": 0.0,
+            "final_minute_pairs": 13082,
+            "final_minute_toward_share": 0.4659073536156551,
+            "final_minute_away_share": 0.0
+          }
+        },
         "grid_violations": null
       },
       "refit_vs_baseline": {
         "brier": {
-          "delta": -0.0016022608381228843,
+          "delta": -0.0017954141956325997,
           "ci95": [
-            -0.0024782231632807326,
-            -0.0007214624052019533
+            -0.0026828165253997152,
+            -0.0009030884016070961
           ]
         },
         "log_loss": {
-          "delta": -0.00633098659483692,
+          "delta": -0.006889275823442236,
           "ci95": [
-            -0.009279248872918396,
-            -0.0035382358410872014
+            -0.009852195716710853,
+            -0.004078645739997035
+          ]
+        }
+      },
+      "refit_vs_previous": {
+        "brier": {
+          "delta": -0.00019315335750971503,
+          "ci95": [
+            -0.0002257082428777664,
+            -0.00016231670700616186
+          ]
+        },
+        "log_loss": {
+          "delta": -0.0005582892286053155,
+          "ci95": [
+            -0.000664484158112439,
+            -0.0004507394734497826
           ]
         }
       },
       "refit_vs_naive": {
         "brier": {
-          "delta": -0.0023140883286629295,
+          "delta": -0.002507241686172644,
           "ci95": [
-            -0.0030941570295480126,
-            -0.001541782788058221
+            -0.0032939241041536967,
+            -0.001738675481754016
           ]
         },
         "log_loss": {
-          "delta": -0.019029748174895847,
+          "delta": -0.019588037403501162,
           "ci95": [
-            -0.024113259869716,
-            -0.014290368025538711
+            -0.02467214185929621,
+            -0.014869012859128486
           ]
         }
       }
@@ -258,23 +477,41 @@
     "hfa_prior": {
       "refit": {
         "plays": 1993755,
-        "brier": 0.13456569080556344,
-        "log_loss": 0.40501580362618766,
-        "calibration_intercept": 0.03707380843897318,
-        "calibration_slope": 0.9744176787544832,
-        "max_decile_gap": 0.01837099435100381,
+        "brier": 0.13432315802873648,
+        "log_loss": 0.40434369405334464,
+        "calibration_intercept": 0.03525793740821359,
+        "calibration_slope": 0.9756096715663957,
+        "max_decile_gap": 0.020610891386079577,
         "brier_by_period": {
-          "1": 0.1781361892498237,
-          "2": 0.09409619706862811,
-          "ot": 0.15695926914043395
+          "1": 0.1778997402460043,
+          "2": 0.09386038783517815,
+          "ot": 0.15603049806193883
         },
         "games_scored": 6149,
         "games": 5960,
         "horn_jump_share": 0.0003355704697986577,
-        "horn_step_median": 0.0008627176284790039,
-        "final_minute_pairs": 16033,
-        "final_minute_toward_share": 0.4105282854113391,
+        "horn_step_median": 0.0008140206336975098,
+        "final_minute_pairs": 12095,
+        "final_minute_toward_share": 0.49491525423728816,
         "final_minute_away_share": 0.0,
+        "by_pairing": {
+          "event_team": {
+            "games": 5960,
+            "horn_jump_share": 0.0003355704697986577,
+            "horn_step_median": 0.0008140206336975098,
+            "final_minute_pairs": 16033,
+            "final_minute_toward_share": 0.5650845131915424,
+            "final_minute_away_share": 0.22073223975550427
+          },
+          "home_possession": {
+            "games": 5960,
+            "horn_jump_share": 0.0003355704697986577,
+            "horn_step_median": 0.0008140206336975098,
+            "final_minute_pairs": 12095,
+            "final_minute_toward_share": 0.49491525423728816,
+            "final_minute_away_share": 0.0
+          }
+        },
         "grid_violations": 0
       },
       "baseline": {
@@ -296,6 +533,63 @@
         "final_minute_pairs": 16033,
         "final_minute_toward_share": 0.28572319590843887,
         "final_minute_away_share": 0.0,
+        "by_pairing": {
+          "event_team": {
+            "games": 5960,
+            "horn_jump_share": 0.06644295302013423,
+            "horn_step_median": 0.011632955633103848,
+            "final_minute_pairs": 16033,
+            "final_minute_toward_share": 0.28572319590843887,
+            "final_minute_away_share": 0.0
+          },
+          "home_possession": {
+            "games": 5960,
+            "horn_jump_share": 0.06644295302013423,
+            "horn_step_median": 0.011632955633103848,
+            "final_minute_pairs": 12095,
+            "final_minute_toward_share": 0.5093013642000827,
+            "final_minute_away_share": 0.12484497726333195
+          }
+        },
+        "grid_violations": 0
+      },
+      "previous": {
+        "plays": 1993755,
+        "brier": 0.13456569080556344,
+        "log_loss": 0.40501580362618766,
+        "calibration_intercept": 0.03707380843897318,
+        "calibration_slope": 0.9744176787544832,
+        "max_decile_gap": 0.01837099435100381,
+        "brier_by_period": {
+          "1": 0.1781361892498237,
+          "2": 0.09409619706862811,
+          "ot": 0.15695926914043395
+        },
+        "games_scored": 6149,
+        "games": 5960,
+        "horn_jump_share": 0.0003355704697986577,
+        "horn_step_median": 0.0008627176284790039,
+        "final_minute_pairs": 16033,
+        "final_minute_toward_share": 0.4105282854113391,
+        "final_minute_away_share": 0.0,
+        "by_pairing": {
+          "event_team": {
+            "games": 5960,
+            "horn_jump_share": 0.0003355704697986577,
+            "horn_step_median": 0.0008627176284790039,
+            "final_minute_pairs": 16033,
+            "final_minute_toward_share": 0.4105282854113391,
+            "final_minute_away_share": 0.0
+          },
+          "home_possession": {
+            "games": 5960,
+            "horn_jump_share": 0.0003355704697986577,
+            "horn_step_median": 0.0008627176284790039,
+            "final_minute_pairs": 12095,
+            "final_minute_toward_share": 0.4950806118230674,
+            "final_minute_away_share": 0.0
+          }
+        },
         "grid_violations": 0
       },
       "naive": {
@@ -304,7 +598,7 @@
         "log_loss": 0.4174336366149286,
         "calibration_intercept": 0.2992317346754371,
         "calibration_slope": 0.7412529930605947,
-        "max_decile_gap": 0.1093001639093304,
+        "max_decile_gap": 0.10930016390933037,
         "brier_by_period": {
           "1": 0.18113169212754907,
           "2": 0.09624324276947491,
@@ -317,37 +611,71 @@
         "final_minute_pairs": 16033,
         "final_minute_toward_share": 0.3761616665627144,
         "final_minute_away_share": 0.0,
+        "by_pairing": {
+          "event_team": {
+            "games": 5960,
+            "horn_jump_share": 0.0003355704697986577,
+            "horn_step_median": 0.0,
+            "final_minute_pairs": 16033,
+            "final_minute_toward_share": 0.3761616665627144,
+            "final_minute_away_share": 0.0
+          },
+          "home_possession": {
+            "games": 5960,
+            "horn_jump_share": 0.0003355704697986577,
+            "horn_step_median": 0.0,
+            "final_minute_pairs": 12095,
+            "final_minute_toward_share": 0.4774700289375775,
+            "final_minute_away_share": 0.0
+          }
+        },
         "grid_violations": null
       },
       "refit_vs_baseline": {
         "brier": {
-          "delta": -0.0007900143575939471,
+          "delta": -0.0010325471344209414,
           "ci95": [
-            -0.0011654688472781405,
-            -0.00040159467861866307
+            -0.0014057338126917027,
+            -0.000648170030813358
           ]
         },
         "log_loss": {
-          "delta": -0.0029366240006993903,
+          "delta": -0.0036087335735424746,
           "ci95": [
-            -0.0038213021112734388,
-            -0.002033339493789837
+            -0.004489380212349688,
+            -0.002716420452126658
+          ]
+        }
+      },
+      "refit_vs_previous": {
+        "brier": {
+          "delta": -0.00024253277682699447,
+          "ci95": [
+            -0.00026285869159961377,
+            -0.00022101220548813644
+          ]
+        },
+        "log_loss": {
+          "delta": -0.0006721095728430839,
+          "ci95": [
+            -0.0007240296289873131,
+            -0.0006174088779684247
           ]
         }
       },
       "refit_vs_naive": {
         "brier": {
-          "delta": -0.0025665263469554895,
+          "delta": -0.002809059123782484,
           "ci95": [
-            -0.0034368915377537565,
-            -0.0017124691381976054
+            -0.0036746349252807903,
+            -0.001963587800082086
           ]
         },
         "log_loss": {
-          "delta": -0.012417832988740864,
+          "delta": -0.013089942561583948,
           "ci95": [
-            -0.01519769264314768,
-            -0.00956814164934743
+            -0.015849207596653706,
+            -0.010238704326428134
           ]
         }
       }
@@ -355,23 +683,41 @@
     "rated_prior": {
       "refit": {
         "plays": 1993755,
-        "brier": 0.12399248202236891,
-        "log_loss": 0.37833322089500493,
-        "calibration_intercept": 0.1124738987960901,
-        "calibration_slope": 0.9294989495843341,
-        "max_decile_gap": 0.05133090212647001,
+        "brier": 0.12379558943320787,
+        "log_loss": 0.37779892280118316,
+        "calibration_intercept": 0.1127983147180886,
+        "calibration_slope": 0.9289780681751156,
+        "max_decile_gap": 0.04729482639638177,
         "brier_by_period": {
-          "1": 0.15900385845472895,
-          "2": 0.09117238404564872,
-          "ot": 0.15873073671602791
+          "1": 0.15884853706322638,
+          "2": 0.09094930774274462,
+          "ot": 0.15786281150930062
         },
         "games_scored": 6149,
         "games": 5960,
-        "horn_jump_share": 0.0003355704697986577,
-        "horn_step_median": 0.0007994597544893622,
-        "final_minute_pairs": 16033,
-        "final_minute_toward_share": 0.41071539948855484,
+        "horn_jump_share": 0.0005033557046979866,
+        "horn_step_median": 0.0007739943102933466,
+        "final_minute_pairs": 12095,
+        "final_minute_toward_share": 0.4961554361306325,
         "final_minute_away_share": 0.0,
+        "by_pairing": {
+          "event_team": {
+            "games": 5960,
+            "horn_jump_share": 0.0005033557046979866,
+            "horn_step_median": 0.0007739943102933466,
+            "final_minute_pairs": 16033,
+            "final_minute_toward_share": 0.5618412025198029,
+            "final_minute_away_share": 0.21898584170149069
+          },
+          "home_possession": {
+            "games": 5960,
+            "horn_jump_share": 0.0005033557046979866,
+            "horn_step_median": 0.0007739943102933466,
+            "final_minute_pairs": 12095,
+            "final_minute_toward_share": 0.4961554361306325,
+            "final_minute_away_share": 0.0
+          }
+        },
         "grid_violations": 0
       },
       "baseline": {
@@ -393,6 +739,63 @@
         "final_minute_pairs": 16033,
         "final_minute_toward_share": 0.28572319590843887,
         "final_minute_away_share": 0.0,
+        "by_pairing": {
+          "event_team": {
+            "games": 5960,
+            "horn_jump_share": 0.07348993288590604,
+            "horn_step_median": 0.010621845722198486,
+            "final_minute_pairs": 16033,
+            "final_minute_toward_share": 0.28572319590843887,
+            "final_minute_away_share": 0.0
+          },
+          "home_possession": {
+            "games": 5960,
+            "horn_jump_share": 0.07348993288590604,
+            "horn_step_median": 0.010621845722198486,
+            "final_minute_pairs": 12095,
+            "final_minute_toward_share": 0.504836709384043,
+            "final_minute_away_share": 0.12930963207937163
+          }
+        },
+        "grid_violations": 0
+      },
+      "previous": {
+        "plays": 1993755,
+        "brier": 0.12399248202236891,
+        "log_loss": 0.37833322089500493,
+        "calibration_intercept": 0.1124738987960901,
+        "calibration_slope": 0.9294989495843341,
+        "max_decile_gap": 0.05133090212647001,
+        "brier_by_period": {
+          "1": 0.15900385845472895,
+          "2": 0.09117238404564872,
+          "ot": 0.15873073671602791
+        },
+        "games_scored": 6149,
+        "games": 5960,
+        "horn_jump_share": 0.0003355704697986577,
+        "horn_step_median": 0.0007994597544893622,
+        "final_minute_pairs": 16033,
+        "final_minute_toward_share": 0.41071539948855484,
+        "final_minute_away_share": 0.0,
+        "by_pairing": {
+          "event_team": {
+            "games": 5960,
+            "horn_jump_share": 0.0003355704697986577,
+            "horn_step_median": 0.0007994597544893622,
+            "final_minute_pairs": 16033,
+            "final_minute_toward_share": 0.41071539948855484,
+            "final_minute_away_share": 0.0
+          },
+          "home_possession": {
+            "games": 5960,
+            "horn_jump_share": 0.0003355704697986577,
+            "horn_step_median": 0.0007994597544893622,
+            "final_minute_pairs": 12095,
+            "final_minute_toward_share": 0.49499793303017775,
+            "final_minute_away_share": 0.0
+          }
+        },
         "grid_violations": 0
       },
       "naive": {
@@ -401,7 +804,7 @@
         "log_loss": 0.40037250253760015,
         "calibration_intercept": 0.28476848710209823,
         "calibration_slope": 0.6635014958185014,
-        "max_decile_gap": 0.12891707047751283,
+        "max_decile_gap": 0.1289170704775128,
         "brier_by_period": {
           "1": 0.16302243345830353,
           "2": 0.09361004102451137,
@@ -414,37 +817,71 @@
         "final_minute_pairs": 16033,
         "final_minute_toward_share": 0.3743528971496289,
         "final_minute_away_share": 0.0,
+        "by_pairing": {
+          "event_team": {
+            "games": 5960,
+            "horn_jump_share": 0.0003355704697986577,
+            "horn_step_median": 0.0,
+            "final_minute_pairs": 16033,
+            "final_minute_toward_share": 0.3743528971496289,
+            "final_minute_away_share": 0.0
+          },
+          "home_possession": {
+            "games": 5960,
+            "horn_jump_share": 0.0003355704697986577,
+            "horn_step_median": 0.0,
+            "final_minute_pairs": 12095,
+            "final_minute_toward_share": 0.4754857379082265,
+            "final_minute_away_share": 0.0
+          }
+        },
         "grid_violations": null
       },
       "refit_vs_baseline": {
         "brier": {
-          "delta": -0.002578319691537854,
+          "delta": -0.002775212280698899,
           "ci95": [
-            -0.0035831724724372438,
-            -0.0016179969102570572
+            -0.0037944179479318676,
+            -0.0018061939536856673
           ]
         },
         "log_loss": {
-          "delta": -0.009701506631524448,
+          "delta": -0.010235804725346166,
           "ci95": [
-            -0.0131424165994528,
-            -0.006442563392283096
+            -0.013699887232596115,
+            -0.006972206558800232
+          ]
+        }
+      },
+      "refit_vs_previous": {
+        "brier": {
+          "delta": -0.00019689258916104525,
+          "ci95": [
+            -0.0002247048163294171,
+            -0.00016888740673029785
+          ]
+        },
+        "log_loss": {
+          "delta": -0.0005342980938217145,
+          "ci95": [
+            -0.0006224007868804346,
+            -0.00044005232270353194
           ]
         }
       },
       "refit_vs_naive": {
         "brier": {
-          "delta": -0.0031834717636875314,
+          "delta": -0.003380364352848576,
           "ci95": [
-            -0.003989990930939454,
-            -0.0023567833915117587
+            -0.004192090643371708,
+            -0.002567290435404835
           ]
         },
         "log_loss": {
-          "delta": -0.022039281642595235,
+          "delta": -0.022573579736416945,
           "ci95": [
-            -0.027496779534053065,
-            -0.017062046880511016
+            -0.027961455936361575,
+            -0.017590049663876686
           ]
         }
       }

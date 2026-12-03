@@ -27,6 +27,11 @@ from sportsdataverse.wbb import wbb_loaders
 from sportsdataverse.wbb.wbb_game_flow import wbb_game_flow
 from tests.nba.test_nba_game_flow import flow_kills, flow_runs, recount_kills, recount_runs
 
+# synthetic play-by-play frames here carry no type_text / scoring_play / shooting_play, so the college
+# possession input is unknown on every play; the warning is asserted in
+# tests/mbb/test_mbb_home_possession.py::test_missing_play_columns_read_as_unknown
+pytestmark = pytest.mark.filterwarnings(r"ignore:home_possession\x3a no:UserWarning")
+
 FLOW = Path(__file__).resolve().parents[1] / "fixtures" / "bb_game_flow"
 LEAGUES = {"mbb": "mens", "wbb": "womens"}
 #: ESPN writes lead_changes 0 / lead_percentage 0.0 for a team that led 96% of 6459088.
@@ -195,3 +200,45 @@ def test_public_functions_read_the_releases(monkeypatch: pytest.MonkeyPatch) -> 
         for kind, (module, name) in targets[lg].items():
             monkeypatch.setattr(module, name, lambda _seasons, _lg=lg, _k=kind: _read(_lg, _k))
         assert fn(2026).equals(_flow(lg))
+
+
+@pytest.mark.parametrize("lg", sorted(LEAGUES))
+def test_college_wp_reads_possession_from_the_ncaa_events(lg: str) -> None:
+    """Real stats.ncaa.org rows reach the college booster with who has the ball, and it moves the WP.
+
+    ``ncaa_score_rows`` maps the events onto the ESPN play columns the possession input reads; on 2025
+    the state then agrees with the team on the next shot, free throw or turnover on 0.875 (MBB) / 0.881
+    (WBB) of known events, against 0.51 for the event-team flag. Without the columns the WP is the
+    possession-blind one (and ``attach_home_wp`` warns).
+    """
+    import warnings
+
+    rows = ncaa_score_rows(_read(lg, "pbp"), _read(lg, "sched"), league=LEAGUES[lg])
+    assert {"type_text", "scoring_play", "shooting_play"} <= set(rows.columns)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # real rows carry the play columns: no possession warning
+        wp = attach_home_wp(rows, league=lg)["home_wp"]
+    blind = attach_home_wp(rows.drop("type_text", "scoring_play", "shooting_play"), league=lg)["home_wp"]
+    assert ((wp - blind).abs() > 1e-6).mean() > 0.5
+
+
+@pytest.mark.parametrize("lg", sorted(LEAGUES))
+def test_ncaa_tip_ins_are_field_goal_attempts(lg: str) -> None:
+    """A ``Tip In`` (the field-goal type ``mbb_ncaa_game_pbp._FG_TYPES`` counts) is a shot, made or missed.
+
+    The 2026 fixtures carry no tip-in, so their layups stand in: relabelled, each keeps its own
+    ``shooting_play`` and ``scoring_play``. Mutation check (2026-12-02): dropping ``"Tip In"`` from
+    ``_NCAA_SHOTS`` turns this red.
+    """
+    pbp, sched = _read(lg, "pbp"), _read(lg, "sched")
+    tips = pbp.with_columns(
+        pl.when(pl.col("event_type") == "Layup")
+        .then(pl.lit("Tip In"))
+        .otherwise(pl.col("event_type"))
+        .alias("event_type")
+    )
+    layup = ncaa_score_rows(pbp, sched, league=LEAGUES[lg])
+    tip = ncaa_score_rows(tips, sched, league=LEAGUES[lg])
+    assert pbp.filter(pl.col("event_type") == "Layup").height > 0
+    for col in ("shooting_play", "scoring_play"):
+        assert tip[col].equals(layup[col])

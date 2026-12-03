@@ -22,3 +22,6 @@ columns:
 - name: sqrt_sec_left_60
   type: double
   description: ''
+- name: home_possession
+  type: Int8
+  description: ''

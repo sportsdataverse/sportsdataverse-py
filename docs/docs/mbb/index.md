@@ -270,7 +270,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`ncaa_stint_rows`](reference/additional/analytics-6#ncaa_stint_rows)
 - [`ncaa_team_box_count_rows`](reference/additional/analytics-6#ncaa_team_box_count_rows)
 - [`ncaa_team_coaches`](reference/additional/analytics-6#ncaa_team_coaches)
-- [`ncaa_team_game_counts`](reference/additional/analytics-6#ncaa_team_game_counts)
+- [`ncaa_team_game_counts`](reference/additional/analytics-7#ncaa_team_game_counts)
 - [`order_lineup`](reference/additional/analytics-7#order_lineup)
 - [`pos_class_to_score`](reference/additional/analytics-7#pos_class_to_score)
 - [`project_bracket`](reference/additional/analytics-7#project_bracket)

@@ -130,7 +130,9 @@ PREREGISTERED_CONFIRMATION = {
 #: never as passes; the test pins this set exactly, so any other failing block, or one of these passing, goes red.
 OWNER_ACCEPTED_EXCEPTIONS = {
     "mbb": {
-        "blocks": {"hfa": ["abs_citl:2"], "rated": ["abs_citl:1"]},
+        # the game-page prior's second-half block (abs_citl:2) passes since the possession refit and is no
+        # longer an exception
+        "blocks": {"rated": ["abs_citl:1"]},
         "decided_by": "owner (relayed by the lane-10 coordinator)",
         "decided_at": "2026-11-06 04:19 ET",
         "decision": "ship both leagues (#1104)",
@@ -138,10 +140,11 @@ OWNER_ACCEPTED_EXCEPTIONS = {
 }
 LEAGUE_CAVEATS = {
     "mbb": [
-        "2026 holdout gate (paired, the gate of record): two |calibration in the large| blocks are significantly worse "
-        "than the replaced booster's, the second half under the game-page prior and the first half under the rated "
-        "prior (holdout_gate.by_prior); Brier is significantly better in every block. They are owner-accepted "
-        "exceptions, not passes (holdout_gate.owner_accepted_exceptions).",
+        "2026 holdout gate (paired, the gate of record): one |calibration in the large| block is significantly worse "
+        "than the replaced booster's, the first half under the rated prior (holdout_gate.by_prior); Brier is "
+        "significantly better in every block. It is an owner-accepted exception, not a pass "
+        "(holdout_gate.owner_accepted_exceptions). The second half under the game-page prior, the other exception "
+        "of the 64b223691e refit, passes since the possession refit.",
         "2024 confirmation, rated prior: the worst decile gap is worse than the replaced booster's at the point "
         "estimate and its paired 95% interval only just includes 0 (confirmation_gate_reported.rated, "
         "max_decile_gap:live): a weak pass. The first-draft unpaired rule passed it only through the replaced "
@@ -149,6 +152,13 @@ LEAGUE_CAVEATS = {
     ],
     "wbb": [],
 }
+
+
+def _rounded(d: Any) -> Any:
+    """Floats to 5 places, nested (the card JSON's precision)."""
+    if isinstance(d, dict):
+        return {k: _rounded(v) for k, v in d.items()}
+    return round(d, 5) if isinstance(d, float) else d
 
 
 def baseline(lg: str) -> Any:
@@ -295,7 +305,9 @@ def evaluate(lg: str) -> dict[str, Any]:
         blocks, gates, sums = {}, {}, {}
         for name, pm in (("hfa", None), ("rated", priors)):
             new = _labelled(lg, pbp, shipped, pm)
-            blocks[name] = pro.card_metrics(lg, new)
+            # the final-minute pairs hold the possession the shipped booster reads (fit.late_metrics), and
+            # record both pairings; pro.card_metrics holds the NBA booster's event-team flag
+            blocks[name] = pro.card_metrics(lg, new) | {"late_game": _rounded(fit.late_metrics(new, reg, shipped))}
             a, b = _blocks(new, reg), _blocks(_labelled(lg, pbp, replaced, pm), reg)
             gates[name] = gate_from_sums(a, b)
             if role == "holdout":
@@ -394,6 +406,13 @@ def build_card(lg: str) -> dict[str, Any]:
             "holdout_seasons": PRIOR_HOLDOUT,
             "gate": metrics["prior_gate"],
             "gate_by_season": metrics["prior_gate_by_season"],
+        },
+        # the late-game pair counts cover different rows: the fit report pairs every play of the season,
+        # tied games included, the card only untied games, so the two can differ by a few pairs
+        "row_populations": {
+            "fit_holdout": "probability metrics on untied games; late-game pairs on every play of the season, "
+            "tied games included (train_in_game_wp._score)",
+            "holdout_metrics, confirmation_metrics, holdout_gate": "untied games only, late-game pairs included",
         },
         "caveats": CAVEATS + LEAGUE_CAVEATS[lg],
     }

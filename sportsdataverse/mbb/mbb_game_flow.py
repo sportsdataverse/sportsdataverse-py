@@ -53,13 +53,17 @@ def ncaa_score_rows(pbp: pl.DataFrame, schedule: pl.DataFrame, *, league: str = 
         pbp: ``load_ncaa_mbb_pbp`` / ``load_ncaa_wbb_pbp`` rows, in release (game) order
             (``contest_id``, ``season``, ``period``, ``game_seconds``, ``home_score``,
             ``away_score``, ``event_team_espn_team_id``, ``home_espn_team_id``,
-            ``away_espn_team_id``, ``espn_game_id``).
+            ``away_espn_team_id``, ``espn_game_id``, ``event_type``, ``event_result``).
         schedule: ``load_mbb_schedule`` / ``load_wbb_schedule`` rows (``game_id``,
             ``neutral_site``), joined on ``espn_game_id``; a contest it lacks is not neutral.
         league: ``"mens"`` or ``"womens"``.
 
     Returns:
-        Rows in :data:`~sportsdataverse._common.game_flow.SCORE_ROWS_SCHEMA`, without ``home_wp``.
+        Rows in :data:`~sportsdataverse._common.game_flow.SCORE_ROWS_SCHEMA`, without ``home_wp``, plus
+        ``type_text``, ``scoring_play`` and ``shooting_play``: the event in the ESPN pbp vocabulary the
+        college win-probability model's possession input reads
+        (:func:`~sportsdataverse.mbb.mbb_game_predict.in_game_features`; see :data:`_NCAA_EVENT_TYPES`).
+        :func:`~sportsdataverse._common.game_flow.game_flow` ignores the extra columns.
 
     Raises:
         ValueError: If ``league`` is not ``"mens"`` or ``"womens"``.
@@ -92,6 +96,8 @@ def ncaa_score_rows(pbp: pl.DataFrame, schedule: pl.DataFrame, *, league: str = 
             "home_espn_team_id",
             "away_espn_team_id",
             pl.col("espn_game_id").cast(pl.Int64),
+            "event_type",
+            "event_result",
         )
         .with_row_index("order")
         .join(neutral, on="espn_game_id", how="left", validate="m:1")
@@ -108,9 +114,47 @@ def ncaa_score_rows(pbp: pl.DataFrame, schedule: pl.DataFrame, *, league: str = 
             pl.col("event_team_espn_team_id").alias("event_team_id"),
             "home_score",
             "away_score",
+            *_espn_play_columns(),
         )
         .cast(SCORE_ROWS_SCHEMA)
     )
+
+
+# stats.ncaa.org ``event_type`` -> the ESPN ``type_text`` the possession rule reads
+# (``mbb_game_predict._home_possession``): rebounds and steals keep their names, a turnover reads
+# "Turnover", a free throw "FreeThrow", a dead-ball rebound "Dead Ball Rebound" and every jump-ball event
+# "Jumpball". Field-goal attempts keep their own names with ``shooting_play`` set. Any other event
+# (substitutions, fouls, blocks, timeouts) keeps the possession state, as in the ESPN feed.
+_NCAA_EVENT_TYPES = {
+    "Defensive Rebound": "Defensive Rebound",
+    "Offensive Rebound": "Offensive Rebound",
+    "Steal": "Steal",
+    "Turnover": "Turnover",
+    "Free Throw": "FreeThrow",
+    "Deadball Rebound": "Dead Ball Rebound",
+    # skipped when the possession rule looks for the play before a free throw
+    "Enters Game": "Substitution",
+    "Leaves Game": "Substitution",
+    "Timeout": "ShortTimeOut",
+    "Media Timeout": "OfficialTVTimeOut",
+    "Second Timeout": "ShortTimeOut",
+    "Team Timeout": "ShortTimeOut",
+}
+# the field-goal event types (``mbb_ncaa_game_pbp._FG_TYPES``)
+_NCAA_SHOTS = ("Three Point Jumper", "Two Point Jumper", "Layup", "Dunk", "Hook", "Tip In")
+
+
+def _espn_play_columns() -> list[pl.Expr]:
+    et = pl.col("event_type")
+    shot = et.is_in(_NCAA_SHOTS).fill_null(False)
+    return [
+        pl.when(et.str.contains("Jumpball", literal=True))
+        .then(pl.lit("Jumpball"))
+        .otherwise(et.replace(_NCAA_EVENT_TYPES))
+        .alias("type_text"),
+        ((shot | (et == "Free Throw")) & (pl.col("event_result") == "made")).fill_null(False).alias("scoring_play"),
+        shot.alias("shooting_play"),
+    ]
 
 
 def _load_game_flow(seasons: int | list[int], league: str) -> pl.DataFrame:
