@@ -121,8 +121,10 @@ NCAA_GATES: dict[str, tuple[float | None, float | None]] = {
     # margin 0.0185 / 0.0265 ft
     "shot_error_median_ft": (None, 0.6),
     "shot_error_p95_ft": (None, 0.9),
-    # each source's own prior (no line on stats.ncaa.org): worst 0.9409 (MBB 401909514); margin 0.0009
-    "wp_corr": (0.94, None),
+    # each source's own prior (no line on stats.ncaa.org): worst 0.9358 (MBB 401918967) since #1459's college WP
+    # refit (0.9410 before). The prior gap drives it, not the adapter: with possession unknown on both sides the game
+    # reads 0.9368, and with ESPN's prior given to both 0.9984 (wp_corr_equal_prior below); margin 0.0008
+    "wp_corr": (0.935, None),
     # ESPN's line and neutral site given to both: worst 0.9966 (MBB 401917515); margin 0.0006
     "wp_corr_equal_prior": (0.996, None),
 }
