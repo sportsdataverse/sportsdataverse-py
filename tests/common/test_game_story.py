@@ -8,6 +8,7 @@ provenance in that directory's README).
 from __future__ import annotations
 
 import copy
+from contextlib import nullcontext
 import gzip
 import importlib
 import json
@@ -543,11 +544,13 @@ def test_second_chance_points_counted_from_the_plays(lg: str, name: str, want: d
     assert "second_chance_points" not in none["edge"].to_list()
     assert "points_in_paint" in none["edge"].to_list()
     # plays without a column the count reads, or before tip-off (no play names an offense), drop it too
-    for plays in (
-        pbp.drop("type_text"),
-        pbp.filter(pl.col("type_text").str.contains("(?i)jump ball|start|substitution")),
-    ):
-        assert "second_chance_points" not in nba_game_story(plays, tb, pb, league=lg)["edges"]["edge"].to_list()
+    # (the college boosters read possession from type_text, so without it they warn that possession is unknown)
+    no_type = pytest.warns(UserWarning, match=r"home_possession: no \['type_text'\]") if lg != "nba" else nullcontext()
+    with no_type:
+        plays = nba_game_story(pbp.drop("type_text"), tb, pb, league=lg)
+    assert "second_chance_points" not in plays["edges"]["edge"].to_list()
+    tip = pbp.filter(pl.col("type_text").str.contains("(?i)jump ball|start|substitution"))
+    assert "second_chance_points" not in nba_game_story(tip, tb, pb, league=lg)["edges"]["edge"].to_list()
     # one shot coordinate without the other (and no points_attempted) still counts: the missing one is added
     half = pbp.drop("y_legacy", "points_attempted", strict=False)
     if "x_legacy" not in half.columns:
