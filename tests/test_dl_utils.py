@@ -487,7 +487,8 @@ _WEB = "https://site.web.api.espn.com/apis/site/v2/sports/football/college-footb
 
 
 def _by_host(monkeypatch, statuses: dict[str, object], sent: list | None = None):
-    """Answer ``session.get`` with ``statuses[host]`` (200 when absent; an exception is raised); record
+    """Answer ``session.get`` with ``statuses[host]`` (200 when absent; an exception is raised; a
+    ``(status, body)`` tuple sets the JSON body); record
     each URL and sleep, and each request's keyword arguments in ``sent`` when given."""
     import sportsdataverse.cache as _cache
     from urllib.parse import urlsplit
@@ -503,7 +504,8 @@ def _by_host(monkeypatch, statuses: dict[str, object], sent: list | None = None)
         status = statuses.get(urlsplit(url).hostname, 200)
         if isinstance(status, Exception):
             raise status
-        return types.SimpleNamespace(status_code=status, url=url, reason="x", headers={}, json=lambda: {})
+        status, payload = status if isinstance(status, tuple) else (status, {})
+        return types.SimpleNamespace(status_code=status, url=url, reason="x", headers={}, json=lambda: payload)
 
     monkeypatch.setattr(requests.Session, "get", fake_get)
     return calls, sleeps
@@ -582,6 +584,24 @@ def test_a_twin_that_answers_anything_but_2xx_leaves_the_call_as_it_was(monkeypa
     assert download(_SITE, num_retries=3).status_code == 403  # site.api's answer, as without the swap
     assert calls == [_SITE, _WEB] + [_SITE] * 3 and len(sleeps) == 3
     assert d._espn_403_until == {}
+
+
+def test_a_twin_200_with_an_espn_error_body_leaves_the_call_as_it_was(monkeypatch):
+    from sportsdataverse import dl_utils as d
+
+    envelope = (200, {"code": 503, "message": "Service Unavailable"})
+    calls, sleeps = _by_host(monkeypatch, {"site.api.espn.com": 403, "site.web.api.espn.com": envelope})
+    assert download(_SITE, num_retries=3).status_code == 403
+    assert calls == [_SITE, _WEB] + [_SITE] * 3 and len(sleeps) == 3
+    assert d._espn_403_until == {}
+
+
+def test_a_403_is_tried_on_the_twin_even_when_the_caller_does_not_retry_403(monkeypatch):
+    # The twin is another host, not a retry: a caller that drops 403 from retry_statuses (GoP's
+    # share card, so a refused host is not asked three times) still gets the other edge.
+    calls, sleeps = _by_host(monkeypatch, {"site.api.espn.com": 403})
+    assert download(_SITE, num_retries=3, retry_statuses={429, 503}).status_code == 200
+    assert (calls, sleeps) == ([_SITE, _WEB], [])
 
 
 def test_a_twin_that_stops_answering_in_the_window_hands_the_call_back(monkeypatch):

@@ -377,7 +377,8 @@ def download(
             :data:`_RETRYABLE_STATUS` (403/408/429/500/502/503/504). Pass a
             narrower set (e.g. ``{429, 503}``) for an auth'd endpoint where a
             403 is a real forbidden rather than ESPN-under-load. A 403 from a host
-            in :data:`_PERMANENT_403_HOSTS` is never retried.
+            in :data:`_PERMANENT_403_HOSTS` is never retried. The ESPN Site API twin
+            swap is not a retry (another host, no wait) and does not read this set.
         data: Form body. When ``data`` or ``json_body`` is given the request is
             a ``POST`` and is never cached. A POST is retried exactly like a GET
             (same budget, statuses and backoff), which assumes the endpoint is an
@@ -543,7 +544,13 @@ def download(
                     _redact_exception(e)
                     logger.warning("%s did not answer: %r", other, e)
                     alt = None
-                if alt is not None and 200 <= (getattr(alt, "status_code", None) or 0) < 300:
+                ok = alt is not None and 200 <= (getattr(alt, "status_code", None) or 0) < 300
+                if ok and _may_be_json(alt):
+                    try:  # a 200 carrying ESPN's {"code": 503, ...} error body is not an answer
+                        ok = _is_data_body(twin_url, alt.json())
+                    except ValueError:
+                        ok = False
+                if ok:
                     _espn_403_until[denied] = time.monotonic() + _ESPN_TWIN_TTL
                     _espn_403_until.pop(other.lower(), None)
                     response, status = alt, alt.status_code

@@ -1313,6 +1313,14 @@
   mutant: 'pass'
   test: tests/test_dl_utils.py -k "sticky_window"
   expected: kill
+- id: download-espn-twin-error-body-accepted
+  group: provider-gates
+  finding: ESPN site.api 403 to DigitalOcean IPs (2026-12-02)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'ok = _is_data_body(twin_url, alt.json())'
+  mutant: 'ok = True'
+  test: tests/test_dl_utils.py -k "espn_error_body"
+  expected: kill
 
 # --- task 1.5: model and analytics gates (ledger test-harness.md) ------------------------------------
 - id: nba-ratings-no-net-adjustment
