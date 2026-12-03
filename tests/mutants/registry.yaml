@@ -12766,8 +12766,8 @@
   group: college-ridge-prior
   finding: college-ridge-prior
   file: sportsdataverse/mbb/mbb_team_ratings.py
-  snippet: '                .then(pl.col(c).mean().over("conference_id") - pl.col(c).mean())'
-  mutant: '                .then(pl.lit(0.0))'
+  snippet: '.then(pl.col(c).mean().over("conference_id") - pl.col(c).mean())'
+  mutant: '.then(pl.lit(0.0))'
   test: tests/mbb/test_mbb_college_season.py -k "preseason_prior_targets or preseason_prior_regresses"
   expected: kill
   note: preseason_prior(target="conference") would regress every team to the league average.
@@ -12776,11 +12776,11 @@
   group: college-ridge-prior
   finding: college-ridge-prior
   file: sportsdataverse/mbb/mbb_team_ratings.py
-  snippet: '                .then(pl.col(c).mean().over("conference_id") - pl.col(c).mean())'
-  mutant: '                .then(pl.col(c).mean().over("conference_id") - avg)'
+  snippet: '.then(pl.col(c).mean().over("conference_id") - pl.col(c).mean())'
+  mutant: '.then(pl.col(c).mean().over("conference_id") - pl.col(c).mean() + 1.0)'
   test: tests/mbb/test_mbb_college_season.py -k "preseason_prior_targets"
   expected: kill
-  note: the conference target would carry the adjusted-vs-raw mean offset unshrunk.
+  note: the conference target would carry an offset from the Division I mean, as the raw-mean baseline did.
 
 # --- cfb-end-state-parse: an off-field end yard line, a fumble return kept at the fumble spot ------
 - id: cfb-end-off-field-yard-line-degenerate

@@ -391,6 +391,27 @@ PRIOR_SCHEMA: dict[str, pl.DataType] = {
 }
 
 
+def _conference_targets(final: pl.DataFrame, prev_teams: pl.DataFrame) -> pl.DataFrame:
+    """``final`` with ``t_o`` / ``t_d``: each team's conference target as a deviation from the league.
+
+    A conference with at least ``CONFERENCE_MIN_TEAMS`` rated teams targets its mean, centered on the
+    Division I mean of the adjusted ratings (not the raw game average: the two differ, and the league
+    target does not carry that offset unshrunk either). Smaller conferences, teams with no
+    conference and the independents get 0, the league target.
+    """
+    from sportsdataverse._common.team_strength import CONFERENCE_MIN_TEAMS, ESPN_INDEPENDENTS_ID
+
+    conf_id = pl.col("conference_id").cast(pl.Utf8)
+    conf = prev_teams.select("team_id", pl.when(conf_id != ESPN_INDEPENDENTS_ID).then(conf_id)).unique(
+        subset="team_id", keep="first"
+    )
+    big = pl.col("conference_id").is_not_null() & (pl.len().over("conference_id") >= CONFERENCE_MIN_TEAMS)
+    return final.join(conf, on="team_id", how="left", validate="1:1").with_columns(
+        pl.when(big).then(pl.col(c).mean().over("conference_id") - pl.col(c).mean()).otherwise(0.0).alias(t)
+        for c, t in (("adj_o", "t_o"), ("adj_d", "t_d"))
+    )
+
+
 def preseason_prior(
     prev_eff: pl.DataFrame,
     teams: pl.DataFrame,
@@ -443,7 +464,6 @@ def preseason_prior(
             from sportsdataverse.mbb.mbb_team_ratings import preseason_prior, raw_game_efficiency
             prior = preseason_prior(raw_game_efficiency(prev_sched, prev_box), teams, prev_teams)
     """
-    from sportsdataverse._common.team_strength import CONFERENCE_MIN_TEAMS, ESPN_INDEPENDENTS_ID
     from sportsdataverse.mbb.mbb_prediction_constants import PRESEASON_PRIOR
 
     fitted = PRESEASON_PRIOR[league]
@@ -467,29 +487,10 @@ def preseason_prior(
     new_em = float(final.get_column("adj_em").quantile(new_q, interpolation="linear"))
     season = int(teams.get_column("season")[0])
     # the regression target per team, as a deviation from the league average (0 = the league)
-    final = final.with_columns(t_o=pl.lit(0.0), t_d=pl.lit(0.0))
     if tgt == "conference":
-        # the independents are no conference: they keep the league target
-        conf = prev_teams.select(
-            "team_id",
-            pl.when(pl.col("conference_id").cast(pl.Utf8) != ESPN_INDEPENDENTS_ID).then(
-                pl.col("conference_id").cast(pl.Utf8)
-            ),
-        ).unique(subset="team_id", keep="first")
-        final = (
-            final.drop("t_o", "t_d")
-            .join(conf, on="team_id", how="left", validate="1:1")
-            .with_columns(_n=pl.len().over("conference_id"))
-            .with_columns(
-                pl.when(pl.col("conference_id").is_not_null() & (pl.col("_n") >= CONFERENCE_MIN_TEAMS))
-                # centered on the Division I mean of the adjusted ratings, not the raw ``avg``: the
-                # two differ, and the league branch does not carry that offset unshrunk either
-                .then(pl.col(c).mean().over("conference_id") - pl.col(c).mean())
-                .otherwise(0.0)
-                .alias(t)
-                for c, t in (("adj_o", "t_o"), ("adj_d", "t_d"))
-            )
-        )
+        final = _conference_targets(final, prev_teams)
+    else:
+        final = final.with_columns(t_o=pl.lit(0.0), t_d=pl.lit(0.0))
     return (
         teams.select("team_id")
         .unique()
