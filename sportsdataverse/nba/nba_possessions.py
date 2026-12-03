@@ -338,11 +338,26 @@ def _shooting_rows(events: list[dict], game_id: str, poss_num: int, home_id: int
 def _resolve_teams(df: pl.DataFrame) -> tuple[int, int]:
     """Return ``(home_team_id, away_team_id)`` from the PBP frame.
 
-    Uses ``location='h'``/``'v'`` on non-zero-team events to identify teams.
+    Counts the non-zero ``team_id`` rows filed under each side (``location`` ``'h'`` / ``'v'``)
+    and picks the two different teams that carry their sides on the most rows. Ties go to the
+    smaller id, so the answer never depends on row or hash order.
+
+    The feed sometimes files a row under the wrong side: in ``0029600879`` (1996-97 MIA @ CHH)
+    one Heat steal carries ``location='h'``. Taking the first of each side's unique ids (an
+    order polars does not promise) picked the Heat as home, so home and away were the same team
+    and every possession went to the Heat. A side with no team rows returns ``0``, as before.
     """
-    h = df.filter((pl.col("location") == "h") & (pl.col("team_id") != 0))["team_id"].unique().to_list()
-    v = df.filter((pl.col("location") == "v") & (pl.col("team_id") != 0))["team_id"].unique().to_list()
-    return (h[0] if h else 0), (v[0] if v else 0)
+    counts = (
+        df.filter(pl.col("location").is_in(["h", "v"]) & (pl.col("team_id") != 0)).group_by("location", "team_id").len()
+    )
+    by_side: dict[str, dict[int, int]] = {"h": {}, "v": {}}
+    for loc, team, n in counts.iter_rows():
+        by_side[loc][int(team)] = int(n)
+    home_ids = sorted(by_side["h"]) or [0]
+    away_ids = sorted(by_side["v"]) or [0]
+    # no distinct pair: a side has no team rows, or both sides carry only the same team
+    pairs = [(h, v) for h in home_ids for v in away_ids if h != v] or [(home_ids[0], 0)]
+    return max(pairs, key=lambda p: (by_side["h"].get(p[0], 0) + by_side["v"].get(p[1], 0), -p[0], -p[1]))
 
 
 def _possession_start_type(
