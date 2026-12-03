@@ -40,6 +40,26 @@ def _fetch_pbp(game_id: str, league_id: str = "00") -> dict:
 _FT_TRIP_RE = re.compile(r"Free Throw (?:[A-Za-z][A-Za-z ]*? )?(\d+) of (\d+)")
 
 
+def _ft_trips(tick: "list[dict[str, Any]]") -> "list[list[dict[str, Any]]]":
+    """One tick's free-throw trips: each shooter's "N of M" attempts (M >= 2) in ``action_number``
+    order, split where the attempt number does not rise or the trip size changes."""
+    by_shooter: "defaultdict[Any, list[tuple[int, int, dict[str, Any]]]]" = defaultdict(list)
+    for r in tick:
+        m = _FT_TRIP_RE.fullmatch(r["sub_type"] or "")
+        if m and int(m[2]) >= 2:
+            by_shooter[r["person_id"]].append((int(m[1]), int(m[2]), r))
+    trips: "list[list[dict[str, Any]]]" = []
+    for fts in by_shooter.values():
+        fts.sort(key=lambda t: t[2]["action_number"])
+        prev: "tuple[int, int] | None" = None
+        for n, of, r in fts:
+            if prev is None or of != prev[1] or n <= prev[0]:
+                trips.append([])  # the attempt count starts again: a new trip
+            trips[-1].append(r)
+            prev = (n, of)
+    return trips
+
+
 def _sub_before_last_ft(df: pl.DataFrame) -> "dict[int, int]":
     """Named repair ``sub_before_last_ft``: ``{payload_position: anchor action_id}`` for each moved sub.
 
@@ -60,21 +80,7 @@ def _sub_before_last_ft(df: pl.DataFrame) -> "dict[int, int]":
         ticks[(r["period"], r["clock"])].append(r)
     moves: "dict[int, int]" = {}
     for tick in ticks.values():
-        by_shooter: "defaultdict[Any, list[tuple[int, int, dict[str, Any]]]]" = defaultdict(list)
-        for r in tick:
-            m = _FT_TRIP_RE.fullmatch(r["sub_type"] or "")
-            if m and int(m[2]) >= 2:
-                by_shooter[r["person_id"]].append((int(m[1]), int(m[2]), r))
-        trips: "list[list[dict[str, Any]]]" = []
-        for fts in by_shooter.values():
-            fts.sort(key=lambda t: t[2]["action_number"])
-            prev: "tuple[int, int] | None" = None
-            for n, of, r in fts:
-                if prev is None or of != prev[1] or n <= prev[0]:
-                    trips.append([])  # the attempt count starts again: a new trip
-                trips[-1].append(r)
-                prev = (n, of)
-        for trip in trips:
+        for trip in _ft_trips(tick):
             first, last = trip[0], trip[-1]
             for r in tick:
                 if (

@@ -398,6 +398,29 @@ def build_lineups_expected(
 # ---------------------------------------------------------------------------
 
 
+def _trips_in_tick(tick: list[dict]) -> list[list[dict]]:
+    """A tick's free-throw trips: per shooter, "N of M" attempts (M >= 2) split where N starts again."""
+    import re as _re
+    from collections import defaultdict as _dd
+
+    trip_re = _re.compile(r"Free Throw (?:[A-Za-z][A-Za-z ]*? )?(\d+) of (\d+)")
+    shooters: dict = _dd(list)
+    for r in tick:
+        m = trip_re.fullmatch(r["sub_type"])
+        if m and int(m[2]) >= 2:
+            shooters[r["person_id"]].append((int(m[1]), int(m[2]), r))
+    trips: list[list[dict]] = []
+    for fts in shooters.values():
+        fts.sort(key=lambda t: t[2]["action_number"])
+        prev = None
+        for n, of, r in fts:
+            if prev is None or of != prev[1] or n <= prev[0]:
+                trips.append([])
+            trips[-1].append(r)
+            prev = (n, of)
+    return trips
+
+
 def _sub_anchor(rows: list[dict]) -> dict[int, int]:
     """``{_payload_pos: anchor actionId}`` for each sub typed inside a free-throw trip.
 
@@ -406,39 +429,23 @@ def _sub_anchor(rows: list[dict]) -> dict[int, int]:
     actionNumber falls between a trip's first and last FT but whose actionId follows the last
     FT is anchored to that FT (the earliest such FT when two trips claim it).
     """
-    import re as _re
     from collections import defaultdict as _dd
 
-    trip_re = _re.compile(r"Free Throw (?:[A-Za-z][A-Za-z ]*? )?(\d+) of (\d+)")
     ticks: dict = _dd(list)
     for r in rows:
         ticks[(r["period"], r["clock"])].append(r)
     out: dict[int, int] = {}
     for tick in ticks.values():
-        shooters: dict = _dd(list)
-        for r in tick:
-            m = trip_re.fullmatch(r["sub_type"])
-            if m and int(m[2]) >= 2:
-                shooters[r["person_id"]].append((int(m[1]), int(m[2]), r))
-        for fts in shooters.values():
-            fts.sort(key=lambda t: t[2]["action_number"])
-            trips: list[list[dict]] = []
-            prev = None
-            for n, of, r in fts:
-                if prev is None or of != prev[1] or n <= prev[0]:
-                    trips.append([])
-                trips[-1].append(r)
-                prev = (n, of)
-            for trip in trips:
-                first, last = trip[0], trip[-1]
-                for s in tick:
-                    if (
-                        s["is_substitution"]
-                        and first["action_number"] < s["action_number"] < last["action_number"]
-                        and s["_action_id"] > last["_action_id"]
-                    ):
-                        p = s["_payload_pos"]
-                        out[p] = min(out.get(p, last["_action_id"]), last["_action_id"])
+        for trip in _trips_in_tick(tick):
+            first, last = trip[0], trip[-1]
+            for s in tick:
+                if (
+                    s["is_substitution"]
+                    and first["action_number"] < s["action_number"] < last["action_number"]
+                    and s["_action_id"] > last["_action_id"]
+                ):
+                    p = s["_payload_pos"]
+                    out[p] = min(out.get(p, last["_action_id"]), last["_action_id"])
     return out
 
 
