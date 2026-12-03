@@ -35,8 +35,9 @@ def _fetch_pbp(game_id: str, league_id: str = "00") -> dict:
     return nba_stats_playbyplayv3(game_id=game_id, return_parsed=False)
 
 
-#: A free throw of a trip: ``subType`` "Free Throw 1 of 2", "Free Throw Flagrant 2 of 2". A technical
-#: ("Free Throw Technical") carries no "N of M" and is never a trip.
+#: A free throw of a trip: ``subType`` "Free Throw 1 of 2", "Free Throw Flagrant 2 of 2", "Free Throw Clear
+#: Path 1 of 2", and the rare "Free Throw Technical 1 of 2" (a single "Free Throw Technical" has no
+#: "N of M" and is never a trip).
 _FT_TRIP_RE = re.compile(r"Free Throw (?:[A-Za-z][A-Za-z ]*? )?(\d+) of (\d+)")
 
 
@@ -250,6 +251,8 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
             pl.col("payload_position")
             .replace_strict(moves, default=pl.col("_order_id"), return_dtype=pl.Int64)
             .alias("_anchor"),
+            # A moved sub sorts just before its anchor FT. Its action_number is always below the
+            # FT's too, so _tie only states that rule; it never changes the order on its own.
             pl.when(moved).then(0).otherwise(1).alias("_tie"),
             pl.when(moved).then(pl.lit("sub_before_last_ft")).otherwise(pl.lit(None, pl.Utf8)).alias("order_repair"),
         )

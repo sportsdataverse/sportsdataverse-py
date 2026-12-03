@@ -113,8 +113,9 @@ groups* in this game:
 No single global type priority satisfies both. Empirically, within an equal-clock
 group pbpstats orders by the v3 logged `action_number` (0 same-type
 disagreements). Adding any event-type priority tier *worsens* agreement with
-pbpstats from 3 → 90 pairwise inversions. So `action_number` ascending is the
-correct, v3-derivable equal-clock tiebreak.
+pbpstats from 3 → 90 pairwise inversions. That is why `action_number` ascending was the
+original equal-clock tiebreak; #1473 replaced it with `action_id` plus the named repair
+`sub_before_last_ft` (owner decision O-A, see Part C).
 
 The last tiebreak (`payload_position`) only ever breaks the rare case of two
 actions sharing the SAME `action_number` (v3 does this, e.g. a Turnover and its
@@ -194,7 +195,8 @@ team_id:        Int64    — team involved (0 for period/neutral events)
 person_id:      Int64    — player involved (0 for team events)
 action_type:    Utf8     — v3 actionType string
 sub_type:       Utf8     — v3 subType string (may be empty)
-event_type:     Int64    — integer code (see ACTION_TYPE_MAP in generator)
+event_type:     Utf8     — event label (the generator emits ACTION_TYPE_MAP integer codes;
+                           this golden holds the package's labels)
 is_substitution: Boolean — actionType == "Substitution"
 order_index:    Int64    — strict total order: dense 0-based rank over
                            (period asc, seconds_remaining desc, action_id asc with

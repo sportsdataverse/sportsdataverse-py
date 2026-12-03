@@ -424,7 +424,8 @@ def _trips_in_tick(tick: list[dict]) -> list[list[dict]]:
 def _sub_anchor(rows: list[dict]) -> dict[int, int]:
     """``{_payload_pos: anchor actionId}`` for each sub typed inside a free-throw trip.
 
-    Independent of ``nba_enhanced_pbp._sub_before_last_ft``: per (period, clock) tick, a
+    A parity re-implementation of ``nba_enhanced_pbp._sub_before_last_ft`` (it catches a copying
+    slip, not a shared logic error): per (period, clock) tick, a
     shooter's "N of M" free throws (M >= 2) split into trips where N starts again; a sub whose
     actionNumber falls between a trip's first and last FT but whose actionId follows the last
     FT is anchored to that FT (the earliest such FT when two trips claim it).
@@ -483,9 +484,11 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
 
     Spec string: "order_index = dense rank over (period asc, seconds_remaining desc,
     action_id asc with sub_before_last_ft, action_number asc, payload_position asc)". This
-    generator derives it independently of ``nba_enhanced_pbp`` (its own trip walk below).
+    generator derives it with its own trip walk below, a parity re-implementation of
+    ``nba_enhanced_pbp``. Like the package, it uses actionId only when every action carries one.
     """
     actions: list[dict] = pbp_raw["game"]["actions"]
+    has_id = all(a.get("actionId") is not None for a in actions)
 
     rows: list[dict] = []
     for pos, a in enumerate(actions):
@@ -496,7 +499,7 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
         rows.append(
             {
                 "action_number": action_num,
-                "_action_id": int(a.get("actionId", action_num)),
+                "_action_id": int(a["actionId"]) if has_id else action_num,
                 "period": int(a.get("period", 0)),
                 "clock": clock_str,
                 "clock_seconds": _clock_to_seconds(clock_str),

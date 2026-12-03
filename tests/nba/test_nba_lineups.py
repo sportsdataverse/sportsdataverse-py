@@ -723,7 +723,8 @@ def test_quarter_box_schema_and_five(game_id: str) -> None:
 #: this module's own docstring). These floors are each fixture's measured
 #: rate with a small safety margin, not an arbitrary loosening.
 _QUARTER_BOX_AGREEMENT_FLOOR: dict[str, float] = {
-    "0022100001": 0.968,  # the action_id order needs sub_before_last_ft to hold 0.9689 (0.9606 without)
+    "0022100001": 0.968,  # measured 0.9689. Blind to tie order: both sides share order_index (#1474);
+    # the order's guard is test_trip_free_throws_on_a_sub_tick_match_the_oracle
     "0022200001": 0.965,
     "0022300001": 0.965,
 }

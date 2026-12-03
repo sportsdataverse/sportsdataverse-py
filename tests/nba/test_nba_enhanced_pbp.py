@@ -155,9 +155,20 @@ def test_order_falls_back_to_action_number_without_action_id() -> None:
     assert df["order_repair"].null_count() == df.height
 
 
-@pytest.mark.parametrize("label", ["Flagrant", "Clear Path"])
+def test_order_falls_back_to_action_number_with_one_action_id_missing() -> None:
+    """One missing ``actionId`` sends the whole game back to the typing order."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    payload = _game_payload("0022100001")
+    payload["game"]["actions"][0].pop("actionId")
+    df = enhanced_pbp_from_payload(payload)
+    assert _tick_0513(df)["action_number"].to_list() == [87, 89, 90, 91, 92, 93, 99]
+    assert df["order_repair"].null_count() == df.height
+
+
+@pytest.mark.parametrize("label", ["Flagrant", "Clear Path", "Technical"])
 def test_sub_before_last_ft_covers_labelled_trips(label: str) -> None:
-    """A flagrant or clear-path trip ("Free Throw Flagrant 1 of 2") is a trip like any other."""
+    """A labelled trip ("Free Throw Flagrant 1 of 2", "Free Throw Technical 1 of 2") is a trip like any other."""
     from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
 
     payload = _game_payload("0022100001")
