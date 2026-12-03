@@ -39,7 +39,8 @@ def nfl_game_story(
         ``explosive_plays``, ``success_rate``, ``red_zone``, ``late_downs``) in expected points,
         ranked; the largest-``|wpa|`` play, by the college adapter's moment rules (from the first snap,
         no timeout rows, no misread after-states); quarters and ``OT``. A tie (``decided`` false) has null
-        winner ids. Plays without a ``game_id`` are dropped with a :class:`UserWarning`.
+        winner ids. Plays without a ``game_id``, and games whose plays stop before the fourth quarter, are
+        dropped with a :class:`UserWarning`.
 
     Raises:
         polars.exceptions.ColumnNotFoundError: If ``pbp`` lacks a column the football adapter reads.

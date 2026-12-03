@@ -222,6 +222,9 @@ FOOTBALL_MOMENTS = [
     ("cfb", 401856673, 4, "Passing Touchdown", (1, "Fumble Recovery (Opponent)")),
     # Duke 35, Stanford 7 (2026): an opening onside kick priced at 22% home WP; the first snap is at 82%
     ("cfb", 401858231, 54, "Rushing Touchdown", (1, "Kickoff")),
+    # Kent State 42, Massachusetts 6 (2025): the frame opens on play 2, the opening touchback, with 7-0
+    # already posted; the touchback did not score, so it is no first snap and its pregame step (+21%) is out
+    ("cfb", 401762837, 15, "Sack", (2, "Kickoff")),
     # UTSA 59, Colorado State 45 (2026): the opening kickoff, returned for a touchdown, scores: it stays the moment
     ("cfb", 401860896, 1, "Kickoff Return Touchdown", None),
     # Arizona 29, TCU 28 (2026): a muffed kickoff at 1:44 of the 4th agrees with the next snap and stays
@@ -327,6 +330,32 @@ def test_football_moment_does_not_judge_against_a_play_without_wp() -> None:
     blank = pl.when(pl.col("game_play_number") == 4).then(None).otherwise(pl.col("home_wp_before"))
     story = cfb_game_story(pbp.with_columns(blank.alias("home_wp_before")))
     assert _moment_play(story, pbp, 401858540) == (3, "Rush")  # the snap after the misread rush is blank
+
+
+def test_football_opening_row_scores_only_when_the_play_does() -> None:
+    """A game's first row is a score only when the play is one; a score already posted on it is not."""
+    pbp = pl.read_parquet(FB / "espn_cfb_pbp_moment_games.parquet")
+    kent = pbp.filter(pl.col("game_id") == 401762837).sort("game_play_number")
+    opening = kent.row(0, named=True)
+    assert (opening["game_play_number"], opening["type.text"], opening["homeScore"]) == (2, "Kickoff", 7)
+    q = _plays(kent).sort("game_id", "game_play_number")
+    ok = q.with_columns(_moment_candidate(q).alias("ok"))["ok"].to_list()
+    assert ok[0] is False  # the touchback is before the first snap and did not score
+    # an opening kick-return touchdown is a score on the first row, so it stays a candidate
+    utsa = _plays(pbp.filter(pl.col("game_id") == 401860896)).sort("game_id", "game_play_number")
+    assert utsa.with_columns(_moment_candidate(utsa).alias("ok"))["ok"][0] is True
+
+
+def test_football_game_that_stops_before_the_fourth_is_not_told() -> None:
+    """Nevada 49, Grambling 13 (2008): the release holds 49 plays ending in the 2nd quarter at 14-0; not told."""
+    partial = pl.read_parquet(FB / "espn_cfb_pbp_partial_game.parquet")
+    assert partial["period.number"].max() == 2
+    whole = pl.read_parquet(FB / "espn_cfb_pbp_moment_games.parquet").filter(pl.col("game_id") == 401858540)
+    with pytest.warns(UserWarning, match=r"1 game\(s\) whose plays end before the fourth quarter.*282432440"):
+        story = cfb_game_story(pl.concat([partial, whole]))
+    for name, frame in story.items():
+        assert 282432440 not in frame["game_id"].to_list(), name
+    assert story["summary"]["game_id"].to_list() == [401858540]
 
 
 def test_football_moment_without_the_wp_columns() -> None:

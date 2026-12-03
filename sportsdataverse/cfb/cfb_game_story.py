@@ -27,7 +27,10 @@ The moment is the play with the largest ``|wpa|`` (turned to the home side), amo
   ``wpa`` is 0 in the 2025-26 releases);
 * not before the game's first scrimmage play unless it scores: the opening kickoff's ``wp_before`` is the
   pregame line, so its ``wpa`` is the step from the line to the in-game model, not the kick (in a
-  lopsided game that step outweighs every play);
+  lopsided game that step outweighs every play). A play scores when either side's running score rises
+  above its highest before it; the game's first row has nothing before it, so it scores only when the
+  play says so (a touchdown, a good field goal, a safety), since a frame can open on a score already
+  posted;
 * where the frame has ``home_wp_before`` and ``home_wp_after``, not a play that leaves the score as it
   was while its ``home_wp_after`` sits more than ``0.05`` from the ``home_wp_before`` of the next play in
   the same period: the after-state was misread (a 2-yard gain parsed as ending at the 1, an onside kick
@@ -40,12 +43,14 @@ The moment is the play with the largest ``|wpa|`` (turned to the home side), amo
 
 Field goals, punts, penalties and kick returns stay in, though the frame does not count them as
 scrimmage plays: a winning field goal is often the moment. A game where no play passes falls back
-to the ``deciding_score`` moment. The top performer is the player with the most EPA as passer,
+to the ``deciding_score`` moment. A game whose plays stop before the fourth quarter is a partial
+record (the old feed's stub games) and is not told, with a :class:`UserWarning`. The top performer is the player with the most EPA as passer,
 rusher or receiver combined (a target credits both; ties: touchdowns).
 """
 
 from __future__ import annotations
 
+import warnings
 from typing import TYPE_CHECKING
 
 import polars as pl
@@ -95,6 +100,8 @@ _NOT_PLAYS = (
 )
 #: a kickoff's text, college ("kickoff") or NFL ("kicks 65 yards")
 _KICK_TEXT = r"(?i)\bkickoff\b|\bkicks\b"
+#: a play that scores, by its type ("Kickoff Return Touchdown", "Field Goal Good", "Safety") or its text
+_SCORE_TEXT = r"(?i)touchdown|\bTD\b|field goal good|\bFG GOOD\b|\bsafety\b"
 #: the most a play's ``home_wp_after`` may sit from the next play's ``home_wp_before`` for its ``wpa`` to count
 _WP_AGREE = 0.05
 #: the same, when a timeout row sits between the play and the next (the 99.5th percentile of a clean play's gap
@@ -231,12 +238,18 @@ def _moment_candidate(q: pl.DataFrame) -> pl.Expr:
     # a kick the frame marks as a scrimmage play (an opening kickoff fumbled to the kicking team) is not a snap
     kick = pl.col("text").cast(pl.Utf8).str.contains(_KICK_TEXT).fill_null(False)
     first_snap = pl.when(_SCRIM & (kick == False)).then(i).min().over(g)
-    # a score: either side's running score above its highest before the play (0-0 at the start), so a stale
-    # row that dips back to an earlier score is not one, nor is the row after it that restores the score
-    scored = pl.lit(False)
+    # a score: either side's running score above its highest before the play, so a stale row that dips back
+    # to an earlier score is not one, nor is the row after it that restores the score. The game's first row
+    # has no row before it: it scores only when the play says so, since a frame can open on a score already
+    # posted (the scoring play missing), which would otherwise let the opening kickoff's pregame step through
+    first_scores = (i == 0) & (
+        pl.col("type.text").cast(pl.Utf8).str.contains(_SCORE_TEXT).fill_null(False)
+        | pl.col("text").cast(pl.Utf8).str.contains(_SCORE_TEXT).fill_null(False)
+    )
+    scored = first_scores
     for side in ("homeScore", "awayScore"):
         run = pl.col(side).cast(pl.Int64, strict=False).forward_fill().fill_null(0)
-        scored = scored | (run > run.cum_max().shift(1, fill_value=0)).over(g)
+        scored = scored | (run > run.cum_max().shift(1)).fill_null(False).over(g)
     ok = (not_play == False) & ((i >= first_snap) | scored).fill_null(False)
     if {"home_wp_before", "home_wp_after"} <= set(q.columns):
         # judged against the next play, in the same period: the college model's win probability steps at a
@@ -263,6 +276,18 @@ def _football_game_story(pbp: pl.DataFrame) -> dict[str, pl.DataFrame]:
     """:func:`cfb_game_story` without the pandas option: the frames for the ESPN-processed play frame ``pbp``."""
     (pbp,) = drop_rows_without_game_id(pbp=pbp)
     p = _plays(pbp)
+    # a game whose plays stop before the fourth quarter is a partial record (the old feed's stub games end
+    # in the first or second quarter): its last running score is not the final, so it is not told
+    reach = p.group_by("game_id").agg(pl.col("period.number").cast(pl.Int64, strict=False).max().alias("_last"))
+    short = reach.filter(pl.col("_last").fill_null(0) < _REGULATION)["game_id"]
+    if short.len():
+        warnings.warn(
+            f"game story: {short.len()} game(s) whose plays end before the fourth quarter are not told "
+            f"(a partial play-by-play): {short.sort().head(10).to_list()}",
+            UserWarning,
+            stacklevel=3,
+        )
+        p = p.filter(~pl.col("game_id").is_in(short.implode()))
     last = (
         p.sort("game_id", "game_play_number", maintain_order=True)
         .group_by("game_id", maintain_order=True)
@@ -338,7 +363,8 @@ def cfb_game_story(
         play's ``home_wp_before`` in the same period (0.15 across a timeout; see the module docstring). The
         final score is the release's
         ``homeFinalScore`` / ``awayFinalScore`` where present, else the last running score. Plays
-        without a ``game_id`` are dropped with a :class:`UserWarning`.
+        without a ``game_id``, and games whose plays stop before the fourth quarter, are dropped with
+        a :class:`UserWarning`.
 
     Raises:
         polars.exceptions.ColumnNotFoundError: If ``pbp`` lacks a column named above.
