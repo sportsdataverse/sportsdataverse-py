@@ -262,6 +262,29 @@ def test_elo_predictor_carries_the_group_columns():
     assert got.to_list() == pytest.approx(want.to_list())
 
 
+def test_elo_unplayed_only_team_does_not_fill_a_group():
+    # six "G" teams complete season-1 games and a seventh appears only in an unplayed one: G has six
+    # of last season's teams, below MIN_GROUP_SIZE, so a returning G team falls back to init
+    games = pl.DataFrame(
+        {
+            # G5 and G6 beat non-G teams, so G's mean sits above init and a seventh member would matter
+            "game_id": ["p1", "p2", "p3", "p4", "u1", "s2"],
+            "season": pl.Series([1, 1, 1, 1, 1, 2], dtype=pl.Int32),
+            "week": pl.Series([1, 1, 1, 1, 2, 1], dtype=pl.Int32),
+            "home_team": ["G1", "G3", "G5", "G6", "G7", "G1"],
+            "away_team": ["G2", "G4", "Y", "Z", "X", "G3"],
+            "neutral_site": [False] * 6,
+            "home_margin": [21.0, 14.0, 30.0, 10.0, None, 3.0],
+            "home_conference": ["G"] * 6,
+            "away_conference": ["G", "G", None, None, None, "G"],
+        }
+    )
+    out = elo_ratings(games, EloConfig(carryover=0.0, season_start_group="conference"))
+    s2 = out.filter(pl.col("game_id") == "s2").row(0, named=True)
+    assert s2["home_elo_pre"] == pytest.approx(1500.0)
+    assert s2["away_elo_pre"] == pytest.approx(1500.0)
+
+
 def test_elo_min_group_size_must_be_positive():
     with pytest.raises(ValueError, match="min_group_size"):
         EloConfig(min_group_size=0)

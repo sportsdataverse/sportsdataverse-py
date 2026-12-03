@@ -163,6 +163,7 @@ def elo_ratings(
     cur_season = None
     ratings: dict[str, float] = {}
     last_season: dict[str, int] = {}
+    played_season: dict[str, int] = {}  # team -> latest season it played a completed game in
     shifts: dict[tuple[int, str], float] = {}
     if season_priors is not None:
         n_dup = season_priors.height - season_priors.unique(subset=["season", "team"]).height
@@ -181,10 +182,11 @@ def elo_ratings(
         season = row["season"]
         if stem and season != cur_season:
             # new season: snapshot last season's end-of-season ratings once, before anyone reverts. Only
-            # teams that played last season count toward a group's mean and size, never a stale rating
+            # teams that completed a game last season count toward a group's mean and size: never a stale
+            # rating, never a team seen only in an unplayed game
             by_group: dict[str, list[float]] = {}
             for team, rating in ratings.items():
-                if team in groups and last_season[team] == cur_season:
+                if team in groups and played_season.get(team) == cur_season:
                     by_group.setdefault(groups[team], []).append(rating)
             means = {g: sum(v) / len(v) for g, v in by_group.items() if len(v) >= config.min_group_size}
             targets = {team: means.get(g, config.init) for team, g in groups.items()}
@@ -215,6 +217,7 @@ def elo_ratings(
         margin = row["home_margin"]
         if margin is None:
             continue
+        played_season[row["home_team"]] = played_season[row["away_team"]] = season
         s_home = 1.0 if margin > 0 else 0.0 if margin < 0 else 0.5
         mult = 1.0
         if config.mov_mult and margin != 0:
