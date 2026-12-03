@@ -42,8 +42,9 @@ on:
     inputs:
       coverage_only:
         # `gh workflow run quality.yml --ref <branch> -f coverage_only=true` measures coverage (and uploads
-        # it to Codecov) without the 12 mutation shards, ~45 runner-minutes instead of several hours.
-        description: "Run only the coverage job (skip the mutation registry)"
+        # it to Codecov) without the 12 mutation shards: ~75 runner-minutes (plus ruff + mypy) instead of
+        # several hours. A ref whose quality.yml predates this input rejects it (HTTP 422).
+        description: "Skip the mutation registry (the coverage and lint jobs still run)"
         type: boolean
         default: false
 concurrency:
@@ -167,17 +168,18 @@ jobs:
     # offline suite is enforced exactly as in tests.yml: live tests skip at
     # collection time because SDV_PY_LIVE_TESTS is unset here. tests/codegen runs here too
     # (2026-12-03): it is what calls the generated ESPN wrappers, so leaving it out reported
-    # them at ~12% covered. Only the subprocess drift test stays with codegen.yml.
+    # them at ~12% covered. Only the subprocess drift test is left out; codegen.yml runs that check as
+    # `generate.py --check`.
     # Nightly (schedule) and on demand: `gh workflow run quality.yml --ref <branch>` runs it for a branch.
     # It was a second full offline run on every merge (tests.yml runs the suite there).
     name: coverage delta (offline suite)
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 90  # ~42 min measured (2026-11-16..30)
+    timeout-minutes: 120  # 36-55 min before tests/codegen ran here; 74 min with it (dispatch 47201921237)
     steps:
       - uses: actions/checkout@v5
         with:
-          # pytest runs PR-controlled code; it must not inherit the checkout token
+          # pytest runs the repo's code (on a dispatch, any branch's); it must not inherit the checkout token
           persist-credentials: false
       - name: Install uv
         uses: astral-sh/setup-uv@v8.1.0
@@ -294,7 +296,7 @@ jobs:
           color = "brightgreen" if hand >= 90 else "green" if hand >= 80 else "yellow" if hand >= 70 else "orange"
           badges = {
               "coverage.json": {"label": "coverage", "message": f"{hand:.1f}%", "color": color},
-              # Not gated, so a neutral colour: it is dominated by generated wrappers.
+              # Not gated, so a neutral colour: the whole package, generated code included.
               "coverage-all.json": {"label": "coverage (all, incl. generated)", "message": f"{total:.1f}%", "color": "informational"},
           }
           for name, body in badges.items():
