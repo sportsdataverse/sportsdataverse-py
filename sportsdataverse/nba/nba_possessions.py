@@ -24,6 +24,7 @@ import polars as pl
 from sportsdataverse.errors import RawStoreMissError
 from sportsdataverse.nba.nba_possession_rules import (
     SHOT_KEYS,
+    _pick_home_away,
     build_event_context,
     credit_defense_scoring,
     is_made_ft_row,
@@ -339,13 +340,15 @@ def _resolve_teams(df: pl.DataFrame) -> tuple[int, int]:
     """Return ``(home_team_id, away_team_id)`` from the PBP frame.
 
     Counts the non-zero ``team_id`` rows filed under each side (``location`` ``'h'`` / ``'v'``)
-    and picks the two different teams that carry their sides on the most rows. Ties go to the
-    smaller id, so the answer never depends on row or hash order.
+    and takes the pair of two different teams with the most rows on their own sides
+    (:func:`~sportsdataverse.nba.nba_possession_rules._pick_home_away`: ties go to the smaller
+    id, and a side with no pair of different teams is ``0``, which :func:`_assemble` turns into
+    an empty frame).
 
     The feed sometimes files a row under the wrong side: in ``0029600879`` (1996-97 MIA @ CHH)
     one Heat steal carries ``location='h'``. Taking the first of each side's unique ids (an
     order polars does not promise) picked the Heat as home, so home and away were the same team
-    and every possession went to the Heat. A side with no team rows returns ``0``, as before.
+    and every possession went to the Heat.
     """
     counts = (
         df.filter(pl.col("location").is_in(["h", "v"]) & (pl.col("team_id") != 0)).group_by("location", "team_id").len()
@@ -353,11 +356,7 @@ def _resolve_teams(df: pl.DataFrame) -> tuple[int, int]:
     by_side: dict[str, dict[int, int]] = {"h": {}, "v": {}}
     for loc, team, n in counts.iter_rows():
         by_side[loc][int(team)] = int(n)
-    home_ids = sorted(by_side["h"]) or [0]
-    away_ids = sorted(by_side["v"]) or [0]
-    # no distinct pair: a side has no team rows, or both sides carry only the same team
-    pairs = [(h, v) for h in home_ids for v in away_ids if h != v] or [(home_ids[0], 0)]
-    return max(pairs, key=lambda p: (by_side["h"].get(p[0], 0) + by_side["v"].get(p[1], 0), -p[0], -p[1]))
+    return _pick_home_away(by_side)
 
 
 def _possession_start_type(

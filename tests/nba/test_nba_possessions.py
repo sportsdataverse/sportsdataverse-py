@@ -1276,6 +1276,10 @@ def test_a_row_filed_under_the_wrong_side_does_not_pick_the_teams(game_id: str) 
         ([("h", 1, 5), ("h", 2, 1), ("v", 2, 5)], (1, 2)),  # one away row filed home (the 0029600879 shape)
         ([("h", 1, 5), ("v", 2, 5), ("v", 1, 1)], (1, 2)),  # one home row filed away
         ([("h", 2, 1), ("h", 1, 1), ("v", 2, 3)], (1, 2)),  # a home tie: the pair must differ
+        ([("h", 3, 3), ("h", 1, 3), ("v", 2, 5)], (1, 2)),  # a home tie between valid pairs: the smaller home id
+        ([("h", 1, 5), ("v", 3, 3), ("v", 2, 3)], (1, 2)),  # an away tie between valid pairs: the smaller away id
+        # the same team leads both sides: the distinct pair with the most rows wins, (2, 1) at 4 + 6
+        ([("h", 1, 5), ("h", 2, 4), ("v", 1, 6), ("v", 2, 1)], (2, 1)),
         ([("h", 1, 3)], (1, 0)),  # no away rows: 0, which build_possessions treats as no game
         ([("h", 1, 3), ("v", 1, 3)], (1, 0)),  # both sides carry the same single team
         ([], (0, 0)),
@@ -1288,3 +1292,17 @@ def test_resolve_teams_picks_the_best_supported_distinct_pair(rows: list[tuple[s
         schema={"location": pl.String, "team_id": pl.Int64},
     )
     assert _resolve_teams(df) == want
+
+
+def test_epv_and_the_possession_engine_agree_on_the_home_team() -> None:
+    """EPV's event states take the home team from the same resolver as the possessions.
+
+    Sourcery on #1462: EPV picked home as the ``mode()`` of the ``'h'`` rows and the engine by
+    row counts with a smaller-id tie-break, so a tie or a misfiled row could make them disagree.
+    """
+    from sportsdataverse.nba.nba_epv import _scored_events
+
+    pbp = pl.read_parquet(MISLABELED_SIDE / "pbp_1997.parquet")
+    homes = dict(_scored_events(pbp).select("game_id", "home_team_id").unique().iter_rows())
+    for game_id in ("0029600879", "0029600880"):
+        assert homes[game_id] == _resolve_teams(pbp.filter(pl.col("game_id") == game_id))[0]
