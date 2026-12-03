@@ -22,8 +22,14 @@ Tunable Elo parameters (all seeds, none sacred).
 | `init` | `float` | `1500.0` | Rating for a team's first-ever appearance. |
 | `carryover` | `float` | `0.67` | Fraction of (rating - init) kept across seasons (0 = full reset, 1 = no reversion; seed ~0.53). |
 | `mov_mult` | `bool` | `True` | Apply the margin-of-victory multiplier. |
-| `season_start_group` | `Optional[str]` | `None` | Column stem naming each team's group, such as `"conference"` (read from `home_<stem>` / `away_<stem>`). When set, a returning team regresses toward its group's mean instead of `init`: `target + carryover * (rating - target)`, where `target` is the mean end-of-season rating of the teams last seen in its group. A team's group is the last label it carried, so the target uses last season's alignment; a group with fewer than `min_group_size` rated teams, or a null label, falls back to `init` (the league mean). `None` (the default) keeps the league-mean target. The 2026-12-03 season-start study chose the conference mean for college (MBB, WBB, CFB) and the league mean for the pros. |
+| `season_start_group` | `Optional[str]` | `None` | Column stem naming each team's group, such as `"conference"` (read from `home_<stem>` / `away_<stem>`). When set, a returning team regresses toward its group's mean instead of `init`: `target + carryover * (rating - target)`, where `target` is the mean end-of-season rating of last season's teams in its group. A team's group is the last label it carried, so the target uses last season's alignment; a group with fewer than `min_group_size` of last season's teams, or a null or empty label, falls back to `init` (the league mean). `None` (the default) keeps the league-mean target. The 2026-12-03 season-start study chose the conference mean for college (MBB, WBB, CFB) and the league mean for the pros. |
 | `min_group_size` | `int` | `7` | Smallest group whose mean is used (`MIN_GROUP_SIZE`). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `min_group_size` is below 1. |
 
 **Example**
 
