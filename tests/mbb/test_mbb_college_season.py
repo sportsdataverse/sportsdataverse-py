@@ -469,8 +469,9 @@ def test_auto_bids_mid_conference_tournaments(corpus):
 
 GATES_2025 = {
     "mbb": {"field": 64, "at_large": 33, "exact_seeds": 36, "seed_mae": 0.75, "paymon": 283, "bid_brier_feb1": 0.072},
-    # observed: field 65 / 68, at-large 34 / 37, exact 40, seed MAE 0.585, paymon 292, Brier 0.0626 (base 0.1519;
-    # the same with nobody barred);
+    # observed with the shipped prior (men's conference target, 2026-12-03): field 65 / 68, at-large 34 / 37,
+    # exact 39, seed MAE 0.615, paymon 291, Brier 0.0634 (base 0.1519); with the league target before it:
+    # exact 40, seed MAE 0.585, paymon 292, Brier 0.0626 (the same with nobody barred);
     # without the prior and the rating noise (BB-D17): exact 39, seed MAE 0.646, paymon 291, Brier 0.0644
     "wbb": {"bid_brier_feb1": 0.060},
     # observed Brier 0.0526 (base 0.1526; 0.0533 with nobody barred); the field is not gated, see the women's test below
@@ -539,6 +540,13 @@ def test_preseason_tables_are_empty_not_errors(corpus):
 
 
 def test_2025_rpi_and_net_estimate_out_of_sample(lg, corpus_2025, prior_2024):
+    """The 2025 NET estimate against the real NET, out of sample. Never lower a gate to pass.
+
+    The men's floor is the observed 0.99394 truncated to 4 dp, with no margin: it was re-based
+    2026-12-03, with the owner's approval, when the men's preseason prior moved to the conference
+    target. Rating the NET estimate without the prior, as the NCAA does, is the planned way back
+    above 0.994.
+    """
     sched, box, _seeds = corpus_2025
     wn = pl.read_parquet(f"{FIX}/bb_college_season/{lg}_warrennolan_2025.parquet")
     r = season_inputs(sched, box, league=LEAGUE[lg], prior_season=prior_2024).resume.join(
@@ -565,10 +573,11 @@ def test_2025_rpi_and_net_estimate_out_of_sample(lg, corpus_2025, prior_2024):
 # --- the preseason prior and the rating noise (2025, prior from the committed 2024 season) ---------
 
 # Weeks 0-6 log loss of every later Division I regular-season game, ratings as of each weekly
-# cutoff from the first game, with the shipped game model. Observed 2026-11-03: men 0.5807 with
-# the prior against 0.7463 without, women 0.5094 against 0.6926. Gate: observed + 0.01, and the
-# prior beats no prior by at least half the observed gap.
-EARLY_GATES = {"mbb": (0.5907, 0.0828), "wbb": (0.5194, 0.0916)}
+# cutoff from the first game, with the shipped game model. Observed: men 0.5794 with the prior
+# against 0.7463 without (2026-12-03, the conference target; 0.5807 with the league target),
+# women 0.5094 against 0.6926 (2026-11-03). Gate: observed + 0.01, and the prior beats no prior by
+# at least half the observed gap.
+EARLY_GATES = {"mbb": (0.5894, 0.0834), "wbb": (0.5194, 0.0916)}
 
 
 def _early_log_loss(sched: pl.DataFrame, box: pl.DataFrame, lg: str, prior_season) -> float:  # type: ignore[no-untyped-def]
@@ -647,6 +656,8 @@ def test_preseason_prior_regresses_last_season_and_defaults_new_programs(lg, cor
     )
     if pp.target == "conference":  # both branches are exercised
         assert old["n"].is_null().sum() > 0 and old["n"].is_not_null().sum() > 100
+        # and the conference target really differs from the league one for most of those teams
+        assert int(((old["m_o"] - float(final["adj_o"].mean())).abs() > 0.1).sum()) > 100
     for side in ("o", "d"):
         d1 = float(final[f"adj_{side}"].mean())
         t = (old[f"m_{side}"] - d1).fill_null(0.0).to_numpy() if pp.target == "conference" else 0.0
@@ -677,8 +688,8 @@ def test_first_week_sim_is_not_a_one_game_projection(lg, corpus_2025, prior_2024
             "top_win_pct": float((sim["proj_wins"] / games).max()),
             "locks": int((sim["bid_prob"] >= 0.995).sum()),
         }
-    # observed: the top projected winning pct men 0.997 -> 0.870, women 1.000 -> 0.906; teams at
-    # a 99.5% bid men 27 -> 3, women 36 -> 5
+    # observed: the top projected winning pct men 0.997 -> 0.859 (0.870 with the league target),
+    # women 1.000 -> 0.906; teams at a 99.5% bid men 27 -> 3, women 36 -> 5
     assert out["bb_d17"]["top_win_pct"] > 0.99, out
     assert out["shipped"]["top_win_pct"] < 0.95, out
     assert out["shipped"]["locks"] <= out["bb_d17"]["locks"] / 2, out
@@ -734,15 +745,17 @@ def test_preseason_prior_constants_are_the_committed_fit(lg):
 
     fit = json.loads(Path(f"{FIX}/bb_college_season/preseason_prior_{lg}.json").read_text(encoding="utf-8"))
     pp = PRESEASON_PRIOR[LEAGUE[lg]]
+    assert fit["league"] == lg
     assert not set(fit["train"]) & set(fit["holdout"])
     chosen = fit["fits"][pp.target]["chosen_on_train"]
-    assert chosen["target"] == pp.target
     assert (chosen["regression"], chosen["weight"], chosen["rating_sd"]) == (pp.regression, pp.weight, pp.rating_sd)
-    # the conference target beats the league target on the holdout, overall and in every season, in
-    # both leagues; the women's ship the league target until their pregame calibration is refit with it
-    cml = fit["holdout_conference_minus_league"]
-    assert cml["all"]["diff"] < 0
-    assert all(cml["by_season"][str(s)]["diff"] < 0 for s in fit["holdout"])
+    # the target is chosen on train: the conference fit's train log loss is lower in both leagues ...
+    ll = {t: fit["fits"][t]["train_log_loss"]["prior"] for t in ("league", "conference")}
+    assert ll["conference"] < ll["league"]
+    # ... and the holdout confirms it beyond two (game-clustered) standard errors
+    cml = fit["holdout_conference_minus_league"]["all"]
+    assert cml["diff"] + 2 * cml["se"] < 0
+    # the women's ship the league target until their pregame calibration is refit with the switch
     assert pp.target == {"mbb": "conference", "wbb": "league"}[lg]
 
 
