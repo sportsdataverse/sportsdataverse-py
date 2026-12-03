@@ -264,7 +264,7 @@ NFL4TH_BOOSTER_SHA256 = {
 }
 LOCAL_ONLY = pytest.mark.skipif(
     not (FD_MODEL_AVAILABLE and WP_MODEL_AVAILABLE),
-    reason="LOCAL-ONLY: needs the nfl_4th_down_models fd/wp boosters (download-on-demand, not bundled, "
+    reason="LOCAL-ONLY: needs the nfl_model_artifacts fd/wp boosters (download-on-demand, not bundled, "
     "not cached in CI); CI runs test_nfl4th_oracle_replay_2022 instead",
 )
 
