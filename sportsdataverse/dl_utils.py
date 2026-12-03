@@ -158,13 +158,14 @@ _LONG_RETRY_WAIT = 10.0
 # "back off." Connection-exception retries still use the full ``num_retries``.
 _MAX_STATUS_RETRIES = 4
 
-# ESPN serves the same Site API JSON (``/apis/site/v2``, ``/apis/v2``, ``/apis/fantasy/v3``) from two
-# hostnames on different edges: site.api.espn.com (Akamai) and site.web.api.espn.com (AWS). Their bot
-# rules deny different networks -- on 2026-12-02 site.api began answering 403 "Access Denied" to every
-# DigitalOcean IP while site.web.api answered 200 with identical JSON (29 endpoint templates checked),
-# and Cloudflare Workers see the reverse. So a 403 from one host is tried once on the other, and the
+# ESPN serves the same JSON from two hostnames on different edges: site.api.espn.com (Akamai) and
+# site.web.api.espn.com (AWS). Their bot rules deny different networks -- on 2026-12-02 site.api began
+# answering 403 "Access Denied" to every DigitalOcean IP while site.web.api answered 200 with identical
+# JSON (29 endpoint templates under /apis/site/v2, /apis/v2 and /apis/fantasy/v3 checked, plus
+# /apis/common/v3 and /apis/fitt/v3 samples the other way), and Cloudflare Workers see the reverse.
+# So a 403 from one host is tried once on the other, every path alike, and when the other answers, the
 # host that answered 403 is skipped for ``_ESPN_TWIN_TTL`` seconds so calls stop knocking on a block.
-# ``SDV_PY_ESPN_TWIN=0`` turns the swap off.
+# ``SDV_PY_ESPN_TWIN=0`` (exactly "0") turns the swap off.
 _ESPN_TWINS = {"site.api.espn.com": "site.web.api.espn.com", "site.web.api.espn.com": "site.api.espn.com"}
 _ESPN_TWIN_TTL = 1800.0
 _ENV_ESPN_TWIN = "SDV_PY_ESPN_TWIN"
@@ -527,17 +528,27 @@ def download(
             status = getattr(response, "status_code", None)
             if status == 403 and twin_url is not None:
                 # The other ESPN Site API host, once, with no wait, inside this same attempt: a
-                # different edge, not a retry, so the retry budget and every other path are unchanged.
-                denied = (urlsplit(fetch_url).hostname or "").lower()
-                _espn_403_until[denied] = time.monotonic() + _ESPN_TWIN_TTL
-                _espn_403_until.pop((urlsplit(twin_url).hostname or "").lower(), None)
-                logger.warning("HTTP 403 from %s; trying %s", denied, urlsplit(twin_url).hostname)
-                fetch_url, twin_url = twin_url, None
-                response = None
-                response = no_espn_data(
-                    send(fetch_url, params=params, proxies=proxy, headers=headers, timeout=timeout, **body)
-                )
-                status = getattr(response, "status_code", None)
+                # different edge, not a retry, so the retry budget is unchanged. Only a twin that
+                # answers something other than 403 is used and remembered; one that refuses too or
+                # cannot be reached leaves this call exactly as it was without the swap.
+                denied, other = (urlsplit(fetch_url).hostname or "").lower(), (urlsplit(twin_url).hostname or "")
+                logger.warning("HTTP 403 from %s; trying %s", denied, other)
+                try:
+                    alt = no_espn_data(
+                        send(twin_url, params=params, proxies=proxy, headers=headers, timeout=timeout, **body)
+                    )
+                except NoDataError:
+                    raise
+                except Exception as e:  # noqa: BLE001 -- the twin is a bonus: its failure is logged, not raised
+                    _redact_exception(e)
+                    logger.warning("%s did not answer: %r", other, e)
+                    alt = None
+                if alt is not None and getattr(alt, "status_code", None) != 403:
+                    _espn_403_until[denied] = time.monotonic() + _ESPN_TWIN_TTL
+                    _espn_403_until.pop(other.lower(), None)
+                    fetch_url, response = twin_url, alt
+                    status = getattr(response, "status_code", None)
+                twin_url = None
             retryable = status in retry_statuses and not (status == 403 and permanent_403)
             # `attempt < attempts - 1` is load-bearing, not redundant with the
             # budget: when status_budget == attempts-1 (small num_retries) a

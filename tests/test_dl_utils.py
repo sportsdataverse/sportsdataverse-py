@@ -486,8 +486,9 @@ _SITE = "https://site.api.espn.com/apis/site/v2/sports/football/college-football
 _WEB = "https://site.web.api.espn.com/apis/site/v2/sports/football/college-football/summary"
 
 
-def _by_host(monkeypatch, statuses: dict[str, int]):
-    """Answer ``session.get`` with ``statuses[host]`` (200 when absent); record each URL and sleep."""
+def _by_host(monkeypatch, statuses: dict[str, object], sent: list | None = None):
+    """Answer ``session.get`` with ``statuses[host]`` (200 when absent; an exception is raised); record
+    each URL and sleep, and each request's keyword arguments in ``sent`` when given."""
     import sportsdataverse.cache as _cache
     from urllib.parse import urlsplit
 
@@ -497,7 +498,11 @@ def _by_host(monkeypatch, statuses: dict[str, int]):
 
     def fake_get(self, url, **kwargs):
         calls.append(url)
+        if sent is not None:
+            sent.append(kwargs)
         status = statuses.get(urlsplit(url).hostname, 200)
+        if isinstance(status, Exception):
+            raise status
         return types.SimpleNamespace(status_code=status, url=url, reason="x", headers={}, json=lambda: {})
 
     monkeypatch.setattr(requests.Session, "get", fake_get)
@@ -548,10 +553,32 @@ def test_a_403_from_the_twin_in_the_sticky_window_goes_back_to_the_primary(monke
     assert "site.api.espn.com" not in d._espn_403_until and "site.web.api.espn.com" in d._espn_403_until
 
 
-def test_when_both_hosts_403_the_twin_gets_the_normal_status_retries(monkeypatch):
+def test_when_both_hosts_403_the_first_host_keeps_its_status_retries_and_nothing_is_marked(monkeypatch):
+    from sportsdataverse import dl_utils as d
+
     calls, sleeps = _by_host(monkeypatch, {"site.api.espn.com": 403, "site.web.api.espn.com": 403})
     assert download(_SITE, num_retries=15).status_code == 403
-    assert calls == [_SITE] + [_WEB] * 5 and len(sleeps) == 4  # one swap, then the usual 1 + 4 status retries
+    assert calls == [_SITE, _WEB] + [_SITE] * 4 and len(sleeps) == 4  # one swap, then the usual status retries
+    assert d._espn_403_until == {}
+
+
+@pytest.mark.parametrize("num_retries", [0, 3])
+def test_a_twin_that_cannot_be_reached_leaves_the_call_as_it_was(monkeypatch, num_retries):
+    from sportsdataverse import dl_utils as d
+
+    down = requests.exceptions.ConnectionError("no route to host")
+    calls, sleeps = _by_host(monkeypatch, {"site.api.espn.com": 403, "site.web.api.espn.com": down})
+    # the first host's 403 comes back (not the twin's exception), after its usual status retries
+    assert download(_SITE, num_retries=num_retries).status_code == 403
+    assert calls == [_SITE, _WEB] + [_SITE] * min(num_retries, 4)
+    assert d._espn_403_until == {}  # site.api is not skipped in favour of a host that never answered
+
+
+def test_the_twin_gets_the_same_request(monkeypatch):
+    sent: list = []
+    calls, _ = _by_host(monkeypatch, {"site.api.espn.com": 403}, sent)
+    download(_SITE, params={"season": 2026}, headers={"X-Test": "1"}, num_retries=0)
+    assert calls == [_SITE, _WEB] and sent[0] == sent[1] and sent[0]["params"] == {"season": 2026}
 
 
 @pytest.mark.parametrize("status", [429, 500, 503])
