@@ -35,8 +35,9 @@ def _fetch_pbp(game_id: str, league_id: str = "00") -> dict:
     return nba_stats_playbyplayv3(game_id=game_id, return_parsed=False)
 
 
-#: A free throw of a multi-shot trip: ``subType`` "Free Throw 1 of 2".
-_FT_TRIP_RE = re.compile(r"Free Throw (\d+) of (\d+)")
+#: A free throw of a trip: ``subType`` "Free Throw 1 of 2", "Free Throw Flagrant 2 of 2". A technical
+#: ("Free Throw Technical") carries no "N of M" and is never a trip.
+_FT_TRIP_RE = re.compile(r"Free Throw (?:[A-Za-z][A-Za-z ]*? )?(\d+) of (\d+)")
 
 
 def _sub_before_last_ft(df: pl.DataFrame) -> "dict[int, int]":
@@ -47,28 +48,42 @@ def _sub_before_last_ft(df: pl.DataFrame) -> "dict[int, int]":
     FT, while its ``action_id`` places it after the trip. ``gamerotation`` puts the new player on
     the floor for the last FT (0022100001, 1st 5:13). Inside one (period, clock) tick, such a sub
     moves to just before the trip's last FT; a sub the ``action_id`` order already puts there stays.
+    A shooter's free throws in one tick split into trips where the attempt number starts again,
+    and a sub two trips could claim goes before the earlier one. A payload without ``subType``
+    has no trips to repair.
     """
     cols = ["payload_position", "period", "clock", "event_type", "sub_type", "action_number", "_order_id", "person_id"]
+    if any(c not in df.columns for c in cols):
+        return {}
     ticks: "defaultdict[tuple[Any, Any], list[dict[str, Any]]]" = defaultdict(list)
     for r in df.select(cols).to_dicts():
         ticks[(r["period"], r["clock"])].append(r)
     moves: "dict[int, int]" = {}
     for tick in ticks.values():
-        trips: "defaultdict[tuple[Any, int], list[dict[str, Any]]]" = defaultdict(list)
+        by_shooter: "defaultdict[Any, list[tuple[int, int, dict[str, Any]]]]" = defaultdict(list)
         for r in tick:
             m = _FT_TRIP_RE.fullmatch(r["sub_type"] or "")
             if m and int(m[2]) >= 2:
-                trips[(r["person_id"], int(m[2]))].append(r)
-        for fts in trips.values():
-            fts.sort(key=lambda r: r["action_number"])
-            first, last = fts[0], fts[-1]
+                by_shooter[r["person_id"]].append((int(m[1]), int(m[2]), r))
+        trips: "list[list[dict[str, Any]]]" = []
+        for fts in by_shooter.values():
+            fts.sort(key=lambda t: t[2]["action_number"])
+            prev: "tuple[int, int] | None" = None
+            for n, of, r in fts:
+                if prev is None or of != prev[1] or n <= prev[0]:
+                    trips.append([])  # the attempt count starts again: a new trip
+                trips[-1].append(r)
+                prev = (n, of)
+        for trip in trips:
+            first, last = trip[0], trip[-1]
             for r in tick:
                 if (
                     r["event_type"] == "substitution"
                     and first["action_number"] < r["action_number"] < last["action_number"]
                     and r["_order_id"] > last["_order_id"]
                 ):
-                    moves[r["payload_position"]] = last["_order_id"]
+                    pos = r["payload_position"]
+                    moves[pos] = min(moves.get(pos, last["_order_id"]), last["_order_id"])
     return moves
 
 

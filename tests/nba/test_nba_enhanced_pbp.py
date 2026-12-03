@@ -4,6 +4,7 @@ import json
 import pathlib
 
 import polars as pl
+import pytest
 from sportsdataverse.nba import nba_pbp_constants as C
 
 
@@ -130,3 +131,106 @@ def test_sub_before_last_ft_moves_subs_typed_between_the_free_throws() -> None:
     ]
     assert df["order_repair"].drop_nulls().unique().to_list() == ["sub_before_last_ft"]
     assert _enhanced("0022200001")["order_repair"].null_count() == 468  # no sub typed inside a trip
+
+
+def _game_payload(game_id: str) -> dict:
+    import json
+
+    return json.loads((pathlib.Path("tests/fixtures/nba_engine") / game_id / "playbyplayv3.json").read_text())
+
+
+def _tick_0513(df: pl.DataFrame) -> pl.DataFrame:
+    return df.sort("order_index").filter((pl.col("period") == 1) & (pl.col("clock") == "PT05M13.00S"))
+
+
+def test_order_falls_back_to_action_number_without_action_id() -> None:
+    """A payload with no ``actionId`` keeps the typing order and repairs nothing."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    payload = _game_payload("0022100001")
+    for a in payload["game"]["actions"]:
+        a.pop("actionId", None)
+    df = enhanced_pbp_from_payload(payload)
+    assert _tick_0513(df)["action_number"].to_list() == [87, 89, 90, 91, 92, 93, 99]
+    assert df["order_repair"].null_count() == df.height
+
+
+@pytest.mark.parametrize("label", ["Flagrant", "Clear Path"])
+def test_sub_before_last_ft_covers_labelled_trips(label: str) -> None:
+    """A flagrant or clear-path trip ("Free Throw Flagrant 1 of 2") is a trip like any other."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    payload = _game_payload("0022100001")
+    for a in payload["game"]["actions"]:
+        if a["period"] == 1 and a["clock"] == "PT05M13.00S" and a["actionType"] == "Free Throw":
+            a["subType"] = a["subType"].replace("Free Throw ", f"Free Throw {label} ")
+    tick = _tick_0513(enhanced_pbp_from_payload(payload))
+    assert tick["action_id"].to_list() == [69, 70, 72, 73, 74, 75, 71]
+    assert tick["order_repair"].drop_nulls().len() == 4
+
+
+def test_sub_before_last_ft_splits_two_trips_by_one_shooter() -> None:
+    """Two trips by one shooter in one tick are two trips: a sub typed between them stays put.
+
+    Built on the real 0022100001 1st 5:13 tick: an earlier copy of the trip (FT 1 of 2, FT 2 of 2)
+    is added for the same shooter, with a sub typed between the copy and the real trip.
+    """
+    from sportsdataverse.nba.nba_enhanced_pbp import _sub_before_last_ft
+
+    tick = _tick_0513(_enhanced("0022100001")).with_columns(
+        pl.int_range(0, 7, dtype=pl.Int64).alias("payload_position"), pl.col("action_id").alias("_order_id")
+    )
+    fts = tick.filter(pl.col("event_type") == "free_throw")
+    earlier = fts.with_columns(
+        (pl.col("action_number") - 20).alias("action_number"),
+        (pl.col("_order_id") - 20).alias("_order_id"),
+        (pl.col("payload_position") + 100).alias("payload_position"),
+    )
+    between = tick.filter(pl.col("action_number") == 90).with_columns(
+        pl.lit(85, pl.Int64).alias("action_number"),
+        pl.lit(76, pl.Int64).alias("_order_id"),
+        pl.lit(200, pl.Int64).alias("payload_position"),
+    )
+    frame = pl.concat([earlier, between, tick.select(earlier.columns)], how="vertical_relaxed")
+    moves = _sub_before_last_ft(frame)
+    assert 200 not in moves  # it sits between the two trips, not inside one
+    moved = tick.filter(pl.col("event_type") == "substitution")["payload_position"].to_list()
+    assert moves == dict.fromkeys(moved, 71)  # the real trip's subs still anchor on its FT 2 of 2
+
+
+def test_sub_before_last_ft_claimed_by_two_trips_goes_before_the_earlier() -> None:
+    """A sub inside two shooters' trips anchors on the trip whose last FT comes first.
+
+    Built on the real 0022100001 1st 5:13 tick: a second shooter's trip is added, typed around the
+    same subs (actionNumber 88 and 98) and placed earlier (actionId 67 and 68), so both trips claim
+    the four subs. They go before actionId 68, not the real trip's 71, whichever trip is seen first.
+    """
+    from sportsdataverse.nba.nba_enhanced_pbp import _sub_before_last_ft
+
+    tick = _tick_0513(_enhanced("0022100001")).with_columns(
+        pl.int_range(0, 7, dtype=pl.Int64).alias("payload_position"), pl.col("action_id").alias("_order_id")
+    )
+    fts = tick.filter(pl.col("event_type") == "free_throw").sort("action_number")
+    other = fts.with_columns(
+        (pl.col("person_id") + 1).alias("person_id"),
+        pl.Series("action_number", [88, 98], dtype=fts.schema["action_number"]),
+        pl.Series("_order_id", [67, 68], dtype=pl.Int64),
+        pl.Series("payload_position", [300, 301], dtype=pl.Int64),
+    )
+    moved = tick.filter(pl.col("event_type") == "substitution")["payload_position"].to_list()
+    for frame in (
+        pl.concat([other, tick.select(other.columns)], how="vertical_relaxed"),
+        pl.concat([tick.select(other.columns), other], how="vertical_relaxed"),
+    ):
+        assert _sub_before_last_ft(frame) == dict.fromkeys(moved, 68)
+
+
+def test_sub_before_last_ft_without_sub_type() -> None:
+    """A payload without ``subType`` has no trips to repair and still parses."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    payload = _game_payload("0022100001")
+    for a in payload["game"]["actions"]:
+        a.pop("subType", None)
+    df = enhanced_pbp_from_payload(payload)
+    assert df.height > 0 and df["order_repair"].null_count() == df.height
