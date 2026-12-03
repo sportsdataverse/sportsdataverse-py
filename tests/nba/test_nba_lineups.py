@@ -335,6 +335,13 @@ def _rotation_lineups_by_action(enh: pl.DataFrame, game_id: str) -> dict[int, tu
     return {r["action_number"]: tuple(r[c] for c in cols) for r in out.to_dicts()}
 
 
+def _by_action_number(enh: pl.DataFrame) -> pl.DataFrame:
+    """The same real rows in typing order (``actionNumber`` within each clock tick)."""
+    return enh.sort(
+        ["period", "seconds_remaining", "action_number"], descending=[False, True, False], maintain_order=True
+    ).with_columns(pl.int_range(0, enh.height, dtype=pl.Int64).alias("order_index"))
+
+
 def _by_action_id(enh: pl.DataFrame) -> pl.DataFrame:
     """The same real rows in provider order (``actionId`` within each clock tick)."""
     return enh.sort(
@@ -385,7 +392,7 @@ def test_rotation_ties_follow_the_frame_order_not_action_number() -> None:
     ``order_index``, whichever order it encodes. (A sub row itself keeps the pre-sub lineup.)
     """
     enh = _gl_tie_enh()
-    typed = _gl_tie_lineups(enh)
+    typed = _gl_tie_lineups(_by_action_number(enh))
     placed = _gl_tie_lineups(_by_action_id(enh))
     assert typed[88] == typed[86]  # typing order: the free throw precedes the sub
     assert placed[88] == placed[89] != placed[86]  # actionId order: the sub comes first
@@ -399,7 +406,7 @@ def test_rotation_ties_fall_back_to_row_position() -> None:
     with_col = _gl_tie_lineups(by_id)
     without = _gl_tie_lineups(by_id.drop("order_index"))
     assert without == with_col
-    assert without[88] != _gl_tie_lineups(_gl_tie_enh())[88]
+    assert without[88] != _gl_tie_lineups(_by_action_number(_gl_tie_enh()))[88]
 
 
 def test_rotation_ties_ignore_row_position_when_order_index_is_present() -> None:
