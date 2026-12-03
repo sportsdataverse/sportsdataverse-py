@@ -1081,14 +1081,14 @@ class TestXyacModelCacheResolution:
         booster.save_model(str(path))
 
     def test_loads_from_cache_dir(self, tmp_path, monkeypatch):
-        """A model placed in <cache_dir>/models is found (cache hit, no download)."""
+        """A model placed in <cache_dir>/models/<release tag> is found (cache hit, no download)."""
         import sportsdataverse.nfl.ep_wp as ew
         from sportsdataverse.nfl import reset_config, update_config
 
         ew._load_model.cache_clear()
         update_config(cache_dir=str(tmp_path))
         try:
-            cache_model = tmp_path / "models" / "xyac_model.ubj"
+            cache_model = tmp_path / "models" / "nfl_model_artifacts" / "xyac_model.ubj"
             self._write_dummy_model(cache_model)
 
             # Guard: a download attempt would be a bug here — make download() blow up.

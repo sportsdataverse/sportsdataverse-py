@@ -253,19 +253,22 @@ _XYAC_NUM_CLASSES: int = 76
 #: and are NOT listed here. ``xpass_model.ubj`` is the self-derived dropback
 #: (decision_models) booster — identical to the model the release ships, just bundled so
 #: :func:`calculate_xpass` works offline with no first-use download.
+#:
+#: Every model here comes from ``nfl_model_artifacts``, the bundle nfl-data publishes. The fourth-down
+#: pair read the frozen ``nfl_4th_down_models`` tag until the gated refit (nfl-data
+#: ``models/fourth_down/fd_wp_refit_r1.gate.json``); that tag stays up, unchanged, for older installs.
+#: A downloaded model is cached under its tag (:func:`_model_cache_path`), so a copy cached from the
+#: old tag is never read in place of the bundle's.
+_MODEL_TAG = "nfl_model_artifacts"
 _MODEL_URLS: dict[str, str] = {
-    "xyac_model.ubj": (
-        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_model_artifacts/xyac_model.ubj"
-    ),
-    # nfl4th 4th-down decision models (the fourth-down yards model ``fd_model.ubj``
-    # is ~73 MB and the nfl4th win-probability model ``wp_model.ubj`` ~7.6 MB —
-    # both too large to bundle).  Consumed by ``nfl/nfl_fourth_down.py``.
-    "fd_model.ubj": (
-        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_4th_down_models/fd_model.ubj"
-    ),
-    "wp_model.ubj": (
-        "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_4th_down_models/wp_model.ubj"
-    ),
+    name: f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/{_MODEL_TAG}/{name}"
+    for name in (
+        "xyac_model.ubj",
+        # the fourth-down decision models (the yards model ``fd_model.ubj`` is ~66 MB and the nfl4th
+        # home win-probability model ``wp_model.ubj`` ~1 MB): consumed by ``nfl/nfl_fourth_down.py``
+        "fd_model.ubj",
+        "wp_model.ubj",
+    )
 }
 
 
@@ -288,6 +291,19 @@ def _model_cache_dir() -> Path:
     from sportsdataverse.nfl.config import get_config
 
     return get_config().cache_dir / "models"
+
+
+def _model_cache_path(name: str) -> Path:
+    """Where a download-on-demand model is cached: ``<cache_dir>/models/<release tag>/<name>``.
+
+    The tag is the one :data:`_MODEL_URLS` downloads ``name`` from, so a retag (the fourth-down pair
+    moved from ``nfl_4th_down_models`` to ``nfl_model_artifacts``) never reads a copy cached from the
+    old tag. A name with no URL keeps the flat ``<cache_dir>/models/<name>`` (a user-placed file).
+    """
+    url = _MODEL_URLS.get(name)
+    if url is None:
+        return _model_cache_dir() / name
+    return _model_cache_dir() / url.rsplit("/", 2)[-2] / name
 
 
 def _check_model_card(path: Path) -> None:
@@ -369,8 +385,8 @@ def _load_model_cached(name: str, models_dir: Optional[Path]) -> "Booster":
     if bundled.exists():
         return _load_booster_from(bundled)
 
-    # 3. Cache (previously downloaded).
-    cached = _model_cache_dir() / name
+    # 3. Cache (previously downloaded), keyed by the release tag.
+    cached = _model_cache_path(name)
     if cached.exists():
         return _load_booster_from(cached)
 
@@ -382,18 +398,16 @@ def _load_model_cached(name: str, models_dir: Optional[Path]) -> "Booster":
 
         cfg = get_config()
         url = _MODEL_URLS[name]
-        dest = _model_cache_dir() / name
+        dest = cached
         try:
-            dest.parent.mkdir(parents=True, exist_ok=True)
             if cfg.verbose:
-                print(
-                    f"Downloading {name} (~34 MB) from the nfl_model_artifacts release… (caching under {dest.parent})"
-                )
+                print(f"Downloading {name} from the {_MODEL_TAG} release… (caching under {dest.parent})")
             resp = download(url, timeout=cfg.timeout, num_retries=5)
             _check_response(resp, url)  # a 403/5xx body cached as the model poisons every later load
             content = resp.content
             if not content:  # so would an empty 200
                 raise ValueError(f"{url} answered HTTP {resp.status_code} with an empty body")
+            dest.parent.mkdir(parents=True, exist_ok=True)  # only once there is a model to write
             tmp = dest.with_suffix(dest.suffix + ".tmp")
             with open(tmp, "wb") as fh:
                 fh.write(content)
@@ -404,12 +418,12 @@ def _load_model_cached(name: str, models_dir: Optional[Path]) -> "Booster":
                 f"Could not obtain '{name}' (bundled absent, cache miss, download from {url} "
                 f"failed: {exc}). Callers that catch FileNotFoundError will skip this model "
                 f"and continue offline; otherwise check network access or pre-place the file "
-                f"under {_model_cache_dir()} or pass models_dir=."
+                f"at {dest} or pass models_dir=."
             ) from exc
 
     # 5. Unknown model with no bundled/cached file and no download URL.
     raise FileNotFoundError(
-        f"NFL model '{name}' not found (bundled: {bundled}, cache: {_model_cache_dir() / name}). "
+        f"NFL model '{name}' not found (bundled: {bundled}, cache: {_model_cache_path(name)}). "
         f"It is not registered for download in _MODEL_URLS. Run the play_level training pipeline to "
         f"produce the bundled model files, or pass models_dir= pointing at a directory containing it."
     )

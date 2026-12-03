@@ -51,10 +51,13 @@ The functions consume an nflverse-shape play-by-play frame (the output of
 
 Model availability
 ------------------
-``fd_model.ubj`` (~73 MB) and ``wp_model.ubj`` (~7.6 MB) are NOT bundled in the
-wheel: on first use they are downloaded from the ``nfl_4th_down_models`` GitHub
-release and cached under ``<cache_dir>/models/`` (see
-:func:`sportsdataverse.nfl.ep_wp._load_model`).  The 2-pt model, FG grid and
+``fd_model.ubj`` (~66 MB) and ``wp_model.ubj`` (~1 MB) are NOT bundled in the
+wheel: on first use they are downloaded from the ``nfl_model_artifacts`` GitHub
+release (the bundle nfl-data publishes) and cached under
+``<cache_dir>/models/nfl_model_artifacts/`` (see
+:func:`sportsdataverse.nfl.ep_wp._load_model`).  Versions before the refit read the
+frozen ``nfl_4th_down_models`` tag, which stays up unchanged; a copy cached from it
+is never read by this version.  The 2-pt model, FG grid and
 punt distribution are bundled under ``nfl/models/``.  When the downloaded models
 cannot be obtained (offline + no cache), the corresponding columns are emitted as
 nulls (never fabricated); check :data:`FD_MODEL_AVAILABLE` /
@@ -304,9 +307,9 @@ def _on_disk(name: str) -> bool:
     Filesystem-only — never triggers a network download — so it is safe to call
     at import time for the ``*_MODEL_AVAILABLE`` flags.
     """
-    from sportsdataverse.nfl.ep_wp import _model_cache_dir
+    from sportsdataverse.nfl.ep_wp import _model_cache_path
 
-    return (_bundled_models_dir() / name).exists() or (_model_cache_dir() / name).exists()
+    return (_bundled_models_dir() / name).exists() or _model_cache_path(name).exists()
 
 
 #: ``True`` when the fourth-down yards model is already on disk (bundled/cached).
