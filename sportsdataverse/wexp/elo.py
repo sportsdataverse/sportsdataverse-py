@@ -55,11 +55,18 @@ class EloConfig:
             league-mean target. The 2026-12-03 season-start study
             chose the conference mean for college (MBB, WBB, CFB) and the
             league mean for the pros.
+        fallback_group: Column stem of a coarser group, such as
+            ``"division"`` (``home_<stem>`` / ``away_<stem>``), used when a
+            team's ``season_start_group`` is too small or unlabelled: its
+            mean comes from the same pool of last season's teams under the
+            same ``min_group_size``, and only when that also fails does the
+            target fall back to ``init``. Needs ``season_start_group``.
         min_group_size: Smallest group whose mean is used
             (:data:`MIN_GROUP_SIZE`).
 
     Raises:
-        ValueError: ``min_group_size`` is below 1.
+        ValueError: ``min_group_size`` is below 1, or ``fallback_group`` is
+            set without ``season_start_group``.
 
     Example:
         Quick start::
@@ -76,10 +83,13 @@ class EloConfig:
     mov_mult: bool = True
     season_start_group: Optional[str] = None
     min_group_size: int = MIN_GROUP_SIZE
+    fallback_group: Optional[str] = None
 
     def __post_init__(self) -> None:
         if self.min_group_size < 1:
             raise ValueError(f"min_group_size must be at least 1, got {self.min_group_size}")
+        if self.fallback_group and not self.season_start_group:
+            raise ValueError("fallback_group needs season_start_group")
 
 
 def elo_ratings(
@@ -154,11 +164,11 @@ def elo_ratings(
             rated = elo_ratings(games, EloConfig(carryover=0.67, season_start_group="conference"))
     """
     stem = config.season_start_group
-    group_cols = (f"home_{stem}", f"away_{stem}") if stem else ()
-    missing = [c for c in group_cols if c not in games.columns]
+    levels = [lv for lv in (stem, config.fallback_group) if lv]  # finest first
+    missing = [c for lv in levels for c in (f"home_{lv}", f"away_{lv}") if c not in games.columns]
     if missing:
-        raise ValueError(f"season_start_group={stem!r} needs column(s) {missing}")
-    groups: dict[str, str] = {}  # team -> its last non-null group label
+        raise ValueError(f"season_start_group / fallback_group need column(s) {missing}")
+    labels: dict[str, dict[str, str]] = {lv: {} for lv in levels}  # level -> team -> last non-empty label
     targets: dict[str, float] = {}  # team -> this season's regression target
     cur_season = None
     ratings: dict[str, float] = {}
@@ -184,12 +194,21 @@ def elo_ratings(
             # new season: snapshot last season's end-of-season ratings once, before anyone reverts. Only
             # teams that completed a game last season count toward a group's mean and size: never a stale
             # rating, never a team seen only in an unplayed game
-            by_group: dict[str, list[float]] = {}
-            for team, rating in ratings.items():
-                if team in groups and played_season.get(team) == cur_season:
-                    by_group.setdefault(groups[team], []).append(rating)
-            means = {g: sum(v) / len(v) for g, v in by_group.items() if len(v) >= config.min_group_size}
-            targets = {team: means.get(g, config.init) for team, g in groups.items()}
+            pool = {t: r for t, r in ratings.items() if played_season.get(t) == cur_season}
+            means: dict[str, dict[str, float]] = {}
+            for lv in levels:
+                by_group: dict[str, list[float]] = {}
+                for team, rating in pool.items():
+                    if team in labels[lv]:
+                        by_group.setdefault(labels[lv][team], []).append(rating)
+                means[lv] = {g: sum(v) / len(v) for g, v in by_group.items() if len(v) >= config.min_group_size}
+            targets = {}
+            for team in ratings:
+                for lv in levels:  # the finest group that is labelled and big enough
+                    g = labels[lv].get(team)
+                    if g is not None and g in means[lv]:
+                        targets[team] = means[lv][g]
+                        break
             cur_season = season
         for team in (row["home_team"], row["away_team"]):
             if team not in ratings:
@@ -200,10 +219,11 @@ def elo_ratings(
                 target = targets.get(team, config.init)
                 ratings[team] = target + config.carryover * (ratings[team] - target) + shifts.get((season, team), 0.0)
                 last_season[team] = season
-        if stem:
-            for team, col in zip((row["home_team"], row["away_team"]), group_cols, strict=True):
-                if row[col] is not None and str(row[col]) != "":
-                    groups[team] = str(row[col])
+        for lv in levels:
+            for team, side in ((row["home_team"], "home"), (row["away_team"], "away")):
+                label = row[f"{side}_{lv}"]
+                if label is not None and str(label) != "":
+                    labels[lv][team] = str(label)
 
         h, a = ratings[row["home_team"]], ratings[row["away_team"]]
         season_hfa = config.hfa if hfa_by_season is None else hfa_by_season.get(season, config.hfa)

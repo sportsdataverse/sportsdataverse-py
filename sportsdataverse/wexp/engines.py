@@ -1077,7 +1077,8 @@ def build_predictor(
         config.core == "elo_margin"
         and config.wp_map == "elo_logistic"
         and config.hfa in ("fixed", "per_era")  # team_specific: no engine yet
-        and config.prior in ("flat", "carryover", "carryover_continuity")  # market_open_informed: no engine yet
+        and config.prior in ("flat", "carryover", "carryover_continuity", "carryover_conference")
+        # market_open_informed: no engine yet
     ):
         if config.prior == "carryover_continuity" and season_priors is None:
             raise ValueError("prior='carryover_continuity' requires a season_priors table (cfb_continuity_shifts)")
@@ -1094,6 +1095,11 @@ def build_predictor(
                 z=params.get("z", 400.0),
                 hfa=params.get("hfa", 65.0),
                 carryover=carryover,
+                # option A (2026-12-03): regress toward the conference mean, a small or unlabelled conference
+                # toward the division mean; the oracle must carry the group columns
+                # (cfb_market_oracle_from_lines(group_columns=True))
+                season_start_group="conference" if config.prior == "carryover_conference" else None,
+                fallback_group="division" if config.prior == "carryover_conference" else None,
             ),
             season_priors=season_priors if config.prior == "carryover_continuity" else None,
             hfa_by_season=hfa_map,

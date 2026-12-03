@@ -303,3 +303,66 @@ def test_elo_one_group_matches_the_league_mean_target(nfl_games):
 def test_elo_season_start_group_needs_its_columns(nfl_games):
     with pytest.raises(ValueError, match="home_conference"):
         elo_ratings(nfl_games, EloConfig(season_start_group="conference"))
+
+
+def _division_games(*, b1_conference: str | None = "B") -> pl.DataFrame:
+    # division X holds B0, B1 and A2-A6 (seven teams); A0, A1 and A7 are in Y. X lost to A0, A7 and A1
+    # in season 1, so the X mean sits below init and a division target is distinguishable from 1500
+    games = _conference_games()
+    x = ["B0", "B1", "A2", "A3", "A4", "A5", "A6"]
+    division = {t: ("X" if t in x else "Y") for t in [*games["home_team"], *games["away_team"]]}
+    games = games.with_columns(
+        home_division=pl.col("home_team").replace_strict(division),
+        away_division=pl.col("away_team").replace_strict(division),
+    )
+    if b1_conference is None:  # B1 carries no conference label at all
+        games = games.with_columns(
+            home_conference=pl.when(pl.col("home_team") == "B1").then(None).otherwise(pl.col("home_conference")),
+            away_conference=pl.when(pl.col("away_team") == "B1").then(None).otherwise(pl.col("away_conference")),
+        )
+    return games
+
+
+@pytest.mark.parametrize("b1_conference", ["B", None])
+def test_elo_small_conference_falls_back_to_the_division_mean(b1_conference):
+    ends = _season_one_ends()
+    x_mean = sum(ends[t] for t in ["B0", "B1", "A2", "A3", "A4", "A5", "A6"]) / 7
+    a_mean = sum(v for t, v in ends.items() if t.startswith("A")) / 8
+    assert x_mean < 1500.0
+    cfg = EloConfig(carryover=0.0, season_start_group="conference", fallback_group="division")
+    out = elo_ratings(_division_games(b1_conference=b1_conference), cfg)
+    s2 = {r["game_id"]: r for r in out.filter(pl.col("season") == 2).iter_rows(named=True)}
+    # conference B has two teams (or B1 has no conference): the division X mean, not init
+    assert s2["g6"]["home_elo_pre"] == pytest.approx(x_mean)
+    assert s2["g6"]["away_elo_pre"] == pytest.approx(x_mean)
+    # conference A is big enough, so its own mean wins over division Y
+    assert s2["g5"]["home_elo_pre"] == pytest.approx(a_mean)
+
+
+def test_elo_fallback_group_below_min_size_reaches_init():
+    # min_group_size 8: conference A (8) still qualifies, division X (7) and conference B (2) do not
+    cfg = EloConfig(carryover=0.0, season_start_group="conference", fallback_group="division", min_group_size=8)
+    out = elo_ratings(_division_games(), cfg)
+    g6 = out.filter(pl.col("game_id") == "g6").row(0, named=True)
+    assert g6["home_elo_pre"] == pytest.approx(1500.0)
+    assert out.filter(pl.col("game_id") == "g5")["home_elo_pre"].item() > 1500.0
+
+
+def test_elo_fallback_group_needs_season_start_group():
+    with pytest.raises(ValueError, match="fallback_group"):
+        EloConfig(fallback_group="division")
+
+
+def test_elo_fallback_group_needs_its_columns():
+    with pytest.raises(ValueError, match="home_division"):
+        elo_ratings(_conference_games(), EloConfig(season_start_group="conference", fallback_group="division"))
+
+
+def test_elo_predictor_carries_the_fallback_columns():
+    from sportsdataverse.wexp.backtest import elo_predictor
+
+    games = _division_games()
+    cfg = EloConfig(carryover=0.0, season_start_group="conference", fallback_group="division")
+    got = elo_predictor(cfg)(games.filter(pl.col("season") == 1), games.filter(pl.col("season") == 2), None)
+    want = elo_ratings(games, cfg).filter(pl.col("season") == 2)["p_home"]
+    assert got.to_list() == pytest.approx(want.to_list())

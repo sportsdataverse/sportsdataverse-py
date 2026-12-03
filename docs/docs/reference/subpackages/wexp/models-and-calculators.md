@@ -8,7 +8,7 @@ description: "Win expectancy (wexp) — Models and calculators: EloConfig–rati
 
 ### EloConfig {#EloConfig}
 
-`EloConfig(k: 'float' = 20.0, z: 'float' = 400.0, hfa: 'float' = 65.0, init: 'float' = 1500.0, carryover: 'float' = 0.67, mov_mult: 'bool' = True, season_start_group: 'Optional[str]' = None, min_group_size: 'int' = 7) -> None`
+`EloConfig(k: 'float' = 20.0, z: 'float' = 400.0, hfa: 'float' = 65.0, init: 'float' = 1500.0, carryover: 'float' = 0.67, mov_mult: 'bool' = True, season_start_group: 'Optional[str]' = None, min_group_size: 'int' = 7, fallback_group: 'Optional[str]' = None) -> None`
 
 Tunable Elo parameters (all seeds, none sacred).
 
@@ -24,12 +24,13 @@ Tunable Elo parameters (all seeds, none sacred).
 | `mov_mult` | `bool` | `True` | Apply the margin-of-victory multiplier. |
 | `season_start_group` | `Optional[str]` | `None` | Column stem naming each team's group, such as `"conference"` (read from `home_<stem>` / `away_<stem>`). When set, a returning team regresses toward its group's mean instead of `init`: `target + carryover * (rating - target)`, where `target` is the mean end-of-season rating of last season's teams in its group. A team's group is the last label it carried, so the target uses last season's alignment; a group with fewer than `min_group_size` of last season's teams, or a team that never carried a label, falls back to `init`: the league mean, since Elo is zero-sum from a common start. A team keeps its last non-empty label, and a team first seen in a later season starts at `init`. `None` (the default) keeps the league-mean target. The 2026-12-03 season-start study chose the conference mean for college (MBB, WBB, CFB) and the league mean for the pros. |
 | `min_group_size` | `int` | `7` | Smallest group whose mean is used (`MIN_GROUP_SIZE`). |
+| `fallback_group` | `Optional[str]` | `None` | Column stem of a coarser group, such as `"division"` (`home_<stem>` / `away_<stem>`), used when a team's `season_start_group` is too small or unlabelled: its mean comes from the same pool of last season's teams under the same `min_group_size`, and only when that also fails does the target fall back to `init`. Needs `season_start_group`. |
 
 **Raises**
 
 | Exception | Description |
 |---|---|
-| `ValueError` | `min_group_size` is below 1. |
+| `ValueError` | `min_group_size` is below 1, or `fallback_group` is set without `season_start_group`. |
 
 **Example**
 
@@ -309,7 +310,7 @@ brier_score(np.array([1, 0]), np.array([0.9, 0.1]))
 
 ### build_cfb_market_oracle {#build_cfb_market_oracle}
 
-`build_cfb_market_oracle(seasons: 'list[int]', *, line_odds_path: 'str | Path | None' = None, **kwargs: 'float') -> 'pl.DataFrame'`
+`build_cfb_market_oracle(seasons: 'list[int]', *, line_odds_path: 'str | Path | None' = None, group_columns: 'bool' = False, **kwargs: 'float') -> 'pl.DataFrame'`
 
 Load the cfb_line_odds archive + ESPN schedules and build the CFB oracle.
 
@@ -319,6 +320,7 @@ Load the cfb_line_odds archive + ESPN schedules and build the CFB oracle.
 |---|---|---|---|
 | `seasons` | `list[int]` |  | Seasons to include. |
 | `line_odds_path` | `str \| Path \| None` | `None` | Optional local path to `cfb_line_odds.parquet`; by default the published archive is loaded via `sportsdataverse.cfb.load_cfb_betting_lines` (the cfbfastR-data raw-main asset). |
+| `group_columns` | `bool` | `False` | Also return the conference and division pairs, for the `carryover_conference` prior (see `cfb_market_oracle_from_lines`). |
 
 **Returns**
 
@@ -711,7 +713,7 @@ rows = cfb_drive_ep_responses(load_cfb_pbp(seasons=[2024]))
 
 ### cfb_market_oracle_from_lines {#cfb_market_oracle_from_lines}
 
-`cfb_market_oracle_from_lines(line_odds: 'pl.DataFrame', schedules: 'pl.DataFrame', *, sigma: 'float' = 15.5, blend_weight: 'float' = 0.7) -> 'pl.DataFrame'`
+`cfb_market_oracle_from_lines(line_odds: 'pl.DataFrame', schedules: 'pl.DataFrame', *, sigma: 'float' = 15.5, blend_weight: 'float' = 0.7, group_columns: 'bool' = False) -> 'pl.DataFrame'`
 
 Build the CFB market oracle from the cfb_line_odds archive + schedules.
 
@@ -729,10 +731,11 @@ same recipe on `opening_lines` and stay null where no book held one.
 | `schedules` | `DataFrame` |  | ESPN CFB schedules frame (game_id, season, week, season_type, home/away names + scores) for outcomes. |
 | `sigma` | `float` | `15.5` | Margin SD for the spread->prob normal link. |
 | `blend_weight` | `float` | `0.7` | Spread weight in the spread/ML logit blend. |
+| `group_columns` | `bool` | `False` | Also return `home_conference`, `away_conference`, `home_division` and `away_division` (from the schedules) after the contract columns: the labels an `EloConfig(season_start_group="conference", fallback_group="division")` run reads. |
 
 **Returns**
 
-The oracle frame per the module contract.
+The oracle frame per the module contract (plus the four group columns when `group_columns`).
 
 | col_name | type | description |
 |---|---|---|
@@ -886,7 +889,7 @@ ece(np.array([1, 0, 1, 0]), np.array([0.9, 0.1, 0.8, 0.2]))
 
 ### elo_predictor {#elo_predictor}
 
-`elo_predictor(config: 'EloConfig' = EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True, season_start_group=None, min_group_size=7), season_priors: 'Optional[pl.DataFrame]' = None, hfa_by_season: 'Optional[dict[int, float]]' = None) -> 'WeekPredictor'`
+`elo_predictor(config: 'EloConfig' = EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True, season_start_group=None, min_group_size=7, fallback_group=None), season_priors: 'Optional[pl.DataFrame]' = None, hfa_by_season: 'Optional[dict[int, float]]' = None) -> 'WeekPredictor'`
 
 Wrap the margin-Elo engine (Axis A1) as a week predictor.
 
@@ -899,7 +902,7 @@ reconstructs the exact chronological walk.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `config` | `EloConfig` | `EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True, season_start_group=None, min_group_size=7)` | Elo tunables. With `config.season_start_group` set, the history and slate frames must carry `home_<stem>` / `away_<stem>` (the oracle frames do not: join them on). |
+| `config` | `EloConfig` | `EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True, season_start_group=None, min_group_size=7, fallback_group=None)` | Elo tunables. With `config.season_start_group` (and `fallback_group`) set, the history and slate frames must carry `home_<stem>` / `away_<stem>` for each: `cfb_market_oracle_from_lines(..., group_columns=True)` adds the conference and division pair; for another oracle, join them on. |
 | `season_priors` | `Optional[DataFrame]` | `None` | Optional `(season, team, prior_shift)` continuity table forwarded to `~sportsdataverse.wexp.elo.elo_ratings` (Axis D3/D4). |
 | `hfa_by_season` | `Optional[dict[int, float]]` | `None` | Optional season -> HFA override map forwarded to the engine (Axis F `per_era`). |
 
@@ -917,7 +920,7 @@ probs, rows = run_backtest(oracle, elo_predictor(), model_id="elo")
 
 ### elo_ratings {#elo_ratings}
 
-`elo_ratings(games: 'pl.DataFrame', config: 'EloConfig' = EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True, season_start_group=None, min_group_size=7), season_priors: 'Optional[pl.DataFrame]' = None, hfa_by_season: 'Optional[dict[int, float]]' = None) -> 'pl.DataFrame'`
+`elo_ratings(games: 'pl.DataFrame', config: 'EloConfig' = EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True, season_start_group=None, min_group_size=7, fallback_group=None), season_priors: 'Optional[pl.DataFrame]' = None, hfa_by_season: 'Optional[dict[int, float]]' = None) -> 'pl.DataFrame'`
 
 Walk games chronologically and emit pre-game Elo ratings + P(home).
 
@@ -937,7 +940,7 @@ ratings ahead of the regular season: pass
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `games` | `DataFrame` |  | Frame with `game_id`, `season`, `week`, `home_team`, `away_team`, `neutral_site`, `home_margin`, plus `home_<stem>` / `away_<stem>` when `config.season_start_group` is set. |
-| `config` | `EloConfig` | `EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True, season_start_group=None, min_group_size=7)` | Tunable parameters. |
+| `config` | `EloConfig` | `EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True, season_start_group=None, min_group_size=7, fallback_group=None)` | Tunable parameters. |
 | `season_priors` | `Optional[DataFrame]` | `None` | Optional continuity-prior table with `season`, `team`, `prior_shift` (rating points). The shift is added ONCE per team at its season entry (first appearance or season boundary, after the carryover reversion) — the Axis D3/D4 hook. Teams absent from the table shift by 0. Priors are preseason knowledge for their `season`; never derive them from that season's games. |
 | `hfa_by_season` | `Optional[dict[int, float]]` | `None` | Optional season -> HFA override in rating points (Axis F `per_era`; e.g. `{2020: 0.0}` for the no-fans COVID season). Seasons absent from the map use `config.hfa`. Values are a-priori/tuned parameters — never fit them from the season they apply to inside a walk-forward run. |
 

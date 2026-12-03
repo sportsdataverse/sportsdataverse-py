@@ -17,6 +17,11 @@ cannot exist):
   is the AR itself; ``carryover_continuity`` and ``market_open_informed``
   compose on top of it as season-boundary state means (D3 talent/returning,
   D4 market-distilled) rather than replacing it.
+- ``carryover_conference`` is an Elo season-start rule, so it needs
+  ``elo_margin``: each team regresses toward last season's conference mean,
+  a too-small or unlabelled conference falls back to the division mean, then
+  to the league mean. The oracle must carry the group columns
+  (``cfb_market_oracle_from_lines(..., group_columns=True)``).
 """
 
 from __future__ import annotations
@@ -45,7 +50,7 @@ AXES: dict[str, tuple[str, ...]] = {
     # C — opponent adjustment (EPA-family cores only)
     "opponent_adjust": ("ridge", "iterative", "none"),
     # D — preseason prior
-    "prior": ("flat", "carryover", "carryover_continuity", "market_open_informed"),
+    "prior": ("flat", "carryover", "carryover_continuity", "market_open_informed", "carryover_conference"),
     # E — rating -> WP mapping
     "wp_map": ("elo_logistic", "margin_normal", "isotonic", "monte_carlo"),
     # F — situational HFA treatment
@@ -104,6 +109,8 @@ class VariantConfig:
                 )
         if self.core == "market_only" and self.prior != "flat":
             raise ValueError("market_only takes no prior (prior must be 'flat')")
+        if self.prior == "carryover_conference" and self.core != "elo_margin":
+            raise ValueError("prior='carryover_conference' is an Elo season-start rule (core must be 'elo_margin')")
 
 
 def variant_hash(config: VariantConfig) -> str:

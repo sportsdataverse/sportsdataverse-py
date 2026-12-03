@@ -69,3 +69,11 @@ def test_enumerate_variants_prunes_and_dedupes():
     assert {v.opponent_adjust for v in ridge_variants} == {"ridge", "iterative", "none"}
     # the matrix is real but bounded (sanity: hundreds, not tens of thousands)
     assert 100 <= len(variants) <= 5000
+
+
+def test_conference_prior_is_elo_only():
+    kw = dict(response="raw", opponent_adjust="none", prior="carryover_conference", wp_map="elo_logistic", hfa="fixed")
+    assert VariantConfig(core="elo_margin", **kw).prior == "carryover_conference"
+    with pytest.raises(ValueError, match="carryover_conference"):
+        VariantConfig(core="glickman_stern", **kw)
+    assert any(v.prior == "carryover_conference" for v in enumerate_variants())

@@ -186,12 +186,17 @@ def _abbr_to_name(spread: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+#: The group labels ``cfb_market_oracle_from_lines(group_columns=True)`` adds.
+_CFB_GROUP_COLUMNS: list[str] = ["home_conference", "away_conference", "home_division", "away_division"]
+
+
 def cfb_market_oracle_from_lines(
     line_odds: pl.DataFrame,
     schedules: pl.DataFrame,
     *,
     sigma: float = CFB_MARGIN_SIGMA,
     blend_weight: float = SPREAD_ML_BLEND_WEIGHT,
+    group_columns: bool = False,
 ) -> pl.DataFrame:
     """Build the CFB market oracle from the cfb_line_odds archive + schedules.
 
@@ -207,9 +212,15 @@ def cfb_market_oracle_from_lines(
             season_type, home/away names + scores) for outcomes.
         sigma: Margin SD for the spread->prob normal link.
         blend_weight: Spread weight in the spread/ML logit blend.
+        group_columns: Also return ``home_conference``, ``away_conference``,
+            ``home_division`` and ``away_division`` (from the schedules) after
+            the contract columns: the labels an
+            ``EloConfig(season_start_group="conference", fallback_group="division")``
+            run reads.
 
     Returns:
-        The oracle frame per the module contract.
+        The oracle frame per the module contract (plus the four group
+        columns when ``group_columns``).
 
     Example:
         Quick start::
@@ -269,6 +280,7 @@ def cfb_market_oracle_from_lines(
         neutral_site=pl.col("neutral_site").cast(pl.Boolean),
         fbs_vs_fbs=((pl.col("home_division") == "fbs") & (pl.col("away_division") == "fbs")),
         home_margin=(pl.col("home_points") - pl.col("away_points")).cast(pl.Float64),
+        **{c: pl.col(c).cast(pl.Utf8) for c in _CFB_GROUP_COLUMNS if group_columns},
     )
     # LEFT join (2026-08-07 contract change, user-directed full-window
     # comparison): schedule games without a resolvable close survive with
@@ -298,7 +310,7 @@ def cfb_market_oracle_from_lines(
     ).with_columns(p_close_ml=p_ml)
     out = out.with_columns(_p_spread_series(out, sigma))
     return out.with_columns(p_close=_blend_probs(pl.col("p_close_spread"), pl.col("p_close_ml"), blend_weight)).select(
-        ORACLE_COLUMNS
+        ORACLE_COLUMNS + (_CFB_GROUP_COLUMNS if group_columns else [])
     )
 
 
@@ -324,7 +336,11 @@ def build_nfl_market_oracle(seasons: list[int], **kwargs: float) -> pl.DataFrame
 
 
 def build_cfb_market_oracle(
-    seasons: list[int], *, line_odds_path: str | Path | None = None, **kwargs: float
+    seasons: list[int],
+    *,
+    line_odds_path: str | Path | None = None,
+    group_columns: bool = False,
+    **kwargs: float,
 ) -> pl.DataFrame:
     """Load the cfb_line_odds archive + ESPN schedules and build the CFB oracle.
 
@@ -334,6 +350,9 @@ def build_cfb_market_oracle(
             by default the published archive is loaded via
             :func:`sportsdataverse.cfb.load_cfb_betting_lines` (the
             cfbfastR-data raw-main asset).
+        group_columns: Also return the conference and division pairs, for
+            the ``carryover_conference`` prior (see
+            :func:`cfb_market_oracle_from_lines`).
         **kwargs: Forwarded to :func:`cfb_market_oracle_from_lines`.
 
     Returns:
@@ -351,4 +370,4 @@ def build_cfb_market_oracle(
     lines = load_cfb_betting_lines() if line_odds_path is None else pl.read_parquet(line_odds_path)
     lines = lines.filter(pl.col("season").cast(pl.Int32).is_in(seasons))
     schedules = load_cfb_schedule(seasons=seasons)
-    return cfb_market_oracle_from_lines(lines, schedules, **kwargs)
+    return cfb_market_oracle_from_lines(lines, schedules, group_columns=group_columns, **kwargs)
