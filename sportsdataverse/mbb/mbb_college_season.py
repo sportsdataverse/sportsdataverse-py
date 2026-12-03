@@ -40,7 +40,7 @@ Fitted numbers (``tools/fit_preseason_prior.py``, in
 * **Preseason prior** (:func:`season_prior`). The ratings engine shrinks each team toward last
   season's final rating, regressed toward the mean, as if the prior were ``weight`` extra games;
   a program new to Division I starts at a low quantile of last season's Division I AdjEM. One
-  game in, a team is no longer rated on that game alone.
+  game in, a team is no longer rated on that game alone. The NET estimate does not use the prior.
 * **Rating noise** (:func:`simulate_season`). The as-of AdjEM is an estimate whose error is
   shared by all of a team's remaining games. Each simulated season draws one AdjEM shift per
   team, ``N(0, rating_sd ** 2 / (games + weight))`` (:func:`rating_shift_sd`), applied to its
@@ -484,8 +484,9 @@ def net_estimate() -> pl.Expr:
     The NCAA's NET blends a results score (the Team Value Index) with adjusted net
     efficiency and does not publish the blend; WAB stands in for the results half and the
     ratings engine's AdjEM for the efficiency half, weighted as :data:`NET_ESTIMATE_WEIGHTS`
-    (fitted to the men's 2024 NET, see there). Apply it to
-    a Division I frame with ``adj_em`` and ``wab``.
+    (fitted to the men's 2024 NET, see there). Apply it to a Division I frame with ``adj_em`` and
+    ``wab``; :func:`season_resume` rates both without the preseason prior, since the real NET has
+    no preseason component.
 
     Returns:
         A Float64 expression named ``net_estimate`` (higher is better).
@@ -527,7 +528,8 @@ def season_resume(
     """The ``strength_of_schedule`` table: records, ratings, SoS, quads, WAB, RPI and the NET estimate.
 
     The ratings come from :mod:`sportsdataverse.mbb.mbb_team_ratings` (every played game),
-    shrunk toward ``prior`` when one is given (:func:`season_prior`).
+    shrunk toward ``prior`` when one is given (:func:`season_prior`). The NET estimate's AdjEM and
+    WAB are rated without it, so with a prior they differ from the ``adj_em`` / ``wab`` columns.
     SoS, WAB and the quads come from
     :func:`~sportsdataverse.mbb.mbb_strength_of_schedule.strength_of_schedule` over Division I
     games, with the opponent ranked by :func:`net_estimate` as the NCAA ranks by NET.

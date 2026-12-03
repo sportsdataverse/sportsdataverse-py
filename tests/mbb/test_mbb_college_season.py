@@ -469,12 +469,13 @@ def test_auto_bids_mid_conference_tournaments(corpus):
 
 GATES_2025 = {
     "mbb": {"field": 64, "at_large": 33, "exact_seeds": 36, "seed_mae": 0.75, "paymon": 283, "bid_brier_feb1": 0.072},
-    # observed with the shipped prior (men's conference target, 2026-12-03): field 65 / 68, at-large 34 / 37,
-    # exact 39, seed MAE 0.615, paymon 291, Brier 0.0634 (base 0.1519); with the league target before it:
-    # exact 40, seed MAE 0.585, paymon 292, Brier 0.0626 (the same with nobody barred);
+    # observed with the shipped prior (men's conference target) and the NET estimate rated without it
+    # (2026-12-03): field 65 / 68, at-large 34 / 37, exact 38, seed MAE 0.646, paymon 287, Brier 0.0631
+    # (base 0.1519); with the prior in the NET too: exact 39, seed MAE 0.615, paymon 291, Brier 0.0634;
+    # with the league target before it: exact 40, seed MAE 0.585, paymon 292, Brier 0.0626;
     # without the prior and the rating noise (BB-D17): exact 39, seed MAE 0.646, paymon 291, Brier 0.0644
     "wbb": {"bid_brier_feb1": 0.060},
-    # observed Brier 0.0526 (base 0.1526; 0.0533 with nobody barred); the field is not gated, see the women's test below
+    # observed Brier 0.0523 (0.0527 with the prior in the NET; base 0.1526); the field is not gated, see below
 }
 
 
@@ -542,10 +543,9 @@ def test_preseason_tables_are_empty_not_errors(corpus):
 def test_2025_rpi_and_net_estimate_out_of_sample(lg, corpus_2025, prior_2024):
     """The 2025 NET estimate against the real NET, out of sample. Never lower a gate to pass.
 
-    The men's floor is the observed 0.99394 truncated to 4 dp, with no margin: it was re-based
-    2026-12-03, with the owner's approval, when the men's preseason prior moved to the conference
-    target. Rating the NET estimate without the prior, as the NCAA does, is the planned way back
-    above 0.994.
+    The floors are the observed values truncated to 4 dp, with no margin. The NET estimate is rated
+    without the preseason prior (2026-12-03, owner-approved), as the real NET has none, and the
+    floors were raised to what that observes: men 0.9939 -> 0.9961, women 0.990 -> 0.9935.
     """
     sched, box, _seeds = corpus_2025
     wn = pl.read_parquet(f"{FIX}/bb_college_season/{lg}_warrennolan_2025.parquet")
@@ -555,13 +555,11 @@ def test_2025_rpi_and_net_estimate_out_of_sample(lg, corpus_2025, prior_2024):
     assert r.height == wn.height
     net = spearman_corr(r["net_estimate_rank"].to_numpy(), r["o_net"].to_numpy())
     em_only = spearman_corr(r["adj_em_rank"].to_numpy(), r["o_net"].to_numpy())
-    # observed with the prior: men 0.99394 (AdjEM alone 0.9894) on the conference target, 0.9946
-    # (0.9908) on the league target; women 0.9931 (0.9922); without it (BB-D17) 0.9962 (0.9938) and
-    # 0.9935 (0.9923). The NET has no prior; four pseudo-games of one out of ~34 move the
-    # end-of-season AdjEM a little away from it. The men's gate moved 0.994 -> 0.9939 with the
-    # owner-approved switch to the conference target (2026-12-03): it gains 0.00090 +- 0.00015
-    # holdout log loss (tools/fit_preseason_prior.py --target compare).
-    assert net >= {"mbb": 0.9939, "wbb": 0.990}[lg], net
+    # observed, the NET estimate without the prior: men 0.99616 (AdjEM alone, which keeps the prior,
+    # 0.9894), women 0.99352 (0.9923). With the prior in the NET too: men 0.99394 on the conference
+    # target, 0.9946 on the league target; women 0.9931. Four pseudo-games of prior out of ~34 move the
+    # end-of-season AdjEM a little away from the NET, which has none.
+    assert net >= {"mbb": 0.9961, "wbb": 0.9935}[lg], net
     assert net > em_only  # the WAB share earns its place out of sample
     if lg == "wbb":
         return  # 2025 women's release: 66% of D1 records differ from the oracle's (missing games)
