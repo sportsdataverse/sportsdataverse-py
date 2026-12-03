@@ -377,7 +377,7 @@ REGULATION_PINS = [
     (401754554, 165, "Nick Keller kickoff", "wp_before", 0.5326),
     # Louisville up 3, 4th down at its own 44 with 4:31 left: the punt branch (and go / FG)
     (401754554, 153, "Elijah Slibeck punt", "punt_wp", 0.6279),
-    (401754554, 153, "Elijah Slibeck punt", "go_wp", 0.5325),
+    (401754554, 153, "Elijah Slibeck punt", "go_wp", 0.5310),  # 0.5325 before the 2026-12-02 R3 fd refit
     (401754554, 153, "Elijah Slibeck punt", "fg_wp", 0.4793),
     # Kent State's touchdown at 2:04 to trail by two: the try boards (a two ties it)
     (401762856, 169, "B.Finley pass complete short", "xp_wp", 0.2486),
