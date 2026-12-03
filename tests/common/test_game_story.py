@@ -348,7 +348,7 @@ def test_football_opening_row_scores_only_when_its_type_is_a_score() -> None:
     sam = pbp.filter(pl.col("game_id") == 401870766).sort("game_play_number").row(0, named=True)
     assert sam["type.text"] == "Kickoff" and "TOUCHDOWN" in sam["text"]
     assert _first_row_ok(pbp, 401870766) is False
-    # an opening kick-return touchdown (UTSA 2026) and an opening safety (2008, 2-0) are scores, so candidates
+    # an opening kick-return touchdown (UTSA 2026) is a score; an opening safety (UAB 2008, 2-0) is the first snap
     assert _first_row_ok(pbp, 401860896) is True
     short = pl.read_parquet(FB / "espn_cfb_pbp_2008_short_games.parquet")
     assert short.filter(pl.col("game_id") == 282920005).sort("game_play_number")["type.text"][0] == "Safety"

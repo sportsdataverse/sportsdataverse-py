@@ -13856,16 +13856,6 @@
   expected: kill
   note: UTSA-Colorado State 2026's opening kick-return touchdown, on the first row, would no longer be a score or the moment.
 
-- id: game-story-moment-first-row-score-types
-  group: game-story-football-moment
-  finding: game-story-football-moment
-  file: sportsdataverse/cfb/cfb_game_story.py
-  snippet: '_SCORE_TYPE = r"(?i)touchdown|field goal good|\bsafety\b"'
-  mutant: '_SCORE_TYPE = r"(?i)touchdown"'
-  test: tests/common/test_game_story.py -k football
-  expected: kill
-  note: An opening safety (2008, 282920005) would no longer be a score on the first row.
-
 - id: game-story-partial-game-short-of-the-fourth
   group: game-story-football-moment
   finding: game-story-football-moment

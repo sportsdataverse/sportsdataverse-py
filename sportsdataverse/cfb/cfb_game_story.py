@@ -28,9 +28,8 @@ The moment is the play with the largest ``|wpa|`` (turned to the home side), amo
 * not before the game's first scrimmage play unless it scores: the opening kickoff's ``wp_before`` is the
   pregame line, so its ``wpa`` is the step from the line to the in-game model, not the kick (in a
   lopsided game that step outweighs every play). A play scores when either side's running score rises
-  above its highest before it; the game's first row has nothing before it, so it scores only when the
-  play says so (a touchdown, a good field goal, a safety), since a frame can open on a score already
-  posted;
+  above its highest before it; the game's first row has nothing before it, so it scores only when its
+  type is a touchdown (a kick or fumble return), since a frame can open on a score already posted;
 * where the frame has ``home_wp_before`` and ``home_wp_after``, not a play that leaves the score as it
   was while its ``home_wp_after`` sits more than ``0.05`` from the ``home_wp_before`` of the next play in
   the same period: the after-state was misread (a 2-yard gain parsed as ending at the 1, an onside kick
@@ -101,9 +100,10 @@ _NOT_PLAYS = (
 )
 #: a kickoff's text, college ("kickoff") or NFL ("kicks 65 yards")
 _KICK_TEXT = r"(?i)\bkickoff\b|\bkicks\b"
-#: a scoring play's type ("Kickoff Return Touchdown", "Field Goal Good", "Safety"). The type, not the text: the
-#: text can name a score that did not stand ("... return 100 yards TOUCHDOWN nullified by penalty")
-_SCORE_TYPE = r"(?i)touchdown|field goal good|\bsafety\b"
+#: a touchdown play's type ("Kickoff Return Touchdown", "Fumble Return Touchdown"): the only score that can come
+#: before the first snap (a safety or a field goal is a snap or follows one). The type, not the text: the text
+#: can name a score that did not stand ("... return 100 yards TOUCHDOWN nullified by penalty")
+_SCORE_TYPE = r"(?i)touchdown"
 #: the most a play's ``home_wp_after`` may sit from the next play's ``home_wp_before`` for its ``wpa`` to count
 _WP_AGREE = 0.05
 #: the same, when a timeout row sits between the play and the next (the 99.5th percentile of a clean play's gap
@@ -242,7 +242,7 @@ def _moment_candidate(q: pl.DataFrame) -> pl.Expr:
     first_snap = pl.when(_SCRIM & (kick == False)).then(i).min().over(g)
     # a score: either side's running score above its highest before the play, so a stale row that dips back
     # to an earlier score is not one, nor is the row after it that restores the score. The game's first row
-    # has no row before it: it scores only when its type is a score, since a frame can open on a score already
+    # has no row before it: it scores only when its type is a touchdown, since a frame can open on a score already
     # posted (the scoring play missing), which would otherwise let the opening kickoff's pregame step through
     first_scores = (i == 0) & pl.col("type.text").cast(pl.Utf8).str.contains(_SCORE_TYPE).fill_null(False)
     scored = first_scores
