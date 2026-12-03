@@ -99,10 +99,12 @@ including the conda-forge feedstock submission flow.
 
 ### Coverage numbers
 
-The README shows two coverage badges. Both come from the `coverage delta (offline suite)`
-job in `.github/workflows/quality.yml` when it runs on `main` (nightly, or a dispatch on `main`);
-its `publish coverage badge (main only)` job writes them to the orphan `badges` branch as
-shields.io endpoint JSON.
+The README shows two coverage badges. Both numbers come from the `coverage delta (offline suite)`
+job in `.github/workflows/quality.yml` when it runs on `main` (nightly, or a dispatch on `main`).
+The **coverage** badge reads the shields.io endpoint JSON that its `publish coverage badge (main only)`
+job writes to the orphan `badges` branch. The **coverage (all, incl. generated)** badge reads
+[Codecov](https://app.codecov.io/gh/sportsdataverse/sportsdataverse-py), which receives that job's
+`coverage.xml`; the same total is still written to `badges/coverage-all.json`.
 
 - **coverage** is line coverage of hand-written code, `coverage_handwritten_percent` from
   `tools/quality_scoreboard.py`. Generated modules (`*_espn_ext.py`, `sportsdataverse/parsed/`
