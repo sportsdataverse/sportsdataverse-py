@@ -89,8 +89,8 @@ rotation change.  Two heuristics resolve this:
   (``side='right'``) is correct here.
 
 - **Team-separated substitution ordering**: for each team, we track the
-  earliest substitution, in the frame's own event order (``order_index``, else
-  row position), recorded at each elapsed time in the PBP.  If a same-team
+  earliest substitution, in the frame's own event order (a complete, unique
+  integer ``order_index``, else row position), recorded at each elapsed time in the PBP.  If a same-team
   substitution at time T comes before the current event, the rotation boundary
   at T was created by that substitution *before* this event — POST-sub
   (``side='right'``).  If no same-team sub preceded this event at T, the event
@@ -767,9 +767,9 @@ def players_on_court_from_rotation(
             ``seconds_remaining``, ``is_substitution``, and ``team_id``.
             A substitution that shares its clock with other rows takes effect
             in event order: the ``order_index`` column when the frame carries
-            a complete integer one (``enhanced_pbp_from_payload`` always
-            does), otherwise the row order, so a frame without it must be in
-            event order.
+            a complete, unique integer one (``enhanced_pbp_from_payload``
+            always does), otherwise the row order, so a frame without it must
+            be in event order.
         rotation: Parsed rotation dict, typically from
             :func:`parse_rotation_resultsets`.  Each team's list contains stint
             dicts with numeric ``PERSON_ID``, ``IN_TIME_REAL``, ``OUT_TIME_REAL``.
@@ -840,12 +840,20 @@ def players_on_court_from_rotation(
     need_cols = ["game_id", "action_number", "period", "seconds_remaining", "is_substitution", "team_id"]
     pbp_rows = enhanced_pbp.select(need_cols).to_dicts()
     # A same-clock tie resolves in the frame's event order: ``order_index`` when the frame
-    # carries a complete integer one, else row position. Never ``action_number`` (typing order).
+    # carries a complete, unique integer one, else row position. Never ``action_number``
+    # (typing order). The pbp and quarter-box paths below still fall back to ``action_number``.
     has_order = (
         "order_index" in enhanced_pbp.columns
         and enhanced_pbp["order_index"].dtype.is_integer()
         and enhanced_pbp["order_index"].null_count() == 0
+        and enhanced_pbp["order_index"].n_unique() == enhanced_pbp.height
     )
+    if "order_index" in enhanced_pbp.columns and not has_order:
+        logger.warning(
+            "players_on_court_from_rotation: order_index is not a complete, unique integer column "
+            "(dtype %s); same-clock ties follow the row order instead",
+            enhanced_pbp["order_index"].dtype,
+        )
     order = enhanced_pbp["order_index"].to_list() if has_order else range(enhanced_pbp.height)
     for r, o in zip(pbp_rows, order, strict=True):
         r["_order"] = int(o)
@@ -910,8 +918,8 @@ def players_on_court(
         enhanced_pbp: Output of
             :func:`~sportsdataverse.nba.nba_enhanced_pbp.enhanced_pbp_from_payload`.
             Must contain ``game_id``, ``action_number``, ``period``, and
-            ``seconds_remaining``. Same-clock ties follow ``order_index`` when
-            present, otherwise the row order (see
+            ``seconds_remaining``. Same-clock ties follow a complete, unique
+            integer ``order_index``, otherwise the row order (see
             :func:`players_on_court_from_rotation`).
         rotation: Parsed rotation dict from :func:`parse_rotation_resultsets`.
         home_team_id: Integer team ID of the home team.

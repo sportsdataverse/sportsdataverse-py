@@ -33,7 +33,9 @@ Validation strategy (parametrized over all 3 fixture games)
    ported here as ``np.searchsorted(..., side="right") - 1``).  This is the
    correct + authoritative rotation convention.  For on-boundary rows we
    therefore assert only INTERNAL CONSISTENCY (a valid 5+5 drawn from the
-   boxscore roster), never the oracle's transitional value.
+   boxscore roster), never the oracle's transitional value. One exception is
+   pinned against the oracle: the free throws of a multi-shot trip on a
+   substitution tick (``test_trip_free_throws_on_a_sub_tick_match_the_oracle``).
 """
 
 from __future__ import annotations
@@ -387,6 +389,7 @@ def test_rotation_ties_follow_the_frame_order_not_action_number() -> None:
     placed = _gl_tie_lineups(_by_action_id(enh))
     assert typed[88] == typed[86]  # typing order: the free throw precedes the sub
     assert placed[88] == placed[89] != placed[86]  # actionId order: the sub comes first
+    assert placed[176] == placed[86]  # the sub row itself keeps the pre-sub lineup
     assert placed[88] != typed[88]
 
 
@@ -407,13 +410,32 @@ def test_rotation_ties_ignore_row_position_when_order_index_is_present() -> None
     assert _gl_tie_lineups(shuffled) == _gl_tie_lineups(by_id)
 
 
-@pytest.mark.parametrize("game_id", ["0022100001", "0022200001", "0022300001"])
-def test_last_free_throw_on_a_sub_tick_matches_the_oracle(game_id: str) -> None:
-    """The last free throw of a trip that shares its clock with a sub matches pbpstats.
+@pytest.mark.parametrize(
+    "bad",
+    [pl.lit(0, pl.Int64), pl.col("order_index").cast(pl.Float64), pl.col("order_index").cast(pl.Utf8)],
+    ids=["not_unique", "float", "string"],
+)
+def test_rotation_ties_warn_on_an_unusable_order_index(bad: pl.Expr, caplog: pytest.LogCaptureFixture) -> None:
+    """An ``order_index`` that is not a complete, unique integer column is ignored with a warning."""
+    by_id = _by_action_id(_gl_tie_enh())
+    with caplog.at_level("WARNING", logger="sportsdataverse.nba.nba_lineups"):
+        got = _gl_tie_lineups(by_id.with_columns(bad.alias("order_index")))
+    assert "order_index is not a complete, unique integer column" in caplog.text
+    assert got == _gl_tie_lineups(by_id.drop("order_index"))
 
-    These rows sit on a substitution tick, so the oracle comparison above skips them. The
-    sub often comes between the two free throws, and the oracle puts the last free throw
-    after it. Any event-order change has to keep these rows on the oracle's lineup.
+
+#: Free throws of multi-shot trips on a substitution tick: (last of the trip, earlier ones).
+_TRIP_FT_ROWS = {"0022100001": (9, 10), "0022200001": (11, 13), "0022300001": (13, 14)}
+
+
+@pytest.mark.parametrize("game_id", sorted(_TRIP_FT_ROWS))
+def test_trip_free_throws_on_a_sub_tick_match_the_oracle(game_id: str) -> None:
+    """Free throws of a multi-shot trip that share their clock with a sub match pbpstats.
+
+    These rows sit on a substitution tick, so the interior oracle comparison above skips them.
+    The sub often comes between the free throws, and the oracle puts the last free throw after
+    it and the earlier ones before it. Any event-order change has to keep these rows on the
+    oracle's lineup.
     """
     enh = _enh(game_id)
     got = _rotation_lineups_by_action(enh, game_id)
@@ -422,20 +444,24 @@ def test_last_free_throw_on_a_sub_tick_matches_the_oracle(game_id: str) -> None:
     oracle = {r["action_number"]: tuple(r[c] for c in cols) for r in exp.to_dicts()}
     sub_ticks = set(enh.filter(pl.col("is_substitution") == True).select("period", "clock").rows())
     trip = pl.col("sub_type").str.extract_groups(r"(\d+) of (\d+)")
-    last_fts = (
+    fts = (
         enh.filter(pl.col("action_type") == "Free Throw")
-        .with_columns(trip.struct.field("1").alias("_n"), trip.struct.field("2").alias("_m"))
-        .filter((pl.col("_n") == pl.col("_m")) & (pl.col("_m") != "1"))
-        .select("action_number", "period", "clock")
+        .with_columns(
+            trip.struct.field("1").cast(pl.Int64).alias("_n"), trip.struct.field("2").cast(pl.Int64).alias("_m")
+        )
+        .filter(pl.col("_m") >= 2)
+        .select("action_number", "period", "clock", "_n", "_m")
         .rows()
     )
-    rows = [a for a, per, clk in last_fts if (per, clk) in sub_ticks and a in oracle]
+    on_tick = [(a, n == m) for a, per, clk, n, m in fts if (per, clk) in sub_ticks and a in oracle]
+    last = [a for a, is_last in on_tick if is_last]
+    earlier = [a for a, is_last in on_tick if not is_last]
+    assert (len(last), len(earlier)) == _TRIP_FT_ROWS[game_id]
 
     def sides(lineup: tuple) -> tuple[frozenset, frozenset]:
         return frozenset(lineup[:5]) - {None}, frozenset(lineup[5:]) - {None}
 
-    assert rows or game_id != "0022100001"
-    for a in rows:
+    for a in last + earlier:
         assert sides(got[a]) == sides(oracle[a]), f"[{game_id}] action {a}"
 
 

@@ -762,7 +762,7 @@ The rotation dict may use either `"HomeTeam"`/`"AwayTeam"` or
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `enhanced_pbp` | `DataFrame` |  | Output of `~sportsdataverse.nba.nba_enhanced_pbp.enhanced_pbp_from_payload`. Must contain `game_id`, `action_number`, `period`, `seconds_remaining`, `is_substitution`, and `team_id`. A substitution that shares its clock with other rows takes effect in event order: the `order_index` column when the frame carries a complete integer one (`enhanced_pbp_from_payload` always does), otherwise the row order, so a frame without it must be in event order. |
+| `enhanced_pbp` | `DataFrame` |  | Output of `~sportsdataverse.nba.nba_enhanced_pbp.enhanced_pbp_from_payload`. Must contain `game_id`, `action_number`, `period`, `seconds_remaining`, `is_substitution`, and `team_id`. A substitution that shares its clock with other rows takes effect in event order: the `order_index` column when the frame carries a complete, unique integer one (`enhanced_pbp_from_payload` always does), otherwise the row order, so a frame without it must be in event order. |
 | `rotation` | `dict[str, list[dict]]` |  | Parsed rotation dict, typically from `parse_rotation_resultsets`. Each team's list contains stint dicts with numeric `PERSON_ID`, `IN_TIME_REAL`, `OUT_TIME_REAL`. |
 | `home_team_id` | `int` |  | Integer team ID of the home team. |
 | `away_team_id` | `int` |  | Integer team ID of the away team. |
