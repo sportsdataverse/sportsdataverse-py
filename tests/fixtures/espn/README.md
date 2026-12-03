@@ -104,6 +104,7 @@ which keeps every parsed column). `generate.py --schemas` turns each into `schem
 | `event_broadcasts_nba.json` | espn_core_v2 `event_broadcasts` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401584793/competitions/401584793/broadcasts> |
 | `event_competition_nba.json` | espn_core_v2 `event_competition` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401584793/competitions/401584793> |
 | `event_competitor_nba.json` | espn_core_v2 `event_competitor` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401584793/competitions/401584793/competitors/15> |
+| `event_competitor_linescores_nba.json` | espn_core_v2 `event_competitor_linescores` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401584793/competitions/401584793/competitors/15/linescores> (captured 2026-12-03 for `tests/codegen/test_wrapper_parse_wiring.py`) |
 | `event_competitor_roster_nba.json` | espn_core_v2 `event_competitor_roster` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401584793/competitions/401584793/competitors/15/roster> |
 | `event_competitors_nba.json` | espn_core_v2 `event_competitors` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401584793/competitions/401584793/competitors> |
 | `event_nba.json` | espn_core_v2 `event` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401584793> |

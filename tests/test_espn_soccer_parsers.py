@@ -89,6 +89,19 @@ def test_parse_soccer_summary_dispatch_all_sections_returns_dict():
         assert sec in out and isinstance(out[sec], pl.DataFrame), sec
 
 
+def test_parse_soccer_summary_dict_honors_return_as_pandas():
+    import pandas as pd
+
+    from sportsdataverse.soccer.soccer_espn_parsers import parse_soccer_summary
+
+    raw = _load("eng.1", "site-v2", "summary")
+    frames = parse_soccer_summary(raw)
+    out = parse_soccer_summary(raw, return_as_pandas=True)
+    assert list(out) == list(frames)
+    for sec, frame in frames.items():
+        assert isinstance(out[sec], pd.DataFrame) and out[sec].shape == frame.shape, sec
+
+
 def test_parse_soccer_summary_key_events_has_rows_and_columns():
     from sportsdataverse.soccer.soccer_espn_parsers import parse_soccer_summary
 

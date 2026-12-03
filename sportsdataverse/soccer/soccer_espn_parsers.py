@@ -744,11 +744,11 @@ def parse_soccer_summary(
         payload: Raw dict from an ESPN ``summary`` endpoint response.
         section: Optional section name.
         return_as_pandas: When True, return :class:`pandas.DataFrame` instead
-            of polars (only applies when a single section is requested).
+            of polars, for one section or for every frame of the dict.
 
     Returns:
-        ``Dict[str, pl.DataFrame]`` when ``section`` is None;
-        a single DataFrame when a section name is provided.
+        ``Dict[str, pl.DataFrame]`` (``pd.DataFrame`` values with ``return_as_pandas``)
+        when ``section`` is None; a single DataFrame when a section name is provided.
 
     Warns:
         UserWarning: With ``section=None``, when the payload has a match header
@@ -778,7 +778,7 @@ def parse_soccer_summary(
         return _out(_strip_strings(builder(p)), return_as_pandas)
     frames = {name: _strip_strings(fn(p)) for name, fn in _SOCCER_SUMMARY_BUILDERS.items()}
     _warn_if_detail_empty(p, frames)
-    return frames
+    return {name: _out(frame, return_as_pandas) for name, frame in frames.items()}
 
 
 #: The sections that hold match DETAIL (events, narrative, rosters). ESPN serves a header for
