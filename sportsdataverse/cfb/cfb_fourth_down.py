@@ -916,7 +916,10 @@ def _fg_make_prob(st: pd.DataFrame) -> np.ndarray:
                 "'season' in the input frame -- see sportsdataverse.cfb.cfb_fourth_down._PBP_COLS"
             )
         X = X.assign(**_era_onehot(st["season"].to_numpy().astype(float)))
-    prob = fg_model.predict(DMatrix(X[fnames] if set(fnames) <= set(X.columns) else X))
+    # float64: xgboost predicts float32, and a float32 make_prob keeps the 0.9 clamp and fg_wp's
+    # (1 - make_prob) in float32 too (NumPy 2 scalar promotion), ~3e-8 of rounding that go_boost
+    # multiplies by 100.
+    prob = fg_model.predict(DMatrix(X[fnames] if set(fnames) <= set(X.columns) else X)).astype(np.float64)
     prob = np.where(ytg > 42, 0.0, prob)
     prob = np.where(ytg >= 35, 0.9 * prob, prob)
     return prob

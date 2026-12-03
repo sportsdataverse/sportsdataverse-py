@@ -189,6 +189,16 @@ def test_fg_make_prob_decreases_with_distance():
     assert np.all(np.diff(p) <= 1e-6), f"fg_make_prob should decrease with distance: {p}"
 
 
+@pytest.mark.skipif(not FG_MODEL_AVAILABLE, reason="cfb4th FG model not bundled")
+def test_fg_make_prob_is_float64():
+    # xgboost predicts float32; kept as float32, the 0.9 clamp and fg_wp's (1 - make_prob) round in
+    # float32 too (NumPy 2 scalar promotion), ~3e-8 that go_boost multiplies by 100.
+    rows = pl.DataFrame([_row(4, 10, ytg) for ytg in (10, 36, 45)])
+    fg = get_fg_wp(rows)
+    for c in ("fg_make_prob", "fg_wp"):
+        assert fg[c].dtype == np.float64, c
+
+
 @pytest.mark.skipif(FG_MODEL_AVAILABLE, reason="FG model present; null-path test only when absent")
 def test_fg_columns_null_when_model_absent(fourth_down_rows):
     fg = get_fg_wp(fourth_down_rows)
