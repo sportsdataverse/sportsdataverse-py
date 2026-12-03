@@ -93,6 +93,23 @@ def test_every_neutral_city_has_a_site(league_id: str) -> None:
     assert sites["place"].n_unique() == sites.height
 
 
+def test_every_site_has_a_plausible_elevation() -> None:
+    """Every site carries an elevation; the known high arenas read high and the coastal ones low."""
+    sites = rt.game_sites()
+    assert sites["elevation_m"].null_count() == 0
+    assert set(sites["elev_source"].to_list()) <= {"usgs_epqs", "manual"}
+    assert sites["elevation_m"].min() > -10 and sites["elevation_m"].max() < 2500
+
+    def elev(place: str) -> float:
+        return sites.filter(pl.col("place") == place)["elevation_m"].max()
+
+    # Ball Arena ~1,580 m, Delta Center ~1,300 m, Mexico City ~2,240 m; Miami at sea level.
+    assert 1500 < elev("Denver") < 1700
+    assert 1250 < elev("Salt Lake City") < 1400
+    assert 2100 < elev("Mexico City") < 2400
+    assert elev("Miami") < 20
+
+
 def test_utc_offsets_follow_each_city_and_date() -> None:
     """Phoenix keeps standard time: an hour off Los Angeles in winter, level in summer."""
     winter, summer = dt.date(2026, 1, 10), dt.date(2025, 7, 10)
