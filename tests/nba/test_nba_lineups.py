@@ -318,6 +318,51 @@ def test_on_court_rotation_matches_fixture(game_id: str) -> None:
     )
 
 
+def _rotation_lineups_by_action(enh: pl.DataFrame, game_id: str) -> dict[int, tuple]:
+    from sportsdataverse.nba.nba_lineups import (
+        boxscore_home_away,
+        parse_rotation_resultsets,
+        players_on_court_from_rotation,
+    )
+
+    home, away = boxscore_home_away(_box(game_id))
+    out = players_on_court_from_rotation(
+        enh, parse_rotation_resultsets(_rotation_raw(game_id)), home_team_id=home, away_team_id=away
+    )
+    cols = [f"home_player_{i}" for i in range(1, 6)] + [f"away_player_{i}" for i in range(1, 6)]
+    return {r["action_number"]: tuple(r[c] for c in cols) for r in out.to_dicts()}
+
+
+def _by_action_id(enh: pl.DataFrame) -> pl.DataFrame:
+    """The same real rows in provider order (``actionId`` within each clock tick)."""
+    return enh.sort(
+        ["period", "seconds_remaining", "action_id"], descending=[False, True, False], maintain_order=True
+    ).with_columns(pl.int_range(0, enh.height, dtype=pl.Int64).alias("order_index"))
+
+
+def test_rotation_ties_follow_the_frame_order_not_action_number() -> None:
+    """A clock tie with a substitution resolves in the frame's event order, not typing order.
+
+    0022100001, 1st 05:13: the shooting foul (actionNumber 87), FT 1 of 2 (89), four subs
+    (90-93), FT 2 of 2 (99). Typing order puts the subs before FT 2. Ordered by ``actionId``,
+    the subs come after FT 2. Then FT 2 must see the lineup of the foul, the one in place
+    before any sub in the frame's order, as ``order_index`` says.
+    """
+    enh = _enh("0022100001")
+    typed = _rotation_lineups_by_action(enh, "0022100001")
+    placed = _rotation_lineups_by_action(_by_action_id(enh), "0022100001")
+    assert typed[99] != typed[87]  # typing order: the subs precede FT 2
+    assert placed[99] == placed[87]  # provider order: FT 2 precedes the subs
+    assert placed[93] == typed[93]  # the last sub still sees the post-sub lineup
+
+
+def test_rotation_ties_fall_back_to_row_position() -> None:
+    """Without ``order_index`` the tie key is the row position, which is the same order."""
+    by_id = _by_action_id(_enh("0022100001"))
+    with_col = _rotation_lineups_by_action(by_id, "0022100001")
+    assert _rotation_lineups_by_action(by_id.drop("order_index"), "0022100001") == with_col
+
+
 # ---------------------------------------------------------------------------
 # Offline tests for the public nba_on_court() fetcher (Task 6)
 # ---------------------------------------------------------------------------
