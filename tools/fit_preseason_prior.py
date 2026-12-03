@@ -197,7 +197,7 @@ def college_season(
         (r, t): preseason_prior(
             prev_eff, teams, prev_teams, league=league, regression=r, new_team_quantile=new_q, target=t
         )
-        for r, _, t in spec.values()
+        for r, t in {(r, t) for r, _, t in spec.values()}  # each distinct prior once
     }
     d1 = set(teams.get_column("team_id").to_list())
     scored = sched.filter(
