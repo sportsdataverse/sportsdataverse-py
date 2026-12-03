@@ -85,6 +85,24 @@ def _norm(s: object) -> str:
     return str(s or "").strip().casefold()
 
 
+def _pick_home_away(side_counts: dict[str, dict[int, int]]) -> tuple[int, int]:
+    """The ``(home, away)`` team pair one game's play-by-play best supports.
+
+    ``side_counts`` maps each side (``"h"`` / ``"v"``) to ``{team_id: rows}``, the nonzero
+    ``team_id`` rows filed under that side's ``location``. Of the pairs of two different teams,
+    the one with the most rows on its own sides wins, and ties go to the smaller home id, then
+    the smaller away id, so the answer never depends on row or hash order. With no pair of
+    different teams (a side has no rows, or both carry only the same team) the missing side is
+    ``0``. Shared by :func:`~sportsdataverse.nba.nba_possessions.build_possessions` and the
+    EPV event states, which must agree on which team is home.
+    """
+    home_counts, away_counts = side_counts.get("h", {}), side_counts.get("v", {})
+    home_ids = sorted(home_counts) or [0]
+    away_ids = sorted(away_counts) or [0]
+    pairs = [(h, v) for h in home_ids for v in away_ids if h != v] or [(home_ids[0], 0)]
+    return max(pairs, key=lambda p: (home_counts.get(p[0], 0) + away_counts.get(p[1], 0), -p[0], -p[1]))
+
+
 def resolve_event_team(row: dict, home_id: int, away_id: int) -> int:
     """Resolve the acting team id for one enhanced-pbp row.
 

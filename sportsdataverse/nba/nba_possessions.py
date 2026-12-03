@@ -24,6 +24,7 @@ import polars as pl
 from sportsdataverse.errors import RawStoreMissError
 from sportsdataverse.nba.nba_possession_rules import (
     SHOT_KEYS,
+    _pick_home_away,
     build_event_context,
     credit_defense_scoring,
     is_made_ft_row,
@@ -338,11 +339,24 @@ def _shooting_rows(events: list[dict], game_id: str, poss_num: int, home_id: int
 def _resolve_teams(df: pl.DataFrame) -> tuple[int, int]:
     """Return ``(home_team_id, away_team_id)`` from the PBP frame.
 
-    Uses ``location='h'``/``'v'`` on non-zero-team events to identify teams.
+    Counts the non-zero ``team_id`` rows filed under each side (``location`` ``'h'`` / ``'v'``)
+    and takes the pair of two different teams with the most rows on their own sides
+    (:func:`~sportsdataverse.nba.nba_possession_rules._pick_home_away`: ties go to the smaller
+    id, and a side with no pair of different teams is ``0``, which :func:`_assemble` turns into
+    an empty frame).
+
+    The feed sometimes files a row under the wrong side: in ``0029600879`` (1996-97 MIA @ CHH)
+    one Heat steal carries ``location='h'``. Taking the first of each side's unique ids (an
+    order polars does not promise) picked the Heat as home, so home and away were the same team
+    and every possession went to the Heat.
     """
-    h = df.filter((pl.col("location") == "h") & (pl.col("team_id") != 0))["team_id"].unique().to_list()
-    v = df.filter((pl.col("location") == "v") & (pl.col("team_id") != 0))["team_id"].unique().to_list()
-    return (h[0] if h else 0), (v[0] if v else 0)
+    counts = (
+        df.filter(pl.col("location").is_in(["h", "v"]) & (pl.col("team_id") != 0)).group_by("location", "team_id").len()
+    )
+    by_side: dict[str, dict[int, int]] = {"h": {}, "v": {}}
+    for loc, team, n in counts.iter_rows():
+        by_side[loc][int(team)] = int(n)
+    return _pick_home_away(by_side)
 
 
 def _possession_start_type(

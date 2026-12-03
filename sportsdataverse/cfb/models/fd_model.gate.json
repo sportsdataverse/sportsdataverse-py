@@ -1,0 +1,44 @@
+{
+  "prereg": "models/fourth_down/PREREG_fd_refit_r3.md",
+  "rule": "non-inferiority vs A: upper 97.5 pct of mean(Brier_R3 - Brier_A) < 0.0005 and of (cal_err_R3 - cal_err_A) < 0.005; game-clustered bootstrap B=2000, seed 0",
+  "holdout_manifest_sha256": "0f406c3a1797dff9d70ae5ca80b24987019dd76550480fc7cfdfcda4c5aa91fc",
+  "pbp_sha256": "2792b17e8a15c1d7d5dd02721e66a1a9bad2c7e19bcca0e0c9f436bcb6de2410",
+  "shipped_sha256": "31db81a09e6b03e4986df9cd5a401efee8fbc963588d1bf205ef1dc31b936504",
+  "train_seasons": [
+    2004,
+    2025
+  ],
+  "n_plays": 25326,
+  "n_games": 824,
+  "first_look_n_plays": 25326,
+  "arms": {
+    "A": {
+      "brier": 0.2055464192921009,
+      "cal_err": 0.013746742478085777,
+      "mlogloss": 2.8658511638641357,
+      "mean_p": 0.4255636930465698
+    },
+    "R3": {
+      "brier": 0.2054902917665808,
+      "cal_err": 0.014410092395167043,
+      "mlogloss": 2.866001605987549,
+      "mean_p": 0.4265398383140564
+    }
+  },
+  "run_utc": "2026-12-03T00:43:03.681793+00:00",
+  "n_training_rows": 436625,
+  "event_rate": 0.4166074389954987,
+  "paired": {
+    "R3-A": {
+      "brier_diff": -5.612752552013563e-05,
+      "brier_diff_lo": -0.0001379636589745203,
+      "brier_diff_hi": 2.4696337937634743e-05,
+      "cal_err_diff": 0.0006633499170812657,
+      "cal_err_diff_lo": -0.0014838191325045869,
+      "cal_err_diff_hi": 0.002736476759652865
+    }
+  },
+  "passed": true,
+  "chosen": "R3",
+  "candidate_sha256": "12b55633a46d956bd3aa5495c4015e81db06b767e8741d5a2358e40823035e88"
+}

@@ -79,7 +79,7 @@ import polars as pl
 
 from sportsdataverse._common.game_impact import credit_free_throws_to_foul_lineup
 from sportsdataverse.nba.nba_possession_flags import TRANSITION_START_TYPES, add_possession_flags
-from sportsdataverse.nba.nba_possession_rules import credit_defense_scoring
+from sportsdataverse.nba.nba_possession_rules import _pick_home_away, credit_defense_scoring
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -196,10 +196,19 @@ def _scored_events(pbp: pl.DataFrame) -> pl.DataFrame:
         .sort("game_id", "order_index")
         .with_columns(_running("score_home").alias("_h"), _running("score_away").alias("_a"))
     )
-    home = (
-        ev.filter((pl.col("location") == "h") & (pl.col("team_id") > 0))
-        .group_by("game_id")
-        .agg(pl.col("team_id").mode().first().alias("home_team_id"))
+    # the home team as the possession engine resolves it (the same rows, the same tie-break), so a
+    # row filed under the wrong side or a tie cannot make the two disagree about who is home
+    counts = (
+        pbp.filter(pl.col("location").is_in(["h", "v"]) & (pl.col("team_id") != 0))
+        .group_by(pl.col("game_id").cast(pl.Utf8), "location", "team_id")
+        .len()
+    )
+    sides: dict[str, dict[str, dict[int, int]]] = {}
+    for gid, loc, team, n in counts.iter_rows():
+        sides.setdefault(gid, {"h": {}, "v": {}})[loc][int(team)] = int(n)
+    home = pl.DataFrame(
+        {"game_id": list(sides), "home_team_id": [_pick_home_away(s)[0] or None for s in sides.values()]},
+        schema={"game_id": pl.Utf8, "home_team_id": ev.schema["team_id"]},
     )
     prev = {c: pl.col(c).shift(1).over("game_id").fill_null(0) for c in ("_h", "_a")}
     return ev.join(home, on="game_id", how="left").with_columns(
