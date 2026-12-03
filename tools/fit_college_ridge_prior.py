@@ -48,13 +48,15 @@ from fit_preseason_prior import cutoffs, load_college  # noqa: E402
 from sportsdataverse._common.team_strength import (  # noqa: E402
     COLLEGE_RIDGE_FIT_SEASONS,
     COLLEGE_RIDGE_LAMBDA,
+    CONFERENCE_MIN_TEAMS,
+    ESPN_INDEPENDENTS_ID,
     last_season_prior,
     possession_ridge_ratings,
 )
 
 #: The fewest rated teams a conference needs, last season, to be a regression target of its own
-#: (the conference-target variants); the same 7 as ``PRIOR_MIN_CONFERENCE`` and the Elo rule.
-MIN_GROUP_SIZE = 7
+#: (the conference-target variants): the shipped rule's own constant.
+MIN_GROUP_SIZE = CONFERENCE_MIN_TEAMS
 
 #: The penalty grid, per league: the shipped value and its halvings and doublings.
 LAMS = {"mbb": (50.0, 100.0, 200.0, 400.0, 800.0, 1600.0), "wbb": (12.5, 25.0, 50.0, 100.0, 200.0, 400.0, 800.0)}
@@ -69,9 +71,10 @@ def _net(rows: pl.DataFrame, lam: float, prior: pl.DataFrame | None) -> dict[str
 def conference_groups(lg: str, season: int, cache: Path) -> pl.DataFrame:
     """``team_id`` (Int64) and ``group`` (conference id) of one season's Division I teams."""
     _, _, teams = load_college(lg, season, cache)
-    return teams.select(pl.col("team_id").cast(pl.Int64), pl.col("conference_id").cast(pl.Utf8).alias("group")).unique(
-        subset="team_id", keep="first"
-    )
+    group = pl.col("conference_id").cast(pl.Utf8)
+    return teams.select(
+        pl.col("team_id").cast(pl.Int64), pl.when(group != ESPN_INDEPENDENTS_ID).then(group).alias("group")
+    ).unique(subset="team_id", keep="first")
 
 
 def _targets(net: dict[str, float], groups: pl.DataFrame | None) -> dict[str, float]:

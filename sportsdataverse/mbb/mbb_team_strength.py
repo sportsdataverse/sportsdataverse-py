@@ -42,6 +42,7 @@ from sportsdataverse._common.team_strength import (
     COLLEGE_RIDGE_PRIOR_LAMBDA,
     COLLEGE_RIDGE_PRIOR_REGRESSION,
     COLLEGE_RIDGE_PRIOR_TARGET,
+    ESPN_INDEPENDENTS_ID,
     GAMES_SCHEMA,
     RATINGS_SCHEMA,
     last_season_prior,
@@ -110,13 +111,18 @@ _PRIORS = (None, "last_season")
 
 
 def _conference_groups(schedule: pl.DataFrame) -> pl.DataFrame:
-    """``team_id`` (Int64) and ``group`` (the conference id) of one season's Division I teams."""
+    """``team_id`` (Int64) and ``group`` (the conference id) of one season's Division I teams.
+
+    The independents get a null ``group``: they are no conference, however many there are.
+    """
     if schedule.height == 0:
         return pl.DataFrame(schema={"team_id": pl.Int64(), "group": pl.Utf8()})
     teams = college_teams(normalize_college_schedule(schedule))
-    return teams.select(pl.col("team_id").cast(pl.Int64), pl.col("conference_id").cast(pl.Utf8).alias("group")).unique(
-        "team_id", keep="first", maintain_order=True
-    )
+    group = pl.col("conference_id").cast(pl.Utf8)
+    return teams.select(
+        pl.col("team_id").cast(pl.Int64),
+        pl.when(group != ESPN_INDEPENDENTS_ID).then(group).alias("group"),
+    ).unique("team_id", keep="first", maintain_order=True)
 
 
 def _previous_season(

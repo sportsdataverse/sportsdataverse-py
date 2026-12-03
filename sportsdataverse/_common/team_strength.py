@@ -54,6 +54,8 @@ __all__ = [
     "COLLEGE_RIDGE_PRIOR_LAMBDA",
     "COLLEGE_RIDGE_PRIOR_REGRESSION",
     "COLLEGE_RIDGE_PRIOR_TARGET",
+    "CONFERENCE_MIN_TEAMS",
+    "ESPN_INDEPENDENTS_ID",
     "COLLEGE_TEAM_STRENGTH_SCHEMA",
     "GAMES_SCHEMA",
     "RATINGS_SCHEMA",
@@ -86,28 +88,38 @@ RIDGE_LAMBDA: dict[str, float] = {"00": 1600.0, "10": 800.0}
 COLLEGE_RIDGE_LAMBDA: dict[str, float] = {"mens": 200.0, "womens": 50.0}
 #: league -> ``r``: with the last-season prior a college team's ridge rating is shrunk toward its
 #: previous season-end rating regressed by ``r`` toward its conference's mean
-#: (:func:`last_season_prior` with ``groups``; a conference of fewer than 7 rated teams, or a team
-#: with none, regresses toward the team mean), never faded, at the penalty
-#: :data:`COLLEGE_RIDGE_PRIOR_LAMBDA`. Both are fit jointly by ``tools/fit_college_ridge_prior.py``
-#: (refit 2026-12-03, :data:`COLLEGE_RIDGE_PRIOR_TARGET` ``"conference"``) on an as-of walk of the
-#: 2022-2023 seasons only (weekly cutoffs, possessions strictly before each; ``r`` the no-intercept
-#: regression of season-end net on the previous season-end net, both as offsets from the target, at
-#: each penalty; the penalty with the lowest train as-of margin MAE), then scored on 2024-2026.
-#: Men's: lambda 400 (train MAE 8.875 vs 8.887 at 200 and 8.897 at 800), r 0.6307. Women's:
-#: lambda 200 (train 9.558 vs 9.575 at 100 and 9.596 at 400), r 0.6868. Against the league-mean
-#: target fit the same way (men's lambda 200 r 0.7762, women's 200 r 0.8858, the values shipped
-#: 2026-11-25), the holdout margin MAE moves -0.036 +/- 0.008 men's (15,725 games) and
-#: -0.022 +/- 0.009 women's (14,645; SE clustered by week), -0.09 / -0.07 in weeks 1-4 and about 0
-#: from week 9, lower in each held-out season. Against the no-prior ridge: -0.28 men's, -0.36
-#: women's. The fit's ``--out`` JSONs are tests/fixtures/bb_team_strength/ridge_prior_*.json; this
-#: holdout was also scored by the 2026-11-25 fit, so it is not untouched. Fading the prior over a
-#: team's first games, tested on the 2026-11-25 protocol, is worse.
+#: (:func:`last_season_prior` with ``groups``; a conference of fewer than :data:`CONFERENCE_MIN_TEAMS`
+#: rated teams, the independents, or a team with no conference regress toward the team mean), never
+#: faded, at the penalty :data:`COLLEGE_RIDGE_PRIOR_LAMBDA`. Both are fit jointly by
+#: ``tools/fit_college_ridge_prior.py`` (refit 2026-12-03, :data:`COLLEGE_RIDGE_PRIOR_TARGET`
+#: ``"conference"``) on an as-of walk of the 2022-2023 seasons only (weekly cutoffs, possessions
+#: strictly before each; ``r`` the no-intercept regression of season-end net on the previous
+#: season-end net, both as offsets from the target, at each penalty; the penalty with the lowest train
+#: as-of margin MAE). Men's: lambda 400 (train MAE 8.875 vs 8.887 at 200 and 8.897 at 800), r 0.6307.
+#: Women's: lambda 200 (train 9.558 vs 9.575 at 100 and 9.596 at 400), r 0.6868. The target was
+#: chosen on train too: the league-target fit, the values shipped 2026-11-25 (men's lambda 200 r
+#: 0.7762, women's 200 r 0.8858), has train MAE 8.899 men's and 9.578 women's. Scored on 2024-2026,
+#: conference minus league margin MAE is -0.036 +/- 0.008 men's (15,725 games) and -0.022 +/- 0.009
+#: women's (14,645; SE clustered by week), -0.09 / -0.07 in weeks 1-4 and about 0 from week 9; each
+#: held-out season is lower, though women's 2025 (-0.009 +/- 0.015) is within noise. Against the
+#: no-prior ridge on the same rows: -0.28 men's, -0.36 women's. The fit's ``--out`` JSONs are
+#: tests/fixtures/bb_team_strength/ridge_prior_*.json; the 2026-11-25 fit scored this holdout too, so
+#: it is not untouched. Fading the prior over a team's first games, tested on the 2026-11-25
+#: protocol, is worse.
 COLLEGE_RIDGE_PRIOR_REGRESSION: dict[str, float] = {"mens": 0.6307, "womens": 0.6868}
 #: league -> the ridge penalty when the last-season prior is on (fit with it; see above).
 COLLEGE_RIDGE_PRIOR_LAMBDA: dict[str, float] = {"mens": 400.0, "womens": 200.0}
 #: league -> the last-season prior's regression target: ``"conference"`` (the team's conference mean
 #: last season, :func:`last_season_prior` ``groups``) or ``"league"`` (the team mean).
 COLLEGE_RIDGE_PRIOR_TARGET: dict[str, str] = {"mens": "conference", "womens": "conference"}
+#: The fewest rated Division I teams a conference needs, last season, to be a regression target of
+#: its own (the ridge's last-season prior and ``preseason_prior(target="conference")``); a smaller
+#: conference regresses toward the league. The same 7 as the Elo season-start rule
+#: (``sportsdataverse.wexp.elo.MIN_GROUP_SIZE``; a test keeps them equal).
+CONFERENCE_MIN_TEAMS: int = 7
+#: ESPN's conference id for Division I independents: never a regression target of its own (it held
+#: eight teams in 2011, which the size rule alone would treat as a conference).
+ESPN_INDEPENDENTS_ID: str = "43"
 #: The seasons :data:`COLLEGE_RIDGE_LAMBDA` was fit on: the comparison tool refuses to score them.
 COLLEGE_RIDGE_FIT_SEASONS: tuple[int, ...] = (2016, 2017, 2018, 2019, 2020, 2022, 2023)
 
@@ -312,7 +324,7 @@ def last_season_prior(
     lam: float,
     regression: float,
     groups: pl.DataFrame | None = None,
-    min_group_size: int = 7,
+    min_group_size: int = CONFERENCE_MIN_TEAMS,
 ) -> pl.DataFrame:
     """The prior means for :func:`possession_ridge_ratings` from one previous season's possessions.
 

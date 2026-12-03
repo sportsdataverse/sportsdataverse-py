@@ -410,7 +410,7 @@ The college preseason prior and the season sim's rating noise, per league.
 | `new_team_quantile` | `ForwardRef('float')` |  | A program new to Division I starts at this quantile of last season's Division I AdjEM. |
 | `weight` | `ForwardRef('float')` |  | The prior's weight in pseudo-games: a team with `g` games so far is rated `g / (g + weight)` on this season and the rest on the prior. |
 | `rating_sd` | `ForwardRef('float')` |  | The season sim draws one AdjEM shift per team per simulated season, `N(0, rating_sd ** 2 / (g + weight))`. |
-| `target` | `ForwardRef('str')` | `'league'` | What `regression` shrinks toward: `"league"` (the league average) or `"conference"` (the team's conference average last season, when that conference had at least `PRIOR_MIN_CONFERENCE` rated Division I teams; otherwise the league average). |
+| `target` | `ForwardRef('str')` | `'league'` | What `regression` shrinks toward: `"league"` (the league average) or `"conference"` (the team's conference average last season, when that conference had at least `~sportsdataverse._common.team_strength.CONFERENCE_MIN_TEAMS` rated Division I teams; otherwise, and for the independents, the league average). |
 
 ### RapmConfig {#RapmConfig}
 

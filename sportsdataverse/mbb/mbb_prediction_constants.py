@@ -31,7 +31,6 @@ __all__ = [
     "LeagueConstants",
     "PREGAME_PROB_CALIBRATION",
     "PRESEASON_PRIOR",
-    "PRIOR_MIN_CONFERENCE",
     "PreseasonPrior",
     "as_of_ratings_split",
     "brier_score",
@@ -142,8 +141,8 @@ class PreseasonPrior(NamedTuple):
             ``N(0, rating_sd ** 2 / (g + weight))``.
         target: What ``regression`` shrinks toward: ``"league"`` (the league average) or
             ``"conference"`` (the team's conference average last season, when that conference
-            had at least :data:`PRIOR_MIN_CONFERENCE` rated Division I teams; otherwise the
-            league average).
+            had at least :data:`~sportsdataverse._common.team_strength.CONFERENCE_MIN_TEAMS` rated
+            Division I teams; otherwise, and for the independents, the league average).
     """
 
     regression: float
@@ -151,13 +150,6 @@ class PreseasonPrior(NamedTuple):
     weight: float
     rating_sd: float
     target: str = "league"
-
-
-#: The fewest rated Division I teams a conference needs, last season, to be a preseason
-#: regression target of its own (``PreseasonPrior.target == "conference"``); a smaller conference,
-#: or an independent, regresses to the league average. The same 7 as the Elo season-start rule
-#: (``sportsdataverse.wexp.elo.MIN_GROUP_SIZE``).
-PRIOR_MIN_CONFERENCE: int = 7
 
 
 #: Fit by ``tools/fit_preseason_prior.py`` (2026-11-03) on an as-of-date holdout: weekly cutoffs
@@ -181,25 +173,14 @@ PRIOR_MIN_CONFERENCE: int = 7
 #:   weeks 0-6 the 10-90% band covers 0.83 / 0.84 of final wins (0.65 / 0.65 with no shift).
 #:   Widening a game's own margin sd instead did not help (train log loss flat, then worse).
 #:
-#: Refit 2026-12-03 with ``target="conference"`` (``tools/fit_preseason_prior.py --target compare``, same
-#: seasons and protocol): a team regresses toward its conference's average last season instead of the
-#: league's, a conference under :data:`PRIOR_MIN_CONFERENCE` rated teams (or an independent) toward
-#: the league. Each target gets its own train fit; the league fit reproduces the values above exactly.
-#: The holdout scores both on the same (cutoff, game) rows, conference minus league, log loss (SE
-#: clustered by game):
-#:
-#: * men: the conference fit is regression 0.8 (weight 4, rating_sd 17.2). The season -0.00091 +- 0.00015
-#:   (0.57985 -> 0.57894), weeks 0-6 -0.00170 +- 0.00021; better in each of 2023-2026. ECE 0.0135 ->
-#:   0.0128, weeks 0-6 0.0214 -> 0.0160. NOT shipped: it moves the season-end AdjEM away from the
-#:   NET, whose 2025 rank agreement (``test_2025_rpi_and_net_estimate_out_of_sample``) falls from
-#:   0.9946 to 0.9939, under that test's 0.994 gate; the regression change alone (0.8, league target)
-#:   raises it to 0.9953, so the target is the cause. The men's prior stays on the league target.
-#: * women: regression 0.6, weight 3, rating_sd 17.27, all unchanged. The season -0.00129 +- 0.00030
-#:   (0.51926 -> 0.51797), weeks 0-6 -0.00176 +- 0.00044; better in each of 2023-2026. ECE 0.0157 ->
-#:   0.0107, weeks 0-6 0.0163 -> 0.0087.
+#: Both leagues keep ``target="league"``. ``tools/fit_preseason_prior.py --target compare``
+#: (2026-12-03, same seasons and protocol) found the conference target better on holdout log loss in
+#: both leagues, but it is not shipped: ``PREGAME_PROB_CALIBRATION`` was fit on the league-target
+#: prior and has to be refit with it, and the men's conference fit lowers the 2025 NET agreement
+#: under its gate. Both are a follow-up (the evidence is in the maintainers' notes).
 PRESEASON_PRIOR: dict[str, PreseasonPrior] = {
     "mens": PreseasonPrior(regression=0.9, new_team_quantile=0.23, weight=4.0, rating_sd=17.2),
-    "womens": PreseasonPrior(regression=0.6, new_team_quantile=0.23, weight=3.0, rating_sd=17.27, target="conference"),
+    "womens": PreseasonPrior(regression=0.6, new_team_quantile=0.23, weight=3.0, rating_sd=17.27),
 }
 
 #: The pregame projection's probability temperature ``k``:

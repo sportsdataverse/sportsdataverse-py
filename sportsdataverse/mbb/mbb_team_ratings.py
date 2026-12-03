@@ -408,8 +408,8 @@ def preseason_prior(
     ``regression``: ``target + regression * (rating - target)``. With the ``"league"`` target the
     target is that season's league average; with ``"conference"`` it is the average of the team's
     conference last season (``prev_teams``' ``conference_id``), when that conference had at least
-    :data:`~sportsdataverse.mbb.mbb_prediction_constants.PRIOR_MIN_CONFERENCE` rated Division I
-    teams, and the league average otherwise. A team that was not
+    :data:`~sportsdataverse._common.team_strength.CONFERENCE_MIN_TEAMS` rated Division I
+    teams, and the league average otherwise (always for the independents). A team that was not
     Division I last season (a program new to Division I, ``new_team``) gets the
     ``new_team_quantile`` of last season's Division I AdjEM, unregressed, split evenly between
     offense and defense; so does a returning team with no rated game last season.
@@ -441,7 +441,8 @@ def preseason_prior(
             from sportsdataverse.mbb.mbb_team_ratings import preseason_prior, raw_game_efficiency
             prior = preseason_prior(raw_game_efficiency(prev_sched, prev_box), teams, prev_teams)
     """
-    from sportsdataverse.mbb.mbb_prediction_constants import PRESEASON_PRIOR, PRIOR_MIN_CONFERENCE
+    from sportsdataverse._common.team_strength import CONFERENCE_MIN_TEAMS, ESPN_INDEPENDENTS_ID
+    from sportsdataverse.mbb.mbb_prediction_constants import PRESEASON_PRIOR
 
     fitted = PRESEASON_PRIOR[league]
     tgt = fitted.target if target is None else target
@@ -466,13 +467,16 @@ def preseason_prior(
     # the regression target per team, as a deviation from the league average (0 = the league)
     final = final.with_columns(t_o=pl.lit(0.0), t_d=pl.lit(0.0))
     if tgt == "conference":
-        conf = prev_teams.select("team_id", "conference_id").unique(subset="team_id", keep="first")
+        # the independents are no conference: they keep the league target
+        conf = prev_teams.select(
+            "team_id", pl.when(pl.col("conference_id") != ESPN_INDEPENDENTS_ID).then(pl.col("conference_id"))
+        ).unique(subset="team_id", keep="first")
         final = (
             final.drop("t_o", "t_d")
             .join(conf, on="team_id", how="left", validate="1:1")
             .with_columns(_n=pl.len().over("conference_id"))
             .with_columns(
-                pl.when(pl.col("conference_id").is_not_null() & (pl.col("_n") >= PRIOR_MIN_CONFERENCE))
+                pl.when(pl.col("conference_id").is_not_null() & (pl.col("_n") >= CONFERENCE_MIN_TEAMS))
                 .then(pl.col(c).mean().over("conference_id") - avg)
                 .otherwise(0.0)
                 .alias(t)

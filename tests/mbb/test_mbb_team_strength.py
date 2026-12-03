@@ -31,11 +31,15 @@ from sportsdataverse._common.team_strength import (
     COLLEGE_RIDGE_PRIOR_REGRESSION,
     COLLEGE_RIDGE_PRIOR_TARGET,
     COLLEGE_TEAM_STRENGTH_SCHEMA,
+    CONFERENCE_MIN_TEAMS,
+    ESPN_INDEPENDENTS_ID,
     TEAM_STRENGTH_SCHEMA,
     last_season_prior,
     possession_ridge_ratings,
 )
+from sportsdataverse.mbb.mbb_college_season import college_teams
 from sportsdataverse.mbb.mbb_strength_of_schedule import strength_of_schedule
+from sportsdataverse.wexp.elo import MIN_GROUP_SIZE
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 RATES = FIXTURES / "bb_team_season_rates"
@@ -57,27 +61,37 @@ def _loader(path: Path, prev: Path | None = None):  # type: ignore[no-untyped-de
     return load
 
 
-def _groups(lg: str) -> pl.DataFrame:
-    """The 2024 conferences of the fixture's teams (``{lg}_teams_2024.parquet``), as ``_conference_groups`` returns."""
-    teams = pl.read_parquet(STRENGTH / f"{lg}_teams_2024.parquet")
-    return teams.select(pl.col("team_id").cast(pl.Int64), pl.col("conference_id").cast(pl.Utf8).alias("group"))
+def _full_2024(lg: str) -> pl.DataFrame:
+    """Every 2024 Division I game, already normalized (BB-D10's ``bb_college_season`` fixture)."""
+    return pl.read_parquet(FIXTURES / "bb_college_season" / f"{lg}_schedule_2024.parquet")
 
 
-def _fixture_groups(lg: str):  # type: ignore[no-untyped-def]
-    """``_conference_groups`` for the trimmed schedule fixtures, which carry no conference columns."""
+def _normalized_2024(lg: str):  # type: ignore[no-untyped-def]
+    """``normalize_college_schedule`` for the trimmed 2024 schedule: the full, normalized 2024 season.
 
-    def groups(schedule: pl.DataFrame) -> pl.DataFrame:
+    The trimmed schedule fixtures carry no conference columns, so the conferences come from the full
+    season; everything after normalizing (``college_teams``, the independents rule) runs for real.
+    """
+
+    def normalize(schedule: pl.DataFrame) -> pl.DataFrame:
         assert schedule["season"].unique().to_list() == [2024]  # the season before the one rated
-        return _groups(lg)
+        return _full_2024(lg)
 
-    return groups
+    return normalize
+
+
+def _groups(lg: str) -> pl.DataFrame:
+    """``_conference_groups`` of the 2024 season."""
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(mod, "normalize_college_schedule", _normalized_2024(lg))
+        return mod._conference_groups(pl.read_parquet(RATES / f"{lg}_schedule_2024.parquet"))
 
 
 def _strength(lg: str, prior: str | None = "last_season") -> pl.DataFrame:
     poss = _loader(RATES / f"ncaa_{lg}_possessions_2025.parquet", RATES / f"ncaa_{lg}_possessions_2024.parquet")
     sched = _loader(STRENGTH / f"{lg}_schedule_2025.parquet", RATES / f"{lg}_schedule_2024.parquet")
     with pytest.MonkeyPatch.context() as mp:
-        mp.setattr(mod, "_conference_groups", _fixture_groups(lg))
+        mp.setattr(mod, "normalize_college_schedule", _normalized_2024(lg))
         if lg == "mbb":
             mp.setattr(tsr, "load_ncaa_mbb_possessions", poss)
             mp.setattr(tsr, "load_ncaa_mbb_team_box", _loader(RATES / "ncaa_mbb_team_box_2025.parquet"))
@@ -288,6 +302,10 @@ def test_the_prior_constants_are_the_committed_fit(lg: str) -> None:
     cvl = fit["holdout_conference_vs_league_mae"]
     assert cvl["all"]["diff"] < 0
     assert all(cvl[f"season_{s}"]["diff"] < 0 for s in fit["holdout"])
+    # the shipped (conference) prior against the no-prior ridge: both differences are means over the
+    # same holdout rows, so their sum is the paired difference itself
+    for k in ["all"] + [f"season_{s}" for s in fit["holdout"]]:
+        assert ho[k]["chosen_vs_shipped"]["diff"] + cvl[k]["diff"] < 0
 
 
 @pytest.mark.parametrize("lg", ["mbb", "wbb"])
@@ -315,6 +333,29 @@ def test_the_prior_regresses_toward_the_conference_mean(lg: str) -> None:
     assert (plain["off_dev"] - plain["off_dev_right"]).abs().max() > 0.5
     with pytest.raises(ValueError, match="one row per team_id"):
         last_season_prior(prev, lam=lam, regression=r, groups=pl.concat([groups, groups]))
+
+
+@pytest.mark.parametrize("lg", ["mbb", "wbb"])
+def test_conference_groups_are_last_seasons_conferences(lg: str) -> None:
+    """Every 2024 Division I team with its own conference id, the independents with none."""
+    teams = college_teams(_full_2024(lg))
+    got = _groups(lg).join(
+        teams.select(pl.col("team_id").cast(pl.Int64), "conference_id"), on="team_id", validate="1:1"
+    )
+    assert got.height == teams.height > 350 and got.schema["team_id"] == pl.Int64
+    ind = got.filter(pl.col("conference_id") == ESPN_INDEPENDENTS_ID)
+    assert ind.height >= 1 and ind["group"].is_null().all()  # Chicago State, the one 2024 independent
+    rest = got.filter(pl.col("conference_id") != ESPN_INDEPENDENTS_ID)
+    assert (rest["group"] == rest["conference_id"]).all()
+    assert rest["group"].n_unique() >= 31
+
+
+def test_one_conference_size_rule() -> None:
+    """The college priors and the Elo season-start rule share one minimum conference size."""
+    import inspect
+
+    default = inspect.signature(last_season_prior).parameters["min_group_size"].default
+    assert CONFERENCE_MIN_TEAMS == MIN_GROUP_SIZE == default == 7
 
 
 def test_conference_groups_of_an_empty_schedule() -> None:

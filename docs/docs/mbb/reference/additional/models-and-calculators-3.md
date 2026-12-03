@@ -390,8 +390,8 @@ game of that season, no prior of its own) is regressed toward a target by the le
 `regression`: `target + regression * (rating - target)`. With the `"league"` target the
 target is that season's league average; with `"conference"` it is the average of the team's
 conference last season (`prev_teams`' `conference_id`), when that conference had at least
-`~sportsdataverse.mbb.mbb_prediction_constants.PRIOR_MIN_CONFERENCE` rated Division I
-teams, and the league average otherwise. A team that was not
+`~sportsdataverse._common.team_strength.CONFERENCE_MIN_TEAMS` rated Division I
+teams, and the league average otherwise (always for the independents). A team that was not
 Division I last season (a program new to Division I, `new_team`) gets the
 `new_team_quantile` of last season's Division I AdjEM, unregressed, split evenly between
 offense and defense; so does a returning team with no rated game last season.

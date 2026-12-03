@@ -12752,6 +12752,16 @@
   expected: kill
   note: A conference of one or two teams would be its own regression target, so it would not regress at all.
 
+- id: college-ridge-prior-independents
+  group: college-ridge-prior
+  finding: college-ridge-prior
+  file: sportsdataverse/mbb/mbb_team_strength.py
+  snippet: '        pl.when(group != ESPN_INDEPENDENTS_ID).then(group).alias("group"),'
+  mutant: '        group.alias("group"),'
+  test: tests/mbb/test_mbb_team_strength.py -k conference_groups_are_last_seasons_conferences
+  expected: kill
+  note: The independents (eight teams in 2011) would be a conference of their own.
+
 - id: bb-prior-conference-target
   group: college-ridge-prior
   finding: college-ridge-prior
@@ -12760,7 +12770,7 @@
   mutant: '                .then(pl.lit(0.0))'
   test: tests/mbb/test_mbb_college_season.py -k "preseason_prior_targets or preseason_prior_regresses"
   expected: kill
-  note: The women's preseason prior would regress to the league average while claiming the conference target.
+  note: preseason_prior(target="conference") would regress every team to the league average.
 
 # --- cfb-end-state-parse: an off-field end yard line, a fumble return kept at the fumble spot ------
 - id: cfb-end-off-field-yard-line-degenerate
