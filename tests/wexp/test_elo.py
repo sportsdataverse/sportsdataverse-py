@@ -389,3 +389,34 @@ def test_elo_predictor_carries_the_fallback_columns():
     got = elo_predictor(cfg)(games.filter(pl.col("season") == 1), games.filter(pl.col("season") == 2), None)
     want = elo_ratings(games, cfg).filter(pl.col("season") == 2)["p_home"]
     assert got.to_list() == pytest.approx(want.to_list())
+
+
+def test_elo_division_label_follows_last_season():
+    # every conference is one team (too small), so the division decides. X beats Y in seasons 1-2;
+    # X0 plays season 2 labelled Y, so in season 3 it shares Y0's target (the Y mean, below init).
+    # A stale label would put X0 in X, whose six other teams are too few: init, not the Y mean.
+    rows = []
+    for season in (1, 2):
+        for i in range(7):
+            div = "Y" if (season == 2 and i == 0) else "X"
+            rows.append((season, f"X{i}", f"Y{i}", div, "Y", 0.0 if div == "Y" else 10.0))
+    rows.append((3, "X0", "Y0", "Y", "Y", 3.0))
+    games = pl.DataFrame(
+        {
+            "game_id": [f"d{i}" for i in range(len(rows))],
+            "season": pl.Series([r[0] for r in rows], dtype=pl.Int32),
+            "week": pl.Series([1] * len(rows), dtype=pl.Int32),
+            "home_team": [r[1] for r in rows],
+            "away_team": [r[2] for r in rows],
+            "neutral_site": [False] * len(rows),
+            "home_margin": [r[5] for r in rows],
+            "home_conference": [f"c_{r[1]}" for r in rows],
+            "away_conference": [f"c_{r[2]}" for r in rows],
+            "home_division": [r[3] for r in rows],
+            "away_division": [r[4] for r in rows],
+        }
+    )
+    cfg = EloConfig(carryover=0.0, season_start_group="conference", fallback_group="division")
+    s3 = elo_ratings(games, cfg).filter(pl.col("season") == 3).row(0, named=True)
+    assert s3["home_elo_pre"] == pytest.approx(s3["away_elo_pre"])
+    assert s3["home_elo_pre"] < 1500.0

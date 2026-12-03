@@ -30,7 +30,7 @@ Tunable Elo parameters (all seeds, none sacred).
 
 | Exception | Description |
 |---|---|
-| `ValueError` | `min_group_size` is below 1, or `fallback_group` is set without `season_start_group`. |
+| `ValueError` | `min_group_size` is below 1, or `fallback_group` is set without `season_start_group` or equal to it. |
 
 **Example**
 

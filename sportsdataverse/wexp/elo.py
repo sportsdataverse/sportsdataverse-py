@@ -66,7 +66,7 @@ class EloConfig:
 
     Raises:
         ValueError: ``min_group_size`` is below 1, or ``fallback_group`` is
-            set without ``season_start_group``.
+            set without ``season_start_group`` or equal to it.
 
     Example:
         Quick start::

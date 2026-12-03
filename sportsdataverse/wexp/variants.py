@@ -20,9 +20,10 @@ cannot exist):
 - ``carryover_conference`` is an Elo season-start rule, so it needs
   ``elo_margin``: each team regresses toward last season's conference mean,
   a too-small or unlabelled conference falls back to the division mean, then
-  to the league mean. It reads the ``conference`` / ``division`` columns,
-  so it is a college-football variant: the oracle must carry them
-  (``cfb_market_oracle_from_lines(..., group_columns=True)``).
+  to ``EloConfig.init`` (1500). It reads the ``conference`` / ``division``
+  columns, so it is a college-football variant: the oracle must carry them
+  (``cfb_market_oracle_from_lines(..., group_columns=True)``), and a sweep
+  over :func:`enumerate_variants` on any other oracle must skip it.
 """
 
 from __future__ import annotations
