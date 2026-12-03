@@ -87,6 +87,19 @@ def test_parse_cricket_summary_dispatch_all_sections_returns_dict():
         assert sec in out and isinstance(out[sec], pl.DataFrame), sec
 
 
+def test_parse_cricket_summary_dict_honors_return_as_pandas():
+    import pandas as pd
+
+    from sportsdataverse.cricket.cricket_espn_parsers import parse_cricket_summary
+
+    raw = _load("8048", "site-v2", "summary")
+    frames = parse_cricket_summary(raw)
+    out = parse_cricket_summary(raw, return_as_pandas=True)
+    assert list(out) == list(frames)
+    for sec, frame in frames.items():
+        assert isinstance(out[sec], pd.DataFrame) and out[sec].shape == frame.shape, sec
+
+
 def test_parse_cricket_summary_matchcards_batting_has_rows_and_columns():
     from sportsdataverse.cricket.cricket_espn_parsers import parse_cricket_summary
 

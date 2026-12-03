@@ -418,8 +418,8 @@ def parse_cricket_summary(
     section: Optional[str] = None,
     *,
     return_as_pandas: bool = False,
-) -> Union[Dict[str, pl.DataFrame], pl.DataFrame, "pd.DataFrame"]:
-    """Parse an ESPN cricket summary payload into tidy polars frames.
+) -> Union[Dict[str, pl.DataFrame], Dict[str, "pd.DataFrame"], pl.DataFrame, "pd.DataFrame"]:
+    """Parse an ESPN cricket summary payload into tidy frames (polars, or pandas with ``return_as_pandas``).
 
     With ``section=None`` (default) returns a dict of all section DataFrames.
     With ``section="<name>"`` returns just that one frame. Unknown section
@@ -433,11 +433,11 @@ def parse_cricket_summary(
         payload: Raw dict from an ESPN cricket ``summary`` endpoint.
         section: Optional section name to return a single DataFrame.
         return_as_pandas: When True, return :class:`pandas.DataFrame` instead
-            of polars (only applies to single-section requests).
+            of polars, for one section or for every frame of the dict.
 
     Returns:
-        ``Dict[str, pl.DataFrame]`` when ``section`` is None;
-        a single DataFrame when a section name is provided.
+        ``Dict[str, pl.DataFrame]`` (``pd.DataFrame`` values with ``return_as_pandas``)
+        when ``section`` is None; a single DataFrame when a section name is provided.
 
     Example:
         Quick start::
@@ -459,4 +459,4 @@ def parse_cricket_summary(
         if builder is None:
             return _out(pl.DataFrame(), return_as_pandas)
         return _out(builder(p), return_as_pandas)
-    return {name: fn(p) for name, fn in _CRICKET_SUMMARY_BUILDERS.items()}
+    return {name: _out(fn(p), return_as_pandas) for name, fn in _CRICKET_SUMMARY_BUILDERS.items()}

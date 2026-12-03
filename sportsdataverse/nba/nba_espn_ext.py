@@ -3917,7 +3917,7 @@ def espn_nba_game_team_linescores(
     Bound to sport='basketball', league='nba'.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors/{team_id}/linescores``
-    Example URL: https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401584793/competitions/401584793/competitors/4/linescores
+    Example URL: https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401584793/competitions/401584793/competitors/15/linescores
 
     Args:
         event_id: event_id path parameter.
@@ -3938,7 +3938,7 @@ def espn_nba_game_team_linescores(
     Example:
         Quick start::
 
-            espn_nba_game_team_linescores(event_id='401584793', team_id='4')
+            espn_nba_game_team_linescores(event_id='401584793', team_id='15')
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_nba_game_team_linescores", kwargs)
