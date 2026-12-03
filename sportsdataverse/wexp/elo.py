@@ -20,7 +20,12 @@ from typing import Optional
 
 import polars as pl
 
-__all__ = ["EloConfig", "elo_ratings"]
+__all__ = ["MIN_GROUP_SIZE", "EloConfig", "elo_ratings"]
+
+#: Smallest group whose mean is a season-start target: a smaller conference regresses to the league
+#: mean instead, so a two-team mean (the Pac-12 had two FBS teams in 2024-25) never anchors a season.
+#: The conference rankings use the same N=7 rule.
+MIN_GROUP_SIZE: int = 7
 
 
 @dataclass(frozen=True)
@@ -35,6 +40,23 @@ class EloConfig:
         carryover: Fraction of (rating - init) kept across seasons
             (0 = full reset, 1 = no reversion; seed ~0.53).
         mov_mult: Apply the margin-of-victory multiplier.
+        season_start_group: Column stem naming each team's group, such as
+            ``"conference"`` (read from ``home_<stem>`` / ``away_<stem>``).
+            When set, a returning team regresses toward its group's mean
+            instead of ``init``: ``target + carryover * (rating - target)``,
+            where ``target`` is the mean end-of-season rating of last
+            season's teams in its group. A team's group is the last label it
+            carried, so the target uses last season's alignment; a group
+            with fewer than ``min_group_size`` of last season's teams, or a
+            null or empty label, falls back to ``init`` (the league mean). ``None`` (the default)
+            keeps the league-mean target. The 2026-12-03 season-start study
+            chose the conference mean for college (MBB, WBB, CFB) and the
+            league mean for the pros.
+        min_group_size: Smallest group whose mean is used
+            (:data:`MIN_GROUP_SIZE`).
+
+    Raises:
+        ValueError: ``min_group_size`` is below 1.
 
     Example:
         Quick start::
@@ -49,6 +71,12 @@ class EloConfig:
     init: float = 1500.0
     carryover: float = 0.67
     mov_mult: bool = True
+    season_start_group: Optional[str] = None
+    min_group_size: int = MIN_GROUP_SIZE
+
+    def __post_init__(self) -> None:
+        if self.min_group_size < 1:
+            raise ValueError(f"min_group_size must be at least 1, got {self.min_group_size}")
 
 
 def elo_ratings(
@@ -72,7 +100,9 @@ def elo_ratings(
 
     Args:
         games: Frame with ``game_id``, ``season``, ``week``, ``home_team``,
-            ``away_team``, ``neutral_site``, ``home_margin``.
+            ``away_team``, ``neutral_site``, ``home_margin``, plus
+            ``home_<stem>`` / ``away_<stem>`` when
+            ``config.season_start_group`` is set.
         config: Tunable parameters.
         season_priors: Optional continuity-prior table with ``season``,
             ``team``, ``prior_shift`` (rating points). The shift is added
@@ -92,7 +122,8 @@ def elo_ratings(
         ``away_elo_pre``, ``p_home`` appended.
 
     Raises:
-        ValueError: ``season_priors`` has duplicate ``(season, team)`` rows.
+        ValueError: ``season_priors`` has duplicate ``(season, team)`` rows,
+            or ``config.season_start_group`` names columns ``games`` lacks.
 
     Example:
         Quick start::
@@ -100,7 +131,21 @@ def elo_ratings(
             from sportsdataverse.wexp import EloConfig, build_nfl_market_oracle, elo_ratings
             games = build_nfl_market_oracle([2022, 2023])
             rated = elo_ratings(games, EloConfig(k=9.1, z=402, carryover=0.53))
+
+        College: regress toward the conference mean::
+
+            from sportsdataverse.cfb import load_cfb_schedule
+            sched = load_cfb_schedule([2023, 2024])  # carries home_conference / away_conference
+            cfg = EloConfig(carryover=0.67, season_start_group="conference")
     """
+    stem = config.season_start_group
+    group_cols = (f"home_{stem}", f"away_{stem}") if stem else ()
+    missing = [c for c in group_cols if c not in games.columns]
+    if missing:
+        raise ValueError(f"season_start_group={stem!r} needs column(s) {missing}")
+    groups: dict[str, str] = {}  # team -> its last non-null group label
+    targets: dict[str, float] = {}  # team -> this season's regression target
+    cur_season = None
     ratings: dict[str, float] = {}
     last_season: dict[str, int] = {}
     shifts: dict[tuple[int, str], float] = {}
@@ -119,16 +164,28 @@ def elo_ratings(
 
     for row in ordered.iter_rows(named=True):
         season = row["season"]
+        if stem and season != cur_season:
+            # new season: snapshot last season's end-of-season ratings once, before anyone reverts. Only
+            # teams that played last season count toward a group's mean and size, never a stale rating
+            by_group: dict[str, list[float]] = {}
+            for team, rating in ratings.items():
+                if team in groups and last_season[team] == cur_season:
+                    by_group.setdefault(groups[team], []).append(rating)
+            means = {g: sum(v) / len(v) for g, v in by_group.items() if len(v) >= config.min_group_size}
+            targets = {team: means.get(g, config.init) for team, g in groups.items()}
+            cur_season = season
         for team in (row["home_team"], row["away_team"]):
             if team not in ratings:
                 ratings[team] = config.init + shifts.get((season, team), 0.0)
                 last_season[team] = season
             elif last_season[team] != season:
-                # season boundary: revert toward init, once per team per season
-                ratings[team] = (
-                    config.init + config.carryover * (ratings[team] - config.init) + shifts.get((season, team), 0.0)
-                )
+                # season boundary: revert toward the target, once per team per season
+                target = targets.get(team, config.init)
+                ratings[team] = target + config.carryover * (ratings[team] - target) + shifts.get((season, team), 0.0)
                 last_season[team] = season
+        for team, col in zip((row["home_team"], row["away_team"]), group_cols):
+            if row[col] is not None and str(row[col]) != "":
+                groups[team] = str(row[col])
 
         h, a = ratings[row["home_team"]], ratings[row["away_team"]]
         season_hfa = config.hfa if hfa_by_season is None else hfa_by_season.get(season, config.hfa)

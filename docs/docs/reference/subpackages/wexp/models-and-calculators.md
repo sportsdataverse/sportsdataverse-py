@@ -1,14 +1,14 @@
 ---
-title: "Win expectancy (wexp) — Models and calculators: EloConfig–response_ridge"
-sidebar_label: "Models and calculators: EloConfig–response_ridge"
+title: "Win expectancy (wexp) — Models and calculators: EloConfig–ratings_predictor"
+sidebar_label: "Models and calculators: EloConfig–ratings_predictor"
 sidebar_position: 1
-description: "Win expectancy (wexp) — Models and calculators: EloConfig–response_ridge — function reference in sdv-py, the SportsDataverse Python package."
+description: "Win expectancy (wexp) — Models and calculators: EloConfig–ratings_predictor — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Win expectancy (wexp) — Models and calculators: EloConfig–response_ridge
+# Win expectancy (wexp) — Models and calculators: EloConfig–ratings_predictor
 
 ### EloConfig {#EloConfig}
 
-`EloConfig(k: 'float' = 20.0, z: 'float' = 400.0, hfa: 'float' = 65.0, init: 'float' = 1500.0, carryover: 'float' = 0.67, mov_mult: 'bool' = True) -> None`
+`EloConfig(k: 'float' = 20.0, z: 'float' = 400.0, hfa: 'float' = 65.0, init: 'float' = 1500.0, carryover: 'float' = 0.67, mov_mult: 'bool' = True, season_start_group: 'Optional[str]' = None, min_group_size: 'int' = 7) -> None`
 
 Tunable Elo parameters (all seeds, none sacred).
 
@@ -22,6 +22,8 @@ Tunable Elo parameters (all seeds, none sacred).
 | `init` | `float` | `1500.0` | Rating for a team's first-ever appearance. |
 | `carryover` | `float` | `0.67` | Fraction of (rating - init) kept across seasons (0 = full reset, 1 = no reversion; seed ~0.53). |
 | `mov_mult` | `bool` | `True` | Apply the margin-of-victory multiplier. |
+| `season_start_group` | `Optional[str]` | `None` | Column stem naming each team's group, such as `"conference"` (read from `home_<stem>` / `away_<stem>`). When set, a returning team regresses toward its group's mean instead of `init`: `target + carryover * (rating - target)`, where `target` is the mean end-of-season rating of the teams last seen in its group. A team's group is the last label it carried, so the target uses last season's alignment; a group with fewer than `min_group_size` rated teams, or a null label, falls back to `init` (the league mean). `None` (the default) keeps the league-mean target. The 2026-12-03 season-start study chose the conference mean for college (MBB, WBB, CFB) and the league mean for the pros. |
+| `min_group_size` | `int` | `7` | Smallest group whose mean is used (`MIN_GROUP_SIZE`). |
 
 **Example**
 
@@ -878,7 +880,7 @@ ece(np.array([1, 0, 1, 0]), np.array([0.9, 0.1, 0.8, 0.2]))
 
 ### elo_predictor {#elo_predictor}
 
-`elo_predictor(config: 'EloConfig' = EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True), season_priors: 'Optional[pl.DataFrame]' = None, hfa_by_season: 'Optional[dict[int, float]]' = None) -> 'WeekPredictor'`
+`elo_predictor(config: 'EloConfig' = EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True, season_start_group=None, min_group_size=7), season_priors: 'Optional[pl.DataFrame]' = None, hfa_by_season: 'Optional[dict[int, float]]' = None) -> 'WeekPredictor'`
 
 Wrap the margin-Elo engine (Axis A1) as a week predictor.
 
@@ -891,7 +893,7 @@ reconstructs the exact chronological walk.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `config` | `EloConfig` | `EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True)` | Elo tunables. |
+| `config` | `EloConfig` | `EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True, season_start_group=None, min_group_size=7)` | Elo tunables. With `config.season_start_group` set, the history and slate frames must carry `home_<stem>` / `away_<stem>` (the oracle frames do not: join them on). |
 | `season_priors` | `Optional[DataFrame]` | `None` | Optional `(season, team, prior_shift)` continuity table forwarded to `~sportsdataverse.wexp.elo.elo_ratings` (Axis D3/D4). |
 | `hfa_by_season` | `Optional[dict[int, float]]` | `None` | Optional season -> HFA override map forwarded to the engine (Axis F `per_era`). |
 
@@ -909,7 +911,7 @@ probs, rows = run_backtest(oracle, elo_predictor(), model_id="elo")
 
 ### elo_ratings {#elo_ratings}
 
-`elo_ratings(games: 'pl.DataFrame', config: 'EloConfig' = EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True), season_priors: 'Optional[pl.DataFrame]' = None, hfa_by_season: 'Optional[dict[int, float]]' = None) -> 'pl.DataFrame'`
+`elo_ratings(games: 'pl.DataFrame', config: 'EloConfig' = EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True, season_start_group=None, min_group_size=7), season_priors: 'Optional[pl.DataFrame]' = None, hfa_by_season: 'Optional[dict[int, float]]' = None) -> 'pl.DataFrame'`
 
 Walk games chronologically and emit pre-game Elo ratings + P(home).
 
@@ -928,8 +930,8 @@ ratings ahead of the regular season: pass
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `games` | `DataFrame` |  | Frame with `game_id`, `season`, `week`, `home_team`, `away_team`, `neutral_site`, `home_margin`. |
-| `config` | `EloConfig` | `EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True)` | Tunable parameters. |
+| `games` | `DataFrame` |  | Frame with `game_id`, `season`, `week`, `home_team`, `away_team`, `neutral_site`, `home_margin`, plus `home_<stem>` / `away_<stem>` when `config.season_start_group` is set. |
+| `config` | `EloConfig` | `EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True, season_start_group=None, min_group_size=7)` | Tunable parameters. |
 | `season_priors` | `Optional[DataFrame]` | `None` | Optional continuity-prior table with `season`, `team`, `prior_shift` (rating points). The shift is added ONCE per team at its season entry (first appearance or season boundary, after the carryover reversion) — the Axis D3/D4 hook. Teams absent from the table shift by 0. Priors are preseason knowledge for their `season`; never derive them from that season's games. |
 | `hfa_by_season` | `Optional[dict[int, float]]` | `None` | Optional season -> HFA override in rating points (Axis F `per_era`; e.g. `{2020: 0.0}` for the no-fans COVID season). Seasons absent from the map use `config.hfa`. Values are a-priori/tuned parameters — never fit them from the season they apply to inside a walk-forward run. |
 
@@ -968,7 +970,7 @@ The input rows (original order) with `home_elo_pre`, `away_elo_pre`, `p_home` ap
 
 | Exception | Description |
 |---|---|
-| `ValueError` | `season_priors` has duplicate `(season, team)` rows. |
+| `ValueError` | `season_priors` has duplicate `(season, team)` rows, or `config.season_start_group` names columns `games` lacks. |
 
 **Example**
 
@@ -976,6 +978,12 @@ The input rows (original order) with `home_elo_pre`, `away_elo_pre`, `p_home` ap
 from sportsdataverse.wexp import EloConfig, build_nfl_market_oracle, elo_ratings
 games = build_nfl_market_oracle([2022, 2023])
 rated = elo_ratings(games, EloConfig(k=9.1, z=402, carryover=0.53))
+
+# College: regress toward the conference mean
+
+from sportsdataverse.cfb import load_cfb_schedule
+sched = load_cfb_schedule([2023, 2024])  # carries home_conference / away_conference
+cfg = EloConfig(carryover=0.67, season_start_group="conference")
 ```
 
 ### enumerate_variants {#enumerate_variants}
@@ -1437,57 +1445,4 @@ oracle = build_nfl_market_oracle([2022, 2023])
 store = VintageStore()
 store.register("ridge", ridge_margin_vintages(oracle, lam=25.0), entity_key="team_id")
 probs, rows = run_backtest(oracle, ratings_predictor("ridge"), model_id="ridge_margin", store=store)
-```
-
-### response_ridge_vintages {#response_ridge_vintages}
-
-`response_ridge_vintages(responses: 'pl.DataFrame', oracle: 'pl.DataFrame', *, lam: 'float', close_filter: 'Optional[float]' = None, resp_col: 'str' = 'resp') -> 'pl.DataFrame'`
-
-Weekly opponent-adjusted ridge on per-team-game responses (off + def).
-
-Joins the responses to the oracle by `game_id` (walk-normalized
-week, home flag, final margin), then per `(season, week)` fits
-`~sportsdataverse._common.ratings.opponent_adjusted_ridge` on
-that season's rows from strictly earlier weeks — EXCLUSIVE vintages,
-same convention as `ridge_margin_vintages`. Each game
-contributes one row per side, so offense and defense are separately
-identified; `adj_net = off_coef - def_coef` is the margin-driving
-team strength (register the output and serve it through
-`net_vintages_view`).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `responses` | `DataFrame` |  | Frame from `cfb_drive_ep_responses` (`game_id`, `off_team_id`, `def_team_id`, `resp`). |
-| `oracle` | `DataFrame` |  | Market-oracle frame (contract columns incl. team ids). |
-| `lam` | `float` |  | Ridge penalty on the team coefficients. |
-| `close_filter` | `Optional[float]` | `None` | Axis B4 — drop games with final `\|home_margin\| > close_filter` from the fit (both sides go together). |
-| `resp_col` | `str` | `'resp'` | Which response to fit (`"resp"` = raw per-drive delta; `"resp_pct"` = share of available drive EP). |
-
-**Returns**
-
-Vintage table: `season` / `as_of_week` / `team_id` (Utf8) / `off_coef` / `def_coef` / `adj_net` plus per-vintage `intercept` / `hfa` and the `lam` / `close_filter` stamps.
-
-| col_name | type | description |
-|---|---|---|
-| `team_id` | String | ESPN team id as text. |
-| `off_coef` | Float64 | Team's offensive coefficient in the response's units (mean expected points added per drive for "resp", share of available drive expected points for "resp_pct"). |
-| `def_coef` | Float64 | Team's defensive coefficient in the response's units. |
-| `adj_net` | Float64 | off_coef minus def_coef, in the response's units. |
-| `season` | Int32 | Season of the vintage. |
-| `as_of_week` | Int32 | Week the vintage is for; it was fit only on games from weeks strictly before it (postseason weeks offset so they come last). |
-| `intercept` | Float64 | Fitted intercept of the vintage, the same on every row of it. |
-| `hfa` | Float64 | Fitted home-field term of the vintage in the response's units, the same on every row of it. |
-| `lam` | Float64 | Ridge penalty the vintage was fit with. |
-| `close_filter` | Float64 | Games with a final \|home_margin\| beyond this were left out of the fit; null when no filter was set. |
-
-**Example**
-
-```python
-from sportsdataverse.cfb import load_cfb_pbp
-from sportsdataverse.wexp import build_cfb_market_oracle, cfb_drive_ep_responses, response_ridge_vintages
-oracle = build_cfb_market_oracle([2024])
-rows = cfb_drive_ep_responses(load_cfb_pbp(seasons=[2024]))
-vint = response_ridge_vintages(rows, oracle, lam=1.0)
 ```

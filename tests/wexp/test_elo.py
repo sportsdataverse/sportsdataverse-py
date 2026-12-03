@@ -111,3 +111,131 @@ def test_elo_neutral_site_gets_no_hfa():
     p = {r["game_id"]: r["p_home"] for r in out.iter_rows(named=True)}
     assert p["a"] == pytest.approx(0.5)  # equal ratings, no HFA
     assert p["b"] > 0.5
+
+
+def _conference_games() -> pl.DataFrame:
+    # season 1: eight "A" teams and two "B" teams; A wins both cross-conference games, so the A mean
+    # ends above 1500 and the B mean below. Season 2: one intra-conference game in each.
+    rows = [
+        (1, "A0", "B0", "A", "B", 20.0),
+        (1, "A1", "A2", "A", "A", 3.0),
+        (1, "A3", "A4", "A", "A", -7.0),
+        (1, "A5", "A6", "A", "A", 1.0),
+        (1, "A7", "B1", "A", "B", 14.0),
+        (2, "A0", "A1", "A", "A", 3.0),
+        (2, "B0", "B1", "B", "B", 3.0),
+    ]
+    return pl.DataFrame(
+        {
+            "game_id": [f"g{i}" for i in range(len(rows))],
+            "season": pl.Series([r[0] for r in rows], dtype=pl.Int32),
+            "week": pl.Series([1] * len(rows), dtype=pl.Int32),
+            "home_team": [r[1] for r in rows],
+            "away_team": [r[2] for r in rows],
+            "neutral_site": [False] * len(rows),
+            "home_margin": [r[5] for r in rows],
+            "home_conference": [r[3] for r in rows],
+            "away_conference": [r[4] for r in rows],
+        }
+    )
+
+
+def test_elo_season_start_regresses_to_the_conference_mean():
+    games = _conference_games()
+    cfg = EloConfig(carryover=0.0, season_start_group="conference")
+    out = elo_ratings(games, cfg)
+    # end-of-season-1 ratings: replay season 1 as a second season with no reversion; each team plays
+    # once, so every pre-game rating of the replay is that team's season-1 end
+    end = elo_ratings(
+        pl.concat([games.filter(pl.col("season") == 1), games.filter(pl.col("season") == 1).with_columns(season=2)]),
+        EloConfig(carryover=1.0),
+    ).filter(pl.col("season") == 2)
+    a_end = {r["home_team"]: r["home_elo_pre"] for r in end.iter_rows(named=True)}
+    a_end |= {r["away_team"]: r["away_elo_pre"] for r in end.iter_rows(named=True)}
+    a_mean = sum(v for t, v in a_end.items() if t.startswith("A")) / 8
+    assert a_mean > 1500.0
+    s2 = {r["game_id"]: r for r in out.filter(pl.col("season") == 2).iter_rows(named=True)}
+    # A has eight rated teams: carryover 0 puts every A team on the A mean
+    assert s2["g5"]["home_elo_pre"] == pytest.approx(a_mean)
+    assert s2["g5"]["away_elo_pre"] == pytest.approx(a_mean)
+    # B has two (< MIN_GROUP_SIZE): the league mean, not the (low) B mean
+    assert s2["g6"]["home_elo_pre"] == pytest.approx(1500.0)
+    assert s2["g6"]["away_elo_pre"] == pytest.approx(1500.0)
+    # a min_group_size of 2 lets B anchor itself, below the league mean
+    low = elo_ratings(games, EloConfig(carryover=0.0, season_start_group="conference", min_group_size=2))
+    assert low.filter(pl.col("game_id") == "g6")["home_elo_pre"].item() < 1500.0
+
+
+def test_elo_season_start_target_ignores_this_seasons_games_and_old_teams():
+    s1 = _conference_games().filter(pl.col("season") == 1)
+    a_mean_end = elo_ratings(pl.concat([s1, s1.with_columns(season=2)]), EloConfig(carryover=1.0)).filter(
+        pl.col("season") == 2
+    )
+    ends = dict(zip(a_mean_end["home_team"], a_mean_end["home_elo_pre"])) | dict(
+        zip(a_mean_end["away_team"], a_mean_end["away_elo_pre"])
+    )
+    a_mean = sum(v for t, v in ends.items() if t.startswith("A")) / 8
+
+    def season_two(margin: float, switcher_conf: str) -> pl.DataFrame:
+        # week 1: a cross-conference game whose result must not reach A7's target;
+        # week 2: A7's first game, and A2 (an "A" team last season) now labelled B
+        s2 = pl.DataFrame(
+            {
+                "game_id": ["w1", "w2", "w3"],
+                "season": pl.Series([2, 2, 2], dtype=pl.Int32),
+                "week": pl.Series([1, 2, 2], dtype=pl.Int32),
+                "home_team": ["A0", "A7", "A2"],
+                "away_team": ["B0", "A1", "B1"],
+                "neutral_site": [False] * 3,
+                "home_margin": [margin, 3.0, 3.0],
+                "home_conference": ["A", "A", switcher_conf],
+                "away_conference": ["B", "A", "B"],
+            }
+        )
+        cfg = EloConfig(carryover=0.0, season_start_group="conference")
+        out = elo_ratings(pl.concat([s1, s2]), cfg)
+        return {r["game_id"]: r for r in out.iter_rows(named=True)}
+
+    blowout, upset = season_two(40.0, "B"), season_two(-40.0, "B")
+    assert blowout["w2"]["home_elo_pre"] == pytest.approx(a_mean)
+    assert upset["w2"]["home_elo_pre"] == pytest.approx(a_mean)  # this season's margin never moves the target
+    # a team that changed conference regresses to last season's group (A), not its new one (B)
+    assert blowout["w3"]["home_elo_pre"] == pytest.approx(a_mean)
+
+    # an old team that did not play last season does not count toward a group's size: six "C" teams
+    # played in season 0 only, one more in season 1, so C has one team last season and falls back
+    old = pl.DataFrame(
+        {
+            "game_id": ["o1", "o2", "o3", "o4", "o5", "n1"],
+            "season": pl.Series([0, 0, 0, 1, 2, 2], dtype=pl.Int32),
+            "week": pl.Series([1, 1, 1, 1, 1, 1], dtype=pl.Int32),
+            "home_team": ["C1", "C3", "C5", "C7", "C7", "C1"],
+            "away_team": ["C2", "C4", "C6", "X", "Y", "Z"],
+            "neutral_site": [False] * 6,
+            "home_margin": [9.0, 9.0, 9.0, 30.0, 1.0, 1.0],
+            "home_conference": ["C"] * 6,
+            "away_conference": ["C", "C", "C", None, None, None],
+        }
+    )
+    rated = elo_ratings(old, EloConfig(carryover=0.0, season_start_group="conference"))
+    assert rated.filter(pl.col("game_id") == "o5")["home_elo_pre"].item() == pytest.approx(1500.0)
+
+
+def test_elo_min_group_size_must_be_positive():
+    with pytest.raises(ValueError, match="min_group_size"):
+        EloConfig(min_group_size=0)
+
+
+def test_elo_one_group_matches_the_league_mean_target(nfl_games):
+    # Elo is zero-sum from a common start, so one league-wide group's mean is init: same output
+    base = elo_ratings(nfl_games, EloConfig(carryover=0.6))
+    one = elo_ratings(
+        nfl_games.with_columns(home_lg=pl.lit("NFL"), away_lg=pl.lit("NFL")),
+        EloConfig(carryover=0.6, season_start_group="lg"),
+    )
+    assert one["p_home"].to_list() == pytest.approx(base["p_home"].to_list(), abs=1e-9)
+
+
+def test_elo_season_start_group_needs_its_columns(nfl_games):
+    with pytest.raises(ValueError, match="home_conference"):
+        elo_ratings(nfl_games, EloConfig(season_start_group="conference"))

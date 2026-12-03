@@ -96,7 +96,9 @@ def elo_predictor(
     reconstructs the exact chronological walk.
 
     Args:
-        config: Elo tunables.
+        config: Elo tunables. With ``config.season_start_group`` set, the
+            history and slate frames must carry ``home_<stem>`` /
+            ``away_<stem>`` (the oracle frames do not: join them on).
         season_priors: Optional ``(season, team, prior_shift)`` continuity
             table forwarded to :func:`~sportsdataverse.wexp.elo.elo_ratings`
             (Axis D3/D4).
@@ -114,6 +116,8 @@ def elo_predictor(
             probs, rows = run_backtest(oracle, elo_predictor(), model_id="elo")
     """
     cols = ["game_id", "season", "week", "home_team", "away_team", "neutral_site"]
+    if config.season_start_group:  # the group labels the season-start target reads
+        cols += [f"home_{config.season_start_group}", f"away_{config.season_start_group}"]
 
     def predict(history: pl.DataFrame, slate: pl.DataFrame, store: Optional[VintageStore]) -> pl.Series:
         combined = pl.concat(
