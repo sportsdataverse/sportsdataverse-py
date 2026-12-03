@@ -43,8 +43,9 @@ The moment is the play with the largest ``|wpa|`` (turned to the home side), amo
 
 Field goals, punts, penalties and kick returns stay in, though the frame does not count them as
 scrimmage plays: a winning field goal is often the moment. A game where no play passes falls back
-to the ``deciding_score`` moment. A game whose plays stop before the fourth quarter is a partial
-record (the old feed's stub games) and is not told, with a :class:`UserWarning`. The top performer is the player with the most EPA as passer,
+to the ``deciding_score`` moment. A partial record is dropped with a :class:`UserWarning`: a game whose
+plays stop before the fourth quarter short of its final (the old feed's stub games, or a live game not yet
+in it; a game called early, whose plays reach its final, is kept), or whose plays carry no period. The top performer is the player with the most EPA as passer,
 rusher or receiver combined (a target credits both; ties: touchdowns).
 """
 
@@ -100,8 +101,9 @@ _NOT_PLAYS = (
 )
 #: a kickoff's text, college ("kickoff") or NFL ("kicks 65 yards")
 _KICK_TEXT = r"(?i)\bkickoff\b|\bkicks\b"
-#: a play that scores, by its type ("Kickoff Return Touchdown", "Field Goal Good", "Safety") or its text
-_SCORE_TEXT = r"(?i)touchdown|\bTD\b|field goal good|\bFG GOOD\b|\bsafety\b"
+#: a scoring play's type ("Kickoff Return Touchdown", "Field Goal Good", "Safety"). The type, not the text: the
+#: text can name a score that did not stand ("... return 100 yards TOUCHDOWN nullified by penalty")
+_SCORE_TYPE = r"(?i)touchdown|field goal good|\bsafety\b"
 #: the most a play's ``home_wp_after`` may sit from the next play's ``home_wp_before`` for its ``wpa`` to count
 _WP_AGREE = 0.05
 #: the same, when a timeout row sits between the play and the next (the 99.5th percentile of a clean play's gap
@@ -240,12 +242,9 @@ def _moment_candidate(q: pl.DataFrame) -> pl.Expr:
     first_snap = pl.when(_SCRIM & (kick == False)).then(i).min().over(g)
     # a score: either side's running score above its highest before the play, so a stale row that dips back
     # to an earlier score is not one, nor is the row after it that restores the score. The game's first row
-    # has no row before it: it scores only when the play says so, since a frame can open on a score already
+    # has no row before it: it scores only when its type is a score, since a frame can open on a score already
     # posted (the scoring play missing), which would otherwise let the opening kickoff's pregame step through
-    first_scores = (i == 0) & (
-        pl.col("type.text").cast(pl.Utf8).str.contains(_SCORE_TEXT).fill_null(False)
-        | pl.col("text").cast(pl.Utf8).str.contains(_SCORE_TEXT).fill_null(False)
-    )
+    first_scores = (i == 0) & pl.col("type.text").cast(pl.Utf8).str.contains(_SCORE_TYPE).fill_null(False)
     scored = first_scores
     for side in ("homeScore", "awayScore"):
         run = pl.col(side).cast(pl.Int64, strict=False).forward_fill().fill_null(0)
@@ -276,18 +275,6 @@ def _football_game_story(pbp: pl.DataFrame) -> dict[str, pl.DataFrame]:
     """:func:`cfb_game_story` without the pandas option: the frames for the ESPN-processed play frame ``pbp``."""
     (pbp,) = drop_rows_without_game_id(pbp=pbp)
     p = _plays(pbp)
-    # a game whose plays stop before the fourth quarter is a partial record (the old feed's stub games end
-    # in the first or second quarter): its last running score is not the final, so it is not told
-    reach = p.group_by("game_id").agg(pl.col("period.number").cast(pl.Int64, strict=False).max().alias("_last"))
-    short = reach.filter(pl.col("_last").fill_null(0) < _REGULATION)["game_id"]
-    if short.len():
-        warnings.warn(
-            f"game story: {short.len()} game(s) whose plays end before the fourth quarter are not told "
-            f"(a partial play-by-play): {short.sort().head(10).to_list()}",
-            UserWarning,
-            stacklevel=3,
-        )
-        p = p.filter(~pl.col("game_id").is_in(short.implode()))
     last = (
         p.sort("game_id", "game_play_number", maintain_order=True)
         .group_by("game_id", maintain_order=True)
@@ -295,6 +282,7 @@ def _football_game_story(pbp: pl.DataFrame) -> dict[str, pl.DataFrame]:
             pl.col("homeTeamId", "awayTeamId").drop_nulls().first(),
             pl.col("homeScore").drop_nulls().last().cast(pl.Int64).alias("_h"),
             pl.col("awayScore").drop_nulls().last().cast(pl.Int64).alias("_a"),
+            pl.col("period.number").cast(pl.Int64, strict=False).max().alias("_reach"),
             # each side's official final where the frame has it, independently of the other's
             *(
                 pl.col(c).drop_nulls().first().cast(pl.Int64).alias(a)
@@ -304,6 +292,27 @@ def _football_game_story(pbp: pl.DataFrame) -> dict[str, pl.DataFrame]:
             ),
         )
     )
+    # partial records, dropped: a game whose plays stop before the fourth quarter short of its final (the old
+    # feed's stub games end in the first or second quarter with no final; a game called early and ruled final
+    # where its plays end is kept), and a game whose plays carry no period at all
+    no_period = pl.col("_reach").is_null()
+    reached = (pl.col("_hf") == pl.col("_h")) & (pl.col("_af") == pl.col("_a"))
+    short = (pl.col("_reach") < _REGULATION) & ~reached.fill_null(False)
+    dropped = {
+        "carry no period": last.filter(no_period)["game_id"],
+        "end before the fourth quarter short of their final": last.filter(short.fill_null(False))["game_id"],
+    }
+    for why, ids in dropped.items():
+        if ids.len():
+            warnings.warn(
+                f"game_story: dropped {ids.len()} game(s) whose plays {why} (a partial play-by-play): "
+                f"{ids.sort().head(10).to_list()}",
+                UserWarning,
+                stacklevel=3,
+            )
+    keep = ~(no_period | short).fill_null(False)
+    last = last.filter(keep)
+    p = p.join(last.select("game_id"), on="game_id", how="semi")
     games = last.select(
         "game_id",
         pl.col("homeTeamId").alias("home_team_id"),
@@ -363,8 +372,9 @@ def cfb_game_story(
         play's ``home_wp_before`` in the same period (0.15 across a timeout; see the module docstring). The
         final score is the release's
         ``homeFinalScore`` / ``awayFinalScore`` where present, else the last running score. Plays
-        without a ``game_id``, and games whose plays stop before the fourth quarter, are dropped with
-        a :class:`UserWarning`.
+        without a ``game_id``, games whose plays stop before the fourth quarter short of their final (a
+        partial play-by-play, or a live game not yet in it) and games whose plays carry no period are dropped
+        with a :class:`UserWarning`.
 
     Raises:
         polars.exceptions.ColumnNotFoundError: If ``pbp`` lacks a column named above.

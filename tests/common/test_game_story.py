@@ -332,30 +332,53 @@ def test_football_moment_does_not_judge_against_a_play_without_wp() -> None:
     assert _moment_play(story, pbp, 401858540) == (3, "Rush")  # the snap after the misread rush is blank
 
 
-def test_football_opening_row_scores_only_when_the_play_does() -> None:
-    """A game's first row is a score only when the play is one; a score already posted on it is not."""
+def _first_row_ok(pbp: pl.DataFrame, gid: int) -> bool:
+    q = _plays(pbp.filter(pl.col("game_id") == gid)).sort("game_id", "game_play_number")
+    return q.with_columns(_moment_candidate(q).alias("ok"))["ok"][0]
+
+
+def test_football_opening_row_scores_only_when_its_type_is_a_score() -> None:
+    """A game's first row is a score only when its type is one; a score already posted on it, or a touchdown its
+    text names but a penalty took away, is not."""
     pbp = pl.read_parquet(FB / "espn_cfb_pbp_moment_games.parquet")
-    kent = pbp.filter(pl.col("game_id") == 401762837).sort("game_play_number")
-    opening = kent.row(0, named=True)
-    assert (opening["game_play_number"], opening["type.text"], opening["homeScore"]) == (2, "Kickoff", 7)
-    q = _plays(kent).sort("game_id", "game_play_number")
-    ok = q.with_columns(_moment_candidate(q).alias("ok"))["ok"].to_list()
-    assert ok[0] is False  # the touchback is before the first snap and did not score
-    # an opening kick-return touchdown is a score on the first row, so it stays a candidate
-    utsa = _plays(pbp.filter(pl.col("game_id") == 401860896)).sort("game_id", "game_play_number")
-    assert utsa.with_columns(_moment_candidate(utsa).alias("ok"))["ok"][0] is True
+    kent = pbp.filter(pl.col("game_id") == 401762837).sort("game_play_number").row(0, named=True)
+    assert (kent["game_play_number"], kent["type.text"], kent["homeScore"]) == (2, "Kickoff", 7)
+    assert _first_row_ok(pbp, 401762837) is False  # the touchback is before the first snap and did not score
+    # Liberty 35, Sam Houston 3 (2026, 401870766): the opening return's text reads "TOUCHDOWN nullified by penalty", at 0-0
+    sam = pbp.filter(pl.col("game_id") == 401870766).sort("game_play_number").row(0, named=True)
+    assert sam["type.text"] == "Kickoff" and "TOUCHDOWN" in sam["text"]
+    assert _first_row_ok(pbp, 401870766) is False
+    # an opening kick-return touchdown (UTSA 2026) and an opening safety (2008, 2-0) are scores, so candidates
+    assert _first_row_ok(pbp, 401860896) is True
+    short = pl.read_parquet(FB / "espn_cfb_pbp_2008_short_games.parquet")
+    assert short.filter(pl.col("game_id") == 282920005).sort("game_play_number")["type.text"][0] == "Safety"
+    assert _first_row_ok(short, 282920005) is True
 
 
-def test_football_game_that_stops_before_the_fourth_is_not_told() -> None:
-    """Nevada 49, Grambling 13 (2008): the release holds 49 plays ending in the 2nd quarter at 14-0; not told."""
-    partial = pl.read_parquet(FB / "espn_cfb_pbp_partial_game.parquet")
-    assert partial["period.number"].max() == 2
-    whole = pl.read_parquet(FB / "espn_cfb_pbp_moment_games.parquet").filter(pl.col("game_id") == 401858540)
-    with pytest.warns(UserWarning, match=r"1 game\(s\) whose plays end before the fourth quarter.*282432440"):
-        story = cfb_game_story(pl.concat([partial, whole]))
+@pytest.mark.parametrize("fn", [cfb_game_story, nfl_game_story])
+def test_football_partial_games_are_dropped(fn) -> None:
+    """Real 2008 games: plays ending in the 2nd quarter with no final (282432440) and in the 3rd short of the final
+    (282432572: 44-14 against 51-21) are dropped; a game whose plays end in the 3rd at its final (283272509, 62-10)
+    and a whole game (282920005) are told."""
+    short = pl.read_parquet(FB / "espn_cfb_pbp_2008_short_games.parquet")
+    with pytest.warns(UserWarning, match=r"dropped 2 game\(s\) whose plays end before the fourth quarter") as rec:
+        story = fn(short)
+    assert "[282432440, 282432572]" in str(rec[0].message)
+    assert rec[0].filename == __file__  # the warning points at the caller, for both adapters
     for name, frame in story.items():
-        assert 282432440 not in frame["game_id"].to_list(), name
-    assert story["summary"]["game_id"].to_list() == [401858540]
+        assert set(frame["game_id"]) <= {282920005, 283272509}, name
+    told = story["summary"].sort("game_id").select("game_id", "home_score", "away_score").rows()
+    assert told == [(282920005, 23, 21), (283272509, 62, 10)]
+
+
+def test_football_game_without_periods_is_dropped() -> None:
+    """A game whose plays carry no ``period.number`` is dropped, named as such."""
+    short = pl.read_parquet(FB / "espn_cfb_pbp_2008_short_games.parquet").filter(pl.col("game_id") == 283272509)
+    with pytest.warns(UserWarning, match=r"dropped 1 game\(s\) whose plays carry no period.*283272509"):
+        story = cfb_game_story(
+            short.with_columns(pl.lit(None, dtype=short.schema["period.number"]).alias("period.number"))
+        )
+    assert story["summary"].height == 0
 
 
 def test_football_moment_without_the_wp_columns() -> None:

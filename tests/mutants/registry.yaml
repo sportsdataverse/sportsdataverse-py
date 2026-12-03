@@ -13856,12 +13856,52 @@
   expected: kill
   note: UTSA-Colorado State 2026's opening kick-return touchdown, on the first row, would no longer be a score or the moment.
 
-- id: game-story-partial-game-not-told
+- id: game-story-moment-first-row-score-types
   group: game-story-football-moment
   finding: game-story-football-moment
   file: sportsdataverse/cfb/cfb_game_story.py
-  snippet: '    short = reach.filter(pl.col("_last").fill_null(0) < _REGULATION)["game_id"]'
-  mutant: '    short = reach.filter(pl.col("_last").fill_null(0) < 0)["game_id"]'
+  snippet: '_SCORE_TYPE = r"(?i)touchdown|field goal good|\bsafety\b"'
+  mutant: '_SCORE_TYPE = r"(?i)touchdown"'
   test: tests/common/test_game_story.py -k football
   expected: kill
-  note: Nevada-Grambling 2008, whose release stops in the 2nd quarter at 14-0, would be told as a 14-0 final.
+  note: An opening safety (2008, 282920005) would no longer be a score on the first row.
+
+- id: game-story-partial-game-short-of-the-fourth
+  group: game-story-football-moment
+  finding: game-story-football-moment
+  file: sportsdataverse/cfb/cfb_game_story.py
+  snippet: '    short = (pl.col("_reach") < _REGULATION) & ~reached.fill_null(False)'
+  mutant: '    short = (pl.col("_reach") < 3) & ~reached.fill_null(False)'
+  test: tests/common/test_game_story.py -k football
+  expected: kill
+  note: 282432572 (2008), whose plays end in the 3rd at 44-14 against a 51-21 final, would be told.
+
+- id: game-story-partial-game-final-reached-is-kept
+  group: game-story-football-moment
+  finding: game-story-football-moment
+  file: sportsdataverse/cfb/cfb_game_story.py
+  snippet: '    short = (pl.col("_reach") < _REGULATION) & ~reached.fill_null(False)'
+  mutant: '    short = pl.col("_reach") < _REGULATION'
+  test: tests/common/test_game_story.py -k football
+  expected: kill
+  note: 283272509 (2008), whose plays end in the 3rd at its 62-10 final, would be dropped.
+
+- id: game-story-game-without-periods-dropped
+  group: game-story-football-moment
+  finding: game-story-football-moment
+  file: sportsdataverse/cfb/cfb_game_story.py
+  snippet: '    keep = ~(no_period | short).fill_null(False)'
+  mutant: '    keep = ~short.fill_null(False)'
+  test: tests/common/test_game_story.py -k football
+  expected: kill
+  note: A game whose plays carry no period.number would be told.
+
+- id: game-story-partial-game-warning-points-at-the-caller
+  group: game-story-football-moment
+  finding: game-story-football-moment
+  file: sportsdataverse/cfb/cfb_game_story.py
+  snippet: '                stacklevel=3,'
+  mutant: '                stacklevel=2,'
+  test: tests/common/test_game_story.py -k football
+  expected: kill
+  note: The dropped-games warning would point inside the adapter, not at the cfb_game_story / nfl_game_story call.
