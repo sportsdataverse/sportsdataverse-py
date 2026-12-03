@@ -473,10 +473,14 @@ CFB4TH_FLOORS = {
     # flag on 169 of 170 first-half rows but never resets at halftime (1 on 67 of 132 second-half rows).
     # pre-retrain bounds: go_wp 0.995 / 0.0171 / 0.1298, fg_wp 0.995 / 0.0183 / 0.1368,
     # punt_wp 0.995 / 0.0211 / 0.1517, go_boost 0.773 / 0.9097 / 6.7208
-    "go_wp": (0.9981, 0.0142, 0.1136, 290),  # 0.99816 / 0.014170 / 0.113521 (n=293)
+    # 2026-12-02 R3 fd refit (cfbfastR-cfb-data models/fourth_down/PREREG_fd_refit_r3.md; non-inferior to the previous
+    # booster on the 2026 holdout): go_wp MAE, go_boost corr and go_boost MAE re-baselined on the owner's approval to
+    # the values measured on the refit. This is parity with cfb4th's separate 2014-2020 R model, not a quality bound;
+    # R3's holdout gate scores real outcomes. Before R3: go_wp 0.0142 MAE; go_boost 0.7815 corr / 0.9871 MAE.
+    "go_wp": (0.9981, 0.0143, 0.1136, 290),  # 0.99815 / 0.014229 / 0.113066 (n=293, R3)
     "fg_wp": (0.9976, 0.0157, 0.1163, 290),  # 0.99769 / 0.015679 / 0.116208 (n=293)
     "punt_wp": (0.9969, 0.0180, 0.1621, 215),  # 0.99692 / 0.017954 / 0.162050 (n=218)
-    "go_boost": (0.7815, 0.9871, 6.8780, 290),  # 0.78159 / 0.987081 / 6.877976 (first difference, pct-pts)
+    "go_boost": (0.7766, 0.9994, 6.8780, 290),  # 0.77664 / 0.999372 / 6.858381 (first difference, pct-pts; R3)
 }
 
 

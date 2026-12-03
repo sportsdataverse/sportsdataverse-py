@@ -1,7 +1,7 @@
 {
   "model_type": "fourth_down",
   "xgboost_version": "3.2.0",
-  "objective": null,
+  "objective": "multi:softprob",
   "features": [
     "down",
     "distance",
@@ -15,13 +15,26 @@
   ],
   "n_features": 9,
   "label": "statYardage",
-  "training_seasons": null,
-  "in_sample": true,
-  "in_sample_reason": "Fit by cfbfastR-cfb-data python/cfb_model_build/model_training/fourth_down/cli.py train-fd on every play it loads (train_from_plays, no split). The card's training_seasons is null because --seasons was left at its default (all seasons in --final-dir) and the run that produced this booster is not logged, so the span is unknown; no season was withheld.",
-  "n_training_rows": null,
-  "hyperparameters": null,
-  "source": "cfb_final_json",
-  "trained_date": "2026-09-09",
+  "training_seasons": [
+    2004,
+    2025
+  ],
+  "n_training_rows": 436625,
+  "hyperparameters": {
+    "booster": "gbtree",
+    "objective": "multi:softprob",
+    "eval_metric": "mlogloss",
+    "num_class": 76,
+    "eta": 0.07,
+    "gamma": 4.325037e-09,
+    "subsample": 0.5385424,
+    "colsample_bytree": 0.6666667,
+    "max_depth": 4,
+    "min_child_weight": 7,
+    "seed": 0
+  },
+  "source": "cfbfastR-cfb-data python/pbp_full.parquet (stage-10 corpus, sha256 2792b17e...)",
+  "trained_date": "2026-12-02",
   "era_contract": {
     "encoding": "one_hot",
     "cuts": [
@@ -42,5 +55,13 @@
       "era2",
       "era3"
     ]
-  }
+  },
+  "holdout_seasons": [
+    2026,
+    2026
+  ],
+  "holdout_scope": "season 2026, season_type 2, the 824 games frozen in cfbfastR-cfb-data models/fourth_down/fd_rebuild_holdout.json (25,326 3rd/4th-down rush/pass plays); disjoint from training_seasons. Refit by cfbfastR-cfb-data fourth_down/rebuild_gate.py refit-r3 under models/fourth_down/PREREG_fd_refit_r3.md (non-inferiority to the previous booster; an owner-approved second look at that holdout); record in gate_record.",
+  "num_boost_round": 157,
+  "xgb_device": "cuda",
+  "gate_record": "fd_model.gate.json"
 }
