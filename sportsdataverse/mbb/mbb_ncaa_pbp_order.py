@@ -52,7 +52,8 @@ def _carry_sort_scores(rows: "list[dict[str, Any]]") -> None:
     clock-ordered across seconds), instead of last within its tie as in bigballR; a scoreless
     substitution keeps the bigballR slot. A scoreless assist instead takes the score of its
     own team's made field goal in the same second (the page may list the assist first), so
-    the assist merge, which reads the row before the assist, still finds the basket. Only the sort key changes; every row keeps its null score.
+    the assist merge, which reads the row before the assist, still finds the basket. Only the
+    sort key changes; every row keeps its null score.
     """
     last_hs = last_aw = 0
     for r in rows:
