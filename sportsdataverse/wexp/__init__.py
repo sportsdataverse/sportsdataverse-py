@@ -27,6 +27,7 @@ from sportsdataverse.wexp.backtest import (
     run_backtest,
 )
 from sportsdataverse.wexp.elo import (
+    MIN_GROUP_SIZE,
     EloConfig,
     elo_ratings,
 )
@@ -87,6 +88,7 @@ __all__ = [
     "BASELINE_HOME_RATE",
     "EloConfig",
     "GSConfig",
+    "MIN_GROUP_SIZE",
     "ORACLE_COLUMNS",
     "OUTCOME_COLUMNS",
     "POSTSEASON_WEEK_OFFSET",

@@ -47,7 +47,7 @@ The pregame win-expectancy harness for the NFL and college football: market orac
 | [prob_from_american](wexp/models-and-calculators.md#prob_from_american) | Convert an American moneyline price to its raw implied probability. |
 | [prob_from_decimal](wexp/models-and-calculators.md#prob_from_decimal) | Convert a decimal (European) price to its raw implied probability. |
 | [ratings_predictor](wexp/models-and-calculators.md#ratings_predictor) | Wrap a registered ratings vintage table as a week predictor. |
-| [response_ridge_vintages](wexp/models-and-calculators.md#response_ridge_vintages) | Weekly opponent-adjusted ridge on per-team-game responses (off + def). |
+| [response_ridge_vintages](wexp/models-and-calculators-2.md#response_ridge_vintages) | Weekly opponent-adjusted ridge on per-team-game responses (off + def). |
 | [result_rows](wexp/models-and-calculators-2.md#result_rows) | Build long-format result rows (one row per metric) for the leaderboard. |
 | [ridge_margin_vintages](wexp/models-and-calculators-2.md#ridge_margin_vintages) | Build per-week opponent-adjusted ridge rating vintages from an oracle frame. |
 | [run_backtest](wexp/models-and-calculators-2.md#run_backtest) | Walk an oracle frame forward week by week and score the predictions. |
