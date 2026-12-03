@@ -556,24 +556,20 @@ def season_resume(
     from sportsdataverse.mbb.mbb_strength_of_schedule import strength_of_schedule
     from sportsdataverse.mbb.mbb_team_ratings import adjust_efficiency, raw_game_efficiency
 
-    ratings = (
-        adjust_efficiency(
-            raw_game_efficiency(results, team_box),
-            league=league,
-            prior=prior,
-            prior_weight=PRESEASON_PRIOR[league].weight,
-        )
+    eff, d1 = raw_game_efficiency(results, team_box), _d1_games(results, teams)
+    ratings, net_ratings = (  # the NET has no preseason prior: its half is rated on this season alone
+        adjust_efficiency(eff, league=league, prior=p, prior_weight=PRESEASON_PRIOR[league].weight)
         .join(teams.select("season", "team_id"), on=["season", "team_id"], how="semi")
         .with_columns(_z("adj_em").alias("adj_em_z"))
+        for p in (prior, None)
     )
-    d1 = _d1_games(results, teams)
     pre = strength_of_schedule(
         d1,
-        ratings.with_columns(pl.col("adj_em").rank("ordinal", descending=True).over("season").alias("rank")),
+        net_ratings.with_columns(pl.col("adj_em").rank("ordinal", descending=True).over("season").alias("rank")),
         league=league,
     )
     net = (
-        ratings.select("season", "team_id", "adj_em")
+        net_ratings.select("season", "team_id", "adj_em")
         .join(pre.select("season", "team_id", "wab"), on=["season", "team_id"], how="inner", validate="1:1")
         .with_columns(net_estimate())
     )
