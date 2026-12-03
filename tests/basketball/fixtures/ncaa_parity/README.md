@@ -30,10 +30,10 @@ gzipped compact (`separators=(",", ":")`) and otherwise verbatim.
 | League | ESPN id | Contest id | Why it is in the gate comments |
 |---|---|---|---|
 | MBB | 401909502 | 6634067 | |
-| MBB | 401909514 | 6643006 | lowest play-count ratio and `wp_corr` |
+| MBB | 401909514 | 6643006 | lowest play-count ratio (lowest `wp_corr` before #1459's college WP refit) |
 | MBB | 401916287 | 6638305 | |
 | MBB | 401917515 | 6642010 | overtime; a player the season's roster lacks |
-| MBB | 401918967 | 6631086 | |
+| MBB | 401918967 | 6631086 | lowest `wp_corr` since #1459's college WP refit |
 | MBB | 401920344 | 6608199 | |
 | MBB | 401920769 | 6640714 | a basket and a team turnover the NCAA plays do not match |
 | MBB | 401920856 | 6639277 | |
