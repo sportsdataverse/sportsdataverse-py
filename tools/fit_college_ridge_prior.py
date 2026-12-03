@@ -257,6 +257,8 @@ def fit(lg: str, train: list[int], holdout: list[int], cache: Path) -> dict[str,
         "train_games": tr.height,
         "train_mae": train_mae,
         "chosen": chosen,
+        # the target is chosen on train too: the one whose best penalty has the lower train MAE
+        "chosen_target": "conference" if train_mae[chosen_conf] < train_mae[chosen] else "league",
         "chosen_lam": variants[chosen][0],
         "chosen_regression": round(float(variants[chosen][1] or 0.0), 4),
         "conference_regression_by_lam": {f"{lam:g}": round(r, 4) for lam, r in rs_conf.items()},

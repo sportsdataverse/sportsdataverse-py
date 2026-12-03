@@ -407,9 +407,11 @@ def preseason_prior(
     game of that season, no prior of its own) is regressed toward a target by the league's fitted
     ``regression``: ``target + regression * (rating - target)``. With the ``"league"`` target the
     target is that season's league average; with ``"conference"`` it is the average of the team's
-    conference last season (``prev_teams``' ``conference_id``), when that conference had at least
+    conference last season (``prev_teams``' ``conference_id``), measured from the Division I
+    average of the same ratings, when that conference had at least
     :data:`~sportsdataverse._common.team_strength.CONFERENCE_MIN_TEAMS` rated Division I
-    teams, and the league average otherwise (always for the independents). A team that was not
+    teams, and the league average otherwise (always for the independents). So a conference as
+    strong as Division I as a whole gets exactly the league target. A team that was not
     Division I last season (a program new to Division I, ``new_team``) gets the
     ``new_team_quantile`` of last season's Division I AdjEM, unregressed, split evenly between
     offense and defense; so does a returning team with no rated game last season.
@@ -469,7 +471,10 @@ def preseason_prior(
     if tgt == "conference":
         # the independents are no conference: they keep the league target
         conf = prev_teams.select(
-            "team_id", pl.when(pl.col("conference_id") != ESPN_INDEPENDENTS_ID).then(pl.col("conference_id"))
+            "team_id",
+            pl.when(pl.col("conference_id").cast(pl.Utf8) != ESPN_INDEPENDENTS_ID).then(
+                pl.col("conference_id").cast(pl.Utf8)
+            ),
         ).unique(subset="team_id", keep="first")
         final = (
             final.drop("t_o", "t_d")
@@ -477,7 +482,9 @@ def preseason_prior(
             .with_columns(_n=pl.len().over("conference_id"))
             .with_columns(
                 pl.when(pl.col("conference_id").is_not_null() & (pl.col("_n") >= CONFERENCE_MIN_TEAMS))
-                .then(pl.col(c).mean().over("conference_id") - avg)
+                # centered on the Division I mean of the adjusted ratings, not the raw ``avg``: the
+                # two differ, and the league branch does not carry that offset unshrunk either
+                .then(pl.col(c).mean().over("conference_id") - pl.col(c).mean())
                 .otherwise(0.0)
                 .alias(t)
                 for c, t in (("adj_o", "t_o"), ("adj_d", "t_d"))

@@ -624,28 +624,12 @@ def test_preseason_prior_regresses_last_season_and_defaults_new_programs(lg, cor
     np.testing.assert_allclose(new["off_dev"].to_numpy(), want / 2)
     np.testing.assert_allclose(new["def_dev"].to_numpy(), -want / 2)
     avg = float(raw_game_efficiency(played, prev_box)["off_eff"].mean())
-    # both leagues ship the league target (the conference target awaits a pregame-calibration refit)
+    # both leagues ship the league target (the conference target awaits a pregame-calibration refit;
+    # test_preseason_prior_targets covers it): every returning team regresses to the league average
     assert pp.target == "league"
-    # the target: last season's conference average when it had CONFERENCE_MIN_TEAMS rated teams, else the league
-    conf = final.join(college_teams(prev_sched).select("team_id", "conference_id"), on="team_id", validate="1:1")
-    means = (
-        conf.group_by("conference_id")
-        .agg(pl.len().alias("n"), pl.col("adj_o").mean().alias("t_o"), pl.col("adj_d").mean().alias("t_d"))
-        .filter(pl.col("conference_id").is_not_null() & (pl.col("n") >= CONFERENCE_MIN_TEAMS))
-    )
-    if pp.target == "league":
-        means = means.clear()  # every team regresses to the league average
-    old = (
-        prior.filter(~pl.col("new_team"))
-        .join(conf, on="team_id", validate="1:1")
-        .join(means, on="conference_id", how="left")
-        .with_columns(pl.col("t_o").fill_null(avg), pl.col("t_d").fill_null(avg))
-    )
-    if pp.target == "conference":  # both branches are exercised
-        assert old["n"].is_null().sum() > 0 and old["n"].is_not_null().sum() > 0
+    old = prior.filter(~pl.col("new_team")).join(final, on="team_id", validate="1:1")
     for side in ("o", "d"):
-        t = old[f"t_{side}"].to_numpy()
-        want = (t - avg) + pp.regression * (old[f"adj_{side}"].to_numpy() - t)
+        want = pp.regression * (old[f"adj_{side}"].to_numpy() - avg)
         np.testing.assert_allclose(old[f"{'off' if side == 'o' else 'def'}_dev"].to_numpy(), want)
     assert (prior["prior_avg"] == avg).all()
     # before the first game the ratings are the prior; a newcomer is rated, not left null
@@ -744,14 +728,23 @@ def test_preseason_prior_targets(lg, corpus_2025, prior_2024):
         target="conference",
     )
     assert tiny.equals(lg_prior)
-    # regression 0 puts each big-conference team on its conference average exactly
+    # one conference holding every team: its average is the Division I average, so the league target
+    one = prev_teams.with_columns(pl.lit("1").alias("conference_id"))
+    same = preseason_prior(eff, teams, one, league=league, regression=0.5, target="conference").join(
+        lg_prior, on="team_id", validate="1:1"
+    )
+    assert same.height == lg_prior.height
+    for c in ("off_dev", "def_dev"):
+        np.testing.assert_allclose(same[c].to_numpy(), same[f"{c}_right"].to_numpy(), atol=1e-9)
+    # regression 0 puts each big-conference team on its conference average, measured from the D-I average
+    d1 = float(final["adj_o"].mean())
     zero = preseason_prior(eff, teams, prev_teams, league=league, regression=0.0, target="conference").join(
         final.join(prev_teams.select("team_id", "conference_id"), on="team_id"), on="team_id"
     )
     sizes = zero.group_by("conference_id").agg(pl.len().alias("n"), pl.col("adj_o").mean().alias("m"))
     big = zero.join(sizes, on="conference_id").filter(pl.col("n") >= CONFERENCE_MIN_TEAMS)
     assert big.height > 100
-    np.testing.assert_allclose(big["off_dev"].to_numpy(), (big["m"] - avg).to_numpy())
+    np.testing.assert_allclose(big["off_dev"].to_numpy(), (big["m"] - d1).to_numpy())
     # a big conference relabelled as the independents keeps the league target
     conf = big.group_by("conference_id").len().sort("len", descending=True)["conference_id"][0]
     relabelled = prev_teams.with_columns(

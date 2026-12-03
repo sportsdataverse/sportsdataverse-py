@@ -73,8 +73,11 @@ def _normalized_2024(lg: str):  # type: ignore[no-untyped-def]
     season; everything after normalizing (``college_teams``, the independents rule) runs for real.
     """
 
+    trimmed = pl.read_parquet(RATES / f"{lg}_schedule_2024.parquet")
+
     def normalize(schedule: pl.DataFrame) -> pl.DataFrame:
-        assert schedule["season"].unique().to_list() == [2024]  # the season before the one rated
+        # handed exactly last season's schedule release (never the possessions, never the rated season)
+        assert schedule.equals(trimmed), schedule.columns
         return _full_2024(lg)
 
     return normalize
@@ -288,24 +291,24 @@ def test_the_prior_constants_are_the_committed_fit(lg: str) -> None:
     """COLLEGE_RIDGE_PRIOR_* are tools/fit_college_ridge_prior.py's chosen values (its --out JSON)."""
     fit = json.loads((STRENGTH / f"ridge_prior_{lg}.json").read_text(encoding="utf-8"))
     assert not set(fit["train"]) & set(fit["holdout"])
-    assert COLLEGE_RIDGE_PRIOR_TARGET[LEAGUE[lg]] == "conference"
+    # the target is chosen on train: the one whose best penalty has the lower train MAE
+    mae = fit["train_mae"]
+    target = "conference" if mae[fit["chosen_conference"]] < mae[fit["chosen"]] else "league"
+    assert fit.get("chosen_target", target) == target
+    assert COLLEGE_RIDGE_PRIOR_TARGET[LEAGUE[lg]] == target == "conference"
     assert COLLEGE_RIDGE_PRIOR_LAMBDA[LEAGUE[lg]] == fit["chosen_conference_lam"]
     assert COLLEGE_RIDGE_PRIOR_REGRESSION[LEAGUE[lg]] == fit["chosen_conference_regression"]
     # the train choice is not at the edge of the penalty grid it was picked from
     lams = sorted(float(k) for k in fit["conference_regression_by_lam"])
     assert lams[0] < fit["chosen_conference_lam"] < lams[-1]
-    # the prior ships only because it beats the no-prior ridge out of sample, in every held-out
-    # season, and the conference target only because it beats the league target the same way
+    # the holdout confirms both train choices: the prior beats the no-prior ridge, and the conference
+    # target the league target, overall and in every held-out season
     ho = fit["holdout_scored_once"]
     assert ho["all"]["chosen_vs_shipped"]["diff"] < 0
     assert all(ho[f"season_{s}"]["chosen_vs_shipped"]["diff"] < 0 for s in fit["holdout"])
     cvl = fit["holdout_conference_vs_league_mae"]
     assert cvl["all"]["diff"] < 0
     assert all(cvl[f"season_{s}"]["diff"] < 0 for s in fit["holdout"])
-    # the shipped (conference) prior against the no-prior ridge: both differences are means over the
-    # same holdout rows, so their sum is the paired difference itself
-    for k in ["all"] + [f"season_{s}" for s in fit["holdout"]]:
-        assert ho[k]["chosen_vs_shipped"]["diff"] + cvl[k]["diff"] < 0
 
 
 @pytest.mark.parametrize("lg", ["mbb", "wbb"])
@@ -356,6 +359,25 @@ def test_one_conference_size_rule() -> None:
 
     default = inspect.signature(last_season_prior).parameters["min_group_size"].default
     assert CONFERENCE_MIN_TEAMS == MIN_GROUP_SIZE == default == 7
+
+
+@pytest.mark.parametrize("lg", ["mbb", "wbb"])
+def test_conference_groups_of_a_schedule_release(lg: str) -> None:
+    """Unpatched: a raw schedule release goes through the real normalize and ``college_teams``."""
+    release = pl.read_parquet(FIXTURES / "basketball_release_ids" / f"{lg}_schedule_2026.parquet")
+    got = mod._conference_groups(release).sort("team_id")
+    want = (
+        pl.concat(
+            [
+                release.select(pl.col(f"{s}_id").alias("team_id"), pl.col(f"{s}_conference_id").alias("group"))
+                for s in ("home", "away")
+            ]
+        )
+        .unique()
+        .with_columns(pl.col("team_id").cast(pl.Int64), pl.col("group").cast(pl.Utf8))
+        .sort("team_id")
+    )
+    assert got.height > 0 and got.equals(want), got
 
 
 def test_conference_groups_of_an_empty_schedule() -> None:

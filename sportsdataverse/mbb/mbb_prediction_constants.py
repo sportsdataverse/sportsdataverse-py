@@ -177,7 +177,9 @@ class PreseasonPrior(NamedTuple):
 #: (2026-12-03, same seasons and protocol) found the conference target better on holdout log loss in
 #: both leagues, but it is not shipped: ``PREGAME_PROB_CALIBRATION`` was fit on the league-target
 #: prior and has to be refit with it, and the men's conference fit lowers the 2025 NET agreement
-#: under its gate. Both are a follow-up (the evidence is in the maintainers' notes).
+#: under its gate. That run predates the independents rule and the Division I centering of the
+#: conference target, so it is evidence about an earlier rule; the follow-up reruns it (the evidence
+#: is in the maintainers' notes).
 PRESEASON_PRIOR: dict[str, PreseasonPrior] = {
     "mens": PreseasonPrior(regression=0.9, new_team_quantile=0.23, weight=4.0, rating_sd=17.2),
     "womens": PreseasonPrior(regression=0.6, new_team_quantile=0.23, weight=3.0, rating_sd=17.27),
