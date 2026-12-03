@@ -749,12 +749,15 @@ def test_preseason_prior_constants_are_the_committed_fit(lg):
     assert not set(fit["train"]) & set(fit["holdout"])
     chosen = fit["fits"][pp.target]["chosen_on_train"]
     assert (chosen["regression"], chosen["weight"], chosen["rating_sd"]) == (pp.regression, pp.weight, pp.rating_sd)
-    # the target is chosen on train: the conference fit's train log loss is lower in both leagues ...
+    # train prefers the conference target in both leagues (men ship it; women defer until k is refit) ...
     ll = {t: fit["fits"][t]["train_log_loss"]["prior"] for t in ("league", "conference")}
     assert ll["conference"] < ll["league"]
-    # ... and the holdout confirms it beyond two (game-clustered) standard errors
-    cml = fit["holdout_conference_minus_league"]["all"]
-    assert cml["diff"] + 2 * cml["se"] < 0
+    # ... and the holdout confirms it beyond two standard errors, game-clustered and season-level
+    # (a conference shifts all its teams at once, so the seasons are the safer unit)
+    cml = fit["holdout_conference_minus_league"]
+    assert cml["all"]["diff"] + 2 * cml["all"]["se"] < 0
+    by = np.array([cml["by_season"][str(s)]["diff"] for s in fit["holdout"]])
+    assert by.mean() + 2 * by.std(ddof=1) / np.sqrt(by.size) < 0
     # the women's ship the league target until their pregame calibration is refit with the switch
     assert pp.target == {"mbb": "conference", "wbb": "league"}[lg]
 

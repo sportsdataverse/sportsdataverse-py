@@ -6,8 +6,9 @@ The fitted values are frozen into
 ``sportsdataverse.nba.nba_season_sim.PRIOR_CONSTANTS`` / ``SIM_CONSTANTS`` (NBA / WNBA), each
 with a comment citing this script.
 
-**The prior.** Each team's prior-season final rating, regressed toward the league mean by a
-factor ``regression``, is the mean the in-season ratings shrink toward:
+**The prior.** Each team's prior-season final rating, regressed by a factor ``regression`` toward
+the league mean (college ``--target compare`` also fits the conference mean), is the mean the
+in-season ratings shrink toward:
 
 * college: the ratings engine's fixed point
   (:func:`sportsdataverse.mbb.mbb_team_ratings.adjust_efficiency`) counts the prior as
@@ -28,7 +29,8 @@ later regular-season game (college: both teams Division I, conference tournament
 Win probability is the products' own: college ``Phi((em_scale * dEM + hfa) / margin_sd)`` with
 the shipped constants; pro ``Phi(margin / sigma)``. ``regression`` and ``weight`` / ``lam`` (and
 pro ``sigma``) minimize pooled log loss on the TRAIN seasons; the HOLDOUT seasons, disjoint, are
-scored once against the shipped behaviour (no prior).
+scored against the shipped behaviour (no prior). The college holdout was scored again for
+``--target compare`` (2026-12-03), so for that comparison it is a confirmation, not an untouched test.
 
 **College rating noise.** The season sim draws one AdjEM shift per team per simulated season,
 ``N(0, rating_sd ** 2 / (g + weight))``. A game's marginal win probability is then
@@ -425,7 +427,8 @@ def compare_college_targets(lg: str, train: list[int], holdout: list[int], cache
     """
     league = _COLLEGE[lg]
     fits = {t: fit_college(lg, train, holdout, cache, target=t) for t in ("league", "conference")}
-    nq = new_team_quantile(lg, train, cache)["quantile"]
+    new_team = new_team_quantile(lg, train, cache)
+    nq = new_team["quantile"]
     methods: dict[str, tuple[float, float, str]] = {"none": (0.0, 0.0, "league")}
     for t, fit in fits.items():
         chosen = fit["chosen_on_train"]
@@ -439,6 +442,7 @@ def compare_college_targets(lg: str, train: list[int], holdout: list[int], cache
         "train": train,
         "holdout": holdout,
         "fits": {t: {k: f[k] for k in ("chosen_on_train", "train_log_loss")} for t, f in fits.items()},
+        "new_team": new_team,
         **_holdout_report(ho, ["p_none", "p_league", "p_conference"]),
         "holdout_conference_minus_league": {
             "all": paired(ho, "p_conference", "p_league"),

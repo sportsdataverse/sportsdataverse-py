@@ -159,9 +159,11 @@ class PreseasonPrior(NamedTuple):
 #: 2012-2020 and 2022 (2021, the COVID season, is not scored), holdout 2023-2026, scored once
 #: against the engine with no prior (paired SE clustered by game):
 #:
-#: * men: 0.9 and 4 games. Train 0.65799 -> 0.56140. Holdout weeks 0-6 0.72923 -> 0.58139
-#:   (-0.14784 +- 0.00298; week 0 0.658 -> 0.594, week 1 1.233 -> 0.586), the season 0.66815 ->
-#:   0.57985 (-0.08830 +- 0.00194).
+#: * men, league target (superseded for men 2026-12-03, below): 0.9 and 4 games. Train 0.65799 ->
+#:   0.56140. Holdout weeks 0-6 0.72923 -> 0.58139 (-0.14784 +- 0.00298; week 0 0.658 -> 0.594,
+#:   week 1 1.233 -> 0.586), the season 0.66815 -> 0.57985 (-0.08830 +- 0.00194). The shipped
+#:   conference target, 0.8 and 4 games: weeks 0-6 0.57971 (-0.14952 +- 0.00295), the season
+#:   0.57895 (-0.08920 +- 0.00190).
 #: * women: 0.6 and 3 games. Train 0.97673 -> 0.55162. Holdout weeks 0-6 0.66675 -> 0.52260
 #:   (-0.14415 +- 0.00298), the season 0.60485 -> 0.51926 (-0.08559 +- 0.00191).
 #: * ``new_team_quantile``: the 24 programs in their first Division I season in the train years
@@ -171,6 +173,7 @@ class PreseasonPrior(NamedTuple):
 #:   0.25) minimizes the TRAIN CRPS of each team's remaining regular-season wins in a 400-season
 #:   sim of the shift and game model. Holdout CRPS 1.375 -> 1.338 men, 1.303 -> 1.261 women;
 #:   weeks 0-6 the 10-90% band covers 0.83 / 0.84 of final wins (0.65 / 0.65 with no shift).
+#:   These were measured on the league-target prior; ``--target compare`` does not re-measure them.
 #:   Widening a game's own margin sd instead did not help (train log loss flat, then worse).
 #:
 #: Men's ``target="conference"`` (owner-approved 2026-12-03). ``tools/fit_preseason_prior.py
@@ -178,12 +181,12 @@ class PreseasonPrior(NamedTuple):
 #: centering; its ``--out`` is ``tests/fixtures/bb_college_season/preseason_prior_{mbb,wbb}.json``)
 #: prefers it on train (log loss 0.56085 at ``regression`` 0.8 against the league target's 0.56140 at
 #: 0.9). On the 2023-2026 holdout, scored before (not untouched), it is lower in every season,
-#: -0.00090 overall (+- 0.00015 clustered by game; a conference shifts all its teams together, so
-#: that SE is optimistic). On 2025 it costs a little elsewhere: NET agreement 0.9946 -> 0.9939 (gate
+#: -0.00090 overall (+- 0.00015 clustered by game; the four season means give a season-level SE of
+#: 0.00021, t = -4.28 on 3 df, since a conference shifts all its teams together). On 2025 it costs a little elsewhere: NET agreement 0.9946 -> 0.9939 (gate
 #: re-based with it), exact seeds 40 -> 39, seed MAE 0.585 -> 0.615, Feb-1 bid Brier 0.0626 -> 0.0634.
 #: The men's ``PREGAME_PROB_CALIBRATION`` verdict (keep ``k`` 1.0) was reached on the league-target
 #: blend and is not re-run here. Women's keep ``"league"``: their conference target also wins
-#: (-0.00127 +- 0.00030), but their ``k`` (1.1603) was fit on the league-target prior and is refit
+#: (-0.00127 +- 0.00030 by game, 0.00045 by season), but their ``k`` (1.1603) was fit on the league-target prior and is refit
 #: together with that switch.
 PRESEASON_PRIOR: dict[str, PreseasonPrior] = {
     "mens": PreseasonPrior(regression=0.8, new_team_quantile=0.23, weight=4.0, rating_sd=17.2, target="conference"),
