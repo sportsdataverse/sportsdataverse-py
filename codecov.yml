@@ -1,0 +1,21 @@
+# Codecov reads coverage.xml from the `coverage delta (offline suite)` job in
+# .github/workflows/quality.yml (nightly on main, and `gh workflow run quality.yml --ref <branch>
+# -f coverage_only=true` for a branch). Pull requests do not upload, so the statuses are informational.
+#
+# Nothing is ignored on purpose: all generated code counts (the ESPN wrappers `*_espn_ext.py`,
+# `sportsdataverse/parsed/` and every other module carrying the codegen marker), so this number is the
+# whole-package total. The hand-written number
+# that the quality scoreboard gates is the `coverage` README badge (CONTRIBUTING.md#coverage-numbers).
+codecov:
+  require_ci_to_pass: false
+coverage:
+  precision: 1
+  round: down
+  status:
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        informational: true
+comment: false

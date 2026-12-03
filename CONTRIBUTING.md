@@ -100,18 +100,27 @@ including the conda-forge feedstock submission flow.
 ### Coverage numbers
 
 The README shows two coverage badges. Both come from the `coverage delta (offline suite)`
-job in `.github/workflows/quality.yml` on the nightly (scheduled) run on `main`; its
-`publish coverage badge (main only)` job writes them to the orphan `badges` branch as
-shields.io endpoint JSON. Neither number is measured anywhere else.
+job in `.github/workflows/quality.yml` when it runs on `main` (nightly, or a dispatch on `main`);
+its `publish coverage badge (main only)` job writes them to the orphan `badges` branch as
+shields.io endpoint JSON.
 
 - **coverage** is line coverage of hand-written code, `coverage_handwritten_percent` from
   `tools/quality_scoreboard.py`. Generated modules (`*_espn_ext.py`, `sportsdataverse/parsed/`
   and any file carrying the codegen marker) are left out. This is the number the scoreboard
   gates and ratchets against `baseline/coverage-devel.json`, so it is the one to cite.
-- **coverage (all, incl. generated)** is the plain pytest-cov total over the whole package. It
-  is lower because the offline suite skips `tests/codegen`, which together with the codegen
-  drift gate is what covers the generated wrappers. It is published for transparency and
-  is not gated.
+- **coverage (all, incl. generated)** is the plain pytest-cov total over the whole package,
+  generated code included. The coverage job runs `tests/codegen` as well as the offline
+  suite, because `tests/codegen` is what calls the generated wrappers; only the subprocess
+  drift test is left out (`codegen.yml` runs that check as `generate.py --check`). It is
+  published for transparency and is not gated. `tests/codegen` also executes some hand-written
+  code, so the gated hand-written numbers include what it covers.
+
+The same job uploads its `coverage.xml` to [Codecov](https://app.codecov.io/gh/sportsdataverse/sportsdataverse-py).
+`codecov.yml` ignores nothing, so Codecov's number is the whole-package total (all generated
+code, not only the ESPN wrappers), and its statuses are
+informational. Pull requests do not upload. To measure a branch, run
+`gh workflow run quality.yml --ref <branch> -f coverage_only=true`, which runs the coverage job
+without the mutation registry.
 
 The badges follow every finished `main` run, including one whose coverage gate or a test
 failed: that run still measured coverage, so the badge shows the drop rather than an older,
