@@ -36,7 +36,7 @@ holds each model's gates, retrain date and cadence. Each booster here ships a
 | `sportsdataverse/cfb/models/wp_naive.ubj` | `model_training/train_wp.py --variant naive` | the 2026-12-01 retrain (#1448) | no (release asset 2026-06-18) |
 | `sportsdataverse/cfb/models/cfb_cp_model.ubj` | `cpoe/` (`python -m cfb_model_build.cpoe --variant both`, the game-state model) | the 2026-12-01 retrain (#1448) | no |
 | `sportsdataverse/cfb/models/cfb_cp_model_air_yards.ubj` | `cpoe/` (air-yards variant) | the 2026-12-01 retrain (#1448) | no |
-| `sportsdataverse/cfb/models/fd_model.ubj` | `model_training/fourth_down/rebuild_gate.py refit-r3` (gate record `fd_model.gate.json`; registration `models/fourth_down/PREREG_fd_refit_r3.md`) | the 2026-12-02 R3 refit (#PR) | no (`cfb_model_artifacts` carries the previous fit until the bundle is re-synced) |
+| `sportsdataverse/cfb/models/fd_model.ubj` | `model_training/fourth_down/rebuild_gate.py refit-r3` (gate record `fd_model.gate.json`; registration `models/fourth_down/PREREG_fd_refit_r3.md`) | the 2026-12-02 R3 refit (#1463) | no (`cfb_model_artifacts` carries the previous fit until the bundle is re-synced) |
 | `sportsdataverse/cfb/models/fg_model.ubj` | `model_training/train_fg.py` | the 2026-12-01 retrain (#1448) | no |
 | `sportsdataverse/cfb/models/two_pt_model.ubj` | `model_training/train_two_pt.py` | the 2026-12-01 retrain (#1448) | no |
 | `sportsdataverse/cfb/models/xpass_model.ubj` | `model_training/train_xpass.py` | the 2026-12-01 retrain (#1448) | no |
@@ -48,7 +48,7 @@ the game-state CP model trained on 2004-2026 finals reprocessed with sdv-py `9d7
 air-yards CP model on the 2025-2026 plays that carry air yards) are newer than the
 `espn_cfb_model_artifacts` assets of the same name, so the release is not their source; their
 cards record the training frame and seasons. `fd_model` and `qbr_model` were not part of that
-retrain. `fd_model` was refit on 2026-12-02 (R3, #PR) on the rebuilt corpus with the shipped recipe, 2004-2025,
+retrain. `fd_model` was refit on 2026-12-02 (R3, #1463) on the rebuilt corpus with the shipped recipe, 2004-2025,
 and gated on non-inferiority to the previous booster on the 2026 regular-season holdout (`fd_model.gate.json`). `qbr_model` reads EPA-derived features (`qbr_epa`, `pass_epa`, ...), so it was refit on
 2026-12-02 (#1460) on the `adv_passing` rows republished with the new EP model's EPA. Its gate record
 (`qbr_model.gate.json`) comes from cfbfastR-cfb-data's R2 pre-registration. That re-gates the same bytes
