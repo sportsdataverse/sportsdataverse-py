@@ -800,12 +800,15 @@ def test_response_ridge_vintages_tolerates_null_responses(nfl_oracle):
 
 def _cfb_oracle_with_groups(**kwargs: bool) -> pl.DataFrame:
     # the captured schedule carries divisions but no conferences: label each team by id mod 12, a
-    # stand-in grouping of roughly 18 teams that the season-start rule must still honour
+    # stand-in grouping of roughly 18 teams, and leave group 0 unlabelled so the division fallback fires
     from sportsdataverse.wexp.oracle_market import cfb_market_oracle_from_lines
 
+    def conference(side: str) -> pl.Expr:
+        g = pl.col(f"{side}_id").cast(pl.Int64) % 12
+        return pl.when(g == 0).then(None).otherwise(g.cast(pl.Utf8))
+
     sched = pl.read_parquet(FIXDIR / "cfb_schedule_sample.parquet").with_columns(
-        home_conference=(pl.col("home_id").cast(pl.Int64) % 12).cast(pl.Utf8),
-        away_conference=(pl.col("away_id").cast(pl.Int64) % 12).cast(pl.Utf8),
+        home_conference=conference("home"), away_conference=conference("away")
     )
     return cfb_market_oracle_from_lines(pl.read_parquet(FIXDIR / "cfb_line_odds_sample.parquet"), sched, **kwargs)
 
@@ -819,6 +822,14 @@ def test_cfb_oracle_group_columns_are_opt_in():
     assert grouped.columns == ORACLE_COLUMNS + extra
     assert all(grouped.schema[c] == pl.Utf8 for c in extra)
     assert grouped["home_division"].drop_nulls().n_unique() > 1
+    from sportsdataverse.wexp.oracle_market import cfb_market_oracle_from_lines
+
+    with pytest.raises(ValueError, match="home_conference"):
+        cfb_market_oracle_from_lines(
+            pl.read_parquet(FIXDIR / "cfb_line_odds_sample.parquet"),
+            pl.read_parquet(FIXDIR / "cfb_schedule_sample.parquet"),
+            group_columns=True,
+        )
 
 
 def test_build_predictor_conference_prior_matches_direct():
@@ -835,6 +846,10 @@ def test_build_predictor_conference_prior_matches_direct():
     cfg = EloConfig(k=30.0, carryover=0.7, season_start_group="conference", fallback_group="division")
     want, _ = run_backtest(oracle, elo_predictor(cfg), model_id="e", variant=conf)
     assert (got["p_home"] - want["p_home"]).abs().max() < 1e-12
+    # the variant really passes the division fallback on: without it the unlabelled teams sit at init
+    no_fb = EloConfig(k=30.0, carryover=0.7, season_start_group="conference")
+    p_no_fb, _ = run_backtest(oracle, elo_predictor(no_fb), model_id="e", variant=conf)
+    assert (got["p_home"] - p_no_fb["p_home"]).abs().max() > 1e-6
     p_plain, _ = run_backtest(oracle, build_predictor(plain), model_id="e", variant=plain)
     assert (got["p_home"] - p_plain["p_home"]).abs().max() > 1e-3  # the rule moves predictions
     # without the group columns the rule refuses rather than silently using the league mean

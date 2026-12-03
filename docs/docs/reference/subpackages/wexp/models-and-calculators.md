@@ -86,7 +86,7 @@ One point in the variation matrix (validated on construction).
 
 | Exception | Description |
 |---|---|
-| `ValueError` | An axis value is not in `AXES`, `response` or `opponent_adjust` is not the placeholder on a non-EPA core, or `market_only` is given a prior other than `flat`. |
+| `ValueError` | An axis value is not in `AXES`, `response` or `opponent_adjust` is not the placeholder on a non-EPA core, `market_only` is given a prior other than `flat`, or `carryover_conference` is given a core other than `elo_margin`. |
 
 **Example**
 
@@ -761,6 +761,12 @@ The oracle frame per the module contract (plus the four group columns when `grou
 | `p_close_ml` | Float64 | Vig-removed home win probability from the closing moneylines. |
 | `p_close` | Float64 | Market home win probability, the logit-space blend of p_close_spread and p_close_ml weighted by blend_weight (default 0.7 on the spread) where both exist, else whichever exists. |
 
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `group_columns` is set and `schedules` lacks one of the conference / division columns. |
+
 **Example**
 
 ```python
@@ -939,7 +945,7 @@ ratings ahead of the regular season: pass
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `games` | `DataFrame` |  | Frame with `game_id`, `season`, `week`, `home_team`, `away_team`, `neutral_site`, `home_margin`, plus `home_<stem>` / `away_<stem>` when `config.season_start_group` is set. |
+| `games` | `DataFrame` |  | Frame with `game_id`, `season`, `week`, `home_team`, `away_team`, `neutral_site`, `home_margin`, plus `home_<stem>` / `away_<stem>` for each of `config.season_start_group` and `config.fallback_group` that is set. A group's mean counts the teams that completed a game in the previous season of the walk (the last one played when seasons are missing). |
 | `config` | `EloConfig` | `EloConfig(k=20.0, z=400.0, hfa=65.0, init=1500.0, carryover=0.67, mov_mult=True, season_start_group=None, min_group_size=7, fallback_group=None)` | Tunable parameters. |
 | `season_priors` | `Optional[DataFrame]` | `None` | Optional continuity-prior table with `season`, `team`, `prior_shift` (rating points). The shift is added ONCE per team at its season entry (first appearance or season boundary, after the carryover reversion) — the Axis D3/D4 hook. Teams absent from the table shift by 0. Priors are preseason knowledge for their `season`; never derive them from that season's games. |
 | `hfa_by_season` | `Optional[dict[int, float]]` | `None` | Optional season -> HFA override in rating points (Axis F `per_era`; e.g. `{2020: 0.0}` for the no-fans COVID season). Seasons absent from the map use `config.hfa`. Values are a-priori/tuned parameters — never fit them from the season they apply to inside a walk-forward run. |
@@ -979,7 +985,7 @@ The input rows (original order) with `home_elo_pre`, `away_elo_pre`, `p_home` ap
 
 | Exception | Description |
 |---|---|
-| `ValueError` | `season_priors` has duplicate `(season, team)` rows, or `config.season_start_group` names columns `games` lacks. |
+| `ValueError` | `season_priors` has duplicate `(season, team)` rows, or `config.season_start_group` / `config.fallback_group` names columns `games` lacks. |
 
 **Example**
 

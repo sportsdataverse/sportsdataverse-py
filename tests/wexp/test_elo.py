@@ -351,6 +351,29 @@ def test_elo_fallback_group_below_min_size_reaches_init():
 def test_elo_fallback_group_needs_season_start_group():
     with pytest.raises(ValueError, match="fallback_group"):
         EloConfig(fallback_group="division")
+    with pytest.raises(ValueError, match="differ"):
+        EloConfig(season_start_group="conference", fallback_group="conference")
+
+
+def test_elo_conference_level_comes_before_the_division_level():
+    # A2 and A3 sit in conference A (8 teams) AND division X (7 teams): both levels qualify, so only
+    # the finest-first order decides, and the A mean (above 1500) differs from the X mean (below)
+    ends = _season_one_ends()
+    a_mean = sum(v for t, v in ends.items() if t.startswith("A")) / 8
+    x_mean = sum(ends[t] for t in ["B0", "B1", "A2", "A3", "A4", "A5", "A6"]) / 7
+    games = _division_games()
+    extra = games.filter(pl.col("game_id") == "g5").with_columns(
+        game_id=pl.lit("g7"),
+        home_team=pl.lit("A2"),
+        away_team=pl.lit("A3"),
+        home_division=pl.lit("X"),
+        away_division=pl.lit("X"),
+    )
+    cfg = EloConfig(carryover=0.0, season_start_group="conference", fallback_group="division")
+    g7 = elo_ratings(pl.concat([games, extra]), cfg).filter(pl.col("game_id") == "g7").row(0, named=True)
+    assert g7["home_elo_pre"] == pytest.approx(a_mean)
+    assert g7["away_elo_pre"] == pytest.approx(a_mean)
+    assert a_mean != pytest.approx(x_mean)
 
 
 def test_elo_fallback_group_needs_its_columns():

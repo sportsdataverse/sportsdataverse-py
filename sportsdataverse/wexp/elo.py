@@ -90,6 +90,8 @@ class EloConfig:
             raise ValueError(f"min_group_size must be at least 1, got {self.min_group_size}")
         if self.fallback_group and not self.season_start_group:
             raise ValueError("fallback_group needs season_start_group")
+        if self.fallback_group and self.fallback_group == self.season_start_group:
+            raise ValueError("fallback_group must differ from season_start_group")
 
 
 def elo_ratings(
@@ -114,8 +116,11 @@ def elo_ratings(
     Args:
         games: Frame with ``game_id``, ``season``, ``week``, ``home_team``,
             ``away_team``, ``neutral_site``, ``home_margin``, plus
-            ``home_<stem>`` / ``away_<stem>`` when
-            ``config.season_start_group`` is set.
+            ``home_<stem>`` / ``away_<stem>`` for each of
+            ``config.season_start_group`` and ``config.fallback_group``
+            that is set. A group's mean counts the teams that completed a
+            game in the previous season of the walk (the last one played
+            when seasons are missing).
         config: Tunable parameters.
         season_priors: Optional continuity-prior table with ``season``,
             ``team``, ``prior_shift`` (rating points). The shift is added
@@ -136,7 +141,8 @@ def elo_ratings(
 
     Raises:
         ValueError: ``season_priors`` has duplicate ``(season, team)`` rows,
-            or ``config.season_start_group`` names columns ``games`` lacks.
+            or ``config.season_start_group`` / ``config.fallback_group``
+            names columns ``games`` lacks.
 
     Example:
         Quick start::

@@ -20,7 +20,8 @@ cannot exist):
 - ``carryover_conference`` is an Elo season-start rule, so it needs
   ``elo_margin``: each team regresses toward last season's conference mean,
   a too-small or unlabelled conference falls back to the division mean, then
-  to the league mean. The oracle must carry the group columns
+  to the league mean. It reads the ``conference`` / ``division`` columns,
+  so it is a college-football variant: the oracle must carry them
   (``cfb_market_oracle_from_lines(..., group_columns=True)``).
 """
 
@@ -76,7 +77,8 @@ class VariantConfig:
 
     Raises:
         ValueError: An axis value is not in ``AXES``, ``response`` or ``opponent_adjust`` is not the
-            placeholder on a non-EPA core, or ``market_only`` is given a prior other than ``flat``.
+            placeholder on a non-EPA core, ``market_only`` is given a prior other than ``flat``, or
+            ``carryover_conference`` is given a core other than ``elo_margin``.
 
     Example:
         Quick start::

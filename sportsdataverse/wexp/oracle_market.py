@@ -222,6 +222,10 @@ def cfb_market_oracle_from_lines(
         The oracle frame per the module contract (plus the four group
         columns when ``group_columns``).
 
+    Raises:
+        ValueError: ``group_columns`` is set and ``schedules`` lacks one of
+            the conference / division columns.
+
     Example:
         Quick start::
 
@@ -268,6 +272,9 @@ def cfb_market_oracle_from_lines(
         )
     )
 
+    missing = [c for c in _CFB_GROUP_COLUMNS if group_columns and c not in schedules.columns]
+    if missing:
+        raise ValueError(f"group_columns=True needs schedule column(s) {missing}")
     games = schedules.select(
         game_id=pl.col("game_id").cast(pl.Int64),
         season=pl.col("season").cast(pl.Int32),
