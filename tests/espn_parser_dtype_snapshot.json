@@ -103,6 +103,111 @@
    "page_size": "Int64"
   }
  },
+ "athlete_injuries_mlb": {
+  "": {
+   "$ref": "String",
+   "id": "Int64",
+   "status": "String",
+   "date": "String",
+   "athlete_$ref": "String",
+   "team_$ref": "String",
+   "source_id": "Int64",
+   "source_description": "String",
+   "source_state": "String",
+   "type_id": "Int64",
+   "type_name": "String",
+   "type_description": "String",
+   "type_abbreviation": "String",
+   "details_fantasy_status_description": "String",
+   "details_fantasy_status_abbreviation": "String",
+   "details_type": "String",
+   "details_detail": "String",
+   "details_side": "String",
+   "details_return_date": "String",
+   "count": "Int64",
+   "page_count": "Int64"
+  }
+ },
+ "athlete_injuries_nba": {
+  "": {
+   "$ref": "String",
+   "id": "Int64",
+   "long_comment": "String",
+   "short_comment": "String",
+   "status": "String",
+   "date": "String",
+   "athlete_$ref": "String",
+   "team_$ref": "String",
+   "source_id": "Int64",
+   "source_description": "String",
+   "source_state": "String",
+   "type_id": "Int64",
+   "type_name": "String",
+   "type_description": "String",
+   "type_abbreviation": "String",
+   "details_fantasy_status_description": "String",
+   "details_fantasy_status_abbreviation": "String",
+   "details_type": "String",
+   "details_location": "String",
+   "details_side": "String",
+   "details_return_date": "String",
+   "count": "Int64",
+   "page_count": "Int64"
+  }
+ },
+ "athlete_injuries_nfl": {
+  "": {
+   "$ref": "String",
+   "id": "Int64",
+   "long_comment": "String",
+   "short_comment": "String",
+   "status": "String",
+   "date": "String",
+   "athlete_$ref": "String",
+   "team_$ref": "String",
+   "source_id": "Int64",
+   "source_description": "String",
+   "source_state": "String",
+   "type_id": "Int64",
+   "type_name": "String",
+   "type_description": "String",
+   "type_abbreviation": "String",
+   "details_fantasy_status_description": "String",
+   "details_fantasy_status_abbreviation": "String",
+   "details_type": "String",
+   "details_location": "String",
+   "details_detail": "String",
+   "details_side": "String",
+   "details_return_date": "String",
+   "count": "Int64",
+   "page_count": "Int64"
+  }
+ },
+ "athlete_injuries_nhl": {
+  "": {
+   "$ref": "String",
+   "id": "Int64",
+   "long_comment": "String",
+   "short_comment": "String",
+   "status": "String",
+   "date": "String",
+   "athlete_$ref": "String",
+   "team_$ref": "String",
+   "source_id": "Int64",
+   "source_description": "String",
+   "source_state": "String",
+   "type_id": "Int64",
+   "type_name": "String",
+   "type_description": "String",
+   "type_abbreviation": "String",
+   "details_fantasy_status_description": "String",
+   "details_fantasy_status_abbreviation": "String",
+   "details_type": "String",
+   "details_return_date": "String",
+   "count": "Int64",
+   "page_count": "Int64"
+  }
+ },
  "athlete_overview_nba": {
   "": {
    "athlete_id": "Int64",
@@ -3511,6 +3616,31 @@
    "vs division": "Float64"
   }
  },
+ "standings_core_cfb": {
+  "": {
+   "$ref": "String"
+  }
+ },
+ "standings_core_mlb": {
+  "": {
+   "$ref": "String"
+  }
+ },
+ "standings_core_nba": {
+  "": {
+   "$ref": "String"
+  }
+ },
+ "standings_core_nhl": {
+  "": {
+   "$ref": "String"
+  }
+ },
+ "standings_core_soccer": {
+  "": {
+   "$ref": "String"
+  }
+ },
  "standings_mbb": {
   "": {
    "group_name": "String",
@@ -6563,6 +6693,55 @@
    "team_short_display_name": "String",
    "team_slug": "String",
    "team_uid": "String"
+  }
+ },
+ "teams_core_golf": {
+  "": {
+   "$ref": "String",
+   "count": "Int64",
+   "page_count": "Int64"
+  }
+ },
+ "teams_core_lacrosse": {
+  "": {
+   "$ref": "String",
+   "count": "Int64",
+   "page_count": "Int64"
+  }
+ },
+ "teams_core_mlb": {
+  "": {
+   "$ref": "String",
+   "count": "Int64",
+   "page_count": "Int64"
+  }
+ },
+ "teams_core_nba": {
+  "": {
+   "$ref": "String",
+   "count": "Int64",
+   "page_count": "Int64"
+  }
+ },
+ "teams_core_nfl": {
+  "": {
+   "$ref": "String",
+   "count": "Int64",
+   "page_count": "Int64"
+  }
+ },
+ "teams_core_nhl": {
+  "": {
+   "$ref": "String",
+   "count": "Int64",
+   "page_count": "Int64"
+  }
+ },
+ "teams_core_soccer": {
+  "": {
+   "$ref": "String",
+   "count": "Int64",
+   "page_count": "Int64"
   }
  },
  "teams_mbb": {

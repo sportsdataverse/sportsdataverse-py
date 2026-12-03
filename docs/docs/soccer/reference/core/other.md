@@ -245,19 +245,9 @@ ESPN endpoint.
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String | ESPN numeric identifier for the team. |
-| `display_name` | String | Full display name of the team (e.g. 'Los Angeles Lakers'). |
-| `abbreviation` | String | Team abbreviation. |
-| `location` | String | Team location/city. |
-| `name` | String | Short team name, typically the mascot (e.g. 'Lakers'). |
-| `short_display_name` | String | Short team display name. |
-| `nickname` | String | Alternative nickname used by ESPN for the team. |
-| `slug` | String | URL slug for the team. |
-| `uid` | String | ESPN universal id for the team. |
-| `color` | String | Primary team color (hex). |
-| `alternate_color` | String | Secondary team color (hex). |
-| `is_active` | Boolean | Whether the team is currently active. |
-| `is_all_star` | Boolean | Whether the team is an all-star side. |
+| `$ref` | String | Core v2 URL of one team in the league (.../teams/{team_id}); one row per team on the requested page. |
+| `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
+| `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -862,25 +852,7 @@ ESPN endpoint.
 
 | col_name | type | description |
 |---|---|---|
-| `group` | String | Conference/group/table the row belongs to, flattened from the standings children hierarchy. |
-| `team` | String | Display name of the team in this standings row. |
-| `team_id` | String | ESPN numeric identifier for the team. |
-| `team_abbreviation` | String | Team abbreviation. |
-| `note` | String | Standings note (e.g. qualification/relegation marker). |
-| `games_played` | Float64 | Matches played. |
-| `losses` | Float64 | Number of matches the team has lost. |
-| `point_differential` | Float64 | Goal difference (for minus against). |
-| `points` | Float64 | Competition points. |
-| `points_against` | Float64 | Goals conceded. |
-| `points_for` | Float64 | Goals (or runs) scored by the team. |
-| `ties` | Float64 | Number of matches the team has drawn. |
-| `wins` | Float64 | Number of matches the team has won. |
-| `advanced` | Float64 | Whether the team has advanced/qualified. |
-| `deductions` | Float64 | Points deducted. |
-| `ppg` | Float64 | Points per game. |
-| `rank` | Float64 | Position within the group/table. |
-| `rank_change` | Float64 | Change in rank versus the previous update. |
-| `overall` | String | Overall record summary as published by ESPN. |
+| `$ref` | String | Core v2 URL of the league's current standings (.../seasons/{year}/types/{type}/groups/{group}/standings); fetch it for the standings themselves. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

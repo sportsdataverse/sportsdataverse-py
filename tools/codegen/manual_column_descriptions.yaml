@@ -67964,6 +67964,8 @@ teamplayeronoffsummary:
   tov_rank: Rank for turnovers within the requested NBA or WNBA Stats leaderboard or split, where 1 is the leader.
   w_pct_rank: Rank for winning percentage within the requested NBA or WNBA Stats leaderboard or split, where 1 is the leader.
   w_rank: Rank for wins within the requested NBA or WNBA Stats leaderboard or split, where 1 is the leader.
+standings_core:
+  $ref: Core v2 URL of the league's current standings (.../seasons/{year}/types/{type}/groups/{group}/standings); fetch it for the standings themselves.
 teams:
   abbreviation: Team abbreviation.
   alternate_color: Secondary team color (hex).
@@ -67980,6 +67982,10 @@ teams:
   team_code: Team's three-letter UEFA code (e.g. 'PSG').
   team_id: ESPN numeric identifier for the team.
   uid: ESPN universal id for the team.
+teams_core:
+  $ref: Core v2 URL of one team in the league (.../teams/{team_id}); one row per team on the requested page.
+  count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
+  page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
 teams_stats:
   exemptions: A serialized list of any statistical exemption notes or flags associated with the team's stat splits (e.g.,
     players exempt from qualifying thresholds).
@@ -76678,6 +76684,30 @@ elh_game_ids:
 athlete_contracts:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+athlete_injuries:
+  $ref: Core v2 URL of this injury record (.../seasons/{season}/athletes/{athlete_id}/injuries/{id}).
+  athlete_$ref: Core v2 URL of the injured athlete for the requested season.
+  count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
+  date: Timestamp ESPN last updated the injury record, ISO 8601 in UTC (e.g. 2026-11-17T21:16Z).
+  details_fantasy_status_abbreviation: Fantasy-game status abbreviation for the injury (e.g. OUT, QUESTIONABLE).
+  details_fantasy_status_description: Fantasy-game status for the injury (e.g. OUT, Day-To-Day).
+  details_location: Body region of the injury (e.g. Leg); absent when ESPN does not record one.
+  details_return_date: Expected return date, YYYY-MM-DD; absent when ESPN gives no estimate.
+  details_side: Side of the body injured (Left, Right or Not Specified).
+  details_type: Body part or kind of injury (e.g. Foot, Illness, Undisclosed).
+  id: ESPN identifier of the injury record; can be negative.
+  long_comment: Longer news note on the injury; absent in leagues that carry no notes (MLB when captured).
+  page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  short_comment: Short news note on the injury; absent in leagues that carry no notes (MLB when captured).
+  source_description: Where ESPN's injury record came from (e.g. basic/manual).
+  source_id: ESPN identifier of the injury record's source.
+  source_state: State of the injury record's source (e.g. basic).
+  status: Injury status as displayed (e.g. Out, Questionable, Day-To-Day).
+  team_$ref: Core v2 URL of the athlete's team for the requested season.
+  type_abbreviation: Injury status abbreviation (e.g. O, Q, DD).
+  type_description: Injury status in lower case (e.g. out, questionable, day-to-day).
+  type_id: ESPN identifier of the injury status type.
+  type_name: ESPN constant naming the injury status (e.g. INJURY_STATUS_OUT).
 athlete_seasons:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.

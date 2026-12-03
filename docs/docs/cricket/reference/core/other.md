@@ -245,20 +245,9 @@ ESPN endpoint.
 
 | col_name | type | description |
 |---|---|---|
-| `team_abbreviation` | String | Short team abbreviation (e.g. "BOS"). |
-| `team_alternate_color` | String | Secondary team color as a hex string (no leading '#'). |
-| `team_color` | String | Primary team color as a hex string (no leading '#'). |
-| `team_display_name` | String | Full team display name (location + nickname). |
-| `team_id` | Int64 | ESPN team id (stable join key across ESPN endpoints). |
-| `team_is_active` | Boolean | Whether the team is currently active. |
-| `team_is_all_star` | Boolean | Whether the entry is an all-star squad rather than a franchise. |
-| `team_location` | String | Team location / city (e.g. "Boston"). |
-| `team_logos` | String | Pipe-delimited logo image URLs. |
-| `team_name` | String | Team nickname/mascot (e.g. "Celtics"). |
-| `team_nickname` | String | Team nickname as ESPN labels it (often equals team_name). |
-| `team_short_display_name` | String | Abbreviated display name for compact UIs. |
-| `team_slug` | String | URL slug used in ESPN web paths. |
-| `team_uid` | String | ESPN global UID (encodes sport/league/team). |
+| `$ref` | String | Core v2 URL of one team in the league (.../teams/{team_id}); one row per team on the requested page. |
+| `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
+| `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -863,21 +852,7 @@ ESPN endpoint.
 
 | col_name | type | description |
 |---|---|---|
-| `group` | String | Conference/group/table the row belongs to, flattened from the standings children hierarchy. |
-| `team` | String | Display name of the team in this standings row. |
-| `team_id` | String | ESPN numeric identifier for the team. |
-| `team_abbreviation` | String | Team abbreviation. |
-| `rank` | Int64 | Position within the group/table. |
-| `matches_played` | Int64 | Matches played (cricket). |
-| `matches_won` | Int64 | Matches won (cricket). |
-| `matches_lost` | Int64 | Matches lost (cricket). |
-| `noresult` | Int64 | Matches with no result (cricket). |
-| `match_points` | Int64 | Competition points (cricket). |
-| `qualified` | Int64 | Qualification flag (cricket). |
-| `netrr` | Float64 | Net run rate (cricket). |
-| `for` | Float64 | Runs/goals for. |
-| `against` | Float64 | Runs/goals against. |
-| `total` | String | Aggregate/summary value as published by ESPN. |
+| `$ref` | String | Core v2 URL of the league's current standings (.../seasons/{year}/types/{type}/groups/{group}/standings); fetch it for the standings themselves. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

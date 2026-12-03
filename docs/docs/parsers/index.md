@@ -51,8 +51,8 @@ df  = parse_team_roster(raw, return_as_pandas=True)
 | Parser | Endpoint family | Output shape |
 |---|---|---|
 | `parse_scoreboard` | `*_scoreboard` | One row per event |
-| `parse_teams` | `*_teams_site`, `*_teams_core` | One row per team |
-| `parse_standings` | `*_standings`, `*_standings_core` | One row per team standing |
+| `parse_teams` | `*_teams_site` | One row per team |
+| `parse_standings` | `*_standings` | One row per team standing |
 | `parse_groups` | `*_conferences` | One row per group, flattened depth |
 | `parse_athlete_overview` | `*_athlete_overview` (Web v3) | Single-entity summary |
 | `parse_athlete_stats` | `*_athlete_stats` | One row per stat category |
@@ -68,8 +68,8 @@ df  = parse_team_roster(raw, return_as_pandas=True)
 | `parse_team_schedule` | `*_team_schedule` | One row per event |
 | `parse_team_roster` | `*_team_roster` | One row per athlete |
 | `parse_news` | `*_news`, `*_team_news`, `*_athlete_news` | One row per article |
-| `parse_injuries` | `*_injuries`, `*_team_injuries`, `*_athlete_injuries` | One row per team with injuries |
-| `parse_items` | Generic — Core v2 paginated `{items: [...]}` + Core v2 `{entries: [...]}` (athlete_statisticslog, etc.) | One row per item |
+| `parse_injuries` | `*_injuries`, `*_team_injuries` | One row per team with injuries |
+| `parse_items` | Generic — Core v2 paginated `{items: [...]}` + Core v2 `{entries: [...]}` (athlete_statisticslog, `*_teams_core`, `*_player_injuries`, etc.) | One row per item |
 | `parse_summary` | Site v2 `summary` (dispatcher) | Dict of 21 sub-frames |
 | `parse_summary_boxscore_player` | summary section: per-athlete boxscore | One row per (team × athlete) |
 | `parse_summary_boxscore_team` | summary section: per-team boxscore | One row per (team × stat) |

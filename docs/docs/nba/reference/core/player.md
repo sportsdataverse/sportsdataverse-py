@@ -392,13 +392,14 @@ espn_nba_player_records(athlete_id='4239')
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/{athlete_id}/injuries`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/{season}/athletes/{athlete_id}/injuries`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4239/injuries](https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4239/injuries)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2027/athletes/4873201/injuries](https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2027/athletes/4873201/injuries)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
+| `season` | `season` |  | `Y` |  | season path parameter. |
 
 ### Returns {#espn_nba_player_injuries-returns}
 
@@ -406,9 +407,29 @@ ESPN endpoint.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 | ESPN numeric identifier for the athlete. |
-| `display_name` | String | Athlete's full display name as shown on ESPN. |
-| `injuries` | String | Injury entries for the athlete (list of dicts, stringified): status, type, details, dates. |
+| `$ref` | String | Core v2 URL of this injury record (.../seasons/{season}/athletes/{athlete_id}/injuries/{id}). |
+| `id` | Int64 | ESPN identifier of the injury record; can be negative. |
+| `long_comment` | String | Longer news note on the injury; absent in leagues that carry no notes (MLB when captured). |
+| `short_comment` | String | Short news note on the injury; absent in leagues that carry no notes (MLB when captured). |
+| `status` | String | Injury status as displayed (e.g. Out, Questionable, Day-To-Day). |
+| `date` | String | Timestamp ESPN last updated the injury record, ISO 8601 in UTC (e.g. 2026-11-17T21:16Z). |
+| `athlete_$ref` | String | Core v2 URL of the injured athlete for the requested season. |
+| `team_$ref` | String | Core v2 URL of the athlete's team for the requested season. |
+| `source_id` | Int64 | ESPN identifier of the injury record's source. |
+| `source_description` | String | Where ESPN's injury record came from (e.g. basic/manual). |
+| `source_state` | String | State of the injury record's source (e.g. basic). |
+| `type_id` | Int64 | ESPN identifier of the injury status type. |
+| `type_name` | String | ESPN constant naming the injury status (e.g. INJURY_STATUS_OUT). |
+| `type_description` | String | Injury status in lower case (e.g. out, questionable, day-to-day). |
+| `type_abbreviation` | String | Injury status abbreviation (e.g. O, Q, DD). |
+| `details_fantasy_status_description` | String | Fantasy-game status for the injury (e.g. OUT, Day-To-Day). |
+| `details_fantasy_status_abbreviation` | String | Fantasy-game status abbreviation for the injury (e.g. OUT, QUESTIONABLE). |
+| `details_type` | String | Body part or kind of injury (e.g. Foot, Illness, Undisclosed). |
+| `details_location` | String | Body region of the injury (e.g. Leg); absent when ESPN does not record one. |
+| `details_side` | String | Side of the body injured (Left, Right or Not Specified). |
+| `details_return_date` | String | Expected return date, YYYY-MM-DD; absent when ESPN gives no estimate. |
+| `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
+| `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -423,7 +444,7 @@ ESPN endpoint.
 ### Example {#espn_nba_player_injuries-example}
 
 ```python
-espn_nba_player_injuries(athlete_id='4239')
+espn_nba_player_injuries(athlete_id='4873201', season=2027)
 ```
 
 ## espn_nba_player_notes

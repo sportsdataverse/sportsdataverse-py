@@ -3505,6 +3505,7 @@ def espn_mbb_player_records(
 
 def espn_mbb_player_injuries(
     athlete_id: Union[int, str],
+    season: Union[int, str],
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -3514,12 +3515,13 @@ def espn_mbb_player_injuries(
 
     Bound to sport='basketball', league='mens-college-basketball'.
 
-    Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/injuries``
-    Example URL: https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/athletes/4239/injuries
+    Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/athletes/{athlete_id}/injuries``
+    Example URL: https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/2027/athletes/4873201/injuries
 
     Args:
         athlete_id: athlete_id path parameter.
-        return_parsed: parse the payload through parse_injuries -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        season: season path parameter.
+        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -3534,19 +3536,19 @@ def espn_mbb_player_injuries(
     Example:
         Quick start::
 
-            espn_mbb_player_injuries(athlete_id='4239')
+            espn_mbb_player_injuries(athlete_id='4873201', season=2027)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_mbb_player_injuries", kwargs)
     _params = {}
     _params.update(_caller_params)
     raw = _get(
-        f"https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/athletes/{_path_seg(athlete_id)}/injuries",
+        f"https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/{_path_seg(season)}/athletes/{_path_seg(athlete_id)}/injuries",
         params=_params,
         **kwargs,
     )
     if return_parsed:
-        return parse_injuries(raw, return_as_pandas=return_as_pandas, documented_table="injuries")
+        return parse_items(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -4970,7 +4972,7 @@ def espn_mbb_teams_core(
     Args:
         limit: Maximum number of items to return.
         page: page query parameter.
-        return_parsed: parse the payload through parse_teams -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -5000,7 +5002,7 @@ def espn_mbb_teams_core(
         **kwargs,
     )
     if return_parsed:
-        return parse_teams(raw, return_as_pandas=return_as_pandas, documented_table="teams/mbb")
+        return parse_items(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -5643,7 +5645,7 @@ def espn_mbb_standings_core(
     Example URL: https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/standings
 
     Args:
-        return_parsed: parse the payload through parse_standings -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -5670,7 +5672,7 @@ def espn_mbb_standings_core(
         **kwargs,
     )
     if return_parsed:
-        return parse_standings(raw, return_as_pandas=return_as_pandas, documented_table="standings/mbb")
+        return parse_single_entity(raw, return_as_pandas=return_as_pandas)
     return raw
 
 

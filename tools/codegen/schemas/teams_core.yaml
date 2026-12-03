@@ -1,0 +1,12 @@
+schema: teams_core
+kind: dataframe
+columns:
+- name: $ref
+  type: character
+  description: ''
+- name: count
+  type: integer
+  description: ''
+- name: page_count
+  type: integer
+  description: ''
