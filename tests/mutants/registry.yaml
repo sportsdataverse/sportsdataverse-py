@@ -13007,6 +13007,16 @@
   expected: kill
   note: field_out / force_out (unmapped) would be classed as reaching base instead of outs in play.
 
+- id: bb-prior-mens-conference-shipped
+  group: college-ridge-prior
+  finding: college-ridge-prior
+  file: sportsdataverse/mbb/mbb_prediction_constants.py
+  snippet: 'rating_sd=17.2, target="conference"'
+  mutant: 'rating_sd=17.2, target="league"'
+  test: tests/mbb/test_mbb_college_season.py -k "committed_fit or preseason_prior_regresses"
+  expected: kill
+  note: the men's preseason prior would ship the league target instead of the owner-approved conference one.
+
 - id: college-ridge-prior-no-seed-penalty
   group: college-ridge-prior
   finding: college-ridge-prior

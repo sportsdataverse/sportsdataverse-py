@@ -406,7 +406,7 @@ The college preseason prior and the season sim's rating noise, per league.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `regression` | `ForwardRef('float')` |  | Multiplies a team's prior-season final AdjO / AdjD deviation from the league average (1 carries it over in full, 0 starts everyone average). |
+| `regression` | `ForwardRef('float')` |  | Multiplies a team's prior-season final AdjO / AdjD deviation from its `target` (1 carries it over in full, 0 starts everyone on the target). |
 | `new_team_quantile` | `ForwardRef('float')` |  | A program new to Division I starts at this quantile of last season's Division I AdjEM. |
 | `weight` | `ForwardRef('float')` |  | The prior's weight in pseudo-games: a team with `g` games so far is rated `g / (g + weight)` on this season and the rest on the prior. |
 | `rating_sd` | `ForwardRef('float')` |  | The season sim draws one AdjEM shift per team per simulated season, `N(0, rating_sd ** 2 / (g + weight))`. |
