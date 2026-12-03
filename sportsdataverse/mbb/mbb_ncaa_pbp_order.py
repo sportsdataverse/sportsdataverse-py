@@ -50,9 +50,9 @@ def _carry_sort_scores(rows: "list[dict[str, Any]]") -> None:
 
     A row without a score sorts on the last score posted before it on the page (the page is
     clock-ordered across seconds), instead of last within its tie as in bigballR; a scoreless
-    substitution keeps the bigballR slot. A scoreless assist instead takes the score of its own team's made field goal in the same second (the
-    page may list the assist first), so the assist merge, which reads the row before the
-    assist, still finds the basket. Only the sort key changes; every row keeps its null score.
+    substitution keeps the bigballR slot. A scoreless assist instead takes the score of its
+    own team's made field goal in the same second (the page may list the assist first), so
+    the assist merge, which reads the row before the assist, still finds the basket. Only the sort key changes; every row keeps its null score.
     """
     last_hs = last_aw = 0
     for r in rows:
@@ -121,12 +121,8 @@ def _oreb_after_missed_last_ft(rows: "list[dict[str, Any]]", is_bad_foul: "Calla
             k = next(n for n, r in enumerate(tick) if r is ft)
             if any("Rebound" in (r["event_type"] or "") for r in tick[k + 1 :]):
                 continue
-
-            def _trip_ft(r: "dict[str, Any]") -> bool:
-                return r["event_type"] == "Free Throw" and r["event_team"] == team and _score_key(r) == score
-
             lo = k  # the trip: this team's contiguous FTs at this score (a page may list 2of2 first)
-            while lo > 0 and _trip_ft(tick[lo - 1]):
+            while lo > 0 and _trip_ft(tick[lo - 1], team, score):
                 lo -= 1
             m = None
             for n in range(lo - 1, -1, -1):
@@ -141,11 +137,16 @@ def _oreb_after_missed_last_ft(rows: "list[dict[str, Any]]", is_bad_foul: "Calla
             reb = tick.pop(m)
             reb["order_repair"] = "oreb_after_missed_last_ft"
             hi = k - 1  # the pop shifted the trip left by one
-            while hi + 1 < len(tick) and _trip_ft(tick[hi + 1]):
+            while hi + 1 < len(tick) and _trip_ft(tick[hi + 1], team, score):
                 hi += 1
             tick.insert(hi + 1, reb)
         rows[start:end] = tick
         start = end
+
+
+def _trip_ft(row: "dict[str, Any]", team: Any, score: "tuple[Any, Any]") -> bool:
+    """A free throw by ``team`` sorting on ``score``: one attempt of the trip R3 is looking at."""
+    return row["event_type"] == "Free Throw" and row["event_team"] == team and _score_key(row) == score
 
 
 def _owns_its_rebound(rows: "list[dict[str, Any]]", start: int, tick: "list[dict[str, Any]]", team: Any) -> bool:
