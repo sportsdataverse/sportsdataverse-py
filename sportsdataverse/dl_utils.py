@@ -339,7 +339,8 @@ def download(
 
     A 403 from ``site.api.espn.com`` is tried once, with no wait, on
     ``site.web.api.espn.com`` (and the reverse), which serves the same JSON
-    from a different edge. Only a 2xx from the twin is used, and then the
+    from a different edge. Only a 2xx from the twin that carries data (not an
+    error body or an HTML page) is used, and then the
     host that answered 403 is skipped for 30 minutes; any other answer leaves
     the call as it was. The swap can add one ``timeout`` to the first attempt.
     ``SDV_PY_ESPN_TWIN=0`` (exactly ``"0"``) turns this off.
@@ -554,6 +555,8 @@ def download(
                     _espn_403_until[denied] = time.monotonic() + _ESPN_TWIN_TTL
                     _espn_403_until.pop(other.lower(), None)
                     response, status = alt, alt.status_code
+                elif alt is not None:
+                    logger.warning("%s answered HTTP %s without data; keeping the 403", other, alt.status_code)
                 twin_url = None
             retryable = status in retry_statuses and not (status == 403 and permanent_403)
             # `attempt < attempts - 1` is load-bearing, not redundant with the

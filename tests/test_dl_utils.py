@@ -488,7 +488,7 @@ _WEB = "https://site.web.api.espn.com/apis/site/v2/sports/football/college-footb
 
 def _by_host(monkeypatch, statuses: dict[str, object], sent: list | None = None):
     """Answer ``session.get`` with ``statuses[host]`` (200 when absent; an exception is raised; a
-    ``(status, body)`` tuple sets the JSON body); record
+    ``(status, body)`` tuple sets the JSON body, which ``.json()`` raises when it is an exception); record
     each URL and sleep, and each request's keyword arguments in ``sent`` when given."""
     import sportsdataverse.cache as _cache
     from urllib.parse import urlsplit
@@ -505,7 +505,13 @@ def _by_host(monkeypatch, statuses: dict[str, object], sent: list | None = None)
         if isinstance(status, Exception):
             raise status
         status, payload = status if isinstance(status, tuple) else (status, {})
-        return types.SimpleNamespace(status_code=status, url=url, reason="x", headers={}, json=lambda: payload)
+
+        def decode():
+            if isinstance(payload, Exception):
+                raise payload
+            return payload
+
+        return types.SimpleNamespace(status_code=status, url=url, reason="x", headers={}, json=decode)
 
     monkeypatch.setattr(requests.Session, "get", fake_get)
     return calls, sleeps
@@ -591,6 +597,16 @@ def test_a_twin_200_with_an_espn_error_body_leaves_the_call_as_it_was(monkeypatc
 
     envelope = (200, {"code": 503, "message": "Service Unavailable"})
     calls, sleeps = _by_host(monkeypatch, {"site.api.espn.com": 403, "site.web.api.espn.com": envelope})
+    assert download(_SITE, num_retries=3).status_code == 403
+    assert calls == [_SITE, _WEB] + [_SITE] * 3 and len(sleeps) == 3
+    assert d._espn_403_until == {}
+
+
+def test_a_twin_200_that_is_not_json_leaves_the_call_as_it_was(monkeypatch):
+    from sportsdataverse import dl_utils as d
+
+    html = (200, ValueError("Expecting value: <html>maintenance</html>"))
+    calls, sleeps = _by_host(monkeypatch, {"site.api.espn.com": 403, "site.web.api.espn.com": html})
     assert download(_SITE, num_retries=3).status_code == 403
     assert calls == [_SITE, _WEB] + [_SITE] * 3 and len(sleeps) == 3
     assert d._espn_403_until == {}
