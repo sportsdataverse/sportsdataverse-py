@@ -93,3 +93,40 @@ def test_nba_enhanced_pbp_return_as_pandas(monkeypatch) -> None:
     assert isinstance(df_pd, pd.DataFrame)
     assert len(df_pd) > 0
     assert "game_id" in df_pd.columns
+
+
+def _enhanced(game_id: str) -> pl.DataFrame:
+    import json
+
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    return enhanced_pbp_from_payload(
+        json.loads((pathlib.Path("tests/fixtures/nba_engine") / game_id / "playbyplayv3.json").read_text())
+    )
+
+
+def test_order_follows_action_id_not_action_number() -> None:
+    """0022500584: ``action_number`` puts Curry's and-one FT ahead of his layup and a replay row after a FT."""
+    df = _enhanced("0022500584").sort("order_index")
+    tick = df.filter((pl.col("period") == 1) & (pl.col("clock") == "PT05M42.00S"))
+    assert tick["action_id"].to_list() == [56, 57, 58, 59, 60]  # layup, foul, sub, sub, FT 1 of 1
+    home = df["score_home"].cast(pl.Int64, strict=False).forward_fill().fill_null(0)
+    away = df["score_away"].cast(pl.Int64, strict=False).forward_fill().fill_null(0)
+    assert (home.diff().drop_nulls() >= 0).all() and (away.diff().drop_nulls() >= 0).all()  # no dip
+
+
+def test_sub_before_last_ft_moves_subs_typed_between_the_free_throws() -> None:
+    """0022100001 1st 5:13: four subs typed between FT 1 of 2 and FT 2 of 2 stay before FT 2 of 2."""
+    df = _enhanced("0022100001").sort("order_index")
+    tick = df.filter((pl.col("period") == 1) & (pl.col("clock") == "PT05M13.00S"))
+    assert tick.select("action_id", "order_repair").rows() == [
+        (69, None),
+        (70, None),
+        (72, "sub_before_last_ft"),
+        (73, "sub_before_last_ft"),
+        (74, "sub_before_last_ft"),
+        (75, "sub_before_last_ft"),
+        (71, None),
+    ]
+    assert df["order_repair"].drop_nulls().unique().to_list() == ["sub_before_last_ft"]
+    assert _enhanced("0022200001")["order_repair"].null_count() == 468  # no sub typed inside a trip

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+from collections import defaultdict
 from typing import Any, Union
 
 import pandas as pd
@@ -31,6 +33,43 @@ def _fetch_pbp(game_id: str, league_id: str = "00") -> dict:
     from sportsdataverse.nba.nba_stats import nba_stats_playbyplayv3
 
     return nba_stats_playbyplayv3(game_id=game_id, return_parsed=False)
+
+
+#: A free throw of a multi-shot trip: ``subType`` "Free Throw 1 of 2".
+_FT_TRIP_RE = re.compile(r"Free Throw (\d+) of (\d+)")
+
+
+def _sub_before_last_ft(df: pl.DataFrame) -> "dict[int, int]":
+    """Named repair ``sub_before_last_ft``: ``{payload_position: anchor action_id}`` for each moved sub.
+
+    The scorer may type a substitution between the free throws of one trip (legal: a sub enters
+    before the last free throw), so its ``action_number`` sits between the trip's first and last
+    FT, while its ``action_id`` places it after the trip. ``gamerotation`` puts the new player on
+    the floor for the last FT (0022100001, 1st 5:13). Inside one (period, clock) tick, such a sub
+    moves to just before the trip's last FT; a sub the ``action_id`` order already puts there stays.
+    """
+    cols = ["payload_position", "period", "clock", "event_type", "sub_type", "action_number", "_order_id", "person_id"]
+    ticks: "defaultdict[tuple[Any, Any], list[dict[str, Any]]]" = defaultdict(list)
+    for r in df.select(cols).to_dicts():
+        ticks[(r["period"], r["clock"])].append(r)
+    moves: "dict[int, int]" = {}
+    for tick in ticks.values():
+        trips: "defaultdict[tuple[Any, int], list[dict[str, Any]]]" = defaultdict(list)
+        for r in tick:
+            m = _FT_TRIP_RE.fullmatch(r["sub_type"] or "")
+            if m and int(m[2]) >= 2:
+                trips[(r["person_id"], int(m[2]))].append(r)
+        for fts in trips.values():
+            fts.sort(key=lambda r: r["action_number"])
+            first, last = fts[0], fts[-1]
+            for r in tick:
+                if (
+                    r["event_type"] == "substitution"
+                    and first["action_number"] < r["action_number"] < last["action_number"]
+                    and r["_order_id"] > last["_order_id"]
+                ):
+                    moves[r["payload_position"]] = last["_order_id"]
+    return moves
 
 
 # ---------------------------------------------------------------------------
@@ -98,9 +137,10 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
     ``underscore()``, parses ``seconds_remaining`` from ISO 8601 clock,
     casts ID columns to their canonical dtypes, derives ``event_type``
     string slugs via ``ACTION_TYPE_EVENT``, adds boolean ``is_*`` event
-    flag columns, and assigns a deterministic ``order_index`` via the
-    fixture-verified sort rule:
-    ``period asc → seconds_remaining desc → action_number asc → payload_position asc``.
+    flag columns, and assigns a deterministic ``order_index`` via the event-order
+    policy: ``period asc → seconds_remaining desc → action_id asc``, plus the named
+    repair ``sub_before_last_ft`` (a substitution typed between a trip's free throws
+    sorts just before its last one; the moved row's ``order_repair`` names it).
 
     Args:
         payload: Raw ``playbyplayv3`` dict from stats.nba.com.
@@ -175,18 +215,30 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
         (et == "period").alias("is_period"),
     )
 
-    # 3. Fixture-verified v3 ordering rule (Task 0 ece5e30):
-    #    period asc → seconds_remaining desc → action_number asc → payload_position asc.
-    #    An event-type priority tiebreak was empirically DISPROVEN — adding one
-    #    made agreement with pbpstats worse.  Never add one here.
+    # 3. Event-order policy (O-A, 2026-12-03): period asc → seconds_remaining desc →
+    #    action_id asc (the provider's placement; action_number is the typing order),
+    #    plus the named repair ``sub_before_last_ft``, flagged in ``order_repair``.
+    #    A payload without action_id orders on action_number. An event-type priority
+    #    tiebreak was empirically DISPROVEN (worse pbpstats agreement): never add one.
+    has_id = "action_id" in df.columns and df["action_id"].null_count() == 0
+    df = df.with_columns((pl.col("action_id") if has_id else pl.col("action_number")).cast(pl.Int64).alias("_order_id"))
+    moves = _sub_before_last_ft(df)
+    moved = pl.col("payload_position").is_in(list(moves))
     df = (
-        df.sort(
-            ["period", "seconds_remaining", "action_number", "payload_position"],
-            descending=[False, True, False, False],
+        df.with_columns(
+            pl.col("payload_position")
+            .replace_strict(moves, default=pl.col("_order_id"), return_dtype=pl.Int64)
+            .alias("_anchor"),
+            pl.when(moved).then(0).otherwise(1).alias("_tie"),
+            pl.when(moved).then(pl.lit("sub_before_last_ft")).otherwise(pl.lit(None, pl.Utf8)).alias("order_repair"),
+        )
+        .sort(
+            ["period", "seconds_remaining", "_anchor", "_tie", "action_number", "payload_position"],
+            descending=[False, True, False, False, False, False],
         )
         .with_row_index("order_index")
         .with_columns(pl.col("order_index").cast(pl.Int64))
-        .drop("payload_position")
+        .drop("payload_position", "_order_id", "_anchor", "_tie")
     )
 
     return df
