@@ -220,3 +220,25 @@ def test_college_wp_reads_possession_from_the_ncaa_events(lg: str) -> None:
         wp = attach_home_wp(rows, league=lg)["home_wp"]
     blind = attach_home_wp(rows.drop("type_text", "scoring_play", "shooting_play"), league=lg)["home_wp"]
     assert ((wp - blind).abs() > 1e-6).mean() > 0.5
+
+
+@pytest.mark.parametrize("lg", sorted(LEAGUES))
+def test_ncaa_tip_ins_are_field_goal_attempts(lg: str) -> None:
+    """A ``Tip In`` (the field-goal type ``mbb_ncaa_game_pbp._FG_TYPES`` counts) is a shot, made or missed.
+
+    The 2026 fixtures carry no tip-in, so their layups stand in: relabelled, each keeps its own
+    ``shooting_play`` and ``scoring_play``. Mutation check (2026-12-02): dropping ``"Tip In"`` from
+    ``_NCAA_SHOTS`` turns this red.
+    """
+    pbp, sched = _read(lg, "pbp"), _read(lg, "sched")
+    tips = pbp.with_columns(
+        pl.when(pl.col("event_type") == "Layup")
+        .then(pl.lit("Tip In"))
+        .otherwise(pl.col("event_type"))
+        .alias("event_type")
+    )
+    layup = ncaa_score_rows(pbp, sched, league=LEAGUES[lg])
+    tip = ncaa_score_rows(tips, sched, league=LEAGUES[lg])
+    assert pbp.filter(pl.col("event_type") == "Layup").height > 0
+    for col in ("shooting_play", "scoring_play"):
+        assert tip[col].equals(layup[col])

@@ -121,7 +121,7 @@ def _home_possession(pbp: pl.DataFrame) -> pl.Series:
     gives it to the other team when it ends the trip (the previous play, substitutions and timeouts
     skipped, is a free throw or a made field goal by the same team), and otherwise leaves it with the
     shooter. A missed field goal (the rebound is pending), a jump ball, a dead-ball rebound or the end
-    of a period makes it unknown; any other play (fouls, blocks, substitutions, timeouts) keeps the
+    of a period or game makes it unknown; any other play (fouls, blocks, substitutions, timeouts) keeps the
     previous state. The first play of a game starts unknown.
 
     Args:
@@ -131,8 +131,9 @@ def _home_possession(pbp: pl.DataFrame) -> pl.Series:
     Returns:
         ``home_possession`` (``Int8``), one value per input row. A frame missing any of the play
         columns gets ``0`` on every row, with a ``UserWarning`` naming them: the college boosters
-        then score every play as possession unknown. A play with no ``team_id`` or no
-        ``home_team_id`` is unknown when it would set the state.
+        then score every play as possession unknown. A play with no team (``team_id`` null or ``0``)
+        or no ``home_team_id`` is unknown when it would set the state, and a free throw right after
+        a play with no team does not end the trip.
 
     Warns:
         UserWarning: If any of ``type_text``, ``scoring_play``, ``shooting_play``, ``team_id`` or
@@ -156,7 +157,11 @@ def _home_possession(pbp: pl.DataFrame) -> pl.Series:
             stacklevel=2,
         )
         return pl.Series("home_possession", [0] * pbp.height, dtype=pl.Int8)
-    no_side = pl.col("team_id").is_null() | pl.col("home_team_id").is_null()
+    # a play with no team: null, or the 0 the score rows use for a team-less play
+    team_known = pl.col("team_id").is_not_null() & ~(pl.col("team_id").cast(pl.Int64, strict=False) == 0).fill_null(
+        False
+    )
+    no_side = ~team_known | pl.col("home_team_id").is_null()
     side = pl.when(no_side).then(None).when(pl.col("team_id") == pl.col("home_team_id"))
     side = side.then(pl.lit(1, dtype=pl.Int8)).otherwise(pl.lit(-1, dtype=pl.Int8))
 
@@ -172,7 +177,9 @@ def _home_possession(pbp: pl.DataFrame) -> pl.Series:
     prev_ft = by_game(pl.when(play).then(ft).otherwise(None).shift(1).forward_fill()).fill_null(False)
     prev_fg = by_game(pl.when(play).then(fga & made).otherwise(None).shift(1).forward_fill()).fill_null(False)
     prev_team = by_game(pl.when(play).then(pl.col("team_id")).otherwise(None).shift(1).forward_fill())
-    trip_ends = ft & (prev_ft | prev_fg) & (prev_team == pl.col("team_id")).fill_null(False)
+    # the previous play's team must be known: a team-less play is not read as an earlier play's team
+    prev_known = by_game(pl.when(play).then(team_known).otherwise(None).shift(1).forward_fill()).fill_null(False)
+    trip_ends = ft & (prev_ft | prev_fg) & prev_known & (prev_team == pl.col("team_id")).fill_null(False)
     gains = pl.col("type_text").is_in(_GAINS_BALL).fill_null(False) | (ft & ~trip_ends)
     gives = (fga & made) | trip_ends | pl.col("type_text").str.contains("Turnover", literal=True).fill_null(False)
     unknown = (fga & ~made) | pl.col("type_text").is_in(_UNKNOWN_AFTER).fill_null(False)

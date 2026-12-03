@@ -407,6 +407,13 @@ def build_card(lg: str) -> dict[str, Any]:
             "gate": metrics["prior_gate"],
             "gate_by_season": metrics["prior_gate_by_season"],
         },
+        # the late-game pair counts cover different rows: the fit report pairs every play of the season,
+        # tied games included, the card only untied games, so the two can differ by a few pairs
+        "row_populations": {
+            "fit_holdout": "probability metrics on untied games; late-game pairs on every play of the season, "
+            "tied games included (train_in_game_wp._score)",
+            "holdout_metrics, confirmation_metrics, holdout_gate": "untied games only, late-game pairs included",
+        },
         "caveats": CAVEATS + LEAGUE_CAVEATS[lg],
     }
 

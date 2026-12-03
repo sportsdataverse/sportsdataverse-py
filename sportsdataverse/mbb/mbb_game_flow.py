@@ -140,7 +140,8 @@ _NCAA_EVENT_TYPES = {
     "Second Timeout": "ShortTimeOut",
     "Team Timeout": "ShortTimeOut",
 }
-_NCAA_SHOTS = ("Three Point Jumper", "Two Point Jumper", "Layup", "Dunk", "Hook")
+# the field-goal event types (``mbb_ncaa_game_pbp._FG_TYPES``)
+_NCAA_SHOTS = ("Three Point Jumper", "Two Point Jumper", "Layup", "Dunk", "Hook", "Tip In")
 
 
 def _espn_play_columns() -> list[pl.Expr]:

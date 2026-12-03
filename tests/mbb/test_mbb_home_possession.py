@@ -123,6 +123,31 @@ def test_state_does_not_carry_across_games() -> None:
     assert set(_home_possession(pl.concat([a, b]).drop("game_id")).to_list()[a.height :]) == {1}
 
 
+def test_plays_with_no_team_set_no_side() -> None:
+    """A team-less play (null, or the 0 the score rows use) never names a side or ends a free-throw trip.
+
+    Mutation check (2026-12-02): dropping the ``0`` sentinel turns the last row's 0 into 1, and dropping
+    ``prev_known`` reads the team-less made shot as the shooter's own, so his free throw ends the trip (-1).
+    """
+    rows = pl.DataFrame(
+        {
+            "game_id": [1, 1, 1, 1],
+            "team_id": [10, None, 10, 0],
+            "home_team_id": [10, 10, 10, 10],
+            "type_text": ["Steal", "JumpShot", "MadeFreeThrow", "Lost Ball Turnover"],
+            "scoring_play": [False, True, True, False],
+            "shooting_play": [False, True, True, False],
+        },
+        schema_overrides={"team_id": pl.Int32, "home_team_id": pl.Int32},
+    )
+    assert _home_possession(rows).to_list() == [
+        1,  # home steal
+        0,  # a made shot with no team: whose ball is unknown
+        1,  # the shooter's free throw after a team-less play: not read as his trip's end, he keeps the ball
+        0,  # a team-less turnover (team 0): unknown, not the away side
+    ]
+
+
 def test_missing_play_columns_read_as_unknown() -> None:
     g = _game("mbb").drop("scoring_play")
     with pytest.warns(UserWarning, match="scoring_play"):

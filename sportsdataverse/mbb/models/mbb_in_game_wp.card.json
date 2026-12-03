@@ -2122,6 +2122,10 @@
       }
     }
   },
+  "row_populations": {
+    "fit_holdout": "probability metrics on untied games; late-game pairs on every play of the season, tied games included (train_in_game_wp._score)",
+    "holdout_metrics, confirmation_metrics, holdout_gate": "untied games only, late-game pairs included"
+  },
   "caveats": [
     "Inputs are the margin, the clock, possession and the pregame prior only: no fouls, timeouts, bonus or lineups.",
     "The college releases carry no lines: the game page serves home court alone (0.5 at a neutral site), while the booster trains on the weekly as-of ratings prior, so the game page's prior is the weaker of the two served.",
