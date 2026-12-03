@@ -87,10 +87,11 @@ LIVE_GATES: dict[str, tuple[float | None, float | None]] = {
 }
 #: stats.ncaa.org (BB-D16), derived 2026-11-12 from its 16-game corpus (8 MBB + 8 WBB 2026-27 finals; provenance
 #: ``tests/basketball/fixtures/ncaa_parity/README.md``) by the same rule: the observed worst case plus the stated
-#: margin, never loosened. These pin the adapter against regression; they are NOT the bar for selection. "ncaa"
-#: stays out of :data:`~sportsdataverse.basketball.sources.dispatch.SOURCE_ORDER` until the four hard gates are
-#: exact on every game (period scores and team box 0, player minutes / points and free-throw order 1.0), which
-#: ``test_sources_ncaa.py`` asserts they are not yet.
+#: margin, never loosened for the adapter's sake (a WP model refit changes what ``wp_corr`` measures, so it is
+#: re-derived after one, as after #1459). These pin the adapter against regression; they are NOT the bar for
+#: selection. "ncaa" stays out of :data:`~sportsdataverse.basketball.sources.dispatch.SOURCE_ORDER` until the four
+#: hard gates are exact on every game (period scores and team box 0, player minutes / points and free-throw order
+#: 1.0), which ``test_sources_ncaa.py`` asserts they are not yet.
 NCAA_GATES: dict[str, tuple[float | None, float | None]] = {
     # exact on all 16 games: the score columns, put back on the right sides where stats.ncaa.org lists away first
     "period_score_mismatches": (None, 0),
