@@ -139,12 +139,17 @@ class PreseasonPrior(NamedTuple):
             ``g / (g + weight)`` on this season and the rest on the prior.
         rating_sd: The season sim draws one AdjEM shift per team per simulated season,
             ``N(0, rating_sd ** 2 / (g + weight))``.
+        target: What ``regression`` shrinks toward: ``"league"`` (the league average) or
+            ``"conference"`` (the team's conference average last season, when that conference
+            had at least :data:`~sportsdataverse._common.team_strength.CONFERENCE_MIN_TEAMS` rated
+            Division I teams; otherwise, and for the independents, the league average).
     """
 
     regression: float
     new_team_quantile: float
     weight: float
     rating_sd: float
+    target: str = "league"
 
 
 #: Fit by ``tools/fit_preseason_prior.py`` (2026-11-03) on an as-of-date holdout: weekly cutoffs
@@ -167,6 +172,14 @@ class PreseasonPrior(NamedTuple):
 #:   sim of the shift and game model. Holdout CRPS 1.375 -> 1.338 men, 1.303 -> 1.261 women;
 #:   weeks 0-6 the 10-90% band covers 0.83 / 0.84 of final wins (0.65 / 0.65 with no shift).
 #:   Widening a game's own margin sd instead did not help (train log loss flat, then worse).
+#:
+#: Both leagues keep ``target="league"``. ``tools/fit_preseason_prior.py --target compare``
+#: (2026-12-03, same seasons and protocol) found the conference target better on holdout log loss in
+#: both leagues, but it is not shipped: ``PREGAME_PROB_CALIBRATION`` was fit on the league-target
+#: prior and has to be refit with it, and the men's conference fit lowers the 2025 NET agreement
+#: under its gate. That run predates the independents rule and the Division I centering of the
+#: conference target, so it is evidence about an earlier rule; the follow-up reruns it (the evidence
+#: is in the maintainers' notes).
 PRESEASON_PRIOR: dict[str, PreseasonPrior] = {
     "mens": PreseasonPrior(regression=0.9, new_team_quantile=0.23, weight=4.0, rating_sd=17.2),
     "womens": PreseasonPrior(regression=0.6, new_team_quantile=0.23, weight=3.0, rating_sd=17.27),

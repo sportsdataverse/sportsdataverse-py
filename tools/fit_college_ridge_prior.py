@@ -48,12 +48,18 @@ from fit_preseason_prior import cutoffs, load_college  # noqa: E402
 from sportsdataverse._common.team_strength import (  # noqa: E402
     COLLEGE_RIDGE_FIT_SEASONS,
     COLLEGE_RIDGE_LAMBDA,
+    CONFERENCE_MIN_TEAMS,
+    ESPN_INDEPENDENTS_ID,
     last_season_prior,
     possession_ridge_ratings,
 )
 
+#: The fewest rated teams a conference needs, last season, to be a regression target of its own
+#: (the conference-target variants): the shipped rule's own constant.
+MIN_GROUP_SIZE = CONFERENCE_MIN_TEAMS
+
 #: The penalty grid, per league: the shipped value and its halvings and doublings.
-LAMS = {"mbb": (50.0, 100.0, 200.0, 400.0), "wbb": (12.5, 25.0, 50.0, 100.0, 200.0)}
+LAMS = {"mbb": (50.0, 100.0, 200.0, 400.0, 800.0, 1600.0), "wbb": (12.5, 25.0, 50.0, 100.0, 200.0, 400.0, 800.0)}
 
 
 def _net(rows: pl.DataFrame, lam: float, prior: pl.DataFrame | None) -> dict[str, float]:
@@ -62,26 +68,71 @@ def _net(rows: pl.DataFrame, lam: float, prior: pl.DataFrame | None) -> dict[str
     return dict(zip(out["team_id"].cast(pl.Utf8).to_list(), out["adj_net_rtg"].to_list(), strict=True))
 
 
-def regression(lg: str, train: list[int], lam: float, cache: Path) -> float:
-    """``r``: season-end net on the previous season-end net, no intercept, over ``train``."""
+def conference_groups(lg: str, season: int, cache: Path) -> pl.DataFrame:
+    """``team_id`` (Int64) and ``group`` (conference id) of one season's Division I teams."""
+    _, _, teams = load_college(lg, season, cache)
+    group = pl.col("conference_id").cast(pl.Utf8)
+    return teams.select(
+        pl.col("team_id").cast(pl.Int64), pl.when(group != ESPN_INDEPENDENTS_ID).then(group).alias("group")
+    ).unique(subset="team_id", keep="first")
+
+
+def _targets(net: dict[str, float], groups: pl.DataFrame | None) -> dict[str, float]:
+    """team_id (text) -> the regression target of its net: its group's mean when the group is big enough, else 0."""
+    if groups is None:
+        return dict.fromkeys(net, 0.0)
+    grp = dict(zip(groups["team_id"].cast(pl.Utf8).to_list(), groups["group"].to_list(), strict=True))
+    members: dict[str, list[float]] = {}
+    for t, v in net.items():
+        if grp.get(t) is not None:
+            members.setdefault(grp[t], []).append(v)
+    mean = {g: sum(v) / len(v) for g, v in members.items() if len(v) >= MIN_GROUP_SIZE}
+    centre = sum(net.values()) / len(net)
+    return {t: mean[grp[t]] - centre if grp.get(t) in mean else 0.0 for t in net}
+
+
+def regression(lg: str, train: list[int], lam: float, cache: Path, target: str = "league") -> float:
+    """``r``: season-end net on the previous season-end net, no intercept, over ``train``.
+
+    With ``"conference"`` both nets are taken relative to the previous season's conference mean
+    (as an offset from the team mean, where the conference has ``MIN_GROUP_SIZE`` rated teams).
+    """
     xs: list[float] = []
     ys: list[float] = []
     for s in train:
         cur, prev = (_net(load_rows(lg, x, cache).drop("date"), lam, None) for x in (s, s - 1))
+        # the target as an offset (0 for the league): with no groups this is the shipped regression exactly
+        tgt = _targets(prev, conference_groups(lg, s - 1, cache) if target == "conference" else None)
         common = sorted(cur.keys() & prev.keys())
-        xs += [prev[t] for t in common]
-        ys += [cur[t] for t in common]
+        xs += [prev[t] - tgt[t] for t in common]
+        ys += [cur[t] - tgt[t] for t in common]
     x, y = np.asarray(xs), np.asarray(ys)
     return float(x @ y / (x @ x))
 
 
-def season_walk(lg: str, season: int, variants: dict[str, tuple[float, float | None]], cache: Path) -> pl.DataFrame:
-    """One row per scored game: the home margin and each variant's as-of net difference."""
+def season_walk(
+    lg: str, season: int, variants: dict[str, tuple[float, float | None, str]], cache: Path
+) -> pl.DataFrame:
+    """One row per scored game: the home margin and each variant's as-of net difference.
+
+    A variant is ``(lam, r, target)``: ``r`` None is the no-prior ridge; ``target`` ``"conference"``
+    regresses toward last season's conference mean (``last_season_prior(groups=...)``).
+    """
     sched, eff, teams = load_college(lg, season, cache)
     rows = load_rows(lg, season, cache)
     prev = load_rows(lg, season - 1, cache).drop("date")
+    groups = conference_groups(lg, season - 1, cache)
     priors = {
-        v: None if r is None else last_season_prior(prev, lam=lam, regression=r) for v, (lam, r) in variants.items()
+        v: None
+        if r is None
+        else last_season_prior(
+            prev,
+            lam=lam,
+            regression=r,
+            groups=groups if t == "conference" else None,
+            min_group_size=MIN_GROUP_SIZE,
+        )
+        for v, (lam, r, t) in variants.items()
     }
     d1 = set(teams["team_id"].to_list())
     games = sched.filter(
@@ -99,7 +150,7 @@ def season_walk(lg: str, season: int, variants: dict[str, tuple[float, float | N
         if week == 0 or train.height == 0 or wk.height == 0:
             continue
         assert train["date"].max() < cut, "as-of leak: a possession on or after the cutoff"
-        nets = {v: _net(train.drop("date"), lam, priors[v]) for v, (lam, _) in variants.items()}
+        nets = {v: _net(train.drop("date"), lam, priors[v]) for v, (lam, _, _) in variants.items()}
         h, a = wk["home_team_id"].cast(pl.Utf8).to_list(), wk["away_team_id"].cast(pl.Utf8).to_list()
         keep = [all(x in n and y in n for n in nets.values()) for x, y in zip(h, a, strict=True)]
         wk = wk.filter(pl.Series(keep))
@@ -177,16 +228,26 @@ def fit(lg: str, train: list[int], holdout: list[int], cache: Path) -> dict[str,
     assert not set(holdout) & set(COLLEGE_RIDGE_FIT_SEASONS), "holdout overlaps the penalty's fit seasons"
     lam0 = COLLEGE_RIDGE_LAMBDA[_COLLEGE[lg]]
     rs = {lam: regression(lg, train, lam, cache) for lam in LAMS[lg]}
-    variants: dict[str, tuple[float, float | None]] = {"shipped": (lam0, None)}
-    variants |= {f"prior_lam{lam:g}": (lam, r) for lam, r in rs.items()}
+    rs_conf = {lam: regression(lg, train, lam, cache, "conference") for lam in LAMS[lg]}
+    variants: dict[str, tuple[float, float | None, str]] = {"shipped": (lam0, None, "league")}
+    variants |= {f"prior_lam{lam:g}": (lam, r, "league") for lam, r in rs.items()}
+    variants |= {f"conf_lam{lam:g}": (lam, r, "conference") for lam, r in rs_conf.items()}
     names = list(variants)
     walks = {s: season_walk(lg, s, variants, cache) for s in [*train, *holdout]}
     tr = pl.concat([walks[s] for s in train])
     ho = pl.concat([walks[s] for s in holdout])
     maps = fit_maps(tr, names)
     train_mae = {v: round(float(abs_errors(tr, maps, v).mean()), 4) for v in names}
-    chosen = min((v for v in names if v != "shipped"), key=train_mae.__getitem__)
+    chosen = min((v for v in names if v.startswith("prior_")), key=train_mae.__getitem__)
+    chosen_conf = min((v for v in names if v.startswith("conf_")), key=train_mae.__getitem__)
     ref = f"prior_lam{lam0:g}"
+    conf_vs_league: dict[str, object] = {}
+    for label, sub in [
+        ("all", ho),
+        *[(str(p), ho.filter(pl.col("phase") == p)) for p in sorted(ho["phase"].unique())],
+        *[(f"season_{s}", ho.filter(pl.col("season") == s)) for s in sorted(ho["season"].unique())],
+    ]:
+        conf_vs_league[label] = paired(sub, abs_errors(sub, maps, chosen_conf) - abs_errors(sub, maps, chosen))
     return {
         "league": lg,
         "train": train,
@@ -196,9 +257,16 @@ def fit(lg: str, train: list[int], holdout: list[int], cache: Path) -> dict[str,
         "train_games": tr.height,
         "train_mae": train_mae,
         "chosen": chosen,
+        # the target is chosen on train too: the one whose best penalty has the lower train MAE
+        "chosen_target": "conference" if train_mae[chosen_conf] < train_mae[chosen] else "league",
         "chosen_lam": variants[chosen][0],
         "chosen_regression": round(float(variants[chosen][1] or 0.0), 4),
+        "conference_regression_by_lam": {f"{lam:g}": round(r, 4) for lam, r in rs_conf.items()},
+        "chosen_conference": chosen_conf,
+        "chosen_conference_lam": variants[chosen_conf][0],
+        "chosen_conference_regression": round(float(variants[chosen_conf][1] or 0.0), 4),
         "holdout_scored_once": holdout_report(ho, maps, chosen, ref),
+        "holdout_conference_vs_league_mae": conf_vs_league,
     }
 
 

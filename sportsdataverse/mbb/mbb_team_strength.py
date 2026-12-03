@@ -8,11 +8,11 @@ Two adjusted-rating methods, side by side:
 * ``adj_off_rtg_ridge`` / ``adj_def_rtg_ridge`` / ``adj_net_rtg_ridge``: the NBA / WNBA
   possession ridge (:func:`sportsdataverse._common.team_strength.possession_ridge_ratings`) on the
   same stats.ncaa.org possessions that feed the rates. By default (``prior="last_season"``) each
-  team shrinks toward a regressed copy of its previous season-end rating, never faded, at
-  :data:`~sportsdataverse._common.team_strength.COLLEGE_RIDGE_PRIOR_LAMBDA`; ``prior=None`` shrinks
-  toward average at :data:`~sportsdataverse._common.team_strength.COLLEGE_RIDGE_LAMBDA`. On the
-  2024-2026 as-of holdout the prior cuts the game-margin MAE by 0.25 points men's and 0.34 women's,
-  most of it in the first eight weeks (``tools/fit_college_ridge_prior.py``).
+  team shrinks toward its previous season-end rating regressed toward its conference's mean, never
+  faded, at :data:`~sportsdataverse._common.team_strength.COLLEGE_RIDGE_PRIOR_LAMBDA`; ``prior=None``
+  shrinks toward average at :data:`~sportsdataverse._common.team_strength.COLLEGE_RIDGE_LAMBDA`. On
+  the 2024-2026 as-of holdout the prior cuts the game-margin MAE by 0.28 points men's and 0.36
+  women's, most of it in the first eight weeks (``tools/fit_college_ridge_prior.py``).
 
 Neither method replaces the other. On the 2024-2026 as-of holdout (``tools/compare_college_team_strength.py``, the ridge
 without its prior)
@@ -41,12 +41,15 @@ from sportsdataverse._common.team_strength import (
     COLLEGE_RIDGE_LAMBDA,
     COLLEGE_RIDGE_PRIOR_LAMBDA,
     COLLEGE_RIDGE_PRIOR_REGRESSION,
+    COLLEGE_RIDGE_PRIOR_TARGET,
+    ESPN_INDEPENDENTS_ID,
     GAMES_SCHEMA,
     RATINGS_SCHEMA,
     last_season_prior,
     possession_ridge_ratings,
     team_strength,
 )
+from sportsdataverse.mbb.mbb_college_season import college_teams, normalize_college_schedule
 from sportsdataverse.mbb.mbb_loaders import load_mbb_ratings
 from sportsdataverse.mbb.mbb_team_season_rates import (
     _check_league,
@@ -107,19 +110,53 @@ _FIRST_POSSESSION_SEASON = 2010
 _PRIORS = (None, "last_season")
 
 
-def _ridge(rows: pl.DataFrame, league: str, prior: str | None) -> pl.DataFrame:
-    """The possession ridge, one fit per season, each seeded from the season before it when ``prior`` asks."""
+def _conference_groups(schedule: pl.DataFrame) -> pl.DataFrame:
+    """``team_id`` (Int64) and ``group`` (the conference id) of one season's Division I teams.
+
+    The independents get a null ``group``: they are no conference, however many there are.
+    """
+    if schedule.height == 0:
+        return pl.DataFrame(schema={"team_id": pl.Int64(), "group": pl.Utf8()})
+    teams = college_teams(normalize_college_schedule(schedule))
+    group = pl.col("conference_id").cast(pl.Utf8)
+    return teams.select(
+        pl.col("team_id").cast(pl.Int64),
+        pl.when(group != ESPN_INDEPENDENTS_ID).then(group).alias("group"),
+    ).unique("team_id", keep="first", maintain_order=True)
+
+
+def _previous_season(
+    rows: pl.DataFrame, prev_season: int, league: str, schedule: pl.DataFrame | None, with_schedule: bool
+) -> tuple[pl.DataFrame, pl.DataFrame | None]:
+    """The possession rows of ``prev_season`` (from ``rows``, else loaded) and, when asked, its ESPN schedule."""
+    prev = rows.filter(pl.col("season") == prev_season)
+    if prev.height == 0 and prev_season < _FIRST_POSSESSION_SEASON:
+        return prev, None
+    load_possessions, _, load_schedule = _league_loaders(league)
+    sched = None if schedule is None else schedule.filter(pl.col("season") == prev_season)
+    if prev.height == 0 or (with_schedule and (sched is None or sched.height == 0)):
+        sched = load_schedule(prev_season)
+    if prev.height == 0:
+        prev = ncaa_possession_rate_rows(load_possessions(prev_season), sched, league=league)
+    return prev, sched
+
+
+def _ridge(rows: pl.DataFrame, league: str, prior: str | None, schedule: pl.DataFrame | None = None) -> pl.DataFrame:
+    """The possession ridge, one fit per season, each seeded from the season before it when ``prior`` asks.
+
+    ``schedule`` is the ESPN schedule of ``rows``' seasons: a previous season it holds is read from
+    it, any other is loaded. Its Division I conferences are the prior's regression targets when
+    :data:`~sportsdataverse._common.team_strength.COLLEGE_RIDGE_PRIOR_TARGET` is ``"conference"``.
+    """
     if prior is None or rows.height == 0:
         return possession_ridge_ratings(rows, lam=COLLEGE_RIDGE_LAMBDA[league])
     lam = COLLEGE_RIDGE_PRIOR_LAMBDA[league]
-    load_possessions, _, load_schedule = _league_loaders(league)
+    by_conference = COLLEGE_RIDGE_PRIOR_TARGET[league] == "conference"
     fits = []
     for (season,), sub in rows.group_by("season", maintain_order=True):
-        prev_season = int(season) - 1
-        prev = rows.filter(pl.col("season") == prev_season)
-        if prev.height == 0 and prev_season >= _FIRST_POSSESSION_SEASON:
-            prev = ncaa_possession_rate_rows(load_possessions(prev_season), load_schedule(prev_season), league=league)
-        seed = last_season_prior(prev, lam=lam, regression=COLLEGE_RIDGE_PRIOR_REGRESSION[league])
+        prev, prev_sched = _previous_season(rows, int(season) - 1, league, schedule, by_conference)
+        groups = _conference_groups(prev_sched) if by_conference and prev_sched is not None else None
+        seed = last_season_prior(prev, lam=lam, regression=COLLEGE_RIDGE_PRIOR_REGRESSION[league], groups=groups)
         # no previous season (before the releases start, or none published): the no-prior fit and its penalty
         fit_lam = lam if seed.height else COLLEGE_RIDGE_LAMBDA[league]
         fits.append(possession_ridge_ratings(sub, lam=fit_lam, prior=seed))
@@ -146,12 +183,14 @@ def mbb_team_strength(
     Args:
         seasons: A season or list of seasons, named by the year it ends (``2025`` is 2024-25).
         league: ``"mens"`` or ``"womens"`` (:func:`sportsdataverse.wbb.wbb_team_strength.wbb_team_strength`).
-        prior: The ridge's prior. ``"last_season"`` (default) shrinks each team toward
-            :data:`~sportsdataverse._common.team_strength.COLLEGE_RIDGE_PRIOR_REGRESSION` times its
-            previous season-end ridge rating instead of toward average, never faded, at
+        prior: The ridge's prior. ``"last_season"`` (default) shrinks each team toward its previous
+            season-end ridge rating regressed by
+            :data:`~sportsdataverse._common.team_strength.COLLEGE_RIDGE_PRIOR_REGRESSION` toward its
+            conference's mean last season (the team mean when the conference has fewer than 7 rated
+            teams), instead of toward average, never faded, at
             :data:`~sportsdataverse._common.team_strength.COLLEGE_RIDGE_PRIOR_LAMBDA`
-            (:func:`~sportsdataverse._common.team_strength.last_season_prior`; the previous season is
-            loaded when ``seasons`` does not hold it). ``None`` shrinks toward average. The published
+            (:func:`~sportsdataverse._common.team_strength.last_season_prior`; the previous season,
+            and its schedule for the conferences, are loaded when ``seasons`` does not hold it). ``None`` shrinks toward average. The published
             college ratings (``adj_*_rtg``) take no prior either way.
         return_as_pandas: Return a pandas frame instead of polars.
 
@@ -196,6 +235,6 @@ def mbb_team_strength(
         rows, minutes_per_game=40, counts=ncaa_team_box_count_rows(load_team_box(seasons)), level=NCAA_LEVEL[league]
     )
     games = _schedule_games(schedule) if schedule.height else pl.DataFrame(schema=GAMES_SCHEMA)
-    ridge = _ridge(rows, league, prior)
+    ridge = _ridge(rows, league, prior, schedule)
     out = team_strength(rates, _ratings(_load_ratings(league)(seasons)), games, ridge=ridge)
     return out.to_pandas() if return_as_pandas else out

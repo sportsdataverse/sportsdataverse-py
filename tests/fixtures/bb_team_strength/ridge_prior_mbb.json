@@ -14,7 +14,9 @@
   "50": 0.7753,
   "100": 0.7774,
   "200": 0.7762,
-  "400": 0.7669
+  "400": 0.7669,
+  "800": 0.7484,
+  "1600": 0.7263
  },
  "train_games": 10061,
  "train_mae": {
@@ -22,11 +24,30 @@
   "prior_lam50": 8.9571,
   "prior_lam100": 8.9244,
   "prior_lam200": 8.8989,
-  "prior_lam400": 8.8991
+  "prior_lam400": 8.8991,
+  "prior_lam800": 8.9436,
+  "prior_lam1600": 9.0249,
+  "conf_lam50": 8.951,
+  "conf_lam100": 8.9163,
+  "conf_lam200": 8.8866,
+  "conf_lam400": 8.8753,
+  "conf_lam800": 8.8971,
+  "conf_lam1600": 8.959
  },
  "chosen": "prior_lam200",
  "chosen_lam": 200.0,
  "chosen_regression": 0.7762,
+ "conference_regression_by_lam": {
+  "50": 0.6256,
+  "100": 0.6269,
+  "200": 0.6286,
+  "400": 0.6307,
+  "800": 0.6329,
+  "1600": 0.6346
+ },
+ "chosen_conference": "conf_lam400",
+ "chosen_conference_lam": 400.0,
+ "chosen_conference_regression": 0.6307,
  "holdout_scored_once": {
   "games": 15725,
   "weeks": 54,
@@ -162,6 +183,36 @@
     "diff": 0.0,
     "se": 0.0
    }
+  }
+ },
+ "holdout_conference_vs_league_mae": {
+  "all": {
+   "diff": -0.0364,
+   "se": 0.0082
+  },
+  "1-4": {
+   "diff": -0.0939,
+   "se": 0.0196
+  },
+  "5-8": {
+   "diff": -0.07,
+   "se": 0.0241
+  },
+  "9-": {
+   "diff": -0.0051,
+   "se": 0.0034
+  },
+  "season_2024": {
+   "diff": -0.0306,
+   "se": 0.0113
+  },
+  "season_2025": {
+   "diff": -0.0479,
+   "se": 0.0186
+  },
+  "season_2026": {
+   "diff": -0.0308,
+   "se": 0.0109
   }
  }
 }

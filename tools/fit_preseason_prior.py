@@ -48,6 +48,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import functools
 import importlib
 import datetime as dt
 import json
@@ -101,8 +102,24 @@ def _ll(y: np.ndarray, p: np.ndarray) -> np.ndarray:
     return -(y * np.log(p) + (1 - y) * np.log(1 - p))
 
 
+def _ece(y: np.ndarray, p: np.ndarray, bins: int = 10) -> float:
+    """Expected calibration error over ``bins`` equal-width probability bins, weighted by count."""
+    if y.size == 0:  # an empty week block (a holdout season that ends early)
+        return float("nan")
+    idx = np.minimum((p * bins).astype(int), bins - 1)
+    gap = sum(
+        abs(float(y[idx == b].mean()) - float(p[idx == b].mean())) * int((idx == b).sum()) for b in np.unique(idx)
+    )
+    return gap / y.size
+
+
 def _score(y: np.ndarray, p: np.ndarray) -> dict[str, float]:
-    return {"log_loss": round(log_loss_score(y, p), 5), "brier": round(brier_score(y, p), 5), "n": int(y.size)}
+    return {
+        "log_loss": round(log_loss_score(y, p), 5),
+        "brier": round(brier_score(y, p), 5),
+        "ece": round(_ece(y, p), 5),
+        "n": int(y.size),
+    }
 
 
 def paired(frame: pl.DataFrame, a: str, b: str) -> dict[str, float]:
@@ -160,19 +177,29 @@ def new_team_quantile(lg: str, seasons: list[int], cache: Path) -> dict[str, flo
 
 
 def college_season(
-    lg: str, season: int, cache: Path, methods: dict[str, tuple[float, float]], new_q: float
+    lg: str,
+    season: int,
+    cache: Path,
+    methods: dict[str, tuple[float, float]] | dict[str, tuple[float, float, str]],
+    new_q: float,
+    target: str = "league",
 ) -> pl.DataFrame:
     """One row per (cutoff, scored game): outcome, games so far per side, and ``mu`` per method.
 
-    ``methods`` maps a name to ``(regression, weight)``; weight 0 is the shipped engine (no prior).
+    ``methods`` maps a name to ``(regression, weight)`` or ``(regression, weight, target)``; weight 0
+    is the shipped engine (no prior). ``target`` is the prior's regression target where a method
+    does not name one (``"league"`` / ``"conference"``, see ``preseason_prior``).
     """
     league = _COLLEGE[lg]
     c = get_constants(league)
     sched, eff, teams = load_college(lg, season, cache)
     _, prev_eff, prev_teams = load_college(lg, season - 1, cache)
+    spec = {name: (m[0], m[1], m[2] if len(m) > 2 else target) for name, m in methods.items()}
     priors = {
-        r: preseason_prior(prev_eff, teams, prev_teams, league=league, regression=r, new_team_quantile=new_q)
-        for r in {m[0] for m in methods.values()}
+        (r, t): preseason_prior(
+            prev_eff, teams, prev_teams, league=league, regression=r, new_team_quantile=new_q, target=t
+        )
+        for r, t in {(r, t) for r, _, t in spec.values()}  # each distinct prior once
     }
     d1 = set(teams.get_column("team_id").to_list())
     scored = sched.filter(
@@ -202,8 +229,8 @@ def college_season(
             "g_a": [games.get(t, 0) for t in a],
         }
         loc = c.hfa * (~fut.get_column("neutral_site").fill_null(False).to_numpy())
-        for name, (r, w) in methods.items():
-            rat = adjust_efficiency(past, league=league, prior=priors[r] if w > 0 else None, prior_weight=w)
+        for name, (r, w, t) in spec.items():
+            rat = adjust_efficiency(past, league=league, prior=priors[r, t] if w > 0 else None, prior_weight=w)
             em = dict(zip(rat["team_id"].to_list(), rat["adj_em"].to_list(), strict=True))
             # the sim's rule: an unrated team plays as the weakest rated Division I team
             fill = min((em[t] for t in d1 if t in em), default=0.0)
@@ -222,7 +249,14 @@ def _crps(samples: np.ndarray, y: np.ndarray) -> np.ndarray:
 
 
 def college_totals(
-    lg: str, season: int, cache: Path, prior_rw: tuple[float, float], new_q: float, scales: list[float], n_sims: int
+    lg: str,
+    season: int,
+    cache: Path,
+    prior_rw: tuple[float, float],
+    new_q: float,
+    scales: list[float],
+    n_sims: int,
+    target: str = "league",
 ) -> pl.DataFrame:
     """Season-total check of the sim's rating shift.
 
@@ -236,7 +270,9 @@ def college_totals(
     r, w = prior_rw
     sched, eff, teams = load_college(lg, season, cache)
     _, prev_eff, prev_teams = load_college(lg, season - 1, cache)
-    prior = preseason_prior(prev_eff, teams, prev_teams, league=league, regression=r, new_team_quantile=new_q)
+    prior = preseason_prior(
+        prev_eff, teams, prev_teams, league=league, regression=r, new_team_quantile=new_q, target=target
+    )
     ids = teams.get_column("team_id").to_list()
     idx = {t: i for i, t in enumerate(ids)}
     n = len(ids)
@@ -306,11 +342,13 @@ def _college_p(frame: pl.DataFrame, name: str, league: str, rating_sd: float = 0
     return norm.cdf(frame[name].to_numpy() / np.sqrt(var))
 
 
-def fit_college(lg: str, train: list[int], holdout: list[int], cache: Path) -> dict[str, object]:
+def fit_college(
+    lg: str, train: list[int], holdout: list[int], cache: Path, target: str = "league"
+) -> dict[str, object]:
     league = _COLLEGE[lg]
     nq = new_team_quantile(lg, train, cache)
     grid = {"none": (0.0, 0.0), **{f"r{r:g}_w{w:g}": (r, w) for r in REGRESSION for w in WEIGHTS}}
-    tr = pl.concat([college_season(lg, s, cache, grid, nq["quantile"]) for s in train])
+    tr = pl.concat([college_season(lg, s, cache, grid, nq["quantile"], target) for s in train])
     y = tr["y"].to_numpy()
     train_ll = {m: log_loss_score(y, _college_p(tr, m, league)) for m in grid}
     best = min((m for m in grid if m != "none"), key=train_ll.__getitem__)
@@ -322,14 +360,16 @@ def fit_college(lg: str, train: list[int], holdout: list[int], cache: Path) -> d
     c = get_constants(league)
     sigma_team = c.margin_sd / (c.em_scale * np.sqrt(2.0))
     scales = [round(m * sigma_team, 2) for m in SHIFT_MULTIPLIERS]
-    tot_tr = pl.concat([college_totals(lg, s, cache, (r, w), nq["quantile"], scales, TOTAL_SIMS) for s in train])
+    tot_tr = pl.concat(
+        [college_totals(lg, s, cache, (r, w), nq["quantile"], scales, TOTAL_SIMS, target) for s in train]
+    )
     crps_tr = dict(tot_tr.group_by("scale").agg(pl.col("crps").mean()).iter_rows())
     rating_sd = min(crps_tr, key=crps_tr.__getitem__)
     tot_ho = pl.concat(
-        [college_totals(lg, s, cache, (r, w), nq["quantile"], [0.0, rating_sd], TOTAL_SIMS) for s in holdout]
+        [college_totals(lg, s, cache, (r, w), nq["quantile"], [0.0, rating_sd], TOTAL_SIMS, target) for s in holdout]
     )
     methods = {"none": (0.0, 0.0), "prior": (r, w)}
-    ho = pl.concat([college_season(lg, s, cache, methods, nq["quantile"]) for s in holdout])
+    ho = pl.concat([college_season(lg, s, cache, methods, nq["quantile"], target) for s in holdout])
     ho = ho.with_columns(
         pl.Series("p_none", _college_p(ho, "none", league)),
         pl.Series("p_prior", _college_p(ho, "prior", league)),
@@ -353,7 +393,13 @@ def fit_college(lg: str, train: list[int], holdout: list[int], cache: Path) -> d
         "train": train,
         "holdout": holdout,
         "new_team": nq,
-        "chosen_on_train": {"regression": r, "weight": w, "rating_sd": rating_sd, "sigma_team": round(sigma_team, 3)},
+        "chosen_on_train": {
+            "target": target,
+            "regression": r,
+            "weight": w,
+            "rating_sd": rating_sd,
+            "sigma_team": round(sigma_team, 3),
+        },
         "train_log_loss": {
             "none": round(train_ll["none"], 5),
             "prior": round(train_ll[best], 5),
@@ -366,6 +412,42 @@ def fit_college(lg: str, train: list[int], holdout: list[int], cache: Path) -> d
         "season_totals_train": totals(tot_tr),
         "season_totals_holdout": totals(tot_ho),
         **_holdout_report(ho, ["p_none", "p_prior"]),
+    }
+
+
+def compare_college_targets(lg: str, train: list[int], holdout: list[int], cache: Path) -> dict[str, object]:
+    """Fit the prior once per regression target, then score both on the same holdout games.
+
+    Each target gets the full :func:`fit_college` (its own ``regression`` / ``weight`` /
+    ``rating_sd`` chosen on TRAIN); the holdout then scores the league-target and
+    conference-target priors on the same (cutoff, game) rows, paired (SE clustered by game) and per
+    season.
+    """
+    league = _COLLEGE[lg]
+    fits = {t: fit_college(lg, train, holdout, cache, target=t) for t in ("league", "conference")}
+    nq = new_team_quantile(lg, train, cache)["quantile"]
+    methods: dict[str, tuple[float, float, str]] = {"none": (0.0, 0.0, "league")}
+    for t, fit in fits.items():
+        chosen = fit["chosen_on_train"]
+        assert isinstance(chosen, dict)
+        methods[t] = (float(chosen["regression"]), float(chosen["weight"]), t)
+    ho = pl.concat([college_season(lg, s, cache, methods, nq) for s in holdout])
+    ho = ho.with_columns(pl.Series(f"p_{m}", _college_p(ho, m, league)) for m in methods)
+    early = ho.filter(pl.col("week") <= EARLY_WEEKS)
+    return {
+        "league": lg,
+        "train": train,
+        "holdout": holdout,
+        "fits": {t: {k: f[k] for k in ("chosen_on_train", "train_log_loss")} for t, f in fits.items()},
+        **_holdout_report(ho, ["p_none", "p_league", "p_conference"]),
+        "holdout_conference_minus_league": {
+            "all": paired(ho, "p_conference", "p_league"),
+            "weeks_0_6": paired(early, "p_conference", "p_league"),
+            "by_season": {
+                str(s): paired(ho.filter(pl.col("season") == s), "p_conference", "p_league")
+                for s in sorted(set(ho["season"].to_list()))
+            },
+        },
     }
 
 
@@ -546,14 +628,24 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--holdout", type=int, nargs="+", required=True, help="seasons by END year")
     ap.add_argument("--cache", type=Path, default=Path(".cache/preseason_prior"))
     ap.add_argument("--out", type=Path, default=None, help="write the result json here")
+    ap.add_argument(
+        "--target",
+        choices=["league", "conference", "compare"],
+        default="league",
+        help="college only: the prior's regression target, or 'compare' to fit both and score them paired",
+    )
     args = ap.parse_args(argv)
     if set(args.train) & set(args.holdout):
         ap.error("train and holdout seasons must be disjoint")
     if len(set(args.train)) != len(args.train) or len(set(args.holdout)) != len(args.holdout):
         ap.error("--train and --holdout must not repeat a season")
     fit: Callable[[str, list[int], list[int], Path], dict[str, object]]
-    if args.league in _COLLEGE:
-        fit, cache = fit_college, args.cache
+    if args.league in _PRO and args.target != "league":
+        ap.error("--target applies to the college leagues only")
+    if args.league in _COLLEGE and args.target == "compare":
+        fit, cache = compare_college_targets, args.cache
+    elif args.league in _COLLEGE:
+        fit, cache = functools.partial(fit_college, target=args.target), args.cache
     else:
         fit, cache = fit_pro, args.cache.parent / "pro_season"  # the fit_pro_season_ratings cache
     result = fit(args.league, args.train, args.holdout, cache)

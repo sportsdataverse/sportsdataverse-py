@@ -391,6 +391,27 @@ PRIOR_SCHEMA: dict[str, pl.DataType] = {
 }
 
 
+def _conference_targets(final: pl.DataFrame, prev_teams: pl.DataFrame) -> pl.DataFrame:
+    """``final`` with ``t_o`` / ``t_d``: each team's conference target as a deviation from the league.
+
+    A conference with at least ``CONFERENCE_MIN_TEAMS`` rated teams targets its mean, centered on the
+    Division I mean of the adjusted ratings (not the raw game average: the two differ, and the league
+    target does not carry that offset unshrunk either). Smaller conferences, teams with no
+    conference and the independents get 0, the league target.
+    """
+    from sportsdataverse._common.team_strength import CONFERENCE_MIN_TEAMS, ESPN_INDEPENDENTS_ID
+
+    conf_id = pl.col("conference_id").cast(pl.Utf8)
+    conf = prev_teams.select("team_id", pl.when(conf_id != ESPN_INDEPENDENTS_ID).then(conf_id)).unique(
+        subset="team_id", keep="first"
+    )
+    big = pl.col("conference_id").is_not_null() & (pl.len().over("conference_id") >= CONFERENCE_MIN_TEAMS)
+    return final.join(conf, on="team_id", how="left", validate="1:1").with_columns(
+        pl.when(big).then(pl.col(c).mean().over("conference_id") - pl.col(c).mean()).otherwise(0.0).alias(t)
+        for c, t in (("adj_o", "t_o"), ("adj_d", "t_d"))
+    )
+
+
 def preseason_prior(
     prev_eff: pl.DataFrame,
     teams: pl.DataFrame,
@@ -399,12 +420,19 @@ def preseason_prior(
     league: str = "mens",
     regression: float | None = None,
     new_team_quantile: float | None = None,
+    target: str | None = None,
 ) -> pl.DataFrame:
     """The preseason prior for one season: last season's final ratings, regressed to the mean.
 
     Each Division I team's prior-season final AdjO / AdjD (:func:`adjust_efficiency` over every
-    game of that season, no prior of its own) is taken as a deviation from that season's league
-    average and multiplied by the league's fitted ``regression``. A team that was not
+    game of that season, no prior of its own) is regressed toward a target by the league's fitted
+    ``regression``: ``target + regression * (rating - target)``. With the ``"league"`` target the
+    target is that season's league average; with ``"conference"`` it is the average of the team's
+    conference last season (``prev_teams``' ``conference_id``), measured from the Division I
+    average of the same ratings, when that conference had at least
+    :data:`~sportsdataverse._common.team_strength.CONFERENCE_MIN_TEAMS` rated Division I
+    teams, and the league average otherwise (always for the independents). So a conference as
+    strong as Division I as a whole gets exactly the league target. A team that was not
     Division I last season (a program new to Division I, ``new_team``) gets the
     ``new_team_quantile`` of last season's Division I AdjEM, unregressed, split evenly between
     offense and defense; so does a returning team with no rated game last season.
@@ -419,10 +447,16 @@ def preseason_prior(
         league: ``"mens"`` / ``"womens"``.
         regression: Override the fitted regression factor (the fitting script scans it).
         new_team_quantile: Override the new-team quantile.
+        target: Override the fitted target, ``"league"`` or ``"conference"`` (which needs a
+            ``conference_id`` column on ``prev_teams``).
 
     Returns:
         One row per team in ``teams`` in :data:`PRIOR_SCHEMA` (``new_team`` flags the
         default). Empty when ``prev_eff`` is empty: no prior is then applied.
+
+    Raises:
+        ValueError: ``target`` is neither ``"league"`` nor ``"conference"``, or it is
+            ``"conference"`` and ``prev_teams`` has no ``conference_id``.
 
     Example:
         Quick start::
@@ -432,9 +466,14 @@ def preseason_prior(
     """
     from sportsdataverse.mbb.mbb_prediction_constants import PRESEASON_PRIOR
 
+    fitted = PRESEASON_PRIOR[league]
+    tgt = fitted.target if target is None else target
+    if tgt not in ("league", "conference"):
+        raise ValueError(f"preseason_prior: target must be 'league' or 'conference', not {tgt!r}")
+    if tgt == "conference" and "conference_id" not in prev_teams.columns:
+        raise ValueError("preseason_prior: target='conference' needs a conference_id column on prev_teams")
     if prev_eff.height == 0 or teams.height == 0:
         return pl.DataFrame(schema=PRIOR_SCHEMA)
-    fitted = PRESEASON_PRIOR[league]
     reg = fitted.regression if regression is None else regression
     new_q = fitted.new_team_quantile if new_team_quantile is None else new_team_quantile
     avg = float(prev_eff.get_column("off_eff").mean())
@@ -447,20 +486,25 @@ def preseason_prior(
         return pl.DataFrame(schema=PRIOR_SCHEMA)
     new_em = float(final.get_column("adj_em").quantile(new_q, interpolation="linear"))
     season = int(teams.get_column("season")[0])
+    # the regression target per team, as a deviation from the league average (0 = the league)
+    if tgt == "conference":
+        final = _conference_targets(final, prev_teams)
+    else:
+        final = final.with_columns(t_o=pl.lit(0.0), t_d=pl.lit(0.0))
     return (
         teams.select("team_id")
         .unique()
-        .join(final.select("team_id", "adj_o", "adj_d"), on="team_id", how="left", validate="1:1")
+        .join(final.select("team_id", "adj_o", "adj_d", "t_o", "t_d"), on="team_id", how="left", validate="1:1")
         .select(
             pl.lit(season, dtype=pl.Int64).alias("season"),
             "team_id",
             pl.when(pl.col("adj_o").is_null())
             .then(pl.lit(new_em / 2.0))
-            .otherwise(reg * (pl.col("adj_o") - avg))
+            .otherwise(pl.col("t_o") + reg * (pl.col("adj_o") - avg - pl.col("t_o")))
             .alias("off_dev"),
             pl.when(pl.col("adj_d").is_null())
             .then(pl.lit(-new_em / 2.0))
-            .otherwise(reg * (pl.col("adj_d") - avg))
+            .otherwise(pl.col("t_d") + reg * (pl.col("adj_d") - avg - pl.col("t_d")))
             .alias("def_dev"),
             pl.lit(avg).alias("prior_avg"),
             ~pl.col("team_id").is_in(prev_teams.get_column("team_id").to_list()).alias("new_team"),
