@@ -89,12 +89,14 @@ rotation change.  Two heuristics resolve this:
   (``side='right'``) is correct here.
 
 - **Team-separated substitution ordering**: for each team, we track the
-  minimum ``action_number`` of any substitution recorded at each elapsed
-  time in the PBP.  If a same-team substitution at time T has a lower
-  ``action_number`` than the current event, the rotation boundary at T was
-  created by that substitution *before* this event — POST-sub (``side='right'``).
-  If no same-team sub preceded this event at T, the event sees the
-  PRE-boundary lineup (``side='left'``).
+  earliest substitution, in the frame's own event order (a complete, unique
+  integer ``order_index``, else row position), recorded at each elapsed time in the PBP.  If a same-team
+  substitution at time T comes before the current event, the rotation boundary
+  at T was created by that substitution *before* this event — POST-sub
+  (``side='right'``).  If no same-team sub preceded this event at T, the event
+  sees the PRE-boundary lineup (``side='left'``).  Typing order
+  (``action_number``) is not used: it is not the event order when the frame is
+  sorted by the provider's placement.
 
   Home and away sub maps are kept *separate* so that a substitution by the
   away team at time T does not influence the boundary resolution for a home
@@ -550,17 +552,17 @@ def _build_sub_map(
     pbp_times: list[float],
     team_id: int,
 ) -> dict[float, int]:
-    """Return a map of ``elapsed -> min_action_number`` for *team_id* substitutions.
+    """Return a map of ``elapsed -> earliest order key`` for *team_id* substitutions.
 
     Only rows where ``is_substitution is True`` and ``team_id`` matches are
-    considered.  The minimum ``action_number`` across all substitutions at a
-    given elapsed time gives the earliest boundary-creating event for that team
-    at that time.
+    considered.  The smallest ``_order`` key (the row's place in the frame's
+    event order) across all substitutions at a given elapsed time gives the
+    earliest boundary-creating event for that team at that time.
     """
     sub_map: dict[float, int] = {}
     for row, elapsed in zip(pbp_rows, pbp_times):
         if row.get("is_substitution") and row.get("team_id") == team_id:
-            an = int(row["action_number"])
+            an = int(row["_order"])
             if elapsed not in sub_map or an < sub_map[elapsed]:
                 sub_map[elapsed] = an
     return sub_map
@@ -583,12 +585,12 @@ def _resolve_team_oncourt(
         stints: List of stint dicts with keys ``PERSON_ID``, ``IN_TIME_REAL``,
             ``OUT_TIME_REAL`` (all numeric, in tenths-of-second elapsed from
             game start).
-        pbp_rows: Per-row dicts from the PBP frame (used for ``action_number``).
+        pbp_rows: Per-row dicts from the PBP frame (used for the ``_order`` key).
         pbp_times: Per-row elapsed times in tenths-of-second (same units as
             ``IN_TIME_REAL``/``OUT_TIME_REAL``).
         pbp_period_start: Per-row boolean — True if the event is at the very
             start of its period (``seconds_remaining >= period_length``).
-        sub_map: ``{elapsed: min_action_number}`` for substitutions belonging
+        sub_map: ``{elapsed: earliest _order}`` for substitutions belonging
             to *this* team only (see :func:`_build_sub_map`).
 
     Returns:
@@ -644,7 +646,7 @@ def _resolve_team_oncourt(
 
     result: list[list[int | None]] = []
     for row, elapsed, is_ps in zip(pbp_rows, pbp_times, pbp_period_start):
-        an = int(row["action_number"])
+        an = int(row["_order"])
 
         if elapsed not in boundary_set:
             # Interior of an interval — standard right-biased searchsorted.
@@ -763,6 +765,11 @@ def players_on_court_from_rotation(
             :func:`~sportsdataverse.nba.nba_enhanced_pbp.enhanced_pbp_from_payload`.
             Must contain ``game_id``, ``action_number``, ``period``,
             ``seconds_remaining``, ``is_substitution``, and ``team_id``.
+            A substitution that shares its clock with other rows takes effect
+            in event order: the ``order_index`` column when the frame carries
+            a complete, unique integer one (``enhanced_pbp_from_payload``
+            always does), otherwise the row order, so a frame without it must
+            be in event order.
         rotation: Parsed rotation dict, typically from
             :func:`parse_rotation_resultsets`.  Each team's list contains stint
             dicts with numeric ``PERSON_ID``, ``IN_TIME_REAL``, ``OUT_TIME_REAL``.
@@ -832,6 +839,24 @@ def players_on_court_from_rotation(
     # Fetch per-row elapsed times, period-start flags, and team-separated sub maps.
     need_cols = ["game_id", "action_number", "period", "seconds_remaining", "is_substitution", "team_id"]
     pbp_rows = enhanced_pbp.select(need_cols).to_dicts()
+    # A same-clock tie resolves in the frame's event order: ``order_index`` when the frame
+    # carries a complete, unique integer one, else row position. Never ``action_number``
+    # (typing order). The pbp and quarter-box paths below still fall back to ``action_number``.
+    has_order = (
+        "order_index" in enhanced_pbp.columns
+        and enhanced_pbp["order_index"].dtype.is_integer()
+        and enhanced_pbp["order_index"].null_count() == 0
+        and enhanced_pbp["order_index"].n_unique() == enhanced_pbp.height
+    )
+    if "order_index" in enhanced_pbp.columns and not has_order:
+        logger.warning(
+            "players_on_court_from_rotation: order_index is not a complete, unique integer column "
+            "(dtype %s); same-clock ties follow the row order instead",
+            enhanced_pbp["order_index"].dtype,
+        )
+    order = enhanced_pbp["order_index"].to_list() if has_order else range(enhanced_pbp.height)
+    for r, o in zip(pbp_rows, order, strict=True):
+        r["_order"] = int(o)
 
     # The rotation clock runs on the game's own period lengths (WNBA quarters
     # are 600 s, its pre-2006 halves 1200 s) -- never assume the NBA's 720 s.
@@ -844,7 +869,7 @@ def players_on_court_from_rotation(
         pbp_times.append(_elapsed_time(period, sr, clock))
         pbp_period_start.append(_is_period_start(period, sr, clock))
 
-    # Build per-team substitution ordering maps (elapsed → min action_number).
+    # Build per-team substitution ordering maps (elapsed → earliest order key).
     # Kept separate so that an away sub at time T does not affect home boundary
     # resolution at the same T.
     home_sub_map = _build_sub_map(pbp_rows, pbp_times, home_team_id)
@@ -893,7 +918,9 @@ def players_on_court(
         enhanced_pbp: Output of
             :func:`~sportsdataverse.nba.nba_enhanced_pbp.enhanced_pbp_from_payload`.
             Must contain ``game_id``, ``action_number``, ``period``, and
-            ``seconds_remaining``.
+            ``seconds_remaining``. Same-clock ties follow a complete, unique
+            integer ``order_index``, otherwise the row order (see
+            :func:`players_on_court_from_rotation`).
         rotation: Parsed rotation dict from :func:`parse_rotation_resultsets`.
         home_team_id: Integer team ID of the home team.
         away_team_id: Integer team ID of the away team.

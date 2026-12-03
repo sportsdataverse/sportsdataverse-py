@@ -33,7 +33,9 @@ Validation strategy (parametrized over all 3 fixture games)
    ported here as ``np.searchsorted(..., side="right") - 1``).  This is the
    correct + authoritative rotation convention.  For on-boundary rows we
    therefore assert only INTERNAL CONSISTENCY (a valid 5+5 drawn from the
-   boxscore roster), never the oracle's transitional value.
+   boxscore roster), never the oracle's transitional value. One exception is
+   pinned against the oracle: the free throws of a multi-shot trip on a
+   substitution tick (``test_trip_free_throws_on_a_sub_tick_match_the_oracle``).
 """
 
 from __future__ import annotations
@@ -316,6 +318,151 @@ def test_on_court_rotation_matches_fixture(game_id: str) -> None:
         f"[{game_id}] interior non-sub rows matched: {interior_exp.height} rows, "
         f"{total} mismatches (on-boundary rows assert 5+5 consistency only)"
     )
+
+
+def _rotation_lineups_by_action(enh: pl.DataFrame, game_id: str) -> dict[int, tuple]:
+    from sportsdataverse.nba.nba_lineups import (
+        boxscore_home_away,
+        parse_rotation_resultsets,
+        players_on_court_from_rotation,
+    )
+
+    home, away = boxscore_home_away(_box(game_id))
+    out = players_on_court_from_rotation(
+        enh, parse_rotation_resultsets(_rotation_raw(game_id)), home_team_id=home, away_team_id=away
+    )
+    cols = [f"home_player_{i}" for i in range(1, 6)] + [f"away_player_{i}" for i in range(1, 6)]
+    return {r["action_number"]: tuple(r[c] for c in cols) for r in out.to_dicts()}
+
+
+def _by_action_id(enh: pl.DataFrame) -> pl.DataFrame:
+    """The same real rows in provider order (``actionId`` within each clock tick)."""
+    return enh.sort(
+        ["period", "seconds_remaining", "action_id"], descending=[False, True, False], maintain_order=True
+    ).with_columns(pl.int_range(0, enh.height, dtype=pl.Int64).alias("order_index"))
+
+
+_GL_TIE_GAME = pathlib.Path("tests/fixtures/nbagl_engine/2022400003")
+
+
+def _gl_tie_lineups(enh: pl.DataFrame) -> dict[int, tuple]:
+    from sportsdataverse.nba.nba_lineups import (
+        boxscore_home_away,
+        parse_rotation_resultsets,
+        players_on_court_from_rotation,
+    )
+
+    def load(name: str) -> dict:
+        return json.loads((_GL_TIE_GAME / name).read_text(encoding="utf-8"))
+
+    home, away = boxscore_home_away(load("boxscoretraditionalv3.json"))
+    out = players_on_court_from_rotation(
+        enh,
+        parse_rotation_resultsets(load("gamerotation.json")),
+        home_team_id=home,
+        away_team_id=away,
+        league_id="20",
+    )
+    cols = [f"home_player_{i}" for i in range(1, 6)] + [f"away_player_{i}" for i in range(1, 6)]
+    return {r["action_number"]: tuple(r[c] for c in cols) for r in out.to_dicts()}
+
+
+def _gl_tie_enh() -> pl.DataFrame:
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    raw = json.loads((_GL_TIE_GAME / "playbyplayv3.json").read_text(encoding="utf-8"))
+    return enhanced_pbp_from_payload(raw, league_id="20")
+
+
+def test_rotation_ties_follow_the_frame_order_not_action_number() -> None:
+    """A clock tie with a substitution resolves in the frame's event order, not typing order.
+
+    G League 2022400003, 1st 05:03: the shooting foul (actionNumber 86, actionId 61), a
+    substitution typed late (176, actionId 62, Goodwin for Gordon) and the free throw (88,
+    actionId 63), missed and rebounded by Goodwin (89). Typing order puts the free throw
+    before the sub, so it sees the old lineup. In ``actionId`` order the sub comes first and
+    the free throw sees the new one, the lineup of the rebound. The lineup must follow
+    ``order_index``, whichever order it encodes. (A sub row itself keeps the pre-sub lineup.)
+    """
+    enh = _gl_tie_enh()
+    typed = _gl_tie_lineups(enh)
+    placed = _gl_tie_lineups(_by_action_id(enh))
+    assert typed[88] == typed[86]  # typing order: the free throw precedes the sub
+    assert placed[88] == placed[89] != placed[86]  # actionId order: the sub comes first
+    assert placed[176] == placed[86]  # the sub row itself keeps the pre-sub lineup
+    assert placed[88] != typed[88]
+
+
+def test_rotation_ties_fall_back_to_row_position() -> None:
+    """Without ``order_index`` the tie key is the row position, never ``action_number``."""
+    by_id = _by_action_id(_gl_tie_enh())
+    with_col = _gl_tie_lineups(by_id)
+    without = _gl_tie_lineups(by_id.drop("order_index"))
+    assert without == with_col
+    assert without[88] != _gl_tie_lineups(_gl_tie_enh())[88]
+
+
+def test_rotation_ties_ignore_row_position_when_order_index_is_present() -> None:
+    """With ``order_index`` present, shuffled rows give the same lineups."""
+    by_id = _by_action_id(_gl_tie_enh())
+    shuffled = by_id.sample(fraction=1.0, shuffle=True, seed=7)
+    assert shuffled["action_number"].to_list() != by_id["action_number"].to_list()
+    assert _gl_tie_lineups(shuffled) == _gl_tie_lineups(by_id)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [pl.lit(0, pl.Int64), pl.col("order_index").cast(pl.Float64), pl.col("order_index").cast(pl.Utf8)],
+    ids=["not_unique", "float", "string"],
+)
+def test_rotation_ties_warn_on_an_unusable_order_index(bad: pl.Expr, caplog: pytest.LogCaptureFixture) -> None:
+    """An ``order_index`` that is not a complete, unique integer column is ignored with a warning."""
+    by_id = _by_action_id(_gl_tie_enh())
+    with caplog.at_level("WARNING", logger="sportsdataverse.nba.nba_lineups"):
+        got = _gl_tie_lineups(by_id.with_columns(bad.alias("order_index")))
+    assert "order_index is not a complete, unique integer column" in caplog.text
+    assert got == _gl_tie_lineups(by_id.drop("order_index"))
+
+
+#: Free throws of multi-shot trips on a substitution tick: (last of the trip, earlier ones).
+_TRIP_FT_ROWS = {"0022100001": (9, 10), "0022200001": (11, 13), "0022300001": (13, 14)}
+
+
+@pytest.mark.parametrize("game_id", sorted(_TRIP_FT_ROWS))
+def test_trip_free_throws_on_a_sub_tick_match_the_oracle(game_id: str) -> None:
+    """Free throws of a multi-shot trip that share their clock with a sub match pbpstats.
+
+    These rows sit on a substitution tick, so the interior oracle comparison above skips them.
+    The sub often comes between the free throws, and the oracle puts the last free throw after
+    it and the earlier ones before it. Any event-order change has to keep these rows on the
+    oracle's lineup.
+    """
+    enh = _enh(game_id)
+    got = _rotation_lineups_by_action(enh, game_id)
+    exp = pl.read_parquet(_FIXTURES_ROOT / game_id / "lineups_expected.parquet")
+    cols = [f"home_player_{i}" for i in range(1, 6)] + [f"away_player_{i}" for i in range(1, 6)]
+    oracle = {r["action_number"]: tuple(r[c] for c in cols) for r in exp.to_dicts()}
+    sub_ticks = set(enh.filter(pl.col("is_substitution") == True).select("period", "clock").rows())
+    trip = pl.col("sub_type").str.extract_groups(r"(\d+) of (\d+)")
+    fts = (
+        enh.filter(pl.col("action_type") == "Free Throw")
+        .with_columns(
+            trip.struct.field("1").cast(pl.Int64).alias("_n"), trip.struct.field("2").cast(pl.Int64).alias("_m")
+        )
+        .filter(pl.col("_m") >= 2)
+        .select("action_number", "period", "clock", "_n", "_m")
+        .rows()
+    )
+    on_tick = [(a, n == m) for a, per, clk, n, m in fts if (per, clk) in sub_ticks and a in oracle]
+    last = [a for a, is_last in on_tick if is_last]
+    earlier = [a for a, is_last in on_tick if not is_last]
+    assert (len(last), len(earlier)) == _TRIP_FT_ROWS[game_id]
+
+    def sides(lineup: tuple) -> tuple[frozenset, frozenset]:
+        return frozenset(lineup[:5]) - {None}, frozenset(lineup[5:]) - {None}
+
+    for a in last + earlier:
+        assert sides(got[a]) == sides(oracle[a]), f"[{game_id}] action {a}"
 
 
 # ---------------------------------------------------------------------------
