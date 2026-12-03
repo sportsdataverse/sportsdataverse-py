@@ -1,7 +1,8 @@
 """Record the nfl4th boosters' outputs on the oracle subsample (run locally, once; never in CI).
 
-Needs `fd_model.ubj` and `wp_model.ubj` already in the sdv-py model cache (`<cache_dir>/models`); it
-never downloads them. From the sdv-py repository root:
+Needs `fd_model.ubj` and `wp_model.ubj` already in the sdv-py model cache
+(`<cache_dir>/models/nfl_model_artifacts`, where `_load_model` caches them); it never downloads
+them. From the sdv-py repository root:
 
     PYTHONPATH=. uv run --frozen --all-extras python tests/nfl/fixtures/record_nfl4th_replay.py
 
@@ -18,7 +19,7 @@ import xgboost
 
 import sportsdataverse
 import sportsdataverse.nfl.nfl_fourth_down as fd
-from sportsdataverse.nfl.ep_wp import _load_model, _model_cache_dir
+from sportsdataverse.nfl.ep_wp import _load_model, _model_cache_path
 from tests.nfl._booster_replay import MODELS, KeyedDMatrix, RecordingBooster, write_replay
 
 SLICE = "tests/nfl/fixtures/nfl4th_2022_slice.parquet"
@@ -28,7 +29,7 @@ STRIDE = 7
 def main() -> None:
     print("sportsdataverse from", sportsdataverse.__file__)
     for name in MODELS:
-        path = _model_cache_dir() / name
+        path = _model_cache_path(name)
         print(name, path, hashlib.sha256(path.read_bytes()).hexdigest())
     sub = pl.read_parquet(SLICE).gather_every(STRIDE)
     rows: list[dict] = []

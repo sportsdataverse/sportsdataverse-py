@@ -252,10 +252,11 @@ NFL4TH_FULL_FLOORS = {  # measured on the EP refit; the old EP gave 0.99862 / 0.
         4200,
     ),  # 0.95876 / 0.675809 / 6.500234 (pct-pts; old EP 0.95823 / 0.678373 / 6.046908)
 }
-#: sha256 of the boosters the replay was recorded from (nfl_4th_down_models release, cached 2026-06-24)
+#: sha256 of the boosters the replay was recorded from (nfl_model_artifacts release: the nfl-data R1 fd refit and
+#: the R1 WP candidate that passed R2; recorded 2026-12-03)
 NFL4TH_BOOSTER_SHA256 = {
-    "fd_model.ubj": "74020522809537e67a01e058215631c00fd4379d0c4e7db51386ccc5eec05f9d",
-    "wp_model.ubj": "56444fc03114dccd9f01fae791408b8eac6636503614b5310359c1a3ae74da1f",
+    "fd_model.ubj": "a14f3e1e71fbed464efa2eb49c3ba1cddaa4591266f14ba956ac903a2c9f0052",
+    "wp_model.ubj": "912dacb9d8c106faac271d600c42d8dc08014561599ee3ed0fc7b66c4b9de21c",
 }
 LOCAL_ONLY = pytest.mark.skipif(
     not (FD_MODEL_AVAILABLE and WP_MODEL_AVAILABLE),
@@ -320,10 +321,10 @@ def test_nfl4th_replay_was_recorded_from_the_cached_boosters_local_only() -> Non
     """A re-released booster must be re-recorded (tests/nfl/fixtures/record_nfl4th_replay.py)."""
     import hashlib
 
-    from sportsdataverse.nfl.ep_wp import _model_cache_dir
+    from sportsdataverse.nfl.ep_wp import _model_cache_path
 
     for name, want in NFL4TH_BOOSTER_SHA256.items():
-        assert hashlib.sha256((_model_cache_dir() / name).read_bytes()).hexdigest() == want, name
+        assert hashlib.sha256(_model_cache_path(name).read_bytes()).hexdigest() == want, name
 
 
 @pytest.mark.filterwarnings("error::pandas.errors.PerformanceWarning")

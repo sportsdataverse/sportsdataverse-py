@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import warnings
 from pathlib import Path
+from types import SimpleNamespace
 
 import polars as pl
 import pytest
@@ -213,3 +214,34 @@ def test_strict_fourth_down_lets_a_scoring_error_through(offline, monkeypatch):
         with pytest.warns(RuntimeWarning, match="skipping 4th-down decision step"):
             out = ep_wp._add_fourth_down_decisions(_game())
     assert out["go_wp"].null_count() == out.height
+
+
+def test_download_on_demand_models_come_from_the_nfl_model_artifacts_bundle():
+    """The fourth-down pair left the frozen nfl_4th_down_models tag for the bundle nfl-data publishes."""
+    for name in DOWNLOADED:
+        assert ep_wp._MODEL_URLS[name].endswith(f"/releases/download/nfl_model_artifacts/{name}"), name
+
+
+@pytest.mark.parametrize("artifact", ["fd_model.ubj", "wp_model.ubj"])
+def test_a_copy_cached_from_the_old_tag_is_never_read(offline, tmp_path, artifact):
+    """Before the repoint the pair cached at <cache>/models/<name>; that copy is the frozen tag's booster."""
+    stale = tmp_path / "models" / artifact
+    stale.parent.mkdir(parents=True)
+    stale.write_bytes(b"the nfl_4th_down_models booster")  # loading it would raise an XGBoostError
+    assert ep_wp._model_cache_path(artifact) == tmp_path / "models" / "nfl_model_artifacts" / artifact
+    with pytest.raises(FileNotFoundError, match="nfl_model_artifacts"):
+        ep_wp._load_model(artifact)
+    assert offline == [ep_wp._MODEL_URLS[artifact]]  # it went to the bundle instead
+    assert not nfl_fourth_down._on_disk(artifact)
+
+
+def test_a_downloaded_model_is_cached_under_its_tag(offline, tmp_path, monkeypatch):
+    import xgboost
+
+    booster = xgboost.train({"objective": "binary:logistic"}, xgboost.DMatrix([[0.0], [1.0]], label=[0, 1]), 1)
+    body = bytes(booster.save_raw("ubj"))
+    monkeypatch.setattr(dl_utils, "download", lambda url, *a, **k: SimpleNamespace(status_code=200, content=body))
+    ep_wp._load_model("wp_model.ubj")
+    assert (tmp_path / "models" / "nfl_model_artifacts" / "wp_model.ubj").read_bytes() == body
+    assert not (tmp_path / "models" / "wp_model.ubj").exists()
+    assert nfl_fourth_down._on_disk("wp_model.ubj")

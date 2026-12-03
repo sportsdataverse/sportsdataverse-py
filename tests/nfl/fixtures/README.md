@@ -255,13 +255,14 @@ probabilities each) and `wp_model.ubj` (60,291 rows, one probability each) for e
 `get_4th_down_probs` handed them on every 7th play of `nfl4th_2022_slice.parquet` (606 plays), keyed by the
 row's exact float32 bytes. Columns: `model, key, x (list[f32]), pred (list[f32])`.
 
-- **Boosters.** sportsdataverse-data release `nfl_4th_down_models` (sdv-py's xgboost conversions of
-  nfl4th's models), as cached 2026-06-24: `fd_model.ubj` sha256
-  `74020522809537e67a01e058215631c00fd4379d0c4e7db51386ccc5eec05f9d`, `wp_model.ubj` sha256
-  `56444fc03114dccd9f01fae791408b8eac6636503614b5310359c1a3ae74da1f`. The local-only test
+- **Boosters.** sportsdataverse-data release `nfl_model_artifacts` (nfl-data's gated refits, registrations
+  R1 and R2 in its `models/fourth_down/`), as cached 2026-12-03 under `<cache_dir>/models/nfl_model_artifacts/`:
+  `fd_model.ubj` sha256 `a14f3e1e71fbed464efa2eb49c3ba1cddaa4591266f14ba956ac903a2c9f0052`, `wp_model.ubj` sha256
+  `912dacb9d8c106faac271d600c42d8dc08014561599ee3ed0fc7b66c4b9de21c`. (Until 2026-12-03 these were the
+  `nfl_4th_down_models` pair, `74020522…` and `56444fc0…`.) The local-only test
   `test_nfl4th_replay_was_recorded_from_the_cached_boosters_local_only` fails when the cached boosters
   change; re-record then.
-- **Recorded** 2026-10-11 (xgboost 3.3.0, polars 2.0, Python 3.13) from the sdv-py root with
+- **Recorded** 2026-12-03 (xgboost 3.3.0, polars 2.2, Python 3.13) from the sdv-py root with
   `PYTHONPATH=. uv run --frozen --all-extras python tests/nfl/fixtures/record_nfl4th_replay.py`. That
   needs the boosters in the local model cache and never downloads them. The replayed scores equal the
   live scores on all 606 plays.

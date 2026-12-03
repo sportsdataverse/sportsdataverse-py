@@ -73,6 +73,20 @@ the gates and cadence. No NFL booster ships a card in sdv-py.
 | `sportsdataverse/nfl/models/qbr_model.ubj` | `akeaswaran/cfb_qbr` `qbr_xgb.R` (`ca94e63`, 2021; a CFB-trained model) | `2e52d0625a` (re-saved with feature names, trees unchanged) | n/a (no release) |
 | `sportsdataverse/nfl/models/nfl_playcall.ubj` | sdv-py `tools/models/nfl_scheme/train_playcall.py` (`04b729e6d2`) | `04b729e6d2` | n/a (bundle only) |
 
+The two fourth-down boosters are not bundled: `ep_wp._MODEL_URLS` downloads them from the `nfl_model_artifacts`
+release on first use and caches them under `<cache_dir>/models/nfl_model_artifacts/`. Both were refit in nfl-data
+on 2026-12-03 under pre-registered one-look gates (`models/fourth_down/` there), non-inferiority to the boosters
+they replace (97.5% upper Brier difference < 0.0005, calibration < 0.005, game-clustered):
+
+| artifact | fitting script | gate | previous booster |
+|---|---|---|---|
+| `fd_model.ubj` (`a14f3e1e…`) | `decision_models/refit_gate.py run` (R1), nflverse pbp 1999-2021 + 2024-2025 | R1 on 2022-2023: pass, Brier upper +0.000187 | `74020522…` (the 2026-06-24 full-history fit) |
+| `wp_model.ubj` (`912dacb9…`) | the same R1 run, nflverse pbp in `cal_data`'s shape | R1 failed (Brier upper 0.000985); R2 on the 179 completed 2026 regular-season games passed, Brier diff -0.00107 (upper -0.00014) | `56444fc0…` (fit on nfl4th's `cal_data.rds`, 1999-2019) |
+
+The previous pair stays on the frozen `nfl_4th_down_models` tag, which older sdv-py versions read. Upstream
+`nflverse/nfl4th` ships its own models; sdv-py's fourth-down outputs therefore differ from nfl4th's by more than they
+did (the oracle floors in `tests/nfl/test_nfl_fourth_down.py`).
+
 ### Basketball and baseball (11)
 
 | artifact | fitting script | bundled in |
