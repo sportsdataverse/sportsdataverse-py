@@ -84,15 +84,24 @@ reproduce from the raw v3 payload alone. **Spec:**
 order_index = dense 0-based rank over the sort key:
     1. period             ASCENDING    (1, 2, 3, 4, OT 5+)
     2. seconds_remaining  DESCENDING   (clock parsed to seconds; chronological)
-    3. action_number      ASCENDING    (v3 logged sequence number)
-    4. payload_position   ASCENDING    (0-based index of the action in the raw
+    3. action_id          ASCENDING    (v3 actionId: the provider's placement), with the
+                                        named repair sub_before_last_ft (a sub typed
+                                        between a free-throw trip's attempts sorts just
+                                        before the trip's last free throw)
+    4. action_number      ASCENDING    (v3 typing order)
+    5. payload_position   ASCENDING    (0-based index of the action in the raw
                                         actions[] list — final uniqueness tiebreak)
 ```
+
+This is the event-order policy's O-A rule (2026-12-03). It replaced `action_number` as key 3:
+`action_number` is the order the scorer typed rows, `action_id` where the provider places them.
+In this game the change moves the 5 rows of the 4th-period 4:11 tick and nothing else (see Part C).
 
 Result: `order_index` is **unique, contiguous 0..467, no nulls** (verified by
 in-generator assertions).
 
-**Why `action_number` is the equal-clock tiebreak (NOT an event-type priority):**
+**Why the equal-clock tiebreak is a v3 sequence (NOT an event-type priority).** This
+analysis was made with `action_number` as the sequence; it applies to `action_id` the same way:
 an event-type priority was tested and **provably cannot** reproduce pbpstats'
 ordering, because equal-clock type-pair orderings are *contradictory across
 groups* in this game:
@@ -104,10 +113,11 @@ groups* in this game:
 No single global type priority satisfies both. Empirically, within an equal-clock
 group pbpstats orders by the v3 logged `action_number` (0 same-type
 disagreements). Adding any event-type priority tier *worsens* agreement with
-pbpstats from 3 → 90 pairwise inversions. So `action_number` ascending is the
-correct, v3-derivable equal-clock tiebreak.
+pbpstats from 3 → 90 pairwise inversions. That is why `action_number` ascending was the
+original equal-clock tiebreak; #1473 replaced it with `action_id` plus the named repair
+`sub_before_last_ft` (owner decision O-A, see Part C).
 
-The 4th tiebreak (`payload_position`) only ever breaks the rare case of two
+The last tiebreak (`payload_position`) only ever breaks the rare case of two
 actions sharing the SAME `action_number` (v3 does this, e.g. a Turnover and its
 paired STEAL both logged under `action_number 75`); it never reorders distinct
 action_numbers.
@@ -134,7 +144,7 @@ every ID belongs to the `boxScoreTraditional` roster. Zero violations.
 
 **Part C — order_index vs pbpstats:** For the 443 events present in both the v3
 enhanced frame and the pbpstats oracle (matched `action_number == event_num`),
-the canonical `order_index` induces the same relative ordering as pbpstats with
+the `action_number` order induced the same relative ordering as pbpstats with
 **3 pairwise inversions**, all confined to a single equal-clock cluster in
 period 4 at 251.0s remaining (action numbers 601 Timeout, 604 Rebound, 605
 technical Free Throw, 617 technical Foul). This cluster follows a **coach's
@@ -143,8 +153,13 @@ Ruling`); pbpstats re-sequences the affected events post-overturn
 (Rebound → Foul → Timeout → FreeThrow) in a way that is **not a pure function of
 the v3 payload** and that Task 3 (a v3-only consumer) also cannot and should not
 reproduce. This is a documented, bounded divergence — not a fixture defect. The
-canonical v3-derivable order is optimal here (any event-type priority tier raises
+`action_number` order was the best v3-derivable one then (any event-type priority tier raises
 inversions from 3 to 90; see the order_index section above).
+
+Under the `action_id` order (O-A) that cluster reads Rebound → technical Foul → Timeout →
+Replay → Free Throw, which is the pbpstats sequence above, so the 3 inversions become 0. The
+other rows keep their relative order: the 5 rows of that tick are the only ones whose
+`order_index` changed when `enhanced_pbp_expected.parquet` was regenerated.
 
 **Part D — Join key subset:** Every `lineups_expected.action_number` (446 rows)
 appears in `enhanced_pbp_expected.action_number`, so Task 3 can join lineups onto
@@ -180,11 +195,13 @@ team_id:        Int64    — team involved (0 for period/neutral events)
 person_id:      Int64    — player involved (0 for team events)
 action_type:    Utf8     — v3 actionType string
 sub_type:       Utf8     — v3 subType string (may be empty)
-event_type:     Int64    — integer code (see ACTION_TYPE_MAP in generator)
+event_type:     Utf8     — event label (the generator emits ACTION_TYPE_MAP integer codes;
+                           this golden holds the package's labels)
 is_substitution: Boolean — actionType == "Substitution"
 order_index:    Int64    — strict total order: dense 0-based rank over
-                           (period asc, seconds_remaining desc, action_number asc,
-                           payload_position asc); unique + contiguous 0..467, no nulls
+                           (period asc, seconds_remaining desc, action_id asc with
+                           sub_before_last_ft, action_number asc, payload_position asc);
+                           unique + contiguous 0..467, no nulls
 description:    Utf8     — v3 description string
 score_home:     Utf8     — running home score at event (may be empty string)
 score_away:     Utf8     — running away score at event (may be empty string)

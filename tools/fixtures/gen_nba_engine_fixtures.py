@@ -398,6 +398,58 @@ def build_lineups_expected(
 # ---------------------------------------------------------------------------
 
 
+def _trips_in_tick(tick: list[dict]) -> list[list[dict]]:
+    """A tick's free-throw trips: per shooter, "N of M" attempts (M >= 2) split where N starts again."""
+    import re as _re
+    from collections import defaultdict as _dd
+
+    trip_re = _re.compile(r"Free Throw (?:[A-Za-z][A-Za-z ]*? )?(\d+) of (\d+)")
+    shooters: dict = _dd(list)
+    for r in tick:
+        m = trip_re.fullmatch(r["sub_type"])
+        if m and int(m[2]) >= 2:
+            shooters[r["person_id"]].append((int(m[1]), int(m[2]), r))
+    trips: list[list[dict]] = []
+    for fts in shooters.values():
+        fts.sort(key=lambda t: t[2]["action_number"])
+        prev = None
+        for n, of, r in fts:
+            if prev is None or of != prev[1] or n <= prev[0]:
+                trips.append([])
+            trips[-1].append(r)
+            prev = (n, of)
+    return trips
+
+
+def _sub_anchor(rows: list[dict]) -> dict[int, int]:
+    """``{_payload_pos: anchor actionId}`` for each sub typed inside a free-throw trip.
+
+    A parity re-implementation of ``nba_enhanced_pbp._sub_before_last_ft`` (it catches a copying
+    slip, not a shared logic error): per (period, clock) tick, a
+    shooter's "N of M" free throws (M >= 2) split into trips where N starts again; a sub whose
+    actionNumber falls between a trip's first and last FT but whose actionId follows the last
+    FT is anchored to that FT (the earliest such FT when two trips claim it).
+    """
+    from collections import defaultdict as _dd
+
+    ticks: dict = _dd(list)
+    for r in rows:
+        ticks[(r["period"], r["clock"])].append(r)
+    out: dict[int, int] = {}
+    for tick in ticks.values():
+        for trip in _trips_in_tick(tick):
+            first, last = trip[0], trip[-1]
+            for s in tick:
+                if (
+                    s["is_substitution"]
+                    and first["action_number"] < s["action_number"] < last["action_number"]
+                    and s["_action_id"] > last["_action_id"]
+                ):
+                    p = s["_payload_pos"]
+                    out[p] = min(out.get(p, last["_action_id"]), last["_action_id"])
+    return out
+
+
 def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
     """
     Derive ``enhanced_pbp_expected`` directly from the captured v3 payload.
@@ -413,30 +465,30 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
           2. seconds_remaining DESCENDING  (chronological within the period;
                                             seconds_remaining = clock parsed via
                                             ``_clock_to_seconds``)
-          3. action_number     ASCENDING   (the v3 logged sequence number — this
-                                            is the canonical equal-clock tiebreak
-                                            that pbpstats follows: within an
-                                            equal-clock group pbpstats orders by
-                                            the v3 logged order, never by event
-                                            type — see README for the empirical
-                                            proof that a pure event-type priority
-                                            CANNOT reproduce pbpstats ordering)
-          4. _payload_pos      ASCENDING   (0-based index of the action in the raw
-                                            ``actions`` list — final deterministic
-                                            tiebreak that guarantees a STRICT total
-                                            order even when two actions share the
-                                            same (period, clock, action_number),
-                                            which DOES occur in v3, e.g. a
-                                            Turnover + its paired STEAL both logged
-                                            under action_number 75)
+          3. action_id         ASCENDING   (the provider's placement of the row; the
+                                            event-order policy O-A, 2026-12-03 — never
+                                            an event-type priority, see README), with
+                                            the named repair ``sub_before_last_ft``: a
+                                            substitution typed between a free-throw
+                                            trip's first and last attempts, which
+                                            action_id places after the trip, sorts
+                                            just before the trip's last free throw
+          4. action_number     ASCENDING   (typing order, then
+          5. _payload_pos      ASCENDING    the 0-based index in the raw ``actions``
+                                            list: a STRICT total order even when two
+                                            actions share an action_number, e.g. a
+                                            Turnover + its paired STEAL under 75)
 
         order_index is then the dense 0-based rank over this sort = unique,
         contiguous 0..N-1, no nulls.
 
-    Spec string (paste into Task 3): "order_index = dense rank over
-    (period asc, seconds_remaining desc, action_number asc, payload_position asc)".
+    Spec string: "order_index = dense rank over (period asc, seconds_remaining desc,
+    action_id asc with sub_before_last_ft, action_number asc, payload_position asc)". This
+    generator derives it with its own trip walk below, a parity re-implementation of
+    ``nba_enhanced_pbp``. Like the package, it uses actionId only when every action carries one.
     """
     actions: list[dict] = pbp_raw["game"]["actions"]
+    has_id = all(a.get("actionId") is not None for a in actions)
 
     rows: list[dict] = []
     for pos, a in enumerate(actions):
@@ -447,6 +499,7 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
         rows.append(
             {
                 "action_number": action_num,
+                "_action_id": int(a["actionId"]) if has_id else action_num,
                 "period": int(a.get("period", 0)),
                 "clock": clock_str,
                 "clock_seconds": _clock_to_seconds(clock_str),
@@ -497,15 +550,19 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
                 "_payload_pos": pl.Int64,
             }
         )
-        # CANONICAL total order: period asc, seconds_remaining desc,
-        # action_number asc, payload_position asc.
+        .with_columns(
+            pl.col("_payload_pos").replace_strict(_sub_anchor(rows), default=pl.col("_action_id")).alias("_anchor")
+        )
+        .with_columns(pl.when(pl.col("_anchor") != pl.col("_action_id")).then(0).otherwise(1).alias("_tie"))
+        # CANONICAL total order: period asc, seconds_remaining desc, action_id asc (a moved
+        # sub takes its anchor FT's id and sorts just before it), action_number asc, payload_position asc.
         .sort(
-            ["period", "clock_seconds", "action_number", "_payload_pos"],
-            descending=[False, True, False, False],
+            ["period", "clock_seconds", "_anchor", "_tie", "action_number", "_payload_pos"],
+            descending=[False, True, False, False, False, False],
         )
         # dense 0-based contiguous rank == row position after the canonical sort
         .with_row_index("order_index")
-        .drop("_payload_pos")
+        .drop("_payload_pos", "_action_id", "_anchor", "_tie")
         .with_columns(pl.col("order_index").cast(pl.Int64))
         .select(list(schema.keys()))
     )

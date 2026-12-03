@@ -63,6 +63,7 @@ ENHANCED_PBP_SCHEMA: dict[str, pl.DataType] = {
     "score_home": pl.Utf8,
     "score_away": pl.Utf8,
     "order_index": pl.Int64,
+    "order_repair": pl.Utf8,
     **{c: pl.Boolean for c in EVENT_FLAG_COLUMNS},
 }
 

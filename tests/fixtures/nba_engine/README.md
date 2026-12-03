@@ -30,6 +30,7 @@ subdirectory per captured game, keyed on the `stats.nba.com` `GameID`.
 | `0022100001` | 2021-22 Regular Season | Brooklyn Nets (1610612751) @ Milwaukee Bucks (1610612749) | 2021-10-19, season opener |
 | `0022200001` | 2022-23 Regular Season | Philadelphia 76ers (1610612755) @ Boston Celtics (1610612738) | 2022-10-18, season opener; see `0022200001/README.md` for the Phase 0 fixture methodology (`lineups_expected.parquet` / `enhanced_pbp_expected.parquet` derivation + pbpstats cross-check) |
 | `0022300001` | 2023-24 Regular Season | Cleveland Cavaliers (1610612739) @ Indiana Pacers (1610612754) | 2023-11-03; the original `desc_extract2.py` scratchpad-proven fixture (assist 55/55, block 14/14, steal 17/17) |
+| `0022500584` | 2025-26 Regular Season | `playbyplayv3.json` only, copied unmodified from the `hoopR-nba-stats-raw` store (`nba_stats/json/playbyplayv3/2026/`, captured 2026-07-22) | The event-order example (intake ACC-2026-0126): `actionNumber` puts Curry's and-one FT (88) ahead of his layup (89) at 1st 5:42, and the 4th 9:28 replay row (566) after a FT, so the score dips 94 -> 93; `actionId` orders both |
 
 ## Files per game directory
 
