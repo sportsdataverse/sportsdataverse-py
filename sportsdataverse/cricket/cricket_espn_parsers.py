@@ -418,8 +418,8 @@ def parse_cricket_summary(
     section: Optional[str] = None,
     *,
     return_as_pandas: bool = False,
-) -> Union[Dict[str, pl.DataFrame], pl.DataFrame, "pd.DataFrame"]:
-    """Parse an ESPN cricket summary payload into tidy polars frames.
+) -> Union[Dict[str, pl.DataFrame], Dict[str, "pd.DataFrame"], pl.DataFrame, "pd.DataFrame"]:
+    """Parse an ESPN cricket summary payload into tidy frames (polars, or pandas with ``return_as_pandas``).
 
     With ``section=None`` (default) returns a dict of all section DataFrames.
     With ``section="<name>"`` returns just that one frame. Unknown section

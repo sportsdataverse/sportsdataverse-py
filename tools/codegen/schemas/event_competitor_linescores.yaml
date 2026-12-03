@@ -1,4 +1,21 @@
-columns: []
-kind: dataframe
 schema: event_competitor_linescores
-unverified: 'no capture: the page holds zero items (count 0) in nba with the documented example arguments (2026-10-07)'
+kind: dataframe
+columns:
+- name: period
+  type: integer
+  description: ''
+- name: $ref
+  type: character
+  description: ''
+- name: value
+  type: double
+  description: ''
+- name: display_value
+  type: character
+  description: ''
+- name: source_id
+  type: integer
+  description: ''
+- name: source_description
+  type: character
+  description: ''

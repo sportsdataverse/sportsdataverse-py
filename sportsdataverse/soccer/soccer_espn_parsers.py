@@ -728,8 +728,8 @@ def parse_soccer_summary(
     section: Optional[str] = None,
     *,
     return_as_pandas: bool = False,
-) -> Union[Dict[str, pl.DataFrame], pl.DataFrame, "pd.DataFrame"]:
-    """Parse an ESPN soccer summary payload into tidy polars frames.
+) -> Union[Dict[str, pl.DataFrame], Dict[str, "pd.DataFrame"], pl.DataFrame, "pd.DataFrame"]:
+    """Parse an ESPN soccer summary payload into tidy frames (polars, or pandas with ``return_as_pandas``).
 
     With ``section=None`` (default), returns a dict of all four section
     DataFrames keyed by section name. With ``section="<name>"``, returns

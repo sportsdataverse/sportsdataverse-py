@@ -751,6 +751,9 @@ endpoints:
     event_id: '401584793'
     team_id: '4'
   league_example_args:
+    nba:
+      event_id: '401584793'
+      team_id: '15'
     lacrosse:
       event_id: '401867221'
       team_id: '122896'

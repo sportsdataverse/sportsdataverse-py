@@ -275,7 +275,7 @@ ESPN endpoint.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/{event_id}/competitions/{cid}/competitors/{team_id}/linescores`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401584793/competitions/401584793/competitors/4/linescores](https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401584793/competitions/401584793/competitors/4/linescores)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401584793/competitions/401584793/competitors/15/linescores](https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/401584793/competitions/401584793/competitors/15/linescores)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -285,9 +285,16 @@ ESPN endpoint.
 
 ### Returns {#espn_nba_game_team_linescores-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_event_competitor_linescores`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: the page holds zero items (count 0) in nba with the documented example arguments (2026-10-07).
+| col_name | type | description |
+|---|---|---|
+| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
+| `$ref` | String |  |
+| `value` | Float64 | Numeric or string value field. |
+| `display_value` | String | Display-formatted value. |
+| `source_id` | Int64 | Source (ESPN) conference id. |
+| `source_description` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -302,7 +309,7 @@ No returns table is published for this endpoint: no capture: the page holds zero
 ### Example {#espn_nba_game_team_linescores-example}
 
 ```python
-espn_nba_game_team_linescores(event_id='401584793', team_id='4')
+espn_nba_game_team_linescores(event_id='401584793', team_id='15')
 ```
 
 ## espn_nba_game_team_statistics

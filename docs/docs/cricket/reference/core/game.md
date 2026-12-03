@@ -285,9 +285,16 @@ ESPN endpoint.
 
 ### Returns {#espn_cricket_game_team_linescores-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_event_competitor_linescores`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: the page holds zero items (count 0) in nba with the documented example arguments (2026-10-07).
+| col_name | type | description |
+|---|---|---|
+| `period` | Int64 |  |
+| `$ref` | String |  |
+| `value` | Float64 |  |
+| `display_value` | String |  |
+| `source_id` | Int64 |  |
+| `source_description` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

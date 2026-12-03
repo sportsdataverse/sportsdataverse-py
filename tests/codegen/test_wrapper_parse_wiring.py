@@ -2,21 +2,23 @@
 
 Offline: each wrapper is called with its documented example arguments against a stub ``_get`` that
 returns a recorded ESPN capture (``tests/fixtures/espn``) for the wrapper's parser. The wrapper's
-parsed answer must equal the parser applied to the same capture and must not be empty, so a wrapper
-that returns the raw payload, drops ``return_as_pandas`` or routes to the wrong parser fails here.
-``test_valid_url_matches_call.py`` checks the request half of the same wrappers (URL and query).
+parsed answer must equal the parser (imported from its own module, not through the wrapper's)
+applied to the same capture with the ``documented_table`` the generator assigns, and must not be
+empty. So a wrapper that returns the raw payload, routes to the wrong parser, or drops
+``return_as_pandas`` or ``documented_table`` fails here. ``test_valid_url_matches_call.py`` checks the
+request half of the same wrappers (URL and query).
 
 Captures are per league where one was recorded (``scoreboard_nhl.json`` for the NHL scoreboard
-wrapper) and otherwise the one recording listed in ``_DEFAULT`` for that parser, which is real ESPN
-data for another league with the same payload shape.
+wrapper) and otherwise the one recording listed in ``_DEFAULT`` for that parser: real ESPN data the
+parser reads, for another league. A few endpoints share a parser with a different API's payload
+(Core v2 ``teams_core``/``standings_core``/``athlete_injuries`` call Site v2 parsers); for those the
+recording is the parser's own shape, so this test checks the wiring, not that endpoint's payload.
 """
 
 from __future__ import annotations
 
 import importlib
-import inspect
 import json
-import re
 import warnings
 from functools import lru_cache
 from pathlib import Path
@@ -110,10 +112,11 @@ def _stems(parser: str, prefix: str) -> list:
     return [_DEFAULT[parser]]
 
 
-def _documented_table(fn) -> dict:
-    """The ``documented_table=`` the wrapper passes its parser (it shapes only the empty sections)."""
-    found = re.search(r'documented_table="([^"]+)"', inspect.getsource(fn))
-    return {"documented_table": found.group(1)} if found else {}
+def _parser_home(parser: str, sport: str):
+    """The module the parser is defined in, imported directly (not the wrapper module's binding)."""
+    sport_parsers = set((generate._SPORT_PARSER_OVERRIDES.get(sport) or {}).values())
+    home = generate._SPORT_PARSER_MODULE[sport] if parser in sport_parsers else "sportsdataverse._common_espn_parsers"
+    return getattr(importlib.import_module(home), parser)
 
 
 def _rows(answer) -> int:
@@ -154,14 +157,15 @@ def test_espn_wrapper_returns_its_parsers_answer(monkeypatch, prefix):
 
     monkeypatch.setattr(mod, "_get", fake_get)
     expected: dict = {}
-    pandas_checked: set = set()
     checked = 0
     for v in generate._espn_league_views(lg, _apis(), _CFG.hosts):
-        if not v.parser or not v.valid_url:  # no parser, or an example without a required argument
+        if not v.parser:
             continue
+        assert v.valid_url, f"{v.fn_name}: no complete example call to check"
         fn = getattr(mod, v.fn_name)
-        parser = getattr(mod, v.parser)
-        documented = _documented_table(fn)
+        parser = _parser_home(v.parser, lg.sport)
+        # it shapes only the empty sections; the generator's value, so a wrapper that drops it fails
+        documented = {"documented_table": v.documented_table} if v.documented_table else {}
         for stem in _stems(v.parser, prefix):  # a league's recording can hold no rows (NCAA injuries)
             key = (v.parser, stem, documented.get("documented_table"))
             if key not in expected:
@@ -176,12 +180,8 @@ def test_espn_wrapper_returns_its_parsers_answer(monkeypatch, prefix):
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", DeprecationWarning)
             _assert_same(fn(**kwargs), want, v.fn_name)
-            if v.parser not in pandas_checked:  # once per parser and league: the pandas hand-off
-                pandas_checked.add(v.parser)
-                _assert_pandas(fn(**kwargs, return_as_pandas=True), want, v.fn_name)
+            _assert_pandas(fn(**kwargs, return_as_pandas=True), want, v.fn_name)
         checked += 1
-    parsed_views = [v for v in generate._espn_league_views(lg, _apis(), _CFG.hosts) if v.parser]
-    assert checked == sum(1 for v in parsed_views if v.valid_url)
     assert checked > 0
 
 
