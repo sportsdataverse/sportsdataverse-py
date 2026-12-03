@@ -1,10 +1,63 @@
 ---
-title: "Win expectancy (wexp) — Models and calculators: result_rows–winner_accuracy"
-sidebar_label: "Models and calculators: result_rows–winner_accuracy"
+title: "Win expectancy (wexp) — Models and calculators: response_ridge–winner_accuracy"
+sidebar_label: "Models and calculators: response_ridge–winner_accuracy"
 sidebar_position: 2
-description: "Win expectancy (wexp) — Models and calculators: result_rows–winner_accuracy — function reference in sdv-py, the SportsDataverse Python package."
+description: "Win expectancy (wexp) — Models and calculators: response_ridge–winner_accuracy — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Win expectancy (wexp) — Models and calculators: result_rows–winner_accuracy
+# Win expectancy (wexp) — Models and calculators: response_ridge–winner_accuracy
+
+### response_ridge_vintages {#response_ridge_vintages}
+
+`response_ridge_vintages(responses: 'pl.DataFrame', oracle: 'pl.DataFrame', *, lam: 'float', close_filter: 'Optional[float]' = None, resp_col: 'str' = 'resp') -> 'pl.DataFrame'`
+
+Weekly opponent-adjusted ridge on per-team-game responses (off + def).
+
+Joins the responses to the oracle by `game_id` (walk-normalized
+week, home flag, final margin), then per `(season, week)` fits
+`~sportsdataverse._common.ratings.opponent_adjusted_ridge` on
+that season's rows from strictly earlier weeks — EXCLUSIVE vintages,
+same convention as `ridge_margin_vintages`. Each game
+contributes one row per side, so offense and defense are separately
+identified; `adj_net = off_coef - def_coef` is the margin-driving
+team strength (register the output and serve it through
+`net_vintages_view`).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `responses` | `DataFrame` |  | Frame from `cfb_drive_ep_responses` (`game_id`, `off_team_id`, `def_team_id`, `resp`). |
+| `oracle` | `DataFrame` |  | Market-oracle frame (contract columns incl. team ids). |
+| `lam` | `float` |  | Ridge penalty on the team coefficients. |
+| `close_filter` | `Optional[float]` | `None` | Axis B4 — drop games with final `\|home_margin\| > close_filter` from the fit (both sides go together). |
+| `resp_col` | `str` | `'resp'` | Which response to fit (`"resp"` = raw per-drive delta; `"resp_pct"` = share of available drive EP). |
+
+**Returns**
+
+Vintage table: `season` / `as_of_week` / `team_id` (Utf8) / `off_coef` / `def_coef` / `adj_net` plus per-vintage `intercept` / `hfa` and the `lam` / `close_filter` stamps.
+
+| col_name | type | description |
+|---|---|---|
+| `team_id` | String | ESPN team id as text. |
+| `off_coef` | Float64 | Team's offensive coefficient in the response's units (mean expected points added per drive for "resp", share of available drive expected points for "resp_pct"). |
+| `def_coef` | Float64 | Team's defensive coefficient in the response's units. |
+| `adj_net` | Float64 | off_coef minus def_coef, in the response's units. |
+| `season` | Int32 | Season of the vintage. |
+| `as_of_week` | Int32 | Week the vintage is for; it was fit only on games from weeks strictly before it (postseason weeks offset so they come last). |
+| `intercept` | Float64 | Fitted intercept of the vintage, the same on every row of it. |
+| `hfa` | Float64 | Fitted home-field term of the vintage in the response's units, the same on every row of it. |
+| `lam` | Float64 | Ridge penalty the vintage was fit with. |
+| `close_filter` | Float64 | Games with a final \|home_margin\| beyond this were left out of the fit; null when no filter was set. |
+
+**Example**
+
+```python
+from sportsdataverse.cfb import load_cfb_pbp
+from sportsdataverse.wexp import build_cfb_market_oracle, cfb_drive_ep_responses, response_ridge_vintages
+oracle = build_cfb_market_oracle([2024])
+rows = cfb_drive_ep_responses(load_cfb_pbp(seasons=[2024]))
+vint = response_ridge_vintages(rows, oracle, lam=1.0)
+```
 
 ### result_rows {#result_rows}
 
