@@ -1,0 +1,125 @@
+"""``parse_ncaa_bb_game_pbp(order_repairs=True)``: the event-order policy's stats.ncaa.org rules.
+
+Real pages only (``tests/fixtures/ncaa/order_repairs/README.md``).
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import polars as pl
+
+from sportsdataverse.mbb.mbb_ncaa_game_pbp import PBP_SCHEMA, _oreb_after_missed_last_ft, parse_ncaa_bb_game_pbp
+
+FX = Path(__file__).resolve().parents[1] / "fixtures" / "ncaa" / "order_repairs"
+RAW = [
+    "period",
+    "clock",
+    "game_time",
+    "game_seconds",
+    "home_score",
+    "away_score",
+    "event_team",
+    "event_description",
+    "player_1",
+    "player_2",
+    "event_type",
+    "event_result",
+    "shot_value",
+]
+
+
+def _parse(contest: str, **kw: bool) -> pl.DataFrame:
+    return parse_ncaa_bb_game_pbp((FX / f"pbp_{contest}.html").read_text(encoding="utf-8"), contest, **kw)
+
+
+def _tick(df: pl.DataFrame, period: int, game_time: str) -> list[tuple]:
+    return (
+        df.filter((pl.col("period") == period) & (pl.col("game_time") == game_time))
+        .select("player_1", "event_type", "event_result")
+        .rows()
+    )
+
+
+def test_default_keeps_bigballr_order_and_columns() -> None:
+    off = _parse("3953854")
+    assert off.columns == list(PBP_SCHEMA)
+    # bigballR's priority sorts the rebound ahead of the trip whose last FT it rebounds
+    gillis = [r for r in _tick(off, 1, "19:03") if r[0] == "MASON.GILLIS"]
+    assert gillis[1:4] == [
+        ("MASON.GILLIS", "Offensive Rebound", None),
+        ("MASON.GILLIS", "Free Throw", "made"),
+        ("MASON.GILLIS", "Free Throw", "missed"),
+    ]
+
+
+def test_r3_moves_the_rebound_to_just_after_its_missed_last_ft() -> None:
+    on = _parse("3953854", order_repairs=True)
+    assert on.columns == [*PBP_SCHEMA, "game_play_number", "order_repair"]
+    assert _tick(on, 1, "19:03")[-4:] == [
+        ("MASON.GILLIS", "Free Throw", "made"),
+        ("MASON.GILLIS", "Free Throw", "missed"),
+        ("MASON.GILLIS", "Offensive Rebound", None),
+        ("MASON.GILLIS", "Layup", "made"),
+    ]
+    moved = on.filter(pl.col("order_repair").is_not_null())
+    assert moved["order_repair"].unique().to_list() == ["oreb_after_missed_last_ft"]
+    assert moved.select("game_time", "player_1").rows() == [
+        ("12:13", "ZACH.EDEY"),
+        ("19:03", "MASON.GILLIS"),
+        ("37:27", "BRIAN.WADDELL"),
+    ]
+    # every moved rebound now directly follows a missed FT of its own team
+    nxt = on.with_columns(pl.col("event_type", "event_result", "event_team").shift(1).name.suffix("_prev"))
+    prev = nxt.filter(pl.col("order_repair").is_not_null())
+    assert prev["event_type_prev"].to_list() == ["Free Throw"] * 3
+    assert prev["event_result_prev"].to_list() == ["missed"] * 3
+    assert (prev["event_team_prev"] == prev["event_team"]).all()
+
+
+def test_repair_moves_rows_only_inside_their_tick() -> None:
+    off, on = _parse("3953854"), _parse("3953854", order_repairs=True)
+    assert sorted(map(str, off.select(RAW).rows())) == sorted(map(str, on.select(RAW).rows()))
+    # file order stays clock order, and game_play_number is 1..n in it
+    assert on["game_play_number"].to_list() == list(range(1, on.height + 1))
+    key = on.select(pl.col("period") * 100_000 + pl.col("game_seconds")).to_series()
+    assert (key.diff().drop_nulls() >= 0).all()
+
+
+def test_r3_is_idempotent() -> None:
+    rows = _parse("3953854", order_repairs=True).to_dicts()
+    before = [r["event_description"] for r in rows]
+    _oreb_after_missed_last_ft(rows)
+    assert [r["event_description"] for r in rows] == before
+
+
+def test_missing_score_rows_sort_on_the_carried_score() -> None:
+    # MBB 180935 posts a score on scoring rows only. bigballR sorts the scoreless rows
+    # last in their second, so a foul lands after the free throws it awarded.
+    off, on = _parse("180935"), _parse("180935", order_repairs=True)
+    assert off["home_score"].null_count() == on["home_score"].null_count() == 321  # content untouched
+
+    def fouls_after_their_fts(df: pl.DataFrame) -> int:
+        rows = df.to_dicts()
+        return sum(
+            1
+            for i, r in enumerate(rows)
+            if r["event_type"] == "Commits Foul"
+            and any(
+                p["event_type"] == "Free Throw" and (p["period"], p["game_seconds"]) == (r["period"], r["game_seconds"])
+                for p in rows[max(0, i - 6) : i]
+            )
+        )
+
+    assert fouls_after_their_fts(off) == 15
+    assert fouls_after_their_fts(on) == 9
+    assert on["order_repair"].null_count() == on.height  # pre-2019 pages carry no "NofM" label
+
+
+def test_empty_page_carries_the_order_columns() -> None:
+    assert parse_ncaa_bb_game_pbp("", "0", order_repairs=True).columns == [
+        *PBP_SCHEMA,
+        "game_play_number",
+        "order_repair",
+    ]
+    assert parse_ncaa_bb_game_pbp("", "0").columns == list(PBP_SCHEMA)

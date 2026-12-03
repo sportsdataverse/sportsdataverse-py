@@ -322,8 +322,12 @@ class _SupportsFetchGamePbp(Protocol):
     def fetch_game_pbp(self, contest_id: object, *, force: bool = False) -> str: ...  # pragma: no cover
 
 
-def _empty_pbp() -> pl.DataFrame:
-    return pl.DataFrame(schema=PBP_SCHEMA)
+#: The two columns ``order_repairs=True`` appends after :data:`PBP_SCHEMA`.
+_ORDER_COLUMNS: "dict[str, type[pl.DataType]]" = {"game_play_number": pl.Int64, "order_repair": pl.Utf8}
+
+
+def _empty_pbp(order_repairs: bool = False) -> pl.DataFrame:
+    return pl.DataFrame(schema={**PBP_SCHEMA, **_ORDER_COLUMNS} if order_repairs else PBP_SCHEMA)
 
 
 def _convert_v2_event(event: Optional[str]) -> Optional[str]:
@@ -605,6 +609,63 @@ def _real(starters: "list[Optional[str]]") -> "list[str]":
     return [x for x in starters if x is not None and x != _SENTINEL]
 
 
+#: A stats.ncaa.org free-throw label that says which attempt of the trip it is ("freethrow 2of2").
+_FT_OF_RE = re.compile(r"(?i)freethrow\s*(\d+)\s*of\s*(\d+)")
+
+
+def _is_missed_last_ft(row: "dict[str, Any]") -> bool:
+    """A missed free throw labelled as the last of its trip (k of k)."""
+    m = _FT_OF_RE.search(row["event_description"] or "")
+    return row["event_type"] == "Free Throw" and row["event_result"] == "missed" and m is not None and m[1] == m[2]
+
+
+def _oreb_after_missed_last_ft(rows: "list[dict[str, Any]]") -> None:
+    """Named repair R3 ``oreb_after_missed_last_ft``, in place on the sorted rows.
+
+    bigballR's priority ranks an offensive rebound (3) ahead of every non-shot event (6),
+    so at equal score the rebound of a missed last free throw sorts ahead of the trip
+    (MBB 3953854: rebound, FT 1of2 made, FT 2of2 missed). Inside one (period, second)
+    tick, an offensive rebound by the shooting team that sits before that team's missed
+    last FT, posts the same score, and has no rebound after the FT in the tick moves to
+    just after the FT. A tick with a technical or flagrant foul is skipped. Only that row
+    moves; its ``order_repair`` is set. Pages before
+    2019 carry no "NofM" label, so nothing fires on them. Idempotent: a moved rebound
+    follows its FT, so the no-rebound-after condition no longer holds.
+    """
+    start = 0
+    while start < len(rows):
+        tick_of = (rows[start]["period"], rows[start]["game_seconds"])
+        end = start
+        while end < len(rows) and (rows[end]["period"], rows[end]["game_seconds"]) == tick_of:
+            end += 1
+        tick = rows[start:end]
+        # A technical / flagrant FT is a dead ball with nothing to rebound, so in its
+        # second an earlier offensive rebound may be genuine: leave such ticks alone.
+        fts = [] if any(_is_bad_foul(r) for r in tick) else [r for r in tick if _is_missed_last_ft(r)]
+        for ft in fts:
+            k = next(n for n, r in enumerate(tick) if r is ft)
+            if any("Rebound" in (r["event_type"] or "") for r in tick[k + 1 :]):
+                continue
+            score = (ft["home_score"], ft["away_score"])
+            m = next(
+                (
+                    n
+                    for n in range(k - 1, -1, -1)
+                    if tick[n]["event_type"] == "Offensive Rebound"
+                    and tick[n]["event_team"] == ft["event_team"]
+                    and (tick[n]["home_score"], tick[n]["away_score"]) == score
+                ),
+                None,
+            )
+            if m is None:
+                continue
+            reb = tick.pop(m)
+            reb["order_repair"] = "oreb_after_missed_last_ft"
+            tick.insert(k, reb)  # the pop moved the FT to k - 1, so k is just after it
+        rows[start:end] = tick
+        start = end
+
+
 def _assemble(
     rows: "list[dict[str, Any]]",
     game_id: str,
@@ -615,6 +676,7 @@ def _assemble(
     sub_deviate: int,
     *,
     no_player: bool,
+    order_repairs: bool = False,
 ) -> pl.DataFrame:
     """Build the contract frame (bigballR's 35 columns plus the qualifiers) from the row dicts."""
     n = len(rows)
@@ -660,7 +722,13 @@ def _assemble(
         data["status"] = [status] * n
         data["is_garbage_time"] = [r["is_garbage_time"] for r in rows]
     data["sub_deviate"] = [sub_deviate] * n
-    return _add_qualifiers(pl.DataFrame(data, schema=_BIGBALLR_SCHEMA))
+    out = _add_qualifiers(pl.DataFrame(data, schema=_BIGBALLR_SCHEMA))
+    if not order_repairs:
+        return out
+    return out.with_columns(
+        pl.Series("game_play_number", range(1, n + 1), dtype=pl.Int64),
+        pl.Series("order_repair", [r.get("order_repair") for r in rows], dtype=pl.Utf8),
+    )
 
 
 def _unsupported_layout(tables: "list[list[list[str]]]", n_reg: int) -> Optional[str]:
@@ -682,6 +750,7 @@ def parse_ncaa_bb_game_pbp(
     period_model: "tuple[int, int, int]" = _MBB_PERIOD_MODEL,
     fix_technicals: bool = True,
     event_lineups: bool = True,
+    order_repairs: bool = False,
 ) -> pl.DataFrame:
     """Parse one stats.ncaa.org play-by-play page (bigballR ``scrape_game``).
 
@@ -717,6 +786,14 @@ def parse_ncaa_bb_game_pbp(
             issue #48), and a game with a placeholder sub shipped with no lineups at all. That
             freeze dropped 1.4% of points from their scorer's lineup (2026 MBB). Parity tests
             pass False.
+        order_repairs: When True, apply the event-order policy's stats.ncaa.org rules: a row
+            without a score sorts on the last score posted before it (not last in its tie);
+            the named repair ``oreb_after_missed_last_ft`` moves an offensive rebound that
+            sorted ahead of its own team's missed last free throw to just after it (MBB
+            3953854); and two columns are appended, ``game_play_number`` (1..n in row order)
+            and ``order_repair`` (the repair that moved the row, else null). Default False
+            keeps bigballR's order and the 44 columns until the released seasons are
+            rebuilt together under the republish guard.
 
     Page format: the layout bigballR reads, i.e. 2019-era and current
     stats.ncaa.org markup, where the line score is the page's second table and
@@ -725,7 +802,7 @@ def parse_ncaa_bb_game_pbp(
 
     Returns:
         A 44-column polars frame (bigballR's 35, then the 9 LiveStats qualifier
-        columns), one row per event in bigballR's arranged order; a zero-row
+        columns; 46 with ``order_repairs``), one row per event in bigballR's arranged order; a zero-row
         frame with the documented schema when the page has no usable play-by-play.
 
     Warns:
@@ -755,7 +832,7 @@ def parse_ncaa_bb_game_pbp(
     n_reg, reg_len, ot_len = period_model
     tables = _extract_tables(html)
     if len(tables) < 3 + n_reg:
-        return _empty_pbp()
+        return _empty_pbp(order_repairs)
 
     # -- line score / metadata (R :94, :141-147) -----------------------------
     fmt = _unsupported_layout(tables, n_reg)
@@ -766,7 +843,7 @@ def parse_ncaa_bb_game_pbp(
             UnsupportedPageFormatWarning,
             stacklevel=2,
         )
-        return _empty_pbp()
+        return _empty_pbp(order_repairs)
     line_score = tables[1]
     # R: ncol(half_scores) == 4 -> 0 OTs, else length - 4 (:106-110);
     # generalized: columns = Team + n_reg + n_OT + Total.
@@ -778,11 +855,11 @@ def parse_ncaa_bb_game_pbp(
     # -- period tables: R table[[4]], [[5]], [[5+i]] (:97-117) ---------------
     n_periods = n_reg + n_ot
     if len(tables) < 3 + n_periods:
-        return _empty_pbp()
+        return _empty_pbp(order_repairs)
     period_tables = [tables[2 + p] for p in range(1, n_periods + 1)]
     first_pt = period_tables[0]
     if len(first_pt) < 2 or len(first_pt[0]) < 4:
-        return _empty_pbp()
+        return _empty_pbp(order_repairs)
     away_team = first_pt[0][1]
     home_team = first_pt[0][3]
 
@@ -811,7 +888,7 @@ def parse_ncaa_bb_game_pbp(
     # -- drop rows without a Score cell (R :139) ------------------------------
     kept = [(cells, pnum) for cells, pnum in raw_rows if cells[2] is not None]
     if not kept:
-        return _empty_pbp()
+        return _empty_pbp(order_repairs)
 
     # -- per-row derivation (R :153-343) --------------------------------------
     rows: "list[dict[str, Any]]" = []
@@ -878,9 +955,19 @@ def parse_ncaa_bb_game_pbp(
             }
         )
 
+    if order_repairs:
+        # A row without a score sorts on the last score posted before it on the page
+        # (the page is clock-ordered across seconds), instead of last within its tie.
+        # Only the sort key changes; the row keeps its null score.
+        last_hs = last_aw = 0
+        for r in rows:
+            last_hs = last_hs if r["home_score"] is None else r["home_score"]
+            last_aw = last_aw if r["away_score"] is None else r["away_score"]
+            r["_sort_score"] = (last_hs, last_aw)
+
     # -- arrange (R :348): stable sort, NA scores last within ties ------------
     def _sort_key(r: "dict[str, Any]") -> "tuple[Any, ...]":
-        hs, aw = r["home_score"], r["away_score"]
+        hs, aw = r["_sort_score"] if order_repairs else (r["home_score"], r["away_score"])
         return (
             r["period"],
             r["game_seconds"],
@@ -892,6 +979,8 @@ def parse_ncaa_bb_game_pbp(
         )
 
     rows.sort(key=_sort_key)
+    if order_repairs:
+        _oreb_after_missed_last_ft(rows)
 
     # -- assist merge (R :353-362) --------------------------------------------
     for idx in range(len(rows)):
@@ -902,7 +991,7 @@ def parse_ncaa_bb_game_pbp(
     # R filter(Event_Type != "Assist") also NA-drops null event types.
     rows = [r for r in rows if r["event_type"] is not None and r["event_type"] != "Assist"]
     if not rows:
-        return _empty_pbp()
+        return _empty_pbp(order_repairs)
 
     # -- Event_Length + Shot_Value (R :364-378) --------------------------------
     prev_gs: Optional[int] = None
@@ -966,6 +1055,7 @@ def parse_ncaa_bb_game_pbp(
             "NO_PLAYER",
             len(rows),
             no_player=True,
+            order_repairs=order_repairs,
         )
 
     # -- substitution-parity check (R :539-558) ---------------------------------
@@ -1169,6 +1259,7 @@ def parse_ncaa_bb_game_pbp(
         status,
         n_mistakes,
         no_player=False,
+        order_repairs=order_repairs,
     )
 
 
