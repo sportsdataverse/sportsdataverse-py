@@ -488,7 +488,8 @@ _WEB = "https://site.web.api.espn.com/apis/site/v2/sports/football/college-footb
 
 def _by_host(monkeypatch, statuses: dict[str, object], sent: list | None = None):
     """Answer ``session.get`` with ``statuses[host]`` (200 when absent; an exception is raised; a
-    ``(status, body)`` tuple sets the JSON body, which ``.json()`` raises when it is an exception); record
+    ``(status, body[, content_type])`` tuple sets the JSON body, which ``.json()`` raises when it is an
+    exception); record
     each URL and sleep, and each request's keyword arguments in ``sent`` when given."""
     import sportsdataverse.cache as _cache
     from urllib.parse import urlsplit
@@ -504,14 +505,15 @@ def _by_host(monkeypatch, statuses: dict[str, object], sent: list | None = None)
         status = statuses.get(urlsplit(url).hostname, 200)
         if isinstance(status, Exception):
             raise status
-        status, payload = status if isinstance(status, tuple) else (status, {})
+        status, payload, ctype = (*status, "application/json")[:3] if isinstance(status, tuple) else (status, {}, "")
 
         def decode():
             if isinstance(payload, Exception):
                 raise payload
             return payload
 
-        return types.SimpleNamespace(status_code=status, url=url, reason="x", headers={}, json=decode)
+        headers = {"Content-Type": ctype} if ctype else {}
+        return types.SimpleNamespace(status_code=status, url=url, reason="x", headers=headers, json=decode)
 
     monkeypatch.setattr(requests.Session, "get", fake_get)
     return calls, sleeps
@@ -607,6 +609,17 @@ def test_a_twin_200_that_is_not_json_leaves_the_call_as_it_was(monkeypatch):
 
     html = (200, ValueError("Expecting value: <html>maintenance</html>"))
     calls, sleeps = _by_host(monkeypatch, {"site.api.espn.com": 403, "site.web.api.espn.com": html})
+    assert download(_SITE, num_retries=3).status_code == 403
+    assert calls == [_SITE, _WEB] + [_SITE] * 3 and len(sleeps) == 3
+    assert d._espn_403_until == {}
+
+
+def test_a_binary_typed_twin_200_leaves_the_call_as_it_was(monkeypatch):
+    from sportsdataverse import dl_utils as d
+
+    # Bytes that would even decode as data: the Content-Type alone rules it out.
+    binary = (200, {"events": []}, "application/octet-stream")
+    calls, sleeps = _by_host(monkeypatch, {"site.api.espn.com": 403, "site.web.api.espn.com": binary})
     assert download(_SITE, num_retries=3).status_code == 403
     assert calls == [_SITE, _WEB] + [_SITE] * 3 and len(sleeps) == 3
     assert d._espn_403_until == {}

@@ -1333,6 +1333,14 @@
                             ok = True
   test: tests/test_dl_utils.py -k "twin_200_that_is_not_json"
   expected: kill
+- id: download-espn-twin-binary-accepted
+  group: provider-gates
+  finding: ESPN site.api 403 to DigitalOcean IPs (2026-12-02)
+  file: sportsdataverse/dl_utils.py
+  snippet: '< 300 and _may_be_json(alt)'
+  mutant: '< 300'
+  test: tests/test_dl_utils.py -k "binary_typed_twin"
+  expected: kill
 
 # --- task 1.5: model and analytics gates (ledger test-harness.md) ------------------------------------
 - id: nba-ratings-no-net-adjustment

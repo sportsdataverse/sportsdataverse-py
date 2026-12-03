@@ -545,8 +545,9 @@ def download(
                     _redact_exception(e)
                     logger.warning("%s did not answer: %r", other, e)
                     alt = None
-                ok = alt is not None and 200 <= (getattr(alt, "status_code", None) or 0) < 300
-                if ok and _may_be_json(alt):
+                # The Site API serves JSON: a binary-typed 2xx is not an answer, and is never decoded.
+                ok = alt is not None and 200 <= (getattr(alt, "status_code", None) or 0) < 300 and _may_be_json(alt)
+                if ok:
                     try:  # a 200 carrying ESPN's {"code": 503, ...} error body is not an answer
                         ok = _is_data_body(twin_url, alt.json())
                     except ValueError:
