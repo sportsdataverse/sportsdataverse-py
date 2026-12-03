@@ -925,6 +925,7 @@ files = [
     "sportsdataverse/mbb/mbb_ncaa_box_tabs.py",
     "sportsdataverse/mbb/mbb_ncaa_event_lineups.py",
     "sportsdataverse/mbb/mbb_ncaa_game_pbp.py",
+    "sportsdataverse/mbb/mbb_ncaa_pbp_order.py",
     "sportsdataverse/mbb/mbb_ncaa_qualifiers.py",
     "sportsdataverse/mbb/mbb_ncaa_lineups.py",
     "sportsdataverse/mbb/mbb_ncaa_possession_seg.py",

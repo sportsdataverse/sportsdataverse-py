@@ -9,7 +9,8 @@ from pathlib import Path
 
 import polars as pl
 
-from sportsdataverse.mbb.mbb_ncaa_game_pbp import PBP_SCHEMA, _oreb_after_missed_last_ft, parse_ncaa_bb_game_pbp
+from sportsdataverse.mbb.mbb_ncaa_game_pbp import PBP_SCHEMA, _is_bad_foul, parse_ncaa_bb_game_pbp
+from sportsdataverse.mbb.mbb_ncaa_pbp_order import _oreb_after_missed_last_ft
 
 FX = Path(__file__).resolve().parents[1] / "fixtures" / "ncaa" / "order_repairs"
 RAW = [
@@ -89,7 +90,7 @@ def test_repair_moves_rows_only_inside_their_tick() -> None:
 def test_r3_is_idempotent() -> None:
     rows = _parse("3953854", order_repairs=True).to_dicts()
     before = [r["event_description"] for r in rows]
-    _oreb_after_missed_last_ft(rows)
+    _oreb_after_missed_last_ft(rows, _is_bad_foul)
     assert [r["event_description"] for r in rows] == before
 
 
@@ -114,6 +115,18 @@ def test_missing_score_rows_sort_on_the_carried_score() -> None:
     assert fouls_after_their_fts(off) == 15
     assert fouls_after_their_fts(on) == 9
     assert on["order_repair"].null_count() == on.height  # pre-2019 pages carry no "NofM" label
+
+
+def test_scoreless_assist_still_merges_onto_its_basket() -> None:
+    # 180935 lists a scoreless assist ahead of its made shot (clock 15:45, KING -> HESS). The carried
+    # score alone would sort it ahead of the shot and merge it onto the previous row.
+    off, on = _parse("180935"), _parse("180935", order_repairs=True)
+    assisted = on.filter(pl.col("player_2").is_not_null())
+    assert assisted.height == off.filter(pl.col("player_2").is_not_null()).height == 31
+    assert assisted["event_result"].to_list() == ["made"] * 31
+    assert set(assisted["event_type"]) <= {"Two Point Jumper", "Three Point Jumper", "Layup", "Dunk", "Tip In", "Hook"}
+    king = on.filter(pl.col("player_2") == "TEVIN.KING").select("game_time", "player_1", "event_type").rows()
+    assert ("04:15", "AJ.HESS", "Three Point Jumper") in king
 
 
 def test_empty_page_carries_the_order_columns() -> None:
