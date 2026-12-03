@@ -574,6 +574,30 @@ def test_a_twin_that_cannot_be_reached_leaves_the_call_as_it_was(monkeypatch, nu
     assert d._espn_403_until == {}  # site.api is not skipped in favour of a host that never answered
 
 
+@pytest.mark.parametrize("twin_status", [503, 404, 401])
+def test_a_twin_that_answers_anything_but_2xx_leaves_the_call_as_it_was(monkeypatch, twin_status):
+    from sportsdataverse import dl_utils as d
+
+    calls, sleeps = _by_host(monkeypatch, {"site.api.espn.com": 403, "site.web.api.espn.com": twin_status})
+    assert download(_SITE, num_retries=3).status_code == 403  # site.api's answer, as without the swap
+    assert calls == [_SITE, _WEB] + [_SITE] * 3 and len(sleeps) == 3
+    assert d._espn_403_until == {}
+
+
+def test_a_twin_that_stops_answering_in_the_window_hands_the_call_back(monkeypatch):
+    from sportsdataverse import dl_utils as d
+
+    statuses: dict[str, object] = {"site.api.espn.com": 403}
+    calls, _ = _by_host(monkeypatch, statuses)
+    download(_SITE, num_retries=3)  # site.web.api answers: site.api is marked
+    statuses.clear()
+    statuses["site.web.api.espn.com"] = requests.exceptions.ConnectionError("no route to host")
+    calls.clear()
+    assert download(_SITE, num_retries=3).status_code == 200
+    assert calls == [_WEB, _SITE]  # the caller's own host gets the remaining attempts
+    assert d._espn_403_until == {}
+
+
 def test_the_twin_gets_the_same_request(monkeypatch):
     sent: list = []
     calls, _ = _by_host(monkeypatch, {"site.api.espn.com": 403}, sent)

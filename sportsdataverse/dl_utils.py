@@ -339,8 +339,10 @@ def download(
 
     A 403 from ``site.api.espn.com`` is tried once, with no wait, on
     ``site.web.api.espn.com`` (and the reverse), which serves the same JSON
-    from a different edge; the host that answered 403 is skipped for 30
-    minutes. ``SDV_PY_ESPN_TWIN=0`` turns this off.
+    from a different edge. Only a 2xx from the twin is used, and then the
+    host that answered 403 is skipped for 30 minutes; any other answer leaves
+    the call as it was. The swap can add one ``timeout`` to the first attempt.
+    ``SDV_PY_ESPN_TWIN=0`` (exactly ``"0"``) turns this off.
 
     Args:
         url: Target URL.
@@ -527,27 +529,24 @@ def download(
             # return the response unchanged so callers can key on `.status_code`.
             status = getattr(response, "status_code", None)
             if status == 403 and twin_url is not None:
-                # The other ESPN Site API host, once, with no wait, inside this same attempt: a
-                # different edge, not a retry, so the retry budget is unchanged. Only a twin that
-                # answers something other than 403 is used and remembered; one that refuses too or
-                # cannot be reached leaves this call exactly as it was without the swap.
+                # The other ESPN host, once, with no wait, inside this same attempt: a different edge,
+                # not a retry, so the retry budget is unchanged. Only a twin that answers 2xx is used and
+                # remembered; any other answer (403, 404, 5xx, an error body, no connection) leaves this
+                # call exactly as it was without the swap.
                 denied, other = (urlsplit(fetch_url).hostname or "").lower(), (urlsplit(twin_url).hostname or "")
                 logger.warning("HTTP 403 from %s; trying %s", denied, other)
                 try:
                     alt = no_espn_data(
                         send(twin_url, params=params, proxies=proxy, headers=headers, timeout=timeout, **body)
                     )
-                except NoDataError:
-                    raise
                 except Exception as e:  # noqa: BLE001 -- the twin is a bonus: its failure is logged, not raised
                     _redact_exception(e)
                     logger.warning("%s did not answer: %r", other, e)
                     alt = None
-                if alt is not None and getattr(alt, "status_code", None) != 403:
+                if alt is not None and 200 <= (getattr(alt, "status_code", None) or 0) < 300:
                     _espn_403_until[denied] = time.monotonic() + _ESPN_TWIN_TTL
                     _espn_403_until.pop(other.lower(), None)
-                    fetch_url, response = twin_url, alt
-                    status = getattr(response, "status_code", None)
+                    response, status = alt, alt.status_code
                 twin_url = None
             retryable = status in retry_statuses and not (status == 403 and permanent_403)
             # `attempt < attempts - 1` is load-bearing, not redundant with the
@@ -616,6 +615,11 @@ def download(
             _redact_exception(e)
             last_exc = e
             remaining = attempts - attempt - 1
+            if fetch_url != url:
+                # The ESPN twin a 403 window sent this call to did not answer: the caller's own host
+                # gets the remaining attempts, and the window is forgotten.
+                _espn_403_until.pop((urlsplit(str(url)).hostname or "").lower(), None)
+                fetch_url, twin_url = url, None
 
             # Surface ESPN 404 explicitly; the wrapper layer keys on this.
             if hasattr(e, "code") and getattr(e, "code") == 404:
