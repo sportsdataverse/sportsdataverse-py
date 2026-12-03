@@ -8,7 +8,7 @@ import re
 import time
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 from itertools import chain, starmap
 from typing import Any
 
@@ -158,6 +158,36 @@ _LONG_RETRY_WAIT = 10.0
 # "back off." Connection-exception retries still use the full ``num_retries``.
 _MAX_STATUS_RETRIES = 4
 
+# ESPN serves the same Site API JSON (``/apis/site/v2``, ``/apis/v2``, ``/apis/fantasy/v3``) from two
+# hostnames on different edges: site.api.espn.com (Akamai) and site.web.api.espn.com (AWS). Their bot
+# rules deny different networks -- on 2026-12-02 site.api began answering 403 "Access Denied" to every
+# DigitalOcean IP while site.web.api answered 200 with identical JSON (29 endpoint templates checked),
+# and Cloudflare Workers see the reverse. So a 403 from one host is tried once on the other, and the
+# host that answered 403 is skipped for ``_ESPN_TWIN_TTL`` seconds so calls stop knocking on a block.
+# ``SDV_PY_ESPN_TWIN=0`` turns the swap off.
+_ESPN_TWINS = {"site.api.espn.com": "site.web.api.espn.com", "site.web.api.espn.com": "site.api.espn.com"}
+_ESPN_TWIN_TTL = 1800.0
+_ENV_ESPN_TWIN = "SDV_PY_ESPN_TWIN"
+# host -> time.monotonic() until which it is skipped. Per process; a plain dict is enough under the GIL.
+_espn_403_until: dict[str, float] = {}
+
+
+def _espn_twin_order(url: str) -> tuple[str, str | None]:
+    """Return ``(url to try first, url to try on a 403)`` for an ESPN Site API URL.
+
+    The first is the caller's URL unless its host answered 403 within ``_ESPN_TWIN_TTL``; the
+    second is the other host's URL, or ``None`` when the URL has no twin or the swap is off.
+    """
+    parts = urlsplit(str(url))
+    host = (parts.hostname or "").lower()
+    twin = _ESPN_TWINS.get(host)
+    if twin is None or parts.port is not None or os.getenv(_ENV_ESPN_TWIN, "1") == "0":
+        return url, None
+    twin_url = urlunsplit(parts._replace(netloc=twin))
+    if _espn_403_until.get(host, 0.0) > time.monotonic():
+        return twin_url, url
+    return url, twin_url
+
 
 def _parse_retry_after(value: str) -> float | None:
     """Parse a ``Retry-After`` value into seconds, or ``None`` if unparseable.
@@ -305,6 +335,11 @@ def download(
     response is RETURNED, not raised, so read its body through
     ``_codegen_runtime._download_json``. A connection failure that outlives
     the budget is re-raised (see Raises).
+
+    A 403 from ``site.api.espn.com`` is tried once, with no wait, on
+    ``site.web.api.espn.com`` (and the reverse), which serves the same JSON
+    from a different edge; the host that answered 403 is skipped for 30
+    minutes. ``SDV_PY_ESPN_TWIN=0`` turns this off.
 
     Args:
         url: Target URL.
@@ -467,6 +502,7 @@ def download(
     # `response`. We re-raise the most recent captured exception when the
     # retry budget is exhausted instead of silently returning a stale or
     # unbound `response`.
+    fetch_url, twin_url = _espn_twin_order(url)
     attempts = max(int(num_retries), 0) + 1
     status_budget = min(attempts - 1, _MAX_STATUS_RETRIES)
     response = None
@@ -481,7 +517,7 @@ def download(
         response = None
         try:
             send = session.post if body else session.get
-            response = send(url, params=params, proxies=proxy, headers=headers, timeout=timeout, **body)
+            response = send(fetch_url, params=params, proxies=proxy, headers=headers, timeout=timeout, **body)
             response = no_espn_data(response)
             # Transient status codes (rate-limit / server errors) come back as a
             # normal Response — `requests` does not raise on them. Retry with the
@@ -489,6 +525,19 @@ def download(
             # capped at `status_budget` (see `_MAX_STATUS_RETRIES`); once spent,
             # return the response unchanged so callers can key on `.status_code`.
             status = getattr(response, "status_code", None)
+            if status == 403 and twin_url is not None:
+                # The other ESPN Site API host, once, with no wait, inside this same attempt: a
+                # different edge, not a retry, so the retry budget and every other path are unchanged.
+                denied = (urlsplit(fetch_url).hostname or "").lower()
+                _espn_403_until[denied] = time.monotonic() + _ESPN_TWIN_TTL
+                _espn_403_until.pop((urlsplit(twin_url).hostname or "").lower(), None)
+                logger.warning("HTTP 403 from %s; trying %s", denied, urlsplit(twin_url).hostname)
+                fetch_url, twin_url = twin_url, None
+                response = None
+                response = no_espn_data(
+                    send(fetch_url, params=params, proxies=proxy, headers=headers, timeout=timeout, **body)
+                )
+                status = getattr(response, "status_code", None)
             retryable = status in retry_statuses and not (status == 403 and permanent_403)
             # `attempt < attempts - 1` is load-bearing, not redundant with the
             # budget: when status_budget == attempts-1 (small num_retries) a

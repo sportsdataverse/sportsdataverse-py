@@ -259,6 +259,16 @@ def _isolate_ncaa_season_cache(tmp_path_factory):
         yield
 
 
+@pytest.fixture(autouse=True)
+def _forget_espn_403_hosts():
+    """Start every test with no ESPN Site API host marked as 403'd (dl_utils' process-wide memory)."""
+    from sportsdataverse import dl_utils
+
+    dl_utils._espn_403_until.clear()
+    yield
+    dl_utils._espn_403_until.clear()
+
+
 @pytest.fixture(params=["installed", "pandas2"])
 def json_normalize_flavour(request, monkeypatch):
     """Run a schema-drift test on the installed pandas and again on pandas 2's ``json_normalize`` (WB-1).
