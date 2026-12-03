@@ -47,12 +47,9 @@ def espn_mbb_pbp(
             and ``game_page_frames`` read).
         return_as_pandas (bool): If True, returns the frame as pandas instead of polars. Ignored
             with ``raw=True`` or ``return_parsed=False``, which return a dict.
-        order_repairs (bool): If True, sort the plays into the order the ESPN event-order repairs R1
-            ``andone_ft_after_basket`` and R2 ``putback_rebound_before_basket`` give
-            (:func:`~sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order`), rebuild the
-            running score in that order, and append ``order_index``, ``order_repair`` and
-            ``order_source``. A game that keeps ESPN's posted scores is not repaired. Default False
-            returns ESPN's array order, as the release does.
+        order_repairs (bool): If True, apply the in-tick order repairs R1 / R2
+            (:func:`~sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order`; see
+            ``helper_mbb_play_by_play``). Default False returns ESPN's array order, as the release does.
 
     Returns:
         pl.DataFrame: One row per play, columns (in order) and dtypes as the release
@@ -121,14 +118,7 @@ def espn_mbb_pbp(
 
     """
     summary = _espn_mbb_summary_json(game_id, **kwargs)
-    return _mbb_pbp_from_summary(
-        game_id,
-        summary,
-        raw=raw,
-        return_parsed=return_parsed,
-        return_as_pandas=return_as_pandas,
-        order_repairs=order_repairs,
-    )
+    return _mbb_pbp_from_summary(game_id, summary, raw, return_parsed, return_as_pandas, order_repairs)
 
 
 def _espn_mbb_summary_json(game_id, **kwargs) -> dict:
@@ -140,7 +130,7 @@ def _espn_mbb_summary_json(game_id, **kwargs) -> dict:
 
 
 def _mbb_pbp_from_summary(
-    game_id, summary: dict, *, raw: bool, return_parsed: bool, return_as_pandas: bool, order_repairs: bool = False
+    game_id, summary: dict, raw: bool, return_parsed: bool, return_as_pandas: bool, order_repairs: bool = False
 ):
     """``espn_mbb_pbp``'s processing of an already-fetched ``summary`` payload."""
     pbp_txt = {"timeouts": {}}

@@ -86664,3 +86664,16 @@ pwhl_goalie_gsax:
   ga: Goals allowed on those shots.
   gsax: Goals saved above expected, xga minus ga.
   gsax_per_60: gsax per 60 minutes of the event-span time-on-ice proxy.
+repair_espn_pbp_order:
+  order_index: 0-based position of the play in the repaired order within its game (Int64); game_play_number keeps ESPN's array position.
+  order_repair: 'The repair that moved this row: "andone_ft_after_basket" (R1, a made basket moved ahead of the foul and free throw of its own trip) or "putback_rebound_before_basket" (R2, a rebound moved ahead of its putback); null for a row that did not move.'
+  order_source: 'Per game: "espn_array+R1/R2" when the repairs moved any row, else "espn_array" (ESPN''s array order kept).'
+  away_timeout_called: True when the away team called a timeout on the play.
+  end_period_seconds_remaining: Seconds left in the period when the play ended.
+  home_timeout_called: True when the home team called a timeout on the play.
+  lag_period: Period number of the previous play in ESPN's array order within the game (period_number shifted forward one row within game_id, before any repair), and null on each game's first array row.
+  lead_period: Period number of the next play in ESPN's array order within the game (period_number shifted back one row within game_id, before any repair), and null on each game's final array row.
+  points_attempted: Point value at stake on the shot attempt (3 for threes, 2 for other field goals, 1 for free throws), from the ESPN play type.
+  score_source: 'Where this game''s home_score/away_score come from: ''rebuilt'' (summed from the scoring plays in the order given and equal to the official final on the last play) or ''espn'' (ESPN''s per-play values, kept when the rebuild misses the final or the game has no final). The play-by-play builders repair only a ''rebuilt'' game.'
+  short_description: Shortened version of ESPN's play description text, without score context.
+  start_period_seconds_remaining: Seconds left in the current period when the play started, computed as 60 times the game clock minutes plus the seconds, so 1200 at the tip of each 20-minute half and 300 at the start of an overtime.

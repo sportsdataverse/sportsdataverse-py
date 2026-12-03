@@ -46,12 +46,9 @@ def espn_wbb_pbp(
             and ``game_page_frames`` read).
         return_as_pandas (bool): If True, returns the frame as pandas instead of polars. Ignored
             with ``raw=True`` or ``return_parsed=False``, which return a dict.
-        order_repairs (bool): If True, sort the plays into the order the ESPN event-order repairs R1
-            ``andone_ft_after_basket`` and R2 ``putback_rebound_before_basket`` give
-            (:func:`~sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order`), rebuild the
-            running score in that order, and append ``order_index``, ``order_repair`` and
-            ``order_source``. A game that keeps ESPN's posted scores is not repaired. Default False
-            returns ESPN's array order, as the release does.
+        order_repairs (bool): If True, apply the in-tick order repairs R1 / R2
+            (:func:`~sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order`; see
+            ``helper_wbb_play_by_play``). Default False returns ESPN's array order, as the release does.
 
     Returns:
         pl.DataFrame: One row per play, columns (in order) and dtypes as the release

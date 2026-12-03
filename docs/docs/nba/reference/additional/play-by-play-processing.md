@@ -233,6 +233,76 @@ basket carries the score ESPN posted after its free throw and would make the sco
 
 The same rows sorted into the repaired order (games in their first-appearance order), with three columns appended: `order_index` (Int64, 0-based position in the repaired order within the game), `order_repair` (String: `"andone_ft_after_basket"` or `"putback_rebound_before_basket"` on a row a repair moved, else null) and `order_source` (String, the same on every row of a game: `"espn_array+R1/R2"` where a repair moved a row, else `"espn_array"`). Existing columns of those names are replaced. A zero-row `pbp` comes back with the three columns added.
 
+| col_name | type | description |
+|---|---|---|
+| `game_play_number` | Int64 | Sequential play number within the game. |
+| `id` | Int64 | Id. |
+| `sequence_number` | Int64 | Sequence number representing a shot-possession (V3 PBP). |
+| `type_id` | Int64 | Type identifier (numeric). |
+| `type_text` | String | Display text for the type field. |
+| `text` | String | Text description of the play / record. |
+| `away_score` | Int64 | Away team score at the time of the play. |
+| `home_score` | Int64 | Home team score at the time of the play. |
+| `period_number` | Int64 | Numeric period (1-4 for quarters; 5+ for OT). |
+| `period_display_value` | String | Period display label (e.g. '1st Quarter', 'OT'). |
+| `clock_display_value` | String | Game clock display string (e.g. '8:32'). |
+| `scoring_play` | Boolean | TRUE if the play resulted in points scored. |
+| `score_value` | Int64 | Point value of the play (2 / 3 / 1). |
+| `team_id` | Int64 | Unique team identifier. |
+| `athlete_id_1` | Int64 | Primary athlete identifier (e.g. shooter). |
+| `athlete_id_2` | Int64 | Secondary athlete identifier (e.g. assister / fouler). |
+| `athlete_id_3` | Int64 | Athlete id 3. |
+| `wallclock` | String | Wallclock. |
+| `shooting_play` | Boolean | TRUE if the play was a shooting attempt. |
+| `coordinate_x_raw` | Float64 | X coordinate as returned by the API before any adjustment. |
+| `coordinate_y_raw` | Float64 | Y coordinate as returned by the API before any adjustment. |
+| `points_attempted` | Int64 | Point value at stake on the shot attempt (3 for threes, 2 for other field goals, 1 for free throws), from the ESPN play type. |
+| `short_description` | String | Shortened version of ESPN's play description text, without score context. |
+| `game_id` | Int64 | Unique game identifier. |
+| `season` | Int64 | Season year. |
+| `season_type` | Int64 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
+| `home_team_id` | Int64 | Unique identifier for the home team. |
+| `home_team_name` | String | Home team name. |
+| `home_team_mascot` | String | Home team mascot. |
+| `home_team_abbrev` | String | Home team three-letter abbreviation. |
+| `home_team_name_alt` | String | Alternate home team name. |
+| `away_team_id` | Int64 | Unique identifier for the away team. |
+| `away_team_name` | String | Away team name. |
+| `away_team_mascot` | String | Away team mascot. |
+| `away_team_abbrev` | String | Away team three-letter abbreviation. |
+| `away_team_name_alt` | String | Alternate away team name. |
+| `game_spread` | Float64 | Game spread (signed; positive = home favored). |
+| `home_favorite` | Boolean | TRUE if the home team is the betting favorite. |
+| `game_spread_available` | Boolean | TRUE if a point spread was available. |
+| `home_team_spread` | Float64 | Home team's point spread. |
+| `qtr` | Int64 | Quarter (1-4) or OT period (5+). |
+| `time` | String | Time / clock value. |
+| `clock_minutes` | Int64 | Clock minutes split out for convenience. |
+| `clock_seconds` | Float64 | Clock seconds split out for convenience. |
+| `home_timeout_called` | Boolean | True when the home team called a timeout on the play. |
+| `away_timeout_called` | Boolean | True when the away team called a timeout on the play. |
+| `half` | Int64 | Half of the game (1 or 2). |
+| `game_half` | Int64 | Half of the game (1 or 2). |
+| `lag_qtr` | Int64 | Quarter lag (the previous-play's quarter). |
+| `lead_qtr` | Int64 | Quarter lead (the next-play's quarter). |
+| `lag_half` | Int64 | A lag column on the half |
+| `lead_half` | Int64 | A lead column on the half |
+| `start_quarter_seconds_remaining` | Float64 | Seconds remaining in the period at the start of the play. |
+| `start_half_seconds_remaining` | Float64 | Seconds remaining in the half at the start of the play. |
+| `start_game_seconds_remaining` | Float64 | Seconds remaining in the game at the start of the play. |
+| `end_quarter_seconds_remaining` | Float64 | Seconds remaining in the period at the end of the play. |
+| `end_half_seconds_remaining` | Float64 | Seconds remaining in the half at the end of the play. |
+| `end_game_seconds_remaining` | Float64 | Seconds remaining in the game at the end of the play. |
+| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
+| `coordinate_x` | Float64 | X coordinate on the court (half-court layout). |
+| `coordinate_y` | Float64 | Y coordinate on the court (half-court layout). |
+| `game_date` | Date | Game date (YYYY-MM-DD). |
+| `game_date_time` | Datetime | Game start date/time (ISO 8601). |
+| `score_source` | String | Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays in the order given and equal to the official final on the last play) or 'espn' (ESPN's per-play values, kept when the rebuild misses the final or the game has no final). The play-by-play builders repair only a 'rebuilt' game. |
+| `order_index` | Int64 | 0-based position of the play in the repaired order within its game (Int64); game_play_number keeps ESPN's array position. |
+| `order_repair` | String | The repair that moved this row: "andone_ft_after_basket" (R1, a made basket moved ahead of the foul and free throw of its own trip) or "putback_rebound_before_basket" (R2, a rebound moved ahead of its putback); null for a row that did not move. |
+| `order_source` | String | Per game: "espn_array+R1/R2" when the repairs moved any row, else "espn_array" (ESPN's array order kept). |
+
 **Raises**
 
 | Exception | Description |

@@ -242,24 +242,7 @@ def repair_espn_pbp_order(pbp: pl.DataFrame, *, games: Iterable[int | str] | Non
     game = pl.col("game_id") if "game_id" in base.columns else pl.lit(0)
     df = _detect(_flags(base.with_columns(game.alias(_GAME), pl.int_range(pl.len(), dtype=pl.Int64).alias("__row"))))
     allowed = _game_filter(base, games)
-    df = df.with_columns((pl.col("__r1") & allowed).alias("__r1"), (pl.col("__r2") & allowed).alias("__r2"))
-
-    # R1: the field goal's sort key goes just before the trip's first row
-    r1 = (
-        df.filter(pl.col("__r1"))
-        .select(_GAME, pl.col("__r1_fg").alias("__pos"), (pl.col("__r1_to").cast(pl.Float64) - 0.5).alias("__k1"))
-        .unique(subset=[_GAME, "__pos"], keep="first", maintain_order=True)
-    )
-    df = df.join(r1, on=[_GAME, "__pos"], how="left", maintain_order="left").with_columns(
-        pl.when(pl.col("__k1").is_not_null()).then(pl.lit(REPAIR_ANDONE)).otherwise(None).alias("__moved"),
-        pl.coalesce("__k1", pl.col("__pos").cast(pl.Float64)).alias("__k1"),
-    )
-    # R2: the rebound's sort key goes just before its field goal's (after R1, if R1 moved it)
-    fg_key = df.select(_GAME, pl.col("__pos").alias("__r2_fg"), (pl.col("__k1") - 0.25).alias("__k2"))
-    df = df.join(fg_key, on=[_GAME, "__r2_fg"], how="left", maintain_order="left").with_columns(
-        pl.when(pl.col("__r2")).then(pl.col("__k2")).otherwise(pl.col("__k1")).alias("__key"),
-        pl.when(pl.col("__r2")).then(pl.lit(REPAIR_PUTBACK)).otherwise(pl.col("__moved")).alias("order_repair"),
-    )
+    df = _sort_keys(df.with_columns((pl.col("__r1") & allowed).alias("__r1"), (pl.col("__r2") & allowed).alias("__r2")))
     df = (
         df.with_columns(pl.col("__row").min().over(_GAME).alias("__first"))
         .sort("__first", "__key", "__pos")
@@ -272,3 +255,23 @@ def repair_espn_pbp_order(pbp: pl.DataFrame, *, games: Iterable[int | str] | Non
         )
     )
     return df.select(*keep, *(pl.col(c).cast(t) for c, t in ORDER_COLUMNS.items()))
+
+
+def _sort_keys(df: pl.DataFrame) -> pl.DataFrame:
+    """Add ``__key`` (the repaired sort key within the game) and ``order_repair`` from the ``_detect`` flags."""
+    # R1: the field goal's sort key goes just before the trip's first row
+    r1 = (
+        df.filter(pl.col("__r1"))
+        .select(_GAME, pl.col("__r1_fg").alias("__pos"), (pl.col("__r1_to").cast(pl.Float64) - 0.5).alias("__k1"))
+        .unique(subset=[_GAME, "__pos"], keep="first", maintain_order=True)
+    )
+    df = df.join(r1, on=[_GAME, "__pos"], how="left", maintain_order="left").with_columns(
+        pl.when(pl.col("__k1").is_not_null()).then(pl.lit(REPAIR_ANDONE)).otherwise(None).alias("__moved"),
+        pl.coalesce("__k1", pl.col("__pos").cast(pl.Float64)).alias("__k1"),
+    )
+    # R2: the rebound's sort key goes just before its field goal's (after R1, if R1 moved it)
+    fg_key = df.select(_GAME, pl.col("__pos").alias("__r2_fg"), (pl.col("__k1") - 0.25).alias("__k2"))
+    return df.join(fg_key, on=[_GAME, "__r2_fg"], how="left", maintain_order="left").with_columns(
+        pl.when(pl.col("__r2")).then(pl.col("__k2")).otherwise(pl.col("__k1")).alias("__key"),
+        pl.when(pl.col("__r2")).then(pl.lit(REPAIR_PUTBACK)).otherwise(pl.col("__moved")).alias("order_repair"),
+    )
