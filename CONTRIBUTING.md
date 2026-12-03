@@ -128,7 +128,8 @@ The badges follow every finished `main` run, including one whose coverage gate o
 failed: that run still measured coverage, so the badge shows the drop rather than an older,
 higher number. A badge keeps its last published value only when a run produced no coverage
 report at all (it was cancelled, or failed before the suite ran); it never shows a number
-no run measured.
+no run measured. That holds for both badges: the Codecov one shows the last report Codecov
+received, and a run that dies before its upload sends none.
 
 ### Worktrees
 
