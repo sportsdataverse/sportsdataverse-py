@@ -69,6 +69,10 @@ def _nfl_players() -> Any:
     return build_nfl_players()
 
 
+# Families whose first request goes to site.api.espn.com, which has a twin host (dl_utils._ESPN_TWINS).
+_SITE_API_FAMILIES = {"schedule", "teams", "pbp"}
+_TWIN = "//site.web.api.espn.com/"
+
 FAMILIES: Dict[str, Callable[[], Any]] = {
     "schedule": _schedule,
     "teams": _teams,
@@ -88,10 +92,16 @@ FAMILIES: Dict[str, Callable[[], Any]] = {
 @pytest.mark.parametrize("status", [403, 429, 500, 503])
 def test_retryable_status_after_retries_raises(monkeypatch, family, status):
     # A JSON error body parses cleanly, which is exactly how it used to pass as data.
-    calls = _serve(monkeypatch, status, '{"code": %d, "message": "rate limited"}' % status)
-    with pytest.raises(AssetFetchError, match=f"answered HTTP {status}"):
+    body = '{"code": %d, "message": "rate limited"}' % status
+    twin_body = '{"code": 403, "message": "refused at the other edge"}'
+    calls = _route(monkeypatch, lambda url: (status, twin_body if _TWIN in url else body, "application/json"))
+    with pytest.raises(AssetFetchError, match=f"answered HTTP {status}") as ei:
         FAMILIES[family]()
-    assert len(calls) == 3  # retried twice, then surfaced -- one request, never a second
+    assert "rate limited" in str(ei.value) and "other edge" not in str(ei.value)  # the caller's host's answer
+    twin = [u for u in calls if _TWIN in u]
+    assert len(calls) - len(twin) == 3  # retried twice, then surfaced
+    # A site.api 403 is asked of site.web.api once per call, not once per attempt (#1476).
+    assert len(twin) == (1 if status == 403 and family in _SITE_API_FAMILIES else 0)
 
 
 @pytest.mark.parametrize("family", FAMILIES)
