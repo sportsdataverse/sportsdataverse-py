@@ -36,6 +36,7 @@ from typing import Any
 import polars as pl
 
 from sportsdataverse._espn_basketball_pbp import hoopr_coordinates, pickcenter_odds
+from sportsdataverse.basketball.espn_order_repairs import ORDER_COLUMNS, repair_espn_pbp_order
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.wbb.wbb_team_box import _game_datetime, _to_int
 
@@ -132,7 +133,7 @@ _FREE_THROW = r"(?i)free ?throw"
 # Builder columns the running-score rebuild reads; a frame missing any keeps ESPN's scores.
 _SCORE_INPUTS: tuple[str, ...] = ("scoring_play", "score_value", "team_id", "type_text", "home_score", "away_score")
 
-__all__ = ["helper_wbb_play_by_play"]
+__all__ = ["helper_wbb_play_by_play", "repair_espn_pbp_order"]
 
 
 def _clean_name(name: str) -> str:
@@ -176,7 +177,7 @@ def _id_vars(competitors: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
-def helper_wbb_play_by_play(final: dict) -> pl.DataFrame:
+def helper_wbb_play_by_play(final: dict, *, order_repairs: bool = False) -> pl.DataFrame:
     """Parse one game's stored payload into the released play-by-play frame.
 
     Faithful polars port of ``wehoop:::helper_espn_wbb_pbp``
@@ -187,6 +188,16 @@ def helper_wbb_play_by_play(final: dict) -> pl.DataFrame:
     Args:
         final: One game's stored payload (the ``final.json`` the
             ``wehoop-wbb-raw`` scraper persists) as a dict.
+        order_repairs: When True, apply the ESPN event-order repairs R1
+            ``andone_ft_after_basket`` and R2 ``putback_rebound_before_basket``
+            (:func:`~sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order`):
+            rows are sorted into the repaired order before the running score is
+            rebuilt, and ``order_index``, ``order_repair`` and ``order_source`` are
+            appended after ``score_source``. A game that keeps ESPN's posted scores
+            (``score_source`` ``"espn"``) is left in array order, since moving a
+            scoring row would make its posted score dip. Default False keeps ESPN's array order
+            and the columns as released, until the releases are rebuilt together
+            under the republish guard.
 
     Returns:
         pl.DataFrame: One row per play. Empty (zero-column) frame when the
@@ -197,6 +208,8 @@ def helper_wbb_play_by_play(final: dict) -> pl.DataFrame:
         ESPN's per-play values; the last column, ``score_source``
         (``"rebuilt"`` / ``"espn"``), says which. Select it by name: a
         release built from this frame can carry columns after it.
+        With ``order_repairs``, the rows come in the repaired order (``game_play_number``
+        still the ESPN array position) and the empty frame carries the three order columns.
 
     Example:
         Quick start::
@@ -216,7 +229,9 @@ def helper_wbb_play_by_play(final: dict) -> pl.DataFrame:
 
     .. _wehoop: https://wehoop.sportsdataverse.org
     """
-    return _basketball_play_by_play(final, int32_cols=_INT32_COLS, float64_cols=_FLOAT64_COLS)
+    return _basketball_play_by_play(
+        final, int32_cols=_INT32_COLS, float64_cols=_FLOAT64_COLS, order_repairs=order_repairs
+    )
 
 
 def _basketball_play_by_play(
@@ -224,6 +239,7 @@ def _basketball_play_by_play(
     *,
     int32_cols: tuple[str, ...],
     float64_cols: tuple[str, ...],
+    order_repairs: bool = False,
 ) -> pl.DataFrame:
     """League-parameterized core shared by the WBB/WNBA release producers.
 
@@ -234,15 +250,23 @@ def _basketball_play_by_play(
     column, which this core already emits for both). Callers pass their
     league's cast tuples; everything else is shared verbatim. The last step is
     :func:`_repair_running_score`, shared by all four leagues.
+
+    ``order_repairs=True`` sorts the rows into the order
+    :func:`~sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order` gives (the named in-tick
+    repairs R1 and R2) before the running score is rebuilt, so a rebuilt score follows the repaired order,
+    and appends its ``order_index``, ``order_repair`` and ``order_source`` columns after ``score_source``.
+    Only a game whose score is rebuilt is repaired: a game that keeps ESPN's posted scores keeps the
+    array order (``order_source`` ``"espn_array"``), since moving a scoring row would make its posted
+    score dip. The empty frame then carries those three columns.
     """
     header = final.get("header") or {}
     competitions = header.get("competitions") or []
     if not competitions:
-        return pl.DataFrame()
+        return _empty_play_by_play(order_repairs)
     comp = competitions[0]
     plays_raw = final.get("plays") or []
     if comp.get("playByPlaySource") == "none" or len(plays_raw) <= 10:
-        return pl.DataFrame()
+        return _empty_play_by_play(order_repairs)
     competitors = comp.get("competitors") or []
 
     game_datetime = _game_datetime(comp["date"])
@@ -318,7 +342,21 @@ def _basketball_play_by_play(
         + [pl.col(c).cast(pl.Boolean, strict=False) for c in _BOOLEAN_COLS if c in df.columns]
         + [pl.col(c).cast(t, strict=False) for c, t in _LIVE_DETAIL_DTYPES.items() if c in df.columns]
     )
-    return _repair_running_score(_null_unavailable_line(df), competitors)
+    out = _repair_running_score(_null_unavailable_line(df), competitors)
+    if not order_repairs:
+        return out
+    # Repair only a game whose score is rebuilt. A kept ESPN score rides with its row, and moving a
+    # basket keyed after its free throw ahead of it makes that posted score dip. The rebuild's outcome
+    # does not depend on row order (its check is the final), so it is read from the array-order pass.
+    rebuilt = out.height > 0 and out["score_source"][0] == "rebuilt"
+    df = repair_espn_pbp_order(df, games=None if rebuilt else [])
+    out = _repair_running_score(_null_unavailable_line(df), competitors)
+    return out.select(pl.exclude(*ORDER_COLUMNS), *ORDER_COLUMNS)
+
+
+def _empty_play_by_play(order_repairs: bool) -> pl.DataFrame:
+    """The builder's empty frame: no columns, or only the order columns under ``order_repairs``."""
+    return pl.DataFrame(schema=ORDER_COLUMNS) if order_repairs else pl.DataFrame()
 
 
 def _with_pickcenter_line(plays: list[dict[str, Any]], pickcenter: Any) -> list[dict[str, Any]]:

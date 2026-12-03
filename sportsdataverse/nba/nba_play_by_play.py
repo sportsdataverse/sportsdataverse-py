@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import polars as pl
 
+from sportsdataverse.basketball.espn_order_repairs import repair_espn_pbp_order
 from sportsdataverse.wbb.wbb_play_by_play import _basketball_play_by_play
 from sportsdataverse.wnba.wnba_play_by_play import (
     _FLOAT64_COLS as _FLOAT64_COLS,
@@ -36,10 +37,10 @@ from sportsdataverse.wnba.wnba_play_by_play import (
     _INT32_COLS as _INT32_COLS,
 )
 
-__all__ = ["helper_nba_play_by_play"]
+__all__ = ["helper_nba_play_by_play", "repair_espn_pbp_order"]
 
 
-def helper_nba_play_by_play(final: dict) -> pl.DataFrame:
+def helper_nba_play_by_play(final: dict, *, order_repairs: bool = False) -> pl.DataFrame:
     """Parse one game's stored payload into the released play-by-play frame.
 
     Faithful polars port of ``hoopR:::helper_espn_nba_pbp``
@@ -53,6 +54,16 @@ def helper_nba_play_by_play(final: dict) -> pl.DataFrame:
     Args:
         final: One game's stored payload (the ``final.json`` the
             ``hoopR-nba-raw`` scraper persists) as a dict.
+        order_repairs: When True, apply the ESPN event-order repairs R1
+            ``andone_ft_after_basket`` and R2 ``putback_rebound_before_basket``
+            (:func:`~sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order`):
+            rows are sorted into the repaired order before the running score is
+            rebuilt, and ``order_index``, ``order_repair`` and ``order_source`` are
+            appended after ``score_source``. A game that keeps ESPN's posted scores
+            (``score_source`` ``"espn"``) is left in array order, since moving a
+            scoring row would make its posted score dip. Default False keeps ESPN's array order
+            and the columns as released, until the releases are rebuilt together
+            under the republish guard.
 
     Returns:
         pl.DataFrame: One row per play. Empty (zero-column) frame when the
@@ -63,6 +74,8 @@ def helper_nba_play_by_play(final: dict) -> pl.DataFrame:
         ESPN's per-play values; the last column, ``score_source``
         (``"rebuilt"`` / ``"espn"``), says which. Select it by name: a
         release built from this frame can carry columns after it.
+        With ``order_repairs``, the rows come in the repaired order (``game_play_number``
+        still the ESPN array position) and the empty frame carries the three order columns.
 
     Example:
         Quick start::
@@ -82,4 +95,6 @@ def helper_nba_play_by_play(final: dict) -> pl.DataFrame:
 
     .. _hoopR: https://hoopR.sportsdataverse.org
     """
-    return _basketball_play_by_play(final, int32_cols=_INT32_COLS, float64_cols=_FLOAT64_COLS)
+    return _basketball_play_by_play(
+        final, int32_cols=_INT32_COLS, float64_cols=_FLOAT64_COLS, order_repairs=order_repairs
+    )

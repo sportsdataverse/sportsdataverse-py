@@ -20,7 +20,14 @@ from sportsdataverse.nba.nba_player_box import helper_nba_player_box
 from sportsdataverse.nba.nba_team_box import helper_nba_team_box
 
 
-def espn_nba_pbp(game_id: int, raw: bool = False, return_parsed: bool = True, return_as_pandas: bool = False, **kwargs):
+def espn_nba_pbp(
+    game_id: int,
+    raw: bool = False,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    order_repairs: bool = False,
+    **kwargs,
+):
     """espn_nba_pbp() - Pull one game's play-by-play from ESPN's `nba/summary` endpoint.
 
     By default the plays come back as the frame the ``espn_nba_pbp`` release publishes (what
@@ -39,6 +46,12 @@ def espn_nba_pbp(game_id: int, raw: bool = False, return_parsed: bool = True, re
             and ``game_page_frames`` read).
         return_as_pandas (bool): If True, returns the frame as pandas instead of polars. Ignored
             with ``raw=True`` or ``return_parsed=False``, which return a dict.
+        order_repairs (bool): If True, sort the plays into the order the ESPN event-order repairs R1
+            ``andone_ft_after_basket`` and R2 ``putback_rebound_before_basket`` give
+            (:func:`~sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order`), rebuild the
+            running score in that order, and append ``order_index``, ``order_repair`` and
+            ``order_source``. A game that keeps ESPN's posted scores is not repaired. Default False
+            returns ESPN's array order, as the release does.
 
     Returns:
         pl.DataFrame: One row per play, columns (in order) and dtypes as the release
@@ -83,7 +96,12 @@ def espn_nba_pbp(game_id: int, raw: bool = False, return_parsed: bool = True, re
     """
     summary = _espn_nba_summary_json(game_id, **kwargs)
     return _nba_pbp_from_summary(
-        game_id, summary, raw=raw, return_parsed=return_parsed, return_as_pandas=return_as_pandas
+        game_id,
+        summary,
+        raw=raw,
+        return_parsed=return_parsed,
+        return_as_pandas=return_as_pandas,
+        order_repairs=order_repairs,
     )
 
 
@@ -93,7 +111,9 @@ def _espn_nba_summary_json(game_id, **kwargs) -> dict:
     return _download_json(download, summary_url, **kwargs)
 
 
-def _nba_pbp_from_summary(game_id, summary: dict, *, raw: bool, return_parsed: bool, return_as_pandas: bool):
+def _nba_pbp_from_summary(
+    game_id, summary: dict, *, raw: bool, return_parsed: bool, return_as_pandas: bool, order_repairs: bool = False
+):
     """``espn_nba_pbp``'s processing of an already-fetched ``summary`` payload."""
     pbp_txt = {"timeouts": {}}
 
@@ -131,7 +151,7 @@ def _nba_pbp_from_summary(game_id, summary: dict, *, raw: bool, return_parsed: b
     game = helper_nba_pbp(game_id, pbp_txt)
     if not return_parsed:
         return game
-    plays = _release_frame(helper_nba_play_by_play(game), game, "load_nba_pbp")
+    plays = _release_frame(helper_nba_play_by_play(game, order_repairs=order_repairs), game, "load_nba_pbp")
     # the release loader's conversion, so nullable ids stay integer (a plain to_pandas() makes them float)
     return plays.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else plays
 

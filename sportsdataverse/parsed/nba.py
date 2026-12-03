@@ -501,6 +501,7 @@ from sportsdataverse.nba import realgm_team_stats as realgm_team_stats  # noqa: 
 from sportsdataverse.nba import realgm_teams as realgm_teams  # noqa: F401
 from sportsdataverse.nba import realgm_transactions as realgm_transactions  # noqa: F401
 from sportsdataverse.nba import render_report as render_report  # noqa: F401
+from sportsdataverse.nba import repair_espn_pbp_order as repair_espn_pbp_order  # noqa: F401
 from sportsdataverse.nba import rotowire_injuries as rotowire_injuries  # noqa: F401
 from sportsdataverse.nba import run_current_impact as run_current_impact  # noqa: F401
 from sportsdataverse.nba import score_shot_xpoints as score_shot_xpoints  # noqa: F401
@@ -1009,6 +1010,7 @@ __all__ = [
     "realgm_teams",
     "realgm_transactions",
     "render_report",
+    "repair_espn_pbp_order",
     "rotowire_injuries",
     "run_current_impact",
     "score_shot_xpoints",

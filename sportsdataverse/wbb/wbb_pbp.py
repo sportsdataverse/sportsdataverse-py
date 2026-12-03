@@ -18,7 +18,14 @@ from sportsdataverse.dl_utils import download, flatten_json_iterative
 from sportsdataverse.wbb.wbb_play_by_play import helper_wbb_play_by_play
 
 
-def espn_wbb_pbp(game_id: int, raw: bool = False, return_parsed: bool = True, return_as_pandas: bool = False, **kwargs):
+def espn_wbb_pbp(
+    game_id: int,
+    raw: bool = False,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    order_repairs: bool = False,
+    **kwargs,
+):
     """espn_wbb_pbp() - Pull one game's play-by-play from ESPN's `womens-college-basketball/summary` endpoint.
 
     By default the plays come back as the frame the ``espn_womens_college_basketball_pbp`` release
@@ -39,6 +46,12 @@ def espn_wbb_pbp(game_id: int, raw: bool = False, return_parsed: bool = True, re
             and ``game_page_frames`` read).
         return_as_pandas (bool): If True, returns the frame as pandas instead of polars. Ignored
             with ``raw=True`` or ``return_parsed=False``, which return a dict.
+        order_repairs (bool): If True, sort the plays into the order the ESPN event-order repairs R1
+            ``andone_ft_after_basket`` and R2 ``putback_rebound_before_basket`` give
+            (:func:`~sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order`), rebuild the
+            running score in that order, and append ``order_index``, ``order_repair`` and
+            ``order_source``. A game that keeps ESPN's posted scores is not repaired. Default False
+            returns ESPN's array order, as the release does.
 
     Returns:
         pl.DataFrame: One row per play, columns (in order) and dtypes as the release
@@ -157,7 +170,7 @@ def espn_wbb_pbp(game_id: int, raw: bool = False, return_parsed: bool = True, re
     game = helper_wbb_pbp(game_id, pbp_txt)
     if not return_parsed:
         return game
-    plays = _release_frame(helper_wbb_play_by_play(game), game, "load_wbb_pbp")
+    plays = _release_frame(helper_wbb_play_by_play(game, order_repairs=order_repairs), game, "load_wbb_pbp")
     # the release loader's conversion, so nullable ids stay integer (a plain to_pandas() makes them float)
     return plays.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else plays
 

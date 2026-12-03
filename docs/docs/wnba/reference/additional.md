@@ -79,6 +79,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | Function | Summary |
 |---|---|
 | [build_athlete_identity_lookup](additional/play-by-play-processing.md#build_athlete_identity_lookup) | R `build_athlete_identity_lookup`: athlete_id -> identity from team rosters. |
+| [repair_espn_pbp_order](additional/play-by-play-processing.md#repair_espn_pbp_order) | Apply the named in-tick order repairs R1 and R2 to ESPN basketball play-by-play. |
 | [wnba_enhanced_pbp](additional/play-by-play-processing.md#wnba_enhanced_pbp) | Return a normalised enhanced play-by-play frame for a WNBA game. |
 | [wnba_on_court](additional/play-by-play-processing.md#wnba_on_court) | Return the rotation-keyed on-court player frame for a WNBA game. |
 | [wnba_pbp_disk](additional/play-by-play-processing.md#wnba_pbp_disk) | Read a saved ESPN WNBA play-by-play payload from disk. |

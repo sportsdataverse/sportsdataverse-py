@@ -674,6 +674,7 @@ from sportsdataverse.mbb import regress_shot_quality as regress_shot_quality  # 
 from sportsdataverse.mbb import remove_diacritics as remove_diacritics  # noqa: F401
 from sportsdataverse.mbb import remove_html_encoding as remove_html_encoding  # noqa: F401
 from sportsdataverse.mbb import reorder_and_reverse as reorder_and_reverse  # noqa: F401
+from sportsdataverse.mbb import repair_espn_pbp_order as repair_espn_pbp_order  # noqa: F401
 from sportsdataverse.mbb import reset_config as reset_config  # noqa: F401
 from sportsdataverse.mbb import resolve_ncaa_team_id as resolve_ncaa_team_id  # noqa: F401
 from sportsdataverse.mbb import resolve_possessions as resolve_possessions  # noqa: F401
@@ -1367,6 +1368,7 @@ __all__ = [
     "remove_diacritics",
     "remove_html_encoding",
     "reorder_and_reverse",
+    "repair_espn_pbp_order",
     "reset_config",
     "resolve_ncaa_team_id",
     "resolve_possessions",

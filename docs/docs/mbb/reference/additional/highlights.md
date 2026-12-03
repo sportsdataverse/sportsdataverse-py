@@ -131,7 +131,7 @@ roster_pd.head()
 
 ### espn_mbb_pbp {#espn_mbb_pbp}
 
-`espn_mbb_pbp(game_id: 'int', raw: 'bool' = False, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs)`
+`espn_mbb_pbp(game_id: 'int', raw: 'bool' = False, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, order_repairs: 'bool' = False, **kwargs)`
 
 espn_mbb_pbp() - Pull one game's play-by-play from ESPN's `mens-college-basketball/summary` endpoint.
 
@@ -150,6 +150,7 @@ The release's season-level `pregame_home_prob` / `home_win_prob` are not added.
 | `raw` | `bool` | `False` | If True, returns the raw json from the API endpoint (wins over `return_parsed`). |
 | `return_parsed` | `bool` | `True` | If True (default), returns the release play-by-play frame. If False, returns the game dictionary (the shape before 0.2.0, which `helper_mbb_play_by_play` / `helper_mbb_team_box` / `helper_mbb_player_box` and `game_page_frames` read). |
 | `return_as_pandas` | `bool` | `False` | If True, returns the frame as pandas instead of polars. Ignored with `raw=True` or `return_parsed=False`, which return a dict. |
+| `order_repairs` | `bool` | `False` | If True, sort the plays into the order the ESPN event-order repairs R1 `andone_ft_after_basket` and R2 `putback_rebound_before_basket` give (`~sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order`), rebuild the running score in that order, and append `order_index`, `order_repair` and `order_source`. A game that keeps ESPN's posted scores is not repaired. Default False returns ESPN's array order, as the release does. |
 
 **Returns**
 

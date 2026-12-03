@@ -297,7 +297,8 @@ def release_frame(pbp: pl.DataFrame, final: dict[str, Any], loader: str) -> pl.D
     ``shot_distance`` (:func:`~sportsdataverse._espn_basketball_roles.add_roles`), adds ``play_id`` (an Int64 copy of
     the play ``id``, right after it, as ``load_<lg>_pbp`` derives it) and puts the columns in the
     release's order, so the frame stacks with ``load_<lg>_pbp`` output. An empty ``pbp`` (no
-    play-by-play, or 10 or fewer plays) is the release's zero-row frame, columns and dtypes included.
+    play-by-play, or 10 or fewer plays) is the release's zero-row frame, columns and dtypes included,
+    plus any columns the empty ``pbp`` carries (the ``order_repairs`` order columns).
 
     Args:
         pbp: ``helper_<lg>_play_by_play`` output for one game.
@@ -313,7 +314,9 @@ def release_frame(pbp: pl.DataFrame, final: dict[str, Any], loader: str) -> pl.D
     from sportsdataverse._espn_basketball_roles import add_roles
 
     if pbp.is_empty():
-        return add_roles(_empty_from_schema(f"loader_schemas:{loader}"), {})
+        empty = add_roles(_empty_from_schema(f"loader_schemas:{loader}"), {})
+        # the order columns an ``order_repairs`` builder appends ride along on the empty frame
+        return empty.with_columns([pl.lit(None, dtype=pbp.schema[c]).alias(c) for c in pbp.columns])
 
     pbp = _with_play_id(add_roles(add_athlete_names(pbp, final), box_names(final), box_teams(final)))
     order = list(SCHEMAS[f"loader_schemas:{loader}"])

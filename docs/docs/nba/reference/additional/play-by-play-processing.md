@@ -193,3 +193,68 @@ print(type(df_pd))
 
 df.filter(pl.col("event_type") == "1").select("player1_name", "player2_name")
 ```
+
+### repair_espn_pbp_order {#repair_espn_pbp_order}
+
+`repair_espn_pbp_order(pbp: 'pl.DataFrame', *, games: 'Iterable[int | str] | None' = None) -> 'pl.DataFrame'`
+
+Apply the named in-tick order repairs R1 and R2 to ESPN basketball play-by-play.
+
+ESPN's `plays` array is clock-ordered, but inside one clock tick it follows ESPN's typing order. Two
+named repairs of the basketball pbp event-order policy fix the impossible placements that order
+produces. Each acts inside one tick (a run of equal `(period_number, clock_display_value)` in array
+order) and moves one row:
+
+* R1 `andone_ft_after_basket`: the shooter's lone non-technical free throw at a tick comes before that
+  shooter's made field goal at the same tick, with no rebound between. The field goal moves to just
+  before the earliest foul or free throw of that trip (the rows after the tick's previous shot,
+  rebound or turnover).
+* R2 `putback_rebound_before_basket`: a player rebound whose nearest earlier shot is the same player's
+  made field goal at the same tick. The rebound moves to just before that field goal, wherever R1 put
+  it.
+
+Detection matches the event-order audit's checks C3 (`andone_ft_first`) and C4a (`putback_after`).
+Rows are never added, dropped or edited, `game_play_number` keeps ESPN's array position, and no row
+leaves its tick. Every operation is grouped by `game_id`. Score columns are left as they are: the
+`helper_<lg>_play_by_play(..., order_repairs=True)` builders run this before they rebuild the running
+score, so their score follows the repaired order, and they repair only games whose score they rebuild
+(`score_source == "rebuilt"`). A game that keeps ESPN's posted scores is left alone, because a moved
+basket carries the score ESPN posted after its free throw and would make the score dip; pass
+`games=` to do the same on a released frame.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | ESPN basketball play-by-play for one or more games, each game's rows in ESPN's array order (as `helper_<lg>_play_by_play` and `load_<lg>_pbp` return them). Reads `game_id` (a frame without it is one game), `period_number`, `clock_display_value`, `type_text`, `athlete_id_1`, `scoring_play`, `shooting_play`, `score_value` and `points_attempted`; a missing one of the last six is read as null. |
+| `games` | `Iterable[int \| str] \| None` | `None` | Only repair these `game_id` values; the other games keep the array order (`order_source` `"espn_array"`). None (default) repairs every game. |
+
+**Returns**
+
+The same rows sorted into the repaired order (games in their first-appearance order), with three columns appended: `order_index` (Int64, 0-based position in the repaired order within the game), `order_repair` (String: `"andone_ft_after_basket"` or `"putback_rebound_before_basket"` on a row a repair moved, else null) and `order_source` (String, the same on every row of a game: `"espn_array+R1/R2"` where a repair moved a row, else `"espn_array"`). Existing columns of those names are replaced. A zero-row `pbp` comes back with the three columns added.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | When a non-empty `pbp` lacks `period_number` or `clock_display_value`, or `games` is given and `pbp` has no `game_id`. |
+
+**Example**
+
+```python
+from sportsdataverse.basketball.espn_order_repairs import repair_espn_pbp_order
+from sportsdataverse.nba import load_nba_pbp
+pbp = load_nba_pbp(seasons=[2015])
+fixed = repair_espn_pbp_order(pbp)
+print(fixed["order_repair"].value_counts())
+
+# Repair only the games whose running score is rebuilt
+
+import polars as pl
+rebuilt = pbp.filter(pl.col("score_source") == "rebuilt")["game_id"].unique()
+fixed = repair_espn_pbp_order(pbp, games=rebuilt)
+
+# Pipeline next step (the rows a repair moved)
+
+fixed.filter(pl.col("order_repair").is_not_null()).select("game_id", "game_play_number", "order_index")
+```
