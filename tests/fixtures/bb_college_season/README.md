@@ -40,3 +40,7 @@ games for 18 teams. Those games are why the women's RPI gates are looser.
 conference field from Dayton's 2024 women's games, so the last fallback is the conference a team
 played ten or more games against. The women's standings release has no 2024 season, so it is
 not used.
+
+`preseason_prior_mbb.json` / `preseason_prior_wbb.json` are not captures: they are the committed `--out` of
+`tools/fit_preseason_prior.py --target compare` (2026-12-03; train 2012-2022 without 2021, holdout
+2023-2026), which `test_preseason_prior_constants_are_the_committed_fit` pins `PRESEASON_PRIOR` to.

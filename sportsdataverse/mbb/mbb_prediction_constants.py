@@ -173,15 +173,16 @@ class PreseasonPrior(NamedTuple):
 #:   weeks 0-6 the 10-90% band covers 0.83 / 0.84 of final wins (0.65 / 0.65 with no shift).
 #:   Widening a game's own margin sd instead did not help (train log loss flat, then worse).
 #:
-#: Both leagues keep ``target="league"``. ``tools/fit_preseason_prior.py --target compare``
-#: (2026-12-03, same seasons and protocol) found the conference target better on holdout log loss in
-#: both leagues, but it is not shipped: ``PREGAME_PROB_CALIBRATION`` was fit on the league-target
-#: prior and has to be refit with it, and the men's conference fit lowers the 2025 NET agreement
-#: under its gate. That run predates the independents rule and the Division I centering of the
-#: conference target, so it is evidence about an earlier rule; the follow-up reruns it (the evidence
-#: is in the maintainers' notes).
+#: Men's ``target="conference"`` (owner-approved 2026-12-03). ``tools/fit_preseason_prior.py
+#: --target compare`` (same seasons and protocol, with the independents rule and the Division I
+#: centering; its ``--out`` is ``tests/fixtures/bb_college_season/preseason_prior_{mbb,wbb}.json``) fits ``regression`` 0.8 for it on train (0.9 for the league target) and
+#: scores it -0.00090 +- 0.00015 holdout log loss against the league target (SE clustered by game;
+#: negative in each of 2023-2026). It moves the 2025 NET agreement 0.9946 -> 0.9939, and that gate
+#: was re-based with it. Men's ``PREGAME_PROB_CALIBRATION`` ``k`` is 1.0, not fit on the prior.
+#: Women's keep ``"league"``: their conference target also wins (-0.00127 +- 0.00030), but their
+#: ``k`` (1.1603) was fit on the league-target prior and is refit together with that switch.
 PRESEASON_PRIOR: dict[str, PreseasonPrior] = {
-    "mens": PreseasonPrior(regression=0.9, new_team_quantile=0.23, weight=4.0, rating_sd=17.2),
+    "mens": PreseasonPrior(regression=0.8, new_team_quantile=0.23, weight=4.0, rating_sd=17.2, target="conference"),
     "womens": PreseasonPrior(regression=0.6, new_team_quantile=0.23, weight=3.0, rating_sd=17.27),
 }
 
