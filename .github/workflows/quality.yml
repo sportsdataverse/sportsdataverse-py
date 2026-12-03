@@ -176,6 +176,9 @@ jobs:
     timeout-minutes: 90  # ~42 min measured (2026-11-16..30)
     steps:
       - uses: actions/checkout@v5
+        with:
+          # pytest runs PR-controlled code; it must not inherit the checkout token
+          persist-credentials: false
       - name: Install uv
         uses: astral-sh/setup-uv@v8.1.0
         with:
@@ -208,7 +211,7 @@ jobs:
           uv run --frozen pytest -n auto --dist loadgroup -q
           --deselect tests/codegen/test_check.py::test_codegen_drift_clean
           --cov=sportsdataverse --cov-report=json:coverage.json --cov-report=xml:coverage.xml
-      # Codecov (the README badge), generated code included: codecov.yml ignores nothing. The org
+      # Codecov, generated code included: codecov.yml ignores nothing. The org
       # CODECOV_TOKEN, read from the step env. fail_ci_if_error stops the uploader on a failed signature
       # or checksum check; continue-on-error keeps a Codecov outage from failing the coverage job.
       - name: Upload coverage to Codecov
