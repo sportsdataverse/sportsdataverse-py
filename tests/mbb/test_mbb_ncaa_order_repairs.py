@@ -5,9 +5,11 @@ Real pages only (``tests/fixtures/ncaa/order_repairs/README.md``).
 
 from __future__ import annotations
 
+import warnings
 from pathlib import Path
 
 import polars as pl
+import pytest
 
 from sportsdataverse.mbb.mbb_ncaa_game_pbp import PBP_SCHEMA, _is_bad_foul, parse_ncaa_bb_game_pbp
 from sportsdataverse.mbb.mbb_ncaa_pbp_order import _oreb_after_missed_last_ft
@@ -127,6 +129,79 @@ def test_scoreless_assist_still_merges_onto_its_basket() -> None:
     assert set(assisted["event_type"]) <= {"Two Point Jumper", "Three Point Jumper", "Layup", "Dunk", "Tip In", "Hook"}
     king = on.filter(pl.col("player_2") == "TEVIN.KING").select("game_time", "player_1", "event_type").rows()
     assert ("04:15", "AJ.HESS", "Three Point Jumper") in king
+
+
+#: Every stats.ncaa.org page in the fixtures, with the rows R3 moves on it. Pins the "no rebound
+#: after the FT" check (1613299 and the V1 page would gain a move) and the same-score check (6416178).
+_R3_MOVES = {
+    "order_repairs/pbp_3953854.html": [
+        (1, "12:13", "ZACH.EDEY"),
+        (1, "19:03", "MASON.GILLIS"),
+        (2, "37:27", "BRIAN.WADDELL"),
+    ],
+    "bigballr/html/pbp_5733807.html": [(3, "40:30", "HANNAH.HIDALGO")],
+}
+_NCAA_PAGES = sorted(str(p.relative_to(FX.parent)).replace("\\", "/") for p in FX.parent.rglob("*.html"))
+
+
+@pytest.mark.parametrize("page", _NCAA_PAGES)
+def test_r3_moves_exactly_the_known_rows_on_every_fixture_page(page: str) -> None:
+    with warnings.catch_warnings():
+        # Older layouts warn UnsupportedPageFormatWarning; tests/mbb/test_mbb_ncaa_game_pbp.py asserts it.
+        warnings.simplefilter("ignore")
+        df = parse_ncaa_bb_game_pbp(
+            (FX.parent / page).read_text(encoding="utf-8", errors="replace"), "0", order_repairs=True
+        )
+    moved = df.filter(pl.col("order_repair").is_not_null()).select("period", "game_time", "player_1").rows()
+    assert moved == _R3_MOVES.get(page, [])
+
+
+def _gillis_tick() -> list[dict]:
+    """The 1st-half 19:03 tick of 3953854 in bigballR's order: Gillis's rebound before his FT trip."""
+    rows = _parse("3953854").filter((pl.col("period") == 1) & (pl.col("game_time") == "19:03")).to_dicts()
+    return [r for r in rows if r["event_type"] != "Layup"]  # the made putback; rows end at the FT 2of2
+
+
+def _moved(rows: list[dict]) -> list[str]:
+    _oreb_after_missed_last_ft(rows, _is_bad_foul)
+    return [r["event_type"] for r in rows if r.get("order_repair")]
+
+
+def test_r3_fires_on_the_real_tick() -> None:
+    assert _moved(_gillis_tick()) == ["Offensive Rebound"]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        pytest.param(
+            lambda t: t.append({**t[0], "event_type": "Commits Foul", "event_description": "foul technical"}),
+            id="technical-foul",
+        ),
+        pytest.param(
+            lambda t: t.append(
+                {
+                    **t[0],
+                    "event_type": "Layup",
+                    "event_result": "missed",
+                    "event_team": next(r["event_team"] for r in t if r["event_type"] == "Offensive Rebound"),
+                }
+            ),
+            id="own-missed-fg",
+        ),
+        pytest.param(
+            lambda t: [r.update(event_team="OTHER") for r in t if r["event_type"] == "Offensive Rebound"],
+            id="other-team-rebound",
+        ),
+        pytest.param(
+            lambda t: [r.update(home_score=-1) for r in t if r["event_type"] == "Offensive Rebound"], id="other-score"
+        ),
+    ],
+)
+def test_r3_guards_hold_on_the_real_tick(change) -> None:
+    tick = _gillis_tick()
+    change(tick)
+    assert _moved(tick) == []
 
 
 def test_empty_page_carries_the_order_columns() -> None:

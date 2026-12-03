@@ -81,6 +81,11 @@ def _is_missed_last_ft(row: "dict[str, Any]") -> bool:
     return row["event_type"] == "Free Throw" and row["event_result"] == "missed" and m is not None and m[1] == m[2]
 
 
+def _score_key(row: "dict[str, Any]") -> "tuple[Any, Any]":
+    """The score a row sorts on: the carried ``_sort_score`` when set, else the posted score."""
+    return row.get("_sort_score") or (row["home_score"], row["away_score"])
+
+
 def _oreb_after_missed_last_ft(rows: "list[dict[str, Any]]", is_bad_foul: "Callable[[dict[str, Any]], bool]") -> None:
     """Named repair R3 ``oreb_after_missed_last_ft``, in place on the sorted rows.
 
@@ -88,9 +93,9 @@ def _oreb_after_missed_last_ft(rows: "list[dict[str, Any]]", is_bad_foul: "Calla
     so at equal score the rebound of a missed last free throw sorts ahead of the trip
     (MBB 3953854: rebound, FT 1of2 made, FT 2of2 missed). Inside one (period, second)
     tick, an offensive rebound by the shooting team that sits before that team's missed
-    last FT, posts the same score, and has no rebound after the FT in the tick moves to
-    just after the FT. A tick with a technical or flagrant foul (``is_bad_foul``) is
-    skipped. Only that row moves; its ``order_repair`` is set. Pages before 2019 carry no
+    last FT, sorts on the same score, and has no rebound after the FT in the tick moves to
+    just after the FT. A tick with a technical or flagrant foul (``is_bad_foul``), or with a
+    missed field goal by the shooting team (whose rebound it may be), is skipped. Only that row moves; its ``order_repair`` is set. Pages before 2019 carry no
     "NofM" label, so nothing fires on them. Idempotent: a moved rebound follows its FT,
     so the no-rebound-after condition no longer holds.
     """
@@ -108,14 +113,21 @@ def _oreb_after_missed_last_ft(rows: "list[dict[str, Any]]", is_bad_foul: "Calla
             k = next(n for n, r in enumerate(tick) if r is ft)
             if any("Rebound" in (r["event_type"] or "") for r in tick[k + 1 :]):
                 continue
-            score = (ft["home_score"], ft["away_score"])
+            # A missed field goal by the shooting team in the same second (a putback
+            # fouled on the rebound) may own the offensive rebound: leave the tick alone.
+            if any(
+                r["event_type"] in _FG_TYPES and r["event_result"] == "missed" and r["event_team"] == ft["event_team"]
+                for r in tick
+            ):
+                continue
+            score = _score_key(ft)
             m = next(
                 (
                     n
                     for n in range(k - 1, -1, -1)
                     if tick[n]["event_type"] == "Offensive Rebound"
                     and tick[n]["event_team"] == ft["event_team"]
-                    and (tick[n]["home_score"], tick[n]["away_score"]) == score
+                    and _score_key(tick[n]) == score
                 ),
                 None,
             )

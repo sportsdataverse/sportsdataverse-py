@@ -712,8 +712,9 @@ def parse_ncaa_bb_game_pbp(
 
     Returns:
         A 44-column polars frame (bigballR's 35, then the 9 LiveStats qualifier
-        columns; 46 with ``order_repairs``), one row per event in bigballR's arranged order; a zero-row
-        frame with the documented schema when the page has no usable play-by-play.
+        columns; 46 with ``order_repairs``), one row per event in bigballR's arranged order (the
+        repaired order with ``order_repairs``); a zero-row frame with the documented schema when
+        the page has no usable play-by-play.
 
     Warns:
         UnsupportedPageFormatWarning: The page has tables but no line score
