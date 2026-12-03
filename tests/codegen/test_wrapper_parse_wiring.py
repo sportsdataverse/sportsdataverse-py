@@ -4,9 +4,13 @@ Offline: each wrapper is called with its documented example arguments against a 
 returns a recorded ESPN capture (``tests/fixtures/espn``) for the wrapper's parser. The wrapper's
 parsed answer must equal the parser (imported from its own module, not through the wrapper's)
 applied to the same capture with the ``documented_table`` the generator assigns, and must not be
-empty. So a wrapper that returns the raw payload, routes to the wrong parser, or drops
-``return_as_pandas`` or ``documented_table`` fails here. ``test_valid_url_matches_call.py`` checks the
-request half of the same wrappers (URL and query).
+empty. Where the generator assigns a ``documented_table`` (it shapes only empty sections), the
+wrapper is also served an empty payload and must return the parser's empty answer for that table.
+So a wrapper that returns the raw payload, routes to the wrong parser, or drops
+``return_as_pandas`` or ``documented_table`` fails here (dropping ``documented_table`` is caught
+wherever it changes the answer; where the table is the parser's default it cannot). The pandas leg
+checks the type and shape of the hand-off, not the values. ``test_valid_url_matches_call.py`` checks
+the request half of the same wrappers (URL and query).
 
 Captures are per league where one was recorded (``scoreboard_nhl.json`` for the NHL scoreboard
 wrapper) and otherwise the one recording listed in ``_DEFAULT`` for that parser: real ESPN data the
@@ -164,7 +168,7 @@ def test_espn_wrapper_returns_its_parsers_answer(monkeypatch, prefix):
         assert v.valid_url, f"{v.fn_name}: no complete example call to check"
         fn = getattr(mod, v.fn_name)
         parser = _parser_home(v.parser, lg.sport)
-        # it shapes only the empty sections; the generator's value, so a wrapper that drops it fails
+        # the generator's value, not the wrapper's: checked on an empty payload below
         documented = {"documented_table": v.documented_table} if v.documented_table else {}
         for stem in _stems(v.parser, prefix):  # a league's recording can hold no rows (NCAA injuries)
             key = (v.parser, stem, documented.get("documented_table"))
@@ -181,6 +185,12 @@ def test_espn_wrapper_returns_its_parsers_answer(monkeypatch, prefix):
             warnings.simplefilter("ignore", DeprecationWarning)
             _assert_same(fn(**kwargs), want, v.fn_name)
             _assert_pandas(fn(**kwargs, return_as_pandas=True), want, v.fn_name)
+            if documented:  # documented_table shapes only the empty sections
+                empty_key = (v.parser, "{}", v.documented_table)
+                if empty_key not in expected:
+                    expected[empty_key] = parser({}, **documented)
+                served["payload"] = "{}"
+                _assert_same(fn(**kwargs), expected[empty_key], f"{v.fn_name} (empty payload)")
         checked += 1
     assert checked > 0
 

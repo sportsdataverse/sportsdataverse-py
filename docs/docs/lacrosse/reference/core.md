@@ -980,10 +980,10 @@ ESPN endpoint.
 
 | col_name | type | description |
 |---|---|---|
-| `period` | Int64 | Period number (1-4 = quarters in basketball; higher numbers are overtime periods). |
+| `period` | Int64 | Period number as ESPN numbers it (quarter, half, inning or period, depending on the sport; later numbers are overtime or extra periods). When ESPN omits it, the item's position in the list (1 = first). |
 | `$ref` | String | Core v2 URL of this period's linescore resource. |
-| `value` | Float64 | Points the competitor scored in the period. |
-| `display_value` | String | The period's points as ESPN displays them (a string, e.g., "24"). |
+| `value` | Float64 | Score the competitor recorded in the period (points, runs or goals, depending on the sport). |
+| `display_value` | String | The period's score as ESPN displays it (a string, e.g., "24"). |
 | `source_id` | Int64 | ESPN id of the linescore's data source (e.g., 1). |
 | `source_description` | String | ESPN's name for the linescore's data source (e.g., "Basic/Manual"). |
 

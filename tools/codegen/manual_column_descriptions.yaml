@@ -4760,10 +4760,10 @@ espn_wnba_schedule:
   home_records: Win-loss record strings for the home team across relevant splits (e.g., overall, home/away, conference).
   season: Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted.
 event_competitor_linescores:
-  period: Period number (1-4 = quarters in basketball; higher numbers are overtime periods).
+  period: Period number as ESPN numbers it (quarter, half, inning or period, depending on the sport; later numbers are overtime or extra periods). When ESPN omits it, the item's position in the list (1 = first).
   $ref: Core v2 URL of this period's linescore resource.
-  value: Points the competitor scored in the period.
-  display_value: The period's points as ESPN displays them (a string, e.g., "24").
+  value: Score the competitor recorded in the period (points, runs or goals, depending on the sport).
+  display_value: The period's score as ESPN displays it (a string, e.g., "24").
   source_id: ESPN id of the linescore's data source (e.g., 1).
   source_description: ESPN's name for the linescore's data source (e.g., "Basic/Manual").
 event_competitor_statistics:
