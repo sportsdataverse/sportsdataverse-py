@@ -39,6 +39,13 @@ on:
   schedule:
     - cron: "0 8 * * *" # 08:00 UTC = 03:00 ET
   workflow_dispatch:
+    inputs:
+      coverage_only:
+        # `gh workflow run quality.yml --ref <branch> -f coverage_only=true` measures coverage (and uploads
+        # it to Codecov) without the 12 mutation shards, ~45 runner-minutes instead of several hours.
+        description: "Run only the coverage job (skip the mutation registry)"
+        type: boolean
+        default: false
 concurrency:
   # The event is in the group so a merge's push run can never replace a pending nightly run.
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
@@ -158,8 +165,9 @@ jobs:
     # Option A (owner decision 2026-10-09): a parallel job, not a step of the
     # lint job, so the ~13 min suite never delays the fast lint feedback. The
     # offline suite is enforced exactly as in tests.yml: live tests skip at
-    # collection time because SDV_PY_LIVE_TESTS is unset here, and
-    # tests/codegen + the drift test are left to codegen.yml.
+    # collection time because SDV_PY_LIVE_TESTS is unset here. tests/codegen runs here too
+    # (2026-12-03): it is what calls the generated ESPN wrappers, so leaving it out reported
+    # them at ~12% covered. Only the subprocess drift test stays with codegen.yml.
     # Nightly (schedule) and on demand: `gh workflow run quality.yml --ref <branch>` runs it for a branch.
     # It was a second full offline run on every merge (tests.yml runs the suite there).
     name: coverage delta (offline suite)
@@ -198,8 +206,21 @@ jobs:
       - name: Run the offline suite with coverage
         run: >
           uv run --frozen pytest -n auto --dist loadgroup -q
-          --ignore=tests/codegen
-          --cov=sportsdataverse --cov-report=json:coverage.json
+          --deselect tests/codegen/test_check.py::test_codegen_drift_clean
+          --cov=sportsdataverse --cov-report=json:coverage.json --cov-report=xml:coverage.xml
+      # Codecov (the README badge), generated code included: codecov.yml ignores nothing. The org
+      # CODECOV_TOKEN, read from the step env. fail_ci_if_error stops the uploader on a failed signature
+      # or checksum check; continue-on-error keeps a Codecov outage from failing the coverage job.
+      - name: Upload coverage to Codecov
+        if: ${{ always() && hashFiles('coverage.xml') != '' }}
+        continue-on-error: true
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5  # v7.1.1
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        with:
+          files: coverage.xml
+          disable_search: true
+          fail_ci_if_error: true
       - name: coverage delta (no metric may get worse than the base branch's baseline)
         run: |
           set -o pipefail
@@ -332,7 +353,7 @@ jobs:
     # the dry-run. `gh workflow run quality.yml --ref <branch>` runs the full registry for a branch.
     name: mutation registry (${{ matrix.shard }}/${{ strategy.job-total }})
     # `schedule` fires on the default branch only: a devel-* topic branch gets its full run by dispatch.
-    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.coverage_only) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
