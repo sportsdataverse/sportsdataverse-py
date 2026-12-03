@@ -104,6 +104,8 @@ def _ll(y: np.ndarray, p: np.ndarray) -> np.ndarray:
 
 def _ece(y: np.ndarray, p: np.ndarray, bins: int = 10) -> float:
     """Expected calibration error over ``bins`` equal-width probability bins, weighted by count."""
+    if y.size == 0:  # an empty week block (a holdout season that ends early)
+        return float("nan")
     idx = np.minimum((p * bins).astype(int), bins - 1)
     gap = sum(
         abs(float(y[idx == b].mean()) - float(p[idx == b].mean())) * int((idx == b).sum()) for b in np.unique(idx)
