@@ -13,6 +13,10 @@ neutral-site game (:mod:`sportsdataverse.nba.nba_neutral_site`) is at its listed
 inside a 2020 bubble at the bubble, and every other game at the home team's arena that season.
 A team's designated home games at another of its own sites (the Spurs in Austin, the Tempo in
 Vancouver) are placed at its home arena. Coordinates are rounded to 0.01 degree (about 1 km).
+``elevation_m`` is the ground elevation in metres at those rounded coordinates: the USGS 3DEP
+Elevation Point Query Service (``elev_source`` ``usgs_epqs``) in the US, and hand-entered values
+(``manual``) for Toronto and the sites abroad, which 3DEP does not cover. At the rounded point a
+sea-level arena can read a metre or two below zero (Boston); it is not used by the features below.
 
 **Features**, per team and game, over the team's regular-season and Cup games in date order:
 
@@ -95,6 +99,8 @@ _SITE_SCHEMA: dict[str, pl.DataType] = {
     "lon": pl.Float64(),
     "tz": pl.Utf8(),
     "source_url": pl.Utf8(),
+    "elevation_m": pl.Float64(),
+    "elev_source": pl.Utf8(),
 }
 _LEAGUE = {"00": "nba", "10": "wnba"}
 _EARTH_KM = 6371.0
