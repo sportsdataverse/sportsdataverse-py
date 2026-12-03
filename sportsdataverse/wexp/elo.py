@@ -183,9 +183,10 @@ def elo_ratings(
                 target = targets.get(team, config.init)
                 ratings[team] = target + config.carryover * (ratings[team] - target) + shifts.get((season, team), 0.0)
                 last_season[team] = season
-        for team, col in zip((row["home_team"], row["away_team"]), group_cols):
-            if row[col] is not None and str(row[col]) != "":
-                groups[team] = str(row[col])
+        if stem:
+            for team, col in zip((row["home_team"], row["away_team"]), group_cols, strict=True):
+                if row[col] is not None and str(row[col]) != "":
+                    groups[team] = str(row[col])
 
         h, a = ratings[row["home_team"]], ratings[row["away_team"]]
         season_hfa = config.hfa if hfa_by_season is None else hfa_by_season.get(season, config.hfa)

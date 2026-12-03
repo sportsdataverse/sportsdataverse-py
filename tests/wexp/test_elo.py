@@ -171,8 +171,8 @@ def test_elo_season_start_target_ignores_this_seasons_games_and_old_teams():
     a_mean_end = elo_ratings(pl.concat([s1, s1.with_columns(season=2)]), EloConfig(carryover=1.0)).filter(
         pl.col("season") == 2
     )
-    ends = dict(zip(a_mean_end["home_team"], a_mean_end["home_elo_pre"])) | dict(
-        zip(a_mean_end["away_team"], a_mean_end["away_elo_pre"])
+    ends = dict(zip(a_mean_end["home_team"], a_mean_end["home_elo_pre"], strict=True)) | dict(
+        zip(a_mean_end["away_team"], a_mean_end["away_elo_pre"], strict=True)
     )
     a_mean = sum(v for t, v in ends.items() if t.startswith("A")) / 8
 
