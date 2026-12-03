@@ -96,9 +96,12 @@ def elo_predictor(
     reconstructs the exact chronological walk.
 
     Args:
-        config: Elo tunables. With ``config.season_start_group`` set, the
-            history and slate frames must carry ``home_<stem>`` /
-            ``away_<stem>`` (the oracle frames do not: join them on).
+        config: Elo tunables. With ``config.season_start_group`` (and
+            ``fallback_group``) set, the history and slate frames must
+            carry ``home_<stem>`` / ``away_<stem>`` for each:
+            ``cfb_market_oracle_from_lines(..., group_columns=True)``
+            adds the conference and division pair; for another oracle,
+            join them on.
         season_priors: Optional ``(season, team, prior_shift)`` continuity
             table forwarded to :func:`~sportsdataverse.wexp.elo.elo_ratings`
             (Axis D3/D4).
@@ -116,10 +119,14 @@ def elo_predictor(
             probs, rows = run_backtest(oracle, elo_predictor(), model_id="elo")
     """
     cols = ["game_id", "season", "week", "home_team", "away_team", "neutral_site"]
-    if config.season_start_group:  # the group labels the season-start target reads
-        cols += [f"home_{config.season_start_group}", f"away_{config.season_start_group}"]
+    for lv in (config.season_start_group, config.fallback_group):  # the labels the season-start target reads
+        if lv:
+            cols += [f"home_{lv}", f"away_{lv}"]
 
     def predict(history: pl.DataFrame, slate: pl.DataFrame, store: Optional[VintageStore]) -> pl.Series:
+        missing = [c for c in cols if c not in history.columns or c not in slate.columns]
+        if missing:
+            raise ValueError(f"elo_predictor needs column(s) {missing} on both the history and the slate")
         combined = pl.concat(
             [
                 history.select(*cols, "home_margin"),

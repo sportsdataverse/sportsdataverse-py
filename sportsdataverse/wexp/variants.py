@@ -17,6 +17,13 @@ cannot exist):
   is the AR itself; ``carryover_continuity`` and ``market_open_informed``
   compose on top of it as season-boundary state means (D3 talent/returning,
   D4 market-distilled) rather than replacing it.
+- ``carryover_conference`` is an Elo season-start rule, so it needs
+  ``elo_margin``: each team regresses toward last season's conference mean,
+  a too-small or unlabelled conference falls back to the division mean, then
+  to ``EloConfig.init`` (1500). It reads the ``conference`` / ``division``
+  columns, so it is a college-football variant: the oracle must carry them
+  (``cfb_market_oracle_from_lines(..., group_columns=True)``), and a sweep
+  over :func:`enumerate_variants` on any other oracle must skip it.
 """
 
 from __future__ import annotations
@@ -45,7 +52,7 @@ AXES: dict[str, tuple[str, ...]] = {
     # C — opponent adjustment (EPA-family cores only)
     "opponent_adjust": ("ridge", "iterative", "none"),
     # D — preseason prior
-    "prior": ("flat", "carryover", "carryover_continuity", "market_open_informed"),
+    "prior": ("flat", "carryover", "carryover_continuity", "market_open_informed", "carryover_conference"),
     # E — rating -> WP mapping
     "wp_map": ("elo_logistic", "margin_normal", "isotonic", "monte_carlo"),
     # F — situational HFA treatment
@@ -71,7 +78,8 @@ class VariantConfig:
 
     Raises:
         ValueError: An axis value is not in ``AXES``, ``response`` or ``opponent_adjust`` is not the
-            placeholder on a non-EPA core, or ``market_only`` is given a prior other than ``flat``.
+            placeholder on a non-EPA core, ``market_only`` is given a prior other than ``flat``, or
+            ``carryover_conference`` is given a core other than ``elo_margin``.
 
     Example:
         Quick start::
@@ -104,6 +112,8 @@ class VariantConfig:
                 )
         if self.core == "market_only" and self.prior != "flat":
             raise ValueError("market_only takes no prior (prior must be 'flat')")
+        if self.prior == "carryover_conference" and self.core != "elo_margin":
+            raise ValueError("prior='carryover_conference' is an Elo season-start rule (core must be 'elo_margin')")
 
 
 def variant_hash(config: VariantConfig) -> str:
