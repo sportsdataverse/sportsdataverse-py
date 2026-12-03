@@ -700,6 +700,18 @@
   expected: kill
   note: the possession flip after a go-for-it touchdown (get_go_wp)
 
+# --- 2026-12-03 cfbfastR parity: the field-goal make probability is float64 ----------------------------
+# The mutant drops the cast, so make_prob, its 0.9 clamp and fg_wp's (1 - make_prob) stay float32.
+- id: cfb-4th-fg-make-prob-float64
+  group: cfb-decision-fg-precision
+  finding: cfbfastr-fourth-down-parity-2026-12-03
+  file: sportsdataverse/cfb/cfb_fourth_down.py
+  snippet: 'else X)).astype(np.float64)'
+  mutant: 'else X))'
+  test: tests/cfb/test_cfb_fourth_down.py -k "fg_make_prob_is_float64"
+  expected: kill
+  note: the field-goal make probability's dtype (_fg_make_prob)
+
 # --- R829-5 / EX-3.1-a: the post-score kickoff in the CFB decision surfaces (plan task 3.11) -----
 # Each state reads TOUCHBACK_YARDLINE_BY_SEASON per row; the mutant restores cfb4th's unconditional 75,
 # which the owner ruled against (80 through 2011). The 2011 parametrisation goes red.
