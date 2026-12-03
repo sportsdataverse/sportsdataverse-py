@@ -1292,11 +1292,55 @@
   group: provider-gates
   finding: test-harness R1 (progress.md 10-11 06:52)
   file: sportsdataverse/dl_utils.py
-  snippet: 'response = send(url, params=params, proxies=proxy, headers=headers, timeout=timeout, **body)'
-  mutant: 'response = send(url, params=params, proxies=proxy, headers=headers, **body)'
+  snippet: 'response = send(fetch_url, params=params, proxies=proxy, headers=headers, timeout=timeout, **body)'
+  mutant: 'response = send(fetch_url, params=params, proxies=proxy, headers=headers, **body)'
   test: tests/test_dl_utils.py::TestDownload::test_download_valid_url_with_short_timeout
   expected: kill
   note: the short-timeout test is now offline and deterministic (an injected session raises the Timeout)
+- id: download-espn-403-not-tried-on-the-twin
+  group: provider-gates
+  finding: ESPN site.api 403 to DigitalOcean IPs (2026-12-02)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'if status == 403 and twin_url is not None:'
+  mutant: 'if False:'
+  test: tests/test_dl_utils.py -k "site_api_403_is_tried_once"
+  expected: kill
+- id: download-espn-403-host-not-remembered
+  group: provider-gates
+  finding: ESPN site.api 403 to DigitalOcean IPs (2026-12-02)
+  file: sportsdataverse/dl_utils.py
+  snippet: '_espn_403_until[denied] = time.monotonic() + _ESPN_TWIN_TTL'
+  mutant: 'pass'
+  test: tests/test_dl_utils.py -k "sticky_window"
+  expected: kill
+- id: download-espn-twin-error-body-accepted
+  group: provider-gates
+  finding: ESPN site.api 403 to DigitalOcean IPs (2026-12-02)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'ok = _is_data_body(twin_url, alt.json())'
+  mutant: 'ok = True'
+  test: tests/test_dl_utils.py -k "espn_error_body"
+  expected: kill
+- id: download-espn-twin-non-json-accepted
+  group: provider-gates
+  finding: ESPN site.api 403 to DigitalOcean IPs (2026-12-02)
+  file: sportsdataverse/dl_utils.py
+  snippet: |-
+    except ValueError:
+                            ok = False
+  mutant: |-
+    except ValueError:
+                            ok = True
+  test: tests/test_dl_utils.py -k "twin_200_that_is_not_json"
+  expected: kill
+- id: download-espn-twin-binary-accepted
+  group: provider-gates
+  finding: ESPN site.api 403 to DigitalOcean IPs (2026-12-02)
+  file: sportsdataverse/dl_utils.py
+  snippet: '< 300 and _may_be_json(alt)'
+  mutant: '< 300'
+  test: tests/test_dl_utils.py -k "binary_typed_twin"
+  expected: kill
 
 # --- task 1.5: model and analytics gates (ledger test-harness.md) ------------------------------------
 - id: nba-ratings-no-net-adjustment
