@@ -554,9 +554,13 @@ def test_2025_rpi_and_net_estimate_out_of_sample(lg, corpus_2025, prior_2024):
     )
     assert r.height == wn.height
     net = spearman_corr(r["net_estimate_rank"].to_numpy(), r["o_net"].to_numpy())
-    em_only = spearman_corr(r["adj_em_rank"].to_numpy(), r["o_net"].to_numpy())
-    # observed, the NET estimate without the prior: men 0.99616 (AdjEM alone, which keeps the prior,
-    # 0.9894), women 0.99352 (0.9923). With the prior in the NET too: men 0.99394 on the conference
+    # the WAB share is judged against AdjEM alone rated the same way, without the prior
+    bare = season_inputs(sched, box, league=LEAGUE[lg]).resume.join(
+        wn.select("team_id", pl.col("net_rank").alias("o_net")), on="team_id"
+    )
+    em_only = spearman_corr(bare["adj_em_rank"].to_numpy(), bare["o_net"].to_numpy())
+    # observed, the NET estimate without the prior: men 0.99616 (AdjEM alone, also without it, 0.99383),
+    # women 0.99352 (0.99227). With the prior in the NET too: men 0.99394 on the conference
     # target, 0.9946 on the league target; women 0.9931. Four pseudo-games of prior out of ~34 move the
     # end-of-season AdjEM a little away from the NET, which has none.
     assert net >= {"mbb": 0.9961, "wbb": 0.9935}[lg], net
@@ -733,6 +737,27 @@ def test_prior_edge_cases_are_explicit(prior_2024, corpus_2025):
         preseason_prior(eff, teams, prev_teams, target="division")
     with pytest.raises(ValueError, match="conference_id"):
         preseason_prior(eff, teams, prev_teams.drop("conference_id"), target="conference")
+
+
+def test_net_estimate_keeps_the_prior_for_a_team_without_a_box_score(prior_2024, lg):
+    """A team with a result but no box score yet is rated by the prior alone: the NET keeps that rating.
+
+    Three days into 2025 four men's teams (Bowling Green, Southern Miss, TCU, Florida A&M) have a
+    W-L record, a Division I opponent and no box row. Dropping them would null their SoS, WAB and
+    NET and turn a game against them into Quad 4. (A fifth such team has played no Division I
+    opponent, so it has none of the three with or without the prior.)
+    """
+    if lg == "wbb":
+        return  # no such team in the women's 2025 release
+    sched = pl.read_parquet(f"{FIX}/bb_college_season/mbb_schedule_2025.parquet")
+    box = pl.read_parquet(f"{FIX}/bb_college_season/mbb_team_box_2025.parquet")
+    start = split_season(sched)[0]["date"].min()
+    r = season_inputs(
+        sched, box, league="mens", as_of_date=start + datetime.timedelta(days=3), prior_season=prior_2024
+    ).resume
+    nobox = r.filter((pl.col("adj_em_n") == 0) & (pl.col("wins") + pl.col("losses") > 0) & (pl.col("sos_n") > 0))
+    assert nobox.height == 4
+    assert nobox.select("net_estimate", "sos", "wab").null_count().sum_horizontal().item() == 0
 
 
 def test_preseason_prior_constants_are_the_committed_fit(lg):

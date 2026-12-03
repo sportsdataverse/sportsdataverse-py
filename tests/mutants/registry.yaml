@@ -9462,6 +9462,16 @@
   expected: kill
   note: The NET estimate rated with the preseason prior agrees with the real 2025 NET at 0.99394 (men), under the 0.9961 floor.
 
+- id: bb-cs-net-unboxed-fallback
+  group: bb-preseason-prior
+  finding: BB-preseason-prior
+  file: sportsdataverse/mbb/mbb_college_season.py
+  snippet: 'net_ratings = pl.concat([net_ratings, ratings.join(net_ratings, on=["season", "team_id"], how="anti")])'
+  mutant: 'net_ratings = net_ratings'
+  test: tests/mbb/test_mbb_college_season.py::test_net_estimate_keeps_the_prior_for_a_team_without_a_box_score
+  expected: kill
+  note: Without the fallback the four unboxed men's teams fall out of the NET join, so their SoS, WAB and NET go null.
+
 - id: bb-prior-college-new-team
   group: bb-preseason-prior
   finding: BB-preseason-prior

@@ -405,7 +405,7 @@ One row per Division I (season, team_id) -- see the mbb core for the full contra
 | `rpi_owp` | Float64 | Opponents' winning percentage: each opponent's unweighted Division I record without its games against this team, averaged over this team's games. |
 | `rpi_oowp` | Float64 | Opponents' opponents' winning percentage: the opponents' rpi_owp averaged over this team's games. |
 | `rpi` | Float64 | NCAA Rating Percentage Index: 0.25 * rpi_wp + 0.50 * rpi_owp + 0.25 * rpi_oowp. |
-| `net_estimate` | Float64 | NET-style score: 0.8 * z(adj_em) + 0.2 * z(wab) within the season (the NET's efficiency and results halves; weights fitted to the men's 2024 NET). Higher is better. |
+| `net_estimate` | Float64 | NET-style score: 0.8 * z(AdjEM) + 0.2 * z(WAB) within the season (the NET's efficiency and results halves; weights fitted to the men's 2024 NET). Both are rated without the preseason prior, as the real NET has none, so they differ from the adj_em / wab columns. Higher is better. |
 | `adj_em_rank` | Float64 | Rank of adj_em within the season among Division I teams: 1 is best, average ties. |
 | `adj_em_pct` | Float64 | Percentile of adj_em within the season: 100 * (n + 1 - rank) / (n + 1). |
 | `adj_em_n` | Int64 | Sample size of adj_em: the games behind the ratings. |

@@ -495,7 +495,7 @@ def net_estimate() -> pl.Expr:
         Quick start::
 
             from sportsdataverse.mbb.mbb_college_season import net_estimate
-            resume.with_columns(net_estimate())
+            frame.with_columns(net_estimate())  # season_resume's own column is rated without the prior
     """
     return sum(wt * _z(c) for c, wt in NET_ESTIMATE_WEIGHTS.items()).cast(pl.Float64).alias("net_estimate")
 
@@ -528,8 +528,8 @@ def season_resume(
     """The ``strength_of_schedule`` table: records, ratings, SoS, quads, WAB, RPI and the NET estimate.
 
     The ratings come from :mod:`sportsdataverse.mbb.mbb_team_ratings` (every played game),
-    shrunk toward ``prior`` when one is given (:func:`season_prior`). The NET estimate's AdjEM and
-    WAB are rated without it, so with a prior they differ from the ``adj_em`` / ``wab`` columns.
+    shrunk toward ``prior`` when one is given (:func:`season_prior`). The NET estimate's AdjEM and WAB
+    are rated without it (a team with no box score yet keeps its prior), so they differ from ``adj_em`` / ``wab``.
     SoS, WAB and the quads come from
     :func:`~sportsdataverse.mbb.mbb_strength_of_schedule.strength_of_schedule` over Division I
     games, with the opponent ranked by :func:`net_estimate` as the NCAA ranks by NET.
@@ -564,7 +564,8 @@ def season_resume(
         .join(teams.select("season", "team_id"), on=["season", "team_id"], how="semi")
         .with_columns(_z("adj_em").alias("adj_em_z"))
         for p in (prior, None)
-    )
+    )  # a team with no box score yet is rated by the prior alone, so the NET keeps that rating for it
+    net_ratings = pl.concat([net_ratings, ratings.join(net_ratings, on=["season", "team_id"], how="anti")])
     pre = strength_of_schedule(
         d1,
         net_ratings.with_columns(pl.col("adj_em").rank("ordinal", descending=True).over("season").alias("rank")),
