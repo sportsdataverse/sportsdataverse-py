@@ -38,7 +38,8 @@ Fitted numbers (``tools/fit_preseason_prior.py``, in
 :data:`~sportsdataverse.mbb.mbb_prediction_constants.PRESEASON_PRIOR`):
 
 * **Preseason prior** (:func:`season_prior`). The ratings engine shrinks each team toward last
-  season's final rating, regressed toward the mean, as if the prior were ``weight`` extra games;
+  season's final rating, regressed toward the mean (the league's for men's, the team's conference's
+  for women's: ``PreseasonPrior.target``), as if the prior were ``weight`` extra games;
   a program new to Division I starts at a low quantile of last season's Division I AdjEM. One
   game in, a team is no longer rated on that game alone.
 * **Rating noise** (:func:`simulate_season`). The as-of AdjEM is an estimate whose error is

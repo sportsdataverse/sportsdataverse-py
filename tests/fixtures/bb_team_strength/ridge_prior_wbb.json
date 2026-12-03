@@ -15,7 +15,9 @@
   "25": 0.8605,
   "50": 0.8726,
   "100": 0.883,
-  "200": 0.8858
+  "200": 0.8858,
+  "400": 0.8746,
+  "800": 0.8489
  },
  "train_games": 9408,
  "train_mae": {
@@ -24,20 +26,41 @@
   "prior_lam25": 9.6787,
   "prior_lam50": 9.6251,
   "prior_lam100": 9.5795,
-  "prior_lam200": 9.5784
+  "prior_lam200": 9.5784,
+  "prior_lam400": 9.6554,
+  "prior_lam800": 9.8266,
+  "conf_lam12.5": 9.7282,
+  "conf_lam25": 9.6777,
+  "conf_lam50": 9.6246,
+  "conf_lam100": 9.575,
+  "conf_lam200": 9.5576,
+  "conf_lam400": 9.5962,
+  "conf_lam800": 9.7216
  },
  "chosen": "prior_lam200",
  "chosen_lam": 200.0,
  "chosen_regression": 0.8858,
+ "conference_regression_by_lam": {
+  "12.5": 0.6801,
+  "25": 0.681,
+  "50": 0.6824,
+  "100": 0.6845,
+  "200": 0.6868,
+  "400": 0.6887,
+  "800": 0.6899
+ },
+ "chosen_conference": "conf_lam200",
+ "chosen_conference_lam": 200.0,
+ "chosen_conference_regression": 0.6868,
  "holdout_scored_once": {
   "games": 14645,
   "weeks": 54,
   "all": {
    "n": 14645,
    "mae": {
-    "prior_lam200": 9.7038,
     "shipped": 10.044,
-    "prior_lam50": 9.7873
+    "prior_lam50": 9.7873,
+    "prior_lam200": 9.7038
    },
    "chosen_vs_shipped": {
     "diff": -0.3402,
@@ -55,9 +78,9 @@
   "1-4": {
    "n": 3378,
    "mae": {
-    "prior_lam200": 10.5103,
     "shipped": 11.7247,
-    "prior_lam50": 10.7636
+    "prior_lam50": 10.7636,
+    "prior_lam200": 10.5103
    },
    "chosen_vs_shipped": {
     "diff": -1.2144,
@@ -75,9 +98,9 @@
   "5-8": {
    "n": 2560,
    "mae": {
-    "prior_lam200": 9.8871,
     "shipped": 10.1194,
-    "prior_lam50": 9.9865
+    "prior_lam50": 9.9865,
+    "prior_lam200": 9.8871
    },
    "chosen_vs_shipped": {
     "diff": -0.2323,
@@ -95,9 +118,9 @@
   "9-": {
    "n": 8707,
    "mae": {
-    "prior_lam200": 9.337,
     "shipped": 9.3698,
-    "prior_lam50": 9.35
+    "prior_lam50": 9.35,
+    "prior_lam200": 9.337
    },
    "chosen_vs_shipped": {
     "diff": -0.0328,
@@ -115,9 +138,9 @@
   "season_2024": {
    "n": 4909,
    "mae": {
-    "prior_lam200": 9.7431,
     "shipped": 10.0367,
-    "prior_lam50": 9.8188
+    "prior_lam50": 9.8188,
+    "prior_lam200": 9.7431
    },
    "chosen_vs_shipped": {
     "diff": -0.2936,
@@ -135,9 +158,9 @@
   "season_2025": {
    "n": 4712,
    "mae": {
-    "prior_lam200": 9.6007,
     "shipped": 9.9975,
-    "prior_lam50": 9.7028
+    "prior_lam50": 9.7028,
+    "prior_lam200": 9.6007
    },
    "chosen_vs_shipped": {
     "diff": -0.3967,
@@ -155,9 +178,9 @@
   "season_2026": {
    "n": 5024,
    "mae": {
-    "prior_lam200": 9.7621,
     "shipped": 10.0947,
-    "prior_lam50": 9.8359
+    "prior_lam50": 9.8359,
+    "prior_lam200": 9.7621
    },
    "chosen_vs_shipped": {
     "diff": -0.3326,
@@ -171,6 +194,36 @@
     "diff": -0.0738,
     "se": 0.028
    }
+  }
+ },
+ "holdout_conference_vs_league_mae": {
+  "all": {
+   "diff": -0.0224,
+   "se": 0.0087
+  },
+  "1-4": {
+   "diff": -0.0722,
+   "se": 0.0308
+  },
+  "5-8": {
+   "diff": -0.0348,
+   "se": 0.0158
+  },
+  "9-": {
+   "diff": 0.0006,
+   "se": 0.0022
+  },
+  "season_2024": {
+   "diff": -0.0241,
+   "se": 0.0136
+  },
+  "season_2025": {
+   "diff": -0.009,
+   "se": 0.0146
+  },
+  "season_2026": {
+   "diff": -0.0331,
+   "se": 0.0163
   }
  }
 }

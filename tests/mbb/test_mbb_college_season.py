@@ -33,7 +33,12 @@ from sportsdataverse.mbb.mbb_college_season import (
     simulate_season,
     split_season,
 )
-from sportsdataverse.mbb.mbb_prediction_constants import PRESEASON_PRIOR, get_constants, spearman_corr
+from sportsdataverse.mbb.mbb_prediction_constants import (
+    PRESEASON_PRIOR,
+    PRIOR_MIN_CONFERENCE,
+    get_constants,
+    spearman_corr,
+)
 from sportsdataverse.mbb.mbb_team_ratings import adjust_efficiency, raw_game_efficiency
 from sportsdataverse.mbb.mbb_strength_of_schedule import strength_of_schedule
 
@@ -618,10 +623,30 @@ def test_preseason_prior_regresses_last_season_and_defaults_new_programs(lg, cor
     want = float(final["adj_em"].quantile(pp.new_team_quantile, interpolation="linear"))
     np.testing.assert_allclose(new["off_dev"].to_numpy(), want / 2)
     np.testing.assert_allclose(new["def_dev"].to_numpy(), -want / 2)
-    old = prior.filter(~pl.col("new_team")).join(final, on="team_id", validate="1:1")
     avg = float(raw_game_efficiency(played, prev_box)["off_eff"].mean())
-    np.testing.assert_allclose(old["off_dev"].to_numpy(), pp.regression * (old["adj_o"].to_numpy() - avg))
-    np.testing.assert_allclose(old["def_dev"].to_numpy(), pp.regression * (old["adj_d"].to_numpy() - avg))
+    # the shipped targets: women's conference, men's league (the conference target breaks the NET gate)
+    assert pp.target == {"mbb": "league", "wbb": "conference"}[lg]
+    # the target: last season's conference average when it had PRIOR_MIN_CONFERENCE rated teams, else the league
+    conf = final.join(college_teams(prev_sched).select("team_id", "conference_id"), on="team_id", validate="1:1")
+    means = (
+        conf.group_by("conference_id")
+        .agg(pl.len().alias("n"), pl.col("adj_o").mean().alias("t_o"), pl.col("adj_d").mean().alias("t_d"))
+        .filter(pl.col("conference_id").is_not_null() & (pl.col("n") >= PRIOR_MIN_CONFERENCE))
+    )
+    if pp.target == "league":
+        means = means.clear()  # every team regresses to the league average
+    old = (
+        prior.filter(~pl.col("new_team"))
+        .join(conf, on="team_id", validate="1:1")
+        .join(means, on="conference_id", how="left")
+        .with_columns(pl.col("t_o").fill_null(avg), pl.col("t_d").fill_null(avg))
+    )
+    if pp.target == "conference":  # both branches are exercised
+        assert old["n"].is_null().sum() > 0 and old["n"].is_not_null().sum() > 0
+    for side in ("o", "d"):
+        t = old[f"t_{side}"].to_numpy()
+        want = (t - avg) + pp.regression * (old[f"adj_{side}"].to_numpy() - t)
+        np.testing.assert_allclose(old[f"{'off' if side == 'o' else 'def'}_dev"].to_numpy(), want)
     assert (prior["prior_avg"] == avg).all()
     # before the first game the ratings are the prior; a newcomer is rated, not left null
     pre = season_inputs(sched, box, league=league, as_of_date=datetime.date(2024, 10, 1), prior_season=prior_2024)
@@ -689,6 +714,44 @@ def test_prior_edge_cases_are_explicit(prior_2024, corpus_2025):
     teams = college_teams(corpus_2025[0])
     nobody = college_teams(prev_sched).with_columns(pl.lit("none").alias("team_id")).head(1)
     assert preseason_prior(eff, teams, nobody).is_empty()
+    prev_teams = college_teams(prev_sched)
+    with pytest.raises(ValueError, match="target"):
+        preseason_prior(eff, teams, prev_teams, target="division")
+    with pytest.raises(ValueError, match="conference_id"):
+        preseason_prior(eff, teams, prev_teams.drop("conference_id"), target="conference")
+
+
+def test_preseason_prior_targets(lg, corpus_2025, prior_2024):
+    """The league target is the old rule; the conference target moves only teams in a big-enough conference."""
+    from sportsdataverse.mbb.mbb_team_ratings import preseason_prior
+
+    league = LEAGUE[lg]
+    prev_sched, prev_box = prior_2024
+    eff = raw_game_efficiency(split_season(prev_sched)[0], prev_box)
+    teams, prev_teams = college_teams(corpus_2025[0]), college_teams(prev_sched)
+    avg = float(eff["off_eff"].mean())
+    final = adjust_efficiency(eff, league=league).join(prev_teams.select("team_id"), on="team_id", how="semi")
+    lg_prior = preseason_prior(eff, teams, prev_teams, league=league, regression=0.5, target="league")
+    old = lg_prior.filter(~pl.col("new_team")).join(final, on="team_id", validate="1:1")
+    np.testing.assert_allclose(old["off_dev"].to_numpy(), 0.5 * (old["adj_o"].to_numpy() - avg))
+    # every conference too small: the conference target is the league target
+    tiny = preseason_prior(
+        eff,
+        teams,
+        prev_teams.with_columns(pl.col("team_id").alias("conference_id")),
+        league=league,
+        regression=0.5,
+        target="conference",
+    )
+    assert tiny.equals(lg_prior)
+    # regression 0 puts each big-conference team on its conference average exactly
+    zero = preseason_prior(eff, teams, prev_teams, league=league, regression=0.0, target="conference").join(
+        final.join(prev_teams.select("team_id", "conference_id"), on="team_id"), on="team_id"
+    )
+    sizes = zero.group_by("conference_id").agg(pl.len().alias("n"), pl.col("adj_o").mean().alias("m"))
+    big = zero.join(sizes, on="conference_id").filter(pl.col("n") >= PRIOR_MIN_CONFERENCE)
+    assert big.height > 100
+    np.testing.assert_allclose(big["off_dev"].to_numpy(), (big["m"] - avg).to_numpy())
 
 
 def test_game_noise_keeps_each_margin_at_margin_sd(lg):

@@ -53,6 +53,7 @@ __all__ = [
     "COLLEGE_RIDGE_LAMBDA",
     "COLLEGE_RIDGE_PRIOR_LAMBDA",
     "COLLEGE_RIDGE_PRIOR_REGRESSION",
+    "COLLEGE_RIDGE_PRIOR_TARGET",
     "COLLEGE_TEAM_STRENGTH_SCHEMA",
     "GAMES_SCHEMA",
     "RATINGS_SCHEMA",
@@ -83,22 +84,30 @@ RIDGE_LAMBDA: dict[str, float] = {"00": 1600.0, "10": 800.0}
 #: 100); each held-out season gets 50, regret <= 0.022. College penalties are far below the NBA's
 #: 1600: college teams spread much wider, so shrinking a rating toward average costs more.
 COLLEGE_RIDGE_LAMBDA: dict[str, float] = {"mens": 200.0, "womens": 50.0}
-#: league -> ``r``: with the last-season prior a college team's ridge rating is shrunk toward ``r``
-#: times its previous season-end rating (:func:`last_season_prior`) instead of toward average, never
-#: faded, at the penalty :data:`COLLEGE_RIDGE_PRIOR_LAMBDA`. Both are fit jointly by
-#: ``tools/fit_college_ridge_prior.py`` (2026-11-25) on an as-of walk of the 2022-2023 seasons only
-#: (weekly cutoffs, possessions strictly before each; ``r`` the no-intercept regression of season-end
-#: net on the previous season-end net at each penalty; the penalty with the lowest train as-of margin
-#: MAE), then scored on 2024-2026 (seasons the earlier method comparisons scored too). Men's: lambda 200 (the no-prior value; train MAE 8.899 vs
-#: 8.924 at 100 and 8.899 at 400), r 0.7762; holdout MAE 9.152 vs 9.399 for the no-prior ridge,
-#: -0.247 +/- 0.051 (SE clustered by week, which treats weeks as independent; 15,725 games), -0.76 in weeks 1-4, -0.03 from week 9.
-#: Women's: lambda 200 (the grid's top; train 9.578 vs 9.580 at 100 and 9.625 at the no-prior 50),
-#: r 0.8858; holdout 9.704 vs 10.044, -0.340 +/- 0.092 (14,645 games), and -0.084 +/- 0.021 against
-#: the prior at 50. Both leagues gain in each held-out season (tests/fixtures/bb_team_strength/ridge_prior_*.json).
-#: Fading the prior over a team's first games, tested on the same seasons and protocol, is worse.
-COLLEGE_RIDGE_PRIOR_REGRESSION: dict[str, float] = {"mens": 0.7762, "womens": 0.8858}
+#: league -> ``r``: with the last-season prior a college team's ridge rating is shrunk toward its
+#: previous season-end rating regressed by ``r`` toward its conference's mean
+#: (:func:`last_season_prior` with ``groups``; a conference of fewer than 7 rated teams, or a team
+#: with none, regresses toward the team mean), never faded, at the penalty
+#: :data:`COLLEGE_RIDGE_PRIOR_LAMBDA`. Both are fit jointly by ``tools/fit_college_ridge_prior.py``
+#: (refit 2026-12-03, :data:`COLLEGE_RIDGE_PRIOR_TARGET` ``"conference"``) on an as-of walk of the
+#: 2022-2023 seasons only (weekly cutoffs, possessions strictly before each; ``r`` the no-intercept
+#: regression of season-end net on the previous season-end net, both as offsets from the target, at
+#: each penalty; the penalty with the lowest train as-of margin MAE), then scored on 2024-2026.
+#: Men's: lambda 400 (train MAE 8.875 vs 8.887 at 200 and 8.897 at 800), r 0.6307. Women's:
+#: lambda 200 (train 9.558 vs 9.575 at 100 and 9.596 at 400), r 0.6868. Against the league-mean
+#: target fit the same way (men's lambda 200 r 0.7762, women's 200 r 0.8858, the values shipped
+#: 2026-11-25), the holdout margin MAE moves -0.036 +/- 0.008 men's (15,725 games) and
+#: -0.022 +/- 0.009 women's (14,645; SE clustered by week), -0.09 / -0.07 in weeks 1-4 and about 0
+#: from week 9, lower in each held-out season. Against the no-prior ridge: -0.28 men's, -0.36
+#: women's. The fit's ``--out`` JSONs are tests/fixtures/bb_team_strength/ridge_prior_*.json; this
+#: holdout was also scored by the 2026-11-25 fit, so it is not untouched. Fading the prior over a
+#: team's first games, tested on the 2026-11-25 protocol, is worse.
+COLLEGE_RIDGE_PRIOR_REGRESSION: dict[str, float] = {"mens": 0.6307, "womens": 0.6868}
 #: league -> the ridge penalty when the last-season prior is on (fit with it; see above).
-COLLEGE_RIDGE_PRIOR_LAMBDA: dict[str, float] = {"mens": 200.0, "womens": 200.0}
+COLLEGE_RIDGE_PRIOR_LAMBDA: dict[str, float] = {"mens": 400.0, "womens": 200.0}
+#: league -> the last-season prior's regression target: ``"conference"`` (the team's conference mean
+#: last season, :func:`last_season_prior` ``groups``) or ``"league"`` (the team mean).
+COLLEGE_RIDGE_PRIOR_TARGET: dict[str, str] = {"mens": "conference", "womens": "conference"}
 #: The seasons :data:`COLLEGE_RIDGE_LAMBDA` was fit on: the comparison tool refuses to score them.
 COLLEGE_RIDGE_FIT_SEASONS: tuple[int, ...] = (2016, 2017, 2018, 2019, 2020, 2022, 2023)
 
@@ -297,12 +306,22 @@ def possession_ridge_ratings(
     return pl.concat(frames).sort("season", "team_id").cast(schema)
 
 
-def last_season_prior(prev_rows: pl.DataFrame, *, lam: float, regression: float) -> pl.DataFrame:
+def last_season_prior(
+    prev_rows: pl.DataFrame,
+    *,
+    lam: float,
+    regression: float,
+    groups: pl.DataFrame | None = None,
+    min_group_size: int = 7,
+) -> pl.DataFrame:
     """The prior means for :func:`possession_ridge_ratings` from one previous season's possessions.
 
     The previous season's ridge at ``lam`` (no prior), each team's offensive and defensive rating as
-    a deviation from that season's team mean, times ``regression``. Built from a season that is over
-    before the one it seeds, so an as-of fit never reads the season it rates.
+    a deviation from that season's team mean, regressed toward a target by ``regression``:
+    ``target + regression * (deviation - target)``. With no ``groups`` the target is 0 (the team
+    mean); with ``groups`` it is the mean deviation of the team's group last season (its conference),
+    when that group holds at least ``min_group_size`` rated teams, and 0 otherwise. Built from a
+    season that is over before the one it seeds, so an as-of fit never reads the season it rates.
 
     Args:
         prev_rows: One season's possessions in
@@ -310,24 +329,48 @@ def last_season_prior(prev_rows: pl.DataFrame, *, lam: float, regression: float)
         lam: The ridge penalty of the previous season's fit.
         regression: The factor the deviations are shrunk by (:data:`COLLEGE_RIDGE_PRIOR_REGRESSION`).
             ``lam`` is :data:`COLLEGE_RIDGE_PRIOR_LAMBDA`, the penalty the factor was fit at.
+        groups: Optional ``team_id`` (Int64) and ``group`` (text) of the previous season, one row
+            per team: the regression target becomes the group mean. A team with no row, or a null
+            group, keeps the team-mean target.
+        min_group_size: The fewest rated teams a group needs to be a target of its own.
 
     Returns:
         ``team_id`` (Int64), ``off_dev``, ``def_dev``: the ``prior`` of :func:`possession_ridge_ratings`.
         Empty input returns those columns with zero rows.
 
     Raises:
-        ValueError: If ``prev_rows`` holds more than one season.
+        ValueError: If ``prev_rows`` holds more than one season, ``groups`` lacks ``team_id`` /
+            ``group`` or repeats a team, or ``min_group_size`` is below 1.
     """
     schema = {"team_id": pl.Int64(), "off_dev": pl.Float64(), "def_dev": pl.Float64()}
+    if min_group_size < 1:
+        raise ValueError("last_season_prior: min_group_size must be at least 1")
+    if groups is not None:
+        if not {"team_id", "group"} <= set(groups.columns):
+            raise ValueError("last_season_prior: groups needs team_id and group columns")
+        if groups["team_id"].is_duplicated().any():
+            raise ValueError("last_season_prior: groups must hold one row per team_id")
     if prev_rows.height == 0:
         return pl.DataFrame(schema=schema)
     if prev_rows["season"].n_unique() != 1:
         raise ValueError("last_season_prior: prev_rows must hold one season")
-    final = possession_ridge_ratings(prev_rows, lam=lam)
+    final = possession_ridge_ratings(prev_rows, lam=lam).with_columns(
+        _off=pl.col("adj_off_rtg") - pl.col("adj_off_rtg").mean(),
+        _def=pl.col("adj_def_rtg") - pl.col("adj_def_rtg").mean(),
+    )
+    if groups is None:
+        final = final.with_columns(_t_off=pl.lit(0.0), _t_def=pl.lit(0.0))
+    else:
+        g = groups.select(pl.col("team_id").cast(pl.Int64), pl.col("group").cast(pl.Utf8))
+        big = pl.col("group").is_not_null() & (pl.len().over("group") >= min_group_size)
+        final = final.join(g, on="team_id", how="left", validate="1:1").with_columns(
+            _t_off=pl.when(big).then(pl.col("_off").mean().over("group")).otherwise(0.0),
+            _t_def=pl.when(big).then(pl.col("_def").mean().over("group")).otherwise(0.0),
+        )
     return final.select(
         "team_id",
-        (regression * (pl.col("adj_off_rtg") - pl.col("adj_off_rtg").mean())).alias("off_dev"),
-        (regression * (pl.col("adj_def_rtg") - pl.col("adj_def_rtg").mean())).alias("def_dev"),
+        (pl.col("_t_off") + regression * (pl.col("_off") - pl.col("_t_off"))).alias("off_dev"),
+        (pl.col("_t_def") + regression * (pl.col("_def") - pl.col("_t_def"))).alias("def_dev"),
     ).cast(schema)
 
 

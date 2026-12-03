@@ -29,6 +29,7 @@ from sportsdataverse._common.team_strength import (
     COLLEGE_RIDGE_LAMBDA,
     COLLEGE_RIDGE_PRIOR_LAMBDA,
     COLLEGE_RIDGE_PRIOR_REGRESSION,
+    COLLEGE_RIDGE_PRIOR_TARGET,
     COLLEGE_TEAM_STRENGTH_SCHEMA,
     TEAM_STRENGTH_SCHEMA,
     last_season_prior,
@@ -56,10 +57,27 @@ def _loader(path: Path, prev: Path | None = None):  # type: ignore[no-untyped-de
     return load
 
 
+def _groups(lg: str) -> pl.DataFrame:
+    """The 2024 conferences of the fixture's teams (``{lg}_teams_2024.parquet``), as ``_conference_groups`` returns."""
+    teams = pl.read_parquet(STRENGTH / f"{lg}_teams_2024.parquet")
+    return teams.select(pl.col("team_id").cast(pl.Int64), pl.col("conference_id").cast(pl.Utf8).alias("group"))
+
+
+def _fixture_groups(lg: str):  # type: ignore[no-untyped-def]
+    """``_conference_groups`` for the trimmed schedule fixtures, which carry no conference columns."""
+
+    def groups(schedule: pl.DataFrame) -> pl.DataFrame:
+        assert schedule["season"].unique().to_list() == [2024]  # the season before the one rated
+        return _groups(lg)
+
+    return groups
+
+
 def _strength(lg: str, prior: str | None = "last_season") -> pl.DataFrame:
     poss = _loader(RATES / f"ncaa_{lg}_possessions_2025.parquet", RATES / f"ncaa_{lg}_possessions_2024.parquet")
     sched = _loader(STRENGTH / f"{lg}_schedule_2025.parquet", RATES / f"{lg}_schedule_2024.parquet")
     with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(mod, "_conference_groups", _fixture_groups(lg))
         if lg == "mbb":
             mp.setattr(tsr, "load_ncaa_mbb_possessions", poss)
             mp.setattr(tsr, "load_ncaa_mbb_team_box", _loader(RATES / "ncaa_mbb_team_box_2025.parquet"))
@@ -169,7 +187,8 @@ def _rows(lg: str, season: int = 2025) -> pl.DataFrame:
 
 def _prior(lg: str) -> pl.DataFrame:
     lam, r = COLLEGE_RIDGE_PRIOR_LAMBDA[LEAGUE[lg]], COLLEGE_RIDGE_PRIOR_REGRESSION[LEAGUE[lg]]
-    return last_season_prior(_rows(lg, 2024), lam=lam, regression=r)
+    groups = _groups(lg) if COLLEGE_RIDGE_PRIOR_TARGET[LEAGUE[lg]] == "conference" else None
+    return last_season_prior(_rows(lg, 2024), lam=lam, regression=r, groups=groups)
 
 
 def test_ridge_ratings_are_the_possession_ridge(college: tuple[str, pl.DataFrame]) -> None:
@@ -255,12 +274,52 @@ def test_the_prior_constants_are_the_committed_fit(lg: str) -> None:
     """COLLEGE_RIDGE_PRIOR_* are tools/fit_college_ridge_prior.py's chosen values (its --out JSON)."""
     fit = json.loads((STRENGTH / f"ridge_prior_{lg}.json").read_text(encoding="utf-8"))
     assert not set(fit["train"]) & set(fit["holdout"])
-    assert COLLEGE_RIDGE_PRIOR_LAMBDA[LEAGUE[lg]] == fit["chosen_lam"]
-    assert COLLEGE_RIDGE_PRIOR_REGRESSION[LEAGUE[lg]] == fit["chosen_regression"]
-    # the change ships only because it beats the no-prior ridge out of sample, in every held-out season
+    assert COLLEGE_RIDGE_PRIOR_TARGET[LEAGUE[lg]] == "conference"
+    assert COLLEGE_RIDGE_PRIOR_LAMBDA[LEAGUE[lg]] == fit["chosen_conference_lam"]
+    assert COLLEGE_RIDGE_PRIOR_REGRESSION[LEAGUE[lg]] == fit["chosen_conference_regression"]
+    # the train choice is not at the edge of the penalty grid it was picked from
+    lams = sorted(float(k) for k in fit["conference_regression_by_lam"])
+    assert lams[0] < fit["chosen_conference_lam"] < lams[-1]
+    # the prior ships only because it beats the no-prior ridge out of sample, in every held-out
+    # season, and the conference target only because it beats the league target the same way
     ho = fit["holdout_scored_once"]
     assert ho["all"]["chosen_vs_shipped"]["diff"] < 0
     assert all(ho[f"season_{s}"]["chosen_vs_shipped"]["diff"] < 0 for s in fit["holdout"])
+    cvl = fit["holdout_conference_vs_league_mae"]
+    assert cvl["all"]["diff"] < 0
+    assert all(cvl[f"season_{s}"]["diff"] < 0 for s in fit["holdout"])
+
+
+@pytest.mark.parametrize("lg", ["mbb", "wbb"])
+def test_the_prior_regresses_toward_the_conference_mean(lg: str) -> None:
+    """With groups the target is the conference mean where the conference has 7+ rated teams, else 0."""
+    lam, r = COLLEGE_RIDGE_PRIOR_LAMBDA[LEAGUE[lg]], COLLEGE_RIDGE_PRIOR_REGRESSION[LEAGUE[lg]]
+    prev, groups = _rows(lg, 2024), _groups(lg)
+    final = possession_ridge_ratings(prev, lam=lam).with_columns(
+        dev=pl.col("adj_off_rtg") - pl.col("adj_off_rtg").mean()
+    )
+    j = final.join(groups, on="team_id", how="left", validate="1:1")
+    size = j.group_by("group").agg(pl.len().alias("n"), pl.col("dev").mean().alias("mean"))
+    j = j.join(size, on="group", how="left")
+    want = j.select(
+        "team_id",
+        pl.when(pl.col("group").is_not_null() & (pl.col("n") >= 7)).then(pl.col("mean")).otherwise(0.0).alias("t"),
+        "dev",
+    ).with_columns(off_dev=pl.col("t") + r * (pl.col("dev") - pl.col("t")))
+    got = last_season_prior(prev, lam=lam, regression=r, groups=groups).join(want, on="team_id", validate="1:1")
+    assert (got["off_dev"] - got["off_dev_right"]).abs().max() < 1e-12
+    # both branches are exercised: some teams sit in a big conference, some fall back to the team mean
+    assert (want["t"] != 0.0).sum() > 0 and (want["t"] == 0.0).sum() > 0
+    # and the conference target moves the prior (silent-no-op guard)
+    plain = last_season_prior(prev, lam=lam, regression=r).join(got.select("team_id", "off_dev"), on="team_id")
+    assert (plain["off_dev"] - plain["off_dev_right"]).abs().max() > 0.5
+    with pytest.raises(ValueError, match="one row per team_id"):
+        last_season_prior(prev, lam=lam, regression=r, groups=pl.concat([groups, groups]))
+
+
+def test_conference_groups_of_an_empty_schedule() -> None:
+    got = mod._conference_groups(pl.DataFrame())
+    assert got.height == 0 and dict(got.schema) == {"team_id": pl.Int64, "group": pl.Utf8}
 
 
 @pytest.mark.parametrize("lg", ["mbb", "wbb"])

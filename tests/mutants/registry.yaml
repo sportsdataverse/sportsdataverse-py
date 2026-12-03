@@ -12716,8 +12716,8 @@
   group: college-ridge-prior
   finding: college-ridge-prior
   file: sportsdataverse/mbb/mbb_team_strength.py
-  snippet: '        prev_season = int(season) - 1'
-  mutant: '        prev_season = int(season)'
+  snippet: '        prev, prev_sched = _previous_season(rows, int(season) - 1, league, schedule, by_conference)'
+  mutant: '        prev, prev_sched = _previous_season(rows, int(season), league, schedule, by_conference)'
   test: tests/mbb/test_mbb_team_strength.py -k ridge_ratings_are_the_possession_ridge
   expected: kill
   note: The prior would be built from the season it rates, an as-of leak.
@@ -12726,11 +12726,41 @@
   group: college-ridge-prior
   finding: college-ridge-prior
   file: sportsdataverse/_common/team_strength.py
-  snippet: '        (regression * (pl.col("adj_off_rtg") - pl.col("adj_off_rtg").mean())).alias("off_dev"),'
-  mutant: '        (pl.col("adj_off_rtg") - pl.col("adj_off_rtg").mean()).alias("off_dev"),'
+  snippet: '        (pl.col("_t_off") + regression * (pl.col("_off") - pl.col("_t_off"))).alias("off_dev"),'
+  mutant: '        (pl.col("_off")).alias("off_dev"),'
   test: tests/mbb/test_mbb_team_strength.py -k last_season_prior_is_the_regressed_previous_fit
   expected: kill
   note: Last season's offensive rating would seed this season unregressed.
+
+- id: college-ridge-prior-conference-groups
+  group: college-ridge-prior
+  finding: college-ridge-prior
+  file: sportsdataverse/mbb/mbb_team_strength.py
+  snippet: '        groups = _conference_groups(prev_sched) if by_conference and prev_sched is not None else None'
+  mutant: '        groups = None'
+  test: tests/mbb/test_mbb_team_strength.py -k ridge_ratings_are_the_possession_ridge
+  expected: kill
+  note: The shipped conference target would be dropped and every team would regress to the team mean.
+
+- id: college-ridge-prior-conference-size
+  group: college-ridge-prior
+  finding: college-ridge-prior
+  file: sportsdataverse/_common/team_strength.py
+  snippet: '        big = pl.col("group").is_not_null() & (pl.len().over("group") >= min_group_size)'
+  mutant: '        big = pl.col("group").is_not_null()'
+  test: tests/mbb/test_mbb_team_strength.py -k regresses_toward_the_conference_mean
+  expected: kill
+  note: A conference of one or two teams would be its own regression target, so it would not regress at all.
+
+- id: bb-prior-conference-target
+  group: college-ridge-prior
+  finding: college-ridge-prior
+  file: sportsdataverse/mbb/mbb_team_ratings.py
+  snippet: '                .then(pl.col(c).mean().over("conference_id") - avg)'
+  mutant: '                .then(pl.lit(0.0))'
+  test: tests/mbb/test_mbb_college_season.py -k "preseason_prior_targets or preseason_prior_regresses"
+  expected: kill
+  note: The women's preseason prior would regress to the league average while claiming the conference target.
 
 # --- cfb-end-state-parse: an off-field end yard line, a fumble return kept at the fumble spot ------
 - id: cfb-end-off-field-yard-line-degenerate

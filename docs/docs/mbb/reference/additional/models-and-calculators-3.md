@@ -381,13 +381,17 @@ predict_total(110.0, 95.0, 105.0, 100.0, 68.0, 66.0)
 
 ### preseason_prior {#preseason_prior}
 
-`preseason_prior(prev_eff: 'pl.DataFrame', teams: 'pl.DataFrame', prev_teams: 'pl.DataFrame', *, league: 'str' = 'mens', regression: 'float | None' = None, new_team_quantile: 'float | None' = None) -> 'pl.DataFrame'`
+`preseason_prior(prev_eff: 'pl.DataFrame', teams: 'pl.DataFrame', prev_teams: 'pl.DataFrame', *, league: 'str' = 'mens', regression: 'float | None' = None, new_team_quantile: 'float | None' = None, target: 'str | None' = None) -> 'pl.DataFrame'`
 
 The preseason prior for one season: last season's final ratings, regressed to the mean.
 
 Each Division I team's prior-season final AdjO / AdjD (`adjust_efficiency` over every
-game of that season, no prior of its own) is taken as a deviation from that season's league
-average and multiplied by the league's fitted `regression`. A team that was not
+game of that season, no prior of its own) is regressed toward a target by the league's fitted
+`regression`: `target + regression * (rating - target)`. With the `"league"` target the
+target is that season's league average; with `"conference"` it is the average of the team's
+conference last season (`prev_teams`' `conference_id`), when that conference had at least
+`~sportsdataverse.mbb.mbb_prediction_constants.PRIOR_MIN_CONFERENCE` rated Division I
+teams, and the league average otherwise. A team that was not
 Division I last season (a program new to Division I, `new_team`) gets the
 `new_team_quantile` of last season's Division I AdjEM, unregressed, split evenly between
 offense and defense; so does a returning team with no rated game last season.
@@ -404,6 +408,7 @@ Both constants come from
 | `league` | `str` | `'mens'` | `"mens"` / `"womens"`. |
 | `regression` | `float \| None` | `None` | Override the fitted regression factor (the fitting script scans it). |
 | `new_team_quantile` | `float \| None` | `None` | Override the new-team quantile. |
+| `target` | `str \| None` | `None` | Override the fitted target, `"league"` or `"conference"` (which needs a `conference_id` column on `prev_teams`). |
 
 **Returns**
 
@@ -417,6 +422,12 @@ One row per team in `teams` in `PRIOR_SCHEMA` (`new_team` flags the default). Em
 | `def_dev` | Float64 | The prior's defense, points per 100 allowed above the prior season's league average (lower is better); last season's final AdjD deviation times the regression factor, or minus half the new-team default. |
 | `prior_avg` | Float64 | The prior season's league-average efficiency, the ratings' baseline before this season has a game. |
 | `new_team` | Boolean | True when the team was not Division I last season and starts at the new-team quantile of last season's AdjEM. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `target` is neither `"league"` nor `"conference"`, or it is `"conference"` and `prev_teams` has no `conference_id`. |
 
 **Example**
 
