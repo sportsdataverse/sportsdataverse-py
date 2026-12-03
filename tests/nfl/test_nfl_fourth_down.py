@@ -221,7 +221,7 @@ def test_empty_input_returns_empty_decision_cols() -> None:
 # nfl4th_fg_wp / nfl4th_punt_wp / nfl4th_go_boost) joined to the nflverse-data
 # `play_by_play_2022` inputs on (game_id, play_id); provenance in
 # tests/nfl/fixtures/README.md. Floors are measured values rounded to the safe side at
-# 1e-4, never lowered. Correlation alone survives an affine bias (`go_wp + 0.02`,
+# 1e-4, never lowered without an owner decision (the 2026-12-03 re-baseline below is one). Correlation alone survives an affine bias (`go_wp + 0.02`,
 # `go_wp * 0.98` keep r = 0.9986), so each component also carries a level floor: MAE
 # and max |diff|.
 #
@@ -234,23 +234,27 @@ def test_empty_input_returns_empty_decision_cols() -> None:
 NFL4TH_SLICE = Path(__file__).resolve().parent / "fixtures" / "nfl4th_2022_slice.parquet"
 NFL4TH_REPLAY_STRIDE = 7
 NFL4TH_REPLAY_FLOORS = {
-    # column: (min corr, max MAE, max |diff|, min comparable)   measured corr / MAE / max (n), on the
-    # nflfastR-aligned EP refit (re-recorded then: EP feeds the post-play states the two boosters score)
-    "go_wp": (0.995, 0.0126, 0.0850, 600),  # 0.998486 / 0.012538 / 0.084982 (606)
-    "fg_wp": (0.995, 0.0133, 0.0847, 600),  # 0.998227 / 0.013292 / 0.084688 (606)
-    "punt_wp": (0.995, 0.0124, 0.0846, 440),  # 0.998438 / 0.012349 / 0.084565 (443)
-    "go_boost": (0.9629, 0.6741, 5.7205, 600),  # 0.962981 / 0.674028 / 5.720415 (pct-pts)
+    # column: (min corr, max MAE, max |diff|, min comparable)   measured corr / MAE / max (n).
+    # Re-baselined 2026-12-03 on the owner's decision ("Re-baseline floors") for the nfl-data refits now on
+    # nfl_model_artifacts: fd a14f3e1e (R1, models/fourth_down/fd_wp_refit_r1.gate.json) and wp 912dacb9 (R2,
+    # models/fourth_down/wp_refit_r2.gate.json). The new pair sits closer to nfl4th on average (corr up, wp MAE
+    # down) and further on its worst plays (max |diff| up, go_boost MAE up); the floors for the old pair
+    # (74020522 / 56444fc0) were go_wp 0.0126 / 0.0850, fg_wp 0.0133 / 0.0847, punt_wp 0.0124 / 0.0846 and
+    # go_boost 0.9629 / 0.6741 / 5.7205. The wp corr floor stays at 0.995.
+    "go_wp": (0.995, 0.0110, 0.0987, 600),  # 0.998804 / 0.010939 / 0.098658 (606)
+    "fg_wp": (0.995, 0.0121, 0.0984, 600),  # 0.998553 / 0.012031 / 0.098320 (606)
+    "punt_wp": (0.995, 0.0109, 0.0982, 440),  # 0.998752 / 0.010876 / 0.098115 (443)
+    "go_boost": (0.9656, 0.7053, 5.1466, 600),  # 0.965683 / 0.705280 / 5.146571 (pct-pts)
 }
-NFL4TH_FULL_FLOORS = {  # measured on the EP refit; the old EP gave 0.99862 / 0.012172 / 0.109654 for go_wp
+NFL4TH_FULL_FLOORS = {
+    # go_wp passes on the new pair (0.998987 / 0.010461 / 0.098658) and keeps its floor, measured on the EP
+    # refit with the old pair (the old EP gave 0.99862 / 0.012172 / 0.109654). The other three were
+    # re-baselined 2026-12-03 as above; the old pair's floors were fg_wp 0.0130 / 0.1078, punt_wp 0.0125 /
+    # 0.0949 and go_boost 0.9587 / 0.6759 / 6.5003.
     "go_wp": (0.995, 0.0122, 0.1061, 4200),  # 0.99863 / 0.012156 / 0.106019
-    "fg_wp": (0.995, 0.0130, 0.1078, 4200),  # 0.99829 / 0.012903 / 0.107780
-    "punt_wp": (0.995, 0.0125, 0.0949, 3000),  # 0.99848 / 0.012468 / 0.094798 (n=3,114 finite)
-    "go_boost": (
-        0.9587,
-        0.6759,
-        6.5003,
-        4200,
-    ),  # 0.95876 / 0.675809 / 6.500234 (pct-pts; old EP 0.95823 / 0.678373 / 6.046908)
+    "fg_wp": (0.995, 0.0115, 0.1101, 4200),  # 0.998681 / 0.011464 / 0.110091
+    "punt_wp": (0.995, 0.0104, 0.0982, 3000),  # 0.998922 / 0.010336 / 0.098115 (n=3,114 finite)
+    "go_boost": (0.9615, 0.7158, 7.6850, 4200),  # 0.961572 / 0.715747 / 7.684905 (pct-pts)
 }
 #: sha256 of the boosters the replay was recorded from (nfl_model_artifacts release: the nfl-data R1 fd refit and
 #: the R1 WP candidate that passed R2; recorded 2026-12-03)
