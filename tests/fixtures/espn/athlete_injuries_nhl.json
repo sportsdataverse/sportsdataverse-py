@@ -1,0 +1,41 @@
+{
+ "count": 1,
+ "pageIndex": 1,
+ "pageSize": 25,
+ "pageCount": 1,
+ "items": [
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons/2027/athletes/5291946/injuries/601978?lang=en&region=us",
+   "id": "601978",
+   "longComment": "day-to-day",
+   "shortComment": "day-to-day",
+   "status": "Day-To-Day",
+   "date": "2026-12-02T14:12Z",
+   "athlete": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons/2027/athletes/5291946?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons/2027/teams/25?lang=en&region=us"
+   },
+   "source": {
+    "id": "1",
+    "description": "basic/manual",
+    "state": "basic"
+   },
+   "type": {
+    "id": "6",
+    "name": "INJURY_STATUS_DAYTODAY",
+    "description": "day-to-day",
+    "abbreviation": "DD"
+   },
+   "details": {
+    "fantasyStatus": {
+     "description": "Day-To-Day",
+     "abbreviation": "Day-To-Day"
+    },
+    "type": "Illness",
+    "returnDate": "2026-12-04"
+   }
+  }
+ ]
+}

@@ -744,6 +744,37 @@ class RatingsConvergenceWarning(UserWarning):
     """
 
 
+class V3PlacementWarning(UserWarning):
+    """Warned when an ESPN NBA / WNBA game is built without v3 placement although it was asked for.
+
+    ``helper_<lg>_play_by_play(..., v3_placement=True)`` and ``espn_<lg>_pbp(..., v3_placement=True)`` read
+    the stats.nba.com / stats.wnba.com v3 play-by-play release and the schedule crosswalk for the game. When
+    the crosswalk has no single row for the ESPN game, or the v3 release has no rows for its v3 game, the
+    game is built with the named repairs R1 / R2 instead, and this warning names the league, the season and
+    the game. A failed read is not this warning: it raises ``AssetFetchError``.
+
+    It covers a missing input only. A game before the 2013 season, a game whose rows align under the 95% gate,
+    and a game that keeps ESPN's posted scores are also built without placement, by rule and without this
+    warning, so turning it into an error does not guarantee a placed game. A producer that must publish only
+    placed games checks ``order_source == "v3_placement"`` on every game as well.
+
+    Example:
+        Strict mode for a producer::
+
+            import warnings
+            from sportsdataverse.errors import V3PlacementWarning
+
+            warnings.simplefilter("error", V3PlacementWarning)
+
+        Silence it deliberately::
+
+            warnings.filterwarnings("ignore", category=V3PlacementWarning)
+
+    See Also:
+        * :mod:`warnings` -- ``filterwarnings`` / ``simplefilter`` turn it into an error or silence it
+    """
+
+
 def no_espn_data(response: "requests.Response") -> "requests.Response":
     """Validate an ESPN response, raising :class:`NoDataError` if empty.
 

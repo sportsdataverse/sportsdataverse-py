@@ -13,9 +13,9 @@ toc_max_heading_level: 2
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://site.web.api.espn.com/apis/fitt/v3/sports/cricket/eng.1/powerindex`
+**Endpoint URL:** `GET https://site.web.api.espn.com/apis/fitt/v3/sports/cricket/8048/powerindex`
 
-**Valid URL:** [https://site.web.api.espn.com/apis/fitt/v3/sports/cricket/eng.1/powerindex?season=2024](https://site.web.api.espn.com/apis/fitt/v3/sports/cricket/eng.1/powerindex?season=2024)
+**Valid URL:** [https://site.web.api.espn.com/apis/fitt/v3/sports/cricket/8048/powerindex?season=2024](https://site.web.api.espn.com/apis/fitt/v3/sports/cricket/8048/powerindex?season=2024)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -84,5 +84,5 @@ ESPN endpoint.
 ### Example {#espn_cricket_fpi-example}
 
 ```python
-espn_cricket_fpi(league='eng.1', season=2024)
+espn_cricket_fpi(league='8048', season=2024)
 ```

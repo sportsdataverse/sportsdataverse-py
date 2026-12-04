@@ -2213,7 +2213,7 @@ def espn_golf_teams_core(
     Args:
         limit: Maximum number of items to return.
         page: page query parameter.
-        return_parsed: parse the payload through parse_teams -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -2243,7 +2243,7 @@ def espn_golf_teams_core(
         **kwargs,
     )
     if return_parsed:
-        return parse_teams(raw, return_as_pandas=return_as_pandas, documented_table="teams")
+        return parse_items(raw, return_as_pandas=return_as_pandas)
     return raw
 
 

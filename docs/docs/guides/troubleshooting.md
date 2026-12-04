@@ -112,6 +112,9 @@ The other package warnings, all `UserWarning` subclasses in `sportsdataverse.err
   2024-25's four-team bracket: 4 of 34; 2025-26's three-team round robin settles): the league
   teams' `adj_net` has converged, while their `adj_off` / `adj_def` keep a shared level swing. A
   larger count, or a sparse early-season college slate, means league teams have not settled.
+- `V3PlacementWarning`: an NBA / WNBA game asked for `v3_placement=True` was built
+  without it (no single schedule crosswalk row, or no rows in the v3 release), using the
+  R1 / R2 repairs instead.
 
 ## stats.nba.com and stats.wnba.com
 

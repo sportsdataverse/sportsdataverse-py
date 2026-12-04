@@ -67968,6 +67968,8 @@ teamplayeronoffsummary:
   tov_rank: Rank for turnovers within the requested NBA or WNBA Stats leaderboard or split, where 1 is the leader.
   w_pct_rank: Rank for winning percentage within the requested NBA or WNBA Stats leaderboard or split, where 1 is the leader.
   w_rank: Rank for wins within the requested NBA or WNBA Stats leaderboard or split, where 1 is the leader.
+standings_core:
+  $ref: Core v2 URL of the league's current standings (.../seasons/{year}/types/{type}/groups/{group}/standings); fetch it for the standings themselves.
 teams:
   abbreviation: Team abbreviation.
   alternate_color: Secondary team color (hex).
@@ -67984,6 +67986,10 @@ teams:
   team_code: Team's three-letter UEFA code (e.g. 'PSG').
   team_id: ESPN numeric identifier for the team.
   uid: ESPN universal id for the team.
+teams_core:
+  $ref: Core v2 URL of one team in the league (.../teams/{team_id}); one row per team on the requested page.
+  count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
+  page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
 teams_stats:
   exemptions: A serialized list of any statistical exemption notes or flags associated with the team's stat splits (e.g.,
     players exempt from qualifying thresholds).
@@ -76682,6 +76688,30 @@ elh_game_ids:
 athlete_contracts:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+athlete_injuries:
+  $ref: Core v2 URL of this injury record (.../seasons/{season}/athletes/{athlete_id}/injuries/{id}).
+  athlete_$ref: Core v2 URL of the injured athlete for the requested season.
+  count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
+  date: Date and time of the injury record, ISO 8601 in UTC (e.g. 2026-11-17T21:16Z).
+  details_fantasy_status_abbreviation: Fantasy-game status abbreviation for the injury (e.g. OUT, QUESTIONABLE).
+  details_fantasy_status_description: Fantasy-game status for the injury (e.g. OUT, Day-To-Day).
+  details_location: Body region of the injury (e.g. Leg); absent when ESPN does not record one.
+  details_return_date: Expected return date, YYYY-MM-DD; absent when ESPN gives no estimate.
+  details_side: Side of the body injured (Left, Right or Not Specified).
+  details_type: Body part or kind of injury (e.g. Foot, Illness, Undisclosed).
+  id: ESPN identifier of the injury record; can be negative.
+  long_comment: Longer news note on the injury; absent in leagues that carry no notes (MLB when captured).
+  page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+  short_comment: Short news note on the injury; absent in leagues that carry no notes (MLB when captured).
+  source_description: Where ESPN's injury record came from (e.g. basic/manual).
+  source_id: ESPN identifier of the injury record's source.
+  source_state: State of the injury record's source (e.g. basic).
+  status: Injury status as displayed (e.g. Out, Questionable, Day-To-Day).
+  team_$ref: Core v2 URL of the athlete's team for the requested season.
+  type_abbreviation: Injury status abbreviation (e.g. O, Q, DD).
+  type_description: Injury status in lower case (e.g. out, questionable, day-to-day).
+  type_id: ESPN identifier of the injury status type.
+  type_name: ESPN constant naming the injury status (e.g. INJURY_STATUS_OUT).
 athlete_seasons:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
@@ -86634,3 +86664,28 @@ pwhl_goalie_gsax:
   ga: Goals allowed on those shots.
   gsax: Goals saved above expected, xga minus ga.
   gsax_per_60: gsax per 60 minutes of the event-span time-on-ice proxy.
+repair_espn_pbp_order:
+  order_index: 0-based position of the play in the repaired order within its game (Int64); game_play_number keeps ESPN's array position.
+  order_repair: 'The repair that moved this row: "andone_ft_after_basket" (R1, a made basket moved ahead of the foul and free throw of its own trip) or "putback_rebound_before_basket" (R2, a rebound moved ahead of its putback); null for a row that did not move.'
+  order_source: 'Per game: "espn_array+R1/R2" when the repairs moved any row, else "espn_array" (ESPN''s array order kept). The helper_<lg>_play_by_play builders give "espn_array+scores_kept" to a game they leave in array order because it keeps ESPN''s posted scores although a repair applies.'
+  away_timeout_called: True when the away team called a timeout on the play.
+  end_period_seconds_remaining: Seconds left in the period when the play ended.
+  home_timeout_called: True when the home team called a timeout on the play.
+  lag_period: Period number of the previous play in ESPN's array order within the game (period_number shifted forward one row within game_id, before any repair), and null on each game's first array row.
+  lead_period: Period number of the next play in ESPN's array order within the game (period_number shifted back one row within game_id, before any repair), and null on each game's final array row.
+  points_attempted: Point value at stake on the shot attempt (3 for threes, 2 for other field goals, 1 for free throws), from the ESPN play type.
+  score_source: 'Where this game''s home_score/away_score come from: ''rebuilt'' (summed from the scoring plays in the order given and equal to the official final on the last play) or ''espn'' (ESPN''s per-play values, kept when the rebuild misses the final or the game has no final). The play-by-play builders repair only a ''rebuilt'' game.'
+  short_description: Shortened version of ESPN's play description text, without score context.
+  start_period_seconds_remaining: Seconds left in the current period when the play started, computed as 60 times the game clock minutes plus the seconds, so 1200 at the tip of each 20-minute half and 300 at the start of an overtime.
+place_espn_by_v3:
+  game_play_number: ESPN's array position of the play within its game (1-based). place_espn_by_v3 never renumbers or casts it, so it keeps the input's dtype (Int32 from helper_<lg>_play_by_play and load_<lg>_pbp).
+  order_index: 0-based position of the play in the placed order within its game (Int64); game_play_number keeps ESPN's array position.
+  order_repair: 'The R1 / R2 repair that moved this row, in a game left to R1 / R2 or in a tick of a v3-placed game where no row aligned to v3: "andone_ft_after_basket" (R1, a made basket moved ahead of the foul and free throw of its own trip) or "putback_rebound_before_basket" (R2, a rebound moved ahead of its putback); null for a row no named repair moved, including every row v3 placement ordered.'
+  order_source: 'Per game: "v3_placement" when its rows were ordered inside each ESPN clock tick by the aligned stats.nba.com / stats.wnba.com v3 actions; otherwise the R1 / R2 result, "espn_array+R1/R2" when a repair moved any row, else "espn_array". The helper_<lg>_play_by_play builders give "espn_array+scores_kept" to a game they leave in array order because it keeps ESPN''s posted scores although a move applies.'
+  v3_game_id: The zero-padded stats.nba.com / stats.wnba.com game id (String, e.g. "0021400168") the game was aligned to, from the schedule crosswalk; null unless order_source is "v3_placement".
+  v3_action_number: The v3 actionNumber of the action this row aligned to (same event class and period, at most 1.5 s of game clock and 3 numbers apart); null for an unaligned row and in a game that was not v3-placed.
+  away_timeout_called: True when the away team called a timeout on the play.
+  home_timeout_called: True when the home team called a timeout on the play.
+  points_attempted: Point value at stake on the shot attempt (3 for threes, 2 for other field goals, 1 for free throws), from the ESPN play type.
+  score_source: 'Where this game''s home_score/away_score come from: ''rebuilt'' (summed from the scoring plays in the order given and equal to the official final on the last play) or ''espn'' (ESPN''s per-play values, kept when the rebuild misses the final or the game has no final). The play-by-play builders place or repair only a ''rebuilt'' game.'
+  short_description: Shortened version of ESPN's play description text, without score context.

@@ -313,6 +313,10 @@ class League:
     # every in-scope endpoint. For a sport whose ESPN surface was live-probed and is thin
     # (lacrosse, golf): a short no probe saw return data gets no wrapper.
     endpoints: List[str] = field(default_factory=list)
+    # ``{espn_api: note}``: every wrapper this league gets from that ESPN API is deprecated (it warns,
+    # and its docstring and reference entry say so), with ``note`` as the reason. For an API that
+    # serves the sport nothing (Core v2 lists no cricket leagues), short of removing the wrappers.
+    deprecated_apis: Dict[str, str] = field(default_factory=dict)
 
     def emits(self, ep: "Endpoint") -> bool:
         """True when this league gets a wrapper for ``ep`` (scope, exclusions, both allowlists)."""
@@ -358,17 +362,31 @@ def load_parameters(path: Path) -> Dict[str, Param]:
     return out
 
 
+def _deprecated_apis(lg: dict) -> Dict[str, str]:
+    """A league's ``deprecated_apis``, each reason whitespace-collapsed; a missing or blank reason is refused."""
+    raw = lg.get("deprecated_apis") or {}
+    if not isinstance(raw, dict):
+        raise SpecError(f"leagues.yaml {lg.get('prefix')}: deprecated_apis must map an ESPN API to a reason")
+    out = {}
+    for api, note in raw.items():
+        if not isinstance(note, str) or not note.strip():
+            raise SpecError(f"leagues.yaml {lg.get('prefix')}: deprecated_apis.{api} needs a reason")
+        out[str(api)] = " ".join(note.split())
+    return out
+
+
 def load_leagues(path: Path) -> LeaguesConfig:
     raw = _read_yaml(path)
     leagues = [
         League(
             prefix=lg["prefix"],
             sport=lg["sport"],
-            league=lg["league"],
+            league=str(lg["league"]),
             scopes=list(lg["scopes"]),
             league_param=bool(lg.get("league_param", False)),
             group=str(lg.get("group", "")),
             endpoints=list(lg.get("endpoints", [])),
+            deprecated_apis=_deprecated_apis(lg),
         )
         for lg in raw["leagues"]
     ]

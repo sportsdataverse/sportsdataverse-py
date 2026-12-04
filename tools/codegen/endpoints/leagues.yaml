@@ -51,7 +51,21 @@ leagues:
   - {prefix: wwc, sport: soccer, league: fifa.wwc, scopes: [universal], group: soccer}
   - {prefix: wc, sport: soccer, league: fifa.world, scopes: [universal], group: soccer}
   # --- Cricket: param-mode catch-all (headline cricket aliases land later after slug discovery) ---
-  - {prefix: cricket, sport: cricket, league: eng.1, league_param: true, scopes: [universal]}
+  # ESPN names cricket leagues by number (8048 is the IPL). The example league is the IPL: Site v2
+  # answered scoreboard, news, player news and standings with a league payload for 8048 and none
+  # under the soccer slug eng.1 this used to carry (2026-12-03). Core v2 lists no cricket leagues
+  # and answered HTTP 400 for 8048 on every route probed, so its cricket wrappers are deprecated.
+  - prefix: cricket
+    sport: cricket
+    league: '8048'
+    league_param: true
+    scopes: [universal]
+    deprecated_apis:
+      espn_core_v2: >-
+        ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and
+        /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination"
+        for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead
+        (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
   # --- Lacrosse: param-mode family over league=pll | nll | mens-college-lacrosse | womens-college-lacrosse.
   # ESPN's lacrosse surface is thin (no athletes, rosters, play-by-play or player box scores), so
   # ``endpoints`` allowlists the shorts a live probe (2026-11-25, real event and team ids) saw return
