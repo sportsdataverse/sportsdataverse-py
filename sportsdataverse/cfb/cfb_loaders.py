@@ -6160,6 +6160,8 @@ def load_cfb_usage_players(seasons, return_as_pandas: bool = False):
         |explosive_plays          |Int64   |
         |successful_plays         |Int64   |
         |epa                      |Float64 |
+        |rush_epa                 |Float64 |
+        |target_epa               |Float64 |
         |rz_rushes                |Int64   |
         |rz_targets               |Int64   |
         |rz_touches               |Int64   |
@@ -6183,6 +6185,8 @@ def load_cfb_usage_players(seasons, return_as_pandas: bool = False):
         |so_touchdown_rate        |Float64 |
         |third_down_rate          |Float64 |
         |third_down_over_expected |Float64 |
+        |epa_per_rush             |Float64 |
+        |epa_per_target           |Float64 |
         |target_share             |Float64 |
         |first_down_share         |Float64 |
         |touch_share              |Float64 |
@@ -6219,6 +6223,11 @@ def load_cfb_usage_players(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_usage_players")
     )
+    from sportsdataverse.football._usage_split import (
+        _usage_players_post_hook,
+    )  # deferred: the hook may call this module
+
+    out = _usage_players_post_hook(out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -6254,6 +6263,8 @@ def load_cfb_usage_position_groups(seasons, return_as_pandas: bool = False):
         |explosive_plays          |Int64   |
         |successful_plays         |Int64   |
         |epa                      |Float64 |
+        |rush_epa                 |Float64 |
+        |target_epa               |Float64 |
         |rz_rushes                |Int64   |
         |rz_targets               |Int64   |
         |rz_touches               |Int64   |
@@ -6277,6 +6288,8 @@ def load_cfb_usage_position_groups(seasons, return_as_pandas: bool = False):
         |so_touchdown_rate        |Float64 |
         |third_down_rate          |Float64 |
         |third_down_over_expected |Float64 |
+        |epa_per_rush             |Float64 |
+        |epa_per_target           |Float64 |
         |target_share             |Float64 |
         |first_down_share         |Float64 |
         |touch_share              |Float64 |
@@ -6313,6 +6326,11 @@ def load_cfb_usage_position_groups(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_usage_position_groups")
     )
+    from sportsdataverse.football._usage_split import (
+        _usage_position_groups_post_hook,
+    )  # deferred: the hook may call this module
+
+    out = _usage_position_groups_post_hook(out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
