@@ -41,6 +41,7 @@ def test_a_pre_split_season_alone_still_has_the_split_columns_null(monkeypatch):
     assert out.columns == _empty_from_schema("loader_schemas:load_cfb_usage_players").columns
 
 
+# [2025, 2026] is a baseline: diagonal_relaxed already orders that load; [2026, 2025] needs the hook
 @pytest.mark.parametrize("seasons", [[2025, 2026], [2026, 2025]])
 def test_a_mixed_load_keeps_the_documented_order_whichever_season_comes_first(monkeypatch, seasons):
     _frames(monkeypatch)
@@ -86,3 +87,28 @@ def test_a_column_the_schema_does_not_document_comes_last(monkeypatch):
     out = _mod.load_cfb_usage_players(seasons=[2026, 2025])
     documented = _empty_from_schema("loader_schemas:load_cfb_usage_players").columns
     assert out.columns == [*documented, "new_in_release"]
+
+
+def _serve(monkeypatch, by_season):
+    monkeypatch.setattr(_mod, "_read_release_parquet", lambda url: by_season[int(url.rsplit("_", 1)[1][:4])])
+
+
+def test_a_dropped_documented_column_comes_back_null_with_a_warning(monkeypatch):
+    by_season = {s: pl.read_parquet(FIX / f"usage_players_{s}_slice.parquet") for s in (2025, 2026)}
+    by_season[2026] = by_season[2026].drop("rz_touches")
+    _serve(monkeypatch, by_season)
+    with pytest.warns(UserWarning, match="rz_touches"):
+        out = _mod.load_cfb_usage_players(seasons=2026)
+    assert out["rz_touches"].null_count() == 3
+    assert out.columns == _empty_from_schema("loader_schemas:load_cfb_usage_players").columns
+
+
+def test_an_untyped_documented_column_takes_its_documented_dtype(monkeypatch):
+    # 2004-2013's assets store position_group as an all-null column with no type (pl.Null)
+    by_season = {s: pl.read_parquet(FIX / f"usage_players_{s}_slice.parquet") for s in (2025, 2026)}
+    by_season[2026] = by_season[2026].with_columns(pl.lit(None).alias("position_group"))
+    assert by_season[2026].schema["position_group"] == pl.Null
+    _serve(monkeypatch, by_season)
+    out = _mod.load_cfb_usage_players(seasons=2026)
+    assert out.schema["position_group"] == pl.String
+    assert out.filter(pl.col("position_group").str.contains("WR")).height == 0

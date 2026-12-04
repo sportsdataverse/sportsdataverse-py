@@ -10,14 +10,19 @@ from __future__ import annotations
 
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _empty_from_schema
+from sportsdataverse._codegen_runtime import _empty_from_schema, cli_warn
+
+#: The columns an asset built before the split lacks (#1486).
+_SPLIT_COLUMNS = ("rush_epa", "target_epa", "epa_per_rush", "epa_per_target")
 
 
 def _with_split(df: pl.DataFrame, schema_key: str) -> pl.DataFrame:
     """Add each documented column an asset lacks (null, its documented dtype), then order them as documented.
 
-    The split columns are the ones a pre-split season lacks; any other documented column an older asset
-    lacks is filled the same way rather than dropped.
+    The split columns are the ones a pre-split season lacks. Any other documented column missing from every
+    loaded season is filled the same way, with a warning naming it, since that means the release dropped or
+    renamed it. A documented column the assets store with no type (all null, ``pl.Null``: ``position_group``
+    in 2004-2013) takes its documented dtype.
 
     Args:
         df: The loader's concatenated frame.
@@ -29,8 +34,14 @@ def _with_split(df: pl.DataFrame, schema_key: str) -> pl.DataFrame:
     """
     documented = _empty_from_schema(schema_key).schema
     missing = [c for c in documented if c not in df.columns]
+    unexpected = [c for c in missing if c not in _SPLIT_COLUMNS]
+    if unexpected and df.height:
+        cli_warn(f"{schema_key.split(':', 1)[-1]}: no loaded season has {unexpected}; returned as null")
     if missing:
         df = df.with_columns(pl.lit(None, documented[c]).alias(c) for c in missing)
+    untyped = [c for c in documented if df.schema[c] == pl.Null]
+    if untyped:
+        df = df.with_columns(pl.col(c).cast(documented[c]) for c in untyped)
     known = set(documented)
     return df.select([*documented, *(c for c in df.columns if c not in known)])
 
