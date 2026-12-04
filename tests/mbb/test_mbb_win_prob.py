@@ -22,7 +22,15 @@ from sportsdataverse.mbb.mbb_win_prob import _WP_COLS, _compile_season_wp, build
 # synthetic play-by-play frames here carry no type_text / scoring_play / shooting_play, so the college
 # possession input is unknown on every play; the warning is asserted in
 # tests/mbb/test_mbb_home_possession.py::test_missing_play_columns_read_as_unknown
-pytestmark = pytest.mark.filterwarnings(r"ignore:home_possession\x3a no:UserWarning")
+# The tiny synthetic slates and early as-of ratings here leave adj_net moving at the solver's cap, which warns
+# RatingsConvergenceWarning. tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
+# asserts that warning; the tests here check other things.
+pytestmark = [
+    pytest.mark.filterwarnings(r"ignore:home_possession\x3a no:UserWarning"),
+    pytest.mark.filterwarnings(
+        r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
+    ),
+]
 
 _MON1 = datetime.date(2024, 1, 1)  # Monday
 _MON3 = datetime.date(2024, 1, 15)  # two weeks later (Monday)

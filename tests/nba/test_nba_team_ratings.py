@@ -15,6 +15,13 @@ from sportsdataverse.nba.nba_team_ratings import (
     raw_game_efficiency,
 )
 
+# The tiny synthetic slates here leave adj_net moving at the solver's cap, which warns
+# RatingsConvergenceWarning. tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
+# asserts that warning; the tests here check other things.
+pytestmark = pytest.mark.filterwarnings(
+    r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
+)
+
 
 def _mini_schedule_box() -> tuple[pl.DataFrame, pl.DataFrame]:
     sched = pl.DataFrame(

@@ -118,6 +118,10 @@ def college_hockey_ratings(
         One row per team: ``team_id, adj_off, adj_def, adj_net, raw_off,
         raw_def, games``. Empty input returns that schema with zero rows.
 
+    Warns:
+        RatingsConvergenceWarning: The opponent-adjustment solve stopped at its iteration cap with
+            some team's ``adj_net`` still moving, as on a sparse early-season slate.
+
     Example:
         Quick start::
 

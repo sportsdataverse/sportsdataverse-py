@@ -719,6 +719,31 @@ class PlayOrderWarning(UserWarning):
     """
 
 
+class RatingsConvergenceWarning(UserWarning):
+    """Warned when the opponent-adjustment fixed point stops at ``max_iter`` without converging.
+
+    :func:`sportsdataverse._common.ratings.iterative_opponent_adjust` (the MBB / WBB, NBA / WNBA
+    and college hockey team ratings) iterates until the largest rating change is below ``tol``.
+    When the cap comes first with some team's ``adj_net`` still changing by ``tol`` or more, the
+    ratings it returns are the last iterate, not a fixed point, and nothing in the frame says
+    so. The message names how many teams are still moving, the largest last ``adj_net`` change
+    and the tolerance. A group of teams that plays only itself and splits into two sides (an
+    All-Star game between two teams, a knockout bracket) flips its nets every sweep and never
+    settles; a sparse early-season slate can fail to settle too.
+
+    Example:
+        Strict mode for a producer::
+
+            import warnings
+            from sportsdataverse.errors import RatingsConvergenceWarning
+
+            warnings.simplefilter("error", RatingsConvergenceWarning)
+
+    See Also:
+        * :mod:`warnings` -- ``filterwarnings`` / ``simplefilter`` turn it into an error or silence it
+    """
+
+
 class V3PlacementWarning(UserWarning):
     """Warned when an ESPN NBA / WNBA game is built without v3 placement although it was asked for.
 

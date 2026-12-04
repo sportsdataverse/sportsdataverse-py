@@ -17,6 +17,13 @@ import pytest
 
 from sportsdataverse.wnba.wnba_player_props import wnba_player_props
 
+# The WNBA fixture season holds the All-Star game, a two-team component whose nets never settle, which warns
+# RatingsConvergenceWarning. tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
+# asserts that warning; the tests here check other things.
+pytestmark = pytest.mark.filterwarnings(
+    r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
+)
+
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "nba_prediction"
 props = importlib.import_module("sportsdataverse.nba.nba_player_props")
 ratings_mod = importlib.import_module("sportsdataverse.nba.nba_team_ratings")

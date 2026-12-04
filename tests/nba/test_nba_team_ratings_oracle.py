@@ -12,7 +12,9 @@ from pathlib import Path
 
 import numpy as np
 import polars as pl
+import pytest
 
+from sportsdataverse.errors import RatingsConvergenceWarning
 from sportsdataverse.nba.nba_prediction_constants import mae, spearman_corr
 from sportsdataverse.nba.nba_team_ratings import nba_team_ratings
 
@@ -31,7 +33,10 @@ def _ratings_2024(monkeypatch) -> pl.DataFrame:
     monkeypatch.setattr(mod, "load_nba_schedule", lambda seasons: results)
     monkeypatch.setattr(mod, "load_nba_team_boxscore", lambda seasons: team_box)
 
-    return nba_team_ratings(2024, league_id="00")
+    # The 2023-24 slate holds the All-Star game, a two-team component whose nets never settle; the 30 league
+    # teams do. Pinning the count catches a regression that leaves league teams moving too.
+    with pytest.warns(RatingsConvergenceWarning, match=r"for 2 of 32 teams"):
+        return nba_team_ratings(2024, league_id="00")
 
 
 def test_adj_net_vs_net_rating_and_bpi_2024(monkeypatch) -> None:

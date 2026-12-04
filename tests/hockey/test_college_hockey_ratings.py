@@ -22,6 +22,13 @@ from sportsdataverse.hockey.college_hockey_ratings import (
     college_hockey_ratings,
 )
 
+# The synthetic slates here (2-8 teams) leave adj_net moving at the solver's cap, which warns
+# RatingsConvergenceWarning. tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
+# asserts that warning; the tests here check other things.
+pytestmark = pytest.mark.filterwarnings(
+    r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
+)
+
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "league_ports"
 
 
