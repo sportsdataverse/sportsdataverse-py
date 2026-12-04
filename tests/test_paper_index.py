@@ -6,8 +6,8 @@ M-LUCK evidence, in three layers (fixture provenance in tests/fixtures/paper_ind
   through the port's scoring, to GOP's own tolerance (5e-4, the 4-decimal rounding
   of the shipped weights);
 * the same games' released pbp rows through the port end to end, against GOP's
-  ``paper_index.compute`` on the same rows (and, for the NFL, whose rows are the
-  ones the fit read, against the trainer's inputs too);
+  ``paper_index.compute`` on the same rows and against the trainer's inputs (both
+  leagues' rows are the ones their fits read: cfb refitted 2026-12-04 on the rebuilt pbp);
 * the deserved-wins roll-up on a hand-computed case and on those games.
 """
 
@@ -116,7 +116,7 @@ def test_bundled_curve_is_the_fitted_curve(league):
 #: the same two values, so a refit there fails its own test until the new fixtures and WEIGHTS
 #: are ported here and both pins move together.
 ORACLE_SHA256 = {
-    "cfb": "f43e18a4af93c40aa28987a55411cedaa19bdc7f80aca626e202d38567108f5e",
+    "cfb": "fb8e235ddde374f8448d786e125d52ae75767f24d30287482778c62d5d1e260e",
     "nfl": "a13bb9528754d8dac7e8a6698571a8d761fce1548c842c3e899fb93006035c57",
 }
 
@@ -181,17 +181,20 @@ def test_real_rows_match_gop_compute(league):
                 assert abs(got[INPUT_NAMES[k]][0] - v) < EXACT, (league, gid, side, k)
 
 
-def test_nfl_real_rows_reproduce_the_trainer():
-    """The NFL rows are the ones the fit read: the port's inputs equal the trainer's
-    aggregation, and its shares the trainer's -- end to end, pbp to share."""
-    pbp = _pbp("nfl")
-    # the field-goal rule is exercised: made FGs on non-scrimmage rows flagged scoring_opp
-    fg_rows = pbp.filter((pl.col("fg_made") == True) & (pl.col("scoring_opp") == True)  # noqa: E712
-                         & (pl.col("scrimmage_play") == False))  # noqa: E712  # fmt: skip
-    assert fg_rows.height >= 10
-    inputs = _team_inputs(pbp, "nfl", ["game_id", "pos_team_id"])
-    batch = paper_index_games(pbp, "nfl")
-    for g, gop in zip(ORACLE["nfl"]["games"], GOP["nfl"]):
+def test_real_rows_reproduce_the_trainer(league):
+    """Each league's rows are the ones its fit read (cfb: the refit of 2026-12-04 on the
+    rebuilt espn_cfb_pbp): the port's inputs equal the trainer's aggregation, and its
+    shares the trainer's -- end to end, pbp to share."""
+    pbp = _pbp(league)
+    if league == "nfl":
+        # the field-goal rule is exercised: made FGs on non-scrimmage rows flagged scoring_opp
+        fg_rows = pbp.filter((pl.col("fg_made") == True) & (pl.col("scoring_opp") == True)  # noqa: E712
+                             & (pl.col("scrimmage_play") == False))  # noqa: E712  # fmt: skip
+        assert fg_rows.height >= 10
+    inputs = _team_inputs(pbp, league, ["game_id", "pos_team_id"])
+    batch = paper_index_games(pbp, league)
+    assert [g["gameId"] for g in ORACLE[league]["games"]] == [g["gameId"] for g in GOP[league]]
+    for g, gop in zip(ORACLE[league]["games"], GOP[league]):
         gid = int(g["gameId"])
         for side in ("home", "away"):
             got = inputs.filter((pl.col("game_id") == gid) & (pl.col("pos_team_id") == gop[f"{side}Id"]))
@@ -457,8 +460,10 @@ def test_holdout_seasons_clear_the_fit_gates(league):
     (= the fit's); |mean luck_z| <= 0.045; sd cfb 1.04/1.11, nfl 0.85-1.28. Re-measured
     2026-12-01 on the rebuilt cfb pbp (M-LUCK review S2): Brier 0.0671, |mean| 0.022 / 0.008,
     sd 1.04 / 1.10, share of teams beyond +-2 0.036 / 0.058 (a normal curve: 0.046), so cfb's
-    bounds are |mean| < 0.05 and beyond +-2 < 0.08. nfl keeps the earlier bounds until it is
-    re-measured: with 32 teams, 3 beyond +-2 (0.094) happens by chance in ~19% of seasons. The mean
+    bounds are |mean| < 0.05 and beyond +-2 < 0.08. Re-measured 2026-12-04 after the cfb refit
+    (same rows): Brier 0.0672, |mean| 0.022 / 0.009, sd 1.04 / 1.11, beyond +-2 0.036 / 0.058,
+    inside the same bounds. nfl keeps the earlier bounds until it is re-measured: with 32 teams,
+    3 beyond +-2 (0.094) happens by chance in ~19% of seasons. The mean
     is not vacuous: the 8-game filter drops the FCS rows, so luck no longer sums to 0."""
     prov = ORACLE[league]["provenance"]
     games = pl.concat(

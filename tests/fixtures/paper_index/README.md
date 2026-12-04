@@ -19,11 +19,12 @@ Paper's `python/paper_index.py`.
 Verbatim copies of Game on Paper's trainer fixtures, written by
 `python/tools/fit_paper_index.py` (the script that fitted `WEIGHTS`).
 
-- Source: `game-on-paper-app` commit `770ba849533f13ed0ecb72cb7c16bb0b51ee5946`
-  (2026-09-15, "feat(paper-index): NFL deserved-win fit (#256)"), files
-  `python/tests/fixtures/paper_index_oracle.json` (cfb) and
-  `python/tests/fixtures/paper_index_oracle_nfl.json` (nfl). Unchanged on GOP
-  `main` as of `0492b1c7`.
+- Source: `game-on-paper-app` `python/tests/fixtures/paper_index_oracle.json` (cfb)
+  from the refit of 2026-12-04 on the rebuilt `espn_cfb_pbp` (GOP branch
+  `feat/paper-index-cfb-refit`, `provenance.fitted_at` 2026-12-04T13:56:55Z), and
+  `python/tests/fixtures/paper_index_oracle_nfl.json` (nfl) from commit
+  `770ba849533f13ed0ecb72cb7c16bb0b51ee5946` (2026-09-15, "feat(paper-index): NFL
+  deserved-win fit (#256)").
 - Contents: the full-precision fitted `weights`, the fit `provenance` (train and
   holdout seasons, per-season row accounting, holdout Brier and the paired
   EPA-only gate, the field-position curve fingerprint, holdout contamination),
@@ -44,27 +45,28 @@ The released play-by-play rows of the same 24 games, projected to
 captured 2026-10-03. Ids are as released: `game_id`, `pos_team_id`, `homeTeamId`,
 `awayTeamId` all Int64.
 
-- cfb (1,993 rows, 12 games): `cfbfastR-cfb-data` HEAD `b47631f6`,
-  `cfb/pbp/parquet/play_by_play_{2024,2025}.parquet` (sha256 `9b4bfe6a...`,
-  `8444ac72...`), the files published as `espn_cfb_pbp`.
+- cfb (2,073 rows, 12 games): the `espn_cfb_pbp` release assets
+  `play_by_play_{2024,2025}.parquet` as rebuilt 2026-12-03 (sizes 57,138,162 and
+  62,250,412 bytes; sha256 `09ee72ce...`, `e4810768...`), the rows the 2026-12-04
+  refit read; captured 2026-12-04.
 - nfl (2,061 rows, 12 games): the `nfl-data` build output
   `out/espn_nfl/pbp/play_by_play_{2022..2025}.parquet` written 2026-09-15 (the
   `espn_nfl_pbp` assets the NFL fit read; sha256 2022 `26459cef...`, 2023
   `6a6d4513...`, 2024 `ecb9a48a...`, 2025 `8fbeffed...`).
 
-The NFL rows reproduce the trainer's inputs exactly (max abs difference
-`9e-16`). The college rows do NOT: `espn_cfb_pbp` 2024-2025 was rebuilt after
-the fit (the cfb pbp repairs of sportsdataverse-py #643-#651), so these rows'
-inputs differ from the trainer's by up to `0.095` and the served share of game
-401636915 moves from 0.157 to 0.291. The college real-row test therefore asserts
-against the GOP module run on these same rows (below), and the trainer's numbers
-are asserted through the input replay only.
+Both leagues' rows reproduce their trainer's inputs to `1e-9` and its shares to
+`5e-4` (`test_real_rows_reproduce_the_trainer`). Until the 2026-12-04 refit the
+college rows did not: the fit predated the CFB pbp rebuild, so its inputs differed
+from the released rows by up to `0.095`, and the share of the earlier oracle game
+401636915 moved from 0.157 to 0.291 on an interim rebuild (0.221 on the final one).
+Refitted on the final rebuild, that game scores 0.2382 in the trainer, in GOP's
+`compute` and in this port alike.
 
 ## `gop_compute_cfb.json` and `gop_compute_nfl.json`
 
 The GOP python oracle run on the parquet rows above: `paper_index.compute` from
-`game-on-paper-app` `770ba849` (shipped 4-decimal weights; the sportsdataverse
-0.1.4 field-position curves, whose sha256 match the oracle JSONs' `fp_curve`),
+`game-on-paper-app` (cfb: the refit branch's 4-decimal weights; nfl: `770ba849`'s;
+the bundled field-position curves, whose sha256 match the oracle JSONs' `fp_curve`),
 per game `homeId`, `awayId`, `homeShare`, `margins` and both sides' inputs
 (`home`, `away`), in oracle-JSON game order. Both files were written by this
 script, run from `game-on-paper-app/python` with GOP's venv and the two oracle

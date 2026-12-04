@@ -85,23 +85,24 @@ __all__ = [
 ]
 
 # Fitted by game-on-paper-app/python/tools/fit_paper_index.py, copied verbatim from
-# GOP python/paper_index.py (770ba849). A margin the active-set fit pins to zero
+# GOP python/paper_index.py (nfl 770ba849; cfb the 2026-12-04 refit). A margin the active-set fit pins to zero
 # would ship as 0.0; neither league pins one today.
-# cfb: train 2016-2023 / holdout 2024-2025.
+# cfb: train 2016-2023 / holdout 2024-2025; refitted 2026-12-04 on espn_cfb_pbp as
+# rebuilt 2026-12-03 (the full CFB rebuild).
 # nfl: train 2016-2021 / holdout 2022-2025 (holdout widened for power after the
 # 2024-25 holdout failed the paired EPA-only gate), on espn_nfl_pbp with
 # scoring_opp keyed to start.yardsToEndzone (sportsdataverse-py #495), made field
 # goals counted in points per opportunity, Pro Bowls dropped.
 WEIGHTS: dict[str, dict[str, float]] = {
     "cfb": {
-        "success": 23.8447,
-        "explosive": 2.8098,
-        "explosive_epa": 3.2703,
-        "opp_conversion": 3.4280,
-        "pts_per_opp": 0.1860,
-        "field_position": 4.0046,
-        "havoc": 5.9958,
-        "turnovers": 0.6005,
+        "success": 22.9888,
+        "explosive": 2.7831,
+        "explosive_epa": 2.8582,
+        "opp_conversion": 3.4015,
+        "pts_per_opp": 0.2069,
+        "field_position": 4.0955,
+        "havoc": 5.9372,
+        "turnovers": 0.6169,
     },
     "nfl": {
         "success": 8.0168,
@@ -117,7 +118,7 @@ WEIGHTS: dict[str, dict[str, float]] = {
 
 #: league average points per scoring opportunity over the train seasons' fitted games:
 #: the neutral ``pts_per_opp`` of a team with no opportunity trips (a fitted constant)
-LEAGUE_PTS_PER_OPP: dict[str, float] = {"cfb": 3.3603, "nfl": 3.7306}
+LEAGUE_PTS_PER_OPP: dict[str, float] = {"cfb": 3.3656, "nfl": 3.7306}
 
 #: whether a made field goal (a NON-scrimmage row flagged ``scoring_opp``) counts toward
 #: points per opportunity; the college weights were fitted without them
