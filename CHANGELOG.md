@@ -2,7 +2,7 @@
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 **Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
 
-- [0.2.0 Release: December 2, 2026](#020-release-december-2-2026)
+- [0.2.0 Release: December 3, 2026](#020-release-december-3-2026)
   - [Breaking changes](#breaking-changes)
   - [Added](#added)
   - [Changed](#changed)
@@ -167,7 +167,7 @@
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
-## 0.2.0 Release: December 2, 2026
+## 0.2.0 Release: December 3, 2026
 
 **Highlights**
 
@@ -179,7 +179,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   dict is `return_parsed=False`). Live `pwhl_pbp` and every HockeyTech `<league>_pbp` return `x_coord` / `y_coord` in
   feet. CFB ratings are refit (`efficiency_ratings` runs the `cfb_adjusted_epa` fit and leaves garbage time out), and
   `cfb_playoff_seeds` uses the 2026 CFP rule by default. `nba_draft_model` projects from the draft pick, plain RAPM fits
-  at one penalty per league, and the `nfl_model_pbp` Shield schema changes.
+  at one penalty per league, and the `nfl_model_pbp` Shield schema changes. NBA, WNBA and G League stats play-by-play
+  orders rows within a clock tick by v3 `actionId` (flagged in a new `order_repair` column), and download-on-demand
+  NFL models move to a per-release-tag cache, so each downloads once again.
 - **Basketball analytics across the NBA, WNBA, men's and women's college.** Team strength and season rates, WAR, play
   styles, lineup, on/off and WOWY tables, game flow and game stories, official and coach seasons, and EPV on every
   play-by-play event. Season sims, pregame projections, bracketology and tournament-run tables cover the rest of a season.
@@ -217,6 +219,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **NBA / WNBA:** read-only raw-store mode with no store root now raises `RawStoreMissError` on every fetch instead
   of fetching live, and a read-only `compile_nba_season` with no captured leaguegamelog raises instead of a live
   discovery call. (#1406)
+- **NBA/WNBA/G League:** `enhanced_pbp_from_payload` orders rows within a clock tick by v3 `actionId`, not
+  `actionNumber`; a sub typed between a trip's free throws moves just before the last one, flagged in the new
+  `order_repair` column. Row order and `order_index` change in every season until republished. (#1473)
 - **NBA:** `nba_draft_model` and `nba_rookie_projection` now project from the draft pick with fitted pick
   curves that tie the pick baseline, one row per drafted pick; combine data is no longer read, `draft_prob`
   is gone, and a non-NBA `league` raises. (#1322)
@@ -559,6 +564,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **MBB/WBB:** `ncaa_espn_schools(league=)` and `ncaa_espn_school_seasons(league=)`, exported from `sportsdataverse.mbb`
   and `sportsdataverse.wbb`, read the static NCAA school and school-season tables of the `{mbb,wbb}_crosswalk` releases.
   (#1188)
+- **MBB/WBB:** `parse_ncaa_bb_game_pbp(..., order_repairs=True)` sorts a scoreless row on the last posted score,
+  moves an offensive rebound that sorted ahead of its own missed last free throw to just after it (`order_repair`)
+  and numbers rows in `game_play_number`. Off by default until released seasons are rebuilt. (#1471)
 - **MBB:** `mbb_team_crosswalk()` adds `ncaa_team`, `espn_pbp_name`, `warren_nolan_team`, `team_247`, `sref_slug`
   and `sref_team` from the bundled `mbb/data/mbb_team_names.csv` (hoopR's `mbb_team_names`), joined on
   `espn_team_id`; the same for every season, null where unknown. (#1051)
@@ -623,6 +631,8 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **NBA / WNBA:** `add_two_for_one_flags` marks the end-of-period 2-for-1 choice (went / held / other) and
   its rest-of-period outcome on the possessions table; `two_for_one_summary` gives go rates and the
   clock-matched net with a game-level bootstrap interval (BB-D44) (#1346)
+- **NBA / WNBA:** `game_sites.csv` (`nba_rest_travel.game_sites()`) adds `elevation_m` and `elev_source` for every
+  arena, neutral site and 2020 bubble: USGS 3DEP EPQS in the US, hand-entered for Toronto and abroad. (#1467)
 - **NBA / WNBA:** `nba_player_stats_advanced_context` replaces `player_stats_advanced`'s API ranks of 13 rated
   measures (net rating, TS%, usage, PIE, ...) with ranks among players over 1,600 possessions (WNBA 800), plus
   `<m>_pct`. (#1204)
@@ -772,6 +782,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **Odds:** `polymarket_us_markets()` and `polymarket_us_market_bbo(slug)` wrap the keyless Polymarket US read API
   (`gateway.polymarket.us/v1`); a game-winner market's slug is `aec-` + a Gamma event's `usId`. `parse_polymarket` now
   unwraps single-key `{"markets": [...]}` / `{"marketData": {...}}` bodies. (#1229)
+- **Paper Index:** `deserved_wins()` now returns `deserved_wins_sd`, the `sqrt(sum p(1 - p))` behind `luck_z`, so a
+  team's deserved wins can be shown with the range chance alone gives (+-2 sd); the oracle fixtures are sha256-pinned to
+  the values Game on Paper's own test pins, so a refit there fails that test until it is ported here. (#1456)
 - **PGA TOUR GraphQL:** `pgatour_past_results` raises `NoDataError` for a season the tournament has no edition in
   (the API answers the current edition instead); `pgatour_past_champions` carries its `tournament_id`. (#1298)
 - **PGA TOUR GraphQL:** `sportsdataverse.golf` adds ten runtime-only `pgatour_*` wrappers over the PGA TOUR's own
@@ -808,6 +821,12 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **stats.ncaa.org:** `ncaa_season_division_id(sport, season, division)` resolves the scoreboard id for all
   20 stats.ncaa.org sports from a bundled table (live once for a new season); `ncaa_season_divisions()` lists
   it, and `ncaa_scoreboard_contests(sport, dates)` lists a date's contests from one page. (#1066)
+- **wexp Elo:** `EloConfig(fallback_group="division")` sends a team in a small or unlabelled conference to its
+  division's mean before `init`; the variant matrix gains `prior="carryover_conference"`. CFB 2007-2025, two-fold CV,
+  same settings: log loss -0.86 per 1000 games (95% CI -1.27 to -0.44), from the non-FBS games. (#1475)
+- **wexp Elo:** `EloConfig(season_start_group="conference")` regresses a returning team toward its conference's mean at
+  season start, with conferences under `MIN_GROUP_SIZE` (7) teams on the league mean; the default keeps the league mean.
+  CFB 2007-2025, two-fold CV: log loss -7.1 per 1000 games (95% CI -9.3 to -5.0), better in 18 of 18 seasons. (#1472)
 - **WNBA:** `wnba_epv_player_games` / `_lineup_games` / `_team_games` roll EPV added up to players, units and
   team-games, as the NBA and college tables do (BB-D24). (#1120)
 - **WNBA:** `wnba_epv_plays` gives EPV and EPV added on every WNBA play-by-play event, from a booster fitted on
@@ -851,6 +870,15 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **CFB crosswalk:** `cfb_teams_crosswalk` keeps every division Yahoo carries since its shangrila move (#1250): FBS,
   FCS, D2, D3, NAIA and USCAA. Lower-division teams mostly have no ESPN match, so their `espn_*` ids are null.
   Penn now matches ESPN. (#1254)
+- **CFB fourth down:** the bundled `fd_model.ubj` is refit on the rebuilt 2004-2025 corpus (registration R3),
+  non-inferior to the previous booster on the 2026 regular-season holdout (Brier 0.20555 -> 0.20549). Its card now
+  records seasons and rows, and `go_boost` / `go_wp` / `fg_wp` / `punt_wp` move slightly on every play. (#1463)
+- **CFB xQBR:** the bundled `qbr_model.gate.json` is now cfbfastR-cfb-data's R2 record. It gates the same
+  booster on a fresh holdout, 2026 weeks 5-14 (1,110 QB-games), because the weeks 1-4 holdout had already
+  been spent: RMSE 12.19 -> 12.03, dMSE -3.94 [-6.19, -1.58]. The model bytes are unchanged. (#1461)
+- **CFB xQBR:** the bundled `qbr_model.ubj` is refit on the published `adv_passing` rows after the
+  December EP/WP retrain moved every EPA. Gated against the outgoing model on the frozen 2026 wk 1-4
+  holdout (545 QB-games): RMSE vs ESPN raw QBR 11.98 -> 11.76, dMSE -5.05 [-8.14, -1.94]. (#1460)
 - **CFB:** `cfb/fd_model` was gated on the 2026 regular season against an ordinal-era refit and two
   one-hot rebuilds; all four tie on Brier, so the shipped model stays. Its ledger row now holds that
   comparison and a 2026 holdout. (#1320)
@@ -889,6 +917,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **College basketball:** the ratings engine keeps the pros' 0.44 free-throw possession weight. Its 0.475 refit passed
   the pre-registered pregame gate, but the models fit downstream of the engine would all need refitting for a
   negligible forecast gain (the numbers are in `sportsdataverse._common.possessions`). (#1353)
+- **College pregame projections:** the women's `rated_home_prob` is now `Phi(1.1603 * exp_home_margin / margin_sd)`
+  (`PREGAME_PROB_CALIBRATION`); it was under-confident (pre-registered 2026 holdout: slope 1.23 -> 1.04, log loss
+  -0.0035). The men's number, margins, ratings and the pbp `pregame_home_prob` are unchanged. (#1458)
 - **conda:** the recipe's `python_min` is 3.11 and it lists `cyclopts` and `rich`, the `sdv` CLI's dependencies;
   pip installs keep the 3.10 floor. (#1057)
 - **Docs site:** the home page's Data sources strip reads `docs/src/data/providers.json`, which codegen writes from
@@ -909,6 +940,19 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   ids and `player_core` `athlete_id` (Int64 before), and the `load_ncaa_mbb_*` `espn_*` ids (String). (#1044)
 - **MBB / WBB:** the college in-game WP cards name 2027 as the refit's pre-registered confirmation season
   (`holdout_gate.preregistered_confirmation`): the #1104 holdout gate runs on it once, unchanged. (#1143)
+- **mbb NET estimate:** `season_resume` rates the NET estimate's AdjEM and WAB without the preseason prior, as the real
+  NET has none; the résumé's `adj_em` / `wab` keep it. 2025 agreement with the NET: men 0.9939 -> 0.9962, women
+  0.9931 -> 0.9935; women's quads match the final NET's less often (72% -> 63% of cells). (#1481)
+- **mbb preseason prior, in-season:** the prior is recomputed on every run, so 2027 outputs switch method from the next
+  producer pin; nothing in the rated-prior output records which target built it. (#1480)
+- **mbb preseason prior:** the men's prior (`PRESEASON_PRIOR["mens"]`) regresses each team toward its conference's
+  average last season (regression 0.8, was 0.9 toward the league); holdout log loss -0.0009. The women's keep the
+  league target until their pregame calibration is refit with it. (#1480)
+- **mbb/wbb preseason prior:** `preseason_prior(target="conference")` is available; both leagues keep the league
+  target until the pregame calibration is refit on it. (#1477)
+- **mbb/wbb ridge prior:** the last-season prior regresses each team toward its conference's mean last season
+  (`COLLEGE_RIDGE_PRIOR_TARGET`; the independents never form a conference); refit at men's lambda 400 r 0.6307,
+  women's 200 r 0.6868. Holdout 2024-2026 margin MAE against the league target: -0.036 / -0.022. (#1477)
 - **MBB/WBB/WNBA:** the release loaders whose producer publishes a dataset page (`hoopR-mbb-data`, `wehoop-wbb-data`,
   `wehoop-wnba-data` `docs/datasets/*.md`) link it in their docstring (`Dataset page:`) and on the league's loaders
   reference page, from a new `dataset_page` key in `releases.yaml`. (#1187)
@@ -933,6 +977,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   three-in-fours, travel and time zones crossed, read off the schedule and a sourced arena table. (#1164)
 - **NBA season sim:** walk-forward, that lowers per-game log loss, Brier and margin MAE on each of the 2023-24,
   2024-25 and 2025-26 held-out seasons; nearly all of it is the back-to-back (about 2 points). (#1164)
+- **NBA/WNBA/G League:** `players_on_court_from_rotation` resolves a row at a substitution's clock in the frame's
+  event order (`order_index`, else row position) instead of `action_number`, so lineups follow the rows' own order
+  once v3 rows are ordered by `actionId`. No change on frames ordered by `action_number`. (#1474)
 - **NBA/WNBA:** the as-of home term of the season sim's game model, and so of BB-D25's rated pregame prior
   (`nba_rated_priors`), is shrunk toward last season's (`nba_season_sim.HFA_PSEUDO_POSS`, from
   `tools/fit_pro_hfa_shrink.py`); it no longer swings by several points early in a season. (#1223)
@@ -957,6 +1004,12 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **NFL expected points:** `ep_model.ubj` is refit on nflfastR's training rows and roof mapping, which EP now reads too
   (CP, xYAC and xpass keep theirs); ESPN games take their roof from the venue id, since ESPN never says a venue is
   indoors and every ESPN game was scored as outdoors, domes included. (#1027)
+- **NFL fourth down:** `fd_model.ubj` and `wp_model.ubj` now download from the `nfl_model_artifacts` release
+  (nfl-data's gated refits) instead of the frozen `nfl_4th_down_models` tag. `go_boost`, `go_wp`, `fg_wp` and
+  `punt_wp` move on every fourth down. (#1469)
+- **NFL models:** download-on-demand models are now cached under `<cache_dir>/models/<release tag>/`; the old flat
+  `<cache_dir>/models/` copies of `fd_model.ubj`, `wp_model.ubj` and `xyac_model.ubj` are ignored, so each downloads
+  once again (fetch `xyac_model.ubj` before going offline). A `models_dir=` override still wins. (#1469)
 - **NFL Shield play-by-play (`shield_pbp`):** `drive_*` come from Shield's drive records in each era's nflverse
   convention (1999-2000, 2001-2002, 2003+), `qb_dropback` follows nflfastR, and the new `drive` column switches Shield
   overtime win probability to nflfastR's rule-format branches. (#1028)
@@ -1176,6 +1229,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   the lateral's recipient whom ESPN's participants name (26 of 26 lateral receptions in 2026). (#1257)
 - **CFB:** the default model cache is keyed by the tag (`~/.cache/sportsdataverse/cfb_models/cfb_model_artifacts/`),
   so a copy cached from the old tag is not reused; `SDV_PY_CFB_MODEL_DIR` is still read as `<dir>/fd_model.ubj`. (#1178)
+- **CFB:** the fourth-down `fg_make_prob` is float64, not the booster's float32, so the 0.9 clamp and `fg_wp`'s
+  `(1 - fg_make_prob)` no longer round in float32 (about 3e-6 points of `go_boost`); cfbfastR now matches to
+  1e-6. (#1468)
 - **CFB:** the fourth-down model's trimmed-install fallback now downloads `fd_model.ubj` from `cfb_model_artifacts`, the
   bundled model cfbfastR reads, not the retired, older `espn_cfb_model_artifacts` copy (sha256 `59e937ab` vs
   `31db81a0`). Installs with the bundled model are unchanged. (#1178)
@@ -1249,8 +1305,13 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   `List(Null)` column. The panic got past `except Exception` and killed the GOP API worker. (#1251)
 - **Football sources:** a CBS, Fox, NCAA or Yahoo game id missing from an id-map row (NaN or `pandas.NA`) falls
   through to the next source instead of fetching game "nan". (#1042)
+- **Game story:** a football game's first play row counts as a score only when its type is one, and a game whose plays
+  stop before the fourth quarter short of its final (or carry no period) is dropped with a `UserWarning`. (#1464)
 - **Game story:** rows without a `game_id` are dropped with one warning instead of becoming a game of their own, and
   every multi-key sort keeps input order on ties. (#1388)
+- **Game story:** the football moment (`cfb_game_story` / `nfl_game_story`) skips timeout rows, plays before the
+  first snap that don't score (the pregame step), and, where both WP columns exist, non-scoring plays whose
+  `home_wp_after` sits over 0.05 (0.15 across a timeout) from the next play's `home_wp_before` in the period. (#1457)
 - **Game story:** without win probability, the `deciding_score` moment is the winner's first score after it was last
   level or behind; an earlier lead the other side later tied or overturned is no longer picked (released NBA
   401616465 and WBB 401724564, whose running scores dip on stale rows). (#1388)
@@ -1268,6 +1329,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **HTTP layer:** an unencodable JSON body is an immediate `ValueError`, not 16 retries;
   `_transport_errors` and the European hockey senders redact the error they chain, and honour an HTTP-date
   `Retry-After`; `no_espn_data` no longer decodes bodies over 4 KB to look for ESPN's `code: 404`. (#1403)
+- **HTTP:** a 403 from `site.api.espn.com` is tried once, with no wait, on `site.web.api.espn.com` (and the
+  reverse), which serves the same JSON; the refusing host is skipped for 30 minutes, and `SDV_PY_ESPN_TWIN=0` turns
+  it off. Since 2026-12-02 `site.api` refuses DigitalOcean IPs. (#1476)
 - **Lacrosse:** every `espn_lacrosse_*` example runs as written: real PLL / college event, team, group and franchise
   ids, and the college-only routes (rankings, weekly rankings, group children) name a college league. (#1301)
 - **MBB / NBA:** the team-ratings and win-probability models turn ids into text through Int64, so a float-origin
@@ -1284,6 +1348,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **MBB / WBB:** `parse_ncaa_bb_game_pbp` lineups are now the five on the floor at each row: a sub applies at its own
   dead ball, not the next possession, and a placeholder sub no longer nulls a game's lineups (2026: 1.4% of points
   were off their scorer's five, now 0.004%). `event_lineups=False` keeps bigballR's. (#1271)
+- **MBB / WBB:** the college in-game win probability now knows who has the ball: the boosters read the new
+  `in_game_features` column `home_possession` in place of `home_has_ball`, which they never used. Better than the
+  boosters it replaces on every 2026 and 2024 cell (log loss -0.0005 to -0.0007); NBA / WNBA unchanged. (#1459)
 - **MBB / WBB:** the lineup walk follows NCAA Rule 3-6.2: a player's own sub moves past his own acts in one clock
   reading, each team is balanced to five, and an unlogged sub-in goes on at the last dead ball. (#1271)
 - **MBB / WBB:** the player and schedule crosswalk returns tables gain `ncaa_player_id` / `ncaa_contest_id` (String;
@@ -1367,6 +1434,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **NBA player props:** `player_rates` returns `games` as Int64, as documented (it was UInt32 on
   non-empty input). Its docstring now says it drops zero- and negative-minute rows and how a traded
   player's `team_id` is chosen. (#1122)
+- **NBA possessions:** home and away are the two different teams with the most rows filed under their own sides, ties
+  to the smaller id; EPV uses the same rule. One Heat steal filed home made the Heat both teams in `0029600879`
+  (1996-97 MIA @ CHH), so every possession went to them; no other published game is affected. (#1462)
 - **NBA/WNBA legacy pbp:** `flag_garbage_time` (the CTG `is_garbage_time_ctg` flag) and `nba_v3_to_v2_pbp`'s
   `score` / `score_margin` / `team_leading` no longer fall back to 0-0 on the `"0"` score strings that
   pre-2017-18 feeds (WNBA: pre-2017) write on every non-scoring row; they keep the running score. (#1124)
@@ -1583,12 +1653,18 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   unpinned, they resolved (or kept) 0.1.4, which has no `sdv-docs` command. (#1056)
 - **Second-chance stats:** a supplied player box with no rows gives no rows, and the season sums raise on a fractional
   `season` / `season_type` instead of truncating it. (#1430)
+- **Soccer, cricket:** `espn_<league>_summary(return_as_pandas=True)` now returns a dict of pandas DataFrames, as
+  documented; it returned polars frames. `parse_soccer_summary` and `parse_cricket_summary` convert every
+  section of the dict, not only a single requested section. (#1479)
 - **Soccer:** retrying a cut-off StatsBomb open-data body now evicts the cached copy under every URL kloppy can
   have used: its live GitHub redirect (`hudl/open-data/refs/heads/...`) and its fallback form. Evicting one let the
   retry re-read the partial file when the two lookups disagreed; the eviction tests no longer hit the network. (#1259)
 - **stats.ncaa.org canary:** the canary's patchright and managed-CDP transports stop at an Akamai
   session denial (HTTP 403, under 1 KB) instead of spending every solve attempt on it, as the
   production fetcher has since #1039. (#1040)
+- **stats.ncaa.org parity:** the `wp_corr` gate (each source's own prior) is re-derived after the college WP refit,
+  0.94 -> 0.935 (worst MBB 401918967, 0.9358). The equal-prior gate is unchanged and still passes on every corpus
+  game, so the adapter has not regressed. (#1465)
 - **stats.ncaa.org:** a page the site answers with HTTP 5xx now fails after three proxies instead of sweeping the
   whole pool as an unsolved challenge (~2.5 h per page at 200 proxies), and the hoops capture counts that contest
   failed instead of halting as BAN-SUSPECT. (#1327)
