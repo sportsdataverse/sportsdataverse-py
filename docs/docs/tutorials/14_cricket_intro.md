@@ -74,7 +74,7 @@ from IPython.display import display
 import sportsdataverse.cricket as cricket
 
 # IPL (Indian Premier League) league slug — used throughout this notebook.
-# Other common slugs: 'eng.1' (England domestic), 'icc.worldcup' (ODI World Cup)
+# ESPN names cricket leagues by number; pass another league's id to explore it.
 IPL = "8048"
 
 print("polars", pl.__version__)
@@ -785,9 +785,8 @@ for name, df in empty_frames.items():
 - 🔑 **`event_id` lookup** — the scoreboard frame's `event_id` column is the
   key that unlocks the full summary. Build a pipeline:
   `scoreboard → filter completed → event_id → summary → batting/bowling`.
-- 🌍 **Other leagues** — swap the `league=` slug to explore England county
-  (`"eng.1"`), ICC Men's/Women's World Cup, PSL, BBL, and more. The
-  parsers and workflow are identical across leagues.
+- 🌍 **Other leagues** — ESPN names cricket leagues by number: pass another
+  league's id as `league=`. The parsers and workflow are identical across leagues.
 - 🐼 Pass `return_as_pandas=True` for pandas, or `return_parsed=False` on
   any `espn_cricket_*` wrapper for the raw ESPN JSON.
 - 🎯 **Player depth** — `espn_cricket_player_info`, `espn_cricket_player_gamelog`,

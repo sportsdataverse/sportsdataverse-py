@@ -52,9 +52,9 @@ leagues:
   - {prefix: wc, sport: soccer, league: fifa.world, scopes: [universal], group: soccer}
   # --- Cricket: param-mode catch-all (headline cricket aliases land later after slug discovery) ---
   # ESPN names cricket leagues by number (8048 is the IPL). The example league is the IPL: Site v2
-  # answered scoreboard, news, player news and standings for 8048 and for none of them under the
-  # soccer slug eng.1 this used to carry (2026-12-03). Core v2 lists no cricket leagues, so its
-  # cricket routes answer HTTP 400 for every league.
+  # answered scoreboard, news, player news and standings with data for 8048 and with none under the
+  # soccer slug eng.1 this used to carry (2026-12-03). Core v2 lists no cricket leagues and answered
+  # HTTP 400 for 8048 on every route probed.
   - {prefix: cricket, sport: cricket, league: '8048', league_param: true, scopes: [universal]}
   # --- Lacrosse: param-mode family over league=pll | nll | mens-college-lacrosse | womens-college-lacrosse.
   # ESPN's lacrosse surface is thin (no athletes, rosters, play-by-play or player box scores), so
