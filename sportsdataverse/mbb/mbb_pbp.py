@@ -20,7 +20,14 @@ from sportsdataverse.mbb.mbb_player_box import helper_mbb_player_box
 from sportsdataverse.mbb.mbb_team_box import helper_mbb_team_box
 
 
-def espn_mbb_pbp(game_id: int, raw: bool = False, return_parsed: bool = True, return_as_pandas: bool = False, **kwargs):
+def espn_mbb_pbp(
+    game_id: int,
+    raw: bool = False,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    order_repairs: bool = False,
+    **kwargs,
+):
     """espn_mbb_pbp() - Pull one game's play-by-play from ESPN's `mens-college-basketball/summary` endpoint.
 
     By default the plays come back as the frame the ``espn_mens_college_basketball_pbp`` release
@@ -40,6 +47,9 @@ def espn_mbb_pbp(game_id: int, raw: bool = False, return_parsed: bool = True, re
             and ``game_page_frames`` read).
         return_as_pandas (bool): If True, returns the frame as pandas instead of polars. Ignored
             with ``raw=True`` or ``return_parsed=False``, which return a dict.
+        order_repairs (bool): If True, apply the in-tick order repairs R1 / R2
+            (:func:`~sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order`; see
+            ``helper_mbb_play_by_play``). Default False returns ESPN's array order, as the release does.
 
     Returns:
         pl.DataFrame: One row per play, columns (in order) and dtypes as the release
@@ -50,6 +60,8 @@ def espn_mbb_pbp(game_id: int, raw: bool = False, return_parsed: bool = True, re
         ``return_as_pandas=True``.
         Zero rows, with the release's columns and the role columns, when ESPN has no play-by-play for the game
         (``playByPlaySource == "none"``) or 10 or fewer plays (hoopR returns NULL).
+        With ``order_repairs=True``, the rows in the repaired order, with ``order_index`` (Int64),
+        ``order_repair`` and ``order_source`` (String) after ``score_source`` (also on the zero-row frame).
         A game with no betting line has null spread, home-favorite and home-team-spread
         values on every play and the spread-available flag False (hoopR's NA), never a
         default line.
@@ -70,17 +82,8 @@ def espn_mbb_pbp(game_id: int, raw: bool = False, return_parsed: bool = True, re
 
             import polars as pl
             shots = plays.filter(pl.col("shooting_play") == True)
-            shots.select(
-                [
-                    "period_number",
-                    "clock_display_value",
-                    "team_id",
-                    "coordinate_x",
-                    "coordinate_y",
-                    "score_value",
-                    "text",
-                ]
-            ).head()
+            cols = ["period_number", "clock_display_value", "team_id", "coordinate_x", "coordinate_y"]
+            shots.select(cols + ["score_value", "text"]).head()
 
         As pandas::
 
@@ -109,7 +112,12 @@ def espn_mbb_pbp(game_id: int, raw: bool = False, return_parsed: bool = True, re
     """
     summary = _espn_mbb_summary_json(game_id, **kwargs)
     return _mbb_pbp_from_summary(
-        game_id, summary, raw=raw, return_parsed=return_parsed, return_as_pandas=return_as_pandas
+        game_id,
+        summary,
+        raw=raw,
+        return_parsed=return_parsed,
+        return_as_pandas=return_as_pandas,
+        order_repairs=order_repairs,
     )
 
 
@@ -121,7 +129,9 @@ def _espn_mbb_summary_json(game_id, **kwargs) -> dict:
     return _download_json(download, summary_url, **kwargs)
 
 
-def _mbb_pbp_from_summary(game_id, summary: dict, *, raw: bool, return_parsed: bool, return_as_pandas: bool):
+def _mbb_pbp_from_summary(
+    game_id, summary: dict, *, raw: bool, return_parsed: bool, return_as_pandas: bool, order_repairs: bool = False
+):
     """``espn_mbb_pbp``'s processing of an already-fetched ``summary`` payload."""
     pbp_txt = {"timeouts": {}}
     incoming_keys_expected = [
@@ -180,7 +190,7 @@ def _mbb_pbp_from_summary(game_id, summary: dict, *, raw: bool, return_parsed: b
     game = helper_mbb_pbp(game_id, pbp_txt)
     if not return_parsed:
         return game
-    plays = _release_frame(helper_mbb_play_by_play(game), game, "load_mbb_pbp")
+    plays = _release_frame(helper_mbb_play_by_play(game, order_repairs=order_repairs), game, "load_mbb_pbp")
     # the release loader's conversion, so nullable ids stay integer (a plain to_pandas() makes them float)
     return plays.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else plays
 

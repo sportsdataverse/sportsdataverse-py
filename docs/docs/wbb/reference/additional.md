@@ -199,6 +199,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [infer_wbb_period_model](additional/play-by-play-processing.md#infer_wbb_period_model) | Tell a halves-era WBB page from a quarters-era one by its first-period clock. |
 | [ncaa_wbb_game_pbp](additional/play-by-play-processing.md#ncaa_wbb_game_pbp) | Scrape one WBB game's play-by-play (wbigballR `scrape_game`, era-aware). |
 | [ncaa_wbb_play_by_play](additional/play-by-play-processing.md#ncaa_wbb_play_by_play) | Scrape many WBB games' play-by-play (wbigballR `get_play_by_play`, era-aware). |
+| [repair_espn_pbp_order](additional/play-by-play-processing.md#repair_espn_pbp_order) | Apply the named in-tick order repairs R1 and R2 to ESPN basketball play-by-play. |
 | [shot_events_to_frame](additional/play-by-play-processing.md#shot_events_to_frame) | Flatten NCAA HTML `ShotEvent` objects to the canonical frame. |
 | [wbb_pbp_disk](additional/play-by-play-processing.md#wbb_pbp_disk) | Read a saved ESPN WBB play-by-play payload from disk. |
 
