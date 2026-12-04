@@ -9,7 +9,15 @@ directory's README):
   player pass;
 * ``final/nba_final_400578477`` (NBA 2014-15): under the 95% alignment gate, so R1 / R2;
 * ``final/nba_final_400579512`` (NBA 2014-15): keeps ESPN's posted scores, so the builder keeps array order;
+* ``final/nba_final_400578575`` (NBA 2014-15): free throws 1 and 2 of 2 at one tick (OT 4:01) whose action numbers
+  sit so that, under one free throw class, ESPN's 1 of 2 takes v3's 2 of 2 and the pair is placed backwards;
+* ``final/nba_final_400579380`` (NBA 2014-15): a placed game whose 4th 1:38 tick (a tip shot, then its own
+  offensive rebound) has no aligned row, so R2 orders it;
+* ``final/nba_final_400578898`` (NBA 2014-15): a putback at the 1st-quarter buzzer, where the end of the period
+  sorts after the putback only through its own (``period``) class;
 * ``final/wnba_final_401736152`` (WNBA 2025): a placed WNBA game;
+* ``final/wnba_final_401736318`` (WNBA 2025): three players ejected after technical fouls (2nd 6:35), where
+  each ejection sorts after its technical only through its own (``ejection``) class;
 * ``final/wnba_final_400421428`` (WNBA 2012): would pass the gate, but the season rule keeps it on R1 / R2;
 * ``v3/nba_play_by_play_2015.parquet`` / ``v3/wnba_play_by_play_{2012,2025}.parquet``: the ``nba_stats_pbp`` /
   ``wnba_stats_pbp`` release rows of those games, as published (``order_index`` included, which predates the
@@ -23,6 +31,7 @@ warns and skips it), and a name in ``failed`` raises ``AssetFetchError`` as a fa
 
 from __future__ import annotations
 
+import copy
 import gzip
 import importlib
 import json
@@ -38,6 +47,7 @@ from sportsdataverse._espn_basketball_pbp import release_frame
 from sportsdataverse.basketball import espn_v3_placement as placement
 from sportsdataverse.basketball.espn_order_repairs import (
     _POSITIONAL,
+    REPAIR_PUTBACK,
     SOURCE_SCORES_KEPT,
     SOURCE_V3,
     repair_espn_pbp_order,
@@ -116,6 +126,10 @@ def _ticks(df: pl.DataFrame) -> pl.DataFrame:
 PUTBACK, PLAYER, BELOW_GATE, SCORES_KEPT = 400579399, 400578800, 400578477, 400579512
 NBA_2015 = (PUTBACK, PLAYER, BELOW_GATE, SCORES_KEPT)
 WNBA_2025, WNBA_2012 = 401736152, 400421428
+# NBA 2014-15: free throws 1 / 2 of 2 a single class would swap (OT 4:01); a placed game with a tick no row aligns in
+FT_PAIR, UNALIGNED_TICK = 400578575, 400579380
+# NBA 2014-15: a putback at the 1st-quarter buzzer; WNBA 2025: ejections after technical fouls (2nd 6:35)
+PERIOD_END, EJECTIONS = 400578898, 401736318
 
 
 def _place(lg: str, game_id: int, season: int, frame: pl.DataFrame | None = None, **kwargs) -> pl.DataFrame:
@@ -442,3 +456,163 @@ def test_a_steal_or_block_half_takes_no_class_so_its_typed_action_aligns():
     per = shared.group_by("__v3gid", "__an").agg(pl.col("__cls").drop_nulls().alias("cls"))
     assert per["cls"].list.len().unique().to_list() == [1]
     assert set(per["cls"].list.first().to_list()) == {"tov", "miss"}
+
+
+def _free_throws_in_order(df: pl.DataFrame) -> list[tuple[int, str, int, list[int]]]:
+    """(period, clock, shooter, n of each of the shooter's n-of-m free throws at the tick, in frame order)."""
+    trip = pl.col("type_text").str.extract(r"(\d+) of \d+", 1).cast(pl.Int64)
+    return (
+        df.with_columns(trip.alias("n"))
+        .filter(pl.col("n").is_not_null() & (pl.col("type_text").str.contains("(?i)technical") == False))
+        .group_by("period_number", "clock_display_value", "athlete_id_1", maintain_order=True)
+        .agg(pl.col("n"))
+        .rows()
+    )
+
+
+def test_free_throw_one_of_two_is_placed_before_two_of_two(release):
+    out = _place("nba", FT_PAIR, 2015)
+    assert out["order_source"][0] == SOURCE_V3
+    trips = _free_throws_in_order(out)
+    # the tick a single free throw class placed backwards is here, and in order
+    assert [t[3] for t in trips if t[:2] == (5, "4:01")] == [[1, 2]]
+    assert all(t[3] == sorted(t[3]) for t in trips)
+    assert _free_throws_in_order(_build("nba", FT_PAIR, v3_placement=True)) == trips
+
+
+@pytest.mark.parametrize(
+    ("text", "cls"),
+    [
+        # ESPN type_text (with the dash; WNBA 2016 without) and v3 sub_type, as they appear in the releases
+        ("Free Throw - 1 of 2", "ft:1:2"),
+        ("Free Throw 1 of 2", "ft:1:2"),
+        ("Free Throw - 3 of 3", "ft:3:3"),
+        ("Free Throw - Clear Path 2 of 2", "ft:2:2"),
+        ("Free Throw Clear Path 2 of 2", "ft:2:2"),
+        ("Free Throw - Flagrant 1 of 2", "ft:flagrant:1:2"),
+        ("Free Throw Flagrant 1 of 2", "ft:flagrant:1:2"),
+        ("Free Throw - Technical", "ft:technical"),
+        ("Free Throw Technical 1 of 2", "ft:technical"),
+    ],
+)
+def test_a_free_throw_class_carries_its_place_in_the_trip(text, cls):
+    assert pl.select(placement._ft_class(pl.lit(text))).item() == cls
+
+
+def test_every_fixture_free_throw_parses_to_a_trip_class():
+    ranked = placement._v3_ranked(_v3("nba", 2015))
+    ft = ranked.filter(pl.col("__cls").str.starts_with("ft"))
+    assert ft.height > 0 and "ft" not in ft["__cls"].to_list()
+
+
+def test_a_placed_tick_with_no_aligned_row_gets_r1_r2(release):
+    out = _place("nba", UNALIGNED_TICK, 2015)
+    assert out["order_source"][0] == SOURCE_V3
+    tick = out.filter((pl.col("period_number") == 4) & (pl.col("clock_display_value") == "1:38"))
+    assert tick["v3_action_number"].null_count() == tick.height
+    # R2: the rebound goes before its own tip shot, and is named as moved
+    assert tick.select("game_play_number", "type_text", "order_repair").rows() == [
+        (401, "Offensive Rebound", REPAIR_PUTBACK),
+        (400, "Tip Shot", None),
+    ]
+    # a repair is named only in a tick no row aligns in: the v3 order decides every other tick
+    aligned_tick = pl.col("v3_action_number").is_not_null().any().over("period_number", "clock_display_value")
+    assert out.filter(pl.col("order_repair").is_not_null() & aligned_tick).height == 0
+    assert _build("nba", UNALIGNED_TICK, v3_placement=True).equals(out)
+
+
+def _tick(df: pl.DataFrame, period: int, clock: str) -> pl.DataFrame:
+    return df.filter((pl.col("period_number") == period) & (pl.col("clock_display_value") == clock))
+
+
+def test_a_period_end_aligns_to_the_v3_period_end(release):
+    """Without a ``period`` class the End Period row aligns to nothing and follows the rebound, ahead of the dunk."""
+    out = _place("nba", PERIOD_END, 2015)
+    tick = _tick(out, 1, "0:0.0")
+    assert out["order_source"][0] == SOURCE_V3
+    assert tick["type_text"].to_list() == ["Offensive Rebound", "Putback Dunk Shot", "End Period"]
+    assert tick["v3_action_number"].to_list() == [136, 135, 139]
+
+
+def test_an_ejection_is_placed_after_the_technical_foul_that_caused_it(release):
+    """Without an ``ejection`` class both ejections follow the loose ball foul, ahead of Hartley's technical."""
+    out = _place("wnba", EJECTIONS, 2025)
+    assert out["order_source"][0] == SOURCE_V3
+    at = {i % 1000: n for n, i in enumerate(_tick(out, 2, "6:35")["id"].to_list())}
+    # 233 Hartley technical, 183 Hartley ejected, 184 Mabrey enters for Hartley; 235 Atkins technical, 190 ejected;
+    # 182 Allen ejected, 186 Nurse enters for Allen
+    assert at[233] < at[183] < at[184]
+    assert at[235] < at[190]
+    assert at[182] < at[186]
+
+
+@pytest.mark.parametrize("game_id", [*NBA_2015, FT_PAIR, UNALIGNED_TICK])
+@pytest.mark.parametrize("order", ["shuffled", "reversed"])
+def test_placement_does_not_depend_on_the_input_row_order(game_id, order):
+    base = _build("nba", game_id)
+    frame = base.sample(fraction=1.0, shuffle=True, seed=7) if order == "shuffled" else base.reverse()
+    assert _place("nba", game_id, 2015, frame=frame).equals(_place("nba", game_id, 2015))
+
+
+def test_two_espn_games_mapped_to_one_v3_game_are_each_placed():
+    # every ESPN game matches the v3 game on its own: PUTBACK's rows under a second ESPN id, the crosswalk naming
+    # PUTBACK's v3 game for both
+    base = _build("nba", PUTBACK)
+    twin = 999999999
+    xw = _crosswalk("nba", 2015)
+    xw = pl.concat(
+        [xw, xw.filter(pl.col("espn_game_id") == str(PUTBACK)).with_columns(pl.lit(str(twin)).alias("espn_game_id"))]
+    )
+    frame = pl.concat([base, base.with_columns(pl.lit(twin).cast(base.schema["game_id"]).alias("game_id"))])
+    out = place_espn_by_v3(frame, _v3("nba", 2015), xw)
+    alone = _place("nba", PUTBACK, 2015)
+    assert out.filter(pl.col("game_id") == PUTBACK).equals(alone)
+    second = out.filter(pl.col("game_id") == twin).with_columns(
+        pl.lit(PUTBACK).cast(base.schema["game_id"]).alias("game_id")
+    )
+    assert second.equals(alone) and alone["order_source"][0] == SOURCE_V3
+
+
+def test_an_unpadded_v3_game_id_is_refused():
+    xw = _crosswalk("nba", 2015).with_columns(pl.col("nba_game_id").str.strip_chars_start("0"))
+    assert xw["nba_game_id"].str.len_chars().max() == 8
+    with pytest.raises(ValueError, match="ten-character"):
+        place_espn_by_v3(_build("nba", PUTBACK), _v3("nba", 2015), xw)
+
+
+def test_a_missing_release_is_read_again_and_a_found_one_once(release):
+    fake = release(missing=("nba_play_by_play_2015.parquet",))
+    for _ in range(2):
+        with pytest.warns(UserWarning) as record:
+            _build("nba", PUTBACK, v3_placement=True)
+        assert V3PlacementWarning in [w.category for w in record]
+    # the missing release is asked for again; the crosswalk, found, is read once
+    assert fake.read == ["nba_schedule_crosswalk_2015.parquet", *["nba_play_by_play_2015.parquet"] * 2]
+    again = release()
+    _build("nba", PUTBACK, v3_placement=True)
+    _build("nba", PLAYER, v3_placement=True)
+    assert again.read == ["nba_play_by_play_2015.parquet"]
+
+
+@pytest.mark.parametrize("lg", ["nba", "wnba"])
+def test_espn_pbp_threads_v3_placement(monkeypatch, release, lg):
+    # espn_<lg>_pbp -> _<lg>_pbp_from_summary -> helper_<lg>_play_by_play: the real 2024 summary, whose season
+    # has no release fixture, so the crosswalk read finds nothing and the game warns and falls back
+    summary = json.loads((FIX.parent / f"summary_{lg}.json").read_text(encoding="utf-8"))
+    mod = importlib.import_module(f"sportsdataverse.{lg}.{lg}_pbp")
+    monkeypatch.setattr(mod, "_download_json", lambda *a, **k: copy.deepcopy(summary))
+    fake = release()
+    fn = getattr(mod, f"espn_{lg}_pbp")
+    game_id = int(summary["header"]["id"])
+    off = fn(game_id=game_id)
+    assert fake.read == [] and not set(PLACEMENT_COLUMNS) & set(off.columns)
+    with pytest.warns(UserWarning) as record:
+        on = fn(game_id=game_id, v3_placement=True)
+    ours = [w for w in record if w.category is V3PlacementWarning]
+    assert [str(w.message).split(";")[0] for w in ours] == [
+        f"v3 placement: {lg} 2024 ESPN game {game_id} has 0 {lg} schedule crosswalk match(es), not 1"
+    ]
+    assert ours[0].filename == __file__
+    assert fake.read == [f"{lg}_schedule_crosswalk_2024.parquet"]
+    assert set(PLACEMENT_COLUMNS) <= set(on.columns) and on.height == off.height
+    assert SOURCE_V3 not in on["order_source"].to_list()

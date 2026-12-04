@@ -402,9 +402,11 @@ Detection follows the event-order audit's checks C3 (`andone_ft_first`) and C4a 
 Each game is first put back in ESPN's array order (`game_play_number`, when the frame has it), so a
 second call returns the same rows and the same provenance. Rows are never added or dropped,
 `game_play_number` keeps the array position, no row leaves its tick, and every operation is grouped
-by `game_id`. A moved game whose `score_source` is `"rebuilt"` gets its `home_score` /
-`away_score` summed again in the repaired order (the builders' rule, crediting `home_team_id` /
-`away_team_id`), so the rebuilt score never dips. A game that keeps ESPN's posted scores
+by `game_id`. A game whose `score_source` is `"rebuilt"` and whose rows moved (a repair moved one,
+or the frame came in another order than the array order) gets its `home_score` / `away_score` summed
+again inside each tick in the repaired order (the builders' rule, crediting `home_team_id` /
+`away_team_id`), from the score entering the tick: the tick's lowest score less that row's points, so
+the result does not depend on the order the rows came in, and the rebuilt score never dips. A game that keeps ESPN's posted scores
 (`score_source` `"espn"`, or no `score_source`) keeps its score columns: a moved basket carries the
 score ESPN posted after its free throw, and the score dips. The `helper_<lg>_play_by_play(...,
 order_repairs=True)` builders repair only rebuilt games; pass `games=` to do the same.

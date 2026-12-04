@@ -726,8 +726,12 @@ class V3PlacementWarning(UserWarning):
     the stats.nba.com / stats.wnba.com v3 play-by-play release and the schedule crosswalk for the game. When
     the crosswalk has no single row for the ESPN game, or the v3 release has no rows for its v3 game, the
     game is built with the named repairs R1 / R2 instead, and this warning names the league, the season and
-    the game. A failed read is not this warning: it raises ``AssetFetchError``. A producer that must not
-    publish a game without placement turns it into an error.
+    the game. A failed read is not this warning: it raises ``AssetFetchError``.
+
+    It covers a missing input only. A game before the 2013 season, a game whose rows align under the 95% gate,
+    and a game that keeps ESPN's posted scores are also built without placement, by rule and without this
+    warning, so turning it into an error does not guarantee a placed game. A producer that must publish only
+    placed games checks ``order_source == "v3_placement"`` on every game as well.
 
     Example:
         Strict mode for a producer::
