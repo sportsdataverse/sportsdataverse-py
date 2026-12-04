@@ -644,4 +644,4 @@ def test_v3_inputs_carry_the_posted_score_from_the_release(release, lg, game_id,
     v3, _ = placement._v3_inputs(lg, season, game_id)
     assert v3 is not None
     assert {"score_home", "score_away"} <= set(v3.columns)
-    assert v3["score_home"].drop_nulls().len() > 0
+    assert all(v3[c].drop_nulls().len() > 0 for c in ("score_home", "score_away"))
