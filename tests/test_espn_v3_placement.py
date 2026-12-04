@@ -43,6 +43,7 @@ import gzip
 import importlib
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 import polars as pl
@@ -215,27 +216,63 @@ MAP_FAULTS = [
 ]
 # Every aligned row of these games, so a pair the substitution filter dropped would show.
 SUB_ALIGNED = {400579359: 457, 400579382: 504, 401810422: 465, 401736182: 399, 400899895: 496, 400899619: 422}
-_NAME_SUFFIXES = {"Jr.", "Sr.", "II", "III", "IV"}
+_NAME_SUFFIXES = {"jr.", "jr", "sr.", "sr", "ii", "iii", "iv"}
+
+
+def _family(name: str) -> str:
+    """The family name, folded: last word other than a suffix, accents stripped (v3 ``Porziņģis`` = ``Porzingis``)."""
+    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
+    return [w for w in plain.split() if w not in _NAME_SUFFIXES][-1]
 
 
 def _incoming_mismatches(out: pl.DataFrame, v3: pl.DataFrame) -> list[int]:
     """``game_play_number`` of each paired substitution whose v3 incoming player (``SUB: <in> FOR <out>``, which no
-    filter reads) is not the one ESPN names (``<in> enters the game for <out>``), by family name."""
+    filter reads) is not the one ESPN names (``<in> enters the game for <out>``), by side (home / away) and family
+    name.
+
+    That identifies a player only when no teammate carries the same family name, so the check first asserts that
+    each (side, family name) it compares belongs to one ESPN athlete of the game (every athlete its substitutions
+    name) and to at most one v3 person (every person on its v3 actions). Without the side, NBA 400579359 fails it:
+    Lorenzo Brown (Minnesota) and Jabari Brown (the Lakers) both sub in."""
     v3_subs = v3.filter(pl.col("action_type") == "Substitution").select(
         pl.col("game_id").alias("v3_game_id"),
         pl.col("action_number").cast(pl.Int64).alias("v3_action_number"),
         "description",
+        pl.col("location").alias("v3_side"),
     )
-    subs = out.filter(
-        pl.col("type_text").str.contains("(?i)substitution") & pl.col("v3_action_number").is_not_null()
-    ).join(v3_subs, on=["v3_game_id", "v3_action_number"], how="left")
-    assert subs.height > 0 and subs["description"].null_count() == 0
+    all_subs = out.filter(pl.col("type_text").str.contains("(?i)substitution")).with_columns(
+        pl.when(pl.col("team_id") == pl.col("home_team_id")).then(pl.lit("h")).otherwise(pl.lit("v")).alias("side")
+    )
+    subs = all_subs.filter(pl.col("v3_action_number").is_not_null()).join(
+        v3_subs, on=["v3_game_id", "v3_action_number"], how="left"
+    )
+    assert subs.height > 0 and subs["description"].null_count() == 0 and subs["v3_game_id"].n_unique() == 1
+    espn_ids: dict[tuple[str, str], set[int]] = {}
+    for side, in_id, out_id, text in all_subs.select("side", "athlete_id_1", "athlete_id_2", "text").iter_rows():
+        espn_in, espn_out = text.split(" enters the game for ")
+        espn_ids.setdefault((side, _family(espn_in)), set()).add(in_id)
+        espn_ids.setdefault((side, _family(espn_out)), set()).add(out_id)
+    persons: dict[tuple[str, str], set[int]] = {}
+    for side, pid, name in (
+        v3.filter(
+            (pl.col("game_id") == subs["v3_game_id"][0])
+            & pl.col("person_id").cast(pl.Int64).is_between(1, 999_999_999)
+            & (pl.col("player_name").str.strip_chars() != "")
+        )
+        .select("location", pl.col("person_id").cast(pl.Int64), "player_name")
+        .unique()
+        .iter_rows()
+    ):
+        persons.setdefault((side, _family(name)), set()).add(pid)
     bad = []
-    for gpn, text, desc in subs.select("game_play_number", "text", "description").iter_rows():
-        espn_in = text.split(" enters the game for")[0]
-        v3_in = desc.removeprefix("SUB: ").split(" FOR ")[0]
-        family = [w for w in v3_in.split() if w not in _NAME_SUFFIXES][-1]
-        if family not in espn_in:
+    for gpn, side, v3_side, text, desc in subs.select(
+        "game_play_number", "side", "v3_side", "text", "description"
+    ).iter_rows():
+        key = (v3_side, _family(desc.removeprefix("SUB: ").split(" FOR ")[0]))
+        assert len(espn_ids.get(key, ())) == 1 and len(persons.get(key, ())) <= 1, (
+            f"{key} names more than one player of the game"
+        )
+        if key != (side, _family(text.split(" enters the game for ")[0])):
             bad.append(gpn)
     return bad
 
@@ -292,6 +329,8 @@ def test_the_player_map_gives_a_person_to_one_athlete(
     assert row["v3_action_number"].to_list() == [action]
     v3 = _v3(lg, season)
     going_out = v3.filter((pl.col("game_id") == row["v3_game_id"].item()) & (pl.col("action_number") == action))
+    assert going_out.height == 1
+    assert going_out["description"].item().endswith(f"FOR {name.split()[-1]}")
     assert going_out["person_id"].cast(pl.Int64).to_list() != [person]
     assert _incoming_mismatches(out, v3) == []
     assert out["v3_action_number"].is_not_null().sum() == SUB_ALIGNED[game_id]

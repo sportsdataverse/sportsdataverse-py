@@ -27,8 +27,8 @@ in-tick position from the v3 action it aligns to:
   and the substitution candidates whose v3 ``person_id`` (the player going out) is not the person ESPN's
   player going out (``athlete_id_2``) maps to, then aligns again: two same-class actions a second apart (a
   miss, then a tip-in miss) can otherwise trade v3 actions, and a run of substitutions the two sides number
-  with a constant shift would trade players. A person is mapped to one athlete only, the one matched to him
-  most often. It changes only the order inside a placed game, never which games are placed (the gate reads
+  with a constant shift would trade players. A person is mapped to one athlete only: of the athletes whose
+  own best match he is, the one matched to him most often. It changes only the order inside a placed game, never which games are placed (the gate reads
   the first pass).
 * **Steals and blocks.** v3 files a steal or a block as a second, blank-typed action that shares the
   turnover's / missed shot's ``actionNumber``. The halves get no event class, so an ESPN turnover or missed
@@ -325,10 +325,15 @@ def _player_map(matched: pl.DataFrame) -> pl.DataFrame:
     """Per game, the v3 person each ESPN athlete is matched to most often on :data:`_PLAYER_CLASSES` rows.
 
     The map is one-to-one both ways. An athlete keeps his person only when that count beats every other
-    person's, and a person keeps only the athlete matched to him most often, when that count beats every other
-    athlete's. Where the two feeds credit one rebound to different players, an athlete with that single row would
-    otherwise map to the player v3 credits, who is already his own athlete's person (Leandro Barbosa to Alex Len,
-    NBA 400899895), and the substitution filter would then drop Barbosa's correct substitution pairs.
+    person's. Of the athletes whose own best match is the same person, only the one matched to him most often
+    keeps him, when that count beats every other such athlete's (none keeps him on a tie). Where the two feeds
+    credit one rebound to different players, an athlete with that single row would otherwise map to the player
+    v3 credits, who is already his own athlete's person (Leandro Barbosa to Alex Len, NBA 400899895), and the
+    substitution filter would then drop Barbosa's correct substitution pairs.
+
+    An athlete whose best match is another person is not compared, however often he is matched to this one.
+    Comparing those counts too (raw counts) drops 15 entries over the 2013-2027 NBA and 2013-2026 WNBA v3
+    seasons, 14 of which agree with the season-wide id map, and changes no pair.
     """
     counts = (
         matched.filter(
@@ -346,7 +351,8 @@ def _player_map(matched: pl.DataFrame) -> pl.DataFrame:
         pl.col("len").slice(1, 1).first().alias("__n2"),
     )
     top = top.filter(pl.col("__n2").is_null() | (pl.col("__n1") > pl.col("__n2")))
-    # a person claimed by two athletes keeps the one matched to him most often (neither, on a tie)
+    # a person claimed by two athletes (each his own best match) keeps the one matched to him most often (neither,
+    # on a tie)
     claims = top.sort(_GAME, "__map", "__n1", "__ath", descending=[False, False, True, False])
     owner = claims.group_by(_GAME, "__map", maintain_order=True).agg(
         pl.col("__ath").first(),
@@ -383,6 +389,9 @@ def _align(df: pl.DataFrame, v3: pl.DataFrame) -> pl.DataFrame:
     candidates = _candidates(espn, v3)
     first = _one_to_one(candidates)
     player_map = _player_map(first)
+    # ESPN's athlete_id_2 on a substitution is the player going out in every v3 season: over the 2013-2027 NBA and
+    # 2013-2026 WNBA v3 seasons, 980,073 of the 980,241 first-pass substitution pairs whose two players are both
+    # mapped agree (the lowest season is WNBA 2017, at 99.86%), so the filter below needs no per-season guard
     out_map = player_map.rename({"__ath": "__ath2", "__map": "__map2"})
     consistent = (
         candidates.join(player_map, on=[_GAME, "__ath"], how="left")
@@ -472,10 +481,12 @@ def place_espn_by_v3(
     earlier ESPN row). A free throw's class carries its n of m (flagrant trips and technicals apart), so free
     throw 1 of 2 aligns only to v3's 1 of 2. A second pass then drops the candidates on shots, free throws, rebounds, fouls and
     violations whose v3 ``person_id`` is not the person the row's ``athlete_id_1`` matched most often in
-    the first pass (a strict majority within the game, and each person mapped to one athlete only), and the
+    the first pass (a strict majority within the game, and each person mapped to one athlete only: of the
+    athletes whose own best match he is, the one matched to him most often), and the
     substitution candidates whose v3 ``person_id`` (the player going out) is not the person the row's
     ``athlete_id_2`` (ESPN's player going out) maps to, and aligns again, so two same-class actions a
-    second apart cannot trade v3 actions. Inside each tick (a run of equal
+    second apart cannot trade v3 actions, and a run of substitutions the two sides number with a constant
+    shift cannot trade players. Inside each tick (a run of equal
     ``(period_number, clock_display_value)`` in ESPN's array order) the rows sort by the aligned
     action's position in the v3 event order, which is recomputed from ``v3_pbp`` with the package's rule
     (``action_id``, plus the named v3 repairs ``sub_before_last_ft``, ``putback_reb_before_make``,
@@ -503,8 +514,8 @@ def place_espn_by_v3(
         espn_pbp: ESPN NBA or WNBA play-by-play for one or more games (``helper_<lg>_play_by_play`` or
             ``load_<lg>_pbp`` output). Reads ``game_id``, ``game_play_number`` (else the rows are taken
             as array order), ``period_number``, ``clock_display_value``, ``sequence_number``,
-            ``type_text``, ``scoring_play``, ``shooting_play``, ``athlete_id_1`` and ``season`` (both
-            optional), the columns the
+            ``type_text``, ``scoring_play``, ``shooting_play``, ``athlete_id_1``, ``athlete_id_2`` and
+            ``season`` (all three optional), the columns the
             R1 / R2 fallback reads, and for the re-score ``score_source``, ``team_id``, ``home_team_id``
             and ``away_team_id``.
         v3_pbp: The games' v3 play-by-play (``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows):
