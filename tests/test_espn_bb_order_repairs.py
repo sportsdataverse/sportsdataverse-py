@@ -5,9 +5,16 @@ Fixtures (``tests/fixtures/espn/basketball_pbp/final/``, provenance in that dire
 * ``nba_final_400578460`` (NBA 2014-15): one and-one basket keyed after its free throw (R1) and three
   putback rebounds keyed after their basket (R2);
 * ``nba_final_400578320`` (NBA 2014-15): one putback rebound (R2);
-* ``mbb_final_401574445`` (MBB 2023-24): one and-one basket (R1);
+* ``mbb_final_401574445`` (MBB 2023-24): one and-one basket (R1); ``release_mbb_2024_401574445.parquet`` is
+  the same game as the 2024 release publishes it (score rebuilt in array order);
+* ``wbb_final_401582323`` (WBB 2023-24): one and-one basket keyed after its free throw and a turnover (R1;
+  a turnover does not stop the search);
 * ``wbb_final_401588218`` (WBB 2023-24): an R1 pattern in a game that keeps ESPN's posted scores, so the
   builder leaves it in array order;
+* ``mbb_final_401582162`` (MBB 2023-24): an and-one already in order (basket, foul, free throw) followed by
+  a turnover, a steal and the same shooter's second basket at the same tick: R1 must not move that basket;
+* ``wbb_final_401595026`` (WBB 2023-24): free throw, team rebound, foul, turnover, the shooter's basket at
+  one tick: a team rebound stops R1;
 * ``mbb_final_401808271``, ``wbb_final_401513491``, ``wnba_final_401230795``: nothing to repair.
 """
 
@@ -22,6 +29,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from sportsdataverse._espn_basketball_pbp import release_frame
 from sportsdataverse.basketball.espn_order_repairs import (
     ORDER_COLUMNS,
     REPAIR_ANDONE,
@@ -78,8 +86,22 @@ MOVED = {
         # 2nd 8:38: Offensive Rebound (224), PersonalFoul (225), MadeFreeThrow (226), LayUpShot (227)
         (401574445102916104, 227, 224, REPAIR_ANDONE),
     ],
+    "wbb_final_401582323": [
+        # 2nd 3:57: PersonalFoul (116), MadeFreeThrow (117), Lost Ball Turnover (118), LayUpShot (119)
+        (401582323102964206, 119, 115, REPAIR_ANDONE),
+    ],
 }
-CLEAN = ["mbb_final_401808271", "wbb_final_401513491", "wnba_final_401230795"]
+CLEAN = [
+    "mbb_final_401808271",
+    "wbb_final_401513491",
+    "wnba_final_401230795",
+    # 1st 18:56: LayUpShot (9), PersonalFoul (10), MadeFreeThrow (11), turnover, steal, LayUpShot (14), all
+    # by one shooter but the foul and turnover: the and-one is already in order, so 14 must stay put
+    "mbb_final_401582162",
+    # 1st 3:42: MadeFreeThrow (49), team Defensive Rebound (50), PersonalFoul, turnover, LayUpShot (53):
+    # the team rebound between the free throw and the basket stops R1
+    "wbb_final_401595026",
+]
 ALL = [*MOVED, *CLEAN, "wbb_final_401588218"]
 
 
@@ -179,11 +201,33 @@ def test_games_filter_and_no_leak_across_games() -> None:
     ]
 
 
-def test_repair_is_idempotent() -> None:
-    once = _build("nba_final_400578460", True)
-    again = repair_espn_pbp_order(once)
-    assert again["id"].to_list() == once["id"].to_list()
-    assert again["order_repair"].null_count() == again.height
+@pytest.mark.parametrize("name", list(MOVED))
+def test_repair_is_idempotent(name: str) -> None:
+    # a second call puts each game back in array order first, so rows, scores and provenance all survive
+    once = _build(name, True)
+    assert repair_espn_pbp_order(once).equals(once)
+
+
+def test_a_released_rebuilt_score_is_summed_again_in_the_repaired_order() -> None:
+    # the 2024 release rebuilt this game's score in array order; moving the basket ahead of its free throw
+    # must re-sum it, or the basket carries 72-61 above the foul's 72-58
+    rel = pl.read_parquet(FIX / "basketball_pbp" / "release_mbb_2024_401574445.parquet")
+    assert rel["score_source"].unique().to_list() == ["rebuilt"]
+    out = repair_espn_pbp_order(rel, games=[401574445])
+    assert _moved(out) == MOVED["mbb_final_401574445"]
+    tick = out.filter((pl.col("period_number") == 2) & (pl.col("clock_display_value") == "8:38"))
+    assert tick.select("game_play_number", "home_score", "away_score").rows() == [
+        (224, 72, 58),
+        (227, 72, 60),
+        (225, 72, 60),
+        (226, 72, 61),
+    ]
+    dips = out.select((pl.col("home_score").diff() < 0) | (pl.col("away_score").diff() < 0)).to_series()
+    assert not dips.any()
+    assert out.select("home_score", "away_score").row(-1) == rel.select("home_score", "away_score").row(-1)
+    assert out.schema["home_score"] == rel.schema["home_score"]
+    # an unmoved rebuilt game, and a frame read in array order, keep the release's score as published
+    assert repair_espn_pbp_order(rel, games=[]).drop(*ORDER_COLUMNS).equals(rel)
 
 
 @pytest.mark.parametrize("lg", ["nba", "wnba", "mbb", "wbb"])
@@ -194,6 +238,10 @@ def test_empty_frame_schema(lg: str) -> None:
     on = helper(final, order_repairs=True)
     assert on.height == 0 and on.schema == pl.Schema(ORDER_COLUMNS)
     assert repair_espn_pbp_order(pl.DataFrame()).schema == pl.Schema(ORDER_COLUMNS)
+    # the release-shaped empty frame puts the order columns after score_source, as a game's frame does
+    off_cols = release_frame(helper(final), final, f"load_{lg}_pbp").columns
+    at = off_cols.index("score_source") + 1
+    assert release_frame(on, final, f"load_{lg}_pbp").columns == [*off_cols[:at], *ORDER_COLUMNS, *off_cols[at:]]
 
 
 def test_missing_tick_columns_raise() -> None:
@@ -216,3 +264,20 @@ def test_espn_pbp_threads_the_keyword(monkeypatch: pytest.MonkeyPatch, lg: str) 
     assert on.height == off.height
     assert sorted(on["id"].to_list()) == sorted(off["id"].to_list())
     assert on["order_index"].to_list() == list(range(on.height))
+
+
+def test_a_real_repair_through_the_release_frame_and_roles() -> None:
+    # the espn_<lg>_pbp tail (release_frame: names, roles, play_id, release column order) on a game the
+    # repairs move: every role and name rides with its row
+    final = _final("nba_final_400578460")
+    off = release_frame(_build("nba_final_400578460", False), final, "load_nba_pbp")
+    on = release_frame(_build("nba_final_400578460", True), final, "load_nba_pbp")
+    assert _moved(on) == MOVED["nba_final_400578460"]
+    at = off.columns.index("score_source") + 1
+    assert on.columns == [*off.columns[:at], *ORDER_COLUMNS, *off.columns[at:]]
+    roles = [c for c in off.columns if c.endswith(("_player_id", "_player_name")) or c.startswith("athlete_name")]
+    assert len(roles) > 10
+    assert on.select("id", "play_id", *roles).sort("id").equals(off.select("id", "play_id", *roles).sort("id"))
+    moved = on.filter(pl.col("order_repair") == REPAIR_ANDONE)
+    assert moved["shooter_player_id"].to_list() == moved["athlete_id_1"].to_list()
+    assert moved["foul_player_id"].null_count() == moved.height  # the foul stays on its own row

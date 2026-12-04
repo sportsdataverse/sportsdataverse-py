@@ -206,32 +206,35 @@ produces. Each acts inside one tick (a run of equal `(period_number, clock_displ
 order) and moves one row:
 
 * R1 `andone_ft_after_basket`: the shooter's lone non-technical free throw at a tick comes before that
-  shooter's made field goal at the same tick, with no rebound between. The field goal moves to just
-  before the earliest foul or free throw of that trip (the rows after the tick's previous shot,
-  rebound or turnover).
+  shooter's made field goal at the same tick, with no rebound of any kind between (team rebounds
+  included; a turnover does not stop it), and the free throw does not already follow that shooter's
+  made field goal at the tick. The field goal moves to just before the earliest foul or free throw of
+  that trip (the rows after the tick's previous shot, rebound or turnover).
 * R2 `putback_rebound_before_basket`: a player rebound whose nearest earlier shot is the same player's
-  made field goal at the same tick. The rebound moves to just before that field goal, wherever R1 put
-  it.
+  made field goal at the same tick (ESPN types some "Defensive Rebound"). The rebound moves to just
+  before that field goal, wherever R1 put it.
 
-Detection matches the event-order audit's checks C3 (`andone_ft_first`) and C4a (`putback_after`).
-Rows are never added, dropped or edited, `game_play_number` keeps ESPN's array position, and no row
-leaves its tick. Every operation is grouped by `game_id`. Score columns are left as they are: the
-`helper_<lg>_play_by_play(..., order_repairs=True)` builders run this before they rebuild the running
-score, so their score follows the repaired order, and they repair only games whose score they rebuild
-(`score_source == "rebuilt"`). A game that keeps ESPN's posted scores is left alone, because a moved
-basket carries the score ESPN posted after its free throw and would make the score dip; pass
-`games=` to do the same on a released frame.
+Detection follows the event-order audit's checks C3 (`andone_ft_first`) and C4a (`putback_after`).
+Each game is first put back in ESPN's array order (`game_play_number`, when the frame has it), so a
+second call returns the same rows and the same provenance. Rows are never added or dropped,
+`game_play_number` keeps the array position, no row leaves its tick, and every operation is grouped
+by `game_id`. A moved game whose `score_source` is `"rebuilt"` gets its `home_score` /
+`away_score` summed again in the repaired order (the builders' rule, crediting `home_team_id` /
+`away_team_id`), so the rebuilt score never dips. A game that keeps ESPN's posted scores
+(`score_source` `"espn"`, or no `score_source`) keeps its score columns: a moved basket carries the
+score ESPN posted after its free throw, and the score dips. The `helper_<lg>_play_by_play(...,
+order_repairs=True)` builders repair only rebuilt games; pass `games=` to do the same.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | ESPN basketball play-by-play for one or more games, each game's rows in ESPN's array order (as `helper_<lg>_play_by_play` and `load_<lg>_pbp` return them). Reads `game_id` (a frame without it is one game), `period_number`, `clock_display_value`, `type_text`, `athlete_id_1`, `scoring_play`, `shooting_play`, `score_value` and `points_attempted`; a missing one of the last six is read as null. |
+| `pbp` | `DataFrame` |  | ESPN basketball play-by-play for one or more games (`helper_<lg>_play_by_play` or `load_<lg>_pbp` output). Reads `game_id` (a frame without it is one game), `game_play_number` (else the rows are taken as array order), `period_number`, `clock_display_value`, `type_text`, `athlete_id_1`, `scoring_play`, `shooting_play`, `score_value` and `points_attempted` (a missing one of the last six reads as null), and for the re-score `score_source`, `team_id`, `home_team_id` and `away_team_id`. |
 | `games` | `Iterable[int \| str] \| None` | `None` | Only repair these `game_id` values; the other games keep the array order (`order_source` `"espn_array"`). None (default) repairs every game. |
 
 **Returns**
 
-The same rows sorted into the repaired order (games in their first-appearance order), with three columns appended: `order_index` (Int64, 0-based position in the repaired order within the game), `order_repair` (String: `"andone_ft_after_basket"` or `"putback_rebound_before_basket"` on a row a repair moved, else null) and `order_source` (String, the same on every row of a game: `"espn_array+R1/R2"` where a repair moved a row, else `"espn_array"`). Existing columns of those names are replaced. A zero-row `pbp` comes back with the three columns added.
+The same rows in the repaired order (games in first-appearance order) with three columns appended: `order_index` (Int64, 0-based position in the repaired order within the game), `order_repair` (String: `"andone_ft_after_basket"` or `"putback_rebound_before_basket"` on a moved row, else null) and `order_source` (String, per game: `"espn_array+R1/R2"` where a repair moved a row, else `"espn_array"`). Existing columns of those names are replaced. A zero-row `pbp` comes back with the three columns added.
 
 | col_name | type | description |
 |---|---|---|
@@ -318,7 +321,7 @@ pbp = load_nba_pbp(seasons=[2015])
 fixed = repair_espn_pbp_order(pbp)
 print(fixed["order_repair"].value_counts())
 
-# Repair only the games whose running score is rebuilt
+# Repair only the games whose running score is rebuilt (the builders' choice)
 
 import polars as pl
 rebuilt = pbp.filter(pl.col("score_source") == "rebuilt")["game_id"].unique()

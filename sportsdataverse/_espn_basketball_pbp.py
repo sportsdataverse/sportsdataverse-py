@@ -298,7 +298,7 @@ def release_frame(pbp: pl.DataFrame, final: dict[str, Any], loader: str) -> pl.D
     the play ``id``, right after it, as ``load_<lg>_pbp`` derives it) and puts the columns in the
     release's order, so the frame stacks with ``load_<lg>_pbp`` output. An empty ``pbp`` (no
     play-by-play, or 10 or fewer plays) is the release's zero-row frame, columns and dtypes included,
-    plus any columns the empty ``pbp`` carries (the ``order_repairs`` order columns).
+    plus any columns the empty ``pbp`` carries (the ``order_repairs`` order columns, after ``score_source``).
 
     Args:
         pbp: ``helper_<lg>_play_by_play`` output for one game.
@@ -316,8 +316,19 @@ def release_frame(pbp: pl.DataFrame, final: dict[str, Any], loader: str) -> pl.D
     if pbp.is_empty():
         empty = add_roles(_empty_from_schema(f"loader_schemas:{loader}"), {})
         # the order columns an ``order_repairs`` builder appends ride along on the empty frame
-        return empty.with_columns([pl.lit(None, dtype=pbp.schema[c]).alias(c) for c in pbp.columns])
+        out = empty.with_columns([pl.lit(None, dtype=pbp.schema[c]).alias(c) for c in pbp.columns])
+    else:
+        out = _with_play_id(add_roles(add_athlete_names(pbp, final), box_names(final), box_teams(final)))
+        order = list(SCHEMAS[f"loader_schemas:{loader}"])
+        out = out.select([c for c in order if c in out.columns] + [c for c in out.columns if c not in order])
+    return out.select(_order_columns_after_score_source(out.columns))
 
-    pbp = _with_play_id(add_roles(add_athlete_names(pbp, final), box_names(final), box_teams(final)))
-    order = list(SCHEMAS[f"loader_schemas:{loader}"])
-    return pbp.select([c for c in order if c in pbp.columns] + [c for c in pbp.columns if c not in order])
+
+def _order_columns_after_score_source(columns: list[str]) -> list[str]:
+    """``columns`` with the ``order_repairs`` order columns (if any) moved to just after ``score_source``."""
+    from sportsdataverse.basketball.espn_order_repairs import ORDER_COLUMNS
+
+    moved = [c for c in ORDER_COLUMNS if c in columns]
+    rest = [c for c in columns if c not in moved]
+    at = rest.index("score_source") + 1 if "score_source" in rest else len(rest)
+    return [*rest[:at], *moved, *rest[at:]]

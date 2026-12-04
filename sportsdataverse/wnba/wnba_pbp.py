@@ -58,6 +58,8 @@ def espn_wnba_pbp(
         ``return_as_pandas=True``.
         Zero rows, with the release's columns and the role columns, when ESPN has no play-by-play for the game
         (``playByPlaySource == "none"``) or 10 or fewer plays (wehoop returns NULL).
+        With ``order_repairs=True``, the rows in the repaired order, with ``order_index`` (Int64),
+        ``order_repair`` and ``order_source`` (String) after ``score_source`` (also on the zero-row frame).
         A game with no betting line has null spread, home-favorite and home-team-spread
         values on every play and the spread-available flag False, never a default line.
 

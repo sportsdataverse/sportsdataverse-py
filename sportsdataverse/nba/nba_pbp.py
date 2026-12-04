@@ -59,6 +59,8 @@ def espn_nba_pbp(
         ``return_as_pandas=True``.
         Zero rows, with the release's columns and the role columns, when ESPN has no play-by-play for the game
         (``playByPlaySource == "none"``) or 10 or fewer plays (hoopR returns NULL).
+        With ``order_repairs=True``, the rows in the repaired order, with ``order_index`` (Int64),
+        ``order_repair`` and ``order_source`` (String) after ``score_source`` (also on the zero-row frame).
 
         With ``return_parsed=False``, a dictionary of game data with keys - "gameId", "plays",
         "winprobability", "boxscore", "header", "broadcasts", "videos", "playByPlaySource",
@@ -92,7 +94,14 @@ def espn_nba_pbp(
             * `nba_api <https://github.com/swar/nba_api>`_ -- Python alternative to the NBA Stats API
     """
     summary = _espn_nba_summary_json(game_id, **kwargs)
-    return _nba_pbp_from_summary(game_id, summary, raw, return_parsed, return_as_pandas, order_repairs)
+    return _nba_pbp_from_summary(
+        game_id,
+        summary,
+        raw=raw,
+        return_parsed=return_parsed,
+        return_as_pandas=return_as_pandas,
+        order_repairs=order_repairs,
+    )
 
 
 def _espn_nba_summary_json(game_id, **kwargs) -> dict:
@@ -102,7 +111,7 @@ def _espn_nba_summary_json(game_id, **kwargs) -> dict:
 
 
 def _nba_pbp_from_summary(
-    game_id, summary: dict, raw: bool, return_parsed: bool, return_as_pandas: bool, order_repairs: bool = False
+    game_id, summary: dict, *, raw: bool, return_parsed: bool, return_as_pandas: bool, order_repairs: bool = False
 ):
     """``espn_nba_pbp``'s processing of an already-fetched ``summary`` payload."""
     pbp_txt = {"timeouts": {}}

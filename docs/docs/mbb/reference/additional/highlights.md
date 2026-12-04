@@ -154,7 +154,7 @@ The release's season-level `pregame_home_prob` / `home_win_prob` are not added.
 
 **Returns**
 
-One row per play, columns (in order) and dtypes as the release (`load_mbb_pbp`) for that season, then the labeled actor roles (`{role}_player_id` / `{role}_player_name` for the shooter, assist, block, steal, turnover, foul, rebound, sub in / out and jump-ball winner / loser / recoverer) and `shot_distance` (feet), which the published releases predate; a pandas frame with `return_as_pandas=True`. Zero rows, with the release's columns and the role columns, when ESPN has no play-by-play for the game (`playByPlaySource == "none"`) or 10 or fewer plays (hoopR returns NULL). A game with no betting line has null spread, home-favorite and home-team-spread values on every play and the spread-available flag False (hoopR's NA), never a default line. With `return_parsed=False`, a dictionary of game data with keys: "gameId", "plays", "winprobability", "boxscore", "header", "format", "broadcasts", "videos", "playByPlaySource", "standings", "article", "leaders", "timeouts", "pickcenter", "againstTheSpread", "odds", "predictor", "espnWP", "gameInfo", "teamInfo", "season".
+One row per play, columns (in order) and dtypes as the release (`load_mbb_pbp`) for that season, then the labeled actor roles (`{role}_player_id` / `{role}_player_name` for the shooter, assist, block, steal, turnover, foul, rebound, sub in / out and jump-ball winner / loser / recoverer) and `shot_distance` (feet), which the published releases predate; a pandas frame with `return_as_pandas=True`. Zero rows, with the release's columns and the role columns, when ESPN has no play-by-play for the game (`playByPlaySource == "none"`) or 10 or fewer plays (hoopR returns NULL). With `order_repairs=True`, the rows in the repaired order, with `order_index` (Int64), `order_repair` and `order_source` (String) after `score_source` (also on the zero-row frame). A game with no betting line has null spread, home-favorite and home-team-spread values on every play and the spread-available flag False (hoopR's NA), never a default line. With `return_parsed=False`, a dictionary of game data with keys: "gameId", "plays", "winprobability", "boxscore", "header", "format", "broadcasts", "videos", "playByPlaySource", "standings", "article", "leaders", "timeouts", "pickcenter", "againstTheSpread", "odds", "predictor", "espnWP", "gameInfo", "teamInfo", "season".
 
 | col_name | type | description |
 |---|---|---|
@@ -258,17 +258,8 @@ print(plays.shape)
 
 import polars as pl
 shots = plays.filter(pl.col("shooting_play") == True)
-shots.select(
-    [
-        "period_number",
-        "clock_display_value",
-        "team_id",
-        "coordinate_x",
-        "coordinate_y",
-        "score_value",
-        "text",
-    ]
-).head()
+cols = ["period_number", "clock_display_value", "team_id", "coordinate_x", "coordinate_y"]
+shots.select(cols + ["score_value", "text"]).head()
 
 # As pandas
 

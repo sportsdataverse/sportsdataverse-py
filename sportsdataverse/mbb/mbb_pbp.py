@@ -60,6 +60,8 @@ def espn_mbb_pbp(
         ``return_as_pandas=True``.
         Zero rows, with the release's columns and the role columns, when ESPN has no play-by-play for the game
         (``playByPlaySource == "none"``) or 10 or fewer plays (hoopR returns NULL).
+        With ``order_repairs=True``, the rows in the repaired order, with ``order_index`` (Int64),
+        ``order_repair`` and ``order_source`` (String) after ``score_source`` (also on the zero-row frame).
         A game with no betting line has null spread, home-favorite and home-team-spread
         values on every play and the spread-available flag False (hoopR's NA), never a
         default line.
@@ -80,17 +82,8 @@ def espn_mbb_pbp(
 
             import polars as pl
             shots = plays.filter(pl.col("shooting_play") == True)
-            shots.select(
-                [
-                    "period_number",
-                    "clock_display_value",
-                    "team_id",
-                    "coordinate_x",
-                    "coordinate_y",
-                    "score_value",
-                    "text",
-                ]
-            ).head()
+            cols = ["period_number", "clock_display_value", "team_id", "coordinate_x", "coordinate_y"]
+            shots.select(cols + ["score_value", "text"]).head()
 
         As pandas::
 
@@ -118,7 +111,14 @@ def espn_mbb_pbp(
 
     """
     summary = _espn_mbb_summary_json(game_id, **kwargs)
-    return _mbb_pbp_from_summary(game_id, summary, raw, return_parsed, return_as_pandas, order_repairs)
+    return _mbb_pbp_from_summary(
+        game_id,
+        summary,
+        raw=raw,
+        return_parsed=return_parsed,
+        return_as_pandas=return_as_pandas,
+        order_repairs=order_repairs,
+    )
 
 
 def _espn_mbb_summary_json(game_id, **kwargs) -> dict:
@@ -130,7 +130,7 @@ def _espn_mbb_summary_json(game_id, **kwargs) -> dict:
 
 
 def _mbb_pbp_from_summary(
-    game_id, summary: dict, raw: bool, return_parsed: bool, return_as_pandas: bool, order_repairs: bool = False
+    game_id, summary: dict, *, raw: bool, return_parsed: bool, return_as_pandas: bool, order_repairs: bool = False
 ):
     """``espn_mbb_pbp``'s processing of an already-fetched ``summary`` payload."""
     pbp_txt = {"timeouts": {}}

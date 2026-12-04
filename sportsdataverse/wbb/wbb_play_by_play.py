@@ -36,7 +36,7 @@ from typing import Any
 import polars as pl
 
 from sportsdataverse._espn_basketball_pbp import hoopr_coordinates, pickcenter_odds
-from sportsdataverse.basketball.espn_order_repairs import ORDER_COLUMNS, repair_espn_pbp_order
+from sportsdataverse.basketball.espn_order_repairs import ORDER_COLUMNS, repair_espn_pbp_order, scoring_points
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.wbb.wbb_team_box import _game_datetime, _to_int
 
@@ -128,8 +128,6 @@ _COORD_COLS: tuple[str, ...] = (
     "coordinate_y_raw",
 )
 
-# Free-throw play types: NBA/WNBA "Free Throw - 1 of 2", college "MadeFreeThrow".
-_FREE_THROW = r"(?i)free ?throw"
 # Builder columns the running-score rebuild reads; a frame missing any keeps ESPN's scores.
 _SCORE_INPUTS: tuple[str, ...] = ("scoring_play", "score_value", "team_id", "type_text", "home_score", "away_score")
 
@@ -411,8 +409,9 @@ def _repair_running_score(df: pl.DataFrame, competitors: list[dict[str, Any]]) -
     feed runs backwards and can end short of the final (NBA 401766458: 119-95 against 120-95).
     College neutral-site feeds can carry the away team's score in ``homeScore`` for a whole game.
 
-    The rebuild sums each scoring play's points in ESPN's array order (never re-sorted:
-    ``sequence_number`` is not chronological), crediting the header's home or away team by
+    The rebuild sums each scoring play's points in the frame's row order: ESPN's array order (never
+    re-sorted by ``sequence_number``, which is not chronological), or under ``order_repairs`` the
+    repaired order :func:`_score_and_order` sorts into first, crediting the header's home or away team by
     ``team_id``. A made free throw shipped with ``scoreValue`` 0 (NBA/WNBA 2013-2019) counts 1.
     The rebuilt pair replaces ESPN's on every row only when its last row equals the header
     final; otherwise every row keeps ESPN's value. ``score_source`` (last column) records which:
@@ -434,19 +433,7 @@ def _repair_running_score(df: pl.DataFrame, competitors: list[dict[str, Any]]) -
     espn = df.with_columns(pl.lit("espn").alias("score_source"))
     if home_id is None or away_id is None or None in final or not set(_SCORE_INPUTS).issubset(df.columns):
         return espn
-    points = (
-        pl.when(pl.col("scoring_play") == True)
-        .then(
-            pl.when(pl.col("score_value") > 0)
-            .then(pl.col("score_value"))
-            .when(pl.col("type_text").str.contains(_FREE_THROW))
-            .then(1)
-            .otherwise(0)
-        )
-        .otherwise(0)
-        .fill_null(0)
-        .cast(pl.Int32)
-    )
+    points = scoring_points()
     rebuilt = df.select(
         pl.when(pl.col("team_id") == home_id).then(points).otherwise(0).cum_sum().cast(pl.Int32).alias("home_score"),
         pl.when(pl.col("team_id") == away_id).then(points).otherwise(0).cum_sum().cast(pl.Int32).alias("away_score"),
