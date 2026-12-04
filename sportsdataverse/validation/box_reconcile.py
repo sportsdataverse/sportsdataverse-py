@@ -341,6 +341,8 @@ _RATE_CHECKS: tuple[tuple[str, str, str, str], ...] = (
     ("team_usage", "explosive_rate", "explosive_plays", "plays"),
     ("team_usage", "third_down_rate", "third_down_conversions", "third_down_opportunities"),
     ("player_usage", "epa_per_opportunity", "epa", "opportunities"),
+    ("player_usage", "epa_per_rush", "rush_epa", "rushes"),
+    ("player_usage", "epa_per_target", "target_epa", "targets"),
     ("player_usage", "success_rate", "successful_plays", "opportunities"),
     ("player_usage", "explosive_rate", "explosive_plays", "opportunities"),
     ("player_usage", "fd_td_rate", "fd_or_td", "opportunities"),

@@ -345,6 +345,9 @@ def _usage_agg(long: pl.DataFrame, keys: list[str]) -> pl.DataFrame:
         explosive_plays=pl.col("u_EPA_explosive").sum(),
         successful_plays=pl.col("u_EPA_success").sum(),
         epa=pl.col("u_EPA").sum(),
+        # the two halves of epa: a player's opportunities are his rushes and his targets
+        rush_epa=pl.col("u_EPA").filter(is_rush).sum(),
+        target_epa=pl.col("u_EPA").filter(is_target).sum(),
         rz_rushes=(is_rush & pl.col("u_rz_play")).sum(),
         rz_targets=(is_target & pl.col("u_rz_play")).sum(),
         rz_touches=(touch & pl.col("u_rz_play")).sum(),
@@ -368,6 +371,8 @@ def _usage_rates(df: pl.DataFrame, team_totals: Optional[pl.DataFrame]) -> pl.Da
         explosive_rate=_rate("explosive_plays", "opportunities"),
         success_rate=_rate("successful_plays", "opportunities"),
         epa_per_opportunity=_rate("epa", "opportunities"),
+        epa_per_rush=_rate("rush_epa", "rushes"),
+        epa_per_target=_rate("target_epa", "targets"),
         rz_touchdown_rate=_rate("rz_touchdowns", "rz_touches"),
         so_touchdown_rate=_rate("so_touchdowns", "so_touches"),
         third_down_rate=_rate("third_down_conversions", "third_down_opportunities"),
@@ -1448,6 +1453,8 @@ _RATE_COLS = {
     "explosive_rate",
     "success_rate",
     "epa_per_opportunity",
+    "epa_per_rush",
+    "epa_per_target",
     "rz_touchdown_rate",
     "so_touchdown_rate",
     "third_down_rate",
@@ -1515,6 +1522,12 @@ def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFram
         # rows built before scrimmage_tackle_points existed can't split their credits: a season
         # mixing them with newer rows aggregates as the old rows do, sharing on every credit
         df = df.drop("scrimmage_tackle_points")
+    for part in ("rush_epa", "target_epa"):
+        if part in df.columns and df[part].null_count():
+            # rows built before the split carry no rush / target epa: summing only the newer
+            # games over every game's rushes / targets would understate the rate, so a season
+            # mixing them reports epa_per_opportunity alone
+            df = df.drop(part)
     ident = [k for k in _SUM_KEYS[section] if k in df.columns]
     if "season" in df.columns:
         ident = ["season", *ident]
@@ -1565,6 +1578,11 @@ def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFram
             _rate("third_down_conversions", "third_down_opportunities").alias("third_down_rate"),
             (pl.col("third_down_conversions") - pl.col("third_down_expected")).alias("third_down_over_expected"),
         ]
+        if {"rush_epa", "target_epa"} <= have:
+            exprs += [
+                _rate("rush_epa", "rushes").alias("epa_per_rush"),
+                _rate("target_epa", "targets").alias("epa_per_target"),
+            ]
         if {"team_targets", "team_first_downs", "team_touches"} <= have:
             exprs += [
                 _rate("targets", "team_targets").alias("target_share"),
