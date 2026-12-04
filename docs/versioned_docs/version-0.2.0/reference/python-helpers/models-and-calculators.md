@@ -221,7 +221,15 @@ real wins: `deserved_wins = sum(p_i)`, `luck_wins = W - deserved_wins` and
 `luck_z = luck_wins / sqrt(sum(p_i * (1 - p_i)))`. Under the model a season's
 wins are a sum of independent Bernoulli(`p_i`) draws, so `luck_z` is luck in
 standard deviations; it is null when that variance is 0 (every share exactly 0
-or 1).
+or 1). `deserved_wins_sd = sqrt(sum(p_i * (1 - p_i)))` is that standard
+deviation itself, so `deserved_wins +- 2 * deserved_wins_sd` is the range the
+model expects the team's wins to fall in by chance: roughly 95% if the games are
+independent and the normal approximation holds (enough games, shares away from 0
+and 1; eight games at p = 0.98 fall short of it). In practice `luck_z`'s spread
+runs 1.03-1.11 for college (a little under 95%) and 0.85-1.28 for the NFL (either
+side), below. The band is centered on `deserved_wins`, so it carries the
+home-field bias below too, and it covers game-to-game randomness only, not
+uncertainty in the fitted weights.
 
 **Parameters**
 
@@ -231,7 +239,7 @@ or 1).
 
 **Returns**
 
-one row per `(season, team_id)`, sorted by them: `games`, `wins`, `deserved_wins`, `luck_wins`, `luck_z` (`DESERVED_WINS_SCHEMA`; `team_id` keeps its dtype). An empty frame with the same columns when `games` is empty. Read with care: * `games` / `wins` count only the games `paper_index_games` scored, so they can differ from the official record: ties and snap-floor games are out (NFL ties: 1 in 2021, 2 in 2022), postseason games are in. * Luck includes home field: the share has no intercept, and home teams beat their shares in every 2022-2025 season (+0.013 to +0.047 wins per home game; fit holdouts: college 1,204 home wins vs 1,171 deserved, NFL 628 vs 596). A team's `luck_wins` is biased by about that rate x (home - away games), and the nominal home side at a neutral site gets it too. * Small samples: college FCS opponents appear with 1-2 games; filter on a minimum `games` before ranking. Over 2022-2025 the spread of `luck_z` for teams with 8+ games was 1.03-1.11 (college) and 0.85-1.28 (NFL).
+one row per `(season, team_id)`, sorted by them: `games`, `wins`, `deserved_wins`, `luck_wins`, `luck_z`, `deserved_wins_sd` (`DESERVED_WINS_SCHEMA`; `team_id` keeps its dtype). An empty frame with the same columns when `games` is empty. Read with care: * `games` / `wins` count only the games `paper_index_games` scored, so they can differ from the official record: ties and snap-floor games are out (NFL ties: 1 in 2021, 2 in 2022), postseason games are in. * Luck includes home field: the share has no intercept, and home teams beat their shares in every 2022-2025 season (+0.013 to +0.047 wins per home game; fit holdouts: college 1,204 home wins vs 1,171 deserved, NFL 628 vs 596). A team's `luck_wins` is biased by about that rate x (home - away games), and the nominal home side at a neutral site gets it too. * Small samples: college FCS opponents appear with 1-2 games; filter on a minimum `games` before ranking. Over 2022-2025 the spread of `luck_z` for teams with 8+ games was 1.03-1.11 (college) and 0.85-1.28 (NFL).
 
 | col_name | type | description |
 |---|---|---|
@@ -242,6 +250,7 @@ one row per `(season, team_id)`, sorted by them: `games`, `wins`, `deserved_wins
 | `deserved_wins` | Float64 | Sum of the team's paper_share over the season: the wins the Paper Index says its play earned. |
 | `luck_wins` | Float64 | wins minus deserved_wins; positive means the team won more games than its play deserved. |
 | `luck_z` | Float64 | luck_wins / sqrt(sum(p * (1 - p))) over the team's game shares p: luck in standard deviations of a sum of independent Bernoulli(p) wins; null when that variance is 0. |
+| `deserved_wins_sd` | Float64 | sqrt(sum(p * (1 - p))) over the team's game shares p, the luck_z denominator: the spread of wins the model expects from game-to-game chance alone (not from uncertainty in the fitted weights); 0 when every share is 0 or 1. |
 
 **Raises**
 

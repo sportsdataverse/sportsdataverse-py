@@ -641,12 +641,12 @@ Per-play in-game win-probability features from a `load_mbb_pbp` frame.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | Play-by-play frame with `start_game_seconds_remaining`, `home_score`, `away_score`, `team_id` (event team) and `home_team_id` (the `load_mbb_pbp` schema). |
+| `pbp` | `DataFrame` |  | Play-by-play frame with `start_game_seconds_remaining`, `home_score`, `away_score`, `team_id` (event team), `home_team_id`, `type_text`, `scoring_play` and `shooting_play` (the `load_mbb_pbp` schema), in play order. |
 | `pregame_home_prob` | `float` |  | The pregame home win probability (e.g. from `win_prob_from_margin`), encoded as a constant logit column. Clipped to `[1e-6, 1 - 1e-6]` so a saturated CDF (exact 0/1) cannot crash the logit. |
 
 **Returns**
 
-One row per input play: `score_diff` (home - away), `sec_left` (clipped at 0 -- overtime plays count as 0 seconds left; the game page gives overtime plays the period clock first), `sqrt_sec_left`, `pregame_logit`, `home_has_ball` (`Int8`; dead-ball / unknown-team plays are 0), `margin_per_sqrt_sec` (`score_diff / sqrt(sec_left + 1)`) and `sqrt_sec_left_60` (`sqrt(max(sec_left, 60))`). The same features as the NBA / WNBA model (`sportsdataverse.nba.nba_game_predict.in_game_features`).
+One row per input play: `score_diff` (home - away), `sec_left` (clipped at 0 -- overtime plays count as 0 seconds left; the game page gives overtime plays the period clock first), `sqrt_sec_left`, `pregame_logit`, `home_has_ball` (`Int8`; the event team is the home team; dead-ball / unknown-team plays are 0), `margin_per_sqrt_sec` (`score_diff / sqrt(sec_left + 1)`), `sqrt_sec_left_60` (`sqrt(max(sec_left, 60))`) and `home_possession` (`Int8`: who has the ball after the play, `1` home, `-1` away, `0` unknown; `0` on every row when `type_text`, `scoring_play` or `shooting_play` is missing). The NBA / WNBA columns (`sportsdataverse.nba.nba_game_predict.in_game_features`) plus `home_possession`, which the college model reads in place of `home_has_ball` (the event team of a made basket gives up the ball).
 
 | col_name | type | description |
 |---|---|---|
@@ -657,6 +657,7 @@ One row per input play: `score_diff` (home - away), `sec_left` (clipped at 0 -- 
 | `home_has_ball` | Int64 |  |
 | `margin_per_sqrt_sec` | Float64 | Score margin over the time left, score_diff / sqrt(sec_left + 1): a fixed lead grows as the clock runs down. The basketball in-game boosters read the final minute only through this column. |
 | `sqrt_sec_left_60` | Float64 | Square root of the seconds left, floored at one minute (sqrt(max(sec_left, 60))): the clock the basketball in-game boosters read outside the final minute. |
+| `home_possession` | Int8 | Who has the ball after the play: 1 home, -1 away, 0 unknown. A rebound or steal gives the ball to the play's team, a made field goal or turnover to the other team, and a free throw to the other team only when it ends the trip (after a same-team free throw or made field goal; otherwise the shooter keeps it); a missed field goal, jump ball, dead-ball rebound, period end or game end makes it unknown, and other plays keep it. A play with no team (null or 0) sets no side. College only: the college in-game boosters read it in place of home_has_ball. 0 on every row without type_text, scoring_play and shooting_play. |
 
 **Example**
 
@@ -1037,9 +1038,10 @@ Scores `in_game_features` through the committed artifact
 `wbb_in_game_wp.ubj` women's): a shallow monotone-constrained xgboost
 booster fit by `tools/models/mbb_prediction/train_in_game_wp.py` on
 2022, 2023 and 2025, held out on 2026 (2024, the pregame constants' fit
-season and the confirmation season, is in neither). It is the NBA / WNBA model's contract: within the
-final minute the clock reaches the model only through
-`margin_per_sqrt_sec`, so at a fixed lead the probability moves toward
+season and the confirmation season, is in neither). It is the NBA / WNBA model's contract, except that
+the college booster reads `home_possession` (who has the ball) in place of `home_has_ball`: within
+the final minute the clock reaches the model only through
+`margin_per_sqrt_sec`, so at a fixed lead and possession the probability moves toward
 the leader as time runs out. This is the raw model output: it never
 applies the game result (`nba_game_page.score_win_prob` settles a
 finished game's last play).
@@ -1048,7 +1050,7 @@ finished game's last play).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | Play-by-play for ONE game in the `load_mbb_pbp` schema (`start_game_seconds_remaining`, `home_score`, `away_score`, `team_id`, `home_team_id`). |
+| `pbp` | `DataFrame` |  | Play-by-play for ONE game in the `load_mbb_pbp` schema (`start_game_seconds_remaining`, `home_score`, `away_score`, `team_id`, `home_team_id`, `type_text`, `scoring_play`, `shooting_play`), in play order. Without any of the three play columns `home_possession` is 0 (unknown) on every row, with a `UserWarning`. |
 | `pregame_home_prob` | `float` |  | Pregame home win probability (e.g. from `win_prob_from_margin`). |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the bundled artifact). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
@@ -1066,6 +1068,7 @@ One row per play: the `in_game_features` columns plus `home_win_prob`.
 | `home_has_ball` | Int64 |  |
 | `margin_per_sqrt_sec` | Float64 | Score margin over the time left, score_diff / sqrt(sec_left + 1): a fixed lead grows as the clock runs down. The basketball in-game boosters read the final minute only through this column. |
 | `sqrt_sec_left_60` | Float64 | Square root of the seconds left, floored at one minute (sqrt(max(sec_left, 60))): the clock the basketball in-game boosters read outside the final minute. |
+| `home_possession` | Int8 | Who has the ball after the play: 1 home, -1 away, 0 unknown. A rebound or steal gives the ball to the play's team, a made field goal or turnover to the other team, and a free throw to the other team only when it ends the trip (after a same-team free throw or made field goal; otherwise the shooter keeps it); a missed field goal, jump ball, dead-ball rebound, period end or game end makes it unknown, and other plays keep it. A play with no team (null or 0) sets no side. College only: the college in-game boosters read it in place of home_has_ball. 0 on every row without type_text, scoring_play and shooting_play. |
 | `home_win_prob` | Float64 |  |
 
 **Raises**
@@ -1077,6 +1080,7 @@ One row per play: the `in_game_features` columns plus `home_win_prob`.
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.mbb.mbb_game_predict import mbb_in_game_win_prob
 from sportsdataverse.mbb.mbb_loaders import load_mbb_pbp
 pbp = load_mbb_pbp([2024]).filter(pl.col("game_id") == 401638643)
@@ -1165,7 +1169,7 @@ One row per game of the ESPN schedule release (scheduled games included): `seaso
 | `prior_games` | Float64 | The preseason prior's weight in games (4 men, 3 women); 0 when the blend is off or the previous season is not released. |
 | `hfa` | Float64 | Home-court term in points (the league's fitted hfa), 0 at a neutral site. |
 | `exp_home_margin` | Float64 | Expected home margin in points, the producer's closed form on the two ratings (positive favours the home team). |
-| `rated_home_prob` | Float64 | Pregame home win probability, Phi(exp_home_margin / margin_sd) with the league's fitted margin_sd; null when a side has no rating. |
+| `rated_home_prob` | Float64 | Pregame home win probability, Phi(k * exp_home_margin / margin_sd) with the league's fitted margin_sd and its pre-registered temperature k (PREGAME_PROB_CALIBRATION: 1.0 men, the closed form; 1.1603 women, fit on 2015-2020 and 2022-2025 and held out on 2026); null when a side has no rating. |
 
 **Raises**
 
