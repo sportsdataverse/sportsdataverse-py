@@ -743,7 +743,7 @@ only against `.height == 0`.
 **League ids vary.**
 ESPN names cricket leagues by number and doesn't publish a list; the IPL is `"8048"`.
 Use `espn_cricket_scoreboard(league=league_id, return_parsed=False)` to check
-that an id resolves before building a pipeline around it.
+that an id resolves on Site v2. The Core v2 wrappers serve no cricket league.
 
 **`parse_cricket_summary` section `standings` reflects in-tournament state.**
 The standings embedded inside a match summary are a snapshot at match time.

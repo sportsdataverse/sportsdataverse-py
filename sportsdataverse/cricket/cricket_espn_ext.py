@@ -176,7 +176,7 @@ def espn_cricket_scoreboard(
     Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/scoreboard``
-    Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/scoreboard?dates=20240115&limit=500
+    Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/scoreboard?limit=500
 
     Args:
         dates: One day (YYYYMMDD) or one calendar year (YYYY). A range (YYYYMMDD-YYYYMMDD) is rejected with HTTP 400; request each day, or use the Core v2 ``events`` wrapper.
@@ -199,7 +199,7 @@ def espn_cricket_scoreboard(
     Example:
         Quick start::
 
-            espn_cricket_scoreboard(league='8048', dates='20240115')
+            espn_cricket_scoreboard(league='8048')
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cricket_scoreboard", kwargs)
