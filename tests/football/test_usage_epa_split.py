@@ -112,11 +112,33 @@ def test_season_aggregate_recomputes_the_split(game):
         assert got["epa_per_rush"] == pytest.approx(top["epa_per_rush"])
 
 
-def test_season_mixing_rows_without_the_split_drops_it(game):
-    """A game built before the split would understate the season rate; the split is left out."""
+_SPLIT = ("rush_epa", "target_epa", "epa_per_rush", "epa_per_target")
+
+
+def test_season_mixing_rows_without_the_split_nulls_it(game):
+    """A game built before the split would understate the season rate; the split reads null."""
     _, pu = game
     rows = pu.with_columns(season=pl.lit(2025))
-    old = rows.drop("rush_epa", "target_epa", "epa_per_rush", "epa_per_target")
+    old = rows.drop(*_SPLIT)
     lb = aggregate_usage_box("player_usage", [rows, old])
-    assert not {"rush_epa", "target_epa", "epa_per_rush", "epa_per_target"} & set(lb.columns)
+    for c in _SPLIT:
+        assert lb[c].null_count() == lb.height, c
     assert lb["epa_per_opportunity"].drop_nulls().len() > 0
+
+
+def test_a_legacy_season_leaves_a_complete_season_its_split(game):
+    """One call over a legacy 2024 and a complete 2025: only 2024 loses the split."""
+    _, pu = game
+    new = pu.with_columns(season=pl.lit(2025))
+    old = pu.with_columns(season=pl.lit(2024)).drop(*_SPLIT)
+    lb = aggregate_usage_box("player_usage", [old, new, new])
+    s25 = lb.filter(pl.col("season") == 2025)
+    s24 = lb.filter(pl.col("season") == 2024)
+    assert s25.height == pu.height and s24.height == pu.height
+    for c in _SPLIT:
+        assert s24[c].null_count() == s24.height, c
+    top = new.sort("targets", descending=True).row(0, named=True)
+    got = s25.filter(pl.col("player_id") == top["player_id"]).row(0, named=True)
+    assert got["target_epa"] == pytest.approx(2 * top["target_epa"])
+    assert got["epa_per_target"] == pytest.approx(top["epa_per_target"])
+    assert s25["epa_per_target"].drop_nulls().len() == new["epa_per_target"].drop_nulls().len()

@@ -1522,12 +1522,11 @@ def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFram
         # rows built before scrimmage_tackle_points existed can't split their credits: a season
         # mixing them with newer rows aggregates as the old rows do, sharing on every credit
         df = df.drop("scrimmage_tackle_points")
-    for part in ("rush_epa", "target_epa"):
-        if part in df.columns and df[part].null_count():
-            # rows built before the split carry no rush / target epa: summing only the newer
-            # games over every game's rushes / targets would understate the rate, so a season
-            # mixing them reports epa_per_opportunity alone
-            df = df.drop(part)
+    # rows built before the rush / target split carry no rush_epa / target_epa: summing only the
+    # newer games over every game's rushes / targets would understate the rate, so an output row
+    # (one season, one player) with any such game reports the split as null, and others keep it
+    split = [c for c in ("rush_epa", "target_epa") if c in df.columns]
+    split_gap = [pl.any_horizontal([pl.col(c).is_null() for c in split]).any().alias("_split_gap")] if split else []
     ident = [k for k in _SUM_KEYS[section] if k in df.columns]
     if "season" in df.columns:
         ident = ["season", *ident]
@@ -1556,8 +1555,16 @@ def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFram
     longs = [c for c in numeric if c.endswith("_long")]  # a season long is a max, not a sum
     sums = [c for c in numeric if c not in longs]
     g = df.group_by(keys, maintain_order=True).agg(
-        carried + [pl.col(c).sum() for c in sums] + [pl.col(c).max() for c in longs] + [pl.len().alias("games")]
+        carried
+        + [pl.col(c).sum() for c in sums]
+        + [pl.col(c).max() for c in longs]
+        + split_gap
+        + [pl.len().alias("games")]
     )
+    if split:
+        g = g.with_columns(
+            [pl.when(pl.col("_split_gap")).then(None).otherwise(pl.col(c)).alias(c) for c in split]
+        ).drop("_split_gap")
     if labels:
         g = g.select(*ident, pl.exclude(*ident, "_player"))
         keys = [k for k in ident if k not in labels]
