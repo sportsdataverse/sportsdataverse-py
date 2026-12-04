@@ -66,6 +66,7 @@ import bisect
 import json
 import re
 import time
+from itertools import pairwise
 from pathlib import Path
 
 import polars as pl
@@ -544,7 +545,7 @@ def _ft_run_anchor(rows: list[dict]) -> dict[int, int]:
 
     def never_falls(rs: list[dict]) -> bool:
         seq = [sc for sc in (_score_of(r) for r in rs) if sc]
-        return all(b[0] >= a[0] and b[1] >= a[1] for a, b in zip(seq, seq[1:]))
+        return all(b[0] >= a[0] and b[1] >= a[1] for a, b in pairwise(seq))
 
     ticks: dict = _dd(list)
     for r in rows:

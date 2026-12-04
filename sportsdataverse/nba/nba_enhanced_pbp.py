@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from itertools import pairwise
 from collections import defaultdict
 from typing import Any, Union
 
@@ -194,7 +195,7 @@ def _echo_at_typed_position(df: pl.DataFrame, event_type: str) -> "dict[int, tup
     after that free throw, 248). Not flagged when it stays.
     """
     cols = ["payload_position", "period", "clock", "seconds_remaining", "event_type", "action_number", "_order_id"]
-    if any(c not in df.columns for c in cols + ["score_home", "score_away"]):
+    if any(c not in df.columns for c in [*cols, "score_home", "score_away"]):
         return {}
     rows = (
         df.select(*cols, pl.col("score_home").cast(pl.Utf8), pl.col("score_away").cast(pl.Utf8))
@@ -232,7 +233,7 @@ _SHOTS = frozenset({"made_shot", "missed_shot", "free_throw"})
 def _rising(rows: "list[dict[str, Any]]") -> bool:
     """Whether the scores ``rows`` post (rows posting none skipped) never fall, home or away."""
     scores = [s for s in map(_posted_score, rows) if s is not None]
-    return all(a[0] <= b[0] and a[1] <= b[1] for a, b in zip(scores, scores[1:]))
+    return all(a[0] <= b[0] and a[1] <= b[1] for a, b in pairwise(scores))
 
 
 def _ft_in_typed_order(df: pl.DataFrame) -> "dict[int, int]":
@@ -254,7 +255,7 @@ def _ft_in_typed_order(df: pl.DataFrame) -> "dict[int, int]":
     backwards in typed order too) nothing moves. Every row of a moved run is flagged.
     """
     cols = ["payload_position", "period", "clock", "event_type", "action_number", "_order_id"]
-    if any(c not in df.columns for c in cols + ["score_home", "score_away"]):
+    if any(c not in df.columns for c in [*cols, "score_home", "score_away"]):
         return {}
     rows = df.select(*cols, pl.col("score_home").cast(pl.Utf8), pl.col("score_away").cast(pl.Utf8))
     moves: "dict[int, int]" = {}
