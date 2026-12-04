@@ -1617,6 +1617,8 @@ class _EndpointView:
         self.unverified = str(schema_doc.get("unverified") or "")
         self.returns_prose = _normalize_rst(ep.summary or "")
         self.api_name = ""  # set by _espn_league_views for per-API docs filtering
+        # the league's ``deprecated_apis`` reason, when it deprecates this wrapper (the reference page says so)
+        self.league_deprecation = ""
 
     @functools.cached_property
     def return_table(self) -> str:
@@ -1864,6 +1866,9 @@ def _espn_league_views(league: spec.League, apis, hosts) -> list[_EndpointView]:
     drops = _load_espn_drops()
     handwritten = _handwritten_espn_names(league.prefix)
     overrides = _SPORT_PARSER_OVERRIDES.get(league.sport, {})
+    unknown = set(league.deprecated_apis) - {api.api for api in apis}
+    if unknown:
+        raise spec.SpecError(f"leagues.yaml {league.prefix}: deprecated_apis names no ESPN API: {sorted(unknown)}")
     collected = []  # (ep, ep_host, base, api_name)
     for api in apis:
         host_url = hosts[api.host]
@@ -1922,11 +1927,16 @@ def _espn_league_views(league: spec.League, apis, hosts) -> list[_EndpointView]:
     # A deprecated endpoint names its replacement by short; only now is every wrapper name known.
     by_short = {ep.short: fn_name for ep, fn_name, *_ in pending}
     for ep, fn_name, ep_host, doc_extras, schema_league, api_name, renamed_from in pending:
-        deprecation, doc_extras = _deprecation(ep, by_short, doc_extras)
+        deprecation, doc_extras = _deprecation(ep, by_short, doc_extras, league.deprecated_apis.get(api_name))
         view = _EndpointView(ep, fn_name, ep_host, league, doc_extras=doc_extras, schema_league=schema_league)
         view.api_name = api_name
         view.renamed_from = renamed_from
         view.deprecation = deprecation
+        if deprecation and not ep.deprecated:
+            view.league_deprecation = (
+                f"`{fn_name}` warns when called and is removed in {LOADER_DEPRECATION_REMOVED_IN}. "
+                + league.deprecated_apis[api_name]
+            )
         views.append(view)
     return views
 
@@ -1943,15 +1953,19 @@ def _with_league_defaults(ep: spec.Endpoint, prefix: str) -> spec.Endpoint:
     return dataclasses.replace(ep, query_params=params)
 
 
-def _deprecation(ep: spec.Endpoint, by_short: dict, doc_extras: dict | None) -> tuple[dict | None, dict | None]:
+def _deprecation(
+    ep: spec.Endpoint, by_short: dict, doc_extras: dict | None, league_note: str | None = None
+) -> tuple[dict | None, dict | None]:
     """The ``warn_deprecated`` arguments of a deprecated endpoint, plus its docstring notes with the notice first.
 
     ``by_short`` maps every endpoint short in the league to its final wrapper name, so the
-    replacement is named as this league spells it (``espn_nba_team``)."""
-    if not ep.deprecated:
+    replacement is named as this league spells it (``espn_nba_team``). ``league_note`` is the
+    league's ``deprecated_apis`` reason for the endpoint's API: it deprecates an endpoint the YAML
+    does not, with no replacement."""
+    if not ep.deprecated and not league_note:
         return None, doc_extras
     replacement = by_short.get(str(ep.deprecated.get("replacement") or "")) or None
-    note = " ".join(str(ep.deprecated.get("note") or "").split()) or None
+    note = " ".join(str(ep.deprecated.get("note") or "").split()) or league_note or None
     extras = dict(doc_extras or {})
     extras["notes"] = [
         f"Deprecated: removed in {LOADER_DEPRECATION_REMOVED_IN}"

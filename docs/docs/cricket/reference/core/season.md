@@ -11,6 +11,12 @@ toc_max_heading_level: 2
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_season_pointer` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/season`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/season](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/season)
@@ -76,6 +82,12 @@ espn_cricket_season_pointer(league='8048')
 ## espn_cricket_season_info
 
 ESPN endpoint.
+
+:::warning[Deprecated]
+
+`espn_cricket_season_info` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}`
 
@@ -145,6 +157,12 @@ espn_cricket_season_info(league='8048', season=2024)
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_season_types` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types)
@@ -182,6 +200,12 @@ espn_cricket_season_types(league='8048', season=2024)
 ## espn_cricket_season_type
 
 ESPN endpoint.
+
+:::warning[Deprecated]
+
+`espn_cricket_season_type` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types/{season_type}`
 
@@ -235,6 +259,12 @@ espn_cricket_season_type(league='8048', season=2024, season_type=2)
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_season_group` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types/{season_type}/groups/{group_id}`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/groups/80](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/groups/80)
@@ -286,6 +316,12 @@ espn_cricket_season_group(league='8048', season=2024, season_type=2, group_id=80
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_season_groups` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types/{season_type}/groups`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/groups](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/groups)
@@ -324,6 +360,12 @@ espn_cricket_season_groups(league='8048', season=2024, season_type=2)
 ## espn_cricket_season_group_teams
 
 ESPN endpoint.
+
+:::warning[Deprecated]
+
+`espn_cricket_season_group_teams` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types/{season_type}/groups/{group_id}/teams`
 
@@ -366,6 +408,12 @@ espn_cricket_season_group_teams(league='8048', season=2024, season_type=2, group
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_season_group_children` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types/{season_type}/groups/{group_id}/children`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/groups/80/children?limit=500](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/groups/80/children?limit=500)
@@ -407,6 +455,12 @@ espn_cricket_season_group_children(league='8048', season=2024, season_type=2, gr
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_season_type_leaders` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types/{season_type}/leaders`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/leaders](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/leaders)
@@ -441,6 +495,12 @@ espn_cricket_season_type_leaders(league='8048', season=2024, season_type=2)
 ## espn_cricket_season_type_corrections
 
 ESPN endpoint.
+
+:::warning[Deprecated]
+
+`espn_cricket_season_type_corrections` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types/{season_type}/corrections`
 
@@ -487,6 +547,12 @@ espn_cricket_season_type_corrections(league='8048', season=2024, season_type=2)
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_season_weeks` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types/{season_type}/weeks`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/weeks](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/weeks)
@@ -525,6 +591,12 @@ espn_cricket_season_weeks(league='8048', season=2024, season_type=2)
 ## espn_cricket_season_week
 
 ESPN endpoint.
+
+:::warning[Deprecated]
+
+`espn_cricket_season_week` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types/{season_type}/weeks/{week}`
 
@@ -568,6 +640,12 @@ espn_cricket_season_week(league='8048', season=2024, season_type=2, week=1)
 ## espn_cricket_season_week_powerindex
 
 ESPN endpoint.
+
+:::warning[Deprecated]
+
+`espn_cricket_season_week_powerindex` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types/{season_type}/weeks/{week}/powerindex`
 
@@ -644,6 +722,12 @@ espn_cricket_season_week_powerindex(league='8048', season=2024, season_type=2, w
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_season_week_games` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types/{season_type}/weeks/{week}/events`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/weeks/1/events?limit=500](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/weeks/1/events?limit=500)
@@ -685,6 +769,12 @@ espn_cricket_season_week_games(league='8048', season=2024, season_type=2, week=1
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_season_teams` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/teams`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/teams?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/teams?limit=1000&page=1)
@@ -724,6 +814,12 @@ espn_cricket_season_teams(league='8048', season=2024)
 ## espn_cricket_season_team
 
 ESPN endpoint.
+
+:::warning[Deprecated]
+
+`espn_cricket_season_team` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/teams/{team_id}`
 
@@ -801,6 +897,12 @@ espn_cricket_season_team(league='8048', season=2024, team_id='4')
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_season_players` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/athletes`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/athletes?limit=100&page=1](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/athletes?limit=100&page=1)
@@ -841,6 +943,12 @@ espn_cricket_season_players(league='8048', season=2024)
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_season_coaches` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/coaches`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/coaches?limit=500](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/coaches?limit=500)
@@ -877,6 +985,12 @@ espn_cricket_season_coaches(league='8048', season=2024)
 ## espn_cricket_season_draft
 
 ESPN endpoint.
+
+:::warning[Deprecated]
+
+`espn_cricket_season_draft` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/draft`
 
@@ -924,6 +1038,12 @@ espn_cricket_season_draft(league='8048', season=2024)
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_season_draft_round_picks` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/draft/rounds/{round_num}/picks`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/draft/rounds/1/picks](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/draft/rounds/1/picks)
@@ -958,6 +1078,12 @@ espn_cricket_season_draft_round_picks(league='8048', season=2024, round_num='1')
 ## espn_cricket_season_futures
 
 ESPN endpoint.
+
+:::warning[Deprecated]
+
+`espn_cricket_season_futures` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/futures`
 
@@ -1002,6 +1128,12 @@ espn_cricket_season_futures(league='8048', season=2024)
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_season_freeagents` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/freeagents`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/freeagents](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/freeagents)
@@ -1035,6 +1167,12 @@ espn_cricket_season_freeagents(league='8048', season=2024)
 ## espn_cricket_season_powerindex
 
 ESPN endpoint.
+
+:::warning[Deprecated]
+
+`espn_cricket_season_powerindex` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/powerindex[/{team_id}]`
 
@@ -1083,6 +1221,12 @@ espn_cricket_season_powerindex(league='8048', season=2024)
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_season_powerindex_leaders` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/powerindex/leaders`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/powerindex/leaders](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/powerindex/leaders)
@@ -1122,6 +1266,12 @@ espn_cricket_season_powerindex_leaders(league='8048', season=2024)
 ## espn_cricket_season_awards
 
 ESPN endpoint.
+
+:::warning[Deprecated]
+
+`espn_cricket_season_awards` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/awards`
 
