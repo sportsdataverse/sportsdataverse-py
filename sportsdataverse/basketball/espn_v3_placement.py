@@ -129,6 +129,8 @@ _V3_READ = (
     "person_id",
     "description",
 )
+#: v3 release columns read when present: the posted score the score-confirmed ``_event_order`` repairs need.
+_V3_SCORES = ("score_home", "score_away")
 _V3_LOADERS = {
     "nba": ("sportsdataverse.nba.nba_loaders", "load_nba_stats_pbp", "load_nba_schedule_crosswalk", 1),
     "wnba": ("sportsdataverse.wnba.wnba_loaders", "load_wnba_stats_pbp", "load_wnba_schedule_crosswalk", 0),
@@ -261,7 +263,7 @@ def _v3_ranked(v3_pbp: pl.DataFrame) -> pl.DataFrame:
     if missing:
         raise ValueError(f"v3_pbp needs the columns {missing}")
     # The posted score is optional: without it the three score-confirmed repairs leave the order as action_id lists it.
-    read = [*_V3_READ, *(c for c in ("score_home", "score_away") if c in v3_pbp.columns)]
+    read = [*_V3_READ, *(c for c in _V3_SCORES if c in v3_pbp.columns)]
     v3 = v3_pbp.select(read).with_columns(_v3_ids(v3_pbp["game_id"], "v3_pbp game_id").alias("__v3gid"))
     ranked = [
         _event_order(g.sort("action_id", "action_number", nulls_last=True).with_row_index("payload_position"))
@@ -645,7 +647,7 @@ def _read_v3_season(league: str, season: int) -> pl.DataFrame:
 
     module, pbp_loader, _, start_offset = _V3_LOADERS[league]
     v3 = getattr(importlib.import_module(module), pbp_loader)(season - start_offset)
-    return v3.select([c for c in _V3_READ if c in v3.columns])
+    return v3.select([c for c in (*_V3_READ, *_V3_SCORES) if c in v3.columns])
 
 
 def _read_crosswalk_season(league: str, season: int) -> pl.DataFrame:
