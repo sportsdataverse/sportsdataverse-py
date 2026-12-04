@@ -4,5 +4,5 @@
 - **NBA/WNBA/G League:** the same score-confirmed placement applies to a period's start or end row, flagged
   `period_row_at_typed_position` (NBA 10 games). (#1494)
 - **NBA/WNBA/G League:** a clock tick's free throws that `actionId` lists out of typed order (a reversed trip, or one
-  shooter's technicals after another's) sort as typed when the posted scores confirm it, flagged `ft_in_typed_order`
-  (NBA 17 games, WNBA 3). (#1494)
+  shooter's technicals after another's) sort as typed, with the rows typed between them, when the free throws' posted
+  scores confirm it, flagged `ft_in_typed_order` (NBA 17 games, WNBA 3). (#1494)

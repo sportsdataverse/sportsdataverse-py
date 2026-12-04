@@ -258,8 +258,11 @@ def _ft_in_typed_order(df: pl.DataFrame) -> dict[int, int]:
     ``action_number`` order at the earliest ``action_id`` among them, provided the posted scores
     confirm it: they never fall in typed order and do fall in ``action_id`` order. A run holding a
     made shot, or a row with no ``action_number``, is left alone (an and-one free throw typed before
-    its basket is not evidence of when it was shot, and an untyped row has no typed slot). Without that evidence (misses, or 1996-97 payloads whose posted scores run
-    backwards in typed order too) nothing moves. Every row of a moved run is flagged.
+    its basket is not evidence of when it was shot, and an untyped row has no typed slot). Without
+    that evidence (misses, or 1996-98 payloads whose posted scores run backwards in typed order too)
+    nothing moves. Only the free throws' order is score-confirmed: the rows that post no score (a
+    foul, a substitution, a timeout, an ejection) take their typed slot among them because the run
+    moves as a whole. Every row of a moved run is flagged.
     """
     cols = ["payload_position", "period", "clock", "event_type", "action_number", "_order_id"]
     if any(c not in df.columns for c in [*cols, "score_home", "score_away"]):
@@ -375,7 +378,7 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
     after it sorts at its typed slot, when its posted score confirms that slot),
     ``period_row_at_typed_position`` (the same for a period's start or end row) and
     ``ft_in_typed_order`` (a tick's free throws that ``action_id`` lists out of typed order sort as
-    typed, with the rows between them, when the posted scores confirm it).
+    typed, with the rows between them, when the free throws' posted scores confirm it).
 
     Args:
         payload: Raw ``playbyplayv3`` dict from stats.nba.com.

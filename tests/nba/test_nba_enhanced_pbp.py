@@ -549,7 +549,7 @@ def test_ft_in_typed_order_needs_the_trip_listed_out_of_order() -> None:
         {516: {"scoreHome": "104", "scoreAway": "113"}, 517: {"scoreHome": "104", "scoreAway": "114"}},  # id order fits
         {514: {"actionType": "Made Shot"}},  # a made shot in the run: an and-one is no evidence of when it was shot
         # 103-112 -> 101-112: the score now falls in typed order too (102-112 then 101-112), as in the corrupt
-        # 1996-97 payloads, so neither order is confirmed
+        # 1996-98 payloads, so neither order is confirmed
         {514: {"scoreHome": "101"}},
     ],
 )
