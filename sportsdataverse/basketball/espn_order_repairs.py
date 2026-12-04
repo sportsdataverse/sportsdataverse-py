@@ -43,6 +43,9 @@ SOURCE_REPAIRED = "espn_array+R1/R2"
 #: ``order_source`` of a game the builders left in array order although a repair applies: it keeps ESPN's
 #: posted scores, which would dip if a basket moved (``helper_<lg>_play_by_play(..., order_repairs=True)``).
 SOURCE_SCORES_KEPT = "espn_array+scores_kept"
+#: ``order_source`` of an NBA / WNBA game placed inside its ticks by the stats.nba.com v3 event order
+#: (:func:`sportsdataverse.basketball.espn_v3_placement.place_espn_by_v3`).
+SOURCE_V3 = "v3_placement"
 
 #: The columns :func:`repair_espn_pbp_order` appends, in order, with their dtypes.
 ORDER_COLUMNS: dict[str, pl.DataType] = {
@@ -194,17 +197,16 @@ def _team_fouls() -> pl.Expr:
     return ((pl.col("__foul") == True) & pl.col("__team").is_not_null()).cast(pl.Int64)
 
 
-def _game_filter(df: pl.DataFrame, games: Iterable[int | str] | None) -> pl.Expr:
-    """Whether each row's game is one the repairs may touch (``ValueError`` on an id ``game_id`` cannot hold)."""
+def _game_filter(df: pl.DataFrame, games: Iterable[int | str] | None, caller: str = "repair_espn_pbp_order") -> pl.Expr:
+    """Whether each row's game is one the repairs may touch (``ValueError``, naming ``caller``, on an id
+    ``game_id`` cannot hold)."""
     if games is None:
         return pl.lit(True)
     ids = list(games)
     try:
         wanted = pl.Series(ids).cast(df.schema["game_id"], strict=True)
     except (pl.exceptions.InvalidOperationError, pl.exceptions.ComputeError, TypeError, OverflowError) as e:
-        raise ValueError(
-            f"repair_espn_pbp_order(games=...) has ids that are not {df.schema['game_id']}: {ids!r}"
-        ) from e
+        raise ValueError(f"{caller}(games=...) has ids that are not {df.schema['game_id']}: {ids!r}") from e
     return pl.col("game_id").is_in(wanted.implode())
 
 
@@ -229,9 +231,11 @@ def repair_espn_pbp_order(pbp: pl.DataFrame, *, games: Iterable[int | str] | Non
     Each game is first put back in ESPN's array order (``game_play_number``, when the frame has it), so a
     second call returns the same rows and the same provenance. Rows are never added or dropped,
     ``game_play_number`` keeps the array position, no row leaves its tick, and every operation is grouped
-    by ``game_id``. A moved game whose ``score_source`` is ``"rebuilt"`` gets its ``home_score`` /
-    ``away_score`` summed again in the repaired order (the builders' rule, crediting ``home_team_id`` /
-    ``away_team_id``), so the rebuilt score never dips. A game that keeps ESPN's posted scores
+    by ``game_id``. A game whose ``score_source`` is ``"rebuilt"`` and whose rows moved (a repair moved one,
+    or the frame came in another order than the array order) gets its ``home_score`` / ``away_score`` summed
+    again inside each tick in the repaired order (the builders' rule, crediting ``home_team_id`` /
+    ``away_team_id``), from the score entering the tick: the tick's lowest score less that row's points, so
+    the result does not depend on the order the rows came in, and the rebuilt score never dips. A game that keeps ESPN's posted scores
     (``score_source`` ``"espn"``, or no ``score_source``) keeps its score columns: a moved basket carries the
     score ESPN posted after its free throw, and the score dips. The ``helper_<lg>_play_by_play(...,
     order_repairs=True)`` builders repair only rebuilt games; pass ``games=`` to do the same.
@@ -299,7 +303,7 @@ def repair_espn_pbp_order(pbp: pl.DataFrame, *, games: Iterable[int | str] | Non
     missing = [c for c in _TICK_COLUMNS if c not in base.columns]
     if missing:
         raise ValueError(f"repair_espn_pbp_order needs the columns {missing}")
-    df = _rescore(_reorder(_sort_keys(_detect(_flags(_array_order(base))), allowed)))
+    df = _rescore(_reorder(_sort_keys(_detect(_flags(_array_order(base, _source_order(pbp)))), allowed)))
     return df.select(pl.col(c).cast(ORDER_COLUMNS[c]) if c in ORDER_COLUMNS else pl.col(c) for c in out)
 
 
@@ -307,7 +311,8 @@ def _reorder(df: pl.DataFrame) -> pl.DataFrame:
     """Sort into the repaired order and add ``order_index`` and ``order_source``.
 
     ESPN's neighbour-derived columns keep their sequence by position inside the tick: the one they had in the
-    frame's own row order (``__row``), which is the array order, or the repaired order on a second call.
+    frame's own order (:func:`_own_order`: the input's ``order_index`` on a second call, else the array
+    order), whatever order the rows arrived in.
     """
     return df.sort("__first", "__key", "__pos").with_columns(
         pl.int_range(pl.len(), dtype=pl.Int64).over(_GAME).alias("order_index"),
@@ -315,18 +320,35 @@ def _reorder(df: pl.DataFrame) -> pl.DataFrame:
         .then(pl.lit(SOURCE_REPAIRED))
         .otherwise(pl.lit(SOURCE_ARRAY))
         .alias("order_source"),
-        *(pl.col(c).sort_by("__row").over(_GAME, "__tick") for c in df.columns if re.match(_POSITIONAL, c)),
+        *(pl.col(c).sort_by(_own_order()).over(_GAME, "__tick") for c in df.columns if re.match(_POSITIONAL, c)),
     )
 
 
-def _array_order(base: pl.DataFrame) -> pl.DataFrame:
-    """Add the game key ``__game`` and its first row ``__first``, and put each game in ESPN's array order.
+def _source_order(frame: pl.DataFrame) -> pl.Series | None:
+    """The input's ``order_index`` (the order a previous call put it in), or None for a frame without one."""
+    return frame["order_index"].cast(pl.Int64, strict=False) if "order_index" in frame.columns else None
+
+
+def _own_order() -> pl.Expr:
+    """The order the frame's columns were sequenced in: the input's ``order_index`` (a frame a previous call
+    ordered), else the array position ``__pos``. Neither depends on the order the rows arrived in."""
+    return pl.coalesce("__src", "__pos")
+
+
+def _array_order(base: pl.DataFrame, source_order: pl.Series | None = None) -> pl.DataFrame:
+    """Add the game key ``__game``, its first row ``__first`` and the input's ``order_index`` (``__src``, from
+    ``source_order``), and put each game in ESPN's array order.
 
     Games keep their first-appearance order; inside a game the rows sort by ``game_play_number`` (the array
     position), so a frame already in the repaired order goes back to the order the repairs detect on.
     """
     game = pl.col("game_id") if "game_id" in base.columns else pl.lit(0)
-    df = base.with_columns(game.alias(_GAME), pl.int_range(pl.len(), dtype=pl.Int64).alias("__row"))
+    src = (
+        source_order.cast(pl.Int64).alias("__src")
+        if source_order is not None
+        else pl.lit(None, pl.Int64).alias("__src")
+    )
+    df = base.with_columns(game.alias(_GAME), pl.int_range(pl.len(), dtype=pl.Int64).alias("__row"), src)
     df = df.with_columns(pl.col("__row").min().over(_GAME).alias("__first"))
     by = ["__first", "game_play_number", "__row"] if "game_play_number" in base.columns else ["__first", "__row"]
     return df.sort(by, nulls_last=True)
@@ -354,24 +376,32 @@ def scoring_points() -> pl.Expr:
 
 
 def _rescore(df: pl.DataFrame) -> pl.DataFrame:
-    """Sum ``home_score`` / ``away_score`` again inside each tick of a moved game whose score is rebuilt.
+    """Sum ``home_score`` / ``away_score`` again inside each tick of a moved or v3-placed game whose score is rebuilt.
 
-    A rebuilt score is a running sum in array order, so a moved basket would carry a later total. Each tick
-    starts from the score entering it (the score of its first row in the frame's own row order, ``__row``, less
-    that row's points: the array order, or the repaired order on a second call) and is summed again in the
-    repaired order, so the score stays monotone, every tick ends where it did, and a frame that
-    starts mid-game (one period, a window of rows) keeps its own scores. A frame without the inputs, and a
-    game that keeps ESPN's posted scores, is returned as it is. Expects the frame in the repaired order.
+    A rebuilt score is a running sum in the frame's row order, so a moved basket would carry a later total. A
+    game counts as moved when a repair moved a row, when it is v3-placed, or when its rows come back in an order
+    other than the frame's own (:func:`_own_order`: a placed or repaired frame returned to array order). Each
+    tick starts from the score entering it, the lowest score in the tick less that row's points (a running
+    sum's lowest value before a row's points is the score entering the tick, so the input's row order does not
+    matter), and is summed again in the repaired order: the score stays monotone, every tick ends where it did,
+    a game no repair moved keeps its scores, and a frame that starts mid-game (one period, a window of rows)
+    keeps its own. A frame without the inputs, and a game that keeps ESPN's posted scores, is returned as it is.
+    Expects the frame in the repaired order.
     """
     if not set(_RESCORE_INPUTS).issubset(df.columns):
         return df
-    redo = (pl.col("score_source") == "rebuilt") & (pl.col("order_source") == SOURCE_REPAIRED)
+    # rows that come back in another order than the frame's own (a placed frame returned to array order)
+    df = df.with_columns((_own_order().diff().over(_GAME) < 0).any().over(_GAME).alias("__reordered"))
+    moved = pl.col("order_source").is_in([SOURCE_REPAIRED, SOURCE_V3]) | (pl.col("__reordered") == True)
+    redo = (pl.col("score_source") == "rebuilt") & moved
     tick = (_GAME, "__tick")
     exprs = []
     for side in ("home", "away"):
         score = pl.col(f"{side}_score")
         pts = pl.when(pl.col("team_id") == pl.col(f"{side}_team_id")).then(scoring_points()).otherwise(0)
-        entering = (score - pts).sort_by("__row").first().over(*tick)
+        # the score entering the tick: a rebuilt score is a running sum, so its lowest value before a row's
+        # points is the entering score whatever order the rows arrived in
+        entering = (score - pts).min().over(*tick)
         exprs.append(
             pl.when(redo)
             .then(entering + pts.cum_sum().over(*tick))
@@ -379,7 +409,7 @@ def _rescore(df: pl.DataFrame) -> pl.DataFrame:
             .cast(df.schema[f"{side}_score"])
             .alias(f"{side}_score")
         )
-    return df.with_columns(exprs)
+    return df.with_columns(exprs).drop("__reordered")
 
 
 def _sort_keys(df: pl.DataFrame, allowed: pl.Expr) -> pl.DataFrame:

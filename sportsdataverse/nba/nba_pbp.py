@@ -26,6 +26,7 @@ def espn_nba_pbp(
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     order_repairs: bool = False,
+    v3_placement: bool = False,
     **kwargs,
 ):
     """espn_nba_pbp() - Pull one game's play-by-play from ESPN's `nba/summary` endpoint.
@@ -49,6 +50,12 @@ def espn_nba_pbp(
         order_repairs (bool): If True, apply the in-tick order repairs R1 / R2
             (:func:`~sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order`; see
             ``helper_nba_play_by_play``). Default False returns ESPN's array order, as the release does.
+        v3_placement (bool): If True, place the rows inside each clock tick by the stats.nba.com v3
+            event order (:func:`~sportsdataverse.basketball.espn_v3_placement.place_espn_by_v3`; see
+            ``helper_nba_play_by_play``), falling back to R1 / R2. Reads the season's v3 release and
+            schedule crosswalk. A game that keeps ESPN's posted scores (``score_source`` ``"espn"``)
+            stays in array order even where placement or a repair would move a row (``order_source``
+            ``"espn_array+scores_kept"``). Default False.
 
     Returns:
         pl.DataFrame: One row per play, columns (in order) and dtypes as the release
@@ -61,11 +68,20 @@ def espn_nba_pbp(
         (``playByPlaySource == "none"``) or 10 or fewer plays (hoopR returns NULL).
         With ``order_repairs=True``, the rows in the repaired order, with ``order_index`` (Int64),
         ``order_repair`` and ``order_source`` (String) after ``score_source`` (also on the zero-row frame).
+        With ``v3_placement=True``, the rows in the placed order, with those three and ``v3_game_id`` (String)
+        and ``v3_action_number`` (Int64) after ``score_source``.
 
         With ``return_parsed=False``, a dictionary of game data with keys - "gameId", "plays",
         "winprobability", "boxscore", "header", "broadcasts", "videos", "playByPlaySource",
         "standings", "leaders", "seasonseries", "timeouts", "pickcenter", "againstTheSpread",
         "odds", "predictor", "espnWP", "gameInfo", "season".
+
+    Raises:
+        NoDataError: When ESPN has no summary for ``game_id`` (a 404).
+        AssetFetchError: When a fetch fails (a 403, a rate limit, an exhausted retry budget): the ESPN
+            summary, or with ``v3_placement`` the v3 release or the schedule crosswalk.
+        ValueError: With ``v3_placement``, when the release's game id columns are not the documented
+            dtypes (a float ESPN id, or a v3 id that is not the zero-padded String).
 
     Example:
         Quick start::
@@ -101,6 +117,7 @@ def espn_nba_pbp(
         return_parsed=return_parsed,
         return_as_pandas=return_as_pandas,
         order_repairs=order_repairs,
+        v3_placement=v3_placement,
     )
 
 
@@ -111,7 +128,14 @@ def _espn_nba_summary_json(game_id, **kwargs) -> dict:
 
 
 def _nba_pbp_from_summary(
-    game_id, summary: dict, *, raw: bool, return_parsed: bool, return_as_pandas: bool, order_repairs: bool = False
+    game_id,
+    summary: dict,
+    *,
+    raw: bool,
+    return_parsed: bool,
+    return_as_pandas: bool,
+    order_repairs: bool = False,
+    v3_placement: bool = False,
 ):
     """``espn_nba_pbp``'s processing of an already-fetched ``summary`` payload."""
     pbp_txt = {"timeouts": {}}
@@ -150,7 +174,8 @@ def _nba_pbp_from_summary(
     game = helper_nba_pbp(game_id, pbp_txt)
     if not return_parsed:
         return game
-    plays = _release_frame(helper_nba_play_by_play(game, order_repairs=order_repairs), game, "load_nba_pbp")
+    plays = helper_nba_play_by_play(game, order_repairs=order_repairs, v3_placement=v3_placement)
+    plays = _release_frame(plays, game, "load_nba_pbp")
     # the release loader's conversion, so nullable ids stay integer (a plain to_pandas() makes them float)
     return plays.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else plays
 

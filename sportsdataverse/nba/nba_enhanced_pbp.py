@@ -278,12 +278,20 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
         (et == "period").alias("is_period"),
     )
 
-    # 3. Event-order policy (O-A, 2026-12-03): period asc → seconds_remaining desc →
-    #    action_id asc (the provider's placement; action_number is the typing order),
-    #    plus the named repairs ``sub_before_last_ft`` and ``putback_reb_before_make``,
-    #    flagged in ``order_repair``. A payload without action_id orders on action_number.
-    #    An event-type priority tiebreak was empirically DISPROVEN (worse pbpstats
-    #    agreement): never add one.
+    return _event_order(df)
+
+
+def _event_order(df: pl.DataFrame) -> pl.DataFrame:
+    """Sort one game's actions into the event order and add ``order_index`` and ``order_repair``.
+
+    Event-order policy (O-A, 2026-12-03): period asc → seconds_remaining desc → action_id asc (the
+    provider's placement; action_number is the typing order), plus the named repairs
+    ``sub_before_last_ft`` and ``putback_reb_before_make``, flagged in ``order_repair``. A payload
+    without action_id orders on action_number. An event-type priority tiebreak was empirically
+    DISPROVEN (worse pbpstats agreement): never add one. Expects ``payload_position`` (a unique row
+    key, the last tiebreak) and drops it. ``sportsdataverse.basketball.espn_v3_placement`` also orders
+    one game's published v3 release rows with it, since a release's ``order_index`` can predate a repair.
+    """
     has_id = "action_id" in df.columns and df["action_id"].null_count() == 0
     df = df.with_columns((pl.col("action_id") if has_id else pl.col("action_number")).cast(pl.Int64).alias("_order_id"))
     sub_moves = _sub_before_last_ft(df)
@@ -291,7 +299,7 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
     moves = {**sub_moves, **reb_moves}
     repairs = dict.fromkeys(sub_moves, "sub_before_last_ft") | dict.fromkeys(reb_moves, "putback_reb_before_make")
     moved = pl.col("payload_position").is_in(list(moves))
-    df = (
+    return (
         df.with_columns(
             pl.col("payload_position")
             .replace_strict(moves, default=pl.col("_order_id"), return_dtype=pl.Int64)
@@ -312,5 +320,3 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
         .with_columns(pl.col("order_index").cast(pl.Int64))
         .drop("payload_position", "_order_id", "_anchor", "_tie")
     )
-
-    return df

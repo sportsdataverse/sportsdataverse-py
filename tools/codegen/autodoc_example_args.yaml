@@ -299,6 +299,7 @@ nba:
   nba_in_game_win_prob: {pbp: {$call: nba.load_nba_pbp, args: {seasons: 2024}}, pregame_home_prob: 0.62}  # 614447 rows x 6 cols
   score_win_prob: {pbp: {$call: nba.helper_nba_play_by_play, args: {final: {$call: nba.espn_nba_pbp, args: {game_id: 401766458, return_parsed: false}}}}}
   repair_espn_pbp_order: {pbp: {$call: nba.helper_nba_play_by_play, args: {final: {$call: nba.espn_nba_pbp, args: {game_id: 401766458, return_parsed: false}}}}}
+  place_espn_by_v3: {espn_pbp: {$call: nba.helper_nba_play_by_play, args: {final: {$call: nba.espn_nba_pbp, args: {game_id: 401766458, return_parsed: false}}}}, v3_pbp: {$call: nba.load_nba_stats_pbp, args: {seasons: 2024}}, crosswalk: {$call: nba.load_nba_schedule_crosswalk, args: {seasons: 2025}}}
   ot_adjusted_seconds: {pbp: {$call: nba.helper_nba_play_by_play, args: {final: {$call: nba.espn_nba_pbp, args: {game_id: 401766458, return_parsed: false}}}}}
   shot_coordinates: {pbp: {$call: nba.helper_nba_play_by_play, args: {final: {$call: nba.espn_nba_pbp, args: {game_id: 401766458, return_parsed: false}}}}}
   team_game_rates: {team_box: {$call: nba.helper_nba_team_box, args: {final: {$call: nba.espn_nba_pbp, args: {game_id: 401766458, return_parsed: false}}}}}
@@ -386,6 +387,7 @@ wnba:
   wnba_draft_lottery_odds: {}  # 25 rows x 4 cols
   wnba_in_game_win_prob: {pbp: {$call: wnba.helper_wnba_play_by_play, args: {final: {$call: wnba.espn_wnba_pbp, args: {game_id: 401620238, return_parsed: false}}}}, pregame_home_prob: 0.62}  # 410 rows x 6 cols
   repair_espn_pbp_order: {pbp: {$call: wnba.helper_wnba_play_by_play, args: {final: {$call: wnba.espn_wnba_pbp, args: {game_id: 401620238, return_parsed: false}}}}}
+  place_espn_by_v3: {espn_pbp: {$call: wnba.helper_wnba_play_by_play, args: {final: {$call: wnba.espn_wnba_pbp, args: {game_id: 401620238, return_parsed: false}}}}, v3_pbp: {$call: wnba.load_wnba_stats_pbp, args: {seasons: 2024}}, crosswalk: {$call: wnba.load_wnba_schedule_crosswalk, args: {seasons: 2024}}}
   wnba_player_props: {season: 2024, game_id: "401620238", home_team_id: "18", away_team_id: "8"}  # 26 rows x 7 cols
   build_wnba_season_wp: {season: 2024}  # 101501 rows x 69 cols
 

@@ -31,6 +31,7 @@ from sportsdataverse.wbb.wbb_play_by_play import (
     _basketball_play_by_play,
 )
 from sportsdataverse.basketball.espn_order_repairs import repair_espn_pbp_order
+from sportsdataverse.basketball.espn_v3_placement import place_espn_by_v3
 
 # WNBA clocks are sub-second (tenths in the final minute), so these seven
 # columns are fractional in the payload and Float64 in the release.
@@ -46,10 +47,10 @@ _FRACTIONAL_CLOCK_COLS: tuple[str, ...] = (
 _INT32_COLS: tuple[str, ...] = tuple(c for c in _WBB_INT32_COLS if c not in _FRACTIONAL_CLOCK_COLS)
 _FLOAT64_COLS: tuple[str, ...] = _WBB_FLOAT64_COLS + _FRACTIONAL_CLOCK_COLS
 
-__all__ = ["helper_wnba_play_by_play", "repair_espn_pbp_order"]
+__all__ = ["helper_wnba_play_by_play", "place_espn_by_v3", "repair_espn_pbp_order"]
 
 
-def helper_wnba_play_by_play(final: dict, *, order_repairs: bool = False) -> pl.DataFrame:
+def helper_wnba_play_by_play(final: dict, *, order_repairs: bool = False, v3_placement: bool = False) -> pl.DataFrame:
     """Parse one game's stored payload into the released play-by-play frame.
 
     Faithful polars port of ``wehoop:::helper_espn_wnba_pbp``
@@ -73,6 +74,22 @@ def helper_wnba_play_by_play(final: dict, *, order_repairs: bool = False) -> pl.
             ``"espn_array+scores_kept"`` when a repair applies. Default False keeps ESPN's array order
             and the columns as released, until the releases are rebuilt together
             under the republish guard.
+        v3_placement: When True, place the rows inside each clock tick by the
+            stats.nba.com v3 event order
+            (:func:`~sportsdataverse.basketball.espn_v3_placement.place_espn_by_v3`),
+            reading the game's ``load_wnba_stats_pbp`` rows and its
+            ``load_wnba_schedule_crosswalk`` row (each season read once per process).
+            A game of season 2013 or later with at least 95% of its rows aligned is
+            placed (``order_source`` ``"v3_placement"``); any other game gets R1 / R2
+            whatever ``order_repairs`` says. A missing v3 release, v3 game or crosswalk
+            row warns :class:`~sportsdataverse.errors.V3PlacementWarning`, naming the season
+            and game, and the game gets R1 / R2; a failed fetch raises ``AssetFetchError``.
+            A game that keeps ESPN's posted scores (``score_source`` ``"espn"``) is never
+            placed or repaired: it stays in array order, since a posted score rides with its
+            row and would dip where a basket moves (``order_source``
+            ``"espn_array+scores_kept"`` where placement or a repair would move a row).
+            Appends ``order_index``, ``order_repair``, ``order_source``, ``v3_game_id``
+            and ``v3_action_number`` after ``score_source``. Default False.
 
     Returns:
         pl.DataFrame: One row per play. Empty (zero-column) frame when the
@@ -85,6 +102,14 @@ def helper_wnba_play_by_play(final: dict, *, order_repairs: bool = False) -> pl.
         release built from this frame can carry columns after it.
         With ``order_repairs``, the rows come in the repaired order (``game_play_number``
         still the ESPN array position) and the empty frame carries the three order columns.
+        With ``v3_placement``, the rows come in the placed order and the empty frame
+        carries the five placement columns.
+
+    Raises:
+        AssetFetchError: With ``v3_placement``, when reading the v3 release or the schedule crosswalk
+            fails (a 403, a rate limit, an exhausted retry budget); a missing one only warns.
+        ValueError: With ``v3_placement``, when the release's game id columns are not the documented
+            dtypes (a float ESPN id, or a v3 id that is not the zero-padded String).
 
     Example:
         Quick start::
@@ -105,5 +130,9 @@ def helper_wnba_play_by_play(final: dict, *, order_repairs: bool = False) -> pl.
     .. _wehoop: https://wehoop.sportsdataverse.org
     """
     return _basketball_play_by_play(
-        final, int32_cols=_INT32_COLS, float64_cols=_FLOAT64_COLS, order_repairs=order_repairs
+        final,
+        int32_cols=_INT32_COLS,
+        float64_cols=_FLOAT64_COLS,
+        order_repairs=order_repairs,
+        v3_league="wnba" if v3_placement else None,
     )

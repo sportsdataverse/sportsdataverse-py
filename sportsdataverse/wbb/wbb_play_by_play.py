@@ -42,6 +42,7 @@ from sportsdataverse.basketball.espn_order_repairs import (
     repair_espn_pbp_order,
     scoring_points,
 )
+from sportsdataverse.basketball.espn_v3_placement import PLACEMENT_COLUMNS, _place_built_game
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.wbb.wbb_team_box import _game_datetime, _to_int
 
@@ -243,6 +244,7 @@ def _basketball_play_by_play(
     int32_cols: tuple[str, ...],
     float64_cols: tuple[str, ...],
     order_repairs: bool = False,
+    v3_league: str | None = None,
 ) -> pl.DataFrame:
     """League-parameterized core shared by the WBB/WNBA release producers.
 
@@ -259,7 +261,7 @@ def _basketball_play_by_play(
     comp = competitions[0] if competitions else {}
     plays_raw = final.get("plays") or []
     if not competitions or comp.get("playByPlaySource") == "none" or len(plays_raw) <= 10:
-        return _empty_play_by_play(order_repairs)
+        return _empty_play_by_play(order_repairs, v3_league is not None)
     competitors = comp.get("competitors") or []
 
     game_datetime = _game_datetime(comp["date"])
@@ -335,11 +337,19 @@ def _basketball_play_by_play(
         + [pl.col(c).cast(pl.Boolean, strict=False) for c in _BOOLEAN_COLS if c in df.columns]
         + [pl.col(c).cast(t, strict=False) for c, t in _LIVE_DETAIL_DTYPES.items() if c in df.columns]
     )
-    return _score_and_order(df, competitors, order_repairs)
+    return _score_and_order(df, competitors, order_repairs, v3_league)
 
 
-def _score_and_order(df: pl.DataFrame, competitors: list[dict[str, Any]], order_repairs: bool) -> pl.DataFrame:
+def _score_and_order(
+    df: pl.DataFrame, competitors: list[dict[str, Any]], order_repairs: bool, v3_league: str | None = None
+) -> pl.DataFrame:
     """The builder's last step: the running score, and under ``order_repairs`` the repaired order.
+
+    ``v3_league`` (``"nba"`` / ``"wnba"``, from ``helper_<lg>_play_by_play(..., v3_placement=True)``) places
+    the rows inside each tick by the stats.nba.com v3 event order instead
+    (:func:`~sportsdataverse.basketball.espn_v3_placement.place_espn_by_v3`, falling back to R1 / R2), after
+    the rebuild in array order, re-summing a rebuilt score inside each moved tick; ``order_repairs`` is
+    then not read.
 
     ``order_repairs=True`` sorts the rows into the order
     :func:`~sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order` gives (the named in-tick
@@ -352,6 +362,8 @@ def _score_and_order(df: pl.DataFrame, competitors: list[dict[str, Any]], order_
     order (its check is the final), so it is read from the array-order pass.
     """
     out = _repair_running_score(_null_unavailable_line(df), competitors)
+    if v3_league is not None:
+        return _place_built_game(out, v3_league)
     if not order_repairs:
         return out
     if out.height > 0 and out["score_source"][0] == "rebuilt":
@@ -364,8 +376,10 @@ def _score_and_order(df: pl.DataFrame, competitors: list[dict[str, Any]], order_
     return out.select(pl.exclude(*ORDER_COLUMNS), *ORDER_COLUMNS)
 
 
-def _empty_play_by_play(order_repairs: bool) -> pl.DataFrame:
-    """The builder's empty frame: no columns, or only the order columns under ``order_repairs``."""
+def _empty_play_by_play(order_repairs: bool, v3_placement: bool = False) -> pl.DataFrame:
+    """The builder's empty frame: no columns, or only the order (and, under v3 placement, v3) columns."""
+    if v3_placement:
+        return pl.DataFrame(schema=PLACEMENT_COLUMNS)
     return pl.DataFrame(schema=ORDER_COLUMNS) if order_repairs else pl.DataFrame()
 
 

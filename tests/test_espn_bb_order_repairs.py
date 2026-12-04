@@ -276,6 +276,21 @@ def test_repair_is_idempotent(name: str) -> None:
     assert repair_espn_pbp_order(once).equals(once)
 
 
+@pytest.mark.parametrize("name", sorted(set(MOVED) | set(CLEAN)))
+@pytest.mark.parametrize("games", [None, []], ids=["all", "none"])
+def test_the_output_does_not_depend_on_the_input_row_order(name: str, games: list | None) -> None:
+    # a frame that arrives shuffled (a join, a sort) or reversed gives the frame the array order gives: the
+    # same rows, order, scores and neighbour-derived columns, for a game repaired or not
+    base = _build(name, False)
+    want = repair_espn_pbp_order(base, games=games)
+    for frame in (base.sample(fraction=1.0, shuffle=True, seed=7), base.reverse()):
+        got = repair_espn_pbp_order(frame, games=games)
+        assert got.equals(want)
+        assert (got["home_score"].diff().drop_nulls() >= 0).all() and (got["away_score"].diff().drop_nulls() >= 0).all()
+    # and a second call on the repaired frame, shuffled, keeps it
+    assert repair_espn_pbp_order(want.sample(fraction=1.0, shuffle=True, seed=3), games=games).equals(want)
+
+
 def test_a_released_rebuilt_score_is_summed_again_in_the_repaired_order() -> None:
     # the 2024 release rebuilt this game's score in array order; moving the basket ahead of its free throw
     # must re-sum it, or the basket carries 72-61 above the foul's 72-58

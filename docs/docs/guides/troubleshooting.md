@@ -104,6 +104,9 @@ The other package warnings, all `UserWarning` subclasses in `sportsdataverse.err
 - `AsOfCutWarning`: a pregame projection could not place its target game in time.
 - `UnsupportedPageFormatWarning`: a scraped page is in a layout its parser does not
   read.
+- `V3PlacementWarning`: an NBA / WNBA game asked for `v3_placement=True` was built
+  without it (no single schedule crosswalk row, or no rows in the v3 release), using the
+  R1 / R2 repairs instead.
 
 ## stats.nba.com and stats.wnba.com
 
