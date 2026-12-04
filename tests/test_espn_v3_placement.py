@@ -36,9 +36,14 @@ import sportsdataverse.nba.nba_loaders as nba_loaders
 import sportsdataverse.wnba.wnba_loaders as wnba_loaders
 from sportsdataverse._espn_basketball_pbp import release_frame
 from sportsdataverse.basketball import espn_v3_placement as placement
-from sportsdataverse.basketball.espn_order_repairs import _POSITIONAL, SOURCE_SCORES_KEPT, SOURCE_V3
-from sportsdataverse.basketball.espn_v3_placement import PLACEMENT_COLUMNS, place_espn_by_v3
-from sportsdataverse.errors import AssetFetchError
+from sportsdataverse.basketball.espn_order_repairs import (
+    _POSITIONAL,
+    SOURCE_SCORES_KEPT,
+    SOURCE_V3,
+    repair_espn_pbp_order,
+)
+from sportsdataverse.basketball.espn_v3_placement import PLACEMENT_COLUMNS, V3_COLUMNS, place_espn_by_v3
+from sportsdataverse.errors import AssetFetchError, V3PlacementWarning
 
 FIX = Path(__file__).parent / "fixtures" / "espn" / "basketball_pbp"
 
@@ -185,6 +190,15 @@ def test_posted_scores_game_stays_in_array_order(release):
     assert placed["game_play_number"].to_list() != list(range(1, placed.height + 1))
 
 
+def test_posted_scores_game_is_marked_without_game_play_number(release):
+    # the builders' last step compares the two orders by the built row's position, not game_play_number
+    release()
+    built = _build("nba", SCORES_KEPT).drop("game_play_number")
+    out = placement._place_built_game(built, "nba")
+    assert out["order_source"].unique().to_list() == [SOURCE_SCORES_KEPT]
+    assert out.drop(*PLACEMENT_COLUMNS).equals(built)
+
+
 @pytest.mark.parametrize("game_id", NBA_2015)
 def test_rows_stay_in_their_tick_and_none_is_added_or_dropped(game_id):
     # place_espn_by_v3 itself, so the posted-scores game (which the builder leaves alone) is placed too
@@ -269,26 +283,56 @@ def test_before_2013_the_builder_reads_nothing_and_repairs(release):
     assert out["v3_game_id"].null_count() == out.height
 
 
-def test_before_2013_place_espn_by_v3_does_not_place_an_aligned_game():
+def test_before_2013_place_espn_by_v3_does_not_place_an_aligned_game(monkeypatch):
     base = _build("wnba", WNBA_2012)
     out = _place("wnba", WNBA_2012, 2012, frame=base)
     assert SOURCE_V3 not in out["order_source"].to_list()
+    # without a season column the rule reads the season the v3 game id (1041200203) encodes
+    assert SOURCE_V3 not in _place("wnba", WNBA_2012, 2012, frame=base.drop("season"))["order_source"].to_list()
     # the season rule is what stops it: this game would pass the 95% gate
+    monkeypatch.setattr(placement, "FIRST_V3_SEASON", 2012)
+    assert _place("wnba", WNBA_2012, 2012, frame=base)["order_source"][0] == SOURCE_V3
     assert _place("wnba", WNBA_2012, 2012, frame=base.drop("season"))["order_source"][0] == SOURCE_V3
+
+
+@pytest.mark.parametrize(("lg", "season"), [("nba", 2015), ("wnba", 2025), ("wnba", 2012)])
+def test_the_v3_game_id_encodes_the_espn_season(lg, season):
+    ids = _crosswalk(lg, season).select(pl.col(f"{lg}_game_id"))
+    assert ids.select(placement._v3_id_season(pl.col(f"{lg}_game_id")).unique())[:, 0].to_list() == [season]
 
 
 def _warned(record) -> list[str]:
     return [str(w.message) for w in record]
 
 
-def test_missing_v3_release_warns_and_builds_with_r1_r2(release):
-    release(missing=("nba_play_by_play_2015.parquet",))
+@pytest.mark.parametrize(
+    ("asset", "loader", "message", "read"),
+    [
+        (
+            "nba_play_by_play_2015.parquet",
+            "load_nba_stats_pbp: no data for season(s) [2014] (skipped)",
+            "v3 placement: nba 2015 v3 game 0021401107 (ESPN 400579399) has no rows in the nba_stats_pbp release",
+            ["nba_schedule_crosswalk_2015.parquet", "nba_play_by_play_2015.parquet"],
+        ),
+        (
+            "nba_schedule_crosswalk_2015.parquet",
+            "load_nba_schedule_crosswalk: no data for season(s) [2015] (skipped)",
+            "v3 placement: nba 2015 ESPN game 400579399 has 0 nba schedule crosswalk match(es), not 1",
+            ["nba_schedule_crosswalk_2015.parquet"],
+        ),
+    ],
+)
+def test_missing_v3_release_warns_and_builds_with_r1_r2(release, asset, loader, message, read):
+    fake = release(missing=(asset,))
     with pytest.warns(UserWarning) as record:
         out = _build("nba", PUTBACK, v3_placement=True)
-    assert any(
-        "v3 placement: nba 2015 v3 game 0021401107 (ESPN 400579399) has no rows in the nba_stats_pbp release" in m
-        for m in _warned(record)
-    )
+    ours = [w for w in record if w.category is V3PlacementWarning]
+    assert [str(w.message).split(";")[0] for w in ours] == [message]
+    # both warnings: the loader's own skipped-season one, then ours
+    assert [str(w.message) for w in record if w.category is not V3PlacementWarning] == [loader]
+    # the warning points at the public caller (this module), not inside the package
+    assert ours[0].filename == __file__
+    assert fake.read == read
     repaired = _build("nba", PUTBACK, order_repairs=True)
     assert out["game_play_number"].to_list() == repaired["game_play_number"].to_list()
     assert out["order_source"].to_list() == repaired["order_source"].to_list()
@@ -340,3 +384,61 @@ def test_an_espn_game_the_crosswalk_names_twice_is_not_placed():
     assert out.height == _build("nba", PUTBACK).height
     assert SOURCE_V3 not in out["order_source"].to_list()
     assert out["order_source"].to_list() == _build("nba", PUTBACK, order_repairs=True)["order_source"].to_list()
+
+
+def test_a_placed_frame_returned_to_array_order_is_rescored(release):
+    # a placed frame put back in array order (no v3 inputs, no repair allowed) gets its rebuilt score summed again
+    release()
+    base = _build("nba", PUTBACK)
+    placed = _place("nba", PUTBACK, 2015)
+    again = place_espn_by_v3(placed, None, None, games=[])
+    assert again.equals(place_espn_by_v3(base, None, None, games=[]))
+    assert again["home_score"].diff().drop_nulls().min() >= 0 and again["away_score"].diff().drop_nulls().min() >= 0
+    repaired = repair_espn_pbp_order(placed.drop(*V3_COLUMNS), games=[])
+    assert repaired.equals(repair_espn_pbp_order(base, games=[]))
+
+
+def test_an_order_repairs_frame_keeps_its_order_columns_in_place(release):
+    release()
+    final = _final("nba", PUTBACK)
+    shaped = release_frame(_build("nba", PUTBACK, order_repairs=True), final, "load_nba_pbp")
+    out = _place("nba", PUTBACK, 2015, frame=shaped)
+    at = shaped.columns.index("order_source") + 1
+    assert out.columns == [*shaped.columns[:at], *V3_COLUMNS, *shaped.columns[at:]]
+    assert out["order_source"][0] == SOURCE_V3
+
+
+@pytest.mark.parametrize("lg", ["nba", "wnba"])
+def test_a_game_with_ten_or_fewer_plays_is_the_typed_empty_frame(release, lg):
+    fake = release()
+    final = _final(lg, PUTBACK if lg == "nba" else WNBA_2025)
+    final["plays"] = final["plays"][:10]
+    helper = getattr(importlib.import_module(f"sportsdataverse.{lg}.{lg}_play_by_play"), f"helper_{lg}_play_by_play")
+    out = helper(final, v3_placement=True)
+    assert fake.read == []
+    assert out.height == 0 and out.schema == pl.Schema(PLACEMENT_COLUMNS)
+    shaped = release_frame(out, final, f"load_{lg}_pbp")
+    at = shaped.columns.index("score_source") + 1
+    assert shaped.columns[at : at + 5] == list(PLACEMENT_COLUMNS)
+    # place_espn_by_v3's zero-row branch: the five typed columns after score_source
+    empty = _build(lg, PUTBACK if lg == "nba" else WNBA_2025).head(0)
+    placed = place_espn_by_v3(empty, None, None)
+    assert placed.height == 0
+    assert placed.columns == [*empty.columns, *PLACEMENT_COLUMNS] and empty.columns[-1] == "score_source"
+    assert {c: placed.schema[c] for c in PLACEMENT_COLUMNS} == PLACEMENT_COLUMNS
+
+
+def test_a_games_filter_error_names_place_espn_by_v3():
+    with pytest.raises(ValueError, match=r"^place_espn_by_v3\(games=\.\.\.\) has ids"):
+        place_espn_by_v3(_build("nba", PUTBACK), None, None, games=["not an id"])
+
+
+def test_a_steal_or_block_half_takes_no_class_so_its_typed_action_aligns():
+    # v3 files a steal / block as a blank-typed action sharing the turnover's / missed shot's actionNumber
+    v3 = _v3("nba", 2015)
+    ranked = placement._v3_ranked(v3)
+    shared = ranked.filter(pl.len().over("__v3gid", "__an") > 1)
+    assert shared.height > 0
+    per = shared.group_by("__v3gid", "__an").agg(pl.col("__cls").drop_nulls().alias("cls"))
+    assert per["cls"].list.len().unique().to_list() == [1]
+    assert set(per["cls"].list.first().to_list()) == {"tov", "miss"}

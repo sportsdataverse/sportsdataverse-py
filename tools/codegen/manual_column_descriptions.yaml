@@ -86678,6 +86678,7 @@ repair_espn_pbp_order:
   short_description: Shortened version of ESPN's play description text, without score context.
   start_period_seconds_remaining: Seconds left in the current period when the play started, computed as 60 times the game clock minutes plus the seconds, so 1200 at the tip of each 20-minute half and 300 at the start of an overtime.
 place_espn_by_v3:
+  game_play_number: ESPN's array position of the play within its game (1-based). place_espn_by_v3 never renumbers or casts it, so it keeps the input's dtype (Int32 from helper_<lg>_play_by_play and load_<lg>_pbp).
   order_index: 0-based position of the play in the placed order within its game (Int64); game_play_number keeps ESPN's array position.
   order_repair: 'The R1 / R2 repair that moved this row in a game left to R1 / R2: "andone_ft_after_basket" (R1, a made basket moved ahead of the foul and free throw of its own trip) or "putback_rebound_before_basket" (R2, a rebound moved ahead of its putback); null in a v3-placed game and for a row that did not move.'
   order_source: 'Per game: "v3_placement" when its rows were ordered inside each ESPN clock tick by the aligned stats.nba.com / stats.wnba.com v3 actions; otherwise the R1 / R2 result, "espn_array+R1/R2" when a repair moved any row, else "espn_array". The helper_<lg>_play_by_play builders give "espn_array+scores_kept" to a game they leave in array order because it keeps ESPN''s posted scores although a move applies.'

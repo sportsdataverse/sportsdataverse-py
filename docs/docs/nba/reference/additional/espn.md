@@ -257,7 +257,7 @@ scoring plays when that reproduces the final (`score_source` says which).
 | `return_parsed` | `bool` | `True` | If True (default), returns the release play-by-play frame. If False, returns the game dictionary (the shape before 0.2.0, which `helper_nba_play_by_play` / `helper_nba_team_box` / `helper_nba_player_box` and `game_page_frames` read). |
 | `return_as_pandas` | `bool` | `False` | If True, returns the frame as pandas instead of polars. Ignored with `raw=True` or `return_parsed=False`, which return a dict. |
 | `order_repairs` | `bool` | `False` | If True, apply the in-tick order repairs R1 / R2 (`~sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order`; see `helper_nba_play_by_play`). Default False returns ESPN's array order, as the release does. |
-| `v3_placement` | `bool` | `False` | If True, place the rows inside each clock tick by the stats.nba.com v3 event order (`~sportsdataverse.basketball.espn_v3_placement.place_espn_by_v3`; see `helper_nba_play_by_play`), falling back to R1 / R2. Reads the season's v3 release and schedule crosswalk. Default False. |
+| `v3_placement` | `bool` | `False` | If True, place the rows inside each clock tick by the stats.nba.com v3 event order (`~sportsdataverse.basketball.espn_v3_placement.place_espn_by_v3`; see `helper_nba_play_by_play`), falling back to R1 / R2. Reads the season's v3 release and schedule crosswalk. A game that keeps ESPN's posted scores (`score_source` `"espn"`) stays in array order even where placement or a repair would move a row (`order_source` `"espn_array+scores_kept"`). Default False. |
 
 **Returns**
 
@@ -359,6 +359,14 @@ One row per play, columns (in order) and dtypes as the release (`load_nba_pbp`) 
 | `jump_ball_recoverer_player_id` | Int32 | ESPN athlete id of the player who gained possession off the jump ball (the winner's teammate): `athlete_id_3` (`(C gains possession)`); NBA / WNBA only. The play text fills it only where the slot is empty, and only with a player in the game's box score. |
 | `jump_ball_recoverer_player_name` | String | Box-score display name of `jump_ball_recoverer_player_id`. |
 | `shot_distance` | Float64 | Field-goal distance in feet: the play text's `N-foot`, else the distance from the hoop by ESPN's shot coordinates, truncated to whole feet (within a foot of the text where both exist); null on free throws, non-shots and unlocated shots. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | When ESPN has no summary for `game_id` (a 404). |
+| `AssetFetchError` | When a fetch fails (a 403, a rate limit, an exhausted retry budget): the ESPN summary, or with `v3_placement` the v3 release or the schedule crosswalk. |
+| `ValueError` | With `v3_placement`, when the release's game id columns are not the documented dtypes (a float ESPN id, or a v3 id that is not the zero-padded String). |
 
 **Example**
 

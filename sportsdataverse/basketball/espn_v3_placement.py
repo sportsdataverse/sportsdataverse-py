@@ -18,16 +18,23 @@ in-tick position from the v3 action it aligns to:
 * **Players.** A second pass drops the candidates on shots, free throws, rebounds, fouls and violations
   whose v3 ``person_id`` is not the person the ESPN ``athlete_id_1`` matched most often in the first pass,
   then aligns again: two same-class actions a second apart (a miss, then a tip-in miss) can otherwise
-  trade v3 actions.
+  trade v3 actions. It changes only the order inside a placed game, never which games are placed (the gate
+  reads the first pass).
+* **Steals and blocks.** v3 files a steal or a block as a second, blank-typed action that shares the
+  turnover's / missed shot's ``actionNumber``. The halves get no event class, so an ESPN turnover or missed
+  shot aligns to the typed action itself and takes that action's position in the v3 order. That equals
+  reading the group's lowest ``actionId``: in the NBA 2013, 2015 and 2026 and WNBA 2016, 2020 and 2025 releases
+  (125,758 such groups) the typed action is always the group's lowest ``actionId``. ESPN files the steal or block
+  inside its turnover / shot row, so no ESPN row needs the blank half.
 * **Placement.** Inside each tick (a run of equal ``(period_number, clock_display_value)`` in array
   order) the rows sort by the aligned action's position in the v3 event order. An unaligned row keeps
   the key of the aligned row before it in the tick (rows before the tick's first aligned row stay at
   its front), so a tick with no aligned row is untouched. No row leaves its tick, and none is added or
   dropped.
-* **Gate.** A game is placed only when at least 95% of its rows align, and only from the 2013 season
-  (2012-13 NBA): before it ESPN's numbers do not correspond to v3's (10-28% of rows align in NBA 2008 and
-  2012 and WNBA 2012, against 99.5% from 2013). Every other
-  game falls back to the named repairs R1 / R2
+* **Gate.** A game is placed only when at least 95% of its rows align in the first pass, and only from the
+  2013 season (2012-13 NBA; the frame's ``season``, else the season the v3 game id encodes): before it ESPN's
+  numbers do not correspond to v3's (10-28% of rows align in NBA 2008 and 2012 and WNBA 2012, against 99.5%
+  from 2013). Every other game falls back to the named repairs R1 / R2
   (:func:`sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order`).
 """
 
@@ -39,6 +46,7 @@ from functools import lru_cache
 
 import polars as pl
 
+from sportsdataverse.errors import V3PlacementWarning
 from sportsdataverse.basketball.espn_order_repairs import (
     _GAME,
     ORDER_COLUMNS,
@@ -162,6 +170,17 @@ def _v3_ids(s: pl.Series, what: str) -> pl.Series:
     return s
 
 
+def _v3_id_season(v3gid: pl.Expr) -> pl.Expr:
+    """The ESPN ``season`` (END year) a stats.nba.com game id encodes.
+
+    The id is ``LL T YY NNNNN``: league (``00`` NBA, ``10`` WNBA), season type, the season's start year, the
+    game. ``"0021401107"`` is NBA 2014-15 (2015); ``"1022500041"`` is WNBA 2025 and ``"1041200203"`` WNBA 2012.
+    """
+    yy = v3gid.str.slice(3, 2).cast(pl.Int64, strict=False)
+    start = pl.when(yy < 50).then(yy + 2000).otherwise(yy + 1900)
+    return start + pl.when(v3gid.str.starts_with("10")).then(0).otherwise(1)
+
+
 def _game_map(df: pl.DataFrame, crosswalk: pl.DataFrame | None) -> pl.DataFrame:
     """``(__game, __v3gid)`` for each ESPN game in ``df`` with exactly one v3 game in ``crosswalk``."""
     empty = pl.DataFrame(schema={_GAME: df.schema[_GAME], "__v3gid": pl.String()})
@@ -267,7 +286,8 @@ def _player_map(matched: pl.DataFrame) -> pl.DataFrame:
 
 
 def _align(df: pl.DataFrame, v3: pl.DataFrame) -> pl.DataFrame:
-    """Add ``__v3_rank`` (the aligned action's v3 order position) and ``v3_action_number`` to each aligned row.
+    """Add ``__v3_rank`` (the aligned action's v3 order position) and ``v3_action_number`` to each aligned row,
+    and ``__aligned1`` (whether the row aligned in the first pass, which the 95% gate reads).
 
     Candidates share the class and period, sit at most :data:`MAX_CLOCK_GAP` apart and number within
     :data:`MAX_NUMBER_OFFSET`; the assignment is one-to-one, taking the smallest offset first, then the
@@ -286,7 +306,8 @@ def _align(df: pl.DataFrame, v3: pl.DataFrame) -> pl.DataFrame:
         _col(df, "athlete_id_1", pl.Int64()).cast(pl.Int64, strict=False).alias("__ath"),
     )
     candidates = _candidates(espn, v3)
-    player_map = _player_map(_one_to_one(candidates))
+    first = _one_to_one(candidates)
+    player_map = _player_map(first)
     consistent = (
         candidates.join(player_map, on=[_GAME, "__ath"], how="left")
         .filter(
@@ -300,7 +321,25 @@ def _align(df: pl.DataFrame, v3: pl.DataFrame) -> pl.DataFrame:
     matched = _one_to_one(consistent).select(
         _GAME, "__pos", pl.col("__rank").alias("__v3_rank"), pl.col("__an").alias("v3_action_number")
     )
-    return df.join(matched, on=[_GAME, "__pos"], how="left", maintain_order="left")
+    first_rows = first.select(_GAME, "__pos", pl.lit(True).alias("__aligned1"))
+    df = df.join(matched, on=[_GAME, "__pos"], how="left", maintain_order="left")
+    df = df.join(first_rows, on=[_GAME, "__pos"], how="left", maintain_order="left")
+    return df.with_columns(pl.col("__aligned1").fill_null(False))
+
+
+def _out_columns(columns: list[str]) -> list[str]:
+    """The output column order: existing placement columns stay where they sit.
+
+    With all three order columns present (an ``order_repairs=True`` frame) the two v3 columns go right after
+    ``order_source``; with any order column missing the five are appended at the end.
+    """
+    if not set(ORDER_COLUMNS).issubset(columns):
+        return [*(c for c in columns if c not in PLACEMENT_COLUMNS), *PLACEMENT_COLUMNS]
+    if set(V3_COLUMNS).issubset(columns):
+        return list(columns)
+    out = [c for c in columns if c not in V3_COLUMNS]
+    at = out.index("order_source") + 1
+    return [*out[:at], *V3_COLUMNS, *out[at:]]
 
 
 def _placement_keys(df: pl.DataFrame) -> pl.DataFrame:
@@ -315,6 +354,15 @@ def _placement_keys(df: pl.DataFrame) -> pl.DataFrame:
     return df.with_columns(pl.when(pl.col("__placed") == True).then(position).otherwise("__key").alias("__key"))
 
 
+def _mapped_v3(v3_pbp: pl.DataFrame, df: pl.DataFrame) -> pl.DataFrame:
+    """``v3_pbp`` cut to the v3 games ``df``'s ESPN games map to (a season of v3 rows, ordered per game, for a
+    few games would otherwise rank every game in the release). The id dtype is checked first."""
+    if "game_id" not in v3_pbp.columns:
+        return v3_pbp
+    ids = _v3_ids(v3_pbp["game_id"], "v3_pbp game_id")
+    return v3_pbp.filter(ids.is_in(df["__v3gid"].drop_nulls().unique().implode()))
+
+
 def place_espn_by_v3(
     espn_pbp: pl.DataFrame,
     v3_pbp: pl.DataFrame | None,
@@ -326,20 +374,26 @@ def place_espn_by_v3(
 
     Each ESPN game maps to its v3 game through ``crosswalk``, and each ESPN row aligns one-to-one to a v3
     action of the same event class in the same period, at most 1.5 s apart on the clock, whose
-    ``action_number`` is within 3 of the row's ``sequence_number`` (smallest offset first). Inside each
-    tick (a run of equal ``(period_number, clock_display_value)`` in ESPN's array order) the rows sort by
-    the aligned action's position in the v3 event order, which is recomputed from ``v3_pbp`` with the
-    package's rule (``action_id``, plus the named v3 repairs ``sub_before_last_ft`` and
-    ``putback_reb_before_make``). An unaligned row keeps the key of the aligned row before it in the
-    tick. A game is placed only when at least 95% of its rows align and its ``season`` (when the frame
-    has one) is 2013 or later; every other game gets the named repairs R1 / R2 of
+    ``action_number`` is within 3 of the row's ``sequence_number`` (smallest offset first, then the
+    earlier ESPN row). A second pass then drops the candidates on shots, free throws, rebounds, fouls and
+    violations whose v3 ``person_id`` is not the person the row's ``athlete_id_1`` matched most often in
+    the first pass (a strict majority within the game), and aligns again, so two same-class actions a
+    second apart cannot trade v3 actions. Inside each tick (a run of equal
+    ``(period_number, clock_display_value)`` in ESPN's array order) the rows sort by the aligned
+    action's position in the v3 event order, which is recomputed from ``v3_pbp`` with the package's rule
+    (``action_id``, plus the named v3 repairs ``sub_before_last_ft`` and ``putback_reb_before_make``). An
+    unaligned row keeps the key of the aligned row before it in the tick. A game is placed only when at
+    least 95% of its rows align in the first pass (so the second pass changes the order inside a placed
+    game, never which games are placed) and its season is 2013 or later: the frame's ``season``, else the
+    season its v3 game id encodes. Every other game gets the named repairs R1 / R2 of
     :func:`~sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order` instead.
 
     Rows are never added or dropped, ``game_play_number`` keeps the ESPN array position, no row leaves
     its tick, and every operation is grouped by ``game_id``. Each game is first put back in array order
     (``game_play_number``), so a second call returns the same frame. A placed or repaired game whose
-    ``score_source`` is ``"rebuilt"`` gets its ``home_score`` / ``away_score`` summed again inside each
-    tick from the score entering it; ``end_*_seconds_remaining`` and the ``lag_`` / ``lead_`` period
+    ``score_source`` is ``"rebuilt"``, or one whose rows come back in another order than the frame's (a
+    placed frame returned to array order), gets its ``home_score`` / ``away_score`` summed again inside
+    each tick from the score entering it; ``end_*_seconds_remaining`` and the ``lag_`` / ``lead_`` period
     columns keep their array-order sequence by position inside the tick. A game that keeps ESPN's posted
     scores keeps its score columns (they can dip where a basket moves): the builders
     (``helper_<lg>_play_by_play(..., v3_placement=True)``) leave such a game in array order.
@@ -348,7 +402,8 @@ def place_espn_by_v3(
         espn_pbp: ESPN NBA or WNBA play-by-play for one or more games (``helper_<lg>_play_by_play`` or
             ``load_<lg>_pbp`` output). Reads ``game_id``, ``game_play_number`` (else the rows are taken
             as array order), ``period_number``, ``clock_display_value``, ``sequence_number``,
-            ``type_text``, ``scoring_play``, ``shooting_play``, ``season`` (optional), the columns the
+            ``type_text``, ``scoring_play``, ``shooting_play``, ``athlete_id_1`` and ``season`` (both
+            optional), the columns the
             R1 / R2 fallback reads, and for the re-score ``score_source``, ``team_id``, ``home_team_id``
             and ``away_team_id``.
         v3_pbp: The games' v3 play-by-play (``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows):
@@ -363,15 +418,17 @@ def place_espn_by_v3(
             (``order_source`` ``"espn_array"``). None (default) takes every game.
 
     Returns:
-        pl.DataFrame: The same rows in the new order (games in first-appearance order) with five columns
-        appended: ``order_index`` (Int64, 0-based position in the new order within the game),
+        pl.DataFrame: The same rows in the new order (games in first-appearance order), ``game_play_number``
+        and every other input column with its input dtype, and five columns appended: ``order_index``
+        (Int64, 0-based position in the new order within the game),
         ``order_repair`` (String: the R1 / R2 repair that moved the row in a game that fell back, else
         null), ``order_source`` (String, per game: ``"v3_placement"`` for a placed game, else
         ``"espn_array+R1/R2"`` where a repair moved a row, else ``"espn_array"``), ``v3_game_id`` (String,
         the zero-padded v3 game id of a placed game, else null) and ``v3_action_number`` (Int64, the
         aligned v3 ``actionNumber`` of a row in a placed game, else null). Existing columns of those
-        names are replaced in place when the frame has all five. A zero-row ``espn_pbp`` comes back with
-        the five columns added.
+        names are replaced in place when the frame has all five; a frame with the three order columns
+        (``order_repairs=True`` output) keeps them where they sit and gets the two v3 columns right after
+        ``order_source``. A zero-row ``espn_pbp`` comes back with the five columns added.
 
     Raises:
         ValueError: When a non-empty ``espn_pbp`` lacks ``game_id``, ``period_number`` or
@@ -387,6 +444,12 @@ def place_espn_by_v3(
             pbp = load_nba_pbp(seasons=[2015])
             placed = place_espn_by_v3(pbp, load_nba_stats_pbp(2014), load_nba_schedule_crosswalk(2015))
             print(placed["order_source"].value_counts())
+
+        WNBA (the WNBA loaders; a WNBA season's v3 release has the same year, an NBA one the start year)::
+
+            from sportsdataverse.wnba import load_wnba_pbp, load_wnba_schedule_crosswalk, load_wnba_stats_pbp
+            wpbp = load_wnba_pbp(seasons=[2025])
+            wplaced = place_espn_by_v3(wpbp, load_wnba_stats_pbp(2025), load_wnba_schedule_crosswalk(2025))
 
         Place only the games whose running score is rebuilt (the builders' choice)::
 
@@ -406,10 +469,10 @@ def place_espn_by_v3(
         .. _wehoop: https://wehoop.sportsdataverse.org
     """
     base = espn_pbp.drop([c for c in PLACEMENT_COLUMNS if c in espn_pbp.columns])
-    out = espn_pbp.columns if set(PLACEMENT_COLUMNS).issubset(espn_pbp.columns) else [*base.columns, *PLACEMENT_COLUMNS]
+    out = _out_columns(espn_pbp.columns)
     if games is not None and "game_id" not in base.columns:
         raise ValueError("place_espn_by_v3(games=...) needs a game_id column")
-    allowed = _game_filter(base, games)
+    allowed = _game_filter(base, games, "place_espn_by_v3")
     if base.height == 0:
         return base.with_columns([pl.lit(None, dtype=t).alias(c) for c, t in PLACEMENT_COLUMNS.items()]).select(out)
     missing = [c for c in ("game_id", "period_number", "clock_display_value") if c not in base.columns]
@@ -417,19 +480,19 @@ def place_espn_by_v3(
         raise ValueError(f"place_espn_by_v3 needs the columns {missing}")
     df = _detect(_flags(_array_order(base)))
     df = df.join(_game_map(df, crosswalk), on=_GAME, how="left", maintain_order="left")
-    v3 = _v3_ranked(v3_pbp) if v3_pbp is not None and crosswalk is not None else None
+    v3 = _v3_ranked(_mapped_v3(v3_pbp, df)) if v3_pbp is not None and crosswalk is not None else None
     if v3 is None or v3.height == 0:
         df = df.with_columns(
-            pl.lit(None, dtype=pl.Int64).alias("__v3_rank"), pl.lit(None, dtype=pl.Int64).alias("v3_action_number")
+            pl.lit(None, dtype=pl.Int64).alias("__v3_rank"),
+            pl.lit(None, dtype=pl.Int64).alias("v3_action_number"),
+            pl.lit(False).alias("__aligned1"),
         )
     else:
         df = _align(df, v3)
-    season = (
-        pl.col("season").first().over(_GAME).cast(pl.Int64) >= FIRST_V3_SEASON
-        if "season" in df.columns
-        else pl.lit(True)
-    )
-    aligned = pl.col("__v3_rank").is_not_null().mean().over(_GAME) >= MIN_ALIGNED_SHARE
+    # the frame's season, else the one the v3 game id encodes (a frame without ``season`` keeps the rule)
+    frame_season = pl.col("season").cast(pl.Int64, strict=False) if "season" in df.columns else pl.lit(None, pl.Int64)
+    season = pl.coalesce(frame_season, _v3_id_season(pl.col("__v3gid"))).first().over(_GAME) >= FIRST_V3_SEASON
+    aligned = pl.col("__aligned1").mean().over(_GAME) >= MIN_ALIGNED_SHARE
     df = df.with_columns((allowed & season.fill_null(False) & aligned).alias("__placed"))
     df = _sort_keys(df, allowed & (pl.col("__placed") == False))
     df = _reorder(_placement_keys(df))
@@ -466,11 +529,26 @@ def _crosswalk_season(league: str, season: int) -> pl.DataFrame:
     return getattr(importlib.import_module(module), xw_loader)(season)
 
 
+def _public_stacklevel() -> int:
+    """The ``stacklevel`` that points a warning raised by this module's caller at the first frame outside the
+    package (the user's call to ``helper_<lg>_play_by_play`` / ``espn_<lg>_pbp``), however deep the builder is."""
+    import sys
+    from types import FrameType
+
+    frame: FrameType | None = sys._getframe(1)  # the function that calls warnings.warn: stacklevel 1
+    level = 1
+    while frame is not None and str(frame.f_globals.get("__name__", "")).startswith("sportsdataverse"):
+        frame = frame.f_back
+        level += 1
+    return level
+
+
 def _v3_inputs(league: str, season: int, game_id: int) -> tuple[pl.DataFrame | None, pl.DataFrame | None]:
     """The v3 rows and the crosswalk row for one built ESPN game, or ``(None, None)`` with a warning.
 
     A season before :data:`FIRST_V3_SEASON` reads nothing (the rule, not a gap: no warning). A missing
-    crosswalk row or v3 game warns naming the season and the game; a failed fetch raises.
+    crosswalk row or v3 game warns :class:`~sportsdataverse.errors.V3PlacementWarning` naming the season and
+    the game; a failed fetch raises ``AssetFetchError``.
     """
     if season < FIRST_V3_SEASON:
         return None, None
@@ -482,7 +560,8 @@ def _v3_inputs(league: str, season: int, game_id: int) -> tuple[pl.DataFrame | N
         warnings.warn(
             f"v3 placement: {league} {season} ESPN game {game_id} has {ids.len()} {league} schedule crosswalk "
             "match(es), not 1; built without v3 placement (R1 / R2 only)",
-            stacklevel=4,
+            V3PlacementWarning,
+            stacklevel=_public_stacklevel(),
         )
         return None, None
     v3 = _v3_season(league, season)
@@ -491,7 +570,8 @@ def _v3_inputs(league: str, season: int, game_id: int) -> tuple[pl.DataFrame | N
         warnings.warn(
             f"v3 placement: {league} {season} v3 game {ids[0]} (ESPN {game_id}) has no rows in the "
             f"{league}_stats_pbp release; built without v3 placement (R1 / R2 only)",
-            stacklevel=4,
+            V3PlacementWarning,
+            stacklevel=_public_stacklevel(),
         )
         return None, None
     return v3, row
@@ -508,6 +588,8 @@ def _place_built_game(out: pl.DataFrame, league: str) -> pl.DataFrame:
     if out["score_source"][0] == "rebuilt":
         return place_espn_by_v3(out, v3, row)
     kept = place_espn_by_v3(out, v3, row, games=[])
-    if not place_espn_by_v3(out, v3, row)["game_play_number"].equals(kept["game_play_number"]):
+    # the row identity is the built row's position, which every built game has (game_play_number need not)
+    built = out.with_row_index("__built_row")
+    if not place_espn_by_v3(built, v3, row)["__built_row"].equals(built["__built_row"]):
         kept = kept.with_columns(pl.lit(SOURCE_SCORES_KEPT).alias("order_source"))
     return kept

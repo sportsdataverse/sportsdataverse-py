@@ -2,7 +2,7 @@ schema: place_espn_by_v3
 kind: dataframe
 columns:
 - name: game_play_number
-  type: integer
+  type: Int32
   description: ''
 - name: id
   type: integer

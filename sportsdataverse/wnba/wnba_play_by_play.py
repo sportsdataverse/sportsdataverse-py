@@ -82,9 +82,12 @@ def helper_wnba_play_by_play(final: dict, *, order_repairs: bool = False, v3_pla
             A game of season 2013 or later with at least 95% of its rows aligned is
             placed (``order_source`` ``"v3_placement"``); any other game gets R1 / R2
             whatever ``order_repairs`` says. A missing v3 release, v3 game or crosswalk
-            row warns, naming the season and game, and the game gets R1 / R2; a failed
-            fetch raises ``AssetFetchError``. A game that keeps ESPN's posted scores
-            stays in array order (``"espn_array+scores_kept"`` where a row would move).
+            row warns :class:`~sportsdataverse.errors.V3PlacementWarning`, naming the season
+            and game, and the game gets R1 / R2; a failed fetch raises ``AssetFetchError``.
+            A game that keeps ESPN's posted scores (``score_source`` ``"espn"``) is never
+            placed or repaired: it stays in array order, since a posted score rides with its
+            row and would dip where a basket moves (``order_source``
+            ``"espn_array+scores_kept"`` where placement or a repair would move a row).
             Appends ``order_index``, ``order_repair``, ``order_source``, ``v3_game_id``
             and ``v3_action_number`` after ``score_source``. Default False.
 
@@ -101,6 +104,12 @@ def helper_wnba_play_by_play(final: dict, *, order_repairs: bool = False, v3_pla
         still the ESPN array position) and the empty frame carries the three order columns.
         With ``v3_placement``, the rows come in the placed order and the empty frame
         carries the five placement columns.
+
+    Raises:
+        AssetFetchError: With ``v3_placement``, when reading the v3 release or the schedule crosswalk
+            fails (a 403, a rate limit, an exhausted retry budget); a missing one only warns.
+        ValueError: With ``v3_placement``, when the release's game id columns are not the documented
+            dtypes (a float ESPN id, or a v3 id that is not the zero-padded String).
 
     Example:
         Quick start::

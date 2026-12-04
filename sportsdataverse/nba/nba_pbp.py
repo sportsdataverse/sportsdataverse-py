@@ -53,7 +53,9 @@ def espn_nba_pbp(
         v3_placement (bool): If True, place the rows inside each clock tick by the stats.nba.com v3
             event order (:func:`~sportsdataverse.basketball.espn_v3_placement.place_espn_by_v3`; see
             ``helper_nba_play_by_play``), falling back to R1 / R2. Reads the season's v3 release and
-            schedule crosswalk. Default False.
+            schedule crosswalk. A game that keeps ESPN's posted scores (``score_source`` ``"espn"``)
+            stays in array order even where placement or a repair would move a row (``order_source``
+            ``"espn_array+scores_kept"``). Default False.
 
     Returns:
         pl.DataFrame: One row per play, columns (in order) and dtypes as the release
@@ -73,6 +75,13 @@ def espn_nba_pbp(
         "winprobability", "boxscore", "header", "broadcasts", "videos", "playByPlaySource",
         "standings", "leaders", "seasonseries", "timeouts", "pickcenter", "againstTheSpread",
         "odds", "predictor", "espnWP", "gameInfo", "season".
+
+    Raises:
+        NoDataError: When ESPN has no summary for ``game_id`` (a 404).
+        AssetFetchError: When a fetch fails (a 403, a rate limit, an exhausted retry budget): the ESPN
+            summary, or with ``v3_placement`` the v3 release or the schedule crosswalk.
+        ValueError: With ``v3_placement``, when the release's game id columns are not the documented
+            dtypes (a float ESPN id, or a v3 id that is not the zero-padded String).
 
     Example:
         Quick start::

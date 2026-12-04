@@ -197,17 +197,16 @@ def _team_fouls() -> pl.Expr:
     return ((pl.col("__foul") == True) & pl.col("__team").is_not_null()).cast(pl.Int64)
 
 
-def _game_filter(df: pl.DataFrame, games: Iterable[int | str] | None) -> pl.Expr:
-    """Whether each row's game is one the repairs may touch (``ValueError`` on an id ``game_id`` cannot hold)."""
+def _game_filter(df: pl.DataFrame, games: Iterable[int | str] | None, caller: str = "repair_espn_pbp_order") -> pl.Expr:
+    """Whether each row's game is one the repairs may touch (``ValueError``, naming ``caller``, on an id
+    ``game_id`` cannot hold)."""
     if games is None:
         return pl.lit(True)
     ids = list(games)
     try:
         wanted = pl.Series(ids).cast(df.schema["game_id"], strict=True)
     except (pl.exceptions.InvalidOperationError, pl.exceptions.ComputeError, TypeError, OverflowError) as e:
-        raise ValueError(
-            f"repair_espn_pbp_order(games=...) has ids that are not {df.schema['game_id']}: {ids!r}"
-        ) from e
+        raise ValueError(f"{caller}(games=...) has ids that are not {df.schema['game_id']}: {ids!r}") from e
     return pl.col("game_id").is_in(wanted.implode())
 
 
@@ -359,7 +358,9 @@ def scoring_points() -> pl.Expr:
 def _rescore(df: pl.DataFrame) -> pl.DataFrame:
     """Sum ``home_score`` / ``away_score`` again inside each tick of a moved or v3-placed game whose score is rebuilt.
 
-    A rebuilt score is a running sum in array order, so a moved basket would carry a later total. Each tick
+    A rebuilt score is a running sum in the frame's row order, so a moved basket would carry a later total. A
+    game counts as moved when a repair moved a row, when it is v3-placed, or when its rows come back in an order
+    other than the frame's own (a placed or repaired frame returned to array order). Each tick
     starts from the score entering it (the score of its first row in the frame's own row order, ``__row``, less
     that row's points: the array order, or the repaired order on a second call) and is summed again in the
     repaired order, so the score stays monotone, every tick ends where it did, and a frame that
@@ -368,7 +369,10 @@ def _rescore(df: pl.DataFrame) -> pl.DataFrame:
     """
     if not set(_RESCORE_INPUTS).issubset(df.columns):
         return df
-    redo = (pl.col("score_source") == "rebuilt") & pl.col("order_source").is_in([SOURCE_REPAIRED, SOURCE_V3])
+    # rows that come back in another order than the frame's own (``__row``): a placed frame returned to array order
+    df = df.with_columns((pl.col("__row").diff().over(_GAME) < 0).any().over(_GAME).alias("__reordered"))
+    moved = pl.col("order_source").is_in([SOURCE_REPAIRED, SOURCE_V3]) | (pl.col("__reordered") == True)
+    redo = (pl.col("score_source") == "rebuilt") & moved
     tick = (_GAME, "__tick")
     exprs = []
     for side in ("home", "away"):
@@ -382,7 +386,7 @@ def _rescore(df: pl.DataFrame) -> pl.DataFrame:
             .cast(df.schema[f"{side}_score"])
             .alias(f"{side}_score")
         )
-    return df.with_columns(exprs)
+    return df.with_columns(exprs).drop("__reordered")
 
 
 def _sort_keys(df: pl.DataFrame, allowed: pl.Expr) -> pl.DataFrame:
