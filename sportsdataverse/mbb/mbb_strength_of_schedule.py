@@ -212,8 +212,10 @@ def mbb_strength_of_schedule(
     before ``as_of_date``: opponent-adjusted ratings, SoS (mean opponent AdjEM), WAB, the
     NCAA Quad 1-4 record (opponents ranked by the NET estimate), the NCAA RPI
     (25% WP / 50% OWP / 25% OOWP, location-weighted WP) and the NET-style estimate
-    (``0.8 * z(AdjEM) + 0.2 * z(WAB)``). Division I teams only; RPI, SoS, WAB and the quads
-    count Division I games only.
+    (``0.8 * z(AdjEM) + 0.2 * z(WAB)``, both rated without the preseason prior as the real NET has
+    none, so with a prior they differ from ``adj_em`` / ``wab``; a team with no box score yet keeps
+    its prior rating, z-scores included). Division I teams only; RPI, SoS, WAB
+    and the quads count Division I games only.
 
     Args:
         seasons: Seasons to compute (e.g. ``[2024]``).

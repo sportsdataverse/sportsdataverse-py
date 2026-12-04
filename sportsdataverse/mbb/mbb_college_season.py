@@ -40,7 +40,7 @@ Fitted numbers (``tools/fit_preseason_prior.py``, in
 * **Preseason prior** (:func:`season_prior`). The ratings engine shrinks each team toward last
   season's final rating, regressed toward the mean, as if the prior were ``weight`` extra games;
   a program new to Division I starts at a low quantile of last season's Division I AdjEM. One
-  game in, a team is no longer rated on that game alone.
+  game in, a team is no longer rated on that game alone. The NET estimate does not use the prior.
 * **Rating noise** (:func:`simulate_season`). The as-of AdjEM is an estimate whose error is
   shared by all of a team's remaining games. Each simulated season draws one AdjEM shift per
   team, ``N(0, rating_sd ** 2 / (games + weight))`` (:func:`rating_shift_sd`), applied to its
@@ -484,8 +484,9 @@ def net_estimate() -> pl.Expr:
     The NCAA's NET blends a results score (the Team Value Index) with adjusted net
     efficiency and does not publish the blend; WAB stands in for the results half and the
     ratings engine's AdjEM for the efficiency half, weighted as :data:`NET_ESTIMATE_WEIGHTS`
-    (fitted to the men's 2024 NET, see there). Apply it to
-    a Division I frame with ``adj_em`` and ``wab``.
+    (fitted to the men's 2024 NET, see there). Apply it to a Division I frame with ``adj_em`` and
+    ``wab``; :func:`season_resume` rates both without the preseason prior, since the real NET has
+    none (a team with no box score yet keeps its prior rating, and so enters the z-scores with it).
 
     Returns:
         A Float64 expression named ``net_estimate`` (higher is better).
@@ -494,7 +495,7 @@ def net_estimate() -> pl.Expr:
         Quick start::
 
             from sportsdataverse.mbb.mbb_college_season import net_estimate
-            resume.with_columns(net_estimate())
+            frame.with_columns(net_estimate())  # season_resume's own column is rated without the prior
     """
     return sum(wt * _z(c) for c, wt in NET_ESTIMATE_WEIGHTS.items()).cast(pl.Float64).alias("net_estimate")
 
@@ -527,7 +528,8 @@ def season_resume(
     """The ``strength_of_schedule`` table: records, ratings, SoS, quads, WAB, RPI and the NET estimate.
 
     The ratings come from :mod:`sportsdataverse.mbb.mbb_team_ratings` (every played game),
-    shrunk toward ``prior`` when one is given (:func:`season_prior`).
+    shrunk toward ``prior`` when one is given (:func:`season_prior`). The NET estimate's AdjEM and WAB
+    are rated without it (a team with no box score yet keeps its prior), so with a prior they differ from ``adj_em``.
     SoS, WAB and the quads come from
     :func:`~sportsdataverse.mbb.mbb_strength_of_schedule.strength_of_schedule` over Division I
     games, with the opponent ranked by :func:`net_estimate` as the NCAA ranks by NET.
@@ -556,24 +558,21 @@ def season_resume(
     from sportsdataverse.mbb.mbb_strength_of_schedule import strength_of_schedule
     from sportsdataverse.mbb.mbb_team_ratings import adjust_efficiency, raw_game_efficiency
 
-    ratings = (
-        adjust_efficiency(
-            raw_game_efficiency(results, team_box),
-            league=league,
-            prior=prior,
-            prior_weight=PRESEASON_PRIOR[league].weight,
-        )
+    eff, d1 = raw_game_efficiency(results, team_box), _d1_games(results, teams)
+    ratings, net_ratings = (  # the NET has no preseason prior: its half is rated on this season alone
+        adjust_efficiency(eff, league=league, prior=p, prior_weight=PRESEASON_PRIOR[league].weight)
         .join(teams.select("season", "team_id"), on=["season", "team_id"], how="semi")
         .with_columns(_z("adj_em").alias("adj_em_z"))
-    )
-    d1 = _d1_games(results, teams)
+        for p in (prior, None)
+    )  # a team with no box score yet is rated by the prior alone, so the NET keeps that rating for it
+    net_ratings = pl.concat([net_ratings, ratings.join(net_ratings, on=["season", "team_id"], how="anti")])
     pre = strength_of_schedule(
         d1,
-        ratings.with_columns(pl.col("adj_em").rank("ordinal", descending=True).over("season").alias("rank")),
+        net_ratings.with_columns(pl.col("adj_em").rank("ordinal", descending=True).over("season").alias("rank")),
         league=league,
     )
     net = (
-        ratings.select("season", "team_id", "adj_em")
+        net_ratings.select("season", "team_id", "adj_em")
         .join(pre.select("season", "team_id", "wab"), on=["season", "team_id"], how="inner", validate="1:1")
         .with_columns(net_estimate())
     )
