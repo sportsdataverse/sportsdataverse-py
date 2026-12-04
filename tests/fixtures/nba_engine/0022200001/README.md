@@ -85,9 +85,11 @@ order_index = dense 0-based rank over the sort key:
     1. period             ASCENDING    (1, 2, 3, 4, OT 5+)
     2. seconds_remaining  DESCENDING   (clock parsed to seconds; chronological)
     3. action_id          ASCENDING    (v3 actionId: the provider's placement), with the
-                                        named repair sub_before_last_ft (a sub typed
+                                        named repairs sub_before_last_ft (a sub typed
                                         between a free-throw trip's attempts sorts just
-                                        before the trip's last free throw)
+                                        before the trip's last free throw) and
+                                        putback_reb_before_make (a putback's rebound,
+                                        typed first, sorts just before the made shot)
     4. action_number      ASCENDING    (v3 typing order)
     5. payload_position   ASCENDING    (0-based index of the action in the raw
                                         actions[] list — final uniqueness tiebreak)
@@ -115,7 +117,8 @@ group pbpstats orders by the v3 logged `action_number` (0 same-type
 disagreements). Adding any event-type priority tier *worsens* agreement with
 pbpstats from 3 → 90 pairwise inversions. That is why `action_number` ascending was the
 original equal-clock tiebreak; #1473 replaced it with `action_id` plus the named repair
-`sub_before_last_ft` (owner decision O-A, see Part C).
+`sub_before_last_ft` (owner decision O-A, see Part C); `putback_reb_before_make` followed
+for the putback rebound `action_id` lists after its shot.
 
 The last tiebreak (`payload_position`) only ever breaks the rare case of two
 actions sharing the SAME `action_number` (v3 does this, e.g. a Turnover and its
@@ -200,7 +203,8 @@ event_type:     Utf8     — event label (the generator emits ACTION_TYPE_MAP in
 is_substitution: Boolean — actionType == "Substitution"
 order_index:    Int64    — strict total order: dense 0-based rank over
                            (period asc, seconds_remaining desc, action_id asc with
-                           sub_before_last_ft, action_number asc, payload_position asc);
+                           sub_before_last_ft and putback_reb_before_make, action_number
+                           asc, payload_position asc);
                            unique + contiguous 0..467, no nulls
 description:    Utf8     — v3 description string
 score_home:     Utf8     — running home score at event (may be empty string)
