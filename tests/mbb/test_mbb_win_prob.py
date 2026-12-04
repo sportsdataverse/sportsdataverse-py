@@ -22,9 +22,9 @@ from sportsdataverse.mbb.mbb_win_prob import _WP_COLS, _compile_season_wp, build
 # synthetic play-by-play frames here carry no type_text / scoring_play / shooting_play, so the college
 # possession input is unknown on every play; the warning is asserted in
 # tests/mbb/test_mbb_home_possession.py::test_missing_play_columns_read_as_unknown
-# The solver warns when a slate this small or this early leaves adj_net moving at the cap (the NBA All-Star
-# pair does on every season). tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
-# asserts the warning; these tests check the ratings themselves.
+# The tiny synthetic slates and early as-of ratings here leave adj_net moving at the solver's cap, which warns
+# RatingsConvergenceWarning. tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
+# asserts that warning; the tests here check other things.
 pytestmark = [
     pytest.mark.filterwarnings(r"ignore:home_possession\x3a no:UserWarning"),
     pytest.mark.filterwarnings(

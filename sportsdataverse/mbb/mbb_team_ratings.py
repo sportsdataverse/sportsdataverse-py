@@ -350,6 +350,11 @@ def adjust_efficiency(
         One row per (season, team_id): ``season, team_id, adj_o, adj_d, adj_em,
         raw_o, raw_d, games``. Empty input (and no prior) returns that schema with zero rows.
 
+    Warns:
+        RatingsConvergenceWarning: A season's opponent-adjustment solve stopped at its iteration cap with
+            some team's ``adj_net`` still moving. Expected on a sparse early-season slate solved without a
+            prior; later slates settle.
+
     Example:
         Quick start::
 
@@ -726,6 +731,11 @@ def mbb_team_ratings(
             games have no turnovers under any turnover key (ESPN's pre-2009
             women's box schema), so its possession estimate -- and every rating
             derived from it -- would be wrong rather than merely missing.
+
+    Warns:
+        RatingsConvergenceWarning: A season's opponent-adjustment solve stopped at its iteration cap with
+            some team's ``adj_net`` still moving. Expected on a sparse early-season slate solved without a
+            prior; later slates settle.
 
     Example:
         Quick start::

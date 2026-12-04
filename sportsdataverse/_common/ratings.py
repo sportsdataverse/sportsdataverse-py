@@ -430,7 +430,6 @@ def iterative_opponent_adjust(
 
     adj_o = np.where(counts > 0, raw_o, pri_o)
     adj_d = np.where(counts > 0, raw_d, pri_d)
-    delta = float("inf")
     net_step: np.ndarray = np.full(n, np.inf)
     for _ in range(max_iter):
         contrib_o = off - (adj_d[oi] - avg) - loc_o
@@ -443,11 +442,14 @@ def iterative_opponent_adjust(
         if delta < tol:
             break
     else:  # the cap came first: warn when adj_net itself has not settled, not for a level-only drift
-        moving = int((net_step >= tol).sum())
-        if moving:
+        # ``~(step < tol)`` also counts a NaN step: a NaN cell poisons every net and never meets tol.
+        moving = int((~(net_step < tol)).sum())
+        if moving and max_iter > 0:
+            finite = net_step[np.isfinite(net_step)]
+            largest = f"{float(finite.max()):.3g}" if finite.size == net_step.size else "non-finite"
             warnings.warn(
                 f"iterative_opponent_adjust: adj_net still moving after {max_iter} iterations for {moving}"
-                f" of {n} teams (largest last change {float(net_step.max()):.3g}, tol {tol:g}); returning"
+                f" of {n} teams (largest last change {largest}, tol {tol:g}); returning"
                 " the last iterate",
                 RatingsConvergenceWarning,
                 stacklevel=2,

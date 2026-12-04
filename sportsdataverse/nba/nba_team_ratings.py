@@ -237,6 +237,11 @@ def adjust_efficiency(
         adj_def_rtg, adj_net_rtg, raw_off_rtg, raw_def_rtg, games``. Empty
         input returns that schema with zero rows.
 
+    Warns:
+        RatingsConvergenceWarning: A season's opponent-adjustment solve stopped at its iteration cap with
+            some team's ``adj_net`` still moving. Expected on a season with an All-Star game, which forms a
+            two-team component whose nets never settle, while the league teams' ratings do.
+
     Example:
         Quick start::
 
@@ -457,6 +462,11 @@ def nba_team_ratings(
         so an early cut can also null regular teams. ``_n`` counts the sample:
         possessions (rounded) for the ratings, games for the paces. Empty
         input returns that schema with zero rows.
+
+    Warns:
+        RatingsConvergenceWarning: A season's opponent-adjustment solve stopped at its iteration cap with
+            some team's ``adj_net`` still moving. Expected on a season with an All-Star game, which forms a
+            two-team component whose nets never settle, while the league teams' ratings do.
 
     Example:
         Quick start::

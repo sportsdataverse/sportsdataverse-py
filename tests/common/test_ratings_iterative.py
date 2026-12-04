@@ -215,5 +215,26 @@ def test_converging_on_the_last_allowed_iteration_does_not_warn() -> None:
         with pytest.warns(RatingsConvergenceWarning, match=rf"after {k - 1} iterations"):
             _solve(_round_robin(), max_iter=k - 1)
         assert out.height == 3
+        # the silence at k comes from the loop's break, not from a quiet cap: more sweeps change nothing
+        assert out.sort("team_id").equals(_solve(_round_robin(), max_iter=k + 50).sort("team_id"))
         return
     raise AssertionError("the round robin never converged")
+
+
+def test_a_nan_cell_that_never_settles_warns() -> None:
+    """A NaN efficiency poisons every net, so the loop never meets ``tol``; the cap must still say so."""
+    eff = _round_robin().with_columns(
+        pl.when((pl.col("team_id") == "A") & (pl.col("opp_team_id") == "B"))
+        .then(float("nan"))
+        .otherwise(pl.col("off"))
+        .alias("off")
+    )
+    with pytest.warns(RatingsConvergenceWarning, match=r"for 3 of 3 teams \(largest last change non-finite"):
+        _solve(eff, max_iter=20)
+
+
+def test_no_sweep_no_warning() -> None:
+    """``max_iter=0`` runs no sweep, so there is no last change to report."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RatingsConvergenceWarning)
+        assert _solve(_round_robin(), max_iter=0).height == 3

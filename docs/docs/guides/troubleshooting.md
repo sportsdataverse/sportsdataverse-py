@@ -104,6 +104,11 @@ The other package warnings, all `UserWarning` subclasses in `sportsdataverse.err
 - `AsOfCutWarning`: a pregame projection could not place its target game in time.
 - `UnsupportedPageFormatWarning`: a scraped page is in a layout its parser does not
   read.
+- `RatingsConvergenceWarning`: a team-ratings solve (`nba_team_ratings`, `mbb_team_ratings`,
+  `college_hockey_ratings` and their `adjust_efficiency`) stopped at its iteration cap with some
+  team's `adj_net` still moving. It fires on NBA and WNBA seasons with an All-Star game, where only its two
+  teams fail to settle (the league teams' ratings have converged), and on sparse early-season
+  college slates, where the ratings themselves are not settled yet.
 
 ## stats.nba.com and stats.wnba.com
 

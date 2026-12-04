@@ -14,15 +14,9 @@ import numpy as np
 import polars as pl
 import pytest
 
+from sportsdataverse.errors import RatingsConvergenceWarning
 from sportsdataverse.nba.nba_prediction_constants import mae, spearman_corr
 from sportsdataverse.nba.nba_team_ratings import nba_team_ratings
-
-# The solver warns when a slate this small or this early leaves adj_net moving at the cap (the NBA All-Star
-# pair does on every season). tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
-# asserts the warning; these tests check the ratings themselves.
-pytestmark = pytest.mark.filterwarnings(
-    r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
-)
 
 FIXTURE_DIR = Path(__file__).resolve().parents[1] / "fixtures" / "nba_prediction"
 
@@ -39,7 +33,10 @@ def _ratings_2024(monkeypatch) -> pl.DataFrame:
     monkeypatch.setattr(mod, "load_nba_schedule", lambda seasons: results)
     monkeypatch.setattr(mod, "load_nba_team_boxscore", lambda seasons: team_box)
 
-    return nba_team_ratings(2024, league_id="00")
+    # The 2023-24 slate holds the All-Star game, a two-team component whose nets never settle; the 30 league
+    # teams do. Pinning the count catches a regression that leaves league teams moving too.
+    with pytest.warns(RatingsConvergenceWarning, match=r"for 2 of 32 teams"):
+        return nba_team_ratings(2024, league_id="00")
 
 
 def test_adj_net_vs_net_rating_and_bpi_2024(monkeypatch) -> None:

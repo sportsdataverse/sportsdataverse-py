@@ -51,9 +51,9 @@ INELIGIBLE = None
 LEAGUE = {"mbb": "mens", "wbb": "womens"}
 # One 2024 men's game (401600077) ships a box score with 0 turnovers; the ratings engine drops it
 # and says so. The women's 2024 box has none.
-# The solver warns when a slate this small or this early leaves adj_net moving at the cap (the NBA All-Star
-# pair does on every season). tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
-# asserts the warning; these tests check the ratings themselves.
+# The early-season college slates here leave every team's adj_net moving at the solver's cap, which warns
+# RatingsConvergenceWarning. tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
+# asserts that warning; the tests here check other things.
 pytestmark = [
     pytest.mark.filterwarnings("ignore:raw_game_efficiency.*0 turnovers:UserWarning"),
     pytest.mark.filterwarnings(

@@ -14036,7 +14036,7 @@
   group: ratings-nonconvergence-signal
   finding: ratings-nonconvergence-signal
   file: sportsdataverse/_common/ratings.py
-  snippet: '        moving = int((net_step >= tol).sum())'
+  snippet: '        moving = int((~(net_step < tol)).sum())'
   mutant: '        moving = 0'
   test: tests/common/test_ratings_iterative.py
   expected: kill
@@ -14051,3 +14051,21 @@
   test: tests/common/test_ratings_iterative.py
   expected: kill
   note: Measuring the off/def step instead of the adj_net step would warn on the common-level drift every NBA season has.
+- id: ratings-convergence-warning-skips-nan
+  group: ratings-nonconvergence-signal
+  finding: ratings-nonconvergence-signal
+  file: sportsdataverse/_common/ratings.py
+  snippet: '        moving = int((~(net_step < tol)).sum())'
+  mutant: '        moving = int((net_step >= tol).sum())'
+  test: tests/common/test_ratings_iterative.py
+  expected: kill
+  note: A NaN step fails ``>= tol`` too, so a NaN-poisoned solve would stop at the cap silently.
+- id: ratings-convergence-warning-without-the-for-else
+  group: ratings-nonconvergence-signal
+  finding: ratings-nonconvergence-signal
+  file: sportsdataverse/_common/ratings.py
+  snippet: '    else:  # the cap came first: warn when adj_net itself has not settled, not for a level-only drift'
+  mutant: '    if True:  # the cap came first'
+  test: tests/common/test_ratings_iterative.py
+  expected: kill
+  note: Checking after every loop exit, a break included, would warn on a solve that met tol early.
