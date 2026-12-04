@@ -19,7 +19,9 @@ directory's README):
 * ``final/wnba_final_401736318`` (WNBA 2025): three players ejected after technical fouls (2nd 6:35), where
   each ejection sorts after its technical only through its own (``ejection``) class;
 * ``final/wnba_final_400421428`` (WNBA 2012): would pass the gate, but the season rule keeps it on R1 / R2;
-* ``v3/nba_play_by_play_2015.parquet`` / ``v3/wnba_play_by_play_{2012,2025}.parquet``: the ``nba_stats_pbp`` /
+* ``final/nba_final_401307787`` (NBA 2020-21): a Coach's Challenge (4th 0:09.4) that v3 types before two free
+  throws, placed before them only when the v3 posted score is read;
+* ``v3/nba_play_by_play_{2015,2021}.parquet`` / ``v3/wnba_play_by_play_{2012,2025}.parquet``: the ``nba_stats_pbp`` /
   ``wnba_stats_pbp`` release rows of those games, as published (``order_index`` included, which predates the
   named v3 repairs, so placement must recompute the order);
 * ``v3/<lg>_schedule_crosswalk_<season>.parquet``: their crosswalk rows as published (``espn_game_id`` String).
@@ -130,6 +132,8 @@ WNBA_2025, WNBA_2012 = 401736152, 400421428
 FT_PAIR, UNALIGNED_TICK = 400578575, 400579380
 # NBA 2014-15: a putback at the 1st-quarter buzzer; WNBA 2025: ejections after technical fouls (2nd 6:35)
 PERIOD_END, EJECTIONS = 400578898, 401736318
+# NBA 2020-21 (v3 0022000984): a Coach's Challenge typed before the free throws at its tick (4th 0:09.4)
+CHALLENGE = 401307787
 
 
 def _place(lg: str, game_id: int, season: int, frame: pl.DataFrame | None = None, **kwargs) -> pl.DataFrame:
@@ -635,3 +639,60 @@ def test_v3_ranked_reads_the_posted_score_for_the_score_confirmed_repairs():
 
     assert order(v3) == [642, 643, 644]
     assert order(v3.drop("score_home", "score_away")) == [643, 644, 642]
+
+
+@pytest.mark.parametrize(("lg", "game_id", "season"), [("nba", PUTBACK, 2015), ("wnba", WNBA_2025, 2025)])
+def test_v3_inputs_carry_the_posted_score_from_the_release(release, lg, game_id, season):
+    # the builders' own v3 read must keep score_home / score_away, or the score-confirmed repairs never run
+    release()
+    v3, _ = placement._v3_inputs(lg, season, game_id)
+    assert v3 is not None
+    assert {"score_home", "score_away"} <= set(v3.columns)
+    assert all(v3[c].drop_nulls().len() > 0 for c in ("score_home", "score_away"))
+
+
+def test_the_builders_pass_the_posted_score_to_the_event_order(monkeypatch, release):
+    # helper_nba_play_by_play(v3_placement=True) -> _v3_inputs -> _v3_ranked -> _event_order: the score must arrive
+    from sportsdataverse.nba import nba_enhanced_pbp
+
+    seen: list[pl.DataFrame] = []
+    real = nba_enhanced_pbp._event_order
+
+    def spy(df, *args, **kwargs):
+        seen.append(df)
+        return real(df, *args, **kwargs)
+
+    monkeypatch.setattr(nba_enhanced_pbp, "_event_order", spy)
+    release()
+    _build("nba", PUTBACK, v3_placement=True)
+    assert seen
+    for df in seen:
+        assert {"score_home", "score_away"} <= set(df.columns)
+        rows = df.select("score_home", "score_away").cast(pl.Utf8).iter_rows(named=True)
+        assert any(nba_enhanced_pbp._posted_score(r) is not None for r in rows)
+
+
+def test_a_placed_challenge_moves_only_when_the_release_score_is_read(monkeypatch, release):
+    # 0022000984 4th 0:09.4: v3 types the Coach's Challenge 690 (posting 98-100) before the free throws 692 and 700,
+    # so the score-confirmed replay repair puts ESPN's challenge row before them; without the score it sorts last
+    release()
+    challenge = "Coach's Challenge (Stands)"
+    v3 = _v3("nba", 2021)
+    assert v3.filter(pl.col("action_number") == 690)["action_type"].to_list() == ["Instant Replay"]
+
+    def tick() -> list[tuple[str, int]]:
+        out = _build("nba", CHALLENGE, v3_placement=True)
+        assert out["order_source"].unique().to_list() == [SOURCE_V3]
+        at = out.filter((pl.col("period_number") == 4) & (pl.col("clock_display_value") == "0:9.4"))
+        return at.select("type_text", "v3_action_number").rows()
+
+    def order(rows: list[tuple[str, int]]) -> list[str]:
+        return [t for t, _ in rows if t == challenge or t.startswith("Free Throw")]
+
+    placed = tick()
+    assert (challenge, 690) in placed
+    assert order(placed) == [challenge, "Free Throw - 1 of 2", "Free Throw - 2 of 2"]
+
+    monkeypatch.setattr(placement, "_V3_SCORES", ())
+    placement._v3_season.cache_clear()
+    assert order(tick()) == ["Free Throw - 1 of 2", "Free Throw - 2 of 2", challenge]
