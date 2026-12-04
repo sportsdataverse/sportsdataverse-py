@@ -173,3 +173,67 @@ def test_partial_order_index_keeps_that_game_in_array_order() -> None:
     part_out = out.filter(pl.col("game_id") == clean["game_id"][0])
     assert part_out["game_play_number"].to_list() == sorted(part_out["game_play_number"].to_list())
     assert part_out.drop(ORDER_COLUMNS).equals(_array_order_compile(clean.drop(ORDER_COLUMNS), "mens"))
+
+
+def _with_index_dtype(df: pl.DataFrame, dtype: pl.DataType) -> pl.DataFrame:
+    col = pl.col("order_index")
+    if dtype == pl.Categorical:
+        col = col.cast(pl.String)
+    return df.with_columns(col.cast(dtype))
+
+
+@pytest.mark.parametrize("dtype", [pl.Int32, pl.Float64, pl.String, pl.Categorical], ids=str)
+def test_order_index_of_another_dtype_orders_the_same(dtype: pl.DataType) -> None:
+    """A CSV round trip (String) or a pandas hop (Float64) still orders by the index's value.
+
+    The game has over 300 plays, so a String index sorted as text ("10" before "2") would scramble it.
+    """
+    repaired = _build("mbb_final_401574445", order_repairs=True)
+    assert repaired.height > 100
+    want = _compile(repaired, "mens")
+    got = _compile(_with_index_dtype(repaired, dtype), "mens")
+    assert got["id"].to_list() == want["id"].to_list()
+    assert got["home_win_prob"].to_list() == want["home_win_prob"].to_list()
+
+
+def test_duplicated_order_index_keeps_that_game_in_array_order() -> None:
+    """A duplicated index (the same game concatenated twice, say) cannot order the game: array order."""
+    repaired = _build("mbb_final_401574445", order_repairs=True)
+    dup = repaired.with_columns(
+        pl.when(pl.col("order_index") == 0).then(1).otherwise(pl.col("order_index")).alias("order_index")
+    )
+    out = _compile(dup, "mens")
+    assert out["game_play_number"].to_list() == sorted(out["game_play_number"].to_list())
+    assert out.drop(ORDER_COLUMNS).equals(_array_order_compile(repaired.drop(ORDER_COLUMNS), "mens"))
+
+
+def test_boolean_order_index_is_not_an_order() -> None:
+    repaired = _build("mbb_final_401574445", order_repairs=True)
+    out = _compile(repaired.with_columns(pl.col("order_index") > 100), "mens")
+    assert out.drop(ORDER_COLUMNS).equals(_array_order_compile(repaired.drop(ORDER_COLUMNS), "mens"))
+
+
+def test_input_columns_survive_the_sort() -> None:
+    """The sort adds no column, so an input column of any name (once the temporary key's) passes through."""
+    repaired = _build("mbb_final_401574445", order_repairs=True).with_columns(
+        pl.col("game_play_number").alias("__wp_play_order")
+    )
+    out = _compile(repaired, "mens")
+    assert out.columns == [*repaired.columns, "pregame_home_prob", "home_win_prob"]
+    assert out.select("id", "__wp_play_order").sort("id").equals(repaired.select("id", "__wp_play_order").sort("id"))
+
+
+def test_a_game_without_a_usable_index_sorts_as_the_frame_without_one() -> None:
+    """Nulls in the fallback keys land where the plain ``game_play_number`` sort puts them (first)."""
+    from sportsdataverse.basketball.espn_order_repairs import _sort_in_play_order
+
+    pbp = _build("mbb_final_401582162", order_repairs=True).with_columns(
+        pl.lit(None, dtype=pl.Int64).alias("order_index"),
+        pl.when(pl.col("game_play_number") == 10)
+        .then(None)
+        .otherwise(pl.col("game_play_number"))
+        .alias("game_play_number"),
+    )
+    got = _sort_in_play_order(pbp)
+    assert got.drop("order_index").equals(pbp.drop("order_index").sort("game_id", "game_play_number"))
+    assert got["game_play_number"][0] is None

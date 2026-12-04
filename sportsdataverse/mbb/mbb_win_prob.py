@@ -35,6 +35,7 @@ from typing import TYPE_CHECKING, Literal, Union, overload
 import polars as pl
 
 from sportsdataverse._common.ratings import id_text
+from sportsdataverse.basketball.espn_order_repairs import _sort_in_play_order
 from sportsdataverse.mbb.mbb_game_predict import (
     mbb_in_game_win_prob,
     mbb_predict_games,
@@ -60,30 +61,6 @@ __all__ = ["build_mbb_season_wp"]
 _WP_COLS: tuple[str, str] = ("pregame_home_prob", "home_win_prob")
 
 _PREGAME_SCHEMA: dict[str, pl.DataType] = {"game_id": pl.Utf8, "pregame_home_prob": pl.Float64}
-
-# Temporary sort key of :func:`_in_play_order`; dropped before the frame is returned.
-_ORDER_KEY = "__wp_play_order"
-
-
-def _in_play_order(pbp: pl.DataFrame) -> pl.DataFrame:
-    """Sort a season's pbp by ``game_id`` and play order.
-
-    The play order is ``order_index`` (the repaired event order the ESPN basketball builders write
-    with ``order_repairs=True``, see :mod:`sportsdataverse.basketball.espn_order_repairs`) for a game
-    whose every row carries one, and ``game_play_number`` (ESPN's array position) for any other game,
-    including every game of a frame without an ``order_index`` column. No value changes, only the row
-    order, so ``game_play_number`` stays ESPN's sequence.
-    """
-    if "order_index" not in pbp.columns:
-        return pbp.sort("game_id", "game_play_number")
-    idx = pl.col("order_index").cast(pl.Int64, strict=False)
-    # a game with any null order_index keeps the array order: a partial index cannot order the rest
-    key = pl.when(idx.is_not_null().all().over("game_id")).then(idx)
-    return (
-        pbp.with_columns(key.alias(_ORDER_KEY))
-        .sort("game_id", _ORDER_KEY, "game_play_number", nulls_last=True, maintain_order=True)
-        .drop(_ORDER_KEY)
-    )
 
 
 def _pregame_probs(schedule: pl.DataFrame, team_box: pl.DataFrame, *, league: str = "mens") -> pl.DataFrame:
@@ -178,7 +155,7 @@ def _compile_season_wp(
         The pbp frame with :data:`_WP_COLS` appended (both ``Float64``), sorted
         by ``game_id`` then play order: ``order_index`` (the repaired event order
         of a frame built with ``order_repairs=True``) for a game whose every row
-        has one, else ``game_play_number``. A frame without ``order_index`` comes
+        has a distinct one, else ``game_play_number``. A frame without ``order_index`` comes
         out exactly as before. Empty pbp returns unchanged.
         Each game is scored the way the game page scores it and the model was
         fit (``nba_game_page.score_win_prob``): in that play order, with a null score
@@ -211,7 +188,7 @@ def _compile_season_wp(
     )
     frames: list[pl.DataFrame] = []
     # every per-game step below (score carry-forward, the possession lag, the clock) reads rows in this order
-    for (gid,), sub in _in_play_order(pbp).group_by("game_id", maintain_order=True):
+    for (gid,), sub in _sort_in_play_order(pbp).group_by("game_id", maintain_order=True):
         p0 = pmap.get(str(gid), fallback)
         if not math.isfinite(p0):  # never publish a non-finite anchor (belt-and-suspenders vs _pregame_probs)
             p0 = fallback
@@ -226,7 +203,7 @@ def _compile_season_wp(
             )
         )
 
-    return _in_play_order(pl.concat(frames))
+    return _sort_in_play_order(pl.concat(frames))
 
 
 def _load_league_frames(season: int, league: str) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
@@ -270,8 +247,8 @@ def build_mbb_season_wp(
     Returns:
         The season's ``load_mbb_pbp`` frame (every column preserved) with the two
         :data:`_WP_COLS` appended (both ``Float64``), sorted by ``game_id`` then
-        play order (``order_index`` where a game carries one, else
-        ``game_play_number``).
+        play order (``order_index`` where every row of the game carries a distinct
+        one, else ``game_play_number``).
 
     Example:
         Quick start::
