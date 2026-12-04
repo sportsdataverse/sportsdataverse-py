@@ -17586,6 +17586,8 @@ load_cfb_usage_drive_scripting:
 load_cfb_usage_players:
   epa: Play EPA summed over the player's rushes and targets.
   epa_per_opportunity: epa / opportunities; null with no opportunities.
+  epa_per_rush: rush_epa / rushes; null with no rushes or when rush_epa is null.
+  epa_per_target: target_epa / targets; null with no targets or when target_epa is null.
   explosive_plays: Rushes and targets of the player flagged EPA_explosive on the play-by-play.
   explosive_rate: explosive_plays / opportunities; null with no opportunities.
   fd_or_td: Rushes and targets of the player that produced a first down or an offensive touchdown (a play counts once even when both
@@ -17607,6 +17609,7 @@ load_cfb_usage_players:
   receiving_yards: Yards gained on the player's receptions (yds_receiving, falling back to statYardage); an incomplete target
     adds 0.
   receptions: Targets the player caught (completed passes).
+  rush_epa: Play EPA summed over the player's rushes, the rush part of epa (a rush with no EPA adds 0). Null on a season row that includes a game built before the rush / target split.
   rush_yards: Yards gained on the player's rushes (yds_rushed, falling back to the play's statYardage).
   rushes: Rushing attempts on which the player was the rusher, on standing scrimmage plays (plays nullified by penalty are
     excluded).
@@ -17625,6 +17628,7 @@ load_cfb_usage_players:
   so_touches: Touches (rushes plus receptions) by the player snapped in scoring-opportunity territory.
   success_rate: successful_plays / opportunities; null with no opportunities.
   successful_plays: Rushes and targets of the player flagged EPA_success (positive EPA) on the play-by-play.
+  target_epa: Play EPA summed over the player's targets, the target part of epa (a target with no EPA adds 0). Null on a season row that includes a game built before the rush / target split.
   target_share: 'targets / team_targets: the player''s share of the team''s targets over the same games.'
   targets: Pass targets on which the player was the receiver, complete or not, on standing scrimmage plays.
   team_first_downs: The team's first downs created on standing scrimmage plays over the same games -- the denominator of first_down_share.
@@ -17658,6 +17662,8 @@ load_cfb_usage_position_group_tackles:
 load_cfb_usage_position_groups:
   epa: Play EPA summed over the position group's rushes and targets.
   epa_per_opportunity: epa / opportunities; null with no opportunities.
+  epa_per_rush: rush_epa / rushes; null with no rushes or when rush_epa is null.
+  epa_per_target: target_epa / targets; null with no targets or when target_epa is null.
   explosive_plays: Rushes and targets of the position group flagged EPA_explosive on the play-by-play.
   explosive_rate: explosive_plays / opportunities; null with no opportunities.
   fd_or_td: Rushes and targets of the position group that produced a first down or an offensive touchdown (a play counts once even when
@@ -17677,6 +17683,7 @@ load_cfb_usage_position_groups:
   receiving_yards: Yards gained on the position group's receptions (yds_receiving, falling back to statYardage); an incomplete
     target adds 0.
   receptions: Targets the position group caught (completed passes).
+  rush_epa: Play EPA summed over the position group's rushes, the rush part of epa (a rush with no EPA adds 0). Null on a season row that includes a game built before the rush / target split.
   rush_yards: Yards gained on the position group's rushes (yds_rushed, falling back to the play's statYardage).
   rushes: Rushing attempts on which the position group was the rusher, on standing scrimmage plays (plays nullified by penalty
     are excluded).
@@ -17695,6 +17702,7 @@ load_cfb_usage_position_groups:
   so_touches: Touches (rushes plus receptions) by the position group snapped in scoring-opportunity territory.
   success_rate: successful_plays / opportunities; null with no opportunities.
   successful_plays: Rushes and targets of the position group flagged EPA_success (positive EPA) on the play-by-play.
+  target_epa: Play EPA summed over the position group's targets, the target part of epa (a target with no EPA adds 0). Null on a season row that includes a game built before the rush / target split.
   target_share: 'targets / team_targets: the position group''s share of the team''s targets over the same games.'
   targets: Pass targets on which the position group was the receiver, complete or not, on standing scrimmage plays.
   team_first_downs: The team's first downs created on standing scrimmage plays over the same games -- the denominator of first_down_share.

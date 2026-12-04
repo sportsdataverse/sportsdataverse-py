@@ -6160,6 +6160,8 @@ def load_cfb_usage_players(seasons, return_as_pandas: bool = False):
         |explosive_plays          |Int64   |
         |successful_plays         |Int64   |
         |epa                      |Float64 |
+        |rush_epa                 |Float64 |
+        |target_epa               |Float64 |
         |rz_rushes                |Int64   |
         |rz_targets               |Int64   |
         |rz_touches               |Int64   |
@@ -6183,6 +6185,8 @@ def load_cfb_usage_players(seasons, return_as_pandas: bool = False):
         |so_touchdown_rate        |Float64 |
         |third_down_rate          |Float64 |
         |third_down_over_expected |Float64 |
+        |epa_per_rush             |Float64 |
+        |epa_per_target           |Float64 |
         |target_share             |Float64 |
         |first_down_share         |Float64 |
         |touch_share              |Float64 |
@@ -6254,6 +6258,8 @@ def load_cfb_usage_position_groups(seasons, return_as_pandas: bool = False):
         |explosive_plays          |Int64   |
         |successful_plays         |Int64   |
         |epa                      |Float64 |
+        |rush_epa                 |Float64 |
+        |target_epa               |Float64 |
         |rz_rushes                |Int64   |
         |rz_targets               |Int64   |
         |rz_touches               |Int64   |
@@ -6277,6 +6283,8 @@ def load_cfb_usage_position_groups(seasons, return_as_pandas: bool = False):
         |so_touchdown_rate        |Float64 |
         |third_down_rate          |Float64 |
         |third_down_over_expected |Float64 |
+        |epa_per_rush             |Float64 |
+        |epa_per_target           |Float64 |
         |target_share             |Float64 |
         |first_down_share         |Float64 |
         |touch_share              |Float64 |

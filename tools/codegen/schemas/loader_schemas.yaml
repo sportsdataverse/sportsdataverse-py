@@ -12122,6 +12122,10 @@ load_cfb_usage_players:
   type: Int64
 - name: epa
   type: Float64
+- name: rush_epa
+  type: Float64
+- name: target_epa
+  type: Float64
 - name: rz_rushes
   type: Int64
 - name: rz_targets
@@ -12167,6 +12171,10 @@ load_cfb_usage_players:
 - name: third_down_rate
   type: Float64
 - name: third_down_over_expected
+  type: Float64
+- name: epa_per_rush
+  type: Float64
+- name: epa_per_target
   type: Float64
 - name: target_share
   type: Float64
@@ -12230,6 +12238,10 @@ load_cfb_usage_position_groups:
   type: Int64
 - name: epa
   type: Float64
+- name: rush_epa
+  type: Float64
+- name: target_epa
+  type: Float64
 - name: rz_rushes
   type: Int64
 - name: rz_targets
@@ -12275,6 +12287,10 @@ load_cfb_usage_position_groups:
 - name: third_down_rate
   type: Float64
 - name: third_down_over_expected
+  type: Float64
+- name: epa_per_rush
+  type: Float64
+- name: epa_per_target
   type: Float64
 - name: target_share
   type: Float64
