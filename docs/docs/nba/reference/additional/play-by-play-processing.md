@@ -206,8 +206,14 @@ action of the same event class in the same period, at most 1.5 s apart on the cl
 earlier ESPN row). A free throw's class carries its n of m (flagrant trips and technicals apart), so free
 throw 1 of 2 aligns only to v3's 1 of 2. A second pass then drops the candidates on shots, free throws, rebounds, fouls and
 violations whose v3 `person_id` is not the person the row's `athlete_id_1` matched most often in
-the first pass (a strict majority within the game), and aligns again, so two same-class actions a
-second apart cannot trade v3 actions. Inside each tick (a run of equal
+the first pass (a strict plurality within the game, so an athlete tied between two persons is left
+unmapped, and each person mapped to one athlete only: of the athletes whose own best match he is, the one
+matched to him most often, and none on a tie), and the
+substitution candidates whose v3 `person_id` (the player going out) is not the person the row's
+`athlete_id_2` (ESPN's player going out) maps to (each check only when both sides are known: an
+unmapped athlete or a null `person_id` keeps the candidate), and aligns again, so two same-class actions a
+second apart cannot trade v3 actions, and a run of substitutions the two sides number with a constant
+shift cannot trade players. Inside each tick (a run of equal
 `(period_number, clock_display_value)` in ESPN's array order) the rows sort by the aligned
 action's position in the v3 event order, which is recomputed from `v3_pbp` with the package's rule
 (`action_id`, plus the named v3 repairs `sub_before_last_ft`, `putback_reb_before_make`,
@@ -235,7 +241,7 @@ scores keeps its score columns (they can dip where a basket moves): the builders
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `espn_pbp` | `DataFrame` |  | ESPN NBA or WNBA play-by-play for one or more games (`helper_<lg>_play_by_play` or `load_<lg>_pbp` output). Reads `game_id`, `game_play_number` (else the rows are taken as array order), `period_number`, `clock_display_value`, `sequence_number`, `type_text`, `scoring_play`, `shooting_play`, `athlete_id_1` and `season` (both optional), the columns the R1 / R2 fallback reads, and for the re-score `score_source`, `team_id`, `home_team_id` and `away_team_id`. |
+| `espn_pbp` | `DataFrame` |  | ESPN NBA or WNBA play-by-play for one or more games (`helper_<lg>_play_by_play` or `load_<lg>_pbp` output). Reads `game_id`, `game_play_number` (else the rows are taken as array order), `period_number`, `clock_display_value`, `sequence_number`, `type_text`, `scoring_play`, `shooting_play`, `athlete_id_1`, `athlete_id_2` and `season` (all three optional), the columns the R1 / R2 fallback reads, and for the re-score `score_source`, `team_id`, `home_team_id` and `away_team_id`. |
 | `v3_pbp` | `DataFrame \| None` |  | The games' v3 play-by-play (`load_nba_stats_pbp` / `load_wnba_stats_pbp` rows): `game_id`, `action_number`, `action_id`, `period`, `clock`, `seconds_remaining`, `action_type`, `event_type`, `sub_type`, `person_id` and `description`, plus `score_home` / `score_away` when present (the score-confirmed v3 repairs read them). None places nothing. |
 | `crosswalk` | `DataFrame \| None` |  | Schedule crosswalk rows (`load_nba_schedule_crosswalk` / `load_wnba_schedule_crosswalk`) with `espn_game_id` and `nba_game_id` or `wnba_game_id`. An ESPN game with no row, or with rows naming two v3 games, is not placed. Two ESPN games naming one v3 game each align to it on their own. None places nothing. |
 | `games` | `Iterable[int \| str] \| None` | `None` | Only place or repair these `game_id` values; the other games keep the array order (`order_source` `"espn_array"`). None (default) takes every game. |

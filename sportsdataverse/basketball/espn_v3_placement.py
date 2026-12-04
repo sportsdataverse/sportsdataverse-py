@@ -24,9 +24,14 @@ in-tick position from the v3 action it aligns to:
   before it.
 * **Players.** A second pass drops the candidates on shots, free throws, rebounds, fouls and violations
   whose v3 ``person_id`` is not the person the ESPN ``athlete_id_1`` matched most often in the first pass,
-  then aligns again: two same-class actions a second apart (a miss, then a tip-in miss) can otherwise
-  trade v3 actions. It changes only the order inside a placed game, never which games are placed (the gate
-  reads the first pass).
+  and the substitution candidates whose v3 ``person_id`` (the player going out) is not the person ESPN's
+  player going out (``athlete_id_2``) maps to, then aligns again: two same-class actions a second apart (a
+  miss, then a tip-in miss) can otherwise trade v3 actions, and a run of substitutions the two sides number
+  with a constant shift would trade players. Either check applies only when both sides are known: an
+  unmapped athlete or a null ``person_id`` keeps the candidate. An athlete tied between two persons is left
+  unmapped, and a person is mapped to one athlete only: of the athletes whose own best match he is, the one
+  matched to him most often, and none on a tie. It changes only the order inside a placed game, never which
+  games are placed (the gate reads the first pass).
 * **Steals and blocks.** v3 files a steal or a block as a second, blank-typed action that shares the
   turnover's / missed shot's ``actionNumber``. The halves get no event class, so an ESPN turnover or missed
   shot aligns to the typed action itself and takes that action's position in the v3 order. That equals
@@ -104,9 +109,14 @@ _V3_CLASS = {
     "Ejection": "ejection",
 }
 #: Event classes whose ESPN ``athlete_id_1`` and v3 ``person_id`` name the same player, so :func:`_align` checks them
-#: against the game's player map. Not a substitution or a jump ball (each side names a different player), nor a
-#: turnover: in some seasons (WNBA 2016) ESPN lists the stealer first on a turnover with a steal.
+#: against the game's player map. Not a substitution (checked on ``athlete_id_2`` instead, see :data:`_SUB_CLASS`) or a
+#: jump ball (each side names a different player), nor a turnover: in some seasons (WNBA 2016) ESPN lists the
+#: stealer first on a turnover with a steal.
 _PLAYER_CLASSES = ("ft", "fgm", "miss", "reb", "foul", "violation")
+#: The substitution class. ESPN ``"X enters the game for Y"`` carries X (going in) in ``athlete_id_1`` and Y (going
+#: out) in ``athlete_id_2``; v3 ``"SUB: X FOR Y"`` carries Y in ``person_id``. So :func:`_align` checks a substitution's
+#: ``athlete_id_2`` against the game's player map.
+_SUB_CLASS = "sub"
 #: v3 release columns the placement reads.
 _V3_READ = (
     "game_id",
@@ -280,7 +290,7 @@ def _v3_ranked(v3_pbp: pl.DataFrame) -> pl.DataFrame:
 
 def _candidates(espn: pl.DataFrame, v3: pl.DataFrame) -> pl.DataFrame:
     """Every (ESPN row, v3 action) pair of one class and period, numbered within :data:`MAX_NUMBER_OFFSET`
-    and at most :data:`MAX_CLOCK_GAP` apart, with the ESPN athlete and the v3 person of each side."""
+    and at most :data:`MAX_CLOCK_GAP` apart, with the ESPN athletes and the v3 person of each side."""
     pairs = []
     for off in range(-MAX_NUMBER_OFFSET, MAX_NUMBER_OFFSET + 1):
         cand = espn.with_columns((pl.col("__seq") + off).alias("__an"), pl.lit(abs(off)).alias("__off"))
@@ -291,7 +301,7 @@ def _candidates(espn: pl.DataFrame, v3: pl.DataFrame) -> pl.DataFrame:
                 & (pl.col("__cls") == pl.col("__cls_v3"))
                 & ((pl.col("__secs") - pl.col("__secs_v3")).abs() <= MAX_CLOCK_GAP)
             )
-            .select(_GAME, "__pos", "__v3gid", "__an", "__off", "__rank", "__cls", "__ath", "__pid")
+            .select(_GAME, "__pos", "__v3gid", "__an", "__off", "__rank", "__cls", "__ath", "__ath2", "__pid")
         )
     return pl.concat(pairs)
 
@@ -314,8 +324,19 @@ def _one_to_one(candidates: pl.DataFrame) -> pl.DataFrame:
 
 
 def _player_map(matched: pl.DataFrame) -> pl.DataFrame:
-    """Per game, the v3 person each ESPN athlete is matched to most often on :data:`_PLAYER_CLASSES` rows
-    (kept only when that count beats every other person's)."""
+    """Per game, the v3 person each ESPN athlete is matched to most often on :data:`_PLAYER_CLASSES` rows.
+
+    The map is one-to-one both ways. An athlete keeps his person only when that count beats every other
+    person's. Of the athletes whose own best match is the same person, only the one matched to him most often
+    keeps him, when that count beats every other such athlete's (none keeps him on a tie). Where the two feeds
+    credit one rebound to different players, an athlete with that single row would otherwise map to the player
+    v3 credits, who is already his own athlete's person (Leandro Barbosa to Alex Len, NBA 400899895), and the
+    substitution filter would then drop Barbosa's correct substitution pairs.
+
+    An athlete whose best match is another person is not compared, however often he is matched to this one.
+    Comparing those counts too would drop only entries the season-wide id map confirms or cannot judge, and
+    change no pair (measured over every v3 season, see sportsdataverse-py #1497).
+    """
     counts = (
         matched.filter(
             _base_class(pl.col("__cls")).is_in(list(_PLAYER_CLASSES))
@@ -331,7 +352,16 @@ def _player_map(matched: pl.DataFrame) -> pl.DataFrame:
         pl.col("len").first().alias("__n1"),
         pl.col("len").slice(1, 1).first().alias("__n2"),
     )
-    return top.filter(pl.col("__n2").is_null() | (pl.col("__n1") > pl.col("__n2"))).select(_GAME, "__ath", "__map")
+    top = top.filter(pl.col("__n2").is_null() | (pl.col("__n1") > pl.col("__n2")))
+    # a person claimed by two athletes (each his own best match) keeps the one matched to him most often (neither,
+    # on a tie)
+    claims = top.sort(_GAME, "__map", "__n1", "__ath", descending=[False, False, True, False])
+    owner = claims.group_by(_GAME, "__map", maintain_order=True).agg(
+        pl.col("__ath").first(),
+        pl.col("__n1").first().alias("__c1"),
+        pl.col("__n1").slice(1, 1).first().alias("__c2"),
+    )
+    return owner.filter(pl.col("__c2").is_null() | (pl.col("__c1") > pl.col("__c2"))).select(_GAME, "__ath", "__map")
 
 
 def _align(df: pl.DataFrame, v3: pl.DataFrame) -> pl.DataFrame:
@@ -341,8 +371,11 @@ def _align(df: pl.DataFrame, v3: pl.DataFrame) -> pl.DataFrame:
     Candidates share the class and period, sit at most :data:`MAX_CLOCK_GAP` apart and number within
     :data:`MAX_NUMBER_OFFSET`; the assignment is one-to-one, taking the smallest offset first, then the
     earlier ESPN row. A second pass drops the candidates on :data:`_PLAYER_CLASSES` rows whose v3 person is not
-    the one the ESPN athlete (``athlete_id_1``) is matched to most often in the first pass, then matches again:
-    where v3 renumbers its actions, two same-class actions a second apart can otherwise trade places.
+    the one the ESPN athlete (``athlete_id_1``) is matched to most often in the first pass, and the substitution
+    candidates whose v3 person (the player going out) is not the one ESPN's player going out (``athlete_id_2``)
+    maps to, then matches again: where v3 renumbers its actions, two same-class actions a second apart can
+    otherwise trade places, and where the two sides number a run of substitutions with a constant shift, the
+    zero-offset pairs would take the wrong players.
     """
     espn = df.filter(pl.col("__v3gid").is_not_null()).select(
         _GAME,
@@ -353,19 +386,33 @@ def _align(df: pl.DataFrame, v3: pl.DataFrame) -> pl.DataFrame:
         _col(df, "sequence_number", pl.Int64()).cast(pl.Int64, strict=False).alias("__seq"),
         _espn_class(df).alias("__cls"),
         _col(df, "athlete_id_1", pl.Int64()).cast(pl.Int64, strict=False).alias("__ath"),
+        _col(df, "athlete_id_2", pl.Int64()).cast(pl.Int64, strict=False).alias("__ath2"),
     )
     candidates = _candidates(espn, v3)
     first = _one_to_one(candidates)
     player_map = _player_map(first)
+    # ESPN's athlete_id_2 on a substitution is the player going out: on ESPN's own rows, athlete_id_2's name is
+    # never the player "enters the game", and against v3 nearly every first-pass substitution pair agrees, in every
+    # v3 season (two NBA games below 90%). Measured over every v3 season, see sportsdataverse-py #1497.
+    out_map = player_map.rename({"__ath": "__ath2", "__map": "__map2"})
     consistent = (
         candidates.join(player_map, on=[_GAME, "__ath"], how="left")
+        .join(out_map, on=[_GAME, "__ath2"], how="left")
         .filter(
-            (_base_class(pl.col("__cls")).is_in(list(_PLAYER_CLASSES)) == False)
-            | pl.col("__map").is_null()
-            | pl.col("__pid").is_null()
-            | (pl.col("__map") == pl.col("__pid"))
+            (
+                (_base_class(pl.col("__cls")).is_in(list(_PLAYER_CLASSES)) == False)
+                | pl.col("__map").is_null()
+                | pl.col("__pid").is_null()
+                | (pl.col("__map") == pl.col("__pid"))
+            )
+            & (
+                (pl.col("__cls") != _SUB_CLASS)
+                | pl.col("__map2").is_null()
+                | pl.col("__pid").is_null()
+                | (pl.col("__map2") == pl.col("__pid"))
+            )
         )
-        .drop("__map")
+        .drop("__map", "__map2")
     )
     matched = _one_to_one(consistent).select(
         _GAME, "__pos", pl.col("__rank").alias("__v3_rank"), pl.col("__an").alias("v3_action_number")
@@ -436,8 +483,14 @@ def place_espn_by_v3(
     earlier ESPN row). A free throw's class carries its n of m (flagrant trips and technicals apart), so free
     throw 1 of 2 aligns only to v3's 1 of 2. A second pass then drops the candidates on shots, free throws, rebounds, fouls and
     violations whose v3 ``person_id`` is not the person the row's ``athlete_id_1`` matched most often in
-    the first pass (a strict majority within the game), and aligns again, so two same-class actions a
-    second apart cannot trade v3 actions. Inside each tick (a run of equal
+    the first pass (a strict plurality within the game, so an athlete tied between two persons is left
+    unmapped, and each person mapped to one athlete only: of the athletes whose own best match he is, the one
+    matched to him most often, and none on a tie), and the
+    substitution candidates whose v3 ``person_id`` (the player going out) is not the person the row's
+    ``athlete_id_2`` (ESPN's player going out) maps to (each check only when both sides are known: an
+    unmapped athlete or a null ``person_id`` keeps the candidate), and aligns again, so two same-class actions a
+    second apart cannot trade v3 actions, and a run of substitutions the two sides number with a constant
+    shift cannot trade players. Inside each tick (a run of equal
     ``(period_number, clock_display_value)`` in ESPN's array order) the rows sort by the aligned
     action's position in the v3 event order, which is recomputed from ``v3_pbp`` with the package's rule
     (``action_id``, plus the named v3 repairs ``sub_before_last_ft``, ``putback_reb_before_make``,
@@ -465,8 +518,8 @@ def place_espn_by_v3(
         espn_pbp: ESPN NBA or WNBA play-by-play for one or more games (``helper_<lg>_play_by_play`` or
             ``load_<lg>_pbp`` output). Reads ``game_id``, ``game_play_number`` (else the rows are taken
             as array order), ``period_number``, ``clock_display_value``, ``sequence_number``,
-            ``type_text``, ``scoring_play``, ``shooting_play``, ``athlete_id_1`` and ``season`` (both
-            optional), the columns the
+            ``type_text``, ``scoring_play``, ``shooting_play``, ``athlete_id_1``, ``athlete_id_2`` and
+            ``season`` (all three optional), the columns the
             R1 / R2 fallback reads, and for the re-score ``score_source``, ``team_id``, ``home_team_id``
             and ``away_team_id``.
         v3_pbp: The games' v3 play-by-play (``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows):
