@@ -36,6 +36,8 @@ import warnings
 import numpy as np
 import polars as pl
 
+from sportsdataverse.errors import RatingsConvergenceWarning
+
 __all__ = ["dropped_level_ridge", "id_text", "iterative_opponent_adjust", "opponent_adjusted_ridge"]
 
 
@@ -370,6 +372,13 @@ def iterative_opponent_adjust(
         ValueError: If ``game_eff`` is empty and a prior is given without ``baseline`` (the
             league average the prior's deviations are from).
 
+    Warns:
+        RatingsConvergenceWarning: If ``max_iter`` iterations end with some team's ``adj_net`` still
+            changing by ``tol`` or more; the ratings returned are then the last iterate. A run that
+            stops at the cap with only the common level of ``adj_off`` / ``adj_def`` still moving
+            (the same shift on every team's two sides, which leaves ``adj_net`` alone) does not
+            warn: that level never settles when ``baseline`` differs from the data's own mean.
+
     Returns:
         One row per team: ``team_id, adj_off, adj_def, adj_net, raw_off,
         raw_def, games``. Empty input with no prior returns that schema with zero rows.
@@ -421,15 +430,28 @@ def iterative_opponent_adjust(
 
     adj_o = np.where(counts > 0, raw_o, pri_o)
     adj_d = np.where(counts > 0, raw_d, pri_d)
+    delta = float("inf")
+    net_step: np.ndarray = np.full(n, np.inf)
     for _ in range(max_iter):
         contrib_o = off - (adj_d[oi] - avg) - loc_o
         contrib_d = dfn - (adj_o[oi] - avg) - loc_d
         new_o = (np.bincount(ti, weights=contrib_o, minlength=n) + w * pri_o) / denom
         new_d = (np.bincount(ti, weights=contrib_d, minlength=n) + w * pri_d) / denom
         delta = max(float(np.abs(new_o - adj_o).max()), float(np.abs(new_d - adj_d).max()))
+        net_step = np.abs((new_o - new_d) - (adj_o - adj_d))
         adj_o, adj_d = new_o, new_d
         if delta < tol:
             break
+    else:  # the cap came first: warn when adj_net itself has not settled, not for a level-only drift
+        moving = int((net_step >= tol).sum())
+        if moving:
+            warnings.warn(
+                f"iterative_opponent_adjust: adj_net still moving after {max_iter} iterations for {moving}"
+                f" of {n} teams (largest last change {float(net_step.max()):.3g}, tol {tol:g}); returning"
+                " the last iterate",
+                RatingsConvergenceWarning,
+                stacklevel=2,
+            )
 
     return pl.DataFrame(
         {

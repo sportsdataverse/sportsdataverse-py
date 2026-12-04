@@ -11,6 +11,7 @@ import importlib
 from pathlib import Path
 
 import polars as pl
+import pytest
 
 from sportsdataverse.nba.nba_prediction_constants import get_constants, mae, spearman_corr
 from sportsdataverse.wnba.wnba_clutch import wnba_team_clutch
@@ -22,6 +23,13 @@ from sportsdataverse.wnba.wnba_game_predict import (
 )
 from sportsdataverse.wnba.wnba_player_props import wnba_player_props
 from sportsdataverse.wnba.wnba_team_ratings import wnba_team_ratings
+
+# The solver warns when a slate this small or this early leaves adj_net moving at the cap (the NBA All-Star
+# pair does on every season). tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
+# asserts the warning; these tests check the ratings themselves.
+pytestmark = pytest.mark.filterwarnings(
+    r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
+)
 
 FIXTURE_DIR = Path(__file__).resolve().parents[1] / "fixtures" / "nba_prediction"
 

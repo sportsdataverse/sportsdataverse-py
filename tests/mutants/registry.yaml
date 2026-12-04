@@ -14031,3 +14031,23 @@
   test: tests/common/test_game_story.py -k football
   expected: kill
   note: The dropped-games warning would point inside the adapter, not at the cfb_game_story / nfl_game_story call.
+
+- id: ratings-convergence-warning-silenced
+  group: ratings-nonconvergence-signal
+  finding: ratings-nonconvergence-signal
+  file: sportsdataverse/_common/ratings.py
+  snippet: '        moving = int((net_step >= tol).sum())'
+  mutant: '        moving = 0'
+  test: tests/common/test_ratings_iterative.py
+  expected: kill
+  note: A solve that stops at max_iter with adj_net still swinging would return its last iterate silently again.
+
+- id: ratings-convergence-warning-on-level-only-drift
+  group: ratings-nonconvergence-signal
+  finding: ratings-nonconvergence-signal
+  file: sportsdataverse/_common/ratings.py
+  snippet: '        net_step = np.abs((new_o - new_d) - (adj_o - adj_d))'
+  mutant: '        net_step = np.maximum(np.abs(new_o - adj_o), np.abs(new_d - adj_d))'
+  test: tests/common/test_ratings_iterative.py
+  expected: kill
+  note: Measuring the off/def step instead of the adj_net step would warn on the common-level drift every NBA season has.

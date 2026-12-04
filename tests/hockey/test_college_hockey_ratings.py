@@ -22,6 +22,13 @@ from sportsdataverse.hockey.college_hockey_ratings import (
     college_hockey_ratings,
 )
 
+# The solver warns when a slate this small or this early leaves adj_net moving at the cap (the NBA All-Star
+# pair does on every season). tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
+# asserts the warning; these tests check the ratings themselves.
+pytestmark = pytest.mark.filterwarnings(
+    r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
+)
+
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "league_ports"
 
 

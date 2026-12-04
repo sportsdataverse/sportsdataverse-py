@@ -719,6 +719,30 @@ class PlayOrderWarning(UserWarning):
     """
 
 
+class RatingsConvergenceWarning(UserWarning):
+    """Warned when the opponent-adjustment fixed point stops at ``max_iter`` without converging.
+
+    :func:`sportsdataverse._common.ratings.iterative_opponent_adjust` (the MBB / WBB, NBA / WNBA
+    and college hockey team ratings) iterates until the largest rating change is below ``tol``.
+    When the cap comes first with some team's ``adj_net`` still changing by ``tol`` or more, the
+    ratings it returns are the last iterate, not a fixed point, and nothing in the frame says
+    so. The message names how many teams are still moving, the largest last ``adj_net`` change
+    and the tolerance. A game graph with a component that only plays itself (one game between
+    two teams) or a sparse early-season slate can oscillate without ever settling.
+
+    Example:
+        Strict mode for a producer::
+
+            import warnings
+            from sportsdataverse.errors import RatingsConvergenceWarning
+
+            warnings.simplefilter("error", RatingsConvergenceWarning)
+
+    See Also:
+        * :mod:`warnings` -- ``filterwarnings`` / ``simplefilter`` turn it into an error or silence it
+    """
+
+
 def no_espn_data(response: "requests.Response") -> "requests.Response":
     """Validate an ESPN response, raising :class:`NoDataError` if empty.
 
