@@ -635,3 +635,13 @@ def test_v3_ranked_reads_the_posted_score_for_the_score_confirmed_repairs():
 
     assert order(v3) == [642, 643, 644]
     assert order(v3.drop("score_home", "score_away")) == [643, 644, 642]
+
+
+@pytest.mark.parametrize(("lg", "game_id", "season"), [("nba", PUTBACK, 2015), ("wnba", WNBA_2025, 2025)])
+def test_v3_inputs_carry_the_posted_score_from_the_release(release, lg, game_id, season):
+    # the builders' own v3 read must keep score_home / score_away, or the score-confirmed repairs never run
+    release()
+    v3, _ = placement._v3_inputs(lg, season, game_id)
+    assert v3 is not None
+    assert {"score_home", "score_away"} <= set(v3.columns)
+    assert v3["score_home"].drop_nulls().len() > 0
