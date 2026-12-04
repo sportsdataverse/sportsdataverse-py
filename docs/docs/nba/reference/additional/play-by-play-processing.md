@@ -206,10 +206,12 @@ action of the same event class in the same period, at most 1.5 s apart on the cl
 earlier ESPN row). A free throw's class carries its n of m (flagrant trips and technicals apart), so free
 throw 1 of 2 aligns only to v3's 1 of 2. A second pass then drops the candidates on shots, free throws, rebounds, fouls and
 violations whose v3 `person_id` is not the person the row's `athlete_id_1` matched most often in
-the first pass (a strict majority within the game, and each person mapped to one athlete only: of the
-athletes whose own best match he is, the one matched to him most often), and the
+the first pass (a strict plurality within the game, so an athlete tied between two persons is left
+unmapped, and each person mapped to one athlete only: of the athletes whose own best match he is, the one
+matched to him most often, and none on a tie), and the
 substitution candidates whose v3 `person_id` (the player going out) is not the person the row's
-`athlete_id_2` (ESPN's player going out) maps to, and aligns again, so two same-class actions a
+`athlete_id_2` (ESPN's player going out) maps to (each check only when both sides are known: an
+unmapped athlete or a null `person_id` keeps the candidate), and aligns again, so two same-class actions a
 second apart cannot trade v3 actions, and a run of substitutions the two sides number with a constant
 shift cannot trade players. Inside each tick (a run of equal
 `(period_number, clock_display_value)` in ESPN's array order) the rows sort by the aligned

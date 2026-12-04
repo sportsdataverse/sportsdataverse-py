@@ -205,17 +205,28 @@ SUB_SHIFTS = [
 ]
 # Where the per-game player map, built from a single rebound the two feeds credit to different players, would map
 # the player going out to another player's person: (league, game, season, game_play_number, v3 action, ESPN's
-# player going out, his athlete id, the athlete whose person he would take, that person).
+# player going out, his athlete id, his v3 person, the athlete whose person he would take, that person).
 MAP_FAULTS = [
     # NBA 2016-17, 2nd 4:58: "TJ Warren enters the game for Leandro Barbosa" = v3 251 "SUB: Warren FOR Barbosa";
     # ESPN credits Barbosa with the rebound v3 credits to Alex Len (2nd 8:56)
-    ("nba", 400899895, 2017, 204, 251, "Leandro Barbosa", 2166, 2596107, 203458),
+    ("nba", 400899895, 2017, 204, 251, "Leandro Barbosa", 2166, 2571, 2596107, 203458),
     # NBA 2016-17, 3rd 6:37: "Courtney Lee enters the game for Sasha Vujacic" = v3 339 "SUB: Lee FOR Vujacic";
     # ESPN credits Vujacic with the rebound v3 credits to Joakim Noah (3rd 8:00)
-    ("nba", 400899619, 2017, 259, 339, "Sasha Vujacic", 2421, 3224, 201149),
+    ("nba", 400899619, 2017, 259, 339, "Sasha Vujacic", 2421, 2756, 3224, 201149),
 ]
 # Every aligned row of these games, so a pair the substitution filter dropped would show.
 SUB_ALIGNED = {400579359: 457, 400579382: 504, 401810422: 465, 401736182: 399, 400899895: 496, 400899619: 422}
+# The substitutions of these games left unpaired (game_play_number), so a lost sub cannot hide behind a gain elsewhere.
+# Each set is the unpaired subs without the substitution filter, less those the filter pairs (400579382: 66, 67;
+# 401810422: 159): the filter leaves no sub unpaired that was paired without it.
+SUB_UNPAIRED: dict[int, set[int]] = {
+    400579359: set(),
+    400579382: set(),
+    401810422: {55, 93, 94, 95, 96, 226, 227, 359, 360, 361},
+    401736182: {101, 102, 206, 207, 208, 308, 309},
+    400899895: set(),
+    400899619: set(),
+}
 _NAME_SUFFIXES = {"jr.", "jr", "sr.", "sr", "ii", "iii", "iv"}
 
 
@@ -223,6 +234,12 @@ def _family(name: str) -> str:
     """The family name, folded: last word other than a suffix, accents stripped (v3 ``Porziņģis`` = ``Porzingis``)."""
     plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
     return [w for w in plain.split() if w not in _NAME_SUFFIXES][-1]
+
+
+def _unpaired_subs(out: pl.DataFrame) -> set[int]:
+    """``game_play_number`` of the game's substitutions with no v3 action."""
+    subs = out.filter(pl.col("type_text").str.contains("(?i)substitution") & pl.col("v3_action_number").is_null())
+    return set(subs["game_play_number"].to_list())
 
 
 def _incoming_mismatches(out: pl.DataFrame, v3: pl.DataFrame) -> list[int]:
@@ -296,15 +313,16 @@ def test_substitutions_pair_by_the_player_going_out(release, lg, game_id, season
     # every paired substitution of the game names one incoming player on both sides, and no pair is lost
     assert _incoming_mismatches(out, _v3(lg, season)) == []
     assert out["v3_action_number"].is_not_null().sum() == SUB_ALIGNED[game_id]
+    assert _unpaired_subs(out) == SUB_UNPAIRED[game_id]
 
 
 @pytest.mark.parametrize(
-    ("lg", "game_id", "season", "gpn", "action", "name", "athlete", "other", "person"),
+    ("lg", "game_id", "season", "gpn", "action", "name", "athlete", "own", "other", "person"),
     MAP_FAULTS,
     ids=[str(m[1]) for m in MAP_FAULTS],
 )
 def test_the_player_map_gives_a_person_to_one_athlete(
-    monkeypatch, release, lg, game_id, season, gpn, action, name, athlete, other, person
+    monkeypatch, release, lg, game_id, season, gpn, action, name, athlete, own, other, person
 ):
     release()
     maps: list[pl.DataFrame] = []
@@ -331,9 +349,10 @@ def test_the_player_map_gives_a_person_to_one_athlete(
     going_out = v3.filter((pl.col("game_id") == row["v3_game_id"].item()) & (pl.col("action_number") == action))
     assert going_out.height == 1
     assert going_out["description"].item().endswith(f"FOR {name.split()[-1]}")
-    assert going_out["person_id"].cast(pl.Int64).to_list() != [person]
+    assert going_out["person_id"].cast(pl.Int64).to_list() == [own] != [person]
     assert _incoming_mismatches(out, v3) == []
     assert out["v3_action_number"].is_not_null().sum() == SUB_ALIGNED[game_id]
+    assert _unpaired_subs(out) == SUB_UNPAIRED[game_id]
 
 
 def test_below_the_gate_falls_back_to_r1_r2(release):

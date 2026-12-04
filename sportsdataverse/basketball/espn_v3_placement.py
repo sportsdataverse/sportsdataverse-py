@@ -27,9 +27,11 @@ in-tick position from the v3 action it aligns to:
   and the substitution candidates whose v3 ``person_id`` (the player going out) is not the person ESPN's
   player going out (``athlete_id_2``) maps to, then aligns again: two same-class actions a second apart (a
   miss, then a tip-in miss) can otherwise trade v3 actions, and a run of substitutions the two sides number
-  with a constant shift would trade players. A person is mapped to one athlete only: of the athletes whose
-  own best match he is, the one matched to him most often. It changes only the order inside a placed game, never which games are placed (the gate reads
-  the first pass).
+  with a constant shift would trade players. Either check applies only when both sides are known: an
+  unmapped athlete or a null ``person_id`` keeps the candidate. An athlete tied between two persons is left
+  unmapped, and a person is mapped to one athlete only: of the athletes whose own best match he is, the one
+  matched to him most often, and none on a tie. It changes only the order inside a placed game, never which
+  games are placed (the gate reads the first pass).
 * **Steals and blocks.** v3 files a steal or a block as a second, blank-typed action that shares the
   turnover's / missed shot's ``actionNumber``. The halves get no event class, so an ESPN turnover or missed
   shot aligns to the typed action itself and takes that action's position in the v3 order. That equals
@@ -332,8 +334,8 @@ def _player_map(matched: pl.DataFrame) -> pl.DataFrame:
     substitution filter would then drop Barbosa's correct substitution pairs.
 
     An athlete whose best match is another person is not compared, however often he is matched to this one.
-    Comparing those counts too (raw counts) drops 15 entries over the 2013-2027 NBA and 2013-2026 WNBA v3
-    seasons, 14 of which agree with the season-wide id map, and changes no pair.
+    Comparing those counts too would drop only entries the season-wide id map confirms or cannot judge, and
+    change no pair (measured over every v3 season, see sportsdataverse-py #1497).
     """
     counts = (
         matched.filter(
@@ -389,9 +391,9 @@ def _align(df: pl.DataFrame, v3: pl.DataFrame) -> pl.DataFrame:
     candidates = _candidates(espn, v3)
     first = _one_to_one(candidates)
     player_map = _player_map(first)
-    # ESPN's athlete_id_2 on a substitution is the player going out in every v3 season: over the 2013-2027 NBA and
-    # 2013-2026 WNBA v3 seasons, 980,073 of the 980,241 first-pass substitution pairs whose two players are both
-    # mapped agree (the lowest season is WNBA 2017, at 99.86%), so the filter below needs no per-season guard
+    # ESPN's athlete_id_2 on a substitution is the player going out: on ESPN's own rows, athlete_id_2's name is
+    # never the player "enters the game", and against v3 nearly every first-pass substitution pair agrees, in every
+    # v3 season (two NBA games below 90%). Measured over every v3 season, see sportsdataverse-py #1497.
     out_map = player_map.rename({"__ath": "__ath2", "__map": "__map2"})
     consistent = (
         candidates.join(player_map, on=[_GAME, "__ath"], how="left")
@@ -481,10 +483,12 @@ def place_espn_by_v3(
     earlier ESPN row). A free throw's class carries its n of m (flagrant trips and technicals apart), so free
     throw 1 of 2 aligns only to v3's 1 of 2. A second pass then drops the candidates on shots, free throws, rebounds, fouls and
     violations whose v3 ``person_id`` is not the person the row's ``athlete_id_1`` matched most often in
-    the first pass (a strict majority within the game, and each person mapped to one athlete only: of the
-    athletes whose own best match he is, the one matched to him most often), and the
+    the first pass (a strict plurality within the game, so an athlete tied between two persons is left
+    unmapped, and each person mapped to one athlete only: of the athletes whose own best match he is, the one
+    matched to him most often, and none on a tie), and the
     substitution candidates whose v3 ``person_id`` (the player going out) is not the person the row's
-    ``athlete_id_2`` (ESPN's player going out) maps to, and aligns again, so two same-class actions a
+    ``athlete_id_2`` (ESPN's player going out) maps to (each check only when both sides are known: an
+    unmapped athlete or a null ``person_id`` keeps the candidate), and aligns again, so two same-class actions a
     second apart cannot trade v3 actions, and a run of substitutions the two sides number with a constant
     shift cannot trade players. Inside each tick (a run of equal
     ``(period_number, clock_display_value)`` in ESPN's array order) the rows sort by the aligned
