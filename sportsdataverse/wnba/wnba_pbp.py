@@ -19,7 +19,12 @@ from sportsdataverse.wnba.wnba_play_by_play import helper_wnba_play_by_play
 
 
 def espn_wnba_pbp(
-    game_id: int, raw: bool = False, return_parsed: bool = True, return_as_pandas: bool = False, **kwargs
+    game_id: int,
+    raw: bool = False,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    order_repairs: bool = False,
+    **kwargs,
 ):
     """espn_wnba_pbp() - Pull one game's play-by-play from ESPN's `wnba/summary` endpoint.
 
@@ -40,6 +45,9 @@ def espn_wnba_pbp(
             and ``game_page_frames`` read).
         return_as_pandas (bool): If True, returns the frame as pandas instead of polars. Ignored
             with ``raw=True`` or ``return_parsed=False``, which return a dict.
+        order_repairs (bool): If True, apply the in-tick order repairs R1 / R2
+            (:func:`~sportsdataverse.basketball.espn_order_repairs.repair_espn_pbp_order`; see
+            ``helper_wnba_play_by_play``). Default False returns ESPN's array order, as the release does.
 
     Returns:
         pl.DataFrame: One row per play, columns (in order) and dtypes as the release
@@ -50,6 +58,8 @@ def espn_wnba_pbp(
         ``return_as_pandas=True``.
         Zero rows, with the release's columns and the role columns, when ESPN has no play-by-play for the game
         (``playByPlaySource == "none"``) or 10 or fewer plays (wehoop returns NULL).
+        With ``order_repairs=True``, the rows in the repaired order, with ``order_index`` (Int64),
+        ``order_repair`` and ``order_source`` (String) after ``score_source`` (also on the zero-row frame).
         A game with no betting line has null spread, home-favorite and home-team-spread
         values on every play and the spread-available flag False, never a default line.
 
@@ -154,7 +164,7 @@ def espn_wnba_pbp(
     game = helper_wnba_pbp(game_id, pbp_txt)
     if not return_parsed:
         return game
-    plays = _release_frame(helper_wnba_play_by_play(game), game, "load_wnba_pbp")
+    plays = _release_frame(helper_wnba_play_by_play(game, order_repairs=order_repairs), game, "load_wnba_pbp")
     # the release loader's conversion, so nullable ids stay integer (a plain to_pandas() makes them float)
     return plays.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else plays
 

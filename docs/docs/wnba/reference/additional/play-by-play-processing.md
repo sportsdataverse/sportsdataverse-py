@@ -22,6 +22,144 @@ R `build_athlete_identity_lookup`: athlete_id -> identity from team rosters.
 
 athlete_id (str) -> identity fields for `helper_wbb_player_season_stats`.
 
+### repair_espn_pbp_order {#repair_espn_pbp_order}
+
+`repair_espn_pbp_order(pbp: 'pl.DataFrame', *, games: 'Iterable[int | str] | None' = None) -> 'pl.DataFrame'`
+
+Apply the named in-tick order repairs R1 and R2 to ESPN basketball play-by-play.
+
+ESPN's `plays` array is clock-ordered, but inside one clock tick it follows ESPN's typing order. Two
+named repairs of the basketball pbp event-order policy fix the impossible placements that order
+produces. Each acts inside one tick (a run of equal `(period_number, clock_display_value)` in array
+order) and moves one row:
+
+* R1 `andone_ft_after_basket`: the shooter's lone non-technical free throw at a tick comes before that
+  shooter's made field goal at the same tick, with no rebound of any kind between (team rebounds
+  included; a turnover does not stop it), and the free throw does not already follow that shooter's
+  made field goal at the tick. The field goal moves to just before the earliest foul or free throw of
+  that trip (the rows after the tick's previous shot, rebound or turnover).
+* R2 `putback_rebound_before_basket`: a player rebound whose nearest earlier shot is the same player's
+  made field goal at the same tick (ESPN types some "Defensive Rebound"). The rebound moves to just
+  before that field goal, wherever R1 put it.
+
+Detection follows the event-order audit's checks C3 (`andone_ft_first`) and C4a (`putback_after`).
+Each game is first put back in ESPN's array order (`game_play_number`, when the frame has it), so a
+second call returns the same rows and the same provenance. Rows are never added or dropped,
+`game_play_number` keeps the array position, no row leaves its tick, and every operation is grouped
+by `game_id`. A moved game whose `score_source` is `"rebuilt"` gets its `home_score` /
+`away_score` summed again in the repaired order (the builders' rule, crediting `home_team_id` /
+`away_team_id`), so the rebuilt score never dips. A game that keeps ESPN's posted scores
+(`score_source` `"espn"`, or no `score_source`) keeps its score columns: a moved basket carries the
+score ESPN posted after its free throw, and the score dips. The `helper_<lg>_play_by_play(...,
+order_repairs=True)` builders repair only rebuilt games; pass `games=` to do the same.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | ESPN basketball play-by-play for one or more games (`helper_<lg>_play_by_play` or `load_<lg>_pbp` output). Reads `game_id` (a frame without it is one game), `game_play_number` (else the rows are taken as array order), `period_number`, `clock_display_value`, `type_text`, `athlete_id_1`, `scoring_play`, `shooting_play`, `score_value` and `points_attempted` (a missing one of the last six reads as null), and for the re-score `score_source`, `team_id`, `home_team_id` and `away_team_id`. |
+| `games` | `Iterable[int \| str] \| None` | `None` | Only repair these `game_id` values; the other games keep the array order (`order_source` `"espn_array"`). None (default) repairs every game. |
+
+**Returns**
+
+The same rows in the repaired order (games in first-appearance order) with three columns appended: `order_index` (Int64, 0-based position in the repaired order within the game), `order_repair` (String: `"andone_ft_after_basket"` or `"putback_rebound_before_basket"` on a moved row, else null) and `order_source` (String, per game: `"espn_array+R1/R2"` where a repair moved a row, else `"espn_array"`). Existing columns of those names are replaced in place (a frame that already has all three keeps their positions). Inside a moved tick, `end_*_seconds_remaining` and the `lag_` / `lead_` period columns keep their array-order sequence by position. A zero-row `pbp` comes back with the three columns added.
+
+| col_name | type | description |
+|---|---|---|
+| `game_play_number` | Int64 | Game play number |
+| `id` | Int64 | Unique play identification number |
+| `sequence_number` | Int64 | Sequence number representing a shot-possession (V3 PBP). |
+| `type_id` | Int64 | Type identifier (numeric). |
+| `type_text` | String | Display text for the type field. |
+| `text` | String | Text description of the play / record. |
+| `away_score` | Int64 | Away team score at the time of the play. |
+| `home_score` | Int64 | Home team score at the time of the play. |
+| `period_number` | Int64 | Numeric period (1-4 for quarters; 5+ for OT). |
+| `period_display_value` | String | Period display label (e.g. '1st Quarter', 'OT'). |
+| `clock_display_value` | String | Game clock display string (e.g. '8:32'). |
+| `scoring_play` | Boolean | TRUE if the play resulted in points scored. |
+| `score_value` | Int64 | Point value of the play (2 / 3 / 1). |
+| `team_id` | Int64 | Unique team identifier. |
+| `athlete_id_1` | Int64 | Primary athlete identifier (e.g. shooter). |
+| `athlete_id_2` | Int64 | Secondary athlete identifier (e.g. assister / fouler). |
+| `athlete_id_3` | Int64 | Athlete id 3. |
+| `wallclock` | String | Wallclock. |
+| `shooting_play` | Boolean | TRUE if the play was a shooting attempt. |
+| `coordinate_x_raw` | Float64 | X coordinate as returned by the API before any adjustment. |
+| `coordinate_y_raw` | Float64 | Y coordinate as returned by the API before any adjustment. |
+| `points_attempted` | Int64 | Point value at stake on the shot attempt (3 for threes, 2 for other field goals, 1 for free throws), from the ESPN play type. |
+| `short_description` | String | Shortened version of ESPN's play description text, without score context. |
+| `game_id` | Int64 | Unique game identifier. |
+| `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
+| `season_type` | Int64 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
+| `home_team_id` | Int64 | Unique identifier for the home team. |
+| `home_team_name` | String | Home team name. |
+| `home_team_mascot` | String | Home team mascot. |
+| `home_team_abbrev` | String | Home team three-letter abbreviation. |
+| `home_team_name_alt` | String | Alternate versions of the home team abbreviation |
+| `away_team_id` | Int64 | Unique identifier for the away team. |
+| `away_team_name` | String | Away team name. |
+| `away_team_mascot` | String | Away team mascot. |
+| `away_team_abbrev` | String | Away team three-letter abbreviation. |
+| `away_team_name_alt` | String | Alternate versions of the away team abbreviation |
+| `game_spread` | Float64 | Game spread in (-X Team) format. There are almost none, I would recommend not trusting any of these three columns |
+| `home_favorite` | Boolean | Logical (TRUE/FALSE) indicating whether the home team is favored |
+| `game_spread_available` | Boolean | Logical (TRUE/FALSE) indicating whether the spread was available from ESPN. Basically, I would just not recommend using any of the spread information, I think I defaulted a lot of them to -2.5 for the home team. Most games probably do not have spread information. This column should really be listed first |
+| `home_team_spread` | Float64 | The game spread with respect to the home team |
+| `qtr` | Int64 | Quarter of the game |
+| `time` | String | Time left within the period |
+| `clock_minutes` | Int64 | Clock minutes split from seconds for developer convenience |
+| `clock_seconds` | Float64 | Clock seconds split from minutes for developer convenience |
+| `home_timeout_called` | Boolean | True when the home team called a timeout on the play. |
+| `away_timeout_called` | Boolean | True when the away team called a timeout on the play. |
+| `half` | Int64 | Half of the game |
+| `game_half` | Int64 | Half of the game |
+| `lag_qtr` | Int64 | A lag column on the quarter |
+| `lead_qtr` | Int64 | A lead column on the quarter |
+| `lag_half` | Int64 | A lag column on the half |
+| `lead_half` | Int64 | A lead column on the half |
+| `start_quarter_seconds_remaining` | Float64 | Quarter seconds remaining at the start of the play (these are more or less code artifacts from other sports, but may eventually be used more seriously) |
+| `start_half_seconds_remaining` | Float64 | Game half seconds remaining at the start of the play (these are more or less code artifacts from other sports, but may eventually be used more seriously) |
+| `start_game_seconds_remaining` | Float64 | Game seconds remaining at the start of the play (''') |
+| `end_quarter_seconds_remaining` | Float64 | Quarter seconds remaining at the end of the play (''') |
+| `end_half_seconds_remaining` | Float64 | Game half seconds remaining at the end of the play (''') |
+| `end_game_seconds_remaining` | Float64 | Game seconds remaining at the end of the play (''') |
+| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
+| `coordinate_x` | Float64 | X coordinate on the court (half-court layout). |
+| `coordinate_y` | Float64 | Y coordinate on the court (half-court layout). |
+| `game_date` | Date | Game date (YYYY-MM-DD). |
+| `game_date_time` | Datetime | Game start date/time (ISO 8601). |
+| `score_source` | String | Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays in the order given and equal to the official final on the last play) or 'espn' (ESPN's per-play values, kept when the rebuild misses the final or the game has no final). The play-by-play builders repair only a 'rebuilt' game. |
+| `order_index` | Int64 | 0-based position of the play in the repaired order within its game (Int64); game_play_number keeps ESPN's array position. |
+| `order_repair` | String | The repair that moved this row: "andone_ft_after_basket" (R1, a made basket moved ahead of the foul and free throw of its own trip) or "putback_rebound_before_basket" (R2, a rebound moved ahead of its putback); null for a row that did not move. |
+| `order_source` | String | Per game: "espn_array+R1/R2" when the repairs moved any row, else "espn_array" (ESPN's array order kept). The helper_<lg>_play_by_play builders give "espn_array+scores_kept" to a game they leave in array order because it keeps ESPN's posted scores although a repair applies. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | When a non-empty `pbp` lacks `period_number` or `clock_display_value`, or `games` is given and `pbp` (empty or not) has no `game_id` or holds an id `game_id` cannot take. |
+
+**Example**
+
+```python
+from sportsdataverse.basketball.espn_order_repairs import repair_espn_pbp_order
+from sportsdataverse.nba import load_nba_pbp
+pbp = load_nba_pbp(seasons=[2015])
+fixed = repair_espn_pbp_order(pbp)
+print(fixed["order_repair"].value_counts())
+
+# Repair only the games whose running score is rebuilt (the builders' choice)
+
+import polars as pl
+rebuilt = pbp.filter(pl.col("score_source") == "rebuilt")["game_id"].unique()
+fixed = repair_espn_pbp_order(pbp, games=rebuilt)
+
+# Pipeline next step (the rows a repair moved)
+
+fixed.filter(pl.col("order_repair").is_not_null()).select("game_id", "game_play_number", "order_index")
+```
+
 ### wnba_enhanced_pbp {#wnba_enhanced_pbp}
 
 `wnba_enhanced_pbp(game_id: 'str', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`

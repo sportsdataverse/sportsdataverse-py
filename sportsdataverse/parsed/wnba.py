@@ -246,6 +246,7 @@ from sportsdataverse.wnba import make_prob_by_context as make_prob_by_context  #
 from sportsdataverse.wnba import make_prob_joint as make_prob_joint  # noqa: F401
 from sportsdataverse.wnba import most_recent_wnba_season as most_recent_wnba_season  # noqa: F401
 from sportsdataverse.wnba import normalize_team_roster_columns as normalize_team_roster_columns  # noqa: F401
+from sportsdataverse.wnba import repair_espn_pbp_order as repair_espn_pbp_order  # noqa: F401
 from sportsdataverse.wnba import score_shot_xpoints as score_shot_xpoints  # noqa: F401
 from sportsdataverse.wnba import scoreboard_event_parsing as scoreboard_event_parsing  # noqa: F401
 from sportsdataverse.wnba import shooter_talent as shooter_talent  # noqa: F401
@@ -553,6 +554,7 @@ __all__ = [
     "make_prob_joint",
     "most_recent_wnba_season",
     "normalize_team_roster_columns",
+    "repair_espn_pbp_order",
     "score_shot_xpoints",
     "scoreboard_event_parsing",
     "shooter_talent",

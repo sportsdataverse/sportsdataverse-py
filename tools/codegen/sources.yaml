@@ -809,6 +809,7 @@ categories:
   processing:
     label: Play-by-play processing
     modules:
+      - sportsdataverse.basketball.espn_order_repairs
       - sportsdataverse.baseball.college_baseball.college_baseball_ncaa_pbp
       - sportsdataverse.cfb.cfb_pbp
       - sportsdataverse.mbb.mbb_ncaa_game_pbp

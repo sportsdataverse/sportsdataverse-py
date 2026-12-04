@@ -450,6 +450,32 @@ def _sub_anchor(rows: list[dict]) -> dict[int, int]:
     return out
 
 
+def _putback_anchor(rows: list[dict]) -> dict[int, int]:
+    """``{_payload_pos: anchor actionId}`` for each rebound typed before its own putback.
+
+    A parity re-implementation of ``nba_enhanced_pbp._putback_reb_before_make``: walking the
+    actions in actionId order, a Rebound whose nearest earlier shot (Made/Missed Shot, or a Free
+    Throw that is not a technical) is the same player's Made Shot in the same (period, clock) tick,
+    with a lower actionNumber than that shot, is anchored to the shot's actionId.
+    """
+    out: dict[int, int] = {}
+    shot: dict | None = None
+    for r in sorted(rows, key=lambda r: (r["_action_id"], r["action_number"])):
+        if (
+            r["action_type"] == "Rebound"
+            and shot is not None
+            and shot["action_type"] == "Made Shot"
+            and r["person_id"] is not None
+            and (shot["person_id"], shot["period"], shot["clock"]) == (r["person_id"], r["period"], r["clock"])
+            and r["action_number"] < shot["action_number"]
+        ):
+            out[r["_payload_pos"]] = shot["_action_id"]
+        technical = "technical" in (r["sub_type"] + r["description"]).lower()
+        if r["action_type"] in ("Made Shot", "Missed Shot") or (r["action_type"] == "Free Throw" and not technical):
+            shot = r
+    return out
+
+
 def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
     """
     Derive ``enhanced_pbp_expected`` directly from the captured v3 payload.
@@ -472,7 +498,11 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
                                             substitution typed between a free-throw
                                             trip's first and last attempts, which
                                             action_id places after the trip, sorts
-                                            just before the trip's last free throw
+                                            just before the trip's last free throw; and
+                                            ``putback_reb_before_make``: a rebound typed
+                                            before the same player's putback, which
+                                            action_id places after it, sorts just before
+                                            the made shot
           4. action_number     ASCENDING   (typing order, then
           5. _payload_pos      ASCENDING    the 0-based index in the raw ``actions``
                                             list: a STRICT total order even when two
@@ -483,8 +513,8 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
         contiguous 0..N-1, no nulls.
 
     Spec string: "order_index = dense rank over (period asc, seconds_remaining desc,
-    action_id asc with sub_before_last_ft, action_number asc, payload_position asc)". This
-    generator derives it with its own trip walk below, a parity re-implementation of
+    action_id asc with sub_before_last_ft and putback_reb_before_make, action_number asc,
+    payload_position asc)". This generator derives it with its own walks below, a parity re-implementation of
     ``nba_enhanced_pbp``. Like the package, it uses actionId only when every action carries one.
     """
     actions: list[dict] = pbp_raw["game"]["actions"]
@@ -551,11 +581,14 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
             }
         )
         .with_columns(
-            pl.col("_payload_pos").replace_strict(_sub_anchor(rows), default=pl.col("_action_id")).alias("_anchor")
+            pl.col("_payload_pos")
+            .replace_strict(_sub_anchor(rows) | _putback_anchor(rows), default=pl.col("_action_id"))
+            .alias("_anchor")
         )
         .with_columns(pl.when(pl.col("_anchor") != pl.col("_action_id")).then(0).otherwise(1).alias("_tie"))
-        # CANONICAL total order: period asc, seconds_remaining desc, action_id asc (a moved
-        # sub takes its anchor FT's id and sorts just before it), action_number asc, payload_position asc.
+        # CANONICAL total order: period asc, seconds_remaining desc, action_id asc (a moved sub or
+        # putback rebound takes its anchor's id and sorts just before it), action_number asc,
+        # payload_position asc.
         .sort(
             ["period", "clock_seconds", "_anchor", "_tie", "action_number", "_payload_pos"],
             descending=[False, True, False, False, False, False],

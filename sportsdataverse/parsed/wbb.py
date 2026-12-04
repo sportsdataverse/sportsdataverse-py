@@ -540,6 +540,7 @@ from sportsdataverse.wbb import raw_game_efficiency as raw_game_efficiency  # no
 from sportsdataverse.wbb import regress_shot_quality as regress_shot_quality  # noqa: F401
 from sportsdataverse.wbb import remove_diacritics as remove_diacritics  # noqa: F401
 from sportsdataverse.wbb import reorder_and_reverse as reorder_and_reverse  # noqa: F401
+from sportsdataverse.wbb import repair_espn_pbp_order as repair_espn_pbp_order  # noqa: F401
 from sportsdataverse.wbb import reset_config as reset_config  # noqa: F401
 from sportsdataverse.wbb import resolve_ncaa_team_id as resolve_ncaa_team_id  # noqa: F401
 from sportsdataverse.wbb import ridge_cv_lambda as ridge_cv_lambda  # noqa: F401
@@ -1144,6 +1145,7 @@ __all__ = [
     "regress_shot_quality",
     "remove_diacritics",
     "reorder_and_reverse",
+    "repair_espn_pbp_order",
     "reset_config",
     "resolve_ncaa_team_id",
     "ridge_cv_lambda",
