@@ -364,7 +364,7 @@ def load_leagues(path: Path) -> LeaguesConfig:
         League(
             prefix=lg["prefix"],
             sport=lg["sport"],
-            league=lg["league"],
+            league=str(lg["league"]),
             scopes=list(lg["scopes"]),
             league_param=bool(lg.get("league_param", False)),
             group=str(lg.get("group", "")),
