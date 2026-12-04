@@ -567,14 +567,7 @@ def _ft_run_anchor(rows: list[dict]) -> dict[int, int]:
         aids = [r["_action_id"] for r in fts]
         if aids == sorted(aids):
             continue
-        n_lo, n_hi = fts[0]["action_number"], fts[-1]["action_number"]
-        span = fts
-        while True:  # widen the actionId range until no further tick row falls inside it
-            a_lo, a_hi = min(r["_action_id"] for r in span), max(r["_action_id"] for r in span)
-            wider = [r for r in tick if n_lo <= r["action_number"] <= n_hi or a_lo <= r["_action_id"] <= a_hi]
-            if len(wider) == len(span):
-                break
-            span = wider
+        span = _ft_span(tick, fts)
         if any(r["action_type"] == "Made Shot" for r in span):
             continue
         if never_falls(sorted(span, key=lambda r: r["action_number"])) and not never_falls(
@@ -583,6 +576,93 @@ def _ft_run_anchor(rows: list[dict]) -> dict[int, int]:
             low = min(r["_action_id"] for r in span)
             for r in span:
                 out[r["_payload_pos"]] = low
+    return out
+
+
+def _ft_span(tick: list[dict], fts: list[dict]) -> list[dict]:
+    """The tick rows free throws ``fts`` (in actionNumber order) span: typed from the first to the last, or listed
+    between the smallest and largest actionId among them, widened until no further tick row falls inside."""
+    n_lo, n_hi = fts[0]["action_number"], fts[-1]["action_number"]
+    span = fts
+    while True:  # widen the actionId range until no further tick row falls inside it
+        a_lo, a_hi = min(r["_action_id"] for r in span), max(r["_action_id"] for r in span)
+        wider = [r for r in tick if n_lo <= r["action_number"] <= n_hi or a_lo <= r["_action_id"] <= a_hi]
+        if len(wider) == len(span):
+            return span
+        span = wider
+
+
+def _ft_trip_anchor(rows: list[dict]) -> dict[int, int]:
+    """``{_payload_pos: anchor actionId}`` for each row of a free-throw trip listed out of attempt order.
+
+    A parity re-implementation of ``nba_enhanced_pbp._ft_in_trip_order``: per (period, clock) tick, a shooter's
+    non-technical "N of M" trip (``_trips_in_tick``, so N rises in actionNumber order) whose actionIds do not rise
+    with N and which posts at most one score spans the tick rows of ``_ft_span``; unless one of them is a Made
+    Shot or another Free Throw, every one is anchored at the smallest actionId among them (sorted there by
+    actionNumber).
+    """
+    from collections import defaultdict as _dd
+
+    ticks: dict = _dd(list)
+    for r in rows:
+        ticks[(r["period"], r["clock"])].append(r)
+    out: dict[int, int] = {}
+    for tick in ticks.values():
+        fts = [
+            r
+            for r in tick
+            if r["action_type"] == "Free Throw" and "technical" not in (r["sub_type"] + r["description"]).lower()
+        ]
+        for trip in _trips_in_tick(fts):
+            aids = [r["_action_id"] for r in trip]
+            if aids == sorted(aids) or sum(_score_of(r) is not None for r in trip) > 1:
+                continue
+            span = _ft_span(tick, trip)
+            own = {r["_payload_pos"] for r in trip}
+            if any(
+                r["action_type"] == "Made Shot" or (r["action_type"] == "Free Throw" and r["_payload_pos"] not in own)
+                for r in span
+            ):
+                continue
+            low = min(r["_action_id"] for r in span)
+            for r in span:
+                out[r["_payload_pos"]] = low
+    return out
+
+
+def _reb_after_miss_anchor(rows: list[dict]) -> dict[int, int]:
+    """``{_payload_pos: anchor actionId}`` for each rebound listed just before a miss typed before it.
+
+    A parity re-implementation of ``nba_enhanced_pbp._reb_after_its_miss``: walking the actions in event order
+    (period, clock, actionId), a player's Rebound (teamId not 0) whose next action is a Missed Shot in the same
+    (period, clock) tick with a lower actionNumber, while the period's last shot before it (Made/Missed Shot, or a
+    Free Throw that is not a technical) is a make, is anchored just after that miss.
+    """
+    order = sorted(
+        rows, key=lambda r: (r["period"], -r["clock_seconds"], r["_action_id"], r["action_number"], r["_payload_pos"])
+    )
+    out: dict[int, int] = {}
+    shot: dict | None = None
+    for r, nxt in zip(order, [*order[1:], None], strict=True):
+        if (
+            r["action_type"] == "Rebound"
+            and r["person_id"]
+            and r["team_id"]
+            and nxt is not None
+            and nxt["action_type"] == "Missed Shot"
+            and (nxt["period"], nxt["clock"]) == (r["period"], r["clock"])
+            and nxt["action_number"] < r["action_number"]
+            and shot is not None
+            and shot["period"] == r["period"]
+            and (
+                shot["action_type"] == "Made Shot"
+                or (shot["action_type"] == "Free Throw" and not shot["description"].startswith("MISS"))
+            )
+        ):
+            out[r["_payload_pos"]] = nxt["_action_id"]
+        technical = "technical" in (r["sub_type"] + r["description"]).lower()
+        if r["action_type"] in ("Made Shot", "Missed Shot") or (r["action_type"] == "Free Throw" and not technical):
+            shot = r
     return out
 
 
@@ -612,7 +692,11 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
                                             ``putback_reb_before_make``: a rebound typed
                                             before the same player's putback, which
                                             action_id places after it, sorts just before
-                                            the made shot; ``replay_at_typed_position``:
+                                            the made shot; ``reb_after_its_miss``: a
+                                            player's rebound listed just before a miss
+                                            typed before it, while the period's last
+                                            shot before it is a make, sorts just after
+                                            the miss; ``replay_at_typed_position``:
                                             an Instant Replay listed on the wrong side of
                                             a shot it was typed before or after sorts at
                                             that typed slot when its posted score
@@ -621,7 +705,10 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
                                             ``ft_in_typed_order``: a tick's free throws
                                             listed out of typed order sort as typed, with
                                             the rows between them, when the posted scores
-                                            confirm it
+                                            confirm it; and ``ft_in_trip_order``: one
+                                            shooter's trip listed out of attempt order,
+                                            typed in it, sorts as typed with the rows it
+                                            spans when at most one attempt posts a score
           4. action_number     ASCENDING   (typing order, then
           5. _payload_pos      ASCENDING    the 0-based index in the raw ``actions``
                                             list: a STRICT total order even when two
@@ -632,8 +719,8 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
         contiguous 0..N-1, no nulls.
 
     Spec string: "order_index = dense rank over (period asc, seconds_remaining desc,
-    action_id asc with sub_before_last_ft, putback_reb_before_make, replay_at_typed_position,
-    period_row_at_typed_position and ft_in_typed_order, action_number asc,
+    action_id asc with sub_before_last_ft, putback_reb_before_make, reb_after_its_miss, replay_at_typed_position,
+    period_row_at_typed_position, ft_in_typed_order and ft_in_trip_order, action_number asc,
     payload_position asc)". This generator derives it with its own walks below, a parity re-implementation of
     ``nba_enhanced_pbp``. Like the package, it uses actionId only when every action carries one.
     """
@@ -687,10 +774,14 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
     if not rows:
         return pl.DataFrame(schema=schema)
     # Anchors and sides: 0 sorts just before the anchor's id, 2 just after it. A free-throw run wins last.
-    ft_run = _ft_run_anchor(rows)
-    first: dict[int, tuple[int, int]] = {
-        p: (a, 0) for p, a in (_sub_anchor(rows) | _putback_anchor(rows) | ft_run).items()
-    }
+    # A score-confirmed run wins over a trip ordered by attempt number.
+    ft_run = _ft_trip_anchor(rows) | _ft_run_anchor(rows)
+    putback = _putback_anchor(rows)
+    first: dict[int, tuple[int, int]] = (
+        {p: (a, 0) for p, a in (_sub_anchor(rows) | putback).items()}
+        | {p: (a, 2) for p, a in _reb_after_miss_anchor(rows).items() if p not in putback}
+        | {p: (a, 0) for p, a in ft_run.items()}
+    )
 
     def first_key(r: dict) -> tuple:
         anchor, tie = first.get(r["_payload_pos"], (r["_action_id"], 1))
