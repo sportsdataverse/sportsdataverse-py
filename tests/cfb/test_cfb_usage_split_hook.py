@@ -69,3 +69,20 @@ def test_an_empty_load_is_the_documented_frame(monkeypatch):
         out = _mod.load_cfb_usage_players(seasons=2026)
     assert out.height == 0
     assert out.columns == _empty_from_schema("loader_schemas:load_cfb_usage_players").columns
+
+
+def test_the_pandas_path_carries_the_split_as_nulls(monkeypatch):
+    _frames(monkeypatch)
+    out = _mod.load_cfb_usage_players(seasons=2026, return_as_pandas=True)
+    for c in SPLIT:
+        assert str(out[c].dtype) == "double[pyarrow]"
+        assert out[c].isna().all()
+
+
+def test_a_column_the_schema_does_not_document_comes_last(monkeypatch):
+    by_season = {s: pl.read_parquet(FIX / f"usage_players_{s}_slice.parquet") for s in (2025, 2026)}
+    by_season[2026] = by_season[2026].with_columns(pl.lit(1, pl.Int64).alias("new_in_release"))
+    monkeypatch.setattr(_mod, "_read_release_parquet", lambda url: by_season[int(url.rsplit("_", 1)[1][:4])])
+    out = _mod.load_cfb_usage_players(seasons=[2026, 2025])
+    documented = _empty_from_schema("loader_schemas:load_cfb_usage_players").columns
+    assert out.columns == [*documented, "new_in_release"]

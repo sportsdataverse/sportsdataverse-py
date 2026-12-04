@@ -165,9 +165,9 @@ from `cfbfastR-cfb-raw` at `98deb3f091`) for the supp-002 candidate count
 (`tests/cfb/test_cfb_supp002_degenerate_end.py`); they are not `summary_*` files, so the whole-game
 oracle does not pick them up.
 `usage_players_{2025,2026}_slice.parquet` and `usage_position_groups_{2025,2026}_slice.parquet`
-(`tests/cfb/test_cfb_usage_split_hook.py`) are Alabama's three most-targeted rows (players: Germie Bernard,
-Isaiah Horton and Ryan Coleman-Williams in 2025; Rico Scott, Lotzeir Brooks and Coleman-Williams in 2026) and three
-position groups (WR, RB, TE) cut from the `sportsdataverse-data` release assets `espn_cfb_usage_players` and
+(`tests/cfb/test_cfb_usage_split_hook.py`) are Alabama's three most-targeted players (2025: Germie Bernard 102,
+Ryan Coleman-Williams 71, Isaiah Horton 57; 2026: Rico Scott 68, then Lotzeir Brooks and Coleman-Williams at 57,
+both kept) and its three position groups with the most targets (WR, RB and TE in 2025; WR, TE and RB in 2026), cut from the `sportsdataverse-data` release assets `espn_cfb_usage_players` and
 `espn_cfb_usage_position_groups`. The 2025 files come from the 2026-12-04 rebuild, which carries `rush_epa`,
 `target_epa`, `epa_per_rush` and `epa_per_target`; the 2026 files from the asset published 2026-12-01, before
 that split, which has none of the four.
