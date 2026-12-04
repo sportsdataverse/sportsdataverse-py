@@ -1,0 +1,29 @@
+{
+ "count": 7,
+ "pageIndex": 1,
+ "pageSize": 1000,
+ "pageCount": 1,
+ "items": [
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/golf/leagues/tgl/seasons/2027/teams/130349?lang=en&region=us"
+  },
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/golf/leagues/tgl/seasons/2027/teams/130350?lang=en&region=us"
+  },
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/golf/leagues/tgl/seasons/2027/teams/130351?lang=en&region=us"
+  },
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/golf/leagues/tgl/seasons/2027/teams/130352?lang=en&region=us"
+  },
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/golf/leagues/tgl/seasons/2027/teams/130353?lang=en&region=us"
+  },
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/golf/leagues/tgl/seasons/2027/teams/130354?lang=en&region=us"
+  },
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/golf/leagues/tgl/seasons/2027/teams/133932?lang=en&region=us"
+  }
+ ]
+}

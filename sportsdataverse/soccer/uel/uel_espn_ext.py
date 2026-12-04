@@ -31,9 +31,7 @@ from sportsdataverse._common_espn_parsers import (
     parse_leaders,
     parse_news,
     parse_single_entity,
-    parse_standings,
     parse_team_schedule,
-    parse_teams,
     parse_transactions,
     parse_weekly_powerindex,
 )
@@ -3446,21 +3444,27 @@ def espn_uel_player_records(
 
 def espn_uel_player_injuries(
     athlete_id: Union[int, str],
+    season: Union[int, str],
+    limit: Optional[int] = 1000,
+    page: Optional[int] = 1,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """An athlete's injury records for one season, one row per record. An athlete with none that season gets an empty page (count 0) and an empty frame with no columns (nba and nfl, 2026-12-03). The optional keys differ by league, so the columns do too: the table below is the NBA record; MLB had no comments or details_location, NFL and MLB add details_detail, and NHL had no details_location or details_side (2026-12-03). Concatenate frames from several leagues with ``how="diagonal"``.
 
     Bound to sport='soccer', league='uefa.europa'.
 
-    Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/injuries``
-    Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/athletes/4239/injuries
+    Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/athletes/{athlete_id}/injuries``
+    Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/seasons/2027/athletes/4873201/injuries?limit=1000&page=1
 
     Args:
         athlete_id: athlete_id path parameter.
-        return_parsed: parse the payload through parse_injuries -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        season: The year in the league's Core v2 seasons/{year} paths: the year the season ends for the NBA and NHL (2027 for 2026-27), the year it starts for soccer (2026 for 2026-27), and the calendar year for the NFL, MLB and college football.
+        limit: Maximum number of items to return.
+        page: page query parameter.
+        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -3475,19 +3479,22 @@ def espn_uel_player_injuries(
     Example:
         Quick start::
 
-            espn_uel_player_injuries(athlete_id='4239')
+            espn_uel_player_injuries(athlete_id='4873201', season=2027)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_uel_player_injuries", kwargs)
-    _params = {}
+    _params = {
+        "limit": limit,
+        "page": page,
+    }
     _params.update(_caller_params)
     raw = _get(
-        f"https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/athletes/{_path_seg(athlete_id)}/injuries",
+        f"https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/seasons/{_path_seg(season)}/athletes/{_path_seg(athlete_id)}/injuries",
         params=_params,
         **kwargs,
     )
     if return_parsed:
-        return parse_injuries(raw, return_as_pandas=return_as_pandas, documented_table="injuries")
+        return parse_items(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -4911,7 +4918,7 @@ def espn_uel_teams_core(
     Args:
         limit: Maximum number of items to return.
         page: page query parameter.
-        return_parsed: parse the payload through parse_teams -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -4941,7 +4948,7 @@ def espn_uel_teams_core(
         **kwargs,
     )
     if return_parsed:
-        return parse_teams(raw, return_as_pandas=return_as_pandas, documented_table="teams")
+        return parse_items(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -5584,7 +5591,7 @@ def espn_uel_standings_core(
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/standings
 
     Args:
-        return_parsed: parse the payload through parse_standings -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -5611,7 +5618,7 @@ def espn_uel_standings_core(
         **kwargs,
     )
     if return_parsed:
-        return parse_standings(raw, return_as_pandas=return_as_pandas, documented_table="standings")
+        return parse_single_entity(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
