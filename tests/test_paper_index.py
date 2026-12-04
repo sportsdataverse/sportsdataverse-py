@@ -5,9 +5,11 @@ M-LUCK evidence, in three layers (fixture provenance in tests/fixtures/paper_ind
 * the trainer's 24 real holdout games (12 per league) replayed from their inputs
   through the port's scoring, to GOP's own tolerance (5e-4, the 4-decimal rounding
   of the shipped weights);
-* the same games' released pbp rows through the port end to end, against GOP's
-  ``paper_index.compute`` on the same rows and against the trainer's inputs (both
-  leagues' rows are the ones their fits read: cfb refitted 2026-12-04 on the rebuilt pbp);
+* released pbp rows through the port end to end, against GOP's ``paper_index.compute``
+  on the same rows and against the trainer's own inputs and shares on them: for the NFL
+  the oracle's 12 games (its rows are the ones the fit read); for cfb, whose pbp was
+  rebuilt after the fit, the 12 games of GOP's parity fixture, the trainer's scoring of
+  today's rows with the shipped weights (``fit_paper_index.py --score-shipped``);
 * the deserved-wins roll-up on a hand-computed case and on those games.
 """
 
@@ -44,6 +46,12 @@ LEAGUES = ("cfb", "nfl")
 ORACLE = {lg: json.loads((FIX / name).read_text()) for lg, name in
           (("cfb", "paper_index_oracle.json"), ("nfl", "paper_index_oracle_nfl.json"))}  # fmt: skip
 GOP = {lg: json.loads((FIX / f"gop_compute_{lg}.json").read_text())["games"] for lg in LEAGUES}
+# cfb's pbp was rebuilt (2026-12-03) after the fit, and the refit on it was declined, so the
+# oracle above is the fit's record on the old rows. GOP's parity fixture is the trainer's
+# scoring of today's rows with the SHIPPED weights: its 12 games are the ones whose rows and
+# gop_compute are bundled for cfb. ROWS names, per league, the trainer fixture those rows are.
+PARITY = json.loads((FIX / "paper_index_parity_cfb.json").read_text())
+ROWS = {"cfb": PARITY, "nfl": ORACLE["nfl"]}
 SHARE_TOL = 5e-4  # GOP test_oracle_real_holdout_games: 4-decimal weights
 EXACT = 1e-9  # same weights, same rows: GOP's train/serve parity_check tolerance
 
@@ -116,7 +124,7 @@ def test_bundled_curve_is_the_fitted_curve(league):
 #: the same two values, so a refit there fails its own test until the new fixtures and WEIGHTS
 #: are ported here and both pins move together.
 ORACLE_SHA256 = {
-    "cfb": "fb8e235ddde374f8448d786e125d52ae75767f24d30287482778c62d5d1e260e",
+    "cfb": "f43e18a4af93c40aa28987a55411cedaa19bdc7f80aca626e202d38567108f5e",
     "nfl": "a13bb9528754d8dac7e8a6698571a8d761fce1548c842c3e899fb93006035c57",
 }
 
@@ -125,6 +133,22 @@ def test_oracle_fixtures_are_the_pinned_copies(league):
     """The bundled oracle is the copy Game on Paper pins (see ORACLE_SHA256)."""
     canonical = json.dumps(ORACLE[league], sort_keys=True, separators=(",", ":")).encode()
     assert hashlib.sha256(canonical).hexdigest() == ORACLE_SHA256[league]
+
+
+#: the cfb parity fixture's canonical-JSON sha256; GOP's test_paper_index.py pins the same value
+PARITY_SHA256 = "0f5b3921520a3afdbbf52ddad30640549dd131ef4b09217cf0a4dfd63f538955"
+
+
+def test_parity_fixture_is_the_pinned_copy():
+    """The bundled parity fixture is GOP's copy, scored with the weights shipped here."""
+    canonical = json.dumps(PARITY, sort_keys=True, separators=(",", ":")).encode()
+    assert hashlib.sha256(canonical).hexdigest() == PARITY_SHA256
+    prov = PARITY["provenance"]
+    assert prov["league"] == "cfb" and prov["script"] == "python/tools/fit_paper_index.py --score-shipped"
+    assert PARITY["weights"] == WEIGHTS["cfb"]
+    assert prov["league_pts_per_opp"] == LEAGUE_PTS_PER_OPP["cfb"]
+    assert prov["fp_curve"] == ORACLE["cfb"]["provenance"]["fp_curve"]
+    assert {g["season"] for g in PARITY["games"]} <= set(prov["holdout_seasons"])
 
 
 # ------------------------------------------------------------ oracle replay
@@ -182,26 +206,28 @@ def test_real_rows_match_gop_compute(league):
 
 
 def test_real_rows_reproduce_the_trainer(league):
-    """Each league's rows are the ones its fit read (cfb: the refit of 2026-12-04 on the
-    rebuilt espn_cfb_pbp): the port's inputs equal the trainer's aggregation, and its
-    shares the trainer's -- end to end, pbp to share."""
+    """The bundled rows are the ones the trainer fixture in ROWS read (NFL: the fit's; cfb:
+    the parity scoring of today's rows): the port's inputs equal the trainer's aggregation,
+    and its shares the trainer's -- end to end, pbp to share."""
     pbp = _pbp(league)
     if league == "nfl":
         # the field-goal rule is exercised: made FGs on non-scrimmage rows flagged scoring_opp
         fg_rows = pbp.filter((pl.col("fg_made") == True) & (pl.col("scoring_opp") == True)  # noqa: E712
                              & (pl.col("scrimmage_play") == False))  # noqa: E712  # fmt: skip
         assert fg_rows.height >= 10
+    games = ROWS[league]["games"]
+    assert [g["gameId"] for g in games] == [str(g["gameId"]) for g in GOP[league]]
     inputs = _team_inputs(pbp, league, ["game_id", "pos_team_id"])
     batch = paper_index_games(pbp, league)
-    assert [g["gameId"] for g in ORACLE[league]["games"]] == [g["gameId"] for g in GOP[league]]
-    for g, gop in zip(ORACLE[league]["games"], GOP[league]):
+    for g, gop in zip(games, GOP[league]):
         gid = int(g["gameId"])
         for side in ("home", "away"):
             got = inputs.filter((pl.col("game_id") == gid) & (pl.col("pos_team_id") == gop[f"{side}Id"]))
             for k, v in g[side].items():
-                assert abs(got[INPUT_NAMES[k]][0] - v) < EXACT, (gid, side, k)
+                assert abs(got[INPUT_NAMES[k]][0] - v) < EXACT, (league, gid, side, k)
         share = batch.filter((pl.col("game_id") == gid) & (pl.col("team_id") == gop["homeId"]))["paper_share"][0]
-        assert abs(share - g["expectedHomeShare"]) < SHARE_TOL
+        # NFL: the fit's unrounded weights vs the shipped 4-decimal ones; cfb: the shipped ones
+        assert abs(share - g["expectedHomeShare"]) < (SHARE_TOL if league == "nfl" else EXACT), (league, gid)
 
 
 def test_batch_rows_are_two_mirrored_team_views(league):
@@ -222,7 +248,7 @@ def test_batch_rows_are_two_mirrored_team_views(league):
         assert (by_game[m].abs() < 1e-12).all(), m
     assert ((out["paper_share"] + out["opp_share"] - 1.0).abs() < 1e-12).all()
     # won agrees with the final score
-    finals = {int(g["gameId"]): g for g in ORACLE[league]["games"]}
+    finals = {int(g["gameId"]): g for g in ROWS[league]["games"]}
     home_ids = {int(g["gameId"]): g["homeId"] for g in GOP[league]}
     for r in out.iter_rows(named=True):
         g = finals[r["game_id"]]
@@ -443,13 +469,14 @@ def _local_seasons(league: str, seasons) -> dict[int, pl.DataFrame]:
     return {s: pl.read_parquet(p, columns=list(PBP_COLUMNS)) for s, p in paths.items()}
 
 
-def test_nfl_population_is_the_fits():
-    """On the NFL seasons the fit read, the port scores exactly the fit's games per season
-    (the trainer's per-season counts are in the fixture provenance)."""
-    seasons = ORACLE["nfl"]["provenance"]["seasons"]
-    for s, pbp in _local_seasons("nfl", seasons).items():
-        games = paper_index_games(pbp, "nfl")
-        assert games["game_id"].n_unique() == seasons[str(s)]["games"], s
+def test_population_is_the_trainers(league):
+    """On the seasons the trainer fixture in ROWS read, the port scores exactly the
+    trainer's games per season (NFL: every season of the fit; cfb: the parity scoring's
+    holdout seasons)."""
+    seasons = ROWS[league]["provenance"]["seasons"]
+    for s, pbp in _local_seasons(league, seasons).items():
+        games = paper_index_games(pbp, league)
+        assert games["game_id"].n_unique() == seasons[str(s)]["games"], (league, s)
 
 
 def test_holdout_seasons_clear_the_fit_gates(league):
@@ -460,10 +487,8 @@ def test_holdout_seasons_clear_the_fit_gates(league):
     (= the fit's); |mean luck_z| <= 0.045; sd cfb 1.04/1.11, nfl 0.85-1.28. Re-measured
     2026-12-01 on the rebuilt cfb pbp (M-LUCK review S2): Brier 0.0671, |mean| 0.022 / 0.008,
     sd 1.04 / 1.10, share of teams beyond +-2 0.036 / 0.058 (a normal curve: 0.046), so cfb's
-    bounds are |mean| < 0.05 and beyond +-2 < 0.08. Re-measured 2026-12-04 after the cfb refit
-    (same rows): Brier 0.0672, |mean| 0.022 / 0.009, sd 1.04 / 1.11, beyond +-2 0.036 / 0.058,
-    inside the same bounds. nfl keeps the earlier bounds until it is re-measured: with 32 teams,
-    3 beyond +-2 (0.094) happens by chance in ~19% of seasons. The mean
+    bounds are |mean| < 0.05 and beyond +-2 < 0.08. nfl keeps the earlier bounds until it is
+    re-measured: with 32 teams, 3 beyond +-2 (0.094) happens by chance in ~19% of seasons. The mean
     is not vacuous: the 8-game filter drops the FCS rows, so luck no longer sums to 0."""
     prov = ORACLE[league]["provenance"]
     games = pl.concat(
@@ -471,8 +496,9 @@ def test_holdout_seasons_clear_the_fit_gates(league):
     )
     brier = ((games["paper_share"] - games["won"].cast(pl.Float64)) ** 2).mean()
     assert brier < prov["gates"]["league"]["brier"], brier
-    if league == "nfl":  # the fit's own pbp: its holdout Brier, reproduced
-        assert round(brier, 4) == prov["holdout_brier"]
+    # the trainer's own holdout Brier on these rows, reproduced (NFL: the fit's; cfb: the
+    # parity scoring's, the shipped weights on today's rows)
+    assert round(brier, 4) == ROWS[league]["provenance"]["holdout_brier"], (league, brier)
     luck = deserved_wins(games).filter(pl.col("games") >= 8)
     # not vacuous: every holdout season has teams to check (an empty frame would skip the loop)
     assert set(luck["season"].unique().to_list()) == set(prov["holdout_seasons"]), luck["season"].unique()
