@@ -548,6 +548,9 @@ def test_ft_in_typed_order_needs_the_trip_listed_out_of_order() -> None:
         {516: {"scoreHome": "", "scoreAway": ""}, 517: {"scoreHome": "", "scoreAway": ""}},  # no score: no evidence
         {516: {"scoreHome": "104", "scoreAway": "113"}, 517: {"scoreHome": "104", "scoreAway": "114"}},  # id order fits
         {514: {"actionType": "Made Shot"}},  # a made shot in the run: an and-one is no evidence of when it was shot
+        # 103-112 -> 101-112: the score now falls in typed order too (102-112 then 101-112), as in the corrupt
+        # 1996-97 payloads, so neither order is confirmed
+        {514: {"scoreHome": "101"}},
     ],
 )
 def test_ft_in_typed_order_needs_a_confirming_score_and_no_made_shot(edit: dict[int, dict[str, Any]]) -> None:
@@ -557,6 +560,188 @@ def test_ft_in_typed_order_needs_a_confirming_score_and_no_made_shot(edit: dict[
     for action_id, change in edit.items():
         _action(payload, action_id).update(change)
     assert "ft_in_typed_order" not in enhanced_pbp_from_payload(payload)["order_repair"].to_list()
+
+
+def _ft_run_with_a_row_typed_inside_it() -> dict[str, Any]:
+    """0022400718 4th 0:56 with the free throws retyped 720/722/724/726 (still listed 514-517 out of order) and the
+    ejection (``action_id`` 510) typed 721, inside the trip: the run reaches down to id 510, so the technical fouls
+    (511-512, typed 708-709) and the sub (513, typed 710) are listed inside it."""
+    payload = _gz_payload("0022400718")
+    for action_id, number in {514: 724, 515: 726, 516: 720, 517: 722, 510: 721}.items():
+        _action(payload, action_id)["actionNumber"] = number
+    return payload
+
+
+def test_ft_in_typed_order_takes_every_row_listed_inside_the_run() -> None:
+    """Every row ``action_id`` lists inside the grown run sorts with it, as typed, and is flagged; none is left to
+    sort after the run unflagged."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    df = enhanced_pbp_from_payload(_ft_run_with_a_row_typed_inside_it())
+    assert _tick(df, 4, "PT00M56.00S").select("action_id", "action_number", "order_repair").rows() == [
+        (507, 703, None),
+        (508, 705, None),
+        (509, 707, None),
+        (511, 708, "ft_in_typed_order"),
+        (512, 709, "ft_in_typed_order"),
+        (513, 710, "ft_in_typed_order"),
+        (516, 720, "ft_in_typed_order"),
+        (510, 721, "ft_in_typed_order"),
+        (517, 722, "ft_in_typed_order"),
+        (514, 724, "ft_in_typed_order"),
+        (515, 726, "ft_in_typed_order"),
+    ]
+
+
+@pytest.mark.parametrize(
+    "edit",
+    [
+        {
+            "actionType": "Made Shot",
+            "subType": "Layup",
+            "actionNumber": None,
+        },  # a made shot the free throws could jump, typed nowhere
+        {"actionNumber": None},  # the free throw itself, untyped
+    ],
+)
+def test_ft_in_typed_order_leaves_a_run_holding_an_untyped_row(edit: dict[str, Any]) -> None:
+    """0022400718 4th 0:56 with the free throw ``action_id`` 515 given no ``action_number``: it is listed inside the
+    run (514-517), which cannot be placed as typed around it, so nothing moves, although the three typed free throws
+    alone (102-111, 102-112, 103-112 as typed; 103-112 first as listed) would confirm a move."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    payload = _gz_payload("0022400718")
+    _action(payload, 515).update(edit)
+    df = enhanced_pbp_from_payload(payload)
+    assert "ft_in_typed_order" not in df["order_repair"].to_list()
+    fts = _tick(df, 4, "PT00M56.00S").filter(pl.col("action_id").is_between(514, 517))
+    assert fts["action_id"].to_list() == [514, 515, 516, 517]
+
+
+def _replay_typed_inside_a_reversed_run() -> dict[str, Any]:
+    """The grown run above plus its replay (``action_id`` 509, 102-110) retyped 719, just before the first free throw
+    (720), and relisted last in the tick: it must land before that free throw in the run's typed order."""
+    payload = _ft_run_with_a_row_typed_inside_it()
+    _action(payload, 509).update(actionNumber=719, actionId=10_000)
+    return payload
+
+
+def test_replay_at_typed_position_places_against_the_repaired_free_throw_run() -> None:
+    """The replay is placed against the order the free-throw repair gives, not against ``action_id``: anchored on the
+    first free throw's listed id (514) it would sort after the whole run, which sits at the ejection's 510."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    df = enhanced_pbp_from_payload(_replay_typed_inside_a_reversed_run())
+    assert _tick(df, 4, "PT00M56.00S").select("action_id", "action_number", "order_repair").rows() == [
+        (507, 703, None),
+        (508, 705, None),
+        (511, 708, "ft_in_typed_order"),
+        (512, 709, "ft_in_typed_order"),
+        (513, 710, "ft_in_typed_order"),
+        (10_000, 719, "replay_at_typed_position"),
+        (516, 720, "ft_in_typed_order"),
+        (510, 721, "ft_in_typed_order"),
+        (517, 722, "ft_in_typed_order"),
+        (514, 724, "ft_in_typed_order"),
+        (515, 726, "ft_in_typed_order"),
+    ]
+
+
+def _replay_with_a_miss_typed_before_it() -> dict[str, Any]:
+    """0021700520 4th 0:14 with the turnover (476, typed 638 and listed before the replay) made a missed shot: a shot
+    typed before the replay is now on its correct side, and only the trip typed after it (479-480) is listed first."""
+    payload = _gz_payload("0021700520")
+    _action(payload, 476)["actionType"] = "Missed Shot"
+    return payload
+
+
+def test_replay_at_typed_position_anchors_on_the_side_that_is_out_of_order() -> None:
+    """The replay goes just before the trip it was typed before, not just after the earlier miss, which would put it
+    ahead of the steal (638) and the foul (640) typed before it."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    tick = _tick(enhanced_pbp_from_payload(_replay_with_a_miss_typed_before_it()), 4, "PT00M14.00S")
+    assert tick.select("action_id", "action_number", "order_repair").rows() == [
+        (476, 638, None),
+        (477, 638, None),
+        (478, 640, None),
+        (481, 642, "replay_at_typed_position"),
+        (479, 643, None),
+        (480, 644, None),
+    ]
+
+
+def test_posted_score_reads_integral_numeric_scores() -> None:
+    """A Float64 score column (cast to "105.0") or a float value still posts its score; a fraction or 0-0 posts none."""
+    from sportsdataverse.nba.nba_enhanced_pbp import _posted_score
+
+    assert _posted_score({"score_home": "105.0", "score_away": "99.0"}) == (105, 99)
+    assert _posted_score({"score_home": 105.0, "score_away": 99}) == (105, 99)
+    assert _posted_score({"score_home": "105", "score_away": "99"}) == (105, 99)
+    assert _posted_score({"score_home": "105.5", "score_away": "99"}) is None
+    assert _posted_score({"score_home": "0.0", "score_away": "0"}) is None
+    assert _posted_score({"score_home": "", "score_away": None}) is None
+
+
+def test_typed_position_repairs_read_float_string_scores() -> None:
+    """0021700520 with every score written "109.0": the replay still moves, so a float-typed score does not switch
+    the repairs off."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    payload = _gz_payload("0021700520")
+    for a in payload["game"]["actions"]:
+        for key in ("scoreHome", "scoreAway"):
+            if a.get(key):
+                a[key] = f"{a[key]}.0"
+    df = enhanced_pbp_from_payload(payload)
+    assert df.filter(pl.col("order_repair").is_not_null())["action_id"].to_list() == [481]
+
+
+def _load_fixture_generator() -> Any:
+    import importlib.util
+
+    path = pathlib.Path(__file__).resolve().parents[2] / "tools" / "fixtures" / "gen_nba_engine_fixtures.py"
+    spec = importlib.util.spec_from_file_location("gen_nba_engine_fixtures", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize(
+    "game_id",
+    [
+        "0011700010",
+        "0012200067",
+        "0021700520",
+        "0022400718",
+        "0022500584",
+        "ft_run_with_a_row_typed_inside_it",
+        "replay_with_a_miss_typed_before_it",
+        "replay_typed_inside_a_reversed_run",
+    ],
+)
+def test_fixture_generator_orders_the_typed_position_games_like_the_package(game_id: str) -> None:
+    """``tools/fixtures/gen_nba_engine_fixtures.py`` re-implements the event order to build fixtures; on the games
+    (and edits) that exercise the typed-position repairs it must give the package's order, so the two copies
+    cannot drift apart unnoticed."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    if game_id == "0022500584":
+        payload = _game_payload(game_id)
+    elif game_id[0].isdigit():
+        payload = _gz_payload(game_id)
+    else:
+        payload = {
+            "ft_run_with_a_row_typed_inside_it": _ft_run_with_a_row_typed_inside_it,
+            "replay_with_a_miss_typed_before_it": _replay_with_a_miss_typed_before_it,
+            "replay_typed_inside_a_reversed_run": _replay_typed_inside_a_reversed_run,
+        }[game_id]()
+    package = enhanced_pbp_from_payload(payload).sort("order_index")
+    expected = _load_fixture_generator().build_enhanced_pbp_expected(game_id, payload).sort("order_index")
+    assert (
+        package.select("action_number", "description").rows() == expected.select("action_number", "description").rows()
+    )
 
 
 def test_period_row_at_typed_position_moves_the_period_end_before_the_free_throw_typed_after_it() -> None:
