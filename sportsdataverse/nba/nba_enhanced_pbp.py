@@ -102,15 +102,20 @@ def _putback_reb_before_make(df: pl.DataFrame) -> dict[int, int]:
     ``actionId`` 147 / ``actionNumber`` 205, her rebound 148 / 204). A rebound moves to just before
     the shot when its nearest earlier shot by ``action_id`` (a field goal attempt, or a free throw
     that is not a technical) is the same player's made shot in the same (period, clock) tick, and
-    its ``action_number`` is lower than that shot's. Where both orders agree it changes nothing; it
-    fires on 4 rows across every local v3 season (WNBA 2020 x3, NBA 2016 x1).
+    its ``action_number`` is lower than that shot's. Where both orders agree it changes nothing. A
+    2026-12-03 scan of every season in the hoopR / wehoop v3 raw stores found 4 such rows (WNBA 2020
+    x3, NBA 2016 x1).
     """
     cols = ["payload_position", "period", "clock", "event_type", "action_number", "_order_id", "person_id"]
     if any(c not in df.columns for c in cols):
         return {}
     text = [pl.col(c).cast(pl.Utf8).fill_null("") for c in ("sub_type", "description") if c in df.columns]
     technical = pl.concat_str(text).str.contains("(?i)technical") if text else pl.lit(False)
-    rows = df.select(*cols, technical.alias("_technical")).sort("_order_id", "action_number").to_dicts()
+    rows = (
+        df.select(*cols, technical.alias("_technical"))
+        .sort("_order_id", "action_number", "payload_position")
+        .to_dicts()
+    )
     moves: dict[int, int] = {}
     shot: dict[str, Any] | None = None
     for r in rows:

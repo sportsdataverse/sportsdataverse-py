@@ -585,8 +585,9 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
             .alias("_anchor")
         )
         .with_columns(pl.when(pl.col("_anchor") != pl.col("_action_id")).then(0).otherwise(1).alias("_tie"))
-        # CANONICAL total order: period asc, seconds_remaining desc, action_id asc (a moved
-        # sub takes its anchor FT's id and sorts just before it), action_number asc, payload_position asc.
+        # CANONICAL total order: period asc, seconds_remaining desc, action_id asc (a moved sub or
+        # putback rebound takes its anchor's id and sorts just before it), action_number asc,
+        # payload_position asc.
         .sort(
             ["period", "clock_seconds", "_anchor", "_tie", "action_number", "_payload_pos"],
             descending=[False, True, False, False, False, False],

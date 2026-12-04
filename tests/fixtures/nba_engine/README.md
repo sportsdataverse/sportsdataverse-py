@@ -38,6 +38,7 @@ subdirectory per captured game, keyed on the `stats.nba.com` `GameID`.
 | File | Source | Description |
 |---|---|---|
 | `playbyplayv3.json` | `stats.nba.com/stats/playbyplayv3` | Raw v3 play-by-play payload; `payload["game"]["actions"]` is the action list |
+| `playbyplayv3.json.gz` | `stats.wnba.com/stats/playbyplayv3` (via the raw store) | The same payload, gzipped (`1042000304` only) |
 | `boxscoretraditionalv3.json` | `stats.nba.com/stats/boxscoretraditionalv3` | Raw v3 box score; home/away team + per-player roster under `payload["boxScoreTraditional"]` |
 | `gamerotation.json` | `stats.nba.com/stats/gamerotation` | Raw rotation stints (Phase 0 on-court oracle input) |
 | `lineups_expected.parquet` | pbpstats `LiveEnhancedPbp` (Phase 0 primary oracle) | On-court 10 per distinct v3 action_number |

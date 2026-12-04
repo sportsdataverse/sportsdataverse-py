@@ -2,6 +2,7 @@
 
 import json
 import pathlib
+from typing import Any
 
 import polars as pl
 import pytest
@@ -259,7 +260,11 @@ def test_putback_reb_before_make_moves_the_rebound_before_its_putback() -> None:
 
 
 def test_putback_reb_before_make_is_a_no_op_where_both_orders_agree() -> None:
-    """0022300001 (1) and 0022500584 (3) carry putbacks whose rebound ``action_id`` already lists first: none moves."""
+    """0022300001 (1) and 0022500584 (3) carry putbacks whose rebound ``action_id`` already lists first: none moves.
+
+    A regression guard only: the ``action_number`` condition alone keeps these still, so it passes
+    without the repair too. The rule's other conditions are pinned by the edited-fixture tests below.
+    """
     for game_id in ("0022100001", "0022200001", "0022300001", "0022500584"):
         assert "putback_reb_before_make" not in _enhanced(game_id)["order_repair"].to_list()
 
@@ -277,6 +282,68 @@ def test_putback_reb_before_make_needs_the_rebound_typed_first() -> None:
         if a["actionId"] == 148:
             a["actionNumber"] = 206
     assert enhanced_pbp_from_payload(payload)["order_repair"].null_count() == 370
+
+
+def _putback_payload() -> dict[str, Any]:
+    import gzip
+    import json
+
+    path = pathlib.Path("tests/fixtures/nba_engine/1042000304/playbyplayv3.json.gz")
+    return json.loads(gzip.decompress(path.read_bytes()))
+
+
+def _action(payload: dict[str, Any], action_id: int) -> dict[str, Any]:
+    return next(a for a in payload["game"]["actions"] if a["actionId"] == action_id)
+
+
+def _insert_free_throw(payload: dict[str, Any], *, technical: bool) -> dict[str, Any]:
+    """Put a McBride free throw at the 3:45 tick between the putback (147) and its rebound (148 -> 149)."""
+    for a in payload["game"]["actions"]:
+        if a["actionId"] >= 148:
+            a["actionId"] += 1
+    kind = "Free Throw Technical" if technical else "Free Throw 1 of 1"
+    ft = dict(_action(payload, 41))  # McBride's real technical free throw, moved to the tick
+    ft.update(actionId=148, actionNumber=999, period=2, clock="PT03M45.00S", subType=kind, scoreHome="", scoreAway="")
+    ft["description"] = f"McBride {kind} (3 PTS)"
+    payload["game"]["actions"].append(ft)
+    return payload
+
+
+@pytest.mark.parametrize(
+    ("action_id", "field", "value"),
+    [
+        (148, "personId", 203825),  # a teammate's rebound (McBride) is not the shooter's putback
+        (147, "actionType", "Missed Shot"),  # a miss has no putback to sort before
+        (148, "clock", "PT03M44.00S"),  # a rebound a tick later is a different play
+    ],
+)
+def test_putback_reb_before_make_needs_shooter_made_shot_and_tick(action_id: int, field: str, value: Any) -> None:
+    """Each of the rule's player, made-shot and same-tick conditions alone keeps the rebound still."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    payload = _putback_payload()
+    _action(payload, action_id)[field] = value
+    if value == "Missed Shot":
+        _action(payload, action_id)["shotResult"] = "Missed"
+    assert enhanced_pbp_from_payload(payload)["order_repair"].null_count() == 370
+
+
+def test_putback_reb_before_make_a_free_throw_between_is_the_nearest_shot() -> None:
+    """A non-technical free throw listed between the putback and the rebound becomes the nearest shot."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    df = enhanced_pbp_from_payload(_insert_free_throw(_putback_payload(), technical=False))
+    assert df.height == 371 and df["order_repair"].null_count() == 371
+
+
+def test_putback_reb_before_make_skips_a_technical_free_throw() -> None:
+    """A technical free throw is not the putback's shot: the rebound still moves before the putback."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    df = enhanced_pbp_from_payload(_insert_free_throw(_putback_payload(), technical=True)).sort("order_index")
+    assert df.filter(pl.col("order_repair").is_not_null())["action_id"].to_list() == [149]
+    tick = df.filter((pl.col("period") == 2) & (pl.col("clock") == "PT03M45.00S"))
+    assert tick.select("action_id", "order_repair").rows()[:2] == [(149, "putback_reb_before_make"), (147, None)]
 
 
 def test_sub_before_last_ft_without_sub_type() -> None:
