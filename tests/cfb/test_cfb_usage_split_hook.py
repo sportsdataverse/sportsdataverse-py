@@ -93,14 +93,15 @@ def _serve(monkeypatch, by_season):
     monkeypatch.setattr(_mod, "_read_release_parquet", lambda url: by_season[int(url.rsplit("_", 1)[1][:4])])
 
 
-def test_a_dropped_documented_column_comes_back_null_with_a_warning(monkeypatch):
+def test_a_dropped_documented_column_stays_missing_not_null(monkeypatch):
+    # only the split columns are filled: a column a release drops or renames must show up as missing
     by_season = {s: pl.read_parquet(FIX / f"usage_players_{s}_slice.parquet") for s in (2025, 2026)}
     by_season[2026] = by_season[2026].drop("rz_touches")
     _serve(monkeypatch, by_season)
-    with pytest.warns(UserWarning, match="rz_touches"):
-        out = _mod.load_cfb_usage_players(seasons=2026)
-    assert out["rz_touches"].null_count() == 3
-    assert out.columns == _empty_from_schema("loader_schemas:load_cfb_usage_players").columns
+    out = _mod.load_cfb_usage_players(seasons=2026)
+    assert "rz_touches" not in out.columns
+    documented = _empty_from_schema("loader_schemas:load_cfb_usage_players").columns
+    assert out.columns == [c for c in documented if c != "rz_touches"]
 
 
 def test_an_untyped_documented_column_takes_its_documented_dtype(monkeypatch):
