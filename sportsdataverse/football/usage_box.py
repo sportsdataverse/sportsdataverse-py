@@ -13,7 +13,10 @@ Sections (each a list of dicts, one row per key):
 receiver: rushes, targets, receptions, touches (rushes + receptions),
 opportunities (rushes + targets), yards, first downs, touchdowns,
 ``fd_or_td`` plays and the **first down + touchdown rate** (per opportunity),
-explosive plays and rate, **target share** and **first-down share** of the
+explosive plays and rate, EPA (``epa``, split into ``rush_epa`` /
+``target_epa``) with ``epa_per_opportunity`` / ``epa_per_rush`` /
+``epa_per_target`` (a play with no EPA adds 0 to the sum and still counts as a
+rush or target), **target share** and **first-down share** of the
 team, red-zone (``rz_play``, inside the 20) and scoring-opportunity
 (``scoring_opp``, inside the 40) touches / targets / touchdowns, and
 third-down conversions vs expected (the league's distance curve).
@@ -345,6 +348,9 @@ def _usage_agg(long: pl.DataFrame, keys: list[str]) -> pl.DataFrame:
         explosive_plays=pl.col("u_EPA_explosive").sum(),
         successful_plays=pl.col("u_EPA_success").sum(),
         epa=pl.col("u_EPA").sum(),
+        # the two halves of epa: a player's opportunities are his rushes and his targets
+        rush_epa=pl.col("u_EPA").filter(is_rush).sum(),
+        target_epa=pl.col("u_EPA").filter(is_target).sum(),
         rz_rushes=(is_rush & pl.col("u_rz_play")).sum(),
         rz_targets=(is_target & pl.col("u_rz_play")).sum(),
         rz_touches=(touch & pl.col("u_rz_play")).sum(),
@@ -368,6 +374,8 @@ def _usage_rates(df: pl.DataFrame, team_totals: Optional[pl.DataFrame]) -> pl.Da
         explosive_rate=_rate("explosive_plays", "opportunities"),
         success_rate=_rate("successful_plays", "opportunities"),
         epa_per_opportunity=_rate("epa", "opportunities"),
+        epa_per_rush=_rate("rush_epa", "rushes"),
+        epa_per_target=_rate("target_epa", "targets"),
         rz_touchdown_rate=_rate("rz_touchdowns", "rz_touches"),
         so_touchdown_rate=_rate("so_touchdowns", "so_touches"),
         third_down_rate=_rate("third_down_conversions", "third_down_opportunities"),
@@ -1448,6 +1456,8 @@ _RATE_COLS = {
     "explosive_rate",
     "success_rate",
     "epa_per_opportunity",
+    "epa_per_rush",
+    "epa_per_target",
     "rz_touchdown_rate",
     "so_touchdown_rate",
     "third_down_rate",
@@ -1515,6 +1525,15 @@ def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFram
         # rows built before scrimmage_tackle_points existed can't split their credits: a season
         # mixing them with newer rows aggregates as the old rows do, sharing on every credit
         df = df.drop("scrimmage_tackle_points")
+    # rows built before the rush / target split carry no rush_epa / target_epa: summing only the
+    # newer games over every game's rushes / targets would understate the rate, so an output row
+    # (one season, one player) with any such game reports the split as null, and others keep it
+    split = [c for c in ("rush_epa", "target_epa") if c in df.columns]
+    if split:
+        # an all-null column (pl.from_dicts on padded legacy rows) is dtype Null, which is not
+        # numeric and would never be summed
+        df = df.with_columns(pl.col(c).cast(pl.Float64) for c in split)
+    split_gap = [pl.any_horizontal([pl.col(c).is_null() for c in split]).any().alias("_split_gap")] if split else []
     ident = [k for k in _SUM_KEYS[section] if k in df.columns]
     if "season" in df.columns:
         ident = ["season", *ident]
@@ -1543,8 +1562,16 @@ def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFram
     longs = [c for c in numeric if c.endswith("_long")]  # a season long is a max, not a sum
     sums = [c for c in numeric if c not in longs]
     g = df.group_by(keys, maintain_order=True).agg(
-        carried + [pl.col(c).sum() for c in sums] + [pl.col(c).max() for c in longs] + [pl.len().alias("games")]
+        carried
+        + [pl.col(c).sum() for c in sums]
+        + [pl.col(c).max() for c in longs]
+        + split_gap
+        + [pl.len().alias("games")]
     )
+    if split:
+        g = g.with_columns(
+            [pl.when(pl.col("_split_gap")).then(None).otherwise(pl.col(c)).alias(c) for c in split]
+        ).drop("_split_gap")
     if labels:
         g = g.select(*ident, pl.exclude(*ident, "_player"))
         keys = [k for k in ident if k not in labels]
@@ -1565,6 +1592,11 @@ def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFram
             _rate("third_down_conversions", "third_down_opportunities").alias("third_down_rate"),
             (pl.col("third_down_conversions") - pl.col("third_down_expected")).alias("third_down_over_expected"),
         ]
+        if {"rush_epa", "target_epa"} <= have:
+            exprs += [
+                _rate("rush_epa", "rushes").alias("epa_per_rush"),
+                _rate("target_epa", "targets").alias("epa_per_target"),
+            ]
         if {"team_targets", "team_first_downs", "team_touches"} <= have:
             exprs += [
                 _rate("targets", "team_targets").alias("target_share"),
