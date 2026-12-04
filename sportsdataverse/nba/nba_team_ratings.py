@@ -238,9 +238,8 @@ def adjust_efficiency(
         input returns that schema with zero rows.
 
     Warns:
-        RatingsConvergenceWarning: A season's opponent-adjustment solve stopped at its iteration cap with
-            some team's ``adj_net`` still moving. Expected on a season with an All-Star game, which forms a
-            two-team component whose nets never settle, while the league teams' ratings do.
+        RatingsConvergenceWarning: A season's solve stopped at its iteration cap with an ``adj_net`` still moving,
+            as an All-Star game's two teams do; the league teams' ratings still converge.
 
     Example:
         Quick start::
@@ -464,9 +463,8 @@ def nba_team_ratings(
         input returns that schema with zero rows.
 
     Warns:
-        RatingsConvergenceWarning: A season's opponent-adjustment solve stopped at its iteration cap with
-            some team's ``adj_net`` still moving. Expected on a season with an All-Star game, which forms a
-            two-team component whose nets never settle, while the league teams' ratings do.
+        RatingsConvergenceWarning: A season's solve stopped at its iteration cap with an ``adj_net`` still moving,
+            as an All-Star game's two teams do; the league teams' ratings still converge.
 
     Example:
         Quick start::
