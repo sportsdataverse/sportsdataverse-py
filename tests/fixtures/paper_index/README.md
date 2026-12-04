@@ -44,7 +44,7 @@ Verbatim copies of Game on Paper's trainer fixtures, written by
 sportsdataverse-py #643-#651; release assets updated 2026-12-03), so the cfb oracle's
 inputs are no longer the released rows' (they differ by up to `0.095`). A refit on the
 rebuilt rows was measured and declined (holdout Brier 0.0672 against the shipped
-weights' 0.0671, paired difference inside noise, calibration error worse): `WEIGHTS`
+weights' 0.0671; refit minus kept, paired: +0.0001, 95% CI [-0.0004, +0.0006]; calibration error worse): `WEIGHTS`
 and the oracle stay as fitted.
 
 This file is Game on Paper's trainer scoring the rebuilt rows with the shipped weights
@@ -58,8 +58,16 @@ and picks 12 holdout games across the range of shares, as the fitter does.
   2026-12-04 with sportsdataverse 0.2.0 (`09ceb8da`).
 - Contents: the shipped `weights`, a `provenance` (holdout seasons and per-season
   game counts, 1,901 holdout games, Brier 0.0671, resolution, reliability,
-  calibration bins, the field-position curve fingerprint) and 12 `games` with the
-  trainer's inputs and `expectedHomeShare`.
+  calibration bins, the field-position curve fingerprint, the fit's gates re-checked
+  with the paired EPA-only rule: mean -0.0243, se 0.0041) and 12 `games` with the
+  trainer's inputs and `expectedHomeShare`. The scoring refuses to write a fixture
+  whose weights fail a gate.
+- The full-season checks (`test_population_is_the_trainers`,
+  `test_holdout_seasons_clear_the_fit_gates`) need the local pbp
+  (`SDV_PY_ESPN_{CFB,NFL}_PBP_DIR`) and skip in CI: re-run them locally after every
+  `espn_cfb_pbp` republish, and re-score in Game on Paper when they move.
+- For cfb the bundled rows (`oracle_games_pbp_cfb.parquet`) and
+  `test_deserved_wins_on_the_oracle_games` hold this fixture's 12 games, not the oracle's.
 - Pinned: `PARITY_SHA256` here and in Game on Paper's `test_paper_index.py`, canonical
   JSON as for the oracles.
 

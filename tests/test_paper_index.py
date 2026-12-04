@@ -136,7 +136,7 @@ def test_oracle_fixtures_are_the_pinned_copies(league):
 
 
 #: the cfb parity fixture's canonical-JSON sha256; GOP's test_paper_index.py pins the same value
-PARITY_SHA256 = "0f5b3921520a3afdbbf52ddad30640549dd131ef4b09217cf0a4dfd63f538955"
+PARITY_SHA256 = "921be0852aed0765d79a9d14de322cfa8425db36d6b8c599d5582c8687e7d6ee"
 
 
 def test_parity_fixture_is_the_pinned_copy():
@@ -228,6 +228,19 @@ def test_real_rows_reproduce_the_trainer(league):
         share = batch.filter((pl.col("game_id") == gid) & (pl.col("team_id") == gop["homeId"]))["paper_share"][0]
         # NFL: the fit's unrounded weights vs the shipped 4-decimal ones; cfb: the shipped ones
         assert abs(share - g["expectedHomeShare"]) < (SHARE_TOL if league == "nfl" else EXACT), (league, gid)
+
+
+def test_real_rows_fail_on_an_edited_weight(league, monkeypatch):
+    """The end-to-end check can go red: one weight off by 5% moves some real-row share past
+    its tolerance (cfb's 1e-9 against the parity fixture, nfl's 5e-4 against the oracle)."""
+    monkeypatch.setitem(WEIGHTS, league, {**WEIGHTS[league], "havoc": WEIGHTS[league]["havoc"] * 1.05})
+    batch = paper_index_games(_pbp(league), league)
+    tol = SHARE_TOL if league == "nfl" else EXACT
+    worst = 0.0
+    for g, gop in zip(ROWS[league]["games"], GOP[league]):
+        row = batch.filter((pl.col("game_id") == int(g["gameId"])) & (pl.col("team_id") == gop["homeId"]))
+        worst = max(worst, abs(row["paper_share"][0] - g["expectedHomeShare"]))
+    assert worst > tol, (league, worst)
 
 
 def test_batch_rows_are_two_mirrored_team_views(league):

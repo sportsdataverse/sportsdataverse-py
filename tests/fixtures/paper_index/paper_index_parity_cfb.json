@@ -12,12 +12,14 @@
  "provenance": {
   "script": "python/tools/fit_paper_index.py --score-shipped",
   "league": "cfb",
-  "scored_at": "2026-12-04T14:55:54+00:00",
+  "scored_at": "2026-12-04T16:59:39+00:00",
   "sportsdataverse": {
    "version": "0.2.0",
    "git_sha": "09ceb8da451d4c6dc33c2049f1ab80c70219c612"
   },
   "pbp_source": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_{season}.parquet",
+  "train_seasons": "2016-2023",
+  "train_games": 6648,
   "holdout_seasons": [
    2024,
    2025
@@ -48,12 +50,71 @@
     "games": 956
    }
   },
+  "train_season_inputs": {
+   "2016": {
+    "source": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_2016.parquet",
+    "bytes": 53796477,
+    "updated_at": "2026-12-03T22:57:32Z"
+   },
+   "2017": {
+    "source": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_2017.parquet",
+    "bytes": 53323943,
+    "updated_at": "2026-12-03T22:12:33Z"
+   },
+   "2018": {
+    "source": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_2018.parquet",
+    "bytes": 54419160,
+    "updated_at": "2026-12-03T21:34:51Z"
+   },
+   "2019": {
+    "source": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_2019.parquet",
+    "bytes": 53990531,
+    "updated_at": "2026-12-03T20:51:19Z"
+   },
+   "2020": {
+    "source": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_2020.parquet",
+    "bytes": 34832843,
+    "updated_at": "2026-12-03T20:17:02Z"
+   },
+   "2021": {
+    "source": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_2021.parquet",
+    "bytes": 50816395,
+    "updated_at": "2026-12-03T19:46:59Z"
+   },
+   "2022": {
+    "source": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_2022.parquet",
+    "bytes": 51490912,
+    "updated_at": "2026-12-03T19:14:22Z"
+   },
+   "2023": {
+    "source": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_2023.parquet",
+    "bytes": 52612111,
+    "updated_at": "2026-12-03T17:01:43Z"
+   }
+  },
   "holdout_games": 1901,
   "league_pts_per_opp": 3.3603,
   "train_pts_per_opp_on_these_rows": 3.3656,
+  "neutral_filled_team_games": 17,
   "holdout_brier": 0.0671,
+  "holdout_log_loss": 0.2202,
+  "holdout_accuracy": 0.9085,
   "holdout_resolution": 0.1647,
   "holdout_reliability": 0.0006,
+  "holdout_uncertainty": 0.2319,
+  "epa_only_brier": 0.0915,
+  "epa_only_paired": {
+   "n": 1901,
+   "mean_delta": -0.0243,
+   "se": 0.0041,
+   "ci95": [
+    -0.0325,
+    -0.0162
+   ],
+   "bootstrap_draws": 1000,
+   "seed": 0,
+   "rule": "mean_delta + 2 * se <= 0"
+  },
   "calibration": [
    {
     "bin": "0.0-0.1",
@@ -125,6 +186,15 @@
     "80": 3.877698,
     "99": 6.0
    }
+  },
+  "gates": {
+   "league": {
+    "min_holdout": 1200,
+    "brier": 0.09,
+    "resolution": 0.1,
+    "reliability": 0.01
+   },
+   "paired_rule": "mean_delta + 2 * se <= 0"
   }
  },
  "games": [
