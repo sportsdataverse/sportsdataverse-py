@@ -43,6 +43,9 @@ SOURCE_REPAIRED = "espn_array+R1/R2"
 #: ``order_source`` of a game the builders left in array order although a repair applies: it keeps ESPN's
 #: posted scores, which would dip if a basket moved (``helper_<lg>_play_by_play(..., order_repairs=True)``).
 SOURCE_SCORES_KEPT = "espn_array+scores_kept"
+#: ``order_source`` of an NBA / WNBA game placed inside its ticks by the stats.nba.com v3 event order
+#: (:func:`sportsdataverse.basketball.espn_v3_placement.place_espn_by_v3`).
+SOURCE_V3 = "v3_placement"
 
 #: The columns :func:`repair_espn_pbp_order` appends, in order, with their dtypes.
 ORDER_COLUMNS: dict[str, pl.DataType] = {
@@ -354,7 +357,7 @@ def scoring_points() -> pl.Expr:
 
 
 def _rescore(df: pl.DataFrame) -> pl.DataFrame:
-    """Sum ``home_score`` / ``away_score`` again inside each tick of a moved game whose score is rebuilt.
+    """Sum ``home_score`` / ``away_score`` again inside each tick of a moved or v3-placed game whose score is rebuilt.
 
     A rebuilt score is a running sum in array order, so a moved basket would carry a later total. Each tick
     starts from the score entering it (the score of its first row in the frame's own row order, ``__row``, less
@@ -365,7 +368,7 @@ def _rescore(df: pl.DataFrame) -> pl.DataFrame:
     """
     if not set(_RESCORE_INPUTS).issubset(df.columns):
         return df
-    redo = (pl.col("score_source") == "rebuilt") & (pl.col("order_source") == SOURCE_REPAIRED)
+    redo = (pl.col("score_source") == "rebuilt") & pl.col("order_source").is_in([SOURCE_REPAIRED, SOURCE_V3])
     tick = (_GAME, "__tick")
     exprs = []
     for side in ("home", "away"):

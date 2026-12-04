@@ -466,6 +466,7 @@ from sportsdataverse.nba import parse_nba_live_boxscore as parse_nba_live_boxsco
 from sportsdataverse.nba import parse_nba_live_pbp as parse_nba_live_pbp  # noqa: F401
 from sportsdataverse.nba import parse_nba_referee_assignments as parse_nba_referee_assignments  # noqa: F401
 from sportsdataverse.nba import parse_nba_stats_result_sets as parse_nba_stats_result_sets  # noqa: F401
+from sportsdataverse.nba import place_espn_by_v3 as place_espn_by_v3  # noqa: F401
 from sportsdataverse.nba import player_game_rates as player_game_rates  # noqa: F401
 from sportsdataverse.nba import player_play_context as player_play_context  # noqa: F401
 from sportsdataverse.nba import player_props as player_props  # noqa: F401
@@ -975,6 +976,7 @@ __all__ = [
     "parse_nba_live_pbp",
     "parse_nba_referee_assignments",
     "parse_nba_stats_result_sets",
+    "place_espn_by_v3",
     "player_game_rates",
     "player_play_context",
     "player_props",

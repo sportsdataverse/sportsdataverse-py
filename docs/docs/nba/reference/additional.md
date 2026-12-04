@@ -150,6 +150,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [build_nba_player_identity_lookup](additional/play-by-play-processing.md#build_nba_player_identity_lookup) | R `build_identity_lookup(season)`: athlete_id -> identity from the |
 | [nba_pbp_disk](additional/play-by-play-processing.md#nba_pbp_disk) | Load a previously cached ESPN NBA summary JSON for a game from disk. |
 | [nba_v3_to_v2_pbp](additional/play-by-play-processing.md#nba_v3_to_v2_pbp) | Convert a v3 `playbyplayv3` payload into the full v2-schema pbp frame. |
+| [place_espn_by_v3](additional/play-by-play-processing.md#place_espn_by_v3) | Place ESPN NBA / WNBA play-by-play rows inside each clock tick by the stats.nba.com v3 event order. |
 | [repair_espn_pbp_order](additional/play-by-play-processing.md#repair_espn_pbp_order) | Apply the named in-tick order repairs R1 and R2 to ESPN basketball play-by-play. |
 
 ## Models and calculators
