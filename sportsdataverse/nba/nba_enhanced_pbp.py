@@ -133,6 +133,156 @@ def _putback_reb_before_make(df: pl.DataFrame) -> dict[int, int]:
     return moves
 
 
+def _ticks(df: pl.DataFrame, cols: "list[str]") -> "list[list[dict[str, Any]]]":
+    """The rows of ``cols`` grouped by (period, clock) tick, in frame order."""
+    ticks: "defaultdict[tuple[Any, Any], list[dict[str, Any]]]" = defaultdict(list)
+    for r in df.select(cols).to_dicts():
+        ticks[(r["period"], r["clock"])].append(r)
+    return list(ticks.values())
+
+
+#: ``_tie`` values: a moved row sorts just before (``BEFORE``) or just after (``AFTER``) its anchor.
+_BEFORE, _IN_PLACE, _AFTER = 0, 1, 2
+
+
+def _posted_score(r: "dict[str, Any]") -> "tuple[int, int] | None":
+    """A row's posted (home, away) score, or None when it posts none (blank, or the 0-0 of a scoreless row)."""
+    try:
+        score = (int(r["score_home"]), int(r["score_away"]))
+    except (TypeError, ValueError):
+        return None
+    return None if score == (0, 0) else score
+
+
+def _running_score(
+    plays: "list[dict[str, Any]]", entering: "tuple[int, int] | None", order_id: "int | None", *, inclusive: bool
+) -> "tuple[int, int] | None":
+    """The last score posted in ``plays`` (action_id order) before ``order_id`` (through it if ``inclusive``;
+    all of them for None), else ``entering``."""
+    score = entering
+    for p in plays:
+        if order_id is None or p["_order_id"] < order_id or (inclusive and p["_order_id"] == order_id):
+            score = _posted_score(p) or score
+    return score
+
+
+#: Rows that only echo the score: an Instant Replay review and a period's start or end. Each named
+#: repair below places one kind at its typed slot when its posted score proves that slot.
+_ECHO_REPAIRS = {"replay": "replay_at_typed_position", "period": "period_row_at_typed_position"}
+
+
+def _echo_at_typed_position(df: pl.DataFrame, event_type: str) -> "dict[int, tuple[int, int]]":
+    """Named repairs ``replay_at_typed_position`` (``event_type="replay"``) and ``period_row_at_typed_position``
+    (``"period"``): ``{payload_position: (anchor action_id, side)}`` per moved row.
+
+    An Instant Replay row posts the score at the moment it was typed, so it belongs at its typed
+    (``action_number``) position among the tick's shots, while its ``action_id`` can list it on the
+    other side of them (0021700520, 4th 0:14: the replay is typed 642, before McCollum's two free
+    throws 643-644, and carries the pre-trip score 109-105, but ``action_id`` 481 lists it after
+    them, 479-480, where the score is 111-105). Inside one (period, clock) tick, a row of
+    ``event_type`` that ``action_id`` lists on the wrong side of a shot (a field goal attempt or a
+    free throw) typed before or after it gets a typed slot: just after the latest-listed shot typed
+    before it or, with none, just before the earliest-listed shot typed after it. Only shots anchor
+    it, since a foul, timeout or substitution can be typed long after the fact (1022500040, 3rd
+    9:31: a timeout typed 586 is listed before both free throws). The row moves only when its
+    posted score confirms the typed slot: it equals the running score there and not where
+    ``action_id`` puts it. A replay typed after the shots it precedes can be a later edit
+    (0022500584, 4th 9:28: the Replay Center row typed 566, after the free throw 550, posts the
+    pre-free-throw score 102-93), and there the score keeps it where ``action_id`` lists it. A
+    period row is placed the same way (0012200067, end of the 2nd: the end-of-period row typed 335
+    posts 63-67, the score before the technical free throw typed 339, but ``action_id`` 249 lists it
+    after that free throw, 248). Not flagged when it stays.
+    """
+    cols = ["payload_position", "period", "clock", "seconds_remaining", "event_type", "action_number", "_order_id"]
+    if any(c not in df.columns for c in cols + ["score_home", "score_away"]):
+        return {}
+    rows = (
+        df.select(*cols, pl.col("score_home").cast(pl.Utf8), pl.col("score_away").cast(pl.Utf8))
+        .sort(["period", "seconds_remaining", "_order_id"], descending=[False, True, False], nulls_last=True)
+        .to_dicts()
+    )
+    ticks: "dict[tuple[Any, Any], list[dict[str, Any]]]" = {}
+    for r in rows:
+        ticks.setdefault((r["period"], r["clock"]), []).append(r)
+    moves: "dict[int, tuple[int, int]]" = {}
+    entering: "tuple[int, int] | None" = None  # the running score as a tick begins
+    for tick in ticks.values():
+        plays = [r for r in tick if r["event_type"] not in _ECHO_REPAIRS]  # action_id order
+        shots = [r for r in plays if r["event_type"] in _SHOTS and r["action_number"] is not None]
+        for r in tick:
+            posted = _posted_score(r)
+            if r["event_type"] != event_type or r["action_number"] is None or posted is None or not shots:
+                continue
+            before = [s["_order_id"] for s in shots if s["action_number"] < r["action_number"]]
+            after = [s["_order_id"] for s in shots if s["action_number"] > r["action_number"]]
+            if all(i < r["_order_id"] for i in before) and all(i > r["_order_id"] for i in after):
+                continue  # action_id already lists it on the typed side of every shot
+            anchor, side = (max(before), _AFTER) if before else (min(after), _BEFORE)
+            typed_slot = _running_score(plays, entering, anchor, inclusive=side == _AFTER)
+            if posted == typed_slot != _running_score(plays, entering, r["_order_id"], inclusive=False):
+                moves[r["payload_position"]] = (anchor, side)
+        entering = _running_score(plays, entering, None, inclusive=True)
+    return moves
+
+
+#: A score-echo row is placed against the tick's shots: the rows that change the score or end an attempt.
+_SHOTS = frozenset({"made_shot", "missed_shot", "free_throw"})
+
+
+def _rising(rows: "list[dict[str, Any]]") -> bool:
+    """Whether the scores ``rows`` post (rows posting none skipped) never fall, home or away."""
+    scores = [s for s in map(_posted_score, rows) if s is not None]
+    return all(a[0] <= b[0] and a[1] <= b[1] for a, b in zip(scores, scores[1:]))
+
+
+def _ft_in_typed_order(df: pl.DataFrame) -> "dict[int, int]":
+    """Named repair ``ft_in_typed_order``: ``{payload_position: run anchor action_id}`` per re-sorted row.
+
+    Free throws are shot in the order they are typed, but ``action_id`` can list a tick's free throws
+    out of that order: a trip in reverse (0011700010, 3rd 0:01.1: Murray's 3 of 3, 2 of 3 and 1 of 3
+    are ``actionId`` 358, 359, 360, then the Spurs' rebound of the missed first, 361; ``actionNumber``
+    types them 487 1 of 3, 488 rebound, 489 2 of 3, 490 3 of 3), or one shooter's technical after
+    another's trip (0022400718, 4th 0:56: the technicals typed 712-713 are listed 516-517, after the
+    pair typed 714-715 and listed 514-515), so the posted score runs backwards. When the ``action_id``
+    values of a tick's free throws do not rise with their ``action_number``, the run they span (the
+    tick's rows typed from the first free throw to the last, plus those ``action_id`` lists between
+    them, such as the rebound of a missed attempt or the technical foul itself) sorts in
+    ``action_number`` order at the earliest ``action_id`` among them, provided the posted scores
+    confirm it: they never fall in typed order and do fall in ``action_id`` order. A run holding a
+    made shot is left alone (an and-one free throw typed before its basket is not evidence of when
+    it was shot). Without that evidence (misses, or 1996-97 payloads whose posted scores run
+    backwards in typed order too) nothing moves. Every row of a moved run is flagged.
+    """
+    cols = ["payload_position", "period", "clock", "event_type", "action_number", "_order_id"]
+    if any(c not in df.columns for c in cols + ["score_home", "score_away"]):
+        return {}
+    rows = df.select(*cols, pl.col("score_home").cast(pl.Utf8), pl.col("score_away").cast(pl.Utf8))
+    moves: "dict[int, int]" = {}
+    for tick in _ticks(rows, rows.columns):
+        fts = sorted(
+            (r for r in tick if r["event_type"] == "free_throw" and r["action_number"] is not None),
+            key=lambda r: r["action_number"],
+        )
+        ids = [r["_order_id"] for r in fts]
+        if ids == sorted(ids):
+            continue
+        lo, hi, id_lo, id_hi = fts[0]["action_number"], fts[-1]["action_number"], min(ids), max(ids)
+        run = [
+            r
+            for r in tick
+            if r["action_number"] is not None and (lo <= r["action_number"] <= hi or id_lo <= r["_order_id"] <= id_hi)
+        ]
+        if any(r["event_type"] == "made_shot" for r in run):
+            continue
+        typed = sorted(run, key=lambda r: r["action_number"])
+        if not _rising(typed) or _rising(sorted(run, key=lambda r: r["_order_id"])):
+            continue  # the posted score does not confirm the typed order
+        anchor = min(r["_order_id"] for r in run)
+        for r in run:
+            moves[r["payload_position"]] = anchor
+    return moves
+
+
 # ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
@@ -199,11 +349,16 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
     casts ID columns to their canonical dtypes, derives ``event_type``
     string slugs via ``ACTION_TYPE_EVENT``, adds boolean ``is_*`` event
     flag columns, and assigns a deterministic ``order_index`` via the event-order
-    policy: ``period asc → seconds_remaining desc → action_id asc``, plus two named
+    policy: ``period asc → seconds_remaining desc → action_id asc``, plus five named
     repairs, each named in the moved row's ``order_repair``: ``sub_before_last_ft`` (a
-    substitution typed between a trip's free throws sorts just before its last one) and
+    substitution typed between a trip's free throws sorts just before its last one),
     ``putback_reb_before_make`` (a player's rebound typed before their own putback, which
-    ``action_id`` places after it, sorts just before the made shot).
+    ``action_id`` places after it, sorts just before the made shot), ``replay_at_typed_position``
+    (an Instant Replay row that ``action_id`` lists on the wrong side of a shot typed before or
+    after it sorts at its typed slot, when its posted score confirms that slot),
+    ``period_row_at_typed_position`` (the same for a period's start or end row) and
+    ``ft_in_typed_order`` (a tick's free throws that ``action_id`` lists out of typed order sort as
+    typed, with the rows between them, when the posted scores confirm it).
 
     Args:
         payload: Raw ``playbyplayv3`` dict from stats.nba.com.
@@ -286,7 +441,8 @@ def _event_order(df: pl.DataFrame) -> pl.DataFrame:
 
     Event-order policy (O-A, 2026-12-03): period asc → seconds_remaining desc → action_id asc (the
     provider's placement; action_number is the typing order), plus the named repairs
-    ``sub_before_last_ft`` and ``putback_reb_before_make``, flagged in ``order_repair``. A payload
+    ``sub_before_last_ft``, ``putback_reb_before_make``, ``replay_at_typed_position``,
+    ``period_row_at_typed_position`` and ``ft_in_typed_order``, flagged in ``order_repair``. A payload
     without action_id orders on action_number. An event-type priority tiebreak was empirically
     DISPROVEN (worse pbpstats agreement): never add one. Expects ``payload_position`` (a unique row
     key, the last tiebreak) and drops it. ``sportsdataverse.basketball.espn_v3_placement`` also orders
@@ -296,18 +452,27 @@ def _event_order(df: pl.DataFrame) -> pl.DataFrame:
     df = df.with_columns((pl.col("action_id") if has_id else pl.col("action_number")).cast(pl.Int64).alias("_order_id"))
     sub_moves = _sub_before_last_ft(df)
     reb_moves = _putback_reb_before_make(df)  # rebounds, never subs: the two never move the same row
-    moves = {**sub_moves, **reb_moves}
+    echo_moves = {name: _echo_at_typed_position(df, et) for et, name in _ECHO_REPAIRS.items()}
+    # Last, so it wins: a sub typed inside a reversed free-throw run takes the run's typed order instead.
+    ft_moves = _ft_in_typed_order(df)
+    moves: "dict[int, tuple[int, int]]" = {p: (a, _BEFORE) for p, a in {**sub_moves, **reb_moves}.items()}
     repairs = dict.fromkeys(sub_moves, "sub_before_last_ft") | dict.fromkeys(reb_moves, "putback_reb_before_make")
-    moved = pl.col("payload_position").is_in(list(moves))
+    for name, m in echo_moves.items():  # replay and period rows: never the same row
+        moves |= m
+        repairs |= dict.fromkeys(m, name)
+    moves |= {p: (a, _BEFORE) for p, a in ft_moves.items()}
+    repairs |= dict.fromkeys(ft_moves, "ft_in_typed_order")
     return (
         df.with_columns(
             pl.col("payload_position")
-            .replace_strict(moves, default=pl.col("_order_id"), return_dtype=pl.Int64)
+            .replace_strict({p: a for p, (a, _) in moves.items()}, default=pl.col("_order_id"), return_dtype=pl.Int64)
             .alias("_anchor"),
-            # A moved row sorts just before its anchor (the last FT, or the made shot). Its
-            # action_number is always below the anchor's too, so _tie only states that rule; it
-            # never changes the order on its own.
-            pl.when(moved).then(0).otherwise(1).alias("_tie"),
+            # A moved row sorts just before its anchor (the last FT, the made shot, the earliest row of a
+            # free-throw run) or, for a replay or period row typed after a shot, just after it. Rows sharing
+            # an anchor and side keep action_number order: a free-throw run sorts as typed.
+            pl.col("payload_position")
+            .replace_strict({p: s for p, (_, s) in moves.items()}, default=_IN_PLACE, return_dtype=pl.Int64)
+            .alias("_tie"),
             pl.col("payload_position")
             .replace_strict(repairs, default=pl.lit(None, pl.Utf8), return_dtype=pl.Utf8)
             .alias("order_repair"),

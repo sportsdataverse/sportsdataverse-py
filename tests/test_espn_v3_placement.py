@@ -616,3 +616,22 @@ def test_espn_pbp_threads_v3_placement(monkeypatch, release, lg):
     assert fake.read == [f"{lg}_schedule_crosswalk_2024.parquet"]
     assert set(PLACEMENT_COLUMNS) <= set(on.columns) and on.height == off.height
     assert SOURCE_V3 not in on["order_source"].to_list()
+
+
+def test_v3_ranked_reads_the_posted_score_for_the_score_confirmed_repairs():
+    # 0021700520 4th 0:14: the replay typed 642 sorts before the free throws typed 643-644 only when the score is read
+    import gzip
+    import json
+    import pathlib
+
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    path = pathlib.Path("tests/fixtures/nba_engine/0021700520/playbyplayv3.json.gz")
+    v3 = enhanced_pbp_from_payload(json.loads(gzip.decompress(path.read_bytes())))
+
+    def order(frame: pl.DataFrame) -> list[int]:
+        ranked = placement._v3_ranked(frame).filter(pl.col("__an").is_between(642, 644))
+        return ranked.sort("__rank")["__an"].to_list()
+
+    assert order(v3) == [642, 643, 644]
+    assert order(v3.drop("score_home", "score_away")) == [643, 644, 642]
