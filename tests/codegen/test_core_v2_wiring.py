@@ -69,22 +69,31 @@ def _module(prefix: str):
     return importlib.import_module(f"{pkg}.{prefix}_espn_ext")
 
 
+_SEEN: dict = {}
+
+
 def _call(monkeypatch, prefix: str, fn_name: str, payload: dict, **kwargs):
-    """Call the wrapper against a stub ``_get``; return (requested url, parsed frame)."""
+    """Call the wrapper against a stub ``_get``; return (requested url, parsed frame).
+
+    The query params it sent are left in ``_SEEN["params"]``."""
     mod = _module(prefix)
-    seen: dict = {}
+    _SEEN.clear()
 
     def fake_get(url, params=None, **_kw):
-        seen["url"] = url
+        _SEEN.update(url=url, params=dict(params or {}))
         return payload
 
     monkeypatch.setattr(mod, "_get", fake_get)
     frame = getattr(mod, fn_name)(**kwargs)
-    return seen.get("url"), frame
+    return _SEEN.get("url"), frame
 
 
 def _documented_columns(short: str) -> list:
-    doc = yaml.safe_load((_SCHEMAS / f"{short}.yaml").read_text(encoding="utf-8"))
+    """The Returns-table columns of the schema the endpoint's ``returns_schema`` names."""
+    params = spec.load_parameters(generate.ENDPOINTS / "parameters.yaml")
+    api = spec.load_espn_api(generate.ENDPOINTS / "espn_core_v2.yaml", params)
+    (ep,) = [e for e in api.endpoints if e.short == short]
+    doc = yaml.safe_load((_SCHEMAS / f"{ep.returns_schema}.yaml").read_text(encoding="utf-8"))
     return [c["name"] for c in doc["columns"]]
 
 
@@ -98,6 +107,7 @@ def test_teams_core_returns_one_row_per_team_ref(monkeypatch, prefix, kwargs, st
     payload = _capture(stem)
     url, frame = _call(monkeypatch, prefix, f"espn_{prefix}_teams_core", payload, **kwargs)
     assert url == f"{_base(prefix, kwargs)}/teams"
+    assert _SEEN["params"] == {"limit": 1000, "page": 1}
     assert frame["$ref"].to_list() == [item["$ref"] for item in payload["items"]]
     assert frame["count"].unique().to_list() == [payload["count"]]
     assert frame.columns == _documented_columns("teams_core")
@@ -120,6 +130,7 @@ def test_player_injuries_requests_the_season_path(monkeypatch, prefix, season, a
         monkeypatch, prefix, f"espn_{prefix}_player_injuries", payload, season=season, athlete_id=athlete_id
     )
     assert url == f"{_base(prefix, {})}/seasons/{season}/athletes/{athlete_id}/injuries"
+    assert _SEEN["params"] == {"limit": 1000, "page": 1}  # Core v2 pages at 25 without a limit
     assert [str(i) for i in frame["id"].to_list()] == [str(item["id"]) for item in payload["items"]]
     assert frame["status"].to_list() == [item["status"] for item in payload["items"]]
     assert frame["athlete_$ref"].to_list() == [item["athlete"]["$ref"] for item in payload["items"]]
@@ -145,8 +156,8 @@ def test_player_injuries_takes_athlete_id_then_a_required_season(monkeypatch):
 
 
 def test_player_injuries_for_an_athlete_with_none_is_an_empty_frame(monkeypatch):
-    # Core v2's answer for an athlete with no injury records that season (nba 3112335, 2027;
-    # nfl 3139477, 2026; recorded 2026-12-03).
+    # Core v2's answer, verbatim, for an athlete with no injury records that season (nba 3112335,
+    # 2027, and nfl 3139477, 2026, both answered exactly this on 2026-12-03).
     payload = {"count": 0, "pageIndex": 0, "pageSize": 25, "pageCount": 0, "items": []}
     url, frame = _call(monkeypatch, "nba", "espn_nba_player_injuries", payload, season=2027, athlete_id=3112335)
     assert url.endswith("/seasons/2027/athletes/3112335/injuries")

@@ -390,7 +390,7 @@ espn_mbb_player_records(athlete_id='4239')
 
 ## espn_mbb_player_injuries
 
-ESPN endpoint.
+An athlete's injury records for one season, one row per record. An athlete with none that season gets an empty page (count 0) and an empty frame with no columns (nba and nfl, 2026-12-03). The optional keys differ by league, so the columns do too: the table below is the NBA record; MLB had no comments or details_location, NFL and MLB add details_detail, and NHL had no details_location or details_side (2026-12-03). Concatenate frames from several leagues with `how="diagonal"`.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/{season}/athletes/{athlete_id}/injuries`
 
@@ -399,7 +399,7 @@ ESPN endpoint.
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
-| `season` | `season` |  | `Y` |  | ESPN's season year: 2027 for the NBA and NHL 2026-27 seasons (the year they end), 2026 for the NFL and MLB 2026 seasons. |
+| `season` | `season` |  | `Y` |  | The year in the league's Core v2 seasons/{year} paths: the year the season ends for the NBA and NHL (2027 for 2026-27), the year it starts for soccer (2026 for 2026-27), and the calendar year for the NFL, MLB and college football. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
 | `page` | `page` |  |  | `Y` | page query parameter. |
 
@@ -414,7 +414,7 @@ ESPN endpoint.
 | `long_comment` | String | Longer news note on the injury; absent in leagues that carry no notes (MLB when captured). |
 | `short_comment` | String | Short news note on the injury; absent in leagues that carry no notes (MLB when captured). |
 | `status` | String | Injury status as displayed (e.g. Out, Questionable, Day-To-Day). |
-| `date` | String | Timestamp ESPN last updated the injury record, ISO 8601 in UTC (e.g. 2026-11-17T21:16Z). |
+| `date` | String | Date and time of the injury record, ISO 8601 in UTC (e.g. 2026-11-17T21:16Z). |
 | `athlete_$ref` | String | Core v2 URL of the injured athlete for the requested season. |
 | `team_$ref` | String | Core v2 URL of the athlete's team for the requested season. |
 | `source_id` | Int64 | ESPN identifier of the injury record's source. |

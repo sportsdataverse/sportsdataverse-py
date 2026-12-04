@@ -143,11 +143,12 @@ endpoint families that share a shape:
 
 - **`parse_single_entity`** — for any Core v2 single-resource payload
   (`team`, `venue`, `franchise`, `coach`, `award`, `position`,
-  `season_info`, `athlete_core`, `event_competitor`, etc.). Returns a
+  `season_info`, `athlete_core`, `event_competitor`, `standings_core`, etc.). Returns a
   one-row frame flattened via `pandas.json_normalize`.
 - **`parse_items`** — for any Core v2 paginated `{items: [...]}` or
   Core v2 `{entries: [...]}` payload (athlete_statisticslog, calendar
-  variants, draft, event lists, season_powerindex, talentpicks, etc.).
+  variants, draft, event lists, season_powerindex, talentpicks, teams_core,
+  player_injuries, etc.).
 - **`parse_summary`** — for the rich Site v2 summary dispatcher
   (returns a dict of 21 sub-frames).
 

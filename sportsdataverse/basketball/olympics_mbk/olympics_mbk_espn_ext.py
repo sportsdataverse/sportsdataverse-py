@@ -3450,7 +3450,7 @@ def espn_olympics_mbk_player_injuries(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """An athlete's injury records for one season, one row per record. An athlete with none that season gets an empty page (count 0) and an empty frame with no columns (nba and nfl, 2026-12-03). The optional keys differ by league, so the columns do too: the table below is the NBA record; MLB had no comments or details_location, NFL and MLB add details_detail, and NHL had no details_location or details_side (2026-12-03). Concatenate frames from several leagues with ``how="diagonal"``.
 
     Bound to sport='basketball', league='mens-olympics-basketball'.
 
@@ -3459,12 +3459,11 @@ def espn_olympics_mbk_player_injuries(
 
     Args:
         athlete_id: athlete_id path parameter.
-        season: ESPN's season year: 2027 for the NBA and NHL 2026-27 seasons (the year they end), 2026 for the NFL and MLB 2026 seasons.
+        season: The year in the league's Core v2 seasons/{year} paths: the year the season ends for the NBA and NHL (2027 for 2026-27), the year it starts for soccer (2026 for 2026-27), and the calendar year for the NFL, MLB and college football.
         limit: Maximum number of items to return.
         page: page query parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -3479,10 +3478,6 @@ def espn_olympics_mbk_player_injuries(
         Quick start::
 
             espn_olympics_mbk_player_injuries(athlete_id='4873201', season=2027)
-
-    Notes:
-        * An athlete with no injury records that season gets an empty page (count 0), and the frame is empty with no columns (nba and nfl, 2026-12-03).
-        * The optional injury keys differ by league, so the columns do too: the Returns table is the NBA record; MLB had no comments and no details_location, NFL and MLB add details_detail, NHL had no details_location or details_side (2026-12-03). Concatenate frames from several leagues with ``how="diagonal"``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_olympics_mbk_player_injuries", kwargs)
