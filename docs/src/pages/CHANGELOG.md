@@ -1290,6 +1290,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **NBA/WNBA legacy pbp:** `flag_garbage_time` (the CTG `is_garbage_time_ctg` flag) and `nba_v3_to_v2_pbp`'s
   `score` / `score_margin` / `team_leading` no longer fall back to 0-0 on the `"0"` score strings that
   pre-2017-18 feeds (WNBA: pre-2017) write on every non-scoring row; they keep the running score. (#1124)
+- **NBA/WNBA/G League:** `enhanced_pbp_from_payload` sorts a rebound typed before the same player's putback,
+  which v3 `actionId` lists after the basket, back before the made shot, flagged `putback_reb_before_make` in
+  `order_repair`. Row order changes in WNBA 2020 (3 games) and NBA 2015-16 (1 game) until republished. (#1485)
 - **NBA/WNBA:** `nba_adj_rapm` fits at a frozen ridge penalty per league (`ADJ_RAPM_PENALTY`, NBA 3,728, WNBA 2,683),
   not one picked per call, toward the SPM prior scaled by 2 (`ADJ_RAPM_PRIOR_SCALE`; both from
   `tools/fit_adj_rapm_penalty.py`). No season's spread collapses (WNBA 2004 sd 0.68 -> 1.63). (#1150)
