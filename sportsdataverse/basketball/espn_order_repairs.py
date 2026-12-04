@@ -434,3 +434,34 @@ def _sort_keys(df: pl.DataFrame, allowed: pl.Expr) -> pl.DataFrame:
         pl.when(pl.col("__r2") == True).then(pl.col("__k2")).otherwise(pl.col("__k1")).alias("__key"),
         pl.when(pl.col("__r2") == True).then(pl.lit(REPAIR_PUTBACK)).otherwise(pl.col("__moved")).alias("order_repair"),
     )
+
+
+def _sort_in_play_order(pbp: pl.DataFrame) -> pl.DataFrame:
+    """Sort a pbp frame by ``game_id`` and play order, for code that scores or reads plays in sequence.
+
+    The play order is ``order_index`` (the repaired event order the ESPN basketball builders write with
+    ``order_repairs=True`` or ``v3_placement=True``) for a game whose every row carries a distinct one, and
+    ``game_play_number`` (ESPN's array position) for any other game, including every game of a frame without
+    an ``order_index`` column, which sorts exactly as ``pbp.sort("game_id", "game_play_number")``. A partial
+    or duplicated index cannot order the rest of its game, so that game keeps the array order. No value
+    changes, only the row order, so ``game_play_number`` stays ESPN's sequence.
+
+    Args:
+        pbp: A pbp frame with ``game_id`` and ``game_play_number``, and optionally ``order_index``.
+
+    Returns:
+        The same rows and columns, sorted.
+    """
+    if "order_index" not in pbp.columns:
+        return pbp.sort("game_id", "game_play_number")
+    dtype = pbp.schema["order_index"]
+    idx = pl.col("order_index")
+    if dtype.base_type() in (pl.Categorical, pl.Enum):  # cannot cast straight to an integer
+        idx = idx.cast(pl.String)
+    idx = idx.cast(pl.Int64, strict=False)
+    usable = (idx.null_count() == 0) & (idx.n_unique() == pl.len())
+    key = pl.when(usable.over("game_id")).then(idx)
+    # sort on the expression: a temporary column could overwrite an input column of the same name
+    return pbp.sort(
+        [pl.col("game_id"), key, pl.col("game_play_number")], nulls_last=[False, True, False], maintain_order=True
+    )

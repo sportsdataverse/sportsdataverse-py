@@ -35,6 +35,7 @@ from typing import TYPE_CHECKING, Literal, Union, overload
 import polars as pl
 
 from sportsdataverse._common.ratings import id_text
+from sportsdataverse.basketball.espn_order_repairs import _sort_in_play_order
 from sportsdataverse.mbb.mbb_game_predict import (
     mbb_in_game_win_prob,
     mbb_predict_games,
@@ -152,9 +153,12 @@ def _compile_season_wp(
 
     Returns:
         The pbp frame with :data:`_WP_COLS` appended (both ``Float64``), sorted
-        by ``game_id`` then ``game_play_number``. Empty pbp returns unchanged.
+        by ``game_id`` then play order: ``order_index`` (the repaired event order
+        of a frame built with ``order_repairs=True``) for a game whose every row
+        has a distinct one, else ``game_play_number``. A frame without ``order_index`` comes
+        out exactly as before. Empty pbp returns unchanged.
         Each game is scored the way the game page scores it and the model was
-        fit (``nba_game_page.score_win_prob``): in play order, with a null score
+        fit (``nba_game_page.score_win_prob``): in that play order, with a null score
         carried forward (0 before the first score) and, when the frame has
         ``period_number`` and a period clock, overtime plays on the period clock
         (:func:`~sportsdataverse.nba.nba_game_page.ot_adjusted_seconds`). A frame
@@ -183,7 +187,8 @@ def _compile_season_wp(
         "wbb" if league == "womens" else "mbb", season=int(seasons[0]) if seasons.len() else None
     )
     frames: list[pl.DataFrame] = []
-    for (gid,), sub in pbp.sort("game_id", "game_play_number").group_by("game_id", maintain_order=True):
+    # every per-game step below (score carry-forward, the possession lag, the clock) reads rows in this order
+    for (gid,), sub in _sort_in_play_order(pbp).group_by("game_id", maintain_order=True):
         p0 = pmap.get(str(gid), fallback)
         if not math.isfinite(p0):  # never publish a non-finite anchor (belt-and-suspenders vs _pregame_probs)
             p0 = fallback
@@ -198,7 +203,7 @@ def _compile_season_wp(
             )
         )
 
-    return pl.concat(frames).sort(["game_id", "game_play_number"])
+    return _sort_in_play_order(pl.concat(frames))
 
 
 def _load_league_frames(season: int, league: str) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
@@ -242,7 +247,8 @@ def build_mbb_season_wp(
     Returns:
         The season's ``load_mbb_pbp`` frame (every column preserved) with the two
         :data:`_WP_COLS` appended (both ``Float64``), sorted by ``game_id`` then
-        ``game_play_number``.
+        play order (``order_index`` where every row of the game carries a distinct
+        one, else ``game_play_number``).
 
     Example:
         Quick start::
