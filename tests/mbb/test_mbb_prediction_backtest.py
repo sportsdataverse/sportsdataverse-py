@@ -26,7 +26,15 @@ from sportsdataverse.mbb.mbb_team_ratings import adjust_efficiency, adjust_tempo
 
 # The 2024 fixture has one game whose box score shows 0 turnovers under every key, which
 # raw_game_efficiency drops with a warning; tests/mbb/test_mbb_team_ratings.py asserts it.
-pytestmark = pytest.mark.filterwarnings(r"ignore:raw_game_efficiency\x3a dropped:UserWarning")
+# The week-by-week as-of solves from the first 300 games (no prior) leave adj_net moving at the solver's cap, which warns
+# RatingsConvergenceWarning. tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
+# asserts that warning; the tests here check other things.
+pytestmark = [
+    pytest.mark.filterwarnings(r"ignore:raw_game_efficiency\x3a dropped:UserWarning"),
+    pytest.mark.filterwarnings(
+        r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
+    ),
+]
 
 FIX_DIR = Path(__file__).resolve().parents[1] / "fixtures" / "mbb_prediction"
 

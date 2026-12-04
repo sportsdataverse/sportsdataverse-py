@@ -14,12 +14,20 @@ import datetime
 
 import pandas as pd
 import polars as pl
+import pytest
 
 from sportsdataverse.wnba.wnba_game_predict import wnba_in_game_win_prob, wnba_predict_margin, wnba_win_prob_from_margin
 from sportsdataverse.wnba.wnba_win_prob import _WP_COLS, _compile_season_wp, build_wnba_season_wp
 
 _MON1 = datetime.date(2024, 1, 1)  # Monday
 _MON3 = datetime.date(2024, 1, 15)  # two weeks later (Monday)
+
+# The opening-week as-of ratings here leave adj_net moving at the solver's cap, which warns
+# RatingsConvergenceWarning. tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
+# asserts that warning; the tests here check other things.
+pytestmark = pytest.mark.filterwarnings(
+    r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
+)
 
 _FALLBACK = wnba_win_prob_from_margin(wnba_predict_margin(0.0, 0.0, home_pace=1.0, away_pace=1.0, neutral=False))
 
