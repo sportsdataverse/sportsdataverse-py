@@ -1973,10 +1973,12 @@ def _deprecation(
     if not ep.deprecated and not league_note:
         return None, doc_extras
     replacement = by_short.get(str(ep.deprecated.get("replacement") or "")) or None
-    parts = [league_note, " ".join(str(ep.deprecated.get("note") or "").split())]
+    parts = [league_note]
     if replacement and replacement in (dead or {}):
-        parts.append(f"``{replacement}`` is deprecated for this league too: {dead[replacement]}")
+        if not league_note:  # say why there is no replacement, before an endpoint note that may point at it
+            parts.append(f"Its replacement ``{replacement}`` is deprecated for this league too, so there is none here.")
         replacement = None
+    parts.append(" ".join(str(ep.deprecated.get("note") or "").split()))
     note = " ".join(p for p in parts if p) or None
     extras = dict(doc_extras or {})
     extras["notes"] = [

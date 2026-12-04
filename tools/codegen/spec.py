@@ -364,8 +364,11 @@ def load_parameters(path: Path) -> Dict[str, Param]:
 
 def _deprecated_apis(lg: dict) -> Dict[str, str]:
     """A league's ``deprecated_apis``, each reason whitespace-collapsed; a missing or blank reason is refused."""
+    raw = lg.get("deprecated_apis") or {}
+    if not isinstance(raw, dict):
+        raise SpecError(f"leagues.yaml {lg.get('prefix')}: deprecated_apis must map an ESPN API to a reason")
     out = {}
-    for api, note in (lg.get("deprecated_apis") or {}).items():
+    for api, note in raw.items():
         if not isinstance(note, str) or not note.strip():
             raise SpecError(f"leagues.yaml {lg.get('prefix')}: deprecated_apis.{api} needs a reason")
         out[str(api)] = " ".join(note.split())

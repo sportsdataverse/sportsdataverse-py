@@ -75,14 +75,25 @@ def test_the_league_reason_comes_first_and_drops_a_dead_replacement():
     ep = dataclasses.replace(ep, deprecated={"replacement": "old", "note": "Endpoint note."})
     dep, extras = generate._deprecation(ep, {"old": "espn_x_old"}, None, "League reason.", {"espn_x_old": "Dead."})
     assert dep["replacement"] is None
-    assert dep["extra"].startswith("League reason. Endpoint note.") and "espn_x_old" in dep["extra"]
+    assert dep["extra"] == "League reason. Endpoint note."
     assert extras["notes"][0].startswith("Deprecated: removed in")
+    # without a league reason, the dropped replacement is named first, ahead of the endpoint note
+    dep, _ = generate._deprecation(ep, {"old": "espn_x_old"}, None, None, {"espn_x_old": "Dead."})
+    assert dep["replacement"] is None
+    assert dep["extra"].startswith("Its replacement espn_x_old is deprecated for this league too")
+    assert dep["extra"].endswith("Endpoint note.")
 
 
 @pytest.mark.parametrize("note", [None, "", "   "])
 def test_a_deprecated_api_without_a_reason_is_refused(note):
     with pytest.raises(spec.SpecError, match="needs a reason"):
         spec._deprecated_apis({"prefix": "cricket", "deprecated_apis": {"espn_core_v2": note}})
+
+
+@pytest.mark.parametrize("raw", [["espn_core_v2"], "espn_core_v2"])
+def test_deprecated_apis_that_is_not_a_mapping_is_refused(raw):
+    with pytest.raises(spec.SpecError, match="must map"):
+        spec._deprecated_apis({"prefix": "cricket", "deprecated_apis": raw})
 
 
 def test_a_deprecated_api_that_names_no_espn_api_is_refused():
