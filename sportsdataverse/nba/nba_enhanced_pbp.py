@@ -94,6 +94,45 @@ def _sub_before_last_ft(df: pl.DataFrame) -> "dict[int, int]":
     return moves
 
 
+def _putback_reb_before_make(df: pl.DataFrame) -> dict[int, int]:
+    """Named repair ``putback_reb_before_make``: ``{payload_position: anchor action_id}`` for each moved rebound.
+
+    On a putback the scorer types the offensive rebound before the basket, but ``action_id`` can
+    place the rebound after it (WNBA 1042000304, 2nd 3:45: McCoughtry's putback layup is
+    ``actionId`` 147 / ``actionNumber`` 205, her rebound 148 / 204). A rebound moves to just before
+    the shot when its nearest earlier shot by ``action_id`` (a field goal attempt, or a free throw
+    that is not a technical) is the same player's made shot in the same (period, clock) tick, and
+    its ``action_number`` is lower than that shot's. Where both orders agree it changes nothing. A
+    2026-12-03 scan of every season in the hoopR / wehoop v3 raw stores found 4 such rows (WNBA 2020
+    x3, NBA 2016 x1).
+    """
+    cols = ["payload_position", "period", "clock", "event_type", "action_number", "_order_id", "person_id"]
+    if any(c not in df.columns for c in cols):
+        return {}
+    text = [pl.col(c).cast(pl.Utf8).fill_null("") for c in ("sub_type", "description") if c in df.columns]
+    technical = pl.concat_str(text).str.contains("(?i)technical") if text else pl.lit(False)
+    rows = (
+        df.select(*cols, technical.alias("_technical"))
+        .sort("_order_id", "action_number", "payload_position")
+        .to_dicts()
+    )
+    moves: dict[int, int] = {}
+    shot: dict[str, Any] | None = None
+    for r in rows:
+        if (
+            r["event_type"] == "rebound"
+            and shot is not None
+            and shot["event_type"] == "made_shot"
+            and None not in (r["person_id"], r["clock"], r["action_number"], shot["action_number"])
+            and (shot["person_id"], shot["period"], shot["clock"]) == (r["person_id"], r["period"], r["clock"])
+            and r["action_number"] < shot["action_number"]
+        ):
+            moves[r["payload_position"]] = shot["_order_id"]
+        if r["event_type"] in ("made_shot", "missed_shot") or (r["event_type"] == "free_throw" and not r["_technical"]):
+            shot = r
+    return moves
+
+
 # ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
@@ -160,9 +199,11 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
     casts ID columns to their canonical dtypes, derives ``event_type``
     string slugs via ``ACTION_TYPE_EVENT``, adds boolean ``is_*`` event
     flag columns, and assigns a deterministic ``order_index`` via the event-order
-    policy: ``period asc → seconds_remaining desc → action_id asc``, plus the named
-    repair ``sub_before_last_ft`` (a substitution typed between a trip's free throws
-    sorts just before its last one; the moved row's ``order_repair`` names it).
+    policy: ``period asc → seconds_remaining desc → action_id asc``, plus two named
+    repairs, each named in the moved row's ``order_repair``: ``sub_before_last_ft`` (a
+    substitution typed between a trip's free throws sorts just before its last one) and
+    ``putback_reb_before_make`` (a player's rebound typed before their own putback, which
+    ``action_id`` places after it, sorts just before the made shot).
 
     Args:
         payload: Raw ``playbyplayv3`` dict from stats.nba.com.
@@ -239,22 +280,29 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
 
     # 3. Event-order policy (O-A, 2026-12-03): period asc → seconds_remaining desc →
     #    action_id asc (the provider's placement; action_number is the typing order),
-    #    plus the named repair ``sub_before_last_ft``, flagged in ``order_repair``.
-    #    A payload without action_id orders on action_number. An event-type priority
-    #    tiebreak was empirically DISPROVEN (worse pbpstats agreement): never add one.
+    #    plus the named repairs ``sub_before_last_ft`` and ``putback_reb_before_make``,
+    #    flagged in ``order_repair``. A payload without action_id orders on action_number.
+    #    An event-type priority tiebreak was empirically DISPROVEN (worse pbpstats
+    #    agreement): never add one.
     has_id = "action_id" in df.columns and df["action_id"].null_count() == 0
     df = df.with_columns((pl.col("action_id") if has_id else pl.col("action_number")).cast(pl.Int64).alias("_order_id"))
-    moves = _sub_before_last_ft(df)
+    sub_moves = _sub_before_last_ft(df)
+    reb_moves = _putback_reb_before_make(df)  # rebounds, never subs: the two never move the same row
+    moves = {**sub_moves, **reb_moves}
+    repairs = dict.fromkeys(sub_moves, "sub_before_last_ft") | dict.fromkeys(reb_moves, "putback_reb_before_make")
     moved = pl.col("payload_position").is_in(list(moves))
     df = (
         df.with_columns(
             pl.col("payload_position")
             .replace_strict(moves, default=pl.col("_order_id"), return_dtype=pl.Int64)
             .alias("_anchor"),
-            # A moved sub sorts just before its anchor FT. Its action_number is always below the
-            # FT's too, so _tie only states that rule; it never changes the order on its own.
+            # A moved row sorts just before its anchor (the last FT, or the made shot). Its
+            # action_number is always below the anchor's too, so _tie only states that rule; it
+            # never changes the order on its own.
             pl.when(moved).then(0).otherwise(1).alias("_tie"),
-            pl.when(moved).then(pl.lit("sub_before_last_ft")).otherwise(pl.lit(None, pl.Utf8)).alias("order_repair"),
+            pl.col("payload_position")
+            .replace_strict(repairs, default=pl.lit(None, pl.Utf8), return_dtype=pl.Utf8)
+            .alias("order_repair"),
         )
         .sort(
             ["period", "seconds_remaining", "_anchor", "_tie", "action_number", "payload_position"],
