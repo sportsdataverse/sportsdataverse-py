@@ -19,7 +19,12 @@ directory's README):
 * ``final/wnba_final_401736318`` (WNBA 2025): three players ejected after technical fouls (2nd 6:35), where
   each ejection sorts after its technical only through its own (``ejection``) class;
 * ``final/wnba_final_400421428`` (WNBA 2012): would pass the gate, but the season rule keeps it on R1 / R2;
-* ``v3/nba_play_by_play_2015.parquet`` / ``v3/wnba_play_by_play_{2012,2025}.parquet``: the ``nba_stats_pbp`` /
+* ``final/nba_final_400579359``, ``final/nba_final_400579382`` (NBA 2014-15), ``final/nba_final_401810422``
+  (NBA 2025-26) and ``final/wnba_final_401736182`` (WNBA 2025): runs of substitutions the two sides number with a
+  constant shift, paired by the player going out;
+* ``final/nba_final_400899895``, ``final/nba_final_400899619`` (NBA 2016-17): a player going out whose single
+  rebound the two feeds credit to different players, which must not map him to the other player's person;
+* ``v3/nba_play_by_play_{2015,2017,2026}.parquet`` / ``v3/wnba_play_by_play_{2012,2025}.parquet``: the ``nba_stats_pbp`` /
   ``wnba_stats_pbp`` release rows of those games, as published (``order_index`` included, which predates the
   named v3 repairs, so placement must recompute the order);
 * ``v3/<lg>_schedule_crosswalk_<season>.parquet``: their crosswalk rows as published (``espn_game_id`` String).
@@ -178,6 +183,114 @@ def test_player_pass_keeps_a_rebound_and_its_tip_in_their_own_v3_actions(release
     rows = out.filter(pl.col("game_play_number").is_between(204, 206)).sort("game_play_number")
     assert rows["v3_action_number"].to_list() == [None, 257, 254]
     assert out.filter(pl.int_range(pl.len()) + 1 != pl.col("game_play_number")).height == 0
+
+
+# Runs of substitutions the two sides number with a constant shift, so the zero-offset pairs trade players:
+# (league, game, season, period, clock, {game_play_number: the v3 action of the same substitution}).
+SUB_SHIFTS = [
+    # NBA 2014-15, OT 0:0.0: ESPN 538-539, v3 539-540 (+1); the +0 edge gave Kelly v3 539 (Brown's) and the
+    # end of the overtime sorted between the two subs
+    ("nba", 400579359, 2015, 5, "0:0.0", {455: 539, 456: 540}),
+    # NBA 2014-15, 1st 4:24: four subs ESPN 70-73, v3 73-76 (+3); two took the wrong player, two went unpaired
+    ("nba", 400579382, 2015, 1, "4:24", {66: 73, 67: 74, 68: 75, 69: 76}),
+    # NBA 2025-26, 2nd 5:38: four subs ESPN 218-221, v3 217-220 (-1); three took the next sub's player
+    ("nba", 401810422, 2026, 2, "5:38", {156: 217, 157: 218, 158: 219, 159: 220}),
+    # WNBA 2025, 4th 0:46.0: two subs ESPN 590-591, v3 588-589 (-2), paired crosswise and placed backwards
+    ("wnba", 401736182, 2025, 4, "0:46.0", {401: 588, 402: 589}),
+]
+# Where the per-game player map, built from a single rebound the two feeds credit to different players, would map
+# the player going out to another player's person: (league, game, season, game_play_number, v3 action, ESPN's
+# player going out, his athlete id, the athlete whose person he would take, that person).
+MAP_FAULTS = [
+    # NBA 2016-17, 2nd 4:58: "TJ Warren enters the game for Leandro Barbosa" = v3 251 "SUB: Warren FOR Barbosa";
+    # ESPN credits Barbosa with the rebound v3 credits to Alex Len (2nd 8:56)
+    ("nba", 400899895, 2017, 204, 251, "Leandro Barbosa", 2166, 2596107, 203458),
+    # NBA 2016-17, 3rd 6:37: "Courtney Lee enters the game for Sasha Vujacic" = v3 339 "SUB: Lee FOR Vujacic";
+    # ESPN credits Vujacic with the rebound v3 credits to Joakim Noah (3rd 8:00)
+    ("nba", 400899619, 2017, 259, 339, "Sasha Vujacic", 2421, 3224, 201149),
+]
+# Every aligned row of these games, so a pair the substitution filter dropped would show.
+SUB_ALIGNED = {400579359: 457, 400579382: 504, 401810422: 465, 401736182: 399, 400899895: 496, 400899619: 422}
+_NAME_SUFFIXES = {"Jr.", "Sr.", "II", "III", "IV"}
+
+
+def _incoming_mismatches(out: pl.DataFrame, v3: pl.DataFrame) -> list[int]:
+    """``game_play_number`` of each paired substitution whose v3 incoming player (``SUB: <in> FOR <out>``, which no
+    filter reads) is not the one ESPN names (``<in> enters the game for <out>``), by family name."""
+    v3_subs = v3.filter(pl.col("action_type") == "Substitution").select(
+        pl.col("game_id").alias("v3_game_id"),
+        pl.col("action_number").cast(pl.Int64).alias("v3_action_number"),
+        "description",
+    )
+    subs = out.filter(
+        pl.col("type_text").str.contains("(?i)substitution") & pl.col("v3_action_number").is_not_null()
+    ).join(v3_subs, on=["v3_game_id", "v3_action_number"], how="left")
+    assert subs.height > 0 and subs["description"].null_count() == 0
+    bad = []
+    for gpn, text, desc in subs.select("game_play_number", "text", "description").iter_rows():
+        espn_in = text.split(" enters the game for")[0]
+        v3_in = desc.removeprefix("SUB: ").split(" FOR ")[0]
+        family = [w for w in v3_in.split() if w not in _NAME_SUFFIXES][-1]
+        if family not in espn_in:
+            bad.append(gpn)
+    return bad
+
+
+@pytest.mark.parametrize(
+    ("lg", "game_id", "season", "period", "clock", "pairs"), SUB_SHIFTS, ids=[str(s[1]) for s in SUB_SHIFTS]
+)
+def test_substitutions_pair_by_the_player_going_out(release, lg, game_id, season, period, clock, pairs):
+    release()
+    out = _build(lg, game_id, v3_placement=True)
+    assert out["order_source"].unique().to_list() == [SOURCE_V3]
+    tick = out.filter((pl.col("period_number") == period) & (pl.col("clock_display_value") == clock))
+    subs = tick.filter(pl.col("game_play_number").is_in(list(pairs)))
+    assert subs["type_text"].unique().to_list() == ["Substitution"]
+    # each sub takes the v3 action of the same substitution, and they sort in v3's order (here ESPN's too)
+    assert dict(subs.select("game_play_number", "v3_action_number").iter_rows()) == pairs
+    assert subs["game_play_number"].to_list() == sorted(pairs)
+    if game_id == 400579359:
+        # the end of the overtime (gpn 457) sorts after both subs, as v3 541 follows 539-540
+        assert tick["game_play_number"].to_list()[-5:] == [455, 456, 457, 458, 459]
+    # every paired substitution of the game names one incoming player on both sides, and no pair is lost
+    assert _incoming_mismatches(out, _v3(lg, season)) == []
+    assert out["v3_action_number"].is_not_null().sum() == SUB_ALIGNED[game_id]
+
+
+@pytest.mark.parametrize(
+    ("lg", "game_id", "season", "gpn", "action", "name", "athlete", "other", "person"),
+    MAP_FAULTS,
+    ids=[str(m[1]) for m in MAP_FAULTS],
+)
+def test_the_player_map_gives_a_person_to_one_athlete(
+    monkeypatch, release, lg, game_id, season, gpn, action, name, athlete, other, person
+):
+    release()
+    maps: list[pl.DataFrame] = []
+    real = placement._player_map
+
+    def spy(matched: pl.DataFrame) -> pl.DataFrame:
+        maps.append(real(matched))
+        return maps[-1]
+
+    monkeypatch.setattr(placement, "_player_map", spy)
+    out = _build(lg, game_id, v3_placement=True)
+    assert out["order_source"].unique().to_list() == [SOURCE_V3]
+    (player_map,) = maps
+    # the player going out has one player-class row, a rebound v3 credits to `other`'s person: he stays unmapped,
+    # and `other` keeps his person, matched to him on every one of his rows
+    assert player_map.filter(pl.col("__ath") == athlete).height == 0
+    assert player_map.filter(pl.col("__ath") == other)["__map"].to_list() == [person]
+    assert player_map["__map"].n_unique() == player_map.height
+    # so the substitution filter keeps his correct pair: v3's person going out is him, not `other`'s person
+    row = out.filter(pl.col("game_play_number") == gpn)
+    assert row["text"].item().endswith(f"enters the game for {name}") and row["athlete_id_2"].item() == athlete
+    assert row["v3_action_number"].to_list() == [action]
+    v3 = _v3(lg, season)
+    going_out = v3.filter((pl.col("game_id") == row["v3_game_id"].item()) & (pl.col("action_number") == action))
+    assert going_out["person_id"].cast(pl.Int64).to_list() != [person]
+    assert _incoming_mismatches(out, v3) == []
+    assert out["v3_action_number"].is_not_null().sum() == SUB_ALIGNED[game_id]
 
 
 def test_below_the_gate_falls_back_to_r1_r2(release):

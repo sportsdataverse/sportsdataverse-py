@@ -34,7 +34,9 @@ action of the same event class in the same period, at most 1.5 s apart on the cl
 earlier ESPN row). A free throw's class carries its n of m (flagrant trips and technicals apart), so free
 throw 1 of 2 aligns only to v3's 1 of 2. A second pass then drops the candidates on shots, free throws, rebounds, fouls and
 violations whose v3 `person_id` is not the person the row's `athlete_id_1` matched most often in
-the first pass (a strict majority within the game), and aligns again, so two same-class actions a
+the first pass (a strict majority within the game, and each person mapped to one athlete only), and the
+substitution candidates whose v3 `person_id` (the player going out) is not the person the row's
+`athlete_id_2` (ESPN's player going out) maps to, and aligns again, so two same-class actions a
 second apart cannot trade v3 actions. Inside each tick (a run of equal
 `(period_number, clock_display_value)` in ESPN's array order) the rows sort by the aligned
 action's position in the v3 event order, which is recomputed from `v3_pbp` with the package's rule
