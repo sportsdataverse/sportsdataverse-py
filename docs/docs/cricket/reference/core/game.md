@@ -11,6 +11,12 @@ toc_max_heading_level: 2
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_game_competition` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793)
@@ -128,6 +134,12 @@ espn_cricket_game_competition(league='8048', event_id='401584793')
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_game_teams` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/competitors`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors)
@@ -180,6 +192,12 @@ espn_cricket_game_teams(league='8048', event_id='401584793')
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_game_team` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/competitors/{team_id}`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4)
@@ -231,6 +249,12 @@ espn_cricket_game_team(league='8048', event_id='401584793', team_id='4')
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_game_team_roster` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/competitors/{team_id}/roster`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/roster](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/roster)
@@ -272,6 +296,12 @@ espn_cricket_game_team_roster(league='8048', event_id='401584793', team_id='4')
 ## espn_cricket_game_team_linescores
 
 ESPN endpoint.
+
+:::warning[Deprecated]
+
+`espn_cricket_game_team_linescores` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/competitors/{team_id}/linescores`
 
@@ -315,6 +345,12 @@ espn_cricket_game_team_linescores(league='8048', event_id='401584793', team_id='
 ## espn_cricket_game_team_statistics
 
 ESPN endpoint.
+
+:::warning[Deprecated]
+
+`espn_cricket_game_team_statistics` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/competitors/{team_id}/statistics`
 
@@ -360,6 +396,12 @@ espn_cricket_game_team_statistics(league='8048', event_id='401584793', team_id='
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_game_team_record` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/competitors/{team_id}/record`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/record](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/record)
@@ -396,6 +438,12 @@ espn_cricket_game_team_record(league='8048', event_id='401584793', team_id='4')
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_game_team_leaders` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/competitors/{team_id}/leaders`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/leaders](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/leaders)
@@ -431,6 +479,12 @@ espn_cricket_game_team_leaders(league='8048', event_id='401584793', team_id='4')
 ## espn_cricket_game_odds
 
 ESPN endpoint.
+
+:::warning[Deprecated]
+
+`espn_cricket_game_odds` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/odds`
 
@@ -645,6 +699,12 @@ espn_cricket_game_odds(league='8048', event_id='401584793')
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_game_probabilities` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/probabilities`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/probabilities?limit=300](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/probabilities?limit=300)
@@ -699,6 +759,12 @@ espn_cricket_game_probabilities(league='8048', event_id='401584793')
 ## espn_cricket_game_plays
 
 ESPN endpoint.
+
+:::warning[Deprecated]
+
+`espn_cricket_game_plays` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/plays`
 
@@ -764,6 +830,12 @@ espn_cricket_game_plays(league='8048', event_id='401584793')
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_game_play` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/plays/{play_id}`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/plays/1](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/plays/1)
@@ -827,6 +899,12 @@ espn_cricket_game_play(league='8048', event_id='401584793', play_id='1')
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_game_play_personnel` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/plays/{play_id}/personnel`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/plays/1/personnel](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/plays/1/personnel)
@@ -862,6 +940,12 @@ espn_cricket_game_play_personnel(league='8048', event_id='401584793', play_id='1
 ## espn_cricket_game_situation
 
 ESPN endpoint.
+
+:::warning[Deprecated]
+
+`espn_cricket_game_situation` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/situation`
 
@@ -913,6 +997,12 @@ espn_cricket_game_situation(league='8048', event_id='401584793')
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_game_status` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/status`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/status](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/status)
@@ -959,6 +1049,12 @@ espn_cricket_game_status(league='8048', event_id='401584793')
 ## espn_cricket_game_officials
 
 ESPN endpoint.
+
+:::warning[Deprecated]
+
+`espn_cricket_game_officials` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/officials`
 
@@ -1007,6 +1103,12 @@ espn_cricket_game_officials(league='8048', event_id='401584793')
 ## espn_cricket_game_broadcasts
 
 ESPN endpoint.
+
+:::warning[Deprecated]
+
+`espn_cricket_game_broadcasts` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/broadcasts`
 
@@ -1067,6 +1169,12 @@ espn_cricket_game_broadcasts(league='8048', event_id='401584793')
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_game_predictor` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/predictor`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/predictor](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/predictor)
@@ -1110,6 +1218,12 @@ espn_cricket_game_predictor(league='8048', event_id='401584793')
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_game_powerindex` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/powerindex`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/powerindex](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/powerindex)
@@ -1151,6 +1265,12 @@ espn_cricket_game_powerindex(league='8048', event_id='401584793')
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_game_propbets` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/propbets`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/propbets](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/propbets)
@@ -1185,6 +1305,12 @@ espn_cricket_game_propbets(league='8048', event_id='401584793')
 ## espn_cricket_game_leaders
 
 ESPN endpoint.
+
+:::warning[Deprecated]
+
+`espn_cricket_game_leaders` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/leaders`
 
@@ -1221,6 +1347,12 @@ espn_cricket_game_leaders(league='8048', event_id='401584793')
 
 ESPN endpoint.
 
+:::warning[Deprecated]
+
+`espn_cricket_game_scoringplays` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
+
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/scoringplays`
 
 **Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/scoringplays](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/scoringplays)
@@ -1255,6 +1387,12 @@ espn_cricket_game_scoringplays(league='8048', event_id='401584793')
 ## espn_cricket_game_official_detail
 
 ESPN endpoint.
+
+:::warning[Deprecated]
+
+`espn_cricket_game_official_detail` warns when called and is removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
+
+:::
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/{event_id}/competitions/{cid}/officials/{official_id}`
 
