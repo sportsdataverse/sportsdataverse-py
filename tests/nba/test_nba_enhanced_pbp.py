@@ -236,6 +236,49 @@ def test_sub_before_last_ft_claimed_by_two_trips_goes_before_the_earlier() -> No
         assert _sub_before_last_ft(frame) == dict.fromkeys(moved, 68)
 
 
+def _wnba_putback() -> pl.DataFrame:
+    import gzip
+    import json
+
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    path = pathlib.Path("tests/fixtures/nba_engine/1042000304/playbyplayv3.json.gz")
+    return enhanced_pbp_from_payload(json.loads(gzip.decompress(path.read_bytes())), league_id="10")
+
+
+def test_putback_reb_before_make_moves_the_rebound_before_its_putback() -> None:
+    """WNBA 1042000304 2nd 3:45: ``action_id`` lists McCoughtry's rebound (148) after her own putback (147)."""
+    df = _wnba_putback().sort("order_index")
+    tick = df.filter((pl.col("period") == 2) & (pl.col("clock") == "PT03M45.00S"))
+    assert tick.select("action_id", "action_number", "action_type", "person_id", "order_repair").rows() == [
+        (148, 204, "Rebound", 201881, "putback_reb_before_make"),
+        (147, 205, "Made Shot", 201881, None),
+    ]
+    assert df.filter(pl.col("order_repair").is_not_null())["action_id"].to_list() == [148]  # the only row moved
+    assert df.height == 370 and df["action_id"].n_unique() == 370  # reordered, never added or dropped
+
+
+def test_putback_reb_before_make_is_a_no_op_where_both_orders_agree() -> None:
+    """0022300001 (1) and 0022500584 (3) carry putbacks whose rebound ``action_id`` already lists first: none moves."""
+    for game_id in ("0022100001", "0022200001", "0022300001", "0022500584"):
+        assert "putback_reb_before_make" not in _enhanced(game_id)["order_repair"].to_list()
+
+
+def test_putback_reb_before_make_needs_the_rebound_typed_first() -> None:
+    """With the rebound's ``actionNumber`` above the shot's, v3's two orders agree and nothing moves."""
+    import gzip
+    import json
+
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    path = pathlib.Path("tests/fixtures/nba_engine/1042000304/playbyplayv3.json.gz")
+    payload = json.loads(gzip.decompress(path.read_bytes()))
+    for a in payload["game"]["actions"]:
+        if a["actionId"] == 148:
+            a["actionNumber"] = 206
+    assert enhanced_pbp_from_payload(payload)["order_repair"].null_count() == 370
+
+
 def test_sub_before_last_ft_without_sub_type() -> None:
     """A payload without ``subType`` has no trips to repair and still parses."""
     from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
