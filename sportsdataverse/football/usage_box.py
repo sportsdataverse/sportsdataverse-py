@@ -13,7 +13,10 @@ Sections (each a list of dicts, one row per key):
 receiver: rushes, targets, receptions, touches (rushes + receptions),
 opportunities (rushes + targets), yards, first downs, touchdowns,
 ``fd_or_td`` plays and the **first down + touchdown rate** (per opportunity),
-explosive plays and rate, **target share** and **first-down share** of the
+explosive plays and rate, EPA (``epa``, split into ``rush_epa`` /
+``target_epa``) with ``epa_per_opportunity`` / ``epa_per_rush`` /
+``epa_per_target`` (a play with no EPA adds 0 to the sum and still counts as a
+rush or target), **target share** and **first-down share** of the
 team, red-zone (``rz_play``, inside the 20) and scoring-opportunity
 (``scoring_opp``, inside the 40) touches / targets / touchdowns, and
 third-down conversions vs expected (the league's distance curve).
