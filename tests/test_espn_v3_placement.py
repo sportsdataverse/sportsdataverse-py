@@ -645,3 +645,24 @@ def test_v3_inputs_carry_the_posted_score_from_the_release(release, lg, game_id,
     assert v3 is not None
     assert {"score_home", "score_away"} <= set(v3.columns)
     assert all(v3[c].drop_nulls().len() > 0 for c in ("score_home", "score_away"))
+
+
+def test_the_builders_pass_the_posted_score_to_the_event_order(monkeypatch, release):
+    # helper_nba_play_by_play(v3_placement=True) -> _v3_inputs -> _v3_ranked -> _event_order: the score must arrive
+    from sportsdataverse.nba import nba_enhanced_pbp
+
+    seen: list[pl.DataFrame] = []
+    real = nba_enhanced_pbp._event_order
+
+    def spy(df, *args, **kwargs):
+        seen.append(df)
+        return real(df, *args, **kwargs)
+
+    monkeypatch.setattr(nba_enhanced_pbp, "_event_order", spy)
+    release()
+    _build("nba", PUTBACK, v3_placement=True)
+    assert seen
+    for df in seen:
+        assert {"score_home", "score_away"} <= set(df.columns)
+        rows = df.select("score_home", "score_away").cast(pl.Utf8).iter_rows(named=True)
+        assert any(nba_enhanced_pbp._posted_score(r) is not None for r in rows)
