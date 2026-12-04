@@ -11,9 +11,9 @@ toc_max_heading_level: 2
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes?active=true&limit=100&page=1](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes?active=true&limit=100&page=1)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes?active=true&limit=100&page=1](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes?active=true&limit=100&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -44,16 +44,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_players_index-example}
 
 ```python
-espn_cricket_players_index(league='eng.1')
+espn_cricket_players_index(league='8048')
 ```
 
 ## espn_cricket_player_core
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/{athlete_id}`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/{athlete_id}`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/4239](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/4239)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -133,16 +133,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_player_core-example}
 
 ```python
-espn_cricket_player_core(league='eng.1', athlete_id='4239')
+espn_cricket_player_core(league='8048', athlete_id='4239')
 ```
 
 ## espn_cricket_player_career_stats
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/{athlete_id}/statistics[/{stat_type}]`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/{athlete_id}/statistics[/{stat_type}]`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/4239/statistics](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/4239/statistics)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/statistics](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/statistics)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -168,16 +168,16 @@ No returns table is published for this endpoint: parser: parse_items returns no 
 ### Example {#espn_cricket_player_career_stats-example}
 
 ```python
-espn_cricket_player_career_stats(league='eng.1', athlete_id='4239')
+espn_cricket_player_career_stats(league='8048', athlete_id='4239')
 ```
 
 ## espn_cricket_player_statisticslog
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/{athlete_id}/statisticslog`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/{athlete_id}/statisticslog`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/4239/statisticslog](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/4239/statisticslog)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/statisticslog](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/statisticslog)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -207,16 +207,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_player_statisticslog-example}
 
 ```python
-espn_cricket_player_statisticslog(league='eng.1', athlete_id='4239')
+espn_cricket_player_statisticslog(league='8048', athlete_id='4239')
 ```
 
 ## espn_cricket_player_eventlog
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/{athlete_id}/eventlog`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/{athlete_id}/eventlog`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/4239/eventlog](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/4239/eventlog)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/eventlog](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/eventlog)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -241,16 +241,16 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ### Example {#espn_cricket_player_eventlog-example}
 
 ```python
-espn_cricket_player_eventlog(league='eng.1', athlete_id='4239')
+espn_cricket_player_eventlog(league='8048', athlete_id='4239')
 ```
 
 ## espn_cricket_player_contracts
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/{athlete_id}/contracts`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/{athlete_id}/contracts`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/4239/contracts](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/4239/contracts)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/contracts](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/contracts)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -279,16 +279,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_player_contracts-example}
 
 ```python
-espn_cricket_player_contracts(league='eng.1', athlete_id='4239')
+espn_cricket_player_contracts(league='8048', athlete_id='4239')
 ```
 
 ## espn_cricket_player_awards
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/{athlete_id}/awards`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/{athlete_id}/awards`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/4239/awards](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/4239/awards)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/awards](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/awards)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -313,16 +313,16 @@ No returns table is published for this endpoint: no capture: the page holds zero
 ### Example {#espn_cricket_player_awards-example}
 
 ```python
-espn_cricket_player_awards(league='eng.1', athlete_id='4239')
+espn_cricket_player_awards(league='8048', athlete_id='4239')
 ```
 
 ## espn_cricket_player_seasons
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/{athlete_id}/seasons`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/{athlete_id}/seasons`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/4239/seasons](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/4239/seasons)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/seasons](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/seasons)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -351,16 +351,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_player_seasons-example}
 
 ```python
-espn_cricket_player_seasons(league='eng.1', athlete_id='4239')
+espn_cricket_player_seasons(league='8048', athlete_id='4239')
 ```
 
 ## espn_cricket_player_records
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/{athlete_id}/records`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/{athlete_id}/records`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/4239/records](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/4239/records)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/records](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/records)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -385,16 +385,16 @@ No returns table is published for this endpoint: no capture: the page holds zero
 ### Example {#espn_cricket_player_records-example}
 
 ```python
-espn_cricket_player_records(league='eng.1', athlete_id='4239')
+espn_cricket_player_records(league='8048', athlete_id='4239')
 ```
 
 ## espn_cricket_player_injuries
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/{athlete_id}/injuries`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/{athlete_id}/injuries`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/4239/injuries](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/4239/injuries)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/injuries](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/injuries)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -423,16 +423,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_player_injuries-example}
 
 ```python
-espn_cricket_player_injuries(league='eng.1', athlete_id='4239')
+espn_cricket_player_injuries(league='8048', athlete_id='4239')
 ```
 
 ## espn_cricket_player_notes
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/{athlete_id}/notes`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/{athlete_id}/notes`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/4239/notes](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/4239/notes)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/notes](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/notes)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -457,16 +457,16 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ### Example {#espn_cricket_player_notes-example}
 
 ```python
-espn_cricket_player_notes(league='eng.1', athlete_id='4239')
+espn_cricket_player_notes(league='8048', athlete_id='4239')
 ```
 
 ## espn_cricket_player_vs_player
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/{athlete_id}/vsathlete/{opp_id}`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/{athlete_id}/vsathlete/{opp_id}`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/4239/vsathlete/5](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/athletes/4239/vsathlete/5)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/vsathlete/5](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/vsathlete/5)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -492,5 +492,5 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ### Example {#espn_cricket_player_vs_player-example}
 
 ```python
-espn_cricket_player_vs_player(league='eng.1', athlete_id='4239', opp_id='5')
+espn_cricket_player_vs_player(league='8048', athlete_id='4239', opp_id='5')
 ```

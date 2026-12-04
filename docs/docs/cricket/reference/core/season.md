@@ -11,9 +11,9 @@ toc_max_heading_level: 2
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/season`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/season`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/season](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/season)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/season](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/season)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -70,16 +70,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_season_pointer-example}
 
 ```python
-espn_cricket_season_pointer(league='eng.1')
+espn_cricket_season_pointer(league='8048')
 ```
 
 ## espn_cricket_season_info
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -138,16 +138,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_season_info-example}
 
 ```python
-espn_cricket_season_info(league='eng.1', season=2024)
+espn_cricket_season_info(league='8048', season=2024)
 ```
 
 ## espn_cricket_season_types
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/types`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -176,16 +176,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_season_types-example}
 
 ```python
-espn_cricket_season_types(league='eng.1', season=2024)
+espn_cricket_season_types(league='8048', season=2024)
 ```
 
 ## espn_cricket_season_type
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/types/{season_type}`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types/{season_type}`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types/2](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types/2)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -228,16 +228,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_season_type-example}
 
 ```python
-espn_cricket_season_type(league='eng.1', season=2024, season_type=2)
+espn_cricket_season_type(league='8048', season=2024, season_type=2)
 ```
 
 ## espn_cricket_season_group
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/types/{season_type}/groups/{group_id}`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types/{season_type}/groups/{group_id}`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types/2/groups/80](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types/2/groups/80)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/groups/80](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/groups/80)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -279,16 +279,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_season_group-example}
 
 ```python
-espn_cricket_season_group(league='eng.1', season=2024, season_type=2, group_id=80)
+espn_cricket_season_group(league='8048', season=2024, season_type=2, group_id=80)
 ```
 
 ## espn_cricket_season_groups
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/types/{season_type}/groups`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types/{season_type}/groups`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types/2/groups](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types/2/groups)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/groups](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/groups)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -318,16 +318,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_season_groups-example}
 
 ```python
-espn_cricket_season_groups(league='eng.1', season=2024, season_type=2)
+espn_cricket_season_groups(league='8048', season=2024, season_type=2)
 ```
 
 ## espn_cricket_season_group_teams
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/types/{season_type}/groups/{group_id}/teams`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types/{season_type}/groups/{group_id}/teams`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types/2/groups/80/teams?limit=500](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types/2/groups/80/teams?limit=500)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/groups/80/teams?limit=500](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/groups/80/teams?limit=500)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -359,16 +359,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_season_group_teams-example}
 
 ```python
-espn_cricket_season_group_teams(league='eng.1', season=2024, season_type=2, group_id=80)
+espn_cricket_season_group_teams(league='8048', season=2024, season_type=2, group_id=80)
 ```
 
 ## espn_cricket_season_group_children
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/types/{season_type}/groups/{group_id}/children`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types/{season_type}/groups/{group_id}/children`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types/2/groups/80/children?limit=500](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types/2/groups/80/children?limit=500)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/groups/80/children?limit=500](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/groups/80/children?limit=500)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -400,16 +400,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_season_group_children-example}
 
 ```python
-espn_cricket_season_group_children(league='eng.1', season=2024, season_type=2, group_id=80)
+espn_cricket_season_group_children(league='8048', season=2024, season_type=2, group_id=80)
 ```
 
 ## espn_cricket_season_type_leaders
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/types/{season_type}/leaders`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types/{season_type}/leaders`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types/2/leaders](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types/2/leaders)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/leaders](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/leaders)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -435,16 +435,16 @@ No returns table is published for this endpoint: parser: parse_items returns no 
 ### Example {#espn_cricket_season_type_leaders-example}
 
 ```python
-espn_cricket_season_type_leaders(league='eng.1', season=2024, season_type=2)
+espn_cricket_season_type_leaders(league='8048', season=2024, season_type=2)
 ```
 
 ## espn_cricket_season_type_corrections
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/types/{season_type}/corrections`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types/{season_type}/corrections`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types/2/corrections](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types/2/corrections)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/corrections](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/corrections)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -480,16 +480,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_season_type_corrections-example}
 
 ```python
-espn_cricket_season_type_corrections(league='eng.1', season=2024, season_type=2)
+espn_cricket_season_type_corrections(league='8048', season=2024, season_type=2)
 ```
 
 ## espn_cricket_season_weeks
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/types/{season_type}/weeks`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types/{season_type}/weeks`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types/2/weeks](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types/2/weeks)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/weeks](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/weeks)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -519,16 +519,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_season_weeks-example}
 
 ```python
-espn_cricket_season_weeks(league='eng.1', season=2024, season_type=2)
+espn_cricket_season_weeks(league='8048', season=2024, season_type=2)
 ```
 
 ## espn_cricket_season_week
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/types/{season_type}/weeks/{week}`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types/{season_type}/weeks/{week}`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types/2/weeks/1](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types/2/weeks/1)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/weeks/1](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/weeks/1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -562,16 +562,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_season_week-example}
 
 ```python
-espn_cricket_season_week(league='eng.1', season=2024, season_type=2, week=1)
+espn_cricket_season_week(league='8048', season=2024, season_type=2, week=1)
 ```
 
 ## espn_cricket_season_week_powerindex
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/types/{season_type}/weeks/{week}/powerindex`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types/{season_type}/weeks/{week}/powerindex`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types/2/weeks/8/powerindex](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types/2/weeks/8/powerindex)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/weeks/8/powerindex](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/weeks/8/powerindex)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -637,16 +637,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_season_week_powerindex-example}
 
 ```python
-espn_cricket_season_week_powerindex(league='eng.1', season=2024, season_type=2, week=8)
+espn_cricket_season_week_powerindex(league='8048', season=2024, season_type=2, week=8)
 ```
 
 ## espn_cricket_season_week_games
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/types/{season_type}/weeks/{week}/events`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/types/{season_type}/weeks/{week}/events`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types/2/weeks/1/events?limit=500](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/types/2/weeks/1/events?limit=500)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/weeks/1/events?limit=500](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/weeks/1/events?limit=500)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -678,16 +678,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_season_week_games-example}
 
 ```python
-espn_cricket_season_week_games(league='eng.1', season=2024, season_type=2, week=1)
+espn_cricket_season_week_games(league='8048', season=2024, season_type=2, week=1)
 ```
 
 ## espn_cricket_season_teams
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/teams`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/teams`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/teams?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/teams?limit=1000&page=1)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/teams?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/teams?limit=1000&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -718,16 +718,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_season_teams-example}
 
 ```python
-espn_cricket_season_teams(league='eng.1', season=2024)
+espn_cricket_season_teams(league='8048', season=2024)
 ```
 
 ## espn_cricket_season_team
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/teams/{team_id}`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/teams/{team_id}`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/teams/4](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/teams/4)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/teams/4](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/teams/4)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -794,16 +794,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_season_team-example}
 
 ```python
-espn_cricket_season_team(league='eng.1', season=2024, team_id='4')
+espn_cricket_season_team(league='8048', season=2024, team_id='4')
 ```
 
 ## espn_cricket_season_players
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/athletes`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/athletes`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/athletes?limit=100&page=1](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/athletes?limit=100&page=1)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/athletes?limit=100&page=1](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/athletes?limit=100&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -834,16 +834,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_season_players-example}
 
 ```python
-espn_cricket_season_players(league='eng.1', season=2024)
+espn_cricket_season_players(league='8048', season=2024)
 ```
 
 ## espn_cricket_season_coaches
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/coaches`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/coaches`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/coaches?limit=500](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/coaches?limit=500)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/coaches?limit=500](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/coaches?limit=500)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -871,16 +871,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_season_coaches-example}
 
 ```python
-espn_cricket_season_coaches(league='eng.1', season=2024)
+espn_cricket_season_coaches(league='8048', season=2024)
 ```
 
 ## espn_cricket_season_draft
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/draft`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/draft`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/draft](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/draft)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/draft](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/draft)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -917,16 +917,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_season_draft-example}
 
 ```python
-espn_cricket_season_draft(league='eng.1', season=2024)
+espn_cricket_season_draft(league='8048', season=2024)
 ```
 
 ## espn_cricket_season_draft_round_picks
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/draft/rounds/{round_num}/picks`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/draft/rounds/{round_num}/picks`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/draft/rounds/1/picks](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/draft/rounds/1/picks)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/draft/rounds/1/picks](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/draft/rounds/1/picks)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -952,16 +952,16 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ### Example {#espn_cricket_season_draft_round_picks-example}
 
 ```python
-espn_cricket_season_draft_round_picks(league='eng.1', season=2024, round_num='1')
+espn_cricket_season_draft_round_picks(league='8048', season=2024, round_num='1')
 ```
 
 ## espn_cricket_season_futures
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/futures`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/futures`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/futures](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/futures)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/futures](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/futures)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -995,16 +995,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_season_futures-example}
 
 ```python
-espn_cricket_season_futures(league='eng.1', season=2024)
+espn_cricket_season_futures(league='8048', season=2024)
 ```
 
 ## espn_cricket_season_freeagents
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/freeagents`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/freeagents`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/freeagents](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/freeagents)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/freeagents](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/freeagents)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -1029,16 +1029,16 @@ No returns table is published for this endpoint: no capture: the page holds zero
 ### Example {#espn_cricket_season_freeagents-example}
 
 ```python
-espn_cricket_season_freeagents(league='eng.1', season=2024)
+espn_cricket_season_freeagents(league='8048', season=2024)
 ```
 
 ## espn_cricket_season_powerindex
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/powerindex[/{team_id}]`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/powerindex[/{team_id}]`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/powerindex](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/powerindex)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/powerindex](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/powerindex)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -1076,16 +1076,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_season_powerindex-example}
 
 ```python
-espn_cricket_season_powerindex(league='eng.1', season=2024)
+espn_cricket_season_powerindex(league='8048', season=2024)
 ```
 
 ## espn_cricket_season_powerindex_leaders
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/powerindex/leaders`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/powerindex/leaders`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/powerindex/leaders](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/powerindex/leaders)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/powerindex/leaders](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/powerindex/leaders)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -1116,16 +1116,16 @@ ESPN endpoint.
 ### Example {#espn_cricket_season_powerindex_leaders-example}
 
 ```python
-espn_cricket_season_powerindex_leaders(league='eng.1', season=2024)
+espn_cricket_season_powerindex_leaders(league='8048', season=2024)
 ```
 
 ## espn_cricket_season_awards
 
 ESPN endpoint.
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/{season}/awards`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/awards`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/awards?limit=200](https://sports.core.api.espn.com/v2/sports/cricket/leagues/eng.1/seasons/2024/awards?limit=200)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/awards?limit=200](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/awards?limit=200)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -1155,5 +1155,5 @@ ESPN endpoint.
 ### Example {#espn_cricket_season_awards-example}
 
 ```python
-espn_cricket_season_awards(league='eng.1', season=2024)
+espn_cricket_season_awards(league='8048', season=2024)
 ```
