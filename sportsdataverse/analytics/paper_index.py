@@ -33,8 +33,14 @@ nfl    2026-09-15 2016-2021       1,615       2022-2025    1,137         0.1174
 Holdout Brier is as measured on the pbp each fit read. The NFL release the fit read
 still reproduces it (0.1174, every season's game count exact). ``espn_cfb_pbp`` was
 rebuilt after the fit (sportsdataverse-py #643-#651): on the rebuilt 2024-2025 files
-the same weights score 1,901 games at Brier 0.0727 (2024) and 0.0638 (2025), still
-under the fit's 0.09 gate -- the college weights are due a refit on the rebuilt pbp.
+the same weights score 1,901 games at Brier 0.0671 (0.0708 in 2024, 0.0635 in 2025),
+still under the fit's 0.09 gate. A refit on the rebuilt pbp was measured and declined
+(Brier 0.0672; refit minus kept, paired: +0.0001, 95% CI [-0.0004, +0.0006];
+calibration error worse; Game on Paper #637, closed), so the weights stay. On the
+rebuilt rows they still clear every fit gate (paired vs EPA-only -0.0243, se 0.0041,
+wider than the fit's -0.0147 mostly because the EPA-only baseline is worse there:
+0.0915 against 0.0805), and the tests check this port against Game on Paper's
+scoring of those rows with them (its cfb parity fixture).
 
 A season inside the train span is IN-SAMPLE: its shares were part of the fit.
 Holdout seasons were scored out of sample, though not fully clean -- both leagues'
