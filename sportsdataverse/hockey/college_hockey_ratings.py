@@ -119,7 +119,7 @@ def college_hockey_ratings(
         raw_def, games``. Empty input returns that schema with zero rows.
 
     Warns:
-        RatingsConvergenceWarning: A season's opponent-adjustment solve stopped at its iteration cap with
+        RatingsConvergenceWarning: The opponent-adjustment solve stopped at its iteration cap with
             some team's ``adj_net`` still moving, as on a sparse early-season slate.
 
     Example:

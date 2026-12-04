@@ -299,6 +299,7 @@ def _adjust_one_season(
         baseline=baseline,
         max_iter=max_iter,
         tol=tol,
+        label=f"season {season}",
         prior=pri,
         prior_weight=prior_weight,
     )

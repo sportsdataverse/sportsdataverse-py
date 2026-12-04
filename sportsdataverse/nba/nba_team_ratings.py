@@ -189,6 +189,7 @@ def _adjust_one_season(
         baseline=avg,
         max_iter=max_iter,
         tol=tol,
+        label=f"season {season}",
     )
     return (
         core.rename(
@@ -238,8 +239,8 @@ def adjust_efficiency(
         input returns that schema with zero rows.
 
     Warns:
-        RatingsConvergenceWarning: A season's solve stopped at its iteration cap with an ``adj_net`` still moving,
-            as an All-Star game's two teams do; the league teams' ratings still converge.
+        RatingsConvergenceWarning: A season's solve stopped at its cap with an ``adj_net`` still moving: league
+            teams on a partial slate, or an All-Star group split in two (full 2023-24: 2 teams; 2024-25: 4).
 
     Example:
         Quick start::
@@ -463,8 +464,8 @@ def nba_team_ratings(
         input returns that schema with zero rows.
 
     Warns:
-        RatingsConvergenceWarning: A season's solve stopped at its iteration cap with an ``adj_net`` still moving,
-            as an All-Star game's two teams do; the league teams' ratings still converge.
+        RatingsConvergenceWarning: A season's solve stopped at its cap with an ``adj_net`` still moving: league
+            teams on a partial slate, or an All-Star group split in two (full 2023-24: 2 teams; 2024-25: 4).
 
     Example:
         Quick start::

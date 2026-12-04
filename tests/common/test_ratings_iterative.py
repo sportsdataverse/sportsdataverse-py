@@ -229,7 +229,9 @@ def test_a_nan_cell_that_never_settles_warns() -> None:
         .otherwise(pl.col("off"))
         .alias("off")
     )
-    with pytest.warns(RatingsConvergenceWarning, match=r"for 3 of 3 teams \(largest last change non-finite"):
+    with pytest.warns(
+        RatingsConvergenceWarning, match=r"for 3 of 3 teams \(largest last change none finite, 3 non-finite"
+    ):
         _solve(eff, max_iter=20)
 
 
@@ -238,3 +240,9 @@ def test_no_sweep_no_warning() -> None:
     with warnings.catch_warnings():
         warnings.simplefilter("error", RatingsConvergenceWarning)
         assert _solve(_round_robin(), max_iter=0).height == 3
+
+
+def test_the_label_ends_the_warning() -> None:
+    """A caller's ``label`` (the season, for the league wrappers) says which solve warned."""
+    with pytest.warns(RatingsConvergenceWarning, match=r"returning the last iterate \(season 2024\)$"):
+        _solve(_isolated_pair_slate(), max_iter=100, label="season 2024")

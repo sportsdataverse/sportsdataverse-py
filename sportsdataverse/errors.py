@@ -727,8 +727,9 @@ class RatingsConvergenceWarning(UserWarning):
     When the cap comes first with some team's ``adj_net`` still changing by ``tol`` or more, the
     ratings it returns are the last iterate, not a fixed point, and nothing in the frame says
     so. The message names how many teams are still moving, the largest last ``adj_net`` change
-    and the tolerance. A game graph with a component that only plays itself (one game between
-    two teams) or a sparse early-season slate can oscillate without ever settling.
+    and the tolerance. A group of teams that plays only itself and splits into two sides (an
+    All-Star game between two teams, a knockout bracket) flips its nets every sweep and never
+    settles; a sparse early-season slate can fail to settle too.
 
     Example:
         Strict mode for a producer::

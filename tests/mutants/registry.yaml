@@ -14051,6 +14051,7 @@
   test: tests/common/test_ratings_iterative.py
   expected: kill
   note: Measuring the off/def step instead of the adj_net step would warn on the common-level drift every NBA season has.
+
 - id: ratings-convergence-warning-skips-nan
   group: ratings-nonconvergence-signal
   finding: ratings-nonconvergence-signal
@@ -14060,6 +14061,7 @@
   test: tests/common/test_ratings_iterative.py
   expected: kill
   note: A NaN step fails ``>= tol`` too, so a NaN-poisoned solve would stop at the cap silently.
+
 - id: ratings-convergence-warning-without-the-for-else
   group: ratings-nonconvergence-signal
   finding: ratings-nonconvergence-signal
