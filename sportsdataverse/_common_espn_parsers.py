@@ -1481,7 +1481,7 @@ def parse_items(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
 
     Many Core v2 ``items`` are just ``{"$ref": "<url>"}`` pointers — this
     parser does NOT auto-resolve them; it returns one row per item, so
-    ``$ref``-only items yield a frame with a single ``_ref`` column.
+    ``$ref``-only items yield a frame with a single ``$ref`` column.
 
     Args:
         payload: Raw JSON dict from any Core v2 paginated list endpoint

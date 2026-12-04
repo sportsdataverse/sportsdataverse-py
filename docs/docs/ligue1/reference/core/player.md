@@ -394,12 +394,14 @@ ESPN endpoint.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/seasons/{season}/athletes/{athlete_id}/injuries`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/seasons/2027/athletes/4873201/injuries](https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/seasons/2027/athletes/4873201/injuries)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/seasons/2027/athletes/4873201/injuries?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/seasons/2027/athletes/4873201/injuries?limit=1000&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
-| `season` | `season` |  | `Y` |  | season path parameter. |
+| `season` | `season` |  | `Y` |  | ESPN's season year: 2027 for the NBA and NHL 2026-27 seasons (the year they end), 2026 for the NFL and MLB 2026 seasons. |
+| `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
+| `page` | `page` |  |  | `Y` | page query parameter. |
 
 ### Returns {#espn_ligue1_player_injuries-returns}
 

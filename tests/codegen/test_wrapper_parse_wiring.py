@@ -14,9 +14,9 @@ the request half of the same wrappers (URL and query).
 
 Captures are per league where one was recorded (``scoreboard_nhl.json`` for the NHL scoreboard
 wrapper) and otherwise the one recording listed in ``_DEFAULT`` for that parser: real ESPN data the
-parser reads, for another league. A few endpoints share a parser with a different API's payload
-(Core v2 ``teams_core``/``standings_core``/``athlete_injuries`` call Site v2 parsers); for those the
-recording is the parser's own shape, so this test checks the wiring, not that endpoint's payload.
+parser reads, for another league. Where an endpoint has no capture of its own, the recording is the
+parser's shape rather than that endpoint's payload, so this test checks the wiring, not the payload
+(``test_core_v2_wiring.py`` checks the Core v2 teams, standings and injuries payloads).
 """
 
 from __future__ import annotations

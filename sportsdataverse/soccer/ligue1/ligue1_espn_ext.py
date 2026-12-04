@@ -3445,6 +3445,8 @@ def espn_ligue1_player_records(
 def espn_ligue1_player_injuries(
     athlete_id: Union[int, str],
     season: Union[int, str],
+    limit: Optional[int] = 1000,
+    page: Optional[int] = 1,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -3455,13 +3457,16 @@ def espn_ligue1_player_injuries(
     Bound to sport='soccer', league='fra.1'.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/athletes/{athlete_id}/injuries``
-    Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/seasons/2027/athletes/4873201/injuries
+    Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/seasons/2027/athletes/4873201/injuries?limit=1000&page=1
 
     Args:
         athlete_id: athlete_id path parameter.
-        season: season path parameter.
+        season: ESPN's season year: 2027 for the NBA and NHL 2026-27 seasons (the year they end), 2026 for the NFL and MLB 2026 seasons.
+        limit: Maximum number of items to return.
+        page: page query parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -3476,10 +3481,17 @@ def espn_ligue1_player_injuries(
         Quick start::
 
             espn_ligue1_player_injuries(athlete_id='4873201', season=2027)
+
+    Notes:
+        * An athlete with no injury records that season gets an empty page (count 0), and the frame is empty with no columns (nba and nfl, 2026-12-03).
+        * The optional injury keys differ by league, so the columns do too: the Returns table is the NBA record; MLB had no comments and no details_location, NFL and MLB add details_detail, NHL had no details_location or details_side (2026-12-03). Concatenate frames from several leagues with ``how="diagonal"``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_ligue1_player_injuries", kwargs)
-    _params = {}
+    _params = {
+        "limit": limit,
+        "page": page,
+    }
     _params.update(_caller_params)
     raw = _get(
         f"https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/seasons/{_path_seg(season)}/athletes/{_path_seg(athlete_id)}/injuries",
