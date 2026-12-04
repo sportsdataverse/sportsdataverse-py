@@ -143,7 +143,7 @@ def test_wp_is_scored_in_the_repaired_order(name: str, gpn: int, idx: int) -> No
         pytest.param(lambda: pl.read_parquet(PBP / "release_mbb_2024_401574445.parquet"), id="release-2024"),
         pytest.param(lambda: _build("mbb_final_401574445", order_repairs=True).drop(ORDER_COLUMNS), id="cols-dropped"),
         pytest.param(
-            lambda: _build("mbb_final_401574445", order_repairs=False).sample(fraction=1.0, seed=7),
+            lambda: _build("mbb_final_401574445", order_repairs=False).sample(fraction=1.0, seed=7, shuffle=True),
             id="shuffled",
         ),
     ],

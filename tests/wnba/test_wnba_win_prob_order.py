@@ -66,6 +66,8 @@ def test_output_follows_order_index() -> None:
 
 
 def test_without_order_index_output_is_unchanged() -> None:
-    pbp = _built().drop(ORDER_COLUMNS)
+    """Without ``order_index`` the output matches the old compile, even from a shuffled frame."""
+    pbp = _built().drop(ORDER_COLUMNS).sample(fraction=1.0, seed=7, shuffle=True)
+    assert not pbp.get_column("game_play_number").is_sorted()
     out = _compile_season_wp(pbp, pl.DataFrame(), pl.DataFrame())
     assert out.equals(_old_compile(pbp))

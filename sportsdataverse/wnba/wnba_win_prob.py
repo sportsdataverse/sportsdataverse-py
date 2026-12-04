@@ -156,7 +156,8 @@ def _compile_season_wp(pbp: pl.DataFrame, schedule: pl.DataFrame, team_box: pl.D
     fallback = wnba_win_prob_from_margin(wnba_predict_margin(0.0, 0.0, home_pace=1.0, away_pace=1.0, neutral=False))
 
     frames: list[pl.DataFrame] = []
-    # every per-game step (the possession lag, the score carry-forward) reads rows in this order
+    # score each game in play order; wnba_in_game_win_prob reads each row on its own today,
+    # so this fixes the row order of the output, not any value
     for (gid,), sub in _sort_in_play_order(pbp).group_by("game_id", maintain_order=True):
         p0 = pmap.get(str(gid), fallback)
         if not math.isfinite(p0):  # never publish a non-finite anchor (belt-and-suspenders vs _pregame_probs)
