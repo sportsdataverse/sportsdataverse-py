@@ -1481,7 +1481,7 @@ def parse_items(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
 
     Many Core v2 ``items`` are just ``{"$ref": "<url>"}`` pointers — this
     parser does NOT auto-resolve them; it returns one row per item, so
-    ``$ref``-only items yield a frame with a single ``_ref`` column.
+    ``$ref``-only items yield a frame with a single ``$ref`` column.
 
     Args:
         payload: Raw JSON dict from any Core v2 paginated list endpoint
@@ -2819,9 +2819,9 @@ ENDPOINT_PARSERS = {
     "teams_site": parse_teams,
     # summary is the dispatcher — returns dict of sub-frames by default
     "summary": parse_summary,
-    # Site v2 alt + Core v2 standings
+    # Site v2 standings. Core v2 /standings answers one $ref to the season's standings.
     "standings": parse_standings,
-    "standings_core": parse_standings,
+    "standings_core": parse_single_entity,
     # Groups / conferences
     "conferences": parse_groups,
     # Web v3 athlete deep dives
@@ -2832,8 +2832,8 @@ ENDPOINT_PARSERS = {
     "athlete_gamelog": parse_athlete_gamelog,
     "athlete_splits": parse_athlete_splits,
     "leaders": parse_leaders,
-    # Core v2 catalog (one-shot)
-    "teams_core": parse_teams,
+    # Core v2 catalog (one-shot); /teams is a paginated index of team $refs
+    "teams_core": parse_items,
     "coaches": parse_coaches,
     "season_coaches": parse_coaches,
     "season_draft": parse_draft,
@@ -2849,10 +2849,11 @@ ENDPOINT_PARSERS = {
     "news": parse_news,
     "team_news": parse_news,
     "athlete_news": parse_news,
-    # Injuries (league-wide + team + athlete scoped)
+    # Injuries: Site v2 league-wide + team. Core v2 athlete_injuries (seasons/{season}/athletes/{id}/injuries)
+    # answers paginated injury objects.
     "injuries": parse_injuries,
     "team_injuries": parse_injuries,
-    "athlete_injuries": parse_injuries,
+    "athlete_injuries": parse_items,
     # Core v2 paginated list endpoints — parse_items returns a frame of
     # raw items (often $ref-only on Core v2). The generic shape covers
     # ~30 short names; only the well-known ones are registered here.
