@@ -123,6 +123,7 @@ def _putback_reb_before_make(df: pl.DataFrame) -> dict[int, int]:
             r["event_type"] == "rebound"
             and shot is not None
             and shot["event_type"] == "made_shot"
+            and None not in (r["person_id"], r["clock"], r["action_number"], shot["action_number"])
             and (shot["person_id"], shot["period"], shot["clock"]) == (r["person_id"], r["period"], r["clock"])
             and r["action_number"] < shot["action_number"]
         ):

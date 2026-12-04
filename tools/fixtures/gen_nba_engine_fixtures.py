@@ -465,6 +465,7 @@ def _putback_anchor(rows: list[dict]) -> dict[int, int]:
             r["action_type"] == "Rebound"
             and shot is not None
             and shot["action_type"] == "Made Shot"
+            and r["person_id"] is not None
             and (shot["person_id"], shot["period"], shot["clock"]) == (r["person_id"], r["period"], r["clock"])
             and r["action_number"] < shot["action_number"]
         ):

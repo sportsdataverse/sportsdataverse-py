@@ -280,7 +280,7 @@ def test_putback_reb_before_make_needs_the_rebound_typed_first() -> None:
     payload = json.loads(gzip.decompress(path.read_bytes()))
     for a in payload["game"]["actions"]:
         if a["actionId"] == 148:
-            a["actionNumber"] = 206
+            a["actionNumber"] = 9999
     assert enhanced_pbp_from_payload(payload)["order_repair"].null_count() == 370
 
 
@@ -296,17 +296,21 @@ def _action(payload: dict[str, Any], action_id: int) -> dict[str, Any]:
     return next(a for a in payload["game"]["actions"] if a["actionId"] == action_id)
 
 
-def _insert_free_throw(payload: dict[str, Any], *, technical: bool) -> dict[str, Any]:
-    """Put a McBride free throw at the 3:45 tick between the putback (147) and its rebound (148 -> 149)."""
+def _insert_between(payload: dict[str, Any], source_id: int, **fields: Any) -> dict[str, Any]:
+    """Copy real action ``source_id`` to the 3:45 tick between the putback (147) and its rebound (148 -> 149)."""
+    row = dict(_action(payload, source_id))
     for a in payload["game"]["actions"]:
         if a["actionId"] >= 148:
             a["actionId"] += 1
-    kind = "Free Throw Technical" if technical else "Free Throw 1 of 1"
-    ft = dict(_action(payload, 41))  # McBride's real technical free throw, moved to the tick
-    ft.update(actionId=148, actionNumber=999, period=2, clock="PT03M45.00S", subType=kind, scoreHome="", scoreAway="")
-    ft["description"] = f"McBride {kind} (3 PTS)"
-    payload["game"]["actions"].append(ft)
+    row.update(actionId=148, actionNumber=999, period=2, clock="PT03M45.00S", scoreHome="", scoreAway="", **fields)
+    payload["game"]["actions"].append(row)
     return payload
+
+
+def _insert_free_throw(payload: dict[str, Any], *, technical: bool) -> dict[str, Any]:
+    """Put McBride's real technical free throw (41) between the putback and its rebound, as a technical or not."""
+    kind = "Free Throw Technical" if technical else "Free Throw 1 of 1"
+    return _insert_between(payload, 41, subType=kind, description=f"McBride {kind} (3 PTS)")
 
 
 @pytest.mark.parametrize(
@@ -315,6 +319,7 @@ def _insert_free_throw(payload: dict[str, Any], *, technical: bool) -> dict[str,
         (148, "personId", 203825),  # a teammate's rebound (McBride) is not the shooter's putback
         (147, "actionType", "Missed Shot"),  # a miss has no putback to sort before
         (148, "clock", "PT03M44.00S"),  # a rebound a tick later is a different play
+        (148, "period", 3),  # the same clock in another period is a different play
     ],
 )
 def test_putback_reb_before_make_needs_shooter_made_shot_and_tick(action_id: int, field: str, value: Any) -> None:
@@ -334,6 +339,34 @@ def test_putback_reb_before_make_a_free_throw_between_is_the_nearest_shot() -> N
 
     df = enhanced_pbp_from_payload(_insert_free_throw(_putback_payload(), technical=False))
     assert df.height == 371 and df["order_repair"].null_count() == 371
+
+
+def test_putback_reb_before_make_a_missed_shot_between_is_the_nearest_shot() -> None:
+    """Another player's miss listed between the putback and the rebound is the rebound's shot: nothing moves."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    df = enhanced_pbp_from_payload(_insert_between(_putback_payload(), 146))  # McBride's real missed 3
+    assert df.height == 371 and df["order_repair"].null_count() == 371
+
+
+@pytest.mark.parametrize(
+    "edits",
+    [
+        {148: {"actionNumber": None}},
+        {147: {"actionNumber": None}},
+        {147: {"personId": None}, 148: {"personId": None}},
+        {147: {"clock": None}, 148: {"clock": None}},
+    ],
+)
+def test_putback_reb_before_make_never_matches_on_nulls(edits: dict[int, dict[str, Any]]) -> None:
+    """A null typing number, player or clock is no evidence of a putback: the frame builds and nothing moves."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    payload = _putback_payload()
+    for action_id, fields in edits.items():
+        _action(payload, action_id).update(fields)
+    df = enhanced_pbp_from_payload(payload)
+    assert df.height == 370 and "putback_reb_before_make" not in df["order_repair"].to_list()
 
 
 def test_putback_reb_before_make_skips_a_technical_free_throw() -> None:
