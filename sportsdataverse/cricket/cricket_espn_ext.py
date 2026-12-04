@@ -1186,13 +1186,13 @@ def espn_cricket_team_leaders(
             espn_cricket_team_leaders(league='8048', team_id='4')
 
     Notes:
-        * Deprecated: removed in 0.4.0; use ``espn_cricket_season_type_leaders`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). That is the league list; ESPN's per-team leaders are on the Core v2 route seasons/{season}/types/{type}/teams/{team_id}/leaders.
+        * Deprecated: removed in 0.4.0. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). That is the league list; ESPN's per-team leaders are on the Core v2 route seasons/{season}/types/{type}/teams/{team_id}/leaders. ``espn_cricket_season_type_leaders`` is deprecated for this league too: ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).
     """
     warn_deprecated(
         "espn_cricket_team_leaders",
-        replacement="espn_cricket_season_type_leaders",
+        replacement=None,
         removed_in="0.4.0",
-        extra="ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). That is the league list; ESPN's per-team leaders are on the Core v2 route seasons/{season}/types/{type}/teams/{team_id}/leaders.",
+        extra='ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). That is the league list; ESPN\'s per-team leaders are on the Core v2 route seasons/{season}/types/{type}/teams/{team_id}/leaders. espn_cricket_season_type_leaders is deprecated for this league too: ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).',
     )
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_cricket_team_leaders", kwargs)

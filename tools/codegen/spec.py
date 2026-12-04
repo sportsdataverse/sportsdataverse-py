@@ -362,6 +362,16 @@ def load_parameters(path: Path) -> Dict[str, Param]:
     return out
 
 
+def _deprecated_apis(lg: dict) -> Dict[str, str]:
+    """A league's ``deprecated_apis``, each reason whitespace-collapsed; a missing or blank reason is refused."""
+    out = {}
+    for api, note in (lg.get("deprecated_apis") or {}).items():
+        if not isinstance(note, str) or not note.strip():
+            raise SpecError(f"leagues.yaml {lg.get('prefix')}: deprecated_apis.{api} needs a reason")
+        out[str(api)] = " ".join(note.split())
+    return out
+
+
 def load_leagues(path: Path) -> LeaguesConfig:
     raw = _read_yaml(path)
     leagues = [
@@ -373,7 +383,7 @@ def load_leagues(path: Path) -> LeaguesConfig:
             league_param=bool(lg.get("league_param", False)),
             group=str(lg.get("group", "")),
             endpoints=list(lg.get("endpoints", [])),
-            deprecated_apis={str(k): " ".join(str(v).split()) for k, v in (lg.get("deprecated_apis") or {}).items()},
+            deprecated_apis=_deprecated_apis(lg),
         )
         for lg in raw["leagues"]
     ]
