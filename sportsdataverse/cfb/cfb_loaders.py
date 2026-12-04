@@ -6223,6 +6223,11 @@ def load_cfb_usage_players(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_usage_players")
     )
+    from sportsdataverse.football._usage_split import (
+        _usage_players_post_hook,
+    )  # deferred: the hook may call this module
+
+    out = _usage_players_post_hook(out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -6321,6 +6326,11 @@ def load_cfb_usage_position_groups(seasons, return_as_pandas: bool = False):
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_usage_position_groups")
     )
+    from sportsdataverse.football._usage_split import (
+        _usage_position_groups_post_hook,
+    )  # deferred: the hook may call this module
+
+    out = _usage_position_groups_post_hook(out)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 

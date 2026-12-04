@@ -164,6 +164,13 @@ release, whose lists are text) and `fox_cfb_event_41616_data.json`
 from `cfbfastR-cfb-raw` at `98deb3f091`) for the supp-002 candidate count
 (`tests/cfb/test_cfb_supp002_degenerate_end.py`); they are not `summary_*` files, so the whole-game
 oracle does not pick them up.
+`usage_players_{2025,2026}_slice.parquet` and `usage_position_groups_{2025,2026}_slice.parquet`
+(`tests/cfb/test_cfb_usage_split_hook.py`) are Alabama's three most-targeted rows (players: Germie Bernard,
+Isaiah Horton and Ryan Coleman-Williams in 2025; Rico Scott, Lotzeir Brooks and Coleman-Williams in 2026) and three
+position groups (WR, RB, TE) cut from the `sportsdataverse-data` release assets `espn_cfb_usage_players` and
+`espn_cfb_usage_position_groups`. The 2025 files come from the 2026-12-04 rebuild, which carries `rush_epa`,
+`target_epa`, `epa_per_rush` and `epa_per_target`; the 2026 files from the asset published 2026-12-01, before
+that split, which has none of the four.
 `drive_meta/` holds 2 trimmed captures (the `trimmed` form above, from `cfbfastR-cfb-raw/cfb/json/raw/<id>.json`
 at `ee755dc65a`, trimmed 2026-10-22) whose drives never carry one key: 272560120 (2007, no `start.clock`) and
 400547808 (2014, no `team`). They drive `test_drive_columns_no_drive_carries_keep_the_documented_type`

@@ -38,8 +38,8 @@ position_group is null for seasons whose play-by-play carried no participant pos
 | `explosive_plays` | Int64 | Rushes and targets of the player flagged EPA_explosive on the play-by-play. |
 | `successful_plays` | Int64 | Rushes and targets of the player flagged EPA_success (positive EPA) on the play-by-play. |
 | `epa` | Float64 | Play EPA summed over the player's rushes and targets. |
-| `rush_epa` | Float64 | Play EPA summed over the player's rushes, the rush part of epa (a rush with no EPA adds 0). Null for a season whose release was built before the rush / target split, and absent when only such seasons are loaded. |
-| `target_epa` | Float64 | Play EPA summed over the player's targets, the target part of epa (a target with no EPA adds 0). Null for a season whose release was built before the rush / target split, and absent when only such seasons are loaded. |
+| `rush_epa` | Float64 | Play EPA summed over the player's rushes, the rush part of epa (a rush with no EPA adds 0). Null for a season whose release was built before the rush / target split. |
+| `target_epa` | Float64 | Play EPA summed over the player's targets, the target part of epa (a target with no EPA adds 0). Null for a season whose release was built before the rush / target split. |
 | `rz_rushes` | Int64 | Rushes by the player snapped in the red zone (rz_play: 20 or fewer yards to the end zone at the snap). |
 | `rz_targets` | Int64 | Targets of the player snapped in the red zone. |
 | `rz_touches` | Int64 | Touches (rushes plus receptions) by the player snapped in the red zone. |
@@ -64,7 +64,7 @@ position_group is null for seasons whose play-by-play carried no participant pos
 | `third_down_rate` | Float64 | third_down_conversions / third_down_opportunities; null with no third downs. |
 | `third_down_over_expected` | Float64 | third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation; null when no curve was available. |
 | `epa_per_rush` | Float64 | rush_epa / rushes; null with no rushes or when rush_epa is null. |
-| `epa_per_target` | Float64 | target_epa / targets; null with no targets or when target_epa is null. It counts only targets with a named receiver. The share of those caught is 65-74% in most seasons but 77-100% in 2004 and 2022-2024, where the play-by-play names fewer receivers on incompletions, so it runs high there. |
+| `epa_per_target` | Float64 | target_epa / targets; null with no targets or when target_epa is null. It counts only targets with a named receiver. The play-by-play names the receiver on nearly every completion but not on every incompletion, so it runs above a rate over all of the team's targets in every season; the named targets are 65-71% caught in most seasons (the team completion rate is 56-62%), 74-89% in 2008 and 2021-2024, and 99.7% in 2004. |
 | `target_share` | Float64 | targets / team_targets: the player's share of the team's targets over the same games. |
 | `first_down_share` | Float64 | first_downs / team_first_downs: the player's share of the team's first downs. |
 | `touch_share` | Float64 | touches / team_touches: the player's share of the team's touches. |
@@ -102,8 +102,8 @@ Needs ESPN play participants: rows exist only for seasons whose play-by-play car
 | `explosive_plays` | Int64 | Rushes and targets of the position group flagged EPA_explosive on the play-by-play. |
 | `successful_plays` | Int64 | Rushes and targets of the position group flagged EPA_success (positive EPA) on the play-by-play. |
 | `epa` | Float64 | Play EPA summed over the position group's rushes and targets. |
-| `rush_epa` | Float64 | Play EPA summed over the position group's rushes, the rush part of epa (a rush with no EPA adds 0). Null for a season whose release was built before the rush / target split, and absent when only such seasons are loaded. |
-| `target_epa` | Float64 | Play EPA summed over the position group's targets, the target part of epa (a target with no EPA adds 0). Null for a season whose release was built before the rush / target split, and absent when only such seasons are loaded. |
+| `rush_epa` | Float64 | Play EPA summed over the position group's rushes, the rush part of epa (a rush with no EPA adds 0). Null for a season whose release was built before the rush / target split. |
+| `target_epa` | Float64 | Play EPA summed over the position group's targets, the target part of epa (a target with no EPA adds 0). Null for a season whose release was built before the rush / target split. |
 | `rz_rushes` | Int64 | Rushes by the position group snapped in the red zone (rz_play: 20 or fewer yards to the end zone at the snap). |
 | `rz_targets` | Int64 | Targets of the position group snapped in the red zone. |
 | `rz_touches` | Int64 | Touches (rushes plus receptions) by the position group snapped in the red zone. |
@@ -128,7 +128,7 @@ Needs ESPN play participants: rows exist only for seasons whose play-by-play car
 | `third_down_rate` | Float64 | third_down_conversions / third_down_opportunities; null with no third downs. |
 | `third_down_over_expected` | Float64 | third_down_conversions minus third_down_expected: conversions above the distance-adjusted expectation; null when no curve was available. |
 | `epa_per_rush` | Float64 | rush_epa / rushes; null with no rushes or when rush_epa is null. |
-| `epa_per_target` | Float64 | target_epa / targets; null with no targets or when target_epa is null. It counts only targets with a named receiver. The share of those caught is 65-74% in most seasons but 77-89% in 2022-2024, where the play-by-play names fewer receivers on incompletions, so it runs high there. |
+| `epa_per_target` | Float64 | target_epa / targets; null with no targets or when target_epa is null. It counts only targets whose named receiver has a position group. The play-by-play names the receiver on nearly every completion but not on every incompletion, so it runs above a rate over all of the team's targets in every season; the named targets are 65-68% caught in 2014-2020 and 2025 (the team completion rate is 56-62%) and 74-89% in 2021-2024. |
 | `target_share` | Float64 | targets / team_targets: the position group's share of the team's targets over the same games. |
 | `first_down_share` | Float64 | first_downs / team_first_downs: the position group's share of the team's first downs. |
 | `touch_share` | Float64 | touches / team_touches: the position group's share of the team's touches. |
