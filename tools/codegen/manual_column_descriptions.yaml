@@ -86667,7 +86667,7 @@ pwhl_goalie_gsax:
 repair_espn_pbp_order:
   order_index: 0-based position of the play in the repaired order within its game (Int64); game_play_number keeps ESPN's array position.
   order_repair: 'The repair that moved this row: "andone_ft_after_basket" (R1, a made basket moved ahead of the foul and free throw of its own trip) or "putback_rebound_before_basket" (R2, a rebound moved ahead of its putback); null for a row that did not move.'
-  order_source: 'Per game: "espn_array+R1/R2" when the repairs moved any row, else "espn_array" (ESPN''s array order kept).'
+  order_source: 'Per game: "espn_array+R1/R2" when the repairs moved any row, else "espn_array" (ESPN''s array order kept). The helper_<lg>_play_by_play builders give "espn_array+scores_kept" to a game they leave in array order because it keeps ESPN''s posted scores although a repair applies.'
   away_timeout_called: True when the away team called a timeout on the play.
   end_period_seconds_remaining: Seconds left in the period when the play ended.
   home_timeout_called: True when the home team called a timeout on the play.

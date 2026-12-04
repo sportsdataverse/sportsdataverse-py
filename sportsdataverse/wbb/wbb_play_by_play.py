@@ -36,7 +36,12 @@ from typing import Any
 import polars as pl
 
 from sportsdataverse._espn_basketball_pbp import hoopr_coordinates, pickcenter_odds
-from sportsdataverse.basketball.espn_order_repairs import ORDER_COLUMNS, repair_espn_pbp_order, scoring_points
+from sportsdataverse.basketball.espn_order_repairs import (
+    ORDER_COLUMNS,
+    SOURCE_SCORES_KEPT,
+    repair_espn_pbp_order,
+    scoring_points,
+)
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.wbb.wbb_team_box import _game_datetime, _to_int
 
@@ -341,15 +346,20 @@ def _score_and_order(df: pl.DataFrame, competitors: list[dict[str, Any]], order_
     repairs R1 and R2) before the running score is rebuilt, so a rebuilt score follows the repaired order,
     and appends its ``order_index``, ``order_repair`` and ``order_source`` columns after ``score_source``.
     Only a game whose score is rebuilt is repaired: a game that keeps ESPN's posted scores keeps the
-    array order (``order_source`` ``"espn_array"``), since a kept ESPN score rides with its row and moving
-    a basket keyed after its free throw ahead of it would make that posted score dip. The rebuild's
-    outcome does not depend on row order (its check is the final), so it is read from the array-order pass.
+    array order, since a kept ESPN score rides with its row and moving a basket keyed after its free throw
+    ahead of it would make that posted score dip. Its ``order_source`` is ``"espn_array+scores_kept"`` when
+    a repair would have moved a row, else ``"espn_array"``. The rebuild's outcome does not depend on row
+    order (its check is the final), so it is read from the array-order pass.
     """
     out = _repair_running_score(_null_unavailable_line(df), competitors)
     if not order_repairs:
         return out
-    rebuilt = out.height > 0 and out["score_source"][0] == "rebuilt"
-    df = repair_espn_pbp_order(df, games=None if rebuilt else [])
+    if out.height > 0 and out["score_source"][0] == "rebuilt":
+        df = repair_espn_pbp_order(df)
+    else:
+        df = repair_espn_pbp_order(df, games=[])
+        if repair_espn_pbp_order(df)["order_repair"].is_not_null().any():
+            df = df.with_columns(pl.lit(SOURCE_SCORES_KEPT).alias("order_source"))
     out = _repair_running_score(_null_unavailable_line(df), competitors)
     return out.select(pl.exclude(*ORDER_COLUMNS), *ORDER_COLUMNS)
 

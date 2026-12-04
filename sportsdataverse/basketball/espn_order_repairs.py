@@ -7,19 +7,24 @@ inside one tick:
 
 * R1 ``andone_ft_after_basket`` (check C3): the shooter's lone non-technical free throw sits before that
   shooter's own made field goal at the same tick, with no rebound of any kind (team rebounds included)
-  between them, and the free throw does not already follow that shooter's made field goal at the tick.
-  The made field goal moves to just before the earliest foul or free throw of that trip at the tick.
+  between them, the free throw does not already follow that shooter's made field goal at the tick, and
+  the other team commits a foul at the tick (a lone free throw without one is a 1-and-1 or a bonus trip,
+  not an and-one). The made field goal moves to just before the earliest foul or free throw of that trip.
 * R2 ``putback_rebound_before_basket`` (check C4a): a player rebound whose nearest earlier shot is the
   same player's made field goal at the same tick. The rebound moves to just before that field goal
   (after R1 has placed it, so an and-one putback reads rebound, basket, foul, free throw). ESPN types
   some of these "Defensive Rebound"; they fit the same definition and move the same way.
 
 A tick is a run of equal ``(period_number, clock_display_value)`` in array order. No row ever leaves its
-tick, and every grouping is per ``game_id``, so nothing leaks across games.
+tick, and every grouping is per ``game_id``, so nothing leaks across games. Inside a moved tick the columns
+ESPN derives from neighbouring rows (``end_*_seconds_remaining`` and the ``lag_`` / ``lead_`` period columns)
+keep their array-order sequence by position, and a rebuilt running score is summed again from the score
+entering the tick.
 """
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable
 
 import polars as pl
@@ -35,6 +40,9 @@ REPAIR_PUTBACK = "putback_rebound_before_basket"
 SOURCE_ARRAY = "espn_array"
 #: ``order_source`` of a game in which R1 or R2 moved at least one row.
 SOURCE_REPAIRED = "espn_array+R1/R2"
+#: ``order_source`` of a game the builders left in array order although a repair applies: it keeps ESPN's
+#: posted scores, which would dip if a basket moved (``helper_<lg>_play_by_play(..., order_repairs=True)``).
+SOURCE_SCORES_KEPT = "espn_array+scores_kept"
 
 #: The columns :func:`repair_espn_pbp_order` appends, in order, with their dtypes.
 ORDER_COLUMNS: dict[str, pl.DataType] = {
@@ -48,6 +56,10 @@ _TICK_COLUMNS = ("period_number", "clock_display_value")
 #: "PersonalBlock" and a take foul "PersonalTake", with no "foul" in the name.
 _FOUL = r"(?i)foul|charge|technical|flagrant|take|personal ?block|shooting ?block"
 _GAME = "__game"
+#: Columns ESPN derives from the neighbouring row in array order: inside a moved tick they keep their
+#: array-order sequence by position (``end_*`` is the next row's start in college feeds and the previous
+#: row's in NBA / WNBA ones; the period never changes inside a tick).
+_POSITIONAL = r"^(end_\w+_seconds_remaining|(lag|lead)_(qtr|period|half|game_half))$"
 #: Columns the re-score of a moved rebuilt game reads; without one the score columns are left as they are.
 _RESCORE_INPUTS = (
     "score_source",
@@ -74,7 +86,7 @@ def _flags(df: pl.DataFrame) -> pl.DataFrame:
     ``__fgm``: a made field goal (``scoring_play`` with ``score_value`` 2, 3 or null, not a free throw);
     ``__shot``: a made or missed field goal or a non-technical free throw; ``__reb``: a player rebound
     (not dead ball, ``athlete_id_1`` set); ``__reb_any``: any rebound row (team and dead-ball included);
-    ``__foul`` / ``__tov``: a foul / turnover row.
+    ``__foul`` / ``__tov``: a foul / turnover row; ``__team``: ``team_id`` (a foul row's is the fouling team).
     """
     tt = _col(df, "type_text", pl.String()).fill_null("")
     scoring = _col(df, "scoring_play", pl.Boolean())
@@ -84,20 +96,22 @@ def _flags(df: pl.DataFrame) -> pl.DataFrame:
     player = _col(df, "athlete_id_1", pl.Int32())
     is_ft = tt.str.contains(r"(?i)free ?throw") | (attempted == 1).fill_null(False)
     ft_tech = tt.str.contains(r"(?i)technical")
-    fgm = ((scoring == True) & (value.is_in([2, 3]) | value.is_null()) & ~is_ft).fill_null(False)
-    fga_miss = ((shooting == True) & (scoring != True) & ~is_ft).fill_null(False)
-    reb = tt.str.contains(r"(?i)rebound") & ~tt.str.contains(r"(?i)dead ?ball") & player.is_not_null()
+    # compares, not is_in: score_value is Float64 after a pandas round trip, and is_in([2, 3]) raises on it
+    fgm = ((scoring == True) & ((value == 2) | (value == 3) | value.is_null()) & (is_ft == False)).fill_null(False)
+    fga_miss = ((shooting == True) & (scoring != True) & (is_ft == False)).fill_null(False)
+    reb = tt.str.contains(r"(?i)rebound") & (tt.str.contains(r"(?i)dead ?ball") == False) & player.is_not_null()
     tov = tt.str.contains(r"(?i)turnover")
     return df.with_columns(
         is_ft.alias("__ft"),
         ft_tech.alias("__ft_tech"),
         fgm.alias("__fgm"),
-        (fgm | fga_miss | (is_ft & ~ft_tech)).alias("__shot"),
+        (fgm | fga_miss | (is_ft & (ft_tech == False))).alias("__shot"),
         reb.alias("__reb"),
         tt.str.contains(r"(?i)rebound").alias("__reb_any"),
         player.alias("__player"),
-        (tt.str.contains(_FOUL) & ~is_ft & ~tov).alias("__foul"),
+        (tt.str.contains(_FOUL) & (is_ft == False) & (tov == False)).alias("__foul"),
         tov.alias("__tov"),
+        _col(df, "team_id", pl.Int64()).alias("__team"),
     )
 
 
@@ -137,6 +151,8 @@ def _detect(df: pl.DataFrame) -> pl.DataFrame:
         .sum()
         .over(g, "__tick", "__player")
         .alias("__ft_n"),
+        # fouls at the tick by a team other than this row's (an and-one needs one: a 1-and-1 has none)
+        (_team_fouls().sum().over(g, "__tick") - _team_fouls().sum().over(g, "__tick", "__team")).alias("__opp_fouls"),
         # the earliest foul of the trip
         pl.when(pl.col("__foul") == True)
         .then(pl.col("__pos"))
@@ -161,6 +177,8 @@ def _detect(df: pl.DataFrame) -> pl.DataFrame:
         & (nx.struct.field("t") == pl.col("__tick"))
         & (pl.col("__ft_n") == 1)
         & (after_own_basket == False)  # an and-one already in order: a later basket is not its own
+        & pl.col("__team").is_not_null()
+        & (pl.col("__opp_fouls") > 0)
     ).fill_null(False)
     return df.with_columns(
         r1.alias("__r1"),
@@ -171,13 +189,22 @@ def _detect(df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _team_fouls() -> pl.Expr:
+    """1 on a foul row with a team, else 0 (Int64)."""
+    return ((pl.col("__foul") == True) & pl.col("__team").is_not_null()).cast(pl.Int64)
+
+
 def _game_filter(df: pl.DataFrame, games: Iterable[int | str] | None) -> pl.Expr:
-    """Whether each row's game is one the repairs may touch."""
+    """Whether each row's game is one the repairs may touch (``ValueError`` on an id ``game_id`` cannot hold)."""
     if games is None:
         return pl.lit(True)
-    if "game_id" not in df.columns:
-        raise ValueError("repair_espn_pbp_order(games=...) needs a game_id column")
-    wanted = pl.Series(list(games)).cast(df.schema["game_id"], strict=True)
+    ids = list(games)
+    try:
+        wanted = pl.Series(ids).cast(df.schema["game_id"], strict=True)
+    except (pl.exceptions.InvalidOperationError, pl.exceptions.ComputeError, TypeError, OverflowError) as e:
+        raise ValueError(
+            f"repair_espn_pbp_order(games=...) has ids that are not {df.schema['game_id']}: {ids!r}"
+        ) from e
     return pl.col("game_id").is_in(wanted.implode())
 
 
@@ -224,12 +251,15 @@ def repair_espn_pbp_order(pbp: pl.DataFrame, *, games: Iterable[int | str] | Non
         columns appended: ``order_index`` (Int64, 0-based position in the repaired order within the game),
         ``order_repair`` (String: ``"andone_ft_after_basket"`` or ``"putback_rebound_before_basket"`` on a
         moved row, else null) and ``order_source`` (String, per game: ``"espn_array+R1/R2"`` where a repair
-        moved a row, else ``"espn_array"``). Existing columns of those names are replaced. A zero-row
+        moved a row, else ``"espn_array"``). Existing columns of those names are replaced in place (a frame
+        that already has all three keeps their positions). Inside a moved tick, ``end_*_seconds_remaining``
+        and the ``lag_`` / ``lead_`` period columns keep their array-order sequence by position. A zero-row
         ``pbp`` comes back with the three columns added.
 
     Raises:
         ValueError: When a non-empty ``pbp`` lacks ``period_number`` or ``clock_display_value``, or
-            ``games`` is given and ``pbp`` has no ``game_id``.
+            ``games`` is given and ``pbp`` (empty or not) has no ``game_id`` or holds an id ``game_id``
+            cannot take.
 
     Example:
         Quick start::
@@ -258,20 +288,35 @@ def repair_espn_pbp_order(pbp: pl.DataFrame, *, games: Iterable[int | str] | Non
         .. _wehoop: https://wehoop.sportsdataverse.org
     """
     base = pbp.drop([c for c in ORDER_COLUMNS if c in pbp.columns])
+    # a frame that already has the order columns keeps them where they are (a second call moves nothing)
+    out = pbp.columns if set(ORDER_COLUMNS).issubset(pbp.columns) else [*base.columns, *ORDER_COLUMNS]
+    if games is not None and "game_id" not in base.columns:
+        raise ValueError("repair_espn_pbp_order(games=...) needs a game_id column")
+    allowed = _game_filter(base, games)
     if base.height == 0:
-        return base.with_columns([pl.lit(None, dtype=t).alias(c) for c, t in ORDER_COLUMNS.items()])
+        empty = base.with_columns([pl.lit(None, dtype=t).alias(c) for c, t in ORDER_COLUMNS.items()])
+        return empty.select(out)
     missing = [c for c in _TICK_COLUMNS if c not in base.columns]
     if missing:
         raise ValueError(f"repair_espn_pbp_order needs the columns {missing}")
-    df = _sort_keys(_detect(_flags(_array_order(base))), _game_filter(base, games))
-    df = df.sort("__first", "__key", "__pos").with_columns(
+    df = _rescore(_reorder(_sort_keys(_detect(_flags(_array_order(base))), allowed)))
+    return df.select(pl.col(c).cast(ORDER_COLUMNS[c]) if c in ORDER_COLUMNS else pl.col(c) for c in out)
+
+
+def _reorder(df: pl.DataFrame) -> pl.DataFrame:
+    """Sort into the repaired order and add ``order_index`` and ``order_source``.
+
+    ESPN's neighbour-derived columns keep their sequence by position inside the tick: the one they had in the
+    frame's own row order (``__row``), which is the array order, or the repaired order on a second call.
+    """
+    return df.sort("__first", "__key", "__pos").with_columns(
         pl.int_range(pl.len(), dtype=pl.Int64).over(_GAME).alias("order_index"),
         pl.when(pl.col("order_repair").is_not_null().any().over(_GAME))
         .then(pl.lit(SOURCE_REPAIRED))
         .otherwise(pl.lit(SOURCE_ARRAY))
         .alias("order_source"),
+        *(pl.col(c).sort_by("__row").over(_GAME, "__tick") for c in df.columns if re.match(_POSITIONAL, c)),
     )
-    return _rescore(df).select(*base.columns, *(pl.col(c).cast(t) for c, t in ORDER_COLUMNS.items()))
 
 
 def _array_order(base: pl.DataFrame) -> pl.DataFrame:
@@ -309,27 +354,32 @@ def scoring_points() -> pl.Expr:
 
 
 def _rescore(df: pl.DataFrame) -> pl.DataFrame:
-    """Sum ``home_score`` / ``away_score`` again in the repaired order for a moved game whose score is rebuilt.
+    """Sum ``home_score`` / ``away_score`` again inside each tick of a moved game whose score is rebuilt.
 
-    A rebuilt score is a running sum in array order, so a moved basket would carry a later total; summing
-    again in the new order keeps it monotone and ends on the same final. A frame without the inputs, and a
-    game that keeps ESPN's posted scores, is returned as it is.
+    A rebuilt score is a running sum in array order, so a moved basket would carry a later total. Each tick
+    starts from the score entering it (the score of its first row in the frame's own row order, ``__row``, less
+    that row's points: the array order, or the repaired order on a second call) and is summed again in the
+    repaired order, so the score stays monotone, every tick ends where it did, and a frame that
+    starts mid-game (one period, a window of rows) keeps its own scores. A frame without the inputs, and a
+    game that keeps ESPN's posted scores, is returned as it is. Expects the frame in the repaired order.
     """
     if not set(_RESCORE_INPUTS).issubset(df.columns):
         return df
     redo = (pl.col("score_source") == "rebuilt") & (pl.col("order_source") == SOURCE_REPAIRED)
-    sums = {
-        side: pl.when(pl.col("team_id") == pl.col(f"{side}_team_id")).then(scoring_points()).otherwise(0).cum_sum()
-        for side in ("home", "away")
-    }
-    return df.with_columns(
-        pl.when(redo)
-        .then(sums[side].over(_GAME))
-        .otherwise(pl.col(f"{side}_score"))
-        .cast(df.schema[f"{side}_score"])
-        .alias(f"{side}_score")
-        for side in sums
-    )
+    tick = (_GAME, "__tick")
+    exprs = []
+    for side in ("home", "away"):
+        score = pl.col(f"{side}_score")
+        pts = pl.when(pl.col("team_id") == pl.col(f"{side}_team_id")).then(scoring_points()).otherwise(0)
+        entering = (score - pts).sort_by("__row").first().over(*tick)
+        exprs.append(
+            pl.when(redo)
+            .then(entering + pts.cum_sum().over(*tick))
+            .otherwise(score)
+            .cast(df.schema[f"{side}_score"])
+            .alias(f"{side}_score")
+        )
+    return df.with_columns(exprs)
 
 
 def _sort_keys(df: pl.DataFrame, allowed: pl.Expr) -> pl.DataFrame:

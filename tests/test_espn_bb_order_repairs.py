@@ -15,7 +15,17 @@ Fixtures (``tests/fixtures/espn/basketball_pbp/final/``, provenance in that dire
   a turnover, a steal and the same shooter's second basket at the same tick: R1 must not move that basket;
 * ``wbb_final_401595026`` (WBB 2023-24): free throw, team rebound, foul, turnover, the shooter's basket at
   one tick: a team rebound stops R1;
-* ``mbb_final_401808271``, ``wbb_final_401513491``, ``wnba_final_401230795``: nothing to repair.
+* ``mbb_final_401808271``, ``wbb_final_401513491``, ``wnba_final_401230795``: nothing to repair;
+* ``nba_final_401869400`` (NBA 2025-26): a lone free throw (1st 2:12, after an opposing foul) whose shooter's
+  next basket is a putback at a later tick (2:00): R1 never crosses a tick; R2 moves that putback's rebound;
+* ``nba_final_401869382`` (NBA 2025-26): an and-one (2nd 0:22.1) behind a technical foul, a timeout, a
+  challenge, a technical free throw and the shooting foul: the technical free throw does not split the trip;
+* ``mbb_final_401573391`` (MBB 2023-24): a player's offensive rebound (2nd 0:04) whose nearest earlier shot is
+  his own basket at an earlier tick (0:09): R2 never crosses a tick;
+* ``mbb_final_401573587`` (MBB 2023-24): two free throws then the same shooter's basket at one tick (1st, gpn
+  91-96): a two-shot trip is not an and-one;
+* ``mbb_final_401581334`` (MBB 2023-24): a free throw then the same shooter's jumper at one tick (1st 5:20, gpn
+  108-109) with no foul by the other team at the tick (a 1-and-1 front end): R1 must not move it.
 """
 
 from __future__ import annotations
@@ -24,6 +34,7 @@ import copy
 import gzip
 import importlib
 import json
+import re
 from pathlib import Path
 
 import polars as pl
@@ -31,11 +42,13 @@ import pytest
 
 from sportsdataverse._espn_basketball_pbp import release_frame
 from sportsdataverse.basketball.espn_order_repairs import (
+    _POSITIONAL,
     ORDER_COLUMNS,
     REPAIR_ANDONE,
     REPAIR_PUTBACK,
     SOURCE_ARRAY,
     SOURCE_REPAIRED,
+    SOURCE_SCORES_KEPT,
     repair_espn_pbp_order,
 )
 
@@ -90,6 +103,17 @@ MOVED = {
         # 2nd 3:57: PersonalFoul (116), MadeFreeThrow (117), Lost Ball Turnover (118), LayUpShot (119)
         (401582323102964206, 119, 115, REPAIR_ANDONE),
     ],
+    "nba_final_401869400": [
+        # 1st 2:00: Layup Shot Putback (105), Offensive Rebound (106). The 2:12 free throw (100) is the same
+        # shooter's, but his next basket (105) is at a later tick, so R1 leaves both where they are
+        (401869400196, 106, 104, REPAIR_PUTBACK),
+    ],
+    "nba_final_401869382": [
+        # 2nd 0:22.1: Defensive Rebound (257, 0:31.8), Technical Foul (258), Full Timeout, Coach's Challenge,
+        # Free Throw - Technical (261), Shooting Foul (262), Free Throw - 1 of 1 (263), Jump Shot (264): the
+        # trip runs from the technical foul (the technical free throw is not a shot), so 264 goes before 258
+        (401869382574, 264, 257, REPAIR_ANDONE),
+    ],
 }
 CLEAN = [
     "mbb_final_401808271",
@@ -101,8 +125,16 @@ CLEAN = [
     # 1st 3:42: MadeFreeThrow (49), team Defensive Rebound (50), PersonalFoul, turnover, LayUpShot (53):
     # the team rebound between the free throw and the basket stops R1
     "wbb_final_401595026",
+    # 2nd 0:09 LayUpShot (278) then 0:04 the same player's Offensive Rebound (282): different ticks, no R2
+    "mbb_final_401573391",
+    # 1st: MadeFreeThrow (91), team rebound, MadeFreeThrow (93), turnover, steal, LayUpShot (96), one shooter:
+    # two free throws at the tick, so not an and-one
+    "mbb_final_401573587",
+    # 1st 5:20: MadeFreeThrow (108), JumpShot (109), one shooter, no foul by the other team at the tick
+    "mbb_final_401581334",
 ]
 ALL = [*MOVED, *CLEAN, "wbb_final_401588218"]
+COLLEGE = ("mbb", "wbb")
 
 
 @pytest.mark.parametrize("name", list(MOVED))
@@ -130,7 +162,12 @@ def test_r2_puts_the_rebound_before_its_putback() -> None:
 
 
 @pytest.mark.parametrize("name", ALL)
-def test_flag_off_is_todays_frame(name: str) -> None:
+def test_flag_off_matches_the_default_call(name: str) -> None:
+    """``order_repairs=False`` is the default call: no order columns, rows in array order.
+
+    It does not compare against the code before this change: that evidence (34 outputs byte-identical to the
+    merge base) is in the pull request.
+    """
     final = _final(name)
     helper = _helper(name.split("_")[0])
     off = helper(copy.deepcopy(final))
@@ -146,9 +183,36 @@ def test_event_identity_is_unchanged(name: str) -> None:
     assert on.schema["order_index"] == pl.Int64 and on.schema["order_repair"] == pl.String
     assert sorted(on["id"].to_list()) == sorted(off["id"].to_list())
     assert sorted(on["game_play_number"].to_list()) == sorted(off["game_play_number"].to_list())
-    # every column but the rebuilt score is the same row content
-    rest = [c for c in off.columns if c not in ("home_score", "away_score")]
+    # every column but the rebuilt score and the neighbour-derived ones is the same row content
+    rest = [c for c in off.columns if c not in ("home_score", "away_score") and not re.match(_POSITIONAL, c)]
     assert on.select(rest).sort("game_play_number").equals(off.select(rest))
+    # the neighbour-derived columns keep their array-order sequence row for row
+    positional = [c for c in off.columns if re.match(_POSITIONAL, c)]
+    assert len(positional) >= 6
+    assert on.select(positional).equals(off.select(positional))
+
+
+def _end_mismatches(df: pl.DataFrame, college: bool) -> int:
+    """Rows whose end_game_seconds_remaining is not the neighbour's start (next row in college feeds)."""
+    start = pl.col("start_game_seconds_remaining").shift(-1 if college else 1).over("game_id")
+    return int(df.select((pl.col("end_game_seconds_remaining") != start).fill_null(False).sum()).item())
+
+
+@pytest.mark.parametrize("name", list(MOVED))
+def test_end_seconds_follow_the_neighbouring_start_inside_moved_ticks(name: str) -> None:
+    off, on = _build(name, False), _build(name, True)
+    # the convention is the one the array order follows: the next row's start (college, NBA 2025-26), else
+    # the previous row's (NBA 2014-15)
+    college = _end_mismatches(off, True) < _end_mismatches(off, False)
+    assert _end_mismatches(on, college) == _end_mismatches(off, college)
+    tick = ["period_number", "clock_display_value"]
+    for key in on.filter(pl.col("order_repair").is_not_null()).select(tick).rows():
+        rows = on.filter((pl.col("period_number") == key[0]) & (pl.col("clock_display_value") == key[1]))
+        ends, starts = rows["end_game_seconds_remaining"].to_list(), rows["start_game_seconds_remaining"].to_list()
+        if college:
+            assert ends[:-1] == starts[1:]
+        else:
+            assert ends[1:] == starts[:-1]
 
 
 @pytest.mark.parametrize("name", ALL)
@@ -170,6 +234,8 @@ def test_a_game_with_nothing_to_repair_is_unchanged(name: str) -> None:
     assert on["order_index"].to_list() == list(range(on.height))
     assert on["order_repair"].null_count() == on.height
     assert on["order_source"].unique().to_list() == [SOURCE_ARRAY]
+    # the frame-level function (which repairs any score source) finds nothing either
+    assert repair_espn_pbp_order(off)["order_repair"].null_count() == off.height
 
 
 def test_a_game_that_keeps_espn_scores_is_not_repaired() -> None:
@@ -178,7 +244,9 @@ def test_a_game_that_keeps_espn_scores_is_not_repaired() -> None:
     off, on = _build("wbb_final_401588218", False), _build("wbb_final_401588218", True)
     assert off["score_source"][0] == "espn"
     assert on.drop(*ORDER_COLUMNS).equals(off)
-    assert on["order_source"].unique().to_list() == [SOURCE_ARRAY]
+    assert on["order_repair"].null_count() == on.height
+    # a repair applies but the builder kept the array order for the posted scores: a distinct provenance
+    assert on["order_source"].unique().to_list() == [SOURCE_SCORES_KEPT]
     # the frame-level function finds the pattern; the builder declines it
     assert repair_espn_pbp_order(off)["order_repair"].drop_nulls().to_list() == [REPAIR_ANDONE]
 
@@ -281,3 +349,56 @@ def test_a_real_repair_through_the_release_frame_and_roles() -> None:
     moved = on.filter(pl.col("order_repair") == REPAIR_ANDONE)
     assert moved["shooter_player_id"].to_list() == moved["athlete_id_1"].to_list()
     assert moved["foul_player_id"].null_count() == moved.height  # the foul stays on its own row
+
+
+def _release() -> pl.DataFrame:
+    return pl.read_parquet(FIX / "basketball_pbp" / "release_mbb_2024_401574445.parquet")
+
+
+@pytest.mark.parametrize(
+    "part",
+    [pl.col("period_number") == 2, pl.col("game_play_number").is_between(200, 240)],
+    ids=["second_half", "gpn_200_240"],
+)
+def test_a_rebuilt_score_is_summed_from_the_score_entering_each_tick(part: pl.Expr) -> None:
+    # a frame that starts mid-game keeps its own scores: the re-sum starts from the score entering each tick,
+    # not from 0 at the frame's first row
+    rel = _release().filter(part)
+    out = repair_espn_pbp_order(rel)
+    assert [(i, gpn, r) for i, gpn, _, r in _moved(out)] == [
+        (i, gpn, r) for i, gpn, _, r in MOVED["mbb_final_401574445"]
+    ]
+    for row in (0, -1):
+        assert out.select("home_score", "away_score").row(row) == rel.select("home_score", "away_score").row(row)
+    dips = out.select((pl.col("home_score").diff() < 0) | (pl.col("away_score").diff() < 0)).to_series()
+    assert not dips.any()
+    # every row outside the moved tick keeps the published score
+    moved_tick = (pl.col("period_number") == 2) & (pl.col("clock_display_value") == "8:38")
+    keep = ["game_play_number", "home_score", "away_score"]
+    assert out.filter(~moved_tick).select(keep).equals(rel.filter(~moved_tick).select(keep))
+
+
+def test_repairing_espn_pbp_output_keeps_the_column_order() -> None:
+    # espn_<lg>_pbp(order_repairs=True) puts the order columns after score_source; a second repair keeps them there
+    final = _final("nba_final_400578460")
+    on = release_frame(_build("nba_final_400578460", True), final, "load_nba_pbp")
+    again = repair_espn_pbp_order(on)
+    assert again.columns == on.columns
+    assert again.equals(on)
+
+
+def test_a_float_score_value_is_read_like_an_integer_one() -> None:
+    # a pandas round trip turns score_value into Float64; is_in([2, 3]) would raise on it
+    off = _build("mbb_final_401574445", False)
+    out = repair_espn_pbp_order(off.with_columns(pl.col("score_value").cast(pl.Float64)))
+    assert _moved(out) == MOVED["mbb_final_401574445"]
+
+
+def test_a_games_id_game_id_cannot_hold_is_a_value_error() -> None:
+    off = _build("mbb_final_401574445", False)
+    with pytest.raises(ValueError, match="games=") as err:
+        repair_espn_pbp_order(off, games=["not-an-id"])
+    assert err.type is ValueError
+    empty = pl.DataFrame(schema={"period_number": pl.Int32, "clock_display_value": pl.String})
+    with pytest.raises(ValueError, match="game_id"):
+        repair_espn_pbp_order(empty, games=[1])

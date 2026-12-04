@@ -85,7 +85,8 @@ def helper_mbb_play_by_play(final: dict, *, order_repairs: bool = False) -> pl.D
             rebuilt, and ``order_index``, ``order_repair`` and ``order_source`` are
             appended after ``score_source``. A game that keeps ESPN's posted scores
             (``score_source`` ``"espn"``) is left in array order, since moving a
-            scoring row would make its posted score dip. Default False keeps ESPN's array order
+            scoring row would make its posted score dip; its ``order_source`` is
+            ``"espn_array+scores_kept"`` when a repair applies. Default False keeps ESPN's array order
             and the columns as released, until the releases are rebuilt together
             under the republish guard.
 
