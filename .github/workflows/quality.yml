@@ -246,7 +246,8 @@ jobs:
 
   coverage-badge:
     # Publishes the two coverage numbers of the nightly main run as shields.io endpoint JSON on
-    # the orphan `badges` branch (README badges read them from raw.githubusercontent.com),
+    # the orphan `badges` branch (the README's coverage badge reads coverage.json from
+    # raw.githubusercontent.com; its whole-package badge reads Codecov, which gets the same total),
     # the same pattern as the star-history branch. It reuses the coverage job's artifact,
     # never re-runs the suite, and is the only job here holding a write token.
     #   coverage.json     = hand-written line coverage, the number the scoreboard gates
