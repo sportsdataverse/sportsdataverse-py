@@ -42,7 +42,9 @@ Verbatim copies of Game on Paper's trainer fixtures, written by
 
 `espn_cfb_pbp` 2024-2025 was rebuilt after the cfb fit (the cfb pbp repairs of
 sportsdataverse-py #643-#651; release assets updated 2026-12-03), so the cfb oracle's
-inputs are no longer the released rows' (they differ by up to `0.095`). A refit on the
+inputs are no longer the released rows' (on the 2026-12-03 assets the oracle's 12 games'
+inputs differ by up to 0.12 in `explosivenessEpa` and 1 in `turnoversCommitted`, and a
+share by up to 0.127). A refit on the
 rebuilt rows was measured and declined (holdout Brier 0.0672 against the shipped
 weights' 0.0671; refit minus kept, paired: +0.0001, 95% CI [-0.0004, +0.0006]; calibration error worse): `WEIGHTS`
 and the oracle stay as fitted.
