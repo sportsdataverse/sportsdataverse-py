@@ -12,7 +12,7 @@ custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main
 
 **ESPN** carries live scorecards, standings, and full match summaries for the world's
 most widely-played bat-and-ball game. `sportsdataverse-py` wraps that surface through
-the `sportsdataverse.cricket` module — one `league=` slug away from IPL, England's
+the `sportsdataverse.cricket` module — one `league=` id away from the IPL, England's
 county circuit, the ICC World Cup, and every other tournament ESPN indexes.
 
 ### Cricket in 30 seconds
@@ -73,7 +73,7 @@ import polars as pl
 from IPython.display import display
 import sportsdataverse.cricket as cricket
 
-# IPL (Indian Premier League) league slug — used throughout this notebook.
+# IPL (Indian Premier League) league id — used throughout this notebook.
 # ESPN names cricket leagues by number; pass another league's id to explore it.
 IPL = "8048"
 
@@ -740,11 +740,10 @@ December returns an empty `events` list. The parser returns a zero-row frame
 (never raises), so your code doesn't need to guard against exceptions —
 only against `.height == 0`.
 
-**League slugs vary.**
-ESPN doesn't publish a canonical slug list. Common IPL slug is `"8048"`;
-England's county T20 Blast uses `"eng.t20"`. Use
-`espn_cricket_league_root(league=slug, return_parsed=False)` to verify that
-a slug resolves before building a pipeline around it.
+**League ids vary.**
+ESPN names cricket leagues by number and doesn't publish a list; the IPL is `"8048"`.
+Use `espn_cricket_scoreboard(league=league_id, return_parsed=False)` to check
+that an id resolves before building a pipeline around it.
 
 **`parse_cricket_summary` section `standings` reflects in-tournament state.**
 The standings embedded inside a match summary are a snapshot at match time.
