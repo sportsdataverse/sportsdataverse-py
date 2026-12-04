@@ -1529,6 +1529,10 @@ def aggregate_usage_box(section: str, frames: list[pl.DataFrame]) -> pl.DataFram
     # newer games over every game's rushes / targets would understate the rate, so an output row
     # (one season, one player) with any such game reports the split as null, and others keep it
     split = [c for c in ("rush_epa", "target_epa") if c in df.columns]
+    if split:
+        # an all-null column (pl.from_dicts on padded legacy rows) is dtype Null, which is not
+        # numeric and would never be summed
+        df = df.with_columns(pl.col(c).cast(pl.Float64) for c in split)
     split_gap = [pl.any_horizontal([pl.col(c).is_null() for c in split]).any().alias("_split_gap")] if split else []
     ident = [k for k in _SUM_KEYS[section] if k in df.columns]
     if "season" in df.columns:

@@ -23,6 +23,7 @@ from sportsdataverse.football.play_participants import (
 )
 from sportsdataverse.football.usage_box import aggregate_usage_box, create_usage_box
 from sportsdataverse.nfl import NFLPlayProcess
+from sportsdataverse.validation.box_reconcile import _rates
 
 HERE = Path(__file__).parent
 NFL_FIX = HERE.parent / "nfl" / "fixtures"
@@ -141,20 +142,73 @@ def test_a_play_with_no_epa_counts_as_a_target_and_adds_nothing(game):
     )
     row = next(r for r in game["build"](nulled)["player_usage"] if str(r.get("player_id")) == d["player_id"])
     assert row["targets"] == d["targets"]
+    assert row["opportunities"] == d["opportunities"]
     assert row["target_epa"] == pytest.approx(d["target_epa"] - lost)
     assert row["epa_per_target"] == pytest.approx((d["target_epa"] - lost) / d["targets"])
 
 
+def _other_game(rows: pl.DataFrame) -> pl.DataFrame:
+    """A second game unlike the first, so a mean of per-game rates differs from the season ratio."""
+    return rows.with_columns(
+        rush_epa=pl.col("rush_epa") - 2.0,
+        rushes=pl.col("rushes") + 3,
+        target_epa=pl.col("target_epa") + 1.0,
+        targets=pl.col("targets") + 1,
+    )
+
+
 def test_season_aggregate_recomputes_the_split(game):
-    pu = game["pu"]
-    rows = pu.with_columns(season=pl.lit(2025))
-    lb = aggregate_usage_box("player_usage", [rows, rows])
+    rows = game["pu"].with_columns(season=pl.lit(2025))
+    lb = aggregate_usage_box("player_usage", [rows, _other_game(rows)])
     d = _dual(rows)
     got = lb.filter(pl.col("player_id") == d["player_id"]).row(0, named=True)
-    for c in ("rush_epa", "target_epa"):
-        assert got[c] == pytest.approx(2 * d[c]), c
-    for c in ("epa_per_rush", "epa_per_target"):
-        assert got[c] == pytest.approx(d[c]), c
+    assert got["rush_epa"] == pytest.approx(2 * d["rush_epa"] - 2.0)
+    assert got["target_epa"] == pytest.approx(2 * d["target_epa"] + 1.0)
+    assert got["epa_per_rush"] == pytest.approx((2 * d["rush_epa"] - 2.0) / (2 * d["rushes"] + 3))
+    assert got["epa_per_target"] == pytest.approx((2 * d["target_epa"] + 1.0) / (2 * d["targets"] + 1))
+
+
+def test_a_legacy_game_nulls_only_its_own_player(game):
+    """One season, one legacy game for the dual-threat player: every other player keeps the split."""
+    rows = game["pu"].with_columns(season=pl.lit(2025))
+    d = _dual(rows)
+    legacy = rows.filter(pl.col("player_id") == d["player_id"]).drop(*_SPLIT)
+    lb = aggregate_usage_box("player_usage", [rows, legacy])
+    mine = lb.filter(pl.col("player_id") == d["player_id"])
+    for c in _SPLIT:
+        assert mine[c].null_count() == 1, c
+    rest = lb.filter(pl.col("player_id") != d["player_id"]).join(
+        rows.select("player_id", pl.col("target_epa").alias("one_game")), on="player_id"
+    )
+    assert rest.height == rows.filter(pl.col("player_id").is_not_null()).height - 1
+    assert rest["target_epa"].null_count() == 0
+    assert ((rest["target_epa"] - rest["one_game"]).abs() < 1e-9).all()
+
+
+def test_an_all_null_split_column_is_summed_as_null(game):
+    """A legacy frame padded with null split columns (dtype Null) aggregates, and nulls the split."""
+    rows = game["pu"].with_columns(season=pl.lit(2025))
+    padded = pl.from_dicts(rows.drop(*_SPLIT).with_columns(rush_epa=None, target_epa=None).to_dicts())
+    assert padded.schema["rush_epa"] == pl.Null
+    lb = aggregate_usage_box("player_usage", [padded])
+    for c in _SPLIT:
+        assert lb[c].null_count() == lb.height, c
+
+
+def test_box_reconcile_checks_the_position_group_rates(game):
+    """box_reconcile's position_group_usage rate checks run, and catch a wrong rate."""
+    pg = game["build"](game["plays"])["position_group_usage"]
+    clean = _rates({"position_group_usage": pg})
+    assert clean.n_checked > 0 and clean.n_violations == 0
+    for rate, den in (
+        ("epa_per_opportunity", "opportunities"),
+        ("epa_per_rush", "rushes"),
+        ("epa_per_target", "targets"),
+    ):
+        bad = [dict(r) for r in pg]
+        i = next(k for k, r in enumerate(bad) if r[den])
+        bad[i][rate] = bad[i][rate] + 1.0
+        assert _rates({"position_group_usage": bad}).n_violations == 1, rate
 
 
 def test_season_mixing_rows_without_the_split_nulls_it(game):
