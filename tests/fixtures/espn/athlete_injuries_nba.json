@@ -1,0 +1,43 @@
+{
+ "count": 1,
+ "pageIndex": 1,
+ "pageSize": 25,
+ "pageCount": 1,
+ "items": [
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2027/athletes/4873201/injuries/539622?lang=en&region=us",
+   "id": "539622",
+   "longComment": "Newell suffered the toe injury in the Nov. 4 win over Washington and is now set to miss an extended period. With Mouhamed Gueye (foot) expected to miss at least three more weeks, Aaron Wiggins and Corey Kispert could see a slight bump in minutes moving forward.",
+   "shortComment": "Newell underwent surgery Tuesday for a plantar plate tear in his left great toe, and he will be re-evaluated in approximately four months, Brad Rowland of the Locked On Podcast Network reports.",
+   "status": "Out",
+   "date": "2026-11-17T21:16Z",
+   "athlete": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2027/athletes/4873201?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2027/teams/1?lang=en&region=us"
+   },
+   "source": {
+    "id": "1",
+    "description": "basic/manual",
+    "state": "basic"
+   },
+   "type": {
+    "id": "4",
+    "name": "INJURY_STATUS_OUT",
+    "description": "out",
+    "abbreviation": "O"
+   },
+   "details": {
+    "fantasyStatus": {
+     "description": "OUT",
+     "abbreviation": "OUT"
+    },
+    "type": "Toe",
+    "location": "Leg",
+    "side": "Left",
+    "returnDate": "2027-03-17"
+   }
+  }
+ ]
+}

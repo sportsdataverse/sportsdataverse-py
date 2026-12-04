@@ -1,0 +1,44 @@
+{
+ "count": 1,
+ "pageIndex": 1,
+ "pageSize": 25,
+ "pageCount": 1,
+ "items": [
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4698113/injuries/-2089158?lang=en&region=us",
+   "id": "-2089158",
+   "longComment": "questionable",
+   "shortComment": "questionable",
+   "status": "Questionable",
+   "date": "2026-12-03T22:50Z",
+   "athlete": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4698113?lang=en&region=us"
+   },
+   "team": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/teams/22?lang=en&region=us"
+   },
+   "source": {
+    "id": "1",
+    "description": "basic/manual",
+    "state": "basic"
+   },
+   "type": {
+    "id": "2",
+    "name": "INJURY_STATUS_QUESTIONABLE",
+    "description": "questionable",
+    "abbreviation": "Q"
+   },
+   "details": {
+    "fantasyStatus": {
+     "description": "QUESTIONABLE",
+     "abbreviation": "QUESTIONABLE"
+    },
+    "type": "Foot",
+    "location": "Leg",
+    "detail": "Not Specified",
+    "side": "Not Specified",
+    "returnDate": "2026-12-06"
+   }
+  }
+ ]
+}

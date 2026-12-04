@@ -50,7 +50,7 @@ toc_max_heading_level: 2
 | [espn_ligamx_player_awards](core/player.md#espn_ligamx_player_awards) | ESPN endpoint. |
 | [espn_ligamx_player_seasons](core/player.md#espn_ligamx_player_seasons) | ESPN endpoint. |
 | [espn_ligamx_player_records](core/player.md#espn_ligamx_player_records) | ESPN endpoint. |
-| [espn_ligamx_player_injuries](core/player.md#espn_ligamx_player_injuries) | ESPN endpoint. |
+| [espn_ligamx_player_injuries](core/player.md#espn_ligamx_player_injuries) | An athlete's injury records for one season, one row per record. An athlete with none that season gets an empty page (count 0) and an empty frame with no … |
 | [espn_ligamx_player_notes](core/player.md#espn_ligamx_player_notes) | ESPN endpoint. |
 | [espn_ligamx_player_vs_player](core/player.md#espn_ligamx_player_vs_player) | ESPN endpoint. |
 

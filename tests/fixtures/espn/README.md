@@ -9,6 +9,7 @@
   - [Provider-gate captures (2026-10-11, task 1.4)](#provider-gate-captures-2026-10-11-task-14)
   - [MBB bare-year season captures (2026-10-13, task 2.9)](#mbb-bare-year-season-captures-2026-10-13-task-29)
   - [Leaders (byathlete) captures (2026-10-26)](#leaders-byathlete-captures-2026-10-26)
+  - [Core v2 teams, standings and injuries captures (2026-12-03)](#core-v2-teams-standings-and-injuries-captures-2026-12-03)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -223,3 +224,28 @@ They drive the `parse_leaders` tests in `tests/test_espn_universal_parsers.py`. 
 
 The older `leaders_<league>.json` (season 2024, `tools/capture_espn_fixtures.py`) are the same `athletes[]` shape.
 No league answered with the older `categories[].leaders[]` shape on the 2026-10-26 sweep of all 40 wrappers.
+
+## Core v2 teams, standings and injuries captures (2026-12-03)
+
+Captured live 2026-12-03 from a residential connection, one league per sport family, for
+`tests/codegen/test_core_v2_wiring.py`. The unseasoned `athletes/{id}/injuries` path answered 404 for
+every league tried (nba, nfl, nhl, mlb, cfb), so the injuries captures use the season path.
+
+| File | Endpoint | League | Request |
+|---|---|---|---|
+| `teams_core_nba.json` | espn_core_v2 `teams_core` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/teams?limit=1000&page=1>; 30 team `$ref`s |
+| `teams_core_nfl.json` | espn_core_v2 `teams_core` | nfl | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/teams?limit=1000&page=1>; 32 team `$ref`s |
+| `teams_core_mlb.json` | espn_core_v2 `teams_core` | mlb | <https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/teams?limit=1000&page=1>; 30 team `$ref`s |
+| `teams_core_nhl.json` | espn_core_v2 `teams_core` | nhl | <https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/teams?limit=1000&page=1>; 32 team `$ref`s |
+| `teams_core_soccer.json` | espn_core_v2 `teams_core` | soccer | <https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/teams?limit=1000&page=1>; 20 team `$ref`s |
+| `teams_core_lacrosse.json` | espn_core_v2 `teams_core` | lacrosse | <https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/teams?limit=1000&page=1>; 20 team `$ref`s |
+| `teams_core_golf.json` | espn_core_v2 `teams_core` | golf | <https://sports.core.api.espn.com/v2/sports/golf/leagues/tgl/teams?limit=1000&page=1>; 7 team `$ref`s |
+| `standings_core_nba.json` | espn_core_v2 `standings_core` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/standings>; one `$ref` to the season's standings |
+| `standings_core_cfb.json` | espn_core_v2 `standings_core` | cfb | <https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/standings>; one `$ref` to the season's standings |
+| `standings_core_mlb.json` | espn_core_v2 `standings_core` | mlb | <https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/standings>; one `$ref` to the season's standings |
+| `standings_core_nhl.json` | espn_core_v2 `standings_core` | nhl | <https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/standings>; one `$ref` to the season's standings |
+| `standings_core_soccer.json` | espn_core_v2 `standings_core` | soccer | <https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/standings>; one `$ref` to the season's standings |
+| `athlete_injuries_nba.json` | espn_core_v2 `athlete_injuries` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2027/athletes/4873201/injuries>; an athlete on the injury report when captured |
+| `athlete_injuries_nfl.json` | espn_core_v2 `athlete_injuries` | nfl | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4698113/injuries>; an athlete on the injury report when captured |
+| `athlete_injuries_nhl.json` | espn_core_v2 `athlete_injuries` | nhl | <https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons/2027/athletes/5291946/injuries>; an athlete on the injury report when captured |
+| `athlete_injuries_mlb.json` | espn_core_v2 `athlete_injuries` | mlb | <https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2026/athletes/4837406/injuries>; an athlete on the injury report when captured |
