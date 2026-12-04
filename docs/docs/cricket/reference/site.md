@@ -15,7 +15,7 @@ ESPN endpoint.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/scoreboard`
 
-**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/scoreboard?dates=20240115&limit=500](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/scoreboard?dates=20240115&limit=500)
+**Valid URL:** [https://site.api.espn.com/apis/site/v2/sports/cricket/8048/scoreboard?limit=500](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/scoreboard?limit=500)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -59,7 +59,7 @@ ESPN endpoint.
 ### Example {#espn_cricket_scoreboard-example}
 
 ```python
-espn_cricket_scoreboard(league='8048', dates='20240115')
+espn_cricket_scoreboard(league='8048')
 ```
 
 ## espn_cricket_summary

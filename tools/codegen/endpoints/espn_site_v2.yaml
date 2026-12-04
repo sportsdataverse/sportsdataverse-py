@@ -43,6 +43,9 @@ endpoints:
   league_example_args:
     lacrosse:
       dates: '20260801'
+    # The cricket scoreboard ignores ``dates``: 8048 answered 0 events for every date tried, IPL
+    # match days included (20260531, the 2026 final), and the latest match without it (2026-12-03).
+    cricket: {}
 # Golf only. The tournament leaderboard lives at /golf/leaderboard with the league as a
 # query param (``/golf/{league}/leaderboard`` is 404), so the slug travels as ``league=``
 # (``league_query``). It carries what the scoreboard lacks: the displayed position (``T5``)
