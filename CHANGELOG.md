@@ -180,8 +180,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   feet. CFB ratings are refit (`efficiency_ratings` runs the `cfb_adjusted_epa` fit and leaves garbage time out), and
   `cfb_playoff_seeds` uses the 2026 CFP rule by default. `nba_draft_model` projects from the draft pick, plain RAPM fits
   at one penalty per league, and the `nfl_model_pbp` Shield schema changes. NBA, WNBA and G League stats play-by-play
-  orders rows within a clock tick by v3 `actionId` (flagged in a new `order_repair` column), and download-on-demand
-  NFL models move to a per-release-tag cache, so each downloads once again.
+  orders rows within a clock tick by v3 `actionId`, so row order and `order_index` change until each season is
+  republished. `espn_<league>_player_injuries` takes a required `season`, and `espn_<league>_teams_core` names its
+  team URL column `$ref`.
 - **Basketball analytics across the NBA, WNBA, men's and women's college.** Team strength and season rates, WAR, play
   styles, lineup, on/off and WOWY tables, game flow and game stories, official and coach seasons, and EPV on every
   play-by-play event. Season sims, pregame projections, bracketology and tournament-run tables cover the rest of a season.
@@ -212,6 +213,11 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **CFB:** adjusted EPA and `efficiency_ratings` leave score-margin garbage time out of the fit and own EPA (need
   `period`, `pos_score_diff_start`); `adj_net` widens and `CFB_CONSTANTS` are refit, so `load_cfb_ratings_weekly`
   snapshots built before this release do not fit them until the republish. (#1300)
+- **ESPN:** `espn_<league>_player_injuries` takes a required `season` and requests
+  `/seasons/{season}/athletes/{athlete_id}/injuries`; the unseasoned path answered 404 (a
+  `NoDataError`). It returns one row per injury and takes `limit` and `page`. (#1484)
+- **ESPN:** `espn_<league>_teams_core` names its team URL column `$ref`, not `team_$ref`, adds
+  `count` and `page_count`, and an empty page gives a frame with no columns. (#1484)
 - **MBB / NBA:** `espn_mbb_pbp()` / `espn_nba_pbp()` return the release play-by-play frame (`load_<lg>_pbp`'s
   columns and dtypes, `athlete_name_*`, `score_source`); the old dict is `return_parsed=False`. (#1045)
 - **MBB / WBB:** a custom `fetcher=` passed to the NCAA play-by-play drivers must accept
@@ -512,6 +518,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **ESPN snapshots:** `parse_probables_snapshot` reads a scoreboard's probable starters (NHL goalies, MLB
   pitchers, with ESPN's Expected / Confirmed), which `parse_scoreboard` drops; `pregame_state_as_of` keeps the
   `valid_from` / `valid_to` rows known at a decision time; `load_nhl_pregame_snapshots` reads them. (#1307)
+- **Football usage box:** `player_usage` and `position_group_usage` gain `rush_epa` / `target_epa` (the two halves of
+  `epa`) and `epa_per_rush` / `epa_per_target`, CFB and NFL; `aggregate_usage_box` recomputes them, null for a
+  season row with a game built before the split (and absent when no frame in the call carries it). (#1486)
 - **Game splits:** `team_game_splits` and `player_game_splits` carry the `sc_*` columns, and the game story's
   `second_chance_points` reads `team_second_chance_box`'s `sc_pts`. (#1412)
 - **Game story:** `nba_game_story` (NBA, WNBA, college), `cfb_game_story`, `nfl_game_story`: how the winner won it, as
@@ -1294,6 +1303,8 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   committed. (#1345)
 - **Docs:** the playoff-series and tournament-run returns tables describe their id, wins and losses columns, and
   `add_shot_make_prob` documents its returns table (the play-by-play columns plus `xfg`). (#1338)
+- **ESPN:** `espn_<league>_standings_core` returns the standings `$ref` ESPN answers; it was read
+  with the Site v2 standings parser and returned no rows. (#1484)
 - **ESPN:** `parse_athlete_gamelog` named every stat `stat_0..stat_13` and left `event_date`, `home_away` and the
   opponent columns null on every row: Web v3 keeps the stat names and each game's metadata at the payload's top
   level. (#1219)
