@@ -595,8 +595,8 @@ def _ft_span(tick: list[dict], fts: list[dict]) -> list[dict]:
 def _ft_trip_anchor(rows: list[dict]) -> dict[int, int]:
     """``{_payload_pos: anchor actionId}`` for each row of a free-throw trip listed out of attempt order.
 
-    A parity re-implementation of ``nba_enhanced_pbp._ft_in_trip_order``: per (period, clock) tick, a shooter's
-    non-technical "N of M" trip (``_trips_in_tick``, so N rises in actionNumber order) whose actionIds do not rise
+    A parity re-implementation of ``nba_enhanced_pbp._ft_in_trip_order``: per (period, clock) tick, a known
+    shooter's (person_id not null or 0, and only trip in the tick) non-technical "N of M" trip (``_trips_in_tick``, so N rises in actionNumber order) whose actionIds do not rise
     with N and which posts at most one score spans the tick rows of ``_ft_span``; unless one of them is a Made
     Shot or another Free Throw, every one is anchored at the smallest actionId among them (sorted there by
     actionNumber).
@@ -611,9 +611,15 @@ def _ft_trip_anchor(rows: list[dict]) -> dict[int, int]:
         fts = [
             r
             for r in tick
-            if r["action_type"] == "Free Throw" and "technical" not in (r["sub_type"] + r["description"]).lower()
+            if r["action_type"] == "Free Throw"
+            and "technical" not in (r["sub_type"] + r["description"]).lower()
+            and r["person_id"]  # an unknown shooter never joins a trip
         ]
-        for trip in _trips_in_tick(fts):
+        trips = _trips_in_tick(fts)
+        shooters = [trip[0]["person_id"] for trip in trips]
+        for trip in trips:
+            if shooters.count(trip[0]["person_id"]) > 1:
+                continue  # a shooter split into fragments moves none of them
             aids = [r["_action_id"] for r in trip]
             if aids == sorted(aids) or sum(_score_of(r) is not None for r in trip) > 1:
                 continue
@@ -630,13 +636,22 @@ def _ft_trip_anchor(rows: list[dict]) -> dict[int, int]:
     return out
 
 
+def _made_ft(r: dict) -> bool:
+    """A free throw known made: its description carries the ``(N PTS)`` tally and is not a MISS (unknown: False)."""
+    import re as _re
+
+    desc = (r["description"] or "").strip()
+    return not desc.startswith("MISS") and _re.search(r"\(\d+ PTS\)", desc) is not None
+
+
 def _reb_after_miss_anchor(rows: list[dict]) -> dict[int, int]:
     """``{_payload_pos: anchor actionId}`` for each rebound listed just before a miss typed before it.
 
     A parity re-implementation of ``nba_enhanced_pbp._reb_after_its_miss``: walking the actions in event order
     (period, clock, actionId), a player's Rebound (teamId not 0) whose next action is a Missed Shot in the same
     (period, clock) tick with a lower actionNumber, while the period's last shot before it (Made/Missed Shot, or a
-    Free Throw that is not a technical) is a make, is anchored just after that miss.
+    Free Throw that is not a technical) is a make (a Free Throw only when ``_made_ft``), is anchored just after
+    that miss.
     """
     order = sorted(
         rows, key=lambda r: (r["period"], -r["clock_seconds"], r["_action_id"], r["action_number"], r["_payload_pos"])
@@ -654,10 +669,7 @@ def _reb_after_miss_anchor(rows: list[dict]) -> dict[int, int]:
             and nxt["action_number"] < r["action_number"]
             and shot is not None
             and shot["period"] == r["period"]
-            and (
-                shot["action_type"] == "Made Shot"
-                or (shot["action_type"] == "Free Throw" and not shot["description"].startswith("MISS"))
-            )
+            and (shot["action_type"] == "Made Shot" or (shot["action_type"] == "Free Throw" and _made_ft(shot)))
         ):
             out[r["_payload_pos"]] = nxt["_action_id"]
         technical = "technical" in (r["sub_type"] + r["description"]).lower()

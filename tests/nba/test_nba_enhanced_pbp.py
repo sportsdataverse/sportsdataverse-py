@@ -626,6 +626,43 @@ def _replay_typed_inside_a_reversed_run() -> dict[str, Any]:
     return payload
 
 
+def _ft_trip_with_unknown_shooters() -> dict[str, Any]:
+    """0011700007 with Exum's 2nd 9:47 attempts carrying ``personId`` 0: no trip forms there."""
+    payload = _gz_payload("0011700007")
+    for action_id in (146, 147):
+        _action(payload, action_id)["personId"] = 0
+    return payload
+
+
+def _ft_trip_split_into_fragments() -> dict[str, Any]:
+    """0011700007 2nd 9:47 as a three-shot trip typed 2, 1, 3 and listed 2, 3, 1: Exum's 146 (typed 186) is the 2 of 3,
+    the sub's slot 148 becomes his missed 1 of 3 (typed 187) and his made 147 (typed 188, 40-23) the 3 of 3. The trip
+    splits into [2] and [1, 3]; moving [1, 3] alone would give 2, 1, 3."""
+    payload = _gz_payload("0011700007")
+    _action(payload, 146).update(
+        actionNumber=186, subType="Free Throw 2 of 3", description="MISS Exum Free Throw 2 of 3"
+    )
+    _action(payload, 147).update(
+        actionNumber=188, subType="Free Throw 3 of 3", description="Exum Free Throw 3 of 3 (4 PTS)"
+    )
+    _action(payload, 148).update(
+        actionNumber=187,
+        actionType="Free Throw",
+        subType="Free Throw 1 of 3",
+        description="MISS Exum Free Throw 1 of 3",
+        personId=203957,
+        teamId=1610612762,
+    )
+    return payload
+
+
+def _reb_after_a_free_throw_of_unknown_result() -> dict[str, Any]:
+    """0029800075 with the last shot before the 4th 7:40 rebound a free throw that reads neither made nor missed."""
+    payload = _gz_payload("0029800075")
+    _action(payload, 420).update(actionType="Free Throw", subType="Free Throw 2 of 2", description="Free Throw 2 of 2")
+    return payload
+
+
 def test_replay_at_typed_position_places_against_the_repaired_free_throw_run() -> None:
     """The replay is placed against the order the free-throw repair gives, not against ``action_id``: anchored on the
     first free throw's listed id (514) it would sort after the whole run, which sits at the ejection's 510."""
@@ -721,6 +758,9 @@ def _load_fixture_generator() -> Any:
         "ft_run_with_a_row_typed_inside_it",
         "replay_with_a_miss_typed_before_it",
         "replay_typed_inside_a_reversed_run",
+        "ft_trip_with_unknown_shooters",
+        "ft_trip_split_into_fragments",
+        "reb_after_a_free_throw_of_unknown_result",
     ],
 )
 def test_fixture_generator_orders_the_typed_position_games_like_the_package(game_id: str) -> None:
@@ -738,6 +778,9 @@ def test_fixture_generator_orders_the_typed_position_games_like_the_package(game
             "ft_run_with_a_row_typed_inside_it": _ft_run_with_a_row_typed_inside_it,
             "replay_with_a_miss_typed_before_it": _replay_with_a_miss_typed_before_it,
             "replay_typed_inside_a_reversed_run": _replay_typed_inside_a_reversed_run,
+            "ft_trip_with_unknown_shooters": _ft_trip_with_unknown_shooters,
+            "ft_trip_split_into_fragments": _ft_trip_split_into_fragments,
+            "reb_after_a_free_throw_of_unknown_result": _reb_after_a_free_throw_of_unknown_result,
         }[game_id]()
     package = enhanced_pbp_from_payload(payload).sort("order_index")
     expected = _load_fixture_generator().build_enhanced_pbp_expected(game_id, payload).sort("order_index")
@@ -817,6 +860,10 @@ def test_reb_after_its_miss_leaves_a_rebound_then_its_putback_miss() -> None:
         {422: {"personId": 1610612751, "teamId": 0}},  # a team rebound is left alone
         # the last shot before the rebound is a miss: a rebound after it is no evidence of a wrong slot
         {420: {"actionType": "Missed Shot", "description": "MISS Brown  Layup", "scoreHome": "", "scoreAway": ""}},
+        # a free throw whose description says neither MISS nor "(N PTS)", as 152 NBA release free throws read:
+        # its result is unknown, so it is no evidence of a make
+        {420: {"actionType": "Free Throw", "subType": "Free Throw 2 of 2", "description": "Free Throw 2 of 2"}},
+        {420: {"actionType": "Free Throw", "subType": "Free Throw 2 of 2", "description": ""}},
     ],
 )
 def test_reb_after_its_miss_needs_the_typing_and_a_make_before_it(edit: dict[int, dict[str, Any]]) -> None:
@@ -828,6 +875,18 @@ def test_reb_after_its_miss_needs_the_typing_and_a_make_before_it(edit: dict[int
     df = enhanced_pbp_from_payload(payload)
     assert "reb_after_its_miss" not in df["order_repair"].to_list()
     assert _tick(df, 4, "PT07M40.00S")["action_id"].to_list() == [422, 423]
+
+
+def test_reb_after_its_miss_reads_a_free_throw_with_its_points_tally_as_a_make() -> None:
+    """With the last shot a made free throw (``(12 PTS)``, no MISS) instead of Brown's layup, the rebound still moves."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    payload = _gz_payload("0029800075")
+    _action(payload, 420).update(
+        {"actionType": "Free Throw", "subType": "Free Throw 2 of 2", "description": "Brown Free Throw 2 of 2 (12 PTS)"}
+    )
+    tick = _tick(enhanced_pbp_from_payload(payload), 4, "PT07M40.00S")
+    assert tick.select("action_id", "order_repair").rows() == [(423, None), (422, "reb_after_its_miss")]
 
 
 def test_reb_after_its_miss_is_a_no_op_where_both_orders_agree() -> None:
@@ -918,6 +977,27 @@ def test_ft_in_trip_order_leaves_a_trip_with_two_posted_scores_to_the_score() ->
         (147, "ft_in_typed_order"),
         (146, "ft_in_typed_order"),
     ]
+
+
+def test_ft_in_trip_order_never_groups_unknown_shooters() -> None:
+    """With both of Exum's 9:47 attempts carrying ``personId`` 0 (an unknown shooter, which two different shooters
+    can share), they form no trip and stay as listed."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    payload = _gz_payload("0011700007")
+    for action_id in (146, 147):
+        _action(payload, action_id)["personId"] = 0
+    tick = _tick(enhanced_pbp_from_payload(payload), 2, "PT09M47.00S")
+    assert tick.select("action_id", "order_repair").rows() == [(145, None), (146, None), (147, None), (148, None)]
+
+
+def test_ft_in_trip_order_moves_none_of_a_shooter_split_into_fragments() -> None:
+    """Typed 2, 1, 3 and listed 2, 3, 1 (``_ft_trip_split_into_fragments``): the typing disagrees with N, so none of
+    the shooter's attempts moves, not even the [1, 3] fragment that alone looks like a trip listed out of order."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    tick = _tick(enhanced_pbp_from_payload(_ft_trip_split_into_fragments()), 2, "PT09M47.00S")
+    assert tick.select("action_id", "order_repair").rows() == [(145, None), (146, None), (147, None), (148, None)]
 
 
 def test_ft_in_trip_order_never_overrules_two_posted_scores() -> None:

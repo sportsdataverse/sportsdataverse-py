@@ -139,13 +139,16 @@ def _reb_after_its_miss(df: pl.DataFrame) -> dict[int, int]:
     shot before it, Brown's made layup at 8:07, so it rebounds a make. A player's rebound moves to just after the
     missed shot (a field goal attempt) ``action_id`` lists next when both say it belongs there: the miss is in the
     same (period, clock) tick and typed before it (a lower ``action_number``), and the period's last shot before
-    the rebound (a field goal attempt, or a free throw that is not a technical) is a make. A player who rebounds
-    and then misses the putback is typed rebound first and stays (0029800075, 4th 8:54: Weatherspoon's rebound,
-    ``actionId`` 411 / ``actionNumber`` 422, before his second miss 412 / 423), as does a rebound whose last shot
-    is a miss. A team rebound (``team_id``
-    0, the team in ``person_id``) is left alone, and a frame without ``team_id`` moves nothing. A 2026-12-04
-    scan of every NBA and WNBA v3 release season found 5 such player rebounds (NBA 1997, 1999, 2016 x2, 2018);
-    7 team rebounds show the same shape and stay.
+    the rebound (a field goal attempt, or a free throw that is not a technical) is a make. A free throw counts as
+    a make only when its description carries the shooter's ``(N PTS)`` tally and does not start ``MISS``: v3
+    leaves ``shotResult`` blank on free throws, and 152 NBA and 20 WNBA release free throws read neither way (a
+    bare ``Free Throw 2 of 2``), so such a last shot moves nothing. A player who rebounds and then misses the
+    putback is typed rebound first and stays (0029800075, 4th 8:54: Weatherspoon's rebound, ``actionId`` 411 /
+    ``actionNumber`` 422, before his second miss 412 / 423), as does a rebound whose last shot is a miss. A team
+    rebound (``team_id`` 0, the team in ``person_id``) is left alone, and a frame without ``team_id`` moves
+    nothing. A 2026-12-04 scan of every NBA and WNBA v3 release season found 5 such player rebounds (NBA 1997,
+    1999, 2016 x2, 2018); 4 move, as the fifth (0021500061) is a putback's rebound ``putback_reb_before_make``
+    places. 7 team rebounds show the same shape and stay.
     """
     cols = [
         "payload_position",
@@ -162,12 +165,13 @@ def _reb_after_its_miss(df: pl.DataFrame) -> dict[int, int]:
         return {}
     text = [pl.col(c).cast(pl.Utf8).fill_null("") for c in ("sub_type", "description") if c in df.columns]
     technical = pl.concat_str(text).str.contains("(?i)technical") if text else pl.lit(False)
-    missed = pl.col("description").cast(pl.Utf8).fill_null("").str.starts_with("MISS")
+    desc = pl.col("description").cast(pl.Utf8).fill_null("").str.strip_chars()
+    made_ft = ~desc.str.starts_with("MISS") & desc.str.contains(r"\(\d+ PTS\)")  # unknown reads as not made
     rows = (
         df.select(
             *cols,
             technical.alias("_technical"),
-            (missed if "description" in df.columns else pl.lit(False)).alias("_missed"),
+            (made_ft if "description" in df.columns else pl.lit(False)).alias("_made_ft"),
         )
         .sort(
             ["period", "seconds_remaining", "_order_id", "action_number", "payload_position"],
@@ -190,7 +194,7 @@ def _reb_after_its_miss(df: pl.DataFrame) -> dict[int, int]:
             and nxt["action_number"] < r["action_number"]
             and shot is not None
             and shot["period"] == r["period"]
-            and (shot["event_type"] == "made_shot" or (shot["event_type"] == "free_throw" and not shot["_missed"]))
+            and (shot["event_type"] == "made_shot" or (shot["event_type"] == "free_throw" and shot["_made_ft"]))
         ):
             moves[r["payload_position"]] = nxt["_order_id"]
         if r["event_type"] in ("made_shot", "missed_shot") or (r["event_type"] == "free_throw" and not r["_technical"]):
@@ -206,14 +210,16 @@ def _ft_in_trip_order(df: pl.DataFrame) -> dict[int, int]:
     is 147, so the rebound of the miss follows a make; 1st 5:32: Rubio's 2 of 2 is listed 70, his missed 1 of 2
     71 and the dead-ball team rebound typed between them 72). ``ft_in_typed_order`` needs two posted scores to
     move a run, and a missed free throw posts none, so here the attempt number decides, under tight conditions:
-    one shooter's non-technical "N of M" free throws (M >= 2) in one (period, clock) tick, one trip (the same M,
+    one known shooter's (``person_id`` not null or 0) non-technical "N of M" free throws (M >= 2) in one
+    (period, clock) tick, one trip (the same M,
     N rising in ``action_number`` order, so the typed order agrees with N), listed by ``action_id`` out of that
     order, at most one of them posting a score. The trip then sorts as typed with the rows it spans, as
     ``ft_in_typed_order`` grows a run: the tick's rows typed from its first free throw to its last, plus those
     ``action_id`` lists between them, widened to a fixed point (the team rebound of a missed first attempt lands
     between the two). A run holding a made shot, a row with no ``action_number`` or another free throw is left
-    alone, as is a technical free throw (most carry no N) and a trip whose typed order disagrees with N (two
-    trips here). Every row of a moved run is flagged. A 2026-12-04 scan of every NBA and WNBA v3 release season
+    alone, as is a technical free throw (most carry no N), and so is every attempt of a shooter whose tick
+    attempts split into more than one trip (typed 2, 1, 3 splits into [2] and [1, 3]; moving [1, 3] alone would
+    hide the disagreement). Every row of a moved run is flagged. A 2026-12-04 scan of every NBA and WNBA v3 release season
     (945,134 trips) found ``action_number`` out of N order in 226 (none of them moved), and this repair moving
     141 rows in 28 NBA games (25 of them 2018 preseason) and none in the WNBA. Where two posted scores could judge
     such a trip, they follow ``action_id`` order (66 of 72): those feeds post the score in listing order, so a
@@ -232,7 +238,13 @@ def _ft_in_trip_order(df: pl.DataFrame) -> dict[int, int]:
     )
     moves: dict[int, int] = {}
     for tick in _ticks(rows, rows.columns):
-        for trip in _ft_trips([r for r in tick if r["event_type"] == "free_throw" and not r["_technical"]]):
+        # an unknown shooter (null or 0 person_id) never joins a trip: two such shooters would share one
+        fts = [r for r in tick if r["event_type"] == "free_throw" and not r["_technical"] and r["person_id"]]
+        trips = _ft_trips(fts)
+        shooters = [trip[0]["person_id"] for trip in trips]
+        for trip in trips:
+            if shooters.count(trip[0]["person_id"]) > 1:
+                continue  # the shooter's attempts split into fragments: N does not rise in typed order, so none moves
             ids = [r["_order_id"] for r in trip]
             if ids == sorted(ids) or sum(_posted_score(r) is not None for r in trip) > 1:
                 continue  # listed in attempt order, or the posted scores can judge it (ft_in_typed_order)
