@@ -179,7 +179,7 @@ def espn_cricket_scoreboard(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/scoreboard?limit=500
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         dates: One day (YYYYMMDD) or one calendar year (YYYY). A range (YYYYMMDD-YYYYMMDD) is rejected with HTTP 400; request each day, or use the Core v2 ``events`` wrapper.
         week: Week number within the season.
         season_type: Season phase: 1=preseason, 2=regular season, 3=postseason.
@@ -238,7 +238,7 @@ def espn_cricket_summary(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/summary
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event query parameter.
         return_parsed: parse the payload through parse_cricket_summary -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
@@ -289,7 +289,7 @@ def espn_cricket_calendar(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/calendar
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -337,7 +337,7 @@ def espn_cricket_news(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/news?limit=50
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_news -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -387,7 +387,7 @@ def espn_cricket_injuries(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/injuries
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_injuries -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -439,7 +439,7 @@ def espn_cricket_transactions(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/transactions?limit=500
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_transactions -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -489,7 +489,7 @@ def espn_cricket_conferences(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/groups
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_groups -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -536,7 +536,7 @@ def espn_cricket_statistics_league(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/statistics
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -583,7 +583,7 @@ def espn_cricket_draft(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/draft
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -631,7 +631,7 @@ def espn_cricket_teams_site(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams?limit=1000
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_teams -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -682,7 +682,7 @@ def espn_cricket_team(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -732,7 +732,7 @@ def espn_cricket_team_roster(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/roster?limit=500
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_team_roster -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -785,7 +785,7 @@ def espn_cricket_team_schedule(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/schedule
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
         season: Season year (e.g. 2024).
         return_parsed: parse the payload through parse_team_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -837,7 +837,7 @@ def espn_cricket_team_record(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/record
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -899,7 +899,7 @@ def espn_cricket_team_depthcharts(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/depthcharts
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -948,7 +948,7 @@ def espn_cricket_team_injuries(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/injuries
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_injuries -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1010,7 +1010,7 @@ def espn_cricket_team_transactions(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/transactions
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1072,7 +1072,7 @@ def espn_cricket_team_history(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/history
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1132,7 +1132,7 @@ def espn_cricket_team_news(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/news?limit=50
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_news -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1197,7 +1197,7 @@ def espn_cricket_team_leaders(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/leaders
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1256,7 +1256,7 @@ def espn_cricket_player_info(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/4239
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1305,7 +1305,7 @@ def espn_cricket_player_bio(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/4239/bio
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1354,7 +1354,7 @@ def espn_cricket_player_news(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/4239/news
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_news -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1405,7 +1405,7 @@ def espn_cricket_standings(
     Example URL: https://site.api.espn.com/apis/v2/sports/cricket/8048/standings
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: Season year (e.g. 2024).
         group: Conference or group id filter (e.g. an ESPN conference id).
         standings_type: Standings variant (e.g. 'by-division' or 'by-conference').
@@ -1460,7 +1460,7 @@ def espn_cricket_player_overview(
     Example URL: https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/athletes/4239/overview
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_athlete_overview -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1510,7 +1510,7 @@ def espn_cricket_player_stats(
     Example URL: https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/athletes/4239/stats
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         season: Season year (e.g. 2024).
         return_parsed: parse the payload through parse_athlete_stats -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1563,7 +1563,7 @@ def espn_cricket_player_gamelog(
     Example URL: https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/athletes/4239/gamelog
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         season: Season year (e.g. 2024).
         return_parsed: parse the payload through parse_athlete_gamelog -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1616,7 +1616,7 @@ def espn_cricket_player_splits(
     Example URL: https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/athletes/4239/splits
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         season: Season year (e.g. 2024).
         return_parsed: parse the payload through parse_athlete_splits -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1673,7 +1673,7 @@ def espn_cricket_leaders(
     Example URL: https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/statistics/byathlete?limit=50&page=1
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         category: Leaderboard population: the athletes ranked in that category, whose values it fills (other categories come back null). Football takes `<group>:<category>` (`offense:passing`, `offense:rushing`, `offense:receiving`, `defense:defensive`, `scoring:scoring`); a bare `passing` is rejected with HTTP 400 (ValueError). Basketball takes the bare name (`offensive`).
         season: Season year (e.g. 2024).
         season_type: Season phase: 1=preseason, 2=regular season, 3=postseason.
@@ -1733,7 +1733,7 @@ def espn_cricket_league_root(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -1790,7 +1790,7 @@ def espn_cricket_season_pointer(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/season
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -1848,7 +1848,7 @@ def espn_cricket_seasons(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons?limit=200
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1909,7 +1909,7 @@ def espn_cricket_season_info(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1968,7 +1968,7 @@ def espn_cricket_season_types(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2028,7 +2028,7 @@ def espn_cricket_season_type(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2090,7 +2090,7 @@ def espn_cricket_season_group(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/groups/80
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         season_type: season_type path parameter.
         group_id: group_id path parameter.
@@ -2152,7 +2152,7 @@ def espn_cricket_season_groups(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/groups
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2215,7 +2215,7 @@ def espn_cricket_season_group_teams(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/groups/80/teams?limit=500
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         season_type: season_type path parameter.
         group_id: group_id path parameter.
@@ -2282,7 +2282,7 @@ def espn_cricket_season_group_children(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/groups/80/children?limit=500
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         season_type: season_type path parameter.
         group_id: group_id path parameter.
@@ -2347,7 +2347,7 @@ def espn_cricket_season_type_leaders(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/leaders
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2408,7 +2408,7 @@ def espn_cricket_season_type_corrections(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/corrections
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2469,7 +2469,7 @@ def espn_cricket_season_weeks(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/weeks
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2531,7 +2531,7 @@ def espn_cricket_season_week(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/weeks/1
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         season_type: season_type path parameter.
         week: week path parameter.
@@ -2595,7 +2595,7 @@ def espn_cricket_season_week_powerindex(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/weeks/8/powerindex
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         season_type: season_type path parameter.
         week: week path parameter.
@@ -2664,7 +2664,7 @@ def espn_cricket_season_week_games(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/weeks/1/events?limit=500
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         season_type: season_type path parameter.
         week: week path parameter.
@@ -2730,7 +2730,7 @@ def espn_cricket_season_teams(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/teams?limit=1000&page=1
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         limit: Maximum number of items to return.
         page: page query parameter.
@@ -2795,7 +2795,7 @@ def espn_cricket_season_team(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/teams/4
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2857,7 +2857,7 @@ def espn_cricket_season_players(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/athletes?limit=100&page=1
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         limit: Maximum number of items to return.
         page: page query parameter.
@@ -2922,7 +2922,7 @@ def espn_cricket_season_coaches(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/coaches?limit=500
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_coaches -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2984,7 +2984,7 @@ def espn_cricket_season_draft(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/draft
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         return_parsed: parse the payload through parse_draft -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3044,7 +3044,7 @@ def espn_cricket_season_draft_round_picks(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/draft/rounds/1/picks
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         round_num: round_num path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -3104,7 +3104,7 @@ def espn_cricket_season_futures(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/futures
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3163,7 +3163,7 @@ def espn_cricket_season_freeagents(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/freeagents
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3223,7 +3223,7 @@ def espn_cricket_season_powerindex(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/powerindex
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -3288,7 +3288,7 @@ def espn_cricket_season_powerindex_leaders(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/powerindex/leaders
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3348,7 +3348,7 @@ def espn_cricket_season_awards(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/awards?limit=200
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -3412,7 +3412,7 @@ def espn_cricket_players_index(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes?active=true&limit=100&page=1
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         active: active query parameter.
         limit: Maximum number of items to return.
         page: page query parameter.
@@ -3477,7 +3477,7 @@ def espn_cricket_player_core(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3537,7 +3537,7 @@ def espn_cricket_player_career_stats(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/statistics
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         stat_type: stat_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -3602,7 +3602,7 @@ def espn_cricket_player_statisticslog(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/statisticslog
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3661,7 +3661,7 @@ def espn_cricket_player_eventlog(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/eventlog
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3720,7 +3720,7 @@ def espn_cricket_player_contracts(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/contracts
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3779,7 +3779,7 @@ def espn_cricket_player_awards(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/awards
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3838,7 +3838,7 @@ def espn_cricket_player_seasons(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/seasons
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3897,7 +3897,7 @@ def espn_cricket_player_records(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/records
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3959,7 +3959,7 @@ def espn_cricket_player_injuries(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2026/athletes/253802/injuries?limit=1000&page=1
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         season: The year in the league's Core v2 seasons/{year} paths: the year the season ends for the NBA and NHL (2027 for 2026-27), the year it starts for soccer (2026 for 2026-27), and the calendar year for the NFL, MLB and college football.
         limit: Maximum number of items to return.
@@ -4024,7 +4024,7 @@ def espn_cricket_player_notes(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/notes
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -4084,7 +4084,7 @@ def espn_cricket_player_vs_player(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/vsathlete/5
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         opp_id: opp_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -4145,7 +4145,7 @@ def espn_cricket_games(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events?limit=500
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         dates: Date or date range filter (YYYYMMDD or YYYYMMDD-YYYYMMDD).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -4208,7 +4208,7 @@ def espn_cricket_game(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -4268,7 +4268,7 @@ def espn_cricket_game_competition(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -4331,7 +4331,7 @@ def espn_cricket_game_teams(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -4395,7 +4395,7 @@ def espn_cricket_game_team(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -4460,7 +4460,7 @@ def espn_cricket_game_team_roster(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/roster
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -4527,7 +4527,7 @@ def espn_cricket_game_team_linescores(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/linescores
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -4592,7 +4592,7 @@ def espn_cricket_game_team_statistics(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/statistics
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -4659,7 +4659,7 @@ def espn_cricket_game_team_record(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/record
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -4724,7 +4724,7 @@ def espn_cricket_game_team_leaders(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/leaders
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -4788,7 +4788,7 @@ def espn_cricket_game_odds(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/odds
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -4852,7 +4852,7 @@ def espn_cricket_game_probabilities(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/probabilities?limit=300
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         limit: Maximum number of items to return.
@@ -4920,7 +4920,7 @@ def espn_cricket_game_plays(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/plays?limit=1000
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         limit: Maximum number of items to return.
@@ -4987,7 +4987,7 @@ def espn_cricket_game_play(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/plays/1
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         play_id: play_id path parameter.
         cid: cid path parameter.
@@ -5052,7 +5052,7 @@ def espn_cricket_game_play_personnel(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/plays/1/personnel
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         play_id: play_id path parameter.
         cid: cid path parameter.
@@ -5116,7 +5116,7 @@ def espn_cricket_game_situation(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/situation
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5179,7 +5179,7 @@ def espn_cricket_game_status(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/status
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5242,7 +5242,7 @@ def espn_cricket_game_officials(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/officials
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5305,7 +5305,7 @@ def espn_cricket_game_broadcasts(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/broadcasts
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5368,7 +5368,7 @@ def espn_cricket_game_predictor(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/predictor
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5431,7 +5431,7 @@ def espn_cricket_game_powerindex(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/powerindex
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5494,7 +5494,7 @@ def espn_cricket_game_propbets(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/propbets
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5557,7 +5557,7 @@ def espn_cricket_game_leaders(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/leaders
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5620,7 +5620,7 @@ def espn_cricket_game_scoringplays(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/scoringplays
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5684,7 +5684,7 @@ def espn_cricket_game_official_detail(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/officials/1
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         official_id: official_id path parameter.
         cid: cid path parameter.
@@ -5748,7 +5748,7 @@ def espn_cricket_teams_core(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/teams?limit=1000&page=1
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         limit: Maximum number of items to return.
         page: page query parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5811,7 +5811,7 @@ def espn_cricket_team_core(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/teams/4
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -5870,7 +5870,7 @@ def espn_cricket_venues(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/venues?limit=1000
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -5931,7 +5931,7 @@ def espn_cricket_venue(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/venues/3663
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         venue_id: venue_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -5990,7 +5990,7 @@ def espn_cricket_franchises(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/franchises?limit=200
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -6051,7 +6051,7 @@ def espn_cricket_franchise(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/franchises/2
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         franchise_id: franchise_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -6110,7 +6110,7 @@ def espn_cricket_coach(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/coaches/1
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         coach_id: coach_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -6170,7 +6170,7 @@ def espn_cricket_coach_record(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/coaches/1/record/0
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         coach_id: coach_id path parameter.
         record_type: record_type path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -6231,7 +6231,7 @@ def espn_cricket_coach_season(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/coaches/1/seasons/2024
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         coach_id: coach_id path parameter.
         season: season path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -6291,7 +6291,7 @@ def espn_cricket_positions(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/positions?limit=200
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -6352,7 +6352,7 @@ def espn_cricket_position(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/positions/1
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         position_id: position_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -6411,7 +6411,7 @@ def espn_cricket_tournaments(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/tournaments?limit=200
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -6472,7 +6472,7 @@ def espn_cricket_awards(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/awards?limit=200
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -6533,7 +6533,7 @@ def espn_cricket_award(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/awards/1
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         award_id: award_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -6591,7 +6591,7 @@ def espn_cricket_standings_core(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/standings
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -6648,7 +6648,7 @@ def espn_cricket_leaders_core(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/leaders
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -6706,7 +6706,7 @@ def espn_cricket_league_notes(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/notes
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -6763,7 +6763,7 @@ def espn_cricket_talentpicks(
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/talentpicks
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -6823,7 +6823,7 @@ def espn_cricket_fpi(
     Example URL: https://site.web.api.espn.com/apis/fitt/v3/sports/cricket/8048/powerindex?season=2024
 
     Args:
-        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: Season (4-digit year) whose FPI table to return; defaults to the current season.
         limit: Page size. The response is a single page for every league observed, so the default suffices.
         page: Page number, for the paginated envelope.

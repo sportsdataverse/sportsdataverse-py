@@ -2209,7 +2209,7 @@ def espn_epl_season_type_leaders(
             espn_epl_season_type_leaders(season=2024, season_type=2)
 
         See Also:
-            * :func:`espn_epl_leaders` - the same leaderboard as a table, for any season and season type (Web v3).
+            * :func:`espn_epl_leaders` - the same leaderboard as a table, for a chosen season and season type (Web v3; empty for soccer and lacrosse, HTTP 404 for cricket).
 
     Notes:
         * Soccer publishes its season leaders under season type 1, not 2 (eng.1 2025: type 1 answered, type 2 was 404, 2026-11-17).

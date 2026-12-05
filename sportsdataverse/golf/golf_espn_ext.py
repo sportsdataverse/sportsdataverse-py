@@ -1165,7 +1165,7 @@ def espn_golf_season_type_leaders(
             espn_golf_season_type_leaders(league='pga', season=2024, season_type=2)
 
         See Also:
-            * :func:`espn_golf_leaders` - the same leaderboard as a table, for any season and season type (Web v3).
+            * :func:`espn_golf_leaders` - the same leaderboard as a table, for a chosen season and season type (Web v3; empty for soccer and lacrosse, HTTP 404 for cricket).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_golf_season_type_leaders", kwargs)

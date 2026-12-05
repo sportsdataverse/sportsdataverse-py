@@ -2205,7 +2205,7 @@ def espn_nbasl_ut_season_type_leaders(
             espn_nbasl_ut_season_type_leaders(season=2024, season_type=2)
 
         See Also:
-            * :func:`espn_nbasl_ut_leaders` - the same leaderboard as a table, for any season and season type (Web v3).
+            * :func:`espn_nbasl_ut_leaders` - the same leaderboard as a table, for a chosen season and season type (Web v3; empty for soccer and lacrosse, HTTP 404 for cricket).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_nbasl_ut_season_type_leaders", kwargs)

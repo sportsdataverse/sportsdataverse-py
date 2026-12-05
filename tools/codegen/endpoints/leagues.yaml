@@ -69,7 +69,7 @@ leagues:
     league_param: true
     scopes: [universal]
     slug_doc: >-
-      ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN
+      ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN
       route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play,
       each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
     deprecated_apis:
