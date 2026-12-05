@@ -467,7 +467,11 @@ def _putback_anchor(rows: list[dict]) -> dict[int, int]:
             r["action_type"] == "Rebound"
             and shot is not None
             and shot["action_type"] == "Made Shot"
-            and r["person_id"] is not None
+            # an unknown player or clock is never the same as another (the package's null never equals)
+            and r["person_known"]
+            and shot["person_known"]
+            and r["clock_known"]
+            and shot["clock_known"]
             and (shot["person_id"], shot["period"], shot["clock"]) == (r["person_id"], r["period"], r["clock"])
             and r["action_number"] < shot["action_number"]
         ):
@@ -660,8 +664,17 @@ def _reb_after_miss_anchor(rows: list[dict]) -> dict[int, int]:
     Free Throw that is not a technical) is a make (a Free Throw only when ``_made_ft``), is anchored just after
     that miss.
     """
+    # an unknown clock sorts after every known one in its period, as the package's nulls_last does
     order = sorted(
-        rows, key=lambda r: (r["period"], -r["clock_seconds"], r["_action_id"], r["action_number"], r["_payload_pos"])
+        rows,
+        key=lambda r: (
+            r["period"],
+            not r["clock_known"],
+            -r["clock_seconds"],
+            r["_action_id"],
+            r["action_number"],
+            r["_payload_pos"],
+        ),
     )
     out: dict[int, int] = {}
     shot: dict | None = None
@@ -768,6 +781,7 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict, *, with_repairs: bo
                 # a JSON-null id is unknown, as in the package (falsy: it never moves a rebound or joins a trip)
                 "team_id": int(a.get("teamId") or 0),
                 "person_id": int(a.get("personId") or 0),
+                "person_known": a.get("personId") is not None,
                 "action_type": action_type_str,
                 "sub_type": str(a.get("subType", "") or ""),
                 "event_type": event_type_int,

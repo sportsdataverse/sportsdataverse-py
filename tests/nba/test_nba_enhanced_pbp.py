@@ -848,13 +848,39 @@ def test_fixture_generator_orders_the_typed_position_games_like_the_package(game
     assert package.select(cols).rows() == expected.select(cols).rows()
 
 
+#: 0029800075's last 4th-period rows made a rebound and its miss at 0:00 around a null-clock timeout: Walters' rebound
+#: (494, typed 506) listed before Edwards' miss (496, typed 505), the Nets timeout (495) between them by ``actionId``,
+#: after Strickland's made 2 of 2 (493). A null clock sorts last in the period, so the rebound follows its miss.
+_REB_AND_MISS_AT_0_AROUND_A_NULL_CLOCK = {
+    494: {"actionType": "Rebound", "subType": "Unknown", "clock": "PT00M00.00S", "actionNumber": 506}
+    | {"personId": 777, "teamId": 1610612748, "description": "Walters REBOUND (Off:0 Def:4)"},
+    495: {"actionType": "Timeout", "subType": "Regular", "clock": None, "personId": 1610612751, "teamId": 0}
+    | {"description": "Nets Timeout: Regular", "scoreHome": "0", "scoreAway": "0"},
+    496: {"actionType": "Missed Shot", "clock": "PT00M00.00S", "actionNumber": 505}
+    | {"description": "MISS Edwards 42' 3PT Jump Shot", "scoreHome": "0", "scoreAway": "0"},
+}
+
+
+def test_reb_after_its_miss_reads_past_a_null_clock_row_listed_between() -> None:
+    """``_REB_AND_MISS_AT_0_AROUND_A_NULL_CLOCK``: the null-clock timeout sorts after the 0:00 tick, so the rebound's
+    next row is its miss and it moves (the generator parity case below needs this to be a real move)."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    payload = _gz_payload("0029800075")
+    for action_id, change in _REB_AND_MISS_AT_0_AROUND_A_NULL_CLOCK.items():
+        _action(payload, action_id).update(change)
+    df = enhanced_pbp_from_payload(payload)
+    assert df.filter(pl.col("action_id") == 494)["order_repair"].to_list() == ["reb_after_its_miss"]
+
+
 @pytest.mark.parametrize(
     ("build", "edit"),
     [
         (_ft_trip_with_null_clocks, {}),
         (lambda: _gz_payload("0029800075"), {422: {"clock": None}, 423: {"clock": None}}),
+        (lambda: _gz_payload("0029800075"), _REB_AND_MISS_AT_0_AROUND_A_NULL_CLOCK),
     ],
-    ids=["trip", "rebound"],
+    ids=["trip", "rebound", "rebound_at_0_around_a_null_clock"],
 )
 def test_fixture_generator_reads_a_null_clock_as_no_tick_like_the_package(build: Any, edit: dict) -> None:
     """A null clock: the generator sorts it as 0:00 and the package last in its period, so the orders differ, but
@@ -870,6 +896,34 @@ def test_fixture_generator_reads_a_null_clock_as_no_tick_like_the_package(build:
         return dict(df.filter(pl.col("order_repair").is_not_null()).select("action_number", "order_repair").rows())
 
     assert labels(gen) == labels(enhanced_pbp_from_payload(payload))
+
+
+@pytest.mark.parametrize(
+    ("edit", "moves"),
+    [
+        ({}, True),
+        ({"personId": None}, False),
+        ({"clock": None}, False),
+    ],
+    ids=["as_captured", "null_person", "null_clock"],
+)
+def test_fixture_generator_reads_a_null_putback_identity_like_the_package(edit: dict, moves: bool) -> None:
+    """WNBA 1042000304 2nd 3:45 (McCoughtry's putback 147 and her rebound 148, typed first) with both rows' identity
+    or clock blanked to JSON null: an unknown player or clock is never the same as another, so neither copy moves the
+    rebound; as captured both do."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    payload = _gz_payload("1042000304")
+    for action_id in (147, 148):
+        _action(payload, action_id).update(edit)
+    gen = _load_fixture_generator().build_enhanced_pbp_expected("putback", payload, with_repairs=True)
+
+    def labels(df: pl.DataFrame) -> dict[int, str]:
+        return dict(df.filter(pl.col("order_repair").is_not_null()).select("action_number", "order_repair").rows())
+
+    package = labels(enhanced_pbp_from_payload(payload, league_id="10"))
+    assert labels(gen) == package
+    assert (package.get(204) == "putback_reb_before_make") is moves
 
 
 @pytest.mark.parametrize("with_repairs", [False, True])
