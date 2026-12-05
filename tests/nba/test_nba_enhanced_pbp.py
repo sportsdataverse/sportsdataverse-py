@@ -667,8 +667,10 @@ def _two_trips(*, a_listed_in_order: bool = False) -> dict[str, Any]:
     """0011700007 2nd 9:47 (Exum's real reversed trip, ``actionId`` 145-151) edited into two shooters' trips, each
     listed out of attempt order, whose runs share their rebounds: Exum's (1 of 2 typed 186, 2 of 2 typed 188)
     spans Jerebko's rebound typed 187 and, by ``actionId``, the rebound listed 148; Mitchell's (typed 190, 192)
-    spans that rebound (typed 191) and, by ``actionId``, the 149 one. With ``a_listed_in_order`` Exum's trip is
-    listed in attempt order, so only Mitchell's is out of it."""
+    spans that rebound (typed 191) and, by ``actionId``, the 149 one. Mitchell misses his 1 of 2 and makes his 2 of 2
+    (41-23), and Ellis's miss follows: as listed the missed 1 of 2 comes last with no rebound after it, which the live
+    ball rules out, and attempt order fits it. With ``a_listed_in_order`` Exum's trip is listed in attempt order, so
+    only Mitchell's is out of it."""
     exum = {"personId": 203957, "teamId": 1610612762}
     mitchell = {"personId": 1628378, "teamId": 1610612762}
     jerebko = {"personId": 201973, "teamId": 1610612762, "actionType": "Rebound", "subType": "Unknown"}
@@ -685,10 +687,13 @@ def _two_trips(*, a_listed_in_order: bool = False) -> dict[str, Any]:
         | {"personId": 1962937741, "teamId": 15015, **blank},
         148: {**jerebko, **blank, "clock": "PT09M47.00S", "actionNumber": 191},
         149: {**jerebko, **blank, "clock": "PT09M47.00S", "actionNumber": 187},
-        150: {**ft, **mitchell, **blank, "subType": "Free Throw 2 of 2", "actionNumber": 192}
-        | {"description": "MISS Mitchell Free Throw 2 of 2"},
+        150: {**ft, **mitchell, "subType": "Free Throw 2 of 2", "actionNumber": 192}
+        | {"description": "Mitchell Free Throw 2 of 2 (1 PTS)", "scoreHome": "41", "scoreAway": "23"},
         151: {**ft, **mitchell, **blank, "subType": "Free Throw 1 of 2", "actionNumber": 190}
         | {"description": "MISS Mitchell Free Throw 1 of 2"},
+        # Ellis's 9:18 miss (the row 151 held) moved to 9:16, in place of the Favors rebound of it
+        152: {"actionType": "Missed Shot", "subType": "Turnaround Hook Shot", "personId": 1627768, "teamId": 15015}
+        | {"description": "MISS Ellis 7' Turnaround Hook Shot"},
     }.items():
         _action(payload, action_id).update(change)
     return payload
@@ -698,10 +703,54 @@ def _two_trips_one_in_order() -> dict[str, Any]:
     return _two_trips(a_listed_in_order=True)
 
 
-def _ft_trip_with_null_clocks() -> dict[str, Any]:
-    """0011700007 with the clock of Exum's reversed 2nd 9:47 trip (``actionId`` 146, 147) blanked to JSON null."""
+#: 0011700042 1st 1:22 with Clark's results swapped: a made 1 of 2 (112, typed 145, the only score, 17-18) and a
+#: missed 2 of 2 (111, typed 147) listed before it, then the Pelicans team rebound of that miss (113)
+_CLARK_MAKE_THEN_MISS = {
+    112: {"description": "Clark Free Throw 1 of 2 (1 PTS)", "scoreHome": "17", "scoreAway": "18"},
+    111: {"description": "MISS Clark Free Throw 2 of 2", "actionNumber": 147, "scoreHome": "", "scoreAway": ""},
+}
+
+
+def _clark_trip_with_its_rebound() -> dict[str, Any]:
+    """``_CLARK_MAKE_THEN_MISS``: as listed the made 1 of 2 comes last and the team rebound follows it, which the live
+    ball rules out; in attempt order (make, miss, the miss's rebound) it fits."""
+    payload = _gz_payload("0011700042")
+    for action_id, change in _CLARK_MAKE_THEN_MISS.items():
+        _action(payload, action_id).update(change)
+    return payload
+
+
+def _clark_trip_with_a_rebound_typed_after_the_make() -> dict[str, Any]:
+    """``_clark_trip_with_its_rebound`` with the foul (110) turned into a team rebound typed 146, between the made 1
+    of 2 and the missed 2 of 2: the run spans it, and attempt order would put a rebound right after a make."""
+    payload = _clark_trip_with_its_rebound()
+    _action(payload, 110).update(
+        {"actionType": "Rebound", "subType": "Normal Rebound", "description": "Pelicans Rebound"}
+        | {"personId": 1610612740, "teamId": 0, "actionNumber": 146}
+    )
+    return payload
+
+
+def _exum_trip_with_a_turnover_after_the_miss() -> dict[str, Any]:
+    """0011700007 2nd 9:47 with Exum's missed 2 of 2 moved to ``actionId`` 145 (the foul's slot, typed 187) and 146 made
+    his turnover typed 189, listed between the miss and his made 1 of 2 (147, typed 186). As listed the made 1 of 2
+    comes last and Jerebko's rebound follows it, which the live ball rules out; but in attempt order the missed 2 of
+    2 comes last and the turnover follows it, which it rules out too. Neither order fits, so nothing moves."""
     payload = _gz_payload("0011700007")
-    for action_id in (146, 147):
+    miss = dict(_action(payload, 146))
+    _action(payload, 145).update({k: v for k, v in miss.items() if k not in ("actionId",)} | {"actionNumber": 187})
+    _action(payload, 146).update(
+        {"actionType": "Turnover", "subType": "Bad Pass", "description": "Exum Bad Pass Turnover (P1.T3)"}
+        | {"actionNumber": 189, "scoreHome": "", "scoreAway": ""}
+    )
+    return payload
+
+
+def _ft_trip_with_null_clocks() -> dict[str, Any]:
+    """0011700007 with the clocks of Exum's reversed 2nd 9:47 trip (``actionId`` 146, 147), the sub (148) and Jerebko's
+    rebound of the miss (149) blanked to JSON null, so the rebound still follows the trip as listed."""
+    payload = _gz_payload("0011700007")
+    for action_id in (146, 147, 148, 149):
         _action(payload, action_id)["clock"] = None
     return payload
 
@@ -814,6 +863,10 @@ def _load_fixture_generator() -> Any:
         "reb_with_json_null_ids",
         "two_trips",
         "two_trips_one_in_order",
+        "0011700042",
+        "clark_trip_with_its_rebound",
+        "clark_trip_with_a_rebound_typed_after_the_make",
+        "exum_trip_with_a_turnover_after_the_miss",
     ],
 )
 def test_fixture_generator_orders_the_typed_position_games_like_the_package(game_id: str) -> None:
@@ -837,6 +890,9 @@ def test_fixture_generator_orders_the_typed_position_games_like_the_package(game
             "reb_with_json_null_ids": _reb_with_json_null_ids,
             "two_trips": _two_trips,
             "two_trips_one_in_order": _two_trips_one_in_order,
+            "clark_trip_with_its_rebound": _clark_trip_with_its_rebound,
+            "clark_trip_with_a_rebound_typed_after_the_make": _clark_trip_with_a_rebound_typed_after_the_make,
+            "exum_trip_with_a_turnover_after_the_miss": _exum_trip_with_a_turnover_after_the_miss,
         }[game_id]()
     package = enhanced_pbp_from_payload(payload).sort("order_index")
     expected = (
@@ -936,8 +992,8 @@ def test_fixture_generator_empty_payload_keeps_the_requested_columns(with_repair
 
 
 def test_ft_in_trip_order_leaves_two_trips_whose_runs_share_a_row() -> None:
-    """``_two_trips``: each trip alone would move, but their runs share both rebounds, which could follow only one
-    trip's anchor; both stay as listed."""
+    """``_two_trips``: Mitchell's trip alone would move (the control below), but its run shares both rebounds with
+    Exum's, which could follow only one trip's anchor; both stay as listed."""
     from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
 
     tick = _tick(enhanced_pbp_from_payload(_two_trips()), 2, "PT09M47.00S")
@@ -962,15 +1018,14 @@ def test_ft_in_trip_order_moves_a_trip_whose_run_shares_no_row() -> None:
 
 
 def test_ft_in_trip_order_leaves_a_trip_with_null_clocks() -> None:
-    """Exum's reversed trip (2nd 9:47, ``actionId`` 146, 147) moves with a known clock; with both clocks null nothing
-    places the two attempts in one tick, so they stay as listed (Rubio's 1st 5:32 trip still moves)."""
+    """Exum's reversed trip (2nd 9:47, ``actionId`` 146, 147) moves with a known clock; with its clocks null (and those
+    of the sub and the rebound after it) nothing places the two attempts in one tick, so they stay as listed."""
     from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
 
     df = enhanced_pbp_from_payload(_ft_trip_with_null_clocks())
-    at = {a: (i, rep) for a, i, rep in df.select("action_id", "order_index", "order_repair").rows()}
-    assert at[146][1] is None and at[147][1] is None
-    assert at[146][0] < at[147][0]
-    assert "ft_in_trip_order" in df["order_repair"].to_list()
+    rows = df.filter(pl.col("action_id").is_between(146, 149)).sort("order_index")
+    assert rows.select("action_id", "order_repair").rows() == [(146, None), (147, None), (148, None), (149, None)]
+    assert "ft_in_trip_order" not in df["order_repair"].to_list()
 
 
 def test_period_row_at_typed_position_moves_the_period_end_before_the_free_throw_typed_after_it() -> None:
@@ -1166,18 +1221,65 @@ def test_ft_in_trip_order_sorts_a_trip_by_attempt_number() -> None:
     assert df.height == 469 and df["action_id"].n_unique() == 469
 
 
-def test_ft_in_trip_order_takes_the_dead_ball_rebound_typed_between_the_attempts() -> None:
+def test_ft_in_trip_order_leaves_a_trip_whose_listed_order_fits_the_live_ball() -> None:
     """0011700007 1st 5:32: Rubio's made 2 of 2 is listed 70, his missed 1 of 2 71 and the team rebound of that miss
-    72; typed 77, 75 and 76, the three sort as typed."""
+    72, typed 77, 75 and 76. As listed, the last attempt is the miss and its rebound follows it, which fits the live
+    ball, so the live ball cannot say the listed order is wrong; the three stay as listed."""
     tick = _tick(_enhanced_gz("0011700007"), 1, "PT05M32.00S")
     assert tick.select("action_id", "action_number", "order_repair").rows() == [
         (67, 69, None),
         (68, 73, None),
         (69, 74, None),
-        (71, 75, "ft_in_trip_order"),
-        (72, 76, "ft_in_trip_order"),
-        (70, 77, "ft_in_trip_order"),
+        (70, 77, None),
+        (71, 75, None),
+        (72, 76, None),
     ]
+
+
+def test_ft_in_trip_order_never_puts_a_rebound_right_after_a_made_free_throw() -> None:
+    """0011700042 1st 1:22 as captured: Clark's made 2 of 2 (111, typed 146) is listed before his missed 1 of 2 (112,
+    typed 145) and the Pelicans team rebound (113, typed 167). Attempt order would put that rebound right after the
+    make, which the live ball rules out, so the trip stays as listed."""
+    tick = _tick(_enhanced_gz("0011700042"), 1, "PT01M22.00S")
+    assert tick.select("action_id", "action_number", "order_repair").rows() == [
+        (110, 143, None),
+        (111, 146, None),
+        (112, 145, None),
+        (113, 167, None),
+    ]
+
+
+def test_ft_in_trip_order_moves_a_trip_its_rebound_backs() -> None:
+    """``_clark_trip_with_its_rebound``: the missed 2 of 2 is listed before the made 1 of 2 and the team rebound of the
+    miss follows; attempt order puts that rebound after the miss, so the trip sorts as typed."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    tick = _tick(enhanced_pbp_from_payload(_clark_trip_with_its_rebound()), 1, "PT01M22.00S")
+    assert tick.select("action_id", "action_number", "order_repair").rows() == [
+        (110, 143, None),
+        (112, 145, "ft_in_trip_order"),
+        (111, 147, "ft_in_trip_order"),
+        (113, 167, None),
+    ]
+
+
+def test_ft_in_trip_order_leaves_a_trip_whose_run_puts_a_rebound_after_its_make() -> None:
+    """``_clark_trip_with_a_rebound_typed_after_the_make``: the last attempt is a miss its rebound follows, but the run
+    holds a rebound typed between the made 1 of 2 and the miss, which attempt order would put right after the make.
+    Nothing moves."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    tick = _tick(enhanced_pbp_from_payload(_clark_trip_with_a_rebound_typed_after_the_make()), 1, "PT01M22.00S")
+    assert tick.select("action_id", "order_repair").rows() == [(110, None), (111, None), (112, None), (113, None)]
+
+
+def test_ft_in_trip_order_leaves_a_trip_neither_order_of_which_fits_the_live_ball() -> None:
+    """``_exum_trip_with_a_turnover_after_the_miss``: the listed order does not fit (a rebound after the made last
+    attempt) and neither does attempt order (a turnover after the missed last attempt), so nothing moves."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    tick = _tick(enhanced_pbp_from_payload(_exum_trip_with_a_turnover_after_the_miss()), 2, "PT09M47.00S")
+    assert tick.select("action_id", "order_repair").rows() == [(145, None), (146, None), (147, None), (148, None)]
 
 
 def test_ft_in_trip_order_leaves_a_trip_listed_in_attempt_order() -> None:
@@ -1226,18 +1328,26 @@ def test_ft_in_trip_order_never_moves_technical_free_throws(edit: dict[int, dict
         {"actionType": "Made Shot", "subType": "Layup Shot", "description": "Mitchell 2' Layup (6 PTS)"}
         | {"personId": 1628378, "scoreHome": "42", "scoreAway": "23"},
         # another shooter's free throw typed between them (a 1 of 1 forms no trip of its own)
-        {"actionType": "Free Throw", "subType": "Free Throw 1 of 1", "description": "MISS Mitchell Free Throw 1 of 1"}
-        | {"personId": 1628378, "scoreHome": "", "scoreAway": ""},
+        {
+            "actionType": "Free Throw",
+            "subType": "Free Throw 1 of 1",
+            "description": "Mitchell Free Throw 1 of 1 (1 PTS)",
+        }
+        | {"personId": 1628378, "scoreHome": "40", "scoreAway": "23"},
     ],
     ids=["made-shot", "other-free-throw"],
 )
 def test_ft_in_trip_order_leaves_a_run_holding_a_made_shot_or_another_free_throw(row_148: dict[str, Any]) -> None:
-    """Exum's reversed 2nd 9:47 trip retyped 186 / 188, with action 148 (a substitution, typed 162) turned into a
-    row typed 187 at the same tick: the run spans it, so the trip stays as listed."""
+    """Exum's reversed 2nd 9:47 trip retyped 186 / 188 with both attempts missed, and action 148 (a substitution, typed
+    162) turned into a row typed 187 at the same tick: the run spans it, so the trip stays as listed. Without that
+    guard the trip would move: as listed the run's last free throw (the missed 1 of 2 before a made shot, or
+    Mitchell's make before Jerebko's rebound) does not fit the live ball, and attempt order, ending on the missed 2
+    of 2 and that rebound, does."""
     from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
 
     payload = _gz_payload("0011700007")
     _action(payload, 146)["actionNumber"] = 188
+    _action(payload, 147).update({"description": "MISS Exum Free Throw 1 of 2", "scoreHome": "", "scoreAway": ""})
     _action(payload, 148).update({**row_148, "actionNumber": 187, "teamId": 1610612762})
     tick = _tick(enhanced_pbp_from_payload(payload), 2, "PT09M47.00S")
     assert "ft_in_trip_order" not in tick["order_repair"].to_list()

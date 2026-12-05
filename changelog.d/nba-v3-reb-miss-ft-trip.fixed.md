@@ -4,8 +4,13 @@
 - **NBA/WNBA/G League:** `reb_after_its_miss` counts a free throw as a make only when its description carries a
   "(N PTS)" tally; a free throw whose result the feed leaves unreadable moves nothing. (#1498)
 - **NBA/WNBA/G League:** one shooter's free-throw trip that `actionId` lists out of attempt order, typed in it, sorts
-  by attempt number with the rows it spans when at most one attempt posts a score, flagged `ft_in_trip_order`
-  (NBA 28 games, 25 of them 2018 preseason). (#1498)
+  by attempt number with the rows it spans when at most one attempt posts a score and the live ball backs it, flagged
+  `ft_in_trip_order`: 27 rows in 3 NBA games (0049600063, 0049700045, 0011700007), none in the WNBA. (#1498)
+- **NBA/WNBA/G League:** the live ball backs attempt order when what follows the trip's last attempt (a rebound after
+  a miss, none after a make) fits it and not the listed order, and no made attempt is followed in its tick by a ball
+  row other than a free throw. (#1498)
+- **NBA/WNBA/G League:** without that condition the repair moved 45 trips (141 rows, 28 NBA games); the live ball
+  supported 9 (the 9 it now moves), contradicted 1 (0011700042, 1st 1:22) and could not judge 35. (#1498)
 - **NBA/WNBA/G League:** `ft_in_trip_order` never moves technical free throws, free throws with no known shooter or
   tick, a shooter whose attempts split into more than one trip in a tick, or two trips whose runs share a
   row. (#1498)

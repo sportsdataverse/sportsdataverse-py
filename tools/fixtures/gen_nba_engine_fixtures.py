@@ -639,12 +639,72 @@ def _ft_trip_anchor(rows: list[dict]) -> dict[int, int]:
             spans.append((span, min(r["_action_id"] for r in span)))
     # two trips whose spans share a row both stay as listed
     claimed = Counter(r["_payload_pos"] for span, _ in spans for r in span)
+    listed = sorted(
+        rows,
+        key=lambda r: (
+            r["period"],
+            not r["clock_known"],  # unknown clocks last, as the package's nulls_last
+            -r["clock_seconds"],
+            r["_action_id"],
+            r["action_number"],
+            r["_payload_pos"],
+        ),
+    )
     out: dict[int, int] = {}
     for span, low in spans:
-        if all(claimed[r["_payload_pos"]] == 1 for r in span):
+        if all(claimed[r["_payload_pos"]] == 1 for r in span) and _trip_evidenced(listed, span):
             for r in span:
                 out[r["_payload_pos"]] = low
     return out
+
+
+#: actionTypes that say nothing about a live ball (an unmapped or blank one, e.g. a steal or block row, neither)
+_NOT_BALL_TYPES = frozenset({"Substitution", "Timeout", "Foul", "Instant Replay", "Violation"})
+_BALL_TYPES = frozenset({"Made Shot", "Missed Shot", "Free Throw", "Rebound", "Turnover", "Jump Ball"})
+
+
+def _next_ball(order: list[dict], i: int) -> dict | None:
+    """The first row after ``order[i]`` in its period with a ball actionType, or None at a period row or end."""
+    for r in order[i + 1 :]:
+        if r["period"] != order[i]["period"] or r["action_type"] == "period":
+            return None
+        if r["action_type"] in _BALL_TYPES:
+            return r
+    return None
+
+
+def _last_ft_fits(order: list[dict], fts: list[dict]) -> bool | None:
+    """Whether the trip's last Free Throw in ``order`` fits the live ball (a MISS followed by a Rebound as its next
+    ball row, or a make followed by none); None when it reads neither made nor missed."""
+    at = {r["_payload_pos"]: i for i, r in enumerate(order)}
+    last = max(fts, key=lambda r: at[r["_payload_pos"]])
+    miss = (last["description"] or "").strip().startswith("MISS")
+    if not miss and not _made_ft(last):
+        return None
+    nxt = _next_ball(order, at[last["_payload_pos"]])
+    return miss == (nxt is not None and nxt["action_type"] == "Rebound")
+
+
+def _trip_evidenced(listed: list[dict], span: list[dict]) -> bool:
+    """A parity re-implementation of ``nba_enhanced_pbp._trip_order_is_evidenced``: with the span sorted by
+    actionNumber at its first listed row, no made Free Throw of it is followed in its tick by a ball row other than a
+    Free Throw, and the trip's last Free Throw fits the live ball in that order but not as listed."""
+    own = {r["_payload_pos"] for r in span}
+    first = next(i for i, r in enumerate(listed) if r["_payload_pos"] in own)
+    order = [
+        *listed[:first],
+        *sorted(span, key=lambda r: (r["action_number"], r["_payload_pos"])),
+        *(r for r in listed[first:] if r["_payload_pos"] not in own),
+    ]
+    at = {r["_payload_pos"]: i for i, r in enumerate(order)}
+    fts = [r for r in span if r["action_type"] == "Free Throw"]
+    for ft in fts:
+        if _made_ft(ft):
+            nxt = _next_ball(order, at[ft["_payload_pos"]])
+            if nxt is not None and (nxt["period"], nxt["clock"]) == (ft["period"], ft["clock"]):
+                if nxt["action_type"] != "Free Throw":
+                    return False
+    return _last_ft_fits(order, fts) is True and _last_ft_fits(listed, fts) is False
 
 
 def _made_ft(r: dict) -> bool:
