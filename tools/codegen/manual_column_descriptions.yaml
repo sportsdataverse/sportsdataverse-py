@@ -87115,7 +87115,7 @@ nba_pbp_canonical:
   assist_player_id: 'The assister''s ``person_id`` (Int64): the shooter''s teammate in the game whose name, accents, commas and case folded, is the assist name. Null when no teammate or two teammates carry it.'
   assist_player_name: The assister as the description writes him (``Brunson`` in ``(Brunson 5 AST)``); null on unassisted rows.
   away_score: Away team's running score (Int64), carried forward like ``home_score``.
-  away_team_id: Away team id, from the ``location`` (``v``) of the away team's rows in the game.
+  away_team_id: 'Away team id: the team the game''s ``location`` ``v`` rows most often carry.'
   challenge_outcome: Coach's challenge result, ``accepted`` (overturned) or ``rejected``, on the Instant Replay row; null otherwise.
   clock: Game clock remaining in the period as an ISO-8601 duration (e.g. PT11M42.00S).
   def_player_1: NBA Stats player id of defensive on-court player 1 of 5 during the event.
@@ -87129,8 +87129,8 @@ nba_pbp_canonical:
   ft_attempts: Free throws in the trip (the 2 of ``Free Throw 1 of 2``); null where ``ft_number`` is.
   ft_number: Which free throw of the trip this attempt is (the 1 of ``Free Throw 1 of 2``); null on technical and other free throws without a count, and on every other row.
   game_id: Ten-character stats API game id (e.g. "0022500100"), shared by every action in the game.
-  home_score: 'Home team''s running score (Int64): the last posted ``score_home`` in ``order_index`` order, 0 before the first score. Placeholder ``"0"``/``"0"`` rows (through 2017) and period rows are not read.'
-  home_team_id: Home team id, from the ``location`` (``h``) of the home team's rows in the game.
+  home_score: 'Home team''s running score (Int64): the last posted ``score_home`` in ``order_index`` order, 0 before the first score. A ``"0"``/``"0"`` row (most non-scoring rows through 2017) is not read; a period row is read unless it lowers the score.'
+  home_team_id: 'Home team id: the team the game''s ``location`` ``h`` rows most often carry.'
   is_field_goal: 1 when the action is a field-goal attempt, else 0.
   is_flagrant: True on a flagrant foul (``Flagrant Type 1`` / ``Flagrant Type 2``).
   is_foul: Whether the event is a foul.
@@ -87143,7 +87143,7 @@ nba_pbp_canonical:
   is_rebound: Whether the event is a rebound.
   is_shooting_foul: True on a foul whose ``sub_type`` starts with ``Shooting``.
   is_substitution: Whether the event is a substitution.
-  is_team_turnover: True on a turnover charged to the team (no ``player_name``).
+  is_team_turnover: 'True on a turnover charged to the team: no ``player_name`` and ``team_id`` 0 (the team''s id is in ``person_id``).'
   is_timeout: Whether the event is a timeout.
   is_turnover: Whether the event is a turnover.
   location: 'Side of the action: ``h`` (home) or ``v`` (visitor); blank (``""`` or ``" "``) on period, Instant Replay and ejection rows and on some foul and timeout rows.'
@@ -87159,8 +87159,8 @@ nba_pbp_canonical:
   player_name_i: Initial-and-last-name form of the primary player (e.g. "S. Curry").
   points_total: Combined home + visitor score after the action (running game total).
   possession_number: The possession's number in the game (the possessions release's).
-  score_away: 'Visitor score after the action, as text. Through 2017 non-scoring rows post ``"0"``; from 2018 they are blank. Read ``away_score`` instead.'
-  score_home: 'Home score after the action, as text. Through 2017 non-scoring rows post ``"0"``; from 2018 they are blank. Read ``home_score`` instead.'
+  score_away: 'Visitor score after the action, as text. Blank on non-scoring rows; through 2017 most of them post ``"0"`` instead. ``away_score`` carries the running score.'
+  score_home: 'Home score after the action, as text. Blank on non-scoring rows; through 2017 most of them post ``"0"`` instead. ``home_score`` carries the running score.'
   season: Season, named by the year it ends (the WNBA season is its calendar year).
   seconds_remaining: 'State: seconds left in the period after the event.'
   shot_distance: Shot distance in feet; 0 on non-shot actions.

@@ -484,8 +484,8 @@ so the function can run twice.
 | `shot_distance` | Int64 | Shot distance in feet; 0 on non-shot actions. |
 | `shot_result` | String | Made or Missed on a shot; empty otherwise. |
 | `is_field_goal` | Int64 | 1 when the action is a field-goal attempt, else 0. |
-| `score_home` | String | Home score after the action, as text. Through 2017 non-scoring rows post `"0"`; from 2018 they are blank. Read `home_score` instead. |
-| `score_away` | String | Visitor score after the action, as text. Through 2017 non-scoring rows post `"0"`; from 2018 they are blank. Read `away_score` instead. |
+| `score_home` | String | Home score after the action, as text. Blank on non-scoring rows; through 2017 most of them post `"0"` instead. `home_score` carries the running score. |
+| `score_away` | String | Visitor score after the action, as text. Blank on non-scoring rows; through 2017 most of them post `"0"` instead. `away_score` carries the running score. |
 | `points_total` | Int64 | Combined home + visitor score after the action (running game total). |
 | `location` | String | Side of the action: `h` (home) or `v` (visitor); blank (`""` or `" "`) on period, Instant Replay and ejection rows and on some foul and timeout rows. |
 | `description` | String | Text description of the action (e.g. "Curry 26' 3PT Jump Shot (3 PTS)"). |
@@ -519,9 +519,9 @@ so the function can run twice.
 | `def_player_4` | Int64 | NBA Stats player id of defensive on-court player 4 of 5 during the event. |
 | `def_player_5` | Int64 | NBA Stats player id of defensive on-court player 5 of 5 during the event. |
 | `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `home_team_id` | Int64 | Home team id, from the `location` (`h`) of the home team's rows in the game. |
-| `away_team_id` | Int64 | Away team id, from the `location` (`v`) of the away team's rows in the game. |
-| `home_score` | Int64 | Home team's running score (Int64): the last posted `score_home` in `order_index` order, 0 before the first score. Placeholder `"0"`/`"0"` rows (through 2017) and period rows are not read. |
+| `home_team_id` | Int64 | Home team id: the team the game's `location` `h` rows most often carry. |
+| `away_team_id` | Int64 | Away team id: the team the game's `location` `v` rows most often carry. |
+| `home_score` | Int64 | Home team's running score (Int64): the last posted `score_home` in `order_index` order, 0 before the first score. A `"0"`/`"0"` row (most non-scoring rows through 2017) is not read; a period row is read unless it lowers the score. |
 | `away_score` | Int64 | Away team's running score (Int64), carried forward like `home_score`. |
 | `ft_number` | Int64 | Which free throw of the trip this attempt is (the 1 of `Free Throw 1 of 2`); null on technical and other free throws without a count, and on every other row. |
 | `ft_attempts` | Int64 | Free throws in the trip (the 2 of `Free Throw 1 of 2`); null where `ft_number` is. |
@@ -530,7 +530,7 @@ so the function can run twice.
 | `is_looseball_foul` | Boolean | True on a `Loose Ball` foul. |
 | `is_flagrant` | Boolean | True on a flagrant foul (`Flagrant Type 1` / `Flagrant Type 2`). |
 | `turnover_type` | String | Turnover kind under the NCAA words (`badpass`, `lostball`, `travel`, `offensive`, `shotclock`, `outofbounds`, ...), from `sub_type` including the pre-2018 names; `other` for a kind the NCAA has no word for. Null on non-turnover rows and on a turnover with a blank `sub_type`. |
-| `is_team_turnover` | Boolean | True on a turnover charged to the team (no `player_name`). |
+| `is_team_turnover` | Boolean | True on a turnover charged to the team: no `player_name` and `team_id` 0 (the team's id is in `person_id`). |
 | `timeout_type` | String | Timeout kind: `full`, `short`, `official` (`Official` and `Official TV`) or `challenge`. Null on other rows and on a kind not mapped (the WNBA's `Reset`, blank). |
 | `challenge_outcome` | String | Coach's challenge result, `accepted` (overturned) or `rejected`, on the Instant Replay row; null otherwise. |
 | `assist_player_name` | String | The assister as the description writes him (`Brunson` in `(Brunson 5 AST)`); null on unassisted rows. |

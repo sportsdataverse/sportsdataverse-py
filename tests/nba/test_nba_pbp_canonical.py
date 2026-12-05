@@ -1,4 +1,4 @@
-"""``nba_pbp_canonical`` on four real games from the ``nba_stats_pbp`` release (fixture README)."""
+"""``nba_pbp_canonical`` on nine real games from the ``nba_stats_pbp`` release (fixture README)."""
 
 from __future__ import annotations
 
@@ -7,9 +7,9 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.nba.nba_pbp_canonical import _ADDED, _name_keys, nba_pbp_canonical
+from sportsdataverse.nba.nba_pbp_canonical import _ADDED, _fold, _name_keys, _own_name, nba_pbp_canonical
 
-FIXTURE = Path(__file__).parents[1] / "fixtures" / "nba_pbp_canonical" / "nba_pbp_4games.parquet"
+FIXTURE = Path(__file__).parents[1] / "fixtures" / "nba_pbp_canonical" / "nba_pbp_canonical.parquet"
 NEW = list(_ADDED)
 AT, ST = pl.col("action_type").str.strip_chars(), pl.col("sub_type")  # 2001 pads action_type
 
@@ -28,6 +28,9 @@ def test_adds_columns_and_keeps_the_rest(pbp: pl.DataFrame, out: pl.DataFrame) -
     assert out.columns == pbp.columns + NEW
     assert out.select(pbp.columns).equals(pbp)  # no existing value or row order changes
     assert nba_pbp_canonical(out).equals(out)  # runs twice
+    shuffled = nba_pbp_canonical(pbp.sample(fraction=1.0, shuffle=True, seed=7))  # order_index orders, not rows
+    key = ["game_id", "order_index", "action_number"]
+    assert shuffled.sort(key).select(NEW).equals(out.sort(key).select(NEW))
 
 
 def test_scores_carry_forward_to_the_final(out: pl.DataFrame) -> None:
@@ -43,15 +46,24 @@ def test_scores_carry_forward_to_the_final(out: pl.DataFrame) -> None:
     )
     assert sorted(final.rows()) == [
         ("0020000376", 1610612761, 1610612737, 72, 78),  # TOR 72 ATL 78 (2001 schedule), padded rows read
+        ("0021200924", 1610612758, 1610612756, 121, 112),
+        ("0021201092", 1610612756, 1610612754, 104, 112),
         ("0021500002", 1610612741, 1610612739, 97, 95),  # CHI 97 CLE 95, "0"/"0" placeholders ignored
-        ("0022500232", 1610612750, 1610612743, 112, 123),  # the 60-55 "End of 4th Period" row is not read
+        ("0022301093", 1610612755, 1610612760, 109, 105),  # a replay row leaves 108; the period row has the 109
+        ("0022500232", 1610612750, 1610612743, 112, 123),  # the 60-55 "End of 4th Period" row lowers it: not read
         ("0022500597", 1610612748, 1610612760, 122, 120),
+        ("0029600021", 1610612742, 1610612758, 94, 107),
+        ("0029600879", 1610612766, 1610612748, 82, 76),  # one MIA row says "h": the location mode, not min
     ]
-    # The one drop is the source's order: an and-one's free throw (101-110) before its layup (100-110).
+    # Two drops, both the source's: an Instant Replay "Support Ruling" restating a stale 108 after the free throw
+    # made it 109 (the period row restores it), and an and-one's free throw (101-110) before its layup (100-110).
     drops = out.sort("game_id", "order_index").filter(
         (pl.col("home_score").diff().over("game_id") < 0) | (pl.col("away_score").diff().over("game_id") < 0)
     )
-    assert drops.select("game_id", "order_index", "home_score").rows() == [("0022500232", 455, 100)]
+    assert drops.select("game_id", "order_index", "home_score").rows() == [
+        ("0022301093", 496, 108),
+        ("0022500232", 455, 100),
+    ]
     assert out.dtypes[out.columns.index("home_score")] == pl.Int64
 
 
@@ -89,16 +101,19 @@ def test_turnovers(out: pl.DataFrame) -> None:
     assert by_sub["Poss Lost Ball Turnover"] == "lostball"
     assert set(to.filter(pl.col("turnover_type") == "other")["sub_type"]) <= {"Backcourt Turnover", "Inbound Turnover"}
     team = to.filter(pl.col("is_team_turnover") == True)
-    assert team.height == 6 and (team["player_name"].fill_null("") == "").all()
+    assert team.height == 13 and (team["player_name"].fill_null("") == "").all() and (team["team_id"] == 0).all()
+    # 1997's "Simmons Bad Pass Turnover" has a blank player_name but his own person and team ids: not a team's
+    simmons = to.filter(pl.col("description") == "Simmons Bad Pass Turnover (P1.T15)")
+    assert simmons.select("person_id", "is_team_turnover").rows() == [(471, False)]
     assert not out.filter(AT != "Turnover")["is_team_turnover"].any()
 
 
 def test_timeouts_and_challenges(out: pl.DataFrame) -> None:
-    # 2001 adds 9 Regular, 2 Short and 4 "Official TV" timeouts, all padded
+    # 2001's 9 Regular, 2 Short and 4 "Official TV" timeouts are padded; the two 2013 games have 3 "Official"
     assert dict(out["timeout_type"].drop_nulls().value_counts().rows()) == {
-        "full": 44,
-        "short": 4,
-        "official": 4,
+        "full": 98,
+        "short": 13,
+        "official": 7,
         "challenge": 1,
     }
     ch = out.filter(pl.col("challenge_outcome").is_not_null()).select("sub_type", "challenge_outcome").unique()
@@ -120,7 +135,15 @@ def test_assisters(out: pl.DataFrame) -> None:
     assert ids[("0022500597", "Jay. Williams")] == 1631119  # ... from Jaylin, both "J. Williams"
     assert ids[("0022500597", "K. Williams")] is None  # Kenrich has no row of his own
     assert ids[("0021500002", "Butler")] == 202710  # the release names him "Butler III"
-    assert a["assist_player_id"].null_count() == 1
+    # Marcus ("Morris Sr." today) and Markieff are both "Morris" in 2013's descriptions: the box score gives them
+    # 2 and 3 of these 5 assists, and the text cannot say which, so none is credited.
+    assert ids[("0021200924", "Morris")] is None
+    # Weeks later Marcus's own rows write "Morris Sr.", so "Morris" is Markieff again (box: Markieff 2, Marcus 1)
+    assert ids[("0021201092", "Morris")] == 202693
+    assert ids[("0021201092", "Morris Sr.")] == 202694
+    assert ids[("0029600021", "Simmons")] is None  # 1997: his own rows carry no player_name
+    nulls = a.filter(pl.col("assist_player_id").is_null()).group_by("game_id").len()
+    assert sorted(nulls.rows()) == [("0021200924", 5), ("0022500597", 1), ("0029600021", 3)]
     assert (a["assist_player_id"] != a["person_id"].cast(pl.Int64)).all()  # never the shooter
 
 
@@ -131,14 +154,32 @@ def test_a_name_two_teammates_share_points_to_nobody(pbp: pl.DataFrame) -> None:
     assert _name_keys(people, ("player_name", "player_name_i")).height == 0  # "Williams", "J. Williams" dropped
 
 
+def test_own_name_is_the_leading_name_only() -> None:
+    desc = pl.DataFrame({"description": ["Morris STEAL (1 STL)", "Jump Ball Morris vs. Hibbert: Tip to Dragic"]})
+    got = desc.select(_own_name(pl.lit("Morris"))).to_series().to_list()  # both Markieff's rows, 0021201092
+    assert got == ["Morris", None]
+
+
+def test_names_fold_accents_commas_and_case() -> None:
+    names = pl.Series(["Jović", "Porter, Jr.", "Porter Jr.", "GRAVES", "Graves"])  # all as the release writes them
+    assert pl.select(_fold(pl.lit(names))).to_series().to_list() == [
+        "jovic",
+        "porter jr.",
+        "porter jr.",
+        "graves",
+        "graves",
+    ]
+
+
 def test_a_blank_sub_type_gets_no_class(pbp: pl.DataFrame) -> None:
-    # 2001 has 4 Foul and 613 Turnover rows with a blank sub_type; blank the first real one of each kind here
+    # 1997-2026 hold 4 Foul and 613 Turnover rows with a blank sub_type, and 2011/2013 turnovers with " ";
+    # blank the first real one of each kind here, the second way
     first = (
         pbp.filter(pl.col("action_type").str.strip_chars().is_in(["Foul", "Turnover"])).group_by("action_type").first()
     )
     keys = first.select("game_id", "order_index").rows()
     hit = pl.struct("game_id", "order_index").is_in([{"game_id": g, "order_index": o} for g, o in keys])
-    out = nba_pbp_canonical(pbp.with_columns(pl.when(hit).then(pl.lit("")).otherwise("sub_type").alias("sub_type")))
+    out = nba_pbp_canonical(pbp.with_columns(pl.when(hit).then(pl.lit(" ")).otherwise("sub_type").alias("sub_type")))
     assert out.filter(hit).select("foul_class", "turnover_type").null_count().row(0) == (len(keys), len(keys))
 
 
