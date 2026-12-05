@@ -7233,11 +7233,13 @@ class NFLPlayProcess(object):
         * ``play_type_nfl`` — nflverse's NFL play type (:func:`_espn_play_type_nfl`).
         * ``out_of_bounds`` / ``replay_or_challenge`` — ``Int8`` 0/1, and ``replay_or_challenge_result``
           (``upheld`` / ``reversed`` / ``confirmed`` / ``denied`` on a reviewed play, else null): nflfastR's
-          flags via :func:`sportsdataverse.nfl.shield_pbp.description._add_desc_flags`. Out of bounds is
+          flags via ``shield_pbp.description._add_desc_flags`` (the nflverse view's helper). Out of bounds is
           nflfastR's "ran ob" / "pushed ob" / "sacked ob" (a ball carrier's), not a kick's "out of bounds".
 
         Documented gaps (NOT text-derivable on the ESPN path): ``air_yards``
-        (a tracking/GSIS measure, absent here) and ``qb_hit`` (left at 0).
+        (a tracking/GSIS measure, absent here) and ``qb_hit`` (left at 0). ESPN's text carries the
+        out-of-bounds and review wording from 2008 on: on 2002-2007 games those three flags are 0 / null
+        because the text cannot show them, not because no play went out of bounds or was reviewed.
         """
         text = pl.col("text").fill_null("")
         # nflverse's own patterns, kept verbatim for parity (shield_pbp/description.py has the

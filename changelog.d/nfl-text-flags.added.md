@@ -1,3 +1,3 @@
 - **NFL play frame:** `NFLPlayProcess.plays_frame` gains nflfastR's `out_of_bounds` and `replay_or_challenge` (Int8)
-  and `replay_or_challenge_result` (String). They come from the Shield helper the nflverse view already runs on the
-  same text, so both frames agree row for row. The text carries this wording from 2008 on. (#1515)
+  and `replay_or_challenge_result` (String), from the helper the nflverse view runs on the same text, so the two
+  agree on every play row. ESPN's text has the wording from 2008 on; earlier games read 0. (#1515)

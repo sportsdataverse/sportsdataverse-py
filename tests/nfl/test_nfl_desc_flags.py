@@ -39,3 +39,18 @@ def test_flags_fire_and_a_kick_out_of_bounds_is_not_a_ball_carrier():
     punt_oob = plays.filter(pl.col("text").str.contains(r"punts .* out of bounds"))
     assert punt_oob.height > 0
     assert punt_oob["out_of_bounds"].sum() == 0
+
+
+# Read off the play text by hand, not from _add_desc_flags: the one check here the helper cannot satisfy by
+# definition (2015, Chiefs at Texans).
+_PINNED = {
+    400791493104: (1, 0, None),  # "A.Smith pass short right to A.Wilson pushed ob at KC 42"
+    4007914932783: (1, 1, "reversed"),  # "Houston challenged ... REVERSED ... ran ob at KC"
+    4007914934223: (0, 1, "upheld"),  # "Kansas City challenged the first down ruling, and the play was Upheld"
+}
+
+
+def test_known_plays_carry_the_flags_their_text_reads():
+    plays = run(400791493).plays.filter(pl.col("id").is_in(list(_PINNED)))
+    got = {r[0]: r[1:] for r in plays.select("id", *_FLAGS).iter_rows()}
+    assert got == _PINNED
