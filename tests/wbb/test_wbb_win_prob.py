@@ -89,9 +89,10 @@ def test_delegates_with_womens_league(monkeypatch):
     assert out.schema["home_win_prob"] == pl.Float64
 
 
-# The slice's first weekly as-of solve (441 of 441 teams) leaves adj_net moving at the solver's cap, which warns
-# RatingsConvergenceWarning; tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
-# asserts that warning.
+# The slice's first two weekly as-of solves (441 of 441 and 447 of 475 teams) stop at the solver's cap with
+# adj_net still moving, which warns RatingsConvergenceWarning;
+# tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns asserts that warning. None of
+# the 400 scored games (from 2023-12-03) takes its pregame probability from those two cutoffs.
 @pytest.mark.filterwarnings(
     r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
 )

@@ -49,11 +49,13 @@ def wbb_corpus() -> dict[str, pl.DataFrame]:
     return corpus
 
 
-# wbb_weekly_backtest's first two weekly cutoffs (429 and 767 prior games, solved without a prior) leave
+# wbb_weekly_backtest's first two weekly cutoffs (2023-11-13 and -20: 429 and 767 prior games, solved without a
+# prior) leave
 # adj_net moving at the solver's cap, which warns
 # RatingsConvergenceWarning; tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
-# asserts that warning. Only the tests that use it carry the filter, so a full-season solve that stopped
-# converging would still fail here.
+# asserts that warning. Those cutoffs feed no gated row: no team has the _MIN_PRIOR_GAMES (8) prior games yet.
+# The filter matches the message, not the cutoff, so a later weekly solve that stopped converging would be
+# silenced here too; only the tests without the fixture (which carry no filter) would still fail on one.
 _ADJ_NET_STILL_MOVING = pytest.mark.filterwarnings(
     r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
 )
