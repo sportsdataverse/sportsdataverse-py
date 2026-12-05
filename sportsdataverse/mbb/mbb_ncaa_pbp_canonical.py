@@ -155,8 +155,7 @@ _SHOT_SHOTS = (
 
 def _nth_pairs(left: pl.DataFrame, right: pl.DataFrame, keys: list[str]) -> pl.DataFrame:
     """(_r, _s): the n-th left row of each key paired with the n-th right row, both in their own order."""
-    for k in keys:
-        assert left.schema[k] == right.schema[k], (k, left.schema[k], right.schema[k])
+    # the key dtypes are pinned on both sides in _shot_keys
     nth = pl.int_range(pl.len()).over(keys).alias("_n")
     return (
         left.sort("_r")
@@ -176,7 +175,10 @@ def _shot_keys(pbp: pl.DataFrame, shots: pl.DataFrame) -> tuple[pl.DataFrame, pl
             "_r",
             pl.col("contest_id").cast(pl.Utf8),
             pl.col("period").cast(pl.Int64),
-            (clock.list.get(0).cast(pl.Int64, strict=False) * 60 + clock.list.get(1).cast(pl.Float64, strict=False))
+            (
+                clock.list.get(0, null_on_oob=True).cast(pl.Int64, strict=False) * 60
+                + clock.list.get(1, null_on_oob=True).cast(pl.Float64, strict=False)
+            )
             .cast(pl.Float64)
             .alias("sec_left"),
             (pl.col("event_result") == "made").alias("made"),
@@ -189,7 +191,8 @@ def _shot_keys(pbp: pl.DataFrame, shots: pl.DataFrame) -> tuple[pl.DataFrame, pl
         "_s",
         pl.col("contest_id").cast(pl.Utf8),
         pl.col("period").cast(pl.Int64),
-        pl.col("sec_left").cast(pl.Float64),
+        # under a minute the chart keeps tenths (53.9) and the pbp clock whole seconds (00:53): its floor
+        pl.col("sec_left").cast(pl.Float64).floor(),
         pl.col("made").cast(pl.Boolean),
         pl.col("point_value").cast(pl.Int64),
         pl.col("shooter_player_id").cast(pl.Utf8).alias("shooter"),
@@ -214,9 +217,10 @@ def ncaa_pbp_shot_locations(
     2. **sequence**, for what pass 1 left: the same contest, shooter, result and point value, in game order.
        It is the only pass for the seasons whose shots carry no timing (2019-2026 as released).
 
-    Of the field goals in contests the chart covers: 2027 (timed) pairs 99.4% for the men (94.7% by time) and
-    99.1% for the women; 2019-2026, by sequence alone, 91.8-95.5%. Where both passes pair a 2027 field goal
-    they pick the same shot 99.8% of the time. Free throws, non-shots and unpaired field goals get nulls.
+    Of the field goals in contests the chart covers: 2027 (timed) pairs 99.9% for both leagues (99.8% by time);
+    2019-2026, by sequence alone, 91.8-95.5%. Where both passes could pair a 2027 field goal they pick the same
+    shot 99.7-99.8% of the time. Under a minute the chart keeps tenths of a second and the pbp clock whole
+    seconds, so the time key is the chart's floor. Free throws, non-shots and unpaired field goals get nulls.
 
     Args:
         pbp: ``load_ncaa_mbb_pbp`` / ``load_ncaa_wbb_pbp`` rows.
@@ -234,6 +238,7 @@ def ncaa_pbp_shot_locations(
     Example:
         Quick start::
 
+            import polars as pl
             from sportsdataverse.mbb import load_ncaa_mbb_pbp, load_ncaa_mbb_shots, ncaa_pbp_shot_locations
             pbp = ncaa_pbp_shot_locations(load_ncaa_mbb_pbp(2027), load_ncaa_mbb_shots(2027))
             pbp.filter(pl.col("shot_match").is_not_null()).select("event_description", "shot_distance")

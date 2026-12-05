@@ -14,7 +14,7 @@ FG = pl.col("shot_value").is_in([2, 3]) & pl.col("event_result").is_in(["made", 
 
 
 def _load(league: str, season: int) -> tuple[pl.DataFrame, pl.DataFrame]:
-    if league == "join":  # shot_join_mbb_2027_*: one contest where the point value tells two shots apart
+    if league == "join":  # shot_join_mbb_2027_*: 6613751 pins the point value and 6630675 the period in the time key
         return (
             pl.read_parquet(FIX / "shot_join_mbb_2027_pbp.parquet"),
             pl.read_parquet(FIX / "shot_join_mbb_2027_shots.parquet"),
@@ -39,17 +39,17 @@ def test_appends_columns_and_keeps_rows(mbb27: tuple[pl.DataFrame, pl.DataFrame,
     assert out.filter(~FG)["shot_match"].null_count() == out.filter(~FG).height  # free throws, non-shots: null
 
 
-def test_both_passes_on_a_timed_season(mbb27: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+def test_a_timed_season_pairs_by_time(mbb27: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
     out = mbb27[2].filter(FG)
     got = dict(((c, m), n) for c, m, n in out.group_by("contest_id", "shot_match").len().rows())
-    assert got == {
-        ("6650600", "time"): 120,
-        ("6650600", "sequence"): 18,  # the clocks drift by a second or two
-        ("6656194", "time"): 136,
-        ("6656194", "sequence"): 1,
-        ("6656194", None): 3,  # no shot at that second, and no shooter id to sequence
-    }
-    assert out.filter(pl.col("shot_match").is_null())["player_1_id"].null_count() == 3
+    # every field goal, the 18 + 1 taken with under a minute left included: the chart keeps tenths there
+    # (53.9) and the pbp clock whole seconds (00:53), so the time key is the chart's floor
+    assert got == {("6650600", "time"): 138, ("6656194", "time"): 140}
+    late = out.filter((pl.col("period") == 1) & (pl.col("clock") < "01:00"))
+    assert late.height > 0 and (late["shot_match"] == "time").all()
+    # the time pass needs no shooter id: the non-Division I side of 6656194 carries none, and all 66 still pair
+    no_id = out.filter(pl.col("player_1_id").is_null())
+    assert no_id.height == 66 and (no_id["shot_match"] == "time").all()
     first = out.filter(pl.col("contest_id") == "6650600").row(0, named=True)
     assert first["event_description"].startswith("Isaiah Sullivan, 3pt jumpshot")
     assert (first["shot_x"], first["shot_y"], first["shot_zone"], first["shot_match"]) == (
@@ -87,10 +87,19 @@ def test_an_untimed_season_pairs_by_sequence() -> None:
     assert dict(out["shot_match"].value_counts().rows()) == {"sequence": 213, None: 1}
 
 
+def test_period_and_point_value_are_time_keys() -> None:
+    pbp, shots = _load("join", 2027)
+    out = ncaa_pbp_shot_locations(pbp, shots).filter(FG)
+    got = dict(((c, m), n) for c, m, n in out.group_by("contest_id", "shot_match").len().rows())
+    # without the period, Rickey Ballard's 2nd-half miss at 19:08 (6630675) falls out of the time pass;
+    # without the point value, 6613751 pairs a two with a three at the same second
+    assert got == {("6613751", "time"): 113, ("6613751", None): 1, ("6630675", "time"): 119, ("6630675", None): 1}
+
+
 def test_women_quarters() -> None:
     pbp, shots = _load("wbb", 2027)
     out = ncaa_pbp_shot_locations(pbp, shots).filter(FG)
-    assert dict(out["shot_match"].value_counts().rows()) == {"time": 123, "sequence": 16}
+    assert dict(out["shot_match"].value_counts().rows()) == {"time": 139}
 
 
 def test_missing_column_and_empty_input(mbb27: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
@@ -110,7 +119,7 @@ def test_pandas(mbb27: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
 
 
 @pytest.mark.parametrize(("league", "season"), [("mbb", 2027), ("mbb", 2026), ("wbb", 2027), ("join", 2027)])
-def test_every_pair_is_one_shot_of_the_same_result_value_and_shooter(league: str, season: int) -> None:
+def test_every_pair_is_one_shot_of_the_same_period_result_value_and_shooter(league: str, season: int) -> None:
     pbp, shots = _load(league, season)
     loc = ["contest_id", "shot_x", "shot_y", "shot_distance"]
     paired = (
@@ -121,6 +130,7 @@ def test_every_pair_is_one_shot_of_the_same_result_value_and_shooter(league: str
             (pl.col("event_result") == "made").alias("made"),
             pl.col("shot_value").alias("point_value"),
             "player_1_id",
+            "period",
         )
     )
     chart = shots.select(
@@ -131,6 +141,7 @@ def test_every_pair_is_one_shot_of_the_same_result_value_and_shooter(league: str
         "made",
         "point_value",
         "shooter_player_id",
+        pl.col("period").cast(pl.Int64),  # all-null as released for 2019-2026
     )
     # no shot is used twice: each location is paired at most as often as the chart has it
     used = paired.group_by(loc).len().join(chart.group_by(loc).len(), on=loc, how="left", suffix="_chart")
@@ -142,3 +153,5 @@ def test_every_pair_is_one_shot_of_the_same_result_value_and_shooter(league: str
     assert (both["made"] == both["made_chart"]).all() and (both["point_value"] == both["point_value_chart"]).all()
     known = both.filter(pl.col("player_1_id").is_not_null() & pl.col("shooter_player_id").is_not_null())
     assert (known["player_1_id"] == known["shooter_player_id"]).all()
+    timed = both.filter(pl.col("period_chart").is_not_null())
+    assert (timed["period"] == timed["period_chart"]).all()

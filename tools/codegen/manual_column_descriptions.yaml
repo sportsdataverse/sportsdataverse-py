@@ -87277,7 +87277,7 @@ ncaa_pbp_shot_locations:
   season: Season, the year in which it ends.
   second_chance: 1 when the play text marks the shot a second chance (the token is_second_chance reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then.
   shot_distance: Shot distance in feet (the shots release's ``dist_ft``, under the NBA release's name); null where ``shot_x`` is.
-  shot_match: 'How the field goal was paired with its charted shot: ``time`` (contest, period, seconds left, result and point value, shooter ids not disagreeing) or ``sequence`` (contest, shooter, result and point value in game order); null when unpaired or not a field goal.'
+  shot_match: 'How the field goal was paired with its charted shot: ``time`` (contest, period, whole seconds left, result and point value, shooter ids not disagreeing) or ``sequence`` (contest, shooter, result and point value in game order); null when unpaired or not a field goal.'
   shot_value: Point value of a field goal (2 or 3); null for other events and for an untyped shot.
   shot_x: Shot location across the court, in feet from the basket, in the shot chart's frame (``shot_x`` of the ``ncaa_{mbb,wbb}_shots`` release); null on a non-field-goal row and on a field goal not paired with a charted shot.
   shot_y: Shot location along the court, in feet from the basket, in the shot chart's frame (``shot_y`` of the shots release); null where ``shot_x`` is.

@@ -590,9 +590,10 @@ the `ncaa_{mbb,wbb}_shots` release, in two passes:
 2. **sequence**, for what pass 1 left: the same contest, shooter, result and point value, in game order.
    It is the only pass for the seasons whose shots carry no timing (2019-2026 as released).
 
-Of the field goals in contests the chart covers: 2027 (timed) pairs 99.4% for the men (94.7% by time) and
-99.1% for the women; 2019-2026, by sequence alone, 91.8-95.5%. Where both passes pair a 2027 field goal
-they pick the same shot 99.8% of the time. Free throws, non-shots and unpaired field goals get nulls.
+Of the field goals in contests the chart covers: 2027 (timed) pairs 99.9% for both leagues (99.8% by time);
+2019-2026, by sequence alone, 91.8-95.5%. Where both passes could pair a 2027 field goal they pick the same
+shot 99.7-99.8% of the time. Under a minute the chart keeps tenths of a second and the pbp clock whole
+seconds, so the time key is the chart's floor. Free throws, non-shots and unpaired field goals get nulls.
 
 **Parameters**
 
@@ -708,7 +709,7 @@ they pick the same shot 99.8% of the time. Free throws, non-shots and unpaired f
 | `shot_y` | Float64 | Shot location along the court, in feet from the basket, in the shot chart's frame (`shot_y` of the shots release); null where `shot_x` is. |
 | `shot_distance` | Float64 | Shot distance in feet (the shots release's `dist_ft`, under the NBA release's name); null where `shot_x` is. |
 | `shot_zone` | String | Shot zone from the shots release (`paint`, `mid`, `corner3`, ...); null where `shot_x` is. |
-| `shot_match` | String | How the field goal was paired with its charted shot: `time` (contest, period, seconds left, result and point value, shooter ids not disagreeing) or `sequence` (contest, shooter, result and point value in game order); null when unpaired or not a field goal. |
+| `shot_match` | String | How the field goal was paired with its charted shot: `time` (contest, period, whole seconds left, result and point value, shooter ids not disagreeing) or `sequence` (contest, shooter, result and point value in game order); null when unpaired or not a field goal. |
 
 **Raises**
 
@@ -719,6 +720,7 @@ they pick the same shot 99.8% of the time. Free throws, non-shots and unpaired f
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.mbb import load_ncaa_mbb_pbp, load_ncaa_mbb_shots, ncaa_pbp_shot_locations
 pbp = ncaa_pbp_shot_locations(load_ncaa_mbb_pbp(2027), load_ncaa_mbb_shots(2027))
 pbp.filter(pl.col("shot_match").is_not_null()).select("event_description", "shot_distance")
