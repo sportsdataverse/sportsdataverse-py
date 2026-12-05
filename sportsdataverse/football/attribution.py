@@ -698,7 +698,7 @@ def add_attribution_cols(
             # yds_penalty can arrive as a string from an extraction branch, with its
             # punctuation ("(16", " 19", "(-5": 8,745 of 29,892 penalty rows in 2022-24
             # once). It is published Int64, like the other yardages; it was a numeric
-            # String through 2026 (#1543).
+            # String through 2026 (#1544).
             yds_penalty=pl.col("yds_penalty").cast(pl.Utf8).str.extract(r"(-?\d+)").cast(pl.Int64),
         )
         .with_columns(

@@ -785,7 +785,7 @@ _CFB_PBP_RULES: tuple[Rule, ...] = (
     Rule(
         "yds_penalty_numeric_string",
         ("yds_penalty",),
-        # Int64 from the processor since the cast (#1543); releases built before it are numeric strings
+        # Int64 from the processor since the cast (#1544); releases built before it are numeric strings
         ~_c("yds_penalty").cast(pl.String).str.contains(r"^-?\d+$"),
         "yds_penalty should be a signed integer (40% garbage measured 2026-08-07 — a real extraction bug since fixed)",
         severity=Severity.WARN,
