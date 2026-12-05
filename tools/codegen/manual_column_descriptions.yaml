@@ -5439,7 +5439,7 @@ fox_wnba_teamnav:
   fox_id: Fox Sports team id as a string, the trailing number of content_uri (e.g. '6').
   web_url: Site-relative foxsports.com path of the team page, shaped '/wnba/<city-nickname>-team'.
 franchise_groups:
-  heirarchy: Nested hierarchy of franchise groupings as returned by the PFF API; the field name's spelling follows the source.
+  heirarchy: Hierarchy of franchise groupings as returned by the PFF API, JSON-stringified; the field name's spelling follows the source.
   id: PFF id of the conference, division or tier group (e.g. 1 = AFC, 2 = AFC East).
   name: Group name (e.g. "AFC", "AFC East"; NCAA groups such as "FBS" or "The American").
   slug: URL-style slug of the group (e.g. "afc-east").
@@ -6844,8 +6844,8 @@ leagues:
   season_state: A string describing the current phase of the league's season (e.g., 'inProgress', 'offseason', 'preseason').
   seasons: Nested list (stringified) of the seasons the source publishes for the league.
   slug: URL slug of the league on premium.pff.com (e.g. nfl).
-  week_groups: Nested list of week-group objects (phase label and week span) defined for the league.
-  weeks: Nested list of week objects available for the league.
+  week_groups: Week-group objects (phase label and week span) defined for the league, JSON-stringified.
+  weeks: Week objects available for the league, JSON-stringified.
 leagueseasonmatchups:
   def_player_id: Stats API identifier for defensive player identifier associated with this NBA or WNBA Stats row.
   def_player_name: Display name for defensive player name associated with this NBA or WNBA Stats row.
@@ -62959,7 +62959,7 @@ players:
   current_eligible_year: Year the player is or was first draft-eligible, per PFF.
   depth_chart_position: Position slot on the team depth chart, where the source lists it.
   dob: Player's date of birth (YYYY-MM-DD).
-  draft: Nested draft-selection details for the player (year, round, pick, and franchise) as returned by the source API.
+  draft: Draft-selection details for the player (year, round, pick, and franchise) as returned by the source API, JSON-stringified.
   espn_id: ESPN athlete id, as a string.
   fantasy_data_id: FantasyData player id, as a string.
   first_name: Player's first name as the source lists it.
@@ -64657,7 +64657,7 @@ run_defense_summary:
   team: Team abbreviation the player is credited to for the range.
   team_name: Team abbreviation the player is credited to for the range.
 rushing_direction_stats:
-  directions: Nested per-direction rushing splits (attempts and results by run direction) as returned by the PFF API.
+  directions: Per-direction rushing splits (attempts and results by run direction) as returned by the PFF API, JSON-stringified.
   draft_season: Season of the player's NFL draft class, per PFF.
   eligible_season: Season of the player's NFL draft eligibility, per PFF.
   franchise_id: PFF franchise (team) id (integer join key).
@@ -66734,6 +66734,8 @@ summary:
   noresult: Number of matches that ended without a result (e.g., rain-affected or abandoned) for the team.
   offsides: Total number of offside calls against the team during the match.
   on_base_pct: Percentage of plate appearances in which the player reached base safely in the game.
+  opponent: 'The other team in the game, relative to perspective_team_id (head_to_head) or team_id (last_five): ESPN''s nested
+    team object (id, uid, displayName, abbreviation, links, logo, logos).'
   overs: Number of overs bowled by the bowler in this innings.
   partnership_overs: Number of overs faced during the batting partnership for this fall-of-wicket record.
   partnership_runs: Total runs scored during the batting partnership for this fall-of-wicket record.
@@ -83920,7 +83922,7 @@ pll_schedule:
   season_segment: 'Season segment: regular, post (playoffs), champseries (Championship Series) or allstar.'
   week: Week of the season (0 for the Championship Series).
   game_number: Game number within the season.
-  start_time: 'Start time, UTC: a polars Datetime(ms, UTC), whatever the type column of this table says.'
+  start_time: 'Start time, UTC: a polars Datetime(ms, UTC).'
   event_status: Game status code (3 on final 2021-2026 games; the 2019 games carry 2).
   period: Period (quarter; 5 and up is overtime).
   home_team_id: Home team code (e.g. WAT; equals ESPN's abbreviation).
@@ -83950,7 +83952,7 @@ pll_glg_schedule:
   season_segment: 'Season segment: regular, post (playoffs), champseries (Championship Series) or allstar.'
   week: Week of the season (0 for the Championship Series).
   game_number: Game number within the season.
-  start_time: 'Start time, UTC: a polars Datetime(ms, UTC), whatever the type column of this table says.'
+  start_time: 'Start time, UTC: a polars Datetime(ms, UTC).'
   event_status: Game status code (3 on final 2021-2026 games; the 2019 games carry 2).
   period: Period (quarter; 5 and up is overtime).
   home_team_id: Home team code (e.g. WAT; equals ESPN's abbreviation).
@@ -83980,7 +83982,7 @@ pll_wll_schedule:
   season_segment: 'Season segment: regular, post (playoffs), champseries (Championship Series) or allstar.'
   week: Week of the season (0 for the Championship Series).
   game_number: Game number within the season.
-  start_time: 'Start time, UTC: a polars Datetime(ms, UTC), whatever the type column of this table says.'
+  start_time: 'Start time, UTC: a polars Datetime(ms, UTC).'
   event_status: Game status code (3 on final 2021-2026 games; the 2019 games carry 2).
   period: Period (quarter; 5 and up is overtime).
   home_team_id: Home team code (e.g. WAT; equals ESPN's abbreviation).
@@ -84010,7 +84012,7 @@ pll_game:
   season_segment: 'Season segment: regular, post (playoffs), champseries (Championship Series) or allstar.'
   week: Week of the season (0 for the Championship Series).
   game_number: Game number within the season.
-  start_time: 'Start time, UTC: a polars Datetime(ms, UTC), whatever the type column of this table says.'
+  start_time: 'Start time, UTC: a polars Datetime(ms, UTC).'
   event_status: Game status code (3 on final 2021-2026 games; the 2019 games carry 2).
   period: Period (quarter; 5 and up is overtime).
   home_team_id: Home team code (e.g. WAT; equals ESPN's abbreviation).

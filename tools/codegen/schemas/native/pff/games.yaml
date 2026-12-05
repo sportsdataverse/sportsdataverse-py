@@ -4,7 +4,7 @@ columns:
   type: numeric
 - description: ''
   name: away_team
-  type: list
+  type: character
 - description: ''
   name: has_stats
   type: logical
@@ -13,13 +13,13 @@ columns:
   type: numeric
 - description: ''
   name: home_team
-  type: list
+  type: character
 - description: ''
   name: id
   type: numeric
 - description: ''
   name: league
-  type: list
+  type: character
 - description: ''
   name: league_id
   type: numeric
@@ -28,7 +28,7 @@ columns:
   type: character
 - description: ''
   name: score
-  type: list
+  type: character
 - description: ''
   name: season
   type: numeric

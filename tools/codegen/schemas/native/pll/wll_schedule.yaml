@@ -29,7 +29,7 @@ columns:
   type: integer
   description: ''
 - name: start_time
-  type: character
+  type: datetime
   description: ''
 - name: event_status
   type: integer
