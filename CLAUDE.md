@@ -265,7 +265,7 @@ description of that pattern anywhere, it predates 0.1.x.
 
 Total cross-league surface: **127 short names** (from the five ESPN
 endpoint YAMLs in `generate.ESPN_APIS`) emitted across 42 league modules
-= **4,647 wrappers** (a league's `endpoints:` allowlist in `leagues.yaml` can narrow its set:
+= **4,637 wrappers** (an endpoint's `exclude_leagues` and a league's `endpoints:` allowlist in `leagues.yaml` can narrow a league's set:
 lacrosse emits 35, golf 46). The `espn_cdn` family (`cdn.espn.com/core`, shorts
 `cdn_playbyplay` / `cdn_boxscore` / `cdn_schedule` / `cdn_scoreboard` /
 `cdn_rankings`) is the one family whose per-league reach was live-probed:
