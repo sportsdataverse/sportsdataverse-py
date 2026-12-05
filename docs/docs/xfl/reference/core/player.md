@@ -173,7 +173,7 @@ espn_xfl_player_career_stats(athlete_id='4239')
 
 ## espn_xfl_player_statisticslog
 
-Athlete statisticslog.
+Athlete statistics log.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/xfl/athletes/{athlete_id}/statisticslog`
 

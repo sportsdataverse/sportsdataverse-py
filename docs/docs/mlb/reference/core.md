@@ -31,10 +31,10 @@ toc_max_heading_level: 2
 | [espn_mlb_game_officials](core/game.md#espn_mlb_game_officials) | Event officials. |
 | [espn_mlb_game_broadcasts](core/game.md#espn_mlb_game_broadcasts) | Event broadcasts. |
 | [espn_mlb_game_predictor](core/game.md#espn_mlb_game_predictor) | Event predictor. |
-| [espn_mlb_game_powerindex](core/game.md#espn_mlb_game_powerindex) | Event powerindex. |
-| [espn_mlb_game_propbets](core/game.md#espn_mlb_game_propbets) | Event propbets. |
+| [espn_mlb_game_powerindex](core/game.md#espn_mlb_game_powerindex) | Event power index. |
+| [espn_mlb_game_propbets](core/game.md#espn_mlb_game_propbets) | Event prop bets. |
 | [espn_mlb_game_leaders](core/game.md#espn_mlb_game_leaders) | Event leaders. |
-| [espn_mlb_game_scoringplays](core/game.md#espn_mlb_game_scoringplays) | Event scoringplays. |
+| [espn_mlb_game_scoringplays](core/game.md#espn_mlb_game_scoringplays) | Event scoring plays. |
 | [espn_mlb_game_official_detail](core/game.md#espn_mlb_game_official_detail) | Event official detail. |
 
 ## Player
@@ -44,7 +44,7 @@ toc_max_heading_level: 2
 | [espn_mlb_players_index](core/player.md#espn_mlb_players_index) | Athletes index. |
 | [espn_mlb_player_core](core/player.md#espn_mlb_player_core) | Athlete core. |
 | [espn_mlb_player_career_stats](core/player.md#espn_mlb_player_career_stats) | Athlete career stats. |
-| [espn_mlb_player_statisticslog](core/player.md#espn_mlb_player_statisticslog) | Athlete statisticslog. |
+| [espn_mlb_player_statisticslog](core/player.md#espn_mlb_player_statisticslog) | Athlete statistics log. |
 | [espn_mlb_player_eventlog](core/player.md#espn_mlb_player_eventlog) | Athlete eventlog. |
 | [espn_mlb_player_contracts](core/player.md#espn_mlb_player_contracts) | Athlete contracts. |
 | [espn_mlb_player_awards](core/player.md#espn_mlb_player_awards) | Athlete awards. |
@@ -53,7 +53,7 @@ toc_max_heading_level: 2
 | [espn_mlb_player_injuries](core/player.md#espn_mlb_player_injuries) | An athlete's injury records for one season, one row per record. An athlete with none that season gets an empty page (count 0) and an empty frame with no … |
 | [espn_mlb_player_notes](core/player.md#espn_mlb_player_notes) | Athlete notes. |
 | [espn_mlb_player_vs_player](core/player.md#espn_mlb_player_vs_player) | Athlete vs athlete. |
-| [espn_mlb_player_hotzones](core/player.md#espn_mlb_player_hotzones) | Athlete hotzones. |
+| [espn_mlb_player_hotzones](core/player.md#espn_mlb_player_hotzones) | Athlete hot zones. |
 
 ## Season
 
@@ -71,7 +71,7 @@ toc_max_heading_level: 2
 | [espn_mlb_season_type_corrections](core/season.md#espn_mlb_season_type_corrections) | Season type corrections. |
 | [espn_mlb_season_weeks](core/season.md#espn_mlb_season_weeks) | Season weeks. |
 | [espn_mlb_season_week](core/season.md#espn_mlb_season_week) | Season week. |
-| [espn_mlb_season_week_powerindex](core/season.md#espn_mlb_season_week_powerindex) | Season week powerindex. |
+| [espn_mlb_season_week_powerindex](core/season.md#espn_mlb_season_week_powerindex) | Season week power index. |
 | [espn_mlb_season_week_games](core/season.md#espn_mlb_season_week_games) | Season week events. |
 | [espn_mlb_season_teams](core/season.md#espn_mlb_season_teams) | Season teams. |
 | [espn_mlb_season_team](core/season.md#espn_mlb_season_team) | Season team. |
@@ -80,9 +80,9 @@ toc_max_heading_level: 2
 | [espn_mlb_season_draft](core/season.md#espn_mlb_season_draft) | Season draft. |
 | [espn_mlb_season_draft_round_picks](core/season.md#espn_mlb_season_draft_round_picks) | Season draft round picks. |
 | [espn_mlb_season_futures](core/season.md#espn_mlb_season_futures) | Season futures. |
-| [espn_mlb_season_freeagents](core/season.md#espn_mlb_season_freeagents) | Season freeagents. |
-| [espn_mlb_season_powerindex](core/season.md#espn_mlb_season_powerindex) | Season powerindex. |
-| [espn_mlb_season_powerindex_leaders](core/season.md#espn_mlb_season_powerindex_leaders) | Season powerindex leaders. |
+| [espn_mlb_season_freeagents](core/season.md#espn_mlb_season_freeagents) | Season free agents. |
+| [espn_mlb_season_powerindex](core/season.md#espn_mlb_season_powerindex) | Season power index. |
+| [espn_mlb_season_powerindex_leaders](core/season.md#espn_mlb_season_powerindex_leaders) | Season power index leaders. |
 | [espn_mlb_season_awards](core/season.md#espn_mlb_season_awards) | Season awards. |
 
 ## Other

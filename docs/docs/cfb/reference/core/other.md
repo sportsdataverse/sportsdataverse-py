@@ -223,7 +223,7 @@ espn_cfb_futures(season=2024)
 
 ## espn_cfb_team_powerindex
 
-Season powerindex.
+Season power index.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/{season}/powerindex[/{team_id}]`
 

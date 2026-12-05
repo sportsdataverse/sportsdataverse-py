@@ -974,7 +974,7 @@ espn_olympics_mbk_team_record(team_id='4')
 
 ## espn_olympics_mbk_team_depthcharts
 
-Team depthcharts.
+Team depth charts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-olympics-basketball/teams/{team_id}/depthcharts`
 

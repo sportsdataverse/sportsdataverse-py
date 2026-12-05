@@ -567,7 +567,7 @@ espn_nfl_season_week(season=2024, season_type=2, week=1)
 
 ## espn_nfl_season_week_powerindex
 
-Season week powerindex.
+Season week power index.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/{season}/types/{season_type}/weeks/{week}/powerindex`
 
@@ -1001,7 +1001,7 @@ espn_nfl_season_futures(season=2024)
 
 ## espn_nfl_season_freeagents
 
-Season freeagents.
+Season free agents.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/{season}/freeagents`
 
@@ -1035,7 +1035,7 @@ espn_nfl_season_freeagents(season=2024)
 
 ## espn_nfl_season_powerindex
 
-Season powerindex.
+Season power index.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/{season}/powerindex[/{team_id}]`
 
@@ -1082,7 +1082,7 @@ espn_nfl_season_powerindex(season=2024)
 
 ## espn_nfl_season_powerindex_leaders
 
-Season powerindex leaders.
+Season power index leaders.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/{season}/powerindex/leaders`
 
@@ -1161,7 +1161,7 @@ espn_nfl_season_awards(season=2024)
 
 ## espn_nfl_season_qbr
 
-Season qbr.
+Season QBR.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/{season}/types/{season_type}[/groups/{group_id}]/qbr/{split}`
 
@@ -1198,7 +1198,7 @@ espn_nfl_season_qbr(season=2024)
 
 ## espn_nfl_season_qbr_week
 
-Season qbr week.
+Season QBR week.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/{season}/types/{season_type}/weeks/{week}/qbr/{split}`
 

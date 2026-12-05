@@ -1216,7 +1216,7 @@ espn_cricket_game_predictor(league='8048', event_id='401584793')
 
 ## espn_cricket_game_powerindex
 
-Deprecated, removed in 0.4.0. Event powerindex.
+Deprecated, removed in 0.4.0. Event power index.
 
 :::warning[Deprecated]
 
@@ -1263,7 +1263,7 @@ espn_cricket_game_powerindex(league='8048', event_id='401584793')
 
 ## espn_cricket_game_propbets
 
-Deprecated, removed in 0.4.0. Event propbets.
+Deprecated, removed in 0.4.0. Event prop bets.
 
 :::warning[Deprecated]
 
@@ -1345,7 +1345,7 @@ espn_cricket_game_leaders(league='8048', event_id='401584793')
 
 ## espn_cricket_game_scoringplays
 
-Deprecated, removed in 0.4.0. Event scoringplays.
+Deprecated, removed in 0.4.0. Event scoring plays.
 
 :::warning[Deprecated]
 

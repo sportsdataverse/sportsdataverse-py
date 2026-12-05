@@ -354,8 +354,11 @@ _SLUG_WORDS = frozenset(
     "clutch locations defend finder log logs viz on off details detail season standings rollup play by awards "
     "career college compare dashboard splits general last n opponent performance year over pass reb shots "
     "estimated metrics profile bar graph streak index vs picture schedule int scoreboard chart wide synergy "
-    "types video events asset status v2 v3".split()
+    "types video events asset status v2 v3 depth charts power free agents prop bets plays talent hot zones statistics".split()
 )
+
+
+_SLUG_ACRONYMS = frozenset({"pt", "fpi", "qbr"})  # spelled upper-case: "Season QBR week", not "qbr"
 
 
 def _humanize_slug(slug: str) -> str:
@@ -374,7 +377,7 @@ def _humanize_slug(slug: str) -> str:
         return best[-1] or [part]
 
     words = [w for part in re.split(r"[_\-\s]+", slug.lower()) if part for w in split(part)]
-    text = " ".join("PT" if w == "pt" else w for w in words)
+    text = " ".join(w.upper() if w in _SLUG_ACRONYMS else w for w in words)
     return text[:1].upper() + text[1:]
 
 

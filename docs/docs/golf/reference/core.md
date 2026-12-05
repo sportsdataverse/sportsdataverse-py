@@ -49,7 +49,7 @@ toc_max_heading_level: 2
 | [espn_golf_seasons](core/other.md#espn_golf_seasons) | Seasons. |
 | [espn_golf_players_index](core/other.md#espn_golf_players_index) | Athletes index. |
 | [espn_golf_player_core](core/other.md#espn_golf_player_core) | Athlete core. |
-| [espn_golf_player_statisticslog](core/other.md#espn_golf_player_statisticslog) | Athlete statisticslog. |
+| [espn_golf_player_statisticslog](core/other.md#espn_golf_player_statisticslog) | Athlete statistics log. |
 | [espn_golf_player_seasons](core/other.md#espn_golf_player_seasons) | Athlete seasons. |
 | [espn_golf_games](core/other.md#espn_golf_games) | Events. |
 | [espn_golf_game](core/other.md#espn_golf_game) | Event. |

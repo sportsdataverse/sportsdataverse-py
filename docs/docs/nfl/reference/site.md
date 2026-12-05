@@ -1069,7 +1069,7 @@ espn_nfl_team_record(team_id='4')
 
 ## espn_nfl_team_depthcharts
 
-Team depthcharts.
+Team depth charts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/{team_id}/depthcharts`
 

@@ -1108,7 +1108,7 @@ espn_soccer_game_predictor(league='eng.1', event_id='401584793')
 
 ## espn_soccer_game_powerindex
 
-Event powerindex.
+Event power index.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/powerindex`
 
@@ -1149,7 +1149,7 @@ espn_soccer_game_powerindex(league='eng.1', event_id='401584793')
 
 ## espn_soccer_game_propbets
 
-Event propbets.
+Event prop bets.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/propbets`
 
@@ -1219,7 +1219,7 @@ espn_soccer_game_leaders(league='eng.1', event_id='401584793')
 
 ## espn_soccer_game_scoringplays
 
-Event scoringplays.
+Event scoring plays.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}/competitions/{cid}/scoringplays`
 

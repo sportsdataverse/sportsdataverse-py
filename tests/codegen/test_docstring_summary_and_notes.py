@@ -116,6 +116,30 @@ def test_a_blank_summary_reads_as_the_humanized_short():
     assert generate._ep_summary(blank) == "Team depth chart."
 
 
+@pytest.mark.parametrize(
+    ("short", "text"),
+    [
+        ("season_qbr_week", "Season QBR week"),
+        ("fpi", "FPI"),
+        ("team_depthcharts", "Team depth charts"),
+        ("season_powerindex", "Season power index"),
+        ("event_scoringplays", "Event scoring plays"),
+        ("boxscoreadvancedv3", "Box score advanced v3"),
+    ],
+)
+def test_a_humanized_short_spells_acronyms_and_compounds(short, text):
+    assert generate._humanize_slug(short) == text
+
+
+def test_a_replacement_in_another_family_is_named_with_it():
+    from tools.codegen import build_docs_index
+
+    eps = [ep for api in _APIS for ep in api.endpoints]
+    dep = next(ep for ep in eps if ep.deprecated.get("replacement") == "season_type_leaders")
+    row = build_docs_index.endpoint_row("espn_site_v2", "/p", dep, "w", "", "", {"season_type_leaders": "espn_core_v2"})
+    assert "; use the espn_core_v2 ``season_type_leaders`` endpoint instead." in row[3]
+
+
 def test_the_docs_index_endpoint_row_leads_with_the_deprecation():
     from tools.codegen import build_docs_index
 

@@ -974,7 +974,7 @@ espn_nbasl_sac_team_record(team_id='4')
 
 ## espn_nbasl_sac_team_depthcharts
 
-Team depthcharts.
+Team depth charts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nba-summer-sacramento/teams/{team_id}/depthcharts`
 

@@ -31,10 +31,10 @@ toc_max_heading_level: 2
 | [espn_nba_game_officials](core/game.md#espn_nba_game_officials) | Event officials. |
 | [espn_nba_game_broadcasts](core/game.md#espn_nba_game_broadcasts) | Event broadcasts. |
 | [espn_nba_game_predictor](core/game.md#espn_nba_game_predictor) | Event predictor. |
-| [espn_nba_game_powerindex](core/game.md#espn_nba_game_powerindex) | Event powerindex. |
-| [espn_nba_game_propbets](core/game.md#espn_nba_game_propbets) | Event propbets. |
+| [espn_nba_game_powerindex](core/game.md#espn_nba_game_powerindex) | Event power index. |
+| [espn_nba_game_propbets](core/game.md#espn_nba_game_propbets) | Event prop bets. |
 | [espn_nba_game_leaders](core/game.md#espn_nba_game_leaders) | Event leaders. |
-| [espn_nba_game_scoringplays](core/game.md#espn_nba_game_scoringplays) | Event scoringplays. |
+| [espn_nba_game_scoringplays](core/game.md#espn_nba_game_scoringplays) | Event scoring plays. |
 | [espn_nba_game_official_detail](core/game.md#espn_nba_game_official_detail) | Event official detail. |
 
 ## Player
@@ -44,7 +44,7 @@ toc_max_heading_level: 2
 | [espn_nba_players_index](core/player.md#espn_nba_players_index) | Athletes index. |
 | [espn_nba_player_core](core/player.md#espn_nba_player_core) | Athlete core. |
 | [espn_nba_player_career_stats](core/player.md#espn_nba_player_career_stats) | Athlete career stats. |
-| [espn_nba_player_statisticslog](core/player.md#espn_nba_player_statisticslog) | Athlete statisticslog. |
+| [espn_nba_player_statisticslog](core/player.md#espn_nba_player_statisticslog) | Athlete statistics log. |
 | [espn_nba_player_eventlog](core/player.md#espn_nba_player_eventlog) | Athlete eventlog. |
 | [espn_nba_player_contracts](core/player.md#espn_nba_player_contracts) | Athlete contracts. |
 | [espn_nba_player_awards](core/player.md#espn_nba_player_awards) | Athlete awards. |
@@ -70,7 +70,7 @@ toc_max_heading_level: 2
 | [espn_nba_season_type_corrections](core/season.md#espn_nba_season_type_corrections) | Season type corrections. |
 | [espn_nba_season_weeks](core/season.md#espn_nba_season_weeks) | Season weeks. |
 | [espn_nba_season_week](core/season.md#espn_nba_season_week) | Season week. |
-| [espn_nba_season_week_powerindex](core/season.md#espn_nba_season_week_powerindex) | Season week powerindex. |
+| [espn_nba_season_week_powerindex](core/season.md#espn_nba_season_week_powerindex) | Season week power index. |
 | [espn_nba_season_week_games](core/season.md#espn_nba_season_week_games) | Season week events. |
 | [espn_nba_season_teams](core/season.md#espn_nba_season_teams) | Season teams. |
 | [espn_nba_season_team](core/season.md#espn_nba_season_team) | Season team. |
@@ -79,9 +79,9 @@ toc_max_heading_level: 2
 | [espn_nba_season_draft](core/season.md#espn_nba_season_draft) | Season draft. |
 | [espn_nba_season_draft_round_picks](core/season.md#espn_nba_season_draft_round_picks) | Season draft round picks. |
 | [espn_nba_season_futures](core/season.md#espn_nba_season_futures) | Season futures. |
-| [espn_nba_season_freeagents](core/season.md#espn_nba_season_freeagents) | Season freeagents. |
-| [espn_nba_season_powerindex](core/season.md#espn_nba_season_powerindex) | Season powerindex. |
-| [espn_nba_season_powerindex_leaders](core/season.md#espn_nba_season_powerindex_leaders) | Season powerindex leaders. |
+| [espn_nba_season_freeagents](core/season.md#espn_nba_season_freeagents) | Season free agents. |
+| [espn_nba_season_powerindex](core/season.md#espn_nba_season_powerindex) | Season power index. |
+| [espn_nba_season_powerindex_leaders](core/season.md#espn_nba_season_powerindex_leaders) | Season power index leaders. |
 | [espn_nba_season_awards](core/season.md#espn_nba_season_awards) | Season awards. |
 
 ## Other

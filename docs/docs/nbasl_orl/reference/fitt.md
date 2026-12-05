@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_nbasl_orl_fpi
 
-Fpi.
+FPI.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/fitt/v3/sports/basketball/nba-summer-orlando/powerindex`
 

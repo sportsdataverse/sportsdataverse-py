@@ -191,7 +191,7 @@ espn_cricket_player_career_stats(league='8048', athlete_id='4239')
 
 ## espn_cricket_player_statisticslog
 
-Deprecated, removed in 0.4.0. Athlete statisticslog.
+Deprecated, removed in 0.4.0. Athlete statistics log.
 
 :::warning[Deprecated]
 

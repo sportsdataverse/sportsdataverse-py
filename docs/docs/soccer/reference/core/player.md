@@ -173,7 +173,7 @@ espn_soccer_player_career_stats(league='eng.1', athlete_id='4239')
 
 ## espn_soccer_player_statisticslog
 
-Athlete statisticslog.
+Athlete statistics log.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/athletes/{athlete_id}/statisticslog`
 

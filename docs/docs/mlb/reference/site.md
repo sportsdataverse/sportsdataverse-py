@@ -1003,7 +1003,7 @@ espn_mlb_team_record(team_id='4')
 
 ## espn_mlb_team_depthcharts
 
-Team depthcharts.
+Team depth charts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/teams/{team_id}/depthcharts`
 

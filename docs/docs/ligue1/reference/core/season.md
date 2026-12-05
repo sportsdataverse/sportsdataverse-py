@@ -567,7 +567,7 @@ espn_ligue1_season_week(season=2024, season_type=2, week=1)
 
 ## espn_ligue1_season_week_powerindex
 
-Season week powerindex.
+Season week power index.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/seasons/{season}/types/{season_type}/weeks/{week}/powerindex`
 
@@ -1000,7 +1000,7 @@ espn_ligue1_season_futures(season=2024)
 
 ## espn_ligue1_season_freeagents
 
-Season freeagents.
+Season free agents.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/seasons/{season}/freeagents`
 
@@ -1034,7 +1034,7 @@ espn_ligue1_season_freeagents(season=2024)
 
 ## espn_ligue1_season_powerindex
 
-Season powerindex.
+Season power index.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/seasons/{season}/powerindex[/{team_id}]`
 
@@ -1081,7 +1081,7 @@ espn_ligue1_season_powerindex(season=2024)
 
 ## espn_ligue1_season_powerindex_leaders
 
-Season powerindex leaders.
+Season power index leaders.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/seasons/{season}/powerindex/leaders`
 

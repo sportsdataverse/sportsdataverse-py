@@ -270,7 +270,7 @@ espn_golf_player_core(league='pga', athlete_id='4239')
 
 ## espn_golf_player_statisticslog
 
-Athlete statisticslog.
+Athlete statistics log.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/athletes/{athlete_id}/statisticslog`
 

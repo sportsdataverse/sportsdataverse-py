@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_cfb_fpi
 
-Fpi.
+FPI.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/fitt/v3/sports/football/college-football/powerindex`
 

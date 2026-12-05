@@ -974,7 +974,7 @@ espn_college_softball_team_record(team_id='4')
 
 ## espn_college_softball_team_depthcharts
 
-Team depthcharts.
+Team depth charts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/college-softball/teams/{team_id}/depthcharts`
 

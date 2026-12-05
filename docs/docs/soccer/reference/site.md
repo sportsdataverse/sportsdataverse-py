@@ -870,7 +870,7 @@ espn_soccer_team_record(league='eng.1', team_id='4')
 
 ## espn_soccer_team_depthcharts
 
-Team depthcharts.
+Team depth charts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/{team_id}/depthcharts`
 

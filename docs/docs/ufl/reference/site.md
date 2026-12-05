@@ -974,7 +974,7 @@ espn_ufl_team_record(team_id='4')
 
 ## espn_ufl_team_depthcharts
 
-Team depthcharts.
+Team depth charts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/ufl/teams/{team_id}/depthcharts`
 

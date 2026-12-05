@@ -173,7 +173,7 @@ espn_wch_player_career_stats(athlete_id='4239')
 
 ## espn_wch_player_statisticslog
 
-Athlete statisticslog.
+Athlete statistics log.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/womens-college-hockey/athletes/{athlete_id}/statisticslog`
 

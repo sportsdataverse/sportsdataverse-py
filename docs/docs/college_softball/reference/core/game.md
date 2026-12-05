@@ -1108,7 +1108,7 @@ espn_college_softball_game_predictor(event_id='401584793')
 
 ## espn_college_softball_game_powerindex
 
-Event powerindex.
+Event power index.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/events/{event_id}/competitions/{cid}/powerindex`
 
@@ -1149,7 +1149,7 @@ espn_college_softball_game_powerindex(event_id='401584793')
 
 ## espn_college_softball_game_propbets
 
-Event propbets.
+Event prop bets.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/events/{event_id}/competitions/{cid}/propbets`
 
@@ -1219,7 +1219,7 @@ espn_college_softball_game_leaders(event_id='401584793')
 
 ## espn_college_softball_game_scoringplays
 
-Event scoringplays.
+Event scoring plays.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/events/{event_id}/competitions/{cid}/scoringplays`
 

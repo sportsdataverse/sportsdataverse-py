@@ -173,7 +173,7 @@ espn_college_baseball_player_career_stats(athlete_id='4239')
 
 ## espn_college_baseball_player_statisticslog
 
-Athlete statisticslog.
+Athlete statistics log.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-baseball/athletes/{athlete_id}/statisticslog`
 

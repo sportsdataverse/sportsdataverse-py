@@ -870,7 +870,7 @@ espn_laliga_team_record(team_id='4')
 
 ## espn_laliga_team_depthcharts
 
-Team depthcharts.
+Team depth charts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/{team_id}/depthcharts`
 

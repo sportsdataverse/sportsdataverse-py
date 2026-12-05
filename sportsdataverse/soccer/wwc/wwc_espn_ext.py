@@ -859,7 +859,7 @@ def espn_wwc_team_depthcharts(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Team depthcharts.
+    """Team depth charts.
 
     Bound to sport='soccer', league='fifa.wwc'.
 
@@ -2352,7 +2352,7 @@ def espn_wwc_season_week_powerindex(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Season week powerindex.
+    """Season week power index.
 
     Bound to sport='soccer', league='fifa.wwc'.
 
@@ -2812,7 +2812,7 @@ def espn_wwc_season_freeagents(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Season freeagents.
+    """Season free agents.
 
     Bound to sport='soccer', league='fifa.wwc'.
 
@@ -2860,7 +2860,7 @@ def espn_wwc_season_powerindex(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Season powerindex.
+    """Season power index.
 
     Bound to sport='soccer', league='fifa.wwc'.
 
@@ -2913,7 +2913,7 @@ def espn_wwc_season_powerindex_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Season powerindex leaders.
+    """Season power index leaders.
 
     Bound to sport='soccer', league='fifa.wwc'.
 
@@ -3167,7 +3167,7 @@ def espn_wwc_player_statisticslog(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Athlete statisticslog.
+    """Athlete statistics log.
 
     Bound to sport='soccer', league='fifa.wwc'.
 
@@ -4651,7 +4651,7 @@ def espn_wwc_game_powerindex(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Event powerindex.
+    """Event power index.
 
     Bound to sport='soccer', league='fifa.wwc'.
 
@@ -4702,7 +4702,7 @@ def espn_wwc_game_propbets(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Event propbets.
+    """Event prop bets.
 
     Bound to sport='soccer', league='fifa.wwc'.
 
@@ -4804,7 +4804,7 @@ def espn_wwc_game_scoringplays(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Event scoringplays.
+    """Event scoring plays.
 
     Bound to sport='soccer', league='fifa.wwc'.
 
@@ -5770,7 +5770,7 @@ def espn_wwc_fpi(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Fpi.
+    """FPI.
 
     Bound to sport='soccer', league='fifa.wwc'.
 

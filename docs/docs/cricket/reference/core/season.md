@@ -639,7 +639,7 @@ espn_cricket_season_week(league='8048', season=2024, season_type=2, week=1)
 
 ## espn_cricket_season_week_powerindex
 
-Deprecated, removed in 0.4.0. Season week powerindex.
+Deprecated, removed in 0.4.0. Season week power index.
 
 :::warning[Deprecated]
 
@@ -1126,7 +1126,7 @@ espn_cricket_season_futures(league='8048', season=2024)
 
 ## espn_cricket_season_freeagents
 
-Deprecated, removed in 0.4.0. Season freeagents.
+Deprecated, removed in 0.4.0. Season free agents.
 
 :::warning[Deprecated]
 
@@ -1166,7 +1166,7 @@ espn_cricket_season_freeagents(league='8048', season=2024)
 
 ## espn_cricket_season_powerindex
 
-Deprecated, removed in 0.4.0. Season powerindex.
+Deprecated, removed in 0.4.0. Season power index.
 
 :::warning[Deprecated]
 
@@ -1219,7 +1219,7 @@ espn_cricket_season_powerindex(league='8048', season=2024)
 
 ## espn_cricket_season_powerindex_leaders
 
-Deprecated, removed in 0.4.0. Season powerindex leaders.
+Deprecated, removed in 0.4.0. Season power index leaders.
 
 :::warning[Deprecated]
 

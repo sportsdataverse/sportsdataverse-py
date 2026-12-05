@@ -125,7 +125,11 @@ def header_comments(path: Path) -> str:
     return "\n".join(out).strip()
 
 
-def endpoint_row(api: str, path: str, ep: Any, wrapper: str, notes: str, spec_url: str) -> tuple:
+def endpoint_row(
+    api: str, path: str, ep: Any, wrapper: str, notes: str, spec_url: str, family_of: Optional[dict] = None
+) -> tuple:
+    """One endpoints-table row. ``family_of`` maps an ESPN endpoint short to its API, so a replacement in
+    another family is named with it (``use the espn_core_v2 ``season_type_leaders`` endpoint``)."""
     params = [
         {"name": p.python_name, "api": p.api, "type": p.type, "required": p.required, "description": p.description}
         for p in (*ep.path_params, *ep.query_params)
@@ -133,8 +137,10 @@ def endpoint_row(api: str, path: str, ep: Any, wrapper: str, notes: str, spec_ur
     summary = G._ep_summary(ep)  # a bare ``GET /path`` or blank summary becomes the humanized short
     if ep.deprecated:  # lead with it, as the wrappers' own summary lines do
         repl = str(ep.deprecated.get("replacement") or "")
+        fam = (family_of or {}).get(repl, api)
+        where = f"{fam} " if fam != api else ""
         lead = f"Deprecated, removed in {G.LOADER_DEPRECATION_REMOVED_IN}" + (
-            f"; use the ``{repl}`` endpoint instead." if repl else "."
+            f"; use the {where}``{repl}`` endpoint instead." if repl else "."
         )
         summary = f"{lead} {summary}".strip()
     return (api, "GET", path, summary, json.dumps(params), wrapper, notes, "codegen", spec_url)
@@ -171,11 +177,15 @@ def codegen_wrappers(commit: str, rows: Rows) -> dict[str, Wrapper]:
                 ),
             )
             found.setdefault((v.api_name, v.short), (v.host_url, []))[1].append(v.fn_name)
+    family_of: dict = {}
+    for stem, api in apis.items():
+        for ep in api.endpoints:
+            family_of.setdefault(ep.short, stem)
     for stem, api in apis.items():
         notes, url = header_comments(G.ENDPOINTS / f"{stem}.yaml"), ENDPOINT_BLOB.format(commit=commit, stem=stem)
         for ep in api.endpoints:
             host, names = found.get((stem, ep.short), (cfg.hosts[api.host], []))
-            rows.endpoints.append(endpoint_row(stem, host + ep.path, ep, " ".join(names), notes, url))
+            rows.endpoints.append(endpoint_row(stem, host + ep.path, ep, " ".join(names), notes, url, family_of))
     for stem, prefix in G.FLAT_APIS:
         path = G.ENDPOINTS / f"{stem}.yaml"
         if not path.exists():

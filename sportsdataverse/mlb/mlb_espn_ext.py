@@ -869,7 +869,7 @@ def espn_mlb_team_depthcharts(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Team depthcharts.
+    """Team depth charts.
 
     Bound to sport='baseball', league='mlb'.
 
@@ -2359,7 +2359,7 @@ def espn_mlb_season_week_powerindex(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Season week powerindex.
+    """Season week power index.
 
     Bound to sport='baseball', league='mlb'.
 
@@ -2819,7 +2819,7 @@ def espn_mlb_season_freeagents(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Season freeagents.
+    """Season free agents.
 
     Bound to sport='baseball', league='mlb'.
 
@@ -2867,7 +2867,7 @@ def espn_mlb_season_powerindex(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Season powerindex.
+    """Season power index.
 
     Bound to sport='baseball', league='mlb'.
 
@@ -2920,7 +2920,7 @@ def espn_mlb_season_powerindex_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Season powerindex leaders.
+    """Season power index leaders.
 
     Bound to sport='baseball', league='mlb'.
 
@@ -3174,7 +3174,7 @@ def espn_mlb_player_statisticslog(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Athlete statisticslog.
+    """Athlete statistics log.
 
     Bound to sport='baseball', league='mlb'.
 
@@ -4658,7 +4658,7 @@ def espn_mlb_game_powerindex(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Event powerindex.
+    """Event power index.
 
     Bound to sport='baseball', league='mlb'.
 
@@ -4709,7 +4709,7 @@ def espn_mlb_game_propbets(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Event propbets.
+    """Event prop bets.
 
     Bound to sport='baseball', league='mlb'.
 
@@ -4811,7 +4811,7 @@ def espn_mlb_game_scoringplays(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Event scoringplays.
+    """Event scoring plays.
 
     Bound to sport='baseball', league='mlb'.
 
@@ -5775,7 +5775,7 @@ def espn_mlb_player_hotzones(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Athlete hotzones.
+    """Athlete hot zones.
 
     Bound to sport='baseball', league='mlb'.
 
@@ -5824,7 +5824,7 @@ def espn_mlb_fpi(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Fpi.
+    """FPI.
 
     Bound to sport='baseball', league='mlb'.
 

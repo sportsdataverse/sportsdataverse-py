@@ -874,7 +874,7 @@ def espn_cricket_team_depthcharts(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Team depthcharts.
+    """Team depth charts.
 
     Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
 
@@ -2532,7 +2532,7 @@ def espn_cricket_season_week_powerindex(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated, removed in 0.4.0. Season week powerindex.
+    """Deprecated, removed in 0.4.0. Season week power index.
 
     Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
 
@@ -3091,7 +3091,7 @@ def espn_cricket_season_freeagents(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated, removed in 0.4.0. Season freeagents.
+    """Deprecated, removed in 0.4.0. Season free agents.
 
     Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
 
@@ -3150,7 +3150,7 @@ def espn_cricket_season_powerindex(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated, removed in 0.4.0. Season powerindex.
+    """Deprecated, removed in 0.4.0. Season power index.
 
     Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
 
@@ -3214,7 +3214,7 @@ def espn_cricket_season_powerindex_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated, removed in 0.4.0. Season powerindex leaders.
+    """Deprecated, removed in 0.4.0. Season power index leaders.
 
     Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
 
@@ -3523,7 +3523,7 @@ def espn_cricket_player_statisticslog(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated, removed in 0.4.0. Athlete statisticslog.
+    """Deprecated, removed in 0.4.0. Athlete statistics log.
 
     Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
 
@@ -5323,7 +5323,7 @@ def espn_cricket_game_powerindex(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated, removed in 0.4.0. Event powerindex.
+    """Deprecated, removed in 0.4.0. Event power index.
 
     Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
 
@@ -5385,7 +5385,7 @@ def espn_cricket_game_propbets(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated, removed in 0.4.0. Event propbets.
+    """Deprecated, removed in 0.4.0. Event prop bets.
 
     Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
 
@@ -5509,7 +5509,7 @@ def espn_cricket_game_scoringplays(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated, removed in 0.4.0. Event scoringplays.
+    """Deprecated, removed in 0.4.0. Event scoring plays.
 
     Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
 
@@ -6692,7 +6692,7 @@ def espn_cricket_fpi(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Fpi.
+    """FPI.
 
     Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
 

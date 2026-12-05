@@ -18,7 +18,7 @@ toc_max_heading_level: 2
 | [espn_cfb_team_roster](site/team.md#espn_cfb_team_roster) | Team roster. |
 | [espn_cfb_team_schedule](site/team.md#espn_cfb_team_schedule) | Team schedule. |
 | [espn_cfb_team_record](site/team.md#espn_cfb_team_record) | Deprecated, removed in 0.4.0; use `espn_cfb_team` instead. ESPN answers this team route with an empty object. |
-| [espn_cfb_team_depthcharts](site/team.md#espn_cfb_team_depthcharts) | Team depthcharts. |
+| [espn_cfb_team_depthcharts](site/team.md#espn_cfb_team_depthcharts) | Team depth charts. |
 | [espn_cfb_team_injuries](site/team.md#espn_cfb_team_injuries) | Deprecated, removed in 0.4.0; use `espn_cfb_injuries` instead. ESPN answers this team route with an empty object. |
 | [espn_cfb_team_transactions](site/team.md#espn_cfb_team_transactions) | Deprecated, removed in 0.4.0; use `espn_cfb_transactions` instead. ESPN answers this team route with an empty object. |
 | [espn_cfb_team_history](site/team.md#espn_cfb_team_history) | Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object. |

@@ -974,7 +974,7 @@ espn_wch_team_record(team_id='4')
 
 ## espn_wch_team_depthcharts
 
-Team depthcharts.
+Team depth charts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/womens-college-hockey/teams/{team_id}/depthcharts`
 

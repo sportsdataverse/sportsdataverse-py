@@ -173,7 +173,7 @@ espn_wwc_player_career_stats(athlete_id='4239')
 
 ## espn_wwc_player_statisticslog
 
-Athlete statisticslog.
+Athlete statistics log.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fifa.wwc/athletes/{athlete_id}/statisticslog`
 

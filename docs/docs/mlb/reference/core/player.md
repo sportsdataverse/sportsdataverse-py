@@ -173,7 +173,7 @@ espn_mlb_player_career_stats(athlete_id='4239')
 
 ## espn_mlb_player_statisticslog
 
-Athlete statisticslog.
+Athlete statistics log.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/athletes/{athlete_id}/statisticslog`
 
@@ -520,7 +520,7 @@ espn_mlb_player_vs_player(athlete_id='4239', opp_id='5')
 
 ## espn_mlb_player_hotzones
 
-Athlete hotzones.
+Athlete hot zones.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/athletes/{athlete_id}/hotzones`
 

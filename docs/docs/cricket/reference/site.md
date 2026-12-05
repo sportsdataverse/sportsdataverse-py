@@ -796,7 +796,7 @@ espn_cricket_team_record(league='8048', team_id='4')
 
 ## espn_cricket_team_depthcharts
 
-Team depthcharts.
+Team depth charts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/{team_id}/depthcharts`
 

@@ -1578,7 +1578,7 @@ def espn_golf_player_statisticslog(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Athlete statisticslog.
+    """Athlete statistics log.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
