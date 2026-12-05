@@ -265,6 +265,10 @@ Teams core.
 espn_bundesliga_teams_core()
 ```
 
+### See Also {#espn_bundesliga_teams_core-see-also}
+
+- [`espn_bundesliga_teams_site`](../site.md#espn_bundesliga_teams_site) — the team list itself, with names and ids (Site v2).
+
 ## espn_bundesliga_team_core
 
 Team core.
@@ -339,6 +343,10 @@ Team core.
 ```python
 espn_bundesliga_team_core(team_id='4')
 ```
+
+### See Also {#espn_bundesliga_team_core-see-also}
+
+- [`espn_bundesliga_team`](../site.md#espn_bundesliga_team) — the same team from Site v2.
 
 ## espn_bundesliga_venues
 
@@ -869,6 +877,10 @@ Standings core.
 ```python
 espn_bundesliga_standings_core()
 ```
+
+### See Also {#espn_bundesliga_standings_core-see-also}
+
+- [`espn_bundesliga_standings`](../site.md#espn_bundesliga_standings) — the standings table itself (ESPN's `/apis/v2` Site host).
 
 ## espn_bundesliga_leaders_core
 

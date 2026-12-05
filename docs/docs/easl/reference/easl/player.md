@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # EASL — EASL sync server (easl.joshricha.com, third-party over Sportradar DataCore) — Player
 
+**See also** (this API family):
+
+- [East Asia Super League](https://www.easl.basketball) — the league whose data these wrappers read through an unofficial proxy
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball package (R)
+
 ## easl_player_box
 
 Player box score of a finished game, one row per rostered player (non-players have null counting stats).

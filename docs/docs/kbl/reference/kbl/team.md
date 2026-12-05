@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # KBL — KBL API (api.kbl.or.kr, Korea) — Team
 
+**See also** (this API family):
+
+- [Korean Basketball League](https://www.kbl.or.kr) — the league site whose API these wrappers read
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball package (R)
+
 ## kbl_teams
 
 The current ten clubs with Korean and English names and the code of each club's D-League side.

@@ -12,13 +12,13 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 | [Highlights](reference/additional#highlights) | curated "start here" functions | 8 | — |
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 126 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 60 | none |
-| [NBA Stats API](#nba-stats-api) | `stats.nba.com` | 131 | none (curl_cffi chrome TLS impersonation) |
+| [NBA Stats API](#nba-stats-api) | `stats.nba.com` | 132 | none (curl_cffi chrome TLS impersonation) |
 | [NBA Official Injury Report](#nba-official-injury-report) | `official.nba.com` | 3 | none (static PDFs on ak-static.cms.nba.com) |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 26 | none |
 | [Basketball-Reference](#basketball-reference) | `www.basketball-reference.com` | 9 | none (slow, owner agreement) |
 | [RealGM](#realgm) | `basketball.realgm.com` | 18 | none |
 | [Public model datasets](#public-model-datasets) | `dunksandthrees.com` | 7 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 304 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 305 | — |
 
 ## ESPN {#espn}
 
@@ -43,7 +43,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 | Reference | Functions |
 |---|---:|
 | [NBA Stats API (stats.nba.com)](reference/nba_stats) | 128 |
-| [Hand-written wrappers](reference/additional/nba-stats-api) | 3 |
+| [Hand-written wrappers](reference/additional/nba-stats-api) | 4 |
 
 ## NBA Official Injury Report {#nba-official-injury-report}
 

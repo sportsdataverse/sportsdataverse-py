@@ -1,0 +1,125 @@
+"""``nba_pbp_possession_flags`` on the nine ``nba_pbp_canonical`` fixture games and one WNBA game (fixture README)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+from sportsdataverse.nba.nba_pbp_canonical import _POSS_ADDED, nba_pbp_possession_flags
+
+FIX = Path(__file__).parents[1] / "fixtures" / "nba_pbp_canonical"
+MADE = (pl.col("action_type").str.strip_chars() == "Made Shot") & (pl.col("team_id") != 0)
+
+
+@pytest.fixture(scope="module")
+def pbp() -> pl.DataFrame:
+    return pl.read_parquet(FIX / "nba_pbp_canonical.parquet")
+
+
+@pytest.fixture(scope="module")
+def poss() -> pl.DataFrame:
+    return pl.read_parquet(FIX / "nba_possessions.parquet")
+
+
+@pytest.fixture(scope="module")
+def out(pbp: pl.DataFrame, poss: pl.DataFrame) -> pl.DataFrame:
+    return nba_pbp_possession_flags(pbp, poss)
+
+
+def test_appends_columns_and_keeps_rows(pbp: pl.DataFrame, poss: pl.DataFrame, out: pl.DataFrame) -> None:
+    assert out.columns == pbp.columns + list(_POSS_ADDED)
+    assert out.select(pbp.columns).equals(pbp)
+    assert nba_pbp_possession_flags(out, poss).equals(out)  # runs twice
+    assert [out.schema[c] for c in _POSS_ADDED] == [pl.Int64, pl.Int64, pl.Boolean, pl.Boolean]
+
+
+def test_the_order_range_is_the_possession_number(pbp: pl.DataFrame, poss: pl.DataFrame, out: pl.DataFrame) -> None:
+    by_number = pbp.join(
+        poss.select("game_id", "possession_number", *_POSS_ADDED),
+        on=["game_id", "possession_number"],
+        how="left",
+        maintain_order="left",
+    )
+    assert out.equals(by_number)  # every row gets the possession its own possession_number names
+    assert out["offense_team_id"].null_count() == pbp["possession_number"].null_count() == 21
+
+
+def test_offense_is_the_shooters_team(out: pl.DataFrame) -> None:
+    made = out.filter(MADE)
+    off = made.filter(pl.col("offense_team_id") != pl.col("team_id")).group_by("game_id").len()
+    # Only in 0020000376, one of the 11 padded 2001 games the producer built 4 possessions for (one per period).
+    # Over whole release seasons the offense is the shooter's team on 99.988% (2026), 99.922% (2016) and 99.947%
+    # (2005) of made shots; 2001 is 99.555%, the padded games.
+    assert off.rows() == [("0020000376", 34)]
+    assert (made["offense_team_id"] != made["defense_team_id"]).all()
+
+
+def test_flags_come_from_the_possessions(out: pl.DataFrame, poss: pl.DataFrame) -> None:
+    per_poss = (
+        out.filter(pl.col("is_transition").is_not_null())
+        .group_by("game_id", "possession_number")
+        .agg(pl.col("is_transition").first(), pl.col("is_garbage_time").first())
+    )
+    held = per_poss.join(
+        poss.select(
+            "game_id", "possession_number", pl.col("is_transition").alias("t"), pl.col("is_garbage_time").alias("g")
+        ),
+        on=["game_id", "possession_number"],
+    )
+    assert held.height == per_poss.height and (held["is_transition"] == held["t"]).all()
+    assert (held["is_garbage_time"] == held["g"]).all()
+    garbage = out.filter(pl.col("is_garbage_time") == True)["game_id"].unique().to_list()
+    assert garbage == ["0029600021"]  # 1997 DAL 94 SAC 107: the only one of the nine with garbage time
+
+
+def test_wnba_has_no_possession_number_and_still_joins() -> None:
+    pbp = pl.read_parquet(FIX / "wnba_pbp_one_game.parquet")
+    poss = pl.read_parquet(FIX / "wnba_possessions_one_game.parquet")
+    assert "possession_number" not in pbp.columns  # as the wnba_stats_pbp release ships
+    out = nba_pbp_possession_flags(pbp, poss)
+    assert out.select(pbp.columns).equals(pbp)
+    made = out.filter(MADE)
+    assert made.height == 52 and (made["offense_team_id"] == made["team_id"]).all()
+    assert out["offense_team_id"].null_count() == 3
+    assert ((out["is_transition"] == True).sum(), (out["is_garbage_time"] == True).sum()) == (69, 91)
+
+
+def test_errors(pbp: pl.DataFrame, poss: pl.DataFrame) -> None:
+    with pytest.raises(ValueError, match="cover the same order_index"):
+        nba_pbp_possession_flags(pbp, pl.concat([poss, poss.head(1)]))
+    with pytest.raises(ValueError, match="order range is invalid"):  # end before start
+        nba_pbp_possession_flags(pbp, poss.with_columns(pl.col("end_order_index") - 1_000))
+    with pytest.raises(ValueError, match="possessions is missing column"):
+        nba_pbp_possession_flags(pbp, poss.drop("is_garbage_time"))
+    with pytest.raises(ValueError, match="pbp is missing column"):
+        nba_pbp_possession_flags(pbp.drop("order_index"), poss)
+    for side in ("pbp", "possessions"):  # an integer id on one side only would never match the other
+        frames = {"pbp": pbp, "possessions": poss}
+        frames[side] = frames[side].with_columns(pl.col("game_id").cast(pl.Int64))
+        with pytest.raises(ValueError, match="game_id dtypes differ"):
+            nba_pbp_possession_flags(frames["pbp"], frames["possessions"])
+
+
+def test_a_pbp_and_possessions_from_different_builds_raise(pbp: pl.DataFrame, poss: pl.DataFrame) -> None:
+    # Swap the numbers of two neighbouring possessions, as a rebuild that re-orders rows does: every row of both
+    # now falls in the range of a possession its own possession_number does not name.
+    g = poss.filter(pl.col("game_id") == "0021500002").sort("possession_number")
+    a, b = g["possession_number"][10], g["possession_number"][11]
+    swapped = poss.with_columns(
+        pl.when((pl.col("game_id") == "0021500002") & (pl.col("possession_number") == a))
+        .then(b)
+        .when((pl.col("game_id") == "0021500002") & (pl.col("possession_number") == b))
+        .then(a)
+        .otherwise(pl.col("possession_number"))
+        .alias("possession_number")
+    )
+    with pytest.raises(ValueError, match="different builds"):
+        nba_pbp_possession_flags(pbp, swapped)
+
+
+def test_pandas_keeps_nullable_ids(pbp: pl.DataFrame, poss: pl.DataFrame) -> None:
+    pdf = nba_pbp_possession_flags(pbp, poss, return_as_pandas=True)
+    assert str(pdf["offense_team_id"].dtype) in {"Int64", "int64[pyarrow]"}
+    assert str(pdf["defense_team_id"].dtype) in {"Int64", "int64[pyarrow]"}

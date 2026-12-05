@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # Lega Basket Serie A — Lega Basket Serie A site API (www.legabasket.it/api, Italy) — Team
 
+**See also** (this API family):
+
+- [Lega Basket Serie A](https://www.legabasket.it/) — the site whose API these wrappers read
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball package (R)
+
 ## lba_team_box_score
 
 Team lines of a final game's box score: the team-booked stats and the totals of each side.

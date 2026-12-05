@@ -264,3 +264,7 @@ Leaders.
 ```python
 espn_olympics_wbk_leaders()
 ```
+
+### See Also {#espn_olympics_wbk_leaders-see-also}
+
+- [`espn_olympics_wbk_season_type_leaders`](core/season.md#espn_olympics_wbk_season_type_leaders) — Core v2 leaders by category, raw JSON only: pass `return_parsed=False` (the parsed frame is empty).

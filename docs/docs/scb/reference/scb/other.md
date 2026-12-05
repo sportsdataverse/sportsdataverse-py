@@ -7,6 +7,13 @@ toc_max_heading_level: 2
 ---
 # BBL / DBBL (SCB) — SCB basketball API (BBL and DBBL, Germany) — Other: seasons–transfers_teams
 
+**See also** (this API family):
+
+- [easyCredit BBL](https://www.easycredit-bbl.de/) — the BBL site whose API these wrappers read
+- [Toyota DBBL](https://www.toyota-dbbl.de/) — the DBBL site (same API, second host)
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball package (R)
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball package (R)
+
 ## scb_seasons
 
 Seasons, newest first, with the active flag (BBL back to 1966, DBBL 2024 on).

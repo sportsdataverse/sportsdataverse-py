@@ -396,3 +396,103 @@ def test_load_cfb_pbp_hook_publishes_yds_penalty_int64(monkeypatch):
         "xp_block_player_name": pl.String,
     }
     assert out["qb_spike"].null_count() == 3
+
+
+def test_out_of_bounds_is_the_ball_carriers_not_the_kicks():
+    """nflfastR's out_of_bounds: a returner pushed out counts, a kick that went out (punt_oob) does not."""
+    kick = _processed("summary_401752746.json").filter(pl.col("id") == 401752746402).to_dicts()[0]
+    # "#37 D.Bale punt 17 yards to the ARK43 blocked by #35 J.Jones, out of bounds at ARK..."
+    assert (kick["punt_oob"], kick["out_of_bounds"]) == (True, 0)
+    ret = _processed("summary_401752753.json").filter(pl.col("id") == 401752753549).to_dicts()[0]
+    # "#37 D.Bale kickoff 67 yards to the MSU23 #6 D.Booth return 17 yards to the MSU40 (#47 M.Lassiter), out of bounds"
+    assert (ret["kickoff_oob"], ret["out_of_bounds"]) == (False, 1)
+
+
+# Real review texts from ESPN's CFB feed (cfbfastR-cfb-raw), one per way the ruling is written, and the result read
+_REVIEWS = [
+    # 401411095 104925104
+    (
+        "No Huddle-Shotgun Brice,Chase pass incomplete short middle to Horn,Christan broken up by Duck,Storm, 1ST DOWN, "
+        "PENALTY UNC Pass Interference (Grimes,Tony), 1ST DOWN. NO PLAY. The previous play is under review. The ruling "
+        "on the field stands.",
+        "upheld",
+    ),
+    # 401308836 104977704: the ruling and the "(OVERTURNED PLAY: ...)" reprint of the call it reversed
+    (
+        "Mayer,AJ pass incomplete broken up by Rush,Turan QB hurried by Rush,Turan PENALTY MIA Holding 10 yards from "
+        "EMU47 to MIA43. NO PLAY. The previous play is under review. The ruling on the field has been overturned. The "
+        "pass was incomplete (OVERTURNED PLAY: (02:33) #10 A.Mayer sacked for loss of 13 yards to the MIA40 (#99 "
+        "T.Rush), fumble by #10 A.Mayer recovered by EMU #27 D.Carter at MIA40 #27 D.Carter return 3 yards to the "
+        "MIA37, End Of Play PENALTY MIA Holding declined).",
+        "reversed",
+    ),
+    # 401282617 104947801
+    (
+        "(05:24) Cooper,Zerrick pass intercepted by Brownlee,Jarvis at FSU29 QB hurried by DeLoach,Kalen, End Of Play "
+        "PENALTY FSU Targeting (DeLoach,Kalen) 15 yards from FSU38 to FSU23, 1ST DOWN. NO PLAY. The previous play is "
+        "under review. The ruling on the field is confirmed.",
+        "confirmed",
+    ),
+    # 401628427 103939301: a review with no ruling stated is nflfastR's "denied"
+    (
+        "(06:23) No Huddle-Shotgun Bullock,Evan pass intercepted by Johnson,Jayden at ARK00 Johnson,Jayden return 39 "
+        "yards to the ARK39 (Christman,Hayden) PENALTY ARK Targeting (Geffrard,Ian) 13 yards from ARK26 to ARK13, 1ST "
+        'DOWN. NO PLAY. The previous play is under automatic review - "".',
+        "denied",
+    ),
+]
+
+
+_REVIEWS += [
+    # 313370228 028: "overtuned" (sic)
+    (
+        "Logan Thomas pass incomplete to Jarrett Boykin.  Play reviewed and overtuned (originally ruled a 3-yard completion).",
+        "reversed",
+    ),
+]
+
+
+def test_offsetting_penalties_note_is_no_review():
+    """401643784 103946701: "result of the play stands" after offsetting penalties is no replay review."""
+    text = (
+        "Seth Henigan pass complete to Brendan Doyle for 4 yds for a TD PENALTY TRO Roughing the Passer on LEE, Phillip "
+        "MEM Unsportsmanlike Conduct , Offsetting deadball penalties, result of the play stands. (Caden Costa KICK)"
+    )
+    got = pl.DataFrame({"text": [text]}).with_columns(_review_cols()).row(0, named=True)
+    assert (got["replay_or_challenge"], got["replay_or_challenge_result"]) == (0, None)
+
+
+def test_text_after_an_original_play_reprint_is_still_read():
+    """401754571 333: the PAT after "(Original Play: ...)" keeps its kick crew; only the reprint is dropped."""
+    text = (
+        "(04:01) No Huddle-Shotgun #10 H.King pass complete short left to #17 J.Beetham caught at SU11, for 13 yards to "
+        'the SU00 TOUCHDOWN, clock 04:09, 1ST DOWN. The previous play is under automatic review - "Runner broke the '
+        'plane". CALL OVERTURNED. (Original Play: (04:01) No Huddle-Shotgun #10 H.King pass complete short left to #17 '
+        "J.Beetham caught at SU11, for 12 yards to the SU01 (#23 D.Grant), 1ST DOWN) #33 A.Birr kick attempt good (H: "
+        "#47 M.Nichols, LS: #49 R.Thomas)"
+    )
+    got = pl.DataFrame({"text": [text]}).with_columns(_kick_crew_cols()).row(0, named=True)
+    assert (got["holder_player_name"], got["long_snapper_player_name"]) == ("M.Nichols", "R.Thomas")
+
+
+@pytest.mark.parametrize(("text", "expected"), _REVIEWS)
+def test_review_ruling_in_every_written_form(text, expected):
+    got = pl.DataFrame({"text": [text]}).with_columns(_review_cols()).row(0, named=True)
+    assert (got["replay_or_challenge"], got["replay_or_challenge_result"]) == (1, expected)
+
+
+# Real texts and the out_of_bounds the ball carrier's rule reads (before the kick exclusion)
+_OOB = [
+    # 252440041 029: the hyphenated form
+    ("Matt Bonislawski rush for 4 yards to the CCQ 31 out-of-bounds for a 1ST DOWN.", 1),
+    # 292830153 155: a penalty named for the kick going out
+    ("NORTH CAROLINA penalty 5 yard Kickoff Out of Bounds accepted, no play.", 0),
+    # 401752746 435: the review's reason, not the ruling, says out of bounds
+    (REAL["vendor_sack_review"][1], 0),
+]
+
+
+@pytest.mark.parametrize(("text", "expected"), _OOB)
+def test_out_of_bounds_reads_the_carrier_not_a_penalty_or_review_reason(text, expected):
+    got = pl.DataFrame({"text": [text]}).with_columns(_formation_cols()).row(0, named=True)
+    assert got["out_of_bounds"] == expected

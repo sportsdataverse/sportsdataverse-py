@@ -449,6 +449,10 @@ The injury reports ESPN currently lists for an athlete under one season, one row
 espn_nbasl_orl_player_injuries(athlete_id='4066261', season=2017)
 ```
 
+### See Also {#espn_nbasl_orl_player_injuries-see-also}
+
+- [`espn_nbasl_orl_injuries`](../site.md#espn_nbasl_orl_injuries) — the league-wide injury feed, every team in one request (Site v2).
+
 ## espn_nbasl_orl_player_notes
 
 Athlete notes.

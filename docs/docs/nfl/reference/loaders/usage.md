@@ -315,7 +315,7 @@ No asset for 2005-2007 (2005 has no play text upstream); a season with no asset 
 | `kickoff_epa` | Float64 | Play EPA summed over the kickoffs from the kicking side (the play EPA negated, because the receiving team is the possession team on a kickoff). |
 | `fg_attempts` | Int64 | Field-goal attempts by the kicker that stood (attempts nullified by penalty are excluded). |
 | `fg_made` | Int64 | Field goals made by the kicker. |
-| `fg_blocked` | Int64 | Field-goal attempts on which a blocker was credited. |
+| `fg_blocked` | Int64 | Field-goal attempts that were blocked (the play's type or text says so, whether or not a blocker is named). |
 | `fg_0_39_attempts` | Int64 | Field-goal attempts from under 40 yards. |
 | `fg_0_39_made` | Int64 | Field goals made from under 40 yards. |
 | `fg_40_49_attempts` | Int64 | Field-goal attempts from 40 to 49 yards. |

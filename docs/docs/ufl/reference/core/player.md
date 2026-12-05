@@ -449,6 +449,10 @@ The injury reports ESPN currently lists for an athlete under one season, one row
 espn_ufl_player_injuries(athlete_id='3910148', season=2026)
 ```
 
+### See Also {#espn_ufl_player_injuries-see-also}
+
+- [`espn_ufl_injuries`](../site.md#espn_ufl_injuries) — the league-wide injury feed, every team in one request (Site v2).
+
 ## espn_ufl_player_notes
 
 Athlete notes.

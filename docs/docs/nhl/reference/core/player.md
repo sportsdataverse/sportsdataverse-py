@@ -447,6 +447,10 @@ The injury reports ESPN currently lists for an athlete under one season, one row
 espn_nhl_player_injuries(athlete_id='5291946', season=2027)
 ```
 
+### See Also {#espn_nhl_player_injuries-see-also}
+
+- [`espn_nhl_injuries`](../site.md#espn_nhl_injuries) — the league-wide injury feed, every team in one request (Site v2).
+
 ## espn_nhl_player_notes
 
 Athlete notes.

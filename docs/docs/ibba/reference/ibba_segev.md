@@ -15,6 +15,12 @@ toc_max_heading_level: 2
 
 > **Note:** Play-by-play: actions name the player by Segev id and by JERSEY number, `score` reads away-home, and shot `x` / `y` are one half-court frame (x 0-1470 across, basket near 735; y out from the baseline, rim near 112-140); which sideline is x = 0 and the metric scale are unverified. Segev renamed its team game stats between 2025-26 and 2026-27; the parsers unify them. Unfinished games and ids of another game are refused.
 
+**See also** (this API family):
+
+- [Segev Stats](https://stats.segevstats.com) — the live-stats vendor behind the Israeli league game pages
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+
 ## ibba_segev_game_info
 
 Game header: tip-off, competition, both teams and the game state (scores are in the box score).
