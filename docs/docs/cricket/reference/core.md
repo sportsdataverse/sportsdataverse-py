@@ -50,7 +50,7 @@ toc_max_heading_level: 2
 | [espn_cricket_player_awards](core/player.md#espn_cricket_player_awards) | Deprecated, removed in 0.4.0. Athlete awards. |
 | [espn_cricket_player_seasons](core/player.md#espn_cricket_player_seasons) | Deprecated, removed in 0.4.0. Athlete seasons. |
 | [espn_cricket_player_records](core/player.md#espn_cricket_player_records) | Deprecated, removed in 0.4.0. Athlete records. |
-| [espn_cricket_player_injuries](core/player.md#espn_cricket_player_injuries) | Deprecated, removed in 0.4.0. An athlete's injury records for one season, one row per record. An athlete with none that season gets an empty page (count 0) and … |
+| [espn_cricket_player_injuries](core/player.md#espn_cricket_player_injuries) | Deprecated, removed in 0.4.0. The injury reports ESPN currently lists for an athlete under one season, one row per report. It is not a history: ESPN normally … |
 | [espn_cricket_player_notes](core/player.md#espn_cricket_player_notes) | Deprecated, removed in 0.4.0. Athlete notes. |
 | [espn_cricket_player_vs_player](core/player.md#espn_cricket_player_vs_player) | Deprecated, removed in 0.4.0. Athlete vs athlete. |
 

@@ -89,7 +89,13 @@ import re
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _cast_ids_int64, _documented_empty, _pandas_ids, _str_or_null
+from sportsdataverse._codegen_runtime import (
+    _cast_ids_int64,
+    _documented_empty,
+    _empty_from_schema,
+    _pandas_ids,
+    _str_or_null,
+)
 from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS, _empty_frame
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import (
@@ -1471,7 +1477,22 @@ _LIST_PAYLOAD_KEYS = (
 )
 
 
-def parse_items(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
+def _documented_or_bare_empty(documented_table: Optional[str], return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
+    """The empty result of a parser that serves many tables: ``documented_table``'s columns, else none.
+
+    On pandas the page-envelope columns take nullable ``Int64``, as a non-empty :func:`parse_items` page does.
+    A column documented as ``character`` that a full page fills with lists is ``str`` here but ``object``
+    on a full pandas page (the polars dtypes match).
+    """
+    if not documented_table:
+        return _empty_frame(return_as_pandas)
+    df = _empty_from_schema(documented_table, return_as_pandas=return_as_pandas)
+    if return_as_pandas:
+        df = df.astype(dict.fromkeys([c for c in ("count", "page_count") if c in df.columns], "Int64"))
+    return df
+
+
+def parse_items(payload: Dict, return_as_pandas: bool = False, documented_table: Optional[str] = None) -> pl.DataFrame:
     """Parse an ESPN paginated / list response into a tidy frame.
 
     Walks ``payload`` for the first non-empty list under one of the
@@ -1488,13 +1509,17 @@ def parse_items(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
             (``venues``, ``franchises``, ``events``, ``awards``,
             ``athletes_index``, ``athlete_statisticslog``, …).
         return_as_pandas: Return ``pandas.DataFrame`` instead of polars.
+        documented_table: The returns table an empty result takes (``teams_core``), which the
+            generated wrapper passes as its reference page documents it. Without one an empty result
+            has no columns, since this parser serves many tables.
 
     Returns:
         ``pl.DataFrame`` (or pandas) with one row per item, plus two Int64
         constant columns from the page envelope: ``count`` (items across every
         page) and ``page_count`` (pages at the requested ``limit``), null when
-        the payload is not paginated. Zero rows (and no columns) when no list
-        key resolves.
+        the payload is not paginated. Zero rows when no list key resolves (an
+        empty page) or no item has any keys (all null or {}): the ``documented_table`` columns,
+        or none without one.
 
     Warns:
         UserWarning: the payload is one page of several (``pageCount > 1``), so
@@ -1502,7 +1527,7 @@ def parse_items(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
             arguments fetch the rest (A-H1).
     """
     if not payload or not isinstance(payload, dict):
-        return _empty_frame(return_as_pandas)
+        return _documented_or_bare_empty(documented_table, return_as_pandas)
     rows = None
     for key in _LIST_PAYLOAD_KEYS:
         candidate = payload.get(key)
@@ -1510,7 +1535,7 @@ def parse_items(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
             rows = candidate
             break
     if rows is None:
-        return _empty_frame(return_as_pandas)
+        return _documented_or_bare_empty(documented_table, return_as_pandas)
     pages = payload.get("pageCount")
     if isinstance(pages, int) and pages > 1:
         # ponytail: warn, never auto-page (ESPN Core v2 403s under load); a page_all= can follow.
@@ -1524,7 +1549,9 @@ def parse_items(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
         df = pd.json_normalize(_object_rows(rows), sep="_")
     except _SHAPE_ERRORS as exc:
         _warn_schema_drift("parse_items: items", exc)
-        return _empty_frame(return_as_pandas)
+        return _documented_or_bare_empty(documented_table, return_as_pandas)
+    if df.empty and not len(df.columns):  # no item had any keys (null or {})
+        return _documented_or_bare_empty(documented_table, return_as_pandas)
     df = _snake_columns(df)
     # ponytail: a polars frame has no metadata slot (R-028), so the page envelope rides as two constant columns.
     for col, key in (("count", "count"), ("page_count", "pageCount")):

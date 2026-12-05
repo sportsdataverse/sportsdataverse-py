@@ -76713,6 +76713,7 @@ athlete_injuries:
   athlete_$ref: Core v2 URL of the injured athlete for the requested season.
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   date: Date and time of the injury record, ISO 8601 in UTC (e.g. 2026-11-17T21:16Z).
+  details_detail: Finer detail of the injury (e.g. Not Specified); present in the NFL and MLB records when captured.
   details_fantasy_status_abbreviation: Fantasy-game status abbreviation for the injury (e.g. OUT, QUESTIONABLE).
   details_fantasy_status_description: Fantasy-game status for the injury (e.g. OUT, Day-To-Day).
   details_location: Body region of the injury (e.g. Leg); absent when ESPN does not record one.

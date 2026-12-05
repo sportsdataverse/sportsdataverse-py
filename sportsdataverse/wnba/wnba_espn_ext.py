@@ -1803,7 +1803,7 @@ def espn_wnba_seasons(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="seasons")
     return raw
 
 
@@ -1897,7 +1897,7 @@ def espn_wnba_season_types(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_types")
     return raw
 
 
@@ -2046,7 +2046,7 @@ def espn_wnba_season_groups(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_groups")
     return raw
 
 
@@ -2101,7 +2101,7 @@ def espn_wnba_season_group_teams(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_group_teams")
     return raw
 
 
@@ -2156,7 +2156,7 @@ def espn_wnba_season_group_children(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_group_children")
     return raw
 
 
@@ -2255,7 +2255,7 @@ def espn_wnba_season_type_corrections(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_type_corrections")
     return raw
 
 
@@ -2304,7 +2304,7 @@ def espn_wnba_season_weeks(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_weeks")
     return raw
 
 
@@ -2467,7 +2467,7 @@ def espn_wnba_season_week_games(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_week_events")
     return raw
 
 
@@ -2521,7 +2521,7 @@ def espn_wnba_season_teams(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_teams")
     return raw
 
 
@@ -2624,7 +2624,7 @@ def espn_wnba_season_players(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_athletes")
     return raw
 
 
@@ -2818,7 +2818,7 @@ def espn_wnba_season_futures(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_futures")
     return raw
 
 
@@ -2919,7 +2919,7 @@ def espn_wnba_season_powerindex(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_powerindex")
     return raw
 
 
@@ -2966,7 +2966,7 @@ def espn_wnba_season_powerindex_leaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_powerindex_leaders")
     return raw
 
 
@@ -3017,7 +3017,7 @@ def espn_wnba_season_awards(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_awards")
     return raw
 
 
@@ -3072,7 +3072,7 @@ def espn_wnba_players_index(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="athletes_index")
     return raw
 
 
@@ -3220,7 +3220,7 @@ def espn_wnba_player_statisticslog(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="athlete_statisticslog")
     return raw
 
 
@@ -3314,7 +3314,7 @@ def espn_wnba_player_contracts(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="athlete_contracts")
     return raw
 
 
@@ -3408,7 +3408,7 @@ def espn_wnba_player_seasons(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="athlete_seasons")
     return raw
 
 
@@ -3469,7 +3469,7 @@ def espn_wnba_player_injuries(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """An athlete's injury records for one season, one row per record. An athlete with none that season gets an empty page (count 0) and an empty frame with no columns (nba and nfl, 2026-12-03). The optional keys differ by league, so the columns do too: the table below is the NBA record; MLB had no comments or details_location, NFL and MLB add details_detail, and NHL had no details_location or details_side (2026-12-03). Concatenate frames from several leagues with ``how="diagonal"``. MLS, Liga MX, the Champions League, the Europa League, NWSL, the World Cup, the Women's World Cup, college baseball and college softball answered HTTP 500 for every athlete tried (2026-12-04/05), so their example URL fails too.
+    """The injury reports ESPN currently lists for an athlete under one season, one row per report. It is not a history: ESPN normally lists only the latest report (an NHL athlete's Day-To-Day report dated 2026-12-02 left the list on the evening of 2026-12-04 ET, when an Out report replaced it), so snapshot the league's injuries feed to keep one. Only ESPN's current season lists reports: an earlier season answered count 0 for every NHL athlete tried (2026-12-04). An athlete with none gets an empty page (count 0, nba and nfl, 2026-12-03) and a zero-row frame with its documented columns. The optional keys differ by league, so the columns do too: the NBA, NFL, MLB and NHL tables are each league's own capture (2026-12-03; MLB had no comments or details_location, NFL and MLB add details_detail, NHL had no details_location or details_side), and every other league shows the NBA record. Concatenate frames from several leagues with ``how="diagonal"``. MLS, Liga MX, the Champions League, the Europa League, NWSL, the World Cup, the Women's World Cup, college baseball and college softball answered HTTP 500 for every athlete tried (2026-12-04/05), so their example URL fails too.
 
     Bound to sport='basketball', league='wnba'.
 
@@ -3511,7 +3511,7 @@ def espn_wnba_player_injuries(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="athlete_injuries")
     return raw
 
 
@@ -3659,7 +3659,7 @@ def espn_wnba_games(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="events")
     return raw
 
 
@@ -3808,7 +3808,7 @@ def espn_wnba_game_teams(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="event_competitors")
     return raw
 
 
@@ -4181,7 +4181,7 @@ def espn_wnba_game_odds(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="event_odds")
     return raw
 
 
@@ -4240,7 +4240,7 @@ def espn_wnba_game_probabilities(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="event_probabilities")
     return raw
 
 
@@ -4554,7 +4554,7 @@ def espn_wnba_game_broadcasts(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="event_broadcasts")
     return raw
 
 
@@ -4914,7 +4914,7 @@ def espn_wnba_teams_core(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="teams_core")
     return raw
 
 
@@ -5010,7 +5010,7 @@ def espn_wnba_venues(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="venues")
     return raw
 
 
@@ -5106,7 +5106,7 @@ def espn_wnba_franchises(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="franchises")
     return raw
 
 
@@ -5347,7 +5347,7 @@ def espn_wnba_positions(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="positions")
     return raw
 
 
@@ -5443,7 +5443,7 @@ def espn_wnba_tournaments(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="tournaments")
     return raw
 
 
@@ -5492,7 +5492,7 @@ def espn_wnba_awards(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="awards")
     return raw
 
 
@@ -5723,7 +5723,7 @@ def espn_wnba_talentpicks(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="talentpicks")
     return raw
 
 

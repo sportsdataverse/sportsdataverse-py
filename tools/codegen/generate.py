@@ -2745,7 +2745,14 @@ def _return_schema_parsers():
         # stat columns named from each sport's `names` / NFL-only `needs`: one schema per captured league
         "athlete_stats": (P.parse_athlete_stats, "dataframe"),
         "season_draft": (P.parse_draft, "dataframe"),
+        # optional injury keys differ by league (NFL/MLB add details_detail, MLB has no comments): one per capture
+        "athlete_injuries": (P.parse_items, "dataframe"),
     }
+
+
+# Curated schemas whose GENERIC ``schemas/<name>.yaml`` (the table the leagues without their own
+# capture fall back to) is written from one league's capture alongside the per-league files.
+_GENERIC_FROM_LEAGUE = {"athlete_injuries": "nba"}
 
 
 def _espn_parser(name: str):
@@ -3038,6 +3045,9 @@ def refresh_return_schemas() -> int:
                 doc = {"schema": name, "kind": "dataframe", "columns": cols}
             _write_schema_yaml(outdir / f"{league}.yaml", doc)
             written += 1
+            if _GENERIC_FROM_LEAGUE.get(name) == league:
+                _write_schema_yaml(outdir.parent / f"{name}.yaml", doc)
+                written += 1
 
     written += _write_auto_espn_schemas(_FIX, ROOT / "tools" / "codegen" / "schemas")
 

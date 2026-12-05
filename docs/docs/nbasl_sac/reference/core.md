@@ -50,7 +50,7 @@ toc_max_heading_level: 2
 | [espn_nbasl_sac_player_awards](core/player.md#espn_nbasl_sac_player_awards) | Athlete awards. |
 | [espn_nbasl_sac_player_seasons](core/player.md#espn_nbasl_sac_player_seasons) | Athlete seasons. |
 | [espn_nbasl_sac_player_records](core/player.md#espn_nbasl_sac_player_records) | Athlete records. |
-| [espn_nbasl_sac_player_injuries](core/player.md#espn_nbasl_sac_player_injuries) | An athlete's injury records for one season, one row per record. An athlete with none that season gets an empty page (count 0) and an empty frame with no … |
+| [espn_nbasl_sac_player_injuries](core/player.md#espn_nbasl_sac_player_injuries) | The injury reports ESPN currently lists for an athlete under one season, one row per report. It is not a history: ESPN normally lists only the latest report … |
 | [espn_nbasl_sac_player_notes](core/player.md#espn_nbasl_sac_player_notes) | Athlete notes. |
 | [espn_nbasl_sac_player_vs_player](core/player.md#espn_nbasl_sac_player_vs_player) | Athlete vs athlete. |
 
