@@ -1699,3 +1699,12 @@ columns:
 - name: yardsAfterCatch
   type: double
   description: ''
+- name: out_of_bounds
+  type: Int8
+  description: ''
+- name: replay_or_challenge
+  type: Int8
+  description: ''
+- name: replay_or_challenge_result
+  type: character
+  description: ''

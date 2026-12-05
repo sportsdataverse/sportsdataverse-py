@@ -83515,6 +83515,9 @@ build_nfl_season:
   opportunity_run: True on a rush that gained 4 or more yards.
   orig_play_type: ESPN's play type (type.text) as the feed sent it, before the processor re-classifies plays (only a
     mistyped two-minute warning is relabelled first).
+  out_of_bounds: Binary indicator (1/0) that the play text says the ball carrier went out of bounds (ran ob, pushed ob
+    or sacked ob), nflfastR's rule; a kick out of bounds is 0. ESPN's text carries the wording from week 8 of 2008 on, so
+    earlier games read 0. Null on a try row that split_pat_rows adds.
   pass_breakup_player_id: ESPN athlete id of the defender credited with defending the pass (the play's participants,
     else matched by name in the game's box score).
   pass_breakup_player_name: Name of the defender credited with defending the pass (not an interceptor) -- ESPN's
@@ -83571,6 +83574,14 @@ build_nfl_season:
   qb_hurry: 'Whether ESPN''s play text says the quarterback was hurried into the throw ("hurried by ..."). ESPN''s NFL
     feed does not write the phrase (no play in the 2002, 2010, 2018 and 2024-26 summaries checked), so it is False on
     every play; it is kept to match the CFB processor''s columns.'
+  replay_or_challenge: Binary indicator (1/0) that the play text mentions a review (a booth review or a coach's
+    challenge), nflfastR's rule; 0 means no review is in the text, not that the play was not reviewed. ESPN's text carries
+    the wording from week 8 of 2008 on, so earlier games read 0, and from 2025 ESPN records some reviews the text never
+    mentions (an automatic touchdown review) only in review.type / review.upheld. Null on a try row that split_pat_rows
+    adds.
+  replay_or_challenge_result: Result of the review read from the play text (upheld, reversed, confirmed, else denied),
+    nflfastR's rule; null when the text mentions no review, which includes a review recorded only in review.type /
+    review.upheld, and on a try row that split_pat_rows adds.
   review.team.$ref: ESPN Core API link to the team that challenged the ruling; null for a booth review or an unreviewed
     play.
   review.type: ESPN's review type (CHALLENGE for a coach's challenge, OFFICIAL TD for an automatic touchdown review);
