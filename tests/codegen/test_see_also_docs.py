@@ -27,7 +27,9 @@ def _documented_func_rows(rendered: dict[str, str]) -> int:
     rows = 0
     for path in sorted((generate.ROOT / "sportsdataverse").rglob("*_espn_ext.py")):
         source = path.read_text(encoding="utf-8")
-        for name, doc in re.findall(r'(?ms)^def (\w+)\(.*?"""(.*?)"""', source):
+        # the docstring must open right after the signature (no ``\ndef`` in between), so a function with no
+        # docstring never borrows the next one's
+        for name, doc in re.findall(r'(?ms)^def (\w+)\((?:(?!\ndef ).)*?\)[^\n]*:\n    """(.*?)"""', source):
             if name in documented and "See Also:" in doc:
                 rows += len(re.findall(r"(?m)^\s*\* :func:`", doc.split("See Also:", 1)[1]))
     return rows
@@ -64,11 +66,27 @@ def test_every_rendered_see_also_link_resolves_to_an_existing_anchor(first_rende
     assert len(links) == expected
     assert any(posixpath.dirname(rel) != posixpath.dirname(target) for rel, target, _ in links)
 
+    # a flat family's shared list: every link absolute (each family page holds a copy one directory deeper, where
+    # a relative link would break), and every family page of a split overview carries the overview's list verbatim
+    shared = {rel: m.group(0) for rel, text in rendered.items() if (m := generate._SHARED_SEE_ALSO.search(text))}
+    relative = [(rel, ln) for rel, block in shared.items() for ln in block.splitlines()[2:] if "](https://" not in ln]
+    assert relative == []
+    family_pages = [
+        rel
+        for rel in rendered
+        if rel.endswith(".md") and "/reference/" in rel and f"{posixpath.dirname(rel)}.md" in rendered
+    ]
+    assert [rel for rel in family_pages if shared.get(rel) != shared.get(f"{posixpath.dirname(rel)}.md")] == []
+    # non-vacuous: split overviews with a shared list, and family pages carrying it
+    assert sum(1 for rel in family_pages if rel in shared) > 100
+
 
 def test_the_client_strips_the_same_sub_heading_suffixes_the_anchor_map_leaves_out():
     script = (generate.ROOT / "docs" / "src" / "clientModules" / "anchorForward.ts").read_text(encoding="utf-8")
     client = re.findall(r"id\.replace\(/-\(([a-z|-]+)\)\$/", script)
-    assert client, "anchorForward.ts no longer strips a -(...)$ suffix"
+    # one suffix list, and no second ``id.replace`` stripping something the generator does not know about
+    assert len(client) == 1
+    assert len(re.findall(r"id\.replace\(", script)) == 1
     server = re.fullmatch(r"-\(([a-z|-]+)\)\$", generate._SUB_HEADING_SUFFIX.pattern)
     assert server is not None
     assert set(client[0].split("|")) == set(server.group(1).split("|"))
@@ -127,12 +145,12 @@ def test_the_reference_block_lists_see_also_after_the_example():
 def test_a_flat_family_lists_its_shared_links_once_at_the_top_of_the_page():
     md = generate.render_reference_page("aba", "aba")
     head, body = md.split("\n## ", 1)
-    assert "**See also** (this API family):\n\n- [ABA League](https://www.aba-liga.com) — " in head
+    assert f"{generate._SHARED_SEE_ALSO_HEADER}\n\n- [ABA League](https://www.aba-liga.com) — " in head
     assert "[ABA League](" not in body
 
 
 def test_a_split_flat_page_repeats_the_shared_links_on_every_family_page():
-    shared = "**See also** (this API family):\n\n- [Site](https://example.org) — the site.\n"
+    shared = f"{generate._SHARED_SEE_ALSO_HEADER}\n\n- [Site](https://example.org) — the site.\n"
     blocks = "".join(f"## x_api_{n}\n\n{n} does one thing.\n\n{'x' * 40_000}\n\n" for n in ("season_a", "event_b"))
     page = (
         "---\ntitle: X — Some API\nsidebar_label: Some API\nsidebar_position: 10\n---\n"
@@ -157,8 +175,31 @@ def test_a_league_param_wrapper_documents_league_as_its_first_parameter(prefix, 
     md = generate.render_reference_page(prefix, "espn_site_v2")
     block = md.split(f"\n## {fn}\n", 1)[1].split("\n## ", 1)[0]
     first_row = next(line for line in block.splitlines() if line.startswith("| `"))
-    assert first_row.startswith("| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. ")
-    # the row says what the docstring's ``Args`` entry says
+    assert first_row.startswith("| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `")
+    # the row says what the docstring's ``Args`` entry says, its example slug (a repr there) as code
     doc = importlib.import_module(f"sportsdataverse.{prefix}").__dict__[fn].__doc__
     arg = re.search(r"^\s+league: (.*)$", doc, re.M).group(1)
-    assert first_row.split(" | ")[-1].rstrip(" |") == generate._normalize_rst(arg).replace("|", "\\|")
+    as_code = re.sub(r"^ESPN league slug, e\.g\. '([^']+)'", r"ESPN league slug, e.g. `\1`", arg)
+    assert as_code != arg
+    assert first_row.split(" | ")[-1].rstrip(" |") == generate._normalize_rst(as_code).replace("|", "\\|")
+
+
+def test_no_codegen_source_names_the_retired_docs_host():
+    # the docs site is py.sportsdataverse.org (build_docs_index.DOCS_URL); a generator still writing the old
+    # sportsdataverse-py host would revert the endpoint YAML it emits on its next run
+    stale = [
+        p.relative_to(generate.ROOT).as_posix()
+        for p in (generate.ROOT / "tools" / "codegen").rglob("*")
+        if p.is_file()
+        and p.suffix in {".py", ".yaml", ".jinja", ".json"}
+        and "sportsdataverse-py.sportsdataverse.org" in p.read_text(encoding="utf-8", errors="replace")
+    ]
+    assert stale == []
+
+
+def test_the_stats_sibling_url_is_the_docs_site_and_the_siblings_anchor():
+    from tools.codegen import build_docs_index, gen_nba_stats
+
+    assert gen_nba_stats._DOCS_URL == build_docs_index.DOCS_URL
+    see_also = gen_nba_stats._docstring_extras("drafthistory", "nba_stats", {})["see_also"]
+    assert see_also[0]["url"] == f"{build_docs_index.DOCS_URL}wnba/reference/wnba_stats#wnba_stats_drafthistory"

@@ -490,6 +490,8 @@ def _build_docstring(
 
     lines.append("Args:")
     if league_param:
+        if not league_doc:  # an empty entry would ship ``league:`` with no description
+            raise ValueError("a league_param wrapper needs league_doc: its league argument's Args entry")
         lines.append(f"    league: {league_doc}")
     for p in ep.path_params:
         lines.append(f"    {p.python_name}: {_arg_doc(p, f'{p.api} path parameter.')}")
@@ -1665,9 +1667,11 @@ class _EndpointView:
         self.valid_url = self.example_url  # empty for a body endpoint (a GET would 405): its docs show the curl request
         self.param_rows = _param_rows(ep, league.prefix, fn_name)
         if league.league_param:  # the docstring's first ``Args`` entry; not a spec param, so _param_rows omits it
-            doc = _normalize_rst(league_doc).replace("|", "\\|")
-            row = {"api": "league", "python": "league", "pattern": "", "required": True, "nullable": False}
-            row.update(description=doc, where="query" if ep.league_query else "path")
+            # the docstring's ``e.g. 'eng.1'`` (a repr) reads as code on the page
+            doc = _normalize_rst(league_doc).replace(f"e.g. {example_league!r}", f"e.g. `{example_league}`", 1)
+            api = ep.league_query or "league"  # the query key the slug travels under, else the path's ``{league}``
+            row = {"api": api, "python": "league", "pattern": "", "required": True, "nullable": False}
+            row.update(description=doc.replace("|", "\\|"), where="query" if ep.league_query else "path")
             self.param_rows.insert(0, row)
         # ``See Also``: the docstring's rows. A sibling links its reference page only once
         # :func:`render_reference_page` knows which page documents it (``see_also_pages``); a link the
@@ -4459,6 +4463,7 @@ def render_reference_page(prefix: str, api: str, position: int = 1) -> str:
         endpoints=endpoints,
         notes=notes,
         see_also=see_also,
+        see_also_header=_SHARED_SEE_ALSO_HEADER,
     )
 
 
@@ -6314,7 +6319,8 @@ def _split_family_pages(
 
 
 # A flat family's shared links, listed once under its reference page's title (reference_page.md.jinja).
-_SHARED_SEE_ALSO = re.compile(r"(?m)^\*\*See also\*\* \(this API family\):\n\n(?:- .*\n)+")
+_SHARED_SEE_ALSO_HEADER = "**See also** (this API family):"
+_SHARED_SEE_ALSO = re.compile(rf"(?m)^{re.escape(_SHARED_SEE_ALSO_HEADER)}\n\n(?:- .*\n)+")
 _SEE_ALSO_SECTION = re.compile(r"(?ms)^### See Also \{#[^}\s]+-see-also\}\n\n.*?(?=^#|\Z)")
 # A ``See Also`` sibling as the reference block writes it: ``[`fn`](<page>.md#fn)``, ``<page>`` a sibling page.
 _SEE_ALSO_FN_LINK = re.compile(r"\[`(\w+)`\]\(([a-z0-9_]+)\.md#(\w+)\)")
