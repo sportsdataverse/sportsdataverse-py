@@ -188,7 +188,7 @@ def test_scoreboard_on_a_real_capture(monkeypatch):
 
 def test_scoreboard_chunks_a_big_week_and_keeps_schema_on_an_empty_one(monkeypatch):
     ids = {"data": {"leagues": [{"games": [{"gameId": f"ncaaf.g.{i}"} for i in range(y._SCOREBOARD_CHUNK + 2)]}]}}
-    calls = _route(monkeypatch, leagueGameIdsByDate=ids, scoreboardGame={"data": {"games": []}})
+    calls = _route(monkeypatch, leagueGameIdsByDate=ids, scoreboardGame={"data": {"games": [{"gameId": "g"}]}})
     y.yahoo_cfb_scoreboard(season=2025, week=1)
     assert [len(p["gameId"].split(",")) for q, p in calls if q == "scoreboardGame"] == [
         y._SCOREBOARD_CHUNK,
@@ -215,6 +215,64 @@ def test_scoreboard_404_on_listed_ids_is_a_failed_fetch(monkeypatch):
     monkeypatch.setattr(y, "_get", fake_get)
     with pytest.raises(AssetFetchError, match="listed ids"):
         y.yahoo_cfb_scoreboard(season=2025, week=1)
+
+
+class _HttpResp:
+    """A dl_utils.download response: status plus raw body text."""
+
+    def __init__(self, status_code, text):
+        self.status_code, self.text = status_code, text
+
+    def json(self):
+        return json.loads(self.text)
+
+
+@pytest.mark.parametrize(
+    ("status", "body", "match"),
+    [
+        (200, '{"data": {"games": []}}', "returned no games for listed ids"),
+        (204, "", "returned no games for listed ids"),
+        (200, "", "empty body"),
+    ],
+    ids=["empty-games", "http-204", "empty-body"],
+)
+def test_scoreboard_listed_ids_with_no_games_is_a_failed_fetch(monkeypatch, status, body, match):
+    """Ids leagueGameIdsByDate listed must come back; "nothing" from scoreboardGame raises.
+
+    Driven through the real _get decoder so a 204 (decoded to ``{}``) and an empty 200
+    body take the production path.
+    """
+    import sportsdataverse._codegen_runtime as rt
+    from sportsdataverse.errors import AssetFetchError
+
+    ids = json.dumps(_fixture("shangrila_league_game_ids_by_date_ncaaf_2025_w5.json"))
+
+    def download(url, params=None, **k):
+        return _HttpResp(200, ids) if url.endswith("/leagueGameIdsByDate") else _HttpResp(status, body)
+
+    monkeypatch.setattr(rt, "download", download)
+    with pytest.raises(AssetFetchError, match=match):
+        y.yahoo_cfb_scoreboard(season=2025, week=5)
+
+
+def test_scoreboard_empty_listing_is_an_empty_typed_frame(monkeypatch):
+    """No ids for the week is a real empty week: 0 rows, the full 20-column schema, no raise."""
+    calls = _route(monkeypatch, leagueGameIdsByDate={"data": {"leagues": [{"games": []}]}})
+    df = y.yahoo_cfb_scoreboard(season=2025, week=22)
+    assert df.shape == (0, 20) and df.schema == pl.Schema(y._SCOREBOARD_SCHEMA)
+    assert [q for q, _ in calls] == ["leagueGameIdsByDate"]
+
+
+@pytest.mark.parametrize("qualified", [True, None, "true", 1])
+def test_player_season_stats_qualified_raises_before_any_request(monkeypatch, qualified):
+    """Yahoo answers qualified=true with HTTP 400 whatever sortStat is sent; anything but False fails fast."""
+    calls = []
+    monkeypatch.setattr(y, "_get", lambda *a, **k: calls.append(k.get("params")) or MODERN)
+    with pytest.raises(ValueError, match="qualified must be False"):
+        y.yahoo_cfb_player_season_stats(season=2024, qualified=qualified)
+    assert calls == []
+    y.yahoo_cfb_player_season_stats(season=2024, qualified=False)
+    assert len(calls) == 1 and calls[0]["qualified"] == "false"
 
 
 def test_teams_on_a_real_capture(monkeypatch):

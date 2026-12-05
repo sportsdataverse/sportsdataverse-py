@@ -89,7 +89,7 @@ one column per `statId`. NCAAF data is available 2013-present.
 | `season` | `int` | `2024` | Season year (2013-present). Defaults to `2024`. |
 | `league_structure` | `str` | `'ncaaf.struct.div.1'` | Yahoo league-structure id (division filter). Defaults to `"ncaaf.struct.div.1"` (FBS). |
 | `count` | `int` | `200` | Maximum number of players to request. Defaults to `200`. |
-| `qualified` | `bool` | `False` | Restrict to qualified leaders only. Defaults to `False`. |
+| `qualified` | `bool` | `False` | Must be exactly `False`. Yahoo answers `qualified=true` with HTTP 400 ("'qualified' argument requires 'sortStat'") and accepts neither `sortStat` nor `sortStatId` to satisfy it, so any other value raises before any request. Kept so existing `qualified=False` calls still work. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -193,6 +193,7 @@ A wide polars DataFrame (default), a pandas DataFrame when `return_as_pandas=Tru
 
 | Exception | Description |
 |---|---|
+| `ValueError` | `qualified` is not exactly `False`; Yahoo rejects `True` (see `qualified`). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, or an empty or unreadable 200 body). |
 
 **Example**
@@ -317,8 +318,8 @@ A polars DataFrame (default; pandas when `return_as_pandas=True`) with one row p
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | Yahoo answered 404. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, or an empty or unreadable 200 body). |
+| `NoDataError` | Yahoo answered 404 for the week's game-id listing. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, or an empty or unreadable 200 body), or `scoreboardGame` answered 404, 204, an empty body or no games for ids the listing named. |
 
 **Example**
 

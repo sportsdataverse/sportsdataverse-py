@@ -171,7 +171,10 @@ def yahoo_cfb_player_season_stats(
         league_structure: Yahoo league-structure id (division filter).
             Defaults to ``"ncaaf.struct.div.1"`` (FBS).
         count: Maximum number of players to request. Defaults to ``200``.
-        qualified: Restrict to qualified leaders only. Defaults to ``False``.
+        qualified: Must be exactly ``False``. Yahoo answers ``qualified=true`` with
+            HTTP 400 ("'qualified' argument requires 'sortStat'") and accepts neither
+            ``sortStat`` nor ``sortStatId`` to satisfy it, so any other value raises
+            before any request. Kept so existing ``qualified=False`` calls still work.
         return_parsed: If ``True`` (default) flatten to a DataFrame; if
             ``False`` return the raw JSON ``dict``.
         return_as_pandas: If ``True`` return a pandas DataFrame; otherwise
@@ -184,6 +187,8 @@ def yahoo_cfb_player_season_stats(
         ``return_parsed=False``. Includes a self-describing ``season`` column.
 
     Raises:
+        ValueError: ``qualified`` is not exactly ``False``; Yahoo rejects ``True``
+            (see ``qualified``).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure
             after retries, or an empty or unreadable 200 body).
 
@@ -193,6 +198,11 @@ def yahoo_cfb_player_season_stats(
             from sportsdataverse.cfb import yahoo_cfb_player_season_stats
             df = yahoo_cfb_player_season_stats(season=2024)
     """
+    if qualified is not False:
+        raise ValueError(
+            "qualified must be False. Yahoo answers 400 to qualified=True for every season: "
+            "its query wants a sort stat that no URL parameter supplies."
+        )
     raw = _shangrila_get(
         "leagueStatsIndividual",
         {
@@ -200,7 +210,7 @@ def yahoo_cfb_player_season_stats(
             "season": season,
             "count": count,
             "leagueStructureId": league_structure,
-            "qualified": str(qualified).lower(),
+            "qualified": "false",
         },
         **kwargs,
     )
@@ -650,9 +660,10 @@ def yahoo_cfb_scoreboard(
         empty week.
 
     Raises:
-        NoDataError: Yahoo answered 404.
+        NoDataError: Yahoo answered 404 for the week's game-id listing.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure
-            after retries, or an empty or unreadable 200 body).
+            after retries, or an empty or unreadable 200 body), or ``scoreboardGame``
+            answered 404, 204, an empty body or no games for ids the listing named.
 
     Example:
         Pull week 1 of the 2024 season::
@@ -666,12 +677,16 @@ def yahoo_cfb_scoreboard(
     games: List[Dict[str, Any]] = []
     for i in range(0, len(ids), _SCOREBOARD_CHUNK):
         chunk = ",".join(ids[i : i + _SCOREBOARD_CHUNK])
+        # leagueGameIdsByDate listed these games, so "nothing" here (a 404, a 204, an empty
+        # body or no games) is a failed fetch, not an empty week: NoDataError or zero rows
+        # would make callers drop the whole week
         try:
-            games += _games(_shangrila_get("scoreboardGame", {"gameId": chunk}, **kwargs))
+            found = _games(_shangrila_get("scoreboardGame", {"gameId": chunk}, **kwargs))
         except NoDataError as exc:
-            # leagueGameIdsByDate listed these games, so a 404 here is a failed fetch,
-            # not an empty week: NoDataError would make callers drop the whole week
             raise AssetFetchError(f"yahoo scoreboardGame 404 for listed ids ({chunk}): {exc}") from exc
+        if not found:
+            raise AssetFetchError(f"yahoo scoreboardGame returned no games for listed ids ({chunk})")
+        games += found
     if not return_parsed:
         return {"data": {"games": games}}
     frame = pl.DataFrame([_scoreboard_row(g) for g in games], schema=_SCOREBOARD_SCHEMA, strict=False)
