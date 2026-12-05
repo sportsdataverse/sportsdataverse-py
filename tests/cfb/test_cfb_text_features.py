@@ -307,7 +307,7 @@ def test_a_declined_or_offsetting_foul_enforces_no_yards_unless_another_is_enfor
     # through the processor (2007 / 2008 / 2010 fixtures): a declined foul on a sack moves no yards (it read the
     # sack's 10 / 6 before), and an accepted foul listed before a declined one keeps its 13
     got = {
-        name: _gz_processed(name).filter(pl.col("id") == pid)["yds_penalty"].cast(pl.Int64).item()
+        name: _gz_processed(name).filter(pl.col("id") == pid)["yds_penalty"].item()
         for name, pid in (
             ("summary_272650152_trimmed.json.gz", 272650152152),  # "... Clemson penalty illegal procedure declined."
             ("summary_282410024_trimmed.json.gz", 282410024182),  # "... Oregon St penalty holding declined."
@@ -315,6 +315,8 @@ def test_a_declined_or_offsetting_foul_enforces_no_yards_unless_another_is_enfor
         )
     }
     assert list(got.values()) == [0, 0, 13]
+    # an integer like the other yardages (a String through 2026: the regex extract was never cast)
+    assert _gz_processed("summary_303102638_trimmed.json.gz").schema["yds_penalty"] == pl.Int64
 
 
 @cache

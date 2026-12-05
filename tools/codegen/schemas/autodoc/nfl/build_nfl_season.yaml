@@ -611,7 +611,7 @@ columns:
   type: character
   description: ''
 - name: yds_penalty
-  type: character
+  type: integer
   description: ''
 - name: penalty_count
   type: integer

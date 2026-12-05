@@ -39,7 +39,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `def_wp_before` | Float64 | Win probability for the defensive team before the play (0-1). |
 | `def_wp_after` | Float64 | Win probability for the defensive team after the play (0-1). |
 | `penalty_detail` | String | Parsed penalty description extracted from play text. |
-| `yds_penalty` | String | Yardage assessed on the penalty. |
+| `yds_penalty` | Int64 | Yardage assessed on the penalty. |
 | `penalty_1st_conv` | Boolean | TRUE when the penalty resulted in a first down conversion. |
 | `new_series` | Boolean | Binary flag for the start of a new series of downs. |
 | `firstD_by_kickoff` | Boolean | Binary flag for a new first down arising from a kickoff. |
@@ -320,6 +320,9 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `text_tackler_1_player_name` | String | First tackler the play text names, from its last parenthesised group before any penalty note, without the jersey ("(#22 L.Overton; #17 L.Brooks)" -> "L.Overton", "(Campbell,Neil)", "(Jonathan Jones)"). Text only, the fallback for plays whose ESPN participants name no tackler; a sack's group (the sacker) and an incompletion's (the pass defender) are not read. On 2026 FBS plays it is filled on 56.8%, and where the participants also name tacklers the count agrees on 99.7%. |
 | `text_tackler_2_player_name` | String | Second tackler in the same group ("#17 L.Brooks"); null when the group names one. |
 | `text_penalty_player_name` | String | First penalized player the play text names, without the jersey ("PENALTY UCF Holding (#73 H.Tabansi)" -> "H.Tabansi", "LSU Penalty, Personal Foul (Whit Weeks)", "(Norfleet,Trace)"); null on a team foul or a "(5 Yards)" note. Text only, the fallback for plays whose ESPN participants name no penalized player (6.3% of 2026 FBS plays). |
+| `qb_spike` | Int64 | Binary indicator (1/0) that the play text says the ball was spiked: the vendor's "pass incomplete, Spike" (2025 on). No earlier text marks a spike, so it reads 0 before 2025. |
+| `xp_blocked` | Int64 | Binary indicator (1/0) that a kicked try was blocked: "kick attempt failed ( blocked by #2 J.Mayo)" on a 2014+ touchdown row, "(Kason Mullis PAT blocked)" / "extra point blocked" before. A blocked punt or field goal returned for the touchdown is not one. |
+| `xp_block_player_name` | String | The player who blocked the kicked try, as the vendor text names him, without the jersey ("blocked by #9 Z.Saez" gives "Z.Saez"). Null when xp_blocked is 0 and on the scoring-summary form ("PAT blocked"), which names no blocker. |
 | `passer_player_jersey` | String | Jersey number of the passer, as text: the play text's ("#12 K.Russell" -> "12"), else the game roster's or box score's for passer_player_id; null when neither has one. |
 | `passer_player_position` | String | ESPN position abbreviation of the passer ("QB", "WR", "CB", ...): the play participant's position, else the game roster's for passer_player_id. |
 | `rusher_player_jersey` | String | Jersey number of the rusher, as text: the play text's ("#12 K.Russell" -> "12"), else the game roster's or box score's for rusher_player_id; null when neither has one. |

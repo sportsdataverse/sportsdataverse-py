@@ -3945,7 +3945,7 @@ load_cfb_pbp:
 - name: penalty_detail
   type: String
 - name: yds_penalty
-  type: String
+  type: Int64
 - name: penalty_1st_conv
   type: Boolean
 - name: new_series

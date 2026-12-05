@@ -695,12 +695,11 @@ def add_attribution_cols(
             .when(pl.col("penalty_detail").is_in(list(_DEFENSIVE_PENALTIES)))
             .then(pl.col("def_pos_team"))
             .otherwise(pl.col("pos_team")),
-            # yds_penalty arrives as a string from several extraction branches and
-            # carries their punctuation ("(16", " 19", "(-5"): 8,745 of 29,892 penalty
-            # rows in 2022-24. The numeric derivation below already recovers the value
-            # from 95.8% of those, so this is hygiene on the published string rather
-            # than a correctness fix -- but a column typed String should hold a number.
-            yds_penalty=pl.col("yds_penalty").cast(pl.Utf8).str.extract(r"(-?\d+)"),
+            # yds_penalty can arrive as a string from an extraction branch, with its
+            # punctuation ("(16", " 19", "(-5": 8,745 of 29,892 penalty rows in 2022-24
+            # once). It is published Int64, like the other yardages; it was a numeric
+            # String through 2026 (#1543).
+            yds_penalty=pl.col("yds_penalty").cast(pl.Utf8).str.extract(r"(-?\d+)").cast(pl.Int64),
         )
         .with_columns(
             # Reject magnitudes no penalty enforcement can produce. The bound is

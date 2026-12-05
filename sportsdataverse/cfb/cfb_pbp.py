@@ -420,13 +420,14 @@ def _penalty_enforced() -> pl.Expr:
     """
     text = pl.col("text").fill_null("")
     after_last = text.str.replace(r"(?is)^.*(?:declined|off-?setting)", "").str.contains(_PENALTY_ENFORCED_RE)
+    clause = pl.element()
     accepted = (
         text.str.split(",")
-        .list.eval(
-            pl.element().str.contains(_PENALTY_ACCEPTED_CLAUSE_RE)
-            & ~pl.element().str.contains(r"(?i)off-?setting|declined")
+        .list.filter(
+            clause.str.contains(_PENALTY_ACCEPTED_CLAUSE_RE) & ~clause.str.contains(r"(?i)off-?setting|declined")
         )
-        .list.any()
+        .list.len()
+        > 0
     )
     return after_last | accepted
 
@@ -6348,7 +6349,8 @@ class CFBPlayProcess(object):
                 # (".{0,3} yards") produced garbage on 40% of rows measured
                 # against 2004-2025 ('U (', 'k 8'); a numeric grab cannot.
                 yds_penalty=pl.when(pl.col("penalty_flag") == True)
-                .then(pl.col("penalty_text").str.extract(r"\(?(-?\d{1,3})\)?\s*(?i:yards?|yds?)\b", 1))
+                # Int64 like the other yardages (it was a String through 2026: the extract was never cast)
+                .then(pl.col("penalty_text").str.extract(r"\(?(-?\d{1,3})\)?\s*(?i:yards?|yds?)\b", 1).cast(pl.Int64))
                 .otherwise(None),
             )
             .with_columns(
@@ -6364,7 +6366,7 @@ class CFBPlayProcess(object):
                     # above records as producing garbage, and its alternation was
                     # mis-grouped besides -- group 1 exists only in the first branch, so
                     # the other three always returned null. Grab the number directly.
-                    pl.col("text").str.extract(r"\((-?\d{1,3})\s*(?i:yards?|yds?)\)", 1)
+                    pl.col("text").str.extract(r"\((-?\d{1,3})\s*(?i:yards?|yds?)\)", 1).cast(pl.Int64)
                 )
                 .otherwise(pl.col("yds_penalty")),
             )
