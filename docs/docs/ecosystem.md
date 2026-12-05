@@ -198,8 +198,8 @@ SportsDataverse builds on and complements two neighboring communities:
 - New here? Browse the **[Tutorials](tutorials/01_quickstart.md)** — twenty-two executed
   example notebooks (Quickstart, one per sport, and tours of international basketball,
   European and college hockey, prediction markets, more sources, ESPN Fantasy, plotting with sdvplot and
-  ESPN Core v2 players) rendered as pages with real outputs. They are CI-executed weekly
-  (`nbmake`) so they stay in sync with the API; the source notebooks live under
+  ESPN Core v2 players) rendered as pages with real outputs. They are re-executed weekly
+  (`tutorials-refresh`) and run nightly under `nbmake`, so they stay in sync with the API; the source notebooks live under
   `examples/notebooks/`.
 - Want the design details? [ESPN cross-league architecture](architecture/espn-cross-league.md)
   and the [parser layer](parsers/index.md).

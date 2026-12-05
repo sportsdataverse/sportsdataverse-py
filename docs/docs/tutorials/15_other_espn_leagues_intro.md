@@ -43,10 +43,10 @@ Top-level shortcuts (e.g. `sportsdataverse.ufl`) exist for back-compat but emit 
 
 ## 🧰 The toolbox
 
-Every wrapper returns a raw `dict` by default (`return_parsed=False`). Pass
-`` to get a tidy **polars** `DataFrame` where a parser is
-registered, or `return_as_pandas=True` for a **pandas** `DataFrame`. The
-function surface is identical across all seven leagues below.
+Every wrapper returns a tidy **polars** `DataFrame` by default where a parser is
+registered. Pass `return_parsed=False` for the raw `dict`, or `return_as_pandas=True`
+for a **pandas** `DataFrame`. The function surface is nearly the same across the
+seven leagues below; the count cell near the end shows the few differences.
 
 | Function pattern | What it gives you |
 |---|---|
@@ -158,7 +158,7 @@ power-index, and drive-level detail out of the box.
 [`espn_ufl_scoreboard(dates=YYYYMMDD)`](../ufl/reference/site.md#espn_ufl_scoreboard)
 returns the game slate for a specific date. The raw payload is a dict whose
 `events` key holds one entry per game with nested team and status objects.
-Pass `` to get a flat polars frame.
+By default you get a flat polars frame; pass `return_parsed=False` for the dict.
 
 
 ```python
@@ -1478,11 +1478,15 @@ else:
 
 
     ✅ cfl teams
+
+
     ✅ college_baseball teams
-
-
     ✅ college_softball teams
+
+
     ✅ mch teams
+
+
     ✅ wch teams
     Total teams across all 7 leagues: 1067
 
@@ -1605,6 +1609,8 @@ _keys(injuries_cfl)
 
     ✅ UFL news
     <class 'polars.dataframe.frame.DataFrame'>
+
+
     ✅ CFL injuries
     <class 'polars.dataframe.frame.DataFrame'>
 
@@ -1633,12 +1639,12 @@ sportsdataverse/hockey/wch/wch_espn_ext.py
 This means:
 
 - Any fix to an endpoint definition or the template reaches all 7 leagues at once.
-- Every league has an identical `dir()` surface — the only difference
-  is the prefix string (`ufl`, `xfl`, `cfl`, `college_baseball`, …).
-- The `` path routes through `ENDPOINT_PARSERS` — a
+- Every league has the same `dir()` surface, apart from the few endpoints a league does not serve;
+  the names differ only in the prefix string (`ufl`, `xfl`, `cfl`, `college_baseball`, …).
+- The default parsed path routes through `ENDPOINT_PARSERS` — a
   registry mapping each short name to a dedicated parser function (or
   a generic fall-through like `parse_items`, `parse_single_entity`, or
-  `parse_summary`). You can always get the raw dict by omitting the kwarg.
+  `parse_summary`). You can always get the raw dict by passing `return_parsed=False`.
 
 The wrapper count per league is computed live in the last cell of this section, so it
 cannot go stale when a wrapper is added or removed.

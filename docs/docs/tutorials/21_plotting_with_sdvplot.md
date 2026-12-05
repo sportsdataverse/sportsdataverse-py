@@ -33,7 +33,7 @@ pip install sportsdataverse
 pip install "sportsdataverse[sdvplot]"   # sdvplot with matplotlib
 ```
 
-No API key needed: the nflverse release parquets and the logo archive are public. The first logo call downloads the marks it draws into a local cache (`SDVPLOT_CACHE_DIR`), so later runs are quick.
+No API key needed: the nflverse release parquets and the logo archive are public. The first logo call downloads the marks it draws into a local cache (set `SDVPLOT_CACHE_DIR` to move it from its default), so later runs are quick.
 
 
 ```python
@@ -95,13 +95,15 @@ team_epa.sort("off_epa", descending=True).head(8)
 print(sdvplot.resolve(["LV", "OAK", "Las Vegas Raiders"], "nfl"))
 print(sdvplot.palette("nfl", teams=["KC", "BAL", "DET"]))
 print(sdvplot.team_colors("nfl", ["KC", "BAL"], which="secondary"))
-print(sdvplot.logo_url("OAK", "nfl", season=2010))
+print("Oakland, 2010:", sdvplot.logo_url("OAK", "nfl", season=2010))
+print("Las Vegas, now: ", sdvplot.logo_url("LV", "nfl"))
 ```
 
     ['13', '13', '13']
     {'KC': '#e31837', 'BAL': '#241773', 'DET': '#0076b6'}
     ['#ffb612', '#9e7c0c']
-    https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/94/94de716ea6d3859effbfbc0966c8327eefc0a004e0d2f16c77ca80b58fd95eaa.png
+    Oakland, 2010: https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/94/94de716ea6d3859effbfbc0966c8327eefc0a004e0d2f16c77ca80b58fd95eaa.png
+    Las Vegas, now:  https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/25/25fbb03e972ae872fa024026b73c7b63ef9f23c2f2c51f87d1614d800dcee6e7.png
 
 
 `sdvplot.teams` is the bundled index behind all of it. Every nflverse abbreviation in the EPA frame should be in it:
@@ -186,5 +188,5 @@ plt.show()
 ## 🧭 Where next
 
 - The same calls work for every league `sdvplot` indexes: swap `"nfl"` for `"cfb"`, `"nba"`, `"nhl"` and the like, and the abbreviation column of that league's sdv-py frame.
-- Shot charts need a playing surface too: `sdvplot.surface("nba")` draws the court and `sdvplot.court_coords` moves stats-API shot locations onto it. See the shot charts in the [NBA](04_nba_intro.md), [WNBA](08_wnba_intro.md) and [NHL](07_nhl_intro.md) tutorials (they also need `pip install "sportsdataverse[sdvplot,sportypy]"`).
+- Shot charts need a playing surface too: `sdvplot.surface("nba")` draws the court and `sdvplot.court_coords` moves stats-API shot locations onto it. See the shot charts in the [NBA](04_nba_intro.md), [WNBA](08_wnba_intro.md) and [NHL](07_nhl_intro.md) tutorials (they also need `pip install "sportsdataverse[sdvplot,sportypy]"`), and the [soccer](13_soccer_intro.md) and [international basketball](16_international_basketball_intro.md) tutorials draw pitches and courts the same way.
 - `add_logos` and `axis_logos` also draw on plotly, altair, bokeh and other backends; each needs its own `sdvplot` extra (`sdvplot[plotly]`, ...). The [sdvplot docs](https://sdvplot.sportsdataverse.org/) have a cookbook per backend and a tutorial per league.

@@ -32,6 +32,7 @@ import functools
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 import unicodedata
@@ -95,6 +96,8 @@ def _to_markdown(nb, stem: str) -> str:
     )
     exporter = MarkdownExporter(config=cfg)
     body, resources = exporter.from_notebook_node(nb, resources={"unique_key": stem})
+    # Drop the page's earlier figures first: a renumbered figure would otherwise leave its old file behind.
+    shutil.rmtree(OUT_DIR / f"{stem}_files", ignore_errors=True)
     # Persist any extracted image outputs.
     for fname, data in (resources.get("outputs") or {}).items():
         dest = OUT_DIR / fname
@@ -205,8 +208,11 @@ _MD_INLINE = re.compile(r"`([^`]*)`|\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|\[([^\]]+)
 def _plain(md: str) -> str:
     """Markdown inline text as plain text: code, emphasis and links unwrapped, emoji dropped, whitespace collapsed."""
     text = md
-    for _ in range(2):  # a second pass unwraps code inside a link's text (`[`name`](url)`)
-        text = _MD_INLINE.sub(lambda m: next(g for g in m.groups() if g is not None), text)
+    while True:  # until stable: a link's text can hold code, and bold can hold a link
+        unwrapped = _MD_INLINE.sub(lambda m: next(g for g in m.groups() if g is not None), text)
+        if unwrapped == text:
+            break
+        text = unwrapped
     text = "".join(ch for ch in text if unicodedata.category(ch) not in ("So", "Cf", "Mn"))
     return " ".join(text.split())
 
