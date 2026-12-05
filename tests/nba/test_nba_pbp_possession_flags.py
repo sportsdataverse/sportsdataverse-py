@@ -1,4 +1,4 @@
-"""``nba_pbp_possession_flags`` on the nine ``nba_pbp_canonical`` fixture games and their release possessions."""
+"""``nba_pbp_possession_flags`` on the nine ``nba_pbp_canonical`` fixture games and one WNBA game (fixture README)."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ import pytest
 from sportsdataverse.nba.nba_pbp_canonical import _POSS_ADDED, nba_pbp_possession_flags
 
 FIX = Path(__file__).parents[1] / "fixtures" / "nba_pbp_canonical"
+MADE = (pl.col("action_type").str.strip_chars() == "Made Shot") & (pl.col("team_id") != 0)
 
 
 @pytest.fixture(scope="module")
@@ -34,22 +35,21 @@ def test_appends_columns_and_keeps_rows(pbp: pl.DataFrame, poss: pl.DataFrame, o
     assert [out.schema[c] for c in _POSS_ADDED] == [pl.Int64, pl.Int64, pl.Boolean, pl.Boolean]
 
 
-def test_rows_without_a_held_possession_get_nulls(pbp: pl.DataFrame, out: pl.DataFrame) -> None:
-    # the 21 rows with no possession_number, plus 0022500232's trailing possession 202, which the release omits
+def test_the_order_range_is_the_possession_number(pbp: pl.DataFrame, out: pl.DataFrame) -> None:
+    # every row a possession covers is the possession its own possession_number names; the rest are the 21 rows
+    # with no possession_number (period rows and a few others)
     nulls = out.filter(pl.col("offense_team_id").is_null())
-    assert nulls.height == pbp["possession_number"].null_count() + 2
-    assert nulls.filter(pl.col("possession_number").is_not_null()).select(
-        "game_id", "possession_number"
-    ).unique().rows() == [("0022500232", 202)]
+    assert nulls.height == pbp["possession_number"].null_count() == 21
+    assert nulls["possession_number"].null_count() == nulls.height
 
 
 def test_offense_is_the_shooters_team(out: pl.DataFrame) -> None:
-    made = out.filter((pl.col("action_type").str.strip_chars() == "Made Shot") & (pl.col("team_id") != 0))
+    made = out.filter(MADE)
     off = made.filter(pl.col("offense_team_id") != pl.col("team_id")).group_by("game_id").len()
-    # Only in the two games whose release possessions are off: 0020000376 is one of the 11 padded 2001 games the
-    # producer built 4 possessions for, and in 0022500232 the and-one's free throw ordered before its layup shifts
-    # the numbering after it. Over whole seasons the offense is the shooter's team on 99.92-99.99% of made shots.
-    assert sorted(off.rows()) == [("0020000376", 34), ("0022500232", 10)]
+    # Only in 0020000376, one of the 11 padded 2001 games the producer built 4 possessions for (one per period).
+    # Over whole release seasons the offense is the shooter's team on 99.988% (2026), 99.922% (2016) and 99.947%
+    # (2005) of made shots; 2001 is 99.555%, the padded games.
+    assert off.rows() == [("0020000376", 34)]
     assert (made["offense_team_id"] != made["defense_team_id"]).all()
 
 
@@ -71,15 +71,30 @@ def test_flags_come_from_the_possessions(out: pl.DataFrame, poss: pl.DataFrame) 
     assert garbage == ["0029600021"]  # 1997 DAL 94 SAC 107: the only one of the nine with garbage time
 
 
-def test_duplicate_possession_and_missing_column(pbp: pl.DataFrame, poss: pl.DataFrame) -> None:
-    with pytest.raises(ValueError, match="appears twice"):
+def test_wnba_has_no_possession_number_and_still_joins() -> None:
+    pbp = pl.read_parquet(FIX / "wnba_pbp_one_game.parquet")
+    poss = pl.read_parquet(FIX / "wnba_possessions_one_game.parquet")
+    assert "possession_number" not in pbp.columns  # as the wnba_stats_pbp release ships
+    out = nba_pbp_possession_flags(pbp, poss)
+    assert out.select(pbp.columns).equals(pbp)
+    made = out.filter(MADE)
+    assert made.height == 52 and (made["offense_team_id"] == made["team_id"]).all()
+    assert out["offense_team_id"].null_count() == 3
+    assert ((out["is_transition"] == True).sum(), (out["is_garbage_time"] == True).sum()) == (69, 91)
+
+
+def test_errors(pbp: pl.DataFrame, poss: pl.DataFrame) -> None:
+    with pytest.raises(ValueError, match="cover the same order_index"):
         nba_pbp_possession_flags(pbp, pl.concat([poss, poss.head(1)]))
     with pytest.raises(ValueError, match="possessions is missing column"):
         nba_pbp_possession_flags(pbp, poss.drop("is_garbage_time"))
     with pytest.raises(ValueError, match="pbp is missing column"):
-        nba_pbp_possession_flags(pbp.drop("possession_number"), poss)
+        nba_pbp_possession_flags(pbp.drop("order_index"), poss)
+    with pytest.raises(ValueError, match="game_id must be String"):  # an integer id loses its leading zeros
+        nba_pbp_possession_flags(pbp.with_columns(pl.col("game_id").cast(pl.Int64)), poss)
 
 
 def test_pandas_keeps_nullable_ids(pbp: pl.DataFrame, poss: pl.DataFrame) -> None:
     pdf = nba_pbp_possession_flags(pbp, poss, return_as_pandas=True)
     assert str(pdf["offense_team_id"].dtype) in {"Int64", "int64[pyarrow]"}
+    assert str(pdf["defense_team_id"].dtype) in {"Int64", "int64[pyarrow]"}

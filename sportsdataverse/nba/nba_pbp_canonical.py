@@ -331,18 +331,22 @@ def nba_pbp_possession_flags(
     """Add each row's possession offense, defense and flags from the stats.nba.com possessions release.
 
     The NCAA play-by-play carries its possession team, ``is_transition`` and ``is_garbage_time`` on every row;
-    the NBA release keeps them on ``nba_stats_possessions``. This joins them onto the play-by-play on
-    ``(game_id, possession_number)``, which the possessions release holds once each.
+    the NBA and WNBA releases keep them on ``{nba,wnba}_stats_possessions``. This gives each play-by-play row the
+    possession whose ``start_order_index``..``end_order_index`` holds its ``order_index``. The WNBA release has no
+    ``possession_number`` column, so the order range is the join for both leagues; on the NBA it agrees with
+    ``possession_number`` on every row.
 
     The two leagues' rules differ. The NBA ``is_transition`` is a possession that starts off a made shot, a missed
     shot or a live-ball turnover, is not its period's first, and gets its first field-goal attempt within 8
-    seconds; the NCAA one is a possession opened within 10 seconds of the previous event. A row with no
-    ``possession_number`` (period rows, and a few replay, substitution and timeout rows) or a possession the
-    release does not hold gets nulls.
+    seconds; the NCAA one is a possession whose first event (a shot, a steal, the offense's drawn foul or the
+    defense's foul) comes within 10 seconds of the previous one, after a possession that ended on a terminal
+    event. A row no possession covers (period rows, and a few replay, substitution, timeout and foul rows) gets
+    nulls.
 
     Args:
         pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows.
-        possessions: ``load_nba_stats_possessions`` / ``load_wnba_stats_possessions`` rows for the same games.
+        possessions: ``load_nba_stats_possessions`` / ``load_wnba_stats_possessions`` rows of the same games, from
+            the same build: a pbp from one rebuild and possessions from another give each other's ranges.
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
@@ -351,14 +355,15 @@ def nba_pbp_possession_flags(
         function can run twice.
 
     Raises:
-        ValueError: If a column the function reads is missing, or a possession appears twice.
+        ValueError: If a column the function reads is missing, ``game_id`` is not a String on both sides (an
+            integer id loses its leading zeros), or two possessions of a game cover the same ``order_index``.
 
     Example:
         Quick start::
 
             import polars as pl
             from sportsdataverse.nba import load_nba_stats_pbp, load_nba_stats_possessions, nba_pbp_possession_flags
-            pbp = nba_pbp_possession_flags(load_nba_stats_pbp(2026), load_nba_stats_possessions(2026))
+            pbp = nba_pbp_possession_flags(load_nba_stats_pbp(2025), load_nba_stats_possessions(2025))
             pbp.filter(pl.col("is_transition") == True).group_by("offense_team_id").len()
 
     See Also:
@@ -368,29 +373,34 @@ def nba_pbp_possession_flags(
     .. _hoopR: https://hoopR.sportsdataverse.org
     .. _wehoop: https://wehoop.sportsdataverse.org
     """
-    key = ["game_id", "possession_number"]
-    for frame, needed, label in ((pbp, key, "pbp"), (possessions, (*key, *_POSS_ADDED), "possessions")):
+    span = ("start_order_index", "end_order_index")
+    for frame, needed, label in (
+        (pbp, ("game_id", "order_index"), "pbp"),
+        (possessions, ("game_id", *span, *_POSS_ADDED), "possessions"),
+    ):
         missing = [c for c in needed if c not in frame.columns]
         if missing:
             raise ValueError(f"nba_pbp_possession_flags: {label} is missing column(s) {missing}")
-    poss = possessions.select(
-        pl.col("game_id").cast(pl.Utf8),
-        pl.col("possession_number").cast(pl.Int64),
-        pl.col("offense_team_id").cast(pl.Int64),
-        pl.col("defense_team_id").cast(pl.Int64),
-        pl.col("is_transition").cast(pl.Boolean),
-        pl.col("is_garbage_time").cast(pl.Boolean),
-    )
-    if not poss.select(key).is_unique().all():
-        raise ValueError("nba_pbp_possession_flags: a (game_id, possession_number) appears twice in possessions")
-    out = (
-        pbp.drop([c for c in _POSS_ADDED if c in pbp.columns])
-        .with_row_index("_r")
-        .with_columns(
-            pl.col("game_id").cast(pl.Utf8).alias("_g"), pl.col("possession_number").cast(pl.Int64).alias("_p")
+        if frame.schema["game_id"] != pl.Utf8:
+            raise ValueError(f"nba_pbp_possession_flags: {label} game_id must be String, got {frame.schema['game_id']}")
+    cover = (
+        possessions.select(
+            "game_id",
+            pl.int_ranges(pl.col(span[0]).cast(pl.Int64), pl.col(span[1]).cast(pl.Int64) + 1).alias("order_index"),
+            pl.col("offense_team_id").cast(pl.Int64),
+            pl.col("defense_team_id").cast(pl.Int64),
+            pl.col("is_transition").cast(pl.Boolean),
+            pl.col("is_garbage_time").cast(pl.Boolean),
         )
-        .join(poss.rename({"game_id": "_g", "possession_number": "_p"}), on=["_g", "_p"], how="left")
-        .sort("_r")
-        .drop("_r", "_g", "_p")
+        .explode("order_index", empty_as_null=False)
+        .drop_nulls("order_index")
+    )
+    if not cover.select("game_id", "order_index").is_unique().all():
+        raise ValueError("nba_pbp_possession_flags: two possessions of a game cover the same order_index")
+    base = pbp.drop([c for c in _POSS_ADDED if c in pbp.columns])
+    out = (
+        base.with_columns(pl.col("order_index").cast(pl.Int64).alias("__order"))
+        .join(cover.rename({"order_index": "__order"}), on=["game_id", "__order"], how="left", maintain_order="left")
+        .drop("__order")
     )
     return _pandas_ids(out) if return_as_pandas else out

@@ -558,21 +558,24 @@ pbp.filter(pl.col("turnover_type") == "badpass").group_by("team_id").len()
 Add each row's possession offense, defense and flags from the stats.nba.com possessions release.
 
 The NCAA play-by-play carries its possession team, `is_transition` and `is_garbage_time` on every row;
-the NBA release keeps them on `nba_stats_possessions`. This joins them onto the play-by-play on
-`(game_id, possession_number)`, which the possessions release holds once each.
+the NBA and WNBA releases keep them on `{nba,wnba}_stats_possessions`. This gives each play-by-play row the
+possession whose `start_order_index`..`end_order_index` holds its `order_index`. The WNBA release has no
+`possession_number` column, so the order range is the join for both leagues; on the NBA it agrees with
+`possession_number` on every row.
 
 The two leagues' rules differ. The NBA `is_transition` is a possession that starts off a made shot, a missed
 shot or a live-ball turnover, is not its period's first, and gets its first field-goal attempt within 8
-seconds; the NCAA one is a possession opened within 10 seconds of the previous event. A row with no
-`possession_number` (period rows, and a few replay, substitution and timeout rows) or a possession the
-release does not hold gets nulls.
+seconds; the NCAA one is a possession whose first event (a shot, a steal, the offense's drawn foul or the
+defense's foul) comes within 10 seconds of the previous one, after a possession that ended on a terminal
+event. A row no possession covers (period rows, and a few replay, substitution, timeout and foul rows) gets
+nulls.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | `load_nba_stats_pbp` / `load_wnba_stats_pbp` rows. |
-| `possessions` | `DataFrame` |  | `load_nba_stats_possessions` / `load_wnba_stats_possessions` rows for the same games. |
+| `possessions` | `DataFrame` |  | `load_nba_stats_possessions` / `load_wnba_stats_possessions` rows of the same games, from the same build: a pbp from one rebuild and possessions from another give each other's ranges. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
 
 **Returns**
@@ -630,22 +633,22 @@ release does not hold gets nulls.
 | `def_player_4` | Int64 | NBA Stats player id of defensive on-court player 4 of 5 during the event. |
 | `def_player_5` | Int64 | NBA Stats player id of defensive on-court player 5 of 5 during the event. |
 | `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `offense_team_id` | Int64 | Team id of the possession's offense, from `nba_stats_possessions` on `(game_id, possession_number)` (Int64); null on a row with no `possession_number` or a possession the release does not hold. |
-| `defense_team_id` | Int64 | Team id of the possession's defense, from `nba_stats_possessions` (Int64); null where `offense_team_id` is. |
-| `is_transition` | Boolean | The possession's transition flag from `nba_stats_possessions`: it starts off a made shot, a missed shot or a live-ball turnover, is not its period's first, and gets its first field-goal attempt within 8 seconds (the NCAA flag uses 10 seconds from the previous event). Null where `offense_team_id` is. |
-| `is_garbage_time` | Boolean | The possession's garbage-time flag from `nba_stats_possessions` (bigballR's margin-and-clock rule, the one behind the college flag); null where `offense_team_id` is. |
+| `offense_team_id` | Int64 | Team id of the possession's offense (Int64), from `{nba,wnba}_stats_possessions`: the possession whose `start_order_index`..`end_order_index` holds the row's `order_index`. Null on a row no possession covers. |
+| `defense_team_id` | Int64 | Team id of the possession's defense (Int64), from the same possession; null where `offense_team_id` is. |
+| `is_transition` | Boolean | The possession's transition flag from the possessions release: it starts off a made shot, a missed shot or a live-ball turnover, is not its period's first, and gets its first field-goal attempt within 8 seconds. The NCAA flag is a different rule: a first event within 10 seconds of the previous one, after a possession that ended on a terminal event. Null where `offense_team_id` is. |
+| `is_garbage_time` | Boolean | The possession's garbage-time flag from the possessions release (bigballR's margin-and-clock rule, the one behind the college flag); null where `offense_team_id` is. |
 
 **Raises**
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If a column the function reads is missing, or a possession appears twice. |
+| `ValueError` | If a column the function reads is missing, `game_id` is not a String on both sides (an integer id loses its leading zeros), or two possessions of a game cover the same `order_index`. |
 
 **Example**
 
 ```python
 import polars as pl
 from sportsdataverse.nba import load_nba_stats_pbp, load_nba_stats_possessions, nba_pbp_possession_flags
-pbp = nba_pbp_possession_flags(load_nba_stats_pbp(2026), load_nba_stats_possessions(2026))
+pbp = nba_pbp_possession_flags(load_nba_stats_pbp(2025), load_nba_stats_possessions(2025))
 pbp.filter(pl.col("is_transition") == True).group_by("offense_team_id").len()
 ```
