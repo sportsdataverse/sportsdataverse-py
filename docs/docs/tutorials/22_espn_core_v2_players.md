@@ -10,7 +10,7 @@ custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main
 
 > This page is the executed notebook [`22_espn_core_v2_players.ipynb`](https://github.com/sportsdataverse/sportsdataverse-py/blob/main/examples/notebooks/22_espn_core_v2_players.ipynb): [download it](https://raw.githubusercontent.com/sportsdataverse/sportsdataverse-py/main/examples/notebooks/22_espn_core_v2_players.ipynb) to run it yourself.
 
-ESPN's Core v2 API is the deep, athlete-keyed side of its data: a player's bio, career and season statistics, the games they appeared in, and their injury reports. Every league that ESPN serves through Core v2 gets the same wrappers, named `espn_<league>_player_<what>`.
+ESPN's Core v2 API is the deep, athlete-keyed side of its data: a player's bio, career and season statistics, the games they appeared in, and their injury reports. Almost every league that ESPN serves through Core v2 gets the same wrappers, named `espn_<league>_player_<what>`. Golf has only a few of them, and neither golf nor the ten leagues below has `player_injuries`.
 
 In this tutorial you will look an athlete up, read their season stats and event log, and check injuries, mostly for the NBA with a glance at the NFL and NHL. 🏀🏈🏒
 
@@ -21,8 +21,8 @@ In this tutorial you will look an athlete up, read their season stats and event 
 | [`espn_nba_players_index`](../nba/reference/core/player.md#espn_nba_players_index) | A page of the league's athletes, as links |
 | [`espn_nba_player_core`](../nba/reference/core/player.md#espn_nba_player_core) | One athlete's record: bio, position, team, jersey |
 | [`espn_nba_player_statisticslog`](../nba/reference/core/player.md#espn_nba_player_statisticslog) | One link per season the athlete has statistics for |
-| [`espn_nba_player_career_stats`](../nba/reference/core/player.md#espn_nba_player_career_stats) | Career totals by stat category |
-| [`espn_nba_player_eventlog`](../nba/reference/core/player.md#espn_nba_player_eventlog) | The games of a season, and whether the athlete played |
+| [`espn_nba_player_career_stats`](../nba/reference/core/player.md#espn_nba_player_career_stats) | Career totals by stat category (read raw here: the parsed frame is empty, [#1520](https://github.com/sportsdataverse/sportsdataverse-py/issues/1520)) |
+| [`espn_nba_player_eventlog`](../nba/reference/core/player.md#espn_nba_player_eventlog) | The games of a season, and whether the athlete played (read raw here, [#1520](https://github.com/sportsdataverse/sportsdataverse-py/issues/1520)) |
 | [`espn_nba_player_injuries`](../nba/reference/core/player.md#espn_nba_player_injuries) | The injury reports ESPN lists for the athlete under one `season` |
 | [`espn_nba_injuries`](../nba/reference/site.md#espn_nba_injuries) | The league's whole injuries feed (Site v2), every team |
 
@@ -157,7 +157,7 @@ f"{statlog.height} seasons with statistics" if statlog is not None else None
 
 
 
-Career totals and the event log come back as nested payloads, so this tutorial reads the raw body (`return_parsed=False`) and flattens the part it needs. Career stats are grouped by category; each stat has a name, a value and a display value:
+Today the parsed frame of both calls is empty ([#1520](https://github.com/sportsdataverse/sportsdataverse-py/issues/1520)), so this tutorial reads the raw body (`return_parsed=False`) and flattens the part it needs, until that is fixed. Career stats are grouped by category; each stat has a name, a value and a display value:
 
 
 ```python
@@ -191,7 +191,7 @@ career.filter(pl.col("stat").is_in(["avgPoints", "avgRebounds", "avgAssists", "g
 
 
 
-[`espn_nba_player_eventlog`](../nba/reference/core/player.md#espn_nba_player_eventlog) lists the current season's games for the athlete and whether they played; each item links the event and the athlete's stat line for it:
+[`espn_nba_player_eventlog`](../nba/reference/core/player.md#espn_nba_player_eventlog) lists the current season's games for the athlete and whether they played; each item links the event and the athlete's stat line for it. A page holds 25 games: for a longer season, ask for the next page with `params={"page": 2}`, and read `events.pageCount` for how many there are:
 
 
 ```python
@@ -203,11 +203,26 @@ if log_raw is not None:
         "played": [i["played"] for i in items],
     })
     print(f"{log.height} of {log_raw['events']['count']} games listed, {log['played'].sum()} played")
-    log.tail(5)
+    display(log.tail(5))
 ```
 
     ✅ NBA event log
     20 of 20 games listed, 20 played
+
+
+
+    shape: (5, 2)
+    ┌───────────┬────────┐
+    │ event_id  ┆ played │
+    │ ---       ┆ ---    │
+    │ str       ┆ bool   │
+    ╞═══════════╪════════╡
+    │ 401910044 ┆ true   │
+    │ 401909333 ┆ true   │
+    │ 401910051 ┆ true   │
+    │ 401910064 ┆ true   │
+    │ 401910081 ┆ true   │
+    └───────────┴────────┘
 
 
 ## 🏥 Player injuries
@@ -225,7 +240,7 @@ print(f"{len(entries)} players on the NBA injuries feed, season {nba_season}")
 ```
 
     ✅ NBA injuries feed
-    101 players on the NBA injuries feed, season 2027
+    100 players on the NBA injuries feed, season 2027
 
 
 
@@ -282,47 +297,59 @@ for label, mod, prefix in [("NFL", nfl, "nfl"), ("NHL", nhl, "nhl")]:
 
 ### ⚠️ Ten leagues have no `player_injuries` wrapper
 
-ESPN's Core v2 injuries route answered HTTP 500 for every athlete tried in MLS, Liga MX, the Champions League, the Europa League, NWSL, the World Cup, the Women's World Cup, college baseball and college softball, and lists no athletes at all for the CFL ([sdv-py #1508](https://github.com/sportsdataverse/sportsdataverse-py/pull/1508)). Those ten leagues have **no** `espn_<league>_player_injuries`; the `espn_<league>_injuries` feed still serves each league's injuries. The check below asks the modules, so it stays true to the installed version:
+ESPN's Core v2 injuries route answered HTTP 500 for every athlete tried in MLS, Liga MX, the Champions League, the Europa League, NWSL, the World Cup, the Women's World Cup, college baseball and college softball, and lists no athletes at all for the CFL (checked 2026-12-04/05; [sdv-py #1508](https://github.com/sportsdataverse/sportsdataverse-py/pull/1508)). Those ten leagues have **no** `espn_<league>_player_injuries`. Each still has an `espn_<league>_injuries` wrapper for the league's injuries feed, but that feed is not a safe substitute: on 2026-12-05 it answered HTTP 500 for college baseball and softball and returned no entries for the CFL and the soccer leagues. The cell below checks which wrappers the installed version has, then calls each feed and counts its entries, so the page shows today's answer:
 
 
 ```python
 import importlib
+import re
 
+leagues = [("football.cfl", "cfl"), ("baseball.college_baseball", "college_baseball"),
+           ("baseball.college_softball", "college_softball"), ("soccer.mls", "mls"), ("soccer.ligamx", "ligamx"),
+           ("soccer.ucl", "ucl"), ("soccer.uel", "uel"), ("soccer.nwsl", "nwsl"), ("soccer.wc", "wc"),
+           ("soccer.wwc", "wwc"), ("nba", "nba")]  # nba is the control: it has both
 rows = []
-for module, prefix in [("football.cfl", "cfl"), ("baseball.college_baseball", "college_baseball"),
-                       ("baseball.college_softball", "college_softball"), ("soccer.mls", "mls"), ("soccer.nwsl", "nwsl"),
-                       ("nba", "nba")]:
+for module, prefix in leagues:
     mod = importlib.import_module(f"sportsdataverse.{module}")
+    try:
+        raw = getattr(mod, f"espn_{prefix}_injuries")(return_parsed=False)
+        result = f"{sum(len(t['injuries']) for t in raw['injuries'])} entries"
+    except (NoDataError, AssetFetchError) as e:
+        code = re.search(r"HTTP \d+", str(e))
+        result = f"{type(e).__name__} ({code.group(0) if code else 'no HTTP code'})"
     rows.append({"league": prefix,
                  "player_injuries": hasattr(mod, f"espn_{prefix}_player_injuries"),
-                 "injuries_feed": hasattr(mod, f"espn_{prefix}_injuries")})
-pl.DataFrame(rows)
+                 "injuries feed": result})
+with pl.Config(tbl_rows=len(rows)):
+    display(pl.DataFrame(rows))
 ```
 
 
+    shape: (11, 3)
+    ┌──────────────────┬─────────────────┬────────────────────────────┐
+    │ league           ┆ player_injuries ┆ injuries feed              │
+    │ ---              ┆ ---             ┆ ---                        │
+    │ str              ┆ bool            ┆ str                        │
+    ╞══════════════════╪═════════════════╪════════════════════════════╡
+    │ cfl              ┆ false           ┆ 0 entries                  │
+    │ college_baseball ┆ false           ┆ AssetFetchError (HTTP 500) │
+    │ college_softball ┆ false           ┆ AssetFetchError (HTTP 500) │
+    │ mls              ┆ false           ┆ 0 entries                  │
+    │ ligamx           ┆ false           ┆ 0 entries                  │
+    │ ucl              ┆ false           ┆ 0 entries                  │
+    │ uel              ┆ false           ┆ 0 entries                  │
+    │ nwsl             ┆ false           ┆ 0 entries                  │
+    │ wc               ┆ false           ┆ 0 entries                  │
+    │ wwc              ┆ false           ┆ 0 entries                  │
+    │ nba              ┆ true            ┆ 100 entries                │
+    └──────────────────┴─────────────────┴────────────────────────────┘
 
 
-    shape: (6, 3)
-    ┌──────────────────┬─────────────────┬───────────────┐
-    │ league           ┆ player_injuries ┆ injuries_feed │
-    │ ---              ┆ ---             ┆ ---           │
-    │ str              ┆ bool            ┆ bool          │
-    ╞══════════════════╪═════════════════╪═══════════════╡
-    │ cfl              ┆ false           ┆ true          │
-    │ college_baseball ┆ false           ┆ true          │
-    │ college_softball ┆ false           ┆ true          │
-    │ mls              ┆ false           ┆ true          │
-    │ nwsl             ┆ false           ┆ true          │
-    │ nba              ┆ true            ┆ true          │
-    └──────────────────┴─────────────────┴───────────────┘
-
-
-
-The generic soccer family `espn_soccer_player_injuries(league=...)` stays, but raises `AssetFetchError` for those soccer leagues because the route answers 500; for them, use the league's `espn_<league>_injuries` feed. For the CFL, use `espn_cfl_injuries()`.
+The generic soccer family `espn_soccer_player_injuries(league=...)` stays, but raises `AssetFetchError` for those soccer leagues because the route answers 500. A feed that returns no entries is not an error: check the count before you rely on it, and snapshot a feed that has entries if you want a history.
 
 ## 🧭 Where next
 
-- Every wrapper takes `return_parsed=False` for the raw body and `return_as_pandas=True` for pandas.
+- Every ESPN wrapper takes `return_parsed=False` for the raw body and `return_as_pandas=True` for pandas.
 - Frames from different leagues have different injury columns; stack them with `pl.concat(..., how="diagonal")`.
 - Other Core v2 athlete wrappers: `espn_<league>_player_awards`, `_player_contracts`, `_player_records`, `_player_seasons` and `_player_notes`. The full list is on the [NBA Core v2 reference page](../nba/reference/core.md).
 - For the newer ESPN leagues, see the [other ESPN leagues tutorial](15_other_espn_leagues_intro.md).

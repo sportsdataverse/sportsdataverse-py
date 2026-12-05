@@ -1,6 +1,6 @@
 ---
 title: Plotting with sdvplot tutorial
-description: "sportsdataverse-py fetches the data; `sdvplot` draws it with the right team logos and colours."
+description: "sportsdataverse-py fetches the data; sdvplot draws it with the right team logos and colours."
 sidebar_label: Plotting with sdvplot
 sidebar_position: 21
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/21_plotting_with_sdvplot.ipynb
@@ -21,9 +21,9 @@ custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main
 | [`load_nfl_pbp`](../nfl/reference/loaders/pbp.md#load_nfl_pbp) | sdv-py: the nflfastR play-by-play the charts are built from |
 | `sdvplot.resolve` | Team abbreviations, names or ids mapped to one team id per league |
 | `sdvplot.team_colors` / `sdvplot.palette` | Primary or secondary colours, as a list or as a `{team: colour}` dict |
-| `sdvplot.logo_url` / `sdvplot.logo_image` | A team's mark as a URL, or as a PIL image |
+| `sdvplot.logo_url` | A team's mark as a URL |
 | `sdvplot.teams` | The bundled team index: ids, names, conferences and colours |
-| `sdvplot.add_logos` | Draw logos at `(x, y)` points on a matplotlib, plotly, altair and other plots |
+| `sdvplot.add_logos` | Draw logos at `(x, y)` points on matplotlib, plotly, altair and other plots |
 | `sdvplot.axis_logos` | Replace an axis' team tick labels with logos |
 
 ## 🔌 Setup
@@ -44,29 +44,6 @@ import sdvplot
 import sportsdataverse.nfl as nfl
 
 pl.Config.set_tbl_rows(10)
-```
-
-
-
-
-    polars.config.Config
-
-
-
-A small `safe()` helper prints a one-line skip instead of stopping the notebook, naming whether the answer was *nothing there* (`NoDataError`) or *the fetch failed* (`AssetFetchError`). 🛟
-
-
-```python
-from sportsdataverse.errors import AssetFetchError, NoDataError
-
-def safe(label, thunk):
-    try:
-        out = thunk()
-        print(f"✅ {label}")
-        return out
-    except (NoDataError, AssetFetchError) as e:
-        print(f"\u23ed\ufe0f  {label}: {type(e).__name__}: {e}")
-        return None
 
 # 2024 is a complete season with full data everywhere, a safe default to demo.
 SEASON = 2024
@@ -78,7 +55,7 @@ SEASON = 2024
 
 
 ```python
-pbp = safe("nflverse play-by-play", lambda: nfl.load_nfl_pbp(seasons=SEASON))
+pbp = nfl.load_nfl_pbp(seasons=[SEASON])
 plays = (pbp.filter((pl.col("season_type") == "REG") & ((pl.col("pass") == 1) | (pl.col("rush") == 1)))
             .drop_nulls("epa"))
 off = plays.group_by("posteam").agg(off_epa=pl.col("epa").mean(), plays=pl.len())
@@ -87,9 +64,6 @@ assert off.schema["posteam"] == dfn.schema["defteam"]
 team_epa = off.join(dfn, left_on="posteam", right_on="defteam").rename({"posteam": "team"})
 team_epa.sort("off_epa", descending=True).head(8)
 ```
-
-    ✅ nflverse play-by-play
-
 
 
 
@@ -127,8 +101,6 @@ print(sdvplot.logo_url("OAK", "nfl", season=2010))
     ['13', '13', '13']
     {'KC': '#e31837', 'BAL': '#241773', 'DET': '#0076b6'}
     ['#ffb612', '#9e7c0c']
-
-
     https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/94/94de716ea6d3859effbfbc0966c8327eefc0a004e0d2f16c77ca80b58fd95eaa.png
 
 
@@ -171,7 +143,9 @@ index.select("abbr", "name", "conference", "color_primary", "color_secondary").h
 ```python
 fig, ax = plt.subplots(figsize=(8, 7))
 ax.scatter(team_epa["off_epa"], team_epa["def_epa"], s=0)  # sets the axis limits; the logos are the marks
-sdvplot.add_logos(ax, team_epa["off_epa"], team_epa["def_epa"], team_epa["team"], league="nfl", height=0.06)
+ax.margins(0.08)  # room for the logos at the edges
+sdvplot.add_logos(ax, team_epa["off_epa"], team_epa["def_epa"], team_epa["team"],
+                  league="nfl", season=SEASON, height=0.06)
 ax.invert_yaxis()
 ax.axhline(0, color="lightgrey", lw=0.8, zorder=0)
 ax.axvline(0, color="lightgrey", lw=0.8, zorder=0)
@@ -183,7 +157,7 @@ plt.show()
 
 
 
-![png](21_plotting_with_sdvplot_files/21_plotting_with_sdvplot_13_0.png)
+![png](21_plotting_with_sdvplot_files/21_plotting_with_sdvplot_11_0.png)
 
 
 
@@ -199,13 +173,13 @@ fig, ax = plt.subplots(figsize=(9, 4))
 ax.bar(top["team"], top["off_epa"], color=sdvplot.team_colors("nfl", top["team"]))
 ax.set_ylabel("Offensive EPA per play")
 ax.set_title(f"The twelve best NFL offences, {SEASON}")
-sdvplot.axis_logos(ax, "x", league="nfl", height=0.1)
+sdvplot.axis_logos(ax, "x", league="nfl", season=SEASON, height=0.1)
 plt.show()
 ```
 
 
 
-![png](21_plotting_with_sdvplot_files/21_plotting_with_sdvplot_15_0.png)
+![png](21_plotting_with_sdvplot_files/21_plotting_with_sdvplot_13_0.png)
 
 
 

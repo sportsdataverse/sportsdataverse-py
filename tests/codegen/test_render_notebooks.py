@@ -90,4 +90,5 @@ def test_the_page_description_is_the_notebooks_first_paragraph(tmp_path, monkeyp
     head = rn._frontmatter("04_nba_intro", "NBA", 2)
     assert 'description: "Pull NBA teams and box scores with sportsdataverse"\n' in head
     assert rn._description("missing_notebook") is None
+    assert rn._plain("[`sdvplot`](https://x.test) draws **logos**") == "sdvplot draws logos"  # code inside a link
     assert "description" not in rn._frontmatter("missing_notebook", "X", 1)

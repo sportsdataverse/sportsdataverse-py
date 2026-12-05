@@ -204,7 +204,9 @@ _MD_INLINE = re.compile(r"`([^`]*)`|\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|\[([^\]]+)
 
 def _plain(md: str) -> str:
     """Markdown inline text as plain text: code, emphasis and links unwrapped, emoji dropped, whitespace collapsed."""
-    text = _MD_INLINE.sub(lambda m: next(g for g in m.groups() if g is not None), md)
+    text = md
+    for _ in range(2):  # a second pass unwraps code inside a link's text (`[`name`](url)`)
+        text = _MD_INLINE.sub(lambda m: next(g for g in m.groups() if g is not None), text)
     text = "".join(ch for ch in text if unicodedata.category(ch) not in ("So", "Cf", "Mn"))
     return " ".join(text.split())
 
