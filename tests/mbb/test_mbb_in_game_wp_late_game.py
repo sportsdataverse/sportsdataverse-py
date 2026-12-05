@@ -240,7 +240,24 @@ def test_report_sits_under_the_fixed_ceilings(lg: str, prior: str) -> None:
 
 @pytest.mark.skipif(os.environ.get("SDV_PY_LIVE_TESTS") != "1", reason="downloads the holdout pbp release")
 @pytest.mark.parametrize("lg", sorted(LEAGUES))
-@pytest.mark.parametrize("prior", ["hfa_prior", "rated_prior"])
+@pytest.mark.parametrize(
+    "prior",
+    [
+        "hfa_prior",
+        # The sparse early-season weekly as-of ratings solves behind the 2026 priors stop at their 100-iteration
+        # cap (tol 0.0001) and warn, largest last change per solve: MBB 11-10 68.2 (498 of 503 teams moving),
+        # 11-17 0.0064 (484 of 548); WBB 11-10 105 (483 of 483), 11-17 1.0 (515 of 523), 11-24 0.00014 (50 of
+        # 541). Later weeks converge. The report was scored on the same solves, so this test checks the holdout
+        # metrics, not convergence; test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns asserts
+        # the warning itself.
+        pytest.param(
+            "rated_prior",
+            marks=pytest.mark.filterwarnings(
+                r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
+            ),
+        ),
+    ],
+)
 def test_holdout_reproduces_the_report(fit: Any, lg: str, prior: str) -> None:
     """Re-scored from the release, the shipped booster's holdout matches the committed report.
 
