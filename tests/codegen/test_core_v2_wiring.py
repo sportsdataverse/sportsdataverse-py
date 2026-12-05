@@ -193,6 +193,10 @@ def test_player_injuries_is_removed_for_the_leagues_whose_route_cannot_work():
     assert sorted(emitting & _NO_PLAYER_INJURIES) == []
     assert {lg.prefix for lg in _CFG.leagues} >= _NO_PLAYER_INJURIES  # a prefix typo cannot pass vacuously
     assert {"soccer", "epl", "nba", "cfb", "ufl"} <= emitting
+    # Exact: the slug-keyed exclusion drops these ten and nothing else (golf and lacrosse are left
+    # out by their own endpoint allowlists), so a league sharing an excluded slug cannot slip by.
+    in_scope = {lg.prefix for lg in _CFG.leagues if ep.scope in lg.scopes}
+    assert in_scope - emitting == _NO_PLAYER_INJURIES | {"golf", "lacrosse"}
     for prefix in _NO_PLAYER_INJURIES:
         assert not hasattr(_module(prefix), f"espn_{prefix}_player_injuries"), prefix
 

@@ -597,8 +597,10 @@ endpoints:
     or details_location, NFL and MLB add details_detail, NHL had no details_location or
     details_side), and every other league shows the NBA record. Concatenate frames from several
     leagues with ``how="diagonal"``. MLS, Liga MX, the Champions League, the Europa League, NWSL,
-    the World Cup, the Women's World Cup, college baseball, college softball and the CFL get no
-    wrapper: their route answers HTTP 500 for every athlete or lists no athletes.
+    the World Cup, the Women's World Cup, college baseball and college softball answered HTTP 500
+    for every athlete tried (2026-12-04/05), and Core v2 lists no CFL athletes to ask about, so
+    those leagues get no wrapper; ``espn_soccer_player_injuries`` called with one of those soccer
+    league slugs gets the same HTTP 500.
   # Core v2 keeps an athlete's injuries under the season; the unseasoned
   # /athletes/{athlete_id}/injuries answers 404 (checked 2026-12-03, nba/nfl/nhl/mlb/cfb). Each item
   # is a full injury object (status, date, type, details), not a bare $ref.
@@ -628,11 +630,14 @@ endpoints:
     default: 1
   parser: parse_items
   returns_schema: athlete_injuries
+  # exclude_leagues drops the wrapper where the route cannot work (probed 2026-12-04/05): the nine
+  # leagues named in the summary answered HTTP 500 for every athlete tried, and Core v2 lists no
+  # CFL athletes (seasons 2019-2023 and 2026). Owner decision 2026-12-05: remove them. These are
   # ESPN league slugs, not prefixes: mls, ligamx, ucl, uel, nwsl, wwc, wc, college_baseball,
   # college_softball, cfl. The soccer catch-all (league_param) stays: its slug is eng.1.
   exclude_leagues: [usa.1, mex.1, uefa.champions, uefa.europa, usa.nwsl, fifa.wwc, fifa.world, college-baseball, college-softball, cfl]
   # Every league that gets a wrapper has its own example athlete; college baseball and softball
-  # (excluded below) were the unverified ones. tests/codegen/test_core_v2_wiring.py checks each
+  # (excluded above) were the unverified ones. tests/codegen/test_core_v2_wiring.py checks each
   # wrapped league has its own example and that no two share an athlete; membership is checked
   # live, not in the test. Where a league's route works at all, it answers 200 with an empty page
   # for any athlete id, even one that does not exist (cricket answers 400). Each athlete was
@@ -644,9 +649,6 @@ endpoints:
   # cite games from the athlete's event log or a box score instead; mch and wch have no event log
   # (team link only). "injured": the page had an injury record; "empty": 200 with count 0; "400":
   # what Core v2 answers that league for every athlete.
-  # exclude_leagues drops the wrapper where the route cannot work (probed 2026-12-04/05): the nine
-  # leagues named in the summary answered HTTP 500 for every athlete tried, and Core v2 lists no
-  # CFL athletes (seasons 2019-2023 and 2026). Owner decision 2026-12-05: remove them.
   example_args:
     athlete_id: '4873201'
     season: 2027
