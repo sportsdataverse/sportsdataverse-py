@@ -72,6 +72,7 @@ from sportsdataverse.football.espn_text import returned_for_touchdown as _return
 from sportsdataverse.football.play_participants import coalesce_participants as _coalesce_participants
 from sportsdataverse.football.play_participants import _LATERAL_RE, _LATERAL_ROLES
 from sportsdataverse.nfl.nfl_participant_slots import add_participant_slots as _add_participant_slots
+from sportsdataverse.nfl.nfl_text_flags import add_qb_hit as _add_qb_hit, fill_crew_from_text as _fill_crew_from_text
 from sportsdataverse.nfl.shield_pbp.description import _add_desc_flags
 from sportsdataverse.football.usage_box import SECTIONS as _USAGE_SECTIONS
 from sportsdataverse.football.usage_box import create_usage_box as _create_usage_box
@@ -7274,9 +7275,12 @@ class NFLPlayProcess(object):
           (``upheld`` / ``reversed`` / ``confirmed`` / ``denied`` on a reviewed play, else null): nflfastR's
           flags via ``shield_pbp.description._add_desc_flags`` (the nflverse view's helper). Out of bounds is
           nflfastR's "ran ob" / "pushed ob" / "sacked ob" (a ball carrier's), not a kick's "out of bounds".
+        * ``touchback`` (``Int8``) / ``penalty_type`` from the same helper; ``qb_scramble`` / ``qb_spike``
+          (``Int8``) and ``run_gap`` (``end`` / ``tackle`` / ``guard`` on a run) from nflfastR's patterns.
+        * ``qb_hit`` (``Int8``) / ``qb_hit_1_player_name``: :func:`~sportsdataverse.nfl.nfl_text_flags.add_qb_hit`.
 
-        Documented gaps (NOT text-derivable on the ESPN path): ``air_yards``
-        (a tracking/GSIS measure, absent here) and ``qb_hit`` (left at 0). ESPN's text carries the
+        Documented gap (NOT text-derivable on the ESPN path): ``air_yards``
+        (a tracking/GSIS measure, absent here). ESPN's text carries the
         out-of-bounds and review wording from week 8 of 2008 (2008-10-26) on: before that it is a stub ("Rush")
         or prose without it, so those three flags read 0 / null because the text cannot show them, not because no
         play went out of bounds or was reviewed. From 2025 ESPN also records some reviews the text never mentions
@@ -7299,13 +7303,26 @@ class NFLPlayProcess(object):
         )
         # out_of_bounds / replay_or_challenge(_result): nflfastR's own flags, from the Shield helper the
         # nflverse view already runs on this text (the same height, so the columns line up row for row)
-        flags = _add_desc_flags(play_df.select(pl.col("text").alias("desc")))
-        return play_df.with_columns(
+        flags = _add_desc_flags(
+            play_df.select(pl.col("text").alias("desc"), penalty=pl.col("penalty_flag").fill_null(False).cast(pl.Int8))
+        )
+        play_df = play_df.with_columns(
             pass_middle=(pl.col("pass_location") == "middle").fill_null(False).cast(pl.Int8),
             out_of_bounds=flags["out_of_bounds"].cast(pl.Int8),
             replay_or_challenge=flags["replay_or_challenge"].cast(pl.Int8),
             replay_or_challenge_result=flags["replay_or_challenge_result"],
+            touchback=flags["touchback"].cast(pl.Int8),
+            penalty_type=flags["penalty_type"],
+            # nflfastR's add_nflscrapr_mutations patterns (shield_pbp/description.py), the gap on runs only
+            qb_scramble=text.str.contains(" scrambles", literal=True).cast(pl.Int8),
+            qb_spike=text.str.contains(" spiked", literal=True).cast(pl.Int8),
+            # the run's own clause: a touchdown row also carries its try ("... TWO-POINT CONVERSION ATTEMPT.
+            # J.Gibbs rushes right end"), whose gap is not the run's
+            run_gap=pl.when(pl.col("rush") == True).then(
+                text.str.split("TWO-POINT CONVERSION").list.first().str.extract(r" (guard|tackle|end)\b", 1)
+            ),
         )
+        return _add_qb_hit(play_df)
 
     def __process_cp(self, play_df):
         """Score completion probability and CPOE for pass plays.
@@ -9061,6 +9078,7 @@ class NFLPlayProcess(object):
                     .pipe(self.__join_participants)
                     .pipe(self.__attach_player_ids)
                     .pipe(self.__add_participant_slots)
+                    .pipe(_fill_crew_from_text)
                 )
                 self.ran_pipeline = True
                 advBoxScore = self.plays_json.pipe(self.create_box_score)
