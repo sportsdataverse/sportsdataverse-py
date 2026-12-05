@@ -306,6 +306,38 @@ _REVIEWS = [
 ]
 
 
+_REVIEWS += [
+    # 313370228 028: "overtuned" (sic)
+    (
+        "Logan Thomas pass incomplete to Jarrett Boykin.  Play reviewed and overtuned (originally ruled a 3-yard completion).",
+        "reversed",
+    ),
+]
+
+
+def test_offsetting_penalties_note_is_no_review():
+    """401643784 103946701: "result of the play stands" after offsetting penalties is no replay review."""
+    text = (
+        "Seth Henigan pass complete to Brendan Doyle for 4 yds for a TD PENALTY TRO Roughing the Passer on LEE, Phillip "
+        "MEM Unsportsmanlike Conduct , Offsetting deadball penalties, result of the play stands. (Caden Costa KICK)"
+    )
+    got = pl.DataFrame({"text": [text]}).with_columns(_review_cols()).row(0, named=True)
+    assert (got["replay_or_challenge"], got["replay_or_challenge_result"]) == (0, None)
+
+
+def test_text_after_an_original_play_reprint_is_still_read():
+    """401754571 333: the PAT after "(Original Play: ...)" keeps its kick crew; only the reprint is dropped."""
+    text = (
+        "(04:01) No Huddle-Shotgun #10 H.King pass complete short left to #17 J.Beetham caught at SU11, for 13 yards to "
+        'the SU00 TOUCHDOWN, clock 04:09, 1ST DOWN. The previous play is under automatic review - "Runner broke the '
+        'plane". CALL OVERTURNED. (Original Play: (04:01) No Huddle-Shotgun #10 H.King pass complete short left to #17 '
+        "J.Beetham caught at SU11, for 12 yards to the SU01 (#23 D.Grant), 1ST DOWN) #33 A.Birr kick attempt good (H: "
+        "#47 M.Nichols, LS: #49 R.Thomas)"
+    )
+    got = pl.DataFrame({"text": [text]}).with_columns(_kick_crew_cols()).row(0, named=True)
+    assert (got["holder_player_name"], got["long_snapper_player_name"]) == ("M.Nichols", "R.Thomas")
+
+
 @pytest.mark.parametrize(("text", "expected"), _REVIEWS)
 def test_review_ruling_in_every_written_form(text, expected):
     got = pl.DataFrame({"text": [text]}).with_columns(_review_cols()).row(0, named=True)

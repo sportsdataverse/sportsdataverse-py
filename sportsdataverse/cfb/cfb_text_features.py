@@ -34,7 +34,13 @@ import polars as pl
 from sportsdataverse.cfb.cfb_pbp import _resolve_team_side, _squash_team, _team_candidates
 
 #: The text the features read: the ruling, not the original call a reversed review reprints after it.
-_RULING = pl.col("text").fill_null("").str.replace(r"(?is)\s*\((?:Original|OVERTURNED) Play:.*$", "")
+_RULING = (
+    pl.col("text")
+    .fill_null("")
+    .str.replace(
+        r"(?is)\s*\((?:Original|OVERTURNED) Play:(?:[^()]|\([^()]*\))*\)|\s*\((?:Original|OVERTURNED) Play:.*$", ""
+    )
+)
 
 #: The text the out-of-bounds test reads: the ruling, without a review's reason ('under automatic review -
 #: "Runner was out of bounds"') or a penalty named for out of bounds ("Kickoff Out of Bounds", "Blocking Out Of
@@ -66,15 +72,20 @@ _INT_SPOT_RE = r"(?i:intercepted by)\s.{0,40}?\bat\s+(?:the\s+)?(\d*[A-Za-z][A-Z
 
 #: A review note, and its ruling.
 _REVIEW_RE = (
-    r"(?i)under (?:automatic )?review|after review|ruling on the field (?:is |was |has been )?(?:overturned|confirmed"
-    r"|stands|upheld)|\b(?:CALL|PLAY) (?:OVERTURNED|UPHELD|CONFIRMED|STANDS)\b|\((?:Original|OVERTURNED) Play:"
+    r"(?i)under (?:automatic )?review|after (?:official |replay )?review|replay review|reversed by replay"
+    r"|play (?:reviewed|challenged) and|scoring play confirmed"
+    r"|ruling on the field (?:is |was |has been )?(?:overturned|confirmed|stands|upheld)"
+    # upper case only: "result of the play stands" after offsetting penalties is no review (401643784)
+    r"|(?-i:\b(?:CALL|PLAY) (?:OVERTURNED|UPHELD|CONFIRMED|STANDS)\b)|\((?:Original|OVERTURNED) Play:"
 )
 #: The ruling a review states, in every form the text uses: "CALL OVERTURNED", "The ruling on the field stands.",
 #: "The ruling on the field has been overturned", "PLAY CONFIRMED.", "(OVERTURNED PLAY: ...", "OVERTURNED AFTER
-#: REVIEW", "(Play was confirmed after review)", "(After review, play stands as called on the field)".
+#: REVIEW", "(Play was confirmed after review)", "Play reviewed and overtuned" (sic), "Play challenged and
+#: confirmed", "reversed after review", "overturned by replay review", "reversed by replay".
 _RULING_WORD_RE = (
-    r"(?i)(?:\bcall |ruling on the field (?:is |was |has been )?|\bplay (?:was )?|\()(overturned|upheld|confirmed"
-    r"|stands)\b|\b(overturned) after review"
+    r"(?i)(?:\bcall |ruling on the field (?:is |was |has been )?|\bplay (?:was |reviewed and |challenged and )?|\(|\band )"
+    r"(overturned|overtuned|reversed|upheld|confirmed|stands)\b"
+    r"|\b(overturned|reversed) (?:after|by) (?:replay |official )?(?:review|replay)"
 )
 
 #: The columns :func:`_add_text_features` adds, with their dtypes.
@@ -132,7 +143,7 @@ def _review_cols() -> list[pl.Expr]:
     reviewed = t.str.contains(_REVIEW_RE)
     ruling = pl.coalesce(t.str.extract(_RULING_WORD_RE, 1), t.str.extract(_RULING_WORD_RE, 2)).str.to_lowercase()
     result = (
-        pl.when(ruling == "overturned")
+        pl.when(ruling.is_in(["overturned", "overtuned", "reversed"]))
         .then(pl.lit("reversed"))
         .when(ruling.is_in(["upheld", "stands"]))
         .then(pl.lit("upheld"))
