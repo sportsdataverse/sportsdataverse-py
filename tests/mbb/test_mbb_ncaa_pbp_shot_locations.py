@@ -119,6 +119,16 @@ def test_a_clock_without_a_colon_falls_to_the_sequence_pass(
     assert dict(out.filter(FG)["shot_match"].value_counts().rows()) == {"time": 277, "sequence": 1}
 
 
+def test_a_chart_given_out_of_time_order_pairs_the_same() -> None:
+    # 6650032: Giselle Grant misses a layup and then a tip-in in the 1st quarter's last second (chart 0.x s
+    # apart, both 00:00 on the pbp clock), same shooter, result and value: sorting the chart by its whole
+    # seconds alone would keep a reversed chart reversed and swap their locations
+    pbp = pl.read_parquet(FIX / "shot_join_wbb_2027_pbp.parquet")
+    shots = pl.read_parquet(FIX / "shot_join_wbb_2027_shots.parquet")
+    backwards = shots.sort(["contest_id", "period", "sec_left"], descending=[False, False, False], maintain_order=True)
+    assert ncaa_pbp_shot_locations(pbp, backwards).equals(ncaa_pbp_shot_locations(pbp, shots))
+
+
 def test_women_quarters() -> None:
     pbp, shots = _load("wbb", 2027)
     out = ncaa_pbp_shot_locations(pbp, shots).filter(FG)

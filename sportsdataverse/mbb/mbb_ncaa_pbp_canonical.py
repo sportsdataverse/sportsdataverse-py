@@ -191,8 +191,7 @@ def _shot_keys(pbp: pl.DataFrame, shots: pl.DataFrame) -> tuple[pl.DataFrame, pl
         shots.select(
             pl.col("contest_id").cast(pl.Utf8),
             pl.col("period").cast(pl.Int64),
-            # under a minute the chart keeps tenths (53.9) and the pbp clock whole seconds (00:53): its floor
-            pl.col("sec_left").cast(pl.Float64).floor(),
+            pl.col("sec_left").cast(pl.Float64),
             pl.col("made").cast(pl.Boolean),
             pl.col("point_value").cast(pl.Int64),
             pl.col("shooter_player_id").cast(pl.Utf8).alias("shooter"),
@@ -202,12 +201,15 @@ def _shot_keys(pbp: pl.DataFrame, shots: pl.DataFrame) -> tuple[pl.DataFrame, pl
             pl.col("shot_zone").cast(pl.Utf8),
         )
         .sort(
-            # game order: timed shots by period and seconds left (ties keep the release order); untimed ones as given
+            # game order: timed shots by period and seconds left, tenths included (exact ties keep the release
+            # order); untimed ones as given
             ["contest_id", "period", "sec_left"],
             descending=[False, False, True],
             nulls_last=True,
             maintain_order=True,
         )
+        # under a minute the chart keeps tenths (53.9) and the pbp clock whole seconds (00:53): key on its floor
+        .with_columns(pl.col("sec_left").floor())
         .with_row_index("_s")
     )
     return fg, sh
@@ -234,9 +236,10 @@ def ncaa_pbp_shot_locations(
     Args:
         pbp: ``load_ncaa_mbb_pbp`` / ``load_ncaa_wbb_pbp`` rows: whole contests, in the release's row order (game
             order). A contest missing some of its field goals shifts the n-th pairing onto the wrong attempts.
-        shots: ``load_ncaa_mbb_shots`` / ``load_ncaa_wbb_shots`` rows covering the same contests. Timed shots are put
-            in game order by period and seconds left; untimed ones (2019-2026) have nothing to sort by and are taken
-            in the order given, which in the release is game order.
+        shots: ``load_ncaa_mbb_shots`` / ``load_ncaa_wbb_shots`` rows: every charted shot of the same contests, since
+            a missing one shifts the n-th pairing too. Timed shots are put in game order by period and seconds left;
+            untimed ones (2019-2026) have nothing to sort by and are taken in the order given, which in the release
+            is game order.
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
