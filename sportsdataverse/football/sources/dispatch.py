@@ -248,7 +248,7 @@ def _call_adapter(adapter: Adapter, league: str, espn_id: int, ctx: Any, src: st
     def run() -> None:
         try:
             box["value"] = adapter(league, espn_id, ctx)
-        except Exception as exc:  # noqa: BLE001 -- re-raised on the caller's thread below
+        except Exception as exc:  # re-raised on the caller's thread below
             box["error"] = exc
 
     worker = threading.Thread(target=run, name=f"sdv-source-{league}-{src}", daemon=True)
