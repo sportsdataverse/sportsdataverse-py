@@ -311,7 +311,7 @@ def _other_flags(tt: pl.Expr, tx: pl.Expr, s: pl.Expr) -> list[pl.Expr]:
     ]
 
 
-def _linked_flags(order: str | None) -> list[pl.Expr]:
+def _linked_flags(order: list[pl.Expr] | None) -> list[pl.Expr]:
     """``is_blocked`` / ``is_live_ball_turnover``: inline (NBA) or a following row in the game (college).
 
     A college block or steal is the next row (WBB 2010-13 clocks it a second after the shot or
@@ -337,6 +337,26 @@ def _linked_flags(order: str | None) -> list[pl.Expr]:
             "is_live_ball_turnover"
         ),
     ]
+
+
+def _row_order(pbp: pl.DataFrame) -> list[pl.Expr] | None:
+    """The in-game row order: ``order_index`` (the ``order_repairs`` / ``v3_placement`` order) in a game
+    where it is complete and distinct, then ``game_play_number``; None when the frame has neither.
+
+    The same rule as ``espn_order_repairs._sort_in_play_order``, so a frame stacking repaired and
+    unrepaired games, or one with appended rows, falls back to ESPN's order game by game.
+    """
+    keys = []
+    if "order_index" in pbp.columns:
+        idx = pl.col("order_index")
+        if pbp.schema["order_index"].base_type() in (pl.Categorical, pl.Enum):  # no direct cast to an integer
+            idx = idx.cast(pl.String)
+        idx = idx.cast(pl.Int64, strict=False)
+        usable = ((idx.null_count() == 0) & (idx.n_unique() == pl.len())).over("game_id")
+        keys.append(pl.when(usable).then(idx))
+    if "game_play_number" in pbp.columns:
+        keys.append(pl.col("game_play_number"))
+    return keys or None
 
 
 def espn_descriptor_flags(pbp: pl.DataFrame) -> pl.DataFrame:
@@ -368,8 +388,7 @@ def espn_descriptor_flags(pbp: pl.DataFrame) -> pl.DataFrame:
     missing = [c for c in _NEEDED if c not in pbp.columns]
     if missing:
         raise ValueError(f"espn_descriptor_flags: missing column(s) {missing}")
-    # the repaired / v3-placed order (``order_index``) when the frame carries one, else ESPN's
-    order = next((c for c in ("order_index", "game_play_number") if c in pbp.columns), None)
+    order = _row_order(pbp)
     tt, tx = pl.col("_tt"), pl.col("_tx")
     s = tt + pl.lit(" | ") + tx
     shot_s = tt + pl.lit(" | ") + tx.str.replace(_SHOT_NAME, "").str.replace(_ASSIST_CLAUSE, "")

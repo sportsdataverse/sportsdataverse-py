@@ -223,13 +223,27 @@ def test_a_block_links_to_a_miss_a_second_earlier_but_never_a_make() -> None:
 
 
 def test_the_repaired_order_wins_over_espns(mbb: pl.DataFrame) -> None:
-    # order_repairs / v3_placement put rows in order_index order; game_play_number stays ESPN's position
+    # order_repairs / v3_placement put rows in order_index order; game_play_number stays ESPN's position.
+    # The rows are shuffled too, so only order_index can put them back.
     src = pl.read_parquet(FIX / "espn_mbb_pbp_2027.parquet")
     scrambled = src.with_columns(
         pl.int_range(pl.len(), dtype=pl.Int64).over("game_id").alias("order_index"),
         pl.col("game_play_number").shuffle(seed=3).over("game_id"),
+    ).sample(fraction=1.0, shuffle=True, seed=7)
+    out = espn_descriptor_flags(scrambled).sort("game_id", "order_index")
+    for c in ("is_blocked", "is_live_ball_turnover"):
+        assert out[c].equals(mbb[c]), c
+
+
+def test_an_incomplete_order_index_falls_back_to_espns_order(mbb: pl.DataFrame) -> None:
+    src = pl.read_parquet(FIX / "espn_mbb_pbp_2027.parquet")
+    holed = src.with_columns(
+        # a reversed order with one hole: used, it would run every game backwards
+        pl.when(pl.int_range(pl.len()).over("game_id") == 5)
+        .then(None)
+        .otherwise(pl.int_range(pl.len(), 0, -1).over("game_id"))
+        .alias("order_index")
     )
-    out = espn_descriptor_flags(scrambled)
-    assert out["is_blocked"].equals(mbb["is_blocked"]) and out["is_live_ball_turnover"].equals(
-        mbb["is_live_ball_turnover"]
-    )
+    out = espn_descriptor_flags(holed)
+    for c in ("is_blocked", "is_live_ball_turnover"):
+        assert out[c].equals(mbb[c]), c
