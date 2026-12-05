@@ -23,3 +23,5 @@ read 2026-12-05). They were chosen so each rule of `nba_pbp_canonical` has a rea
 | 0021201092 | 2013 | PHX weeks later: Marcus's own rows write `Morris Sr.`, so `Morris` is Markieff again (box: Markieff 2, Marcus 1); a jump ball reads `Jump Ball Morris vs. Hibbert` |
 | 0029600021 | 1997 | `Simmons Bad Pass Turnover` with a blank `player_name` but his own `person_id` and `team_id`: a player's turnover, not a team's |
 | 0029600879 | 1997 | one MIA row is marked `h` among CHA's 207, so the home team is the `location` mode |
+
+`nba_possessions.parquet` holds the same nine games' rows of the `nba_stats_possessions` release (`nba_stats/possessions/parquet/nba_possessions_{season}.parquet`, read 2026-12-05) for `nba_pbp_possession_flags`. 0020000376 has only 4 possessions there, one per period: the producer does not strip the padded `action_type`.

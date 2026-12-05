@@ -44,7 +44,7 @@ from sportsdataverse._codegen_runtime import _pandas_ids
 if TYPE_CHECKING:
     import pandas as pd
 
-__all__ = ["nba_pbp_canonical"]
+__all__ = ["nba_pbp_canonical", "nba_pbp_possession_flags"]
 
 #: The release columns the function reads.
 _NEEDED = (
@@ -318,4 +318,79 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
         )
     )
     out = out.select(*[c for c in pbp.columns if c not in _ADDED], *_ADDED)
+    return _pandas_ids(out) if return_as_pandas else out
+
+
+#: The possession columns :func:`nba_pbp_possession_flags` adds, in order.
+_POSS_ADDED = ("offense_team_id", "defense_team_id", "is_transition", "is_garbage_time")
+
+
+def nba_pbp_possession_flags(
+    pbp: pl.DataFrame, possessions: pl.DataFrame, *, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
+    """Add each row's possession offense, defense and flags from the stats.nba.com possessions release.
+
+    The NCAA play-by-play carries its possession team, ``is_transition`` and ``is_garbage_time`` on every row;
+    the NBA release keeps them on ``nba_stats_possessions``. This joins them onto the play-by-play on
+    ``(game_id, possession_number)``, which the possessions release holds once each.
+
+    The two leagues' rules differ. The NBA ``is_transition`` is a possession that starts off a made shot, a missed
+    shot or a live-ball turnover, is not its period's first, and gets its first field-goal attempt within 8
+    seconds; the NCAA one is a possession opened within 10 seconds of the previous event. A row with no
+    ``possession_number`` (period rows, and a few replay, substitution and timeout rows) or a possession the
+    release does not hold gets nulls.
+
+    Args:
+        pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows.
+        possessions: ``load_nba_stats_possessions`` / ``load_wnba_stats_possessions`` rows for the same games.
+        return_as_pandas: Return a pandas frame instead of polars.
+
+    Returns:
+        ``pbp`` in its own row order with ``offense_team_id`` / ``defense_team_id`` (Int64) and
+        ``is_transition`` / ``is_garbage_time`` (Boolean) appended. A column of the same name is replaced, so the
+        function can run twice.
+
+    Raises:
+        ValueError: If a column the function reads is missing, or a possession appears twice.
+
+    Example:
+        Quick start::
+
+            import polars as pl
+            from sportsdataverse.nba import load_nba_stats_pbp, load_nba_stats_possessions, nba_pbp_possession_flags
+            pbp = nba_pbp_possession_flags(load_nba_stats_pbp(2026), load_nba_stats_possessions(2026))
+            pbp.filter(pl.col("is_transition") == True).group_by("offense_team_id").len()
+
+    See Also:
+        * `hoopR`_ -- the R loaders for the NBA release
+        * `wehoop`_ -- the R loaders for the WNBA release
+
+    .. _hoopR: https://hoopR.sportsdataverse.org
+    .. _wehoop: https://wehoop.sportsdataverse.org
+    """
+    key = ["game_id", "possession_number"]
+    for frame, needed, label in ((pbp, key, "pbp"), (possessions, (*key, *_POSS_ADDED), "possessions")):
+        missing = [c for c in needed if c not in frame.columns]
+        if missing:
+            raise ValueError(f"nba_pbp_possession_flags: {label} is missing column(s) {missing}")
+    poss = possessions.select(
+        pl.col("game_id").cast(pl.Utf8),
+        pl.col("possession_number").cast(pl.Int64),
+        pl.col("offense_team_id").cast(pl.Int64),
+        pl.col("defense_team_id").cast(pl.Int64),
+        pl.col("is_transition").cast(pl.Boolean),
+        pl.col("is_garbage_time").cast(pl.Boolean),
+    )
+    if not poss.select(key).is_unique().all():
+        raise ValueError("nba_pbp_possession_flags: a (game_id, possession_number) appears twice in possessions")
+    out = (
+        pbp.drop([c for c in _POSS_ADDED if c in pbp.columns])
+        .with_row_index("_r")
+        .with_columns(
+            pl.col("game_id").cast(pl.Utf8).alias("_g"), pl.col("possession_number").cast(pl.Int64).alias("_p")
+        )
+        .join(poss.rename({"game_id": "_g", "possession_number": "_p"}), on=["_g", "_p"], how="left")
+        .sort("_r")
+        .drop("_r", "_g", "_p")
+    )
     return _pandas_ids(out) if return_as_pandas else out
