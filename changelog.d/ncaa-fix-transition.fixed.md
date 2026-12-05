@@ -1,3 +1,3 @@
-- **NCAA pbp:** `is_transition` marks every row of a possession of 10 s or less that opens with the offense's
-  `Draw Foul` or the defense's `Commits Foul`; bigballR's rule never fired the first (it tests `"Draws Foul"`)
-  and split the second across rows. `fix_transition=False` keeps bigballR's output. (#1522)
+- **NCAA pbp:** `is_transition` is a possession flag: a possession of 10 s or less opened by the offense's `Draw Foul`
+  or the defense's `Commits Foul` is transition on every row. bigballR's rule never fired the first and split both by
+  row team, so it also flagged defense rows after an offensive foul. `fix_transition=False` keeps bigballR's. (#1522)

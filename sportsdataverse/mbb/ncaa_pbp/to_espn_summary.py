@@ -3,9 +3,9 @@
 ``source="ncaa"`` for MBB and WBB in :mod:`sportsdataverse.basketball.sources.dispatch`. The input is one
 contest as the daily NCAA pipeline publishes it (``sportsdataverse.scrape.ncaa``, the Data API's
 ``{lg}.ncaa_pbp`` / ``ncaa_shots`` / ``ncaa_player_box`` and ``ncaa_player_crosswalk``), so the
-stats.ncaa.org parse rules are the pipeline's own, ``fix_technicals=True`` included (the documented, correct
-default of :func:`~sportsdataverse.mbb.mbb_ncaa_game_pbp.parse_ncaa_bb_game_pbp`). Nothing here fetches
-stats.ncaa.org.
+stats.ncaa.org parse rules are the pipeline's own, ``fix_technicals=True`` and ``fix_transition=True``
+included (the documented, correct defaults of
+:func:`~sportsdataverse.mbb.mbb_ncaa_game_pbp.parse_ncaa_bb_game_pbp`). Nothing here fetches stats.ncaa.org.
 
 ESPN's college play-by-play and stats.ncaa.org's are the same NCAA LiveStats feed: on the 16-game BB-D16
 corpus every rebound, steal, block, free throw, substitution and challenge row has its ESPN twin (turnovers:

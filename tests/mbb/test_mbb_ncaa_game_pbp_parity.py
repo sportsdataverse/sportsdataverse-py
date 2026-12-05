@@ -17,8 +17,9 @@ fixes bigballR's missing technical/flagrant possession rules (BUG-3), which
 moves ``poss_num`` / ``poss_team`` on 1613299 (a coach technical) and 6479639
 (a flagrant). The fixed-mode behavior is pinned by
 ``tests/mbb/test_mbb_ncaa_technical_possessions.py``. It also passes
-``fix_transition=False``: R's foul-drawn transition branch never fires
-(``test_fix_transition_marks_foul_drawn_possessions`` pins the fix).
+``fix_transition=False``: R's foul-drawn transition branch never fires and
+reads each row's own team; ``test_fix_transition_flags_whole_foul_opened_possessions``
+pins the fix.
 """
 
 from __future__ import annotations
@@ -58,13 +59,24 @@ def test_mbb_pbp_parity(game_id: str, oracle: pl.DataFrame) -> None:
         assert got[col].to_list() == exp[col].to_list(), f"column {col!r} diverges"
 
 
-def test_fix_transition_flags_whole_foul_opened_possessions() -> None:
+# (league, game_id, poss_num) -> fixed is_transition, one real possession per rule branch.
+_TRANSITION_PINS = {
+    ("mbb", "6470186", 16): True,  # Illinois draws the foul that opens its own possession (5 s)
+    ("mbb", "6470186", 8): True,  # Jackson St. commits the foul that opens Illinois' possession (2 s)
+    ("mbb", "6470186", 79): False,  # foul drawn by the offense, but the possession runs 14 s
+    ("wbb", "5732292", 121): False,  # Michigan's own offensive foul: R flags 6 rows, the fix clears them
+}
+_PERIOD_MODEL = {"mbb": {}, "wbb": {"period_model": (4, 600, 300)}}
+
+
+@pytest.mark.parametrize("league", ["mbb", "wbb"])
+def test_fix_transition_flags_whole_foul_opened_possessions(league: str) -> None:
     """The fixed rule: a possession is transition on every row or on none, and only foul-opened ones move."""
     moved: set[str] = set()
-    for game_id in GAMES["mbb"]:
+    for game_id in GAMES[league]:
         html = _fixture_html(game_id)
-        fixed = parse_ncaa_bb_game_pbp(html, game_id)
-        faithful = parse_ncaa_bb_game_pbp(html, game_id, fix_transition=False)
+        fixed = parse_ncaa_bb_game_pbp(html, game_id, **_PERIOD_MODEL[league])
+        faithful = parse_ncaa_bb_game_pbp(html, game_id, fix_transition=False, **_PERIOD_MODEL[league])
         assert fixed.drop("is_transition").equals(faithful.drop("is_transition"))
         per_poss = fixed.group_by("poss_num").agg(pl.col("is_transition").n_unique().alias("n"))
         assert (per_poss["n"] == 1).all()  # a possession property, never split across its rows
@@ -72,6 +84,10 @@ def test_fix_transition_flags_whole_foul_opened_possessions() -> None:
         diff = fixed.join(first, on="poss_num", how="left").filter(fixed["is_transition"] != faithful["is_transition"])
         assert diff["first_type"].is_in(["Draw Foul", "Commits Foul"]).all()  # only the two foul branches change
         moved.update(diff["first_type"].to_list())
+        for (lg, gid, poss), want in _TRANSITION_PINS.items():
+            if (lg, gid) == (league, game_id):
+                got = fixed.filter(pl.col("poss_num") == poss)["is_transition"]
+                assert got.len() > 0 and (got == want).all(), f"{gid} poss {poss}: {got.to_list()} != {want}"
     assert moved == {"Draw Foul", "Commits Foul"}  # the fixtures exercise both quirks
 
 

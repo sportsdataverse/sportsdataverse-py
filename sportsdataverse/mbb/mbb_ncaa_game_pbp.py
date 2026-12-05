@@ -38,6 +38,11 @@ refereed capture when one exists.
 Dropping a phantom possession also drops a possession BOUNDARY, so the lineup
 walk-forward can re-home a substitution and ``sub_deviate`` can move — expected
 downstream of the fix, not a second change.
+
+**Transition (``fix_transition``, default True).** bigballR's foul branches of
+``isTransition`` test ``"Draws Foul"`` (never emitted) and each row's own team;
+the fix reads ``"Draw Foul"`` and the possession's first row. Pass
+``fix_transition=False`` for faithful R output (the parity tests do).
 """
 
 from __future__ import annotations
@@ -707,7 +712,8 @@ def parse_ncaa_bb_game_pbp(
             (``all_functions.R:455-459``): the rule tests ``"Draws Foul"``, a type the parse
             never emits (it maps ``foulon`` to ``"Draw Foul"``, :3202), so that branch never
             fires, and it compares each row's own team to the offense, so a possession opened
-            by a foul is transition only on some of its rows. Parity tests pass False.
+            by a foul is transition on the rows of one team only: the offense's when it drew
+            the foul, the defense's when the offense committed it. Parity tests pass False.
         order_repairs: When True, apply the event-order policy's stats.ncaa.org rules
             (``mbb_ncaa_pbp_order``: carried sort score, repair ``oreb_after_missed_last_ft``)
             and append ``game_play_number`` (1..n) and ``order_repair`` (the repair that moved
@@ -917,8 +923,8 @@ def parse_ncaa_bb_game_pbp(
     for r in rows:
         first = first_row_of_poss[r["poss_num"]]
         first_et = first["event_type"]
-        # R (:458) tests "Draws Foul", a type never emitted, and each row's own team, so a
-        # possession opened by a foul is transition on some of its rows only. The fix reads
+        # R (:458) tests "Draws Foul", a type never emitted, and each row's own team, so a short
+        # possession opened by an offensive foul flags the defense's rows. The fix reads
         # "Draw Foul" and the first row's team: transition is a property of the possession.
         drawn, team = ("Draw Foul", first["event_team"]) if fix_transition else ("Draws Foul", r["event_team"])
         head = (
