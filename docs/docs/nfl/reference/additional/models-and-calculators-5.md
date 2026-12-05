@@ -279,7 +279,7 @@ The input frame with the WPA derivation applied: `wp_before` rewritten by the ki
 | `penalty_in_text` | Boolean | True when the play description mentions a penalty. |
 | `penalty_detail` | String | Name of the foul -- ESPN's penalty.type.text when the feed has it, else matched from the text; "Offsetting" / "Declined" / "Missing" when no foul name is found, null on plays with no penalty. |
 | `penalty_text` | String | The play text after "Penalty" (" on NE-M.Onwenu, False Start, 5 yards, ..."); null when no penalty is flagged. |
-| `yds_penalty` | Int64 | Penalty yards as a signed whole number in text form -- from the penalty clause ("5 yards") or ESPN's penalty.yards, else ESPN's statYardage less the play's own gain; null when no penalty or an implausible number. |
+| `yds_penalty` | Int64 | Penalty yards as a signed whole number (Int64; a numeric string before 2026-12) -- from the penalty clause ("5 yards") or ESPN's penalty.yards, else ESPN's statYardage less the play's own gain; null when no penalty or an implausible number. |
 | `penalty_count` | Int64 | Number of penalties flagged on the play (0-4 observed). |
 | `penalty_declined_count` | Int64 | Number of the flagged penalties that were declined. |
 | `penalty_all_declined` | Boolean | Whether every penalty flagged on the play was declined. |

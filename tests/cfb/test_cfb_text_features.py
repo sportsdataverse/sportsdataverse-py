@@ -389,3 +389,10 @@ def test_load_cfb_pbp_hook_publishes_yds_penalty_int64(monkeypatch):
     out = _load_cfb_pbp_post_hook(pl.DataFrame({"yds_penalty": ["15", "-5", None]}))
     assert out.schema["yds_penalty"] == pl.Int64
     assert out["yds_penalty"].to_list() == [15, -5, None]
+    # a season built before the text flags has none of them: they come back null, in their documented dtypes
+    assert {c: out.schema[c] for c in ("qb_spike", "xp_blocked", "xp_block_player_name")} == {
+        "qb_spike": pl.Int64,
+        "xp_blocked": pl.Int64,
+        "xp_block_player_name": pl.String,
+    }
+    assert out["qb_spike"].null_count() == 3

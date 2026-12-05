@@ -66,8 +66,11 @@ _INT_SPOT_RE = r"(?i:intercepted by)\s.{0,40}?\bat\s+(?:the\s+)?(\d*[A-Za-z][A-Z
 #: A blocked kicked try, in the vendor's and the older ESPN wordings.
 _XP_BLOCKED_RE = (
     r"(?i)kick attempt failed \(\s*blocked\b|\bPAT (?:kick attempt )?blocked|\bblocked PAT\b"
-    r"|extra point\b[^.,;]{0,40}?\b(?:is |was )?blocked|kick (?:attempt |is |was )?blocked"
+    r"|extra point\b[^.,;]{0,40}?\b(?:is |was )?blocked"
 )
+#: The bare "Kick Blocked" of 2012's "Alejandro Maldonado Kick Blocked, ... 1-Point Safety": a try only when the
+#: ruling names no field goal (no lookaround in polars' regex, so it is a second condition).
+_KICK_BLOCKED_RE = r"(?i)\bkick (?:attempt |is |was )?blocked"
 #: The blocker of a blocked try: "( blocked by #9 Z.Saez)", "(blocked) (blocked by X)"; "blocked, blocked by L, F."
 _XP_BLOCKER_PAREN_RE = r"(?i)kick attempt failed \(\s*(?:blocked\)\s*\()?blocked by ([^()]+?)\s*\)"
 _XP_BLOCKER_PAT_RE = r"(?i)PAT kick attempt blocked,\s*blocked by ([^.(),]+,\s?[^.(),]+?)(?:[.,]|$)"
@@ -224,7 +227,13 @@ def _try_cols() -> list[pl.Expr]:
     blocker = pl.coalesce(_RULING.str.extract(_XP_BLOCKER_PAREN_RE, 1), _RULING.str.extract(_XP_BLOCKER_PAT_RE, 1))
     return [
         _RULING.str.contains(r", Spike\b").alias("qb_spike"),
-        (_RULING.str.contains(_XP_BLOCKED_RE) & ~no_play).alias("xp_blocked"),
+        (
+            (
+                _RULING.str.contains(_XP_BLOCKED_RE)
+                | (_RULING.str.contains(_KICK_BLOCKED_RE) & ~_RULING.str.contains(r"(?i)field goal|\bFG\b"))
+            )
+            & ~no_play
+        ).alias("xp_blocked"),
         pl.when(~no_play).then(_name(blocker)).alias("xp_block_player_name"),
     ]
 

@@ -381,6 +381,14 @@ def _add_cfb_fumbler(
     ).drop("_fum_id", "_fum_name", "_fum_eq_rec")
 
 
+_PR1544_COLUMNS: dict[str, type[pl.DataType]] = {
+    "yds_penalty": pl.Int64,
+    "qb_spike": pl.Int64,
+    "xp_blocked": pl.Int64,
+    "xp_block_player_name": pl.String,
+}
+
+
 def _load_cfb_pbp_post_hook(df: pl.DataFrame) -> pl.DataFrame:
     """``load_cfb_pbp``'s post hook: every slot column in its documented dtype (null where a season's asset
     predates it), then the season type.
@@ -394,8 +402,10 @@ def _load_cfb_pbp_post_hook(df: pl.DataFrame) -> pl.DataFrame:
     df = df.with_columns(
         pl.col(c).cast(t) if c in df.columns else pl.lit(None, t).alias(c) for c, t in _SLOT_COLUMNS.items()
     )
-    if "yds_penalty" in df.columns:
-        # Int64 since #1544; a season built before it holds the same integers as text, and a mixed load would
-        # otherwise come back String (diagonal_relaxed). Every published value 2004-26 is an integer string.
-        df = df.with_columns(pl.col("yds_penalty").cast(pl.Int64, strict=False))
+    # #1544's columns in their documented dtypes on every load: yds_penalty is an integer string in a season built
+    # before it (all 2004-26 values cast cleanly), and a season that predates the text flags has none of them
+    df = df.with_columns(
+        pl.col(c).cast(t, strict=False) if c in df.columns else pl.lit(None, t).alias(c)
+        for c, t in _PR1544_COLUMNS.items()
+    )
     return _attach_season_type(df)
