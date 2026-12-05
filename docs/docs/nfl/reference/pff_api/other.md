@@ -32,8 +32,8 @@ List the leagues you can read, with their seasons and weeks
 | `name` | String | League display name as the source lists it (PFF: 'Pro Football'). |
 | `seasons` | String | Nested list (stringified) of the seasons the source publishes for the league. |
 | `slug` | String | URL slug of the league on premium.pff.com (e.g. nfl). |
-| `week_groups` | String | Nested list of week-group objects (phase label and week span) defined for the league. |
-| `weeks` | String | Nested list of week objects available for the league. |
+| `week_groups` | String | Week-group objects (phase label and week span) defined for the league, JSON-stringified. |
+| `weeks` | String | Week objects available for the league, JSON-stringified. |
 
 **`return_parsed=False`** — The decoded JSON body. /v1 routes return the Premium Stats envelope (`{report_slug: rows}`); /v2 routes return `{..meta.., columns, rows}`..
 
@@ -129,7 +129,7 @@ Search the player directory by name or id
 | `current_class` | String | Player's current college class designation (e.g., Freshman, Senior), per PFF. |
 | `current_eligible_year` | Float64 | Year the player is or was first draft-eligible, per PFF. |
 | `dob` | String | Player's date of birth (YYYY-MM-DD). |
-| `draft` | List | Nested draft-selection details for the player (year, round, pick, and franchise) as returned by the source API. |
+| `draft` | String | Draft-selection details for the player (year, round, pick, and franchise) as returned by the source API, JSON-stringified. |
 | `first_name` | String | Player's first name as the source lists it. |
 | `height` | Float64 | Player's height as the source encodes it (PFF uses feet and inches without a separator, 602 = 6'02"; others use inches or centimetres). |
 | `id` | Float64 | PFF numeric player id, the key of the player-scoped endpoints. |
@@ -137,7 +137,7 @@ Search the player directory by name or id
 | `last_name` | String | Player's last name as the source lists it. |
 | `position` | String | Position abbreviation as the source lists it (e.g. QB, WR). |
 | `speed` | Float64 | 40-yard-dash time in seconds as recorded by PFF. |
-| `team` | List | Current team of the player as the source ships it (a nested team object, stringified, or a team code). |
+| `team` | String | Current team of the player as the source ships it (a nested team object, stringified, or a team code). |
 | `weight` | Float64 | Player's weight as the source lists it (pounds for US sources). |
 
 **`return_parsed=False`** — The decoded JSON body. /v1 routes return the Premium Stats envelope (`{report_slug: rows}`); /v2 routes return `{..meta.., columns, rows}`..

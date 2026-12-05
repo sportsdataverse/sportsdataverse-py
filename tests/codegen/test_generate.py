@@ -200,23 +200,18 @@ def test_autodoc_capture_keeps_list_and_date_against_a_pandas_object_column(tmp_
 
 
 def test_sport_specific_schemas_carry_the_parsed_types():
-    """Each soccer/cricket schema's types are what ``--schemas`` derives from the committed captures now, so
-    a stale type (soccer summary ``opponent`` documented ``integer`` while it parses to a Struct) fails here,
-    not only when the reference pages are regenerated."""
+    """Each soccer/cricket schema's column names, order and types are what ``--schemas`` derives from the
+    committed captures now, so a stale type (soccer summary ``opponent`` documented ``integer`` while it
+    parses to a Struct) fails here, not only when the reference pages are regenerated."""
     import yaml
 
     docs = generate._sport_specific_schema_docs()
     assert len(docs) >= 8  # soccer + cricket schedule, summary, standings, ...
-    stale = {}
-    for path, doc in docs:
-        committed = yaml.safe_load(path.read_text(encoding="utf-8"))
-
-        def types(d):
-            blocks = d["frames"] if d.get("kind") == "frames" else [{"section": None, "columns": d["columns"]}]
-            return {(b["section"], c["name"]): c["type"] for b in blocks for c in b["columns"]}
-
-        want, have = types(doc), types(committed)
-        stale.update({(path.parent.name, path.stem, *k): (have.get(k), t) for k, t in want.items() if have.get(k) != t})
+    stale = {
+        (path.parent.name, path.stem): doc
+        for path, doc in docs
+        if yaml.safe_load(path.read_text(encoding="utf-8")) != doc
+    }
     assert stale == {}
 
 

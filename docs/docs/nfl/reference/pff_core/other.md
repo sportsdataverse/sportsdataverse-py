@@ -32,8 +32,8 @@ LEGACY (premium.pff.com cookie auth; prefer the pff_api_* Developer API wrappers
 | `name` | String | League display name as the source lists it (PFF: 'Pro Football'). |
 | `seasons` | String | Nested list (stringified) of the seasons the source publishes for the league. |
 | `slug` | String | URL slug of the league on premium.pff.com (e.g. nfl). |
-| `week_groups` | String | Nested list of week-group objects (phase label and week span) defined for the league. |
-| `weeks` | String | Nested list of week objects available for the league. |
+| `week_groups` | String | Week-group objects (phase label and week span) defined for the league, JSON-stringified. |
+| `weeks` | String | Week objects available for the league, JSON-stringified. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -70,7 +70,7 @@ LEGACY (premium.pff.com cookie auth; prefer the pff_api_* Developer API wrappers
 
 | col_name | type | description |
 |---|---|---|
-| `heirarchy` | List | Nested hierarchy of franchise groupings as returned by the PFF API; the field name's spelling follows the source. |
+| `heirarchy` | String | Hierarchy of franchise groupings as returned by the PFF API, JSON-stringified; the field name's spelling follows the source. |
 | `id` | Float64 | PFF id of the conference, division or tier group (e.g. 1 = AFC, 2 = AFC East). |
 | `name` | String | Group name (e.g. "AFC", "AFC East"; NCAA groups such as "FBS" or "The American"). |
 | `slug` | String | URL-style slug of the group (e.g. "afc-east"). |
