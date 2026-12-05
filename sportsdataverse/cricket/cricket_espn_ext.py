@@ -173,12 +173,13 @@ def espn_cricket_scoreboard(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Scoreboard.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/scoreboard``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/scoreboard?limit=500
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         dates: One day (YYYYMMDD) or one calendar year (YYYY). A range (YYYYMMDD-YYYYMMDD) is rejected with HTTP 400; request each day, or use the Core v2 ``events`` wrapper.
         week: Week number within the season.
         season_type: Season phase: 1=preseason, 2=regular season, 3=postseason.
@@ -231,12 +232,13 @@ def espn_cricket_summary(
 ) -> Union[Dict[str, pl.DataFrame], Dict[str, pd.DataFrame], Dict]:
     """Summary.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/summary``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/summary
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event query parameter.
         return_parsed: parse the payload through parse_cricket_summary -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
@@ -281,12 +283,13 @@ def espn_cricket_calendar(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Calendar.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/calendar``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/calendar
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -328,12 +331,13 @@ def espn_cricket_news(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """News.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/news``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/news?limit=50
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_news -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -377,12 +381,13 @@ def espn_cricket_injuries(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Injuries.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/injuries``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/injuries
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_injuries -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -428,12 +433,13 @@ def espn_cricket_transactions(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Transactions.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/transactions``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/transactions?limit=500
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_transactions -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -477,12 +483,13 @@ def espn_cricket_conferences(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Conferences.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/groups``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/groups
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_groups -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -523,12 +530,13 @@ def espn_cricket_statistics_league(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Statistics league.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/statistics``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/statistics
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -569,12 +577,13 @@ def espn_cricket_draft(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Draft.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/draft``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/draft
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -616,12 +625,13 @@ def espn_cricket_teams_site(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Teams site.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams?limit=1000
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_teams -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -666,12 +676,13 @@ def espn_cricket_team(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Team.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{team_id}``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -715,12 +726,13 @@ def espn_cricket_team_roster(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Team roster.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{team_id}/roster``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/roster?limit=500
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_team_roster -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -767,12 +779,13 @@ def espn_cricket_team_schedule(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Team schedule.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{team_id}/schedule``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/schedule
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
         season: Season year (e.g. 2024).
         return_parsed: parse the payload through parse_team_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -818,12 +831,13 @@ def espn_cricket_team_record(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0; use ``espn_cricket_team`` instead. ESPN answers this team route with an empty object.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{team_id}/record``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/record
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -842,6 +856,9 @@ def espn_cricket_team_record(
         Quick start::
 
             espn_cricket_team_record(league='8048', team_id='4')
+
+        See Also:
+            * :func:`espn_cricket_team` - its replacement; this wrapper is deprecated.
 
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_cricket_team`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The team document carries the record (its ``record.items``).
@@ -876,12 +893,13 @@ def espn_cricket_team_depthcharts(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Team depth charts.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{team_id}/depthcharts``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/depthcharts
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -924,12 +942,13 @@ def espn_cricket_team_injuries(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0; use ``espn_cricket_injuries`` instead. ESPN answers this team route with an empty object.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{team_id}/injuries``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/injuries
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_injuries -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -948,6 +967,9 @@ def espn_cricket_team_injuries(
         Quick start::
 
             espn_cricket_team_injuries(league='8048', team_id='4')
+
+        See Also:
+            * :func:`espn_cricket_injuries` - its replacement; this wrapper is deprecated.
 
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_cricket_injuries`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed lists every team; filter it by team.
@@ -982,12 +1004,13 @@ def espn_cricket_team_transactions(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0; use ``espn_cricket_transactions`` instead. ESPN answers this team route with an empty object.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{team_id}/transactions``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/transactions
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1006,6 +1029,9 @@ def espn_cricket_team_transactions(
         Quick start::
 
             espn_cricket_team_transactions(league='8048', team_id='4')
+
+        See Also:
+            * :func:`espn_cricket_transactions` - its replacement; this wrapper is deprecated.
 
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_cricket_transactions`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed lists every team; filter it by team.
@@ -1040,12 +1066,13 @@ def espn_cricket_team_history(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{team_id}/history``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/history
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1099,12 +1126,13 @@ def espn_cricket_team_news(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0; use ``espn_cricket_news`` instead. ESPN answers this team route with an empty object.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{team_id}/news``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/news?limit=50
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_news -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1124,6 +1152,9 @@ def espn_cricket_team_news(
         Quick start::
 
             espn_cricket_team_news(league='8048', team_id='4')
+
+        See Also:
+            * :func:`espn_cricket_news` - its replacement; this wrapper is deprecated.
 
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_cricket_news`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed takes ``params={'team': <team_id>}``.
@@ -1160,12 +1191,13 @@ def espn_cricket_team_leaders(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{team_id}/leaders``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/4/leaders
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1218,12 +1250,13 @@ def espn_cricket_player_info(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete info.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/athletes/{athlete_id}``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/4239
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1266,12 +1299,13 @@ def espn_cricket_player_bio(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete bio.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/athletes/{athlete_id}/bio``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/4239/bio
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1314,12 +1348,13 @@ def espn_cricket_player_news(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete news.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/athletes/{athlete_id}/news``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/4239/news
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_news -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1364,12 +1399,13 @@ def espn_cricket_standings(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Standings.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/v2/sports/{sport}/{league}/standings``
     Example URL: https://site.api.espn.com/apis/v2/sports/cricket/8048/standings
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: Season year (e.g. 2024).
         group: Conference or group id filter (e.g. an ESPN conference id).
         standings_type: Standings variant (e.g. 'by-division' or 'by-conference').
@@ -1418,12 +1454,13 @@ def espn_cricket_player_overview(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete overview.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.web.api.espn.com/apis/common/v3/sports/{sport}/{league}/athletes/{athlete_id}/overview``
     Example URL: https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/athletes/4239/overview
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_athlete_overview -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1467,12 +1504,13 @@ def espn_cricket_player_stats(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete stats.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.web.api.espn.com/apis/common/v3/sports/{sport}/{league}/athletes/{athlete_id}/stats``
     Example URL: https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/athletes/4239/stats
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         season: Season year (e.g. 2024).
         return_parsed: parse the payload through parse_athlete_stats -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1519,12 +1557,13 @@ def espn_cricket_player_gamelog(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete game log.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.web.api.espn.com/apis/common/v3/sports/{sport}/{league}/athletes/{athlete_id}/gamelog``
     Example URL: https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/athletes/4239/gamelog
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         season: Season year (e.g. 2024).
         return_parsed: parse the payload through parse_athlete_gamelog -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1571,12 +1610,13 @@ def espn_cricket_player_splits(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete splits.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.web.api.espn.com/apis/common/v3/sports/{sport}/{league}/athletes/{athlete_id}/splits``
     Example URL: https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/athletes/4239/splits
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         season: Season year (e.g. 2024).
         return_parsed: parse the payload through parse_athlete_splits -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1627,12 +1667,13 @@ def espn_cricket_leaders(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Leaders.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.web.api.espn.com/apis/common/v3/sports/{sport}/{league}/statistics/byathlete``
     Example URL: https://site.web.api.espn.com/apis/common/v3/sports/cricket/8048/statistics/byathlete?limit=50&page=1
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         category: Leaderboard population: the athletes ranked in that category, whose values it fills (other categories come back null). Football takes `<group>:<category>` (`offense:passing`, `offense:rushing`, `offense:receiving`, `defense:defensive`, `scoring:scoring`); a bare `passing` is rejected with HTTP 400 (ValueError). Basketball takes the bare name (`offensive`).
         season: Season year (e.g. 2024).
         season_type: Season phase: 1=preseason, 2=regular season, 3=postseason.
@@ -1686,12 +1727,13 @@ def espn_cricket_league_root(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. League root.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -1742,12 +1784,13 @@ def espn_cricket_season_pointer(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season pointer.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/season``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/season
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -1799,12 +1842,13 @@ def espn_cricket_seasons(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Seasons.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons?limit=200
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1859,12 +1903,13 @@ def espn_cricket_season_info(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season info.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1917,12 +1962,13 @@ def espn_cricket_season_types(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season types.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1976,12 +2022,13 @@ def espn_cricket_season_type(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season type.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2037,12 +2084,13 @@ def espn_cricket_season_group(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season group.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/groups/{group_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/groups/80
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         season_type: season_type path parameter.
         group_id: group_id path parameter.
@@ -2098,12 +2146,13 @@ def espn_cricket_season_groups(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season groups.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/groups``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/groups
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2160,12 +2209,13 @@ def espn_cricket_season_group_teams(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season group teams.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/groups/{group_id}/teams``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/groups/80/teams?limit=500
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         season_type: season_type path parameter.
         group_id: group_id path parameter.
@@ -2226,12 +2276,13 @@ def espn_cricket_season_group_children(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season group children.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/groups/{group_id}/children``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/groups/80/children?limit=500
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         season_type: season_type path parameter.
         group_id: group_id path parameter.
@@ -2290,12 +2341,13 @@ def espn_cricket_season_type_leaders(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season type leaders.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/leaders``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/leaders
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2350,12 +2402,13 @@ def espn_cricket_season_type_corrections(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season type corrections.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/corrections``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/corrections
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2410,12 +2463,13 @@ def espn_cricket_season_weeks(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season weeks.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/weeks``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/weeks
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2471,12 +2525,13 @@ def espn_cricket_season_week(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season week.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/weeks/{week}``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/weeks/1
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         season_type: season_type path parameter.
         week: week path parameter.
@@ -2534,12 +2589,13 @@ def espn_cricket_season_week_powerindex(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season week power index.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/weeks/{week}/powerindex``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/weeks/8/powerindex
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         season_type: season_type path parameter.
         week: week path parameter.
@@ -2602,12 +2658,13 @@ def espn_cricket_season_week_games(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season week events.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/weeks/{week}/events``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/types/2/weeks/1/events?limit=500
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         season_type: season_type path parameter.
         week: week path parameter.
@@ -2667,12 +2724,13 @@ def espn_cricket_season_teams(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season teams.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/teams``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/teams?limit=1000&page=1
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         limit: Maximum number of items to return.
         page: page query parameter.
@@ -2731,12 +2789,13 @@ def espn_cricket_season_team(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season team.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/teams/{team_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/teams/4
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2792,12 +2851,13 @@ def espn_cricket_season_players(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season athletes.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/athletes``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/athletes?limit=100&page=1
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         limit: Maximum number of items to return.
         page: page query parameter.
@@ -2856,12 +2916,13 @@ def espn_cricket_season_coaches(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season coaches.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/coaches``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/coaches?limit=500
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_coaches -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2917,12 +2978,13 @@ def espn_cricket_season_draft(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season draft.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/draft``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/draft
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         return_parsed: parse the payload through parse_draft -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2976,12 +3038,13 @@ def espn_cricket_season_draft_round_picks(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season draft round picks.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/draft/rounds/{round_num}/picks``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/draft/rounds/1/picks
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         round_num: round_num path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -3035,12 +3098,13 @@ def espn_cricket_season_futures(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season futures.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/futures``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/futures
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3093,12 +3157,13 @@ def espn_cricket_season_freeagents(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season free agents.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/freeagents``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/freeagents
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3152,12 +3217,13 @@ def espn_cricket_season_powerindex(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season power index.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/powerindex[/{team_id}]``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/powerindex
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -3216,12 +3282,13 @@ def espn_cricket_season_powerindex_leaders(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season power index leaders.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/powerindex/leaders``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/powerindex/leaders
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3275,12 +3342,13 @@ def espn_cricket_season_awards(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Season awards.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/awards``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2024/awards?limit=200
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: season path parameter.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -3338,12 +3406,13 @@ def espn_cricket_players_index(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Athletes index.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes?active=true&limit=100&page=1
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         active: active query parameter.
         limit: Maximum number of items to return.
         page: page query parameter.
@@ -3402,12 +3471,13 @@ def espn_cricket_player_core(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Athlete core.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3461,12 +3531,13 @@ def espn_cricket_player_career_stats(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Athlete career stats.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/statistics[/{stat_type}]``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/statistics
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         stat_type: stat_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -3525,12 +3596,13 @@ def espn_cricket_player_statisticslog(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Athlete statistics log.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/statisticslog``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/statisticslog
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3583,12 +3655,13 @@ def espn_cricket_player_eventlog(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Athlete eventlog.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/eventlog``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/eventlog
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3641,12 +3714,13 @@ def espn_cricket_player_contracts(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Athlete contracts.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/contracts``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/contracts
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3699,12 +3773,13 @@ def espn_cricket_player_awards(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Athlete awards.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/awards``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/awards
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3757,12 +3832,13 @@ def espn_cricket_player_seasons(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Athlete seasons.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/seasons``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/seasons
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3815,12 +3891,13 @@ def espn_cricket_player_records(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Athlete records.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/records``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/records
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3876,12 +3953,13 @@ def espn_cricket_player_injuries(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. The injury reports ESPN currently lists for an athlete under one season, one row per report. It is not a history: ESPN normally lists only the latest report (an NHL athlete's Day-To-Day report dated 2026-12-02 left the list on the evening of 2026-12-04 ET, when an Out report replaced it), so snapshot the league's injuries feed to keep one. Only ESPN's current season lists reports: an earlier season answered count 0 for every NHL athlete tried (2026-12-04). An athlete with none gets an empty page (count 0, nba and nfl, 2026-12-03) and a zero-row frame with its documented columns. The optional keys differ by league, so the columns do too: the NBA, NFL, MLB and NHL tables are each league's own capture (2026-12-03; MLB had no comments or details_location, NFL and MLB add details_detail, NHL had no details_location or details_side), and every other league shows the NBA record. Concatenate frames from several leagues with ``how="diagonal"``. MLS, Liga MX, the Champions League, the Europa League, NWSL, the World Cup, the Women's World Cup, college baseball and college softball answered HTTP 500 for every athlete tried (2026-12-04/05), and Core v2 lists no CFL athletes to ask about, so those leagues get no wrapper. ``espn_soccer_player_injuries`` with ``league=`` ``usa.1``, ``mex.1``, ``uefa.champions``, ``uefa.europa``, ``usa.nwsl``, ``fifa.world`` or ``fifa.wwc`` raises ``AssetFetchError`` (HTTP 500).
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/athletes/{athlete_id}/injuries``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2026/athletes/253802/injuries?limit=1000&page=1
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         season: The year in the league's Core v2 seasons/{year} paths: the year the season ends for the NBA and NHL (2027 for 2026-27), the year it starts for soccer (2026 for 2026-27), and the calendar year for the NFL, MLB and college football.
         limit: Maximum number of items to return.
@@ -3940,12 +4018,13 @@ def espn_cricket_player_notes(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Athlete notes.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/notes``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/notes
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3999,12 +4078,13 @@ def espn_cricket_player_vs_player(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Athlete vs athlete.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/vsathlete/{opp_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/athletes/4239/vsathlete/5
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         athlete_id: athlete_id path parameter.
         opp_id: opp_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -4059,12 +4139,13 @@ def espn_cricket_games(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Events.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events?limit=500
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         dates: Date or date range filter (YYYYMMDD or YYYYMMDD-YYYYMMDD).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -4121,12 +4202,13 @@ def espn_cricket_game(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -4180,12 +4262,13 @@ def espn_cricket_game_competition(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event competition.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -4242,12 +4325,13 @@ def espn_cricket_game_teams(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event competitors.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -4305,12 +4389,13 @@ def espn_cricket_game_team(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event competitor.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors/{team_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -4369,12 +4454,13 @@ def espn_cricket_game_team_roster(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event competitor roster.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors/{team_id}/roster``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/roster
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -4435,12 +4521,13 @@ def espn_cricket_game_team_linescores(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event competitor linescores.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors/{team_id}/linescores``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/linescores
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -4499,12 +4586,13 @@ def espn_cricket_game_team_statistics(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event competitor statistics.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors/{team_id}/statistics``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/statistics
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -4565,12 +4653,13 @@ def espn_cricket_game_team_record(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event competitor record.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors/{team_id}/record``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/record
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -4629,12 +4718,13 @@ def espn_cricket_game_team_leaders(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event competitor leaders.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors/{team_id}/leaders``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/competitors/4/leaders
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -4692,12 +4782,13 @@ def espn_cricket_game_odds(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event odds.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/odds``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/odds
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -4755,12 +4846,13 @@ def espn_cricket_game_probabilities(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event probabilities.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/probabilities``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/probabilities?limit=300
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         limit: Maximum number of items to return.
@@ -4822,12 +4914,13 @@ def espn_cricket_game_plays(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event plays.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/plays``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/plays?limit=1000
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         limit: Maximum number of items to return.
@@ -4888,12 +4981,13 @@ def espn_cricket_game_play(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event play.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/plays/{play_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/plays/1
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         play_id: play_id path parameter.
         cid: cid path parameter.
@@ -4952,12 +5046,13 @@ def espn_cricket_game_play_personnel(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event play personnel.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/plays/{play_id}/personnel``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/plays/1/personnel
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         play_id: play_id path parameter.
         cid: cid path parameter.
@@ -5015,12 +5110,13 @@ def espn_cricket_game_situation(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event situation.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/situation``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/situation
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5077,12 +5173,13 @@ def espn_cricket_game_status(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event status.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/status``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/status
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5139,12 +5236,13 @@ def espn_cricket_game_officials(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event officials.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/officials``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/officials
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5201,12 +5299,13 @@ def espn_cricket_game_broadcasts(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event broadcasts.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/broadcasts``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/broadcasts
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5263,12 +5362,13 @@ def espn_cricket_game_predictor(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event predictor.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/predictor``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/predictor
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5325,12 +5425,13 @@ def espn_cricket_game_powerindex(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event power index.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/powerindex``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/powerindex
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5387,12 +5488,13 @@ def espn_cricket_game_propbets(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event prop bets.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/propbets``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/propbets
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5449,12 +5551,13 @@ def espn_cricket_game_leaders(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event leaders.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/leaders``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/leaders
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5511,12 +5614,13 @@ def espn_cricket_game_scoringplays(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event scoring plays.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/scoringplays``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/scoringplays
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5574,12 +5678,13 @@ def espn_cricket_game_official_detail(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Event official detail.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/officials/{official_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/events/401584793/competitions/401584793/officials/1
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         event_id: event_id path parameter.
         official_id: official_id path parameter.
         cid: cid path parameter.
@@ -5637,12 +5742,13 @@ def espn_cricket_teams_core(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Teams core.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/teams``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/teams?limit=1000&page=1
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         limit: Maximum number of items to return.
         page: page query parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5699,12 +5805,13 @@ def espn_cricket_team_core(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Team core.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/teams/{team_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/teams/4
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -5757,12 +5864,13 @@ def espn_cricket_venues(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Venues.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/venues``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/venues?limit=1000
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -5817,12 +5925,13 @@ def espn_cricket_venue(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Venue.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/venues/{venue_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/venues/3663
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         venue_id: venue_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -5875,12 +5984,13 @@ def espn_cricket_franchises(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Franchises.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/franchises``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/franchises?limit=200
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -5935,12 +6045,13 @@ def espn_cricket_franchise(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Franchise.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/franchises/{franchise_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/franchises/2
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         franchise_id: franchise_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -5993,12 +6104,13 @@ def espn_cricket_coach(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Coach.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/coaches/{coach_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/coaches/1
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         coach_id: coach_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -6052,12 +6164,13 @@ def espn_cricket_coach_record(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Coach record.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/coaches/{coach_id}/record/{record_type}``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/coaches/1/record/0
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         coach_id: coach_id path parameter.
         record_type: record_type path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -6112,12 +6225,13 @@ def espn_cricket_coach_season(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Coach season.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/coaches/{coach_id}/seasons/{season}``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/coaches/1/seasons/2024
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         coach_id: coach_id path parameter.
         season: season path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -6171,12 +6285,13 @@ def espn_cricket_positions(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Positions.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/positions``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/positions?limit=200
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -6231,12 +6346,13 @@ def espn_cricket_position(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Position.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/positions/{position_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/positions/1
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         position_id: position_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -6289,12 +6405,13 @@ def espn_cricket_tournaments(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Tournaments.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/tournaments``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/tournaments?limit=200
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -6349,12 +6466,13 @@ def espn_cricket_awards(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Awards.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/awards``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/awards?limit=200
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -6409,12 +6527,13 @@ def espn_cricket_award(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Award.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/awards/{award_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/awards/1
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         award_id: award_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -6466,12 +6585,13 @@ def espn_cricket_standings_core(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Standings core.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/standings``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/standings
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -6522,12 +6642,13 @@ def espn_cricket_leaders_core(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. All-time league leaders. ESPN ignores ``season`` here (nba with and without ``season=2015`` returned the same career totals, 2026-11-17).
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/leaders``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/leaders
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -6579,12 +6700,13 @@ def espn_cricket_league_notes(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. League notes.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/notes``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/notes
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -6635,12 +6757,13 @@ def espn_cricket_talentpicks(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. Talentpicks.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/talentpicks``
     Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/talentpicks
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -6694,12 +6817,13 @@ def espn_cricket_fpi(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """FPI.
 
-    Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
+    Bound to sport='cricket'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.web.api.espn.com/apis/fitt/v3/sports/{sport}/{league}/powerindex``
     Example URL: https://site.web.api.espn.com/apis/fitt/v3/sports/cricket/8048/powerindex?season=2024
 
     Args:
+        league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
         season: Season (4-digit year) whose FPI table to return; defaults to the current season.
         limit: Page size. The response is a single page for every league observed, so the default suffices.
         page: Page number, for the paginated envelope.

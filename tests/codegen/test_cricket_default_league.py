@@ -39,7 +39,7 @@ def test_every_cricket_example_names_the_recorded_league():
     n = len(re.findall(r"^def espn_cricket_\w+\(", src, flags=re.M))
     examples = re.findall(r"espn_cricket_\w+\(league='([^']*)'", src)
     urls = re.findall(r"Example URL: https://\S+/sports/cricket/(?:leagues/)?([^/?\s]+)", src)
-    named = re.findall(r"``league`` is a required argument \(e\.g\. '([^']*)'\)", src)
+    named = re.findall(r"^\s+league: ESPN league slug, e\.g\. '([^']*)' \(required", src, flags=re.M)
     assert n > 100  # every wrapper, not a vacuous match
     assert len(examples) == len(urls) == len(named) == n
     assert set(examples) == set(urls) == set(named) == {_RECORDED}

@@ -173,12 +173,13 @@ def espn_soccer_scoreboard(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Scoreboard.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/scoreboard``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20240115&limit=500
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         dates: One day (YYYYMMDD) or one calendar year (YYYY). A range (YYYYMMDD-YYYYMMDD) is rejected with HTTP 400; request each day, or use the Core v2 ``events`` wrapper.
         week: Week number within the season.
         season_type: Season phase: 1=preseason, 2=regular season, 3=postseason.
@@ -231,12 +232,13 @@ def espn_soccer_summary(
 ) -> Union[Dict[str, pl.DataFrame], Dict[str, pd.DataFrame], Dict]:
     """Summary.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/summary``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event query parameter.
         return_parsed: parse the payload through parse_soccer_summary -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
@@ -281,12 +283,13 @@ def espn_soccer_calendar(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Calendar.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/calendar``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/calendar
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -328,12 +331,13 @@ def espn_soccer_news(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """News.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/news``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/news?limit=50
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_news -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -377,12 +381,13 @@ def espn_soccer_injuries(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Injuries.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/injuries``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/injuries
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         return_parsed: parse the payload through parse_injuries -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -400,6 +405,9 @@ def espn_soccer_injuries(
         Quick start::
 
             espn_soccer_injuries(league='eng.1')
+
+        See Also:
+            * :func:`espn_soccer_player_injuries` - one player's current injury report (Core v2).
 
     Notes:
         * Current injuries only, for every team in one request. College baseball and softball answered HTTP 500 on 2026-11-17 (out of season), which raises ``AssetFetchError``.
@@ -428,12 +436,13 @@ def espn_soccer_transactions(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Transactions.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/transactions``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/transactions?limit=500
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_transactions -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -477,12 +486,13 @@ def espn_soccer_conferences(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Conferences.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/groups``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/groups
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         return_parsed: parse the payload through parse_groups -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -523,12 +533,13 @@ def espn_soccer_statistics_league(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Statistics league.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/statistics``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/statistics
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -569,12 +580,13 @@ def espn_soccer_draft(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Draft.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/draft``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/draft
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -616,12 +628,13 @@ def espn_soccer_teams_site(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Teams site.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams?limit=1000
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_soccer_teams -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -639,6 +652,9 @@ def espn_soccer_teams_site(
         Quick start::
 
             espn_soccer_teams_site(league='eng.1')
+
+        See Also:
+            * :func:`espn_soccer_teams_core` - the Core v2 index of team ``$ref`` pointers.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_soccer_teams_site", kwargs)
@@ -666,12 +682,13 @@ def espn_soccer_team(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Team.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{team_id}``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/4
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -689,6 +706,9 @@ def espn_soccer_team(
         Quick start::
 
             espn_soccer_team(league='eng.1', team_id='4')
+
+        See Also:
+            * :func:`espn_soccer_team_core` - the same team from Core v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_soccer_team", kwargs)
@@ -715,12 +735,13 @@ def espn_soccer_team_roster(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Team roster.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{team_id}/roster``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/4/roster?limit=500
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         team_id: team_id path parameter.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_soccer_team_roster -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -767,12 +788,13 @@ def espn_soccer_team_schedule(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Team schedule.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{team_id}/schedule``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/4/schedule
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         team_id: team_id path parameter.
         season: Season year (e.g. 2024).
         return_parsed: parse the payload through parse_team_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -818,12 +840,13 @@ def espn_soccer_team_record(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0; use ``espn_soccer_team`` instead. ESPN answers this team route with an empty object.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{team_id}/record``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/4/record
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -842,6 +865,9 @@ def espn_soccer_team_record(
         Quick start::
 
             espn_soccer_team_record(league='eng.1', team_id='4')
+
+        See Also:
+            * :func:`espn_soccer_team` - its replacement; this wrapper is deprecated.
 
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_soccer_team`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The team document carries the record (its ``record.items``).
@@ -876,12 +902,13 @@ def espn_soccer_team_depthcharts(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Team depth charts.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{team_id}/depthcharts``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/4/depthcharts
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -924,12 +951,13 @@ def espn_soccer_team_injuries(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0; use ``espn_soccer_injuries`` instead. ESPN answers this team route with an empty object.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{team_id}/injuries``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/4/injuries
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_injuries -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -948,6 +976,9 @@ def espn_soccer_team_injuries(
         Quick start::
 
             espn_soccer_team_injuries(league='eng.1', team_id='4')
+
+        See Also:
+            * :func:`espn_soccer_injuries` - its replacement; this wrapper is deprecated.
 
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_soccer_injuries`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed lists every team; filter it by team.
@@ -982,12 +1013,13 @@ def espn_soccer_team_transactions(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0; use ``espn_soccer_transactions`` instead. ESPN answers this team route with an empty object.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{team_id}/transactions``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/4/transactions
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1006,6 +1038,9 @@ def espn_soccer_team_transactions(
         Quick start::
 
             espn_soccer_team_transactions(league='eng.1', team_id='4')
+
+        See Also:
+            * :func:`espn_soccer_transactions` - its replacement; this wrapper is deprecated.
 
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_soccer_transactions`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed lists every team; filter it by team.
@@ -1040,12 +1075,13 @@ def espn_soccer_team_history(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{team_id}/history``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/4/history
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1099,12 +1135,13 @@ def espn_soccer_team_news(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0; use ``espn_soccer_news`` instead. ESPN answers this team route with an empty object.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{team_id}/news``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/4/news?limit=50
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         team_id: team_id path parameter.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_news -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1124,6 +1161,9 @@ def espn_soccer_team_news(
         Quick start::
 
             espn_soccer_team_news(league='eng.1', team_id='4')
+
+        See Also:
+            * :func:`espn_soccer_news` - its replacement; this wrapper is deprecated.
 
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_soccer_news`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed takes ``params={'team': <team_id>}``.
@@ -1160,12 +1200,13 @@ def espn_soccer_team_leaders(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Deprecated, removed in 0.4.0; use ``espn_soccer_season_type_leaders`` instead. ESPN answers this team route with an empty object.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{team_id}/leaders``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/4/leaders
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1184,6 +1225,9 @@ def espn_soccer_team_leaders(
         Quick start::
 
             espn_soccer_team_leaders(league='eng.1', team_id='4')
+
+        See Also:
+            * :func:`espn_soccer_season_type_leaders` - its replacement; this wrapper is deprecated.
 
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_soccer_season_type_leaders`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). That is the league list; ESPN's per-team leaders are on the Core v2 route seasons/{season}/types/{type}/teams/{team_id}/leaders.
@@ -1218,12 +1262,13 @@ def espn_soccer_player_info(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete info.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/athletes/{athlete_id}``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/athletes/4239
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1266,12 +1311,13 @@ def espn_soccer_player_bio(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete bio.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/athletes/{athlete_id}/bio``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/athletes/4239/bio
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1314,12 +1360,13 @@ def espn_soccer_player_news(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete news.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/athletes/{athlete_id}/news``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/athletes/4239/news
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_news -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1364,12 +1411,13 @@ def espn_soccer_standings(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Standings.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/v2/sports/{sport}/{league}/standings``
     Example URL: https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: Season year (e.g. 2024).
         group: Conference or group id filter (e.g. an ESPN conference id).
         standings_type: Standings variant (e.g. 'by-division' or 'by-conference').
@@ -1389,6 +1437,9 @@ def espn_soccer_standings(
         Quick start::
 
             espn_soccer_standings(league='eng.1')
+
+        See Also:
+            * :func:`espn_soccer_standings_core` - the Core v2 ``$ref`` pointer to the current standings.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_soccer_standings", kwargs)
@@ -1418,12 +1469,13 @@ def espn_soccer_player_overview(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete overview.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.web.api.espn.com/apis/common/v3/sports/{sport}/{league}/athletes/{athlete_id}/overview``
     Example URL: https://site.web.api.espn.com/apis/common/v3/sports/soccer/eng.1/athletes/4239/overview
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_athlete_overview -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1467,12 +1519,13 @@ def espn_soccer_player_stats(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete stats.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.web.api.espn.com/apis/common/v3/sports/{sport}/{league}/athletes/{athlete_id}/stats``
     Example URL: https://site.web.api.espn.com/apis/common/v3/sports/soccer/eng.1/athletes/4239/stats
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         athlete_id: athlete_id path parameter.
         season: Season year (e.g. 2024).
         return_parsed: parse the payload through parse_athlete_stats -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1519,12 +1572,13 @@ def espn_soccer_player_gamelog(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete game log.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.web.api.espn.com/apis/common/v3/sports/{sport}/{league}/athletes/{athlete_id}/gamelog``
     Example URL: https://site.web.api.espn.com/apis/common/v3/sports/soccer/eng.1/athletes/4239/gamelog
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         athlete_id: athlete_id path parameter.
         season: Season year (e.g. 2024).
         return_parsed: parse the payload through parse_athlete_gamelog -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1571,12 +1625,13 @@ def espn_soccer_player_splits(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete splits.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.web.api.espn.com/apis/common/v3/sports/{sport}/{league}/athletes/{athlete_id}/splits``
     Example URL: https://site.web.api.espn.com/apis/common/v3/sports/soccer/eng.1/athletes/4239/splits
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         athlete_id: athlete_id path parameter.
         season: Season year (e.g. 2024).
         return_parsed: parse the payload through parse_athlete_splits -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1627,12 +1682,13 @@ def espn_soccer_leaders(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Leaders.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.web.api.espn.com/apis/common/v3/sports/{sport}/{league}/statistics/byathlete``
     Example URL: https://site.web.api.espn.com/apis/common/v3/sports/soccer/eng.1/statistics/byathlete?limit=50&page=1
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         category: Leaderboard population: the athletes ranked in that category, whose values it fills (other categories come back null). Football takes `<group>:<category>` (`offense:passing`, `offense:rushing`, `offense:receiving`, `defense:defensive`, `scoring:scoring`); a bare `passing` is rejected with HTTP 400 (ValueError). Basketball takes the bare name (`offensive`).
         season: Season year (e.g. 2024).
         season_type: Season phase: 1=preseason, 2=regular season, 3=postseason.
@@ -1655,6 +1711,9 @@ def espn_soccer_leaders(
         Quick start::
 
             espn_soccer_leaders(league='eng.1')
+
+        See Also:
+            * :func:`espn_soccer_season_type_leaders` - Core v2 leaders by category, raw JSON only: pass ``return_parsed=False`` (the parsed frame is empty).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_soccer_leaders", kwargs)
@@ -1686,12 +1745,13 @@ def espn_soccer_league_root(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """League root.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -1732,12 +1792,13 @@ def espn_soccer_season_pointer(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season pointer.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/season``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/season
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -1779,12 +1840,13 @@ def espn_soccer_seasons(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Seasons.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons?limit=200
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1829,12 +1891,13 @@ def espn_soccer_season_info(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season info.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1877,12 +1940,13 @@ def espn_soccer_season_types(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season types.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/types
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1926,12 +1990,13 @@ def espn_soccer_season_type(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season type.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/types/2
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1977,12 +2042,13 @@ def espn_soccer_season_group(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season group.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/groups/{group_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/types/2/groups/80
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         season_type: season_type path parameter.
         group_id: group_id path parameter.
@@ -2028,12 +2094,13 @@ def espn_soccer_season_groups(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season groups.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/groups``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/types/2/groups
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2080,12 +2147,13 @@ def espn_soccer_season_group_teams(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season group teams.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/groups/{group_id}/teams``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/types/2/groups/80/teams?limit=500
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         season_type: season_type path parameter.
         group_id: group_id path parameter.
@@ -2136,12 +2204,13 @@ def espn_soccer_season_group_children(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season group children.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/groups/{group_id}/children``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/types/2/groups/80/children?limit=500
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         season_type: season_type path parameter.
         group_id: group_id path parameter.
@@ -2190,12 +2259,13 @@ def espn_soccer_season_type_leaders(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season type leaders.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/leaders``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/types/2/leaders
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2215,6 +2285,9 @@ def espn_soccer_season_type_leaders(
         Quick start::
 
             espn_soccer_season_type_leaders(league='eng.1', season=2024, season_type=2)
+
+        See Also:
+            * :func:`espn_soccer_leaders` - the same leaderboard as a table, for a chosen season and season type (Web v3; empty for soccer and lacrosse, HTTP 404 for cricket).
 
     Notes:
         * Soccer publishes its season leaders under season type 1, not 2 (eng.1 2025: type 1 answered, type 2 was 404, 2026-11-17).
@@ -2244,12 +2317,13 @@ def espn_soccer_season_type_corrections(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season type corrections.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/corrections``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/types/2/corrections
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2294,12 +2368,13 @@ def espn_soccer_season_weeks(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season weeks.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/weeks``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/types/2/weeks
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2345,12 +2420,13 @@ def espn_soccer_season_week(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season week.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/weeks/{week}``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/types/2/weeks/1
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         season_type: season_type path parameter.
         week: week path parameter.
@@ -2398,12 +2474,13 @@ def espn_soccer_season_week_powerindex(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season week power index.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/weeks/{week}/powerindex``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/types/2/weeks/8/powerindex
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         season_type: season_type path parameter.
         week: week path parameter.
@@ -2456,12 +2533,13 @@ def espn_soccer_season_week_games(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season week events.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/weeks/{week}/events``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/types/2/weeks/1/events?limit=500
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         season_type: season_type path parameter.
         week: week path parameter.
@@ -2511,12 +2589,13 @@ def espn_soccer_season_teams(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season teams.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/teams``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/teams?limit=1000&page=1
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         limit: Maximum number of items to return.
         page: page query parameter.
@@ -2565,12 +2644,13 @@ def espn_soccer_season_team(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season team.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/teams/{team_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/teams/4
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2616,12 +2696,13 @@ def espn_soccer_season_players(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season athletes.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/athletes``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/athletes?limit=100&page=1
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         limit: Maximum number of items to return.
         page: page query parameter.
@@ -2670,12 +2751,13 @@ def espn_soccer_season_coaches(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season coaches.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/coaches``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/coaches?limit=500
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_coaches -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2721,12 +2803,13 @@ def espn_soccer_season_draft(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season draft.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/draft``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/draft
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         return_parsed: parse the payload through parse_draft -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2770,12 +2853,13 @@ def espn_soccer_season_draft_round_picks(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season draft round picks.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/draft/rounds/{round_num}/picks``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/draft/rounds/1/picks
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         round_num: round_num path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2819,12 +2903,13 @@ def espn_soccer_season_futures(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season futures.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/futures``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/futures
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2867,12 +2952,13 @@ def espn_soccer_season_freeagents(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season free agents.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/freeagents``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/freeagents
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2916,12 +3002,13 @@ def espn_soccer_season_powerindex(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season power index.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/powerindex[/{team_id}]``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/powerindex
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2970,12 +3057,13 @@ def espn_soccer_season_powerindex_leaders(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season power index leaders.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/powerindex/leaders``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/powerindex/leaders
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3019,12 +3107,13 @@ def espn_soccer_season_awards(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season awards.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/awards``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2024/awards?limit=200
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: season path parameter.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -3072,12 +3161,13 @@ def espn_soccer_players_index(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athletes index.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/athletes?active=true&limit=100&page=1
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         active: active query parameter.
         limit: Maximum number of items to return.
         page: page query parameter.
@@ -3126,12 +3216,13 @@ def espn_soccer_player_core(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete core.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/athletes/4239
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3175,12 +3266,13 @@ def espn_soccer_player_career_stats(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete career stats.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/statistics[/{stat_type}]``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/athletes/4239/statistics
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         athlete_id: athlete_id path parameter.
         stat_type: stat_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -3229,12 +3321,13 @@ def espn_soccer_player_statisticslog(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete statistics log.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/statisticslog``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/athletes/4239/statisticslog
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3277,12 +3370,13 @@ def espn_soccer_player_eventlog(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete eventlog.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/eventlog``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/athletes/4239/eventlog
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3325,12 +3419,13 @@ def espn_soccer_player_contracts(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete contracts.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/contracts``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/athletes/4239/contracts
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3373,12 +3468,13 @@ def espn_soccer_player_awards(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete awards.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/awards``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/athletes/4239/awards
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3421,12 +3517,13 @@ def espn_soccer_player_seasons(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete seasons.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/seasons``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/athletes/4239/seasons
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3469,12 +3566,13 @@ def espn_soccer_player_records(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete records.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/records``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/athletes/4239/records
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3520,12 +3618,13 @@ def espn_soccer_player_injuries(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """The injury reports ESPN currently lists for an athlete under one season, one row per report. It is not a history: ESPN normally lists only the latest report (an NHL athlete's Day-To-Day report dated 2026-12-02 left the list on the evening of 2026-12-04 ET, when an Out report replaced it), so snapshot the league's injuries feed to keep one. Only ESPN's current season lists reports: an earlier season answered count 0 for every NHL athlete tried (2026-12-04). An athlete with none gets an empty page (count 0, nba and nfl, 2026-12-03) and a zero-row frame with its documented columns. The optional keys differ by league, so the columns do too: the NBA, NFL, MLB and NHL tables are each league's own capture (2026-12-03; MLB had no comments or details_location, NFL and MLB add details_detail, NHL had no details_location or details_side), and every other league shows the NBA record. Concatenate frames from several leagues with ``how="diagonal"``. MLS, Liga MX, the Champions League, the Europa League, NWSL, the World Cup, the Women's World Cup, college baseball and college softball answered HTTP 500 for every athlete tried (2026-12-04/05), and Core v2 lists no CFL athletes to ask about, so those leagues get no wrapper. ``espn_soccer_player_injuries`` with ``league=`` ``usa.1``, ``mex.1``, ``uefa.champions``, ``uefa.europa``, ``usa.nwsl``, ``fifa.world`` or ``fifa.wwc`` raises ``AssetFetchError`` (HTTP 500).
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/athletes/{athlete_id}/injuries``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2026/athletes/93193/injuries?limit=1000&page=1
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         athlete_id: athlete_id path parameter.
         season: The year in the league's Core v2 seasons/{year} paths: the year the season ends for the NBA and NHL (2027 for 2026-27), the year it starts for soccer (2026 for 2026-27), and the calendar year for the NFL, MLB and college football.
         limit: Maximum number of items to return.
@@ -3546,6 +3645,9 @@ def espn_soccer_player_injuries(
         Quick start::
 
             espn_soccer_player_injuries(league='eng.1', athlete_id='93193', season=2026)
+
+        See Also:
+            * :func:`espn_soccer_injuries` - the league-wide injury feed, every team in one request (Site v2).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_soccer_player_injuries", kwargs)
@@ -3574,12 +3676,13 @@ def espn_soccer_player_notes(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete notes.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/notes``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/athletes/4239/notes
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3623,12 +3726,13 @@ def espn_soccer_player_vs_player(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Athlete vs athlete.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/vsathlete/{opp_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/athletes/4239/vsathlete/5
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         athlete_id: athlete_id path parameter.
         opp_id: opp_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -3673,12 +3777,13 @@ def espn_soccer_games(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Events.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events?limit=500
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         dates: Date or date range filter (YYYYMMDD or YYYYMMDD-YYYYMMDD).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -3725,12 +3830,13 @@ def espn_soccer_game(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -3774,12 +3880,13 @@ def espn_soccer_game_competition(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event competition.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -3826,12 +3933,13 @@ def espn_soccer_game_teams(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event competitors.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/competitors
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -3879,12 +3987,13 @@ def espn_soccer_game_team(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event competitor.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors/{team_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/competitors/4
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -3933,12 +4042,13 @@ def espn_soccer_game_team_roster(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event competitor roster.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors/{team_id}/roster``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/competitors/4/roster
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -3989,12 +4099,13 @@ def espn_soccer_game_team_linescores(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event competitor linescores.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors/{team_id}/linescores``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/competitors/4/linescores
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -4043,12 +4154,13 @@ def espn_soccer_game_team_statistics(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event competitor statistics.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors/{team_id}/statistics``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/competitors/4/statistics
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -4099,12 +4211,13 @@ def espn_soccer_game_team_record(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event competitor record.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors/{team_id}/record``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/competitors/4/record
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -4153,12 +4266,13 @@ def espn_soccer_game_team_leaders(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event competitor leaders.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors/{team_id}/leaders``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/competitors/4/leaders
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -4206,12 +4320,13 @@ def espn_soccer_game_odds(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event odds.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/odds``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/odds
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -4259,12 +4374,13 @@ def espn_soccer_game_probabilities(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event probabilities.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/probabilities``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/probabilities?limit=300
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         cid: cid path parameter.
         limit: Maximum number of items to return.
@@ -4319,12 +4435,13 @@ def espn_soccer_game_plays(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event plays.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/plays``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/plays?limit=1000
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         cid: cid path parameter.
         limit: Maximum number of items to return.
@@ -4375,12 +4492,13 @@ def espn_soccer_game_play(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event play.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/plays/{play_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/plays/1
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         play_id: play_id path parameter.
         cid: cid path parameter.
@@ -4429,12 +4547,13 @@ def espn_soccer_game_play_personnel(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event play personnel.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/plays/{play_id}/personnel``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/plays/1/personnel
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         play_id: play_id path parameter.
         cid: cid path parameter.
@@ -4482,12 +4601,13 @@ def espn_soccer_game_situation(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event situation.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/situation``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/situation
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -4534,12 +4654,13 @@ def espn_soccer_game_status(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event status.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/status``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/status
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -4586,12 +4707,13 @@ def espn_soccer_game_officials(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event officials.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/officials``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/officials
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -4638,12 +4760,13 @@ def espn_soccer_game_broadcasts(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event broadcasts.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/broadcasts``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/broadcasts
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -4690,12 +4813,13 @@ def espn_soccer_game_predictor(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event predictor.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/predictor``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/predictor
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -4742,12 +4866,13 @@ def espn_soccer_game_powerindex(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event power index.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/powerindex``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/powerindex
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -4794,12 +4919,13 @@ def espn_soccer_game_propbets(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event prop bets.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/propbets``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/propbets
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -4846,12 +4972,13 @@ def espn_soccer_game_leaders(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event leaders.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/leaders``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/leaders
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -4898,12 +5025,13 @@ def espn_soccer_game_scoringplays(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event scoring plays.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/scoringplays``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/scoringplays
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -4951,12 +5079,13 @@ def espn_soccer_game_official_detail(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event official detail.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/officials/{official_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/401584793/competitions/401584793/officials/1
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         event_id: event_id path parameter.
         official_id: official_id path parameter.
         cid: cid path parameter.
@@ -5004,12 +5133,13 @@ def espn_soccer_teams_core(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Teams core.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/teams``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/teams?limit=1000&page=1
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         limit: Maximum number of items to return.
         page: page query parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5028,6 +5158,9 @@ def espn_soccer_teams_core(
         Quick start::
 
             espn_soccer_teams_core(league='eng.1')
+
+        See Also:
+            * :func:`espn_soccer_teams_site` - the team list itself, with names and ids (Site v2).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_soccer_teams_core", kwargs)
@@ -5056,12 +5189,13 @@ def espn_soccer_team_core(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Team core.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/teams/{team_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/teams/4
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -5079,6 +5213,9 @@ def espn_soccer_team_core(
         Quick start::
 
             espn_soccer_team_core(league='eng.1', team_id='4')
+
+        See Also:
+            * :func:`espn_soccer_team` - the same team from Site v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_soccer_team_core", kwargs)
@@ -5104,12 +5241,13 @@ def espn_soccer_venues(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Venues.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/venues``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/venues?limit=1000
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -5154,12 +5292,13 @@ def espn_soccer_venue(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Venue.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/venues/{venue_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/venues/3663
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         venue_id: venue_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -5202,12 +5341,13 @@ def espn_soccer_franchises(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Franchises.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/franchises``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/franchises?limit=200
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -5252,12 +5392,13 @@ def espn_soccer_franchise(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Franchise.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/franchises/{franchise_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/franchises/2
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         franchise_id: franchise_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -5300,12 +5441,13 @@ def espn_soccer_coach(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Coach.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/coaches/{coach_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/coaches/1
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         coach_id: coach_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -5349,12 +5491,13 @@ def espn_soccer_coach_record(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Coach record.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/coaches/{coach_id}/record/{record_type}``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/coaches/1/record/0
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         coach_id: coach_id path parameter.
         record_type: record_type path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5399,12 +5542,13 @@ def espn_soccer_coach_season(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Coach season.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/coaches/{coach_id}/seasons/{season}``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/coaches/1/seasons/2024
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         coach_id: coach_id path parameter.
         season: season path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -5448,12 +5592,13 @@ def espn_soccer_positions(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Positions.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/positions``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/positions?limit=200
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -5498,12 +5643,13 @@ def espn_soccer_position(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Position.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/positions/{position_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/positions/1
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         position_id: position_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -5546,12 +5692,13 @@ def espn_soccer_tournaments(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Tournaments.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/tournaments``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/tournaments?limit=200
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -5596,12 +5743,13 @@ def espn_soccer_awards(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Awards.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/awards``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/awards?limit=200
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -5646,12 +5794,13 @@ def espn_soccer_award(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Award.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/awards/{award_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/awards/1
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         award_id: award_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -5693,12 +5842,13 @@ def espn_soccer_standings_core(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Standings core.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/standings``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/standings
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -5715,6 +5865,9 @@ def espn_soccer_standings_core(
         Quick start::
 
             espn_soccer_standings_core(league='eng.1')
+
+        See Also:
+            * :func:`espn_soccer_standings` - the standings table itself (ESPN's ``/apis/v2`` Site host).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_soccer_standings_core", kwargs)
@@ -5739,12 +5892,13 @@ def espn_soccer_leaders_core(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """All-time league leaders. ESPN ignores ``season`` here (nba with and without ``season=2015`` returned the same career totals, 2026-11-17).
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/leaders``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/leaders
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -5789,12 +5943,13 @@ def espn_soccer_league_notes(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """League notes.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/notes``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/notes
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -5835,12 +5990,13 @@ def espn_soccer_talentpicks(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Talentpicks.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/talentpicks``
     Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/talentpicks
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -5884,12 +6040,13 @@ def espn_soccer_fpi(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """FPI.
 
-    Bound to sport='soccer'; ``league`` is a required argument (e.g. 'eng.1').
+    Bound to sport='soccer'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.web.api.espn.com/apis/fitt/v3/sports/{sport}/{league}/powerindex``
     Example URL: https://site.web.api.espn.com/apis/fitt/v3/sports/soccer/eng.1/powerindex?season=2024
 
     Args:
+        league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         season: Season (4-digit year) whose FPI table to return; defaults to the current season.
         limit: Page size. The response is a single page for every league observed, so the default suffices.
         page: Page number, for the paginated envelope.

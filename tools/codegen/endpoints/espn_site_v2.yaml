@@ -105,6 +105,8 @@ endpoints:
   parser: parse_news
   returns_schema: news
 - short: injuries
+  related:
+    athlete_injuries: one player's current injury report (Core v2).
   scope: universal
   path: /{sport}/{league}/injuries
   parser: parse_injuries
@@ -146,6 +148,8 @@ endpoints:
   path: /{sport}/{league}/draft
   parser: parse_items
 - short: teams_site
+  related:
+    teams_core: the Core v2 index of team ``$ref`` pointers.
   scope: universal
   path: /{sport}/{league}/teams
   extra_params:
@@ -159,6 +163,8 @@ endpoints:
     golf:  # the team shorts answer only for the team match-play leagues
       league: tgl
 - short: team
+  related:
+    team_core: the same team from Core v2.
   returns_schema: team
   scope: universal
   path: /{sport}/{league}/teams/{team_id}
@@ -363,6 +369,8 @@ endpoints:
   example_args:
     athlete_id: '4239'
 - short: standings
+  related:
+    standings_core: the Core v2 ``$ref`` pointer to the current standings.
   scope: universal
   path: /{sport}/{league}/standings
   host: site_v2_alt

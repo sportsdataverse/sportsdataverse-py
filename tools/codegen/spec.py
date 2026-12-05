@@ -113,6 +113,11 @@ class Endpoint:
     # ``replacement`` names an ESPN endpoint short in any family; the generator resolves
     # it to that league's wrapper name. Omit it when nothing replaces the route.
     deprecated: Dict[str, object] = field(default_factory=dict)
+    # ``{<endpoint short>: <one-line note>}``: the sibling wrappers the docstring's ``See Also`` names (the
+    # same resource served by another ESPN API, or its league-wide / per-athlete counterpart). Declared on
+    # BOTH sides of a pair (validate_league_keys checks that); a league that does not emit the sibling, or
+    # whose sibling is deprecated, drops the line. A deprecated wrapper names only its replacement.
+    related: Dict[str, str] = field(default_factory=dict)
     # HTTP method the family's getter sends (``get`` | ``post``). Docs only: the
     # rendered call is the same ``_get(url, params=...)`` either way, and a POST
     # family's runtime ``_get`` sends ``params`` as the request body. ``post`` makes
@@ -319,6 +324,9 @@ class League:
     # and its docstring and reference entry say so), with ``note`` as the reason. For an API that
     # serves the sport nothing (Core v2 lists no cricket leagues), short of removing the wrappers.
     deprecated_apis: Dict[str, str] = field(default_factory=dict)
+    # Where a ``league_param`` family's caller finds a valid ``league`` slug: the sentence that ends the
+    # ``league`` entry of every wrapper's ``Args``. Required for a ``league_param`` family, refused otherwise.
+    slug_doc: str = ""
 
     def emits(self, ep: "Endpoint") -> bool:
         """True when this league gets a wrapper for ``ep`` (scope, exclusions, both allowlists)."""
@@ -377,6 +385,19 @@ def _deprecated_apis(lg: dict) -> Dict[str, str]:
     return out
 
 
+def _slug_doc(lg: dict) -> str:
+    """A league's ``slug_doc``, whitespace-collapsed: required for a ``league_param`` family, refused otherwise."""
+    raw = lg.get("slug_doc") or ""
+    if not isinstance(raw, str):
+        raise SpecError(f"leagues.yaml {lg.get('prefix')}: slug_doc must be a string, got {raw!r}")
+    doc = " ".join(raw.split())
+    if bool(lg.get("league_param", False)) != bool(doc):
+        raise SpecError(
+            f"leagues.yaml {lg.get('prefix')}: slug_doc is required for, and only for, a league_param family"
+        )
+    return doc
+
+
 def load_leagues(path: Path) -> LeaguesConfig:
     raw = _read_yaml(path)
     leagues = [
@@ -389,6 +410,7 @@ def load_leagues(path: Path) -> LeaguesConfig:
             group=str(lg.get("group", "")),
             endpoints=list(lg.get("endpoints", [])),
             deprecated_apis=_deprecated_apis(lg),
+            slug_doc=_slug_doc(lg),
         )
         for lg in raw["leagues"]
     ]
@@ -480,6 +502,15 @@ def _docstring(raw: object, where: str, *, scoped_notes: bool) -> Dict[str, obje
     return doc
 
 
+def _related(raw: object, where: str) -> Dict[str, str]:
+    """An endpoint's ``related:`` as ``{short: one-line note}``, each note whitespace-collapsed; any other shape fails here."""
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in raw.items()):
+        raise SpecError(f"{where}: related must map an endpoint short to a note, got {raw!r}")
+    return {k: " ".join(v.split()) for k, v in raw.items()}
+
+
 def _parse_endpoint(e: dict, registry: Dict[str, Param], path: Path, *, scoped_notes: bool = True) -> Endpoint:
     """Parse one endpoint dict (shared by ESPN + flat-API loaders; a flat one passes ``scoped_notes=False``)."""
     body = str(e.get("body") or "query").lower()
@@ -556,6 +587,7 @@ def _parse_endpoint(e: dict, registry: Dict[str, Param], path: Path, *, scoped_n
         league_example_args={k: dict(v or {}) for k, v in (e.get("league_example_args") or {}).items()},
         league_defaults={k: dict(v or {}) for k, v in (e.get("league_defaults") or {}).items()},
         deprecated=dict(e.get("deprecated") or {}),
+        related=_related(e.get("related"), f"{path.name} {e.get('short')}"),
         method=str(e.get("method") or "get").lower(),
         body=body,
         fixed_in_query=list(e.get("fixed_in_query") or []),
@@ -620,6 +652,7 @@ def validate_league_keys(apis: List[EspnApi], cfg: "LeaguesConfig") -> None:
     would otherwise silently drop (or keep) the endpoint (or its example) for that league."""
     known = {lg.prefix for lg in cfg.leagues}
     slugs = {lg.league for lg in cfg.leagues}
+    by_short = {e.short: e for a in apis for e in a.endpoints}
     for api in apis:
         for ep in api.endpoints:
             bad = (set(ep.include_prefixes) | set(ep.league_example_args) | set(ep.league_defaults)) - known
@@ -639,11 +672,26 @@ def validate_league_keys(apis: List[EspnApi], cfg: "LeaguesConfig") -> None:
                     )
             if set(ep.deprecated) - {"replacement", "note"}:
                 raise SpecError(f"{api.api}.{ep.short}: deprecated takes only replacement / note")
-            shorts = {e.short for a in apis for e in a.endpoints}
-            if ep.deprecated.get("replacement") and ep.deprecated["replacement"] not in shorts:
-                raise SpecError(
-                    f"{api.api}.{ep.short}: deprecated replacement {ep.deprecated['replacement']!r} is no endpoint"
-                )
+            replacement = ep.deprecated.get("replacement")
+            if replacement and replacement not in by_short:
+                raise SpecError(f"{api.api}.{ep.short}: deprecated replacement {replacement!r} is no endpoint")
+            if replacement and by_short[replacement].deprecated:
+                raise SpecError(f"{api.api}.{ep.short}: deprecated replacement {replacement!r} is deprecated too")
+            _validate_related(api, ep, by_short)
+
+
+def _validate_related(api: "EspnApi", ep: Endpoint, by_short: Dict[str, Endpoint]) -> None:
+    """``ep.related`` names real endpoints, each with a one-line note, and the pair is declared both ways."""
+    for short, note in ep.related.items():
+        where = f"{api.api}.{ep.short}: related[{short!r}]"
+        if short == ep.short or short not in by_short:
+            raise SpecError(f"{where} is no other endpoint")
+        if not isinstance(note, str) or not note.strip() or "\n" in note.strip():
+            raise SpecError(f"{where} needs a one-line note")
+        if ep.deprecated or by_short[short].deprecated:
+            raise SpecError(f"{where}: a deprecated endpoint takes no related sibling and is named by none")
+        if ep.short not in by_short[short].related:
+            raise SpecError(f"{where}: {short} does not list {ep.short} back in its own related")
 
 
 def _on_missing(ld: dict) -> str:

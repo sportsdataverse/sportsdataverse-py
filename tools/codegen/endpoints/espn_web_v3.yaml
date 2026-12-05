@@ -70,6 +70,8 @@ endpoints:
   example_args:
     athlete_id: '4239'
 - short: leaders
+  related:
+    season_type_leaders: 'Core v2 leaders by category, raw JSON only: pass ``return_parsed=False`` (the parsed frame is empty).'
   scope: universal
   path: /{sport}/{league}/statistics/byathlete
   # Live-probed 2026-10-26 (cfb 2023, nba 2024): football takes category as '<group>:<category>'

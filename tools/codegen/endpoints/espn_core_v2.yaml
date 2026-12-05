@@ -177,6 +177,8 @@ endpoints:
       season_type: 2
       group_id: 90
 - short: season_type_leaders
+  related:
+    leaders: 'the same leaderboard as a table, for a chosen season and season type (Web v3; empty for soccer and lacrosse, HTTP 404 for cricket).'
   returns_schema: season_type_leaders
   scope: universal
   path: /{sport}/leagues/{league}/seasons/{season}/types/{season_type}/leaders
@@ -584,6 +586,8 @@ endpoints:
   example_args:
     athlete_id: '4239'
 - short: athlete_injuries
+  related:
+    injuries: the league-wide injury feed, every team in one request (Site v2).
   scope: universal
   summary: >-
     The injury reports ESPN currently lists for an athlete under one season, one row per report.
@@ -1237,6 +1241,8 @@ endpoints:
     event_id: '401584793'
     official_id: '1'
 - short: teams_core
+  related:
+    teams_site: the team list itself, with names and ids (Site v2).
   scope: universal
   path: /{sport}/leagues/{league}/teams
   extra_params:
@@ -1257,6 +1263,8 @@ endpoints:
     golf:  # the team shorts answer only for the team match-play leagues
       league: tgl
 - short: team_core
+  related:
+    team: the same team from Site v2.
   returns_schema: team_core
   scope: universal
   path: /{sport}/leagues/{league}/teams/{team_id}
@@ -1418,6 +1426,8 @@ endpoints:
   example_args:
     award_id: '1'
 - short: standings_core
+  related:
+    standings: the standings table itself (ESPN's ``/apis/v2`` Site host).
   scope: universal
   path: /{sport}/leagues/{league}/standings
   # Core v2 answers one {"$ref": ".../seasons/{year}/types/{type}/groups/{group}/standings"}
