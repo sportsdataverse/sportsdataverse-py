@@ -20,8 +20,8 @@ in sportsdataverse-py #1126.
 * :data:`TEAM_MIN_N` gates the team rates (``{lg}_team_season_rates``, and the BB-D3 rates
   ``{lg}_team_strength`` carries) and the lineup rates (``{lg}_lineup_seasons``). A full team season
   clears the gates of the twelve BB-D3 rates; a split may not (a clutch split never does), and the
-  three-point rates (college lineups only) mostly never do. A lineup's rate spreads at
-  least as widely as a team's (on the NBA 2017-2026 possessions the five-man ``M`` is 0.3 to 0.9
+  three-point percentages (``fg3_pct``, ``opp_fg3_pct``) mostly never do (only ``fg3_pct`` in the
+  NBA and in women's college has a finite gate). A lineup's rate spreads at least as widely as a team's (on the NBA 2017-2026 possessions the five-man ``M`` is 0.3 to 0.9
   times the team one), so the team gate is a conservative lineup gate.
 * :data:`PLAYER_BOX_MIN_N` gates the per-game box columns of ``{lg}_player_war`` (``pts_pg`` /
   ``reb_pg`` / ``ast_pg``, ``_n`` = games), fitted on the ESPN player box scores. A player's scoring,

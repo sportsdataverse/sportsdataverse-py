@@ -26,7 +26,9 @@ directory's README):
   rebound the two feeds credit to different players, which must not map him to the other player's person;
 * ``final/nba_final_401307787`` (NBA 2020-21): a Coach's Challenge (4th 0:09.4) that v3 types before two free
   throws, placed before them only when the v3 posted score is read;
-* ``v3/nba_play_by_play_{2015,2017,2021,2026}.parquet`` / ``v3/wnba_play_by_play_{2012,2025}.parquet``: the
+* ``final/nba_final_400828881`` (NBA 2015-16, v3 0021500994): an offensive rebound (2nd 10:37) that v3 lists
+  before its own miss, placed after the miss only when the v3 ``team_id`` is read (``reb_after_its_miss``);
+* ``v3/nba_play_by_play_{2015,2016,2017,2021,2026}.parquet`` / ``v3/wnba_play_by_play_{2012,2025}.parquet``: the
   ``nba_stats_pbp`` / ``wnba_stats_pbp`` release rows of those games, as published (``order_index`` included, which predates the
   named v3 repairs, so placement must recompute the order);
 * ``v3/<lg>_schedule_crosswalk_<season>.parquet``: their crosswalk rows as published (``espn_game_id`` String).
@@ -864,6 +866,79 @@ def test_a_placed_challenge_moves_only_when_the_release_score_is_read(monkeypatc
     assert (challenge, 690) in placed
     assert order(placed) == [challenge, "Free Throw - 1 of 2", "Free Throw - 2 of 2"]
 
-    monkeypatch.setattr(placement, "_V3_SCORES", ())
+    monkeypatch.setattr(placement, "_V3_OPTIONAL", ())
     placement._v3_season.cache_clear()
     assert order(tick()) == ["Free Throw - 1 of 2", "Free Throw - 2 of 2", challenge]
+
+
+def test_the_v3_rank_reads_team_id_for_reb_after_its_miss():
+    """0029800075 4th 7:40 (``tests/fixtures/nba_engine``): with ``team_id`` read, Gill's rebound (typed 434) ranks
+    after his miss (typed 433), as ``enhanced_pbp_from_payload`` orders it; without it the v3 rank keeps the
+    rebound first."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    payload = json.loads(
+        gzip.decompress(
+            (Path(__file__).parent / "fixtures" / "nba_engine" / "0029800075" / "playbyplayv3.json.gz").read_bytes()
+        )
+    )
+    v3 = enhanced_pbp_from_payload(payload)
+
+    def ranks(frame: pl.DataFrame) -> list[int]:
+        return placement._v3_ranked(frame).filter(pl.col("__an").is_in([433, 434])).sort("__rank")["__an"].to_list()
+
+    assert ranks(v3) == [433, 434]
+    assert ranks(v3.drop("team_id")) == [434, 433]
+
+
+@pytest.mark.parametrize("col", ["team_id", "person_id"])
+@pytest.mark.parametrize(("dtype", "unknown"), [(pl.Utf8, "0"), (pl.Float64, float("nan"))])
+def test_the_v3_rank_casts_ids_so_an_unknown_id_never_reads_as_a_player(col, dtype, unknown):
+    """A v3 frame whose ``team_id`` or ``person_id`` arrives as String or Float (the release ships Int64): with
+    Gill's rebound given an unknown id ("0", or a NaN, both truthy uncast) it must not move, so ``_v3_ranked``
+    casts the ids to Int64 before ``_event_order`` reads them; known ids cast back and the rebound still moves."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    payload = json.loads(
+        gzip.decompress(
+            (Path(__file__).parent / "fixtures" / "nba_engine" / "0029800075" / "playbyplayv3.json.gz").read_bytes()
+        )
+    )
+    v3 = enhanced_pbp_from_payload(payload).with_columns(pl.col(col).cast(dtype))
+
+    def ranks(frame: pl.DataFrame) -> list[int]:
+        return placement._v3_ranked(frame).filter(pl.col("__an").is_in([433, 434])).sort("__rank")["__an"].to_list()
+
+    assert ranks(v3) == [433, 434]  # the known ids, cast back: the rebound follows its miss
+    row = pl.when(pl.col("action_number") == 434).then(pl.lit(unknown, dtype)).otherwise(pl.col(col))
+    assert ranks(v3.with_columns(row.alias(col))) == [434, 433]
+
+
+# NBA 2015-16 (v3 0021500994): 2nd 10:37, v3 lists Favors' offensive rebound (typed after his missed jumper) first
+REB_AFTER_MISS = 400828881
+
+
+def test_a_placed_rebound_follows_its_miss_only_when_the_release_team_id_is_read(monkeypatch, release):
+    """400828881 2nd 10:37 end to end, through the release loaders: v3 0021500994 lists Favors' offensive rebound
+    before his missed jumper, so without ``team_id`` the placed rebound follows Frye's dunk at 11:00; read from the
+    release, ``team_id`` lets ``reb_after_its_miss`` put it after the miss. Those 2 rows are all that changes."""
+    release()
+
+    def placed() -> pl.DataFrame:
+        out = _build("nba", REB_AFTER_MISS, v3_placement=True)
+        assert out["order_source"].unique().to_list() == [SOURCE_V3]
+        return out
+
+    def tick(out: pl.DataFrame) -> list[str]:
+        at = out.filter((pl.col("period_number") == 2) & (pl.col("clock_display_value") == "10:37"))
+        return at["type_text"].to_list()
+
+    with_team = placed()
+    assert tick(with_team) == ["Jump Shot", "Offensive Rebound", "Defensive Rebound"]
+
+    monkeypatch.setattr(placement, "_V3_OPTIONAL", ("score_home", "score_away"))
+    placement._v3_season.cache_clear()
+    without = placed()
+    assert tick(without) == ["Offensive Rebound", "Jump Shot", "Defensive Rebound"]
+    a, b = with_team["game_play_number"].to_list(), without["game_play_number"].to_list()
+    assert sorted(a) == sorted(b) and sum(x != y for x, y in zip(a, b, strict=True)) == 2

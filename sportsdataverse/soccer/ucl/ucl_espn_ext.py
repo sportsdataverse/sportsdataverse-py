@@ -110,7 +110,6 @@ __all__ = [
     "espn_ucl_player_awards",
     "espn_ucl_player_seasons",
     "espn_ucl_player_records",
-    "espn_ucl_player_injuries",
     "espn_ucl_player_notes",
     "espn_ucl_player_vs_player",
     "espn_ucl_games",
@@ -3441,62 +3440,6 @@ def espn_ucl_player_records(
     )
     if return_parsed:
         return parse_items(raw, return_as_pandas=return_as_pandas)
-    return raw
-
-
-def espn_ucl_player_injuries(
-    athlete_id: Union[int, str],
-    season: Union[int, str],
-    limit: Optional[int] = 1000,
-    page: Optional[int] = 1,
-    *,
-    return_parsed: bool = True,
-    return_as_pandas: bool = False,
-    **kwargs,
-) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """The injury reports ESPN currently lists for an athlete under one season, one row per report. It is not a history: ESPN normally lists only the latest report (an NHL athlete's Day-To-Day report dated 2026-12-02 left the list on the evening of 2026-12-04 ET, when an Out report replaced it), so snapshot the league's injuries feed to keep one. Only ESPN's current season lists reports: an earlier season answered count 0 for every NHL athlete tried (2026-12-04). An athlete with none gets an empty page (count 0, nba and nfl, 2026-12-03) and a zero-row frame with its documented columns. The optional keys differ by league, so the columns do too: the NBA, NFL, MLB and NHL tables are each league's own capture (2026-12-03; MLB had no comments or details_location, NFL and MLB add details_detail, NHL had no details_location or details_side), and every other league shows the NBA record. Concatenate frames from several leagues with ``how="diagonal"``. MLS, Liga MX, the Champions League, the Europa League, NWSL, the World Cup, the Women's World Cup, college baseball and college softball answered HTTP 500 for every athlete tried (2026-12-04/05), so their example URL fails too.
-
-    Bound to sport='soccer', league='uefa.champions'.
-
-    Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/athletes/{athlete_id}/injuries``
-    Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/seasons/2026/athletes/174521/injuries?limit=1000&page=1
-
-    Args:
-        athlete_id: athlete_id path parameter.
-        season: The year in the league's Core v2 seasons/{year} paths: the year the season ends for the NBA and NHL (2027 for 2026-27), the year it starts for soccer (2026 for 2026-27), and the calendar year for the NFL, MLB and college football.
-        limit: Maximum number of items to return.
-        page: page query parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
-        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
-
-    Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
-
-    Raises:
-        NoDataError: The host answered 404 -- the requested resource does not exist.
-        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help. Also raised before any request when a path value is a collection.
-        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
-        TypeError: A keyword argument the wrapper does not take (a misspelled query parameter, say), raised before any request.
-
-    Example:
-        Quick start::
-
-            espn_ucl_player_injuries(athlete_id='174521', season=2026)
-    """
-    _caller_params = kwargs.pop("params", None) or {}
-    _check_kwargs("espn_ucl_player_injuries", kwargs)
-    _params = {
-        "limit": limit,
-        "page": page,
-    }
-    _params.update(_caller_params)
-    raw = _get(
-        f"https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/seasons/{_path_seg(season)}/athletes/{_path_seg(athlete_id)}/injuries",
-        params=_params,
-        **kwargs,
-    )
-    if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="athlete_injuries")
     return raw
 
 

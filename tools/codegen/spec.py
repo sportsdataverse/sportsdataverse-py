@@ -76,6 +76,8 @@ class Endpoint:
     example_args: Dict[str, object] = field(default_factory=dict)
     now_variant: Optional[str] = None  # alternate path when the now_toggle param is None
     now_toggle: Optional[str] = None  # the path param whose None selects now_variant
+    # Blocklist of ESPN league SLUGS (``usa.1``, ``cfl``), not prefixes. A league_param family is
+    # keyed by its default slug, so excluding ``eng.1`` would drop both ``soccer`` and ``epl``.
     exclude_leagues: List[str] = field(default_factory=list)
     # Allowlist of league PREFIXES (``nba``, ``cfb``, ``epl``) this endpoint is emitted
     # for, on top of ``scope``. Empty = every in-scope league. For a family whose
@@ -614,14 +616,20 @@ def validate_league_endpoints(apis: List[EspnApi], cfg: "LeaguesConfig") -> None
 
 def validate_league_keys(apis: List[EspnApi], cfg: "LeaguesConfig") -> None:
     """Reject an ``include_prefixes`` / ``league_example_args`` entry that names no league
-    in ``leagues.yaml`` -- a typo would otherwise silently drop the endpoint (or its
-    example) for that league."""
+    in ``leagues.yaml``, or an ``exclude_leagues`` entry that is no league's slug -- a typo
+    would otherwise silently drop (or keep) the endpoint (or its example) for that league."""
     known = {lg.prefix for lg in cfg.leagues}
+    slugs = {lg.league for lg in cfg.leagues}
     for api in apis:
         for ep in api.endpoints:
             bad = (set(ep.include_prefixes) | set(ep.league_example_args) | set(ep.league_defaults)) - known
             if bad:
                 raise SpecError(f"{api.api}.{ep.short}: unknown league prefix(es) {sorted(bad)}")
+            if set(ep.exclude_leagues) - slugs:
+                raise SpecError(
+                    f"{api.api}.{ep.short}: exclude_leagues names unknown league slug(s) "
+                    f"{sorted(set(ep.exclude_leagues) - slugs)} (ESPN slugs such as usa.1, not prefixes)"
+                )
             params = {p.python_name for p in ep.query_params}
             for prefix, values in ep.league_defaults.items():
                 if set(values) - params:

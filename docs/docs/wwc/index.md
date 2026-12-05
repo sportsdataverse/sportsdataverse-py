@@ -9,7 +9,7 @@ description: "sdv-py FIFA Women's World Cup: endpoint references, dataset loader
 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
-| [ESPN](#espn) | `site.api.espn.com`, `site.web.api.espn.com`, `sports.core.api.espn.com` | 112 | none |
+| [ESPN](#espn) | `site.api.espn.com`, `site.web.api.espn.com`, `sports.core.api.espn.com` | 111 | none |
 
 ## ESPN {#espn}
 
@@ -17,7 +17,7 @@ description: "sdv-py FIFA Women's World Cup: endpoint references, dataset loader
 |---|---:|
 | [ESPN site API (v2)](reference/site) | 24 |
 | [ESPN web API (v3)](reference/web) | 5 |
-| [ESPN core API (v2)](reference/core) | 82 |
+| [ESPN core API (v2)](reference/core) | 81 |
 | [ESPN FPI API (fitt v3)](reference/fitt) | 1 |
 
 ## Examples

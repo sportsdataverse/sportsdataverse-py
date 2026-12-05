@@ -6,8 +6,10 @@ Our own wins and value above replacement from model ① of the player-value spin
 other college value model reads. :mod:`sportsdataverse._common.player_war` documents the method,
 the replacement level and the minutes basis.
 
-College has no BOBAN, and its RAPM (``ncaa_{mbb,wbb}_rapm``) is keyed on stats.ncaa.org ids with
-no crosswalk to the ESPN ids of the box score, so the rating is box BPM alone. Box BPM is
+College has no BOBAN, and its RAPM (``ncaa_{mbb,wbb}_rapm``) is keyed on stats.ncaa.org ids while
+the box score uses ESPN ids. The season crosswalk between the two
+(:func:`~sportsdataverse.mbb.mbb_ncaa_espn_crosswalk.ncaa_espn_player_crosswalk`) is not
+wired in yet, so the rating is box BPM alone. Box BPM is
 already team-constrained to the adjusted efficiency margin; it is re-anchored and centred on the
 Division I teams (10 or more games in :func:`~sportsdataverse.mbb.mbb_team_ratings.mbb_team_ratings`,
 box BPM's own centring set), so ``war`` is wins above replacement against an average D1

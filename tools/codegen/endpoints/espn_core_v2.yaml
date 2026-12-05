@@ -598,7 +598,10 @@ endpoints:
     details_side), and every other league shows the NBA record. Concatenate frames from several
     leagues with ``how="diagonal"``. MLS, Liga MX, the Champions League, the Europa League, NWSL,
     the World Cup, the Women's World Cup, college baseball and college softball answered HTTP 500
-    for every athlete tried (2026-12-04/05), so their example URL fails too.
+    for every athlete tried (2026-12-04/05), and Core v2 lists no CFL athletes to ask about, so
+    those leagues get no wrapper. ``espn_soccer_player_injuries`` with ``league=`` ``usa.1``,
+    ``mex.1``, ``uefa.champions``, ``uefa.europa``, ``usa.nwsl``, ``fifa.world`` or ``fifa.wwc``
+    raises ``AssetFetchError`` (HTTP 500).
   # Core v2 keeps an athlete's injuries under the season; the unseasoned
   # /athletes/{athlete_id}/injuries answers 404 (checked 2026-12-03, nba/nfl/nhl/mlb/cfb). Each item
   # is a full injury object (status, date, type, details), not a bare $ref.
@@ -628,20 +631,25 @@ endpoints:
     default: 1
   parser: parse_items
   returns_schema: athlete_injuries
-  # Every league but cfl has its own example athlete; college_baseball and college_softball are
-  # unverified (no team link). tests/codegen/test_core_v2_wiring.py checks each league has its own
-  # example and that no two share an athlete; membership is checked live, not in the test. Where a
-  # league's route works at all, it answers 200 with an empty page for any athlete id, even one that
-  # does not exist (9 leagues answer 500 for every athlete, cricket 400). Each athlete was checked
-  # with /seasons/{season}/athletes/{athlete_id}, probed 2026-12-04/05: a 404 there rules out an
-  # athlete of another sport only, since leagues of one sport share an athlete pool. The athlete
-  # document's team link is built from the requested league and the athlete's team id, so it proves
-  # membership only where team ids are unique to the league: not men's vs women's college (UConn is
-  # team 41 in both) or the NBA summer leagues (NBA franchise ids). Those picks cite games from the
-  # athlete's event log or a box score instead; mch and wch have no event log (team link only).
-  # "injured": the page had an injury record; "empty": 200 with count 0; "500"/"400": what Core v2
-  # answers that league for every athlete. cfl has none: Core v2 lists no CFL athletes (seasons
-  # 2019-2023 and 2026), so it keeps the NBA default below.
+  # exclude_leagues drops the wrapper where the route cannot work (probed 2026-12-04/05): the nine
+  # leagues named in the summary answered HTTP 500 for every athlete tried, and Core v2 lists no
+  # CFL athletes (seasons 2019-2026 and the unseasoned list). Owner decision 2026-12-05: remove them. These are
+  # ESPN league slugs, not prefixes: mls, ligamx, ucl, uel, nwsl, wwc, wc, college_baseball,
+  # college_softball, cfl. The soccer catch-all (league_param) stays: its slug is eng.1.
+  exclude_leagues: [usa.1, mex.1, uefa.champions, uefa.europa, usa.nwsl, fifa.wwc, fifa.world, college-baseball, college-softball, cfl]
+  # Every league that gets a wrapper has its own example athlete; college baseball and softball
+  # (excluded above) were the unverified ones. tests/codegen/test_core_v2_wiring.py checks each
+  # wrapped league has its own example and that no two share an athlete; membership is checked
+  # live, not in the test. Where a league's route works at all, it answers 200 with an empty page
+  # for any athlete id, even one that does not exist (cricket answers 400). Each athlete was
+  # checked with /seasons/{season}/athletes/{athlete_id}, probed 2026-12-04/05: a 404 there rules
+  # out an athlete of another sport only, since leagues of one sport share an athlete pool. The
+  # athlete document's team link is built from the requested league and the athlete's team id, so
+  # it proves membership only where team ids are unique to the league: not men's vs women's
+  # college (UConn is team 41 in both) or the NBA summer leagues (NBA franchise ids). Those picks
+  # cite games from the athlete's event log or a box score instead; mch and wch have no event log
+  # (team link only). "injured": the page had an injury record; "empty": 200 with count 0; "400":
+  # what Core v2 answers that league for every athlete.
   example_args:
     athlete_id: '4873201'
     season: 2027
@@ -709,12 +717,6 @@ endpoints:
     wch:  # empty (Audrey Garton); team link only, no event log
       athlete_id: '5339483'
       season: 2027
-    college_baseball:  # 500 for every athlete; unverified (Elliott Anderson, Site v2 roster, no team link)
-      athlete_id: '28547'
-      season: 2026
-    college_softball:  # 500 for every athlete; unverified (J. Abbott, Site v2 roster, no team link)
-      athlete_id: '4911'
-      season: 2026
     ufl:  # empty (Aaron Adeoye)
       athlete_id: '3910148'
       season: 2026
@@ -738,27 +740,6 @@ endpoints:
       season: 2026
     ligue1:  # empty (Matvei Safonov)
       athlete_id: '248699'
-      season: 2026
-    mls:  # 500 for every athlete (Josh Cohen)
-      athlete_id: '254291'
-      season: 2026
-    ligamx:  # 500 for every athlete (Camilo Vargas)
-      athlete_id: '185147'
-      season: 2026
-    ucl:  # 500 for every athlete (Patrick Drewes)
-      athlete_id: '174521'
-      season: 2026
-    uel:  # 500 for every athlete (Andrei Radu)
-      athlete_id: '144720'
-      season: 2026
-    nwsl:  # 500 for every athlete (Alyssa Naeher)
-      athlete_id: '219043'
-      season: 2026
-    wwc:  # 500 for every athlete (Vanina Correa); 2023 is the latest tournament
-      athlete_id: '37803'
-      season: 2023
-    wc:  # 500 for every athlete (David Raya)
-      athlete_id: '196176'
       season: 2026
     cricket:  # 400 for cricket/8048, wrapper already deprecated (Virat Kohli)
       athlete_id: '253802'
