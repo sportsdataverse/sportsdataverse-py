@@ -10,7 +10,7 @@
 
 Play-by-play pages (`https://stats.ncaa.org/contests/{id}/play_by_play`), gzipped HTML, copied from the
 `pages.play_by_play` field of the raw captures in `sportsdataverse/ncaa-mbb-hoops-raw` and
-`sportsdataverse/ncaa-wbb-hoops-raw` (`{mbb,wbb}/raw/2027/{id}.json.gz`). Not re-scraped. They add the two
+`sportsdataverse/ncaa-wbb-hoops-raw` (`{mbb,wbb}/raw/{season}/{id}.json.gz`). Not re-scraped. They add the two
 rows the qualifier fixtures (`../qualifiers/`) lack, for `tests/mbb/test_mbb_ncaa_descriptors.py`.
 
 | League | Season | Contest id | Carries |
@@ -18,3 +18,5 @@ rows the qualifier fixtures (`../qualifiers/`) lack, for `tests/mbb/test_mbb_nca
 | MBB | 2026-27 | 6616256 | a head coach's challenge of a foul call (`headcoachchallenge foul rejected`), typed `Commits Foul` |
 | WBB | 2026-27 | 6639989 | an intentional foul (`foul intentional 2freethrow;`) |
 | MBB | 2026-27 | 6624354 | a block that ends in a held ball (`Team, jumpball blocktieup`, typed `Blocked Shot`) and assists credited to a name holding a comma (`- Curtis Williams Jr., assist`) |
+| MBB | 2009-10 | 1113049 | the unsplit layout (`Rick Jackson made Layup` left in `event_type`) plus bare team rows typed `Turnover` / `Commits Foul` (raw `mbb/raw/2010/`) |
+| MBB | 2014-15 | 521336 | a V1 page that logs some steals 1-2 s before their turnover (raw `mbb/raw/2015/`) |

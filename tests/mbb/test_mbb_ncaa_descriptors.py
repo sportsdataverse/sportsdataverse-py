@@ -29,7 +29,8 @@ V2 = {
 }
 #: 1107641 (2009-10) is the "First Last made Layup" layout bigballR does not split: columns only
 V1 = ("qualifiers/pbp_514736",)
-UNSPLIT = ("qualifiers/pbp_1107641",)
+#: 1113049 also carries bare team rows typed "Turnover" / "Commits Foul", which must not mark it split
+UNSPLIT = ("qualifiers/pbp_1107641", "descriptors/pbp_1113049")
 
 
 def _parse(name: str) -> tuple[str, pl.DataFrame]:
@@ -51,11 +52,12 @@ def test_columns_and_dtypes(name: str) -> None:
         assert df[c].null_count() == 0, c
 
 
-def test_an_unsplit_page_says_nothing() -> None:
+@pytest.mark.parametrize("name", UNSPLIT)
+def test_an_unsplit_page_says_nothing(name: str) -> None:
     # bigballR leaves "First Last made Layup" in event_type on most 2009-10 pages: no row is a shot
     # or a turnover it can name, so every descriptor is null rather than a confident False
-    _, df = _parse(UNSPLIT[0])
-    assert df.height and not df["event_type"].is_in(["Layup", "Turnover", "Steal"]).any()
+    _, df = _parse(name)
+    assert df.height and df["event_type"].str.contains(" made ").any()
     assert df.select(list(NCAA_DESCRIPTOR_SCHEMA)).null_count().row(0) == (df.height,) * len(NCAA_DESCRIPTOR_SCHEMA)
 
 
@@ -167,3 +169,12 @@ def test_held_ball_after_a_block_and_a_comma_in_a_name() -> None:
         "3pt jumpshot   made",
         "2pt hookshot pointsinthepaint;  made",
     ]
+
+
+def test_a_v1_steal_logged_before_its_turnover() -> None:
+    # 521336 (2014-15) logs some steals 1-2 s before their turnover (176 -> 178): the backward link takes
+    # them, each steal still pairing once; a V1 turnover names no type
+    _, df = _parse("descriptors/pbp_521336")
+    assert df["is_live_ball_turnover"].sum() == df["is_steal"].sum() == 8
+    assert df["is_blocked"].sum() == df["is_block"].sum() == 7
+    assert df.filter(pl.col("is_turnover"))["turnover_type_std"].null_count() == df["is_turnover"].sum()

@@ -15,8 +15,8 @@ free text, says False. A game whose page bigballR cannot split (most 2009-10 pag
 The steal and the block are their own rows, each paired with at most one turnover or shot, in the
 same period and at most 24 s apart. A V2 shot names its block (``blocked``); a V1 block is the next
 shot-or-block row, the other team's. A turnover is live when the next steal-or-turnover row is the
-other team's steal, or when the previous one is the other team's steal at the same clock reading that
-no earlier turnover took (V2 sometimes lists the steal first). The links read the row order within
+other team's steal, or when the previous one is the other team's steal at most 3 s earlier that no
+earlier turnover took (a V1 page sometimes logs the steal 1-2 s before its turnover). The links read the row order within
 each game.
 
 NCAA-only values: ``turnover_type_std`` ``dribbling`` (the vendor does not split double dribble,
@@ -55,7 +55,7 @@ _MODIFIER_TOKENS = {
 _FOUL_CLASS = (
     (r"\bflagrant2\b", "flagrant_2"),
     (r"\bflagrant1\b", "flagrant_1"),
-    (r"(?i)technical\b", "technical"),
+    (r"(?i)technical\b|\bunsportsmanlike\b", "technical"),  # WBB "foul unsportsmanlike"
     (r"\bshooting\b", "shooting"),
     (r"\blooseball\b", "loose_ball"),
     (r"\bdouble\b", "double_personal"),
@@ -80,16 +80,11 @@ _TURNOVER_TYPE = {
 }
 
 
-#: bigballR's split event types: a game with none of them is the unsplit 2009-10 layout
-_KNOWN_TYPES = (
-    *_FG_TYPES,
-    "Free Throw",
-    "Turnover",
-    "Steal",
-    "Blocked Shot",
-    "Commits Foul",
-    "Enters Game",
-    "Leaves Game",
+#: bigballR's unsplit 2009-10 layout leaves the name in ``event_type`` ("Rick Jackson made Layup",
+#: "Tim Ambrose Turnover"); one such row marks the game, whatever bare team rows it also carries
+_UNSPLIT = (
+    r"^.+ (?:made|missed) "
+    r"|^.+ (?:Turnover|Steal|Blocked Shot|Commits Foul|Enters Game|Leaves Game|Assist|Defensive Rebound|Offensive Rebound)$"
 )
 _NEEDED = ("game_id", "period", "game_seconds", "event_team", "event_type", "event_result", "event_description")
 _LINK_GAP = 24
@@ -175,7 +170,8 @@ def _other_flags(b: pl.Expr, et: pl.Expr) -> list[pl.Expr]:
     return [
         pl.when(ftr).then(b.str.extract(r"\b(\d)of\d\b", 1).cast(pl.Int32)).alias("ft_number"),
         pl.when(ftr).then(b.str.extract(r"\b\dof(\d)\b", 1).cast(pl.Int32)).alias("ft_attempts"),
-        pl.when(tov).then(pl.coalesce(tov_type, pl.lit("unspecified"))).alias("turnover_type_std"),
+        # null on a V1 turnover, which names no type; "unspecified" where the vendor says "other"
+        pl.when(tov & pl.col("_v2")).then(pl.coalesce(tov_type, pl.lit("unspecified"))).alias("turnover_type_std"),
         (tov & team).alias("is_team_turnover"),
         pl.lit(None, dtype=pl.String).alias("violation_type"),
         pl.when(pl.col("is_timeout"))
@@ -235,12 +231,12 @@ def _pair(kind: str, among: str, step: int) -> dict[str, pl.Expr]:
     return {c: near(c) for c in (kind, among, "event_team", "period", "game_seconds")}
 
 
-def _linked(kind: str, among: str, step: int, same_clock: bool = False) -> pl.Expr:
+def _linked(kind: str, among: str, step: int, max_gap: int = _LINK_GAP) -> pl.Expr:
     """True where that neighbouring row is the other team's ``kind``, in the period, at most 24 s away."""
     n = _pair(kind, among, step)
     gap = (n["game_seconds"] - pl.col("game_seconds")) * -step
     ok = n[kind] & (n["event_team"] != pl.col("event_team")) & (n["period"] == pl.col("period"))
-    return (ok & (gap == 0 if same_clock else gap.is_between(0, _LINK_GAP))).fill_null(False)
+    return (ok & gap.is_between(0, max_gap)).fill_null(False)
 
 
 def _steal_taken() -> pl.Expr:
@@ -275,7 +271,7 @@ def _linked_flags() -> list[pl.Expr]:
             pl.col("is_turnover")
             & (
                 _linked("is_steal", "is_turnover", -1)
-                | (_linked("is_steal", "is_turnover", 1, same_clock=True) & ~_steal_taken())
+                | (_linked("is_steal", "is_turnover", 1, max_gap=3) & ~_steal_taken())
             )
         ).alias("is_live_ball_turnover"),
     ]
@@ -333,7 +329,7 @@ def add_ncaa_descriptors(pbp: pl.DataFrame) -> pl.DataFrame:
         .with_columns(_shot_foul_flags(pl.col("_b"), et) + _other_flags(pl.col("_b"), et))
         .with_columns(_class_flags() + _linked_flags())
     )
-    split = et.is_in(_KNOWN_TYPES).any().over("game_id")  # False on an unsplit 2009-10 page
+    split = ~et.str.contains(_UNSPLIT).any().over("game_id")  # False on an unsplit 2009-10 page
     return out.with_columns(pl.when(split).then(pl.col(c)).cast(t) for c, t in NCAA_DESCRIPTOR_SCHEMA.items()).select(
         [*pbp_in, *NCAA_DESCRIPTOR_SCHEMA]
     )

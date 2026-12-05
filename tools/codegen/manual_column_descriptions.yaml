@@ -86724,7 +86724,8 @@ ncaa_mbb_game_pbp:
   free_throws_awarded: Free throws a foul awards, read from its 1freethrow / 2freethrow / 3freethrow token; null when the
     foul row carries none (a one-and-one, or a foul with no free throws) and on non-foul rows.
   is_field_goal: True on a field-goal attempt (bigballR event_type Two/Three Point Jumper, Layup, Dunk, Hook or Tip In); read
-    on both page formats.
+    on both page formats. A game whose page bigballR cannot split (most 2009-10 pages, 'First Last made Layup' left in event_type)
+    gets every descriptor null.
   is_made_shot: True on a made field goal (event_result 'made').
   is_missed_shot: True on a missed field goal (event_result 'missed').
   is_free_throw: True on a free-throw attempt.
@@ -86736,7 +86737,7 @@ ncaa_mbb_game_pbp:
   is_jump_ball: True on a jump-ball row, including a block that ends in a held ball ('Team, jumpball blocktieup', typed 'Blocked
     Shot').
   is_timeout: 'True on a timeout row (V1 pages: ''30 Second'', ''Media'', ''Team'' timeouts).'
-  is_steal: True on a steal row; the turnover it ends is flagged is_live_ball_turnover.
+  is_steal: True on a steal row; the turnover it ends, when the page logs one, is flagged is_live_ball_turnover.
   is_block: True on a block row, but not the held ball after a block; the shot it stops is flagged is_blocked.
   shot_family: 'Family of the field goal: jump_shot, layup, dunk, hook or tip (a tip-in layup; a tip-in dunk stays a dunk with
     is_tip); null off field goals. The same values as the ESPN play-by-play.'
@@ -86776,9 +86777,9 @@ ncaa_mbb_game_pbp:
   ft_attempts: Free throws in the trip, from the 'freethrow NofM' token (the M); null off free throws and on V1 pages.
   ft_kind: 'Kind of free throw: ''technical'' or ''flagrant'' when a technical or flagrant foul shares its clock reading (the
     parser''s fix_technicals rule), else ''regular''; null off free throws and on a V1 page''s regular free throws.'
-  foul_class: 'Canonical class of a committed foul: personal, shooting, offensive, loose_ball, technical (player, coach, bench
-    or administrative), flagrant_1, flagrant_2, double_personal or intentional (WBB); null off fouls and on V1 pages. The vendor
-    token stays in foul_subtype.'
+  foul_class: 'Canonical class of a committed foul: personal, shooting, offensive, loose_ball, technical (player, coach, bench,
+    administrative, or WBB unsportsmanlike), flagrant_1, flagrant_2, double_personal or intentional (WBB); null off fouls and
+    on V1 pages. The vendor token stays in foul_subtype.'
   is_shooting_foul: True on a shooting foul; False on other fouls and off fouls; null on a V1 page's fouls.
   is_offensive_foul: True on an offensive foul; False on other fouls and off fouls; null on a V1 page's fouls.
   is_flagrant: True on a flagrant 1 or 2 foul (a WBB intentional foul is its own class); False otherwise; null on a V1 page's
@@ -86789,10 +86790,11 @@ ncaa_mbb_game_pbp:
   is_looseball_foul: True on a loose-ball foul; False otherwise; null on a V1 page's fouls.
   turnover_type_std: 'Canonical turnover type (the ESPN values): bad_pass, lost_ball, offensive_foul, traveling, out_of_bounds,
     shot_clock, ten_seconds, five_seconds, three_seconds, offensive_goaltending, lane_violation, dribbling (NCAA only: the vendor
-    does not split double dribble, discontinued dribble and palming) or unspecified; null off turnovers.'
+    does not split double dribble, discontinued dribble and palming) or unspecified (the vendor''s other, or no token); null
+    off turnovers and on a V1 page''s turnovers, which name no type.'
   is_live_ball_turnover: 'True on a turnover the other team''s steal ends: the next steal-or-turnover row is that steal (same
-    period, within 24 seconds), or the previous one is that steal at the same clock reading and no earlier turnover took it.
-    A steal pairs with at most one turnover.'
+    period, within 24 seconds), or the previous one is that steal at most 3 seconds earlier (a V1 page sometimes logs the steal
+    first) and no earlier turnover took it. A steal pairs with at most one turnover.'
   is_team_turnover: True on a turnover charged to the team (player_1 TEAM, or the LiveStats team token).
   violation_type: 'ESPN descriptor kept for a shared column set: always null, stats.ncaa.org logs violations as turnovers (turnover_type_std).'
   timeout_type: 'Timeout kind: ''full'' or ''short'' (LiveStats), ''short'' for a V1 ''30 Second'' timeout and ''official''
