@@ -413,10 +413,11 @@ def lineup_totals_check(rows: pl.DataFrame, finals: pl.DataFrame | None = None) 
             *[pl.col(c).sum().alias(f"team_{c}") for c in _SUMS],
         )
     )
-    if finals is not None and finals.height:
+    if finals is not None:
         missing = [c for c in ("game_id", "team_id", "pts") if c not in finals.columns]
         if missing:
             raise pl.exceptions.ColumnNotFoundError(f"finals lacks {', '.join(missing)}")
+    if finals is not None and finals.height:
         if finals.schema["game_id"] != pl.Utf8:
             raise TypeError(f"finals.game_id must be String, got {finals.schema['game_id']}")
         box = finals.select("game_id", pl.col("team_id").cast(pl.Int64), pl.col("pts").cast(pl.Int64))

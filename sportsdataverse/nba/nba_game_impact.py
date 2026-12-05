@@ -17,8 +17,9 @@ Points come from the action that scored them (a made field goal its shot value, 
 throw 1), so a team's points over a game are its box-score total; the running score is not read,
 since the feed carries wrong scores on single rows. An action's clock is the time since the
 previous action in the period (the period length before the first), and the period's last action
-also holds the rest of the clock to 0:00, which tiles each period exactly, so a team's
-``seconds`` over a game are the game's length (regulation plus each overtime played).
+also holds the rest of the clock to 0:00, which tiles each period exactly (given a clock on
+every action), so a team's ``seconds`` over a game are the game's length (regulation plus each
+overtime played).
 :func:`nba_lineup_totals_check` holds the five-man units to both, and :func:`nba_impact_rows`
 warns :class:`~sportsdataverse.errors.LineupTotalsWarning` naming any game that misses.
 """
@@ -77,7 +78,7 @@ def _event_points(side: str) -> pl.Expr:
         An Int64 expression, 0 on an action that scored nothing for ``side``.
     """
     made_ft = pl.any_horizontal(
-        (pl.col(c).cast(pl.Utf8).fill_null("").str.strip_chars().is_in(["", "0"]) == False)  # noqa: E712
+        (pl.col(c).cast(pl.Utf8).fill_null("").str.strip_chars().is_in(["", "0"]) == False)
         for c in ("score_home", "score_away")
     )
     points = (
@@ -126,9 +127,9 @@ def _actions(pbp: pl.DataFrame, lineups: pl.DataFrame, games: pl.DataFrame, quar
             ).alias("seconds"),
         )
         .with_columns(
-            # The period's last action holds the floor to 0:00, so a period with no 0:00 row
-            # (a feed cut short) still sums to its length.
-            pl.when(pl.col("order_index") == pl.col("order_index").max().over(["game_id", "period"]))
+            # The period's last action (by position: rows are in order) holds the floor to 0:00,
+            # so a period with no 0:00 row (a feed cut short) still sums to its length.
+            pl.when(pl.int_range(pl.len()).over(["game_id", "period"]) == pl.len().over(["game_id", "period"]) - 1)
             .then(pl.col("seconds") + pl.col("seconds_remaining"))
             .otherwise(pl.col("seconds"))
             .alias("seconds")

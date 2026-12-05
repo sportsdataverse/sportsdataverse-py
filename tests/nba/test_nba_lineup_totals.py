@@ -21,6 +21,7 @@ from __future__ import annotations
 import gzip
 import json
 import logging
+import warnings
 from pathlib import Path
 
 import polars as pl
@@ -219,11 +220,42 @@ def test_a_period_with_no_closing_row_still_fills_its_clock() -> None:
     assert seconds["seconds"].to_list() == pytest.approx([GAME_SECONDS, GAME_SECONDS])
 
 
+@pytest.mark.parametrize(
+    ("corpus", "lg", "season", "league_id", "regulation", "period_len"),
+    [
+        ("bb_game_impact", "nba", 2025, "00", 4, 720.0),  # two overtime games
+        ("bb_lineup_seasons", "wnba", 2005, "10", 2, 1200.0),  # two 20-minute halves, one overtime game
+    ],
+)
+def test_game_seconds_are_the_game_length_with_or_without_closing_rows(
+    corpus: str, lg: str, season: int, league_id: str, regulation: int, period_len: float
+) -> None:
+    fx = Path(__file__).resolve().parents[1] / "fixtures" / corpus
+    read = {n: pl.read_parquet(fx / f"{lg}_{n}_{season}.parquet") for n in ("pbp", "game_lineups", "possessions")}
+    read["schedule"] = pl.read_parquet(fx / f"{lg}_schedule_{season}.parquet")
+    periods = read["pbp"].group_by("game_id").agg(pl.col("period").max().alias("periods"))
+    length = {g: regulation * period_len + max(p - regulation, 0) * 300.0 for g, p in periods.iter_rows()}
+    assert max(periods["periods"]) > regulation  # an overtime game is in the corpus
+    closing = (pl.col("event_type") == "period") & (pl.col("seconds_remaining").cast(pl.Float64) == 0)
+    assert read["pbp"].filter(closing).height >= len(length) * regulation
+    for pbp in (read["pbp"], read["pbp"].filter(closing == False)):  # noqa: E712
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", LineupTotalsWarning)  # the corpus's short games: asserted elsewhere
+            rows = nba_impact_rows(
+                pbp, read["game_lineups"], read["possessions"], read["schedule"], league_id=league_id
+            )
+        totals = dict(rows.group_by("game_id").agg(pl.col("seconds").sum()).iter_rows())
+        assert totals == pytest.approx(length)
+
+
 def test_finals_without_a_game_id_raise_the_documented_error() -> None:
     game = _build("0022500232")
     finals = pl.DataFrame({"team_id": [game["schedule"]["home_team_id"][0]], "pts": [112]})
+    rows = _rows(game)
     with pytest.raises(pl.exceptions.ColumnNotFoundError, match="finals lacks game_id"):
-        lineup_totals_check(_rows(game), finals)
+        lineup_totals_check(rows, finals)
+    with pytest.raises(pl.exceptions.ColumnNotFoundError, match="finals lacks game_id, team_id, pts"):
+        lineup_totals_check(rows, pl.DataFrame())  # an empty frame is checked too
 
 
 #: Recreating the CHI / MIL miss (an ASCII ``SUB:`` name that matches no one): game -> (side, actions).

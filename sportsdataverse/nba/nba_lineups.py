@@ -447,7 +447,9 @@ def _parse_sub_in_name(description: str) -> Optional[str]:
 
 
 #: Letters NFKD leaves whole, folded by hand so the box score's spelling meets the ASCII one.
-_NAME_FOLD = str.maketrans({"đ": "d", "ð": "d", "ø": "o", "ł": "l", "ß": "ss", "æ": "ae", "œ": "oe", "ı": "i"})
+_NAME_FOLD = str.maketrans(
+    {"đ": "d", "ð": "d", "ø": "o", "ł": "l", "ß": "ss", "æ": "ae", "œ": "oe", chr(0x131): "i"}
+)  # dotless i
 
 
 def _fold_name(name: Optional[str]) -> str:
@@ -1186,22 +1188,24 @@ def _period_starters(
         if r["is_substitution"]:
             # OUTGOING (person_id) was on court before this sub -> a starter
             # unless they entered via an earlier sub this period.
-            if pid and pid not in entered_via_sub and pid not in starters and len(starters) < 5:
-                starters.append(pid)
+            _seat_starter(starters, pid, entered_via_sub)
             sub_in = _resolve_sub_in(r["description"] or "", name_map.get(team_id, {}), starters)
             if sub_in:
                 entered_via_sub.add(sub_in)
         elif _shows_on_court(r):
             # non-sub event: actor was on court; a starter unless they entered via sub earlier.
-            if pid and pid not in entered_via_sub and pid not in starters and len(starters) < 5:
-                starters.append(pid)
+            _seat_starter(starters, pid, entered_via_sub)
     # Fill any remaining slots from carry-forward (silent starter who stayed on
     # from the prior period but produced no event before being subbed off).
-    if carry:
-        for pid in carry:
-            if pid and pid not in starters and pid not in entered_via_sub and len(starters) < 5:
-                starters.append(pid)
+    for pid in carry or []:
+        _seat_starter(starters, pid, entered_via_sub)
     return _seed_five(starters)
+
+
+def _seat_starter(starters: List[int], pid: Optional[int], entered_via_sub: set[int]) -> None:
+    """Append *pid* to the period's starters unless it is unknown, a sub-in, already there, or a sixth."""
+    if pid and pid not in entered_via_sub and pid not in starters and len(starters) < 5:
+        starters.append(pid)
 
 
 def _row_elapsed_key(r: dict) -> Tuple[int, float]:
@@ -1450,7 +1454,7 @@ def _patch_slot_gaps(df: pl.DataFrame) -> pl.DataFrame:
             fill = pl.col(c).forward_fill().backward_fill().over("game_id")
             taken = pl.any_horizontal([(fill == pl.col(o)).fill_null(False) for o in cols if o != c])
             out = out.with_columns(
-                pl.when(pl.col(c).is_not_null()).then(pl.col(c)).when(taken == False).then(fill).alias(c)  # noqa: E712
+                pl.when(pl.col(c).is_not_null()).then(pl.col(c)).when(taken == False).then(fill).alias(c)
             )
     return out
 

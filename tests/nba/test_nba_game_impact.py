@@ -127,7 +127,7 @@ def test_plus_minus_matches_the_box_score(lg: str) -> None:
     joined = box.join(impact, on=["game_id", "team_id", "player_id"], how="left")
     phantoms = impact.join(box, on=["game_id", "team_id", "player_id"], how="anti").height
     assert phantoms <= OBSERVED_PHANTOMS[lg]
-    stale = pl.col("game_id").is_in(sorted(STALE_ORDER_GAMES[lg]))
+    stale = pl.col("game_id").is_in(pl.Series(sorted(STALE_ORDER_GAMES[lg]), dtype=pl.String))
     hit = pl.col("plus_minus") == pl.col("box_plus_minus")
     # Where the source lineup is right (minutes within 6 s of the box), the +/- is exact.
     is_right = (pl.col("minutes") - pl.col("box_minutes")).abs() <= 0.1

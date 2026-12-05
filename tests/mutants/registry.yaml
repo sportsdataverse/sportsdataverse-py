@@ -10127,8 +10127,8 @@
   group: bb-game-impact
   finding: nba-lineup-totals
   file: sportsdataverse/nba/nba_lineups.py
-  snippet: 'pl.when(pl.col(c).is_not_null()).then(pl.col(c)).when(taken == False).then(fill).alias(c)  # noqa: E712'
-  mutant: 'pl.when(pl.col(c).is_not_null()).then(pl.col(c)).otherwise(fill).alias(c)  # noqa: E712'
+  snippet: 'pl.when(pl.col(c).is_not_null()).then(pl.col(c)).when(taken == False).then(fill).alias(c)'
+  mutant: 'pl.when(pl.col(c).is_not_null()).then(pl.col(c)).otherwise(fill).alias(c)'
   test: tests/nba/test_nba_lineup_totals.py::test_a_name_miss_leaves_a_flagged_short_stretch_not_a_duplicate
   expected: kill
   note: An unresolved SUB's slot is not filled with its outgoing player once he is back in another slot.
@@ -10149,7 +10149,7 @@
   file: sportsdataverse/nba/nba_game_impact.py
   snippet: '            .then(pl.col("seconds") + pl.col("seconds_remaining"))'
   mutant: '            .then(pl.col("seconds"))'
-  test: tests/nba/test_nba_lineup_totals.py::test_a_period_with_no_closing_row_still_fills_its_clock
+  test: tests/nba/test_nba_lineup_totals.py
   expected: kill
   note: A period whose last row is off 0:00 still sums to its length, so team seconds are the game's.
 
