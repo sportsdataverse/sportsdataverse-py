@@ -201,9 +201,11 @@ def _fox_game(payload: Any, season: int) -> tuple:
     sides = {"away": header.get("leftTeam") or {}, "home": header.get("rightTeam") or {}}
 
     def team_name(t: Mapping[str, Any]) -> Optional[str]:
-        return _text(t.get("imageAltText")) or _text(
-            " ".join(x for x in (t.get("stackedNameTop"), t.get("stackedNameBottom")) if x)
-        )
+        alt = _text(t.get("imageAltText"))
+        # A team without a logo (most non-D1 opponents) carries the alt text "Default Logo".
+        if alt and not alt.lower().startswith("default"):
+            return alt
+        return _text(" ".join(x for x in (t.get("stackedNameTop"), t.get("stackedNameBottom")) if x))
 
     row = {
         "season": season,
@@ -292,7 +294,8 @@ def _fox_listing_games(raw_root: Path, league: str, season: int) -> List[Dict[st
 
     Fox box scores start later than its listings (WBB boxes from 2023, listings from 2019), so a
     season can have every game listed and no box at all. Postponed and cancelled games are listed
-    too, with the same ``eventStatus``; only a ``FINAL`` status line counts, as only finals get boxes.
+    too, with the same ``eventStatus``, and none ever turns final, so only a ``FINAL`` status line
+    counts.
     """
     from sportsdataverse._fox_layout import parse_segment_events
 
@@ -326,6 +329,9 @@ def parse_season(provider: str, league: str, season: int, raw_root: Union[str, P
         come from the per-game payloads. CBS games come from the week scoreboard pages, and Fox
         games from the box scores plus the finished games of the scores-segment pages, so both
         include listed games without a stored box score (a box row wins for a game in both).
+
+    Raises:
+        ValueError: ``provider`` is not one of :data:`PROVIDERS`.
     """
     if provider not in PROVIDERS:
         raise ValueError(f"provider must be one of {PROVIDERS}, got {provider!r}")

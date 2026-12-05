@@ -76,8 +76,15 @@ def test_parse_fox_lists_finished_games_of_a_season_without_box_scores():
 
 
 def test_parse_fox_keeps_the_box_row_for_a_listed_game():
-    games = parse_season("fox", "nba", 2002, RAW)["games"]
-    assert games.height == 1 and games["game_id"].item() == "85726"  # listed and boxed: one row
+    # The box names Hawaii by its logo alt text, the listing by its stacked name.
+    games = parse_season("fox", "cfb", 2024, RAW)["games"]
+    assert games.height == 1 and games["game_id"].item() == "40294"  # listed and boxed: one row
+    assert games["home_team_name"].item() == "Hawai'i Rainbow Warriors"  # the listing says "Hawaii ..."
+
+
+def test_parse_fox_names_a_team_without_a_logo_from_its_stacked_name():
+    game = parse_season("fox", "mbb", 2024, RAW)["games"].row(0, named=True)
+    assert game["away_team_name"] == "St. Francis (IL) Fighting Saints"  # its alt text is "Default Logo"
 
 
 def test_parse_cbs_takes_games_from_the_scoreboard_and_players_from_every_list():
