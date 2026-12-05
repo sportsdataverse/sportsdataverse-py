@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+import numpy as np
 import polars as pl
 import pytest
 
@@ -358,6 +359,76 @@ def test_scoreboard_full_return_does_not_warn(monkeypatch):
         assert y.yahoo_cfb_scoreboard(season=2025, week=5).height == 3
 
 
+def _second_chunk(monkeypatch, chunk2_answer):
+    """152 listed ids: chunk 1 (150) comes back whole, chunk 2 (2 ids) answers ``chunk2_answer(ids)``."""
+    listed = [f"ncaaf.g.{i}" for i in range(y._SCOREBOARD_CHUNK + 2)]
+
+    def fake_get(url, params=None, headers=None, **k):
+        if url.endswith("/leagueGameIdsByDate"):
+            return _listing(*listed)
+        requested = params["gameId"].split(",")
+        first_chunk = requested[0] == listed[0]
+        return {"data": {"games": [{"gameId": g} for g in (requested if first_chunk else chunk2_answer(requested))]}}
+
+    monkeypatch.setattr(y, "_get", fake_get)
+
+
+def test_scoreboard_second_chunk_with_no_games_raises(monkeypatch):
+    from sportsdataverse.errors import AssetFetchError
+
+    _second_chunk(monkeypatch, lambda ids: [])
+    with pytest.raises(AssetFetchError, match=r"none of the 2 listed games \(ncaaf\.g\.150, ncaaf\.g\.151\)"):
+        y.yahoo_cfb_scoreboard(season=2025, week=1)
+
+
+def test_scoreboard_second_chunk_partial_warns(monkeypatch):
+    _second_chunk(monkeypatch, lambda ids: ids[:1])
+    with pytest.warns(UserWarning) as rec:
+        df = y.yahoo_cfb_scoreboard(season=2025, week=1)
+    assert [str(w.message) for w in rec] == ["scoreboardGame returned 1 of 2 listed games; missing: ncaaf.g.151"]
+    assert df.height == y._SCOREBOARD_CHUNK + 1
+
+
+def test_scoreboard_partial_warning_points_at_the_caller(monkeypatch):
+    """stacklevel=2: the warning is reported at the yahoo_cfb_scoreboard call site, this file."""
+    _route(monkeypatch, leagueGameIdsByDate=_listing("a", "b"), scoreboardGame={"data": {"games": [{"gameId": "a"}]}})
+    with pytest.warns(UserWarning) as rec:
+        y.yahoo_cfb_scoreboard(season=2025, week=1)
+    assert Path(rec[0].filename).resolve() == Path(__file__).resolve()
+
+
+@pytest.mark.parametrize(
+    "listing",
+    [
+        {},
+        {"data": None},
+        {"data": {}},
+        {"data": {"leagues": None}},
+        {"data": {"leagues": []}},
+        {"data": {"leagues": [None]}},
+    ],
+    ids=["204-empty-object", "null-data", "no-leagues", "null-leagues", "empty-leagues", "null-league"],
+)
+def test_scoreboard_malformed_listing_is_a_failed_fetch(monkeypatch, listing):
+    """A real empty week is a 200 with data.leagues[0].games == []; anything without data.leagues is unknown."""
+    from sportsdataverse.errors import AssetFetchError
+
+    calls = _route(monkeypatch, leagueGameIdsByDate=listing)
+    with pytest.raises(AssetFetchError, match="leagueGameIdsByDate sent no league listing for 2025 week 3"):
+        y.yahoo_cfb_scoreboard(season=2025, week=3)
+    assert [q for q, _ in calls] == ["leagueGameIdsByDate"]
+
+
+def test_scoreboard_listing_204_over_http_is_a_failed_fetch(monkeypatch):
+    """Through the real _get decoder: a 204 on the listing decodes to {} and raises, not an empty week."""
+    import sportsdataverse._codegen_runtime as rt
+    from sportsdataverse.errors import AssetFetchError
+
+    monkeypatch.setattr(rt, "download", lambda url=None, **k: _HttpResp(204, ""))
+    with pytest.raises(AssetFetchError, match="no league listing"):
+        y.yahoo_cfb_scoreboard(season=2025, week=1)
+
+
 def test_scoreboard_empty_listing_is_an_empty_typed_frame(monkeypatch):
     """No ids for the week is a real empty week: 0 rows, the full 20-column schema, no raise."""
     calls = _route(monkeypatch, leagueGameIdsByDate={"data": {"leagues": [{"games": []}]}})
@@ -366,7 +437,7 @@ def test_scoreboard_empty_listing_is_an_empty_typed_frame(monkeypatch):
     assert [q for q, _ in calls] == ["leagueGameIdsByDate"]
 
 
-@pytest.mark.parametrize("qualified", [True, None, "true", 1])
+@pytest.mark.parametrize("qualified", [True, None, "true", 1, 0, np.False_], ids=repr)
 def test_player_season_stats_qualified_raises_before_any_request(monkeypatch, qualified):
     """Yahoo answers qualified=true with HTTP 400 whatever sortStat is sent; anything but False fails fast."""
     calls = []

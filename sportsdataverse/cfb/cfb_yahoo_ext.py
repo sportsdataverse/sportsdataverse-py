@@ -643,7 +643,7 @@ def yahoo_cfb_scoreboard(
 
     Two shangrila calls: ``leagueGameIdsByDate`` lists the week's game ids
     (every division Yahoo carries, FBS through NAIA), then ``scoreboardGame``
-    fetches those games in one comma-joined batch. ``season`` is required --
+    fetches those games in chunks of 150. ``season`` is required --
     there is no meaningful default for a weekly scoreboard. Postseason games
     carry on the week count (bowls and the CFP run to about week 21); a week
     with no games returns zero rows. Unscheduled postseason slots are listed
@@ -671,19 +671,24 @@ def yahoo_cfb_scoreboard(
         with one row per game, and zero rows with the same columns for an
         empty week. When ``scoreboardGame`` returns only some of the listed
         games, the rest are missing from the frame and a ``UserWarning``
-        names them (see Warns).
+        names them. The counts are per chunk of 150 ids, so a week of more
+        than 150 games can warn twice.
 
     Raises:
         NoDataError: Yahoo answered 404 for the week's game-id listing.
+        ValueError: Yahoo answered 400 / 422 (a bad request, e.g. a bad week).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure
-            after retries, or an empty or unreadable 200 body), or ``scoreboardGame``
-            returned none of the listed games (a 404, a 204, an empty body, or only
-            duplicate, null or unrequested ids) for a chunk of ids the listing named.
+            after retries, or an empty or unreadable 200 body); the game-id listing
+            came back without ``data.leagues`` (a 204, a null ``data``, no
+            ``leagues``); or ``scoreboardGame`` returned none of the listed games
+            (a 404, a 204, an empty body, or only null or unrequested ids) for a
+            chunk of ids the listing named.
 
     Warns:
         UserWarning: ``scoreboardGame`` returned some but not all of a chunk's listed
-            games; the message names the count and the first missing ids, and the
-            games it did return are kept (each requested id once).
+            games (counted per chunk of 150 ids, so a week over 150 can warn twice);
+            the message names the count and the first missing ids, and the games it
+            did return are kept (each requested id once).
 
     Example:
         Pull week 1 of the 2024 season::
@@ -692,9 +697,16 @@ def yahoo_cfb_scoreboard(
             df = yahoo_cfb_scoreboard(season=2024, week=1)
     """
     ids_raw = _shangrila_get("leagueGameIdsByDate", {"leagues": "ncaaf", "season": season, "week": week}, **kwargs)
-    leagues = ((ids_raw or {}).get("data") or {}).get("leagues") or [{}]
+    data = ids_raw.get("data") if isinstance(ids_raw, dict) else None
+    leagues = data.get("leagues") if isinstance(data, dict) else None
+    # an empty week is a 200 with data.leagues[0].games == []; a 204 ({}), a null data or
+    # no leagues is an unknown answer, not an empty week
+    if not (isinstance(leagues, list) and leagues and isinstance(leagues[0], dict)):
+        raise AssetFetchError(
+            f"leagueGameIdsByDate sent no league listing for {season} week {week}: {str(ids_raw)[:200]}"
+        )
     # deduped once, in listing order, so a repeated id cannot skew "n of m"
-    ids = list(dict.fromkeys(g.get("gameId") for g in (leagues[0] or {}).get("games") or [] if g.get("gameId")))
+    ids = list(dict.fromkeys(g.get("gameId") for g in leagues[0].get("games") or [] if g.get("gameId")))
     games: List[Dict[str, Any]] = []
     for i in range(0, len(ids), _SCOREBOARD_CHUNK):
         listed = ids[i : i + _SCOREBOARD_CHUNK]

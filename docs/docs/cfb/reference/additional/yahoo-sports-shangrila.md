@@ -267,7 +267,7 @@ Yahoo CFB scoreboard (one row per game).
 
 Two shangrila calls: `leagueGameIdsByDate` lists the week's game ids
 (every division Yahoo carries, FBS through NAIA), then `scoreboardGame`
-fetches those games in one comma-joined batch. `season` is required --
+fetches those games in chunks of 150. `season` is required --
 there is no meaningful default for a weekly scoreboard. Postseason games
 carry on the week count (bowls and the CFP run to about week 21); a week
 with no games returns zero rows. Unscheduled postseason slots are listed
@@ -289,7 +289,7 @@ the columns are new: they are listed below.
 
 **Returns**
 
-A polars DataFrame (default; pandas when `return_as_pandas=True`) with one row per game, and zero rows with the same columns for an empty week. When `scoreboardGame` returns only some of the listed games, the rest are missing from the frame and a `UserWarning` names them (see Warns).
+A polars DataFrame (default; pandas when `return_as_pandas=True`) with one row per game, and zero rows with the same columns for an empty week. When `scoreboardGame` returns only some of the listed games, the rest are missing from the frame and a `UserWarning` names them. The counts are per chunk of 150 ids, so a week of more than 150 games can warn twice.
 
 | col_name | type | description |
 |---|---|---|
@@ -319,7 +319,8 @@ A polars DataFrame (default; pandas when `return_as_pandas=True`) with one row p
 | Exception | Description |
 |---|---|
 | `NoDataError` | Yahoo answered 404 for the week's game-id listing. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, or an empty or unreadable 200 body), or `scoreboardGame` returned none of the listed games (a 404, a 204, an empty body, or only duplicate, null or unrequested ids) for a chunk of ids the listing named. |
+| `ValueError` | Yahoo answered 400 / 422 (a bad request, e.g. a bad week). |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, or an empty or unreadable 200 body); the game-id listing came back without `data.leagues` (a 204, a null `data`, no `leagues`); or `scoreboardGame` returned none of the listed games (a 404, a 204, an empty body, or only null or unrequested ids) for a chunk of ids the listing named. |
 
 **Example**
 
