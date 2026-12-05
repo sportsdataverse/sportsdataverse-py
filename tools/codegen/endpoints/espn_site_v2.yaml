@@ -102,6 +102,12 @@ endpoints:
     query_key: limit
     type: int
     default: 50
+  # 2026-12-05: nba (teams 13 and 2), nfl (12) and eng.1 (359) each answered 6 articles, every one
+  # tagged with that team, against a different unfiltered feed.
+  - name: team
+    query_key: team
+    type: int|str
+    description: ESPN team id; only that team's articles. Omitted, the whole league's feed.
   parser: parse_news
   returns_schema: news
 - short: injuries
@@ -302,7 +308,7 @@ endpoints:
   deprecated:
     replacement: news
     note: >-
-      ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed takes ``params={'team': <team_id>}``.
+      ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). Pass ``team=<team_id>`` to the league news feed instead.
   scope: universal
   path: /{sport}/{league}/teams/{team_id}/news
   path_params:

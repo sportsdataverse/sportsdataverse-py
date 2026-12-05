@@ -196,6 +196,7 @@ def espn_golf_leaderboard(
 def espn_golf_news(
     league: str,
     limit: Optional[int] = 50,
+    team: Optional[Union[int, str]] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -211,6 +212,7 @@ def espn_golf_news(
     Args:
         league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         limit: Maximum number of items to return.
+        team: ESPN team id; only that team's articles. Omitted, the whole league's feed.
         return_parsed: parse the payload through parse_news -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -232,6 +234,7 @@ def espn_golf_news(
     _check_kwargs("espn_golf_news", kwargs)
     _params = {
         "limit": limit,
+        "team": team,
     }
     _params.update(_caller_params)
     raw = _get(

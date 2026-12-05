@@ -94,3 +94,22 @@ def test_athlete_news_warns_and_names_the_overview(monkeypatch):
     monkeypatch.setattr(mod, "_get", lambda url, params=None, **kw: {"header": "{0} News", "articles": []})
     with pytest.warns(DeprecationWarning, match=r"espn_nba_player_news is deprecated.*use espn_nba_player_overview"):
         mod.espn_nba_player_news(athlete_id=1966, return_parsed=False)
+
+
+def test_league_news_takes_a_team_filter(monkeypatch):
+    """The team_news deprecation sends users to the league feed's ``team`` argument; it must reach the query."""
+    from sportsdataverse.nba import nba_espn_ext as mod
+
+    seen = {}
+
+    def fake_get(url, params=None, **kw):
+        seen.update(params or {})
+        return {"articles": []}
+
+    monkeypatch.setattr(mod, "_get", fake_get)
+    assert inspect.signature(mod.espn_nba_news).parameters["team"].default is None
+    mod.espn_nba_news(team=13, return_parsed=False)
+    assert str(seen["team"]) == "13"
+    seen.clear()
+    mod.espn_nba_news(return_parsed=False)
+    assert seen.get("team") is None  # a None param is dropped from the query string

@@ -327,6 +327,7 @@ def espn_soccer_calendar(
 def espn_soccer_news(
     league: str,
     limit: Optional[int] = 50,
+    team: Optional[Union[int, str]] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -342,6 +343,7 @@ def espn_soccer_news(
     Args:
         league: ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after ``/leagues/`` in each item's ``$ref``.
         limit: Maximum number of items to return.
+        team: ESPN team id; only that team's articles. Omitted, the whole league's feed.
         return_parsed: parse the payload through parse_news -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -363,6 +365,7 @@ def espn_soccer_news(
     _check_kwargs("espn_soccer_news", kwargs)
     _params = {
         "limit": limit,
+        "team": team,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -1169,13 +1172,13 @@ def espn_soccer_team_news(
             * :func:`espn_soccer_news` - its replacement; this wrapper is deprecated.
 
     Notes:
-        * Deprecated: removed in 0.4.0; use ``espn_soccer_news`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed takes ``params={'team': <team_id>}``.
+        * Deprecated: removed in 0.4.0; use ``espn_soccer_news`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). Pass ``team=<team_id>`` to the league news feed instead.
     """
     warn_deprecated(
         "espn_soccer_team_news",
         replacement="espn_soccer_news",
         removed_in="0.4.0",
-        extra="ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed takes params={'team': <team_id>}.",
+        extra="ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). Pass team=<team_id> to the league news feed instead.",
     )
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_soccer_team_news", kwargs)
