@@ -15,6 +15,11 @@ Real payloads and real ESPN rows for `tests/test_crosswalk_alt.py`, copied 2026-
     Dallas @ Orlando 2023-11-06 (hoopR-nba-alt-raw commit "NBA Yahoo Raw Update (Start: 2024 End: 2024)").
   - `fox/nba/event_data/2002/85726.json.gz`: Fox Bifrost `event/85726/data`, Orlando @ San Antonio
     2001-11-06 (hoopR-nba-alt-raw "NBA Fox Raw Update (Start: 2002 End: 2002)").
+  - `fox/nba/scores_segment/2002/20011106.json`: the Fox `league/scores-segment` page of 2001-11-06, cut to
+    event 85726, the game the box above covers (hoopR-nba-alt-raw "NBA Fox Raw Update (Start: 2002 End: 2002)").
+  - `fox/wbb/scores_segment/2021/20201207.json`: the WBB scores-segment page of 2020-12-07, cut to its
+    cancelled game, its postponed game and its first final (wehoop-wbb-alt-raw "WBB Fox Raw Update (Start:
+    2021 End: 2021)"). Fox WBB has no box scores before 2023.
   - `cbs/nfl/game_boxscore/2024/29376790.json.gz` + `cbs/nfl/scoreboard/2024/regular_17.json`: CBS NAPI
     `game/boxscore` and the week-17 scoreboard page, Kansas City @ Pittsburgh 2024-12-25 (nfl-alt-raw
     "NFL Cbs Raw Update (Start: 2024 End: 2024)").

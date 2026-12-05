@@ -63,6 +63,23 @@ def test_parse_fox_reads_left_as_away_and_full_names():
     assert rosters.filter(pl.col("player_id") == "760")["team_id"].item() == "19"
 
 
+def test_parse_fox_lists_finished_games_of_a_season_without_box_scores():
+    # Fox WBB boxes start in 2023; 2021 has only the scores-segment pages, and they list the
+    # cancelled and postponed games with the same eventStatus as the finals.
+    out = parse_season("fox", "wbb", 2021, RAW)
+    games = out["games"]
+    assert games["game_id"].to_list() == ["304185"]  # 304183 CANCELLED, 304184 POSTPONED dropped
+    game = games.row(0, named=True)
+    assert game["game_date"] is not None and game["home_team_id"] and game["away_team_id"]
+    assert game["home_team_id"] != game["away_team_id"] and game["home_team_name"]
+    assert out["game_rosters"].height == 0
+
+
+def test_parse_fox_keeps_the_box_row_for_a_listed_game():
+    games = parse_season("fox", "nba", 2002, RAW)["games"]
+    assert games.height == 1 and games["game_id"].item() == "85726"  # listed and boxed: one row
+
+
 def test_parse_cbs_takes_games_from_the_scoreboard_and_players_from_every_list():
     out = parse_season("cbs", "nfl", 2024, RAW)
     game = out["games"].filter(pl.col("game_id") == "29376790").row(0, named=True)
