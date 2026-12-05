@@ -456,7 +456,7 @@ frames:
     type: character
     description: ''
   - name: opponent
-    type: character
+    type: struct
     description: ''
   - name: perspective_team_id
     type: character
@@ -509,7 +509,7 @@ frames:
     type: character
     description: ''
   - name: opponent
-    type: character
+    type: struct
     description: ''
 - section: game_info
   columns:

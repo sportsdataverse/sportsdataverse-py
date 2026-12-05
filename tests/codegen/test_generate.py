@@ -527,7 +527,7 @@ def test_pl_to_doc_type_reads_pandas_dtypes() -> None:
 
 
 def test_pl_to_doc_type_keeps_dates_and_lists() -> None:
-    """Dates, datetimes and lists keep their own doc types; only scalars fold by family."""
+    """Dates, datetimes, lists and structs keep their own doc types; only scalars fold by family."""
     import polars as pl
 
     got = {
@@ -558,6 +558,6 @@ def test_pl_to_doc_type_keeps_dates_and_lists() -> None:
         "double",
         "logical",
         "character",
-        "character",
+        "struct",
         "double",
     ]

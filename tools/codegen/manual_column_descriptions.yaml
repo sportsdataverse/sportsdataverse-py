@@ -66735,8 +66735,7 @@ summary:
   offsides: Total number of offside calls against the team during the match.
   on_base_pct: Percentage of plate appearances in which the player reached base safely in the game.
   opponent: 'The other team in the game, relative to perspective_team_id (head_to_head) or team_id (last_five): ESPN''s nested
-    team object as a polars Struct (id, uid, displayName, abbreviation, links, logo, logos), not a string, whatever the type
-    column of this table says.'
+    team object (id, uid, displayName, abbreviation, links, logo, logos).'
   overs: Number of overs bowled by the bowler in this innings.
   partnership_overs: Number of overs faced during the batting partnership for this fall-of-wicket record.
   partnership_runs: Total runs scored during the batting partnership for this fall-of-wicket record.

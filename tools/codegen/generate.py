@@ -1390,6 +1390,7 @@ _R_TO_POLARS_TYPE = {
     "logical": "Boolean",
     "list": "List",
     "data.frame": "List(Struct)",
+    "struct": "Struct",
     "date": "Date",
     "datetime": "Datetime",
 }
@@ -2795,17 +2796,20 @@ def _desc_lookup(schema_name: str) -> dict:
 def _pl_to_doc_type(pl_type: str) -> str:
     """The house doc type (``integer``, ``date``, ``list``...) for a polars or pandas dtype string.
 
-    Containers first: ``List(Int64)`` is a ``list``, not its inner ``integer``. ``Datetime``
-    before ``Date`` (one contains the other). ``Duration`` and ``Time`` fall through to ``character``.
+    Containers first: ``List(Int64)`` is a ``list`` and ``Struct({...})`` a ``struct``, not an inner
+    field's ``integer``. ``Datetime`` before ``Date`` (one contains the other). ``Duration`` and
+    ``Time`` fall through to ``character``.
     """
     s = pl_type.lower()
     if s.startswith(("list", "array")):
         return "list"
+    if s.startswith("struct"):
+        return "struct"
     if s.startswith("datetime"):
         return "datetime"
     if s.startswith("date"):
         return "date"
-    if s.startswith(("struct", "enum", "categorical", "category")):
+    if s.startswith(("enum", "categorical", "category")):
         return "character"  # before the substring tests: "points" / "print" contain "int"
     if s.startswith("decimal"):
         return "double"
