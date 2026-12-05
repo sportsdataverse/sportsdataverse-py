@@ -648,7 +648,7 @@ def espn_nfl_teams_site(
             espn_nfl_teams_site()
 
         See Also:
-            * :func:`espn_nfl_teams_core` - the same team list from Core v2.
+            * :func:`espn_nfl_teams_core` - the Core v2 index of team ``$ref`` pointers.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_nfl_teams_site", kwargs)
@@ -1408,7 +1408,7 @@ def espn_nfl_standings(
             espn_nfl_standings()
 
         See Also:
-            * :func:`espn_nfl_standings_core` - the same standings from Core v2.
+            * :func:`espn_nfl_standings_core` - the Core v2 ``$ref`` pointer to the current standings.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_nfl_standings", kwargs)
@@ -1672,7 +1672,7 @@ def espn_nfl_leaders(
             espn_nfl_leaders()
 
         See Also:
-            * :func:`espn_nfl_leaders_core` - the same leaders from Core v2.
+            * :func:`espn_nfl_season_type_leaders` - one season type's leaders, with the athlete and team refs (Core v2).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_nfl_leaders", kwargs)
@@ -2222,6 +2222,9 @@ def espn_nfl_season_type_leaders(
         Quick start::
 
             espn_nfl_season_type_leaders(season=2024, season_type=2)
+
+        See Also:
+            * :func:`espn_nfl_leaders` - the league's current leaders (Web v3).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_nfl_season_type_leaders", kwargs)
@@ -4983,7 +4986,7 @@ def espn_nfl_teams_core(
             espn_nfl_teams_core()
 
         See Also:
-            * :func:`espn_nfl_teams_site` - the same team list from Site v2.
+            * :func:`espn_nfl_teams_site` - the team list itself, with names and ids (Site v2).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_nfl_teams_core", kwargs)
@@ -5662,7 +5665,7 @@ def espn_nfl_standings_core(
             espn_nfl_standings_core()
 
         See Also:
-            * :func:`espn_nfl_standings` - the same standings from Site v2.
+            * :func:`espn_nfl_standings` - the standings table itself (ESPN's ``/apis/v2`` Site host).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_nfl_standings_core", kwargs)
@@ -5709,9 +5712,6 @@ def espn_nfl_leaders_core(
         Quick start::
 
             espn_nfl_leaders_core()
-
-        See Also:
-            * :func:`espn_nfl_leaders` - the same leaders from Web v3.
 
     Notes:
         * Published for nba, nfl, nhl and mlb. College football, college basketball and soccer answer HTTP 400 ("getLeadersAllTime not supported") and the WNBA 404, both raised as ``NoDataError``. For one season use the ``season_type_leaders`` wrapper.

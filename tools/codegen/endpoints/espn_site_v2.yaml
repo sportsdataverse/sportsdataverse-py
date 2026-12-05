@@ -151,7 +151,7 @@ endpoints:
   parser: parse_items
 - short: teams_site
   related:
-    teams_core: the same team list from Core v2.
+    teams_core: the Core v2 index of team ``$ref`` pointers.
   scope: universal
   path: /{sport}/{league}/teams
   extra_params:
@@ -374,7 +374,7 @@ endpoints:
     athlete_id: '4239'
 - short: standings
   related:
-    standings_core: the same standings from Core v2.
+    standings_core: the Core v2 ``$ref`` pointer to the current standings.
   scope: universal
   path: /{sport}/{league}/standings
   host: site_v2_alt

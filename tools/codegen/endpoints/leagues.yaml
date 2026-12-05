@@ -44,7 +44,8 @@ leagues:
     scopes: [universal]
     slug_doc: >-
       ESPN lists every slug (``eng.1``, ``esp.1``, ``uefa.champions``, ...) at
-      https://sports.core.api.espn.com/v2/sports/soccer/leagues: each item's ``$ref`` ends in it.
+      https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug
+      is the path segment after ``/leagues/`` in each item's ``$ref``.
   - {prefix: epl, sport: soccer, league: eng.1, scopes: [universal], group: soccer}
   - {prefix: laliga, sport: soccer, league: esp.1, scopes: [universal], group: soccer}
   - {prefix: bundesliga, sport: soccer, league: ger.1, scopes: [universal], group: soccer}
@@ -68,8 +69,9 @@ leagues:
     league_param: true
     scopes: [universal]
     slug_doc: >-
-      ESPN names cricket leagues by number and no ESPN route lists them; ``'8048'`` (the IPL) is the one this
-      family is verified on.
+      ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN
+      route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play,
+      each with its numeric ``slug``.
     deprecated_apis:
       espn_core_v2: >-
         ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and

@@ -79,7 +79,7 @@ def espn_lacrosse_scoreboard(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Scoreboard.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/scoreboard``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/scoreboard?dates=20260801&limit=500
@@ -138,7 +138,7 @@ def espn_lacrosse_summary(
 ) -> Union[Dict[str, pl.DataFrame], Dict[str, pd.DataFrame], Dict]:
     """Summary.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/summary``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/summary?event=401867221
@@ -190,7 +190,7 @@ def espn_lacrosse_news(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """News.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/news``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/news?limit=50
@@ -240,7 +240,7 @@ def espn_lacrosse_conferences(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Conferences.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/groups``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/groups
@@ -287,7 +287,7 @@ def espn_lacrosse_draft(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Draft.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/draft``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/draft
@@ -335,7 +335,7 @@ def espn_lacrosse_teams_site(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Teams site.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/teams?limit=1000
@@ -361,7 +361,7 @@ def espn_lacrosse_teams_site(
             espn_lacrosse_teams_site(league='pll')
 
         See Also:
-            * :func:`espn_lacrosse_teams_core` - the same team list from Core v2.
+            * :func:`espn_lacrosse_teams_core` - the Core v2 index of team ``$ref`` pointers.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_lacrosse_teams_site", kwargs)
@@ -389,7 +389,7 @@ def espn_lacrosse_team(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Team.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{team_id}``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/teams/122896
@@ -442,7 +442,7 @@ def espn_lacrosse_team_schedule(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Team schedule.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/teams/{team_id}/schedule``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/teams/122896/schedule
@@ -496,7 +496,7 @@ def espn_lacrosse_standings(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Standings.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/v2/sports/{sport}/{league}/standings``
     Example URL: https://site.api.espn.com/apis/v2/sports/lacrosse/pll/standings
@@ -550,13 +550,13 @@ def espn_lacrosse_rankings(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Rankings.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/rankings``
     Example URL: https://site.api.espn.com/apis/site/v2/sports/lacrosse/mens-college-lacrosse/rankings
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'mens-college-lacrosse' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
         return_parsed: parse the payload through parse_rankings -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -597,7 +597,7 @@ def espn_lacrosse_league_root(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """League root.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll
@@ -644,7 +644,7 @@ def espn_lacrosse_season_pointer(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season pointer.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/season``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/season
@@ -692,7 +692,7 @@ def espn_lacrosse_seasons(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Seasons.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons?limit=200
@@ -743,7 +743,7 @@ def espn_lacrosse_season_info(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season info.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/2026
@@ -792,7 +792,7 @@ def espn_lacrosse_season_types(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season types.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/2026/types
@@ -842,7 +842,7 @@ def espn_lacrosse_season_type(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season type.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/2026/types/2
@@ -894,7 +894,7 @@ def espn_lacrosse_season_group(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season group.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/groups/{group_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/2026/types/2/groups/118
@@ -946,7 +946,7 @@ def espn_lacrosse_season_groups(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season groups.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/groups``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/2026/types/2/groups
@@ -999,7 +999,7 @@ def espn_lacrosse_season_group_teams(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season group teams.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/groups/{group_id}/teams``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/2026/types/2/groups/118/teams?limit=500
@@ -1056,13 +1056,13 @@ def espn_lacrosse_season_group_children(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season group children.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/groups/{group_id}/children``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/mens-college-lacrosse/seasons/2026/types/2/groups/90/children?limit=500
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'mens-college-lacrosse' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
         season: season path parameter.
         season_type: season_type path parameter.
         group_id: group_id path parameter.
@@ -1112,7 +1112,7 @@ def espn_lacrosse_season_teams(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season teams.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/teams``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/2026/teams?limit=1000&page=1
@@ -1167,7 +1167,7 @@ def espn_lacrosse_season_team(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season team.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/teams/{team_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/2026/teams/122896
@@ -1218,7 +1218,7 @@ def espn_lacrosse_games(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Events.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events?limit=500
@@ -1271,7 +1271,7 @@ def espn_lacrosse_game(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events/401867221
@@ -1321,7 +1321,7 @@ def espn_lacrosse_game_competition(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event competition.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events/401867221/competitions/401867221
@@ -1374,7 +1374,7 @@ def espn_lacrosse_game_teams(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event competitors.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events/401867221/competitions/401867221/competitors
@@ -1428,7 +1428,7 @@ def espn_lacrosse_game_team(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event competitor.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors/{team_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events/401867221/competitions/401867221/competitors/122896
@@ -1483,7 +1483,7 @@ def espn_lacrosse_game_team_linescores(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event competitor linescores.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors/{team_id}/linescores``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events/401867221/competitions/401867221/competitors/122896/linescores
@@ -1537,7 +1537,7 @@ def espn_lacrosse_game_status(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event status.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/status``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events/401867221/competitions/401867221/status
@@ -1590,7 +1590,7 @@ def espn_lacrosse_game_broadcasts(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Event broadcasts.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/broadcasts``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events/401867221/competitions/401867221/broadcasts
@@ -1643,7 +1643,7 @@ def espn_lacrosse_teams_core(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Teams core.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/teams``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/teams?limit=1000&page=1
@@ -1670,7 +1670,7 @@ def espn_lacrosse_teams_core(
             espn_lacrosse_teams_core(league='pll')
 
         See Also:
-            * :func:`espn_lacrosse_teams_site` - the same team list from Site v2.
+            * :func:`espn_lacrosse_teams_site` - the team list itself, with names and ids (Site v2).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_lacrosse_teams_core", kwargs)
@@ -1699,7 +1699,7 @@ def espn_lacrosse_team_core(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Team core.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/teams/{team_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/teams/122896
@@ -1751,7 +1751,7 @@ def espn_lacrosse_franchises(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Franchises.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/franchises``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/franchises?limit=200
@@ -1802,7 +1802,7 @@ def espn_lacrosse_franchise(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Franchise.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/franchises/{franchise_id}``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/franchises/122896
@@ -1853,13 +1853,13 @@ def espn_lacrosse_season_week_rankings(
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
     """Season week rankings.
 
-    Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
+    Bound to sport='lacrosse'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/types/{season_type}/weeks/{week}/rankings``
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/mens-college-lacrosse/seasons/2026/types/2/weeks/1/rankings
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'mens-college-lacrosse' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
         season: season path parameter.
         season_type: season_type path parameter.
         week: week path parameter.

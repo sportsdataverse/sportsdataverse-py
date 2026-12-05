@@ -435,6 +435,7 @@ def _build_docstring(
     curl_example: str = "",
     slug_doc: str = "",
     see_also_fns: tuple[tuple[str, str], ...] = (),
+    example_league: str = "",
 ) -> str:
     """Build a function docstring as a 4-space-indented block (precise indentation).
 
@@ -458,7 +459,7 @@ def _build_docstring(
     adds the getter's other errors the same way.
 
     ``slug_doc`` (a ``league_param`` family's :attr:`spec.League.slug_doc`) ends the ``league`` entry of
-    ``Args``. ``see_also_fns`` is ``((wrapper name, note), ...)``: the sibling wrappers of the same module,
+    ``Args``, whose ``e.g.`` slug is ``example_league``: the league the wrapper's own Example calls. ``see_also_fns`` is ``((wrapper name, note), ...)``: the sibling wrappers of the same module,
     rendered as ``:func:`` lines of ``See Also`` ahead of any ``see_also`` link the YAML declares.
     """
     extras = doc_extras or {}
@@ -470,7 +471,7 @@ def _build_docstring(
     lines = [_ep_summary(ep, extras), ""]
     if not flat:
         if league_param:
-            lines.append(f"Bound to sport={sport!r}; ``league`` is a required argument (e.g. {league!r}).")
+            lines.append(f"Bound to sport={sport!r}; ``league`` is a required argument.")
         else:
             lines.append(f"Bound to sport={sport!r}, league={league!r}.")
         lines.append("")
@@ -488,7 +489,8 @@ def _build_docstring(
 
     lines.append("Args:")
     if league_param:
-        lines.append(f"    league: ESPN league slug, e.g. {league!r} (required; no default). {slug_doc}".rstrip())
+        e_g = example_league or league
+        lines.append(f"    league: ESPN league slug, e.g. {e_g!r} (required; no default). {slug_doc}".rstrip())
     for p in ep.path_params:
         lines.append(f"    {p.python_name}: {_arg_doc(p, f'{p.api} path parameter.')}")
     for p in ep.query_params:
@@ -1630,6 +1632,7 @@ class _EndpointView:
             curl_example=self.curl_example,
             slug_doc=league.slug_doc,
             see_also_fns=see_also_fns,
+            example_league=example_league,
         )
 
         # ---- docs-rendering fields (consumed by _reference_block.jinja) ----

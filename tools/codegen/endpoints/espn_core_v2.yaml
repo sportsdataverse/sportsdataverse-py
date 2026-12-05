@@ -177,6 +177,8 @@ endpoints:
       season_type: 2
       group_id: 90
 - short: season_type_leaders
+  related:
+    leaders: the league's current leaders (Web v3).
   returns_schema: season_type_leaders
   scope: universal
   path: /{sport}/leagues/{league}/seasons/{season}/types/{season_type}/leaders
@@ -1240,7 +1242,7 @@ endpoints:
     official_id: '1'
 - short: teams_core
   related:
-    teams_site: the same team list from Site v2.
+    teams_site: the team list itself, with names and ids (Site v2).
   scope: universal
   path: /{sport}/leagues/{league}/teams
   extra_params:
@@ -1425,7 +1427,7 @@ endpoints:
     award_id: '1'
 - short: standings_core
   related:
-    standings: the same standings from Site v2.
+    standings: the standings table itself (ESPN's ``/apis/v2`` Site host).
   scope: universal
   path: /{sport}/leagues/{league}/standings
   # Core v2 answers one {"$ref": ".../seasons/{year}/types/{type}/groups/{group}/standings"}
@@ -1433,8 +1435,6 @@ endpoints:
   parser: parse_single_entity
   returns_schema: standings_core
 - short: leaders_core
-  related:
-    leaders: the same leaders from Web v3.
   returns_schema: leaders_core
   scope: universal
   path: /{sport}/leagues/{league}/leaders

@@ -18,7 +18,7 @@ def test_load_leagues_reads_league_param_flag(tmp_path):
         '  web_v3: "https://site.web.api.espn.com/apis/common/v3/sports"\n'
         '  core_v2: "https://sports.core.api.espn.com/v2/sports"\n'
         "leagues:\n"
-        "  - {prefix: soccer, sport: soccer, league: eng.1, league_param: true, scopes: [universal]}\n"
+        "  - {prefix: soccer, sport: soccer, league: eng.1, league_param: true, scopes: [universal], slug_doc: A slug}\n"
         "  - {prefix: epl, sport: soccer, league: eng.1, scopes: [universal]}\n"
     )
     p = tmp_path / "leagues.yaml"

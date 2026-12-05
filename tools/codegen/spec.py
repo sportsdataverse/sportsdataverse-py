@@ -499,6 +499,15 @@ def _docstring(raw: object, where: str, *, scoped_notes: bool) -> Dict[str, obje
     return doc
 
 
+def _related(raw: object, where: str) -> Dict[str, str]:
+    """An endpoint's ``related:`` as ``{short: one-line note}``, each note whitespace-collapsed; any other shape fails here."""
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in raw.items()):
+        raise SpecError(f"{where}: related must map an endpoint short to a note, got {raw!r}")
+    return {k: " ".join(v.split()) for k, v in raw.items()}
+
+
 def _parse_endpoint(e: dict, registry: Dict[str, Param], path: Path, *, scoped_notes: bool = True) -> Endpoint:
     """Parse one endpoint dict (shared by ESPN + flat-API loaders; a flat one passes ``scoped_notes=False``)."""
     body = str(e.get("body") or "query").lower()
@@ -575,7 +584,7 @@ def _parse_endpoint(e: dict, registry: Dict[str, Param], path: Path, *, scoped_n
         league_example_args={k: dict(v or {}) for k, v in (e.get("league_example_args") or {}).items()},
         league_defaults={k: dict(v or {}) for k, v in (e.get("league_defaults") or {}).items()},
         deprecated=dict(e.get("deprecated") or {}),
-        related=dict(e.get("related") or {}),
+        related=_related(e.get("related"), f"{path.name} {e.get('short')}"),
         method=str(e.get("method") or "get").lower(),
         body=body,
         fixed_in_query=list(e.get("fixed_in_query") or []),
@@ -665,6 +674,9 @@ def validate_league_keys(apis: List[EspnApi], cfg: "LeaguesConfig") -> None:
                     f"{api.api}.{ep.short}: deprecated replacement {ep.deprecated['replacement']!r} is no endpoint"
                 )
             _validate_related(api, ep, apis)
+            replacement = ep.deprecated.get("replacement")
+            if replacement and {e.short: e for a in apis for e in a.endpoints}[replacement].deprecated:
+                raise SpecError(f"{api.api}.{ep.short}: deprecated replacement {replacement!r} is deprecated too")
 
 
 def _validate_related(api: "EspnApi", ep: Endpoint, apis: List["EspnApi"]) -> None:
@@ -676,6 +688,8 @@ def _validate_related(api: "EspnApi", ep: Endpoint, apis: List["EspnApi"]) -> No
             raise SpecError(f"{where} is no other endpoint")
         if not isinstance(note, str) or not note.strip() or "\n" in note.strip():
             raise SpecError(f"{where} needs a one-line note")
+        if ep.deprecated or by_short[short].deprecated:
+            raise SpecError(f"{where}: a deprecated endpoint takes no related sibling and is named by none")
         if ep.short not in by_short[short].related:
             raise SpecError(f"{where}: {short} does not list {ep.short} back in its own related")
 

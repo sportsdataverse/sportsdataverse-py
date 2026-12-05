@@ -26,18 +26,24 @@ _APIS = [spec.load_espn_api(generate.ENDPOINTS / f"{a}.yaml", _PARAMS) for a in 
 _FUNC_REF = re.compile(r"^\s+\* :func:`(\w+)` - \S", re.MULTILINE)
 
 
-def _module_docs(prefix: str) -> tuple[list[str], dict[str, str]]:
-    """``(__all__, {wrapper name: docstring})`` of ``<prefix>_espn_ext.py``, parsed from the file."""
+def _module_funcs(prefix: str) -> tuple[list[str], dict[str, ast.FunctionDef]]:
+    """``(__all__, {wrapper name: its def})`` of ``<prefix>_espn_ext.py``, parsed from the file."""
     home = generate._league_module(prefix).replace(".", "/")
     tree = ast.parse((generate.ROOT / "sportsdataverse" / home / f"{prefix}_espn_ext.py").read_text(encoding="utf-8"))
     names: list[str] = []
-    docs: dict[str, str] = {}
+    funcs: dict[str, ast.FunctionDef] = {}
     for node in tree.body:
         if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "__all__" for t in node.targets):
             names = [ast.literal_eval(e) for e in node.value.elts]
         elif isinstance(node, ast.FunctionDef):
-            docs[node.name] = ast.get_docstring(node) or ""
-    return names, docs
+            funcs[node.name] = node
+    return names, funcs
+
+
+def _module_docs(prefix: str) -> tuple[list[str], dict[str, str]]:
+    """``(__all__, {wrapper name: docstring})`` of ``<prefix>_espn_ext.py``."""
+    names, funcs = _module_funcs(prefix)
+    return names, {n: ast.get_docstring(f) or "" for n, f in funcs.items()}
 
 
 _LEAGUE_PARAM = [lg.prefix for lg in _CFG.leagues if lg.league_param]
@@ -45,21 +51,38 @@ _ALL_PREFIXES = [lg.prefix for lg in _CFG.leagues]
 
 
 def test_the_league_param_families_are_the_four_the_tests_assume():
-    assert _LEAGUE_PARAM == ["soccer", "cricket", "lacrosse", "golf"]
+    assert set(_LEAGUE_PARAM) == {"soccer", "cricket", "lacrosse", "golf"}
 
 
 @pytest.mark.parametrize("prefix", _LEAGUE_PARAM)
 def test_every_league_param_wrapper_documents_league(prefix):
-    names, docs = _module_docs(prefix)
+    names, funcs = _module_funcs(prefix)
     assert len(names) > 20, prefix  # non-vacuous: lacrosse and golf are the thin ones
     slug_doc = next(lg.slug_doc for lg in _CFG.leagues if lg.prefix == prefix)
     assert slug_doc, prefix
     for name in names:
-        args = docs[name].split("Args:\n", 1)[1].split("\n\n", 1)[0].splitlines()
-        # the first Args entry, as the signature's first parameter
-        assert args[0].startswith("    league: ESPN league slug, e.g. "), (name, args[0])
-        assert "(required; no default)" in args[0], (name, args[0])
-        assert args[0].endswith(slug_doc), (name, args[0])
+        fn = funcs[name]
+        doc = ast.get_docstring(fn) or ""
+        # the signature: ``league`` is the first positional argument and has no default
+        a = fn.args
+        assert a.args[0].arg == "league" and len(a.defaults) < len(a.args), name
+        # the first Args entry documents it: the slug the wrapper's own Example calls, required, where to find one
+        args = doc.split("Args:\n", 1)[1].split("\n\n", 1)[0].splitlines()
+        m = re.fullmatch(r"    league: ESPN league slug, e\.g\. '([^']+)' \(required; no default\)\. (.+)", args[0])
+        assert m, (name, args[0])
+        assert m.group(2) == slug_doc, (name, args[0])
+        example = re.search(rf"^\s+{name}\(league='([^']+)'", doc, re.MULTILINE)
+        assert example and example.group(1) == m.group(1), (name, m.group(1), example and example.group(1))
+        (bound,) = [ln for ln in doc.splitlines() if ln.startswith("Bound to sport=")]
+        assert "e.g." not in bound, name  # the Args entry is the one place that says which slug
+
+
+def test_a_wrapper_whose_example_names_another_league_documents_that_league():
+    _, golf = _module_docs("golf")
+    assert "league: ESPN league slug, e.g. 'tgl' " in golf["espn_golf_standings"]
+    assert "league: ESPN league slug, e.g. 'pga' " in golf["espn_golf_scoreboard"]
+    _, lacrosse = _module_docs("lacrosse")
+    assert "e.g. 'mens-college-lacrosse' " in lacrosse["espn_lacrosse_rankings"]
 
 
 def test_a_fixed_league_family_documents_no_league_argument():
@@ -77,6 +100,7 @@ def test_every_see_also_target_is_a_live_wrapper_of_the_same_module(prefix):
             # a sibling that warns is never named, unless it IS the deprecated wrapper's replacement
             if docs[name].startswith("Deprecated"):
                 assert f"use ``{target}`` instead." in docs[name].split("\n", 1)[0], (prefix, name, target)
+                assert not docs[target].startswith("Deprecated"), (prefix, name, target)  # a replacement that works
             else:
                 assert not docs[target].startswith("Deprecated"), (prefix, name, target)
 
@@ -110,10 +134,20 @@ def test_a_deprecated_wrapper_names_only_its_replacement():
     assert "See Also:" not in docs["espn_nba_team_history"]
 
 
+def test_leaders_pairs_with_the_season_type_leaders_not_the_all_time_leaders():
+    _, nba = _module_docs("nba")
+    assert _FUNC_REF.findall(nba["espn_nba_leaders"]) == ["espn_nba_season_type_leaders"]
+    assert _FUNC_REF.findall(nba["espn_nba_season_type_leaders"]) == ["espn_nba_leaders"]
+    assert "See Also:" not in nba["espn_nba_leaders_core"]  # all-time career leaders, nba/nfl/nhl/mlb only
+    for lg in _CFG.leagues:  # the pair is whole wherever ``leaders`` is emitted
+        shorts = {v.short for v in generate._espn_league_views(lg, _APIS, _CFG.hosts)}
+        assert "leaders" not in shorts or "season_type_leaders" in shorts, lg.prefix
+
+
 def test_a_league_that_does_not_emit_a_sibling_does_not_name_it():
-    # golf emits leaders but not leaders_core; the Core v2 cricket wrappers are deprecated, so no one names them
+    # golf emits standings but not standings_core; the Core v2 cricket wrappers are deprecated, so no one names them
     _, golf = _module_docs("golf")
-    assert "leaders_core" not in golf["espn_golf_leaders"]
+    assert "standings_core" not in golf["espn_golf_standings"]
     _, cricket = _module_docs("cricket")
     assert "See Also:" not in cricket["espn_cricket_standings_core"]
     assert "espn_cricket_standings_core" not in cricket["espn_cricket_standings"]
@@ -155,3 +189,40 @@ def test_slug_doc_is_required_for_a_league_param_family_and_only_for_one():
     with pytest.raises(spec.SpecError, match="slug_doc is required for, and only for"):
         spec._slug_doc({"prefix": "x", "slug_doc": "a slug"})
     assert spec._slug_doc({"prefix": "x", "league_param": True, "slug_doc": " a\n slug "}) == "a slug"
+
+
+def test_a_malformed_related_names_the_endpoint():
+    for raw in (["injuries"], "injuries", {"injuries": 3}, {1: "x."}):
+        with pytest.raises(spec.SpecError, match=r"espn_site_v2.yaml news: related must map"):
+            spec._related(raw, "espn_site_v2.yaml news")
+    assert spec._related(None, "x") == {}
+    assert spec._related({"a": " one\n  line "}, "x") == {"a": "one line"}
+
+
+def test_a_deprecated_endpoint_takes_and_is_named_by_no_related_sibling():
+    dep = {"note": "gone."}
+
+    def with_ep(short, **kw):
+        out = []
+        for api in _APIS:
+            eps = [dataclasses.replace(e, **kw) if e.short == short else e for e in api.endpoints]
+            out.append(dataclasses.replace(api, endpoints=eps))
+        return out
+
+    both = with_ep("injuries", deprecated=dep)  # athlete_injuries lists injuries, which is now deprecated
+    with pytest.raises(spec.SpecError, match="takes no related sibling and is named by none"):
+        spec.validate_league_keys(both, _CFG)
+
+
+def test_a_deprecated_replacement_must_not_itself_be_deprecated():
+    out = []
+    for api in _APIS:
+        eps = [
+            dataclasses.replace(e, related={}, deprecated={"note": "gone."}) if e.short == "team" else e
+            for e in api.endpoints
+        ]
+        eps = [dataclasses.replace(e, related={}) if e.short == "team_core" else e for e in eps]
+        out.append(dataclasses.replace(api, endpoints=eps))
+    # team_record names ``team`` as its replacement
+    with pytest.raises(spec.SpecError, match="deprecated replacement 'team' is deprecated too"):
+        spec.validate_league_keys(out, _CFG)

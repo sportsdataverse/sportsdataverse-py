@@ -1,3 +1,3 @@
-- **ESPN:** the generated wrappers of the `league_param` families (soccer, cricket, lacrosse, golf) document their
-  `league` argument, and every generated wrapper with a sibling carries a `See Also` (its replacement when
-  deprecated, else the same resource on another ESPN API or its league-wide counterpart). (#1519)
+- **ESPN:** the `league_param` wrappers (soccer, cricket, lacrosse, golf) document `league`; 659 generated wrappers gain
+  a `See Also` naming related wrappers: the replacement of a deprecated one, else its declared Site v2 / Core v2 /
+  Web v3 counterpart or its league-wide / per-player partner (6 `related` pairs in the endpoint YAML). (#1519)
