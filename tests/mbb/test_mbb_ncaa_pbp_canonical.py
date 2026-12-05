@@ -7,6 +7,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from sportsdataverse._codegen_runtime import _cast_ids_int32
 from sportsdataverse.mbb.mbb_ncaa_pbp_canonical import ncaa_pbp_canonical
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "bb_ncaa_pbp_canonical"
@@ -18,8 +19,14 @@ SLOTS = [f"{role}_player_{n}_id" for role in ("off", "def") for n in range(1, 6)
 TEAM_IDS = ("home_team_id", "away_team_id", "offense_team_id", "defense_team_id")
 
 
+#: The ids load_ncaa_mbb_pbp pins to Int32; the wbb fixture keeps the release's String, so both input dtypes run.
+MBB_INT32_IDS = ["espn_game_id", "home_espn_team_id", "away_espn_team_id", "event_team_espn_team_id",
+                 "poss_team_espn_team_id"]  # fmt: skip
+
+
 def _raw(lg: str, season: int) -> pl.DataFrame:
-    return pl.read_parquet(FIX / f"ncaa_{lg}_pbp_{season}.parquet")
+    df = pl.read_parquet(FIX / f"ncaa_{lg}_pbp_{season}.parquet")
+    return _cast_ids_int32(df, MBB_INT32_IDS) if lg == "mbb" else df
 
 
 @pytest.mark.parametrize(("lg", "season", "reg", "plen"), CASES)
@@ -50,9 +57,9 @@ def test_columns_follow_the_release(lg: str, season: int, reg: int, plen: int) -
 def test_event_flags_rebuild_the_final_score(lg: str, season: int, reg: int, plen: int) -> None:
     out = ncaa_pbp_canonical(_raw(lg, season))
     pts = (
-        pl.when(pl.col("is_made_shot") == True)  # noqa: E712
+        pl.when(pl.col("is_made_shot") == True)
         .then(pl.col("shot_value"))
-        .when((pl.col("is_free_throw") == True) & (pl.col("event_result") == "made"))  # noqa: E712
+        .when((pl.col("is_free_throw") == True) & (pl.col("event_result") == "made"))
         .then(1)
         .otherwise(0)
     )
@@ -63,7 +70,7 @@ def test_event_flags_rebuild_the_final_score(lg: str, season: int, reg: int, ple
         pl.col("away_score").last(),
     )
     assert per_side.filter((pl.col("h") != pl.col("home_score")) | (pl.col("a") != pl.col("away_score"))).height == 0
-    made = out.filter(pl.col("is_made_shot") == True)  # noqa: E712
+    made = out.filter(pl.col("is_made_shot") == True)
     assert made.height > 0 and (made["event_team"] == made["poss_team"]).all()  # the shooter's side is the offense
     assert out["is_foul"].sum() == (out["event_type"] == "Commits Foul").sum()  # the fouler's row only
     assert all(out[f].sum() > 0 for f in FLAGS)  # every event kind occurs in a whole game
@@ -76,7 +83,7 @@ def test_event_flags_rebuild_the_final_score(lg: str, season: int, reg: int, ple
 
 def test_offense_orientation_and_ids() -> None:
     out = ncaa_pbp_canonical(_raw("mbb", 2027))
-    made = out.filter(pl.col("is_made_shot") == True)  # noqa: E712
+    made = out.filter(pl.col("is_made_shot") == True)
     # the shooter's side has the ball
     assert (made["is_home_offense"] == (made["event_team"] == made["home"])).all(ignore_nulls=False)
     # the release's own possession-team ESPN id agrees on every row (null for a non-Division I side)

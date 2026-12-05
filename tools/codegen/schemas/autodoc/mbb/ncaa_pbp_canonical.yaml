@@ -110,25 +110,25 @@ columns:
   type: character
   description: ''
 - name: home_espn_team_id
-  type: character
+  type: Int32
   description: ''
 - name: away_ncaa_team_id
   type: character
   description: ''
 - name: away_espn_team_id
-  type: character
+  type: Int32
   description: ''
 - name: event_team_ncaa_team_id
   type: character
   description: ''
 - name: event_team_espn_team_id
-  type: character
+  type: Int32
   description: ''
 - name: poss_team_ncaa_team_id
   type: character
   description: ''
 - name: poss_team_espn_team_id
-  type: character
+  type: Int32
   description: ''
 - name: player_1_id
   type: character
@@ -203,7 +203,7 @@ columns:
   type: character
   description: ''
 - name: espn_game_id
-  type: character
+  type: Int32
   description: ''
 - name: is_fastbreak
   type: logical

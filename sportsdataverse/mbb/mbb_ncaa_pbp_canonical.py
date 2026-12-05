@@ -97,7 +97,7 @@ def ncaa_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> 
     etype, result = pl.col("event_type"), pl.col("event_result")
     home_off = pl.col("poss_team") == pl.col("home")
     # null-safe branches: a null poss_team gives null ids and slots, never the away side by default
-    home_ball, away_ball = home_off == True, home_off == False  # noqa: E712
+    home_ball, away_ball = home_off == True, home_off == False
     home_id = pl.col("home_espn_team_id").cast(pl.Int64)
     away_id = pl.col("away_espn_team_id").cast(pl.Int64)
     mins = pl.col("clock").str.extract(r"^(\d+):", 1).cast(pl.Float64)

@@ -472,13 +472,13 @@ are kept; a column of the same name is replaced, so the function can run twice.
 | `sub_deviate` | Int64 | Per-game count of substitution-tracking deviations found while walking lineups forward; nonzero flags imperfect substitution data. |
 | `contest_id` | String | stats.ncaa.org contest identifier. |
 | `home_ncaa_team_id` | String | stats.ncaa.org team identifier for the home team. |
-| `home_espn_team_id` | String | ESPN team identifier of the home team, via the NCAA-to-ESPN crosswalk; null for a non-Division I team. |
+| `home_espn_team_id` | Int32 | ESPN team identifier of the home team, via the NCAA-to-ESPN crosswalk; null for a non-Division I team. |
 | `away_ncaa_team_id` | String | stats.ncaa.org team identifier for the away team. |
-| `away_espn_team_id` | String | ESPN team identifier of the away team, via the NCAA-to-ESPN crosswalk; null for a non-Division I team. |
+| `away_espn_team_id` | Int32 | ESPN team identifier of the away team, via the NCAA-to-ESPN crosswalk; null for a non-Division I team. |
 | `event_team_ncaa_team_id` | String | stats.ncaa.org team identifier of the team credited with the event. |
-| `event_team_espn_team_id` | String | ESPN team identifier of the team credited with the event, via the NCAA-to-ESPN crosswalk. |
+| `event_team_espn_team_id` | Int32 | ESPN team identifier of the team credited with the event, via the NCAA-to-ESPN crosswalk. |
 | `poss_team_ncaa_team_id` | String | stats.ncaa.org team identifier of the team in possession. |
-| `poss_team_espn_team_id` | String | ESPN team identifier of the team in possession, via the NCAA-to-ESPN crosswalk. |
+| `poss_team_espn_team_id` | Int32 | ESPN team identifier of the team in possession, via the NCAA-to-ESPN crosswalk. |
 | `player_1_id` | String | stats.ncaa.org player identifier for player_1, resolved through the roster name matcher. |
 | `player_1_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name for player_1. |
 | `player_2_id` | String | stats.ncaa.org player identifier for player_2, resolved through the roster name matcher. |
@@ -503,7 +503,7 @@ are kept; a column of the same name is replaced, so the function can run twice.
 | `away_4_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-4 on-floor player. |
 | `away_5_player_id` | String | stats.ncaa.org player identifier for the away slot-5 on-floor player. |
 | `away_5_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-5 on-floor player. |
-| `espn_game_id` | String | ESPN game identifier of the contest, via the crosswalk; null when unmatched. |
+| `espn_game_id` | Int32 | ESPN game identifier of the contest, via the crosswalk; null when unmatched. |
 | `is_fastbreak` | Boolean | Flag marking the shot as a fast-break attempt, from the stats.ncaa.org play text. |
 | `is_from_turnover` | Boolean | Flag marking an attempt generated off an opponent turnover. |
 | `is_paint` | Boolean | Flag marking the shot as attempted in the paint. |
