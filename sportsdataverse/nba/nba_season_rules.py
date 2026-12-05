@@ -47,16 +47,19 @@ missed the playoffs is in, ordered by its combined record over the two latest re
 worst first (an expansion team counts its seasons played). Two picks are drawn, and the rest go
 by that order. The published chances are 442 / 276 / 178 / 104 for four teams and
 420 / 261 / 167 / 97 / 55 for five (:data:`WNBA_LOTTERY_CHANCES`). Tied teams share their
-chances evenly; their order is the current season's record, then a drawing.
+chances evenly; here their order is the current season's record, then a drawing. For the 2027
+lottery CBS Sports names head-to-head as the first tiebreaker and gives an odd leftover
+combination to the team that loses it; neither is modelled.
 
 The 2027 lottery (WNBA.com "2027 WNBA Draft Lottery: FAQ", read 2026-12-05) has seven slots,
 which six teams hold: 329 / 329 / 161 / 93 / 52 / 24 / 12. Houston (22-66) and Toronto (11-33)
 tied at .250, and the league combined their two slots' chances and split them evenly (CBS
 Sports, "2027 WNBA Draft Lottery odds"), so 329 / 329 are already split: the unsplit pair was
 not published, and all that is known is that it sums to 2 x 329 = 658.
-The table keeps the split pair, which is exact whenever slots 1 and 2 tie and gives the two
-worst records the same chances when they don't. Any other lottery size has no table: pass the
-chances in, or the lottery odds stay null and :func:`lottery_chances` warns.
+The table keeps the split pair for every seven-team lottery: exact whenever slots 1 and 2 tie,
+it gives the two worst records the same chances when they don't, and a tie of slots 2 and 3
+alone averages the stand-in 329 with 161. Any other lottery size has no table: pass the chances
+in, or the lottery odds stay null and :func:`lottery_chances` warns.
 
 Ignored on purpose: traded and swapped picks (the odds belong to the slot, not the owner), the
 NBA's 2025-26 lottery-reform proposals, and the NBA Cup final (not a regular-season game).
@@ -171,9 +174,9 @@ def lottery_chances(league_id: str, n_teams: int, *, season: int | None = None) 
         found = WNBA_LOTTERY_CHANCES.get(n_teams)
     if found is None:
         league = "NBA" if league_id == "00" else "WNBA"
-        when = f" {season}" if season is not None else ""
+        after = f" after the {season} season" if season is not None else ""
         warnings.warn(
-            f"no published {league}{when} draft-lottery chances for {n_teams} lottery teams: "
+            f"no published {league} draft-lottery chances for {n_teams} lottery teams{after}: "
             "the lottery odds stay null unless chances are passed in",
             stacklevel=2,
         )
