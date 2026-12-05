@@ -17,6 +17,7 @@ Mirrors the sibling ``cfb_fox_ext.py`` contract (``return_parsed`` /
 from __future__ import annotations
 
 import re
+import warnings
 from typing import TYPE_CHECKING, Any, Dict, List, Literal, Union, overload
 
 import polars as pl
@@ -171,7 +172,10 @@ def yahoo_cfb_player_season_stats(
         league_structure: Yahoo league-structure id (division filter).
             Defaults to ``"ncaaf.struct.div.1"`` (FBS).
         count: Maximum number of players to request. Defaults to ``200``.
-        qualified: Restrict to qualified leaders only. Defaults to ``False``.
+        qualified: Must be exactly ``False``. Yahoo answers ``qualified=true`` with
+            HTTP 400 ("'qualified' argument requires 'sortStat'") and accepts neither
+            ``sortStat`` nor ``sortStatId`` to satisfy it, so any other value raises
+            before any request. Kept so existing ``qualified=False`` calls still work.
         return_parsed: If ``True`` (default) flatten to a DataFrame; if
             ``False`` return the raw JSON ``dict``.
         return_as_pandas: If ``True`` return a pandas DataFrame; otherwise
@@ -184,6 +188,8 @@ def yahoo_cfb_player_season_stats(
         ``return_parsed=False``. Includes a self-describing ``season`` column.
 
     Raises:
+        ValueError: ``qualified`` is not exactly ``False``; Yahoo rejects ``True``
+            (see ``qualified``).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure
             after retries, or an empty or unreadable 200 body).
 
@@ -193,6 +199,11 @@ def yahoo_cfb_player_season_stats(
             from sportsdataverse.cfb import yahoo_cfb_player_season_stats
             df = yahoo_cfb_player_season_stats(season=2024)
     """
+    if qualified is not False:
+        raise ValueError(
+            "qualified must be False. Yahoo answers 400 to qualified=True for every season: "
+            "its query wants a sort stat that no URL parameter supplies."
+        )
     raw = _shangrila_get(
         "leagueStatsIndividual",
         {
@@ -200,7 +211,7 @@ def yahoo_cfb_player_season_stats(
             "season": season,
             "count": count,
             "leagueStructureId": league_structure,
-            "qualified": str(qualified).lower(),
+            "qualified": "false",
         },
         **kwargs,
     )
@@ -550,6 +561,17 @@ def _games(payload: Any) -> List[Dict[str, Any]]:
     return [g for g in games or [] if isinstance(g, dict)]
 
 
+def _id_head(ids: List[str]) -> tuple[str, int]:
+    """The first three ids, comma-joined, and how many more there are."""
+    return ", ".join(ids[:3]), max(len(ids) - 3, 0)
+
+
+def _id_list(ids: List[str]) -> str:
+    """``"a, b, c, +k more"`` -- an id list short enough for an error message."""
+    head, more = _id_head(ids)
+    return head + (f", +{more} more" if more else "")
+
+
 def _scoreboard_row(game: Dict[str, Any]) -> Dict[str, Any]:
     """One scoreboardGame entry -> one flat scoreboard row."""
     home = game.get("homeTeam") or {}
@@ -576,6 +598,41 @@ def _scoreboard_row(game: Dict[str, Any]) -> Dict[str, Any]:
         "display_result": game.get("displayResult"),
         "venue": (game.get("venue") or {}).get("displayName"),
     }
+
+
+def _scoreboard_chunk(listed: List[str], /, **kwargs: Any) -> List[Dict[str, Any]]:
+    """``scoreboardGame`` for one chunk of listed ids: each requested id once, in answer order.
+
+    leagueGameIdsByDate listed these games, so "nothing" here (a 404, a 204, an empty body or no games)
+    is a failed fetch, not an empty week: NoDataError or zero rows would make callers drop the whole
+    week. Some but not all of them warns, naming the missing ids, at the caller of
+    :func:`yahoo_cfb_scoreboard`.
+    """
+    try:
+        raw = _shangrila_get("scoreboardGame", {"gameId": ",".join(listed)}, **kwargs)
+    except NoDataError as exc:
+        raise AssetFetchError(
+            f"scoreboardGame answered 404 for the {len(listed)} listed games ({_id_list(listed)})"
+        ) from exc
+    # keep only requested ids, first occurrence: duplicates, null and unrequested ids are dropped
+    wanted = set(listed)
+    found: Dict[str, Dict[str, Any]] = {}
+    for game in _games(raw):
+        gid = game.get("gameId")
+        if isinstance(gid, str) and gid in wanted and gid not in found:
+            found[gid] = game
+    if not found:
+        raise AssetFetchError(f"scoreboardGame returned none of the {len(listed)} listed games ({_id_list(listed)})")
+    missing = [gid for gid in listed if gid not in found]
+    if missing:
+        head, more = _id_head(missing)
+        warnings.warn(
+            f"scoreboardGame returned {len(found)} of {len(listed)} listed games; missing: {head}"
+            + (f" (+{more} more)" if more else ""),
+            UserWarning,
+            stacklevel=3,  # past this helper, to the caller of yahoo_cfb_scoreboard
+        )
+    return list(found.values())
 
 
 @overload
@@ -621,7 +678,7 @@ def yahoo_cfb_scoreboard(
 
     Two shangrila calls: ``leagueGameIdsByDate`` lists the week's game ids
     (every division Yahoo carries, FBS through NAIA), then ``scoreboardGame``
-    fetches those games in one comma-joined batch. ``season`` is required --
+    fetches those games in chunks of 150. ``season`` is required --
     there is no meaningful default for a weekly scoreboard. Postseason games
     carry on the week count (bowls and the CFP run to about week 21); a week
     with no games returns zero rows. Unscheduled postseason slots are listed
@@ -647,12 +704,26 @@ def yahoo_cfb_scoreboard(
     Returns:
         A polars DataFrame (default; pandas when ``return_as_pandas=True``)
         with one row per game, and zero rows with the same columns for an
-        empty week.
+        empty week. When ``scoreboardGame`` returns only some of the listed
+        games, the rest are missing from the frame and a ``UserWarning``
+        names them. The counts are per chunk of 150 ids, so a week of more
+        than 150 games can warn twice.
 
     Raises:
-        NoDataError: Yahoo answered 404.
+        NoDataError: Yahoo answered 404 for the week's game-id listing.
+        ValueError: Yahoo answered 400 / 422 (a bad request, e.g. a bad week).
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure
-            after retries, or an empty or unreadable 200 body).
+            after retries, or an empty or unreadable 200 body); the game-id listing
+            came back without ``data.leagues`` (a 204, a null ``data``, no
+            ``leagues``); or ``scoreboardGame`` returned none of the listed games
+            (a 404, a 204, an empty body, or only null or unrequested ids) for a
+            chunk of ids the listing named.
+
+    Warns:
+        UserWarning: ``scoreboardGame`` returned some but not all of a chunk's listed
+            games (counted per chunk of 150 ids, so a week over 150 can warn twice);
+            the message names the count and the first missing ids, and the games it
+            did return are kept (each requested id once).
 
     Example:
         Pull week 1 of the 2024 season::
@@ -661,17 +732,19 @@ def yahoo_cfb_scoreboard(
             df = yahoo_cfb_scoreboard(season=2024, week=1)
     """
     ids_raw = _shangrila_get("leagueGameIdsByDate", {"leagues": "ncaaf", "season": season, "week": week}, **kwargs)
-    leagues = ((ids_raw or {}).get("data") or {}).get("leagues") or [{}]
-    ids = [g.get("gameId") for g in (leagues[0] or {}).get("games") or [] if g.get("gameId")]
+    data = ids_raw.get("data") if isinstance(ids_raw, dict) else None
+    leagues = data.get("leagues") if isinstance(data, dict) else None
+    # an empty week is a 200 with data.leagues[0].games == []; a 204 ({}), a null data or
+    # no leagues is an unknown answer, not an empty week
+    if not (isinstance(leagues, list) and leagues and isinstance(leagues[0], dict)):
+        raise AssetFetchError(
+            f"leagueGameIdsByDate sent no league listing for {season} week {week}: {str(ids_raw)[:200]}"
+        )
+    # deduped once, in listing order, so a repeated id cannot skew "n of m"
+    ids = list(dict.fromkeys(g.get("gameId") for g in leagues[0].get("games") or [] if g.get("gameId")))
     games: List[Dict[str, Any]] = []
     for i in range(0, len(ids), _SCOREBOARD_CHUNK):
-        chunk = ",".join(ids[i : i + _SCOREBOARD_CHUNK])
-        try:
-            games += _games(_shangrila_get("scoreboardGame", {"gameId": chunk}, **kwargs))
-        except NoDataError as exc:
-            # leagueGameIdsByDate listed these games, so a 404 here is a failed fetch,
-            # not an empty week: NoDataError would make callers drop the whole week
-            raise AssetFetchError(f"yahoo scoreboardGame 404 for listed ids ({chunk}): {exc}") from exc
+        games += _scoreboard_chunk(ids[i : i + _SCOREBOARD_CHUNK], **kwargs)
     if not return_parsed:
         return {"data": {"games": games}}
     frame = pl.DataFrame([_scoreboard_row(g) for g in games], schema=_SCOREBOARD_SCHEMA, strict=False)

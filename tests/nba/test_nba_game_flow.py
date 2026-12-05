@@ -35,7 +35,10 @@ LEAGUES = {"nba": ("2026", "00"), "wnba": ("2025", "10")}
 TIME_LEADING_TOL = {"nba": 0.01, "wnba": 1.0}
 SEASON_TYPES = ("regular-season", "playoffs")
 #: Observed on the fixture: score corrections and rows where both scores move (the rare run branches).
-OBSERVED_BRANCHES = {"nba": {"correction": 5, "both": 3}, "wnba": {"correction": 2, "both": 2}}
+#: None since the running score is the sum of each play's own points (0022600101): one play scores
+#: for one side and never lowers a score. Reading the feed's running score instead gave
+#: {"correction": 5, "both": 3} (NBA) and {"correction": 2, "both": 2} (WNBA).
+OBSERVED_BRANCHES: dict[str, dict[str, int]] = {"nba": {}, "wnba": {}}
 #: Observed: team-games whose max_run equals the official biggestScoringRun.
 OBSERVED_RUN_EQUAL = {"nba": 146, "wnba": 84}
 #: Observed: the teams under half the most games (13), so unranked in the fixture's season table.
@@ -241,7 +244,73 @@ def test_runs_and_droughts_recount(league: tuple[str, pl.DataFrame]) -> None:
     lg, flow = league
     want, branches = recount_runs(_rows(lg))
     assert flow_runs(flow) == want
-    assert dict(branches) == OBSERVED_BRANCHES[lg]  # both rare branches fire on the fixture
+    assert dict(branches) == OBSERVED_BRANCHES[lg]  # event points: no corrections, no two-sided rows
+
+
+def _with_feed_score(rows: pl.DataFrame, pbp: pl.DataFrame) -> pl.DataFrame:
+    """*rows* with the feed's own running score: each scoring play's ``score_*``, carried forward.
+
+    Event points never lower a score or move both sides on one row, but a running score read from
+    a feed does (a review takes points back; one row carries both teams' points), and
+    :func:`game_flow` serves such scores too. No committed input (college included) moves a score
+    that way any more, so this rebuilds the NBA input from before 0022600101 by hand to keep the run
+    branches for corrections and two-sided rows tested.
+    """
+    feed = (
+        pbp.select(
+            pl.col("game_id").cast(pl.Utf8),
+            pl.col("order_index").alias("order"),
+            "event_type",
+            "score_home",
+            "score_away",
+        )
+        .sort("game_id", "order")
+        .with_columns(
+            pl.when(pl.col("event_type").is_in(["made_shot", "free_throw"]))
+            .then(pl.col(f"score_{s}").cast(pl.Int64, strict=False))
+            .alias(f"_{s}")
+            for s in ("home", "away")
+        )
+        .with_columns(
+            pl.when(pl.col(f"_{s}") != 0)
+            .then(pl.col(f"_{s}"))
+            .forward_fill()
+            .over("game_id")
+            .fill_null(0)
+            .alias(f"{s}_score")
+            for s in ("home", "away")
+        )
+        .select("game_id", "order", "home_score", "away_score")
+    )
+    assert rows.schema["order"] == feed.schema["order"] and rows.schema["game_id"] == feed.schema["game_id"]
+    out = rows.drop("home_score", "away_score").join(feed, on=["game_id", "order"], how="left", validate="1:1")
+    return out.select(rows.columns)
+
+
+#: The rare run branches on the fixture read with the feed's running score (the input before 0022600101).
+FEED_SCORE_BRANCHES = {"nba": {"correction": 5, "both": 3}, "wnba": {"correction": 2, "both": 2}}
+
+
+@pytest.mark.parametrize("lg", list(LEAGUES))
+def test_runs_take_corrections_and_two_sided_rows_from_a_feed_score(lg: str) -> None:
+    """With the feed's running score, a correction comes off the run and a two-sided row ends both."""
+    lid = LEAGUES[lg][1]
+    pbp, poss, sched = _read(lg, "pbp"), _read(lg, "poss"), _read(lg, "sched")
+    rows, parts = [], []
+    for st in SEASON_TYPES:
+        part = _with_feed_score(nba_score_rows(pbp, sched, league_id=lid, season_type=st), pbp)
+        if part.height:
+            stops = nba_possession_rate_rows(poss, sched, league_id=lid, season_type=st)
+            rows.append(part)
+            parts.append(game_flow(attach_home_wp(part, league=lg), stops))
+    want, branches = recount_runs(pl.concat(rows))
+    assert dict(branches) == FEED_SCORE_BRANCHES[lg]  # the rare branches fire on these rows
+    flow = pl.concat(parts)
+    assert flow_runs(flow) == want
+    if lg == "wnba":
+        # 1022500008: 75-79, a review takes 3 off (76), then 82, 84, 86: the official 11, not 4+6+2+2
+        one = _vs_box(lg, flow).filter((pl.col("game_id") == "1022500008") & (pl.col("team_id") == 1611661324))
+        assert one.select("max_run", "biggest_scoring_run").rows() == [(11, 11)]
 
 
 def test_stops_and_kills_recount(league: tuple[str, pl.DataFrame]) -> None:

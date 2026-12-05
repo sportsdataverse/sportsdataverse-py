@@ -46,6 +46,7 @@ from sportsdataverse._common.rate_gates import (
     player_box_gates,
     team_gates,
 )
+from tests.lineup_warnings import IGNORE_LINEUP_SEASONS_SHORT
 
 _ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location("fit_rate_gates", _ROOT / "tools" / "fit_rate_gates.py")
@@ -141,6 +142,10 @@ def test_low_holdout_rates_are_the_accepted_exceptions() -> None:
         assert floor <= low[key] < floor + 0.001, key
 
 
+# The published 2024-25 NBA lineups read here hold games with stretches of fewer than five distinct
+# players, which warns LineupTotalsWarning; this test ignores it only while it names exactly the
+# known games (tests/lineup_warnings.py).
+@IGNORE_LINEUP_SEASONS_SHORT["nba"]
 def test_on_off_halves_count_the_off_side_over_player_on_offs_tenure_span(tmp_path: Path) -> None:
     """The fit's NBA off-side base is ``player_on_off(tenure=True)``'s: the real 2024-25 fixture of three
     teams plus the other-team games that bound three traded players' spans (``bb_lineup_seasons``)."""

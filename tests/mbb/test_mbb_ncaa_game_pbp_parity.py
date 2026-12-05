@@ -16,7 +16,10 @@ Parity runs in FAITHFUL mode (``fix_technicals=False``): the shipped default
 fixes bigballR's missing technical/flagrant possession rules (BUG-3), which
 moves ``poss_num`` / ``poss_team`` on 1613299 (a coach technical) and 6479639
 (a flagrant). The fixed-mode behavior is pinned by
-``tests/mbb/test_mbb_ncaa_technical_possessions.py``.
+``tests/mbb/test_mbb_ncaa_technical_possessions.py``. It also passes
+``fix_transition=False``: R's foul-drawn transition branch never fires and
+reads each row's own team; ``test_fix_transition_flags_whole_foul_opened_possessions``
+pins the fix.
 """
 
 from __future__ import annotations
@@ -44,7 +47,9 @@ def _fixture_html(game_id: str) -> str:
 
 @pytest.mark.parametrize("game_id", GAMES["mbb"])
 def test_mbb_pbp_parity(game_id: str, oracle: pl.DataFrame) -> None:
-    got = parse_ncaa_bb_game_pbp(_fixture_html(game_id), game_id, fix_technicals=False, event_lineups=False)
+    got = parse_ncaa_bb_game_pbp(
+        _fixture_html(game_id), game_id, fix_technicals=False, event_lineups=False, fix_transition=False
+    )
     exp = oracle.filter(pl.col("game_id") == game_id)
 
     assert got.columns == list(PBP_SCHEMA)
@@ -52,6 +57,42 @@ def test_mbb_pbp_parity(game_id: str, oracle: pl.DataFrame) -> None:
     assert got.height == exp.height, f"row count {got.height} != oracle {exp.height}"
     for col in _BIGBALLR_SCHEMA:  # the oracle carries the bigballR columns only
         assert got[col].to_list() == exp[col].to_list(), f"column {col!r} diverges"
+
+
+# (league, game_id, poss_num) -> fixed is_transition, one real possession per rule branch. The gap is the first
+# event's time since the previous event (``poss_length`` on the first row), which the rule caps at 10 s.
+_TRANSITION_PINS = {
+    ("mbb", "6470186", 16): True,  # Illinois draws the foul that opens its own possession (gap 9 s)
+    ("mbb", "6470186", 8): True,  # Jackson St. commits the foul that opens Illinois' possession (gap 9 s)
+    ("mbb", "6470186", 79): False,  # foul drawn by the offense, gap 14 s: over the cap
+    ("mbb", "6470186", 92): False,  # foul drawn by the offense, gap 6 s, but the previous possession is invalid
+    ("mbb", "6479639", 19): True,  # foul drawn by the offense, gap exactly 10 s
+    ("mbb", "6479639", 96): False,  # foul drawn by the offense, gap 11 s
+    ("wbb", "5732292", 121): False,  # Michigan's own offensive foul: faithful mode flags 6 defense rows
+}
+_PERIOD_MODEL = {"mbb": {}, "wbb": {"period_model": (4, 600, 300)}}
+
+
+@pytest.mark.parametrize("league", ["mbb", "wbb"])
+def test_fix_transition_flags_whole_foul_opened_possessions(league: str) -> None:
+    """The fixed rule: a possession is transition on every row or on none, and only foul-opened ones move."""
+    moved: set[str] = set()
+    for game_id in GAMES[league]:
+        html = _fixture_html(game_id)
+        fixed = parse_ncaa_bb_game_pbp(html, game_id, **_PERIOD_MODEL[league])
+        faithful = parse_ncaa_bb_game_pbp(html, game_id, fix_transition=False, **_PERIOD_MODEL[league])
+        assert fixed.drop("is_transition").equals(faithful.drop("is_transition"))
+        per_poss = fixed.group_by("poss_num").agg(pl.col("is_transition").n_unique().alias("n"))
+        assert (per_poss["n"] == 1).all()  # a possession property, never split across its rows
+        first = fixed.group_by("poss_num", maintain_order=True).agg(pl.col("event_type").first().alias("first_type"))
+        diff = fixed.join(first, on="poss_num", how="left").filter(fixed["is_transition"] != faithful["is_transition"])
+        assert diff["first_type"].is_in(["Draw Foul", "Commits Foul"]).all()  # only the two foul branches change
+        moved.update(diff["first_type"].to_list())
+        for (lg, gid, poss), want in _TRANSITION_PINS.items():
+            if (lg, gid) == (league, game_id):
+                got = fixed.filter(pl.col("poss_num") == poss)["is_transition"]
+                assert got.len() > 0 and (got == want).all(), f"{gid} poss {poss}: {got.to_list()} != {want}"
+    assert moved == {"Draw Foul", "Commits Foul"}  # the fixtures exercise both quirks
 
 
 def test_empty_html_returns_contract_schema() -> None:
