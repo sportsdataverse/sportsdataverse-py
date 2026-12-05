@@ -11803,7 +11803,8 @@ load_cfb_schedule_crosswalk:
   yahoo_date: Kickoff date as YYYY-MM-DD in UTC, taken from Yahoo's kickoff time.
   yahoo_game_id: Yahoo Sports game id for the same game.
   yahoo_global_game_id: Yahoo's cross-season global game key in ncaaf.g.<number> form, distinct from the date-encoded yahoo_game_id.
-    It came from Yahoo's editorial feed, retired 2026-11-20, so builds after that date leave it null.
+    It came from Yahoo's editorial feed, retired 2026-11-20. Seasons from 2013 on keep the value they had,
+    and a game first published after that date has none.
 load_cfb_team_box:
   completionAttempts: Completions and pass attempts as a slash-separated string, for example 23/41.
   firstDowns: Total first downs ESPN credits the team, carried verbatim from the box score as a string.
@@ -83547,6 +83548,11 @@ build_nfl_season:
   penalty_safety: True on a safety that ESPN types "Penalty".
   penalty_text: The play text after "Penalty" (" on NE-M.Onwenu, False Start, 5 yards, ..."); null when no penalty
     is flagged.
+  penalty_type: The penalty named in the play text ("PENALTY on X, <type>, N yards"), nflfastR's rule, on a play with a
+    penalty flag; the two dynamic-kickoff fouls (2024+) are named as nflverse names them. Null on a declined or
+    offsetting foul ("Penalty on X, <type>, declined."), on a foul not written in that form (no uppercase "PENALTY on"
+    or no yardage), as nflverse's own column is, and on a try row that split_pat_rows adds. ESPN's text names it from
+    week 8 of 2008 on; before that the text is mostly a stub or prose and this reads 0 / null on most plays.
   period: Quarter of the game from ESPN's period.number (5 and up in overtime), with out-of-place periods repaired.
   play_type_nfl: nflverse NFL play type (PASS, RUSH, SACK, PENALTY, KICK_OFF, XP_KICK, ...) mapped from ESPN's
     type.text -- PENALTY on a no-play penalty and then SACK on a sack, whatever ESPN typed (a nullified sack is
@@ -83571,9 +83577,23 @@ build_nfl_season:
   punt_return_player_id: ESPN athlete id of the punt returner.
   punt_safety: True on a safety whose text mentions a punt.
   punt_tb: True on a punt whose text says touchback.
+  qb_hit: 'Binary indicator (1/0) that the passer was hit: a bracketed name in the play text ("[A.Name]"), or a sack
+    credited to a defender that is neither out of bounds nor a fumble (read from the ruling that stands after a review),
+    as nflverse''s stat feed counts it; 0 on a no-play. The nflverse view''s qb_hit counts every sack. Null on a try row
+    that split_pat_rows adds. ESPN''s text names it from week 8 of 2008 on; before that the text is mostly a stub or
+    prose and this reads 0 / null on most plays.'
+  qb_hit_1_player_name: 'Name of the player who hit the passer, as the play text writes it: the bracketed name, else the
+    credited sacker (the first of a split sack). Null when qb_hit is 0.'
   qb_hurry: 'Whether ESPN''s play text says the quarterback was hurried into the throw ("hurried by ..."). ESPN''s NFL
     feed does not write the phrase (no play in the 2002, 2010, 2018 and 2024-26 summaries checked), so it is False on
     every play; it is kept to match the CFB processor''s columns.'
+  qb_scramble: Binary indicator (1/0) that the play text says the quarterback scrambled (" scrambles"), nflfastR's rule.
+    With source="shield" the column is nflverse's own, whose fix_scrambles also marks 1999-2005 scrambles the text does
+    not name. Null on a try row that split_pat_rows adds. ESPN's text names it from week 8 of 2008 on; before that the
+    text is mostly a stub or prose and this reads 0 / null on most plays.
+  qb_spike: Binary indicator (1/0) that the play text says the ball was spiked (" spiked"), nflfastR's rule. Null on a
+    try row that split_pat_rows adds. ESPN's text names it from week 8 of 2008 on; before that the text is mostly a stub
+    or prose and this reads 0 / null on most plays.
   replay_or_challenge: Binary indicator (1/0) that the play text mentions a review (a booth review or a coach's
     challenge), nflfastR's rule; 0 means no review is in the text, not that the play was not reviewed. ESPN's text carries
     the wording from week 8 of 2008 on, so earlier games read 0, and from 2025 ESPN records some reviews the text never
@@ -83588,6 +83608,10 @@ build_nfl_season:
     null when the play was not reviewed or ESPN attaches no review object.
   review.upheld: True when ESPN records the reviewed ruling as upheld, False when reversed; null when the play was not
     reviewed or ESPN attaches no review object.
+  run_gap: The gap of a run as the play text names it (end, tackle or guard; "left end" is end), nflfastR's rule; null
+    on a run up the middle, on a no-play, on a play that is not a run, and on a try row that split_pat_rows adds. ESPN's
+    text names it from week 8 of 2008 on; before that the text is mostly a stub or prose and this reads 0 / null on most
+    plays.
   rush_td: True on the offense's rushing touchdown; False on a return touchdown and on a touchdown that did not
     stand.
   rz_play: True when the play starts 20 or fewer yards from the end zone.
@@ -83609,6 +83633,10 @@ build_nfl_season:
     the play out.
   td_play: True when the play text or type names a touchdown that stood ("touchdown", "for a TD").
   text: ESPN's play description, with the HTML entities `&apos;`, `&quot;` and `&amp;` unescaped.
+  touchback: Binary indicator (1/0) that the play text mentions a touchback (kickoff, punt, interception or fumble),
+    nflfastR's rule; kickoff_tb / punt_tb remain the kick-specific flags. Null on a try row that split_pat_rows adds.
+    ESPN's text names it from week 8 of 2008 on; before that the text is mostly a stub or prose and this reads 0 / null
+    on most plays.
   turnover_vec: True when ESPN's play type is a turnover type (interception, opponent fumble recovery, blocked or
     missed field goal, blocked punt, punt-return touchdown, ...).
   two_point_pass: True on a two-point try whose text describes a pass.
@@ -87119,3 +87147,69 @@ ncaa_pbp_canonical:
     ...); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release
     built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then.
   turnover_type: Turnover kind from the play text, as the page spells it (badpass, lostball, travel, ...); null otherwise.
+nba_pbp_canonical:
+  action_id: Sequential id of the action in the feed's order (1-based); unlike action_number it has no gaps.
+  action_number: Stats API action number of the event within the game; gaps mark actions the feed removed.
+  action_type: Action family (e.g. Made Shot, Missed Shot, Free Throw, Rebound, Turnover, Foul, Substitution, period).
+  assist_player_id: 'The assister''s ``person_id`` (Int64): the shooter''s teammate in the game whose name, accents, commas and case folded, is the assist name. Null when no teammate or two teammates carry it.'
+  assist_player_name: The assister as the description writes him (``Brunson`` in ``(Brunson 5 AST)``); null on unassisted rows.
+  away_score: Away team's running score (Int64), carried forward like ``home_score``.
+  away_team_id: 'Away team id: the team the game''s ``location`` ``v`` rows most often carry.'
+  challenge_outcome: Coach's challenge result, ``accepted`` (overturned) or ``rejected``, on the Instant Replay row; null otherwise.
+  clock: Game clock remaining in the period as an ISO-8601 duration (e.g. PT11M42.00S).
+  def_player_1: NBA Stats player id of defensive on-court player 1 of 5 during the event.
+  def_player_2: NBA Stats player id of defensive on-court player 2 of 5 during the event.
+  def_player_3: NBA Stats player id of defensive on-court player 3 of 5 during the event.
+  def_player_4: NBA Stats player id of defensive on-court player 4 of 5 during the event.
+  def_player_5: NBA Stats player id of defensive on-court player 5 of 5 during the event.
+  description: Text description of the action (e.g. "Curry 26' 3PT Jump Shot (3 PTS)").
+  event_type: The release's event type (made_shot, missed_shot, rebound, foul, free_throw, turnover, ...).
+  foul_class: 'Foul class under the NCAA names: ``personal``, ``offensive``, ``technical`` or ``adminTechnical``, from ``sub_type``; an unmapped foul is ``personal``. Null on non-foul rows and on a foul with a blank ``sub_type``.'
+  ft_attempts: Free throws in the trip (the 2 of ``Free Throw 1 of 2``); null where ``ft_number`` is.
+  ft_number: Which free throw of the trip this attempt is (the 1 of ``Free Throw 1 of 2``); null on technical and other free throws without a count, and on every other row.
+  game_id: Ten-character stats API game id (e.g. "0022500100"), shared by every action in the game.
+  home_score: 'Home team''s running score (Int64): the last posted ``score_home`` in ``order_index`` order, 0 before the first score. A ``"0"``/``"0"`` row (most non-scoring rows through 2017) is not read; a period row is read unless it lowers the score.'
+  home_team_id: 'Home team id: the team the game''s ``location`` ``h`` rows most often carry.'
+  is_field_goal: 1 when the action is a field-goal attempt, else 0.
+  is_flagrant: True on a flagrant foul (``Flagrant Type 1`` / ``Flagrant Type 2``).
+  is_foul: Whether the event is a foul.
+  is_free_throw: Whether the event is a free throw attempt.
+  is_jump_ball: Whether the event is a jump ball.
+  is_looseball_foul: True on a ``Loose Ball`` foul.
+  is_made_shot: Whether the event is a made field goal.
+  is_missed_shot: Whether the event is a missed field goal.
+  is_period: Whether the event is a period start or end marker.
+  is_rebound: Whether the event is a rebound.
+  is_shooting_foul: True on a foul whose ``sub_type`` starts with ``Shooting``.
+  is_substitution: Whether the event is a substitution.
+  is_team_turnover: 'True on a turnover charged to the team: no ``player_name`` and ``team_id`` 0 (the team''s id is in ``person_id``).'
+  is_timeout: Whether the event is a timeout.
+  is_turnover: Whether the event is a turnover.
+  location: 'Side of the action: ``h`` (home) or ``v`` (visitor); blank (``""`` or ``" "``) on period, Instant Replay and ejection rows and on some foul and timeout rows.'
+  off_player_1: NBA Stats player id of offensive on-court player 1 of 5 during the event.
+  off_player_2: NBA Stats player id of offensive on-court player 2 of 5 during the event.
+  off_player_3: NBA Stats player id of offensive on-court player 3 of 5 during the event.
+  off_player_4: NBA Stats player id of offensive on-court player 4 of 5 during the event.
+  off_player_5: NBA Stats player id of offensive on-court player 5 of 5 during the event.
+  order_index: Stable within-game ordering index for events after pbpstats-style reordering of the raw feed.
+  period: Period of the action (1-4 regulation, 5+ overtime).
+  person_id: 'Stats API id on the action: the player''s id on a player action, and the team''s id on a team rebound, turnover or timeout (where ``team_id`` is 0).'
+  player_name: Last name of the action's primary player; empty for team and neutral actions.
+  player_name_i: Initial-and-last-name form of the primary player (e.g. "S. Curry").
+  points_total: Combined home + visitor score after the action (running game total).
+  possession_number: The possession's number in the game (the possessions release's).
+  score_away: 'Visitor score after the action, as text. Blank on non-scoring rows; through 2017 most of them post ``"0"`` instead. ``away_score`` carries the running score.'
+  score_home: 'Home score after the action, as text. Blank on non-scoring rows; through 2017 most of them post ``"0"`` instead. ``home_score`` carries the running score.'
+  season: Season, named by the year it ends (the WNBA season is its calendar year).
+  seconds_remaining: 'State: seconds left in the period after the event.'
+  shot_distance: Shot distance in feet; 0 on non-shot actions.
+  shot_result: Made or Missed on a shot; empty otherwise.
+  shot_value: Points a field-goal attempt was worth (2 or 3); 0 on free throws and non-shot actions.
+  sub_type: Action subtype (e.g. Jump Shot, Driving Layup, Personal, Bad Pass, start, end).
+  team_id: Stats API team id of the action's team; 0 for neutral actions.
+  team_tricode: Three-letter code of the action's team (e.g. GSW); empty for neutral actions.
+  timeout_type: 'Timeout kind: ``full``, ``short``, ``official`` (``Official`` and ``Official TV``) or ``challenge``. Null on other rows and on a kind not mapped (the WNBA''s ``Reset``, blank).'
+  turnover_type: Turnover kind under the NCAA words (``badpass``, ``lostball``, ``travel``, ``offensive``, ``shotclock``, ``outofbounds``, ...), from ``sub_type`` including the pre-2018 names; ``other`` for a kind the NCAA has no word for. Null on non-turnover rows and on a turnover with a blank ``sub_type``.
+  video_available: 1 when the stats site has video of the action, else 0.
+  x_legacy: Shot x coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
+  y_legacy: Shot y coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
