@@ -259,3 +259,20 @@ def test_processor_spots_and_dtypes():
     # the Owls' own 44 and Charlotte's own 31, each the offense's side
     assert _play("summary_401645333.json", "last_first_penalty_from")["penalty_from_yardline"] == 56
     assert _play("summary_401645333.json", "digit_side_penalty_from")["penalty_from_yardline"] == 69
+
+
+def test_out_of_bounds_is_the_ball_carriers_not_the_kicks():
+    """nflfastR's out_of_bounds: a returner pushed out counts, a kick that went out (punt_oob) does not."""
+    kick = _processed("summary_401752746.json").filter(pl.col("id") == 401752746402).to_dicts()[0]
+    # "#37 D.Bale punt 17 yards to the ARK43 blocked by #35 J.Jones, out of bounds at ARK..."
+    assert (kick["punt_oob"], kick["out_of_bounds"]) == (True, 0)
+    ret = _processed("summary_401752753.json").filter(pl.col("id") == 401752753549).to_dicts()[0]
+    # "#37 D.Bale kickoff 67 yards to the MSU23 #6 D.Booth return 17 yards to the MSU40 (#47 M.Lassiter), out of bounds"
+    assert (ret["kickoff_oob"], ret["out_of_bounds"]) == (False, 1)
+
+
+def test_review_without_a_ruling_is_denied():
+    """A review whose text states no ruling reads ``denied``, nflfastR's value (the real vendor note, cut short)."""
+    text = 'The previous play is under automatic review - "Runner was out of bounds".'
+    got = pl.DataFrame({"text": [text]}).with_columns(_review_cols()).row(0, named=True)
+    assert (got["replay_or_challenge"], got["replay_or_challenge_result"]) == (1, "denied")

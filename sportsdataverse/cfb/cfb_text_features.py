@@ -6,13 +6,14 @@ that parser's ``_FORMATION_RE`` / ``_tacklers`` / ``_PENALTY_RE`` and of the NFL
 
 * ``shotgun`` / ``no_huddle``: the formation word that opens the play ("Shotgun", "No Huddle",
   "No Huddle-Shotgun", and the 2019-era codes "SH," / "SG," / "NHSG," / "NH,").
-* ``out_of_bounds``: "out of bounds" anywhere in the text (", out of bounds at ARK50").
+* ``out_of_bounds``: "out of bounds" in the text (", out of bounds at ARK50"), as nflfastR's "ran / pushed /
+  sacked ob": the ball carrier, a returner included, never a kick that went out (``punt_oob`` / ``kickoff_oob``).
 * ``penalty_from_yardline``: the "from" spot of "10 yards from UCF37 to UCF27". The "to" spot is the
   existing ``penalty_spot_*`` (it equals it on 99.8% of the 2026 vendor rows), so it is not repeated.
 * ``int_spot_yardline``: the spot of "intercepted by #1 E.Ellis Jr. at MEM15" (and the 2005-13 "at the
   LaMon30").
 * ``replay_or_challenge`` / ``replay_or_challenge_result``: "under automatic review", "CALL UPHELD",
-  "CALL OVERTURNED. (Original Play: ...)".
+  "CALL OVERTURNED. (Original Play: ...)"; a review whose text states no ruling is ``denied``, as nflfastR's is.
 * ``holder_player_name`` / ``long_snapper_player_name``: "(H: #39 A.Ruggles, LS: #59 M.Allen)".
 * ``text_tackler_1_player_name`` / ``text_tackler_2_player_name``: the play's last parenthesised names
   ("(#22 L.Overton; #17 L.Brooks)"), never a group after the penalty note or on a sack (those name the
@@ -109,7 +110,7 @@ def _formation_cols() -> list[pl.Expr]:
 
 
 def _review_cols() -> list[pl.Expr]:
-    """``replay_or_challenge`` 0/1 and the ruling: ``reversed`` / ``upheld`` / ``confirmed`` (null if unstated)."""
+    """``replay_or_challenge`` 0/1 and the ruling: ``reversed`` / ``upheld`` / ``confirmed``, else ``denied`` (nflfastR)."""
     t = pl.col("text").fill_null("")
     reviewed = t.str.contains(_REVIEW_RE)
     ruling = t.str.extract(r"\bCALL (OVERTURNED|UPHELD|CONFIRMED|STANDS)\b", 1)
@@ -123,7 +124,7 @@ def _review_cols() -> list[pl.Expr]:
     )
     return [
         reviewed.cast(pl.Int8).alias("replay_or_challenge"),
-        pl.when(reviewed).then(result).otherwise(None).alias("replay_or_challenge_result"),
+        pl.when(reviewed).then(result.fill_null("denied")).otherwise(None).alias("replay_or_challenge_result"),
     ]
 
 
@@ -198,12 +199,29 @@ def _spot_col(pattern: str, name: str) -> pl.Expr:
 
 def _add_text_features(play_df: pl.DataFrame) -> pl.DataFrame:
     """Add the :data:`TEXT_FEATURE_SCHEMA` columns, read from ``text``, to a processed CFB plays frame."""
-    return play_df.with_columns(
-        *_formation_cols(),
-        *_review_cols(),
-        *_kick_crew_cols(),
-        *_tackler_cols(),
-        _penalty_player_col(),
-        _spot_col(_PENALTY_FROM_RE, "penalty_from_yardline"),
-        _spot_col(_INT_SPOT_RE, "int_spot_yardline"),
-    ).with_columns(pl.col(c).cast(t) for c, t in TEXT_FEATURE_SCHEMA.items())
+    kick_out = [pl.col(c) == True for c in ("punt_oob", "kickoff_oob") if c in play_df.columns]
+    return (
+        play_df.with_columns(
+            *_formation_cols(),
+            *_review_cols(),
+            *_kick_crew_cols(),
+            *_tackler_cols(),
+            _penalty_player_col(),
+            _spot_col(_PENALTY_FROM_RE, "penalty_from_yardline"),
+            _spot_col(_INT_SPOT_RE, "int_spot_yardline"),
+        )
+        .with_columns(
+            # the kick that went out is punt_oob / kickoff_oob; nflfastR's out_of_bounds is the ball carrier's
+            *(
+                [
+                    pl.when(pl.any_horizontal(kick_out).fill_null(False))
+                    .then(0)
+                    .otherwise(pl.col("out_of_bounds"))
+                    .alias("out_of_bounds")
+                ]
+                if kick_out
+                else []
+            ),
+        )
+        .with_columns(pl.col(c).cast(t) for c, t in TEXT_FEATURE_SCHEMA.items())
+    )

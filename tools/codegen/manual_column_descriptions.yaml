@@ -10692,9 +10692,8 @@ load_cfb_pbp:
   no_huddle: '1 when the play text opens with a no-huddle formation ("No Huddle", "No Huddle-Shotgun", or the 2019-era
     "NH," / "NHSG,"), else 0 (44.9% of 2026 FBS plays). Same caveat as shotgun: a 0 in a text that never states the
     formation means unknown.'
-  out_of_bounds: '1 when the play text says the ball or its carrier went out of bounds (", out of bounds at ARK50"),
-    kicks included, else 0 (6.6% of 2026 FBS plays). The hyphenated "punt out-of-bounds" of ESPN-plain text is
-    punt_oob, not this.'
+  out_of_bounds: '1 when the play text says the ball carrier went out of bounds (", out of bounds at ARK50"), a returner
+    included, as nflfastR''s ran / pushed / sacked ob; a kick that went out is punt_oob / kickoff_oob, not this, else 0.'
   penalty_from_yardline: 'Spot the penalty was enforced from ("10 yards from UCF37 to UCF27" -> UCF37), as yards from
     the end zone the team with the ball at the snap (start.pos_team) is going toward, 0-100. The "to" spot is
     penalty_spot_yardsToEndzone, in the same convention. Vendor text only (7.0% of 2026 FBS plays): ESPN-plain text
@@ -10706,8 +10705,8 @@ load_cfb_pbp:
   replay_or_challenge: '1 when the play text carries a replay review ("under automatic review", "CALL UPHELD", "CALL
     OVERTURNED. (Original Play: ...)"), else 0 (0.8% of 2026 FBS plays).'
   replay_or_challenge_result: '"reversed" (CALL OVERTURNED), "upheld" (CALL UPHELD or STANDS) or "confirmed" (CALL
-    CONFIRMED) on a reviewed play; null on a play not reviewed or whose text states no ruling. There is no "denied",
-    the nflverse value for a lost challenge.'
+    CONFIRMED) on a reviewed play, and "denied" when the text states no ruling, as nflfastR does; null on a play not
+    reviewed.'
   holder_player_name: 'Holder on a field goal or extra point, as the text writes the name without its jersey ("(H:
     #39 A.Ruggles, LS: #59 M.Allen)" -> "A.Ruggles"; "McCann,Riley" in the Last,First form). Text only, as ESPN''s CFB
     participants have no holder: 5.0% of 2026 FBS plays, and null in ESPN-plain text, which omits the kick crew.'
