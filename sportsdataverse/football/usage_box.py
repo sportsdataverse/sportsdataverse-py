@@ -1167,7 +1167,13 @@ def _st_team_rows(st: pl.DataFrame) -> pl.DataFrame:
                 pl.col("punt_ret_team").alias("pos_team"), punt_blocks_by=pl.lit(1), fg_blocks_by=pl.lit(0)
             ),
             fg.filter(pl.col("s_fg_blocked")).select(
-                pl.col("s_def_pos_team").alias("pos_team"), punt_blocks_by=pl.lit(0), fg_blocks_by=pl.lit(1)
+                # the team that did not kick: a recovery can flip pos_team / def_pos_team onto the kicking side
+                pl.when(pl.col("s_def_pos_team") != pl.col("fg_kick_team"))
+                .then(pl.col("s_def_pos_team"))
+                .otherwise(pl.col("s_pos_team"))
+                .alias("pos_team"),
+                punt_blocks_by=pl.lit(0),
+                fg_blocks_by=pl.lit(1),
             ),
         ],
         how="diagonal_relaxed",

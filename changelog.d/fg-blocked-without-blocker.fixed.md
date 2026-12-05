@@ -1,2 +1,3 @@
-- **CFB / NFL box:** the special-teams team box (`fgs_blocked`, `fg_blocks_by`) and the kicker's `fg_blocked` count a
-  blocked field goal whose text names no blocker, as blocked punts already were. (#1536)
+- **CFB / NFL:** `field_goal_result` is `blocked` when the play text says the kick was blocked, not only its type
+  (2004-13 CFB types a block "Field Goal Missed"); the special-teams box counts a blocked field goal with no named
+  blocker and credits the block to the team that did not kick. Rebuild the `usage_st_*` seasons to pick it up. (#1536)

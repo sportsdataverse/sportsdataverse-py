@@ -17767,7 +17767,7 @@ load_cfb_usage_st_kickers:
   fg_50_plus_attempts: Field-goal attempts from 50 yards or more.
   fg_50_plus_made: Field goals made from 50 yards or more.
   fg_attempts: Field-goal attempts by the kicker that stood (attempts nullified by penalty are excluded).
-  fg_blocked: Field-goal attempts on which a blocker was credited.
+  fg_blocked: Field-goal attempts that were blocked (the play's type or text says so, whether or not a blocker is named).
   fg_epa: Play EPA summed over the field-goal attempts.
   fg_long: Longest field goal made, in yards (a season maximum, not a sum).
   fg_made: Field goals made by the kicker.
@@ -49894,7 +49894,7 @@ load_nfl_usage_st_kickers:
   fg_50_plus_attempts: Field-goal attempts from 50 yards or more.
   fg_50_plus_made: Field goals made from 50 yards or more.
   fg_attempts: Field-goal attempts by the kicker that stood (attempts nullified by penalty are excluded).
-  fg_blocked: Field-goal attempts on which a blocker was credited.
+  fg_blocked: Field-goal attempts that were blocked (the play's type or text says so, whether or not a blocker is named).
   fg_epa: Play EPA summed over the field-goal attempts.
   fg_long: Longest field goal made, in yards (a season maximum, not a sum).
   fg_made: Field goals made by the kicker.

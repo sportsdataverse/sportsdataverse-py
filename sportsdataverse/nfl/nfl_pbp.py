@@ -1555,6 +1555,10 @@ _OPTIONAL_PLAY_COLS: dict[str, pl.DataType] = {
 }
 
 
+#: A field goal the text says was blocked, whatever ESPN typed it ("... field goal BLOCKED.", "47 yd FG BLOCKED").
+_FG_BLOCKED_TEXT = r"(?i)\bfield goal\b[^.]*\bblocked\b|\bfg blocked\b"
+
+
 class NFLPlayProcess(object):
     """Process ESPN NFL play-by-play feeds into a tidy game-level dictionary.
 
@@ -4181,7 +4185,11 @@ class NFLPlayProcess(object):
             .then(
                 pl.when(pl.col("fg_made") == True)
                 .then(pl.lit("made"))
-                .when(pl.col("type.text").str.contains(r"(?i)blocked"))
+                .when(
+                    pl.col("type.text").str.contains(r"(?i)blocked")
+                    # 2007-13 types a block "Field Goal Missed": "Jared McLaughlin 47 yard field goal BLOCKED."
+                    | pl.col("text").str.contains(_FG_BLOCKED_TEXT).fill_null(False)
+                )
                 .then(pl.lit("blocked"))
                 .otherwise(pl.lit("missed"))
             )

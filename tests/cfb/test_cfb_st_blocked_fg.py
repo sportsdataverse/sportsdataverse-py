@@ -7,12 +7,13 @@ import pytest
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
 from tests.cfb.test_cfb_whole_game_oracle import PATHS, _load
 
-# Processing a default-odds capture warns DefaultOddsWarning incidentally;
-# tests/cfb/test_cfb_pbp_offline.py::test_default_odds_warn asserts it (PlayOrderWarning: see the oracle module).
+# These captures have no market spread, so processing warns DefaultOddsWarning incidentally;
+# tests/cfb/test_cfb_pbp_offline.py::test_default_odds_warn asserts it.
 pytestmark = [
     pytest.mark.whole_game,
-    pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning"),
-    pytest.mark.filterwarnings("ignore::sportsdataverse.errors.PlayOrderWarning"),
+    pytest.mark.filterwarnings(
+        r"ignore:CFB game \d+. no pregame spread is available:sportsdataverse.errors.DefaultOddsWarning"
+    ),
 ]
 
 # game -> (kicking team, blocking team, a blocker named in the text)
@@ -23,6 +24,8 @@ _BLOCKED_FG = {
     400548023: (242, 245, False),
     # "Josh Lambert 47 yd FG BLOCKED blocked by T.J. Semke ...": named
     400547866: (277, 2305, True),
+    # 2004-13 types the block "Field Goal Missed": "Jared McLaughlin 47 yard field goal BLOCKED."
+    252460252: (252, 103, False),
 }
 
 
