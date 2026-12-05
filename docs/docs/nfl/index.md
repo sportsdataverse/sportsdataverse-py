@@ -98,7 +98,7 @@ description: "sdv-py NFL: endpoint references, dataset loaders and parsers for N
 - [`shield_nfl_pbp`](reference/additional/play-by-play-processing-5#shield_nfl_pbp)
 - [`shield_to_espn_summary`](reference/additional/play-by-play-processing-5#shield_to_espn_summary)
 - [`split_pat_rows`](reference/additional/play-by-play-processing-6#split_pat_rows)
-- [`team_name_fn`](reference/additional/play-by-play-processing-6#team_name_fn)
+- [`team_name_fn`](reference/additional/play-by-play-processing-7#team_name_fn)
 
 ### Models and calculators {#models-and-calculators}
 

@@ -562,6 +562,7 @@ providers:
     modules:
       - sportsdataverse.nba.nba_stats_runtime
       - sportsdataverse.nba.nba_live
+      - sportsdataverse.nba.nba_pbp_canonical
 
   wnba_stats:
     label: WNBA Stats API
