@@ -13,7 +13,7 @@ toc_max_heading_level: 2
 
 > **Note:** Crawl incrementally: fetch a finished game once (keyed by game_id), find new games with one nl_schedule call per run, and fetch season tables at most once per game day.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [National League](https://www.nationalleague.ch/) — the league site whose app serves this API
 - [fastRhockey](https://fastRhockey.sportsdataverse.org) — the SportsDataverse hockey package for R

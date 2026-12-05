@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 `sportsdataverse.soccer` — 3 endpoints.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [Football-Data.co.uk](https://www.football-data.co.uk/data.php) — static CSV archive with a /notes.txt column glossary; keep live use to about one request per second
 

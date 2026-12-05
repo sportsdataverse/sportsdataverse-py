@@ -15,7 +15,7 @@ toc_max_heading_level: 2
 
 > **Note:** Seasons are END years (2025 = the slug '2024-25'). Translation: 客隊 / 主隊 = away / home, 已完賽 = finished, 熱身賽 / 例行賽 / 季後賽 / 總冠軍賽 = pre-season / regular season / playoffs / finals, 主裁判 = referee, 第一檢查員 / 第二檢查員 = first / second umpire, 洋將 = import, 本土 = local, 勝 / 敗 = win / loss. Names stay as printed. Ids: team_id (1-8) is stable across renames; box player_id is the player-team membership; the box random_id is unreliable before 2022-23 (join on player_id, and box to Preciser shots on person_id). The date of birth is dropped from the player frame; officials appear by name only.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [P. LEAGUE+](https://pleagueofficial.com) — the league site whose pages and PHP routes these wrappers read
 - [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)

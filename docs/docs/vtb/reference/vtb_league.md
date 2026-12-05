@@ -19,7 +19,7 @@ toc_max_heading_level: 2
 
 > **Note:** v2 pages: meta.count is the rows returned (not a total), page is ignored and the default limit is 20, so the matches wrapper asks for 1000 and refuses a body whose count reaches its limit. The API lists new seasons only (from 2024-25; vtb: 2025-2027, wbc: 2026-2027): earlier years answer no rows (NoDataError).
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [VTB United League](https://www.vtb-league.com/) — the league site whose backends these wrappers read
 - [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball package (R)

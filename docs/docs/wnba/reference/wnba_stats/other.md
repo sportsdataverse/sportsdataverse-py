@@ -489,7 +489,7 @@ wnba_stats_drafthistory(league_id='10', season_year_nullable='2024')
 
 ### See Also {#wnba_stats_drafthistory-see-also}
 
-- [nba_stats_drafthistory](https://sportsdataverse-py.sportsdataverse.org/docs/nba/reference/nba_stats) — the NBA sibling wrapper (same resultSets envelope, LeagueID=00)
+- [nba_stats_drafthistory](https://py.sportsdataverse.org/docs/nba/reference/nba_stats#nba_stats_drafthistory) — the NBA sibling wrapper (same resultSets envelope, LeagueID=00)
 - [wehoop](https://wehoop.sportsdataverse.org) — R sister package for the WNBA stats API
 - [nba_api](https://github.com/swar/nba_api) — Python alternative client
 

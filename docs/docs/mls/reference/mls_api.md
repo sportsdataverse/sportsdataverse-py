@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 `sportsdataverse.soccer.mls` — 12 endpoints.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [MLS](https://www.mlssoccer.com/) — the public site these hosts render
 - [American Soccer Analysis](https://www.americansocceranalysis.com/) — advanced MLS xG / g+ metrics (`asa_*` wrappers)

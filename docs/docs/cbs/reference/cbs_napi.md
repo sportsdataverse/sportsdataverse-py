@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 `sportsdataverse.providers.cbs` — 82 endpoints.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [CBS Sports NAPI registry](https://api.cbssports.com/napi/resource/endpoint/registry) — the API's own self-documenting endpoint catalog (data origin)
 - [nflfastR](https://www.nflfastr.com) — R sister package; NAPI is cross-sport, this is its NFL counterpart

@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 `sportsdataverse.soccer` — 7 endpoints.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [UEFA.com](https://www.uefa.com/) — the public site these keyless front-end hosts render
 - [uefa-api](https://github.com/ErikMichelson/uefa-api) — community TypeScript wrapper over the same hosts

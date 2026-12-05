@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 `sportsdataverse.soccer` — 14 endpoints.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [FotMob](https://www.fotmob.com/) — the site these routes render; unofficial JSON, keyless as of 2026-10-05
 - [iamglitch404/fotmob](https://github.com/iamglitch404/fotmob) — community route catalogue the capture set was seeded from

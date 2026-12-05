@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 `sportsdataverse.hockey.magnus` — 11 endpoints.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [Ligue Magnus](https://liguemagnus.com/) — the league site whose data the wrappers read
 

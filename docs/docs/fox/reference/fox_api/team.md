@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # Fox Sports — Fox Sports API (api.foxsports.com) — Team
 
+**See also** (this API family):
+
+- [Fox Sports](https://www.foxsports.com/) — the public site this API renders
+- [sdv-swagger Fox Sports OpenAPI](https://github.com/sportsdataverse/sdv-swagger) — the endpoint spec these wrappers were cleaned from
+
 ## fox_api_team_gamelog
 
 GET /bifrost/v1/{sport}/team/{team_id}/gamelog -- Fox Sports API team gamelog.

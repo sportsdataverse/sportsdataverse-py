@@ -15,7 +15,7 @@ toc_max_heading_level: 2
 
 > **Note:** `data.json` carries no global team or player id: `tno` (1 or 2) and `pno` are in-game numbers. Join players across games on name, team code and shirt number; global team ids come from the hosted schedule, the widget or `genius_competition_games`. Only finished games are read.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [Genius Sports LiveStats](https://fibalivestats.dcd.shared.geniussports.com/) — the platform whose public pages these wrappers read
 - [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)

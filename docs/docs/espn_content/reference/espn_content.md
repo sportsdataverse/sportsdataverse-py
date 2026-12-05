@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 `sportsdataverse.providers.espn_content` — 3 endpoints.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [ESPN content.core endpoints](https://content.core.api.espn.com/v1/sports/news) — keyless; list routes page with limit/offset, and team=/athlete= filters are ignored by the host
 

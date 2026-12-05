@@ -1033,7 +1033,7 @@ endpoints:
     see_also:
     - name: nba_stats_drafthistory
       note: the NBA sibling wrapper (same resultSets envelope, LeagueID=00)
-      url: https://sportsdataverse-py.sportsdataverse.org/docs/nba/reference/nba_stats
+      url: https://py.sportsdataverse.org/docs/nba/reference/nba_stats#nba_stats_drafthistory
     - name: wehoop
       note: R sister package for the WNBA stats API
       url: https://wehoop.sportsdataverse.org

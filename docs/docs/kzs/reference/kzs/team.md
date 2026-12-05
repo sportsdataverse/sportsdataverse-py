@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # KZS — KZS FMS public API (Basketball Federation of Slovenia) — Team
 
+**See also** (this API family):
+
+- [Košarkarska zveza Slovenije](https://www.kzs.si/) — the federation site whose API these wrappers read
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball package (R)
+
 ## kzs_team_leaderboard
 
 Team leaderboard of a competition for one stat category (total, per-game average and single-game best).

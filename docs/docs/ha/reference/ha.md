@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 `sportsdataverse.hockey.ha` — 11 endpoints.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [HockeyAllsvenskan](https://hockeyallsvenskan.se/) — the site whose own API routes these wrappers read
 - [fastRhockey](https://fastRhockey.sportsdataverse.org) — SportsDataverse hockey package (R)

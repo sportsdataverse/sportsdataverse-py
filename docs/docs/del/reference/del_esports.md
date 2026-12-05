@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 `sportsdataverse.hockey.del_` — 12 endpoints.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [DEL](https://www.penny-del.org/) — the league site whose widgets read this public eSports bucket
 

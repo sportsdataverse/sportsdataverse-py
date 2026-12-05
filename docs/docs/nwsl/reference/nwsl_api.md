@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 `sportsdataverse.soccer.nwsl` — 9 endpoints.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [NWSL](https://www.nwslsoccer.com/) — the public site this feed renders
 - [American Soccer Analysis](https://www.americansocceranalysis.com/) — advanced NWSL xG / g+ metrics (`asa_*` wrappers)

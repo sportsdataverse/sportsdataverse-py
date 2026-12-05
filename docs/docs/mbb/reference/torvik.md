@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 `sportsdataverse.mbb` — 5 endpoints.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [hoopR](https://hoopR.sportsdataverse.org) — R sister package for men's college basketball
 - [Bart Torvik](https://barttorvik.com) — data origin (T-Rank)

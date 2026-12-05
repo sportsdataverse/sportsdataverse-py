@@ -17,7 +17,7 @@ toc_max_heading_level: 2
 
 > **Note:** Some completed schedule rows have null scores (2026), and a cancelled game has status CANELLED (the API's spelling) with null or zero scores. The schedule lists unplayed games too, so no wrapper refuses an unfinished game. Aggregates are decimal strings upstream and Float64 here. Players' names, nationality and birth date are the public bio; no contact data is served.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [CEBL Stats Hub](https://cebl-stats-hub.web.app) — the league's stats site whose API these wrappers read
 - [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)

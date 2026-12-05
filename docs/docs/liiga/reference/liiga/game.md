@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # Liiga — Liiga API v2 (liiga.fi/api/v2, Finland) — Game
 
+**See also** (this API family):
+
+- [Liiga](https://liiga.fi/) — the site whose API v2 these wrappers read
+- [fastRhockey](https://fastRhockey.sportsdataverse.org) — SportsDataverse hockey package (R)
+
 ## liiga_game_goals
 
 One game's goals: scorer, assists, strength codes and skaters on ice.

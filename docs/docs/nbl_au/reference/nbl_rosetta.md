@@ -23,7 +23,7 @@ toc_max_heading_level: 2
 
 > **Note:** Unknown ids, orgs and types answer 200 with no rows (NoDataError). Rosetta caches a body per path and serves it whatever the query string, so a page cut by someone else's limit is refused (AssetFetchError); retry after the cache entry expires.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [NBL](https://www.nbl.com.au/) — the site whose JSON proxy these wrappers read
 - [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)

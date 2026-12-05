@@ -21,7 +21,7 @@ toc_max_heading_level: 2
 
 > **Note:** No women's league: Dameligaen has its own domain (dameligaen.dk), which answers 401 to anonymous requests.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [Basketligaen](https://www.basketligaen.dk/) — the Danish men's basketball league site whose API this is
 - [hoopR](https://hoopR.sportsdataverse.org) — the SportsDataverse men's basketball package for R

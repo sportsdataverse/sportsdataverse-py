@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 `sportsdataverse.soccer` — 16 endpoints.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [itscalledsoccer](https://github.com/American-Soccer-Analysis/itscalledsoccer) — official ASA R/Python client over the same API
 - [American Soccer Analysis](https://www.americansocceranalysis.com/) — data origin (xG, g+, xPass models)

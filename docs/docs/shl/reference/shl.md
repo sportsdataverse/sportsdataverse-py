@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 `sportsdataverse.hockey.shl` — 27 endpoints.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [SHL](https://www.shl.se/) — the Swedish Hockey League site whose API this is
 - [fastRhockey](https://fastRhockey.sportsdataverse.org) — the SportsDataverse hockey package for R

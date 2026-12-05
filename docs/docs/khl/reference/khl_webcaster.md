@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 > **Note:** Owner flag: the KHL and its webcaster platform are run by Russian operators, some clubs by sanctioned state companies. Fetching on your own machine is fine; any published data release, hosted mirror or redistribution needs owner (sanctions / legal) sign-off first.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [KHL](https://www.khl.ru/) — the league site whose front end these routes feed
 - [fastRhockey](https://fastRhockey.sportsdataverse.org) — SportsDataverse hockey package (R)

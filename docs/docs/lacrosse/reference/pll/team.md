@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # Lacrosse — Premier Lacrosse League stats API (stats.premierlacrosseleague.com; runtime only, no key, the site's Referer) — Team
 
+**See also** (this API family):
+
+- [PLL Stats](https://stats.premierlacrosseleague.com/) — the league's stats site whose API these wrappers read
+- [espn_lacrosse_scoreboard](https://py.sportsdataverse.org/docs/lacrosse/) — ESPN's PLL and college lacrosse scoreboards
+
 ## pll_team_box
 
 A game's team box score: one row per team (scoring, shooting, faceoffs, clears, saves, special teams, possessions and time of possession).

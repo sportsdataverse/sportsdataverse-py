@@ -13,7 +13,7 @@ toc_max_heading_level: 2
 
 > **Note:** Coverage: game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). The box score, summary, score line, statistics and leaders answer for every season from 1993-94 (before 2024-25 the scoring splits and lead statistics are 0). Play-by-play and shots exist from 2024-25 only; an earlier finished game raises NoDataError. From 2016-17 the results season id is also the Genius LiveStats competition id (see the `genius` family) which holds play-by-play for older games; lkl.lt game, team and player ids are lkl.lt's own and do not join Genius ids. The King Mindaugas Cup shares the routes but is not wrapped. Text fields are Lithuanian.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [LKL](https://lkl.lt) — the Lietuvos krepšinio lyga site whose pages and livestream API these wrappers read
 - [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)

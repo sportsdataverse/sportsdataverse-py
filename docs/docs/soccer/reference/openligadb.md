@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 `sportsdataverse.soccer` — 11 endpoints.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [OpenLigaDB](https://api.openligadb.de/index.html) — keyless community API for German football; no query parameters, everything is a path segment
 

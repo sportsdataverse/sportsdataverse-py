@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # NFL — PFF Developer API (api.pff.com, API key) — Player: passing–rushing
 
+**See also** (this API family):
+
+- [PFF Developer API](https://developer.pff.com) — reference + CLI guide
+- [nflverse](https://nflverse.nflverse.com) — NFL data ecosystem
+
 ## pff_api_player_passing_pressure
 
 Passing under pressure for one player

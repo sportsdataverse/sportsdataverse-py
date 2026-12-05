@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # EuroLeague — EuroLeague APIs (api-live.euroleague.net v2 + v3, live.euroleague.net/api) — Game
 
+**See also** (this API family):
+
+- [EuroLeague Basketball](https://www.euroleaguebasketball.net/) — the site the Competition Engine and live APIs serve (competitions, seasons, clubs, games)
+- [euroleague-api](https://github.com/giasemidis/euroleague_api) — community Python client over the same v2 / v3 / live APIs
+
 ## euroleague_game_boxscore
 
 Box score of one game: per-player and team totals per side, by-quarter scores, referees, attendance.

@@ -7,6 +7,10 @@ toc_max_heading_level: 2
 ---
 # SIHF (Swiss hockey) — SIHF statistics API (data.sihf.ch; National League, Swiss League and every SIHF league) — Player
 
+**See also** (this API family):
+
+- [SIHF](https://www.sihf.ch/) — the Swiss Ice Hockey Federation site whose statistics the API serves
+
 ## sihf_player_stats
 
 Skater season totals: games, goals, assists, points, penalty minutes, plus-minus.

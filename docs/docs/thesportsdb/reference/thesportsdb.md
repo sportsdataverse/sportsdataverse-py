@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 `sportsdataverse.providers.thesportsdb` — 12 endpoints.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [TheSportsDB API docs](https://www.thesportsdb.com/free_sports_api) — free test key 123 is the default (it returns a capped sample of each list); set $THESPORTSDB_API_KEY to use your own
 

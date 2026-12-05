@@ -7,6 +7,10 @@ toc_max_heading_level: 2
 ---
 # FIBA (digital API and game pages) — FIBA digital API (GDAP, digital-api.fiba.basketball) — Game
 
+**See also** (this API family):
+
+- [FIBA](https://www.fiba.basketball/) — the federation whose events and clubs the wrappers read
+
 ## fiba_gdap_game_officials
 
 Officials nominated to one game (referees, table officials, commissioner).

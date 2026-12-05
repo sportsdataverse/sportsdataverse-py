@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 `sportsdataverse.providers.fox` — 33 endpoints.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [Fox Sports](https://www.foxsports.com/) — the public site this API renders
 - [sdv-swagger Fox Sports OpenAPI](https://github.com/sportsdataverse/sdv-swagger) — the endpoint spec these wrappers were cleaned from

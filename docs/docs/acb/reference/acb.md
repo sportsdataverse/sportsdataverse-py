@@ -17,7 +17,7 @@ toc_max_heading_level: 2
 
 > **Note:** Coverage: box scores from 1983-84 (old seasons carry only the whole-game period, quarter 0); play-by-play and shots from 2016-17 (earlier games answer empty lists, which raise NoDataError). Shot coordinates come in two systems, split by match id: millimetres from the attacked basket from 2020-21 (`coord_system` mm), a 0-100 full-court percent grid before (grid). A game that is not finished (`matchFinished` false) raises AssetFetchError for the routes that report it.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [ACB](https://www.acb.com) — the league site whose API these wrappers read
 - [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)

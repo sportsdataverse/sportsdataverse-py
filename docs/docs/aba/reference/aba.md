@@ -17,7 +17,7 @@ toc_max_heading_level: 2
 
 > **Note:** Times: `CET` means Central European wall-clock time including summer time (the label never changes); ABA League 2 prints `Local time`. Officials appear by name only; the player bio (birth date and place, nationality) is the public player profile.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [ABA League](https://www.aba-liga.com) — the league site whose pages and chart helpers these wrappers read
 - [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)

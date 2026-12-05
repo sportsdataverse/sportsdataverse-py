@@ -434,9 +434,8 @@ def _build_docstring(
     vocab_raises: bool = False,
     getter_raises: tuple = (),
     curl_example: str = "",
-    slug_doc: str = "",
+    league_doc: str = "",
     see_also_fns: tuple[tuple[str, str], ...] = (),
-    example_league: str = "",
 ) -> str:
     """Build a function docstring as a 4-space-indented block (precise indentation).
 
@@ -459,8 +458,9 @@ def _build_docstring(
     line naming the same error (see :func:`_raises_lines`); ``getter_raises`` (:data:`_GETTER_RAISES`)
     adds the getter's other errors the same way.
 
-    ``slug_doc`` (a ``league_param`` family's :attr:`spec.League.slug_doc`) ends the ``league`` entry of
-    ``Args``, whose ``e.g.`` slug is ``example_league``: the league the wrapper's own Example calls. ``see_also_fns`` is ``((wrapper name, note), ...)``: the sibling wrappers of the same module,
+    ``league_doc`` is a ``league_param`` family's ``league`` entry of ``Args`` (:func:`_league_arg_doc`; the
+    reference page's ``league`` row reads the same string). ``see_also_fns`` is ``((wrapper name, note), ...)``: the
+    sibling wrappers of the same module,
     rendered as ``:func:`` lines of ``See Also`` ahead of any ``see_also`` link the YAML declares.
     """
     extras = doc_extras or {}
@@ -490,7 +490,7 @@ def _build_docstring(
 
     lines.append("Args:")
     if league_param:
-        lines.append(f"    league: {_league_arg_doc(example_league or league, slug_doc)}")
+        lines.append(f"    league: {league_doc}")
     for p in ep.path_params:
         lines.append(f"    {p.python_name}: {_arg_doc(p, f'{p.api} path parameter.')}")
     for p in ep.query_params:
@@ -1636,6 +1636,8 @@ class _EndpointView:
                 self.curl_example = _example_curl(self.example_url, _example_body(ep, getter_module), ep.body)
             self.example_url = ""
         self.example_call = _example_call(ep, fn_name, league.league if league.league_param else "")
+        # One string for the docstring's ``league`` Args entry and the reference page's ``league`` row.
+        league_doc = _league_arg_doc(example_league, league.slug_doc) if league.league_param else ""
         self.docstring = _build_docstring(
             ep,
             league.sport,
@@ -1652,9 +1654,8 @@ class _EndpointView:
             vocab_raises=route_module in _VOCAB_GETTERS,
             getter_raises=_GETTER_RAISES.get(route_module, ()),
             curl_example=self.curl_example,
-            slug_doc=league.slug_doc,
+            league_doc=league_doc,
             see_also_fns=see_also_fns,
-            example_league=example_league,
         )
 
         # ---- docs-rendering fields (consumed by _reference_block.jinja) ----
@@ -1664,7 +1665,7 @@ class _EndpointView:
         self.valid_url = self.example_url  # empty for a body endpoint (a GET would 405): its docs show the curl request
         self.param_rows = _param_rows(ep, league.prefix, fn_name)
         if league.league_param:  # the docstring's first ``Args`` entry; not a spec param, so _param_rows omits it
-            doc = _normalize_rst(_league_arg_doc(example_league, league.slug_doc)).replace("|", "\\|")
+            doc = _normalize_rst(league_doc).replace("|", "\\|")
             row = {"api": "league", "python": "league", "pattern": "", "required": True, "nullable": False}
             row.update(description=doc, where="query" if ep.league_query else "path")
             self.param_rows.insert(0, row)
@@ -4440,7 +4441,9 @@ def render_reference_page(prefix: str, api: str, position: int = 1) -> str:
         # The family's docstring ``notes`` (licence, owner rulings, sanctions flags) head the page too,
         # not only every wrapper's docstring: the reference blocks have no Notes section.
         notes = [" ".join(str(n).replace("``", "`").split()) for n in fa.docstring.get("notes") or []]
-        # So do its ``see_also`` links, once: a wrapper's block lists only the links its own endpoint adds.
+        # So do its family-level ``see_also`` links, once (and on each family page when the page is split): a
+        # wrapper's block lists only links that are not the family's. A wrapper with its own ``docstring`` block
+        # (``ep.docstring or api.docstring``) does not carry the family's links, hence "this API family".
         shared = list(fa.docstring.get("see_also") or [])
         see_also = _see_also_md((), shared, {})
         for v in endpoints:
@@ -6228,6 +6231,9 @@ def _family_pages(rel: str, content: str, prefix: str | None) -> tuple[str, dict
     )
     title = meta.get("title", page).strip('"')
     toc = "toc_max_heading_level: 2\n" if "toc_max_heading_level" in meta else ""
+    # A flat family's shared ``See also`` list heads every page of it, not only the overview.
+    shared = _SHARED_SEE_ALSO.search(preamble)
+    shared_md = shared.group(0).rstrip() + "\n\n" if shared else ""
     family_pages: dict[str, str] = {}
     fn_slug: dict[str, str] = {}
     rows: dict[str, list[str]] = {}
@@ -6253,7 +6259,7 @@ def _family_pages(rel: str, content: str, prefix: str | None) -> tuple[str, dict
             f"sidebar_label: {json.dumps(shown, ensure_ascii=False)}\n"
             f"sidebar_position: {position}\n"
             f"description: {json.dumps(heading + ' — function reference in sdv-py, the SportsDataverse Python package.', ensure_ascii=False)}\n"
-            f"{toc}---\n# {heading}\n\n" + "\n".join(blocks[n].rstrip() + "\n" for n in names)
+            f"{toc}---\n# {heading}\n\n{shared_md}" + "\n".join(blocks[n].rstrip() + "\n" for n in names)
         )
         for n in names:
             anchor = n if autodoc else n.lower()
@@ -6307,6 +6313,8 @@ def _split_family_pages(
     return moved
 
 
+# A flat family's shared links, listed once under its reference page's title (reference_page.md.jinja).
+_SHARED_SEE_ALSO = re.compile(r"(?m)^\*\*See also\*\* \(this API family\):\n\n(?:- .*\n)+")
 _SEE_ALSO_SECTION = re.compile(r"(?ms)^### See Also \{#[^}\s]+-see-also\}\n\n.*?(?=^#|\Z)")
 # A ``See Also`` sibling as the reference block writes it: ``[`fn`](<page>.md#fn)``, ``<page>`` a sibling page.
 _SEE_ALSO_FN_LINK = re.compile(r"\[`(\w+)`\]\(([a-z0-9_]+)\.md#(\w+)\)")

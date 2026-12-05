@@ -17,7 +17,7 @@ toc_max_heading_level: 2
 
 > **Note:** Seasons are END years everywhere in this package (`season=2027` is 2026-27); the site's own `t` is the START year, so the runtime sends `t = season - 1` (`t=2026` is 2026-27).
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [Baloncesto en vivo](https://baloncestoenvivo.feb.es) — the FEB site whose pages and widget API these wrappers read
 - [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)

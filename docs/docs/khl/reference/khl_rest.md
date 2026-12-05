@@ -13,7 +13,7 @@ toc_max_heading_level: 2
 
 > **Note:** The documented curl request is schematic: the runtime primes a session (adds the form field `sessid`), maps `season` / `stage` to the form field `values[tournament]` (the tournament id) and sends the X-Requested-With, Origin and Referer headers.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [KHL](https://www.khl.ru/) — the league site whose front end these routes feed
 - [fastRhockey](https://fastRhockey.sportsdataverse.org) — SportsDataverse hockey package (R)

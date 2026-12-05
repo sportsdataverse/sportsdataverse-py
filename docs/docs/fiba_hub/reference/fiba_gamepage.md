@@ -19,7 +19,7 @@ toc_max_heading_level: 2
 
 > **Note:** Box scores start about 2006; play-by-play with shot x/y about 2012 (OVR events) and 2017-18 (FLS club competitions). A game with no box score raises NoDataError; a game still live raises AssetFetchError. fiba.basketball answers plain requests with HTTP 403, so the page transport is curl_cffi with Chrome TLS (extra: pip install sportsdataverse[all]). Shot x/y are image pixels with an unverified scale.
 
-**See also** (every function on this page):
+**See also** (this API family):
 
 - [FIBA](https://www.fiba.basketball/) — the federation whose events and clubs the wrappers read
 
