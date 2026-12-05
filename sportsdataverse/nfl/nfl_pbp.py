@@ -72,6 +72,7 @@ from sportsdataverse.football.espn_text import returned_for_touchdown as _return
 from sportsdataverse.football.play_participants import coalesce_participants as _coalesce_participants
 from sportsdataverse.football.play_participants import _LATERAL_RE, _LATERAL_ROLES
 from sportsdataverse.nfl.nfl_participant_slots import add_participant_slots as _add_participant_slots
+from sportsdataverse.nfl.shield_pbp.description import _add_desc_flags
 from sportsdataverse.football.usage_box import SECTIONS as _USAGE_SECTIONS
 from sportsdataverse.football.usage_box import create_usage_box as _create_usage_box
 from sportsdataverse.football.series import add_series_data as _add_series_data
@@ -7230,6 +7231,10 @@ class NFLPlayProcess(object):
         * ``aborted_play`` — ``Int8`` 1 when the text contains the fixed, case-sensitive string
           ``"Aborted"`` (nflfastR ``clean_pbp``).
         * ``play_type_nfl`` — nflverse's NFL play type (:func:`_espn_play_type_nfl`).
+        * ``out_of_bounds`` / ``replay_or_challenge`` — ``Int8`` 0/1, and ``replay_or_challenge_result``
+          (``upheld`` / ``reversed`` / ``confirmed`` / ``denied`` on a reviewed play, else null): nflfastR's
+          flags via :func:`sportsdataverse.nfl.shield_pbp.description._add_desc_flags`. Out of bounds is
+          nflfastR's "ran ob" / "pushed ob" / "sacked ob" (a ball carrier's), not a kick's "out of bounds".
 
         Documented gaps (NOT text-derivable on the ESPN path): ``air_yards``
         (a tracking/GSIS measure, absent here) and ``qb_hit`` (left at 0).
@@ -7249,8 +7254,14 @@ class NFLPlayProcess(object):
             aborted_play=text.str.contains("Aborted", literal=True).cast(pl.Int8),
             play_type_nfl=_espn_play_type_nfl(),
         )
+        # out_of_bounds / replay_or_challenge(_result): nflfastR's own flags, from the Shield helper the
+        # nflverse view already runs on this text (the same height, so the columns line up row for row)
+        flags = _add_desc_flags(play_df.select(pl.col("text").alias("desc")))
         return play_df.with_columns(
             pass_middle=(pl.col("pass_location") == "middle").fill_null(False).cast(pl.Int8),
+            out_of_bounds=flags["out_of_bounds"].cast(pl.Int8),
+            replay_or_challenge=flags["replay_or_challenge"].cast(pl.Int8),
+            replay_or_challenge_result=flags["replay_or_challenge_result"],
         )
 
     def __process_cp(self, play_df):
