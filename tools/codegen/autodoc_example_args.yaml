@@ -422,6 +422,7 @@ mbb:
   ncaa_mbb_on_off: {players: TOMISLAV.IVISIC, lineups: {$call: mbb.ncaa_mbb_lineups, args: {pbp: {$call: mbb.ncaa_mbb_play_by_play, args: {game_ids: ["6470186"]}}}}}  # 2 rows x 70 cols
   ncaa_mbb_possessions: {pbp: {$call: mbb.ncaa_mbb_play_by_play, args: {game_ids: ["6470186"]}}}  # 151 rows x 28 cols
   ncaa_pbp_canonical: {pbp: {$call: mbb.load_ncaa_mbb_pbp, args: {seasons: 2027}}}  # captured from tests/fixtures/bb_ncaa_pbp_canonical (2027 + 2015): 124 cols
+  ncaa_pbp_shot_locations: {pbp: {$call: mbb.load_ncaa_mbb_pbp, args: {seasons: 2027}}, shots: {$call: mbb.load_ncaa_mbb_shots, args: {seasons: 2027}}}  # captured from tests/fixtures/bb_ncaa_pbp_canonical (2027)
   ncaa_mbb_player_stats: {pbp: {$call: mbb.ncaa_mbb_play_by_play, args: {game_ids: ["6470186"]}}}  # 22 rows x 115 cols
   ncaa_mbb_team_stats: {pbp: {$call: mbb.ncaa_mbb_play_by_play, args: {game_ids: ["6470186"]}}}  # 2 rows x 73 cols
   ncaa_mbb_join_pbp_shots: {pbp: {$call: mbb.ncaa_mbb_play_by_play, args: {game_ids: ["6470186"]}}, shots: {$call: mbb.ncaa_mbb_shot_locations, args: {game_ids: ["6470186"]}}}  # 529 rows x 40 cols

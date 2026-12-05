@@ -1,0 +1,144 @@
+"""``ncaa_pbp_shot_locations`` on real release contests (fixture README: pbp + shots of the same contests)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+from sportsdataverse.mbb.mbb_ncaa_pbp_canonical import _SHOT_ADDED, ncaa_pbp_shot_locations
+
+FIX = Path(__file__).parents[1] / "fixtures" / "bb_ncaa_pbp_canonical"
+FG = pl.col("shot_value").is_in([2, 3]) & pl.col("event_result").is_in(["made", "missed"])
+
+
+def _load(league: str, season: int) -> tuple[pl.DataFrame, pl.DataFrame]:
+    if league == "join":  # shot_join_mbb_2027_*: one contest where the point value tells two shots apart
+        return (
+            pl.read_parquet(FIX / "shot_join_mbb_2027_pbp.parquet"),
+            pl.read_parquet(FIX / "shot_join_mbb_2027_shots.parquet"),
+        )
+    return (
+        pl.read_parquet(FIX / f"ncaa_{league}_pbp_{season}.parquet"),
+        pl.read_parquet(FIX / f"ncaa_{league}_shots_{season}.parquet"),
+    )
+
+
+@pytest.fixture(scope="module")
+def mbb27() -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
+    pbp, shots = _load("mbb", 2027)
+    return pbp, shots, ncaa_pbp_shot_locations(pbp, shots)
+
+
+def test_appends_columns_and_keeps_rows(mbb27: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    pbp, shots, out = mbb27
+    assert out.columns == pbp.columns + list(_SHOT_ADDED)
+    assert out.select(pbp.columns).equals(pbp)  # no value or row order changes
+    assert ncaa_pbp_shot_locations(out, shots).equals(out)  # runs twice
+    assert out.filter(~FG)["shot_match"].null_count() == out.filter(~FG).height  # free throws, non-shots: null
+
+
+def test_both_passes_on_a_timed_season(mbb27: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    out = mbb27[2].filter(FG)
+    got = dict(((c, m), n) for c, m, n in out.group_by("contest_id", "shot_match").len().rows())
+    assert got == {
+        ("6650600", "time"): 120,
+        ("6650600", "sequence"): 18,  # the clocks drift by a second or two
+        ("6656194", "time"): 136,
+        ("6656194", "sequence"): 1,
+        ("6656194", None): 3,  # no shot at that second, and no shooter id to sequence
+    }
+    assert out.filter(pl.col("shot_match").is_null())["player_1_id"].null_count() == 3
+    first = out.filter(pl.col("contest_id") == "6650600").row(0, named=True)
+    assert first["event_description"].startswith("Isaiah Sullivan, 3pt jumpshot")
+    assert (first["shot_x"], first["shot_y"], first["shot_zone"], first["shot_match"]) == (
+        23.5,
+        pytest.approx(-0.3),
+        "corner3",
+        "time",
+    )
+    assert first["shot_distance"] == pytest.approx(23.5019, abs=1e-4)
+
+
+def test_a_time_pair_whose_shooters_disagree_is_dropped(
+    mbb27: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame],
+) -> None:
+    pbp, shots, _ = mbb27
+    # Sullivan's first shot, re-labelled to another shooter id: the same second no longer pairs it.
+    sullivan = (pl.col("contest_id") == "6650600") & (pl.col("shooter_player_id") == "12337824")
+    first = shots.with_row_index("_i").filter(sullivan)["_i"][0]
+    relabelled = (
+        shots.with_row_index("_i")
+        .with_columns(
+            pl.when(pl.col("_i") == first).then(pl.lit("0")).otherwise("shooter_player_id").alias("shooter_player_id")
+        )
+        .drop("_i")
+    )
+    out = ncaa_pbp_shot_locations(pbp, relabelled).filter(FG & (pl.col("contest_id") == "6650600"))
+    assert out.row(0, named=True)["shot_match"] != "time"
+
+
+def test_an_untimed_season_pairs_by_sequence() -> None:
+    pbp, shots = _load("mbb", 2026)
+    assert shots.schema["period"] == pl.Null and shots.schema["sec_left"] == pl.Null  # as released, 2019-2026
+    out = ncaa_pbp_shot_locations(pbp, shots).filter(FG)
+    # 6389095 pairs differently without the result in the sequence key: it pins that key
+    assert dict(out["shot_match"].value_counts().rows()) == {"sequence": 213, None: 1}
+
+
+def test_women_quarters() -> None:
+    pbp, shots = _load("wbb", 2027)
+    out = ncaa_pbp_shot_locations(pbp, shots).filter(FG)
+    assert dict(out["shot_match"].value_counts().rows()) == {"time": 123, "sequence": 16}
+
+
+def test_missing_column_and_empty_input(mbb27: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    pbp, shots, _ = mbb27
+    with pytest.raises(ValueError, match="shots is missing column"):
+        ncaa_pbp_shot_locations(pbp, shots.drop("dist_ft"))
+    with pytest.raises(ValueError, match="pbp is missing column"):
+        ncaa_pbp_shot_locations(pbp.drop("clock"), shots)
+    empty = ncaa_pbp_shot_locations(pbp.head(0), shots.head(0))
+    assert empty.height == 0 and empty.columns == pbp.columns + list(_SHOT_ADDED)
+
+
+def test_pandas(mbb27: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    pbp, shots, _ = mbb27
+    pdf = ncaa_pbp_shot_locations(pbp, shots, return_as_pandas=True)
+    assert len(pdf) == pbp.height and list(pdf.columns[-5:]) == list(_SHOT_ADDED)
+
+
+@pytest.mark.parametrize(("league", "season"), [("mbb", 2027), ("mbb", 2026), ("wbb", 2027), ("join", 2027)])
+def test_every_pair_is_one_shot_of_the_same_result_value_and_shooter(league: str, season: int) -> None:
+    pbp, shots = _load(league, season)
+    loc = ["contest_id", "shot_x", "shot_y", "shot_distance"]
+    paired = (
+        ncaa_pbp_shot_locations(pbp, shots)
+        .filter(pl.col("shot_match").is_not_null())
+        .select(
+            *loc,
+            (pl.col("event_result") == "made").alias("made"),
+            pl.col("shot_value").alias("point_value"),
+            "player_1_id",
+        )
+    )
+    chart = shots.select(
+        "contest_id",
+        "shot_x",
+        "shot_y",
+        pl.col("dist_ft").alias("shot_distance"),
+        "made",
+        "point_value",
+        "shooter_player_id",
+    )
+    # no shot is used twice: each location is paired at most as often as the chart has it
+    used = paired.group_by(loc).len().join(chart.group_by(loc).len(), on=loc, how="left", suffix="_chart")
+    assert (used["len"] <= used["len_chart"]).all()
+    both = paired.join(
+        chart.unique(loc, keep="none"), on=loc, how="inner", suffix="_chart"
+    )  # locations the chart has once
+    assert both.height > 0.8 * paired.height  # layups repeat a spot; the rest still pins most pairs
+    assert (both["made"] == both["made_chart"]).all() and (both["point_value"] == both["point_value_chart"]).all()
+    known = both.filter(pl.col("player_1_id").is_not_null() & pl.col("shooter_player_id").is_not_null())
+    assert (known["player_1_id"] == known["shooter_player_id"]).all()
