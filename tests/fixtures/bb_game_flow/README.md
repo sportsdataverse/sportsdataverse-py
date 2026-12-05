@@ -18,7 +18,7 @@ synthetic or edited: rows are only filtered (whole games) and columns only dropp
 
 | File | Rows | Release asset / source | Kept |
 |---|---:|---|---|
-| `nba_pbp_2026.parquet` | 51,778 | `nba_stats_pbp/nba_play_by_play_2026` | 103 games of 2025-26. Cols: `season, game_id, order_index, period, seconds_remaining, event_type, team_id, score_home, score_away`. |
+| `nba_pbp_2026.parquet` | 51,778 | `nba_stats_pbp/nba_play_by_play_2026` | 103 games of 2025-26. Cols: `season, game_id, order_index, period, seconds_remaining, event_type, team_id, score_home, score_away, shot_value`. |
 | `nba_possessions_2026.parquet` | 20,621 | `nba_stats_possessions/nba_possessions_2026` | The same games. Cols: `season, game_id, period, possession_number, offense_team_id, defense_team_id, end_seconds_remaining, fg2m, fg3m, ftm, fg2a, fg3a, fta, oreb, dreb, tov`. |
 | `nba_schedule_2026.parquet` | 103 | `nba_stats_schedules/nba_schedule_2026` | Cols: `game_id, season, season_type, home_team_id, away_team_id, home_pts, away_pts`. |
 | `nba_live_boxscore_flow_2026.parquet` | 206 | `https://cdn.nba.com/static/json/liveData/boxscore/boxscore_{game_id}.json` via `nba_live_boxscore` | The official team flow stats, the oracle: `game_id, team_id, score, biggest_lead, biggest_scoring_run, lead_changes, time_leading, times_tied`. |
@@ -74,3 +74,5 @@ The builders cast every team id and `espn_game_id` to Int64.
 
 Season naming: the NBA files are named by the season's end year (`load_nba_stats_pbp(2025)` reads the
 `_2026` assets, whose `season` column is 2026).
+
+**Re-projected 2026-12-05** (points from the play, not the running score): the pbp files above were projected again from the same release assets with `shot_value` added. The rows are the same rows in the same order, and every earlier column was asserted equal to the committed file before it was written.

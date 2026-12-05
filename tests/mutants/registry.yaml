@@ -10066,11 +10066,62 @@
   group: bb-game-flow
   finding: BB-D27
   file: sportsdataverse/nba/nba_game_flow.py
-  snippet: '_SCORING_EVENTS = ("made_shot", "free_throw")'
-  mutant: '_SCORING_EVENTS = ("made_shot", "free_throw", "replay")'
+  snippet: '.with_columns(_event_points(s).cum_sum().over("game_id").alias(f"{s}_score") for s in ("home", "away"))'
+  mutant: '.with_columns(_event_points(s).alias(f"{s}_score") for s in ("home", "away"))'
   test: tests/nba/test_nba_game_flow.py::test_stale_scores_on_period_and_replay_rows_are_not_read
   expected: kill
-  note: Reading the replay rows' score takes 0022500109 from the official 7 lead changes to 9.
+  note: The running score is the sum of each play's points; one play's points alone is no score at all.
+
+# --- Lineup points and five distinct players (0022500232, 0022600101, 0022500595, 0022500314, 0022600138) ---
+- id: bb-lt-missed-free-throws-score
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_game_impact.py
+  snippet: '.when((pl.col("event_type") == "free_throw") & made_ft)'
+  mutant: '.when(pl.col("event_type") == "free_throw")'
+  test: tests/nba/test_nba_lineup_totals.py::test_lineup_points_and_minutes_match_the_box_score
+  expected: kill
+  note: A missed free throw scores nothing; counting it puts every lineup's points over the box.
+
+- id: bb-lt-points-to-the-scoring-team
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_game_impact.py
+  snippet: 'return pl.when(scorer == pl.col(f"{side}_team_id")).then(points).otherwise(pl.lit(0, pl.Int64))'
+  mutant: 'return pl.when(scorer != pl.col(f"{side}_team_id")).then(points).otherwise(pl.lit(0, pl.Int64))'
+  test: tests/nba/test_nba_lineup_totals.py::test_lineup_points_and_minutes_match_the_box_score
+  expected: kill
+  note: A play's points go to the team the play is filed under.
+
+- id: bb-lt-bench-technical-is-a-starter
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_lineups.py
+  snippet: 'elif _shows_on_court(r):'
+  mutant: 'else:'
+  test: tests/nba/test_nba_lineup_totals.py::test_every_action_has_five_distinct_players_a_side
+  expected: kill
+  note: 0022500595 - Stewart's bench technical at the 3rd quarter's first tick made him a starter, so his SUB in put him in two slots.
+
+- id: bb-lt-ascii-sub-names
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_lineups.py
+  snippet: 'return _fold_name(match.group(1))'
+  mutant: 'return match.group(1)'
+  test: tests/nba/test_nba_lineup_totals.py::test_every_action_has_five_distinct_players_a_side
+  expected: kill
+  note: 0022500314 / 0022600138 - the ASCII Vucevic in a SUB line must find Vučević, or the slot fills with the player going out.
+
+- id: bb-lt-check-warns
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_game_impact.py
+  snippet: '    if off.height:'
+  mutant: '    if False:'
+  test: tests/nba/test_nba_lineup_totals.py::test_the_check_names_games_that_do_not_add_up
+  expected: kill
+  note: A published game whose lineups do not add up to the box is named, not passed silently.
 
 - id: bb-gf-tie-is-not-a-lead
   group: bb-game-flow
@@ -10108,9 +10159,9 @@
   file: sportsdataverse/_common/game_flow.py
   snippet: 'scorer.forward_fill().over(_G).alias("side"),'
   mutant: 'scorer.alias("side"),'
-  test: tests/nba/test_nba_game_flow.py::test_max_run_is_an_n0_run_inside_the_official_biggest_run
+  test: tests/nba/test_nba_game_flow.py::test_runs_take_corrections_and_two_sided_rows_from_a_feed_score
   expected: kill
-  note: Dropping the score corrections from the run in progress overcounts runs (2025 WNBA 1022500008 reads 14 for the official 11).
+  note: Dropping the score corrections from the run in progress overcounts runs (read with the feed's running score, 2025 WNBA 1022500008 reads 14 for the official 11).
 
 - id: bb-gf-run-threshold
   group: bb-game-flow
@@ -10178,7 +10229,7 @@
   file: sportsdataverse/_common/game_flow.py
   snippet: '.then(pl.lit("both"))'
   mutant: '.then(pl.lit("home"))'
-  test: tests/nba/test_nba_game_flow.py::test_runs_and_droughts_recount
+  test: tests/nba/test_nba_game_flow.py::test_runs_take_corrections_and_two_sided_rows_from_a_feed_score
   expected: kill
   note: A row where both scores move answers any run; crediting it to one side extends that side's run (0022500013, 0022500125).
 

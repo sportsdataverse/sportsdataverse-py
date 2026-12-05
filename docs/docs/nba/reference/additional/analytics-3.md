@@ -328,14 +328,19 @@ throw on the lineup at its own foul (the latest, or the one logged after it at t
 the ball). Games not in `schedule` are dropped, and so are the possessions of a game with
 no play-by-play actions and those whose offense is neither team.
 
+The rows are checked with `nba_lineup_totals_check`; a team-game whose five-man units
+do not add up to its final score, possessions and game length is named in a
+`~sportsdataverse.errors.LineupTotalsWarning` (a warning, not an error, so that one
+bad game does not stop a season build).
+
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | `load_nba_stats_pbp` / `load_wnba_stats_pbp` rows (`game_id`, `order_index`, `action_number`, `period`, `seconds_remaining`, `score_home`, `score_away`, `is_free_throw`, `is_foul`, `season`). |
+| `pbp` | `DataFrame` |  | `load_nba_stats_pbp` / `load_wnba_stats_pbp` rows (`game_id`, `order_index`, `action_number`, `period`, `seconds_remaining`, `event_type`, `team_id`, `shot_value`, `score_home`, `score_away`, `is_free_throw`, `is_foul`, `season`). |
 | `game_lineups` | `DataFrame` |  | `load_nba_stats_game_lineups` / `load_wnba_stats_game_lineups` rows. |
 | `possessions` | `DataFrame` |  | `load_nba_stats_possessions` / `load_wnba_stats_possessions` rows. |
-| `schedule` | `DataFrame` |  | `load_nba_stats_schedules` / `load_wnba_stats_schedules` rows (`game_id`, `home_team_id`, `away_team_id`), every season type. |
+| `schedule` | `DataFrame` |  | `load_nba_stats_schedules` / `load_wnba_stats_schedules` rows (`game_id`, `home_team_id`, `away_team_id`, and `home_pts` / `away_pts` when present, for the check), every season type. |
 | `league_id` | `str` | `'00'` | `"00"` NBA (12-minute quarters) or `"10"` WNBA (10-minute quarters). |
 
 **Returns**

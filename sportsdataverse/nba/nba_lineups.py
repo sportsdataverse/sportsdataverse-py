@@ -107,6 +107,7 @@ from __future__ import annotations
 
 import logging
 import re
+import unicodedata
 from typing import Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
@@ -416,11 +417,11 @@ def _boxscore_name_map(raw_box: dict) -> Dict[int, Dict[str, List[int]]]:
         m: Dict[str, List[int]] = {}
         for p in team.get("players") or []:
             pid = p.get("personId")
-            fam = (p.get("familyName") or "").strip().lower()
+            fam = _fold_name(p.get("familyName"))
             if not (pid and fam):
                 continue
             m.setdefault(fam, []).append(int(pid))
-            first = (p.get("firstName") or "").strip().lower()
+            first = _fold_name(p.get("firstName"))
             if first:
                 m.setdefault(f"{first[0]}. {fam}", []).append(int(pid))
         out[int(tid)] = m
@@ -442,7 +443,57 @@ def _parse_sub_in_name(description: str) -> Optional[str]:
     match = re.search(r"SUB:\s*(.+?)\s+FOR\s+", description, flags=re.IGNORECASE)
     if not match:
         return None
-    return match.group(1).strip().lower()
+    return _fold_name(match.group(1))
+
+
+#: Letters NFKD leaves whole, folded by hand so the box score's spelling meets the ASCII one.
+_NAME_FOLD = str.maketrans({"đ": "d", "ð": "d", "ø": "o", "ł": "l", "ß": "ss", "æ": "ae", "œ": "oe", "ı": "i"})
+
+
+def _fold_name(name: Optional[str]) -> str:
+    """Lower-case *name* and strip its accents: the key every substitution name is matched on.
+
+    The box score and the pbp actor columns spell a name with its accents (``"Vučević"``,
+    ``"Marković"``); the ``SUB: X FOR Y`` description writes it in ASCII (``"Vucevic"``). Keyed
+    unfolded, the incoming player was never found, his slot was left empty, and the gap patch put
+    the outgoing player back on the floor until he re-entered, when the side held him twice
+    (0022500314 CHI, 0022600138 MIL).
+
+    Args:
+        name: A family name, ``"F. Family"`` form or ``SUB:`` name; ``None`` reads as empty.
+
+    Returns:
+        The folded name (``""`` for an empty one).
+    """
+    text = unicodedata.normalize("NFKD", (name or "").strip().lower())
+    return "".join(ch for ch in text if not unicodedata.combining(ch)).translate(_NAME_FOLD)
+
+
+def _shows_on_court(row: dict) -> bool:
+    """Whether a non-substitution row proves its actor was on the floor.
+
+    A technical foul (``action_type`` ``Foul`` with a ``Technical`` sub type, or ``T.FOUL`` /
+    ``Technical`` in the description) and an ejection can be charged to a player on the bench, or
+    to a coach. Counted as an appearance, a bench technical at a period's opening tick made the
+    player a period starter, so his later ``SUB: X FOR Y`` entry put him in a second slot
+    (0022500595 DET, Stewart, third quarter).
+
+    Args:
+        row: A pbp row dict carrying ``description`` and, when the frame has them,
+            ``action_type`` / ``sub_type``.
+
+    Returns:
+        ``False`` for a technical foul or an ejection, else ``True``.
+    """
+    action = (row.get("action_type") or "").strip().lower()
+    if action == "ejection":
+        return False
+    desc = (row.get("description") or "").upper()
+    if action == "foul" or "FOUL" in desc:
+        return (
+            "technical" not in (row.get("sub_type") or "").lower() and "T.FOUL" not in desc and "TECHNICAL" not in desc
+        )
+    return True
 
 
 #: ``(regulation periods, seconds per regulation period)`` -- the NBA shape, and
@@ -1005,8 +1056,13 @@ def _seed_five(starters: List[int]) -> List[Optional[int]]:
     return five
 
 
+#: A slot a substitution emptied without a known replacement the gap patch must not undo
+#: (see :func:`_apply_pbp_sub`); :func:`_finish_lineups` writes it out as null. No player id is 0.
+_VACANT = 0
+
+
 def _backfill_five(five: List[Optional[int]], pid: Optional[int]) -> None:
-    """Fill the first ``None`` slot in *five* with *pid*, if *pid* is not already present.
+    """Fill the first empty (``None`` or :data:`_VACANT`) slot in *five* with *pid*, if *pid* is not already present.
 
     Mutates *five* in place.
 
@@ -1017,7 +1073,7 @@ def _backfill_five(five: List[Optional[int]], pid: Optional[int]) -> None:
     if not pid or pid in five:
         return
     for i, v in enumerate(five):
-        if v is None:
+        if v is None or v == _VACANT:
             five[i] = pid
             return
 
@@ -1074,10 +1130,16 @@ def _apply_pbp_sub(five: List[Optional[int]], sub_out: Optional[int], sub_in: Op
         sub_in: The incoming player id resolved via :func:`_resolve_sub_in`.
             ``None`` means the incoming player is unresolvable; the slot is
             left as ``None`` for the terminal ffill/bfill gap-patching step.
+
+    An incoming player already in *five* means the running lineup was wrong before this row
+    (he was never on the floor). He keeps his slot and the outgoing player's slot is marked
+    :data:`_VACANT`: the next actor who shows on court fills it (:func:`_backfill_five`), and
+    the gap patch never puts the outgoing player back there. The side never lists one player
+    twice.
     """
     if sub_out and sub_out in five:
         # sub_in=None here intentionally defers to the terminal ffill/bfill gap-patching.
-        five[five.index(sub_out)] = sub_in
+        five[five.index(sub_out)] = _VACANT if sub_in is not None and sub_in in five else sub_in
     elif sub_in and sub_in not in five:
         _backfill_five(five, sub_in)
 
@@ -1124,7 +1186,7 @@ def _period_starters(
             sub_in = _resolve_sub_in(r["description"] or "", name_map.get(team_id, {}), starters)
             if sub_in:
                 entered_via_sub.add(sub_in)
-        else:
+        elif _shows_on_court(r):
             # non-sub event: actor was on court; a starter unless they entered via sub earlier.
             if pid and pid not in entered_via_sub and pid not in starters and len(starters) < 5:
                 starters.append(pid)
@@ -1288,6 +1350,7 @@ def players_on_court_from_pbp(
                 "person_id",
                 "description",
                 "is_substitution",
+                *_event_kind_columns(enhanced_pbp),
             ]
         )
         .to_dicts()
@@ -1330,7 +1393,7 @@ def players_on_court_from_pbp(
             )
             is_sub = bool(r["is_substitution"]) and team5 is not None
             if not is_sub:
-                if team5 is not None and pid:
+                if team5 is not None and pid and _shows_on_court(r):
                     _backfill_five(team5, pid)  # first-appearance backfill for actors
                 out_rows.append(_snapshot_row(r, home5, away5))
                 i += 1
@@ -1351,18 +1414,93 @@ def players_on_court_from_pbp(
                 out_rows.append(_snapshot_row(r2, home5, away5))
             i = j
 
-    df = pl.DataFrame(out_rows, schema=LINEUPS_SCHEMA)
+    return _finish_lineups(out_rows)
 
-    # ffill/bfill each positional slot within game to patch unresolved-sub gaps
-    slot_cols = [f"home_player_{i}" for i in range(1, 6)] + [f"away_player_{i}" for i in range(1, 6)]
-    df = df.with_columns([pl.col(c).forward_fill().backward_fill().over("game_id") for c in slot_cols])
+
+def _event_kind_columns(enhanced_pbp: pl.DataFrame) -> List[str]:
+    """The ``action_type`` / ``sub_type`` columns :func:`_shows_on_court` reads, where the frame has them."""
+    return [c for c in ("action_type", "sub_type") if c in enhanced_pbp.columns]
+
+
+def _patch_slot_gaps(df: pl.DataFrame) -> pl.DataFrame:
+    """Fill each empty slot from its own last (else next) player, never into a second slot of a side.
+
+    A substitution whose incoming player cannot be named leaves its slot empty. The patch keeps
+    the slot's previous player on the floor, the best guess the pbp allows; but if that player is
+    already in another slot of the side on that row (he came back through a substitution that
+    did resolve), the patch would list him twice, so the slot stays empty instead. Two empty
+    slots patched with one player keep him in the first.
+
+    Args:
+        df: ``LINEUPS_SCHEMA`` rows of one or more games, in game order.
+
+    Returns:
+        *df* with the slots patched; a side never lists a player twice.
+    """
+    out = df
+    for side in ("home", "away"):
+        cols = [f"{side}_player_{i}" for i in range(1, 6)]
+        patched = []
+        for c in cols:
+            fill = pl.col(c).forward_fill().backward_fill().over("game_id")
+            taken = pl.any_horizontal([(fill == pl.col(o)).fill_null(False) for o in cols if o != c])
+            patched.append(pl.when(pl.col(c).is_not_null()).then(pl.col(c)).when(taken == False).then(fill).alias(c))  # noqa: E712
+        out = out.with_columns(patched)
+        out = out.with_columns(
+            pl.when(pl.any_horizontal([(pl.col(c) == pl.col(o)).fill_null(False) for o in cols[:k]]))
+            .then(None)
+            .otherwise(pl.col(c))
+            .alias(c)
+            for k, c in enumerate(cols)
+            if k
+        )
+    return out
+
+
+def _finish_lineups(out_rows: List[dict]) -> pl.DataFrame:
+    """Build the ``LINEUPS_SCHEMA`` frame from the walked rows: patch the gaps, check, sort.
+
+    Every side of every row then names five distinct players or leaves a slot empty: a side is
+    never given one player twice (the published 0022500595 / 0022500314 / 0022600138 lineups
+    were). A row still short of five is logged with its game and actions, so the stretch stays
+    visible: :func:`sportsdataverse._common.game_impact.game_lineups_used` drops it from the
+    five-man units, and :func:`sportsdataverse.nba.nba_game_impact.lineup_totals_check` names
+    the game.
+
+    Args:
+        out_rows: The walk's snapshot rows (``LINEUPS_SCHEMA`` keys).
+
+    Returns:
+        The frame, each side's slots sorted ascending (the rotation producer's convention).
+    """
+    slots = [f"{side}_player_{i}" for side in ("home", "away") for i in range(1, 6)]
+    df = _patch_slot_gaps(pl.DataFrame(out_rows, schema=LINEUPS_SCHEMA)).with_columns(
+        pl.when(pl.col(c) == _VACANT).then(None).otherwise(pl.col(c)).alias(c) for c in slots
+    )
+    for side in ("home", "away"):
+        known = pl.concat_list([f"{side}_player_{i}" for i in range(1, 6)]).list.drop_nulls().list.len()
+        short = df.filter(known < 5)
+        for gid, lo, hi, n in (
+            short.group_by("game_id")
+            .agg(pl.col("action_number").min().alias("lo"), pl.col("action_number").max().alias("hi"), pl.len())
+            .sort("game_id")
+            .iter_rows()
+        ):
+            logger.warning(
+                "on-court %s side has fewer than five known players on %d actions of game %s (actions %s..%s)",
+                side,
+                n,
+                gid,
+                lo,
+                hi,
+            )
 
     # Sort each team's 5 ascending per row (matches rotation producer convention)
     df = (
         df.with_columns(
             [
-                pl.concat_list([f"home_player_{i}" for i in range(1, 6)]).list.sort().alias("_h"),
-                pl.concat_list([f"away_player_{i}" for i in range(1, 6)]).list.sort().alias("_a"),
+                pl.concat_list([f"home_player_{i}" for i in range(1, 6)]).list.sort(nulls_last=True).alias("_h"),
+                pl.concat_list([f"away_player_{i}" for i in range(1, 6)]).list.sort(nulls_last=True).alias("_a"),
             ]
         )
         .with_columns(
@@ -1459,7 +1597,7 @@ def _name_map_from_pbp_actors(rows: List[dict]) -> Dict[int, Dict[str, List[int]
         pid = int(pid)
         bucket = out.setdefault(tid, {})
         for raw_name in (r.get("player_name"), r.get("player_name_i")):
-            name = (raw_name or "").strip().lower()
+            name = _fold_name(raw_name)
             if not name:
                 continue
             ids = bucket.setdefault(name, [])
@@ -1608,6 +1746,7 @@ def players_on_court_from_quarter_boxscores(
                 "player_name_i",
                 "description",
                 "is_substitution",
+                *_event_kind_columns(enhanced_pbp),
             ]
         )
         .to_dicts()
@@ -1674,7 +1813,7 @@ def players_on_court_from_quarter_boxscores(
             )
             is_sub = bool(r["is_substitution"]) and team5 is not None
             if not is_sub:
-                if team5 is not None and pid:
+                if team5 is not None and pid and _shows_on_court(r):
                     _backfill_five(team5, pid)  # first-appearance backfill for actors
                 out_rows.append(_snapshot_row(r, home5, away5))
                 i += 1
@@ -1691,28 +1830,7 @@ def players_on_court_from_quarter_boxscores(
                 out_rows.append(_snapshot_row(r2, home5, away5))
             i = j
 
-    df = pl.DataFrame(out_rows, schema=LINEUPS_SCHEMA)
-
-    # ffill/bfill each positional slot within game to patch unresolved-sub gaps
-    slot_cols = [f"home_player_{i}" for i in range(1, 6)] + [f"away_player_{i}" for i in range(1, 6)]
-    df = df.with_columns([pl.col(c).forward_fill().backward_fill().over("game_id") for c in slot_cols])
-
-    # Sort each team's 5 ascending per row (matches rotation producer convention)
-    df = (
-        df.with_columns(
-            [
-                pl.concat_list([f"home_player_{i}" for i in range(1, 6)]).list.sort().alias("_h"),
-                pl.concat_list([f"away_player_{i}" for i in range(1, 6)]).list.sort().alias("_a"),
-            ]
-        )
-        .with_columns(
-            [pl.col("_h").list.get(i - 1).alias(f"home_player_{i}") for i in range(1, 6)]
-            + [pl.col("_a").list.get(i - 1).alias(f"away_player_{i}") for i in range(1, 6)]
-        )
-        .drop(["_h", "_a"])
-    )
-
-    return df.select(list(LINEUPS_SCHEMA.keys()))
+    return _finish_lineups(out_rows)
 
 
 def nba_on_court(

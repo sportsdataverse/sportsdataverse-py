@@ -18,7 +18,7 @@ lineup-seasons builders read (zstd level 19). Nothing is synthetic or edited: ro
 | File | Rows | Release asset | Kept |
 |---|---:|---|---|
 | `nba_schedule_2025.parquet` | 238 | `nba_stats_schedules/nba_schedule_2025` | Every 2024-25 regular-season game of teams 1610612750, 1610612755 and 1610612756 (the 30 team ids sorted, then `sample(3, seed=6)`). Cols: `game_id, season, season_type, home_team_id, away_team_id`, and `game_date` (added 2026-11-13 from the same asset for BB-D5's span columns). |
-| `nba_pbp_2025.parquet` | 115,618 | `nba_stats_pbp/nba_play_by_play_2025` | The same games. Cols: `game_id, order_index, action_number, period, seconds_remaining, score_home, score_away, is_free_throw, is_foul, season`. |
+| `nba_pbp_2025.parquet` | 115,618 | `nba_stats_pbp/nba_play_by_play_2025` | The same games. Cols: `game_id, order_index, action_number, period, seconds_remaining, score_home, score_away, is_free_throw, is_foul, season, event_type, team_id, shot_value`. |
 | `nba_game_lineups_2025.parquet` | 115,618 | `nba_stats_game_lineups/nba_lineups_2025` | The same games, every column. |
 | `nba_possessions_2025.parquet` | 46,572 | `nba_stats_possessions/nba_possessions_2025` | The same games. Cols: `game_id, offense_team_id, defense_team_id, off_player_1..5, def_player_1..5, fg2a, fg2m, fg3a, fg3m, fta, oreb, dreb, tov, season`. |
 | `nba_lineups_dashboard_2025.parquet` | 420 | `nba_stats_lineups/lineups_2025` | stats.nba.com's five-man lineups dashboard for the three teams, `season_type == "regular-season"`, `per_mode == "totals"`, `measure_type in (base, advanced)`: the oracle. Cols: `team_id, group_id, measure_type, gp, min, poss, pts, plus_minus, off_rating, def_rating, net_rating, efg_pct, tm_tov_pct, oreb_pct, season, season_type`. |
@@ -42,3 +42,5 @@ equal stats.nba.com's on 57% of them (median difference 0) and minutes agree to 
 median. The rest is possession counting: stats.nba.com credits a possession to every lineup on the
 floor during it, so its counts run about 4% above these, which give each possession to the lineup
 that started it.
+
+**Re-projected 2026-12-05** (points from the play, not the running score): the pbp files above were projected again from the same release assets with `event_type`, `team_id` and `shot_value` added. The rows are the same rows in the same order, and every earlier column was asserted equal to the committed file before it was written.

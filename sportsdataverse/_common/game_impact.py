@@ -53,6 +53,8 @@ __all__ = [
     "game_player_impact_schema",
     "games_with_possessions",
     "impact_row_schema",
+    "lineup_totals_check",
+    "lineup_totals_schema",
 ]
 
 HOME_SLOTS = tuple(f"home_{i}" for i in range(1, 6))
@@ -342,3 +344,92 @@ def game_lineups_used(rows: pl.DataFrame, *, player_dtype: pl.DataType) -> pl.Da
         .cast(schema)
         .sort(["season", "game_id", "team_id", "minutes", "lineup_id"], descending=[False, False, False, True, False])
     )
+
+
+def lineup_totals_schema() -> dict[str, pl.DataType]:
+    """Columns of :func:`lineup_totals_check`: the keys, then each total for the units and for the team.
+
+    Returns:
+        ``season`` (Int64), ``game_id`` (String), ``team_id`` and ``opp_team_id`` (Int64), then
+        ``unit_<total>`` and ``team_<total>`` for ``seconds`` (Float64), ``poss``, ``opp_poss``,
+        ``pts`` and ``opp_pts`` (Int64).
+
+    Example:
+        ``pl.DataFrame(schema=lineup_totals_schema())`` is the empty result.
+
+    See Also:
+        :func:`lineup_totals_check`.
+    """
+    return {
+        **_KEY_SCHEMA,
+        **{f"{who}_{c}": (pl.Float64() if c == "seconds" else pl.Int64()) for c in _SUMS for who in ("unit", "team")},
+    }
+
+
+def lineup_totals_check(rows: pl.DataFrame, finals: pl.DataFrame | None = None) -> pl.DataFrame:
+    """The team-games whose five-man units do not add up to the team's game.
+
+    :func:`game_lineups_used` keeps the stretches with five known players on a side. When the
+    source lineup lists a player twice or leaves a slot empty, the stretch drops out of the units
+    and their sums fall short of the team; when the points are wrong, the units disagree with the
+    box score. This compares, per team and game, the units' ``seconds``, ``poss``, ``opp_poss``,
+    ``pts`` and ``opp_pts`` with the team's: every action and possession row for the clock and
+    possessions, and the final score in ``finals`` for the points (the rows' own action points
+    where ``finals`` has no score for the game).
+
+    Args:
+        rows: Impact rows (:func:`impact_row_schema`).
+        finals: Optional ``game_id`` (String), ``team_id`` (Int64) and ``pts`` (Int64, null while
+            unknown): each team's final score, the box-score reference. A team-game listed twice
+            uses its first known score.
+
+    Returns:
+        One row per ``(season, game_id, team_id)`` that disagrees, in :func:`lineup_totals_schema`
+        (``unit_<total>`` beside ``team_<total>``), sorted by game and team; zero rows when every
+        team-game adds up. Seconds count as equal within 0.5 s.
+
+    Raises:
+        TypeError: ``finals.game_id`` is not String (an integer id has lost its leading zeros and
+            would match no game).
+        polars.exceptions.ColumnNotFoundError: ``finals`` lacks ``game_id``, ``team_id`` or ``pts``.
+
+    Example:
+        ``lineup_totals_check(rows, finals).select("game_id", "team_id", "unit_pts", "team_pts")``
+        lists the team-games whose five-man units miss the final score.
+
+    See Also:
+        :func:`sportsdataverse.nba.nba_game_impact.nba_lineup_totals_check`, the NBA / WNBA
+        wrapper that reads the finals from the schedule.
+    """
+    schema = lineup_totals_schema()
+    if rows.height == 0:
+        return pl.DataFrame(schema=schema)
+    full = pl.col("players").list.len() == 5
+    totals = (
+        _sides(rows)
+        .group_by(list(_KEYS))
+        .agg(
+            *[pl.col(c).filter(full).sum().alias(f"unit_{c}") for c in _SUMS],
+            *[pl.col(c).sum().alias(f"team_{c}") for c in _SUMS],
+        )
+    )
+    if finals is not None and finals.height:
+        if finals.schema["game_id"] != pl.Utf8:
+            raise TypeError(f"finals.game_id must be String, got {finals.schema['game_id']}")
+        box = finals.select("game_id", pl.col("team_id").cast(pl.Int64), pl.col("pts").cast(pl.Int64))
+        box = box.drop_nulls("pts").unique(["game_id", "team_id"], keep="first", maintain_order=True)
+        for side, team in (("pts", "team_id"), ("opp_pts", "opp_team_id")):
+            totals = (
+                totals.join(
+                    box.rename({"team_id": team, "pts": "_box"}), on=["game_id", team], how="left", validate="m:1"
+                )
+                .with_columns(pl.coalesce("_box", f"team_{side}").alias(f"team_{side}"))
+                .drop("_box")
+            )
+    off = pl.any_horizontal(
+        (pl.col(f"unit_{c}") - pl.col(f"team_{c}")).abs() > 0.5
+        if c == "seconds"
+        else pl.col(f"unit_{c}") != pl.col(f"team_{c}")
+        for c in _SUMS
+    )
+    return totals.filter(off).select(list(schema)).cast(schema).sort(["season", "game_id", "team_id"])

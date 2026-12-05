@@ -469,6 +469,29 @@ class SchemaDriftWarning(UserWarning):
     """
 
 
+class LineupTotalsWarning(UserWarning):
+    """Warned when a game's five-man lineups do not add up to the team's game.
+
+    :func:`sportsdataverse.nba.nba_game_impact.nba_impact_rows` checks every team-game it builds
+    (:func:`sportsdataverse.nba.nba_game_impact.nba_lineup_totals_check`): the five-man units'
+    points, possessions and seconds must equal the team's final score, possessions and game
+    length. A source lineup that lists a player twice, or wrong points, breaks that, and the
+    lineup and on/off tables built from the rows carry the error. The message names the games.
+    It warns rather than raises so that one bad game does not stop a season build; a pipeline
+    that must not publish such a game turns it into an error.
+
+    Example:
+        Fail a build on a team-game that does not add up::
+
+            import warnings
+            from sportsdataverse.errors import LineupTotalsWarning
+            warnings.filterwarnings("error", category=LineupTotalsWarning)
+
+    See Also:
+        * :mod:`warnings` -- ``filterwarnings`` / ``simplefilter`` turn it into an error or silence it
+    """
+
+
 #: What flattening a payload of the wrong shape raises (a row that is not an object: ``TypeError``
 #: from :func:`_object_rows`; a missing key; an unparseable value).
 #: Parsers catch exactly these, warn :class:`SchemaDriftWarning` and return zero rows.
