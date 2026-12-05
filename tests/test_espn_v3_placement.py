@@ -864,6 +864,27 @@ def test_a_placed_challenge_moves_only_when_the_release_score_is_read(monkeypatc
     assert (challenge, 690) in placed
     assert order(placed) == [challenge, "Free Throw - 1 of 2", "Free Throw - 2 of 2"]
 
-    monkeypatch.setattr(placement, "_V3_SCORES", ())
+    monkeypatch.setattr(placement, "_V3_OPTIONAL", ())
     placement._v3_season.cache_clear()
     assert order(tick()) == ["Free Throw - 1 of 2", "Free Throw - 2 of 2", challenge]
+
+
+def test_the_v3_rank_reads_team_id_for_reb_after_its_miss():
+    """0029800075 4th 7:40 (``tests/fixtures/nba_engine``): with ``team_id`` read, Gill's rebound (typed 434) ranks
+    after his miss (typed 433), as ``enhanced_pbp_from_payload`` orders it; without it the v3 rank keeps the
+    rebound first."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    payload = json.loads(
+        gzip.decompress(
+            (Path(__file__).parent / "fixtures" / "nba_engine" / "0029800075" / "playbyplayv3.json.gz").read_bytes()
+        )
+    )
+    v3 = enhanced_pbp_from_payload(payload)
+    assert "team_id" in placement._V3_OPTIONAL
+
+    def ranks(frame: pl.DataFrame) -> list[int]:
+        return placement._v3_ranked(frame).filter(pl.col("__an").is_in([433, 434])).sort("__rank")["__an"].to_list()
+
+    assert ranks(v3) == [433, 434]
+    assert ranks(v3.drop("team_id")) == [434, 433]

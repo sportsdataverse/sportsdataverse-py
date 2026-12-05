@@ -45,8 +45,9 @@ shift cannot trade players. Inside each tick (a run of equal
 `(period_number, clock_display_value)` in ESPN's array order) the rows sort by the aligned
 action's position in the v3 event order, which is recomputed from `v3_pbp` with the package's rule
 (`action_id`, plus the named v3 repairs `sub_before_last_ft`, `putback_reb_before_make`,
-`replay_at_typed_position`, `period_row_at_typed_position` and `ft_in_typed_order`; the last three
-need `score_home` and `score_away`, read when `v3_pbp` carries them). An
+`reb_after_its_miss`, `replay_at_typed_position`, `period_row_at_typed_position`,
+`ft_in_typed_order` and `ft_in_trip_order`; the last four need `score_home` and `score_away`, and
+`reb_after_its_miss` needs `team_id`, each read when `v3_pbp` carries it). An
 unaligned row keeps the key of the aligned row before it in the tick, and a tick with no aligned row
 gets the named repairs R1 / R2. A game is placed only when at
 least 95% of its rows align in the first pass (so the second pass changes the order inside a placed
@@ -70,7 +71,7 @@ scores keeps its score columns (they can dip where a basket moves): the builders
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `espn_pbp` | `DataFrame` |  | ESPN NBA or WNBA play-by-play for one or more games (`helper_<lg>_play_by_play` or `load_<lg>_pbp` output). Reads `game_id`, `game_play_number` (else the rows are taken as array order), `period_number`, `clock_display_value`, `sequence_number`, `type_text`, `scoring_play`, `shooting_play`, `athlete_id_1`, `athlete_id_2` and `season` (all three optional), the columns the R1 / R2 fallback reads, and for the re-score `score_source`, `team_id`, `home_team_id` and `away_team_id`. |
-| `v3_pbp` | `DataFrame \| None` |  | The games' v3 play-by-play (`load_nba_stats_pbp` / `load_wnba_stats_pbp` rows): `game_id`, `action_number`, `action_id`, `period`, `clock`, `seconds_remaining`, `action_type`, `event_type`, `sub_type`, `person_id` and `description`, plus `score_home` / `score_away` when present (the score-confirmed v3 repairs read them). None places nothing. |
+| `v3_pbp` | `DataFrame \| None` |  | The games' v3 play-by-play (`load_nba_stats_pbp` / `load_wnba_stats_pbp` rows): `game_id`, `action_number`, `action_id`, `period`, `clock`, `seconds_remaining`, `action_type`, `event_type`, `sub_type`, `person_id` and `description`, plus `score_home` / `score_away` and `team_id` when present (the score-confirmed v3 repairs read the scores, `reb_after_its_miss` the team). None places nothing. |
 | `crosswalk` | `DataFrame \| None` |  | Schedule crosswalk rows (`load_nba_schedule_crosswalk` / `load_wnba_schedule_crosswalk`) with `espn_game_id` and `nba_game_id` or `wnba_game_id`. An ESPN game with no row, or with rows naming two v3 games, is not placed. Two ESPN games naming one v3 game each align to it on their own. None places nothing. |
 | `games` | `Iterable[int \| str] \| None` | `None` | Only place or repair these `game_id` values; the other games keep the array order (`order_source` `"espn_array"`). None (default) takes every game. |
 
