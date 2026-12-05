@@ -9650,8 +9650,9 @@ class CFBPlayProcess(object):
         re-spotted as if he had been tackled at the fumble spot, the ball kept, and ``qb_epa`` is the bundled EP
         model's value of that state minus ``EP_start`` (negated when the re-spot is a turnover on downs), as
         the NFL processor does. The spot is the catch's gain (``yds_receiving``, "for 16 yards to the AUB43
-        fumbled ...", where ESPN's ``statYardage`` is 23 in 401752746), else ``statYardage``; the clock is run
-        6 seconds, as nflfastR does. Float64, null wherever ``EPA`` is.
+        fumbled ...", where ESPN's ``statYardage`` is 23 in 401752746); ``statYardage``, which can carry the
+        return, only where the text names no gain. The clock is run 6 seconds, as nflfastR does. Float64, null
+        wherever ``EPA`` is.
         """
         required = (
             "completion",
@@ -9681,7 +9682,7 @@ class CFBPlayProcess(object):
         if spot.is_empty():
             return play_df.drop("_qb_row").with_columns(pl.col("EPA").cast(pl.Float64).alias("qb_epa"))
         made = pl.col("_gain") >= pl.col("start.distance")
-        on_downs = ~made & (pl.col("start.down") == 4)
+        on_downs = (made == False) & (pl.col("start.down") == 4)
         # ponytail: a re-spot is held inside the field (1-99); nflfastR does not special-case a gain to the goal
         ytg = (pl.col("start.yardsToEndzone") - pl.col("_gain")).clip(1, 99)
         spot = spot.with_columns(
@@ -9715,7 +9716,7 @@ class CFBPlayProcess(object):
             ),
         )
         return (
-            play_df.join(fixed, on="_qb_row", how="left")
+            play_df.join(fixed, on="_qb_row", how="left", maintain_order="left")
             .with_columns(pl.coalesce("_qb_epa", pl.col("EPA")).cast(pl.Float64).alias("qb_epa"))
             .drop("_qb_row", "_qb_epa")
         )
