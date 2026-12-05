@@ -31,3 +31,43 @@ def _plays() -> pl.DataFrame:
 def test_rush_is_credited_to_the_spot_of_the_foul():
     rows = _plays().filter(pl.col("id").cast(pl.Int64).is_in(list(_PINNED)))
     assert {int(i): y for i, y in rows.select("id", "yds_rushed").iter_rows()} == _PINNED
+
+
+# Real 2025+ texts from cfbfastR-cfb-raw: (text, ESPN statYardage, the text's gain, yds_rushed after the step)
+_CASES = [
+    # 401762845 322: "for 0 yards (-1)", statYardage agrees: credited (ESPN's box 37 = credited)
+    (
+        "(01:59) No Huddle-Shotgun #9 Q.Ashley rush left for 0 yards (-1) to the BALL34 (#32 Q.Urwiler), out of bounds "
+        "PENALTY BALL Holding 10 yards from BALL34 to BALL24",
+        -1,
+        0,
+        -1,
+    ),
+    # 401762869 273: the parenthetical carries the defence's return (statYardage 20): the text's gain stands
+    (
+        "(03:47) No Huddle-Shotgun #1 N.Kim rush right for 1 yard gain (-19) to the WMU10 fumbled by #1 N.Kim at WMU08 "
+        "forced by #3 T.Hallock recovered by WMU #14 J.Peters at WMU10 #14 J.Peters return 20 yards to the WMU45 "
+        "(#81 N.Devereaux) PENALTY WMU Sideline Inteference 5 yards from WMU30 to WMU25",
+        20,
+        1,
+        1,
+    ),
+    # 401862693 820: a defensive foul spotted past the run (statYardage 5, ESPN's box credits 5): the gain stands
+    (
+        "(02:23) Shotgun #28 M.Covey rush middle for 5 yards gain (10) to the UNLV48 (#7 J.Pope; #10 T.Fulton) PENALTY "
+        "UNLV Illegal Use Of Hands (#92 H.Gray) 10 yards from UNLV43 to UNLV33, 1ST DOWN",
+        5,
+        5,
+        5,
+    ),
+]
+
+
+@pytest.mark.parametrize(("text", "stat", "gain", "expected"), _CASES)
+def test_credit_is_taken_only_where_espns_stat_yardage_agrees(text, stat, gain, expected):
+    from sportsdataverse.cfb.cfb_pbp import _credit_rush_to_spot_of_foul
+
+    frame = pl.DataFrame(
+        {"text": [text], "rush": [True], "yds_rushed": [gain], "statYardage": [stat], "penalty_no_play": [False]}
+    )
+    assert _credit_rush_to_spot_of_foul(frame)["yds_rushed"].to_list() == [expected]
