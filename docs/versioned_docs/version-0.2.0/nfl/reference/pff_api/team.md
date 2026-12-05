@@ -28,7 +28,7 @@ List a season's teams, franchise groups and schedule
 
 | col_name | type | description |
 |---|---|---|
-| `heirarchy` | List | Nested hierarchy of franchise groupings as returned by the PFF API; the field name's spelling follows the source. |
+| `heirarchy` | String | Hierarchy of franchise groupings as returned by the PFF API, JSON-stringified; the field name's spelling follows the source. |
 | `id` | Float64 | PFF id of the conference, division or tier group (e.g. 1 = AFC, 2 = AFC East). |
 | `name` | String | Group name (e.g. "AFC", "AFC East"; NCAA groups such as "FBS" or "The American"). |
 | `slug` | String | URL-style slug of the group (e.g. "afc-east"). |

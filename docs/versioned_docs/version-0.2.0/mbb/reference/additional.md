@@ -225,6 +225,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [mbb_pbp_disk](additional/play-by-play-processing.md#mbb_pbp_disk) | Read a saved ESPN MBB play-by-play payload from disk. |
 | [mbb_shot_data](additional/play-by-play-processing.md#mbb_shot_data) | Season(s) of shots in the canonical frame (the spine's data entry point). |
 | [ncaa_mbb_game_pbp](additional/play-by-play-processing.md#ncaa_mbb_game_pbp) | Scrape one MBB game's play-by-play (bigballR `scrape_game`). |
+| [repair_espn_pbp_order](additional/play-by-play-processing.md#repair_espn_pbp_order) | Apply the named in-tick order repairs R1 and R2 to ESPN basketball play-by-play. |
 | [shot_events_to_frame](additional/play-by-play-processing.md#shot_events_to_frame) | Flatten NCAA HTML `ShotEvent` objects to the canonical frame. |
 
 ## Models and calculators

@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_olympics_wbk_player_overview
 
-ESPN endpoint.
+Athlete overview.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/basketball/womens-olympics-basketball/athletes/{athlete_id}/overview`
 
@@ -67,7 +67,7 @@ espn_olympics_wbk_player_overview(athlete_id='4239')
 
 ## espn_olympics_wbk_player_stats
 
-ESPN endpoint.
+Athlete stats.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/basketball/womens-olympics-basketball/athletes/{athlete_id}/stats`
 
@@ -110,7 +110,7 @@ espn_olympics_wbk_player_stats(athlete_id='4239')
 
 ## espn_olympics_wbk_player_gamelog
 
-ESPN endpoint.
+Athlete game log.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/basketball/womens-olympics-basketball/athletes/{athlete_id}/gamelog`
 
@@ -172,7 +172,7 @@ espn_olympics_wbk_player_gamelog(athlete_id='4239')
 
 ## espn_olympics_wbk_player_splits
 
-ESPN endpoint.
+Athlete splits.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/basketball/womens-olympics-basketball/athletes/{athlete_id}/splits`
 
@@ -215,7 +215,7 @@ espn_olympics_wbk_player_splits(athlete_id='4239')
 
 ## espn_olympics_wbk_leaders
 
-ESPN endpoint.
+Leaders.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/basketball/womens-olympics-basketball/statistics/byathlete`
 

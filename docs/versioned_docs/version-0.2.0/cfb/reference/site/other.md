@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_cfb_scoreboard
 
-ESPN endpoint.
+Scoreboard.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard`
 
@@ -98,7 +98,7 @@ espn_cfb_scoreboard(dates='20240115')
 
 ## espn_cfb_summary
 
-ESPN endpoint.
+Summary.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary`
 
@@ -482,7 +482,7 @@ espn_cfb_summary()
 
 ## espn_cfb_calendar_site
 
-ESPN endpoint.
+Calendar.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/calendar`
 
@@ -515,7 +515,7 @@ espn_cfb_calendar_site()
 
 ## espn_cfb_news
 
-ESPN endpoint.
+News.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/news`
 
@@ -571,7 +571,7 @@ espn_cfb_news()
 
 ## espn_cfb_injuries
 
-ESPN endpoint.
+Injuries.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/injuries`
 
@@ -608,7 +608,7 @@ espn_cfb_injuries()
 
 ## espn_cfb_transactions
 
-ESPN endpoint.
+Transactions.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/transactions`
 
@@ -654,7 +654,7 @@ espn_cfb_transactions()
 
 ## espn_cfb_conferences
 
-ESPN endpoint.
+Conferences.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/groups`
 
@@ -696,7 +696,7 @@ espn_cfb_conferences()
 
 ## espn_cfb_statistics_league
 
-ESPN endpoint.
+Statistics league.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/statistics`
 
@@ -729,7 +729,7 @@ espn_cfb_statistics_league()
 
 ## espn_cfb_draft
 
-ESPN endpoint.
+Draft.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/draft`
 
@@ -762,7 +762,7 @@ espn_cfb_draft()
 
 ## espn_cfb_player_info
 
-ESPN endpoint.
+Athlete info.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/athletes/{athlete_id}`
 
@@ -796,7 +796,7 @@ espn_cfb_player_info(athlete_id='4239')
 
 ## espn_cfb_player_bio
 
-ESPN endpoint.
+Athlete bio.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/athletes/{athlete_id}/bio`
 
@@ -830,7 +830,7 @@ espn_cfb_player_bio(athlete_id='4239')
 
 ## espn_cfb_player_news
 
-ESPN endpoint.
+Athlete news.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/athletes/{athlete_id}/news`
 
@@ -886,7 +886,7 @@ espn_cfb_player_news(athlete_id='4239')
 
 ## espn_cfb_standings
 
-ESPN endpoint.
+Standings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/football/college-football/standings`
 
@@ -949,7 +949,7 @@ espn_cfb_standings()
 
 ## espn_cfb_rankings
 
-ESPN endpoint.
+Rankings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/rankings`
 

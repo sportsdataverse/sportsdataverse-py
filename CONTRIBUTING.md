@@ -378,6 +378,10 @@ message format and `stacklevel` stay consistent package-wide.
   version has shipped must be REMOVED in that release, not carried forward. The
   eleven NFL per-type loader aliases marked `removed_in="0.1.0"` were carried
   through 0.1.0-0.1.4 and are removed in 0.2.0; do not let that happen again.
+- **Exception: a wrapper whose upstream route never returns data** may be removed without a
+  window, as a breaking change named in the changelog with the probe dates (Yahoo's dead feed,
+  #1250; Core v2 `player_injuries` for the leagues that answer HTTP 500 or list no athletes,
+  #1508). A window would only keep an always-failing call alive.
 - **Emit via the helper, never hand-rolled `warnings.warn`:**
 
   ```python
@@ -430,7 +434,7 @@ function resolves in `tools/codegen/sources.yaml`, or `--check` fails naming it.
   optional `group:` that nests the module under a container (`hockey`, `baseball`, `football`,
   `soccer`). An endpoint in the five ESPN YAMLs (`generate.ESPN_APIS`) is emitted for every league
   whose `scopes` include the endpoint's `scope:` (`universal`, `ncaa`, `football`, `mlb`), minus
-  its `exclude_leagues` (the `espn_cdn` endpoints also take an `include_prefixes` allowlist,
+  its `exclude_leagues` (ESPN league slugs such as `usa.1`, not prefixes) (the `espn_cdn` endpoints also take an `include_prefixes` allowlist,
   so a new league reaches them only when added there). A league whose ESPN surface is thin lists
   the shorts a live probe saw return data in its own `endpoints:` allowlist (lacrosse), and gets
   wrappers for those alone; an unknown short fails the build. An endpoint whose ESPN path has no

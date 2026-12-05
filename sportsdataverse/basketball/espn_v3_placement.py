@@ -4,8 +4,9 @@ ESPN's ``plays`` array is clock-ordered, but inside one clock tick it follows ES
 (``sequenceNumber``), which puts and-one baskets after their free throw and putback rebounds after their
 basket. stats.nba.com's v3 play-by-play places the same events by ``actionId``, the order
 :func:`sportsdataverse.nba.nba_enhanced_pbp.enhanced_pbp_from_payload` publishes (with its named repairs
-``sub_before_last_ft``, ``putback_reb_before_make``, ``replay_at_typed_position``,
-``period_row_at_typed_position`` and ``ft_in_typed_order``). :func:`place_espn_by_v3` takes each ESPN row's
+``sub_before_last_ft``, ``putback_reb_before_make``, ``reb_after_its_miss``, ``replay_at_typed_position``,
+``period_row_at_typed_position``, ``ft_in_typed_order`` and ``ft_in_trip_order``). :func:`place_espn_by_v3`
+takes each ESPN row's
 in-tick position from the v3 action it aligns to:
 
 * **Game.** An ESPN game maps to its v3 game through the schedule crosswalk (``espn_game_id`` to
@@ -131,8 +132,9 @@ _V3_READ = (
     "person_id",
     "description",
 )
-#: v3 release columns read when present: the posted score the score-confirmed ``_event_order`` repairs need.
-_V3_SCORES = ("score_home", "score_away")
+#: v3 release columns read when present: the posted score the score-confirmed ``_event_order`` repairs need, and
+#: ``team_id`` (0 on a team row), which ``reb_after_its_miss`` needs to tell a player's rebound from a team's.
+_V3_OPTIONAL = ("score_home", "score_away", "team_id")
 _V3_LOADERS = {
     "nba": ("sportsdataverse.nba.nba_loaders", "load_nba_stats_pbp", "load_nba_schedule_crosswalk", 1),
     "wnba": ("sportsdataverse.wnba.wnba_loaders", "load_wnba_stats_pbp", "load_wnba_schedule_crosswalk", 0),
@@ -264,9 +266,15 @@ def _v3_ranked(v3_pbp: pl.DataFrame) -> pl.DataFrame:
     missing = [c for c in _V3_READ if c not in v3_pbp.columns]
     if missing:
         raise ValueError(f"v3_pbp needs the columns {missing}")
-    # The posted score is optional: without it the three score-confirmed repairs leave the order as action_id lists it.
-    read = [*_V3_READ, *(c for c in _V3_SCORES if c in v3_pbp.columns)]
-    v3 = v3_pbp.select(read).with_columns(_v3_ids(v3_pbp["game_id"], "v3_pbp game_id").alias("__v3gid"))
+    # The posted score and team_id are optional: without the score the four score-reading repairs, and without
+    # team_id reb_after_its_miss, leave the order as action_id lists it.
+    read = [*_V3_READ, *(c for c in _V3_OPTIONAL if c in v3_pbp.columns)]
+    v3 = v3_pbp.select(read).with_columns(
+        _v3_ids(v3_pbp["game_id"], "v3_pbp game_id").alias("__v3gid"),
+        # One id dtype at the boundary (the release ships Int64): a String "0" or a float NaN team_id would
+        # otherwise read as a player's id, and reb_after_its_miss would move a team rebound.
+        *(pl.col(c).cast(pl.Int64, strict=False) for c in ("person_id", "team_id") if c in read),
+    )
     ranked = [
         _event_order(g.sort("action_id", "action_number", nulls_last=True).with_row_index("payload_position"))
         for g in v3.partition_by("__v3gid", maintain_order=True)
@@ -494,8 +502,10 @@ def place_espn_by_v3(
     ``(period_number, clock_display_value)`` in ESPN's array order) the rows sort by the aligned
     action's position in the v3 event order, which is recomputed from ``v3_pbp`` with the package's rule
     (``action_id``, plus the named v3 repairs ``sub_before_last_ft``, ``putback_reb_before_make``,
-    ``replay_at_typed_position``, ``period_row_at_typed_position`` and ``ft_in_typed_order``; the last three
-    need ``score_home`` and ``score_away``, read when ``v3_pbp`` carries them). An
+    ``reb_after_its_miss``, ``replay_at_typed_position``, ``period_row_at_typed_position``,
+    ``ft_in_typed_order`` and ``ft_in_trip_order``, the last only where the live ball backs attempt order; the last
+    four need ``score_home`` and ``score_away``, and ``reb_after_its_miss`` needs ``team_id``, each read when
+    ``v3_pbp`` carries it). An
     unaligned row keeps the key of the aligned row before it in the tick, and a tick with no aligned row
     gets the named repairs R1 / R2. A game is placed only when at
     least 95% of its rows align in the first pass (so the second pass changes the order inside a placed
@@ -525,8 +535,8 @@ def place_espn_by_v3(
         v3_pbp: The games' v3 play-by-play (``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows):
             ``game_id``, ``action_number``, ``action_id``, ``period``, ``clock``, ``seconds_remaining``,
             ``action_type``, ``event_type``, ``sub_type``, ``person_id`` and ``description``, plus
-            ``score_home`` / ``score_away`` when present (the score-confirmed v3 repairs read them). None
-            places nothing.
+            ``score_home`` / ``score_away`` and ``team_id`` when present (the score-confirmed v3 repairs read
+            the scores, ``reb_after_its_miss`` the team). None places nothing.
         crosswalk: Schedule crosswalk rows (``load_nba_schedule_crosswalk`` /
             ``load_wnba_schedule_crosswalk``) with ``espn_game_id`` and ``nba_game_id`` or
             ``wnba_game_id``. An ESPN game with no row, or with rows naming two v3 games, is not placed.
@@ -662,7 +672,7 @@ def _read_v3_season(league: str, season: int) -> pl.DataFrame:
 
     module, pbp_loader, _, start_offset = _V3_LOADERS[league]
     v3 = getattr(importlib.import_module(module), pbp_loader)(season - start_offset)
-    return v3.select([c for c in (*_V3_READ, *_V3_SCORES) if c in v3.columns])
+    return v3.select([c for c in (*_V3_READ, *_V3_OPTIONAL) if c in v3.columns])
 
 
 def _read_crosswalk_season(league: str, season: int) -> pl.DataFrame:

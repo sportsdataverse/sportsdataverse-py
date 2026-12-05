@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_mlb_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb`
 
@@ -103,7 +103,7 @@ espn_mlb_league_root()
 
 ## espn_mlb_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons`
 
@@ -141,7 +141,7 @@ espn_mlb_seasons()
 
 ## espn_mlb_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/events`
 
@@ -180,7 +180,7 @@ espn_mlb_games()
 
 ## espn_mlb_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/events/{event_id}`
 
@@ -228,7 +228,7 @@ espn_mlb_game(event_id='401584793')
 
 ## espn_mlb_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/teams`
 
@@ -267,7 +267,7 @@ espn_mlb_teams_core()
 
 ## espn_mlb_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/teams/{team_id}`
 
@@ -342,7 +342,7 @@ espn_mlb_team_core(team_id='4')
 
 ## espn_mlb_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/venues`
 
@@ -380,7 +380,7 @@ espn_mlb_venues()
 
 ## espn_mlb_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/venues/{venue_id}`
 
@@ -422,7 +422,7 @@ espn_mlb_venue(venue_id='3663')
 
 ## espn_mlb_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/franchises`
 
@@ -460,7 +460,7 @@ espn_mlb_franchises()
 
 ## espn_mlb_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/franchises/{franchise_id}`
 
@@ -517,7 +517,7 @@ espn_mlb_franchise(franchise_id='2')
 
 ## espn_mlb_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/coaches/{coach_id}`
 
@@ -562,7 +562,7 @@ espn_mlb_coach(coach_id='1')
 
 ## espn_mlb_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/coaches/{coach_id}/record/{record_type}`
 
@@ -606,7 +606,7 @@ espn_mlb_coach_record(coach_id='1')
 
 ## espn_mlb_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/coaches/{coach_id}/seasons/{season}`
 
@@ -641,7 +641,7 @@ espn_mlb_coach_season(coach_id='1', season=2024)
 
 ## espn_mlb_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/positions`
 
@@ -679,7 +679,7 @@ espn_mlb_positions()
 
 ## espn_mlb_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/positions/{position_id}`
 
@@ -721,7 +721,7 @@ espn_mlb_position(position_id='1')
 
 ## espn_mlb_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/tournaments`
 
@@ -759,7 +759,7 @@ espn_mlb_tournaments()
 
 ## espn_mlb_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/awards`
 
@@ -797,7 +797,7 @@ espn_mlb_awards()
 
 ## espn_mlb_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/awards/{award_id}`
 
@@ -837,7 +837,7 @@ espn_mlb_award(award_id='1')
 
 ## espn_mlb_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/standings`
 
@@ -905,7 +905,7 @@ espn_mlb_leaders_core()
 
 ## espn_mlb_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/notes`
 
@@ -938,7 +938,7 @@ espn_mlb_league_notes()
 
 ## espn_mlb_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/talentpicks`
 

@@ -1226,7 +1226,7 @@ appended -- the enrich-in-place shape that overwrites the season's
 
 **Returns**
 
-The season's `load_mbb_pbp` frame (every column preserved) with the two `_WP_COLS` appended (both `Float64`), sorted by `game_id` then `game_play_number`.
+The season's `load_mbb_pbp` frame (every column preserved) with the two `_WP_COLS` appended (both `Float64`), sorted by `game_id` then play order (`order_index` where every row of the game carries a distinct one, else `game_play_number`).
 
 | col_name | type | description |
 |---|---|---|

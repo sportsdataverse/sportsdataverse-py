@@ -19,9 +19,10 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   feet. CFB ratings are refit (`efficiency_ratings` runs the `cfb_adjusted_epa` fit and leaves garbage time out), and
   `cfb_playoff_seeds` uses the 2026 CFP rule by default. `nba_draft_model` projects from the draft pick, plain RAPM fits
   at one penalty per league, and the `nfl_model_pbp` Shield schema changes. NBA, WNBA and G League stats play-by-play
-  orders rows within a clock tick by v3 `actionId` (rows whose posted scores confirm their typed position stay
-  there), so row order and `order_index` change until each season is republished. `espn_<league>_player_injuries`
-  takes a required `season`, and `espn_<league>_teams_core` names its team URL column `$ref`.
+  orders rows within a clock tick by v3 `actionId` (a few repaired rows go back to the position they were typed
+  in), so row order and `order_index` change until each season is republished. `espn_<league>_player_injuries`
+  takes a required `season` and is removed for ten leagues whose route fails, and `espn_<league>_teams_core`
+  names its team URL column `$ref`.
 - **Basketball analytics across the NBA, WNBA, men's and women's college.** Team strength and season rates, WAR, play
   styles, lineup, on/off and WOWY tables, game flow and game stories, official and coach seasons, and EPV on every
   play-by-play event. Season sims, pregame projections, bracketology and tournament-run tables cover the rest of a season.
@@ -57,6 +58,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   It returns one row per report ESPN currently lists and takes `limit` and `page`. (#1484)
 - **ESPN:** `espn_<league>_teams_core` names its team URL column `$ref`, not `team_$ref`, adds
   `count` and `page_count`. (#1484)
+- **ESPN:** removed `espn_<league>_player_injuries` for mls, ligamx, ucl, uel, nwsl, wc, wwc, college_baseball,
+  college_softball and cfl: Core v2 answered HTTP 500 for every athlete tried in the first nine (2026-12-04/05)
+  and lists no CFL athletes; `espn_<league>_injuries` still serves each league's feed. (#1508)
 - **MBB / NBA:** `espn_mbb_pbp()` / `espn_nba_pbp()` return the release play-by-play frame (`load_<lg>_pbp`'s
   columns and dtypes, `athlete_name_*`, `score_source`); the old dict is `return_parsed=False`. (#1045)
 - **MBB / WBB:** a custom `fetcher=` passed to the NCAA play-by-play drivers must accept
@@ -66,8 +70,8 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   discovery call. (#1406)
 - **NBA/WNBA/G League:** `enhanced_pbp_from_payload` orders rows within a clock tick by v3 `actionId`, not
   `actionNumber`; a sub typed between a trip's free throws moves just before the last one, flagged in the new
-  `order_repair` column. Row order and `order_index` change in every season until republished. A few rows whose
-  posted scores confirm their typed position stay there (#1485, #1494, under Fixed). (#1473)
+  `order_repair` column. Row order and `order_index` change in every season until republished. A few other
+  rows go back to the position they were typed in (#1485, #1494, #1498, under Fixed). (#1473)
 - **NBA:** `nba_draft_model` and `nba_rookie_projection` now project from the draft pick with fitted pick
   curves that tie the pick baseline, one row per drafted pick; combine data is no longer read, `draft_prob`
   is gone, and a non-NBA `league` raises. (#1322)
@@ -1142,6 +1146,8 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   reads the end-of-season standings for an as-of auto-bid (#1079)
 - **College team stats:** the team statistics are ESPN's whole season (Core v2 season type 0), not the site
   endpoint's regular season: Duke 2025-26 read 973 field goals over 34 games, now 1,079 over 38. (#1201)
+- **Cricket:** the ESPN cricket wrappers' docstring examples and the cricket tutorial name the IPL (`8048`), not the
+  soccer slug `eng.1`, which Site v2 answers with no data. (#1487)
 - **Crosswalk history:** a per-game fetch that fails on two runs (while the host answers other games) is recorded in
   `_missing.tsv`, and a retry of an already-failed game does not count toward the 10-in-a-row stop. (#1182)
 - **Crosswalk history:** a per-game key that failed on three separate runs is recorded in `_missing.tsv` even when no
@@ -1183,14 +1189,14 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **ESPN:** an ESPN 400 saying a resource is "not supported" (probabilities for an NHL, soccer or
   unstarted game; all-time leaders outside the four pro leagues) raises `NoDataError`, not
   `ValueError`. The scoreboard `dates` docs no longer advertise ranges, which ESPN rejects. (#1224)
-- **ESPN:** each `espn_<league>_player_injuries` example names an athlete of that league, except cfl
-  (no Core v2 athletes; college baseball and softball picks unverified); every league other than
-  nba, nfl, nhl and mlb borrowed the NBA athlete 4873201. (#1502)
+- **ESPN:** each `espn_<league>_player_injuries` example names an athlete of that league; every
+  league other than nba, nfl, nhl and mlb borrowed the NBA athlete 4873201. (#1502)
 - **Football / participants:** `espn_play_participants` no longer panics in polars 2.0 when the athlete
   lookup is empty. The long frame keeps `String` columns, so the empty-list `fill_null` never sees a
   `List(Null)` column. The panic got past `except Exception` and killed the GOP API worker. (#1251)
 - **Football sources:** a CBS, Fox, NCAA or Yahoo game id missing from an id-map row (NaN or `pandas.NA`) falls
   through to the next source instead of fetching game "nan". (#1042)
+- **G League:** both repairs also run on G League v3 payloads; their effect there is not measured. (#1498)
 - **Game story:** a football game's first play row counts as a score only when its type is one, and a game whose plays
   stop before the fourth quarter short of its final (or carry no period) is dropped with a `UserWarning`. (#1464)
 - **Game story:** rows without a `game_id` are dropped with one warning instead of becoming a game of their own, and
@@ -1345,6 +1351,11 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **NBA/WNBA/MBB/WBB:** `repair_espn_pbp_order` no longer depends on the order the rows arrive in: a shuffled or
   sorted frame gets the rows, scores and `end_*_seconds_remaining` / `lag_` / `lead_` columns the array-order frame
   gets (a rebuilt score is summed from the tick's lowest score less that row's points). (#1491)
+- **NBA/WNBA:** `enhanced_pbp_from_payload` sorts a player rebound that v3 `actionId` lists just before the missed
+  shot it rebounds (typed after it, with a make as the last shot before it) to just after the miss, flagged
+  `reb_after_its_miss` in `order_repair` (NBA 4 games, until republished). (#1498)
+- **NBA/WNBA:** `ft_in_trip_order` never moves technical free throws, free throws with no known shooter or tick, a
+  shooter whose attempts split into more than one trip in a tick, or two trips whose runs share a row. (#1498)
 - **NBA/WNBA:** `nba_adj_rapm` fits at a frozen ridge penalty per league (`ADJ_RAPM_PENALTY`, NBA 3,728, WNBA 2,683),
   not one picked per call, toward the SPM prior scaled by 2 (`ADJ_RAPM_PRIOR_SCALE`; both from
   `tools/fit_adj_rapm_penalty.py`). No season's spread collapses (WNBA 2004 sd 0.68 -> 1.63). (#1150)
@@ -1357,6 +1368,11 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **NBA/WNBA:** `nba_shot_value_lineups` reads the endpoint's zone table, `ShotChartLineupLeagueAverage`; it looked
   for `LeagueAverages`, found nothing, and left every zone-scored lineup shot's `base_fg_pct` and `xpoints` null.
   (#1312)
+- **NBA/WNBA:** `place_espn_by_v3` reads the v3 `team_id` when the release carries it and casts `team_id` and
+  `person_id` to Int64, so the v3 order it ranks ESPN rows by includes `reb_after_its_miss`. No WNBA game
+  changes. (#1498)
+- **NBA/WNBA:** `reb_after_its_miss` counts a free throw as a make only when its description carries a "(N PTS)"
+  tally; a free throw whose result the feed leaves unreadable moves nothing. (#1498)
 - **NBA/WNBA:** `v3_placement=True` (`espn_nba_pbp`, `espn_wnba_pbp`, `helper_nba_play_by_play`,
   `helper_wnba_play_by_play`) reads the v3 posted score, so #1494's score-confirmed replay, period-row and free-throw
   repairs now apply when a game is placed. (#1495)
@@ -1365,19 +1381,33 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   a constant shift no longer trades players and a rebound credited differently cannot cost a sub its pair. (#1497)
 - **NBA/WNBA:** a game that keeps ESPN's posted scores is still not placed, but its trial placement now reads the v3
   score too, so whether it is labelled `order_source` `espn_array+scores_kept` can change. (#1495)
+- **NBA/WNBA:** one shooter's free-throw trip that `actionId` lists out of attempt order, typed in it, sorts by
+  attempt number with the rows it spans when at most one attempt posts a score and the live ball backs it, flagged
+  `ft_in_trip_order`: 27 rows in 3 NBA games (0049600063, 0049700045, 0011700007), none in the WNBA. (#1498)
 - **NBA/WNBA:** the `nba_multiseason_rapm` reference page carries its returns table (`player_id`,
   `o_multiseason_rapm` / `d_multiseason_rapm` / `multiseason_rapm`, `off_poss`, `def_poss`, `n_seasons`). (#1241)
+- **NBA/WNBA:** the live ball backs attempt order when every attempt's result is known, what follows the last attempt
+  (a rebound after a miss, none after a make) fits attempt order and not the listed order, and no made attempt is
+  followed in its tick by a ball row other than a free throw. A frame that ends before that row is unread. (#1498)
+- **NBA/WNBA:** the made-attempt condition decides no release trip; edits of real trips test it. (#1498)
+- **NBA/WNBA:** the trip is judged again in the final order, after the other repairs; a trip that no longer fits
+  stays as listed. In the release this keeps all 9 moved trips. (#1498)
+- **NBA/WNBA:** without the live-ball condition the repair moved 45 trips (141 rows, 28 NBA games); the last attempt
+  supported 9 (the 9 it now moves), ruled out 1 (0011700042, 1st 1:22) and fit both orders in 35. (#1498)
 - **NBA:** `build_nba_player_identity_lookup` orders `player_box` by `game_date` before taking each athlete's last row.
   The published box is newest game first, so a traded player kept their first team (82 of 106 traded players in
   2024); they now keep their latest one. (#1194)
 - **NBA:** `compile_nba_season(league_id="20")` (or `"10"`) with the NBA store set no longer compiles NBA games
   under the other league. Per-game caches are keyed by `lineup_source` too, so each game recompiles once. (#1406)
+- **NBA:** `ft_in_trip_order` changes no ESPN game: none of the 3 v3 games it moves has an ESPN match. (#1498)
 - **NBA:** `load_nba_team_crosswalk`, `load_nba_schedule_crosswalk` and `load_nba_player_crosswalk` return the NBA Stats
   bridge ids (`nba_team_id`, `nba_home_team_id` / `nba_away_team_id`, `nba_player_id`) as Int64, as NBA Stats ships them
   and the WNBA crosswalks already did; the zero-padded `nba_game_id` stays String. (#1186)
 - **NBA:** `nba_draft_model` and `nba_rookie_projection` score live combine data. They raised on the
   wrappers' shared name columns, never read the five drill and shooting columns the wrappers name
   differently, and zero-filled missing measurements instead of using the training medians. (#1314)
+- **NBA:** as a side effect of the v3 rebound repair, one ESPN game changes order: 400828881 (2016), where 2 rows
+  swap and Derrick Favors' missed jumper at 2nd 10:37 now precedes his own offensive rebound. (#1498)
 - **NBA:** the raw store no longer caches a quarter box with an empty (throttled) period, which later runs read
   as a hit. Delete any `boxscoretraditionalv3_period` file whose periods are all `{}`: it still reads as a hit. (#1406)
 - **NCAA (stats.ncaa.org):** after an Akamai session denial the fetcher jumps a random distance round the proxy pool,
@@ -1632,6 +1662,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
 - **WNBA:** player props now use a WNBA-fitted points SD law and count dispersion (per-league `LeagueConstants`), and
   `sportsdataverse.wnba` binds `prop_distribution`, `prob_over` and `team_pace_projection` to `league_id="10"`; all
   three previously priced WNBA props with the NBA constants. (#1264)
+- **WNBA:** the 2026 season's lottery odds are no longer null: `WNBA_LOTTERY_CHANCES` holds the 2027 seven-slot
+  table (329 / 329 / 161 / 93 / 52 / 24 / 12 of 1,000, the first two tied and split), and `lottery_chances()` warns,
+  naming league, season and size, when a lottery size has no table instead of returning None silently. (#1509)
 - **WNBA:** the win-probability model turns ids into text through Int64, so a float-origin id can never become
   `"401….0"`. (#1047)
 - **Yahoo / HockeyTech:** a 200 GraphQL `errors` envelope with no usable `data` and a 2xx JSON scalar raise

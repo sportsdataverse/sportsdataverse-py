@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_mls_players_index
 
-ESPN endpoint.
+Athletes index.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/usa.1/athletes`
 
@@ -49,7 +49,7 @@ espn_mls_players_index()
 
 ## espn_mls_player_core
 
-ESPN endpoint.
+Athlete core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/usa.1/athletes/{athlete_id}`
 
@@ -138,7 +138,7 @@ espn_mls_player_core(athlete_id='4239')
 
 ## espn_mls_player_career_stats
 
-ESPN endpoint.
+Athlete career stats.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/usa.1/athletes/{athlete_id}/statistics[/{stat_type}]`
 
@@ -173,7 +173,7 @@ espn_mls_player_career_stats(athlete_id='4239')
 
 ## espn_mls_player_statisticslog
 
-ESPN endpoint.
+Athlete statistics log.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/usa.1/athletes/{athlete_id}/statisticslog`
 
@@ -212,7 +212,7 @@ espn_mls_player_statisticslog(athlete_id='4239')
 
 ## espn_mls_player_eventlog
 
-ESPN endpoint.
+Athlete eventlog.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/usa.1/athletes/{athlete_id}/eventlog`
 
@@ -246,7 +246,7 @@ espn_mls_player_eventlog(athlete_id='4239')
 
 ## espn_mls_player_contracts
 
-ESPN endpoint.
+Athlete contracts.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/usa.1/athletes/{athlete_id}/contracts`
 
@@ -284,7 +284,7 @@ espn_mls_player_contracts(athlete_id='4239')
 
 ## espn_mls_player_awards
 
-ESPN endpoint.
+Athlete awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/usa.1/athletes/{athlete_id}/awards`
 
@@ -318,7 +318,7 @@ espn_mls_player_awards(athlete_id='4239')
 
 ## espn_mls_player_seasons
 
-ESPN endpoint.
+Athlete seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/usa.1/athletes/{athlete_id}/seasons`
 
@@ -356,7 +356,7 @@ espn_mls_player_seasons(athlete_id='4239')
 
 ## espn_mls_player_records
 
-ESPN endpoint.
+Athlete records.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/usa.1/athletes/{athlete_id}/records`
 
@@ -388,70 +388,9 @@ No returns table is published for this endpoint: no capture: the page holds zero
 espn_mls_player_records(athlete_id='4239')
 ```
 
-## espn_mls_player_injuries
-
-An athlete's injury records for one season, one row per record. An athlete with none that season gets an empty page (count 0) and an empty frame with no columns (nba and nfl, 2026-12-03). The optional keys differ by league, so the columns do too: the table below is the NBA record; MLB had no comments or details_location, NFL and MLB add details_detail, and NHL had no details_location or details_side (2026-12-03). Concatenate frames from several leagues with `how="diagonal"`.
-
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/usa.1/seasons/{season}/athletes/{athlete_id}/injuries`
-
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/usa.1/seasons/2027/athletes/4873201/injuries?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/soccer/leagues/usa.1/seasons/2027/athletes/4873201/injuries?limit=1000&page=1)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
-| `season` | `season` |  | `Y` |  | The year in the league's Core v2 seasons/{year} paths: the year the season ends for the NBA and NHL (2027 for 2026-27), the year it starts for soccer (2026 for 2026-27), and the calendar year for the NFL, MLB and college football. |
-| `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
-| `page` | `page` |  |  | `Y` | page query parameter. |
-
-### Returns {#espn_mls_player_injuries-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `$ref` | String | Core v2 URL of this injury record (.../seasons/{season}/athletes/{athlete_id}/injuries/{id}). |
-| `id` | Int64 | ESPN identifier of the injury record; can be negative. |
-| `long_comment` | String | Longer news note on the injury; absent in leagues that carry no notes (MLB when captured). |
-| `short_comment` | String | Short news note on the injury; absent in leagues that carry no notes (MLB when captured). |
-| `status` | String | Injury status as displayed (e.g. Out, Questionable, Day-To-Day). |
-| `date` | String | Date and time of the injury record, ISO 8601 in UTC (e.g. 2026-11-17T21:16Z). |
-| `athlete_$ref` | String | Core v2 URL of the injured athlete for the requested season. |
-| `team_$ref` | String | Core v2 URL of the athlete's team for the requested season. |
-| `source_id` | Int64 | ESPN identifier of the injury record's source. |
-| `source_description` | String | Where ESPN's injury record came from (e.g. basic/manual). |
-| `source_state` | String | State of the injury record's source (e.g. basic). |
-| `type_id` | Int64 | ESPN identifier of the injury status type. |
-| `type_name` | String | ESPN constant naming the injury status (e.g. INJURY_STATUS_OUT). |
-| `type_description` | String | Injury status in lower case (e.g. out, questionable, day-to-day). |
-| `type_abbreviation` | String | Injury status abbreviation (e.g. O, Q, DD). |
-| `details_fantasy_status_description` | String | Fantasy-game status for the injury (e.g. OUT, Day-To-Day). |
-| `details_fantasy_status_abbreviation` | String | Fantasy-game status abbreviation for the injury (e.g. OUT, QUESTIONABLE). |
-| `details_type` | String | Body part or kind of injury (e.g. Foot, Illness, Undisclosed). |
-| `details_location` | String | Body region of the injury (e.g. Leg); absent when ESPN does not record one. |
-| `details_side` | String | Side of the body injured (Left, Right or Not Specified). |
-| `details_return_date` | String | Expected return date, YYYY-MM-DD; absent when ESPN gives no estimate. |
-| `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
-| `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_mls_player_injuries-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_mls_player_injuries-example}
-
-```python
-espn_mls_player_injuries(athlete_id='4873201', season=2027)
-```
-
 ## espn_mls_player_notes
 
-ESPN endpoint.
+Athlete notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/usa.1/athletes/{athlete_id}/notes`
 
@@ -485,7 +424,7 @@ espn_mls_player_notes(athlete_id='4239')
 
 ## espn_mls_player_vs_player
 
-ESPN endpoint.
+Athlete vs athlete.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/usa.1/athletes/{athlete_id}/vsathlete/{opp_id}`
 

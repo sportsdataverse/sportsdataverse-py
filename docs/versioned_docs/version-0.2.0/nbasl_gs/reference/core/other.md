@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_nbasl_gs_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-golden-state`
 
@@ -103,7 +103,7 @@ espn_nbasl_gs_league_root()
 
 ## espn_nbasl_gs_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-golden-state/seasons`
 
@@ -141,7 +141,7 @@ espn_nbasl_gs_seasons()
 
 ## espn_nbasl_gs_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-golden-state/events`
 
@@ -180,7 +180,7 @@ espn_nbasl_gs_games()
 
 ## espn_nbasl_gs_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-golden-state/events/{event_id}`
 
@@ -228,7 +228,7 @@ espn_nbasl_gs_game(event_id='401584793')
 
 ## espn_nbasl_gs_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-golden-state/teams`
 
@@ -267,7 +267,7 @@ espn_nbasl_gs_teams_core()
 
 ## espn_nbasl_gs_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-golden-state/teams/{team_id}`
 
@@ -342,7 +342,7 @@ espn_nbasl_gs_team_core(team_id='4')
 
 ## espn_nbasl_gs_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-golden-state/venues`
 
@@ -380,7 +380,7 @@ espn_nbasl_gs_venues()
 
 ## espn_nbasl_gs_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-golden-state/venues/{venue_id}`
 
@@ -422,7 +422,7 @@ espn_nbasl_gs_venue(venue_id='3663')
 
 ## espn_nbasl_gs_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-golden-state/franchises`
 
@@ -460,7 +460,7 @@ espn_nbasl_gs_franchises()
 
 ## espn_nbasl_gs_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-golden-state/franchises/{franchise_id}`
 
@@ -517,7 +517,7 @@ espn_nbasl_gs_franchise(franchise_id='2')
 
 ## espn_nbasl_gs_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-golden-state/coaches/{coach_id}`
 
@@ -562,7 +562,7 @@ espn_nbasl_gs_coach(coach_id='1')
 
 ## espn_nbasl_gs_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-golden-state/coaches/{coach_id}/record/{record_type}`
 
@@ -606,7 +606,7 @@ espn_nbasl_gs_coach_record(coach_id='1')
 
 ## espn_nbasl_gs_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-golden-state/coaches/{coach_id}/seasons/{season}`
 
@@ -641,7 +641,7 @@ espn_nbasl_gs_coach_season(coach_id='1', season=2024)
 
 ## espn_nbasl_gs_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-golden-state/positions`
 
@@ -679,7 +679,7 @@ espn_nbasl_gs_positions()
 
 ## espn_nbasl_gs_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-golden-state/positions/{position_id}`
 
@@ -721,7 +721,7 @@ espn_nbasl_gs_position(position_id='1')
 
 ## espn_nbasl_gs_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-golden-state/tournaments`
 
@@ -759,7 +759,7 @@ espn_nbasl_gs_tournaments()
 
 ## espn_nbasl_gs_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-golden-state/awards`
 
@@ -797,7 +797,7 @@ espn_nbasl_gs_awards()
 
 ## espn_nbasl_gs_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-golden-state/awards/{award_id}`
 
@@ -837,7 +837,7 @@ espn_nbasl_gs_award(award_id='1')
 
 ## espn_nbasl_gs_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-golden-state/standings`
 
@@ -905,7 +905,7 @@ espn_nbasl_gs_leaders_core()
 
 ## espn_nbasl_gs_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-golden-state/notes`
 
@@ -938,7 +938,7 @@ espn_nbasl_gs_league_notes()
 
 ## espn_nbasl_gs_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-golden-state/talentpicks`
 

@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # College softball — ESPN core API (v2)
 
-`sportsdataverse.baseball.college_softball` — 87 endpoints.
+`sportsdataverse.baseball.college_softball` — 86 endpoints.
 
 ## Game
 
@@ -50,7 +50,6 @@ toc_max_heading_level: 2
 | [espn_college_softball_player_awards](core/player.md#espn_college_softball_player_awards) | Athlete awards. |
 | [espn_college_softball_player_seasons](core/player.md#espn_college_softball_player_seasons) | Athlete seasons. |
 | [espn_college_softball_player_records](core/player.md#espn_college_softball_player_records) | Athlete records. |
-| [espn_college_softball_player_injuries](core/player.md#espn_college_softball_player_injuries) | The injury reports ESPN currently lists for an athlete under one season, one row per report. It is not a history: ESPN normally lists only the latest report … |
 | [espn_college_softball_player_notes](core/player.md#espn_college_softball_player_notes) | Athlete notes. |
 | [espn_college_softball_player_vs_player](core/player.md#espn_college_softball_player_vs_player) | Athlete vs athlete. |
 
