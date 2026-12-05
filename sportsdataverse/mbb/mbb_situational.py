@@ -6,7 +6,8 @@ for the per-game team table):
 * ``ncaa_{mbb,wbb}_possessions`` -- the possessions, through BB-D3's
   :func:`~sportsdataverse.mbb.mbb_team_season_rates.ncaa_possession_rate_rows` (points, clock and
   the clutch window), with the release's own ``is_transition`` and ``is_garbage_time`` (bigballR's
-  rules; the garbage-time rule is the one BB-D7 ported to the pros) and the ten players on the floor
+  rules, the transition one corrected by ``fix_transition``; the garbage-time rule is the one BB-D7
+  ported to the pros) and the ten players on the floor
   (``{home,away}_{1..5}_player_id``);
 * the ESPN schedule -- ``neutral_site``, by ``espn_game_id``;
 * ``mbb_ratings`` / ``wbb_ratings`` -- the published adjusted ratings (BB-D19's college source), for
