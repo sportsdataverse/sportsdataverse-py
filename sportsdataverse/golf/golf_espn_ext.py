@@ -89,7 +89,7 @@ def espn_golf_scoreboard(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Scoreboard.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -198,7 +198,7 @@ def espn_golf_news(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """News.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -247,7 +247,7 @@ def espn_golf_conferences(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Conferences.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -293,7 +293,7 @@ def espn_golf_statistics_league(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Statistics league.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -340,7 +340,7 @@ def espn_golf_teams_site(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Teams site.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -390,7 +390,7 @@ def espn_golf_team(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Team.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -439,7 +439,7 @@ def espn_golf_team_schedule(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Team schedule.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -492,7 +492,7 @@ def espn_golf_standings(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Standings.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -546,7 +546,7 @@ def espn_golf_player_overview(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete overview.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -599,7 +599,7 @@ def espn_golf_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Leaders.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -658,7 +658,7 @@ def espn_golf_league_root(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """League root.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -704,7 +704,7 @@ def espn_golf_season_pointer(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season pointer.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -751,7 +751,7 @@ def espn_golf_seasons(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Seasons.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -801,7 +801,7 @@ def espn_golf_season_info(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season info.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -849,7 +849,7 @@ def espn_golf_season_types(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season types.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -898,7 +898,7 @@ def espn_golf_season_type(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season type.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -949,7 +949,7 @@ def espn_golf_season_group(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season group.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -1000,7 +1000,7 @@ def espn_golf_season_groups(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season groups.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -1052,7 +1052,7 @@ def espn_golf_season_group_children(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season group children.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -1106,7 +1106,7 @@ def espn_golf_season_type_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season type leaders.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -1157,7 +1157,7 @@ def espn_golf_season_weeks(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season weeks.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -1208,7 +1208,7 @@ def espn_golf_season_week(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season week.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -1261,7 +1261,7 @@ def espn_golf_season_week_games(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season week events.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -1316,7 +1316,7 @@ def espn_golf_season_teams(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season teams.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -1370,7 +1370,7 @@ def espn_golf_season_team(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season team.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -1421,7 +1421,7 @@ def espn_golf_season_players(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season athletes.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -1476,7 +1476,7 @@ def espn_golf_players_index(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athletes index.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -1530,7 +1530,7 @@ def espn_golf_player_core(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete core.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -1578,7 +1578,7 @@ def espn_golf_player_statisticslog(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete statisticslog.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -1626,7 +1626,7 @@ def espn_golf_player_seasons(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete seasons.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -1675,7 +1675,7 @@ def espn_golf_games(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Events.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -1727,7 +1727,7 @@ def espn_golf_game(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -1776,7 +1776,7 @@ def espn_golf_game_competition(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competition.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -1828,7 +1828,7 @@ def espn_golf_game_teams(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitors.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -1881,7 +1881,7 @@ def espn_golf_game_team(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -1935,7 +1935,7 @@ def espn_golf_game_team_linescores(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor linescores.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -1989,7 +1989,7 @@ def espn_golf_game_team_statistics(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor statistics.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -2044,7 +2044,7 @@ def espn_golf_game_status(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event status.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -2096,7 +2096,7 @@ def espn_golf_game_broadcasts(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event broadcasts.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -2148,7 +2148,7 @@ def espn_golf_game_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event leaders.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -2200,7 +2200,7 @@ def espn_golf_teams_core(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Teams core.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -2252,7 +2252,7 @@ def espn_golf_team_core(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Team core.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -2300,7 +2300,7 @@ def espn_golf_venues(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Venues.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -2350,7 +2350,7 @@ def espn_golf_venue(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Venue.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 
@@ -2398,7 +2398,7 @@ def espn_golf_tournaments(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Tournaments.
 
     Bound to sport='golf'; ``league`` is a required argument (e.g. 'pga').
 

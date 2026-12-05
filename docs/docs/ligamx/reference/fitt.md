@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_ligamx_fpi
 
-ESPN endpoint.
+Fpi.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/fitt/v3/sports/soccer/mex.1/powerindex`
 

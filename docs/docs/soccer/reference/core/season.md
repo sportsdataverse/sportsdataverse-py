@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_soccer_season_pointer
 
-ESPN endpoint.
+Season pointer.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/season`
 
@@ -75,7 +75,7 @@ espn_soccer_season_pointer(league='eng.1')
 
 ## espn_soccer_season_info
 
-ESPN endpoint.
+Season info.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}`
 
@@ -143,7 +143,7 @@ espn_soccer_season_info(league='eng.1', season=2024)
 
 ## espn_soccer_season_types
 
-ESPN endpoint.
+Season types.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/types`
 
@@ -181,7 +181,7 @@ espn_soccer_season_types(league='eng.1', season=2024)
 
 ## espn_soccer_season_type
 
-ESPN endpoint.
+Season type.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/types/{season_type}`
 
@@ -233,7 +233,7 @@ espn_soccer_season_type(league='eng.1', season=2024, season_type=2)
 
 ## espn_soccer_season_group
 
-ESPN endpoint.
+Season group.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/types/{season_type}/groups/{group_id}`
 
@@ -284,7 +284,7 @@ espn_soccer_season_group(league='eng.1', season=2024, season_type=2, group_id=80
 
 ## espn_soccer_season_groups
 
-ESPN endpoint.
+Season groups.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/types/{season_type}/groups`
 
@@ -323,7 +323,7 @@ espn_soccer_season_groups(league='eng.1', season=2024, season_type=2)
 
 ## espn_soccer_season_group_teams
 
-ESPN endpoint.
+Season group teams.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/types/{season_type}/groups/{group_id}/teams`
 
@@ -364,7 +364,7 @@ espn_soccer_season_group_teams(league='eng.1', season=2024, season_type=2, group
 
 ## espn_soccer_season_group_children
 
-ESPN endpoint.
+Season group children.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/types/{season_type}/groups/{group_id}/children`
 
@@ -405,7 +405,7 @@ espn_soccer_season_group_children(league='eng.1', season=2024, season_type=2, gr
 
 ## espn_soccer_season_type_leaders
 
-ESPN endpoint.
+Season type leaders.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/types/{season_type}/leaders`
 
@@ -440,7 +440,7 @@ espn_soccer_season_type_leaders(league='eng.1', season=2024, season_type=2)
 
 ## espn_soccer_season_type_corrections
 
-ESPN endpoint.
+Season type corrections.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/types/{season_type}/corrections`
 
@@ -485,7 +485,7 @@ espn_soccer_season_type_corrections(league='eng.1', season=2024, season_type=2)
 
 ## espn_soccer_season_weeks
 
-ESPN endpoint.
+Season weeks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/types/{season_type}/weeks`
 
@@ -524,7 +524,7 @@ espn_soccer_season_weeks(league='eng.1', season=2024, season_type=2)
 
 ## espn_soccer_season_week
 
-ESPN endpoint.
+Season week.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/types/{season_type}/weeks/{week}`
 
@@ -567,7 +567,7 @@ espn_soccer_season_week(league='eng.1', season=2024, season_type=2, week=1)
 
 ## espn_soccer_season_week_powerindex
 
-ESPN endpoint.
+Season week powerindex.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/types/{season_type}/weeks/{week}/powerindex`
 
@@ -642,7 +642,7 @@ espn_soccer_season_week_powerindex(league='eng.1', season=2024, season_type=2, w
 
 ## espn_soccer_season_week_games
 
-ESPN endpoint.
+Season week events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/types/{season_type}/weeks/{week}/events`
 
@@ -683,7 +683,7 @@ espn_soccer_season_week_games(league='eng.1', season=2024, season_type=2, week=1
 
 ## espn_soccer_season_teams
 
-ESPN endpoint.
+Season teams.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/teams`
 
@@ -723,7 +723,7 @@ espn_soccer_season_teams(league='eng.1', season=2024)
 
 ## espn_soccer_season_team
 
-ESPN endpoint.
+Season team.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/teams/{team_id}`
 
@@ -799,7 +799,7 @@ espn_soccer_season_team(league='eng.1', season=2024, team_id='4')
 
 ## espn_soccer_season_players
 
-ESPN endpoint.
+Season athletes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/athletes`
 
@@ -839,7 +839,7 @@ espn_soccer_season_players(league='eng.1', season=2024)
 
 ## espn_soccer_season_coaches
 
-ESPN endpoint.
+Season coaches.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/coaches`
 
@@ -876,7 +876,7 @@ espn_soccer_season_coaches(league='eng.1', season=2024)
 
 ## espn_soccer_season_draft
 
-ESPN endpoint.
+Season draft.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/draft`
 
@@ -922,7 +922,7 @@ espn_soccer_season_draft(league='eng.1', season=2024)
 
 ## espn_soccer_season_draft_round_picks
 
-ESPN endpoint.
+Season draft round picks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/draft/rounds/{round_num}/picks`
 
@@ -957,7 +957,7 @@ espn_soccer_season_draft_round_picks(league='eng.1', season=2024, round_num='1')
 
 ## espn_soccer_season_futures
 
-ESPN endpoint.
+Season futures.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/futures`
 
@@ -1000,7 +1000,7 @@ espn_soccer_season_futures(league='eng.1', season=2024)
 
 ## espn_soccer_season_freeagents
 
-ESPN endpoint.
+Season freeagents.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/freeagents`
 
@@ -1034,7 +1034,7 @@ espn_soccer_season_freeagents(league='eng.1', season=2024)
 
 ## espn_soccer_season_powerindex
 
-ESPN endpoint.
+Season powerindex.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/powerindex[/{team_id}]`
 
@@ -1081,7 +1081,7 @@ espn_soccer_season_powerindex(league='eng.1', season=2024)
 
 ## espn_soccer_season_powerindex_leaders
 
-ESPN endpoint.
+Season powerindex leaders.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/powerindex/leaders`
 
@@ -1121,7 +1121,7 @@ espn_soccer_season_powerindex_leaders(league='eng.1', season=2024)
 
 ## espn_soccer_season_awards
 
-ESPN endpoint.
+Season awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/awards`
 

@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_nbasl_sac_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento`
 
@@ -103,7 +103,7 @@ espn_nbasl_sac_league_root()
 
 ## espn_nbasl_sac_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/seasons`
 
@@ -141,7 +141,7 @@ espn_nbasl_sac_seasons()
 
 ## espn_nbasl_sac_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/events`
 
@@ -180,7 +180,7 @@ espn_nbasl_sac_games()
 
 ## espn_nbasl_sac_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/events/{event_id}`
 
@@ -228,7 +228,7 @@ espn_nbasl_sac_game(event_id='401584793')
 
 ## espn_nbasl_sac_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/teams`
 
@@ -267,7 +267,7 @@ espn_nbasl_sac_teams_core()
 
 ## espn_nbasl_sac_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/teams/{team_id}`
 
@@ -342,7 +342,7 @@ espn_nbasl_sac_team_core(team_id='4')
 
 ## espn_nbasl_sac_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/venues`
 
@@ -380,7 +380,7 @@ espn_nbasl_sac_venues()
 
 ## espn_nbasl_sac_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/venues/{venue_id}`
 
@@ -422,7 +422,7 @@ espn_nbasl_sac_venue(venue_id='3663')
 
 ## espn_nbasl_sac_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/franchises`
 
@@ -460,7 +460,7 @@ espn_nbasl_sac_franchises()
 
 ## espn_nbasl_sac_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/franchises/{franchise_id}`
 
@@ -517,7 +517,7 @@ espn_nbasl_sac_franchise(franchise_id='2')
 
 ## espn_nbasl_sac_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/coaches/{coach_id}`
 
@@ -562,7 +562,7 @@ espn_nbasl_sac_coach(coach_id='1')
 
 ## espn_nbasl_sac_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/coaches/{coach_id}/record/{record_type}`
 
@@ -606,7 +606,7 @@ espn_nbasl_sac_coach_record(coach_id='1')
 
 ## espn_nbasl_sac_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/coaches/{coach_id}/seasons/{season}`
 
@@ -641,7 +641,7 @@ espn_nbasl_sac_coach_season(coach_id='1', season=2024)
 
 ## espn_nbasl_sac_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/positions`
 
@@ -679,7 +679,7 @@ espn_nbasl_sac_positions()
 
 ## espn_nbasl_sac_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/positions/{position_id}`
 
@@ -721,7 +721,7 @@ espn_nbasl_sac_position(position_id='1')
 
 ## espn_nbasl_sac_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/tournaments`
 
@@ -759,7 +759,7 @@ espn_nbasl_sac_tournaments()
 
 ## espn_nbasl_sac_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/awards`
 
@@ -797,7 +797,7 @@ espn_nbasl_sac_awards()
 
 ## espn_nbasl_sac_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/awards/{award_id}`
 
@@ -837,7 +837,7 @@ espn_nbasl_sac_award(award_id='1')
 
 ## espn_nbasl_sac_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/standings`
 
@@ -905,7 +905,7 @@ espn_nbasl_sac_leaders_core()
 
 ## espn_nbasl_sac_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/notes`
 
@@ -938,7 +938,7 @@ espn_nbasl_sac_league_notes()
 
 ## espn_nbasl_sac_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/talentpicks`
 

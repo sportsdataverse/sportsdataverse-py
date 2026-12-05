@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_wbb_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball`
 
@@ -103,7 +103,7 @@ espn_wbb_league_root()
 
 ## espn_wbb_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/seasons`
 
@@ -141,7 +141,7 @@ espn_wbb_seasons()
 
 ## espn_wbb_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/events`
 
@@ -180,7 +180,7 @@ espn_wbb_games()
 
 ## espn_wbb_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/events/{event_id}`
 
@@ -228,7 +228,7 @@ espn_wbb_game(event_id='401584793')
 
 ## espn_wbb_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/teams`
 
@@ -267,7 +267,7 @@ espn_wbb_teams_core()
 
 ## espn_wbb_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/teams/{team_id}`
 
@@ -342,7 +342,7 @@ espn_wbb_team_core(team_id='4')
 
 ## espn_wbb_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/venues`
 
@@ -380,7 +380,7 @@ espn_wbb_venues()
 
 ## espn_wbb_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/venues/{venue_id}`
 
@@ -422,7 +422,7 @@ espn_wbb_venue(venue_id='3663')
 
 ## espn_wbb_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/franchises`
 
@@ -460,7 +460,7 @@ espn_wbb_franchises()
 
 ## espn_wbb_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/franchises/{franchise_id}`
 
@@ -517,7 +517,7 @@ espn_wbb_franchise(franchise_id='2')
 
 ## espn_wbb_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/coaches/{coach_id}`
 
@@ -562,7 +562,7 @@ espn_wbb_coach(coach_id='1')
 
 ## espn_wbb_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/coaches/{coach_id}/record/{record_type}`
 
@@ -606,7 +606,7 @@ espn_wbb_coach_record(coach_id='1')
 
 ## espn_wbb_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/coaches/{coach_id}/seasons/{season}`
 
@@ -641,7 +641,7 @@ espn_wbb_coach_season(coach_id='1', season=2024)
 
 ## espn_wbb_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/positions`
 
@@ -679,7 +679,7 @@ espn_wbb_positions()
 
 ## espn_wbb_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/positions/{position_id}`
 
@@ -721,7 +721,7 @@ espn_wbb_position(position_id='1')
 
 ## espn_wbb_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/tournaments`
 
@@ -759,7 +759,7 @@ espn_wbb_tournaments()
 
 ## espn_wbb_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/awards`
 
@@ -797,7 +797,7 @@ espn_wbb_awards()
 
 ## espn_wbb_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/awards/{award_id}`
 
@@ -837,7 +837,7 @@ espn_wbb_award(award_id='1')
 
 ## espn_wbb_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/standings`
 
@@ -905,7 +905,7 @@ espn_wbb_leaders_core()
 
 ## espn_wbb_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/notes`
 
@@ -938,7 +938,7 @@ espn_wbb_league_notes()
 
 ## espn_wbb_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/talentpicks`
 
@@ -986,7 +986,7 @@ espn_wbb_talentpicks()
 
 ## espn_wbb_recruiting_years
 
-ESPN endpoint.
+Recruiting years.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/recruiting`
 
@@ -1023,7 +1023,7 @@ espn_wbb_recruiting_years()
 
 ## espn_wbb_recruiting_players
 
-ESPN endpoint.
+Recruiting athletes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/recruiting/{year}/athletes`
 
@@ -1096,7 +1096,7 @@ espn_wbb_recruiting_players(year=2026)
 
 ## espn_wbb_recruiting_rankings
 
-ESPN endpoint.
+Recruiting rankings.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/recruiting/{year}/rankings`
 

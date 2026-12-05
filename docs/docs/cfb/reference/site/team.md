@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_cfb_teams_site
 
-ESPN endpoint.
+Teams site.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams`
 
@@ -58,7 +58,7 @@ espn_cfb_teams_site()
 
 ## espn_cfb_team
 
-ESPN endpoint.
+Team.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{team_id}`
 
@@ -134,7 +134,7 @@ espn_cfb_team(team_id='4')
 
 ## espn_cfb_team_roster
 
-ESPN endpoint.
+Team roster.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{team_id}/roster`
 
@@ -226,7 +226,7 @@ espn_cfb_team_roster(team_id='4')
 
 ## espn_cfb_team_schedule
 
-ESPN endpoint.
+Team schedule.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{team_id}/schedule`
 
@@ -309,7 +309,7 @@ espn_cfb_team_record(team_id='4')
 
 ## espn_cfb_team_depthcharts
 
-ESPN endpoint.
+Team depthcharts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/{team_id}/depthcharts`
 

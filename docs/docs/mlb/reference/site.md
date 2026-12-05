@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_mlb_scoreboard
 
-ESPN endpoint.
+Scoreboard.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard`
 
@@ -100,7 +100,7 @@ espn_mlb_scoreboard(dates='20240115')
 
 ## espn_mlb_summary
 
-ESPN endpoint.
+Summary.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/summary`
 
@@ -419,7 +419,7 @@ espn_mlb_summary()
 
 ## espn_mlb_calendar_site
 
-ESPN endpoint.
+Calendar.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/calendar`
 
@@ -452,7 +452,7 @@ espn_mlb_calendar_site()
 
 ## espn_mlb_news
 
-ESPN endpoint.
+News.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/news`
 
@@ -507,7 +507,7 @@ espn_mlb_news()
 
 ## espn_mlb_injuries
 
-ESPN endpoint.
+Injuries.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/injuries`
 
@@ -544,7 +544,7 @@ espn_mlb_injuries()
 
 ## espn_mlb_transactions
 
-ESPN endpoint.
+Transactions.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/transactions`
 
@@ -590,7 +590,7 @@ espn_mlb_transactions()
 
 ## espn_mlb_conferences
 
-ESPN endpoint.
+Conferences.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/groups`
 
@@ -632,7 +632,7 @@ espn_mlb_conferences()
 
 ## espn_mlb_statistics_league
 
-ESPN endpoint.
+Statistics league.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/statistics`
 
@@ -665,7 +665,7 @@ espn_mlb_statistics_league()
 
 ## espn_mlb_draft
 
-ESPN endpoint.
+Draft.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/draft`
 
@@ -698,7 +698,7 @@ espn_mlb_draft()
 
 ## espn_mlb_teams_site
 
-ESPN endpoint.
+Teams site.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/teams`
 
@@ -747,7 +747,7 @@ espn_mlb_teams_site()
 
 ## espn_mlb_team
 
-ESPN endpoint.
+Team.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/teams/{team_id}`
 
@@ -823,7 +823,7 @@ espn_mlb_team(team_id='4')
 
 ## espn_mlb_team_roster
 
-ESPN endpoint.
+Team roster.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/teams/{team_id}/roster`
 
@@ -918,7 +918,7 @@ espn_mlb_team_roster(team_id='4')
 
 ## espn_mlb_team_schedule
 
-ESPN endpoint.
+Team schedule.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/teams/{team_id}/schedule`
 
@@ -1003,7 +1003,7 @@ espn_mlb_team_record(team_id='4')
 
 ## espn_mlb_team_depthcharts
 
-ESPN endpoint.
+Team depthcharts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/teams/{team_id}/depthcharts`
 
@@ -1233,7 +1233,7 @@ espn_mlb_team_leaders(team_id='4')
 
 ## espn_mlb_player_info
 
-ESPN endpoint.
+Athlete info.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/athletes/{athlete_id}`
 
@@ -1267,7 +1267,7 @@ espn_mlb_player_info(athlete_id='4239')
 
 ## espn_mlb_player_bio
 
-ESPN endpoint.
+Athlete bio.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/athletes/{athlete_id}/bio`
 
@@ -1301,7 +1301,7 @@ espn_mlb_player_bio(athlete_id='4239')
 
 ## espn_mlb_player_news
 
-ESPN endpoint.
+Athlete news.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/athletes/{athlete_id}/news`
 
@@ -1356,7 +1356,7 @@ espn_mlb_player_news(athlete_id='4239')
 
 ## espn_mlb_standings
 
-ESPN endpoint.
+Standings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/baseball/mlb/standings`
 

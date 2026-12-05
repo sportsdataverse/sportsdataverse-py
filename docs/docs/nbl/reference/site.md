@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_nbl_scoreboard
 
-ESPN endpoint.
+Scoreboard.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nbl/scoreboard`
 
@@ -100,7 +100,7 @@ espn_nbl_scoreboard(dates='20240115')
 
 ## espn_nbl_summary
 
-ESPN endpoint.
+Summary.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nbl/summary`
 
@@ -386,7 +386,7 @@ espn_nbl_summary()
 
 ## espn_nbl_calendar
 
-ESPN endpoint.
+Calendar.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nbl/calendar`
 
@@ -419,7 +419,7 @@ espn_nbl_calendar()
 
 ## espn_nbl_news
 
-ESPN endpoint.
+News.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nbl/news`
 
@@ -471,7 +471,7 @@ espn_nbl_news()
 
 ## espn_nbl_injuries
 
-ESPN endpoint.
+Injuries.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nbl/injuries`
 
@@ -508,7 +508,7 @@ espn_nbl_injuries()
 
 ## espn_nbl_transactions
 
-ESPN endpoint.
+Transactions.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nbl/transactions`
 
@@ -554,7 +554,7 @@ espn_nbl_transactions()
 
 ## espn_nbl_conferences
 
-ESPN endpoint.
+Conferences.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nbl/groups`
 
@@ -596,7 +596,7 @@ espn_nbl_conferences()
 
 ## espn_nbl_statistics_league
 
-ESPN endpoint.
+Statistics league.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nbl/statistics`
 
@@ -629,7 +629,7 @@ espn_nbl_statistics_league()
 
 ## espn_nbl_draft
 
-ESPN endpoint.
+Draft.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nbl/draft`
 
@@ -662,7 +662,7 @@ espn_nbl_draft()
 
 ## espn_nbl_teams_site
 
-ESPN endpoint.
+Teams site.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nbl/teams`
 
@@ -711,7 +711,7 @@ espn_nbl_teams_site()
 
 ## espn_nbl_team
 
-ESPN endpoint.
+Team.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nbl/teams/{team_id}`
 
@@ -787,7 +787,7 @@ espn_nbl_team(team_id='4')
 
 ## espn_nbl_team_roster
 
-ESPN endpoint.
+Team roster.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nbl/teams/{team_id}/roster`
 
@@ -891,7 +891,7 @@ espn_nbl_team_roster(team_id='4')
 
 ## espn_nbl_team_schedule
 
-ESPN endpoint.
+Team schedule.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nbl/teams/{team_id}/schedule`
 
@@ -974,7 +974,7 @@ espn_nbl_team_record(team_id='4')
 
 ## espn_nbl_team_depthcharts
 
-ESPN endpoint.
+Team depthcharts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nbl/teams/{team_id}/depthcharts`
 
@@ -1201,7 +1201,7 @@ espn_nbl_team_leaders(team_id='4')
 
 ## espn_nbl_player_info
 
-ESPN endpoint.
+Athlete info.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nbl/athletes/{athlete_id}`
 
@@ -1235,7 +1235,7 @@ espn_nbl_player_info(athlete_id='4239')
 
 ## espn_nbl_player_bio
 
-ESPN endpoint.
+Athlete bio.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nbl/athletes/{athlete_id}/bio`
 
@@ -1269,7 +1269,7 @@ espn_nbl_player_bio(athlete_id='4239')
 
 ## espn_nbl_player_news
 
-ESPN endpoint.
+Athlete news.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nbl/athletes/{athlete_id}/news`
 
@@ -1321,7 +1321,7 @@ espn_nbl_player_news(athlete_id='4239')
 
 ## espn_nbl_standings
 
-ESPN endpoint.
+Standings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/basketball/nbl/standings`
 

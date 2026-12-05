@@ -9,8 +9,8 @@ inputs that --offline skips: the sdv-swagger OpenAPI specs and the R packages' p
 llms.txt function indexes. Writes sdv_docs.schema.ASSET, its gzip RELEASE_ASSET (the file
 the release serves) and MANIFEST into --out.
 
-generate.py has no public model interface, so this module reads 13 of its private names:
-_R_PARITY_PACKAGE, _autodoc_return_columns, _autodoc_return_frames, _doc_view,
+generate.py has no public model interface, so this module reads 14 of its private names:
+_R_PARITY_PACKAGE, _autodoc_return_columns, _autodoc_return_frames, _doc_view, _ep_summary,
 _documented_espn_views, _flat_views, _loader_schemas, _r_exports, _r_parity_aliases,
 _release_page_url, _schema_doc, _stable_signature and _table_cell_desc. Renaming or reshaping one of them is a
 change to this builder too; tests/codegen/test_docs_index.py exercises the build offline.
@@ -130,7 +130,14 @@ def endpoint_row(api: str, path: str, ep: Any, wrapper: str, notes: str, spec_ur
         {"name": p.python_name, "api": p.api, "type": p.type, "required": p.required, "description": p.description}
         for p in (*ep.path_params, *ep.query_params)
     ]
-    return (api, "GET", path, ep.summary or "", json.dumps(params), wrapper, notes, "codegen", spec_url)
+    summary = G._ep_summary(ep)  # a bare ``GET /path`` or blank summary becomes the humanized short
+    if ep.deprecated:  # lead with it, as the wrappers' own summary lines do
+        repl = str(ep.deprecated.get("replacement") or "")
+        lead = f"Deprecated, removed in {G.LOADER_DEPRECATION_REMOVED_IN}" + (
+            f"; use the ``{repl}`` endpoint instead." if repl else "."
+        )
+        summary = f"{lead} {summary}".strip()
+    return (api, "GET", path, summary, json.dumps(params), wrapper, notes, "codegen", spec_url)
 
 
 def codegen_wrappers(commit: str, rows: Rows) -> dict[str, Wrapper]:

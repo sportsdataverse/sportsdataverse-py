@@ -170,7 +170,7 @@ def espn_nwsl_scoreboard(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Scoreboard.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -227,7 +227,7 @@ def espn_nwsl_summary(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[Dict[str, pl.DataFrame], Dict[str, pd.DataFrame], Dict]:
-    """
+    """Summary.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -276,7 +276,7 @@ def espn_nwsl_calendar(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Calendar.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -322,7 +322,7 @@ def espn_nwsl_news(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """News.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -370,7 +370,7 @@ def espn_nwsl_injuries(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Injuries.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -420,7 +420,7 @@ def espn_nwsl_transactions(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Transactions.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -468,7 +468,7 @@ def espn_nwsl_conferences(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Conferences.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -513,7 +513,7 @@ def espn_nwsl_statistics_league(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Statistics league.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -558,7 +558,7 @@ def espn_nwsl_draft(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Draft.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -604,7 +604,7 @@ def espn_nwsl_teams_site(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Teams site.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -653,7 +653,7 @@ def espn_nwsl_team(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Team.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -701,7 +701,7 @@ def espn_nwsl_team_roster(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Team roster.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -752,7 +752,7 @@ def espn_nwsl_team_schedule(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Team schedule.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -859,7 +859,7 @@ def espn_nwsl_team_depthcharts(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Team depthcharts.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -1195,7 +1195,7 @@ def espn_nwsl_player_info(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete info.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -1242,7 +1242,7 @@ def espn_nwsl_player_bio(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete bio.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -1289,7 +1289,7 @@ def espn_nwsl_player_news(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete news.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -1338,7 +1338,7 @@ def espn_nwsl_standings(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Standings.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -1391,7 +1391,7 @@ def espn_nwsl_player_overview(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete overview.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -1439,7 +1439,7 @@ def espn_nwsl_player_stats(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete stats.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -1490,7 +1490,7 @@ def espn_nwsl_player_gamelog(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete game log.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -1541,7 +1541,7 @@ def espn_nwsl_player_splits(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete splits.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -1596,7 +1596,7 @@ def espn_nwsl_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Leaders.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -1654,7 +1654,7 @@ def espn_nwsl_league_root(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """League root.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -1699,7 +1699,7 @@ def espn_nwsl_season_pointer(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season pointer.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -1745,7 +1745,7 @@ def espn_nwsl_seasons(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Seasons.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -1794,7 +1794,7 @@ def espn_nwsl_season_info(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season info.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -1841,7 +1841,7 @@ def espn_nwsl_season_types(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season types.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -1889,7 +1889,7 @@ def espn_nwsl_season_type(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season type.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -1939,7 +1939,7 @@ def espn_nwsl_season_group(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season group.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -1989,7 +1989,7 @@ def espn_nwsl_season_groups(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season groups.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -2040,7 +2040,7 @@ def espn_nwsl_season_group_teams(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season group teams.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -2095,7 +2095,7 @@ def espn_nwsl_season_group_children(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season group children.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -2148,7 +2148,7 @@ def espn_nwsl_season_type_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season type leaders.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -2201,7 +2201,7 @@ def espn_nwsl_season_type_corrections(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season type corrections.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -2250,7 +2250,7 @@ def espn_nwsl_season_weeks(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season weeks.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -2300,7 +2300,7 @@ def espn_nwsl_season_week(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season week.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -2352,7 +2352,7 @@ def espn_nwsl_season_week_powerindex(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season week powerindex.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -2409,7 +2409,7 @@ def espn_nwsl_season_week_games(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season week events.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -2463,7 +2463,7 @@ def espn_nwsl_season_teams(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season teams.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -2516,7 +2516,7 @@ def espn_nwsl_season_team(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season team.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -2566,7 +2566,7 @@ def espn_nwsl_season_players(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season athletes.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -2619,7 +2619,7 @@ def espn_nwsl_season_coaches(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season coaches.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -2669,7 +2669,7 @@ def espn_nwsl_season_draft(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season draft.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -2717,7 +2717,7 @@ def espn_nwsl_season_draft_round_picks(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season draft round picks.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -2765,7 +2765,7 @@ def espn_nwsl_season_futures(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season futures.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -2812,7 +2812,7 @@ def espn_nwsl_season_freeagents(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season freeagents.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -2860,7 +2860,7 @@ def espn_nwsl_season_powerindex(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season powerindex.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -2913,7 +2913,7 @@ def espn_nwsl_season_powerindex_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season powerindex leaders.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -2961,7 +2961,7 @@ def espn_nwsl_season_awards(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season awards.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -3013,7 +3013,7 @@ def espn_nwsl_players_index(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athletes index.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -3066,7 +3066,7 @@ def espn_nwsl_player_core(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete core.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -3114,7 +3114,7 @@ def espn_nwsl_player_career_stats(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete career stats.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -3167,7 +3167,7 @@ def espn_nwsl_player_statisticslog(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete statisticslog.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -3214,7 +3214,7 @@ def espn_nwsl_player_eventlog(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete eventlog.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -3261,7 +3261,7 @@ def espn_nwsl_player_contracts(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete contracts.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -3308,7 +3308,7 @@ def espn_nwsl_player_awards(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete awards.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -3355,7 +3355,7 @@ def espn_nwsl_player_seasons(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete seasons.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -3402,7 +3402,7 @@ def espn_nwsl_player_records(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete records.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -3505,7 +3505,7 @@ def espn_nwsl_player_notes(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete notes.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -3553,7 +3553,7 @@ def espn_nwsl_player_vs_player(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete vs athlete.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -3602,7 +3602,7 @@ def espn_nwsl_games(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Events.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -3653,7 +3653,7 @@ def espn_nwsl_game(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -3701,7 +3701,7 @@ def espn_nwsl_game_competition(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competition.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -3752,7 +3752,7 @@ def espn_nwsl_game_teams(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitors.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -3804,7 +3804,7 @@ def espn_nwsl_game_team(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -3857,7 +3857,7 @@ def espn_nwsl_game_team_roster(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor roster.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -3912,7 +3912,7 @@ def espn_nwsl_game_team_linescores(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor linescores.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -3965,7 +3965,7 @@ def espn_nwsl_game_team_statistics(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor statistics.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -4020,7 +4020,7 @@ def espn_nwsl_game_team_record(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor record.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -4073,7 +4073,7 @@ def espn_nwsl_game_team_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor leaders.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -4125,7 +4125,7 @@ def espn_nwsl_game_odds(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event odds.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -4177,7 +4177,7 @@ def espn_nwsl_game_probabilities(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event probabilities.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -4236,7 +4236,7 @@ def espn_nwsl_game_plays(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event plays.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -4291,7 +4291,7 @@ def espn_nwsl_game_play(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event play.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -4344,7 +4344,7 @@ def espn_nwsl_game_play_personnel(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event play personnel.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -4396,7 +4396,7 @@ def espn_nwsl_game_situation(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event situation.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -4447,7 +4447,7 @@ def espn_nwsl_game_status(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event status.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -4498,7 +4498,7 @@ def espn_nwsl_game_officials(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event officials.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -4549,7 +4549,7 @@ def espn_nwsl_game_broadcasts(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event broadcasts.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -4600,7 +4600,7 @@ def espn_nwsl_game_predictor(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event predictor.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -4651,7 +4651,7 @@ def espn_nwsl_game_powerindex(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event powerindex.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -4702,7 +4702,7 @@ def espn_nwsl_game_propbets(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event propbets.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -4753,7 +4753,7 @@ def espn_nwsl_game_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event leaders.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -4804,7 +4804,7 @@ def espn_nwsl_game_scoringplays(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event scoringplays.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -4856,7 +4856,7 @@ def espn_nwsl_game_official_detail(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event official detail.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -4908,7 +4908,7 @@ def espn_nwsl_teams_core(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Teams core.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -4959,7 +4959,7 @@ def espn_nwsl_team_core(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Team core.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -5006,7 +5006,7 @@ def espn_nwsl_venues(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Venues.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -5055,7 +5055,7 @@ def espn_nwsl_venue(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Venue.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -5102,7 +5102,7 @@ def espn_nwsl_franchises(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Franchises.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -5151,7 +5151,7 @@ def espn_nwsl_franchise(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Franchise.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -5198,7 +5198,7 @@ def espn_nwsl_coach(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Coach.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -5246,7 +5246,7 @@ def espn_nwsl_coach_record(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Coach record.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -5295,7 +5295,7 @@ def espn_nwsl_coach_season(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Coach season.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -5343,7 +5343,7 @@ def espn_nwsl_positions(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Positions.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -5392,7 +5392,7 @@ def espn_nwsl_position(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Position.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -5439,7 +5439,7 @@ def espn_nwsl_tournaments(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Tournaments.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -5488,7 +5488,7 @@ def espn_nwsl_awards(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Awards.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -5537,7 +5537,7 @@ def espn_nwsl_award(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Award.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -5583,7 +5583,7 @@ def espn_nwsl_standings_core(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Standings core.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -5677,7 +5677,7 @@ def espn_nwsl_league_notes(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """League notes.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -5722,7 +5722,7 @@ def espn_nwsl_talentpicks(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Talentpicks.
 
     Bound to sport='soccer', league='usa.nwsl'.
 
@@ -5770,7 +5770,7 @@ def espn_nwsl_fpi(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Fpi.
 
     Bound to sport='soccer', league='usa.nwsl'.
 

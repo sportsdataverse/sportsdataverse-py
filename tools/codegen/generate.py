@@ -386,7 +386,7 @@ def _ep_summary(ep: spec.Endpoint, doc_extras: dict | None = None) -> str:
     summary reads as the endpoint's humanized short name ("Box score advanced v3."). A deprecated
     wrapper's summary leads with the ``summary_lead`` that :func:`_deprecation` puts in its doc extras."""
     summary = ep.summary or ""
-    if re.fullmatch(r"(?:GET|POST|PUT|DELETE) /\S*", summary.strip()):
+    if not summary.strip() or re.fullmatch(r"(?:GET|POST|PUT|DELETE) /\S*", summary.strip()):
         summary = f"{_humanize_slug(ep.short)}."
     lead = str((doc_extras or {}).get("summary_lead") or "")  # set by _deprecation
     return " ".join(p for p in (lead, summary) if p)
@@ -397,15 +397,21 @@ def _note_for_sport(note: object, sport: str) -> str | None:
 
     A note is a string, shown for every league, or ``{text, sports}``, shown only for the leagues
     of those ESPN sports, so a caveat about one sport stays out of every other sport's docstring.
+    :func:`spec._docstring` checked the note's shape at load; a sport no league has (a typo) is refused
+    here, since it would hide the note from every league.
     """
     if isinstance(note, str):
         return note
-    if isinstance(note, dict) and set(note) == {"text", "sports"}:
-        text, sports = note["text"], note["sports"]
-        if isinstance(text, str) and text.strip() and isinstance(sports, list) and sports:
-            if all(isinstance(s, str) and s for s in sports):
-                return text if sport in sports else None
-    raise spec.SpecError(f"a docstring note must be a string or {{text, sports: [<sport>, ...]}}: {note!r}")
+    unknown = sorted(set(note["sports"]) - _espn_sports())  # type: ignore[index]
+    if unknown:
+        raise spec.SpecError(f"a docstring note names sports no league in leagues.yaml has: {unknown}")
+    return note["text"] if sport in note["sports"] else None  # type: ignore[index]
+
+
+@functools.lru_cache(maxsize=1)
+def _espn_sports() -> frozenset[str]:
+    """Every ESPN sport leagues.yaml lists (``soccer``, ``basketball``, ...)."""
+    return frozenset(lg.sport for lg in spec.load_leagues(ENDPOINTS / "leagues.yaml").leagues)
 
 
 def _build_docstring(

@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_nbasl_ut_scoreboard
 
-ESPN endpoint.
+Scoreboard.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nba-summer-utah/scoreboard`
 
@@ -100,7 +100,7 @@ espn_nbasl_ut_scoreboard(dates='20240115')
 
 ## espn_nbasl_ut_summary
 
-ESPN endpoint.
+Summary.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nba-summer-utah/summary`
 
@@ -386,7 +386,7 @@ espn_nbasl_ut_summary()
 
 ## espn_nbasl_ut_calendar
 
-ESPN endpoint.
+Calendar.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nba-summer-utah/calendar`
 
@@ -419,7 +419,7 @@ espn_nbasl_ut_calendar()
 
 ## espn_nbasl_ut_news
 
-ESPN endpoint.
+News.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nba-summer-utah/news`
 
@@ -471,7 +471,7 @@ espn_nbasl_ut_news()
 
 ## espn_nbasl_ut_injuries
 
-ESPN endpoint.
+Injuries.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nba-summer-utah/injuries`
 
@@ -508,7 +508,7 @@ espn_nbasl_ut_injuries()
 
 ## espn_nbasl_ut_transactions
 
-ESPN endpoint.
+Transactions.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nba-summer-utah/transactions`
 
@@ -554,7 +554,7 @@ espn_nbasl_ut_transactions()
 
 ## espn_nbasl_ut_conferences
 
-ESPN endpoint.
+Conferences.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nba-summer-utah/groups`
 
@@ -596,7 +596,7 @@ espn_nbasl_ut_conferences()
 
 ## espn_nbasl_ut_statistics_league
 
-ESPN endpoint.
+Statistics league.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nba-summer-utah/statistics`
 
@@ -629,7 +629,7 @@ espn_nbasl_ut_statistics_league()
 
 ## espn_nbasl_ut_draft
 
-ESPN endpoint.
+Draft.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nba-summer-utah/draft`
 
@@ -662,7 +662,7 @@ espn_nbasl_ut_draft()
 
 ## espn_nbasl_ut_teams_site
 
-ESPN endpoint.
+Teams site.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nba-summer-utah/teams`
 
@@ -711,7 +711,7 @@ espn_nbasl_ut_teams_site()
 
 ## espn_nbasl_ut_team
 
-ESPN endpoint.
+Team.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nba-summer-utah/teams/{team_id}`
 
@@ -787,7 +787,7 @@ espn_nbasl_ut_team(team_id='4')
 
 ## espn_nbasl_ut_team_roster
 
-ESPN endpoint.
+Team roster.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nba-summer-utah/teams/{team_id}/roster`
 
@@ -891,7 +891,7 @@ espn_nbasl_ut_team_roster(team_id='4')
 
 ## espn_nbasl_ut_team_schedule
 
-ESPN endpoint.
+Team schedule.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nba-summer-utah/teams/{team_id}/schedule`
 
@@ -974,7 +974,7 @@ espn_nbasl_ut_team_record(team_id='4')
 
 ## espn_nbasl_ut_team_depthcharts
 
-ESPN endpoint.
+Team depthcharts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nba-summer-utah/teams/{team_id}/depthcharts`
 
@@ -1201,7 +1201,7 @@ espn_nbasl_ut_team_leaders(team_id='4')
 
 ## espn_nbasl_ut_player_info
 
-ESPN endpoint.
+Athlete info.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nba-summer-utah/athletes/{athlete_id}`
 
@@ -1235,7 +1235,7 @@ espn_nbasl_ut_player_info(athlete_id='4239')
 
 ## espn_nbasl_ut_player_bio
 
-ESPN endpoint.
+Athlete bio.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nba-summer-utah/athletes/{athlete_id}/bio`
 
@@ -1269,7 +1269,7 @@ espn_nbasl_ut_player_bio(athlete_id='4239')
 
 ## espn_nbasl_ut_player_news
 
-ESPN endpoint.
+Athlete news.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/nba-summer-utah/athletes/{athlete_id}/news`
 
@@ -1321,7 +1321,7 @@ espn_nbasl_ut_player_news(athlete_id='4239')
 
 ## espn_nbasl_ut_standings
 
-ESPN endpoint.
+Standings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/basketball/nba-summer-utah/standings`
 

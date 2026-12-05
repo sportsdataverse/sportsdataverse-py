@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_mlb_season_pointer
 
-ESPN endpoint.
+Season pointer.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/season`
 
@@ -75,7 +75,7 @@ espn_mlb_season_pointer()
 
 ## espn_mlb_season_info
 
-ESPN endpoint.
+Season info.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}`
 
@@ -143,7 +143,7 @@ espn_mlb_season_info(season=2024)
 
 ## espn_mlb_season_types
 
-ESPN endpoint.
+Season types.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/types`
 
@@ -181,7 +181,7 @@ espn_mlb_season_types(season=2024)
 
 ## espn_mlb_season_type
 
-ESPN endpoint.
+Season type.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/types/{season_type}`
 
@@ -233,7 +233,7 @@ espn_mlb_season_type(season=2024, season_type=2)
 
 ## espn_mlb_season_group
 
-ESPN endpoint.
+Season group.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/types/{season_type}/groups/{group_id}`
 
@@ -284,7 +284,7 @@ espn_mlb_season_group(season=2024, season_type=2, group_id=80)
 
 ## espn_mlb_season_groups
 
-ESPN endpoint.
+Season groups.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/types/{season_type}/groups`
 
@@ -323,7 +323,7 @@ espn_mlb_season_groups(season=2024, season_type=2)
 
 ## espn_mlb_season_group_teams
 
-ESPN endpoint.
+Season group teams.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/types/{season_type}/groups/{group_id}/teams`
 
@@ -364,7 +364,7 @@ espn_mlb_season_group_teams(season=2024, season_type=2, group_id=80)
 
 ## espn_mlb_season_group_children
 
-ESPN endpoint.
+Season group children.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/types/{season_type}/groups/{group_id}/children`
 
@@ -405,7 +405,7 @@ espn_mlb_season_group_children(season=2024, season_type=2, group_id=80)
 
 ## espn_mlb_season_type_leaders
 
-ESPN endpoint.
+Season type leaders.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/types/{season_type}/leaders`
 
@@ -440,7 +440,7 @@ espn_mlb_season_type_leaders(season=2024, season_type=2)
 
 ## espn_mlb_season_type_corrections
 
-ESPN endpoint.
+Season type corrections.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/types/{season_type}/corrections`
 
@@ -485,7 +485,7 @@ espn_mlb_season_type_corrections(season=2024, season_type=2)
 
 ## espn_mlb_season_weeks
 
-ESPN endpoint.
+Season weeks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/types/{season_type}/weeks`
 
@@ -524,7 +524,7 @@ espn_mlb_season_weeks(season=2024, season_type=2)
 
 ## espn_mlb_season_week
 
-ESPN endpoint.
+Season week.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/types/{season_type}/weeks/{week}`
 
@@ -567,7 +567,7 @@ espn_mlb_season_week(season=2024, season_type=2, week=1)
 
 ## espn_mlb_season_week_powerindex
 
-ESPN endpoint.
+Season week powerindex.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/types/{season_type}/weeks/{week}/powerindex`
 
@@ -642,7 +642,7 @@ espn_mlb_season_week_powerindex(season=2024, season_type=2, week=8)
 
 ## espn_mlb_season_week_games
 
-ESPN endpoint.
+Season week events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/types/{season_type}/weeks/{week}/events`
 
@@ -683,7 +683,7 @@ espn_mlb_season_week_games(season=2024, season_type=2, week=1)
 
 ## espn_mlb_season_teams
 
-ESPN endpoint.
+Season teams.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/teams`
 
@@ -723,7 +723,7 @@ espn_mlb_season_teams(season=2024)
 
 ## espn_mlb_season_team
 
-ESPN endpoint.
+Season team.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/teams/{team_id}`
 
@@ -799,7 +799,7 @@ espn_mlb_season_team(season=2024, team_id='4')
 
 ## espn_mlb_season_players
 
-ESPN endpoint.
+Season athletes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/athletes`
 
@@ -839,7 +839,7 @@ espn_mlb_season_players(season=2024)
 
 ## espn_mlb_season_coaches
 
-ESPN endpoint.
+Season coaches.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/coaches`
 
@@ -876,7 +876,7 @@ espn_mlb_season_coaches(season=2024)
 
 ## espn_mlb_season_draft
 
-ESPN endpoint.
+Season draft.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/draft`
 
@@ -922,7 +922,7 @@ espn_mlb_season_draft(season=2024)
 
 ## espn_mlb_season_draft_round_picks
 
-ESPN endpoint.
+Season draft round picks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/draft/rounds/{round_num}/picks`
 
@@ -957,7 +957,7 @@ espn_mlb_season_draft_round_picks(season=2024, round_num='1')
 
 ## espn_mlb_season_futures
 
-ESPN endpoint.
+Season futures.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/futures`
 
@@ -1000,7 +1000,7 @@ espn_mlb_season_futures(season=2024)
 
 ## espn_mlb_season_freeagents
 
-ESPN endpoint.
+Season freeagents.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/freeagents`
 
@@ -1034,7 +1034,7 @@ espn_mlb_season_freeagents(season=2024)
 
 ## espn_mlb_season_powerindex
 
-ESPN endpoint.
+Season powerindex.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/powerindex[/{team_id}]`
 
@@ -1081,7 +1081,7 @@ espn_mlb_season_powerindex(season=2024)
 
 ## espn_mlb_season_powerindex_leaders
 
-ESPN endpoint.
+Season powerindex leaders.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/powerindex/leaders`
 
@@ -1121,7 +1121,7 @@ espn_mlb_season_powerindex_leaders(season=2024)
 
 ## espn_mlb_season_awards
 
-ESPN endpoint.
+Season awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/awards`
 

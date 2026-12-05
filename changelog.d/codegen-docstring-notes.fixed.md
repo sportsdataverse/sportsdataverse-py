@@ -1,4 +1,5 @@
-- **Docs:** a deprecated ESPN wrapper's summary line leads with "Deprecated, removed in 0.4.0" (and
-  its replacement), so the reference index tables, the docs index and the llms listings mark it. (#1503)
+- **Docs:** a deprecated ESPN wrapper's summary line, and its endpoint's row in the docs index, lead with
+  "Deprecated, removed in 0.4.0" (and the replacement), so the reference index tables, the docs index
+  and the llms listings mark it. An endpoint with no summary reads as its humanized name. (#1503)
 - **Docs:** the soccer-only note on `season_type_leaders` (season type 1, not 2) now appears only in
   the soccer leagues' docstrings; it had been in every league's, cricket and the NBA included. (#1503)

@@ -186,7 +186,7 @@ def espn_cfb_scoreboard(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Scoreboard.
 
     Bound to sport='football', league='college-football'.
 
@@ -243,7 +243,7 @@ def espn_cfb_summary(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[Dict[str, pl.DataFrame], Dict[str, pd.DataFrame], Dict]:
-    """
+    """Summary.
 
     Bound to sport='football', league='college-football'.
 
@@ -292,7 +292,7 @@ def espn_cfb_calendar_site(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Calendar.
 
     Bound to sport='football', league='college-football'.
 
@@ -342,7 +342,7 @@ def espn_cfb_news(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """News.
 
     Bound to sport='football', league='college-football'.
 
@@ -390,7 +390,7 @@ def espn_cfb_injuries(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Injuries.
 
     Bound to sport='football', league='college-football'.
 
@@ -440,7 +440,7 @@ def espn_cfb_transactions(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Transactions.
 
     Bound to sport='football', league='college-football'.
 
@@ -488,7 +488,7 @@ def espn_cfb_conferences(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Conferences.
 
     Bound to sport='football', league='college-football'.
 
@@ -533,7 +533,7 @@ def espn_cfb_statistics_league(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Statistics league.
 
     Bound to sport='football', league='college-football'.
 
@@ -578,7 +578,7 @@ def espn_cfb_draft(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Draft.
 
     Bound to sport='football', league='college-football'.
 
@@ -624,7 +624,7 @@ def espn_cfb_teams_site(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Teams site.
 
     Bound to sport='football', league='college-football'.
 
@@ -673,7 +673,7 @@ def espn_cfb_team(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Team.
 
     Bound to sport='football', league='college-football'.
 
@@ -721,7 +721,7 @@ def espn_cfb_team_roster(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Team roster.
 
     Bound to sport='football', league='college-football'.
 
@@ -772,7 +772,7 @@ def espn_cfb_team_schedule(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Team schedule.
 
     Bound to sport='football', league='college-football'.
 
@@ -879,7 +879,7 @@ def espn_cfb_team_depthcharts(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Team depthcharts.
 
     Bound to sport='football', league='college-football'.
 
@@ -1215,7 +1215,7 @@ def espn_cfb_player_info(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete info.
 
     Bound to sport='football', league='college-football'.
 
@@ -1262,7 +1262,7 @@ def espn_cfb_player_bio(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete bio.
 
     Bound to sport='football', league='college-football'.
 
@@ -1309,7 +1309,7 @@ def espn_cfb_player_news(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete news.
 
     Bound to sport='football', league='college-football'.
 
@@ -1358,7 +1358,7 @@ def espn_cfb_standings(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Standings.
 
     Bound to sport='football', league='college-football'.
 
@@ -1410,7 +1410,7 @@ def espn_cfb_rankings(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Rankings.
 
     Bound to sport='football', league='college-football'.
 
@@ -1456,7 +1456,7 @@ def espn_cfb_player_overview(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete overview.
 
     Bound to sport='football', league='college-football'.
 
@@ -1504,7 +1504,7 @@ def espn_cfb_player_stats_v3(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete stats.
 
     Bound to sport='football', league='college-football'.
 
@@ -1555,7 +1555,7 @@ def espn_cfb_player_gamelog(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete game log.
 
     Bound to sport='football', league='college-football'.
 
@@ -1606,7 +1606,7 @@ def espn_cfb_player_splits(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete splits.
 
     Bound to sport='football', league='college-football'.
 
@@ -1661,7 +1661,7 @@ def espn_cfb_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Leaders.
 
     Bound to sport='football', league='college-football'.
 
@@ -1719,7 +1719,7 @@ def espn_cfb_league_root(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """League root.
 
     Bound to sport='football', league='college-football'.
 
@@ -1764,7 +1764,7 @@ def espn_cfb_season_pointer(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season pointer.
 
     Bound to sport='football', league='college-football'.
 
@@ -1810,7 +1810,7 @@ def espn_cfb_seasons(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Seasons.
 
     Bound to sport='football', league='college-football'.
 
@@ -1859,7 +1859,7 @@ def espn_cfb_season_info(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season info.
 
     Bound to sport='football', league='college-football'.
 
@@ -1906,7 +1906,7 @@ def espn_cfb_season_types(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season types.
 
     Bound to sport='football', league='college-football'.
 
@@ -1954,7 +1954,7 @@ def espn_cfb_season_type(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season type.
 
     Bound to sport='football', league='college-football'.
 
@@ -2004,7 +2004,7 @@ def espn_cfb_season_group(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season group.
 
     Bound to sport='football', league='college-football'.
 
@@ -2054,7 +2054,7 @@ def espn_cfb_groups(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season groups.
 
     Bound to sport='football', league='college-football'.
 
@@ -2105,7 +2105,7 @@ def espn_cfb_season_group_teams(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season group teams.
 
     Bound to sport='football', league='college-football'.
 
@@ -2160,7 +2160,7 @@ def espn_cfb_season_group_children(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season group children.
 
     Bound to sport='football', league='college-football'.
 
@@ -2213,7 +2213,7 @@ def espn_cfb_season_type_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season type leaders.
 
     Bound to sport='football', league='college-football'.
 
@@ -2263,7 +2263,7 @@ def espn_cfb_season_type_corrections(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season type corrections.
 
     Bound to sport='football', league='college-football'.
 
@@ -2312,7 +2312,7 @@ def espn_cfb_season_weeks(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season weeks.
 
     Bound to sport='football', league='college-football'.
 
@@ -2362,7 +2362,7 @@ def espn_cfb_season_week(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season week.
 
     Bound to sport='football', league='college-football'.
 
@@ -2414,7 +2414,7 @@ def espn_cfb_season_week_powerindex(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season week powerindex.
 
     Bound to sport='football', league='college-football'.
 
@@ -2471,7 +2471,7 @@ def espn_cfb_season_week_games(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season week events.
 
     Bound to sport='football', league='college-football'.
 
@@ -2525,7 +2525,7 @@ def espn_cfb_season_teams(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season teams.
 
     Bound to sport='football', league='college-football'.
 
@@ -2578,7 +2578,7 @@ def espn_cfb_season_team(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season team.
 
     Bound to sport='football', league='college-football'.
 
@@ -2628,7 +2628,7 @@ def espn_cfb_season_players(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season athletes.
 
     Bound to sport='football', league='college-football'.
 
@@ -2681,7 +2681,7 @@ def espn_cfb_season_coaches(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season coaches.
 
     Bound to sport='football', league='college-football'.
 
@@ -2731,7 +2731,7 @@ def espn_cfb_season_draft(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season draft.
 
     Bound to sport='football', league='college-football'.
 
@@ -2779,7 +2779,7 @@ def espn_cfb_season_draft_round_picks(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season draft round picks.
 
     Bound to sport='football', league='college-football'.
 
@@ -2827,7 +2827,7 @@ def espn_cfb_futures(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season futures.
 
     Bound to sport='football', league='college-football'.
 
@@ -2874,7 +2874,7 @@ def espn_cfb_season_freeagents(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season freeagents.
 
     Bound to sport='football', league='college-football'.
 
@@ -2922,7 +2922,7 @@ def espn_cfb_team_powerindex(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season powerindex.
 
     Bound to sport='football', league='college-football'.
 
@@ -2975,7 +2975,7 @@ def espn_cfb_season_powerindex_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season powerindex leaders.
 
     Bound to sport='football', league='college-football'.
 
@@ -3023,7 +3023,7 @@ def espn_cfb_season_awards(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season awards.
 
     Bound to sport='football', league='college-football'.
 
@@ -3075,7 +3075,7 @@ def espn_cfb_players_index(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athletes index.
 
     Bound to sport='football', league='college-football'.
 
@@ -3128,7 +3128,7 @@ def espn_cfb_player_core(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete core.
 
     Bound to sport='football', league='college-football'.
 
@@ -3176,7 +3176,7 @@ def espn_cfb_player_career_stats(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete career stats.
 
     Bound to sport='football', league='college-football'.
 
@@ -3229,7 +3229,7 @@ def espn_cfb_player_statisticslog(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete statisticslog.
 
     Bound to sport='football', league='college-football'.
 
@@ -3276,7 +3276,7 @@ def espn_cfb_player_eventlog(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete eventlog.
 
     Bound to sport='football', league='college-football'.
 
@@ -3323,7 +3323,7 @@ def espn_cfb_player_contracts(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete contracts.
 
     Bound to sport='football', league='college-football'.
 
@@ -3370,7 +3370,7 @@ def espn_cfb_player_awards(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete awards.
 
     Bound to sport='football', league='college-football'.
 
@@ -3417,7 +3417,7 @@ def espn_cfb_player_seasons(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete seasons.
 
     Bound to sport='football', league='college-football'.
 
@@ -3464,7 +3464,7 @@ def espn_cfb_player_records(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete records.
 
     Bound to sport='football', league='college-football'.
 
@@ -3567,7 +3567,7 @@ def espn_cfb_player_notes(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete notes.
 
     Bound to sport='football', league='college-football'.
 
@@ -3615,7 +3615,7 @@ def espn_cfb_player_vs_player(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete vs athlete.
 
     Bound to sport='football', league='college-football'.
 
@@ -3664,7 +3664,7 @@ def espn_cfb_games(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Events.
 
     Bound to sport='football', league='college-football'.
 
@@ -3715,7 +3715,7 @@ def espn_cfb_game(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event.
 
     Bound to sport='football', league='college-football'.
 
@@ -3763,7 +3763,7 @@ def espn_cfb_game_competition(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competition.
 
     Bound to sport='football', league='college-football'.
 
@@ -3814,7 +3814,7 @@ def espn_cfb_game_teams(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitors.
 
     Bound to sport='football', league='college-football'.
 
@@ -3866,7 +3866,7 @@ def espn_cfb_game_team(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor.
 
     Bound to sport='football', league='college-football'.
 
@@ -3919,7 +3919,7 @@ def espn_cfb_game_team_roster(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor roster.
 
     Bound to sport='football', league='college-football'.
 
@@ -3974,7 +3974,7 @@ def espn_cfb_game_team_linescores(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor linescores.
 
     Bound to sport='football', league='college-football'.
 
@@ -4027,7 +4027,7 @@ def espn_cfb_game_team_statistics(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor statistics.
 
     Bound to sport='football', league='college-football'.
 
@@ -4082,7 +4082,7 @@ def espn_cfb_game_team_record(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor record.
 
     Bound to sport='football', league='college-football'.
 
@@ -4135,7 +4135,7 @@ def espn_cfb_game_team_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor leaders.
 
     Bound to sport='football', league='college-football'.
 
@@ -4187,7 +4187,7 @@ def espn_cfb_game_odds(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event odds.
 
     Bound to sport='football', league='college-football'.
 
@@ -4239,7 +4239,7 @@ def espn_cfb_game_probabilities(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event probabilities.
 
     Bound to sport='football', league='college-football'.
 
@@ -4298,7 +4298,7 @@ def espn_cfb_game_plays(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event plays.
 
     Bound to sport='football', league='college-football'.
 
@@ -4353,7 +4353,7 @@ def espn_cfb_game_play(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event play.
 
     Bound to sport='football', league='college-football'.
 
@@ -4406,7 +4406,7 @@ def espn_cfb_game_play_personnel(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event play personnel.
 
     Bound to sport='football', league='college-football'.
 
@@ -4458,7 +4458,7 @@ def espn_cfb_game_situation(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event situation.
 
     Bound to sport='football', league='college-football'.
 
@@ -4509,7 +4509,7 @@ def espn_cfb_game_status(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event status.
 
     Bound to sport='football', league='college-football'.
 
@@ -4560,7 +4560,7 @@ def espn_cfb_game_officials(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event officials.
 
     Bound to sport='football', league='college-football'.
 
@@ -4611,7 +4611,7 @@ def espn_cfb_game_broadcasts(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event broadcasts.
 
     Bound to sport='football', league='college-football'.
 
@@ -4662,7 +4662,7 @@ def espn_cfb_game_predictor(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event predictor.
 
     Bound to sport='football', league='college-football'.
 
@@ -4713,7 +4713,7 @@ def espn_cfb_game_powerindex(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event powerindex.
 
     Bound to sport='football', league='college-football'.
 
@@ -4764,7 +4764,7 @@ def espn_cfb_game_propbets(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event propbets.
 
     Bound to sport='football', league='college-football'.
 
@@ -4815,7 +4815,7 @@ def espn_cfb_game_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event leaders.
 
     Bound to sport='football', league='college-football'.
 
@@ -4866,7 +4866,7 @@ def espn_cfb_game_scoringplays(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event scoringplays.
 
     Bound to sport='football', league='college-football'.
 
@@ -4918,7 +4918,7 @@ def espn_cfb_game_official_detail(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event official detail.
 
     Bound to sport='football', league='college-football'.
 
@@ -4970,7 +4970,7 @@ def espn_cfb_teams_core(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Teams core.
 
     Bound to sport='football', league='college-football'.
 
@@ -5021,7 +5021,7 @@ def espn_cfb_team_core(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Team core.
 
     Bound to sport='football', league='college-football'.
 
@@ -5068,7 +5068,7 @@ def espn_cfb_venues(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Venues.
 
     Bound to sport='football', league='college-football'.
 
@@ -5117,7 +5117,7 @@ def espn_cfb_venue(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Venue.
 
     Bound to sport='football', league='college-football'.
 
@@ -5164,7 +5164,7 @@ def espn_cfb_franchises(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Franchises.
 
     Bound to sport='football', league='college-football'.
 
@@ -5213,7 +5213,7 @@ def espn_cfb_franchise(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Franchise.
 
     Bound to sport='football', league='college-football'.
 
@@ -5260,7 +5260,7 @@ def espn_cfb_coach(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Coach.
 
     Bound to sport='football', league='college-football'.
 
@@ -5308,7 +5308,7 @@ def espn_cfb_coach_record(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Coach record.
 
     Bound to sport='football', league='college-football'.
 
@@ -5357,7 +5357,7 @@ def espn_cfb_coach_season(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Coach season.
 
     Bound to sport='football', league='college-football'.
 
@@ -5405,7 +5405,7 @@ def espn_cfb_positions(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Positions.
 
     Bound to sport='football', league='college-football'.
 
@@ -5454,7 +5454,7 @@ def espn_cfb_position(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Position.
 
     Bound to sport='football', league='college-football'.
 
@@ -5501,7 +5501,7 @@ def espn_cfb_tournaments(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Tournaments.
 
     Bound to sport='football', league='college-football'.
 
@@ -5550,7 +5550,7 @@ def espn_cfb_awards(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Awards.
 
     Bound to sport='football', league='college-football'.
 
@@ -5599,7 +5599,7 @@ def espn_cfb_award(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Award.
 
     Bound to sport='football', league='college-football'.
 
@@ -5645,7 +5645,7 @@ def espn_cfb_standings_core(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Standings core.
 
     Bound to sport='football', league='college-football'.
 
@@ -5739,7 +5739,7 @@ def espn_cfb_league_notes(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """League notes.
 
     Bound to sport='football', league='college-football'.
 
@@ -5784,7 +5784,7 @@ def espn_cfb_talentpicks(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Talentpicks.
 
     Bound to sport='football', league='college-football'.
 
@@ -5832,7 +5832,7 @@ def espn_cfb_recruits(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season recruits.
 
     Bound to sport='football', league='college-football'.
 
@@ -5883,7 +5883,7 @@ def espn_cfb_recruiting_years(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Recruiting years.
 
     Bound to sport='football', league='college-football'.
 
@@ -5931,7 +5931,7 @@ def espn_cfb_recruiting_players(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Recruiting athletes.
 
     Bound to sport='football', league='college-football'.
 
@@ -5983,7 +5983,7 @@ def espn_cfb_recruiting_rankings(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Recruiting rankings.
 
     Bound to sport='football', league='college-football'.
 
@@ -6032,7 +6032,7 @@ def espn_cfb_week_rankings(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season week rankings.
 
     Bound to sport='football', league='college-football'.
 
@@ -6084,7 +6084,7 @@ def espn_cfb_season_qbr(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season qbr.
 
     Bound to sport='football', league='college-football'.
 
@@ -6143,7 +6143,7 @@ def espn_cfb_season_qbr_week(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season qbr week.
 
     Bound to sport='football', league='college-football'.
 
@@ -6195,7 +6195,7 @@ def espn_cfb_fpi(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Fpi.
 
     Bound to sport='football', league='college-football'.
 

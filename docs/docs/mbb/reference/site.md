@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_mbb_scoreboard
 
-ESPN endpoint.
+Scoreboard.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard`
 
@@ -100,7 +100,7 @@ espn_mbb_scoreboard(dates='20240115')
 
 ## espn_mbb_summary
 
-ESPN endpoint.
+Summary.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary`
 
@@ -362,7 +362,7 @@ espn_mbb_summary()
 
 ## espn_mbb_calendar_site
 
-ESPN endpoint.
+Calendar.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/calendar`
 
@@ -395,7 +395,7 @@ espn_mbb_calendar_site()
 
 ## espn_mbb_news
 
-ESPN endpoint.
+News.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/news`
 
@@ -451,7 +451,7 @@ espn_mbb_news()
 
 ## espn_mbb_injuries
 
-ESPN endpoint.
+Injuries.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/injuries`
 
@@ -488,7 +488,7 @@ espn_mbb_injuries()
 
 ## espn_mbb_transactions
 
-ESPN endpoint.
+Transactions.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/transactions`
 
@@ -534,7 +534,7 @@ espn_mbb_transactions()
 
 ## espn_mbb_conferences
 
-ESPN endpoint.
+Conferences.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/groups`
 
@@ -576,7 +576,7 @@ espn_mbb_conferences()
 
 ## espn_mbb_statistics_league
 
-ESPN endpoint.
+Statistics league.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/statistics`
 
@@ -609,7 +609,7 @@ espn_mbb_statistics_league()
 
 ## espn_mbb_draft
 
-ESPN endpoint.
+Draft.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/draft`
 
@@ -642,7 +642,7 @@ espn_mbb_draft()
 
 ## espn_mbb_teams_site
 
-ESPN endpoint.
+Teams site.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams`
 
@@ -691,7 +691,7 @@ espn_mbb_teams_site()
 
 ## espn_mbb_team
 
-ESPN endpoint.
+Team.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/{team_id}`
 
@@ -767,7 +767,7 @@ espn_mbb_team(team_id='4')
 
 ## espn_mbb_team_roster
 
-ESPN endpoint.
+Team roster.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/{team_id}/roster`
 
@@ -847,7 +847,7 @@ espn_mbb_team_roster(team_id='4')
 
 ## espn_mbb_team_schedule
 
-ESPN endpoint.
+Team schedule.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/{team_id}/schedule`
 
@@ -932,7 +932,7 @@ espn_mbb_team_record(team_id='4')
 
 ## espn_mbb_team_depthcharts
 
-ESPN endpoint.
+Team depthcharts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/{team_id}/depthcharts`
 
@@ -1163,7 +1163,7 @@ espn_mbb_team_leaders(team_id='4')
 
 ## espn_mbb_player_info
 
-ESPN endpoint.
+Athlete info.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/athletes/{athlete_id}`
 
@@ -1197,7 +1197,7 @@ espn_mbb_player_info(athlete_id='4239')
 
 ## espn_mbb_player_bio
 
-ESPN endpoint.
+Athlete bio.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/athletes/{athlete_id}/bio`
 
@@ -1231,7 +1231,7 @@ espn_mbb_player_bio(athlete_id='4239')
 
 ## espn_mbb_player_news
 
-ESPN endpoint.
+Athlete news.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/athletes/{athlete_id}/news`
 
@@ -1287,7 +1287,7 @@ espn_mbb_player_news(athlete_id='4239')
 
 ## espn_mbb_standings
 
-ESPN endpoint.
+Standings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/basketball/mens-college-basketball/standings`
 
@@ -1351,7 +1351,7 @@ espn_mbb_standings()
 
 ## espn_mbb_rankings
 
-ESPN endpoint.
+Rankings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/rankings`
 

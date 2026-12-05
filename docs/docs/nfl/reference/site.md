@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_nfl_scoreboard
 
-ESPN endpoint.
+Scoreboard.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard`
 
@@ -100,7 +100,7 @@ espn_nfl_scoreboard(dates='20240115')
 
 ## espn_nfl_summary
 
-ESPN endpoint.
+Summary.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary`
 
@@ -495,7 +495,7 @@ espn_nfl_summary()
 
 ## espn_nfl_calendar_site
 
-ESPN endpoint.
+Calendar.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/calendar`
 
@@ -528,7 +528,7 @@ espn_nfl_calendar_site()
 
 ## espn_nfl_news
 
-ESPN endpoint.
+News.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/news`
 
@@ -580,7 +580,7 @@ espn_nfl_news()
 
 ## espn_nfl_injuries
 
-ESPN endpoint.
+Injuries.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/injuries`
 
@@ -617,7 +617,7 @@ espn_nfl_injuries()
 
 ## espn_nfl_transactions
 
-ESPN endpoint.
+Transactions.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/transactions`
 
@@ -663,7 +663,7 @@ espn_nfl_transactions()
 
 ## espn_nfl_conferences
 
-ESPN endpoint.
+Conferences.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/groups`
 
@@ -705,7 +705,7 @@ espn_nfl_conferences()
 
 ## espn_nfl_statistics_league
 
-ESPN endpoint.
+Statistics league.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/statistics`
 
@@ -738,7 +738,7 @@ espn_nfl_statistics_league()
 
 ## espn_nfl_draft
 
-ESPN endpoint.
+Draft.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/draft`
 
@@ -771,7 +771,7 @@ espn_nfl_draft()
 
 ## espn_nfl_teams_site
 
-ESPN endpoint.
+Teams site.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams`
 
@@ -820,7 +820,7 @@ espn_nfl_teams_site()
 
 ## espn_nfl_team
 
-ESPN endpoint.
+Team.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/{team_id}`
 
@@ -896,7 +896,7 @@ espn_nfl_team(team_id='4')
 
 ## espn_nfl_team_roster
 
-ESPN endpoint.
+Team roster.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/{team_id}/roster`
 
@@ -984,7 +984,7 @@ espn_nfl_team_roster(team_id='4')
 
 ## espn_nfl_team_schedule
 
-ESPN endpoint.
+Team schedule.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/{team_id}/schedule`
 
@@ -1069,7 +1069,7 @@ espn_nfl_team_record(team_id='4')
 
 ## espn_nfl_team_depthcharts
 
-ESPN endpoint.
+Team depthcharts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/{team_id}/depthcharts`
 
@@ -1296,7 +1296,7 @@ espn_nfl_team_leaders(team_id='4')
 
 ## espn_nfl_player_info
 
-ESPN endpoint.
+Athlete info.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/athletes/{athlete_id}`
 
@@ -1330,7 +1330,7 @@ espn_nfl_player_info(athlete_id='4239')
 
 ## espn_nfl_player_bio
 
-ESPN endpoint.
+Athlete bio.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/athletes/{athlete_id}/bio`
 
@@ -1364,7 +1364,7 @@ espn_nfl_player_bio(athlete_id='4239')
 
 ## espn_nfl_player_news
 
-ESPN endpoint.
+Athlete news.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/football/nfl/athletes/{athlete_id}/news`
 
@@ -1416,7 +1416,7 @@ espn_nfl_player_news(athlete_id='4239')
 
 ## espn_nfl_standings
 
-ESPN endpoint.
+Standings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/football/nfl/standings`
 

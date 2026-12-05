@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_cricket_league_root
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. League root.
 
 :::warning[Deprecated]
 
@@ -109,7 +109,7 @@ espn_cricket_league_root(league='8048')
 
 ## espn_cricket_seasons
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Seasons.
 
 :::warning[Deprecated]
 
@@ -153,7 +153,7 @@ espn_cricket_seasons(league='8048')
 
 ## espn_cricket_games
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Events.
 
 :::warning[Deprecated]
 
@@ -198,7 +198,7 @@ espn_cricket_games(league='8048')
 
 ## espn_cricket_game
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Event.
 
 :::warning[Deprecated]
 
@@ -252,7 +252,7 @@ espn_cricket_game(league='8048', event_id='401584793')
 
 ## espn_cricket_teams_core
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Teams core.
 
 :::warning[Deprecated]
 
@@ -297,7 +297,7 @@ espn_cricket_teams_core(league='8048')
 
 ## espn_cricket_team_core
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Team core.
 
 :::warning[Deprecated]
 
@@ -378,7 +378,7 @@ espn_cricket_team_core(league='8048', team_id='4')
 
 ## espn_cricket_venues
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Venues.
 
 :::warning[Deprecated]
 
@@ -422,7 +422,7 @@ espn_cricket_venues(league='8048')
 
 ## espn_cricket_venue
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Venue.
 
 :::warning[Deprecated]
 
@@ -470,7 +470,7 @@ espn_cricket_venue(league='8048', venue_id='3663')
 
 ## espn_cricket_franchises
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Franchises.
 
 :::warning[Deprecated]
 
@@ -514,7 +514,7 @@ espn_cricket_franchises(league='8048')
 
 ## espn_cricket_franchise
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Franchise.
 
 :::warning[Deprecated]
 
@@ -577,7 +577,7 @@ espn_cricket_franchise(league='8048', franchise_id='2')
 
 ## espn_cricket_coach
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Coach.
 
 :::warning[Deprecated]
 
@@ -628,7 +628,7 @@ espn_cricket_coach(league='8048', coach_id='1')
 
 ## espn_cricket_coach_record
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Coach record.
 
 :::warning[Deprecated]
 
@@ -678,7 +678,7 @@ espn_cricket_coach_record(league='8048', coach_id='1')
 
 ## espn_cricket_coach_season
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Coach season.
 
 :::warning[Deprecated]
 
@@ -719,7 +719,7 @@ espn_cricket_coach_season(league='8048', coach_id='1', season=2024)
 
 ## espn_cricket_positions
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Positions.
 
 :::warning[Deprecated]
 
@@ -763,7 +763,7 @@ espn_cricket_positions(league='8048')
 
 ## espn_cricket_position
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Position.
 
 :::warning[Deprecated]
 
@@ -811,7 +811,7 @@ espn_cricket_position(league='8048', position_id='1')
 
 ## espn_cricket_tournaments
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Tournaments.
 
 :::warning[Deprecated]
 
@@ -855,7 +855,7 @@ espn_cricket_tournaments(league='8048')
 
 ## espn_cricket_awards
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Awards.
 
 :::warning[Deprecated]
 
@@ -899,7 +899,7 @@ espn_cricket_awards(league='8048')
 
 ## espn_cricket_award
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Award.
 
 :::warning[Deprecated]
 
@@ -945,7 +945,7 @@ espn_cricket_award(league='8048', award_id='1')
 
 ## espn_cricket_standings_core
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Standings core.
 
 :::warning[Deprecated]
 
@@ -1025,7 +1025,7 @@ espn_cricket_leaders_core(league='8048')
 
 ## espn_cricket_league_notes
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. League notes.
 
 :::warning[Deprecated]
 
@@ -1064,7 +1064,7 @@ espn_cricket_league_notes(league='8048')
 
 ## espn_cricket_talentpicks
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Talentpicks.
 
 :::warning[Deprecated]
 

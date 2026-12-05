@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_nhl_scoreboard
 
-ESPN endpoint.
+Scoreboard.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard`
 
@@ -100,7 +100,7 @@ espn_nhl_scoreboard(dates='20240115')
 
 ## espn_nhl_summary
 
-ESPN endpoint.
+Summary.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary`
 
@@ -417,7 +417,7 @@ espn_nhl_summary()
 
 ## espn_nhl_calendar
 
-ESPN endpoint.
+Calendar.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/calendar`
 
@@ -450,7 +450,7 @@ espn_nhl_calendar()
 
 ## espn_nhl_news
 
-ESPN endpoint.
+News.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/news`
 
@@ -502,7 +502,7 @@ espn_nhl_news()
 
 ## espn_nhl_injuries
 
-ESPN endpoint.
+Injuries.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries`
 
@@ -539,7 +539,7 @@ espn_nhl_injuries()
 
 ## espn_nhl_transactions
 
-ESPN endpoint.
+Transactions.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/transactions`
 
@@ -585,7 +585,7 @@ espn_nhl_transactions()
 
 ## espn_nhl_conferences
 
-ESPN endpoint.
+Conferences.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/groups`
 
@@ -627,7 +627,7 @@ espn_nhl_conferences()
 
 ## espn_nhl_statistics_league
 
-ESPN endpoint.
+Statistics league.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/statistics`
 
@@ -660,7 +660,7 @@ espn_nhl_statistics_league()
 
 ## espn_nhl_draft
 
-ESPN endpoint.
+Draft.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/draft`
 
@@ -693,7 +693,7 @@ espn_nhl_draft()
 
 ## espn_nhl_teams_site
 
-ESPN endpoint.
+Teams site.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/teams`
 
@@ -742,7 +742,7 @@ espn_nhl_teams_site()
 
 ## espn_nhl_team
 
-ESPN endpoint.
+Team.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/teams/{team_id}`
 
@@ -818,7 +818,7 @@ espn_nhl_team(team_id='4')
 
 ## espn_nhl_team_roster
 
-ESPN endpoint.
+Team roster.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/teams/{team_id}/roster`
 
@@ -910,7 +910,7 @@ espn_nhl_team_roster(team_id='4')
 
 ## espn_nhl_team_schedule
 
-ESPN endpoint.
+Team schedule.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/teams/{team_id}/schedule`
 
@@ -993,7 +993,7 @@ espn_nhl_team_record(team_id='4')
 
 ## espn_nhl_team_depthcharts
 
-ESPN endpoint.
+Team depthcharts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/teams/{team_id}/depthcharts`
 
@@ -1220,7 +1220,7 @@ espn_nhl_team_leaders(team_id='4')
 
 ## espn_nhl_player_info
 
-ESPN endpoint.
+Athlete info.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/athletes/{athlete_id}`
 
@@ -1254,7 +1254,7 @@ espn_nhl_player_info(athlete_id='4239')
 
 ## espn_nhl_player_bio
 
-ESPN endpoint.
+Athlete bio.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/athletes/{athlete_id}/bio`
 
@@ -1288,7 +1288,7 @@ espn_nhl_player_bio(athlete_id='4239')
 
 ## espn_nhl_player_news
 
-ESPN endpoint.
+Athlete news.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/athletes/{athlete_id}/news`
 
@@ -1340,7 +1340,7 @@ espn_nhl_player_news(athlete_id='4239')
 
 ## espn_nhl_standings
 
-ESPN endpoint.
+Standings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/hockey/nhl/standings`
 

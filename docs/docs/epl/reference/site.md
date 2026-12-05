@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_epl_scoreboard
 
-ESPN endpoint.
+Scoreboard.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard`
 
@@ -65,7 +65,7 @@ espn_epl_scoreboard(dates='20240115')
 
 ## espn_epl_summary
 
-ESPN endpoint.
+Summary.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary`
 
@@ -330,7 +330,7 @@ espn_epl_summary()
 
 ## espn_epl_calendar
 
-ESPN endpoint.
+Calendar.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/calendar`
 
@@ -363,7 +363,7 @@ espn_epl_calendar()
 
 ## espn_epl_news
 
-ESPN endpoint.
+News.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/news`
 
@@ -415,7 +415,7 @@ espn_epl_news()
 
 ## espn_epl_injuries
 
-ESPN endpoint.
+Injuries.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/injuries`
 
@@ -452,7 +452,7 @@ espn_epl_injuries()
 
 ## espn_epl_transactions
 
-ESPN endpoint.
+Transactions.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/transactions`
 
@@ -498,7 +498,7 @@ espn_epl_transactions()
 
 ## espn_epl_conferences
 
-ESPN endpoint.
+Conferences.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/groups`
 
@@ -540,7 +540,7 @@ espn_epl_conferences()
 
 ## espn_epl_statistics_league
 
-ESPN endpoint.
+Statistics league.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/statistics`
 
@@ -573,7 +573,7 @@ espn_epl_statistics_league()
 
 ## espn_epl_draft
 
-ESPN endpoint.
+Draft.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/draft`
 
@@ -606,7 +606,7 @@ espn_epl_draft()
 
 ## espn_epl_teams_site
 
-ESPN endpoint.
+Teams site.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams`
 
@@ -654,7 +654,7 @@ espn_epl_teams_site()
 
 ## espn_epl_team
 
-ESPN endpoint.
+Team.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/{team_id}`
 
@@ -730,7 +730,7 @@ espn_epl_team(team_id='4')
 
 ## espn_epl_team_roster
 
-ESPN endpoint.
+Team roster.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/{team_id}/roster`
 
@@ -787,7 +787,7 @@ espn_epl_team_roster(team_id='4')
 
 ## espn_epl_team_schedule
 
-ESPN endpoint.
+Team schedule.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/{team_id}/schedule`
 
@@ -870,7 +870,7 @@ espn_epl_team_record(team_id='4')
 
 ## espn_epl_team_depthcharts
 
-ESPN endpoint.
+Team depthcharts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/{team_id}/depthcharts`
 
@@ -1097,7 +1097,7 @@ espn_epl_team_leaders(team_id='4')
 
 ## espn_epl_player_info
 
-ESPN endpoint.
+Athlete info.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/athletes/{athlete_id}`
 
@@ -1131,7 +1131,7 @@ espn_epl_player_info(athlete_id='4239')
 
 ## espn_epl_player_bio
 
-ESPN endpoint.
+Athlete bio.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/athletes/{athlete_id}/bio`
 
@@ -1165,7 +1165,7 @@ espn_epl_player_bio(athlete_id='4239')
 
 ## espn_epl_player_news
 
-ESPN endpoint.
+Athlete news.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/athletes/{athlete_id}/news`
 
@@ -1217,7 +1217,7 @@ espn_epl_player_news(athlete_id='4239')
 
 ## espn_epl_standings
 
-ESPN endpoint.
+Standings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings`
 

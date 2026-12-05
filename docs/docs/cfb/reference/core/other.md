@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_cfb_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football`
 
@@ -103,7 +103,7 @@ espn_cfb_league_root()
 
 ## espn_cfb_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons`
 
@@ -141,7 +141,7 @@ espn_cfb_seasons()
 
 ## espn_cfb_groups
 
-ESPN endpoint.
+Season groups.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/{season}/types/{season_type}/groups`
 
@@ -180,7 +180,7 @@ espn_cfb_groups(season=2024, season_type=2)
 
 ## espn_cfb_futures
 
-ESPN endpoint.
+Season futures.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/{season}/futures`
 
@@ -223,7 +223,7 @@ espn_cfb_futures(season=2024)
 
 ## espn_cfb_team_powerindex
 
-ESPN endpoint.
+Season powerindex.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/{season}/powerindex[/{team_id}]`
 
@@ -270,7 +270,7 @@ espn_cfb_team_powerindex(season=2024)
 
 ## espn_cfb_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events`
 
@@ -309,7 +309,7 @@ espn_cfb_games()
 
 ## espn_cfb_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/{event_id}`
 
@@ -357,7 +357,7 @@ espn_cfb_game(event_id='401584793')
 
 ## espn_cfb_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/teams`
 
@@ -396,7 +396,7 @@ espn_cfb_teams_core()
 
 ## espn_cfb_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/teams/{team_id}`
 
@@ -471,7 +471,7 @@ espn_cfb_team_core(team_id='4')
 
 ## espn_cfb_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/venues`
 
@@ -509,7 +509,7 @@ espn_cfb_venues()
 
 ## espn_cfb_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/venues/{venue_id}`
 
@@ -551,7 +551,7 @@ espn_cfb_venue(venue_id='3663')
 
 ## espn_cfb_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/franchises`
 
@@ -589,7 +589,7 @@ espn_cfb_franchises()
 
 ## espn_cfb_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/franchises/{franchise_id}`
 
@@ -646,7 +646,7 @@ espn_cfb_franchise(franchise_id='2')
 
 ## espn_cfb_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/coaches/{coach_id}`
 
@@ -691,7 +691,7 @@ espn_cfb_coach(coach_id='1')
 
 ## espn_cfb_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/coaches/{coach_id}/record/{record_type}`
 
@@ -735,7 +735,7 @@ espn_cfb_coach_record(coach_id='1')
 
 ## espn_cfb_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/coaches/{coach_id}/seasons/{season}`
 
@@ -770,7 +770,7 @@ espn_cfb_coach_season(coach_id='1', season=2024)
 
 ## espn_cfb_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/positions`
 
@@ -808,7 +808,7 @@ espn_cfb_positions()
 
 ## espn_cfb_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/positions/{position_id}`
 
@@ -850,7 +850,7 @@ espn_cfb_position(position_id='1')
 
 ## espn_cfb_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/tournaments`
 
@@ -888,7 +888,7 @@ espn_cfb_tournaments()
 
 ## espn_cfb_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/awards`
 
@@ -926,7 +926,7 @@ espn_cfb_awards()
 
 ## espn_cfb_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/awards/{award_id}`
 
@@ -966,7 +966,7 @@ espn_cfb_award(award_id='1')
 
 ## espn_cfb_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/standings`
 
@@ -1034,7 +1034,7 @@ espn_cfb_leaders_core()
 
 ## espn_cfb_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/notes`
 
@@ -1067,7 +1067,7 @@ espn_cfb_league_notes()
 
 ## espn_cfb_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/talentpicks`
 
@@ -1115,7 +1115,7 @@ espn_cfb_talentpicks()
 
 ## espn_cfb_recruits
 
-ESPN endpoint.
+Season recruits.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/{season}/recruits`
 
@@ -1155,7 +1155,7 @@ espn_cfb_recruits(season=2024)
 
 ## espn_cfb_recruiting_years
 
-ESPN endpoint.
+Recruiting years.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/recruiting`
 
@@ -1192,7 +1192,7 @@ espn_cfb_recruiting_years()
 
 ## espn_cfb_recruiting_players
 
-ESPN endpoint.
+Recruiting athletes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/recruiting/{year}/athletes`
 
@@ -1265,7 +1265,7 @@ espn_cfb_recruiting_players(year=2026)
 
 ## espn_cfb_recruiting_rankings
 
-ESPN endpoint.
+Recruiting rankings.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/recruiting/{year}/rankings`
 
@@ -1303,7 +1303,7 @@ espn_cfb_recruiting_rankings(year=2026)
 
 ## espn_cfb_week_rankings
 
-ESPN endpoint.
+Season week rankings.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/{season}/types/{season_type}/weeks/{week}/rankings`
 

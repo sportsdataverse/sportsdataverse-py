@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_cricket_players_index
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Athletes index.
 
 :::warning[Deprecated]
 
@@ -55,7 +55,7 @@ espn_cricket_players_index(league='8048')
 
 ## espn_cricket_player_core
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Athlete core.
 
 :::warning[Deprecated]
 
@@ -150,7 +150,7 @@ espn_cricket_player_core(league='8048', athlete_id='4239')
 
 ## espn_cricket_player_career_stats
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Athlete career stats.
 
 :::warning[Deprecated]
 
@@ -191,7 +191,7 @@ espn_cricket_player_career_stats(league='8048', athlete_id='4239')
 
 ## espn_cricket_player_statisticslog
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Athlete statisticslog.
 
 :::warning[Deprecated]
 
@@ -236,7 +236,7 @@ espn_cricket_player_statisticslog(league='8048', athlete_id='4239')
 
 ## espn_cricket_player_eventlog
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Athlete eventlog.
 
 :::warning[Deprecated]
 
@@ -276,7 +276,7 @@ espn_cricket_player_eventlog(league='8048', athlete_id='4239')
 
 ## espn_cricket_player_contracts
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Athlete contracts.
 
 :::warning[Deprecated]
 
@@ -320,7 +320,7 @@ espn_cricket_player_contracts(league='8048', athlete_id='4239')
 
 ## espn_cricket_player_awards
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Athlete awards.
 
 :::warning[Deprecated]
 
@@ -360,7 +360,7 @@ espn_cricket_player_awards(league='8048', athlete_id='4239')
 
 ## espn_cricket_player_seasons
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Athlete seasons.
 
 :::warning[Deprecated]
 
@@ -404,7 +404,7 @@ espn_cricket_player_seasons(league='8048', athlete_id='4239')
 
 ## espn_cricket_player_records
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Athlete records.
 
 :::warning[Deprecated]
 
@@ -511,7 +511,7 @@ espn_cricket_player_injuries(league='8048', athlete_id='4873201', season=2027)
 
 ## espn_cricket_player_notes
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Athlete notes.
 
 :::warning[Deprecated]
 
@@ -551,7 +551,7 @@ espn_cricket_player_notes(league='8048', athlete_id='4239')
 
 ## espn_cricket_player_vs_player
 
-Deprecated, removed in 0.4.0.
+Deprecated, removed in 0.4.0. Athlete vs athlete.
 
 :::warning[Deprecated]
 

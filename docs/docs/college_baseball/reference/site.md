@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_college_baseball_scoreboard
 
-ESPN endpoint.
+Scoreboard.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/scoreboard`
 
@@ -100,7 +100,7 @@ espn_college_baseball_scoreboard(dates='20240115')
 
 ## espn_college_baseball_summary
 
-ESPN endpoint.
+Summary.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/summary`
 
@@ -386,7 +386,7 @@ espn_college_baseball_summary()
 
 ## espn_college_baseball_calendar
 
-ESPN endpoint.
+Calendar.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/calendar`
 
@@ -419,7 +419,7 @@ espn_college_baseball_calendar()
 
 ## espn_college_baseball_news
 
-ESPN endpoint.
+News.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/news`
 
@@ -471,7 +471,7 @@ espn_college_baseball_news()
 
 ## espn_college_baseball_injuries
 
-ESPN endpoint.
+Injuries.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/injuries`
 
@@ -508,7 +508,7 @@ espn_college_baseball_injuries()
 
 ## espn_college_baseball_transactions
 
-ESPN endpoint.
+Transactions.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/transactions`
 
@@ -554,7 +554,7 @@ espn_college_baseball_transactions()
 
 ## espn_college_baseball_conferences
 
-ESPN endpoint.
+Conferences.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/groups`
 
@@ -596,7 +596,7 @@ espn_college_baseball_conferences()
 
 ## espn_college_baseball_statistics_league
 
-ESPN endpoint.
+Statistics league.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/statistics`
 
@@ -629,7 +629,7 @@ espn_college_baseball_statistics_league()
 
 ## espn_college_baseball_draft
 
-ESPN endpoint.
+Draft.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/draft`
 
@@ -662,7 +662,7 @@ espn_college_baseball_draft()
 
 ## espn_college_baseball_teams_site
 
-ESPN endpoint.
+Teams site.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/teams`
 
@@ -711,7 +711,7 @@ espn_college_baseball_teams_site()
 
 ## espn_college_baseball_team
 
-ESPN endpoint.
+Team.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/teams/{team_id}`
 
@@ -787,7 +787,7 @@ espn_college_baseball_team(team_id='4')
 
 ## espn_college_baseball_team_roster
 
-ESPN endpoint.
+Team roster.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/teams/{team_id}/roster`
 
@@ -891,7 +891,7 @@ espn_college_baseball_team_roster(team_id='4')
 
 ## espn_college_baseball_team_schedule
 
-ESPN endpoint.
+Team schedule.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/teams/{team_id}/schedule`
 
@@ -974,7 +974,7 @@ espn_college_baseball_team_record(team_id='4')
 
 ## espn_college_baseball_team_depthcharts
 
-ESPN endpoint.
+Team depthcharts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/teams/{team_id}/depthcharts`
 
@@ -1201,7 +1201,7 @@ espn_college_baseball_team_leaders(team_id='4')
 
 ## espn_college_baseball_player_info
 
-ESPN endpoint.
+Athlete info.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/athletes/{athlete_id}`
 
@@ -1235,7 +1235,7 @@ espn_college_baseball_player_info(athlete_id='4239')
 
 ## espn_college_baseball_player_bio
 
-ESPN endpoint.
+Athlete bio.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/athletes/{athlete_id}/bio`
 
@@ -1269,7 +1269,7 @@ espn_college_baseball_player_bio(athlete_id='4239')
 
 ## espn_college_baseball_player_news
 
-ESPN endpoint.
+Athlete news.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/athletes/{athlete_id}/news`
 
@@ -1321,7 +1321,7 @@ espn_college_baseball_player_news(athlete_id='4239')
 
 ## espn_college_baseball_standings
 
-ESPN endpoint.
+Standings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/baseball/college-baseball/standings`
 
@@ -1389,7 +1389,7 @@ espn_college_baseball_standings()
 
 ## espn_college_baseball_rankings
 
-ESPN endpoint.
+Rankings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/rankings`
 

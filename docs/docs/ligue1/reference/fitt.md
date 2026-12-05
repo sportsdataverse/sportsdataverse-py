@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_ligue1_fpi
 
-ESPN endpoint.
+Fpi.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/fitt/v3/sports/soccer/fra.1/powerindex`
 

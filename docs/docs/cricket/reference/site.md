@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_cricket_scoreboard
 
-ESPN endpoint.
+Scoreboard.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/scoreboard`
 
@@ -64,7 +64,7 @@ espn_cricket_scoreboard(league='8048')
 
 ## espn_cricket_summary
 
-ESPN endpoint.
+Summary.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/summary`
 
@@ -208,7 +208,7 @@ espn_cricket_summary(league='8048')
 
 ## espn_cricket_calendar
 
-ESPN endpoint.
+Calendar.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/calendar`
 
@@ -241,7 +241,7 @@ espn_cricket_calendar(league='8048')
 
 ## espn_cricket_news
 
-ESPN endpoint.
+News.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/news`
 
@@ -293,7 +293,7 @@ espn_cricket_news(league='8048')
 
 ## espn_cricket_injuries
 
-ESPN endpoint.
+Injuries.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/injuries`
 
@@ -330,7 +330,7 @@ espn_cricket_injuries(league='8048')
 
 ## espn_cricket_transactions
 
-ESPN endpoint.
+Transactions.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/transactions`
 
@@ -376,7 +376,7 @@ espn_cricket_transactions(league='8048')
 
 ## espn_cricket_conferences
 
-ESPN endpoint.
+Conferences.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/groups`
 
@@ -418,7 +418,7 @@ espn_cricket_conferences(league='8048')
 
 ## espn_cricket_statistics_league
 
-ESPN endpoint.
+Statistics league.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/statistics`
 
@@ -451,7 +451,7 @@ espn_cricket_statistics_league(league='8048')
 
 ## espn_cricket_draft
 
-ESPN endpoint.
+Draft.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/draft`
 
@@ -484,7 +484,7 @@ espn_cricket_draft(league='8048')
 
 ## espn_cricket_teams_site
 
-ESPN endpoint.
+Teams site.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams`
 
@@ -533,7 +533,7 @@ espn_cricket_teams_site(league='8048')
 
 ## espn_cricket_team
 
-ESPN endpoint.
+Team.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/{team_id}`
 
@@ -609,7 +609,7 @@ espn_cricket_team(league='8048', team_id='4')
 
 ## espn_cricket_team_roster
 
-ESPN endpoint.
+Team roster.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/{team_id}/roster`
 
@@ -713,7 +713,7 @@ espn_cricket_team_roster(league='8048', team_id='4')
 
 ## espn_cricket_team_schedule
 
-ESPN endpoint.
+Team schedule.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/{team_id}/schedule`
 
@@ -796,7 +796,7 @@ espn_cricket_team_record(league='8048', team_id='4')
 
 ## espn_cricket_team_depthcharts
 
-ESPN endpoint.
+Team depthcharts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/{team_id}/depthcharts`
 
@@ -1023,7 +1023,7 @@ espn_cricket_team_leaders(league='8048', team_id='4')
 
 ## espn_cricket_player_info
 
-ESPN endpoint.
+Athlete info.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/{athlete_id}`
 
@@ -1057,7 +1057,7 @@ espn_cricket_player_info(league='8048', athlete_id='4239')
 
 ## espn_cricket_player_bio
 
-ESPN endpoint.
+Athlete bio.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/{athlete_id}/bio`
 
@@ -1091,7 +1091,7 @@ espn_cricket_player_bio(league='8048', athlete_id='4239')
 
 ## espn_cricket_player_news
 
-ESPN endpoint.
+Athlete news.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/{athlete_id}/news`
 
@@ -1143,7 +1143,7 @@ espn_cricket_player_news(league='8048', athlete_id='4239')
 
 ## espn_cricket_standings
 
-ESPN endpoint.
+Standings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/cricket/8048/standings`
 

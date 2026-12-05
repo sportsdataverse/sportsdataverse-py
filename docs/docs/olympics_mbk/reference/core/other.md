@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_olympics_mbk_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball`
 
@@ -103,7 +103,7 @@ espn_olympics_mbk_league_root()
 
 ## espn_olympics_mbk_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/seasons`
 
@@ -141,7 +141,7 @@ espn_olympics_mbk_seasons()
 
 ## espn_olympics_mbk_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/events`
 
@@ -180,7 +180,7 @@ espn_olympics_mbk_games()
 
 ## espn_olympics_mbk_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/events/{event_id}`
 
@@ -228,7 +228,7 @@ espn_olympics_mbk_game(event_id='401584793')
 
 ## espn_olympics_mbk_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/teams`
 
@@ -267,7 +267,7 @@ espn_olympics_mbk_teams_core()
 
 ## espn_olympics_mbk_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/teams/{team_id}`
 
@@ -342,7 +342,7 @@ espn_olympics_mbk_team_core(team_id='4')
 
 ## espn_olympics_mbk_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/venues`
 
@@ -380,7 +380,7 @@ espn_olympics_mbk_venues()
 
 ## espn_olympics_mbk_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/venues/{venue_id}`
 
@@ -422,7 +422,7 @@ espn_olympics_mbk_venue(venue_id='3663')
 
 ## espn_olympics_mbk_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/franchises`
 
@@ -460,7 +460,7 @@ espn_olympics_mbk_franchises()
 
 ## espn_olympics_mbk_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/franchises/{franchise_id}`
 
@@ -517,7 +517,7 @@ espn_olympics_mbk_franchise(franchise_id='2')
 
 ## espn_olympics_mbk_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/coaches/{coach_id}`
 
@@ -562,7 +562,7 @@ espn_olympics_mbk_coach(coach_id='1')
 
 ## espn_olympics_mbk_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/coaches/{coach_id}/record/{record_type}`
 
@@ -606,7 +606,7 @@ espn_olympics_mbk_coach_record(coach_id='1')
 
 ## espn_olympics_mbk_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/coaches/{coach_id}/seasons/{season}`
 
@@ -641,7 +641,7 @@ espn_olympics_mbk_coach_season(coach_id='1', season=2024)
 
 ## espn_olympics_mbk_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/positions`
 
@@ -679,7 +679,7 @@ espn_olympics_mbk_positions()
 
 ## espn_olympics_mbk_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/positions/{position_id}`
 
@@ -721,7 +721,7 @@ espn_olympics_mbk_position(position_id='1')
 
 ## espn_olympics_mbk_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/tournaments`
 
@@ -759,7 +759,7 @@ espn_olympics_mbk_tournaments()
 
 ## espn_olympics_mbk_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/awards`
 
@@ -797,7 +797,7 @@ espn_olympics_mbk_awards()
 
 ## espn_olympics_mbk_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/awards/{award_id}`
 
@@ -837,7 +837,7 @@ espn_olympics_mbk_award(award_id='1')
 
 ## espn_olympics_mbk_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/standings`
 
@@ -905,7 +905,7 @@ espn_olympics_mbk_leaders_core()
 
 ## espn_olympics_mbk_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/notes`
 
@@ -938,7 +938,7 @@ espn_olympics_mbk_league_notes()
 
 ## espn_olympics_mbk_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/talentpicks`
 

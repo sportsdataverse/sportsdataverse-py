@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_wbb_scoreboard
 
-ESPN endpoint.
+Scoreboard.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/scoreboard`
 
@@ -100,7 +100,7 @@ espn_wbb_scoreboard(dates='20240115')
 
 ## espn_wbb_summary
 
-ESPN endpoint.
+Summary.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary`
 
@@ -345,7 +345,7 @@ espn_wbb_summary()
 
 ## espn_wbb_calendar_site
 
-ESPN endpoint.
+Calendar.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/calendar`
 
@@ -378,7 +378,7 @@ espn_wbb_calendar_site()
 
 ## espn_wbb_news
 
-ESPN endpoint.
+News.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/news`
 
@@ -430,7 +430,7 @@ espn_wbb_news()
 
 ## espn_wbb_injuries
 
-ESPN endpoint.
+Injuries.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/injuries`
 
@@ -467,7 +467,7 @@ espn_wbb_injuries()
 
 ## espn_wbb_transactions
 
-ESPN endpoint.
+Transactions.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/transactions`
 
@@ -513,7 +513,7 @@ espn_wbb_transactions()
 
 ## espn_wbb_conferences
 
-ESPN endpoint.
+Conferences.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/groups`
 
@@ -555,7 +555,7 @@ espn_wbb_conferences()
 
 ## espn_wbb_statistics_league
 
-ESPN endpoint.
+Statistics league.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/statistics`
 
@@ -588,7 +588,7 @@ espn_wbb_statistics_league()
 
 ## espn_wbb_draft
 
-ESPN endpoint.
+Draft.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/draft`
 
@@ -621,7 +621,7 @@ espn_wbb_draft()
 
 ## espn_wbb_teams_site
 
-ESPN endpoint.
+Teams site.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/teams`
 
@@ -670,7 +670,7 @@ espn_wbb_teams_site()
 
 ## espn_wbb_team
 
-ESPN endpoint.
+Team.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/teams/{team_id}`
 
@@ -746,7 +746,7 @@ espn_wbb_team(team_id='4')
 
 ## espn_wbb_team_roster_site
 
-ESPN endpoint.
+Team roster.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/teams/{team_id}/roster`
 
@@ -824,7 +824,7 @@ espn_wbb_team_roster_site(team_id='4')
 
 ## espn_wbb_team_schedule
 
-ESPN endpoint.
+Team schedule.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/teams/{team_id}/schedule`
 
@@ -909,7 +909,7 @@ espn_wbb_team_record(team_id='4')
 
 ## espn_wbb_team_depthcharts
 
-ESPN endpoint.
+Team depthcharts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/teams/{team_id}/depthcharts`
 
@@ -1136,7 +1136,7 @@ espn_wbb_team_leaders(team_id='4')
 
 ## espn_wbb_player_info
 
-ESPN endpoint.
+Athlete info.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/athletes/{athlete_id}`
 
@@ -1170,7 +1170,7 @@ espn_wbb_player_info(athlete_id='4239')
 
 ## espn_wbb_player_bio
 
-ESPN endpoint.
+Athlete bio.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/athletes/{athlete_id}/bio`
 
@@ -1204,7 +1204,7 @@ espn_wbb_player_bio(athlete_id='4239')
 
 ## espn_wbb_player_news
 
-ESPN endpoint.
+Athlete news.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/athletes/{athlete_id}/news`
 
@@ -1256,7 +1256,7 @@ espn_wbb_player_news(athlete_id='4239')
 
 ## espn_wbb_standings_site
 
-ESPN endpoint.
+Standings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/basketball/womens-college-basketball/standings`
 
@@ -1320,7 +1320,7 @@ espn_wbb_standings_site()
 
 ## espn_wbb_rankings
 
-ESPN endpoint.
+Rankings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/rankings`
 
