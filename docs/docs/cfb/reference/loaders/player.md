@@ -12,7 +12,7 @@ toc_max_heading_level: 2
 Release: [cfb_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_crosswalk) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_crosswalk/cfb_players_crosswalk_{season}.parquet`
 
 :::caution[Coverage]
-One row per ESPN athlete and ESPN team in a season that at least one of CBS, Fox or Yahoo matched, from their box scores. Fox ids start in 2017. For one table across seasons and sources (also NCAA, 247Sports and On3), use load_cfb_player_aliases.
+One row per ESPN athlete and ESPN team in a season that at least one of CBS, Fox or Yahoo matched, from their box scores. 2016 is CBS-only: Fox and Yahoo ids start in 2017. Rarely, one provider id maps to two ESPN athlete ids, so a join from the provider side can return extra rows. For one table across seasons and sources (also NCAA, 247Sports and On3), use load_cfb_player_aliases.
 :::
 
 ### Returns {#load_cfb_players_crosswalk-returns}
@@ -21,13 +21,13 @@ One row per ESPN athlete and ESPN team in a season that at least one of CBS, Fox
 |---|---|---|
 | `season` | Int32 | College football season (the fall year). |
 | `espn_team_id` | Int32 | ESPN team id the athlete played for that season. A player on two teams in one season has one row per team. |
-| `espn_athlete_id` | String | ESPN athlete id as a string (e.g. '4683912'). Cast it before joining ESPN player loaders, which carry it as an integer. |
+| `espn_athlete_id` | String | ESPN athlete id as a string (e.g. '4683912'). Cast it before joining ESPN player loaders such as load_cfb_player_box, which carry it as an integer; load_cfb_player_aliases keeps it as a string. |
 | `espn_player_name` | String | Player name as ESPN's game rosters give it. |
-| `cbs_player_id` | String | CBS Sports player id matched to the ESPN athlete for this team and season (e.g. '3164946'); null when no CBS box score in the season names the player. Filled 87-100% of rows from 2016. |
+| `cbs_player_id` | String | CBS Sports player id matched to the ESPN athlete for this team and season (e.g. '26698324'); null when no CBS box score in the season names the player. Filled 87-100% of rows from 2016. |
 | `cbs_player_name` | String | Player name as CBS Sports prints it in its box scores; null when cbs_player_id is null. |
 | `fox_athlete_id` | String | Fox Sports player id matched to the ESPN athlete for this team and season (e.g. '188486'); null when no Fox box score names the player. Empty in 2016 (Fox history starts in 2017), 83-95% from 2017. |
 | `fox_player_name` | String | Player name as Fox Sports prints it in its box scores; null when fox_athlete_id is null. |
-| `yahoo_player_id` | String | Yahoo Sports player id in Yahoo's dotted form (e.g. 'ncaaf.p.323761'); null when no Yahoo box score names the player. Empty in 2016 and 31-64% filled in 2017-2022, 91-94% from 2023. |
+| `yahoo_player_id` | String | Yahoo Sports player id in Yahoo's dotted form (e.g. 'ncaaf.p.323333'); null when no Yahoo box score names the player. Empty in 2016 and 31-64% filled in 2017-2022, 91-94% from 2023. |
 | `yahoo_player_name` | String | Player name as Yahoo Sports prints it in its box scores; null when yahoo_player_id is null. |
 
 ```python

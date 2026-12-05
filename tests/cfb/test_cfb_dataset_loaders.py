@@ -33,6 +33,7 @@ _DATASET_LOADERS = {
     "load_cfb_model_pbp": 2023,
     "load_cfb_passing": 2025,
     "load_cfb_percentiles": 2023,
+    "load_cfb_players_crosswalk": 2024,
     "load_cfb_receiving": 2025,
     "load_cfb_rushing": 2025,
     "load_cfb_special_teams_phase": 2025,

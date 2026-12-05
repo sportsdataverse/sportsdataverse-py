@@ -1752,7 +1752,7 @@ def load_cfb_players_crosswalk(seasons, return_as_pandas: bool = False):
         |yahoo_player_name |String |
 
     Note:
-        One row per ESPN athlete and ESPN team in a season that at least one of CBS, Fox or Yahoo matched, from their box scores. Fox ids start in 2017. For one table across seasons and sources (also NCAA, 247Sports and On3), use load_cfb_player_aliases.
+        One row per ESPN athlete and ESPN team in a season that at least one of CBS, Fox or Yahoo matched, from their box scores. 2016 is CBS-only: Fox and Yahoo ids start in 2017. Rarely, one provider id maps to two ESPN athlete ids, so a join from the provider side can return extra rows. For one table across seasons and sources (also NCAA, 247Sports and On3), use load_cfb_player_aliases.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2016.

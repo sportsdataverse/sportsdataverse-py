@@ -27,6 +27,7 @@ import pytest
 import sportsdataverse.cfb.cfb_loaders as cl
 import sportsdataverse.cfb.cfb_loaders_extra as cle
 from sportsdataverse.cfb import (
+    load_cfb_players_crosswalk,
     load_cfb_rosters_crosswalk,
     load_cfb_schedule_crosswalk,
     load_cfb_teams_crosswalk,
@@ -37,18 +38,24 @@ from sportsdataverse.errors import SeasonNotFoundError
 _SEASON_LOADERS = (
     (load_cfb_teams_crosswalk, "cfb_teams_crosswalk"),
     (load_cfb_schedule_crosswalk, "cfb_schedule_crosswalk"),
+    (load_cfb_players_crosswalk, "cfb_players_crosswalk"),
 )
 
 
 def test_crosswalk_loaders_are_exported() -> None:
     import sportsdataverse.cfb as cfb
 
-    for name in ("load_cfb_teams_crosswalk", "load_cfb_schedule_crosswalk", "load_cfb_rosters_crosswalk"):
+    for name in (
+        "load_cfb_teams_crosswalk",
+        "load_cfb_schedule_crosswalk",
+        "load_cfb_players_crosswalk",
+        "load_cfb_rosters_crosswalk",
+    ):
         assert hasattr(cfb, name), f"{name} not exported from sportsdataverse.cfb"
 
 
 # ---------------------------------------------------------------------------
-# Per-season loaders (teams + schedule)
+# Per-season loaders (teams + schedule + players)
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("loader,stem", _SEASON_LOADERS)
 def test_season_loader_url_locks_tag_and_filename(loader, stem, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -83,7 +90,7 @@ def test_season_loader_is_404_safe_and_concats(loader, stem, monkeypatch: pytest
 def test_season_loader_min_season_guard(loader, stem, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(cl, "_read_release_parquet", lambda url: None)
     with pytest.raises(SeasonNotFoundError):
-        loader(seasons=2003)  # below the 2004 floor, the first published crosswalk season (#1091)
+        loader(seasons=2003)  # below every floor: 2004 for teams/schedule (#1091), 2016 for players
 
 
 @pytest.mark.parametrize("loader,stem", _SEASON_LOADERS)
