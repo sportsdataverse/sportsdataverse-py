@@ -551,6 +551,7 @@ _KEPT_CACHES = {
     "_corpus_headings",
     "_docs_corpus",
     "_docstring_param_descs",
+    "_espn_sports",
     "_highlights_map",
     "_league_group",
     "_league_module",
