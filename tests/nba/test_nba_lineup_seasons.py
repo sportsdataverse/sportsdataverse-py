@@ -242,12 +242,18 @@ def test_public_builder_reads_the_start_year(monkeypatch: pytest.MonkeyPatch) ->
     assert fives.height > 0
     shares = fives.select(pl.col("rim_rate") + pl.col("mid_rate") + pl.col("fg3_rate")).to_series()
     assert ((shares - 1).abs() < 1e-9).all()  # rim, mid and three split every field-goal attempt
+    made = fives.select(
+        ((pl.col(f"{z}_pct") * pl.col(f"{z}_pct_n")).sum() / pl.col(f"{z}_pct_n").sum()).alias(z)
+        for z in ("rim", "mid")
+    )
+    assert made["rim"][0] > made["mid"][0] + 0.1  # rim twos go in far more often: the split is not reversed
     assert not _built("nba", level="nba").equals(_built("nba"))  # the adapter's level gate changes ranks
     assert nba_lineup_seasons(2025, season_type="preseason").height == 0  # the fixture has no preseason game
     assert set(seen) == {"nba"}
     seen.clear()
     wnba = wnba_lineup_seasons(2025)
     assert seen == ["wnba"]  # each adapter passes its own level: a stricter one would pass the null checks below
+    assert wnba["rim_rate"].is_not_null().any()  # the WNBA builder reads its pbp for the zones too
     ranked = wnba.filter(pl.col("net_rtg_rank").is_not_null())
     assert ranked.filter(pl.col("poss") + pl.col("opp_poss") < 200).height == 0  # the WNBA floor is 200
     over_floor = wnba.filter(pl.col("poss") + pl.col("opp_poss") >= 200)
