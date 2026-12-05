@@ -17,3 +17,4 @@ rows the qualifier fixtures (`../qualifiers/`) lack, for `tests/mbb/test_mbb_nca
 |---|---|---|---|
 | MBB | 2026-27 | 6616256 | a head coach's challenge of a foul call (`headcoachchallenge foul rejected`), typed `Commits Foul` |
 | WBB | 2026-27 | 6639989 | an intentional foul (`foul intentional 2freethrow;`) |
+| MBB | 2026-27 | 6624354 | a block that ends in a held ball (`Team, jumpball blocktieup`, typed `Blocked Shot`) and assists credited to a name holding a comma (`- Curtis Williams Jr., assist`) |

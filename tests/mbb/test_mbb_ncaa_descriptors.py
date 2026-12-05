@@ -12,7 +12,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.mbb.mbb_ncaa_descriptors import NCAA_DESCRIPTOR_SCHEMA, add_ncaa_descriptors
+from sportsdataverse.mbb.mbb_ncaa_descriptors import NCAA_DESCRIPTOR_SCHEMA, _tokens, add_ncaa_descriptors
 from sportsdataverse.mbb.mbb_ncaa_game_pbp import PBP_SCHEMA, parse_ncaa_bb_game_pbp
 from sportsdataverse.scrape.ncaa.parse import wbb_period_model
 
@@ -25,6 +25,7 @@ V2 = {
     "qualifiers/pbp_6607281": ("wbb", "2027"),
     "descriptors/pbp_6616256": ("mbb", "2027"),
     "descriptors/pbp_6639989": ("wbb", "2027"),
+    "descriptors/pbp_6624354": ("mbb", "2027"),
 }
 #: 1107641 (2009-10) is the "First Last made Layup" layout bigballR does not split: columns only
 V1 = ("qualifiers/pbp_514736",)
@@ -43,9 +44,19 @@ def test_columns_and_dtypes(name: str) -> None:
     _, df = _parse(name)
     assert df.columns[-len(NCAA_DESCRIPTOR_SCHEMA) :] == list(NCAA_DESCRIPTOR_SCHEMA)
     assert dict(df.schema) == PBP_SCHEMA
+    if name in UNSPLIT:
+        return
     # event flags and the off-kind Falses are never null
     for c in ("is_field_goal", "is_turnover", "is_foul", "is_steal", "is_block", "is_live_ball_turnover"):
         assert df[c].null_count() == 0, c
+
+
+def test_an_unsplit_page_says_nothing() -> None:
+    # bigballR leaves "First Last made Layup" in event_type on most 2009-10 pages: no row is a shot
+    # or a turnover it can name, so every descriptor is null rather than a confident False
+    _, df = _parse(UNSPLIT[0])
+    assert df.height and not df["event_type"].is_in(["Layup", "Turnover", "Steal"]).any()
+    assert df.select(list(NCAA_DESCRIPTOR_SCHEMA)).null_count().row(0) == (df.height,) * len(NCAA_DESCRIPTOR_SCHEMA)
 
 
 @pytest.mark.parametrize("name", list(V2))
@@ -61,9 +72,13 @@ def test_v2_counts_match_the_page(name: str) -> None:
     assert df["timeout_type"].is_not_null().sum() == len(re.findall(r"timeout (?:short|full)", html))
     deadball = df.filter(pl.col("is_deadball_rebound"))
     assert deadball["is_offensive_rebound"].sum() == html.count("offensivedeadball")
-    # every steal names its turnover and every block its missed shot
-    assert df["is_live_ball_turnover"].sum() == df["is_steal"].sum()
-    assert df["is_blocked"].sum() == df["is_block"].sum()
+    # every block names its missed shot; a steal links to at most one turnover. A few steals follow no
+    # opposing turnover on the page (6388769 at 2398 s and 6607283 one each; 6624354 credits a steal to
+    # each team at 1430 s and logs neither turnover), so they link to nothing.
+    assert df["is_blocked"].sum() == df["is_block"].sum() == len(re.findall(r",(?:</b>)? block\b(?!tieup)", html))
+    steals = len(re.findall(r",(?:</b>)? steal\b", html))
+    assert df["is_steal"].sum() == steals
+    assert 0 <= steals - df["is_live_ball_turnover"].sum() <= 2
     assert df.filter(pl.col("event_description").str.contains(" blocked") & ~pl.col("is_blocked")).height == 0
     # V2 rows carry every token-read Boolean (a challenge never says whether the timeout was kept)
     bools = [c for c, t in NCAA_DESCRIPTOR_SCHEMA.items() if t == pl.Boolean and c != "challenge_timeout_retained"]
@@ -92,10 +107,12 @@ def test_v1_reads_events_and_leaves_tokens_null(name: str) -> None:
     assert fga["is_driving"].null_count() == fga.height  # no shot tokens on a V1 page
     assert fouls["foul_class"].null_count() == fouls.height and fouls["is_shooting_foul"].null_count() == fouls.height
     assert df.filter(~pl.col("is_field_goal"))["is_driving"].null_count() == 0  # False off shots
-    # the V1 steal sits on a later row, 0-3 s after its turnover
-    assert df["is_live_ball_turnover"].sum() == df["is_steal"].sum()
+    # the V1 steal sits on a later row, 0-3 s after its turnover; the block just after its shot (one
+    # 9 s later, 2233 -> 2242)
+    assert df["is_live_ball_turnover"].sum() == df["is_steal"].sum() == 9
+    assert df["is_blocked"].sum() == df["is_block"].sum() == 5
     timeouts = df.filter(pl.col("is_timeout"))
-    assert timeouts.height and set(timeouts["timeout_type"].drop_nulls()) <= {"short", "official"}
+    assert set(timeouts["timeout_type"].drop_nulls()) == {"short", "official"}
 
 
 def test_empty_second_call_and_game_boundary() -> None:
@@ -112,3 +129,41 @@ def test_empty_second_call_and_game_boundary() -> None:
     assert add_ncaa_descriptors(pl.concat([tov, steal]))["is_live_ball_turnover"][0]
     other_game = steal.with_columns(pl.lit("other").alias("game_id"))
     assert not add_ncaa_descriptors(pl.concat([tov, other_game]))["is_live_ball_turnover"][0]
+    next_period = steal.with_columns(pl.col("period") + 1)
+    assert not add_ncaa_descriptors(pl.concat([tov, next_period]))["is_live_ball_turnover"][0]
+
+
+def test_a_steal_credits_one_turnover() -> None:
+    # turnover, steal, then a second turnover by the same team at that clock reading: the steal pairs
+    # with the first (next row) and is not handed to the second (previous row) as well
+    _, df = _parse("qualifiers/pbp_6607173")
+    rows = df.with_row_index("r")
+    tov = rows.filter(pl.col("is_live_ball_turnover")).row(0, named=True)
+    steal = rows.filter((pl.col("r") > tov["r"]) & pl.col("is_steal")).row(0, named=True)
+    copy = rows.filter(pl.col("r") == tov["r"]).with_columns(
+        pl.lit(steal["game_seconds"], dtype=pl.Int64).alias("game_seconds")
+    )
+    dup = pl.concat([rows.filter(pl.col("r") <= steal["r"]), copy, rows.filter(pl.col("r") > steal["r"])]).drop("r")
+    assert add_ncaa_descriptors(dup)["is_live_ball_turnover"].sum() == df["is_live_ball_turnover"].sum()
+
+
+def test_held_ball_after_a_block_and_a_comma_in_a_name() -> None:
+    _, df = _parse("descriptors/pbp_6624354")
+    tie = df.filter(pl.col("event_description").str.contains("blocktieup"))
+    assert tie.height == 1 and tie.select("is_block", "is_jump_ball").row(0) == (False, True)
+    rows = df.filter(pl.col("event_description").str.contains(r"Jr\., assist$"))
+    assert rows.select(_tokens(pl.col("event_description"))).to_series().to_list() == [
+        "2pt layup fromturnover;pointsinthepaint;fastbreak;  made",
+        "3pt jumpshot fastbreak;  made",
+    ]
+    # the comma inside the assister's name (real rows, MBB 2025-26 contests 6465311 and 6476495)
+    real = pl.Series(
+        [
+            "Jerry Deng, 3pt jumpshot   made - Paul McNeil, Jr., assist",
+            "Justin Neely, 2pt hookshot pointsinthepaint;  made - Donald Whitehead, Jr., assist",
+        ]
+    )
+    assert pl.select(_tokens(pl.lit(real))).to_series().to_list() == [
+        "3pt jumpshot   made",
+        "2pt hookshot pointsinthepaint;  made",
+    ]

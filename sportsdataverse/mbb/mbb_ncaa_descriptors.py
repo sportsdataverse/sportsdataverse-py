@@ -8,10 +8,20 @@ basketball pbp release; :data:`NCAA_EXTRA_SCHEMA` adds the two NCAA-only foul de
 The event flags come from bigballR's ``event_type``, so they hold on both page formats. The rest
 come from the V2 (LiveStats) tokens, e.g. ``Jo Doe, 2pt drivinglayup blocked;  missed`` or
 ``Jo Doe, foul personal shooting;2freethrow;``, and are null on a V1 row (``DOE,JO made Layup``),
-which carries none. The steal and the block are their own rows. A V2 shot names its block
-(``blocked``); a V1 block is the next shot-or-block row, the other team's, in the same second or the
-next. A steal is the other team's steal at the turnover's clock reading, or the next steal-or-turnover
-row, at most 3 s later (V1 logs it late). Those links read the row order within each game.
+which carries none: there a token-read detail is null where the ESPN college adapter, which reads
+free text, says False. A game whose page bigballR cannot split (most 2009-10 pages read
+``First Last made Layup``, leaving the name inside ``event_type``) gets every descriptor null.
+
+The steal and the block are their own rows, each paired with at most one turnover or shot, in the
+same period and at most 24 s apart. A V2 shot names its block (``blocked``); a V1 block is the next
+shot-or-block row, the other team's. A turnover is live when the next steal-or-turnover row is the
+other team's steal, or when the previous one is the other team's steal at the same clock reading that
+no earlier turnover took (V2 sometimes lists the steal first). The links read the row order within
+each game.
+
+NCAA-only values: ``turnover_type_std`` ``dribbling`` (the vendor does not split double dribble,
+discontinued dribble and palming) and ``foul_class`` ``intentional`` (WBB; not counted as flagrant).
+``violation_type`` is always null: stats.ncaa.org logs violations as turnovers.
 """
 
 from __future__ import annotations
@@ -66,13 +76,35 @@ _TURNOVER_TYPE = {
     "3sec": "three_seconds",
     "offensivegoaltending": "offensive_goaltending",
     "laneviolation": "lane_violation",
-    "other": "other",
+    "other": "unspecified",
 }
 
 
+#: bigballR's split event types: a game with none of them is the unsplit 2009-10 layout
+_KNOWN_TYPES = (
+    *_FG_TYPES,
+    "Free Throw",
+    "Turnover",
+    "Steal",
+    "Blocked Shot",
+    "Commits Foul",
+    "Enters Game",
+    "Leaves Game",
+)
+_NEEDED = ("game_id", "period", "game_seconds", "event_team", "event_type", "event_result", "event_description")
+_LINK_GAP = 24
 #: Boolean shot descriptors stats.ncaa.org has no token for
 _NO_TOKEN = ("is_fadeaway", "is_running", "is_cutting", "is_putback_type", "is_bank", "is_reverse", "is_finger_roll")
 _CLOCK = ["game_id", "game_seconds"]
+
+
+def _tokens(desc: pl.Expr) -> pl.Expr:
+    """The LiveStats tokens: what follows the last ", " once the " - Name, assist" tail is cut.
+
+    A name may hold a comma, in front ("Curtis Williams Jr., 3pt ...") or in the assist tail
+    ("- Curtis Williams Jr., assist").
+    """
+    return desc.str.replace(r" - .*, assist;?\s*$", "").str.replace(r"^.*, ", "")
 
 
 def _first_match(col: pl.Expr, table: tuple[tuple[str, str], ...]) -> pl.Expr:
@@ -86,11 +118,6 @@ def _first_match(col: pl.Expr, table: tuple[tuple[str, str], ...]) -> pl.Expr:
 def _on(kind: str, expr: pl.Expr) -> pl.Expr:
     """``expr`` on a V2 row of play ``kind``; null on a V1 row of that kind (no tokens); False off it."""
     return pl.when(pl.col(kind)).then(pl.when(pl.col("_v2")).then(expr)).otherwise(False)
-
-
-def _opponent_has(mask: str) -> pl.Expr:
-    """True where the other team has a ``mask`` row at the same clock reading in the game."""
-    return (pl.col(mask).sum().over(_CLOCK) - pl.col(mask).sum().over([*_CLOCK, "event_team"])) > 0
 
 
 def _event_flags(et: pl.Expr) -> list[pl.Expr]:
@@ -107,10 +134,11 @@ def _event_flags(et: pl.Expr) -> list[pl.Expr]:
         # a head coach's challenge of a foul call is typed "Commits Foul" but is no foul
         ((et == "Commits Foul") & ~pl.col("_b").str.contains("headcoachchallenge")).alias("is_foul"),
         et.is_in(("Enters Game", "Leaves Game")).alias("is_substitution"),
-        et.str.contains("(?i)jumpball").alias("is_jump_ball"),
+        # a block that ends in a held ball ("Team, jumpball blocktieup") is typed "Blocked Shot"
+        (et.str.contains("(?i)jumpball") | pl.col("_b").str.contains("blocktieup")).alias("is_jump_ball"),
         et.str.ends_with("Timeout").alias("is_timeout"),  # V1: "30 Second", "Media", "media", "Team" Timeout
         (et == "Steal").alias("is_steal"),
-        (et == "Blocked Shot").alias("is_block"),
+        ((et == "Blocked Shot") & ~pl.col("_b").str.contains("blocktieup")).alias("is_block"),
     ]
 
 
@@ -196,20 +224,30 @@ def _class_flags() -> list[pl.Expr]:
     ]
 
 
-def _next_is(kind: str, among: str, max_gap: int) -> pl.Expr:
-    """True where the game's next ``kind``-or-``among`` row is the other team's ``kind``, at most ``max_gap`` s later.
-
-    A V1 page logs the steal 0-3 s after its turnover and the block just after its missed shot, on the
-    next row or after the subs, timeouts and fouls of that dead ball. Reads the frame's row order
-    within each game.
-    """
+def _pair(kind: str, among: str, step: int) -> dict[str, pl.Expr]:
+    """The game's previous (``step`` 1) or next (``step`` -1) ``kind``-or-``among`` row, column by column."""
     mask = pl.col(kind) | pl.col(among)
 
-    def ahead(col: str) -> pl.Expr:
-        return pl.when(mask).then(pl.col(col)).shift(-1).backward_fill().over("game_id")
+    def near(col: str) -> pl.Expr:
+        shifted = pl.when(mask).then(pl.col(col)).shift(step)
+        return (shifted.backward_fill() if step < 0 else shifted.forward_fill()).over("game_id")
 
-    gap = ahead("game_seconds") - pl.col("game_seconds")
-    return (ahead(kind) & (ahead("event_team") != pl.col("event_team")) & gap.is_between(0, max_gap)).fill_null(False)
+    return {c: near(c) for c in (kind, among, "event_team", "period", "game_seconds")}
+
+
+def _linked(kind: str, among: str, step: int, same_clock: bool = False) -> pl.Expr:
+    """True where that neighbouring row is the other team's ``kind``, in the period, at most 24 s away."""
+    n = _pair(kind, among, step)
+    gap = (n["game_seconds"] - pl.col("game_seconds")) * -step
+    ok = n[kind] & (n["event_team"] != pl.col("event_team")) & (n["period"] == pl.col("period"))
+    return (ok & (gap == 0 if same_clock else gap.is_between(0, _LINK_GAP))).fill_null(False)
+
+
+def _steal_taken() -> pl.Expr:
+    """True where the previous steal-or-turnover row is a steal an earlier turnover already links to."""
+    taken = pl.col("is_steal") & _linked("is_turnover", "is_steal", 1)
+    mask = pl.col("is_steal") | pl.col("is_turnover")
+    return pl.when(mask).then(taken).shift(1).forward_fill().over("game_id").fill_null(False)
 
 
 def _linked_flags() -> list[pl.Expr]:
@@ -231,11 +269,15 @@ def _linked_flags() -> list[pl.Expr]:
             pl.col("is_missed_shot")
             & pl.when(pl.col("_v2"))
             .then(pl.col("_b").str.contains(r"\bblocked\b"))
-            .otherwise(_next_is("is_block", "is_field_goal", 1))
+            .otherwise(_linked("is_block", "is_field_goal", -1))
         ).alias("is_blocked"),
-        (pl.col("is_turnover") & (_opponent_has("is_steal") | _next_is("is_steal", "is_turnover", 3))).alias(
-            "is_live_ball_turnover"
-        ),
+        (
+            pl.col("is_turnover")
+            & (
+                _linked("is_steal", "is_turnover", -1)
+                | (_linked("is_steal", "is_turnover", 1, same_clock=True) & ~_steal_taken())
+            )
+        ).alias("is_live_ball_turnover"),
     ]
 
 
@@ -243,9 +285,10 @@ def add_ncaa_descriptors(pbp: pl.DataFrame) -> pl.DataFrame:
     """Append the :data:`NCAA_DESCRIPTOR_SCHEMA` columns to stats.ncaa.org pbp (one game or a season).
 
     Args:
-        pbp: ``parse_ncaa_bb_game_pbp`` rows: ``game_id``, ``game_seconds``, ``event_team``,
-            ``event_type``, ``event_result``, ``event_description``, ``player_1`` and ``player_2``
-            (bigballR's assister). Descriptor columns already on ``pbp`` are replaced.
+        pbp: ``parse_ncaa_bb_game_pbp`` rows, one game or several, each game's rows in play order:
+            ``game_id``, ``period``, ``game_seconds``, ``event_team``, ``event_type``, ``event_result``
+            and ``event_description``; ``player_1`` / ``player_2`` (bigballR's assister) when present.
+            Descriptor columns already on ``pbp`` are replaced.
 
     Returns:
         ``pbp`` with the columns appended in :data:`NCAA_DESCRIPTOR_SCHEMA` order and dtypes; an empty
@@ -253,22 +296,44 @@ def add_ncaa_descriptors(pbp: pl.DataFrame) -> pl.DataFrame:
         row cannot say: the token-read details on a V1 row. ``ft_kind`` is ``technical`` / ``flagrant``
         for a free throw sharing its clock reading with such a foul (the parser's ``fix_technicals``
         rule), so a shooting foul's free throws at that reading read the same.
+
+    Raises:
+        ValueError: When a non-empty ``pbp`` lacks one of the needed columns.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mbb.mbb_ncaa_descriptors import add_ncaa_descriptors
+            df = add_ncaa_descriptors(pbp)  # parse_ncaa_bb_game_pbp already applies it
+            print(df.filter(pl.col("is_live_ball_turnover") == True).height)
+
+        See Also:
+            * `hoopR`_ -- men's college basketball companion (R)
+            * `wehoop`_ -- women's college basketball companion (R)
+
+        .. _hoopR: https://hoopR.sportsdataverse.org
+        .. _wehoop: https://wehoop.sportsdataverse.org
     """
     pbp = pbp.drop(list(NCAA_DESCRIPTOR_SCHEMA), strict=False)
     if pbp.is_empty():
         return pbp.with_columns(pl.lit(None, dtype=t).alias(c) for c, t in NCAA_DESCRIPTOR_SCHEMA.items())
+    missing = [c for c in _NEEDED if c not in pbp.columns]
+    if missing:
+        raise ValueError(f"add_ncaa_descriptors: missing column(s) {missing}")
+    pbp_in = pbp.columns
+    pbp = pbp.with_columns(pl.lit(None, dtype=pl.String).alias(c) for c in ("player_1", "player_2") if c not in pbp_in)
     desc = pl.col("event_description").fill_null("")
     et = pl.col("event_type").fill_null("")
     out = (
         pbp.with_columns(
             desc.str.contains(r", [a-z0-9]").alias("_v2"),
-            # the tokens: what follows the last ", " once the " - Name, assist" tail is cut
-            desc.str.replace(r" - [^,]*, assist.*$", "").str.replace(r"^.*, ", "").alias("_b"),
+            _tokens(desc).alias("_b"),
         )
         .with_columns(_event_flags(et))
         .with_columns(_shot_foul_flags(pl.col("_b"), et) + _other_flags(pl.col("_b"), et))
         .with_columns(_class_flags() + _linked_flags())
     )
-    return out.with_columns(pl.col(c).cast(t) for c, t in NCAA_DESCRIPTOR_SCHEMA.items()).select(
-        [*pbp.columns, *NCAA_DESCRIPTOR_SCHEMA]
+    split = et.is_in(_KNOWN_TYPES).any().over("game_id")  # False on an unsplit 2009-10 page
+    return out.with_columns(pl.when(split).then(pl.col(c)).cast(t) for c, t in NCAA_DESCRIPTOR_SCHEMA.items()).select(
+        [*pbp_in, *NCAA_DESCRIPTOR_SCHEMA]
     )
