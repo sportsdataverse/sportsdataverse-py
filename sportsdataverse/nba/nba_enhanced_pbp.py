@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from itertools import pairwise
-from collections import defaultdict
+from collections import Counter, defaultdict
 from typing import Any, Union
 
 import pandas as pd
@@ -211,8 +211,8 @@ def _ft_in_trip_order(df: pl.DataFrame) -> dict[int, int]:
     is 147, so the rebound of the miss follows a make; 1st 5:32: Rubio's 2 of 2 is listed 70, his missed 1 of 2
     71 and the dead-ball team rebound typed between them 72). ``ft_in_typed_order`` needs two posted scores to
     move a run, and a missed free throw posts none, so here the attempt number decides, under tight conditions:
-    one known shooter's (``person_id`` not null or 0) non-technical "N of M" free throws (M >= 2) in one
-    (period, clock) tick, one trip (the same M,
+    one known shooter's (``person_id`` not null or 0) non-technical "N of M" free throws (M >= 2) in one known
+    (period, clock) tick (a null period or clock places nothing in one tick), one trip (the same M,
     N rising in ``action_number`` order, so the typed order agrees with N), listed by ``action_id`` out of that
     order, at most one of them posting a score. The trip then sorts as typed with the rows it spans, as
     ``ft_in_typed_order`` grows a run: the tick's rows typed from its first free throw to its last, plus those
@@ -220,7 +220,8 @@ def _ft_in_trip_order(df: pl.DataFrame) -> dict[int, int]:
     between the two). A run holding a made shot, a row with no ``action_number`` or another free throw is left
     alone, as is a technical free throw (most carry no N), and so is every attempt of a shooter whose tick
     attempts split into more than one trip (typed 2, 1, 3 splits into [2] and [1, 3]; moving [1, 3] alone would
-    hide the disagreement). Every row of a moved run is flagged. A 2026-12-04 scan of every NBA and WNBA v3 release season
+    hide the disagreement). Two trips whose runs share a row (a rebound each spans) both stay as listed, since
+    the shared row could follow only one of them. Every row of a moved run is flagged. A 2026-12-04 scan of every NBA and WNBA v3 release season
     (945,134 trips) found ``action_number`` out of N order in 226 (none of them moved), and this repair moving
     141 rows in 28 NBA games (25 of them 2018 preseason) and none in the WNBA. Where two posted scores could judge
     such a trip, they follow ``action_id`` order (66 of 72): those feeds post the score in listing order, so a
@@ -237,8 +238,10 @@ def _ft_in_trip_order(df: pl.DataFrame) -> dict[int, int]:
         pl.col("score_away").cast(pl.Utf8),
         pl.concat_str(text).str.contains("(?i)technical").alias("_technical"),
     )
-    moves: dict[int, int] = {}
+    runs: list[tuple[list[dict[str, Any]], int]] = []
     for tick in _ticks(rows, rows.columns):
+        if tick[0]["period"] is None or tick[0]["clock"] is None:
+            continue  # an unknown period or clock does not place the attempts in one tick
         # an unknown shooter (null or 0 person_id) never joins a trip: two such shooters would share one
         fts = [r for r in tick if r["event_type"] == "free_throw" and not r["_technical"] and r["person_id"]]
         trips = _ft_trips(fts)
@@ -258,7 +261,13 @@ def _ft_in_trip_order(df: pl.DataFrame) -> dict[int, int]:
                 for r in run
             ):
                 continue
-            anchor = min(r["_order_id"] for r in run)
+            runs.append((run, min(r["_order_id"] for r in run)))
+    # Two trips whose runs share a row (a rebound each run spans) cannot both sort as typed: the row would take
+    # whichever anchor came last. Neither moves; disjoint runs move as before.
+    claimed = Counter(r["payload_position"] for run, _ in runs for r in run)
+    moves: dict[int, int] = {}
+    for run, anchor in runs:
+        if all(claimed[r["payload_position"]] == 1 for r in run):
             for r in run:
                 moves[r["payload_position"]] = anchor
     return moves

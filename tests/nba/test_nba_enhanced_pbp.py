@@ -663,6 +663,49 @@ def _reb_after_a_free_throw_of_unknown_result() -> dict[str, Any]:
     return payload
 
 
+def _two_trips(*, a_listed_in_order: bool = False) -> dict[str, Any]:
+    """0011700007 2nd 9:47 (Exum's real reversed trip, ``actionId`` 145-151) edited into two shooters' trips, each
+    listed out of attempt order, whose runs share their rebounds: Exum's (1 of 2 typed 186, 2 of 2 typed 188)
+    spans Jerebko's rebound typed 187 and, by ``actionId``, the rebound listed 148; Mitchell's (typed 190, 192)
+    spans that rebound (typed 191) and, by ``actionId``, the 149 one. With ``a_listed_in_order`` Exum's trip is
+    listed in attempt order, so only Mitchell's is out of it."""
+    exum = {"personId": 203957, "teamId": 1610612762}
+    mitchell = {"personId": 1628378, "teamId": 1610612762}
+    jerebko = {"personId": 201973, "teamId": 1610612762, "actionType": "Rebound", "subType": "Unknown"}
+    ft = {"actionType": "Free Throw", "clock": "PT09M47.00S", "period": 2}
+    blank = {"scoreHome": "", "scoreAway": ""}
+    a1 = {**ft, **exum, **blank, "subType": "Free Throw 1 of 2", "description": "MISS Exum Free Throw 1 of 2"}
+    a2 = {**ft, **exum, "subType": "Free Throw 2 of 2", "description": "Exum Free Throw 2 of 2 (4 PTS)"}
+    a2 |= {"scoreHome": "40", "scoreAway": "23"}
+    payload = _gz_payload("0011700007")
+    for action_id, change in {
+        145: {**(a1 if a_listed_in_order else a2), "actionNumber": 186 if a_listed_in_order else 188},
+        146: {**(a2 if a_listed_in_order else a1), "actionNumber": 188 if a_listed_in_order else 186},
+        147: {"actionType": "Foul", "subType": "Personal", "description": "Singh P.FOUL (P2.T2)", "actionNumber": 160}
+        | {"personId": 1962937741, "teamId": 15015, **blank},
+        148: {**jerebko, **blank, "clock": "PT09M47.00S", "actionNumber": 191},
+        149: {**jerebko, **blank, "clock": "PT09M47.00S", "actionNumber": 187},
+        150: {**ft, **mitchell, **blank, "subType": "Free Throw 2 of 2", "actionNumber": 192}
+        | {"description": "MISS Mitchell Free Throw 2 of 2"},
+        151: {**ft, **mitchell, **blank, "subType": "Free Throw 1 of 2", "actionNumber": 190}
+        | {"description": "MISS Mitchell Free Throw 1 of 2"},
+    }.items():
+        _action(payload, action_id).update(change)
+    return payload
+
+
+def _two_trips_one_in_order() -> dict[str, Any]:
+    return _two_trips(a_listed_in_order=True)
+
+
+def _ft_trip_with_null_clocks() -> dict[str, Any]:
+    """0011700007 with the clock of Exum's reversed 2nd 9:47 trip (``actionId`` 146, 147) blanked to JSON null."""
+    payload = _gz_payload("0011700007")
+    for action_id in (146, 147):
+        _action(payload, action_id)["clock"] = None
+    return payload
+
+
 def _reb_with_json_null_ids() -> dict[str, Any]:
     """0029800075 with the 4th 7:40 rebound's ``teamId`` and ``personId`` JSON null: both read as unknown."""
     payload = _gz_payload("0029800075")
@@ -769,6 +812,8 @@ def _load_fixture_generator() -> Any:
         "ft_trip_split_into_fragments",
         "reb_after_a_free_throw_of_unknown_result",
         "reb_with_json_null_ids",
+        "two_trips",
+        "two_trips_one_in_order",
     ],
 )
 def test_fixture_generator_orders_the_typed_position_games_like_the_package(game_id: str) -> None:
@@ -790,6 +835,8 @@ def test_fixture_generator_orders_the_typed_position_games_like_the_package(game
             "ft_trip_split_into_fragments": _ft_trip_split_into_fragments,
             "reb_after_a_free_throw_of_unknown_result": _reb_after_a_free_throw_of_unknown_result,
             "reb_with_json_null_ids": _reb_with_json_null_ids,
+            "two_trips": _two_trips,
+            "two_trips_one_in_order": _two_trips_one_in_order,
         }[game_id]()
     package = enhanced_pbp_from_payload(payload).sort("order_index")
     expected = (
@@ -799,6 +846,77 @@ def test_fixture_generator_orders_the_typed_position_games_like_the_package(game
     # would pass a comparison of (action_number, description) alone
     cols = ["order_index", "action_number", "description", "order_repair"]
     assert package.select(cols).rows() == expected.select(cols).rows()
+
+
+@pytest.mark.parametrize(
+    ("build", "edit"),
+    [
+        (_ft_trip_with_null_clocks, {}),
+        (lambda: _gz_payload("0029800075"), {422: {"clock": None}, 423: {"clock": None}}),
+    ],
+    ids=["trip", "rebound"],
+)
+def test_fixture_generator_reads_a_null_clock_as_no_tick_like_the_package(build: Any, edit: dict) -> None:
+    """A null clock: the generator sorts it as 0:00 and the package last in its period, so the orders differ, but
+    neither may read two null clocks as one tick, so the two give the same repair labels."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    payload = build()
+    for action_id, change in edit.items():
+        _action(payload, action_id).update(change)
+    gen = _load_fixture_generator().build_enhanced_pbp_expected("null_clock", payload, with_repairs=True)
+
+    def labels(df: pl.DataFrame) -> dict[int, str]:
+        return dict(df.filter(pl.col("order_repair").is_not_null()).select("action_number", "order_repair").rows())
+
+    assert labels(gen) == labels(enhanced_pbp_from_payload(payload))
+
+
+@pytest.mark.parametrize("with_repairs", [False, True])
+def test_fixture_generator_empty_payload_keeps_the_requested_columns(with_repairs: bool) -> None:
+    out = _load_fixture_generator().build_enhanced_pbp_expected(
+        "empty", {"game": {"actions": []}}, with_repairs=with_repairs
+    )
+    assert out.height == 0
+    assert ("order_repair" in out.columns) is with_repairs
+
+
+def test_ft_in_trip_order_leaves_two_trips_whose_runs_share_a_row() -> None:
+    """``_two_trips``: each trip alone would move, but their runs share both rebounds, which could follow only one
+    trip's anchor; both stay as listed."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    tick = _tick(enhanced_pbp_from_payload(_two_trips()), 2, "PT09M47.00S")
+    assert tick.select("action_id", "order_repair").rows() == [(a, None) for a in range(145, 152)]
+
+
+def test_ft_in_trip_order_moves_a_trip_whose_run_shares_no_row() -> None:
+    """The control: with Exum's trip listed in attempt order, Mitchell's alone is out of it and moves with the two
+    rebounds it spans, as typed."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    tick = _tick(enhanced_pbp_from_payload(_two_trips_one_in_order()), 2, "PT09M47.00S")
+    assert tick.select("action_id", "action_number", "order_repair").rows() == [
+        (145, 186, None),
+        (146, 188, None),
+        (147, 160, None),
+        (149, 187, "ft_in_trip_order"),
+        (151, 190, "ft_in_trip_order"),
+        (148, 191, "ft_in_trip_order"),
+        (150, 192, "ft_in_trip_order"),
+    ]
+
+
+def test_ft_in_trip_order_leaves_a_trip_with_null_clocks() -> None:
+    """Exum's reversed trip (2nd 9:47, ``actionId`` 146, 147) moves with a known clock; with both clocks null nothing
+    places the two attempts in one tick, so they stay as listed (Rubio's 1st 5:32 trip still moves)."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    df = enhanced_pbp_from_payload(_ft_trip_with_null_clocks())
+    at = {a: (i, rep) for a, i, rep in df.select("action_id", "order_index", "order_repair").rows()}
+    assert at[146][1] is None and at[147][1] is None
+    assert at[146][0] < at[147][0]
+    assert "ft_in_trip_order" in df["order_repair"].to_list()
 
 
 def test_period_row_at_typed_position_moves_the_period_end_before_the_free_throw_typed_after_it() -> None:
@@ -876,6 +994,17 @@ def test_reb_after_its_miss_leaves_a_rebound_then_its_putback_miss() -> None:
         # its result is unknown, so it is no evidence of a make
         {420: {"actionType": "Free Throw", "subType": "Free Throw 2 of 2", "description": "Free Throw 2 of 2"}},
         {420: {"actionType": "Free Throw", "subType": "Free Throw 2 of 2", "description": ""}},
+        # the miss is a make: a rebound listed before a made shot is not a rebound of it
+        {
+            423: {"actionType": "Made Shot", "description": "Gill 8' Jump Shot (10 PTS)", "scoreHome": "79"}
+            | {"scoreAway": "61"}
+        },
+        # the last shot is Brown's miss; a made technical free throw after it is no shot a rebound could follow
+        {
+            420: {"actionType": "Missed Shot", "description": "MISS Brown  Layup", "scoreHome": "", "scoreAway": ""},
+            421: {"actionType": "Free Throw", "subType": "Free Throw Technical", "personId": 136}
+            | {"teamId": 1610612748, "description": "Brown Technical Free Throw (13 PTS)", "scoreHome": "80"},
+        },
     ],
 )
 def test_reb_after_its_miss_needs_the_typing_and_a_make_before_it(edit: dict[int, dict[str, Any]]) -> None:
@@ -1014,20 +1143,51 @@ def test_ft_in_trip_order_leaves_a_trip_listed_in_attempt_order() -> None:
 
 
 @pytest.mark.parametrize(
-    "sub_types",
+    "edit",
     [
-        ("Free Throw Technical 1 of 2", "Free Throw Technical 2 of 2"),
-        ("Free Throw Technical", "Free Throw Technical"),
+        # "technical" in the sub type, which still carries the attempt number
+        {147: {"subType": "Free Throw Technical 1 of 2"}, 146: {"subType": "Free Throw Technical 2 of 2"}},
+        # "technical" only in the description: the "N of M" sub type parses, so only the technical check stops it
+        {
+            147: {"description": "Exum Technical Free Throw 1 of 2 (4 PTS)"},
+            146: {"description": "MISS Exum Technical Free Throw 2 of 2"},
+        },
     ],
+    ids=["sub_type", "description"],
 )
-def test_ft_in_trip_order_never_moves_technical_free_throws(sub_types: tuple[str, str]) -> None:
+def test_ft_in_trip_order_never_moves_technical_free_throws(edit: dict[int, dict[str, Any]]) -> None:
     from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
 
     payload = _gz_payload("0011700007")
-    for action_id, sub_type in zip((147, 146), sub_types, strict=True):
-        _action(payload, action_id)["subType"] = sub_type
+    for action_id, change in edit.items():
+        _action(payload, action_id).update(change)
     tick = _tick(enhanced_pbp_from_payload(payload), 2, "PT09M47.00S")
     assert tick.select("action_id", "order_repair").rows() == [(145, None), (146, None), (147, None), (148, None)]
+
+
+@pytest.mark.parametrize(
+    "row_148",
+    [
+        # an and-one typed between the two attempts: a made shot inside the run
+        {"actionType": "Made Shot", "subType": "Layup Shot", "description": "Mitchell 2' Layup (6 PTS)"}
+        | {"personId": 1628378, "scoreHome": "42", "scoreAway": "23"},
+        # another shooter's free throw typed between them (a 1 of 1 forms no trip of its own)
+        {"actionType": "Free Throw", "subType": "Free Throw 1 of 1", "description": "MISS Mitchell Free Throw 1 of 1"}
+        | {"personId": 1628378, "scoreHome": "", "scoreAway": ""},
+    ],
+    ids=["made-shot", "other-free-throw"],
+)
+def test_ft_in_trip_order_leaves_a_run_holding_a_made_shot_or_another_free_throw(row_148: dict[str, Any]) -> None:
+    """Exum's reversed 2nd 9:47 trip retyped 186 / 188, with action 148 (a substitution, typed 162) turned into a
+    row typed 187 at the same tick: the run spans it, so the trip stays as listed."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    payload = _gz_payload("0011700007")
+    _action(payload, 146)["actionNumber"] = 188
+    _action(payload, 148).update({**row_148, "actionNumber": 187, "teamId": 1610612762})
+    tick = _tick(enhanced_pbp_from_payload(payload), 2, "PT09M47.00S")
+    assert "ft_in_trip_order" not in tick["order_repair"].to_list()
+    assert tick["action_id"].to_list() == [145, 146, 147, 148]
 
 
 def test_ft_in_trip_order_leaves_a_trip_with_two_posted_scores_to_the_score() -> None:

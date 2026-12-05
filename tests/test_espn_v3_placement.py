@@ -891,11 +891,12 @@ def test_the_v3_rank_reads_team_id_for_reb_after_its_miss():
     assert ranks(v3.drop("team_id")) == [434, 433]
 
 
-@pytest.mark.parametrize(("dtype", "team_value"), [(pl.Utf8, "0"), (pl.Float64, float("nan"))])
-def test_the_v3_rank_casts_team_id_so_a_team_row_never_reads_as_a_player(dtype, team_value):
-    """A v3 frame whose ``team_id`` arrives as String or Float (the release ships Int64): Gill's rebound made a team
-    row ("0", or a NaN) must not move, so ``_v3_ranked`` casts the id to Int64 before ``_event_order`` reads it; a
-    player's id as a String still moves."""
+@pytest.mark.parametrize("col", ["team_id", "person_id"])
+@pytest.mark.parametrize(("dtype", "unknown"), [(pl.Utf8, "0"), (pl.Float64, float("nan"))])
+def test_the_v3_rank_casts_ids_so_an_unknown_id_never_reads_as_a_player(col, dtype, unknown):
+    """A v3 frame whose ``team_id`` or ``person_id`` arrives as String or Float (the release ships Int64): with
+    Gill's rebound given an unknown id ("0", or a NaN, both truthy uncast) it must not move, so ``_v3_ranked``
+    casts the ids to Int64 before ``_event_order`` reads them; known ids cast back and the rebound still moves."""
     from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
 
     payload = json.loads(
@@ -903,14 +904,14 @@ def test_the_v3_rank_casts_team_id_so_a_team_row_never_reads_as_a_player(dtype, 
             (Path(__file__).parent / "fixtures" / "nba_engine" / "0029800075" / "playbyplayv3.json.gz").read_bytes()
         )
     )
-    v3 = enhanced_pbp_from_payload(payload).with_columns(pl.col("team_id").cast(dtype))
+    v3 = enhanced_pbp_from_payload(payload).with_columns(pl.col(col).cast(dtype))
 
     def ranks(frame: pl.DataFrame) -> list[int]:
         return placement._v3_ranked(frame).filter(pl.col("__an").is_in([433, 434])).sort("__rank")["__an"].to_list()
 
-    assert ranks(v3) == [433, 434]  # the player's id, cast back: the rebound follows its miss
-    team_row = pl.when(pl.col("action_number") == 434).then(pl.lit(team_value, dtype)).otherwise(pl.col("team_id"))
-    assert ranks(v3.with_columns(team_row.alias("team_id"))) == [434, 433]
+    assert ranks(v3) == [433, 434]  # the known ids, cast back: the rebound follows its miss
+    row = pl.when(pl.col("action_number") == 434).then(pl.lit(unknown, dtype)).otherwise(pl.col(col))
+    assert ranks(v3.with_columns(row.alias(col))) == [434, 433]
 
 
 # NBA 2015-16 (v3 0021500994): 2nd 10:37, v3 lists Favors' offensive rebound (typed after his missed jumper) first

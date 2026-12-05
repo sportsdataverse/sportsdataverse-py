@@ -66,6 +66,7 @@ import bisect
 import json
 import re
 import time
+from collections import Counter
 from itertools import pairwise
 from pathlib import Path
 
@@ -605,8 +606,9 @@ def _ft_trip_anchor(rows: list[dict]) -> dict[int, int]:
 
     ticks: dict = _dd(list)
     for r in rows:
-        ticks[(r["period"], r["clock"])].append(r)
-    out: dict[int, int] = {}
+        if r["clock_known"]:  # an unknown clock places nothing in one tick
+            ticks[(r["period"], r["clock"])].append(r)
+    spans: list[tuple[list[dict], int]] = []
     for tick in ticks.values():
         fts = [
             r
@@ -630,7 +632,12 @@ def _ft_trip_anchor(rows: list[dict]) -> dict[int, int]:
                 for r in span
             ):
                 continue
-            low = min(r["_action_id"] for r in span)
+            spans.append((span, min(r["_action_id"] for r in span)))
+    # two trips whose spans share a row both stay as listed
+    claimed = Counter(r["_payload_pos"] for span, _ in spans for r in span)
+    out: dict[int, int] = {}
+    for span, low in spans:
+        if all(claimed[r["_payload_pos"]] == 1 for r in span):
             for r in span:
                 out[r["_payload_pos"]] = low
     return out
@@ -665,6 +672,8 @@ def _reb_after_miss_anchor(rows: list[dict]) -> dict[int, int]:
             and r["team_id"]
             and nxt is not None
             and nxt["action_type"] == "Missed Shot"
+            and r["clock_known"]  # two unknown clocks are not one tick
+            and nxt["clock_known"]
             and (nxt["period"], nxt["clock"]) == (r["period"], r["clock"])
             and nxt["action_number"] < r["action_number"]
             and shot is not None
@@ -752,6 +761,9 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict, *, with_repairs: bo
                 "_action_id": int(a["actionId"]) if has_id else action_num,
                 "period": int(a.get("period", 0)),
                 "clock": clock_str,
+                # a null clock is read as 0:00 for the sort, but it is not a known tick: the repairs that need
+                # one check this (the package's null clock never equals another)
+                "clock_known": a.get("clock") is not None,
                 "clock_seconds": _clock_to_seconds(clock_str),
                 # a JSON-null id is unknown, as in the package (falsy: it never moves a rebound or joins a trip)
                 "team_id": int(a.get("teamId") or 0),
@@ -786,7 +798,7 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict, *, with_repairs: bo
     }
 
     if not rows:
-        return pl.DataFrame(schema=schema)
+        return pl.DataFrame(schema={**schema, **({"order_repair": pl.Utf8} if with_repairs else {})})
     # Anchors and sides: 0 sorts just before the anchor's id, 2 just after it. A free-throw run wins last.
     # A score-confirmed run wins over a trip ordered by attempt number.
     trip, typed = _ft_trip_anchor(rows), _ft_run_anchor(rows)
