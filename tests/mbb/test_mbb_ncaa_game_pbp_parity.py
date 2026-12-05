@@ -59,12 +59,16 @@ def test_mbb_pbp_parity(game_id: str, oracle: pl.DataFrame) -> None:
         assert got[col].to_list() == exp[col].to_list(), f"column {col!r} diverges"
 
 
-# (league, game_id, poss_num) -> fixed is_transition, one real possession per rule branch.
+# (league, game_id, poss_num) -> fixed is_transition, one real possession per rule branch. The gap is the first
+# event's time since the previous event (``poss_length`` on the first row), which the rule caps at 10 s.
 _TRANSITION_PINS = {
-    ("mbb", "6470186", 16): True,  # Illinois draws the foul that opens its own possession (5 s)
-    ("mbb", "6470186", 8): True,  # Jackson St. commits the foul that opens Illinois' possession (2 s)
-    ("mbb", "6470186", 79): False,  # foul drawn by the offense, but the possession runs 14 s
-    ("wbb", "5732292", 121): False,  # Michigan's own offensive foul: R flags 6 rows, the fix clears them
+    ("mbb", "6470186", 16): True,  # Illinois draws the foul that opens its own possession (gap 9 s)
+    ("mbb", "6470186", 8): True,  # Jackson St. commits the foul that opens Illinois' possession (gap 9 s)
+    ("mbb", "6470186", 79): False,  # foul drawn by the offense, gap 14 s: over the cap
+    ("mbb", "6470186", 92): False,  # foul drawn by the offense, gap 6 s, but the previous possession is invalid
+    ("mbb", "6479639", 19): True,  # foul drawn by the offense, gap exactly 10 s
+    ("mbb", "6479639", 96): False,  # foul drawn by the offense, gap 11 s
+    ("wbb", "5732292", 121): False,  # Michigan's own offensive foul: faithful mode flags 6 defense rows
 }
 _PERIOD_MODEL = {"mbb": {}, "wbb": {"period_model": (4, 600, 300)}}
 
