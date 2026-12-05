@@ -836,7 +836,7 @@ espn_seriea_team_schedule(team_id='4')
 
 ## espn_seriea_team_record
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_seriea_team` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/{team_id}/record`
 
@@ -904,7 +904,7 @@ espn_seriea_team_depthcharts(team_id='4')
 
 ## espn_seriea_team_injuries
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_seriea_injuries` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/{team_id}/injuries`
 
@@ -942,7 +942,7 @@ espn_seriea_team_injuries(team_id='4')
 
 ## espn_seriea_team_transactions
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_seriea_transactions` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/{team_id}/transactions`
 
@@ -976,7 +976,7 @@ espn_seriea_team_transactions(team_id='4')
 
 ## espn_seriea_team_history
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/{team_id}/history`
 
@@ -1010,7 +1010,7 @@ espn_seriea_team_history(team_id='4')
 
 ## espn_seriea_team_news
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_seriea_news` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/{team_id}/news`
 
@@ -1063,7 +1063,7 @@ espn_seriea_team_news(team_id='4')
 
 ## espn_seriea_team_leaders
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_seriea_season_type_leaders` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/{team_id}/leaders`
 

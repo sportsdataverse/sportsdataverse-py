@@ -378,16 +378,34 @@ def _humanize_slug(slug: str) -> str:
     return text[:1].upper() + text[1:]
 
 
-def _ep_summary(ep: spec.Endpoint) -> str:
+def _ep_summary(ep: spec.Endpoint, doc_extras: dict | None = None) -> str:
     """The one-line summary a wrapper's docstring and its reference row lead with.
 
     A family generated from an OpenAPI spec or a catalog without prose names the request instead
     (``GET /stats/boxscoreadvancedv3``), which the docstring's ``Endpoint:`` line already says; such a
-    summary reads as the endpoint's humanized short name ("Box score advanced v3.")."""
+    summary reads as the endpoint's humanized short name ("Box score advanced v3."). A deprecated
+    wrapper's summary leads with the ``summary_lead`` that :func:`_deprecation` puts in its doc extras."""
     summary = ep.summary or ""
     if re.fullmatch(r"(?:GET|POST|PUT|DELETE) /\S*", summary.strip()):
-        return f"{_humanize_slug(ep.short)}."
-    return summary
+        summary = f"{_humanize_slug(ep.short)}."
+    lead = str((doc_extras or {}).get("summary_lead") or "")  # set by _deprecation
+    return " ".join(p for p in (lead, summary) if p)
+
+
+def _note_for_sport(note: object, sport: str) -> str | None:
+    """The text of one docstring note as the wrapper for ``sport`` shows it, or None to leave it out.
+
+    A note is a string, shown for every league, or ``{text, sports}``, shown only for the leagues
+    of those ESPN sports, so a caveat about one sport stays out of every other sport's docstring.
+    """
+    if isinstance(note, str):
+        return note
+    if isinstance(note, dict) and set(note) == {"text", "sports"}:
+        text, sports = note["text"], note["sports"]
+        if isinstance(text, str) and text.strip() and isinstance(sports, list) and sports:
+            if all(isinstance(s, str) and s for s in sports):
+                return text if sport in sports else None
+    raise spec.SpecError(f"a docstring note must be a string or {{text, sports: [<sport>, ...]}}: {note!r}")
 
 
 def _build_docstring(
@@ -434,7 +452,7 @@ def _build_docstring(
     # parser returns something other than a single DataFrame (e.g. the video
     # endpoints' dict of ``videoUrls``/``playlist`` frames).
     parsed_doc = str(extras.get("parsed_doc") or "")
-    lines = [_ep_summary(ep), ""]
+    lines = [_ep_summary(ep, extras), ""]
     if not flat:
         if league_param:
             lines.append(f"Bound to sport={sport!r}; ``league`` is a required argument (e.g. {league!r}).")
@@ -542,7 +560,7 @@ def _build_docstring(
         lines += [f"    .. _{s['name']}: {s['url']}" for s in see_also]
     # Trailing on purpose: docstring_parser has no Notes section, and the reference
     # renderer's _clean_example stops at the "Notes:" sentinel, so the example stays clean.
-    notes = list(extras.get("notes") or [])
+    notes = [n for n in (_note_for_sport(n, sport) for n in extras.get("notes") or []) if n]
     if notes:
         lines.append("")
         lines.append("Notes:")
@@ -1493,7 +1511,7 @@ class _EndpointView:
         self.parsed_doc_md = str((doc_extras or {}).get("parsed_doc") or "").replace("``", "`")
         self.fn_name = fn_name
         self.short = ep.short
-        self.summary = _normalize_rst(_ep_summary(ep))
+        self.summary = _normalize_rst(_ep_summary(ep, doc_extras))
         self.query_params = ep.query_params
         self.fixed_params = ep.fixed_params
         # ``league_query``: the league slug travels as a query param (the path has no ``{league}``).
@@ -1981,6 +1999,11 @@ def _deprecation(
     parts.append(" ".join(str(ep.deprecated.get("note") or "").split()))
     note = " ".join(p for p in parts if p) or None
     extras = dict(doc_extras or {})
+    # The one-line summary leads with it too: the reference index rows, the docs index and the llms
+    # function listings read only that line, so without it a deprecated wrapper looks current there.
+    extras["summary_lead"] = f"Deprecated, removed in {LOADER_DEPRECATION_REMOVED_IN}" + (
+        f"; use ``{replacement}`` instead." if replacement else "."
+    )
     extras["notes"] = [
         f"Deprecated: removed in {LOADER_DEPRECATION_REMOVED_IN}"
         + (f"; use ``{replacement}`` instead." if replacement else ".")

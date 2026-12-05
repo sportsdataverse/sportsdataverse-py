@@ -762,7 +762,7 @@ espn_cricket_team_schedule(league='8048', team_id='4')
 
 ## espn_cricket_team_record
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_cricket_team` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/{team_id}/record`
 
@@ -830,7 +830,7 @@ espn_cricket_team_depthcharts(league='8048', team_id='4')
 
 ## espn_cricket_team_injuries
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_cricket_injuries` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/{team_id}/injuries`
 
@@ -868,7 +868,7 @@ espn_cricket_team_injuries(league='8048', team_id='4')
 
 ## espn_cricket_team_transactions
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_cricket_transactions` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/{team_id}/transactions`
 
@@ -902,7 +902,7 @@ espn_cricket_team_transactions(league='8048', team_id='4')
 
 ## espn_cricket_team_history
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/{team_id}/history`
 
@@ -936,7 +936,7 @@ espn_cricket_team_history(league='8048', team_id='4')
 
 ## espn_cricket_team_news
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_cricket_news` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/{team_id}/news`
 
@@ -989,7 +989,7 @@ espn_cricket_team_news(league='8048', team_id='4')
 
 ## espn_cricket_team_leaders
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/teams/{team_id}/leaders`
 

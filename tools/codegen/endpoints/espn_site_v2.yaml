@@ -214,7 +214,7 @@ endpoints:
       team_id: '130349'
 - short: team_record
   summary: >-
-    Deprecated: ESPN answers this team route with an empty object.
+    ESPN answers this team route with an empty object.
   deprecated:
     replacement: team
     note: >-
@@ -242,7 +242,7 @@ endpoints:
     team_id: '4'
 - short: team_injuries
   summary: >-
-    Deprecated: ESPN answers this team route with an empty object.
+    ESPN answers this team route with an empty object.
   deprecated:
     replacement: injuries
     note: >-
@@ -259,7 +259,7 @@ endpoints:
     team_id: '4'
 - short: team_transactions
   summary: >-
-    Deprecated: ESPN answers this team route with an empty object.
+    ESPN answers this team route with an empty object.
   deprecated:
     replacement: transactions
     note: >-
@@ -276,7 +276,7 @@ endpoints:
     team_id: '4'
 - short: team_history
   summary: >-
-    Deprecated: ESPN answers this team route with an empty object.
+    ESPN answers this team route with an empty object.
   deprecated:
     note: >-
       ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). ESPN publishes no season-by-season team history route.
@@ -292,7 +292,7 @@ endpoints:
     team_id: '4'
 - short: team_news
   summary: >-
-    Deprecated: ESPN answers this team route with an empty object.
+    ESPN answers this team route with an empty object.
   deprecated:
     replacement: news
     note: >-
@@ -314,7 +314,7 @@ endpoints:
     team_id: '4'
 - short: team_leaders
   summary: >-
-    Deprecated: ESPN answers this team route with an empty object.
+    ESPN answers this team route with an empty object.
   deprecated:
     replacement: season_type_leaders
     note: >-

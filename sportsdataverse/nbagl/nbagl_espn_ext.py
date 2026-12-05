@@ -800,7 +800,7 @@ def espn_nbagl_team_record(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated: ESPN answers this team route with an empty object.
+    """Deprecated, removed in 0.4.0; use ``espn_nbagl_team`` instead. ESPN answers this team route with an empty object.
 
     Bound to sport='basketball', league='nba-development'.
 
@@ -904,7 +904,7 @@ def espn_nbagl_team_injuries(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated: ESPN answers this team route with an empty object.
+    """Deprecated, removed in 0.4.0; use ``espn_nbagl_injuries`` instead. ESPN answers this team route with an empty object.
 
     Bound to sport='basketball', league='nba-development'.
 
@@ -961,7 +961,7 @@ def espn_nbagl_team_transactions(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated: ESPN answers this team route with an empty object.
+    """Deprecated, removed in 0.4.0; use ``espn_nbagl_transactions`` instead. ESPN answers this team route with an empty object.
 
     Bound to sport='basketball', league='nba-development'.
 
@@ -1018,7 +1018,7 @@ def espn_nbagl_team_history(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated: ESPN answers this team route with an empty object.
+    """Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
 
     Bound to sport='basketball', league='nba-development'.
 
@@ -1076,7 +1076,7 @@ def espn_nbagl_team_news(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated: ESPN answers this team route with an empty object.
+    """Deprecated, removed in 0.4.0; use ``espn_nbagl_news`` instead. ESPN answers this team route with an empty object.
 
     Bound to sport='basketball', league='nba-development'.
 
@@ -1136,7 +1136,7 @@ def espn_nbagl_team_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated: ESPN answers this team route with an empty object.
+    """Deprecated, removed in 0.4.0; use ``espn_nbagl_season_type_leaders`` instead. ESPN answers this team route with an empty object.
 
     Bound to sport='basketball', league='nba-development'.
 
@@ -2173,9 +2173,6 @@ def espn_nbagl_season_type_leaders(
         Quick start::
 
             espn_nbagl_season_type_leaders(season=2024, season_type=2)
-
-    Notes:
-        * Soccer publishes its season leaders under season type 1, not 2 (eng.1 2025: type 1 answered, type 2 was 404, 2026-11-17).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_nbagl_season_type_leaders", kwargs)

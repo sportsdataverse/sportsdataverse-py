@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_cricket_players_index
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0.
 
 :::warning[Deprecated]
 
@@ -55,7 +55,7 @@ espn_cricket_players_index(league='8048')
 
 ## espn_cricket_player_core
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0.
 
 :::warning[Deprecated]
 
@@ -150,7 +150,7 @@ espn_cricket_player_core(league='8048', athlete_id='4239')
 
 ## espn_cricket_player_career_stats
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0.
 
 :::warning[Deprecated]
 
@@ -191,7 +191,7 @@ espn_cricket_player_career_stats(league='8048', athlete_id='4239')
 
 ## espn_cricket_player_statisticslog
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0.
 
 :::warning[Deprecated]
 
@@ -236,7 +236,7 @@ espn_cricket_player_statisticslog(league='8048', athlete_id='4239')
 
 ## espn_cricket_player_eventlog
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0.
 
 :::warning[Deprecated]
 
@@ -276,7 +276,7 @@ espn_cricket_player_eventlog(league='8048', athlete_id='4239')
 
 ## espn_cricket_player_contracts
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0.
 
 :::warning[Deprecated]
 
@@ -320,7 +320,7 @@ espn_cricket_player_contracts(league='8048', athlete_id='4239')
 
 ## espn_cricket_player_awards
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0.
 
 :::warning[Deprecated]
 
@@ -360,7 +360,7 @@ espn_cricket_player_awards(league='8048', athlete_id='4239')
 
 ## espn_cricket_player_seasons
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0.
 
 :::warning[Deprecated]
 
@@ -404,7 +404,7 @@ espn_cricket_player_seasons(league='8048', athlete_id='4239')
 
 ## espn_cricket_player_records
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0.
 
 :::warning[Deprecated]
 
@@ -444,7 +444,7 @@ espn_cricket_player_records(league='8048', athlete_id='4239')
 
 ## espn_cricket_player_injuries
 
-An athlete's injury records for one season, one row per record. An athlete with none that season gets an empty page (count 0) and an empty frame with no columns (nba and nfl, 2026-12-03). The optional keys differ by league, so the columns do too: the table below is the NBA record; MLB had no comments or details_location, NFL and MLB add details_detail, and NHL had no details_location or details_side (2026-12-03). Concatenate frames from several leagues with `how="diagonal"`.
+Deprecated, removed in 0.4.0. An athlete's injury records for one season, one row per record. An athlete with none that season gets an empty page (count 0) and an empty frame with no columns (nba and nfl, 2026-12-03). The optional keys differ by league, so the columns do too: the table below is the NBA record; MLB had no comments or details_location, NFL and MLB add details_detail, and NHL had no details_location or details_side (2026-12-03). Concatenate frames from several leagues with `how="diagonal"`.
 
 :::warning[Deprecated]
 
@@ -511,7 +511,7 @@ espn_cricket_player_injuries(league='8048', athlete_id='4873201', season=2027)
 
 ## espn_cricket_player_notes
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0.
 
 :::warning[Deprecated]
 
@@ -551,7 +551,7 @@ espn_cricket_player_notes(league='8048', athlete_id='4239')
 
 ## espn_cricket_player_vs_player
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0.
 
 :::warning[Deprecated]
 

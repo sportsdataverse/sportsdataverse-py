@@ -802,7 +802,7 @@ def espn_bundesliga_team_record(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated: ESPN answers this team route with an empty object.
+    """Deprecated, removed in 0.4.0; use ``espn_bundesliga_team`` instead. ESPN answers this team route with an empty object.
 
     Bound to sport='soccer', league='ger.1'.
 
@@ -906,7 +906,7 @@ def espn_bundesliga_team_injuries(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated: ESPN answers this team route with an empty object.
+    """Deprecated, removed in 0.4.0; use ``espn_bundesliga_injuries`` instead. ESPN answers this team route with an empty object.
 
     Bound to sport='soccer', league='ger.1'.
 
@@ -963,7 +963,7 @@ def espn_bundesliga_team_transactions(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated: ESPN answers this team route with an empty object.
+    """Deprecated, removed in 0.4.0; use ``espn_bundesliga_transactions`` instead. ESPN answers this team route with an empty object.
 
     Bound to sport='soccer', league='ger.1'.
 
@@ -1020,7 +1020,7 @@ def espn_bundesliga_team_history(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated: ESPN answers this team route with an empty object.
+    """Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
 
     Bound to sport='soccer', league='ger.1'.
 
@@ -1078,7 +1078,7 @@ def espn_bundesliga_team_news(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated: ESPN answers this team route with an empty object.
+    """Deprecated, removed in 0.4.0; use ``espn_bundesliga_news`` instead. ESPN answers this team route with an empty object.
 
     Bound to sport='soccer', league='ger.1'.
 
@@ -1138,7 +1138,7 @@ def espn_bundesliga_team_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated: ESPN answers this team route with an empty object.
+    """Deprecated, removed in 0.4.0; use ``espn_bundesliga_season_type_leaders`` instead. ESPN answers this team route with an empty object.
 
     Bound to sport='soccer', league='ger.1'.
 

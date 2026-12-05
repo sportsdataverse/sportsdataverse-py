@@ -1133,9 +1133,6 @@ def espn_golf_season_type_leaders(
         Quick start::
 
             espn_golf_season_type_leaders(league='pga', season=2024, season_type=2)
-
-    Notes:
-        * Soccer publishes its season leaders under season type 1, not 2 (eng.1 2025: type 1 answered, type 2 was 404, 2026-11-17).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_golf_season_type_leaders", kwargs)
