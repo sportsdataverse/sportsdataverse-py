@@ -8179,13 +8179,25 @@ class CFBPlayProcess(object):
             # TOUCHDOWN. Graham Harrell pass to Detron Lewis two-point conversion GOOD."
             words.str.extract(r"([^.]*(?:two|2)[- ]point (?:conversion|pass|rush).*)$", 1),
         )
-        own_row = t.is_in(_TWO_POINT_TRY_TYPES)
         stop = t.is_in(_CLOCK_STOPPAGES)
+        # 2004-13 types many tries as the kick ("Aaron Murray pass attempt failed .", Extra Point Missed; ~280
+        # rows), the rule __add_xp_suffix_cols uses to leave them out of xp_attempt
+        own_row = t.is_in(_TWO_POINT_TRY_TYPES) | (
+            t.is_in(["Extra Point Good", "Extra Point Missed"])
+            & text.str.contains(r"(?i)(?:pass|rush) attempt")
+            & (pl.col("td_play") == False).fill_null(True)
+        )
+        # a try ESPN files twice, again after the kickoff, counts once (313090197: "Two-point conversion
+        # attempt, Brandon Weeden pass to Justin Blackmon GOOD." on both rows, the score unmoved by the second);
+        # within a period, so a shootout's repeated "X Two-Point Rush Attempt Failed" are each counted
+        prev_try = pl.when(own_row).then(text).forward_fill().shift(1)
+        prev_try_period = pl.when(own_row).then(pl.col("period.number")).forward_fill().shift(1)
+        repeat = (prev_try == text) & (prev_try_period == pl.col("period.number"))
+        own_try = (own_row & (repeat == False).fill_null(True)).fill_null(False)
         # the try has its own row right after, in the same period: an overtime touchdown's try is not the
         # shootout attempt that opens the next period (401524025), and the last row has no next row
         try_row_next = (
-            _next(t, stop).is_in(_TWO_POINT_TRY_TYPES)
-            & (_next(pl.col("period.number"), stop) == pl.col("period.number"))
+            _next(own_row, stop) & (_next(pl.col("period.number"), stop) == pl.col("period.number"))
         ).fill_null(False)
         folded = (
             (pl.col("td_play") == True)
@@ -8196,11 +8208,12 @@ class CFBPlayProcess(object):
         play_df = play_df.with_columns(folded.alias("_two_folded"))
         returned = (
             (t == "Defensive 2pt Conversion")
-            & text.str.contains(r"(?i)(?:pass|rush) attempt")
+            # "pass attempt failed (intercepted)"; 2008-09 "Two-point conversion attempt, Ricky Dobbs pass FAILED."
+            & text.str.contains(r"(?i)(?:pass|rush) attempt|two-point conversion attempt")
             & (pl.when(stop).then(None).otherwise(pl.col("_two_folded")).forward_fill().shift(1) == False)
         ).fill_null(False)
-        attempt = own_row | (pl.col("_two_folded") == True) | returned
-        said = pl.when(own_row | returned).then(words).otherwise(try_words)
+        attempt = own_try | (pl.col("_two_folded") == True) | returned
+        said = pl.when(own_try | returned).then(words).otherwise(try_words)
         kind = (
             pl.when((t == "Two Point Pass") | (paa == "Two Point Pass"))
             .then(pl.lit("pass"))

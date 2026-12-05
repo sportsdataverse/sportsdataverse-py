@@ -12,12 +12,13 @@ import pytest
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
 from tests.cfb.test_cfb_whole_game_oracle import PATHS, _load
 
-# Processing a default-odds capture warns DefaultOddsWarning incidentally;
-# tests/cfb/test_cfb_pbp_offline.py::test_default_odds_warn asserts it (PlayOrderWarning: see the oracle module).
+# These captures have no market spread, so processing warns DefaultOddsWarning incidentally;
+# tests/cfb/test_cfb_pbp_offline.py::test_default_odds_warn asserts it.
 pytestmark = [
     pytest.mark.whole_game,
-    pytest.mark.filterwarnings("ignore::sportsdataverse.errors.DefaultOddsWarning"),
-    pytest.mark.filterwarnings("ignore::sportsdataverse.errors.PlayOrderWarning"),
+    pytest.mark.filterwarnings(
+        r"ignore:CFB game \d+. no pregame spread is available:sportsdataverse.errors.DefaultOddsWarning"
+    ),
 ]
 
 _FLAGS = ("two_point_attempt", "two_point_pass", "two_point_rush")
