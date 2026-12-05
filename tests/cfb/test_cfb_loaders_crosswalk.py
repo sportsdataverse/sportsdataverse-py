@@ -93,6 +93,14 @@ def test_season_loader_min_season_guard(loader, stem, monkeypatch: pytest.Monkey
         loader(seasons=2003)  # below every floor: 2004 for teams/schedule (#1091), 2016 for players
 
 
+def test_players_crosswalk_floor_is_2016(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The shared guard above passes 2003, below every floor; this pins the players floor itself.
+    monkeypatch.setattr(cl, "_read_release_parquet", lambda url: pl.DataFrame({"espn_team_id": [194]}))
+    with pytest.raises(SeasonNotFoundError):
+        load_cfb_players_crosswalk(seasons=2015)
+    assert load_cfb_players_crosswalk(seasons=2016).height == 1
+
+
 @pytest.mark.parametrize("loader,stem", _SEASON_LOADERS)
 def test_season_loader_pandas_roundtrip(loader, stem, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(cl, "_read_release_parquet", lambda url: pl.DataFrame({"espn_team_id": [194]}))
