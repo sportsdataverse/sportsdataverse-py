@@ -73,7 +73,7 @@ Release: [cfb_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data
 | `espn_game_id` | Int64 | ESPN game id for the crosswalk row. |
 | `fox_game_id` | String | Fox Sports game id for the same game. |
 | `yahoo_game_id` | String | Yahoo Sports game id for the same game. |
-| `yahoo_global_game_id` | String | Yahoo's cross-season global game key in ncaaf.g.<number> form, distinct from the date-encoded yahoo_game_id. It came from Yahoo's editorial feed, retired 2026-11-20, so builds after that date leave it null. |
+| `yahoo_global_game_id` | String | Yahoo's cross-season global game key in ncaaf.g.<number> form, distinct from the date-encoded yahoo_game_id. It came from Yahoo's editorial feed, retired 2026-11-20. The published seasons (2013 on) keep the value they had, and a game first published after that date has none. |
 | `home_team` | String | Home team name. |
 | `away_team` | String | Away team name. |
 | `espn_date` | String | Kickoff date as YYYY-MM-DD taken from ESPN's schedule, null on games that matched no ESPN row. |
