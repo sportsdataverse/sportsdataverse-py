@@ -1363,8 +1363,8 @@
   group: provider-gates
   finding: ESPN Site API refusing both hosts (2026-12-05)
   file: sportsdataverse/dl_utils.py
-  snippet: 'proxy = proxy if proxy is not None else _espn_sticky_proxy(url)'
-  mutant: 'proxy = proxy'
+  snippet: 'sticky = None if proxy is not None else _espn_sticky_proxy(url)'
+  mutant: 'sticky = None'
   test: tests/test_dl_utils.py -k "answering_leg_is_used_first"
   expected: kill
 - id: download-espn-proxy-any-host
@@ -1386,6 +1386,22 @@
   snippet: 'logger.warning("HTTP 403 from %s; answered via %s", host, name)'
   mutant: 'logger.warning("HTTP 403 from %s; answered via %s", host, proxy)'
   test: tests/test_dl_utils.py -k "answered_via_proxybonanza"
+  expected: kill
+- id: download-espn-dead-sticky-leg-kept
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'if sticky is not None and proxy is sticky:'
+  mutant: 'if False:'
+  test: tests/test_dl_utils.py -k "sticky_leg_that_dies"
+  expected: kill
+- id: download-espn-dead-leg-raises
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'logger.warning("%s via %s did not answer (%s)", host, name, type(e).__name__)'
+  mutant: 'raise'
+  test: tests/test_dl_utils.py -k "every_leg_refusing"
   expected: kill
 
 # --- task 1.5: model and analytics gates (ledger test-harness.md) ------------------------------------

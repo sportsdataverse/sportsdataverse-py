@@ -267,10 +267,12 @@ def _forget_espn_403_hosts():
     dl_utils._espn_403_until.clear()
     dl_utils._espn_proxy_until.clear()
     dl_utils._pb_pool = None
+    dl_utils._pb_retry_at = 0.0
     yield
     dl_utils._espn_403_until.clear()
     dl_utils._espn_proxy_until.clear()
     dl_utils._pb_pool = None
+    dl_utils._pb_retry_at = 0.0
 
 
 @pytest.fixture(params=["installed", "pandas2"])

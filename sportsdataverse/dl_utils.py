@@ -219,7 +219,8 @@ def _is_espn_answer(url: str, response: Any) -> bool:
 # budget if ESPN traffic through it ever shows on the Decodo bill.
 _ENV_ESPN_PROXY = "SDV_PY_ESPN_PROXY"
 _DECODO_ENDPOINT = "us.decodo.com:10001"
-_pb_pool: list[str] | None = None  # resolved once per process; [] = unavailable
+_pb_pool: list[str] | None = None  # resolved once per process
+_pb_retry_at = 0.0  # after a failed pool lookup, time.monotonic() when it may be tried again
 _espn_proxy_until: dict[str, tuple[str, float]] = {}  # host -> (proxy URL, time.monotonic() until)
 
 
@@ -231,21 +232,21 @@ def _pb_transport(url: str, headers: dict[str, str]) -> tuple[int, str]:
 
 def _espn_proxy_legs(logger: logging.Logger) -> list[tuple[str, str]]:
     """``[(leg name, proxy URL), ...]`` in the owner's order; empty when the chain is off."""
-    global _pb_pool
+    global _pb_pool, _pb_retry_at
     if os.getenv(_ENV_ESPN_PROXY) != "1":
         return []
     legs = []
     # the NCAA pool's names first, then the ones in the maintainers' .Renviron
     key = os.getenv("SDV_PY_PROXYBONANZA_KEY") or os.getenv("PROXY_KEY")
     pkg = os.getenv("SDV_PY_PROXYBONANZA_PKG") or os.getenv("PROXY_PKG")
-    if key and pkg and _pb_pool is None:
+    if key and pkg and _pb_pool is None and time.monotonic() >= _pb_retry_at:
         from sportsdataverse.mbb.mbb_ncaa_fetch import load_proxybonanza_pool
 
         try:
             _pb_pool = load_proxybonanza_pool(key, pkg, transport=_pb_transport)
         except Exception as e:  # noqa: BLE001 -- a leg's setup failure skips the leg, never the call
             logger.warning("ProxyBonanza pool unavailable (%s); skipping that leg", type(e).__name__)
-            _pb_pool = []
+            _pb_retry_at = time.monotonic() + _ESPN_TWIN_TTL  # a blip must not leave only per-GB Decodo
     if key and pkg and _pb_pool:
         legs.append(("proxybonanza", random.choice(_pb_pool)))
     user, password = os.getenv("DECODO_USER_NAME"), os.getenv("DECODO_PASSWORD")
@@ -257,6 +258,8 @@ def _espn_proxy_legs(logger: logging.Logger) -> list[tuple[str, str]]:
 
 def _espn_sticky_proxy(url: str) -> dict[str, str] | None:
     """The ``proxies=`` of the leg that last answered for ``url``'s host, inside its window."""
+    if os.getenv(_ENV_ESPN_PROXY) != "1":
+        return None
     host = (urlsplit(str(url)).hostname or "").lower()
     proxy, until = _espn_proxy_until.get(host, ("", 0.0))
     return {"http": proxy, "https": proxy} if until > time.monotonic() else None
@@ -604,7 +607,8 @@ def download(
     # unbound `response`.
     fetch_url, twin_url = _espn_twin_order(url)
     proxy_url = url if proxy is None else None  # a caller's own proxy never enters the chain
-    proxy = proxy if proxy is not None else _espn_sticky_proxy(url)
+    sticky = None if proxy is not None else _espn_sticky_proxy(url)
+    proxy = proxy if proxy is not None else sticky
     attempts = max(int(num_retries), 0) + 1
     status_budget = min(attempts - 1, _MAX_STATUS_RETRIES)
     response = None
@@ -726,6 +730,11 @@ def download(
                 # gets the remaining attempts, and the window is forgotten.
                 _espn_403_until.pop((urlsplit(str(url)).hostname or "").lower(), None)
                 fetch_url, twin_url = url, None
+            if sticky is not None and proxy is sticky:
+                # The sticky proxy leg is dead (Decodo's 407, a ProxyBonanza IP gone): it raises rather
+                # than answering 403, so drop it and go direct; a direct 403 then runs the chain again.
+                _espn_proxy_until.pop((urlsplit(str(url)).hostname or "").lower(), None)
+                proxy = None
 
             # Surface ESPN 404 explicitly; the wrapper layer keys on this.
             if hasattr(e, "code") and getattr(e, "code") == 404:
