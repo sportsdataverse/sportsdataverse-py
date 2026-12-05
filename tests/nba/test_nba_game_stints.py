@@ -37,15 +37,13 @@ from sportsdataverse.nba.nba_game_stints import (
     nba_stint_rows,
 )
 from sportsdataverse.nba.nba_lineup_seasons import nba_lineup_count_rows
+from tests.lineup_warnings import IGNORE_IMPACT_SHORT
 
 # The NBA fixture keeps two published games whose lineups list fewer than five distinct
 # players for a stretch (SHORT_LINEUP_GAMES), which warns LineupTotalsWarning.
 # tests/nba/test_nba_lineup_totals.py::test_the_check_names_games_that_do_not_add_up asserts that
-# warning; the tests here check other things.
-pytestmark = pytest.mark.filterwarnings(
-    r"ignore:\d+ team-game\(s\) in \d+ game\(s\) whose five-man lineups do not add up"
-    ":sportsdataverse.errors.LineupTotalsWarning"
-)
+# warning; the tests here ignore it only while it names exactly those games.
+pytestmark = IGNORE_IMPACT_SHORT
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures"
 LEAGUES = {"nba": (2025, "00", 720.0), "wnba": (2026, "10", 600.0)}

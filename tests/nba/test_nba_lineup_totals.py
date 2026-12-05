@@ -43,6 +43,7 @@ from sportsdataverse.nba.nba_lineups import (
     players_on_court_from_rotation,
 )
 from sportsdataverse.nba.nba_possessions import attach_possession_lineups, build_possessions
+from tests.lineup_warnings import IMPACT_SHORT_GAMES, LINEUP_SEASONS_SHORT_GAMES
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "nba_lineup_totals"
 IMPACT = Path(__file__).resolve().parents[1] / "fixtures" / "bb_game_impact"
@@ -191,10 +192,10 @@ def test_the_check_names_games_that_do_not_add_up() -> None:
         name: pl.read_parquet(IMPACT / f"nba_{name}_2025.parquet")
         for name in ("pbp", "game_lineups", "possessions", "schedule")
     }
-    with pytest.warns(LineupTotalsWarning, match=r"0022500559, 0022500632$"):
+    with pytest.warns(LineupTotalsWarning, match=", ".join(IMPACT_SHORT_GAMES) + "$"):
         rows = nba_impact_rows(read["pbp"], read["game_lineups"], read["possessions"], read["schedule"])
     off = nba_lineup_totals_check(rows, read["schedule"])
-    assert set(off["game_id"]) == {"0022500559", "0022500632"}
+    assert sorted(off["game_id"]) == list(IMPACT_SHORT_GAMES)
     assert (off["unit_seconds"] < off["team_seconds"]).all()
 
 
@@ -205,6 +206,24 @@ def test_an_integer_game_id_in_the_finals_is_refused() -> None:
     finals = pl.DataFrame({"game_id": [22500232], "team_id": [game["schedule"]["home_team_id"][0]], "pts": [112]})
     with pytest.raises(TypeError, match="finals.game_id must be String"):
         lineup_totals_check(rows, finals)
+
+
+def test_a_period_with_no_closing_row_still_fills_its_clock() -> None:
+    # Drop Q4's 0:00 period-end row (action 721): its last action is then a turnover at 0:10.1.
+    game = _build("0022500232")
+    pbp = game["pbp"].filter(pl.col("action_number") != 721)
+    assert pbp.filter(pl.col("period") == 4)["seconds_remaining"].min() == pytest.approx(10.1)
+    rows = nba_impact_rows(pbp, game["lineups"], game["possessions"], game["schedule"])
+    seconds = game_lineups_used(rows, player_dtype=pl.Int64()).group_by("team_id").agg(pl.col("seconds").sum())
+    assert seconds.height == 2
+    assert seconds["seconds"].to_list() == pytest.approx([GAME_SECONDS, GAME_SECONDS])
+
+
+def test_finals_without_a_game_id_raise_the_documented_error() -> None:
+    game = _build("0022500232")
+    finals = pl.DataFrame({"team_id": [game["schedule"]["home_team_id"][0]], "pts": [112]})
+    with pytest.raises(pl.exceptions.ColumnNotFoundError, match="finals lacks game_id"):
+        lineup_totals_check(_rows(game), finals)
 
 
 #: Recreating the CHI / MIL miss (an ASCII ``SUB:`` name that matches no one): game -> (side, actions).
@@ -255,26 +274,7 @@ def test_fold_name_strips_accents() -> None:
     ]
 
 
-#: The published bb_lineup_seasons lineups whose units do not add up (2024-25 NBA; 2025 WNBA).
-LINEUP_SEASONS_SHORT = {
-    "nba": {
-        "0022400078",
-        "0022400249",
-        "0022400422",
-        "0022400433",
-        "0022400522",
-        "0022400565",
-        "0022400656",
-        "0022400685",
-        "0022400826",
-        "0022400849",
-        "0022401088",
-    },
-    "wnba": {"1022500218"},
-}
-
-
-@pytest.mark.parametrize("lg", list(LINEUP_SEASONS_SHORT))
+@pytest.mark.parametrize("lg", list(LINEUP_SEASONS_SHORT_GAMES))
 def test_the_check_names_exactly_the_short_games_of_the_lineup_seasons_corpus(lg: str) -> None:
     fx = Path(__file__).resolve().parents[1] / "fixtures" / "bb_lineup_seasons"
     read = {
@@ -289,7 +289,7 @@ def test_the_check_names_exactly_the_short_games_of_the_lineup_seasons_corpus(lg
             league_id="00" if lg == "nba" else "10",
         )
     off = nba_lineup_totals_check(rows, read["schedule"])
-    assert set(off["game_id"]) == LINEUP_SEASONS_SHORT[lg]
+    assert sorted(off["game_id"]) == list(LINEUP_SEASONS_SHORT_GAMES[lg])
     assert (off["unit_seconds"] < off["team_seconds"]).all()
 
 

@@ -10,4 +10,5 @@
   `SUB:` name to its accented spelling (an unmatched name is logged), and never put one player in two slots
   (0022500595, 0022500314, 0022600138); a slot with no safe filler stays empty and its actions are logged. (#1510)
 - **NBA/WNBA:** new `nba_lineup_totals_check` lists team-games whose five-man lineups do not add up to the team's
-  points, possessions or minutes; `nba_impact_rows` warns `LineupTotalsWarning` naming them. (#1510)
+  points, possessions or minutes; `nba_impact_rows` warns `LineupTotalsWarning` naming them. A period with no 0:00
+  row still counts its full length. (#1510)

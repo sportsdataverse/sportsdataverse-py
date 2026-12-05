@@ -37,15 +37,13 @@ from sportsdataverse.nba.nba_lineup_seasons import nba_lineup_count_rows
 from sportsdataverse.nba.nba_player_on_off import nba_player_on_off, nba_player_wowy
 from sportsdataverse.wnba import wnba_loaders
 from sportsdataverse.wnba.wnba_player_on_off import wnba_player_on_off, wnba_player_wowy
+from tests.lineup_warnings import IGNORE_LINEUP_SEASONS_SHORT
 
 # The published 2024-25 NBA and 2025 WNBA lineups here hold games with stretches of fewer than
 # five distinct players (11 NBA games, WNBA 1022500218), which warns LineupTotalsWarning.
-# tests/nba/test_nba_lineup_totals.py::test_the_check_names_games_that_do_not_add_up asserts that
-# warning; the tests here check other things.
-pytestmark = pytest.mark.filterwarnings(
-    r"ignore:\d+ team-game\(s\) in \d+ game\(s\) whose five-man lineups do not add up"
-    ":sportsdataverse.errors.LineupTotalsWarning"
-)
+# tests/nba/test_nba_lineup_totals.py asserts those game sets; the tests here ignore the warning
+# only while it names exactly them (tests/lineup_warnings.py).
+pytestmark = list(IGNORE_LINEUP_SEASONS_SHORT.values())
 
 adapter = importlib.import_module("sportsdataverse.nba.nba_player_on_off")
 

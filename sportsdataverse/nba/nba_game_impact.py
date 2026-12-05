@@ -16,8 +16,9 @@ Builds the :mod:`sportsdataverse._common.game_impact` tables from four stats.nba
 Points come from the action that scored them (a made field goal its shot value, a made free
 throw 1), so a team's points over a game are its box-score total; the running score is not read,
 since the feed carries wrong scores on single rows. An action's clock is the time since the
-previous action in the period (the period length before the first), which tiles each period
-exactly, so a team's ``seconds`` over a game are the game's length.
+previous action in the period (the period length before the first), and the period's last action
+also holds the rest of the clock to 0:00, which tiles each period exactly, so a team's
+``seconds`` over a game are the game's length (regulation plus each overtime played).
 :func:`nba_lineup_totals_check` holds the five-man units to both, and :func:`nba_impact_rows`
 warns :class:`~sportsdataverse.errors.LineupTotalsWarning` naming any game that misses.
 """
@@ -123,6 +124,14 @@ def _actions(pbp: pl.DataFrame, lineups: pl.DataFrame, games: pl.DataFrame, quar
                 pl.col("seconds_remaining").shift(1).over(["game_id", "period"]).fill_null(period_len)
                 - pl.col("seconds_remaining")
             ).alias("seconds"),
+        )
+        .with_columns(
+            # The period's last action holds the floor to 0:00, so a period with no 0:00 row
+            # (a feed cut short) still sums to its length.
+            pl.when(pl.col("order_index") == pl.col("order_index").max().over(["game_id", "period"]))
+            .then(pl.col("seconds") + pl.col("seconds_remaining"))
+            .otherwise(pl.col("seconds"))
+            .alias("seconds")
         )
         .join(on_floor, on=["game_id", "action_number"], how="left")
         .sort(["game_id", "order_index"])  # a join need not keep order; the foul fill reads it
