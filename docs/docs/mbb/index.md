@@ -12,11 +12,11 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 | [Highlights](reference/additional#highlights) | curated "start here" functions | 9 | — |
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 132 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 36 | none |
-| [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 136 | none (Terms gate + rate rotation) |
+| [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 137 | none (Terms gate + rate rotation) |
 | [KenPom](#kenpom) | `kenpom.com` | 32 | subscription (KENPOM_EMAIL / KENPOM_PASSWORD) |
 | [Bart Torvik T-Rank](#bart-torvik-t-rank) | `barttorvik.com` | 5 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 27 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 402 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 403 | — |
 
 ## ESPN {#espn}
 
@@ -39,7 +39,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 
 | Reference | Functions |
 |---|---:|
-| [Hand-written wrappers](reference/additional/stats-ncaa-org) | 136 |
+| [Hand-written wrappers](reference/additional/stats-ncaa-org) | 137 |
 
 ## KenPom {#kenpom}
 
