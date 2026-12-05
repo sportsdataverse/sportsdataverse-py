@@ -265,6 +265,10 @@ Teams core.
 espn_ligue1_teams_core()
 ```
 
+### See Also {#espn_ligue1_teams_core-see-also}
+
+- [`espn_ligue1_teams_site`](../site.md#espn_ligue1_teams_site) — the team list itself, with names and ids (Site v2).
+
 ## espn_ligue1_team_core
 
 Team core.
@@ -339,6 +343,10 @@ Team core.
 ```python
 espn_ligue1_team_core(team_id='4')
 ```
+
+### See Also {#espn_ligue1_team_core-see-also}
+
+- [`espn_ligue1_team`](../site.md#espn_ligue1_team) — the same team from Site v2.
 
 ## espn_ligue1_venues
 
@@ -869,6 +877,10 @@ Standings core.
 ```python
 espn_ligue1_standings_core()
 ```
+
+### See Also {#espn_ligue1_standings_core-see-also}
+
+- [`espn_ligue1_standings`](../site.md#espn_ligue1_standings) — the standings table itself (ESPN's `/apis/v2` Site host).
 
 ## espn_ligue1_leaders_core
 

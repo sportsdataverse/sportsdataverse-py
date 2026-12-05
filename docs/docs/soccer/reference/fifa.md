@@ -9,6 +9,11 @@ toc_max_heading_level: 2
 
 `sportsdataverse.soccer` — 9 endpoints.
 
+**See also** (this API family):
+
+- [FIFA](https://www.fifa.com/) — data origin (keyless front-end API behind fifa.com; not official or supported)
+- [fifa-public-api-mcp](https://github.com/chrispickford/fifa-public-api-mcp) — community MCP server over the same API
+
 ## fifa_calendar_matches
 
 Match calendar of a competition season (first page; results and fixtures).

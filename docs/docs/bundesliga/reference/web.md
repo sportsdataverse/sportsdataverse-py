@@ -264,3 +264,7 @@ Leaders.
 ```python
 espn_bundesliga_leaders()
 ```
+
+### See Also {#espn_bundesliga_leaders-see-also}
+
+- [`espn_bundesliga_season_type_leaders`](core/season.md#espn_bundesliga_season_type_leaders) — Core v2 leaders by category, raw JSON only: pass `return_parsed=False` (the parsed frame is empty).

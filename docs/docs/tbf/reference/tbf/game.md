@@ -7,6 +7,12 @@ toc_max_heading_level: 2
 ---
 # TBF — TBF app API (miniappapi.tbf.org.tr, Turkey: BSL, TBL, KBSL) — Game
 
+**See also** (this API family):
+
+- [TBF](https://www.tbf.org.tr) — the Turkish Basketball Federation whose app backend these wrappers read
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+
 ## tbf_game_header
 
 Game header of a finished game: teams, coaches, final score, officials, venue and the Genius LiveStats id.

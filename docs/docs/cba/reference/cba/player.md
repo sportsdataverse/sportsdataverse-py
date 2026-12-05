@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # CBA — CBA data API (data-server.cbaleague.com, China; encrypted bodies) — Player: box–offensive
 
+**See also** (this API family):
+
+- [CBA data](https://www.cbaleague.com/data/) — the Chinese Basketball Association data site whose API these wrappers read
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+
 ## cba_player_box
 
 Player box score of a finished game, both sides, plus a team rebounds/turnovers row per side (null player_id).

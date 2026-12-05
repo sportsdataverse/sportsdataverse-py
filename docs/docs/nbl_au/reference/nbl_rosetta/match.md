@@ -7,6 +7,12 @@ toc_max_heading_level: 2
 ---
 # NBL Australia (Rosetta) — NBL / WNBL / NBL1 Rosetta proxy (prod.rosetta.nbl.com.au, Australia) — Match
 
+**See also** (this API family):
+
+- [NBL](https://www.nbl.com.au/) — the site whose JSON proxy these wrappers read
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)
+
 ## nbl_rosetta_match_by_id
 
 One match's header (the same body as nbl_rosetta_match): status, scores, venue, season and teams.

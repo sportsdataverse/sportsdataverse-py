@@ -1914,7 +1914,7 @@ def nba_stats_drafthistory(
             * `hoopR`_ - R sister package for the NBA stats API
             * `nba_api`_ - Python alternative client
 
-        .. _wnba_stats_drafthistory: https://sportsdataverse-py.sportsdataverse.org/docs/wnba/reference/wnba_stats
+        .. _wnba_stats_drafthistory: https://py.sportsdataverse.org/docs/wnba/reference/wnba_stats#wnba_stats_drafthistory
         .. _hoopR: https://hoopR.sportsdataverse.org
         .. _nba_api: https://github.com/swar/nba_api
     """

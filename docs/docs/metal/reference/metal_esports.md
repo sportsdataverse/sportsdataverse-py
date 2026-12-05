@@ -9,6 +9,10 @@ toc_max_heading_level: 2
 
 `sportsdataverse.hockey.metal` — 8 endpoints.
 
+**See also** (this API family):
+
+- [Metal Ligaen](https://www.metalligaen.dk/) — the league site whose widgets read this public eSports bucket
+
 ## metal_schedule
 
 Schedule and results of one competition season, one row per match, played or not.

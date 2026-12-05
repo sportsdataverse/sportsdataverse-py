@@ -264,3 +264,7 @@ Leaders.
 ```python
 espn_wch_leaders()
 ```
+
+### See Also {#espn_wch_leaders-see-also}
+
+- [`espn_wch_season_type_leaders`](core/season.md#espn_wch_season_type_leaders) — Core v2 leaders by category, raw JSON only: pass `return_parsed=False` (the parsed frame is empty).

@@ -9,6 +9,11 @@ toc_max_heading_level: 2
 
 `sportsdataverse.wbb` — 1 endpoint.
 
+**See also** (this API family):
+
+- [wehoop](https://wehoop.sportsdataverse.org) — R sister package for women's basketball
+- [Bart Torvik](https://barttorvik.com/ncaaw) — data origin (women's T-Rank)
+
 ## bart_wbb_ratings
 
 GET /ncaaw/{year}_team_results.csv — women's T-Rank team ratings (adjoe/adjde/barthag, one row per team; the team/conf pair feeds the WBB crosswalk).

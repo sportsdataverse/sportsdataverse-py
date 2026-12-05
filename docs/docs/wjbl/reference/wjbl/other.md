@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # W League (Japan) — W League API (api.wjbl.01core.app, Japan women) — Other
 
+**See also** (this API family):
+
+- [W League](https://www.wjbl.org) — the league site whose API these wrappers read
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball package (R)
+
 ## wjbl_leagues
 
 Every competition edition (league_id): the W League seasons back to 1999-2000, all-star games, cups and camps.

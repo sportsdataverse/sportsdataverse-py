@@ -17,6 +17,13 @@ toc_max_heading_level: 2
 
 > **Note:** Id key spaces: seasonId is the START year (2025 = 2025-26), so a wrapper's END-year `season` is sent as `season - 1`. Teams are keyed by teamId (seasonTeamId equals it in every sample). seasonPlayerId is per player per season and per club (a player traded mid-season has two); realPlayerId is the person. playerId is ambiguous (the seasonPlayerId in box scores, records and /season-players; the person in /transfers). Game ids are strings.
 
+**See also** (this API family):
+
+- [easyCredit BBL](https://www.easycredit-bbl.de/) — the BBL site whose API these wrappers read
+- [Toyota DBBL](https://www.toyota-dbbl.de/) — the DBBL site (same API, second host)
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball package (R)
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball package (R)
+
 ## Game
 
 | Function | Summary |
