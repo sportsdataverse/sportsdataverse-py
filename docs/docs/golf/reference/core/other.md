@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_golf_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga`
 
@@ -103,7 +103,7 @@ espn_golf_league_root(league='pga')
 
 ## espn_golf_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons`
 
@@ -141,7 +141,7 @@ espn_golf_seasons(league='pga')
 
 ## espn_golf_players_index
 
-ESPN endpoint.
+Athletes index.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/athletes`
 
@@ -181,7 +181,7 @@ espn_golf_players_index(league='pga')
 
 ## espn_golf_player_core
 
-ESPN endpoint.
+Athlete core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/athletes/{athlete_id}`
 
@@ -270,7 +270,7 @@ espn_golf_player_core(league='pga', athlete_id='4239')
 
 ## espn_golf_player_statisticslog
 
-ESPN endpoint.
+Athlete statistics log.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/athletes/{athlete_id}/statisticslog`
 
@@ -309,7 +309,7 @@ espn_golf_player_statisticslog(league='pga', athlete_id='4239')
 
 ## espn_golf_player_seasons
 
-ESPN endpoint.
+Athlete seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/athletes/{athlete_id}/seasons`
 
@@ -347,7 +347,7 @@ espn_golf_player_seasons(league='pga', athlete_id='4239')
 
 ## espn_golf_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events`
 
@@ -386,7 +386,7 @@ espn_golf_games(league='pga')
 
 ## espn_golf_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/{event_id}`
 
@@ -434,7 +434,7 @@ espn_golf_game(league='pga', event_id='401584793')
 
 ## espn_golf_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/teams`
 
@@ -473,7 +473,7 @@ espn_golf_teams_core(league='tgl')
 
 ## espn_golf_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/teams/{team_id}`
 
@@ -548,7 +548,7 @@ espn_golf_team_core(league='tgl', team_id='130349')
 
 ## espn_golf_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/venues`
 
@@ -586,7 +586,7 @@ espn_golf_venues(league='pga')
 
 ## espn_golf_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/venues/{venue_id}`
 
@@ -628,7 +628,7 @@ espn_golf_venue(league='pga', venue_id='3663')
 
 ## espn_golf_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/tournaments`
 

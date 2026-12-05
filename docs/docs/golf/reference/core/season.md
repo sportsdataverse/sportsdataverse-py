@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_golf_season_pointer
 
-ESPN endpoint.
+Season pointer.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/season`
 
@@ -75,7 +75,7 @@ espn_golf_season_pointer(league='pga')
 
 ## espn_golf_season_info
 
-ESPN endpoint.
+Season info.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/{season}`
 
@@ -143,7 +143,7 @@ espn_golf_season_info(league='pga', season=2024)
 
 ## espn_golf_season_types
 
-ESPN endpoint.
+Season types.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/{season}/types`
 
@@ -181,7 +181,7 @@ espn_golf_season_types(league='pga', season=2024)
 
 ## espn_golf_season_type
 
-ESPN endpoint.
+Season type.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/{season}/types/{season_type}`
 
@@ -233,7 +233,7 @@ espn_golf_season_type(league='pga', season=2024, season_type=2)
 
 ## espn_golf_season_group
 
-ESPN endpoint.
+Season group.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/{season}/types/{season_type}/groups/{group_id}`
 
@@ -284,7 +284,7 @@ espn_golf_season_group(league='pga', season=2024, season_type=2, group_id=80)
 
 ## espn_golf_season_groups
 
-ESPN endpoint.
+Season groups.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/{season}/types/{season_type}/groups`
 
@@ -323,7 +323,7 @@ espn_golf_season_groups(league='pga', season=2024, season_type=2)
 
 ## espn_golf_season_group_children
 
-ESPN endpoint.
+Season group children.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/{season}/types/{season_type}/groups/{group_id}/children`
 
@@ -364,7 +364,7 @@ espn_golf_season_group_children(league='pga', season=2024, season_type=2, group_
 
 ## espn_golf_season_type_leaders
 
-ESPN endpoint.
+Season type leaders.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/{season}/types/{season_type}/leaders`
 
@@ -399,7 +399,7 @@ espn_golf_season_type_leaders(league='pga', season=2024, season_type=2)
 
 ## espn_golf_season_weeks
 
-ESPN endpoint.
+Season weeks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/{season}/types/{season_type}/weeks`
 
@@ -438,7 +438,7 @@ espn_golf_season_weeks(league='pga', season=2024, season_type=2)
 
 ## espn_golf_season_week
 
-ESPN endpoint.
+Season week.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/{season}/types/{season_type}/weeks/{week}`
 
@@ -481,7 +481,7 @@ espn_golf_season_week(league='pga', season=2024, season_type=2, week=1)
 
 ## espn_golf_season_week_games
 
-ESPN endpoint.
+Season week events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/{season}/types/{season_type}/weeks/{week}/events`
 
@@ -522,7 +522,7 @@ espn_golf_season_week_games(league='pga', season=2024, season_type=2, week=1)
 
 ## espn_golf_season_teams
 
-ESPN endpoint.
+Season teams.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/{season}/teams`
 
@@ -562,7 +562,7 @@ espn_golf_season_teams(league='pga', season=2024)
 
 ## espn_golf_season_team
 
-ESPN endpoint.
+Season team.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/{season}/teams/{team_id}`
 
@@ -638,7 +638,7 @@ espn_golf_season_team(league='pga', season=2024, team_id='4')
 
 ## espn_golf_season_players
 
-ESPN endpoint.
+Season athletes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/{season}/athletes`
 

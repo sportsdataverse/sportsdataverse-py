@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_nba_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba`
 
@@ -103,7 +103,7 @@ espn_nba_league_root()
 
 ## espn_nba_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons`
 
@@ -141,7 +141,7 @@ espn_nba_seasons()
 
 ## espn_nba_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events`
 
@@ -180,7 +180,7 @@ espn_nba_games()
 
 ## espn_nba_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/{event_id}`
 
@@ -228,7 +228,7 @@ espn_nba_game(event_id='401584793')
 
 ## espn_nba_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/teams`
 
@@ -267,7 +267,7 @@ espn_nba_teams_core()
 
 ## espn_nba_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/teams/{team_id}`
 
@@ -342,7 +342,7 @@ espn_nba_team_core(team_id='4')
 
 ## espn_nba_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/venues`
 
@@ -380,7 +380,7 @@ espn_nba_venues()
 
 ## espn_nba_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/venues/{venue_id}`
 
@@ -422,7 +422,7 @@ espn_nba_venue(venue_id='3663')
 
 ## espn_nba_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/franchises`
 
@@ -460,7 +460,7 @@ espn_nba_franchises()
 
 ## espn_nba_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/franchises/{franchise_id}`
 
@@ -517,7 +517,7 @@ espn_nba_franchise(franchise_id='2')
 
 ## espn_nba_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/coaches/{coach_id}`
 
@@ -562,7 +562,7 @@ espn_nba_coach(coach_id='1')
 
 ## espn_nba_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/coaches/{coach_id}/record/{record_type}`
 
@@ -606,7 +606,7 @@ espn_nba_coach_record(coach_id='1')
 
 ## espn_nba_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/coaches/{coach_id}/seasons/{season}`
 
@@ -641,7 +641,7 @@ espn_nba_coach_season(coach_id='1', season=2024)
 
 ## espn_nba_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/positions`
 
@@ -679,7 +679,7 @@ espn_nba_positions()
 
 ## espn_nba_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/positions/{position_id}`
 
@@ -721,7 +721,7 @@ espn_nba_position(position_id='1')
 
 ## espn_nba_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/tournaments`
 
@@ -759,7 +759,7 @@ espn_nba_tournaments()
 
 ## espn_nba_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/awards`
 
@@ -797,7 +797,7 @@ espn_nba_awards()
 
 ## espn_nba_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/awards/{award_id}`
 
@@ -837,7 +837,7 @@ espn_nba_award(award_id='1')
 
 ## espn_nba_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/standings`
 
@@ -905,7 +905,7 @@ espn_nba_leaders_core()
 
 ## espn_nba_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/notes`
 
@@ -938,7 +938,7 @@ espn_nba_league_notes()
 
 ## espn_nba_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/talentpicks`
 

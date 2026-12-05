@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_cfl_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl`
 
@@ -103,7 +103,7 @@ espn_cfl_league_root()
 
 ## espn_cfl_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/seasons`
 
@@ -141,7 +141,7 @@ espn_cfl_seasons()
 
 ## espn_cfl_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/events`
 
@@ -180,7 +180,7 @@ espn_cfl_games()
 
 ## espn_cfl_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/events/{event_id}`
 
@@ -228,7 +228,7 @@ espn_cfl_game(event_id='401584793')
 
 ## espn_cfl_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/teams`
 
@@ -267,7 +267,7 @@ espn_cfl_teams_core()
 
 ## espn_cfl_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/teams/{team_id}`
 
@@ -342,7 +342,7 @@ espn_cfl_team_core(team_id='4')
 
 ## espn_cfl_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/venues`
 
@@ -380,7 +380,7 @@ espn_cfl_venues()
 
 ## espn_cfl_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/venues/{venue_id}`
 
@@ -422,7 +422,7 @@ espn_cfl_venue(venue_id='3663')
 
 ## espn_cfl_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/franchises`
 
@@ -460,7 +460,7 @@ espn_cfl_franchises()
 
 ## espn_cfl_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/franchises/{franchise_id}`
 
@@ -517,7 +517,7 @@ espn_cfl_franchise(franchise_id='2')
 
 ## espn_cfl_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/coaches/{coach_id}`
 
@@ -562,7 +562,7 @@ espn_cfl_coach(coach_id='1')
 
 ## espn_cfl_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/coaches/{coach_id}/record/{record_type}`
 
@@ -606,7 +606,7 @@ espn_cfl_coach_record(coach_id='1')
 
 ## espn_cfl_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/coaches/{coach_id}/seasons/{season}`
 
@@ -641,7 +641,7 @@ espn_cfl_coach_season(coach_id='1', season=2024)
 
 ## espn_cfl_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/positions`
 
@@ -679,7 +679,7 @@ espn_cfl_positions()
 
 ## espn_cfl_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/positions/{position_id}`
 
@@ -721,7 +721,7 @@ espn_cfl_position(position_id='1')
 
 ## espn_cfl_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/tournaments`
 
@@ -759,7 +759,7 @@ espn_cfl_tournaments()
 
 ## espn_cfl_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/awards`
 
@@ -797,7 +797,7 @@ espn_cfl_awards()
 
 ## espn_cfl_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/awards/{award_id}`
 
@@ -837,7 +837,7 @@ espn_cfl_award(award_id='1')
 
 ## espn_cfl_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/standings`
 
@@ -905,7 +905,7 @@ espn_cfl_leaders_core()
 
 ## espn_cfl_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/notes`
 
@@ -938,7 +938,7 @@ espn_cfl_league_notes()
 
 ## espn_cfl_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/talentpicks`
 

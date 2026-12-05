@@ -452,8 +452,34 @@ def _resolve_param(name: str, registry: Dict[str, Param], src: Path) -> Param:
     return registry[name]
 
 
-def _parse_endpoint(e: dict, registry: Dict[str, Param], path: Path) -> Endpoint:
-    """Parse one endpoint dict (shared by ESPN + flat-API loaders)."""
+def _docstring(raw: object, where: str, *, scoped_notes: bool) -> Dict[str, object]:
+    """A ``docstring:`` block, its notes checked at load so a malformed one fails here, not at render.
+
+    A note is a string or, in an ESPN family, ``{text, sports: [<sport>, ...]}``: one sport's caveat
+    stays out of the other sports' docstrings (generate.py checks the sports against leagues.yaml).
+    A flat family has no sports, so it takes strings only. ``summary_lead`` is the generator's own
+    key (the lead of a deprecated wrapper's summary) and is refused in the YAML."""
+    doc = dict(raw or {})
+    if "summary_lead" in doc:
+        raise SpecError(f"{where}: docstring.summary_lead is set by the generator, not the YAML")
+    for note in doc.get("notes") or []:
+        if isinstance(note, str):
+            continue
+        scoped = isinstance(note, dict) and set(note) == {"text", "sports"}
+        if scoped_notes and scoped:
+            text, sports = note["text"], note["sports"]
+            if isinstance(text, str) and text.strip() and isinstance(sports, list) and sports:
+                if all(isinstance(s, str) and s for s in sports):
+                    continue
+        shape = (
+            "a string or {text, sports: [<sport>, ...]}" if scoped_notes else "a string (a flat family has no sports)"
+        )
+        raise SpecError(f"{where}: a docstring note must be {shape}: {note!r}")
+    return doc
+
+
+def _parse_endpoint(e: dict, registry: Dict[str, Param], path: Path, *, scoped_notes: bool = True) -> Endpoint:
+    """Parse one endpoint dict (shared by ESPN + flat-API loaders; a flat one passes ``scoped_notes=False``)."""
     body = str(e.get("body") or "query").lower()
     qps = [_resolve_param(k, registry, path) for k in e.get("params", [])]
     if body != "query":
@@ -524,7 +550,7 @@ def _parse_endpoint(e: dict, registry: Dict[str, Param], path: Path) -> Endpoint
         include_prefixes=list(e.get("include_prefixes", [])),
         fixed_params=dict(e.get("fixed_params") or {}),
         league_query=e.get("league_query"),
-        docstring=dict(e.get("docstring") or {}),
+        docstring=_docstring(e.get("docstring"), f"{path.name} {e.get('short')}", scoped_notes=scoped_notes),
         league_example_args={k: dict(v or {}) for k, v in (e.get("league_example_args") or {}).items()},
         league_defaults={k: dict(v or {}) for k, v in (e.get("league_defaults") or {}).items()},
         deprecated=dict(e.get("deprecated") or {}),
@@ -659,7 +685,7 @@ def load_releases(path: Path) -> ReleasesConfig:
 def load_flat_api(path: Path, registry: Dict[str, Param]) -> FlatApi:
     """Load a flat (non-sport/league) API spec: NHL api-web/edge/stats-rest/records, MLB stats."""
     raw = _read_yaml(path)
-    endpoints = [_parse_endpoint(e, registry, path) for e in raw["endpoints"]]
+    endpoints = [_parse_endpoint(e, registry, path, scoped_notes=False) for e in raw["endpoints"]]
     return FlatApi(
         api=raw["api"],
         host=raw["host"],
@@ -673,7 +699,7 @@ def load_flat_api(path: Path, registry: Dict[str, Param]) -> FlatApi:
         getter_module=raw.get("getter_module", "sportsdataverse._codegen_runtime"),
         auth=bool(raw.get("auth", False)),
         raw_types=list(raw.get("raw_types") or ["Dict"]),
-        docstring=dict(raw.get("docstring") or {}),
+        docstring=_docstring(raw.get("docstring"), path.name, scoped_notes=False),
         parser_columns=bool(raw.get("parser_columns", False)),
         schema_prefix=str(raw.get("schema_prefix") or ""),
         no_r_fallback=bool(raw.get("no_r_fallback", False)),

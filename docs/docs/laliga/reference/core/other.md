@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_laliga_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1`
 
@@ -103,7 +103,7 @@ espn_laliga_league_root()
 
 ## espn_laliga_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/seasons`
 
@@ -141,7 +141,7 @@ espn_laliga_seasons()
 
 ## espn_laliga_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events`
 
@@ -180,7 +180,7 @@ espn_laliga_games()
 
 ## espn_laliga_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/events/{event_id}`
 
@@ -228,7 +228,7 @@ espn_laliga_game(event_id='401584793')
 
 ## espn_laliga_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/teams`
 
@@ -267,7 +267,7 @@ espn_laliga_teams_core()
 
 ## espn_laliga_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/teams/{team_id}`
 
@@ -342,7 +342,7 @@ espn_laliga_team_core(team_id='4')
 
 ## espn_laliga_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/venues`
 
@@ -380,7 +380,7 @@ espn_laliga_venues()
 
 ## espn_laliga_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/venues/{venue_id}`
 
@@ -422,7 +422,7 @@ espn_laliga_venue(venue_id='3663')
 
 ## espn_laliga_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/franchises`
 
@@ -460,7 +460,7 @@ espn_laliga_franchises()
 
 ## espn_laliga_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/franchises/{franchise_id}`
 
@@ -517,7 +517,7 @@ espn_laliga_franchise(franchise_id='2')
 
 ## espn_laliga_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/coaches/{coach_id}`
 
@@ -562,7 +562,7 @@ espn_laliga_coach(coach_id='1')
 
 ## espn_laliga_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/coaches/{coach_id}/record/{record_type}`
 
@@ -606,7 +606,7 @@ espn_laliga_coach_record(coach_id='1')
 
 ## espn_laliga_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/coaches/{coach_id}/seasons/{season}`
 
@@ -641,7 +641,7 @@ espn_laliga_coach_season(coach_id='1', season=2024)
 
 ## espn_laliga_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/positions`
 
@@ -679,7 +679,7 @@ espn_laliga_positions()
 
 ## espn_laliga_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/positions/{position_id}`
 
@@ -721,7 +721,7 @@ espn_laliga_position(position_id='1')
 
 ## espn_laliga_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/tournaments`
 
@@ -759,7 +759,7 @@ espn_laliga_tournaments()
 
 ## espn_laliga_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/awards`
 
@@ -797,7 +797,7 @@ espn_laliga_awards()
 
 ## espn_laliga_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/awards/{award_id}`
 
@@ -837,7 +837,7 @@ espn_laliga_award(award_id='1')
 
 ## espn_laliga_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/standings`
 
@@ -905,7 +905,7 @@ espn_laliga_leaders_core()
 
 ## espn_laliga_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/notes`
 
@@ -938,7 +938,7 @@ espn_laliga_league_notes()
 
 ## espn_laliga_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/esp.1/talentpicks`
 

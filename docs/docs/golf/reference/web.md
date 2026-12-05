@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_golf_player_overview
 
-ESPN endpoint.
+Athlete overview.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/golf/pga/athletes/{athlete_id}/overview`
 
@@ -67,7 +67,7 @@ espn_golf_player_overview(league='pga', athlete_id='4239')
 
 ## espn_golf_leaders
 
-ESPN endpoint.
+Leaders.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/golf/pga/statistics/byathlete`
 
