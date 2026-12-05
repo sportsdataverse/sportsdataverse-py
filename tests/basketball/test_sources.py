@@ -139,6 +139,32 @@ def test_a_registered_alternate_falls_through_to_espn(monkeypatch: pytest.Monkey
     assert game.health == {"live": "SourceUnavailable: cdn down", "espn": "ok"}
 
 
+def test_a_stalled_alternate_hands_over_within_the_budget(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The football dispatch's alternate-source budget covers basketball's adapters too."""
+    import threading
+
+    from sportsdataverse.football.sources import dispatch as football_dispatch
+
+    summary = _load(ESPN / "basketball_pbp" / "nba_401766458.json.gz")
+    monkeypatch.setitem(dispatch.SOURCE_ORDER, "nba", ("espn", "live"))
+    monkeypatch.setenv(football_dispatch.SOURCE_TIMEOUT_ENV, "1")
+    release = threading.Event()
+
+    def stalled(*_args: object) -> dispatch.AdaptedGame:
+        release.wait(5)
+        raise dispatch.SourceUnavailable("released")
+
+    monkeypatch.setitem(dispatch._ADAPTERS, ("nba", "live"), stalled)
+    try:
+        game = _process_game("nba", _game_id(summary), source="live", payloads={"espn": summary})
+    finally:
+        release.set()
+    # the abandoned leg, not the whole call: ESPN's real parse after it takes 3-8 s under load
+    assert game.provenance["attempts"][0]["seconds"] < 3
+    assert game.provenance["served"] == "espn"
+    assert game.health["live"].startswith("SourceUnavailable: live gave no game within the alternate sources' 1s")
+
+
 def test_a_contract_failure_is_named_and_raises_all_sources_failed() -> None:
     summary = _load(ESPN / "basketball_pbp" / "wnba_400927398.json.gz")
     summary["plays"] = []  # before tip-off ESPN ships the shell and no plays
