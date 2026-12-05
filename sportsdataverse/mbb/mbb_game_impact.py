@@ -9,8 +9,9 @@ Builds the :mod:`sportsdataverse._common.game_impact` tables from two stats.ncaa
   :mod:`sportsdataverse.mbb.mbb_team_season_rates` reads them.
 
 ``game_id`` is the stats.ncaa.org ``contest_id``, ``team_id`` the ESPN team id (Int64) and
-``player_id`` the stats.ncaa.org player id (a String): there is no NCAA-to-ESPN player crosswalk
-yet. A non-D1 opponent has no ESPN team id, so its players get no row; its points still count
+``player_id`` the stats.ncaa.org player id (a String); map it to the ESPN athlete id with
+:func:`~sportsdataverse.mbb.mbb_ncaa_espn_crosswalk.ncaa_espn_player_crosswalk`.
+A non-D1 opponent has no ESPN team id, so its players get no row; its points still count
 against the D1 team. Events keep the release's row order, which is game order.
 
 There is no official college +/- to check against (neither the ESPN nor the NCAA box score

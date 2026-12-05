@@ -12,7 +12,8 @@ shot-zone features and adds:
 
 On-court lineup features (the team's style with him on the floor) are left out: the college
 lineups (:func:`sportsdataverse.mbb.mbb_lineup_seasons.mbb_lineup_seasons`) carry stats.ncaa.org
-player ids, and there is no NCAA-to-ESPN player crosswalk yet (roadmap BB-D16's blocker).
+player ids, and the NCAA-to-ESPN player crosswalk
+(:func:`~sportsdataverse.mbb.mbb_ncaa_espn_crosswalk.ncaa_espn_player_crosswalk`) is not wired in yet.
 
 The method is :mod:`sportsdataverse._common.play_style`: features z-scored within the season,
 centers fit on 2025 and frozen in ``mbb/models/{mbb,wbb}_play_style_player.json``, 2026 held out
