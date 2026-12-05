@@ -781,7 +781,8 @@ def simulate_pro_season(
             ``losses``, added to the season's record for the lottery order. A team with no row
             (an expansion team) counts this season only.
         chances: Lottery chances per slot, worst first, overriding the published table; one
-            positive, finite value per lottery team.
+            positive, finite value per lottery team. Without it, a lottery size with no
+            published table leaves the pick columns null and warns.
         rating_uncertainty: Draw one rating shift per team per season (see the module doc).
             False keeps the ratings fixed; the validation reports both.
         as_of_date: Carried into the output only.
@@ -1173,7 +1174,9 @@ def nba_season_sim(
         n_sims: Simulated seasons (Monte Carlo error: see :data:`SIM_SCHEMA`'s ``_se`` columns).
         seed: Seeds the generator; the same release data and seed give the same output.
         chances: Lottery chances per slot, worst record first, one per lottery team; overrides the
-            published table (needed for the 2027 WNBA lottery's seven teams, not published yet).
+            published table (:data:`~sportsdataverse.nba.nba_season_rules.WNBA_LOTTERY_CHANCES`
+            covers WNBA lotteries of 4, 5 and 7 teams; its 7-team table gives slots 1 and 2 the
+            same chances, as the 2027 lottery's tie did).
         cup_schedule: NBA: stats.nba.com's schedule for the season
             (:func:`~sportsdataverse.nba.nba_stats.nba_stats_scheduleleaguev2`), which marks the
             Cup games. Read only while the release lists TBD Cup games; None fetches it then
@@ -1196,7 +1199,8 @@ def nba_season_sim(
           WNBA: top 8) and its Monte Carlo ``p_playoffs_se``.
         * ``p_lottery``, ``p_pick_1``, ``p_drawn_pick`` (a pick from the drawing: the NBA's top
           four, the WNBA's top two) and ``mean_pick`` (given a lottery finish). The pick columns
-          are null when the league has no published chances for that many lottery teams.
+          are null, with a :class:`UserWarning` naming the league, season and lottery size, when
+          the league has no published chances for that many lottery teams.
         * ``n_sims``.
 
     Raises:

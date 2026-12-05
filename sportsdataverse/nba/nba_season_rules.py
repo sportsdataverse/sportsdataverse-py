@@ -51,8 +51,9 @@ chances evenly; their order is the current season's record, then a drawing.
 
 The 2027 lottery (WNBA.com "2027 WNBA Draft Lottery: FAQ", read 2026-12-05) has seven slots,
 which six teams hold: 329 / 329 / 161 / 93 / 52 / 24 / 12. Houston (22-66) and Toronto (11-33)
-tied at .250, so those 329 / 329 are the first two slots' chances already split; the unsplit
-pair was not published, only that it sums to 658 (CBS Sports, "2027 WNBA Draft Lottery odds").
+tied at .250, and the league combined their two slots' chances and split them evenly (CBS
+Sports, "2027 WNBA Draft Lottery odds"), so 329 / 329 are already split: the unsplit pair was
+not published, and all that is known is that it sums to 2 x 329 = 658.
 The table keeps the split pair, which is exact whenever slots 1 and 2 tie and gives the two
 worst records the same chances when they don't. Any other lottery size has no table: pass the
 chances in, or the lottery odds stay null and :func:`lottery_chances` warns.
@@ -125,9 +126,9 @@ WNBA_LOTTERY_CHANCES: dict[int, tuple[int, ...]] = {
     4: (442, 276, 178, 104),
     5: (420, 261, 167, 97, 55),
     # The 2027 lottery, https://www.wnba.com/news/2027-wnba-draft-lottery-faq (Houston 22-66 and
-    # Toronto 11-33 tied at .250 and split their combined 658 evenly, per
+    # Toronto 11-33 tied at .250, and their combined chances were split evenly, per
     # https://www.cbssports.com/wnba/news/2027-wnba-draft-lottery-odds/). The unsplit slot-1 /
-    # slot-2 chances are unpublished, so the split pair stands in for them.
+    # slot-2 chances (summing to 2 x 329) are unpublished, so the split pair stands in for them.
     7: (329, 329, 161, 93, 52, 24, 12),
 }
 WNBA_LOTTERY_DRAWS = 2

@@ -228,7 +228,8 @@ def test_unknown_lottery_size_warns() -> None:
 def test_sim_warns_when_the_lottery_size_has_no_table() -> None:
     """WNBA 2025 without two teams: 11 teams, so 3 in the lottery, which has no table."""
     games = _regular("wnba", 2025).filter(
-        ~pl.col("home_team_id").is_in([GSV, CONN]) & ~pl.col("away_team_id").is_in([GSV, CONN])
+        (pl.col("home_team_id").is_in([GSV, CONN]) == False)  # noqa: E712
+        & (pl.col("away_team_id").is_in([GSV, CONN]) == False)  # noqa: E712
     )
     model = sim_mod.as_of_game_model(pl.DataFrame(schema=RATE_ROWS_SCHEMA), league_id="10")
     with pytest.warns(UserWarning, match=r"WNBA 2025 draft-lottery chances for 3 lottery teams"):
