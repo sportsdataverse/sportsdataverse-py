@@ -585,12 +585,12 @@ def _add_cup_games(draws: CupDraws, wins: np.ndarray, point_diff: np.ndarray, ne
 
 
 def _lottery_setup(
-    chances: list[float] | None, n_t: int, league_id: str
+    chances: list[float] | None, n_t: int, league_id: str, season: int | None = None
 ) -> tuple[list[float] | tuple[int, ...] | None, int, int, bool]:
     """``(chances, lottery teams, draws, have_odds)``: the published chances unless ``chances`` overrides them."""
     n_lottery = n_t - (16 if league_id == "00" else WNBA_PLAYOFF_TEAMS)
     _check_chances(chances, n_lottery, league_id)
-    lot_chances = chances if chances is not None else lottery_chances(league_id, n_lottery)
+    lot_chances = chances if chances is not None else lottery_chances(league_id, n_lottery, season=season)
     draws = NBA_LOTTERY_DRAWS if league_id == "00" else WNBA_LOTTERY_DRAWS
     return lot_chances, n_lottery, draws, lot_chances is not None and n_lottery >= draws
 
@@ -781,7 +781,8 @@ def simulate_pro_season(
             ``losses``, added to the season's record for the lottery order. A team with no row
             (an expansion team) counts this season only.
         chances: Lottery chances per slot, worst first, overriding the published table; one
-            positive, finite value per lottery team.
+            positive, finite value per lottery team. Without it, a lottery size with no
+            published table leaves the pick columns null and warns.
         rating_uncertainty: Draw one rating shift per team per season (see the module doc).
             False keeps the ratings fixed; the validation reports both.
         as_of_date: Carried into the output only.
@@ -943,7 +944,8 @@ def _simulate_season_draws(
         extra = _add_cup_games(cup_draws, wins, point_diff, extra)
     xw, xpd = _unscheduled_games(model, (net, sd, shift), extra, rating_uncertainty, rng)
     point_diff, total_wins, total_games = point_diff + xpd, wins.sum(2) + xw, wins.sum(2) + wins.sum(1) + extra
-    lot_chances, n_lottery, draws, have_odds = _lottery_setup(chances, n_t, league_id)
+    season = int(games.get_column("season")[0])
+    lot_chances, n_lottery, draws, have_odds = _lottery_setup(chances, n_t, league_id, season)
     prior_w, prior_g = _prior_arrays(prior_records, index)
 
     seed_of, leader, playoff, slot_team, slot_chance = _rank_seasons(
@@ -964,7 +966,7 @@ def _simulate_season_draws(
         np.put_along_axis(pick_of, slot_team, draw_picks(slot_chance, draws, rng), axis=1)
     sims = {"seed_of": seed_of, "leader": leader, "playoff": playoff, "pick_of": pick_of, "total_wins": total_wins}
     out = {
-        "season": [int(games.get_column("season")[0])] * n_t,
+        "season": [season] * n_t,
         "as_of_date": [as_of_date] * n_t,
         "team_id": teams,
         "conference": conf.tolist(),
@@ -1172,7 +1174,9 @@ def nba_season_sim(
         n_sims: Simulated seasons (Monte Carlo error: see :data:`SIM_SCHEMA`'s ``_se`` columns).
         seed: Seeds the generator; the same release data and seed give the same output.
         chances: Lottery chances per slot, worst record first, one per lottery team; overrides the
-            published table (needed for the 2027 WNBA lottery's seven teams, not published yet).
+            published table (:data:`~sportsdataverse.nba.nba_season_rules.WNBA_LOTTERY_CHANCES`
+            covers WNBA lotteries of 4, 5 and 7 teams; its 7-team table gives slots 1 and 2 the
+            same chances, as the 2027 lottery's tie did).
         cup_schedule: NBA: stats.nba.com's schedule for the season
             (:func:`~sportsdataverse.nba.nba_stats.nba_stats_scheduleleaguev2`), which marks the
             Cup games. Read only while the release lists TBD Cup games; None fetches it then
@@ -1195,7 +1199,9 @@ def nba_season_sim(
           WNBA: top 8) and its Monte Carlo ``p_playoffs_se``.
         * ``p_lottery``, ``p_pick_1``, ``p_drawn_pick`` (a pick from the drawing: the NBA's top
           four, the WNBA's top two) and ``mean_pick`` (given a lottery finish). The pick columns
-          are null when the league has no published chances for that many lottery teams.
+          are null, with a :class:`UserWarning` naming the league, season and lottery size, when
+          ``chances`` is not passed and the league has no published chances for that many
+          lottery teams.
         * ``n_sims``.
 
     Raises:
