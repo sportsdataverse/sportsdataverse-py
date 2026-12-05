@@ -89,7 +89,7 @@ one column per `statId`. NCAAF data is available 2013-present.
 | `season` | `int` | `2024` | Season year (2013-present). Defaults to `2024`. |
 | `league_structure` | `str` | `'ncaaf.struct.div.1'` | Yahoo league-structure id (division filter). Defaults to `"ncaaf.struct.div.1"` (FBS). |
 | `count` | `int` | `200` | Maximum number of players to request. Defaults to `200`. |
-| `qualified` | `bool` | `False` | Restrict to qualified leaders only. Defaults to `False`. |
+| `qualified` | `bool` | `False` | Must be exactly `False`. Yahoo answers `qualified=true` with HTTP 400 ("'qualified' argument requires 'sortStat'") and accepts neither `sortStat` nor `sortStatId` to satisfy it, so any other value raises before any request. Kept so existing `qualified=False` calls still work. |
 | `return_parsed` | `bool` | `True` | If `True` (default) flatten to a DataFrame; if `False` return the raw JSON `dict`. |
 | `return_as_pandas` | `bool` | `False` | If `True` return a pandas DataFrame; otherwise polars. Ignored when `return_parsed=False`. |
 
@@ -193,6 +193,7 @@ A wide polars DataFrame (default), a pandas DataFrame when `return_as_pandas=Tru
 
 | Exception | Description |
 |---|---|
+| `ValueError` | `qualified` is not exactly `False`; Yahoo rejects `True` (see `qualified`). |
 | `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, or an empty or unreadable 200 body). |
 
 **Example**
@@ -266,7 +267,7 @@ Yahoo CFB scoreboard (one row per game).
 
 Two shangrila calls: `leagueGameIdsByDate` lists the week's game ids
 (every division Yahoo carries, FBS through NAIA), then `scoreboardGame`
-fetches those games in one comma-joined batch. `season` is required --
+fetches those games in chunks of 150. `season` is required --
 there is no meaningful default for a weekly scoreboard. Postseason games
 carry on the week count (bowls and the CFP run to about week 21); a week
 with no games returns zero rows. Unscheduled postseason slots are listed
@@ -288,7 +289,7 @@ the columns are new: they are listed below.
 
 **Returns**
 
-A polars DataFrame (default; pandas when `return_as_pandas=True`) with one row per game, and zero rows with the same columns for an empty week.
+A polars DataFrame (default; pandas when `return_as_pandas=True`) with one row per game, and zero rows with the same columns for an empty week. When `scoreboardGame` returns only some of the listed games, the rest are missing from the frame and a `UserWarning` names them. The counts are per chunk of 150 ids, so a week of more than 150 games can warn twice.
 
 | col_name | type | description |
 |---|---|---|
@@ -317,8 +318,9 @@ A polars DataFrame (default; pandas when `return_as_pandas=True`) with one row p
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | Yahoo answered 404. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, or an empty or unreadable 200 body). |
+| `NoDataError` | Yahoo answered 404 for the week's game-id listing. |
+| `ValueError` | Yahoo answered 400 / 422 (a bad request, e.g. a bad week). |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, or an empty or unreadable 200 body); the game-id listing came back without `data.leagues` (a 204, a null `data`, no `leagues`); or `scoreboardGame` returned none of the listed games (a 404, a 204, an empty body, or only null or unrequested ids) for a chunk of ids the listing named. |
 
 **Example**
 
