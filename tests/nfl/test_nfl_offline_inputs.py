@@ -211,15 +211,24 @@ def _plays_frame(out) -> pl.DataFrame:
     return plays if isinstance(plays, pl.DataFrame) else pl.DataFrame(plays, infer_schema_length=None)
 
 
-def test_disk_reads_a_verbatim_summary(summary, tmp_path):
+def test_disk_reads_a_verbatim_summary(summary, tmp_path, monkeypatch):
     """``nfl_pbp_disk`` gives a stored ESPN summary's absent sections the defaults ``espn_nfl_pbp`` gives them.
 
     nfl-raw stores the summary verbatim, and ESPN leaves ``videos`` out of it (this fixture has none), so the
-    pipeline raised ``KeyError: 'videos'`` on the disk path while ``espn_nfl_pbp(summary=...)`` ran.
+    pipeline raised ``KeyError: 'videos'`` on the disk path while ``espn_nfl_pbp(summary=...)`` ran. The disk
+    path is offline only with ``odds_override`` (this fixture has one pickcenter provider, so without it the
+    cascade asks the odds endpoint), as for ``cfb_pbp_disk``.
     """
+    import sportsdataverse.nfl.nfl_pbp as mod
+
+    def _boom(*a, **k):
+        raise AssertionError("network call on the offline path")
+
+    monkeypatch.setattr(mod, "download", _boom)
     assert "videos" not in summary
     (tmp_path / f"{GAME_ID}.json").write_text(json.dumps(summary), encoding="utf-8")
-    proc = NFLPlayProcess(gameId=GAME_ID, path_to_json=str(tmp_path), join_participants=False)
+    odds = {"gameSpread": 8.5, "overUnder": 47.5, "homeFavorite": False, "gameSpreadAvailable": True}
+    proc = NFLPlayProcess(gameId=GAME_ID, path_to_json=str(tmp_path), join_participants=False, odds_override=odds)
     assert proc.nfl_pbp_disk()["videos"] == []
     assert len(_plays_frame(proc.run_processing_pipeline())) > 100
 
