@@ -264,7 +264,7 @@ ESPN endpoint.
 | `round_name` | String | Name or label for the round or stage of the competition in which this series match is played. |
 | `league_name` | String |  |
 | `league_abbreviation` | String | Abbreviation for the league or competition the game belongs to. |
-| `opponent` | Int64 |  |
+| `opponent` | String | The other team in the game, relative to perspective_team_id (head_to_head) or team_id (last_five): ESPN's nested team object as a polars Struct (id, uid, displayName, abbreviation, links, logo, logos), not a string, whatever the type column of this table says. |
 | `perspective_team_id` | String | ESPN identifier for the team whose perspective is used to orient the series or match result display. |
 
 **last_five**
@@ -286,7 +286,7 @@ ESPN endpoint.
 | `competition_name` | String | Full name of the competition or tournament to which this series match belongs. |
 | `league_name` | String |  |
 | `league_abbreviation` | String | Abbreviation for the league or competition the game belongs to. |
-| `opponent` | Int64 |  |
+| `opponent` | String | The other team in the game, relative to perspective_team_id (head_to_head) or team_id (last_five): ESPN's nested team object as a polars Struct (id, uid, displayName, abbreviation, links, logo, logos), not a string, whatever the type column of this table says. |
 
 **game_info**
 

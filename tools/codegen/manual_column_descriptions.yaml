@@ -66734,6 +66734,9 @@ summary:
   noresult: Number of matches that ended without a result (e.g., rain-affected or abandoned) for the team.
   offsides: Total number of offside calls against the team during the match.
   on_base_pct: Percentage of plate appearances in which the player reached base safely in the game.
+  opponent: 'The other team in the game, relative to perspective_team_id (head_to_head) or team_id (last_five): ESPN''s nested
+    team object as a polars Struct (id, uid, displayName, abbreviation, links, logo, logos), not a string, whatever the type
+    column of this table says.'
   overs: Number of overs bowled by the bowler in this innings.
   partnership_overs: Number of overs faced during the batting partnership for this fall-of-wicket record.
   partnership_runs: Total runs scored during the batting partnership for this fall-of-wicket record.
@@ -83920,7 +83923,7 @@ pll_schedule:
   season_segment: 'Season segment: regular, post (playoffs), champseries (Championship Series) or allstar.'
   week: Week of the season (0 for the Championship Series).
   game_number: Game number within the season.
-  start_time: 'Start time, UTC: a polars Datetime(ms, UTC), whatever the type column of this table says.'
+  start_time: 'Start time, UTC: a polars Datetime(ms, UTC).'
   event_status: Game status code (3 on final 2021-2026 games; the 2019 games carry 2).
   period: Period (quarter; 5 and up is overtime).
   home_team_id: Home team code (e.g. WAT; equals ESPN's abbreviation).
@@ -83950,7 +83953,7 @@ pll_glg_schedule:
   season_segment: 'Season segment: regular, post (playoffs), champseries (Championship Series) or allstar.'
   week: Week of the season (0 for the Championship Series).
   game_number: Game number within the season.
-  start_time: 'Start time, UTC: a polars Datetime(ms, UTC), whatever the type column of this table says.'
+  start_time: 'Start time, UTC: a polars Datetime(ms, UTC).'
   event_status: Game status code (3 on final 2021-2026 games; the 2019 games carry 2).
   period: Period (quarter; 5 and up is overtime).
   home_team_id: Home team code (e.g. WAT; equals ESPN's abbreviation).
@@ -83980,7 +83983,7 @@ pll_wll_schedule:
   season_segment: 'Season segment: regular, post (playoffs), champseries (Championship Series) or allstar.'
   week: Week of the season (0 for the Championship Series).
   game_number: Game number within the season.
-  start_time: 'Start time, UTC: a polars Datetime(ms, UTC), whatever the type column of this table says.'
+  start_time: 'Start time, UTC: a polars Datetime(ms, UTC).'
   event_status: Game status code (3 on final 2021-2026 games; the 2019 games carry 2).
   period: Period (quarter; 5 and up is overtime).
   home_team_id: Home team code (e.g. WAT; equals ESPN's abbreviation).
@@ -84010,7 +84013,7 @@ pll_game:
   season_segment: 'Season segment: regular, post (playoffs), champseries (Championship Series) or allstar.'
   week: Week of the season (0 for the Championship Series).
   game_number: Game number within the season.
-  start_time: 'Start time, UTC: a polars Datetime(ms, UTC), whatever the type column of this table says.'
+  start_time: 'Start time, UTC: a polars Datetime(ms, UTC).'
   event_status: Game status code (3 on final 2021-2026 games; the 2019 games carry 2).
   period: Period (quarter; 5 and up is overtime).
   home_team_id: Home team code (e.g. WAT; equals ESPN's abbreviation).
