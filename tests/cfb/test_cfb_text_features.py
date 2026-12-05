@@ -12,6 +12,7 @@ tested. The spot tests run the processor on two fixtures, where the side codes m
 
 from __future__ import annotations
 
+import gzip
 import json
 from functools import cache
 from pathlib import Path
@@ -19,7 +20,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+from sportsdataverse.cfb.cfb_pbp import _PENALTY_ENFORCED_RE, CFBPlayProcess
 from sportsdataverse.cfb.cfb_text_features import (
     _INT_SPOT_RE,
     _PENALTY_FROM_RE,
@@ -30,6 +31,7 @@ from sportsdataverse.cfb.cfb_text_features import (
     _penalty_player_col,
     _review_cols,
     _tackler_cols,
+    _try_cols,
 )
 
 # a fixture's pregame odds or play order are not what these tests read
@@ -120,6 +122,28 @@ REAL = {
         "Tennessee Penalty, Substitution Infraction (5 Yards) to the UGA 32",
     ),
     "plain_rush": (401752699101854301, "Caden Durham run for 6 yds to the LSU 27"),
+    "vendor_spike": (401856661867, "No Huddle #6 T.Chambliss pass incomplete, Spike"),
+    "vendor_xp_blocked": (
+        40185825251,
+        "No Huddle-Shotgun #12 A.Odom pass complete deep middle to #2 U.Hatcher caught at UConn00, for 40 yards to the UConn00 TOUCHDOWN, clock 11:45, 1ST DOWN #47 T.Woody kick attempt failed ( blocked by #9 Z.Saez) (H: #17 R.Belin, LS: #21 F.Brown Jr.) recovered by UConn #7 T.McKinstry at UConn02, out of bounds at UConn45",
+    ),
+    "summary_xp_blocked": (40185666992, "Denver Harper 24 Yd pass from Chris Parson (Nick Guagliano PAT blocked)"),
+    "plain_xp_blocked_2016": (
+        400869525102867401,
+        "D'Eriq King pass complete to Steven Dunbar for 15 yds for a TD, (Ty Cummings PAT BLOCKED)",
+    ),
+    "vendor_declined_then_enforced": (
+        401856663509,
+        "(07:00) No Huddle-Shotgun #24 X.Edwards rush right for 4 yards gain to the UAPB31 (#58 J.Blanks; #25 B.Boulden) PENALTY Mizzou Holding declined Mizzou Holding (#66 L.Reichert) 10 yards from UAPB35 to UAPB45. NO PLAY",
+    ),
+    "vendor_offsetting": (
+        40185668654,
+        "(10:38) Shotgun #14 G.Stockton rush right for 4 yards gain to the UGA42, End Of Play PENALTY ARK Holding offsetting UGA Holding offsetting. NO PLAY",
+    ),
+    "vendor_declined_on_sack": (
+        401752746460,
+        "(03:06) No Huddle-Shotgun #10 T.Green sacked for loss of 4 yards to the ARK39 (#17 X.Atkins) PENALTY ARK Holding declined",
+    ),
 }
 
 
@@ -259,3 +283,44 @@ def test_processor_spots_and_dtypes():
     # the Owls' own 44 and Charlotte's own 31, each the offense's side
     assert _play("summary_401645333.json", "last_first_penalty_from")["penalty_from_yardline"] == 56
     assert _play("summary_401645333.json", "digit_side_penalty_from")["penalty_from_yardline"] == 69
+
+
+def test_spike_and_blocked_try():
+    keys = ("vendor_spike", "vendor_xp_blocked", "summary_xp_blocked", "plain_xp_blocked_2016", "plain_rush")
+    keys += ("vendor_two_tacklers",)
+    got = [(r["qb_spike"], r["xp_blocked"], r["xp_block_player_name"]) for r in _read(*keys, cols=_try_cols())]
+    assert got == [
+        (True, False, None),
+        (False, True, "Z.Saez"),  # "kick attempt failed ( blocked by #9 Z.Saez)"
+        (False, True, None),  # the scoring-summary form names no blocker
+        (False, True, None),
+        (False, False, None),
+        (False, False, None),
+    ]
+
+
+def test_a_declined_or_offsetting_foul_enforces_no_yards_unless_another_is_enforced():
+    after_last = pl.col("text").str.replace(r"(?is)^.*(?:declined|off-?setting)", "")
+    keys = ("vendor_declined_then_enforced", "vendor_offsetting", "vendor_declined_on_sack")
+    got = _read(*keys, cols=[after_last.str.contains(_PENALTY_ENFORCED_RE).alias("enforced")])
+    assert [r["enforced"] for r in got] == [True, False, False]
+    # through the processor (2007 / 2008 / 2010 fixtures): a declined foul on a sack moves no yards (it read the
+    # sack's 10 / 6 before), and an accepted foul listed before a declined one keeps its 13
+    got = {
+        name: _gz_processed(name).filter(pl.col("id") == pid)["yds_penalty"].cast(pl.Int64).item()
+        for name, pid in (
+            ("summary_272650152_trimmed.json.gz", 272650152152),  # "... Clemson penalty illegal procedure declined."
+            ("summary_282410024_trimmed.json.gz", 282410024182),  # "... Oregon St penalty holding declined."
+            ("summary_303102638_trimmed.json.gz", 303102638056),  # "SMU penalty 13 yard personal foul accepted, ..."
+        )
+    }
+    assert list(got.values()) == [0, 0, 13]
+
+
+@cache
+def _gz_processed(name: str) -> pl.DataFrame:
+    summary = json.loads(gzip.decompress((FIX / name).read_bytes()))
+    proc = CFBPlayProcess(gameId=int(name.split("_")[1]), join_participants=False)
+    proc.espn_cfb_pbp(summary=summary)
+    proc.run_processing_pipeline()
+    return proc.plays_frame

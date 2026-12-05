@@ -4506,6 +4506,12 @@ load_cfb_pbp:
   type: String
 - name: text_penalty_player_name
   type: String
+- name: qb_spike
+  type: Int64
+- name: xp_blocked
+  type: Int64
+- name: xp_block_player_name
+  type: String
 - name: passer_player_jersey
   type: String
 - name: passer_player_position

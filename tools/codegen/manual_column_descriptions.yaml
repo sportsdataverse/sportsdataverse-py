@@ -10586,6 +10586,8 @@ load_cfb_pbp:
   punt_return_player_name: Name of the player returning the punt, when the punt was returned.
   punt_return_player_position: 'ESPN position abbreviation of the punt returner ("QB", "WR", "CB", ...): the play
     participant''s position, else the game roster''s for punt_return_player_id.'
+  qb_spike: 'Binary indicator (1/0) that the play text says the ball was spiked: the vendor''s "pass incomplete, Spike"
+    (2025 on). No earlier text marks a spike, so it reads 0 before 2025.'
   solo_tackle_1_player_jersey: 'Jersey number of the solo tackler, as text: the play text''s ("#12 K.Russell" ->
     "12"), else the game roster''s or box score''s for solo_tackle_1_player_id; null when neither has one.'
   solo_tackle_1_player_position: 'ESPN position abbreviation of the solo tackler ("QB", "WR", "CB", ...): the play
@@ -10641,6 +10643,12 @@ load_cfb_pbp:
     neither has one.'
   two_point_receiver_player_position: 'ESPN position abbreviation of the two-point conversion receiver ("QB", "WR",
     "CB", ...): the play participant''s position, else the game roster''s for two_point_receiver_player_id.'
+  xp_block_player_name: 'The player who blocked the kicked try, as the vendor text names him, without the jersey
+    ("blocked by #9 Z.Saez" gives "Z.Saez"). Null when xp_blocked is 0 and on the scoring-summary form ("PAT blocked"),
+    which names no blocker.'
+  xp_blocked: 'Binary indicator (1/0) that a kicked try was blocked: "kick attempt failed ( blocked by #2 J.Mayo)" on a
+    2014+ touchdown row, "(Kason Mullis PAT blocked)" / "extra point blocked" before. A blocked punt or field goal
+    returned for the touchdown is not one.'
   xp_kicker_player_jersey: 'Jersey number of the extra-point kicker, as text: the play text''s ("#12 K.Russell" ->
     "12"), else the game roster''s or box score''s for xp_kicker_player_id; null when neither has one.'
   xp_kicker_player_position: 'ESPN position abbreviation of the extra-point kicker ("QB", "WR", "CB", ...): the play

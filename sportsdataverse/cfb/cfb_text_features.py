@@ -19,6 +19,10 @@ that parser's ``_FORMATION_RE`` / ``_tacklers`` / ``_PENALTY_RE`` and of the NFL
   penalized player and the sacker, who have their own columns).
 * ``text_penalty_player_name``: the first penalized player ("PENALTY UCF Holding (#73 H.Tabansi)",
   "LSU Penalty, Personal Foul (Whit Weeks)").
+* ``qb_spike``: the vendor's "pass incomplete, Spike" (2025 on; no earlier text marks a spike).
+* ``xp_blocked`` / ``xp_block_player_name``: a blocked kicked try, "kick attempt failed ( blocked by #2 J.Mayo)"
+  on a 2014+ touchdown row, "(Kason Mullis PAT blocked)" / "extra point blocked" before; never a blocked punt
+  or field goal returned for the touchdown. The blocker is named only in the vendor form.
 
 The spots are yards from the possession team's target end zone (0-100), the convention of
 ``penalty_spot_yardsToEndzone``, with the side code resolved by the same team-token scorer. Every name
@@ -57,6 +61,10 @@ _PENALTY_FROM_RE = r"\d+ yards? from (\d*[A-Za-z][A-Za-z.'&\-]*)\s?(\d{1,2}) to 
 _INT_SPOT_RE = r"(?i:intercepted by)\s.{0,40}?\bat\s+(?:the\s+)?(\d*[A-Za-z][A-Za-z.'&\-]*)\s?(\d{1,2})\b"
 
 #: A review note, and its ruling.
+#: A blocked kicked try, in the vendor's and the older ESPN wordings.
+_XP_BLOCKED_RE = (
+    r"(?i)kick attempt failed \(\s*blocked by|\bPAT blocked|extra point (?:is |was )?blocked|kick (?:is |was )?blocked"
+)
 _REVIEW_RE = r"(?i)under (?:automatic )?review|\bCALL (?:OVERTURNED|UPHELD|CONFIRMED|STANDS)\b|\(Original Play:"
 
 #: The columns :func:`_add_text_features` adds, with their dtypes.
@@ -73,6 +81,9 @@ TEXT_FEATURE_SCHEMA: dict[str, type[pl.DataType]] = {
     "text_tackler_1_player_name": pl.String,
     "text_tackler_2_player_name": pl.String,
     "text_penalty_player_name": pl.String,
+    "qb_spike": pl.Int8,
+    "xp_blocked": pl.Int8,
+    "xp_block_player_name": pl.String,
 }
 
 #: The team fields the side-code scorer reads.
@@ -196,6 +207,17 @@ def _spot_col(pattern: str, name: str) -> pl.Expr:
     )
 
 
+def _try_cols() -> list[pl.Expr]:
+    """``qb_spike``, ``xp_blocked`` and ``xp_block_player_name`` (the blocker of a vendor-format blocked try)."""
+    return [
+        _RULING.str.contains(r", Spike\b").alias("qb_spike"),
+        _RULING.str.contains(_XP_BLOCKED_RE).alias("xp_blocked"),
+        _name(_RULING.str.extract(r"kick attempt failed \(\s*blocked by ([^()]+?)\s*\)", 1)).alias(
+            "xp_block_player_name"
+        ),
+    ]
+
+
 def _add_text_features(play_df: pl.DataFrame) -> pl.DataFrame:
     """Add the :data:`TEXT_FEATURE_SCHEMA` columns, read from ``text``, to a processed CFB plays frame."""
     return play_df.with_columns(
@@ -204,6 +226,7 @@ def _add_text_features(play_df: pl.DataFrame) -> pl.DataFrame:
         *_kick_crew_cols(),
         *_tackler_cols(),
         _penalty_player_col(),
+        *_try_cols(),
         _spot_col(_PENALTY_FROM_RE, "penalty_from_yardline"),
         _spot_col(_INT_SPOT_RE, "int_spot_yardline"),
     ).with_columns(pl.col(c).cast(t) for c, t in TEXT_FEATURE_SCHEMA.items())

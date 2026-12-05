@@ -402,6 +402,35 @@ def _signed_yards(tail: pl.Expr, *, before_fumble: bool = False) -> pl.Expr:
     )
 
 
+#: An enforced foul's yardage: the vendor's "10 yards from TTU27 to TTU37", 2014-24's "(15 Yards) to the OKLAST31",
+#: 2005-13's "Arizona St penalty 10 yard holding accepted". Read after a play's last "declined" / "offsetting".
+_PENALTY_ENFORCED_RE = (
+    r"(?i)\b\d{1,3} (?:yards?|yds?) (?:from|to)\b|\(-?\d{1,3} yards?\)|\bpenalty \d{1,3} (?:yards?|yds?)\b"
+)
+#: 2005-13 can list the accepted foul first: "SMU penalty 13 yard personal foul accepted, SMU penalty ... declined."
+_PENALTY_ACCEPTED_CLAUSE_RE = r"(?i)\bpenalty [1-9]\d{0,2} (?:yards?|yds?)\b[^,]*\baccepted\b"
+
+
+def _penalty_enforced() -> pl.Expr:
+    """Whether a play with a declined / offsetting foul also enforces one (so its ``yds_penalty`` is not 0).
+
+    The vendor and 2014-24 texts list the enforced foul after the last "declined" / "offsetting"; 2005-13 may
+    list it first, in a comma clause of its own that says "accepted" (an offsetting pair is "0 yard ...
+    off-setting accepted", so such a clause does not count).
+    """
+    text = pl.col("text").fill_null("")
+    after_last = text.str.replace(r"(?is)^.*(?:declined|off-?setting)", "").str.contains(_PENALTY_ENFORCED_RE)
+    accepted = (
+        text.str.split(",")
+        .list.eval(
+            pl.element().str.contains(_PENALTY_ACCEPTED_CLAUSE_RE)
+            & ~pl.element().str.contains(r"(?i)off-?setting|declined")
+        )
+        .list.any()
+    )
+    return after_last | accepted
+
+
 def _strip_presentational_tokens(name_expr: pl.Expr) -> pl.Expr:
     """Remove formation tags and the jersey number from an extracted name.
 
@@ -7142,7 +7171,12 @@ class CFBPlayProcess(object):
             )
             .otherwise(None),
         ).with_columns(
-            yds_penalty=pl.when(pl.col("penalty_detail").is_in(["Penalty Declined", "Penalty Offset"]))
+            # a declined / offsetting foul moves no yards unless the text then enforces another
+            # ("PENALTY COLO Holding declined COLO Holding (#20 C.Thomas) 10 yards from TTU27 to TTU37"). The old
+            # test read penalty_detail labels ("Penalty Declined") it is never given: a named foul keeps its name.
+            yds_penalty=pl.when(
+                ((pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)) & ~_penalty_enforced()
+            )
             .then(0)
             .when(pl.col("yds_penalty").is_not_null())
             .then(pl.col("yds_penalty"))
