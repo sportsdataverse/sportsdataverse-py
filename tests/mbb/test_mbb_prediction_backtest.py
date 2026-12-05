@@ -26,15 +26,7 @@ from sportsdataverse.mbb.mbb_team_ratings import adjust_efficiency, adjust_tempo
 
 # The 2024 fixture has one game whose box score shows 0 turnovers under every key, which
 # raw_game_efficiency drops with a warning; tests/mbb/test_mbb_team_ratings.py asserts it.
-# The week-by-week as-of solves from the first 300 games (no prior) leave adj_net moving at the solver's cap, which warns
-# RatingsConvergenceWarning. tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
-# asserts that warning; the tests here check other things.
-pytestmark = [
-    pytest.mark.filterwarnings(r"ignore:raw_game_efficiency\x3a dropped:UserWarning"),
-    pytest.mark.filterwarnings(
-        r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
-    ),
-]
+pytestmark = pytest.mark.filterwarnings(r"ignore:raw_game_efficiency\x3a dropped:UserWarning")
 
 FIX_DIR = Path(__file__).resolve().parents[1] / "fixtures" / "mbb_prediction"
 
@@ -97,6 +89,16 @@ def test_oracle_corpus_id_columns_are_utf8(oracle_corpus):
     assert oracle_corpus["torvik_2024"].schema["team_id"] == pl.Utf8
 
 
+# weekly_backtest's first two weekly cutoffs (2023-11-13 and -20: 464 and 861 prior games, solved without a
+# prior) leave adj_net moving at the solver's cap, which warns
+# RatingsConvergenceWarning; tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
+# asserts that warning. Only the tests that use it carry the filter, so a full-season solve that stopped
+# converging would still fail here.
+_ADJ_NET_STILL_MOVING = pytest.mark.filterwarnings(
+    r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
+)
+
+
 @pytest.fixture(scope="module")
 def weekly_backtest() -> pl.DataFrame:
     """As-of pregame predictions for the 2024 season, weekly cutoffs.
@@ -143,6 +145,7 @@ def weekly_backtest() -> pl.DataFrame:
     )
 
 
+@_ADJ_NET_STILL_MOVING
 def test_pregame_brier_beats_espn_bpi(weekly_backtest, oracle_corpus):
     """Task 2.3 gate: win-prob Brier <= ESPN-BPI predictor Brier + 0.01.
 
@@ -157,6 +160,7 @@ def test_pregame_brier_beats_espn_bpi(weekly_backtest, oracle_corpus):
     assert b_ours <= b_espn + 0.01, f"brier ours={b_ours:.5f} espn={b_espn:.5f}"
 
 
+@_ADJ_NET_STILL_MOVING
 def test_pregame_spread_mae_vs_closing_line(weekly_backtest, oracle_corpus):
     """Task 2.3 gate: exp_margin within 2.5 points MAE of the closing spread.
 
@@ -193,6 +197,7 @@ def test_sos_spearman_vs_espn_bpi(oracle_corpus):
     assert rho >= 0.9, f"SoS spearman vs BPI = {rho:.4f}"
 
 
+@_ADJ_NET_STILL_MOVING
 def test_neutral_site_calibration_slope(weekly_backtest):
     """Task 6.2 gate: win-prob calibration slope in [0.9, 1.1] on neutral courts.
 
@@ -253,6 +258,7 @@ def test_bracketology_seed_order_vs_committee(oracle_corpus):
 # tests/mbb/test_mbb_wp_model_cards.py).
 
 
+@_ADJ_NET_STILL_MOVING
 def test_pregame_total_mae_vs_closing_line(weekly_backtest, oracle_corpus):
     """Task 2.3 gate: exp_total within 3.5 points MAE of the closing total.
 

@@ -13,15 +13,7 @@ from sportsdataverse.wbb.wbb_win_prob import build_wbb_season_wp
 # synthetic play-by-play frames here carry no type_text / scoring_play / shooting_play, so the college
 # possession input is unknown on every play; the warning is asserted in
 # tests/mbb/test_mbb_home_possession.py::test_missing_play_columns_read_as_unknown
-# The early-season as-of ratings here leave adj_net moving at the solver's cap, which warns
-# RatingsConvergenceWarning. tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
-# asserts that warning; the tests here check other things.
-pytestmark = [
-    pytest.mark.filterwarnings(r"ignore:home_possession\x3a no:UserWarning"),
-    pytest.mark.filterwarnings(
-        r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
-    ),
-]
+pytestmark = pytest.mark.filterwarnings(r"ignore:home_possession\x3a no:UserWarning")
 
 _D = datetime.date(2024, 1, 1)
 
@@ -97,6 +89,12 @@ def test_delegates_with_womens_league(monkeypatch):
     assert out.schema["home_win_prob"] == pl.Float64
 
 
+# The slice's first weekly as-of solve (441 of 441 teams) leaves adj_net moving at the solver's cap, which warns
+# RatingsConvergenceWarning; tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
+# asserts that warning.
+@pytest.mark.filterwarnings(
+    r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
+)
 def test_real_season_slice_compiles_and_scores_against_real_outcomes(monkeypatch):
     """supp-013: build_wbb_season_wp compiles the committed real 2023-24 corpus
     (tests/fixtures/wbb_prediction/: the first 400 games of pbp_sample_2024, every 25th play, with the

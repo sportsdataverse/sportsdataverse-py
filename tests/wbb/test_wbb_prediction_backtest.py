@@ -25,13 +25,6 @@ from sportsdataverse.mbb.mbb_team_ratings import adjust_efficiency, adjust_tempo
 from tests.mbb.test_mbb_prediction_backtest import _MIN_PRIOR_GAMES
 from pathlib import Path
 
-# The week-by-week as-of solves from the first games (no prior) leave adj_net moving at the solver's cap, which warns
-# RatingsConvergenceWarning. tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
-# asserts that warning; the tests here check other things.
-pytestmark = pytest.mark.filterwarnings(
-    r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
-)
-
 FIX_DIR = Path(__file__).resolve().parents[1] / "fixtures" / "wbb_prediction"
 
 _FIXTURES = (
@@ -54,6 +47,16 @@ def wbb_corpus() -> dict[str, pl.DataFrame]:
         if path.exists():
             corpus[name] = pl.read_parquet(path)
     return corpus
+
+
+# wbb_weekly_backtest's first two weekly cutoffs (429 and 767 prior games, solved without a prior) leave
+# adj_net moving at the solver's cap, which warns
+# RatingsConvergenceWarning; tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
+# asserts that warning. Only the tests that use it carry the filter, so a full-season solve that stopped
+# converging would still fail here.
+_ADJ_NET_STILL_MOVING = pytest.mark.filterwarnings(
+    r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
+)
 
 
 @pytest.fixture(scope="module")
@@ -113,6 +116,7 @@ def test_wbb_ratings_vs_torvik(wbb_corpus):
     assert rho >= 0.95, f"wbb torvik spearman = {rho:.4f}"
 
 
+@_ADJ_NET_STILL_MOVING
 def test_wbb_pregame_brier_vs_espn(wbb_weekly_backtest, wbb_corpus):
     """Phase-2 gate (same threshold): Brier <= ESPN + 0.01. Observed: 0.1613 vs 0.1570."""
     pred = wbb_corpus["espn_predictor_sample"]
@@ -126,6 +130,7 @@ def test_wbb_pregame_brier_vs_espn(wbb_weekly_backtest, wbb_corpus):
     assert b_ours <= b_espn + 0.01, f"wbb brier ours={b_ours:.5f} espn={b_espn:.5f}"
 
 
+@_ADJ_NET_STILL_MOVING
 def test_wbb_pregame_spread_and_total_mae_vs_close(wbb_weekly_backtest, wbb_corpus):
     """Phase-2 observed-floor gates: spread MAE <= 4.0, total MAE <= 6.5.
 
@@ -189,6 +194,7 @@ def test_wbb_bracketology_seed_order_vs_committee(wbb_corpus):
     assert rho >= 0.9, f"wbb resume-vs-seed spearman = {rho:.4f}"
 
 
+@_ADJ_NET_STILL_MOVING
 def test_wbb_neutral_site_calibration_slope(wbb_weekly_backtest):
     """Phase-6 gate (same threshold): slope in [0.9, 1.1]. Observed: 0.9165."""
     neutral = wbb_weekly_backtest.filter(pl.col("neutral_site") == True)  # noqa: E712
