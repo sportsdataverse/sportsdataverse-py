@@ -1700,10 +1700,10 @@ columns:
   type: double
   description: ''
 - name: out_of_bounds
-  type: integer
+  type: Int8
   description: ''
 - name: replay_or_challenge
-  type: integer
+  type: Int8
   description: ''
 - name: replay_or_challenge_result
   type: character
