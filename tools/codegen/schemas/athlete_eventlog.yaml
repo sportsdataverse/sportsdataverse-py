@@ -1,6 +1,9 @@
 schema: athlete_eventlog
 kind: dataframe
 columns:
+- name: season
+  type: integer
+  description: ''
 - name: event_id
   type: integer
   description: ''

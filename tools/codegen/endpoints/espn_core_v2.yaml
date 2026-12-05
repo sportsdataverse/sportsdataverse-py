@@ -486,8 +486,10 @@ endpoints:
     transform: bool_str
     description: >-
       True for active athletes only, False for inactive ones, None to send no filter (every athlete).
-      Only the NBA, NFL, MLB, NHL, men's and women's college basketball and hockey, college football
-      and golf take it; every other league answers HTTP 400, so its wrapper defaults to None.
+      The NBA, NFL, MLB, NHL, men's and women's college basketball and hockey, college football and
+      golf take it and default to True. Soccer, the CFL, UFL, XFL, the WNBA, the G League, the NBL,
+      FIBA, Olympic and summer-league basketball, and college baseball and softball answer HTTP 400
+      for it, so they default to None. Core v2 serves no cricket at all (those wrappers are deprecated).
   - name: limit
     query_key: limit
     type: int

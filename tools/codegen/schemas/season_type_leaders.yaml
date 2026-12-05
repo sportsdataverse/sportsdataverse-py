@@ -1,6 +1,12 @@
 schema: season_type_leaders
 kind: dataframe
 columns:
+- name: season
+  type: integer
+  description: ''
+- name: season_type
+  type: integer
+  description: ''
 - name: category_name
   type: character
   description: ''

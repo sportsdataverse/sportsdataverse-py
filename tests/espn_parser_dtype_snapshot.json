@@ -78,6 +78,35 @@
  },
  "athlete_eventlog_nba": {
   "": {
+   "season": "Int64",
+   "event_id": "Int64",
+   "competition_id": "Int64",
+   "team_id": "Int64",
+   "played": "Boolean",
+   "event_ref": "String",
+   "competition_ref": "String",
+   "statistics_ref": "String",
+   "count": "Int64",
+   "page_count": "Int64"
+  }
+ },
+ "athlete_eventlog_nhl_3895074_p1": {
+  "": {
+   "season": "Int64",
+   "event_id": "Int64",
+   "competition_id": "Int64",
+   "team_id": "Int64",
+   "played": "Boolean",
+   "event_ref": "String",
+   "competition_ref": "String",
+   "statistics_ref": "String",
+   "count": "Int64",
+   "page_count": "Int64"
+  }
+ },
+ "athlete_eventlog_nhl_3895074_p2": {
+  "": {
+   "season": "Int64",
    "event_id": "Int64",
    "competition_id": "Int64",
    "team_id": "Int64",
@@ -3505,8 +3534,48 @@
    "page_count": "Int64"
   }
  },
+ "season_type_leaders_eng1_2025_1": {
+  "": {
+   "season": "Int64",
+   "season_type": "Int64",
+   "category_name": "String",
+   "category_display_name": "String",
+   "category_short_display_name": "String",
+   "category_abbreviation": "String",
+   "sort_order": "Int64",
+   "athlete_id": "Int64",
+   "team_id": "Int64",
+   "value": "Float64",
+   "display_value": "String",
+   "short_display_value": "String",
+   "athlete_ref": "String",
+   "team_ref": "String",
+   "statistics_ref": "String"
+  }
+ },
+ "season_type_leaders_mlb_2024_2": {
+  "": {
+   "season": "Int64",
+   "season_type": "Int64",
+   "category_name": "String",
+   "category_display_name": "String",
+   "category_short_display_name": "String",
+   "category_abbreviation": "String",
+   "sort_order": "Int64",
+   "athlete_id": "Int64",
+   "team_id": "Int64",
+   "value": "Float64",
+   "display_value": "String",
+   "short_display_value": "String",
+   "athlete_ref": "String",
+   "team_ref": "String",
+   "statistics_ref": "String"
+  }
+ },
  "season_type_leaders_nba": {
   "": {
+   "season": "Int64",
+   "season_type": "Int64",
    "category_name": "String",
    "category_display_name": "String",
    "category_short_display_name": "String",

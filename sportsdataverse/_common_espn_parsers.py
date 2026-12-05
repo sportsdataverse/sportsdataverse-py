@@ -1383,6 +1383,22 @@ def _ref_url(node: Any) -> Optional[str]:
     return ref if isinstance(ref, str) else None
 
 
+def _number(value: Any) -> Optional[float]:
+    """``value`` when it is a JSON number, else None: ESPN's ``"--"`` placeholder, a numeric string or a
+    boolean is not a stat value, and polars would raise on the first or silently coerce the others."""
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+
+def _ref_season(payload: Any) -> tuple[Optional[int], Optional[int]]:
+    """``(season, season_type)`` from a payload's own ``$ref`` (``/seasons/<y>/`` and ``/types/<t>/``), or None."""
+    ref = payload.get("$ref") if isinstance(payload, dict) else None
+    if not isinstance(ref, str):
+        return None, None
+    season = re.search(r"/seasons/(\d+)(?:/|\?|$)", ref)
+    season_type = re.search(r"/seasons/\d+/types/(\d+)(?:/|\?|$)", ref)
+    return (int(season.group(1)) if season else None, int(season_type.group(1)) if season_type else None)
+
+
 def _typed_frame(rows: List[dict], schema: Dict[str, Any], return_as_pandas: bool) -> Any:
     """``rows`` as a frame with exactly ``schema``'s columns and dtypes (zero rows keeps them)."""
     df = pl.DataFrame(rows, schema=schema, strict=False)
@@ -1422,11 +1438,15 @@ def parse_athlete_career_stats(payload: Dict, return_as_pandas: bool = False) ->
         and ``stat_description``; zero rows with those columns when the payload has no stats.
     """
     athlete_id = _ref_id(payload.get("athlete"), "athletes")
-    rows = [{"athlete_id": athlete_id, **row} for row in _split_stat_rows(payload)]
+    # stat_value is a number or null: ESPN writes "--" for a stat it has no value for (_number).
+    rows = [
+        {"athlete_id": athlete_id, **row, "stat_value": _number(row["stat_value"])} for row in _split_stat_rows(payload)
+    ]
     return _typed_frame(rows, _CAREER_STATS_SCHEMA, return_as_pandas)
 
 
 _EVENTLOG_SCHEMA: Dict[str, Any] = {
+    "season": pl.Int64,
     "event_id": pl.Int64,
     "competition_id": pl.Int64,
     "team_id": pl.Int64,
@@ -1457,26 +1477,28 @@ def parse_athlete_eventlog(payload: Dict, return_as_pandas: bool = False) -> pl.
         return_as_pandas: Return a ``pandas.DataFrame`` instead of polars.
 
     Returns:
-        pl.DataFrame: Columns ``event_id``, ``competition_id``, ``team_id`` (Int64, from the
-        links and ``teamId``), ``played`` (Boolean), ``event_ref``, ``competition_ref``,
+        pl.DataFrame: Columns ``season`` (Int64, from the payload's ``$ref``), ``event_id``,
+        ``competition_id``, ``team_id`` (Int64, from the links and ``teamId``), ``played`` (Boolean), ``event_ref``, ``competition_ref``,
         ``statistics_ref``, and the page envelope's ``count`` (games across every page) and
         ``page_count`` as Int64 constants; zero rows with those columns when there are no games.
 
     Warns:
-        UserWarning: the payload is one page of several (``pageCount > 1``); the wrapper's
-            ``page`` query parameter (``params={"page": 2}``) fetches the rest.
+        UserWarning: a later page holds more games (``pageIndex < pageCount``); the wrapper's
+            ``page`` query parameter (``params={"page": 2}``) fetches it.
     """
     events = payload.get("events")
     events = events if isinstance(events, dict) else {}
     items = [it for it in events.get("items") or [] if isinstance(it, dict)]
     pages = events.get("pageCount")
-    if items and type(pages) is int and pages > 1:
+    index = events.get("pageIndex")
+    if items and type(pages) is int and type(index) is int and index < pages:
         warnings.warn(
-            f"ESPN returned page {events.get('pageIndex', '?')} of {pages} ({len(items)} of "
+            f"ESPN returned page {index} of {pages} ({len(items)} of "
             f"{events.get('count', '?')} games); pass params={{'page': n}} to fetch the rest",
             UserWarning,
-            stacklevel=2,
+            stacklevel=3,  # past _zero_rows_unless_dict, to the parser's caller
         )
+    season, _ = _ref_season(payload)
     count = events.get("count") if type(events.get("count")) is int else None
     page_count = pages if type(pages) is int else None
     rows = []
@@ -1484,6 +1506,7 @@ def parse_athlete_eventlog(payload: Dict, return_as_pandas: bool = False) -> pl.
         team = it.get("teamId")
         rows.append(
             {
+                "season": season,
                 "event_id": _ref_id(it.get("event"), "events"),
                 "competition_id": _ref_id(it.get("competition"), "competitions"),
                 "team_id": int(team) if isinstance(team, (int, str)) and str(team).isdigit() else None,
@@ -1499,6 +1522,8 @@ def parse_athlete_eventlog(payload: Dict, return_as_pandas: bool = False) -> pl.
 
 
 _CORE_LEADERS_SCHEMA: Dict[str, Any] = {
+    "season": pl.Int64,
+    "season_type": pl.Int64,
     "category_name": pl.String,
     "category_display_name": pl.String,
     "category_short_display_name": pl.String,
@@ -1534,15 +1559,19 @@ def parse_core_leaders(payload: Dict, return_as_pandas: bool = False) -> pl.Data
         return_as_pandas: Return a ``pandas.DataFrame`` instead of polars.
 
     Returns:
-        pl.DataFrame: Columns ``category_name``, ``category_display_name``,
+        pl.DataFrame: Columns ``season`` and ``season_type`` (Int64, from the payload's ``$ref``),
+        ``category_name``, ``category_display_name``,
         ``category_short_display_name``, ``category_abbreviation``, ``sort_order``, ``athlete_id``,
         ``team_id`` (Int64), ``value`` (Float64), ``display_value``, ``short_display_value``,
         ``athlete_ref``, ``team_ref`` and ``statistics_ref``; zero rows with those columns when no
         category lists a leader.
     """
+    season, season_type = _ref_season(payload)
     rows = []
     for cat in (c for c in payload.get("categories") or [] if isinstance(c, dict)):
         identity = {
+            "season": season,
+            "season_type": season_type,
             "category_name": cat.get("name"),
             "category_display_name": cat.get("displayName"),
             "category_short_display_name": cat.get("shortDisplayName"),
@@ -1550,14 +1579,13 @@ def parse_core_leaders(payload: Dict, return_as_pandas: bool = False) -> pl.Data
         }
         leaders = (ld for ld in cat.get("leaders") or [] if isinstance(ld, dict))
         for n, leader in enumerate(leaders, start=1):
-            value = leader.get("value")
             rows.append(
                 {
                     **identity,
                     "sort_order": n,
                     "athlete_id": _ref_id(leader.get("athlete"), "athletes"),
                     "team_id": _ref_id(leader.get("team"), "teams"),
-                    "value": value if isinstance(value, (int, float)) and not isinstance(value, bool) else None,
+                    "value": _number(leader.get("value")),
                     "display_value": leader.get("displayValue"),
                     "short_display_value": leader.get("shortDisplayValue"),
                     "athlete_ref": _ref_url(leader.get("athlete")),

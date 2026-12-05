@@ -17,7 +17,7 @@ Athletes index.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `active` | `active` |  |  | `Y` | True for active athletes only, False for inactive ones, None to send no filter (every athlete). Only the NBA, NFL, MLB, NHL, men's and women's college basketball and hockey, college football and golf take it; every other league answers HTTP 400, so its wrapper defaults to None. |
+| `active` | `active` |  |  | `Y` | True for active athletes only, False for inactive ones, None to send no filter (every athlete). The NBA, NFL, MLB, NHL, men's and women's college basketball and hockey, college football and golf take it and default to True. Soccer, the CFL, UFL, XFL, the WNBA, the G League, the NBL, FIBA, Olympic and summer-league basketball, and college baseball and softball answer HTTP 400 for it, so they default to None. Core v2 serves no cricket at all (those wrappers are deprecated). |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
 | `page` | `page` |  |  | `Y` | page query parameter. |
 
@@ -237,6 +237,7 @@ Athlete eventlog.
 
 | col_name | type | description |
 |---|---|---|
+| `season` | Int64 | Season of the log, read from the payload's $ref (/seasons/<year>/); ESPN serves the athlete's current season. |
 | `event_id` | Int64 | ESPN event (game) id, read from the item's event link. |
 | `competition_id` | Int64 | ESPN competition id, read from the item's competition link (the event id for a one-game event). |
 | `team_id` | Int64 | ESPN id of the team the athlete played for in that game. |

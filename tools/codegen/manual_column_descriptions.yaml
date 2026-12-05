@@ -76951,6 +76951,7 @@ athlete_career_stats:
   stat_display_value: The value as ESPN displays it (a string, e.g., "249").
   stat_description: ESPN's one-sentence definition of the stat.
 athlete_eventlog:
+  season: Season of the log, read from the payload's $ref (/seasons/<year>/); ESPN serves the athlete's current season.
   event_id: ESPN event (game) id, read from the item's event link.
   competition_id: ESPN competition id, read from the item's competition link (the event id for a one-game event).
   team_id: ESPN id of the team the athlete played for in that game.
@@ -77069,6 +77070,9 @@ season_type_corrections:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
 season_type_leaders:
+  season: Season of the leaderboard, read from the payload's $ref (/seasons/<year>/).
+  season_type: Season type of the leaderboard (e.g., 2 regular season, 3 postseason; soccer uses 1), read from the payload's
+    $ref (/types/<type>/).
   category_name: ESPN stat key of the leaderboard (e.g., "pointsPerGame", "passingYards", "goalsLeaders").
   category_display_name: Full name of the leaderboard (e.g., "Points Per Game").
   category_short_display_name: Short name of the leaderboard (e.g., "PPG").

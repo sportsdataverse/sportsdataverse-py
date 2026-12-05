@@ -383,6 +383,8 @@ Season type leaders.
 
 | col_name | type | description |
 |---|---|---|
+| `season` | Int64 | Season of the leaderboard, read from the payload's $ref (/seasons/<year>/). |
+| `season_type` | Int64 | Season type of the leaderboard (e.g., 2 regular season, 3 postseason; soccer uses 1), read from the payload's $ref (/types/<type>/). |
 | `category_name` | String | ESPN stat key of the leaderboard (e.g., "pointsPerGame", "passingYards", "goalsLeaders"). |
 | `category_display_name` | String | Full name of the leaderboard (e.g., "Points Per Game"). |
 | `category_short_display_name` | String | Short name of the leaderboard (e.g., "PPG"). |

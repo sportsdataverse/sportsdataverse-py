@@ -1355,13 +1355,13 @@ def espn_wch_player_news(
             * :func:`espn_wch_player_overview` - its replacement; this wrapper is deprecated.
 
     Notes:
-        * Deprecated: removed in 0.4.0; use ``espn_wch_player_overview`` instead. Probed 2026-12-05 for 13 athletes in nba, wnba, nfl, mlb, nhl, college-football, mens-college-basketball and pga, ESPN answered HTTP 200 with no articles and the unfilled header "{0} News". Every soccer athlete tried (eng.1, esp.1, usa.1, usa.nwsl) got the same 10 articles, with only the header naming the athlete. The athlete's news is the ``news`` list in the Web v3 athlete overview's raw payload (``return_parsed=False``); ``espn_fantasy_player_news`` has it too for the five fantasy games.
+        * Deprecated: removed in 0.4.0; use ``espn_wch_player_overview`` instead. Probed 2026-12-05 for 12 athletes in nba, wnba, nfl, mlb, nhl, college-football, mens-college-basketball and pga, ESPN answered HTTP 200 with no articles and the unfilled header "{0} News". Every soccer athlete tried (eng.1, esp.1, usa.1, usa.nwsl) got the same 10 articles, with only the header naming the athlete. The Web v3 athlete overview's raw payload (``return_parsed=False``) carried a ``news`` list of the athlete's articles where checked (nba, wnba, nfl, mlb, nhl, college-football, mens-college-basketball, eng.1 and usa.1); ``espn_fantasy_player_news`` has athlete news for the five fantasy games.
     """
     warn_deprecated(
         "espn_wch_player_news",
         replacement="espn_wch_player_overview",
         removed_in="0.4.0",
-        extra="Probed 2026-12-05 for 13 athletes in nba, wnba, nfl, mlb, nhl, college-football, mens-college-basketball and pga, ESPN answered HTTP 200 with no articles and the unfilled header \"{0} News\". Every soccer athlete tried (eng.1, esp.1, usa.1, usa.nwsl) got the same 10 articles, with only the header naming the athlete. The athlete's news is the news list in the Web v3 athlete overview's raw payload (return_parsed=False); espn_fantasy_player_news has it too for the five fantasy games.",
+        extra="Probed 2026-12-05 for 12 athletes in nba, wnba, nfl, mlb, nhl, college-football, mens-college-basketball and pga, ESPN answered HTTP 200 with no articles and the unfilled header \"{0} News\". Every soccer athlete tried (eng.1, esp.1, usa.1, usa.nwsl) got the same 10 articles, with only the header naming the athlete. The Web v3 athlete overview's raw payload (return_parsed=False) carried a news list of the athlete's articles where checked (nba, wnba, nfl, mlb, nhl, college-football, mens-college-basketball, eng.1 and usa.1); espn_fantasy_player_news has athlete news for the five fantasy games.",
     )
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_wch_player_news", kwargs)
@@ -3120,7 +3120,7 @@ def espn_wch_players_index(
     Example URL: https://sports.core.api.espn.com/v2/sports/hockey/leagues/womens-college-hockey/athletes?active=true&limit=100&page=1
 
     Args:
-        active: True for active athletes only, False for inactive ones, None to send no filter (every athlete). Only the NBA, NFL, MLB, NHL, men's and women's college basketball and hockey, college football and golf take it; every other league answers HTTP 400, so its wrapper defaults to None.
+        active: True for active athletes only, False for inactive ones, None to send no filter (every athlete). The NBA, NFL, MLB, NHL, men's and women's college basketball and hockey, college football and golf take it and default to True. Soccer, the CFL, UFL, XFL, the WNBA, the G League, the NBL, FIBA, Olympic and summer-league basketball, and college baseball and softball answer HTTP 400 for it, so they default to None. Core v2 serves no cricket at all (those wrappers are deprecated).
         limit: Maximum number of items to return.
         page: page query parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
