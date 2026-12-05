@@ -51,7 +51,9 @@ if TYPE_CHECKING:
 #      long snapper) and takes fumble_player_* from ESPN's fumbler.
 # 7 -> fumble_vec reads the ruling that stands (a reversed fumble is none); nflverse's rules for assisted tackles,
 #      tackles for loss and blocked kicks; a muffed punt names its muffer.
-PIPELINE_VERSION: int = 7
+# 8 -> nflfastR's text columns (qb_hit, qb_scramble, qb_spike, run_gap, touchback, penalty_type) and the
+#      holder / long snapper read from the text where ESPN's participants name none.
+PIPELINE_VERSION: int = 8
 
 logger = logging.getLogger("sdv.nfl_build")
 logger.addHandler(logging.NullHandler())

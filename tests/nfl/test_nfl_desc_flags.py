@@ -75,3 +75,38 @@ def test_known_plays_carry_the_text_columns_their_text_reads():
     plays = pl.concat([run(g).plays.select("id", *_TEXT_COLS) for g in _GAMES], how="vertical_relaxed")
     got = {r[0]: r[1:] for r in plays.filter(pl.col("id").is_in(list(_PINNED_TEXT))).iter_rows()}
     assert got == _PINNED_TEXT
+
+
+def test_a_folded_try_crew_goes_to_the_try_row_not_the_touchdown():
+    from sportsdataverse.nfl import split_pat_rows
+
+    plays = split_pat_rows(run(401772726).plays)
+    crew = {r[0]: r[1:] for r in plays.select("id", "holder_player_name", "long_snapper_player_name").iter_rows()}
+    # "L.Jackson pass short right to T.Wallace for 15 yards, TOUCHDOWN. T.Loop extra point is GOOD,
+    # Center-N.Moore, Holder-J.Stout."
+    assert crew[4017727261185] == (None, None)
+    assert crew[4017727261186] == ("J.Stout", "N.Moore")
+
+
+def test_text_rules_on_gamebook_forms_the_whole_game_fixtures_lack():
+    from sportsdataverse.nfl.nfl_text_flags import add_qb_hit, fill_crew_from_text
+
+    texts = [
+        "M.Bulger sacked at SL 41 for -2 yards (R.Ayodele, C.Grant).",  # 2009's comma split sack
+        "J.Goff sacked at DET 45 for -6 yards (sack split by A.Van Ginkel and T.Ingram-Dawkins).",
+        "J.Bates 45 yard field goal is GOOD, Center-A.Van Ginkel, Holder-J.De Leon.",
+    ]
+    df = pl.DataFrame(
+        {
+            "text": texts,
+            "sack": [True, True, False],
+            "penalty_no_play": [False] * 3,
+            "holder_player_name": [None] * 3,
+            "long_snapper_player_name": [None] * 3,
+        },
+        schema_overrides={"holder_player_name": pl.String, "long_snapper_player_name": pl.String},
+    )
+    out = fill_crew_from_text(add_qb_hit(df))
+    assert out["qb_hit_1_player_name"].to_list() == ["R.Ayodele", "A.Van Ginkel", None]
+    assert out.row(2, named=True)["holder_player_name"] == "J.De Leon"
+    assert out.row(2, named=True)["long_snapper_player_name"] == "A.Van Ginkel"

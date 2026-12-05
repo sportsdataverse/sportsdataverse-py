@@ -6,19 +6,24 @@ ESPN's NFL text is the GSIS Gamebook text nflverse parses, so these follow nflfa
   brackets ("pass incomplete short left [T.Tuipulotu]"); nflverse also counts a sack with a credited sacker as a
   hit, except one out of bounds or with a fumble, which the stat feed scores as a sack only.
 - :func:`fill_crew_from_text`: ``holder_player_name`` / ``long_snapper_player_name`` from "Holder-X" /
-  "Center-X" where ESPN's participants name no holder or snapper (its ids stay null there).
+  "Center-X" where ESPN's participants name no holder or snapper (its ids stay null there). On a touchdown row
+  the try's crew (after "TOUCHDOWN") is left to the try row :func:`~sportsdataverse.nfl.split_pat_rows` adds
+  (:func:`crew_from_text`).
 """
 
 from __future__ import annotations
 
 import polars as pl
 
-#: A Gamebook short name ("S.Koch", "A.St. Brown" stops at "A.St"): first initial(s), a dot, the surname.
-_SHORT_NAME = r"[A-Z][\w'\-]*\.[\w'\-]+"
+#: A Gamebook short name ("S.Koch", "A.Van Ginkel"; "A.St. Brown" stops at "A.St"): initial(s), a dot, the surname.
+_SHORT_NAME = r"[A-Z][\w'\-]*\.[\w'\-]+(?: [A-Z][\w'\-]+)*"
 _BRACKET_RE = r"\[([^\]]+)\]"
 #: A sack credited to a defender: "sacked at KC 15 for -6 yards (A.Name)", "sacked at 50 for ...". A split sack
-#: ("(sack split by A.Name and B.Name)") names the first, as nflverse's qb_hit_1_player_name does.
-_CREDITED_SACK_RE = r"sacked at (?:[A-Z]{2,3} )?\d+ for -?\d+ yards? \((?:sack split by )?([^)]+?)(?: and [^)]+)?\)"
+#: ("(sack split by A.Name and B.Name)", 2009's "(A.Name, B.Name)") names the first, as nflverse's
+#: qb_hit_1_player_name does.
+_CREDITED_SACK_RE = (
+    r"sacked at (?:[A-Z]{2,3} )?\d+ for -?\d+ yards? \((?:sack split by )?([^),]+?)(?:(?:,| and) [^)]+)?\)"
+)
 
 
 def add_qb_hit(df: pl.DataFrame) -> pl.DataFrame:
@@ -48,8 +53,27 @@ def add_qb_hit(df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def crew_from_text(text: pl.Expr) -> dict[str, pl.Expr]:
+    """``holder_player_name`` / ``long_snapper_player_name`` read from "Holder-X" / "Center-X" in ``text``.
+
+    Args:
+        text: The play text (or the part of it that belongs to one kick).
+
+    Returns:
+        The two name expressions, keyed by column name (null where the text names no one).
+    """
+    return {
+        "holder_player_name": text.str.extract(rf"Holder-({_SHORT_NAME})", 1),
+        "long_snapper_player_name": text.str.extract(rf"Center-({_SHORT_NAME})", 1),
+    }
+
+
 def fill_crew_from_text(df: pl.DataFrame) -> pl.DataFrame:
     """Fill a null ``holder_player_name`` / ``long_snapper_player_name`` from "Holder-X" / "Center-X".
+
+    A touchdown row from 2014 carries its try ("..., TOUCHDOWN. J.Elliott extra point is GOOD, Center-X,
+    Holder-Y"); only the text before "TOUCHDOWN" is read, so the try's crew is not put on the scoring play
+    (a punt return touchdown keeps its punt's snapper).
 
     Args:
         df: The ESPN NFL play frame, after its participant slots.
@@ -57,10 +81,5 @@ def fill_crew_from_text(df: pl.DataFrame) -> pl.DataFrame:
     Returns:
         ``df`` with the two name columns filled where the text names the player.
     """
-    text = pl.col("text").fill_null("")
-    return df.with_columns(
-        holder_player_name=pl.coalesce("holder_player_name", text.str.extract(rf"Holder-({_SHORT_NAME})", 1)),
-        long_snapper_player_name=pl.coalesce(
-            "long_snapper_player_name", text.str.extract(rf"Center-({_SHORT_NAME})", 1)
-        ),
-    )
+    crew = crew_from_text(pl.col("text").fill_null("").str.split("TOUCHDOWN").list.first())
+    return df.with_columns(**{c: pl.coalesce(c, e) for c, e in crew.items()})

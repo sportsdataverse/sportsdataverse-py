@@ -72,7 +72,11 @@ from sportsdataverse.football.espn_text import returned_for_touchdown as _return
 from sportsdataverse.football.play_participants import coalesce_participants as _coalesce_participants
 from sportsdataverse.football.play_participants import _LATERAL_RE, _LATERAL_ROLES
 from sportsdataverse.nfl.nfl_participant_slots import add_participant_slots as _add_participant_slots
-from sportsdataverse.nfl.nfl_text_flags import add_qb_hit as _add_qb_hit, fill_crew_from_text as _fill_crew_from_text
+from sportsdataverse.nfl.nfl_text_flags import (
+    add_qb_hit as _add_qb_hit,
+    crew_from_text as _crew_from_text,
+    fill_crew_from_text as _fill_crew_from_text,
+)
 from sportsdataverse.nfl.shield_pbp.description import _add_desc_flags
 from sportsdataverse.football.usage_box import SECTIONS as _USAGE_SECTIONS
 from sportsdataverse.football.usage_box import create_usage_box as _create_usage_box
@@ -1490,6 +1494,10 @@ def split_pat_rows(plays: pl.DataFrame) -> pl.DataFrame:
         *_espn_pat_try_columns(pat_text, paa, plays.schema),
     )
     pat = _espn_pat_scoring_side(td, pat)
+    # the try's holder / snapper are named in its own text ("..., Center-X, Holder-Y."), never on the touchdown row
+    crew = {c: e for c, e in _crew_from_text(pl.col("text").fill_null("")).items() if c in has}
+    if crew:
+        pat = pat.with_columns(**crew)
     cleared = marked.with_columns(
         pl.when(is_folded).then(False).otherwise(pl.col("xp_attempt")).alias("xp_attempt"),
         pl.when(is_folded).then(False).otherwise(pl.col("two_point_attempt")).alias("two_point_attempt"),
@@ -7282,7 +7290,7 @@ class NFLPlayProcess(object):
         Documented gap (NOT text-derivable on the ESPN path): ``air_yards``
         (a tracking/GSIS measure, absent here). ESPN's text carries the
         out-of-bounds and review wording from week 8 of 2008 (2008-10-26) on: before that it is a stub ("Rush")
-        or prose without it, so those three flags read 0 / null because the text cannot show them, not because no
+        or prose without it, so these text flags read 0 / null because the text cannot show them, not because no
         play went out of bounds or was reviewed. From 2025 ESPN also records some reviews the text never mentions
         (an automatic touchdown review): those are in ``review.type`` / ``review.upheld``, not these flags.
         """
@@ -7318,7 +7326,7 @@ class NFLPlayProcess(object):
             qb_spike=text.str.contains(" spiked", literal=True).cast(pl.Int8),
             # the run's own clause: a touchdown row also carries its try ("... TWO-POINT CONVERSION ATTEMPT.
             # J.Gibbs rushes right end"), whose gap is not the run's
-            run_gap=pl.when(pl.col("rush") == True).then(
+            run_gap=pl.when((pl.col("rush") == True) & (pl.col("penalty_no_play") == False)).then(
                 text.str.split("TWO-POINT CONVERSION").list.first().str.extract(r" (guard|tackle|end)\b", 1)
             ),
         )
