@@ -223,7 +223,7 @@ def _ft_in_trip_order(df: pl.DataFrame) -> dict[int, int]:
     the shared row could follow only one of them. A run then moves only where the live ball backs attempt order
     over the listed one (``_trip_order_is_evidenced``), and every row of a moved run is flagged. Without that
     condition this repair moved 45 trips (141 rows in 28 NBA games); what follows each trip's last attempt
-    supported attempt order in 9, contradicted it in 1 (0011700042, 1st 1:22) and could not judge the other 35.
+    supported attempt order in 9, ruled it out in 1 (0011700042, 1st 1:22) and fit both orders in the other 35.
     With it, the repair moves those 9 trips: 27 rows in 3 NBA games (0049600063, 0049700045, 0011700007) and
     none in the WNBA. A 2026-12-04 scan of every NBA and WNBA v3 release season (945,134 trips) found
     ``action_number`` out of N order in 226 (none of them moved). Where two posted scores could judge such a
@@ -235,18 +235,12 @@ def _ft_in_trip_order(df: pl.DataFrame) -> dict[int, int]:
     if any(c not in df.columns for c in [*cols, "score_home", "score_away", "seconds_remaining", "description"]):
         return {}
     text = [pl.col(c).cast(pl.Utf8).fill_null("") for c in ("sub_type", "description")]
-    desc = pl.col("description").cast(pl.Utf8).fill_null("").str.strip_chars()
     rows = df.select(
         *cols,
         pl.col("score_home").cast(pl.Utf8),
         pl.col("score_away").cast(pl.Utf8),
         pl.concat_str(text).str.contains("(?i)technical").alias("_technical"),
-        # a free throw's known result: "MISS ..." is a miss, a "(N PTS)" tally without it a make, neither unknown
-        pl.when(desc.str.starts_with("MISS"))
-        .then(pl.lit("miss"))
-        .when(desc.str.contains(r"\(\d+ PTS\)"))
-        .then(pl.lit("made"))
-        .alias("_result"),
+        _ft_result(),
         "seconds_remaining",
     )
     runs: list[tuple[list[dict[str, Any]], int]] = []
@@ -289,49 +283,100 @@ def _ft_in_trip_order(df: pl.DataFrame) -> dict[int, int]:
     return moves
 
 
+def _ft_result() -> pl.Expr:
+    """A free throw's known result from its ``description``: "MISS ..." is a miss, a "(N PTS)" tally without it a
+    make, neither unknown (null)."""
+    desc = pl.col("description").cast(pl.Utf8).fill_null("").str.strip_chars()
+    return (
+        pl.when(desc.str.starts_with("MISS"))
+        .then(pl.lit("miss"))
+        .when(desc.str.contains(r"\(\d+ PTS\)"))
+        .then(pl.lit("made"))
+        .alias("_result")
+    )
+
+
+def _trips_without_evidence(placed: pl.DataFrame, trip_moves: dict[int, int]) -> set[int]:
+    """The anchors of the ``ft_in_trip_order`` runs whose attempt order no longer fits the live ball in ``placed``,
+    the final order after every repair (``_attempt_order_fits``). Another repair can move a row next to a trip after
+    the trip was judged as listed: ``reb_after_its_miss`` can move a rebound after a miss, and the echo pass can place
+    a period row at its typed slot."""
+    order = placed.select("payload_position", "period", "clock", "event_type", _ft_result()).to_dicts()
+    runs: defaultdict[int, list[dict[str, Any]]] = defaultdict(list)
+    for r in order:
+        if r["payload_position"] in trip_moves:
+            runs[trip_moves[r["payload_position"]]].append(r)
+    return {
+        anchor
+        for anchor, run in runs.items()
+        if not _attempt_order_fits(order, [r for r in run if r["event_type"] == "free_throw"])
+    }
+
+
 #: Rows that say nothing about whether the ball is live: skipped when reading what follows a free throw.
 _NOT_BALL = frozenset({"substitution", "timeout", "foul", "replay", "violation", "other"})
 
 
-def _next_ball_row(order: list[dict[str, Any]], i: int) -> dict[str, Any] | None:
-    """The first row after ``order[i]`` in its period that is a ball event (not in ``_NOT_BALL``), or None."""
+def _next_ball_row(order: list[dict[str, Any]], i: int) -> tuple[dict[str, Any] | None, bool]:
+    """The first row after ``order[i]`` in its period that is a ball event (not in ``_NOT_BALL``), and whether the
+    read reached a ball row or the period's end (a period row, or the next period). ``(None, False)`` when the frame
+    ends first: nothing then says whether the ball was live."""
     for r in order[i + 1 :]:
         if r["period"] != order[i]["period"] or r["event_type"] == "period":
-            return None
+            return None, True
         if r["event_type"] not in _NOT_BALL:
-            return r
-    return None
+            return r, True
+    return None, False
 
 
 def _last_attempt_fits(order: list[dict[str, Any]], fts: list[dict[str, Any]]) -> bool | None:
     """Whether the live ball agrees with the trip's last attempt in ``order``: a missed last attempt leaves a live
-    ball, so its next ball row is a rebound; a made one does not. None when the result is unknown."""
+    ball, so its next ball row is a rebound; a made one does not. None when the frame ends before either is read."""
     at = {r["payload_position"]: i for i, r in enumerate(order)}
     last = max(fts, key=lambda r: at[r["payload_position"]])
-    if last["_result"] is None:
-        return None
-    nxt = _next_ball_row(order, at[last["payload_position"]])
+    nxt, read = _next_ball_row(order, at[last["payload_position"]])
+    if not read:
+        return None  # a frame cut after the trip: no row says whether the ball was live
     return (last["_result"] == "miss") == (nxt is not None and nxt["event_type"] == "rebound")
+
+
+def _attempt_order_fits(order: list[dict[str, Any]], fts: list[dict[str, Any]]) -> bool:
+    """Whether ``order`` fits the live ball around the trip ``fts``: no made attempt is followed, inside its tick, by
+    a ball row other than a free throw, and the last attempt fits (``_last_attempt_fits``)."""
+    at = {r["payload_position"]: i for i, r in enumerate(order)}
+    for ft in fts:
+        if ft["_result"] == "made":
+            nxt, _ = _next_ball_row(order, at[ft["payload_position"]])
+            if nxt is not None and (nxt["period"], nxt["clock"]) == (ft["period"], ft["clock"]):
+                if nxt["event_type"] != "free_throw":
+                    return False
+    return _last_attempt_fits(order, fts) is True
 
 
 def _trip_order_is_evidenced(listed: list[dict[str, Any]], run: list[dict[str, Any]]) -> bool:
     """Whether the live ball backs the order ``ft_in_trip_order`` would give a run over the listed one.
 
-    ``listed`` is the game in listing order; the run sorts as typed at its first listed row. Two conditions:
+    ``listed`` is the game in listing order; the run sorts as typed at its first listed row. Every attempt's result
+    must be known (a ``MISS`` or a ``(N PTS)`` tally): an unknown one is no evidence either way. Then two conditions
+    (``_attempt_order_fits``):
 
     * no made free throw of the run is followed, inside its tick, by a ball row other than a free throw: a rebound
-      or another live-ball row right after a make is impossible (0011700042, 1st 1:22, where attempt order would
-      put the team rebound after the made 2 of 2);
+      or another live-ball row right after a make is impossible. No release trip turns on this condition (the 9
+      trips the last attempt supports are the 9 that move); edits of real trips test it;
     * the trip's last attempt fits the live ball in attempt order and does not fit it as listed: a missed last
       attempt is followed by a rebound, a made one is not (0011700007, 2nd 9:47: listed, the made 1 of 2 comes last
-      and the rebound follows it; in attempt order the missed 2 of 2 comes last and the rebound follows the miss).
-      Where both orders fit, or the result is unknown, the listed order stands.
+      and the rebound follows it; in attempt order the missed 2 of 2 comes last and the rebound follows the miss;
+      0011700042, 1st 1:22, fails it: in attempt order the made 2 of 2 comes last and the team rebound follows).
+      Where both orders fit, or the frame ends after the trip with no row to read, the listed order stands.
 
-    Both orders are read as listed, before the other repairs place their rows, so a row another repair moves next
-    to the trip is not seen. For the 9 trips this moves in the release (2026-12-05 check), the rows read, from the
-    trip through the next ball row, are the same rows in the same order after every repair. A trip need not be
-    complete: where the feed lacks its final attempt (a 1 of 3 and 2 of 3 only), the last attempt present is read.
+    Both orders are read as listed, before the other repairs place their rows. ``_event_order`` then reads attempt
+    order again in the final order, after every repair (``_trips_without_evidence``), and a trip that no longer
+    fits there stays as listed; in the release that keeps all 9 trips (2026-12-05). A trip need not be complete:
+    where the feed lacks its final attempt (a 1 of 3 and 2 of 3 only), the last attempt present is read.
     """
+    fts = [r for r in run if r["event_type"] == "free_throw"]
+    if any(ft["_result"] is None for ft in fts):
+        return False  # an attempt of unknown result: the live ball cannot place it
     own = {r["payload_position"] for r in run}
     first = next(i for i, r in enumerate(listed) if r["payload_position"] in own)
     order = [
@@ -339,15 +384,7 @@ def _trip_order_is_evidenced(listed: list[dict[str, Any]], run: list[dict[str, A
         *sorted(run, key=lambda r: (r["action_number"], r["payload_position"])),
         *(r for r in listed[first:] if r["payload_position"] not in own),
     ]
-    at = {r["payload_position"]: i for i, r in enumerate(order)}
-    fts = [r for r in run if r["event_type"] == "free_throw"]
-    for ft in fts:
-        if ft["_result"] == "made":
-            nxt = _next_ball_row(order, at[ft["payload_position"]])
-            if nxt is not None and (nxt["period"], nxt["clock"]) == (ft["period"], ft["clock"]):
-                if nxt["event_type"] != "free_throw":
-                    return False
-    return _last_attempt_fits(order, fts) is True and _last_attempt_fits(listed, fts) is False
+    return _attempt_order_fits(order, fts) and _last_attempt_fits(listed, fts) is False
 
 
 def _typed_run(tick: list[dict[str, Any]], fts: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -697,7 +734,8 @@ def _event_order(df: pl.DataFrame) -> pl.DataFrame:
     ``order_repair``. A payload without action_id orders on action_number. An event-type priority
     tiebreak was empirically DISPROVEN (worse pbpstats agreement): never add one. Expects
     ``payload_position`` (a unique row key, the last tiebreak) and drops it. ``sportsdataverse.basketball.espn_v3_placement`` also orders
-    one game's published v3 release rows with it, since a release's ``order_index`` can predate a repair.
+    one game's published v3 release rows with it, since a release's ``order_index`` can predate a repair. An
+    ``ft_in_trip_order`` trip is kept only while its attempt order fits the live ball in the final order too.
     """
     has_id = "action_id" in df.columns and df["action_id"].null_count() == 0
     df = df.with_columns((pl.col("action_id") if has_id else pl.col("action_number")).cast(pl.Int64).alias("_order_id"))
@@ -709,6 +747,36 @@ def _event_order(df: pl.DataFrame) -> pl.DataFrame:
     # instead. A score-confirmed run (ft_in_typed_order) wins over a trip ordered by attempt number.
     trip_moves = _ft_in_trip_order(df)
     ft_moves = _ft_in_typed_order(df)
+    while True:
+        placed, repairs = _placed(df, sub_moves, reb_moves, miss_moves, trip_moves, ft_moves)
+        # A trip is judged as listed; keep it only while its attempt order still fits the live ball in the final
+        # order. Dropping one can move rows another trip reads, so judge again until none drops.
+        lost = _trips_without_evidence(placed, trip_moves) if trip_moves else set()
+        if not lost:
+            break
+        trip_moves = {p: a for p, a in trip_moves.items() if a not in lost}
+    return (
+        placed.with_columns(
+            pl.col("payload_position")
+            .replace_strict(repairs, default=pl.lit(None, pl.Utf8), return_dtype=pl.Utf8)
+            .alias("order_repair")
+        )
+        .with_row_index("order_index")
+        .with_columns(pl.col("order_index").cast(pl.Int64))
+        .drop("payload_position", "_order_id", "_anchor", "_tie")
+    )
+
+
+def _placed(
+    df: pl.DataFrame,
+    sub_moves: dict[int, int],
+    reb_moves: dict[int, int],
+    miss_moves: dict[int, int],
+    trip_moves: dict[int, int],
+    ft_moves: dict[int, int],
+) -> tuple[pl.DataFrame, dict[int, str]]:
+    """``df`` in the event order the first-stage moves and then the replay and period rows give, with each moved
+    row's repair label (``{payload_position: name}``)."""
     runs = trip_moves | ft_moves
     moves: dict[int, tuple[int, int]] = (
         {p: (a, _BEFORE) for p, a in {**sub_moves, **reb_moves}.items()}
@@ -731,17 +799,7 @@ def _event_order(df: pl.DataFrame) -> pl.DataFrame:
         m = {p: v for p, v in _echo_at_typed_position(df, event_type).items() if p not in runs}
         moves |= m
         repairs |= dict.fromkeys(m, name)
-    return (
-        _place(df, moves)
-        .with_columns(
-            pl.col("payload_position")
-            .replace_strict(repairs, default=pl.lit(None, pl.Utf8), return_dtype=pl.Utf8)
-            .alias("order_repair")
-        )
-        .with_row_index("order_index")
-        .with_columns(pl.col("order_index").cast(pl.Int64))
-        .drop("payload_position", "_order_id", "_anchor", "_tie")
-    )
+    return _place(df, moves), repairs
 
 
 def _place(df: pl.DataFrame, moves: dict[int, tuple[int, int]]) -> pl.DataFrame:

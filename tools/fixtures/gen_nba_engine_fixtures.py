@@ -664,32 +664,58 @@ _NOT_BALL_TYPES = frozenset({"Substitution", "Timeout", "Foul", "Instant Replay"
 _BALL_TYPES = frozenset({"Made Shot", "Missed Shot", "Free Throw", "Rebound", "Turnover", "Jump Ball"})
 
 
-def _next_ball(order: list[dict], i: int) -> dict | None:
-    """The first row after ``order[i]`` in its period with a ball actionType, or None at a period row or end."""
+def _next_ball(order: list[dict], i: int) -> tuple[dict | None, bool]:
+    """The first row after ``order[i]`` in its period with a ball actionType, and whether the read reached a ball row
+    or the period's end (a period row, or the next period); ``(None, False)`` when the frame ends first."""
     for r in order[i + 1 :]:
         if r["period"] != order[i]["period"] or r["action_type"] == "period":
-            return None
+            return None, True
         if r["action_type"] in _BALL_TYPES:
-            return r
-    return None
+            return r, True
+    return None, False
+
+
+def _ft_known(r: dict) -> bool:
+    """A free throw whose result is known: a MISS, or a make with its ``(N PTS)`` tally."""
+    return (r["description"] or "").strip().startswith("MISS") or _made_ft(r)
 
 
 def _last_ft_fits(order: list[dict], fts: list[dict]) -> bool | None:
     """Whether the trip's last Free Throw in ``order`` fits the live ball (a MISS followed by a Rebound as its next
-    ball row, or a make followed by none); None when it reads neither made nor missed."""
+    ball row, or a make followed by none); None when the frame ends before either is read."""
     at = {r["_payload_pos"]: i for i, r in enumerate(order)}
     last = max(fts, key=lambda r: at[r["_payload_pos"]])
     miss = (last["description"] or "").strip().startswith("MISS")
-    if not miss and not _made_ft(last):
+    nxt, read = _next_ball(order, at[last["_payload_pos"]])
+    if not read:
         return None
-    nxt = _next_ball(order, at[last["_payload_pos"]])
     return miss == (nxt is not None and nxt["action_type"] == "Rebound")
 
 
+def _span_fits(order: list[dict], fts: list[dict]) -> bool:
+    """A parity re-implementation of ``nba_enhanced_pbp._attempt_order_fits``: no made Free Throw is followed in its
+    (known) tick by a ball row other than a Free Throw, and the last Free Throw fits the live ball."""
+    at = {r["_payload_pos"]: i for i, r in enumerate(order)}
+    for ft in fts:
+        if _made_ft(ft):
+            nxt, _ = _next_ball(order, at[ft["_payload_pos"]])
+            if (
+                nxt is not None
+                and nxt["clock_known"]  # a null clock read as 0:00 is not the free throw's tick
+                and (nxt["period"], nxt["clock"]) == (ft["period"], ft["clock"])
+            ):
+                if nxt["action_type"] != "Free Throw":
+                    return False
+    return _last_ft_fits(order, fts) is True
+
+
 def _trip_evidenced(listed: list[dict], span: list[dict]) -> bool:
-    """A parity re-implementation of ``nba_enhanced_pbp._trip_order_is_evidenced``: with the span sorted by
-    actionNumber at its first listed row, no made Free Throw of it is followed in its tick by a ball row other than a
-    Free Throw, and the trip's last Free Throw fits the live ball in that order but not as listed."""
+    """A parity re-implementation of ``nba_enhanced_pbp._trip_order_is_evidenced``: every Free Throw's result is known
+    and, with the span sorted by actionNumber at its first listed row, ``_span_fits`` holds in that order while the
+    trip's last Free Throw does not fit the live ball as listed."""
+    fts = [r for r in span if r["action_type"] == "Free Throw"]
+    if not all(_ft_known(r) for r in fts):
+        return False
     own = {r["_payload_pos"] for r in span}
     first = next(i for i, r in enumerate(listed) if r["_payload_pos"] in own)
     order = [
@@ -697,15 +723,24 @@ def _trip_evidenced(listed: list[dict], span: list[dict]) -> bool:
         *sorted(span, key=lambda r: (r["action_number"], r["_payload_pos"])),
         *(r for r in listed[first:] if r["_payload_pos"] not in own),
     ]
-    at = {r["_payload_pos"]: i for i, r in enumerate(order)}
-    fts = [r for r in span if r["action_type"] == "Free Throw"]
-    for ft in fts:
-        if _made_ft(ft):
-            nxt = _next_ball(order, at[ft["_payload_pos"]])
-            if nxt is not None and (nxt["period"], nxt["clock"]) == (ft["period"], ft["clock"]):
-                if nxt["action_type"] != "Free Throw":
-                    return False
-    return _last_ft_fits(order, fts) is True and _last_ft_fits(listed, fts) is False
+    return _span_fits(order, fts) and _last_ft_fits(listed, fts) is False
+
+
+def _trips_lost(rows: list[dict], moved: dict[int, tuple[int, int]], trip: dict[int, int]) -> set[int]:
+    """A parity re-implementation of ``nba_enhanced_pbp._trips_without_evidence``: the anchors of the ``trip`` moves
+    whose Free Throws no longer fit the live ball (``_span_fits``) in the final order, after every other repair."""
+    from collections import defaultdict as _dd
+
+    def final_key(r: dict) -> tuple:
+        anchor, tie = moved.get(r["_payload_pos"], (r["_action_id"], 1))
+        return (r["period"], -r["clock_seconds"], anchor, tie, r["action_number"], r["_payload_pos"])
+
+    final = sorted(rows, key=final_key)
+    runs: dict[int, list[dict]] = _dd(list)
+    for r in final:
+        if r["_payload_pos"] in trip and r["action_type"] == "Free Throw":
+            runs[trip[r["_payload_pos"]]].append(r)
+    return {anchor for anchor, fts in runs.items() if not _span_fits(final, fts)}
 
 
 def _made_ft(r: dict) -> bool:
@@ -878,35 +913,45 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict, *, with_repairs: bo
         return pl.DataFrame(schema={**schema, **({"order_repair": pl.Utf8} if with_repairs else {})})
     # Anchors and sides: 0 sorts just before the anchor's id, 2 just after it. A free-throw run wins last.
     # A score-confirmed run wins over a trip ordered by attempt number.
-    trip, typed = _ft_trip_anchor(rows), _ft_run_anchor(rows)
-    ft_run = trip | typed
+    # The trip repair needs the score and description keys, as the package needs those columns: a payload whose
+    # actions carry none of a key (blank values still count) gets no trip repair.
+    has_trip_keys = all(any(k in a for a in actions) for k in ("scoreHome", "scoreAway", "description"))
+    trip, typed = (_ft_trip_anchor(rows) if has_trip_keys else {}), _ft_run_anchor(rows)
     sub, putback = _sub_anchor(rows), _putback_anchor(rows)
     miss = {p: a for p, a in _reb_after_miss_anchor(rows).items() if p not in putback}
-    first: dict[int, tuple[int, int]] = (
-        {p: (a, 0) for p, a in (sub | putback).items()}
-        | {p: (a, 2) for p, a in miss.items()}
-        | {p: (a, 0) for p, a in ft_run.items()}
-    )
-    # The label of the repair that places each row; a later repair wins, as in the package.
-    repairs: dict[int, str] = (
-        dict.fromkeys(sub, "sub_before_last_ft")
-        | dict.fromkeys(putback, "putback_reb_before_make")
-        | dict.fromkeys(miss, "reb_after_its_miss")
-        | dict.fromkeys(trip, "ft_in_trip_order")
-        | dict.fromkeys(typed, "ft_in_typed_order")
-    )
+    listed_rows = rows
+    while True:
+        ft_run = trip | typed
+        first: dict[int, tuple[int, int]] = (
+            {p: (a, 0) for p, a in (sub | putback).items()}
+            | {p: (a, 2) for p, a in miss.items()}
+            | {p: (a, 0) for p, a in ft_run.items()}
+        )
+        # The label of the repair that places each row; a later repair wins, as in the package.
+        repairs: dict[int, str] = (
+            dict.fromkeys(sub, "sub_before_last_ft")
+            | dict.fromkeys(putback, "putback_reb_before_make")
+            | dict.fromkeys(miss, "reb_after_its_miss")
+            | dict.fromkeys(trip, "ft_in_trip_order")
+            | dict.fromkeys(typed, "ft_in_typed_order")
+        )
 
-    def first_key(r: dict) -> tuple:
-        anchor, tie = first.get(r["_payload_pos"], (r["_action_id"], 1))
-        return (r["period"], -r["clock_seconds"], anchor, tie, r["action_number"], r["_payload_pos"])
+        def first_key(r: dict, first: dict[int, tuple[int, int]] = first) -> tuple:
+            anchor, tie = first.get(r["_payload_pos"], (r["_action_id"], 1))
+            return (r["period"], -r["clock_seconds"], anchor, tie, r["action_number"], r["_payload_pos"])
 
-    # The replay and period rows are placed second, against the order those repairs give: each row's
-    # rank in it stands in for its actionId. A row a free-throw run took keeps the run's order.
-    rows = [{**r, "_action_id": rank} for rank, r in enumerate(sorted(rows, key=first_key))]
-    replay, period = _echo_anchor(rows, "Instant Replay"), _echo_anchor(rows, "period")
-    moved: dict[int, tuple[int, int]] = {p: slot for p, slot in (replay | period).items() if p not in ft_run}
-    repairs |= {p: "replay_at_typed_position" for p in replay if p not in ft_run}
-    repairs |= {p: "period_row_at_typed_position" for p in period if p not in ft_run}
+        # The replay and period rows are placed second, against the order those repairs give: each row's
+        # rank in it stands in for its actionId. A row a free-throw run took keeps the run's order.
+        rows = [{**r, "_action_id": rank} for rank, r in enumerate(sorted(listed_rows, key=first_key))]
+        replay, period = _echo_anchor(rows, "Instant Replay"), _echo_anchor(rows, "period")
+        moved: dict[int, tuple[int, int]] = {p: slot for p, slot in (replay | period).items() if p not in ft_run}
+        repairs |= {p: "replay_at_typed_position" for p in replay if p not in ft_run}
+        repairs |= {p: "period_row_at_typed_position" for p in period if p not in ft_run}
+        # A trip is kept only while its attempt order fits the live ball in the final order, as in the package.
+        lost = _trips_lost(rows, moved, trip) if trip else set()
+        if not lost:
+            break
+        trip = {p: a for p, a in trip.items() if a not in lost}
     rows = [{**r, "order_repair": repairs.get(r["_payload_pos"])} for r in rows]
 
     df = (
