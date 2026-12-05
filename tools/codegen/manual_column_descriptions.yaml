@@ -10649,7 +10649,8 @@ load_cfb_pbp:
   xp_blocked: 'Binary indicator (1/0) that a kicked try was blocked, in any of ESPN''s wordings: "kick attempt failed (
     blocked by #2 J.Mayo)", "PAT kick attempt blocked, blocked by RILEY, Quincy", "(Kason Mullis PAT blocked)", "Extra
     point by Ben Jones (PU) is blocked", "Blocked PAT returned by ...". A blocked punt or field goal returned for the
-    touchdown is not one.'
+    touchdown is not one, nor a try a penalty wiped out (NO PLAY; the down is replayed). xp_block_player_name is null on
+    that row too.'
   xp_kicker_player_jersey: 'Jersey number of the extra-point kicker, as text: the play text''s ("#12 K.Russell" ->
     "12"), else the game roster''s or box score''s for xp_kicker_player_id; null when neither has one.'
   xp_kicker_player_position: 'ESPN position abbreviation of the extra-point kicker ("QB", "WR", "CB", ...): the play

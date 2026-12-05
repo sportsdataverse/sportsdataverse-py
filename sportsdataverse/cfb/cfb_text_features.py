@@ -23,8 +23,9 @@ that parser's ``_FORMATION_RE`` / ``_tacklers`` / ``_PENALTY_RE`` and of the NFL
 * ``xp_blocked`` / ``xp_block_player_name``: a blocked kicked try in any of its wordings: "kick attempt failed (
   blocked by #2 J.Mayo)", "kick attempt failed (blocked) (blocked by Wichmann)", "PAT kick attempt blocked,
   blocked by RILEY, Quincy", "(Kason Mullis PAT blocked)", "Extra point by Ben Jones (PU) is blocked", "Blocked
-  PAT returned by ..."; never a blocked punt or field goal returned for the touchdown. The blocker is named only
-  in the "blocked by" forms, and kept when it reads as a name (a bare "Wichmann" does not).
+  PAT returned by ..."; never a blocked punt or field goal returned for the touchdown, nor a try a penalty wiped
+  out (NO PLAY). The blocker is named only in the "blocked by" forms, and kept when it reads as a name (a bare
+  "Wichmann" does not).
 
 The spots are yards from the possession team's target end zone (0-100), the convention of
 ``penalty_spot_yardsToEndzone``, with the side code resolved by the same team-token scorer. Every name
@@ -36,7 +37,7 @@ from __future__ import annotations
 
 import polars as pl
 
-from sportsdataverse.cfb.cfb_pbp import _resolve_team_side, _squash_team, _team_candidates
+from sportsdataverse.cfb.cfb_pbp import _PENALTY_NEGATED_TEXT, _resolve_team_side, _squash_team, _team_candidates
 
 #: The text the features read: the ruling, not the original call a reversed review reprints after it.
 _RULING = pl.col("text").fill_null("").str.replace(r"(?s)\s*\(Original Play:.*$", "")
@@ -69,7 +70,7 @@ _XP_BLOCKED_RE = (
 )
 #: The blocker of a blocked try: "( blocked by #9 Z.Saez)", "(blocked) (blocked by X)"; "blocked, blocked by L, F."
 _XP_BLOCKER_PAREN_RE = r"(?i)kick attempt failed \(\s*(?:blocked\)\s*\()?blocked by ([^()]+?)\s*\)"
-_XP_BLOCKER_PAT_RE = r"(?i)PAT kick attempt blocked,\s*blocked by ([^.()]+?)\."
+_XP_BLOCKER_PAT_RE = r"(?i)PAT kick attempt blocked,\s*blocked by ([^.(),]+,\s?[^.(),]+?)(?:[.,]|$)"
 #: A review note, and its ruling.
 _REVIEW_RE = r"(?i)under (?:automatic )?review|\bCALL (?:OVERTURNED|UPHELD|CONFIRMED|STANDS)\b|\(Original Play:"
 
@@ -214,13 +215,17 @@ def _spot_col(pattern: str, name: str) -> pl.Expr:
 
 
 def _try_cols() -> list[pl.Expr]:
-    """``qb_spike``, ``xp_blocked`` and ``xp_block_player_name`` (the blocker a "blocked by" form names)."""
+    """``qb_spike``, ``xp_blocked`` and ``xp_block_player_name`` (the blocker a "blocked by" form names).
+
+    A try a penalty wiped out ("... blocked by RILEY, Quincy. PENALTY LOU Offsides on RILEY, Quincy ... NO PLAY")
+    is not a blocked try: the down is replayed, so neither column is set on that row.
+    """
+    no_play = _RULING.str.contains(r"(?i)\bpenalty\b") & _RULING.str.contains(_PENALTY_NEGATED_TEXT)
+    blocker = pl.coalesce(_RULING.str.extract(_XP_BLOCKER_PAREN_RE, 1), _RULING.str.extract(_XP_BLOCKER_PAT_RE, 1))
     return [
         _RULING.str.contains(r", Spike\b").alias("qb_spike"),
-        _RULING.str.contains(_XP_BLOCKED_RE).alias("xp_blocked"),
-        _name(
-            pl.coalesce(_RULING.str.extract(_XP_BLOCKER_PAREN_RE, 1), _RULING.str.extract(_XP_BLOCKER_PAT_RE, 1))
-        ).alias("xp_block_player_name"),
+        (_RULING.str.contains(_XP_BLOCKED_RE) & ~no_play).alias("xp_blocked"),
+        pl.when(~no_play).then(_name(blocker)).alias("xp_block_player_name"),
     ]
 
 

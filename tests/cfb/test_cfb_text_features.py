@@ -301,7 +301,11 @@ def test_spike_and_blocked_try():
         {
             "text": [
                 "Extra point by Ben Jones (PU) is blocked.",  # 2004
-                "RIPPA, Garrison PAT kick attempt blocked, blocked by RILEY, Quincy.",  # 2021-24
+                "RIPPA, Garrison PAT kick attempt blocked, blocked by RILEY, Quincy.",  # 2021-24's form
+                # 2024, the whole text: the blocker was offside, the try replayed, so no blocked try
+                "RIPPA, Garrison PAT kick attempt blocked, blocked by RILEY, Quincy. PENALTY LOU Offsides on RILEY, "
+                "Quincy enforced half the distance from the goal, 2 yards from the LOU3 to the LOU1. NO PLAY (replay the "
+                "down).",
                 "Knahlij Harrell 0 Yd Return of Blocked Punt (John Love Kick)",  # a blocked punt, not the try
             ]
         }
@@ -309,6 +313,7 @@ def test_spike_and_blocked_try():
     assert older.select("xp_blocked", "xp_block_player_name").rows() == [
         (True, None),
         (True, "RILEY, Quincy"),
+        (False, None),
         (False, None),
     ]
 
