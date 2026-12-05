@@ -818,7 +818,8 @@ def test_decodo_url_carries_the_quoted_env_credentials(monkeypatch):
     from sportsdataverse import dl_utils as d
 
     monkeypatch.setenv("SDV_PY_ESPN_PROXY", "1")
-    monkeypatch.delenv("PROXY_KEY", raising=False)
+    for name in ("PROXY_KEY", "PROXY_PKG", "SDV_PY_PROXYBONANZA_KEY", "SDV_PY_PROXYBONANZA_PKG", "DECODO_ENDPOINT"):
+        monkeypatch.delenv(name, raising=False)  # a developer's own env must not reach a live pool API
     monkeypatch.setenv("DECODO_USER_NAME", "user-x")
     monkeypatch.setenv("DECODO_PASSWORD", "p@ss:w/rd")
     import logging
@@ -902,6 +903,16 @@ def test_a_sticky_leg_that_dies_is_dropped_and_the_call_goes_direct(monkeypatch)
     assert download(_SITE, num_retries=1).status_code == 200
     assert calls == [(_SITE, "decodo"), (_SITE, "direct")]
     assert d._espn_proxy_until == {}
+
+
+def test_a_sticky_leg_answering_403_does_not_carry_the_retries(monkeypatch):
+    answers = {"proxybonanza": 403}
+    calls = _proxied(monkeypatch, answers)
+    download(_SITE, num_retries=1)  # pins decodo
+    answers.update(decodo=403, direct=200)  # decodo's IP now refused; the direct block lifted
+    calls.clear()
+    assert download(_SITE, num_retries=1).status_code == 200
+    assert calls[-1] == (_SITE, "direct")
 
 
 def test_a_failed_pool_lookup_is_tried_again_after_the_window(monkeypatch):

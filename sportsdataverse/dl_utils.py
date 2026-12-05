@@ -653,11 +653,13 @@ def download(
                 elif alt is not None:
                     logger.warning("%s answered HTTP %s without data; keeping the 403", other, alt.status_code)
                 twin_url = None
-            if status == 403 and proxy_url is not None:  # both hosts refused: the proxy chain, once
+            if status == 403 and proxy_url is not None:  # no direct answer: the proxy chain, once
                 alt = _espn_via_proxy(send, proxy_url, logger, params=params, headers=headers, timeout=timeout, **body)
                 proxy_url = None
                 if alt is not None:
                     response, status = alt, alt.status_code
+                else:
+                    proxy = None  # a sticky leg that answered 403 must not carry this call's retries
             retryable = status in retry_statuses and not (status == 403 and permanent_403)
             # `attempt < attempts - 1` is load-bearing, not redundant with the
             # budget: when status_budget == attempts-1 (small num_retries) a

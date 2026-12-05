@@ -1395,6 +1395,14 @@
   mutant: 'if False:'
   test: tests/test_dl_utils.py -k "sticky_leg_that_dies"
   expected: kill
+- id: download-espn-sticky-403-carries-retries
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'proxy = None  # a sticky leg that answered 403 must not carry this call''s retries'
+  mutant: 'pass'
+  test: tests/test_dl_utils.py -k "sticky_leg_answering_403"
+  expected: kill
 - id: download-espn-dead-leg-raises
   group: provider-gates
   finding: ESPN Site API refusing both hosts (2026-12-05)
