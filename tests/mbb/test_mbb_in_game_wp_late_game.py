@@ -244,10 +244,10 @@ def test_report_sits_under_the_fixed_ceilings(lg: str, prior: str) -> None:
     "prior",
     [
         "hfa_prior",
-        # The holdout ratings fit stops at its 100-iteration cap a little over tol (largest last change 0.0064
-        # MBB, 0.00014 WBB, tol 0.0001) and warns. This test gates the priors' effect on the holdout metrics
-        # below, not the fit's convergence, which
-        # tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns covers.
+        # The weekly as-of ratings solves behind the priors stop at their 100-iteration cap and warn: MBB with
+        # 484 of 548 teams still moving (largest last change 0.0064, 64x tol 0.0001), WBB 50 of 541 (0.00014).
+        # The report was scored on the same solves, so this test checks the holdout metrics, not convergence;
+        # tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns asserts the warning.
         pytest.param(
             "rated_prior",
             marks=pytest.mark.filterwarnings(
