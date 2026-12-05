@@ -24,8 +24,9 @@ export function onRouteDidUpdate({location}: {location: Location}): void {
     // moved the family's pages (`pff-2` -> `pff-3`), so look the anchor up under the overview (the parent path).
     const overview = map[page] ? page : page.slice(0, page.lastIndexOf('/'));
     const anchors = map[overview];
-    // `<fn>-returns` and `<fn>-example` (the per-function sub-headings) live on the function's page too
-    const slug = anchors && (anchors[id] ?? anchors[id.replace(/-(returns|example)$/, '')]);
+    // `<fn>-returns`, `<fn>-example` and `<fn>-see-also` (the per-function sub-headings) live on the
+    // function's page too; tools/codegen/generate.py `_SUB_HEADING_SUFFIX` leaves them out of the map
+    const slug = anchors && (anchors[id] ?? anchors[id.replace(/-(returns|example|see-also)$/, '')]);
     if (slug && `${overview}/${slug}` !== page) {
       window.location.replace(`${overview}/${slug}${location.search}#${encodeURIComponent(id)}`);
     }

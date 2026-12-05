@@ -486,6 +486,11 @@ Injuries.
 espn_mbb_injuries()
 ```
 
+### See Also {#espn_mbb_injuries-see-also}
+
+- [`espn_mbb_player_injuries`](core/player.md#espn_mbb_player_injuries) — one player's current injury report (Core v2).
+
+
 ## espn_mbb_transactions
 
 Transactions.
@@ -689,6 +694,11 @@ Teams site.
 espn_mbb_teams_site()
 ```
 
+### See Also {#espn_mbb_teams_site-see-also}
+
+- [`espn_mbb_teams_core`](core/other.md#espn_mbb_teams_core) — the Core v2 index of team `$ref` pointers.
+
+
 ## espn_mbb_team
 
 Team.
@@ -764,6 +774,11 @@ Team.
 ```python
 espn_mbb_team(team_id='4')
 ```
+
+### See Also {#espn_mbb_team-see-also}
+
+- [`espn_mbb_team_core`](core/other.md#espn_mbb_team_core) — the same team from Core v2.
+
 
 ## espn_mbb_team_roster
 
@@ -930,6 +945,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_mbb_team_record(team_id='4')
 ```
 
+### See Also {#espn_mbb_team_record-see-also}
+
+- [`espn_mbb_team`](site.md#espn_mbb_team) — its replacement; this wrapper is deprecated.
+
+
 ## espn_mbb_team_depthcharts
 
 Team depth charts.
@@ -1002,6 +1022,11 @@ Deprecated, removed in 0.4.0; use `espn_mbb_injuries` instead. ESPN answers this
 espn_mbb_team_injuries(team_id='4')
 ```
 
+### See Also {#espn_mbb_team_injuries-see-also}
+
+- [`espn_mbb_injuries`](site.md#espn_mbb_injuries) — its replacement; this wrapper is deprecated.
+
+
 ## espn_mbb_team_transactions
 
 Deprecated, removed in 0.4.0; use `espn_mbb_transactions` instead. ESPN answers this team route with an empty object.
@@ -1035,6 +1060,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ```python
 espn_mbb_team_transactions(team_id='4')
 ```
+
+### See Also {#espn_mbb_team_transactions-see-also}
+
+- [`espn_mbb_transactions`](site.md#espn_mbb_transactions) — its replacement; this wrapper is deprecated.
+
 
 ## espn_mbb_team_history
 
@@ -1127,6 +1157,11 @@ Deprecated, removed in 0.4.0; use `espn_mbb_news` instead. ESPN answers this tea
 espn_mbb_team_news(team_id='4')
 ```
 
+### See Also {#espn_mbb_team_news-see-also}
+
+- [`espn_mbb_news`](site.md#espn_mbb_news) — its replacement; this wrapper is deprecated.
+
+
 ## espn_mbb_team_leaders
 
 Deprecated, removed in 0.4.0; use `espn_mbb_season_type_leaders` instead. ESPN answers this team route with an empty object.
@@ -1160,6 +1195,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ```python
 espn_mbb_team_leaders(team_id='4')
 ```
+
+### See Also {#espn_mbb_team_leaders-see-also}
+
+- [`espn_mbb_season_type_leaders`](core/season.md#espn_mbb_season_type_leaders) — its replacement; this wrapper is deprecated.
+
 
 ## espn_mbb_player_info
 
@@ -1348,6 +1388,11 @@ Standings.
 ```python
 espn_mbb_standings()
 ```
+
+### See Also {#espn_mbb_standings-see-also}
+
+- [`espn_mbb_standings_core`](core/other.md#espn_mbb_standings_core) — the Core v2 `$ref` pointer to the current standings.
+
 
 ## espn_mbb_rankings
 

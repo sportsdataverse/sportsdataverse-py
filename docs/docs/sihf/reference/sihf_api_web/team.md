@@ -7,6 +7,10 @@ toc_max_heading_level: 2
 ---
 # SIHF (Swiss hockey) — SIHF statistics API (data.sihf.ch; National League, Swiss League and every SIHF league) — Team
 
+**See also** (this API family):
+
+- [SIHF](https://www.sihf.ch/) — the Swiss Ice Hockey Federation site whose statistics the API serves
+
 ## sihf_team_goals
 
 Team goals for and against per season: totals and per game, even strength, power play and short-handed.

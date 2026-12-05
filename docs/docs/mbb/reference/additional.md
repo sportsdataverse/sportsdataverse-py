@@ -133,7 +133,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [name_in_v0_box_format](additional/stats-ncaa-org-2.md#name_in_v0_box_format) | Switch a v1-box-format name (`"first_name names"`) to v0-box format |
 | [ncaa_mbb_box_scores](additional/stats-ncaa-org-2.md#ncaa_mbb_box_scores) | Box scores for one or more NCAA games (bigballR `get_box_scores` port). |
 | [ncaa_mbb_date_games](additional/stats-ncaa-org-2.md#ncaa_mbb_date_games) | Discover every NCAA MBB game played on a date (bigballR `get_date_games`). |
-| [ncaa_mbb_join_pbp_shots](additional/stats-ncaa-org-2.md#ncaa_mbb_join_pbp_shots) | Attach shot-chart coordinates to play-by-play rows (bigballR |
+| [ncaa_mbb_join_pbp_shots](additional/stats-ncaa-org-3.md#ncaa_mbb_join_pbp_shots) | Attach shot-chart coordinates to play-by-play rows (bigballR |
 | [ncaa_mbb_player_stats](additional/stats-ncaa-org-3.md#ncaa_mbb_player_stats) | Aggregate bigballR-contract play-by-play into per-player box stats. |
 | [ncaa_mbb_possessions](additional/stats-ncaa-org-3.md#ncaa_mbb_possessions) | Aggregate bigballR-contract play-by-play into one row per possession. |
 | [ncaa_mbb_shot_locations](additional/stats-ncaa-org-3.md#ncaa_mbb_shot_locations) | Scrape MBB shot locations for one or more games (bigballR |
@@ -148,15 +148,15 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [remove_html_encoding](additional/stats-ncaa-org-3.md#remove_html_encoding) | Undo a handful of literal HTML entity escapes (``ExtractorUtils |
 | [reorder_and_reverse](additional/stats-ncaa-org-3.md#reorder_and_reverse) | Orders same-minute play-by-play events so subs never enclose the plays |
 | [reset_config](additional/stats-ncaa-org-3.md#reset_config) | Reset the active config to its env-var-derived defaults. |
-| [resolve_possessions](additional/stats-ncaa-org-3.md#resolve_possessions) | Attach a `player_id` to each of the ten on-floor slots. |
-| [right_kind_of_shot](additional/stats-ncaa-org-3.md#right_kind_of_shot) | Whether `pbp_event`'s shot type is compatible with `shot`'s |
-| [run_iterative_adjustment_with_hca](additional/stats-ncaa-org-3.md#run_iterative_adjustment_with_hca) | Iterative SoS + HCA fixed-point solver (`runIterativeAdjustmentWithHCA`, `ts:306-527`). |
-| [same_school](additional/stats-ncaa-org-3.md#same_school) | Whether two team-name spellings denote the same school. |
-| [season_slice](additional/stats-ncaa-org-3.md#season_slice) | Cut a POOLED fit's players back to ONE season's participants and exposure. |
-| [select_contains](additional/stats-ncaa-org-3.md#select_contains) | JSoup `root.select(sel + ":contains(text)")`: candidates whose full |
-| [select_matching](additional/stats-ncaa-org-3.md#select_matching) | JSoup `root.select(sel + ":matches(regex)")`: candidates whose full |
-| [select_matching_own](additional/stats-ncaa-org-3.md#select_matching_own) | JSoup `root.select(sel + ":matchesOwn(regex)")`: candidates whose |
-| [shot_js_to_html](additional/stats-ncaa-org-3.md#shot_js_to_html) | Converts client-side `addShot(...)` JS calls into parseable |
+| [resolve_possessions](additional/stats-ncaa-org-4.md#resolve_possessions) | Attach a `player_id` to each of the ten on-floor slots. |
+| [right_kind_of_shot](additional/stats-ncaa-org-4.md#right_kind_of_shot) | Whether `pbp_event`'s shot type is compatible with `shot`'s |
+| [run_iterative_adjustment_with_hca](additional/stats-ncaa-org-4.md#run_iterative_adjustment_with_hca) | Iterative SoS + HCA fixed-point solver (`runIterativeAdjustmentWithHCA`, `ts:306-527`). |
+| [same_school](additional/stats-ncaa-org-4.md#same_school) | Whether two team-name spellings denote the same school. |
+| [season_slice](additional/stats-ncaa-org-4.md#season_slice) | Cut a POOLED fit's players back to ONE season's participants and exposure. |
+| [select_contains](additional/stats-ncaa-org-4.md#select_contains) | JSoup `root.select(sel + ":contains(text)")`: candidates whose full |
+| [select_matching](additional/stats-ncaa-org-4.md#select_matching) | JSoup `root.select(sel + ":matches(regex)")`: candidates whose full |
+| [select_matching_own](additional/stats-ncaa-org-4.md#select_matching_own) | JSoup `root.select(sel + ":matchesOwn(regex)")`: candidates whose |
+| [shot_js_to_html](additional/stats-ncaa-org-4.md#shot_js_to_html) | Converts client-side `addShot(...)` JS calls into parseable |
 | [shot_value](additional/stats-ncaa-org-4.md#shot_value) | Classify a play-by-play event string as a 3, a 2, or an assist |
 | [sides_from_box](additional/stats-ncaa-org-4.md#sides_from_box) | Lets the play-by-play and shot parsers reuse the pairing `get_box_lineup` |
 | [solve_rapm_league](additional/stats-ncaa-org-4.md#solve_rapm_league) | Weighted sparse joint O/D ridge over matchup stints. |

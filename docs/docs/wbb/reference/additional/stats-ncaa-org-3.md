@@ -6,6 +6,274 @@ description: "Women's college basketball — additional Python functions — sta
 ---
 # Women's college basketball — additional Python functions — stats.ncaa.org: ncaa_wbb–validate_lineup
 
+### ncaa_wbb_player_stats {#ncaa_wbb_player_stats}
+
+`ncaa_wbb_player_stats(pbp: 'pl.DataFrame', *, multi_games: 'bool' = False, simple: 'bool' = False, fix_tip_in: 'bool' = True, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+
+Aggregate WBB play-by-play into per-player box stats (wbigballR `get_player_stats`).
+
+Pure delegation to
+`sportsdataverse.mbb.mbb_ncaa_stats_agg.ncaa_mbb_player_stats` —
+see it for the algorithm and column contracts.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | Play-by-play frame in the sdv-py 35-column snake_case bigballR contract (`ncaa_wbb_game_pbp` output). |
+| `multi_games` | `bool` | `False` | Aggregate across games per (player, team) — the season-stat surface. |
+| `simple` | `bool` | `False` | Return the reduced surface without the transition / assisted / putback / block-location splits. |
+| `fix_tip_in` | `bool` | `True` | Count the real `"Tip In"` vocabulary (default); False reproduces R's `"Tip-In"` bug for oracle parity. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per player+team (+game when `multi_games=False`).
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Unique game identifier. |
+| `game_date` | String | Game date (YYYY-MM-DD). |
+| `home` | String | Home. |
+| `away` | String | Away record. |
+| `team` | String | Team-side label or team identifier. |
+| `player` | String | Player name. |
+| `mins` | Float64 |  |
+| `o_poss` | Float64 |  |
+| `pts` | Float64 | Points scored. |
+| `orb` | Float64 |  |
+| `drb` | Float64 |  |
+| `ast` | Float64 | Assists. |
+| `stl` | Float64 | Steals. |
+| `blk` | Float64 | Blocks. |
+| `tov` | Float64 | Turnovers. |
+| `pf` | Float64 | Personal fouls. |
+| `ts_pct` | Float64 | True shooting percentage (0-1). |
+| `efg_pct` | Float64 |  |
+| `fgm` | Float64 | Field goals made. |
+| `fga` | Float64 | Field goal attempts. |
+| `fg_pct` | Float64 | Field goal percentage (0-1). |
+| `tpm` | Float64 |  |
+| `tpa` | Float64 |  |
+| `tp_pct` | Float64 |  |
+| `ftm` | Float64 | Free throws made. |
+| `fta` | Float64 | Free throw attempts. |
+| `ft_pct` | Float64 | Free throw percentage (0-1). |
+| `rimm` | Float64 |  |
+| `rima` | Float64 |  |
+| `rim_pct` | Float64 |  |
+| `midm` | Float64 |  |
+| `mida` | Float64 |  |
+| `mid_pct` | Float64 |  |
+| `pbackm` | Float64 |  |
+| `pbacka` | Float64 |  |
+| `pback_pct` | Float64 |  |
+| `blk_rim` | Float64 |  |
+| `blk_mid` | Float64 |  |
+| `blk_three` | Float64 |  |
+| `pct_fga_trans` | Float64 |  |
+| `pct_tpa_trans` | Float64 |  |
+| `pct_rima_trans` | Float64 |  |
+| `pct_fgm_trans` | Float64 |  |
+| `pct_tpm_trans` | Float64 |  |
+| `pct_rimm_trans` | Float64 |  |
+| `pct_fgm_ast` | Float64 |  |
+| `pct_tpm_ast` | Float64 |  |
+| `pct_rimm_ast` | Float64 |  |
+| `pts_trans` | Float64 |  |
+| `orb_trans` | Float64 |  |
+| `drb_trans` | Float64 |  |
+| `ast_trans` | Float64 |  |
+| `stl_trans` | Float64 |  |
+| `blk_trans` | Float64 |  |
+| `tov_trans` | Float64 |  |
+| `ts_pct_trans` | Float64 |  |
+| `efg_pct_trans` | Float64 |  |
+| `fgm_trans` | Float64 |  |
+| `fga_trans` | Float64 |  |
+| `fg_pct_trans` | Float64 |  |
+| `tpm_trans` | Float64 |  |
+| `tpa_trans` | Float64 |  |
+| `tp_pct_trans` | Float64 |  |
+| `ftm_trans` | Float64 |  |
+| `fta_trans` | Float64 |  |
+| `ft_pct_trans` | Float64 |  |
+| `rimm_trans` | Float64 |  |
+| `rima_trans` | Float64 |  |
+| `rim_pct_trans` | Float64 |  |
+| `midm_trans` | Float64 |  |
+| `mida_trans` | Float64 |  |
+| `mid_pct_trans` | Float64 |  |
+| `pts_half` | Float64 |  |
+| `orb_half` | Float64 |  |
+| `drb_half` | Float64 |  |
+| `ast_half` | Float64 |  |
+| `stl_half` | Float64 |  |
+| `blk_half` | Float64 |  |
+| `tov_half` | Float64 |  |
+| `ts_pct_half` | Float64 |  |
+| `efg_pct_half` | Float64 |  |
+| `fgm_half` | Float64 |  |
+| `fga_half` | Float64 |  |
+| `fg_pct_half` | Float64 |  |
+| `tpm_half` | Float64 |  |
+| `tpa_half` | Float64 |  |
+| `tp_pct_half` | Float64 |  |
+| `ftm_half` | Float64 |  |
+| `fta_half` | Float64 |  |
+| `ft_pct_half` | Float64 |  |
+| `rimm_half` | Float64 |  |
+| `rima_half` | Float64 |  |
+| `rim_pct_half` | Float64 |  |
+| `midm_half` | Float64 |  |
+| `mida_half` | Float64 |  |
+| `mid_pct_half` | Float64 |  |
+| `pts_ast` | Float64 |  |
+| `fgm_ast` | Float64 |  |
+| `tpm_ast` | Float64 |  |
+| `rimm_ast` | Float64 |  |
+| `midm_ast` | Float64 |  |
+| `pts_unast` | Float64 |  |
+| `efg_pct_unast` | Float64 |  |
+| `fgm_unast` | Float64 |  |
+| `fga_unast` | Float64 |  |
+| `fg_pct_unast` | Float64 |  |
+| `tpm_unast` | Float64 |  |
+| `tpa_unast` | Float64 |  |
+| `tp_pct_unast` | Float64 |  |
+| `rimm_unast` | Float64 |  |
+| `rima_unast` | Float64 |  |
+| `rim_pct_unast` | Float64 |  |
+| `midm_unast` | Float64 |  |
+| `mida_unast` | Float64 |  |
+| `mid_pct_unast` | Float64 |  |
+
+**Example**
+
+```python
+from sportsdataverse.wbb.wbb_ncaa_stats_agg import ncaa_wbb_player_stats
+stats = ncaa_wbb_player_stats(pbp)
+print(stats.shape)
+```
+
+### ncaa_wbb_possessions {#ncaa_wbb_possessions}
+
+`ncaa_wbb_possessions(pbp: 'pl.DataFrame', *, simple: 'bool' = False, fix_cross_game_leak: 'bool' = True, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+
+Aggregate WBB play-by-play into one row per possession (wbigballR `get_possessions`).
+
+Pure delegation to
+`sportsdataverse.mbb.mbb_ncaa_possession_seg.ncaa_mbb_possessions`
+— see it for the algorithm, the 28/17-column contracts, and the fixed-vs-
+faithful flag convention.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | Play-by-play frame in the sdv-py 35-column snake_case bigballR contract (`ncaa_wbb_game_pbp` output). |
+| `simple` | `bool` | `False` | Return only the 17-column possession/points frame. |
+| `fix_cross_game_leak` | `bool` | `True` | When True (default, and the CORRECT behavior), window the `start_event_type` lag with `.over("game_id")` so a game's first possession does not inherit the previous game's last event. When False, reproduce R's ungrouped `dplyr::lag` (`all_functions.R:3698`). Parity tests pass False. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per possession.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | stats.ncaa.org game id of the play-by-play page the possession comes from. |
+| `game_date` | String | Game date (YYYY-MM-DD). |
+| `home` | String | Home team's name as the stats.ncaa.org play-by-play page lists it. |
+| `away` | String | Away team's name as the stats.ncaa.org play-by-play page lists it. |
+| `period` | Int64 | Period number from the stats.ncaa.org page: 1-2 for halves (3+ = overtime), or 1-4 for quarters (5+ = overtime) on a quarters page (women's games from 2015-16). |
+| `poss_num` | Int64 | Possession number within the game, stamped upstream by the play-by-play chain (parse_ncaa_bb_game_pbp). |
+| `poss_team` | String | Name of the team in possession. |
+| `home_1` | String | Home on-court player 1 of 5. The full variant sorts the five names alphabetically within the row, so a lineup always occupies the same columns; simple=True keeps on-court order. |
+| `home_2` | String | Home on-court player 2 of 5 (alphabetical in the full variant, on-court order with simple=True). |
+| `home_3` | String | Home on-court player 3 of 5 (alphabetical in the full variant, on-court order with simple=True). |
+| `home_4` | String | Home on-court player 4 of 5 (alphabetical in the full variant, on-court order with simple=True). |
+| `home_5` | String | Home on-court player 5 of 5 (alphabetical in the full variant, on-court order with simple=True). |
+| `away_1` | String | Away on-court player 1 of 5. The full variant sorts the five names alphabetically within the row, so a lineup always occupies the same columns; simple=True keeps on-court order. |
+| `away_2` | String | Away on-court player 2 of 5 (alphabetical in the full variant, on-court order with simple=True). |
+| `away_3` | String | Away on-court player 3 of 5 (alphabetical in the full variant, on-court order with simple=True). |
+| `away_4` | String | Away on-court player 4 of 5 (alphabetical in the full variant, on-court order with simple=True). |
+| `away_5` | String | Away on-court player 5 of 5 (alphabetical in the full variant, on-court order with simple=True). |
+| `home_score` | Int64 | Home team's score on the possession's first event row (the page's running score after that event). |
+| `away_score` | Int64 | Away team's score on the possession's first event row (the page's running score after that event). |
+| `pts` | Int64 | Points scored on the possession, summing shot_value (3, 2, or 1 for a free throw) over its made shots. |
+| `is_assisted` | Int64 | Count of the possession's events that carry a second player (player_2), usually 0 or 1 -- a count, not a flag, kept from bigballR's get_possessions for parity. |
+| `is_transition` | Int64 | 1 when the possession is a transition possession, else 0: its first event (a steal or a shot type, or a foul in the possessing team's favour) came within 10 seconds of the possession start and the previous possession ended on a terminal event. Null when any event of the possession has no flag. |
+| `is_garbage_time` | Int64 | 1 when any event of the possession falls in garbage time, else 0. Garbage time starts at the first event with a margin of 25+ inside the last 10 minutes of regulation (or later), 20+ inside the last 5 or 15+ inside the last 2, while at most 3 of the two teams' 10 starters are on the floor, and lasts to the end of the game. Null when any event has no flag. |
+| `start_event_type` | String | Event type of the play immediately before the possession's first event (what started it, e.g. a defensive rebound or a made basket). Null for a game's first possession (fix_cross_game_leak=True, the default). |
+| `first_shot_time` | Int64 | Seconds into the possession (poss_length) at its first field-goal attempt; null when the possession had no shot. |
+| `first_shot_type` | String | Event type of the possession's first field-goal attempt ("Layup", "Three Point Jumper", "Two Point Jumper", "Hook", "Dunk", "Tip In"); null when the possession had no shot. |
+| `last_event_time` | Int64 | Seconds into the possession (poss_length) at its final event. |
+| `last_event_type` | String | Event type of the possession's final event (e.g. a made shot, a turnover or a defensive rebound). |
+
+**Example**
+
+```python
+from sportsdataverse.wbb.wbb_ncaa_possession_seg import ncaa_wbb_possessions
+poss = ncaa_wbb_possessions(pbp)
+print(poss.shape)
+
+# Faithful (R-buggy) start-event lag
+
+poss = ncaa_wbb_possessions(pbp, fix_cross_game_leak=False)
+```
+
+### ncaa_wbb_shot_locations {#ncaa_wbb_shot_locations}
+
+`ncaa_wbb_shot_locations(game_ids: 'Sequence[object]', *, season: 'Optional[object]' = None, fetcher: 'Optional[Any]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+
+Scrape WBB shot locations for one or more games.
+
+Same driver as
+`sportsdataverse.mbb.mbb_ncaa_shots.ncaa_mbb_shot_locations` with
+the WBB `period_model` for the game's era bound — see the mbb sibling for
+the parse algorithm and the `~sportsdataverse.mbb.mbb_ncaa_shots.SHOTS_SCHEMA`
+contract. The default is the quarters model: stats.ncaa.org shot locations
+only exist from 2019 (rules/wbb.yaml#wbb-2019-ncaa-stats-shot-locations),
+so unlike `~sportsdataverse.wbb.wbb_ncaa_game_pbp.ncaa_wbb_game_pbp`
+there is no page inference; `season` resolves the model through
+`sportsdataverse.scrape.ncaa.parse.wbb_period_model` (halves through
+2014-15, quarters from 2015-16, rules/wbb.yaml#wbb-2016-four-quarters).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `game_ids` | `Sequence[object]` |  | NCAA contest ids; `None`/NaN entries are dropped. |
+| `season` | `Optional[object]` | `None` | Season as an ending year (`2015`) or span (`"2014-15"`); applies to every game in `game_ids`. `None` binds quarters. |
+| `fetcher` | `Optional[Any]` | `None` | Optional injected fetcher exposing `fetch_game_box` (tests/offline). Defaults to a fresh `NcaaFetcher.with_browser()` context per call. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+All games' shots row-bound (zero-row schema frame when none found).
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Unique game identifier. |
+| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
+| `clock` | String | Game clock value. |
+| `game_seconds` | Int64 |  |
+| `team` | String | Team-side label or team identifier. |
+| `player` | String | Player name. |
+| `shot_result` | String | Shot result ('Made' / 'Missed'). |
+| `x` | Float64 | X. |
+| `y` | Float64 | Y. |
+| `shot_dist` | Float64 |  |
+
+**Example**
+
+```python
+from sportsdataverse.wbb.wbb_ncaa_shots import ncaa_wbb_shot_locations
+shots = ncaa_wbb_shot_locations(["5722355"])
+print(shots.shape)
+```
+
 ### ncaa_wbb_team_roster {#ncaa_wbb_team_roster}
 
 `ncaa_wbb_team_roster(team_id: 'Optional[int]' = None, *, team: 'Optional[str]' = None, season: 'Optional[str]' = None, fetcher: "Optional['NcaaFetcher']" = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`

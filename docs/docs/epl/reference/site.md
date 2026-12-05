@@ -450,6 +450,11 @@ Injuries.
 espn_epl_injuries()
 ```
 
+### See Also {#espn_epl_injuries-see-also}
+
+- [`espn_epl_player_injuries`](core/player.md#espn_epl_player_injuries) — one player's current injury report (Core v2).
+
+
 ## espn_epl_transactions
 
 Transactions.
@@ -652,6 +657,11 @@ Teams site.
 espn_epl_teams_site()
 ```
 
+### See Also {#espn_epl_teams_site-see-also}
+
+- [`espn_epl_teams_core`](core/other.md#espn_epl_teams_core) — the Core v2 index of team `$ref` pointers.
+
+
 ## espn_epl_team
 
 Team.
@@ -727,6 +737,11 @@ Team.
 ```python
 espn_epl_team(team_id='4')
 ```
+
+### See Also {#espn_epl_team-see-also}
+
+- [`espn_epl_team_core`](core/other.md#espn_epl_team_core) — the same team from Core v2.
+
 
 ## espn_epl_team_roster
 
@@ -868,6 +883,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_epl_team_record(team_id='4')
 ```
 
+### See Also {#espn_epl_team_record-see-also}
+
+- [`espn_epl_team`](site.md#espn_epl_team) — its replacement; this wrapper is deprecated.
+
+
 ## espn_epl_team_depthcharts
 
 Team depth charts.
@@ -940,6 +960,11 @@ Deprecated, removed in 0.4.0; use `espn_epl_injuries` instead. ESPN answers this
 espn_epl_team_injuries(team_id='4')
 ```
 
+### See Also {#espn_epl_team_injuries-see-also}
+
+- [`espn_epl_injuries`](site.md#espn_epl_injuries) — its replacement; this wrapper is deprecated.
+
+
 ## espn_epl_team_transactions
 
 Deprecated, removed in 0.4.0; use `espn_epl_transactions` instead. ESPN answers this team route with an empty object.
@@ -973,6 +998,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ```python
 espn_epl_team_transactions(team_id='4')
 ```
+
+### See Also {#espn_epl_team_transactions-see-also}
+
+- [`espn_epl_transactions`](site.md#espn_epl_transactions) — its replacement; this wrapper is deprecated.
+
 
 ## espn_epl_team_history
 
@@ -1061,6 +1091,11 @@ Deprecated, removed in 0.4.0; use `espn_epl_news` instead. ESPN answers this tea
 espn_epl_team_news(team_id='4')
 ```
 
+### See Also {#espn_epl_team_news-see-also}
+
+- [`espn_epl_news`](site.md#espn_epl_news) — its replacement; this wrapper is deprecated.
+
+
 ## espn_epl_team_leaders
 
 Deprecated, removed in 0.4.0; use `espn_epl_season_type_leaders` instead. ESPN answers this team route with an empty object.
@@ -1094,6 +1129,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ```python
 espn_epl_team_leaders(team_id='4')
 ```
+
+### See Also {#espn_epl_team_leaders-see-also}
+
+- [`espn_epl_season_type_leaders`](core/season.md#espn_epl_season_type_leaders) — its replacement; this wrapper is deprecated.
+
 
 ## espn_epl_player_info
 
@@ -1270,3 +1310,7 @@ Standings.
 ```python
 espn_epl_standings()
 ```
+
+### See Also {#espn_epl_standings-see-also}
+
+- [`espn_epl_standings_core`](core/other.md#espn_epl_standings_core) — the Core v2 `$ref` pointer to the current standings.

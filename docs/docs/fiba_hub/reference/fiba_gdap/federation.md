@@ -7,6 +7,10 @@ toc_max_heading_level: 2
 ---
 # FIBA (digital API and game pages) — FIBA digital API (GDAP, digital-api.fiba.basketball) — Federation
 
+**See also** (this API family):
+
+- [FIBA](https://www.fiba.basketball/) — the federation whose events and clubs the wrappers read
+
 ## fiba_gdap_federation_games
 
 A federation's recent and upcoming national-team games.

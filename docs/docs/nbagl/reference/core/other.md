@@ -265,6 +265,10 @@ Teams core.
 espn_nbagl_teams_core()
 ```
 
+### See Also {#espn_nbagl_teams_core-see-also}
+
+- [`espn_nbagl_teams_site`](../site.md#espn_nbagl_teams_site) — the team list itself, with names and ids (Site v2).
+
 ## espn_nbagl_team_core
 
 Team core.
@@ -339,6 +343,10 @@ Team core.
 ```python
 espn_nbagl_team_core(team_id='4')
 ```
+
+### See Also {#espn_nbagl_team_core-see-also}
+
+- [`espn_nbagl_team`](../site.md#espn_nbagl_team) — the same team from Site v2.
 
 ## espn_nbagl_venues
 
@@ -869,6 +877,10 @@ Standings core.
 ```python
 espn_nbagl_standings_core()
 ```
+
+### See Also {#espn_nbagl_standings_core-see-also}
+
+- [`espn_nbagl_standings`](../site.md#espn_nbagl_standings) — the standings table itself (ESPN's `/apis/v2` Site host).
 
 ## espn_nbagl_leaders_core
 

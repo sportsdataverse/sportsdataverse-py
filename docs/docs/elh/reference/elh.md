@@ -9,6 +9,11 @@ toc_max_heading_level: 2
 
 `sportsdataverse.hockey.elh` — 8 endpoints.
 
+**See also** (this API family):
+
+- [hokej.cz](https://www.hokej.cz/tipsport-extraliga) — the Czech hockey federation site whose pages read these files
+- [fastRhockey](https://fastRhockey.sportsdataverse.org) — hockey data in R
+
 ## elh_events
 
 Cumulative shot attempts and shots on goal of one game, per team and game minute.

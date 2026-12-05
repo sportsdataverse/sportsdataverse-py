@@ -13,6 +13,13 @@ toc_max_heading_level: 2
 
 > **Note:** {{ note }}
 {% endfor %}
+{% if see_also %}
+
+{{ see_also_header }}
+
+{% for r in see_also %}- {{ r.link }}{{ (" — " ~ r.note) if r.note else "" }}
+{% endfor %}
+{% endif %}
 
 {% for ep in endpoints %}
 {{ block(ep) }}

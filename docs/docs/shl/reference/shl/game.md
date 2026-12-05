@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # SHL — SHL site API (www.shl.se/api, Sweden) — Game
 
+**See also** (this API family):
+
+- [SHL](https://www.shl.se/) — the Swedish Hockey League site whose API this is
+- [fastRhockey](https://fastRhockey.sportsdataverse.org) — the SportsDataverse hockey package for R
+
 ## shl_game_header
 
 Game header: StatNet extId, arena, state, teams, scores.
