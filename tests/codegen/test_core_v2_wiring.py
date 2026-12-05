@@ -161,4 +161,4 @@ def test_player_injuries_for_an_athlete_with_none_is_an_empty_frame(monkeypatch)
     payload = {"count": 0, "pageIndex": 0, "pageSize": 25, "pageCount": 0, "items": []}
     url, frame = _call(monkeypatch, "nba", "espn_nba_player_injuries", payload, season=2027, athlete_id=3112335)
     assert url.endswith("/seasons/2027/athletes/3112335/injuries")
-    assert frame.height == 0
+    assert frame.height == 0 and frame.columns == _documented_columns("athlete_injuries")

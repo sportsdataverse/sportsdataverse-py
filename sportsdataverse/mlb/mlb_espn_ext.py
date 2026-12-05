@@ -1793,7 +1793,7 @@ def espn_mlb_seasons(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="seasons")
     return raw
 
 
@@ -1887,7 +1887,7 @@ def espn_mlb_season_types(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_types")
     return raw
 
 
@@ -2036,7 +2036,7 @@ def espn_mlb_season_groups(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_groups")
     return raw
 
 
@@ -2091,7 +2091,7 @@ def espn_mlb_season_group_teams(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_group_teams")
     return raw
 
 
@@ -2146,7 +2146,7 @@ def espn_mlb_season_group_children(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_group_children")
     return raw
 
 
@@ -2248,7 +2248,7 @@ def espn_mlb_season_type_corrections(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_type_corrections")
     return raw
 
 
@@ -2297,7 +2297,7 @@ def espn_mlb_season_weeks(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_weeks")
     return raw
 
 
@@ -2460,7 +2460,7 @@ def espn_mlb_season_week_games(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_week_events")
     return raw
 
 
@@ -2514,7 +2514,7 @@ def espn_mlb_season_teams(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_teams")
     return raw
 
 
@@ -2617,7 +2617,7 @@ def espn_mlb_season_players(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_athletes")
     return raw
 
 
@@ -2811,7 +2811,7 @@ def espn_mlb_season_futures(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_futures")
     return raw
 
 
@@ -2912,7 +2912,7 @@ def espn_mlb_season_powerindex(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_powerindex")
     return raw
 
 
@@ -2959,7 +2959,7 @@ def espn_mlb_season_powerindex_leaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_powerindex_leaders")
     return raw
 
 
@@ -3010,7 +3010,7 @@ def espn_mlb_season_awards(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_awards")
     return raw
 
 
@@ -3065,7 +3065,7 @@ def espn_mlb_players_index(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="athletes_index")
     return raw
 
 
@@ -3213,7 +3213,7 @@ def espn_mlb_player_statisticslog(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="athlete_statisticslog")
     return raw
 
 
@@ -3307,7 +3307,7 @@ def espn_mlb_player_contracts(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="athlete_contracts")
     return raw
 
 
@@ -3401,7 +3401,7 @@ def espn_mlb_player_seasons(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="athlete_seasons")
     return raw
 
 
@@ -3462,7 +3462,7 @@ def espn_mlb_player_injuries(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """An athlete's injury records for one season, one row per record. An athlete with none that season gets an empty page (count 0) and an empty frame with no columns (nba and nfl, 2026-12-03). The optional keys differ by league, so the columns do too: the table below is the NBA record; MLB had no comments or details_location, NFL and MLB add details_detail, and NHL had no details_location or details_side (2026-12-03). Concatenate frames from several leagues with ``how="diagonal"``.
+    """The injury reports ESPN currently lists for an athlete under one season, one row per report. It is not a history: ESPN normally lists only the latest report (an NHL athlete's Day-To-Day report of 2026-12-04 left the list that evening when an Out report replaced it), so snapshot the league's injuries feed to keep one. An athlete with none that season gets an empty page (count 0, nba and nfl, 2026-12-03) and a zero-row frame with the columns below. The optional keys differ by league, so the columns do too: the table below is the NBA record; MLB had no comments or details_location, NFL and MLB add details_detail, and NHL had no details_location or details_side (2026-12-03). Concatenate frames from several leagues with ``how="diagonal"``.
 
     Bound to sport='baseball', league='mlb'.
 
@@ -3504,7 +3504,7 @@ def espn_mlb_player_injuries(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="athlete_injuries")
     return raw
 
 
@@ -3652,7 +3652,7 @@ def espn_mlb_games(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="events")
     return raw
 
 
@@ -3801,7 +3801,7 @@ def espn_mlb_game_teams(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="event_competitors")
     return raw
 
 
@@ -4174,7 +4174,7 @@ def espn_mlb_game_odds(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="event_odds")
     return raw
 
 
@@ -4233,7 +4233,7 @@ def espn_mlb_game_probabilities(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="event_probabilities")
     return raw
 
 
@@ -4547,7 +4547,7 @@ def espn_mlb_game_officials(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="event_officials")
     return raw
 
 
@@ -4598,7 +4598,7 @@ def espn_mlb_game_broadcasts(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="event_broadcasts")
     return raw
 
 
@@ -4958,7 +4958,7 @@ def espn_mlb_teams_core(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="teams_core")
     return raw
 
 
@@ -5054,7 +5054,7 @@ def espn_mlb_venues(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="venues")
     return raw
 
 
@@ -5150,7 +5150,7 @@ def espn_mlb_franchises(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="franchises")
     return raw
 
 
@@ -5391,7 +5391,7 @@ def espn_mlb_positions(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="positions")
     return raw
 
 
@@ -5487,7 +5487,7 @@ def espn_mlb_tournaments(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="tournaments")
     return raw
 
 
@@ -5536,7 +5536,7 @@ def espn_mlb_awards(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="awards")
     return raw
 
 
@@ -5767,7 +5767,7 @@ def espn_mlb_talentpicks(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="talentpicks")
     return raw
 
 

@@ -789,7 +789,7 @@ def espn_golf_seasons(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="seasons")
     return raw
 
 
@@ -885,7 +885,7 @@ def espn_golf_season_types(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_types")
     return raw
 
 
@@ -1037,7 +1037,7 @@ def espn_golf_season_groups(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_groups")
     return raw
 
 
@@ -1093,7 +1093,7 @@ def espn_golf_season_group_children(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_group_children")
     return raw
 
 
@@ -1197,7 +1197,7 @@ def espn_golf_season_weeks(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_weeks")
     return raw
 
 
@@ -1305,7 +1305,7 @@ def espn_golf_season_week_games(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_week_events")
     return raw
 
 
@@ -1360,7 +1360,7 @@ def espn_golf_season_teams(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_teams")
     return raw
 
 
@@ -1465,7 +1465,7 @@ def espn_golf_season_players(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_athletes")
     return raw
 
 
@@ -1521,7 +1521,7 @@ def espn_golf_players_index(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="athletes_index")
     return raw
 
 
@@ -1617,7 +1617,7 @@ def espn_golf_player_statisticslog(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="athlete_statisticslog")
     return raw
 
 
@@ -1665,7 +1665,7 @@ def espn_golf_player_seasons(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="athlete_seasons")
     return raw
 
 
@@ -1718,7 +1718,7 @@ def espn_golf_games(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="events")
     return raw
 
 
@@ -1870,7 +1870,7 @@ def espn_golf_game_teams(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="event_competitors")
     return raw
 
 
@@ -2138,7 +2138,7 @@ def espn_golf_game_broadcasts(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="event_broadcasts")
     return raw
 
 
@@ -2243,7 +2243,7 @@ def espn_golf_teams_core(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="teams_core")
     return raw
 
 
@@ -2341,7 +2341,7 @@ def espn_golf_venues(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="venues")
     return raw
 
 
@@ -2439,5 +2439,5 @@ def espn_golf_tournaments(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="tournaments")
     return raw

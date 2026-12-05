@@ -390,7 +390,7 @@ espn_epl_player_records(athlete_id='4239')
 
 ## espn_epl_player_injuries
 
-An athlete's injury records for one season, one row per record. An athlete with none that season gets an empty page (count 0) and an empty frame with no columns (nba and nfl, 2026-12-03). The optional keys differ by league, so the columns do too: the table below is the NBA record; MLB had no comments or details_location, NFL and MLB add details_detail, and NHL had no details_location or details_side (2026-12-03). Concatenate frames from several leagues with `how="diagonal"`.
+The injury reports ESPN currently lists for an athlete under one season, one row per report. It is not a history: ESPN normally lists only the latest report (an NHL athlete's Day-To-Day report of 2026-12-04 left the list that evening when an Out report replaced it), so snapshot the league's injuries feed to keep one. An athlete with none that season gets an empty page (count 0, nba and nfl, 2026-12-03) and a zero-row frame with the columns below. The optional keys differ by league, so the columns do too: the table below is the NBA record; MLB had no comments or details_location, NFL and MLB add details_detail, and NHL had no details_location or details_side (2026-12-03). Concatenate frames from several leagues with `how="diagonal"`.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/{season}/athletes/{athlete_id}/injuries`
 
