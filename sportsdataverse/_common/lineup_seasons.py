@@ -16,9 +16,11 @@ Everything rolls up the BB-D6 game impact box (:mod:`sportsdataverse._common.gam
   event, a free throw on the lineup at the foul). For and against, as fractions: eFG%
   ``(FGM + 0.5 * 3PM) / FGA``, turnovers per possession, offensive rebounds over offensive-rebound
   chances (own OREB plus the opponent's DREB) and ``FTA / FGA``.
-* **College shot zones** (``zones=True``): the rim, mid-range and three-point share of field-goal
-  attempts and the make rate of each, for and against. The rim is a dunk, layup, hook or tip-in and
-  the mid-range every other two, the classification of ``ncaa_{mbb,wbb}_lineups``.
+* **Shot zones** (``zones=True``): the rim, mid-range and three-point share of field-goal attempts
+  and the make rate of each, for and against. The mid-range is every two that is not at the rim. The
+  rim differs by league: in college it is a dunk, layup, hook or tip-in (the classification of
+  ``ncaa_{mbb,wbb}_lineups``), in the NBA and WNBA a two from under 4 feet (the stats.nba.com shot
+  distance).
 
 **League context** (BB-D2, :mod:`sportsdataverse._common.league_context`): every rate gets
 ``<m>_rank`` (1 = best), the Weibull ``<m>_pct`` and ``<m>_n`` (the rate's own denominator). Ranks are
@@ -77,7 +79,7 @@ SIZES: tuple[int, ...] = (2, 3, 5)
 #: Four-factor event counts, one ``home_<c>`` and one ``away_<c>`` column each. ``dreb`` is a
 #: side's own defensive rebounds.
 COUNTS: tuple[str, ...] = ("fga", "fgm", "fg3a", "fg3m", "fta", "oreb", "dreb", "tov")
-#: College shot-zone counts: rim and mid-range attempts and makes.
+#: Shot-zone counts: rim and mid-range attempts and makes.
 ZONE_COUNTS: tuple[str, ...] = ("rima", "rimm", "mida", "midm")
 _SLOTS = HOME_SLOTS + AWAY_SLOTS
 #: Per-75 scoring -> its per-100 rating (:func:`~sportsdataverse._common.league_context.attach_per75`).
@@ -265,7 +267,7 @@ def lineup_seasons(
             games whose ``rows`` carry possessions are used, in ``rows`` and ``counts`` alike.
         player_dtype: The league's player id dtype.
         min_poss: The rank gate: a unit is ranked when ``poss + opp_poss`` is at least this.
-        zones: Add the college shot-zone rates (``counts`` must carry :data:`ZONE_COUNTS`).
+        zones: Add the shot-zone rates (``counts`` must carry :data:`ZONE_COUNTS`).
         level: ``"nba"``, ``"wnba"``, ``"mbb"`` or ``"wbb"``: rank a rate only when its ``<m>_n``
             also reaches that league's :data:`~sportsdataverse._common.rate_gates.TEAM_MIN_N` gate.
             ``None`` applies no sample gate (the league adapters always pass one).
@@ -353,7 +355,7 @@ def lineup_seasons_league_averages(
         level: The population label (``"nba"``, ``"wnba"``, ``"mbb"``, ``"wbb"``), which also
             picks the sample gates of :data:`~sportsdataverse._common.rate_gates.TEAM_MIN_N`.
         min_poss: The same gate the table was ranked with.
-        zones: Summarise the college shot-zone rates too.
+        zones: Summarise the shot-zone rates too.
 
     Returns:
         One row per ``(season, unit size, metric)`` in
