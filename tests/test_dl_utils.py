@@ -931,6 +931,28 @@ def test_a_sticky_leg_answering_403_does_not_carry_the_retries(monkeypatch):
     assert calls[-1] == (_SITE, "direct")
 
 
+@pytest.mark.parametrize("bad", [503, 429])
+def test_a_sticky_leg_that_stops_answering_with_data_is_dropped_for_direct(monkeypatch, bad):
+    from sportsdataverse import dl_utils as d
+
+    answers = {"proxybonanza": 403}
+    calls = _proxied(monkeypatch, answers)
+    download(_SITE, num_retries=2)  # pins decodo
+    answers.update(decodo=bad, direct=200)
+    calls.clear()
+    assert download(_SITE, num_retries=2).status_code == 200
+    assert calls == [(_SITE, "decodo"), (_SITE, "direct")]
+    assert d._espn_proxy_until == {}
+
+
+def test_a_url_with_a_port_never_reuses_a_sticky_leg(monkeypatch):
+    calls = _proxied(monkeypatch, {"proxybonanza": 403})
+    download(_SITE, num_retries=0)  # pins decodo
+    calls.clear()
+    download("https://site.api.espn.com:8443/x", num_retries=0)
+    assert {leg for _, leg in calls} == {"direct"}
+
+
 @pytest.mark.parametrize("first", [RuntimeError("blip"), []], ids=["raises", "empty-package"])
 def test_a_failed_pool_lookup_is_tried_again_after_the_window(monkeypatch, first):
     import logging

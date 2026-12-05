@@ -1431,6 +1431,22 @@
   mutant: 'proxy_url = url'
   test: tests/test_dl_utils.py -k "callers_own_proxy"
   expected: kill
+- id: download-espn-sticky-non-answer-kept
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'if sticky is not None and proxy is sticky and status != 403 and not _is_espn_answer(fetch_url, response):'
+  mutant: 'if False:'
+  test: tests/test_dl_utils.py -k "stops_answering_with_data"
+  expected: kill
+- id: download-espn-sticky-port-url
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'if os.getenv(_ENV_ESPN_PROXY) != "1" or parts.port is not None:  # the chain''s own port rule'
+  mutant: 'if os.getenv(_ENV_ESPN_PROXY) != "1":'
+  test: tests/test_dl_utils.py -k "port_never_reuses"
+  expected: kill
 - id: download-espn-dead-leg-raises
   group: provider-gates
   finding: ESPN Site API refusing both hosts (2026-12-05)

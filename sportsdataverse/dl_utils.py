@@ -259,9 +259,10 @@ def _espn_proxy_legs(logger: logging.Logger) -> list[tuple[str, str]]:
 
 def _espn_sticky_proxy(url: str) -> dict[str, str] | None:
     """The ``proxies=`` of the leg that last answered for ``url``'s host, inside its window."""
-    if os.getenv(_ENV_ESPN_PROXY) != "1":
+    parts = urlsplit(str(url))
+    if os.getenv(_ENV_ESPN_PROXY) != "1" or parts.port is not None:  # the chain's own port rule
         return None
-    host = (urlsplit(str(url)).hostname or "").lower()
+    host = (parts.hostname or "").lower()
     proxy, until = _espn_proxy_until.get(host, ("", 0.0))
     return {"http": proxy, "https": proxy} if until > time.monotonic() else None
 
@@ -641,6 +642,13 @@ def download(
             # capped at `status_budget` (see `_MAX_STATUS_RETRIES`); once spent,
             # return the response unchanged so callers can key on `.status_code`.
             status = getattr(response, "status_code", None)
+            if sticky is not None and proxy is sticky and status != 403 and not _is_espn_answer(fetch_url, response):
+                # A remembered leg that stops giving data answers (a 5xx/429, a proxy's own page) is
+                # dropped, and the call goes direct at once: a different route, not a retry of this one.
+                _espn_proxy_until.pop((urlsplit(str(url)).hostname or "").lower(), None)
+                proxy = None
+                if attempt < attempts - 1:
+                    continue
             if status == 403 and twin_url is not None:
                 # The other ESPN host, once, with no wait, inside this same attempt: a different edge,
                 # not a retry, so the retry budget is unchanged. Only a twin that answers 2xx is used and
