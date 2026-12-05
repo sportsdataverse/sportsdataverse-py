@@ -14,12 +14,24 @@ import datetime
 
 import pandas as pd
 import polars as pl
+import pytest
 
 from sportsdataverse.wnba.wnba_game_predict import wnba_in_game_win_prob, wnba_predict_margin, wnba_win_prob_from_margin
 from sportsdataverse.wnba.wnba_win_prob import _WP_COLS, _compile_season_wp, build_wnba_season_wp
 
 _MON1 = datetime.date(2024, 1, 1)  # Monday
 _MON3 = datetime.date(2024, 1, 15)  # two weeks later (Monday)
+
+# Some as-of solves here stop at the solver's cap with adj_net still moving, which warns RatingsConvergenceWarning
+# (tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns asserts it): the synthetic
+# schedule's opening Monday is two isolated one-game pairs (1 v 2, 3 v 4), and in the real slice 11 of 19 weekly
+# solves warn (week 1, 12 of 12 teams, and every week from 2024-08-12, the two-team All-Star pair). The real
+# slice's Brier gate scores some games whose pregame probability comes from that week-1 solve. The warning changes
+# no number: the gate scores the same probabilities it did before the warning existed. The three tests that solve
+# nothing are covered too, harmlessly.
+pytestmark = pytest.mark.filterwarnings(
+    r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
+)
 
 _FALLBACK = wnba_win_prob_from_margin(wnba_predict_margin(0.0, 0.0, home_pace=1.0, away_pace=1.0, neutral=False))
 
