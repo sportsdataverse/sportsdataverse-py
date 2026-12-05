@@ -289,6 +289,11 @@ def _cbs_games(raw_root: Path, league: str, season: int) -> List[Dict[str, Any]]
     return list(games.values())
 
 
+def _is_final(status: Any) -> bool:
+    """A Fox status line of a finished game (``FINAL``, ``FINAL / OT``, ...)."""
+    return (_text(status) or "").upper().startswith("FINAL")
+
+
 def _fox_listing_games(raw_root: Path, league: str, season: int) -> List[Dict[str, Any]]:
     """Finished games from the stored scores-segment pages.
 
@@ -303,7 +308,7 @@ def _fox_listing_games(raw_root: Path, league: str, season: int) -> List[Dict[st
     for f in sorted((raw_root / "fox" / league / "scores_segment" / str(season)).glob("*.json*")):
         for r in parse_segment_events(_read(f) or {}):
             gid = _text(r.get("game_id"))
-            if not gid or gid in games or not (_text(r.get("status")) or "").upper().startswith("FINAL"):
+            if not gid or gid in games or not _is_final(r.get("status")):
                 continue
             games[gid] = {
                 "season": season,
@@ -328,7 +333,8 @@ def parse_season(provider: str, league: str, season: int, raw_root: Union[str, P
         ``{"games": GAMES_SCHEMA frame, "game_rosters": ROSTERS_SCHEMA frame}``. Yahoo games
         come from the per-game payloads. CBS games come from the week scoreboard pages, and Fox
         games from the box scores plus the finished games of the scores-segment pages, so both
-        include listed games without a stored box score (a box row wins for a game in both).
+        include listed games without a stored box score (a box row wins for a game in both). A Fox
+        box with no players that did not end ``FINAL`` (a postponed or cancelled game) is skipped.
 
     Raises:
         ValueError: ``provider`` is not one of :data:`PROVIDERS`.
@@ -344,6 +350,10 @@ def parse_season(provider: str, league: str, season: int, raw_root: Union[str, P
             players.extend(_cbs_players(payload, season, f.name.split(".")[0]))
             continue
         row, rows = (_yahoo_game if provider == "yahoo" else _fox_game)(payload, season)
+        # Fox stores an empty box for a postponed or cancelled game (1,459 in MBB 2021), and none of
+        # those ids is ever played later: keep a Fox box only when it has players or ended FINAL.
+        if provider == "fox" and not rows and not _is_final(((payload or {}).get("header") or {}).get("statusLine")):
+            continue
         if row["game_id"]:
             games.append(row)
             players.extend(rows)
