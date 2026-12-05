@@ -39316,7 +39316,9 @@ nba_possession_rate_rows:
   game_id: stats.nba.com game id.
   late: 'True in the last regulation period (the 4th quarter; the 2nd half of a two-halves game) or an overtime: the periods
     the clutch window can fall in.'
-  neutral_site: 'Always False: the schedule names a home team for every NBA and WNBA game.'
+  neutral_site: True for a 2020 bubble game (the NBA restart at Walt Disney World, the WNBA season at IMG Academy) and for
+    the curated neutral-site games (regular-season games abroad, NBA Cup knockout games in Las Vegas), from nba_neutral_site;
+    False otherwise.
   offense_is_home: True when the offense is the (nominal) home team; it signs the running score for the clutch margin.
   offense_team_id: stats.nba.com id of the team with the ball.
   oreb: Offense offensive rebounds on the possession.
@@ -40069,6 +40071,24 @@ nba_lineup_seasons:
     null for a non-qualifier, a sample under that gate or a null rate, and for every unit of the group when fewer than ten
     qualifying units have a finite value of this rate or they all share one value.
   efg_pts: 'Net shooting (eFG%) points per 100: off_efg_pts + def_efg_pts. The four (efg_pts, tov_pts, orb_pts, ft_pts) add up to net_rtg exactly. Null when either side has no possessions.'
+  fg3_pct: Three-point percentage, as a fraction. Null with a zero denominator. Each possession's shots, free throws, rebounds
+    and turnovers count for the lineup that started it, even after a substitution inside it.
+  fg3_pct_n: 'Sample size of fg3_pct: the unit''s three-point attempts.'
+  fg3_pct_pct: 'Percentile of fg3_pct among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null
+    when the rank is null.'
+  fg3_pct_rank: 'Rank of fg3_pct within the season and unit size, league-wide (the highest value ranks 1; ties average), among
+    units with at least min_poss possessions (poss + opp_poss; default 400 with league_id ''00'' (NBA), 200 with league_id ''10'' (WNBA)), whose fg3_pct_n is at least 1,800 three-point attempts (the sample at which the rate was, on the fit seasons, half signal, rate_gates; with league_id ''10'' the WNBA gate applies and it is never ranked);
+    null for a non-qualifier, a sample under that gate or a null rate,
+    and for every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share
+    one value.'
+  fg3_rate: Share of the unit's field-goal attempts that are threes. Null with a zero denominator. Each possession's shots,
+    free throws, rebounds and turnovers count for the lineup that started it, even after a substitution inside it.
+  fg3_rate_n: 'Sample size of fg3_rate: the unit''s field-goal attempts.'
+  fg3_rate_pct: 'Percentile of fg3_rate among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number ranked;
+    null when the rank is null.'
+  fg3_rate_rank: Rank of fg3_rate within the season and unit size, league-wide (the highest value ranks 1; ties average), among
+    units with at least min_poss possessions (poss + opp_poss; default 400 with league_id '00' (NBA), 200 with league_id '10' (WNBA)); null for a non-qualifier or a null rate, and for
+    every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share one value.
   ft_pts: 'Net free throws points per 100: off_ft_pts + def_ft_pts, the remainder parts, so more than the free throws (see off_ft_pts). The four (efg_pts, tov_pts, orb_pts, ft_pts) add up to net_rtg exactly. Null when either side has no possessions.'
   ft_rate: 'Free-throw rate: FTA / FGA. Null with a zero denominator. Each possession''s shots, free throws, rebounds and
     turnovers count for the lineup that started it, even after a substitution inside it.'
@@ -40082,6 +40102,22 @@ nba_lineup_seasons:
     qualifying units have a finite value of this rate or they all share one value.
   lg_rtg: 'Points per 100 possessions of the season''s league-average offense (pooled over every five-man unit), the zero the factor points are measured from.'
   lineup_id: The unit's stats.nba.com player ids, sorted numerically and joined with '-'.
+  mid_pct: Mid-range field-goal percentage, as a fraction. Null with a zero denominator. Each possession's shots, free throws,
+    rebounds and turnovers count for the lineup that started it, even after a substitution inside it.
+  mid_pct_n: 'Sample size of mid_pct: the unit''s mid-range attempts.'
+  mid_pct_pct: 'Percentile of mid_pct among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null
+    when the rank is null.'
+  mid_pct_rank: Rank of mid_pct within the season and unit size, league-wide (the highest value ranks 1; ties average), among
+    units with at least min_poss possessions (poss + opp_poss; default 400 with league_id '00' (NBA), 200 with league_id '10' (WNBA)); null for a non-qualifier or a null rate, and for
+    every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share one value.
+  mid_rate: Share of the unit's field-goal attempts that are other twos (mid-range). Null with a zero denominator. Each possession's
+    shots, free throws, rebounds and turnovers count for the lineup that started it, even after a substitution inside it.
+  mid_rate_n: 'Sample size of mid_rate: the unit''s field-goal attempts.'
+  mid_rate_pct: 'Percentile of mid_rate among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number ranked;
+    null when the rank is null.'
+  mid_rate_rank: Rank of mid_rate within the season and unit size, league-wide (the highest value ranks 1; ties average), among
+    units with at least min_poss possessions (poss + opp_poss; default 400 with league_id '00' (NBA), 200 with league_id '10' (WNBA)); null for a non-qualifier or a null rate, and for
+    every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share one value.
   minutes: Game-clock minutes the unit shared the floor over the season.
   n_players: 'Unit size: 2, 3 or 5 players.'
   net_rtg: 'Net rating: off_rtg - def_rtg; null when either is null.'
@@ -40118,6 +40154,25 @@ nba_lineup_seasons:
     '10' (WNBA)), whose opp_efg_pct_n is at least 1,900 opponent field-goal attempts (the sample at which the rate was, on the fit seasons, half
     signal, rate_gates); null for a non-qualifier, a sample under that gate or a null rate, and for every unit of the group
     when fewer than ten qualifying units have a finite value of this rate or they all share one value.
+  opp_fg3_pct: The opponent's three-point percentage. Null with a zero denominator. Each possession's shots, free throws, rebounds
+    and turnovers count for the lineup that started it, even after a substitution inside it.
+  opp_fg3_pct_n: 'Sample size of opp_fg3_pct: the opponent''s three-point attempts.'
+  opp_fg3_pct_pct: 'Percentile of opp_fg3_pct among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number ranked;
+    null when the rank is null.'
+  opp_fg3_pct_rank: 'Rank of opp_fg3_pct within the season and unit size, league-wide (the lowest value ranks 1; ties average),
+    among units with at least min_poss possessions (poss + opp_poss; default 400 with league_id ''00'' (NBA), 200 with league_id ''10'' (WNBA)), and never for opp_fg3_pct: its reliability
+    never comes near half signal on a season''s sample (rate_gates); null for a non-qualifier, a sample under that gate or a
+    null rate, and for every unit of the group when fewer than ten qualifying units have a finite value of this rate or they
+    all share one value.'
+  opp_fg3_rate: Share of the opponent's field-goal attempts that are threes. Null with a zero denominator. Each possession's
+    shots, free throws, rebounds and turnovers count for the lineup that started it, even after a substitution inside it.
+  opp_fg3_rate_n: 'Sample size of opp_fg3_rate: the opponent''s field-goal attempts.'
+  opp_fg3_rate_pct: 'Percentile of opp_fg3_rate among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number
+    ranked; null when the rank is null.'
+  opp_fg3_rate_rank: Rank of opp_fg3_rate within the season and unit size, league-wide (the highest value ranks 1; ties average),
+    among units with at least min_poss possessions (poss + opp_poss; default 400 with league_id '00' (NBA), 200 with league_id '10' (WNBA)); null for a non-qualifier or a null rate,
+    and for every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share
+    one value.
   opp_ft_rate: 'The opponent''s free-throw rate: FTA / FGA. Null with a zero denominator. Each possession''s shots, free throws,
     rebounds and turnovers count for the lineup that started it, even after a substitution inside it.'
   opp_ft_rate_n: 'Sample size of opp_ft_rate: the opponent''s field-goal attempts.'
@@ -40128,6 +40183,24 @@ nba_lineup_seasons:
     '10' (WNBA)), whose opp_ft_rate_n is at least 1,500 opponent field-goal attempts (the sample at which the rate was, on the fit seasons, half
     signal, rate_gates); null for a non-qualifier, a sample under that gate or a null rate, and for every unit of the group
     when fewer than ten qualifying units have a finite value of this rate or they all share one value.
+  opp_mid_pct: The opponent's mid-range field-goal percentage. Null with a zero denominator. Each possession's shots, free throws,
+    rebounds and turnovers count for the lineup that started it, even after a substitution inside it.
+  opp_mid_pct_n: 'Sample size of opp_mid_pct: the opponent''s mid-range attempts.'
+  opp_mid_pct_pct: 'Percentile of opp_mid_pct among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number ranked;
+    null when the rank is null.'
+  opp_mid_pct_rank: Rank of opp_mid_pct within the season and unit size, league-wide (the lowest value ranks 1; ties average),
+    among units with at least min_poss possessions (poss + opp_poss; default 400 with league_id '00' (NBA), 200 with league_id '10' (WNBA)); null for a non-qualifier or a null rate,
+    and for every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share
+    one value.
+  opp_mid_rate: Share of the opponent's field-goal attempts that are mid-range twos. Null with a zero denominator. Each possession's
+    shots, free throws, rebounds and turnovers count for the lineup that started it, even after a substitution inside it.
+  opp_mid_rate_n: 'Sample size of opp_mid_rate: the opponent''s field-goal attempts.'
+  opp_mid_rate_pct: 'Percentile of opp_mid_rate among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number
+    ranked; null when the rank is null.'
+  opp_mid_rate_rank: Rank of opp_mid_rate within the season and unit size, league-wide (the highest value ranks 1; ties average),
+    among units with at least min_poss possessions (poss + opp_poss; default 400 with league_id '00' (NBA), 200 with league_id '10' (WNBA)); null for a non-qualifier or a null rate,
+    and for every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share
+    one value.
   opp_orb_pct: 'The opponent''s offensive-rebound rate: its OREB / (its OREB + the unit''s DREB). Null with a zero denominator.
     Each possession''s shots, free throws, rebounds and turnovers count for the lineup that started it, even after a substitution
     inside it.'
@@ -40146,6 +40219,25 @@ nba_lineup_seasons:
   opp_pts_per75_n: 'Sample size of opp_pts_per75: def_rtg_n, copied.'
   opp_pts_per75_pct: 'Percentile of opp_pts_per75: def_rtg_pct, copied (scaling by 0.75 keeps the order).'
   opp_pts_per75_rank: 'Rank of opp_pts_per75: def_rtg_rank, copied (scaling by 0.75 keeps the order: same gate, same ties).'
+  opp_rim_pct: The opponent's field-goal percentage at the rim. Null with a zero denominator. Each possession's shots, free
+    throws, rebounds and turnovers count for the lineup that started it, even after a substitution inside it.
+  opp_rim_pct_n: 'Sample size of opp_rim_pct: the opponent''s rim attempts.'
+  opp_rim_pct_pct: 'Percentile of opp_rim_pct among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number ranked;
+    null when the rank is null.'
+  opp_rim_pct_rank: Rank of opp_rim_pct within the season and unit size, league-wide (the lowest value ranks 1; ties average),
+    among units with at least min_poss possessions (poss + opp_poss; default 400 with league_id '00' (NBA), 200 with league_id '10' (WNBA)); null for a non-qualifier or a null rate,
+    and for every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share
+    one value.
+  opp_rim_rate: Share of the opponent's field-goal attempts at the rim with the unit on the floor. Null with a zero denominator.
+    Each possession's shots, free throws, rebounds and turnovers count for the lineup that started it, even after a substitution
+    inside it.
+  opp_rim_rate_n: 'Sample size of opp_rim_rate: the opponent''s field-goal attempts.'
+  opp_rim_rate_pct: 'Percentile of opp_rim_rate among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number
+    ranked; null when the rank is null.'
+  opp_rim_rate_rank: Rank of opp_rim_rate within the season and unit size, league-wide (the highest value ranks 1; ties average),
+    among units with at least min_poss possessions (poss + opp_poss; default 400 with league_id '00' (NBA), 200 with league_id '10' (WNBA)); null for a non-qualifier or a null rate,
+    and for every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share
+    one value.
   opp_tov_pct: The opponent's turnovers per defensive possession. Null with a zero denominator. Each possession's shots, free
     throws, rebounds and turnovers count for the lineup that started it, even after a substitution inside it.
   opp_tov_pct_n: 'Sample size of opp_tov_pct: opp_poss.'
@@ -40188,6 +40280,23 @@ nba_lineup_seasons:
   pts_per75_n: 'Sample size of pts_per75: off_rtg_n, copied.'
   pts_per75_pct: 'Percentile of pts_per75: off_rtg_pct, copied (scaling by 0.75 keeps the order).'
   pts_per75_rank: 'Rank of pts_per75: off_rtg_rank, copied (scaling by 0.75 keeps the order: same gate, same ties).'
+  rim_pct: Field-goal percentage at the rim, as a fraction. Null with a zero denominator. Each possession's shots, free throws,
+    rebounds and turnovers count for the lineup that started it, even after a substitution inside it.
+  rim_pct_n: 'Sample size of rim_pct: the unit''s rim attempts.'
+  rim_pct_pct: 'Percentile of rim_pct among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null
+    when the rank is null.'
+  rim_pct_rank: Rank of rim_pct within the season and unit size, league-wide (the highest value ranks 1; ties average), among
+    units with at least min_poss possessions (poss + opp_poss; default 400 with league_id '00' (NBA), 200 with league_id '10' (WNBA)); null for a non-qualifier or a null rate, and for
+    every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share one value.
+  rim_rate: Share of the unit's field-goal attempts at the rim (a two from under 4 feet). Null with a zero denominator. Each
+    possession's shots, free throws, rebounds and turnovers count for the lineup that started it, even after a substitution
+    inside it.
+  rim_rate_n: 'Sample size of rim_rate: the unit''s field-goal attempts.'
+  rim_rate_pct: 'Percentile of rim_rate among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number ranked;
+    null when the rank is null.'
+  rim_rate_rank: Rank of rim_rate within the season and unit size, league-wide (the highest value ranks 1; ties average), among
+    units with at least min_poss possessions (poss + opp_poss; default 400 with league_id '00' (NBA), 200 with league_id '10' (WNBA)); null for a non-qualifier or a null rate, and for
+    every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share one value.
   season: Season, named by the year it ends (the WNBA season is its calendar year).
   team_id: stats.nba.com team id.
   tov_pct: Turnovers per offensive possession, as a fraction. Null with a zero denominator. Each possession's shots, free
@@ -40226,6 +40335,24 @@ wnba_lineup_seasons:
     null for a non-qualifier, a sample under that gate or a null rate, and for every unit of the group when fewer than ten
     qualifying units have a finite value of this rate or they all share one value.
   efg_pts: 'Net shooting (eFG%) points per 100: off_efg_pts + def_efg_pts. The four (efg_pts, tov_pts, orb_pts, ft_pts) add up to net_rtg exactly. Null when either side has no possessions.'
+  fg3_pct: Three-point percentage, as a fraction. Null with a zero denominator. Each possession's shots, free throws, rebounds
+    and turnovers count for the lineup that started it, even after a substitution inside it.
+  fg3_pct_n: 'Sample size of fg3_pct: the unit''s three-point attempts.'
+  fg3_pct_pct: 'Percentile of fg3_pct among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null
+    when the rank is null.'
+  fg3_pct_rank: 'Rank of fg3_pct within the season and unit size, league-wide (the highest value ranks 1; ties average), among
+    units with at least min_poss possessions (poss + opp_poss; default 400 with league_id ''00'' (NBA), 200 with league_id ''10'' (WNBA)), and never for fg3_pct: its reliability never comes
+    near half signal on a WNBA season''s sample (rate_gates; with league_id ''00'' the NBA gate of 1,800 attempts applies); null for a non-qualifier, a sample under that gate or a null rate,
+    and for every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share
+    one value.'
+  fg3_rate: Share of the unit's field-goal attempts that are threes. Null with a zero denominator. Each possession's shots,
+    free throws, rebounds and turnovers count for the lineup that started it, even after a substitution inside it.
+  fg3_rate_n: 'Sample size of fg3_rate: the unit''s field-goal attempts.'
+  fg3_rate_pct: 'Percentile of fg3_rate among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number ranked;
+    null when the rank is null.'
+  fg3_rate_rank: Rank of fg3_rate within the season and unit size, league-wide (the highest value ranks 1; ties average), among
+    units with at least min_poss possessions (poss + opp_poss; default 400 with league_id '00' (NBA), 200 with league_id '10' (WNBA)); null for a non-qualifier or a null rate, and for
+    every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share one value.
   ft_pts: 'Net free throws points per 100: off_ft_pts + def_ft_pts, the remainder parts, so more than the free throws (see off_ft_pts). The four (efg_pts, tov_pts, orb_pts, ft_pts) add up to net_rtg exactly. Null when either side has no possessions.'
   ft_rate: 'Free-throw rate: FTA / FGA. Null with a zero denominator. Each possession''s shots, free throws, rebounds and
     turnovers count for the lineup that started it, even after a substitution inside it.'
@@ -40239,6 +40366,22 @@ wnba_lineup_seasons:
     qualifying units have a finite value of this rate or they all share one value.
   lg_rtg: 'Points per 100 possessions of the season''s league-average offense (pooled over every five-man unit), the zero the factor points are measured from.'
   lineup_id: The unit's stats.nba.com player ids, sorted numerically and joined with '-'.
+  mid_pct: Mid-range field-goal percentage, as a fraction. Null with a zero denominator. Each possession's shots, free throws,
+    rebounds and turnovers count for the lineup that started it, even after a substitution inside it.
+  mid_pct_n: 'Sample size of mid_pct: the unit''s mid-range attempts.'
+  mid_pct_pct: 'Percentile of mid_pct among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null
+    when the rank is null.'
+  mid_pct_rank: Rank of mid_pct within the season and unit size, league-wide (the highest value ranks 1; ties average), among
+    units with at least min_poss possessions (poss + opp_poss; default 400 with league_id '00' (NBA), 200 with league_id '10' (WNBA)); null for a non-qualifier or a null rate, and for
+    every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share one value.
+  mid_rate: Share of the unit's field-goal attempts that are other twos (mid-range). Null with a zero denominator. Each possession's
+    shots, free throws, rebounds and turnovers count for the lineup that started it, even after a substitution inside it.
+  mid_rate_n: 'Sample size of mid_rate: the unit''s field-goal attempts.'
+  mid_rate_pct: 'Percentile of mid_rate among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number ranked;
+    null when the rank is null.'
+  mid_rate_rank: Rank of mid_rate within the season and unit size, league-wide (the highest value ranks 1; ties average), among
+    units with at least min_poss possessions (poss + opp_poss; default 400 with league_id '00' (NBA), 200 with league_id '10' (WNBA)); null for a non-qualifier or a null rate, and for
+    every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share one value.
   minutes: Game-clock minutes the unit shared the floor over the season.
   n_players: 'Unit size: 2, 3 or 5 players.'
   net_rtg: 'Net rating: off_rtg - def_rtg; null when either is null.'
@@ -40274,6 +40417,25 @@ wnba_lineup_seasons:
     '10' (WNBA)), whose opp_efg_pct_n is at least 1,300 opponent field-goal attempts (the sample at which the rate was, on the fit seasons, half
     signal, rate_gates); null for a non-qualifier, a sample under that gate or a null rate, and for every unit of the group
     when fewer than ten qualifying units have a finite value of this rate or they all share one value.
+  opp_fg3_pct: The opponent's three-point percentage. Null with a zero denominator. Each possession's shots, free throws, rebounds
+    and turnovers count for the lineup that started it, even after a substitution inside it.
+  opp_fg3_pct_n: 'Sample size of opp_fg3_pct: the opponent''s three-point attempts.'
+  opp_fg3_pct_pct: 'Percentile of opp_fg3_pct among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number ranked;
+    null when the rank is null.'
+  opp_fg3_pct_rank: 'Rank of opp_fg3_pct within the season and unit size, league-wide (the lowest value ranks 1; ties average),
+    among units with at least min_poss possessions (poss + opp_poss; default 400 with league_id ''00'' (NBA), 200 with league_id ''10'' (WNBA)), and never for opp_fg3_pct: its reliability
+    never comes near half signal on a season''s sample (rate_gates); null for a non-qualifier, a sample under that gate or a
+    null rate, and for every unit of the group when fewer than ten qualifying units have a finite value of this rate or they
+    all share one value.'
+  opp_fg3_rate: Share of the opponent's field-goal attempts that are threes. Null with a zero denominator. Each possession's
+    shots, free throws, rebounds and turnovers count for the lineup that started it, even after a substitution inside it.
+  opp_fg3_rate_n: 'Sample size of opp_fg3_rate: the opponent''s field-goal attempts.'
+  opp_fg3_rate_pct: 'Percentile of opp_fg3_rate among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number
+    ranked; null when the rank is null.'
+  opp_fg3_rate_rank: Rank of opp_fg3_rate within the season and unit size, league-wide (the highest value ranks 1; ties average),
+    among units with at least min_poss possessions (poss + opp_poss; default 400 with league_id '00' (NBA), 200 with league_id '10' (WNBA)); null for a non-qualifier or a null rate,
+    and for every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share
+    one value.
   opp_ft_rate: 'The opponent''s free-throw rate: FTA / FGA. Null with a zero denominator. Each possession''s shots, free throws,
     rebounds and turnovers count for the lineup that started it, even after a substitution inside it.'
   opp_ft_rate_n: 'Sample size of opp_ft_rate: the opponent''s field-goal attempts.'
@@ -40284,6 +40446,24 @@ wnba_lineup_seasons:
     '10' (WNBA)), whose opp_ft_rate_n is at least 880 opponent field-goal attempts (the sample at which the rate was, on the fit seasons, half signal,
     rate_gates); null for a non-qualifier, a sample under that gate or a null rate, and for every unit of the group when fewer
     than ten qualifying units have a finite value of this rate or they all share one value.
+  opp_mid_pct: The opponent's mid-range field-goal percentage. Null with a zero denominator. Each possession's shots, free throws,
+    rebounds and turnovers count for the lineup that started it, even after a substitution inside it.
+  opp_mid_pct_n: 'Sample size of opp_mid_pct: the opponent''s mid-range attempts.'
+  opp_mid_pct_pct: 'Percentile of opp_mid_pct among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number ranked;
+    null when the rank is null.'
+  opp_mid_pct_rank: Rank of opp_mid_pct within the season and unit size, league-wide (the lowest value ranks 1; ties average),
+    among units with at least min_poss possessions (poss + opp_poss; default 400 with league_id '00' (NBA), 200 with league_id '10' (WNBA)); null for a non-qualifier or a null rate,
+    and for every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share
+    one value.
+  opp_mid_rate: Share of the opponent's field-goal attempts that are mid-range twos. Null with a zero denominator. Each possession's
+    shots, free throws, rebounds and turnovers count for the lineup that started it, even after a substitution inside it.
+  opp_mid_rate_n: 'Sample size of opp_mid_rate: the opponent''s field-goal attempts.'
+  opp_mid_rate_pct: 'Percentile of opp_mid_rate among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number
+    ranked; null when the rank is null.'
+  opp_mid_rate_rank: Rank of opp_mid_rate within the season and unit size, league-wide (the highest value ranks 1; ties average),
+    among units with at least min_poss possessions (poss + opp_poss; default 400 with league_id '00' (NBA), 200 with league_id '10' (WNBA)); null for a non-qualifier or a null rate,
+    and for every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share
+    one value.
   opp_orb_pct: 'The opponent''s offensive-rebound rate: its OREB / (its OREB + the unit''s DREB). Null with a zero denominator.
     Each possession''s shots, free throws, rebounds and turnovers count for the lineup that started it, even after a substitution
     inside it.'
@@ -40302,6 +40482,25 @@ wnba_lineup_seasons:
   opp_pts_per75_n: 'Sample size of opp_pts_per75: def_rtg_n, copied.'
   opp_pts_per75_pct: 'Percentile of opp_pts_per75: def_rtg_pct, copied (scaling by 0.75 keeps the order).'
   opp_pts_per75_rank: 'Rank of opp_pts_per75: def_rtg_rank, copied (scaling by 0.75 keeps the order: same gate, same ties).'
+  opp_rim_pct: The opponent's field-goal percentage at the rim. Null with a zero denominator. Each possession's shots, free
+    throws, rebounds and turnovers count for the lineup that started it, even after a substitution inside it.
+  opp_rim_pct_n: 'Sample size of opp_rim_pct: the opponent''s rim attempts.'
+  opp_rim_pct_pct: 'Percentile of opp_rim_pct among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number ranked;
+    null when the rank is null.'
+  opp_rim_pct_rank: Rank of opp_rim_pct within the season and unit size, league-wide (the lowest value ranks 1; ties average),
+    among units with at least min_poss possessions (poss + opp_poss; default 400 with league_id '00' (NBA), 200 with league_id '10' (WNBA)); null for a non-qualifier or a null rate,
+    and for every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share
+    one value.
+  opp_rim_rate: Share of the opponent's field-goal attempts at the rim with the unit on the floor. Null with a zero denominator.
+    Each possession's shots, free throws, rebounds and turnovers count for the lineup that started it, even after a substitution
+    inside it.
+  opp_rim_rate_n: 'Sample size of opp_rim_rate: the opponent''s field-goal attempts.'
+  opp_rim_rate_pct: 'Percentile of opp_rim_rate among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number
+    ranked; null when the rank is null.'
+  opp_rim_rate_rank: Rank of opp_rim_rate within the season and unit size, league-wide (the highest value ranks 1; ties average),
+    among units with at least min_poss possessions (poss + opp_poss; default 400 with league_id '00' (NBA), 200 with league_id '10' (WNBA)); null for a non-qualifier or a null rate,
+    and for every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share
+    one value.
   opp_tov_pct: The opponent's turnovers per defensive possession. Null with a zero denominator. Each possession's shots, free
     throws, rebounds and turnovers count for the lineup that started it, even after a substitution inside it.
   opp_tov_pct_n: 'Sample size of opp_tov_pct: opp_poss.'
@@ -40344,6 +40543,23 @@ wnba_lineup_seasons:
   pts_per75_n: 'Sample size of pts_per75: off_rtg_n, copied.'
   pts_per75_pct: 'Percentile of pts_per75: off_rtg_pct, copied (scaling by 0.75 keeps the order).'
   pts_per75_rank: 'Rank of pts_per75: off_rtg_rank, copied (scaling by 0.75 keeps the order: same gate, same ties).'
+  rim_pct: Field-goal percentage at the rim, as a fraction. Null with a zero denominator. Each possession's shots, free throws,
+    rebounds and turnovers count for the lineup that started it, even after a substitution inside it.
+  rim_pct_n: 'Sample size of rim_pct: the unit''s rim attempts.'
+  rim_pct_pct: 'Percentile of rim_pct among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number ranked; null
+    when the rank is null.'
+  rim_pct_rank: Rank of rim_pct within the season and unit size, league-wide (the highest value ranks 1; ties average), among
+    units with at least min_poss possessions (poss + opp_poss; default 400 with league_id '00' (NBA), 200 with league_id '10' (WNBA)); null for a non-qualifier or a null rate, and for
+    every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share one value.
+  rim_rate: Share of the unit's field-goal attempts at the rim (a two from under 4 feet). Null with a zero denominator. Each
+    possession's shots, free throws, rebounds and turnovers count for the lineup that started it, even after a substitution
+    inside it.
+  rim_rate_n: 'Sample size of rim_rate: the unit''s field-goal attempts.'
+  rim_rate_pct: 'Percentile of rim_rate among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number ranked;
+    null when the rank is null.'
+  rim_rate_rank: Rank of rim_rate within the season and unit size, league-wide (the highest value ranks 1; ties average), among
+    units with at least min_poss possessions (poss + opp_poss; default 400 with league_id '00' (NBA), 200 with league_id '10' (WNBA)); null for a non-qualifier or a null rate, and for
+    every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share one value.
   season: Season, named by the year it ends (the WNBA season is its calendar year).
   team_id: stats.nba.com team id.
   tov_pct: Turnovers per offensive possession, as a fraction. Null with a zero denominator. Each possession's shots, free
@@ -79308,7 +79524,9 @@ nba_situation_rows:
   is_transition: The possession is transition (BB-D7's flag for the pros, the release's own for college).
   late: 'True in the last regulation period (the 4th quarter; the 2nd half of a two-halves game) or an overtime: the periods
     the clutch window can fall in.'
-  neutral_site: 'Always False: the schedule names a home team for every NBA and WNBA game.'
+  neutral_site: True for a 2020 bubble game (the NBA restart at Walt Disney World, the WNBA season at IMG Academy) and for
+    the curated neutral-site games (regular-season games abroad, NBA Cup knockout games in Las Vegas), from nba_neutral_site;
+    False otherwise.
   off_1: Offense player 1 on the floor as the possession starts.
   off_2: Offense player 2 on the floor as the possession starts.
   off_3: Offense player 3 on the floor as the possession starts.
@@ -83273,6 +83491,8 @@ build_nfl_season:
   modified: ESPN's modified timestamp for the play record (ISO 8601, UTC).
   new_series: True on the first play of a series of downs -- a half's first row, a new drive, or the play after a
     first down earned by yards or penalty (cfbfastR's rule).
+  nflverse_game_id: nflverse game_id (YYYY_WW_AWAY_HOME) built from the ESPN header -- nflverse's week count and team
+    abbreviations for the season; null for a game between non-NFL sides (the Pro Bowl).
   offense_score_play: True when ESPN's play type is an offensive score (passing, rushing or kick-return touchdown,
     made field goal, ...).
   opportunity_run: True on a rush that gained 4 or more yards.
@@ -83285,6 +83505,16 @@ build_nfl_season:
   pass_middle: 1 when the pass location parsed from the text is "middle", else 0.
   pass_td: True on the offense's passing touchdown; False on a return touchdown and on a touchdown that did not
     stand.
+  penalty.status.slug: ESPN's status of the play's penalty, as a slug (accepted, declined, offsetting); null when ESPN
+    attaches no penalty object to the play.
+  penalty.status.text: ESPN's status of the play's penalty, as display text (Accepted, Declined, ...); null when ESPN
+    attaches no penalty object.
+  penalty.type.slug: ESPN's penalty type, as a slug (false-start, defensive-holding, kickoff-out-of-bounds, ...); null
+    when ESPN attaches no penalty object.
+  penalty.type.text: ESPN's penalty type, as display text (False Start, Defensive Holding, ...); null when ESPN attaches
+    no penalty object.
+  penalty.yards: ESPN's structured yardage for the play's penalty; null when ESPN attaches no penalty object. Present on
+    recent seasons only.
   penalty_1st_conv: True when an accepted foul by the defense gave the offense a first down -- an automatic first-down
     foul, or one whose yardage reached the line to gain (never on a kickoff, touchdown, try, possession change or
     offsetting fouls).
@@ -83324,6 +83554,12 @@ build_nfl_season:
   qb_hurry: 'Whether ESPN''s play text says the quarterback was hurried into the throw ("hurried by ..."). ESPN''s NFL
     feed does not write the phrase (no play in the 2002, 2010, 2018 and 2024-26 summaries checked), so it is False on
     every play; it is kept to match the CFB processor''s columns.'
+  review.team.$ref: ESPN Core API link to the team that challenged the ruling; null for a booth review or an unreviewed
+    play.
+  review.type: ESPN's review type (CHALLENGE for a coach's challenge, OFFICIAL TD for an automatic touchdown review);
+    null when the play was not reviewed or ESPN attaches no review object.
+  review.upheld: True when ESPN records the reviewed ruling as upheld, False when reversed; null when the play was not
+    reviewed or ESPN attaches no review object.
   rush_td: True on the offense's rushing touchdown; False on a return touchdown and on a touchdown that did not
     stand.
   rz_play: True when the play starts 20 or fewer yards from the end zone.
@@ -83357,6 +83593,7 @@ build_nfl_season:
   xp_kicker_player_id: ESPN athlete id of the extra-point kicker, matched by name and team in the game's box score.
   xp_wp: Touchdowns with a try only. Win probability of kicking the extra point for the scoring team (the make
     probability at the PAT spot weighs the 1- and 0-point outcomes, nfl4th's method); null on every other row.
+  yardsAfterCatch: ESPN's yards after catch on a completed pass; null otherwise and on seasons ESPN does not carry it.
   yds_fg: Distance of the field-goal attempt in yards, parsed from the play text; null on other plays.
   yds_fumble_return: Yards the recovering player returned the fumble (0 when the text gives none); null when there
     was no fumble.

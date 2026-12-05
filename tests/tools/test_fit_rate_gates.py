@@ -151,9 +151,11 @@ def test_on_off_halves_count_the_off_side_over_player_on_offs_tenure_span(tmp_pa
 
     fx = _ROOT / "tests" / "fixtures" / "bb_lineup_seasons"
     names = ("pbp", "game_lineups", "possessions", "schedule")
+    trades = [pl.read_parquet(fx / f"nba_{n}_2025_trades.parquet") for n in names]
+    # the 2025 pbp and possessions also carry the lineup-seasons shot-zone columns, which on/off never reads
     frames = [
-        pl.concat([pl.read_parquet(fx / f"nba_{n}_2025.parquet"), pl.read_parquet(fx / f"nba_{n}_2025_trades.parquet")])
-        for n in names
+        pl.concat([pl.read_parquet(fx / f"nba_{n}_2025.parquet").select(t.columns), t])
+        for n, t in zip(names, trades, strict=True)
     ]
     rows, schedule = nba_impact_rows(*frames, league_id="00"), frames[3]
     fit._box(game_player_impact(rows, player_dtype=pl.Int64())).write_parquet(tmp_path / "nba_impact_2025.parquet")

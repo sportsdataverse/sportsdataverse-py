@@ -159,11 +159,14 @@ Load a previously-saved ESPN payload from `{path_to_json}/{gameId}.json`.
 
 Use this to replay an old game offline without hitting the ESPN
 endpoint -- handy for snapshot-driven tests and reproducible
-feature engineering.
+feature engineering. Sections a verbatim ESPN summary leaves out (`videos`, ...) get the defaults
+`espn_nfl_pbp` gives them. As with `CFBPlayProcess.cfb_pbp_disk`, the run is fully offline only
+with `join_participants=False` and `odds_override`: a summary with fewer than two pickcenter
+providers otherwise asks the odds endpoint (`espn_nfl_pbp(summary=)` implies both).
 
 **Returns**
 
-The parsed JSON content; also stored on `self.json`.
+The parsed JSON content with the default sections; also stored on `self.json`.
 
 **Example**
 

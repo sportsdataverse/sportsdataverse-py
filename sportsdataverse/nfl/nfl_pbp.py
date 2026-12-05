@@ -1506,6 +1506,54 @@ def split_pat_rows(plays: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+#: The summary sections the processor reads, in the order ``raw=True`` returns them; an absent section
+#: defaults to ``{}`` when it is in ``_NFL_SUMMARY_DICT_KEYS``, else ``[]``.
+_NFL_SUMMARY_KEYS = (
+    "boxscore",
+    "format",
+    "gameInfo",
+    "drives",
+    "leaders",
+    "broadcasts",
+    "predictor",
+    "pickcenter",
+    "againstTheSpread",
+    "odds",
+    "winprobability",
+    "header",
+    "scoringPlays",
+    "videos",
+    "standings",
+)
+_NFL_SUMMARY_DICT_KEYS = ("boxscore", "format", "gameInfo", "drives", "predictor", "header", "standings")
+
+
+#: Play columns ESPN ships only on some games and plays (C-L10), so ``json_normalize`` left them out of
+#: the others: ``wallclock`` (2015+), ``pointAfterAttempt`` (2014+, and ``extra_point_result`` derived
+#: from it), and the structured ``penalty`` / ``review`` / ``yardsAfterCatch`` objects (2025+; a
+#: ``review.team.$ref`` marks a coach's challenge, ``review.type`` an official's review). Every processed
+#: frame carries them with these dtypes (``__documented_dtypes``): the ones already published, the same dtypes
+#: the CFB frame has where it carries them (``pandas`` floats a gapped int, so the numbers are Float64 in both
+#: leagues). CFB does not pin them yet: its absent columns stay absent (``tests/cfb/schema_allowlist.yaml``).
+_OPTIONAL_PLAY_COLS: dict[str, pl.DataType] = {
+    "wallclock": pl.String(),
+    "extra_point_result": pl.String(),
+    "pointAfterAttempt.abbreviation": pl.String(),
+    "pointAfterAttempt.id": pl.Float64(),
+    "pointAfterAttempt.text": pl.String(),
+    "pointAfterAttempt.value": pl.Float64(),
+    "penalty.status.slug": pl.String(),
+    "penalty.status.text": pl.String(),
+    "penalty.type.slug": pl.String(),
+    "penalty.type.text": pl.String(),
+    "penalty.yards": pl.Float64(),
+    "review.team.$ref": pl.String(),
+    "review.type": pl.String(),
+    "review.upheld": pl.Boolean(),
+    "yardsAfterCatch": pl.Float64(),
+}
+
+
 class NFLPlayProcess(object):
     """Process ESPN NFL play-by-play feeds into a tidy game-level dictionary.
 
@@ -1653,24 +1701,8 @@ class NFLPlayProcess(object):
                 f"http://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event={self.gameId}&{cache_buster}"
             )
             summary = _download_json(download, summary_url, **kwargs)
-        incoming_keys_expected = [
-            "boxscore",
-            "format",
-            "gameInfo",
-            "drives",
-            "leaders",
-            "broadcasts",
-            "predictor",
-            "pickcenter",
-            "againstTheSpread",
-            "odds",
-            "winprobability",
-            "header",
-            "scoringPlays",
-            "videos",
-            "standings",
-        ]
-        dict_keys_expected = ["boxscore", "format", "gameInfo", "drives", "predictor", "header", "standings"]
+        incoming_keys_expected = _NFL_SUMMARY_KEYS
+        dict_keys_expected = _NFL_SUMMARY_DICT_KEYS
         # array_keys_expected = [
         #     "leaders",
         #     "broadcasts",
@@ -1727,10 +1759,13 @@ class NFLPlayProcess(object):
 
         Use this to replay an old game offline without hitting the ESPN
         endpoint -- handy for snapshot-driven tests and reproducible
-        feature engineering.
+        feature engineering. Sections a verbatim ESPN summary leaves out (``videos``, ...) get the defaults
+        :meth:`espn_nfl_pbp` gives them. As with ``CFBPlayProcess.cfb_pbp_disk``, the run is fully offline only
+        with ``join_participants=False`` and ``odds_override``: a summary with fewer than two pickcenter
+        providers otherwise asks the odds endpoint (``espn_nfl_pbp(summary=)`` implies both).
 
         Returns:
-            Dict: The parsed JSON content; also stored on ``self.json``.
+            Dict: The parsed JSON content with the default sections; also stored on ``self.json``.
 
         Example:
             Replay a dump on disk::
@@ -1742,7 +1777,10 @@ class NFLPlayProcess(object):
         """
         with open(os.path.join(self.path_to_json, f"{self.gameId}.json"), encoding="utf-8") as json_file:
             pbp_txt = json.load(json_file)
-            self.json = pbp_txt
+        # every key the file has is kept; a verbatim ESPN summary's absent sections get the defaults
+        # espn_nfl_pbp() gives them, as CFBPlayProcess.cfb_pbp_disk does
+        defaults = {k: {} if k in _NFL_SUMMARY_DICT_KEYS else [] for k in _NFL_SUMMARY_KEYS}
+        self.json = {**defaults, **pbp_txt}
         return self.json
 
     def nfl_pbp_json(self, **kwargs):
@@ -8863,6 +8901,13 @@ class NFLPlayProcess(object):
         play_df = play_df.with_columns(pl.col(pl.Float32).cast(pl.Float64))
         ids = [c for c in play_df.columns if c in self._INT64_TEAM_IDS or re.search(r"_player_id\d*$", c)]
         play_df = _cast_ids_int64(play_df, ids)
+        # Columns ESPN ships only on some games and plays (_OPTIONAL_PLAY_COLS, C-L10) changed the column set
+        # from game to game and season to season. Every consumer has already run, so pinning them here
+        # (null when absent, one dtype when present) changes no value.
+        play_df = play_df.with_columns(
+            pl.col(c).cast(dtype) if c in play_df.columns else pl.lit(None, dtype=dtype).alias(c)
+            for c, dtype in _OPTIONAL_PLAY_COLS.items()
+        )
         if "teamParticipants" not in play_df.columns:
             return play_df
         fields = dict(self._TEAM_PARTICIPANT_FIELDS)
