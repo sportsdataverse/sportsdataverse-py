@@ -1477,11 +1477,17 @@ _LIST_PAYLOAD_KEYS = (
 )
 
 
-def _documented_or_bare_empty(documented_table: Optional[str], return_as_pandas: bool):
-    """The empty result of a parser that serves many tables: ``documented_table``'s columns, else none."""
-    if documented_table:
-        return _empty_from_schema(documented_table, return_as_pandas=return_as_pandas)
-    return _empty_frame(return_as_pandas)
+def _documented_or_bare_empty(documented_table: Optional[str], return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
+    """The empty result of a parser that serves many tables: ``documented_table``'s columns, else none.
+
+    On pandas the page-envelope columns take nullable ``Int64``, as a non-empty :func:`parse_items` page does.
+    """
+    if not documented_table:
+        return _empty_frame(return_as_pandas)
+    df = _empty_from_schema(documented_table, return_as_pandas=return_as_pandas)
+    if return_as_pandas:
+        df = df.astype(dict.fromkeys([c for c in ("count", "page_count") if c in df.columns], "Int64"))
+    return df
 
 
 def parse_items(payload: Dict, return_as_pandas: bool = False, documented_table: Optional[str] = None) -> pl.DataFrame:
@@ -1510,7 +1516,8 @@ def parse_items(payload: Dict, return_as_pandas: bool = False, documented_table:
         constant columns from the page envelope: ``count`` (items across every
         page) and ``page_count`` (pages at the requested ``limit``), null when
         the payload is not paginated. Zero rows when no list key resolves (an
-        empty page): the ``documented_table`` columns, or none without one.
+        empty page) or no item is an object: the ``documented_table`` columns,
+        or none without one.
 
     Warns:
         UserWarning: the payload is one page of several (``pageCount > 1``), so
@@ -1540,6 +1547,8 @@ def parse_items(payload: Dict, return_as_pandas: bool = False, documented_table:
         df = pd.json_normalize(_object_rows(rows), sep="_")
     except _SHAPE_ERRORS as exc:
         _warn_schema_drift("parse_items: items", exc)
+        return _documented_or_bare_empty(documented_table, return_as_pandas)
+    if df.empty and not len(df.columns):  # every item was null ({"items": [None]})
         return _documented_or_bare_empty(documented_table, return_as_pandas)
     df = _snake_columns(df)
     # ponytail: a polars frame has no metadata slot (R-028), so the page envelope rides as two constant columns.

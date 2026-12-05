@@ -1,3 +1,3 @@
-- **ESPN:** an empty page from a Core v2 list wrapper (`teams_core`, `player_injuries`, `venues`, ...)
-  is a zero-row frame with the documented columns, not a frame with none; `parse_items` takes the
-  `documented_table=` the generated wrappers pass. (#1504)
+- **ESPN:** an empty page from a Core v2 list wrapper whose returns table lists columns (`teams_core`,
+  `player_injuries`, `venues`, ...) is a zero-row frame with those columns, not none; wrappers with
+  no recorded capture still give none. `player_injuries` tables are per league. (#1504)

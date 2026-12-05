@@ -2712,6 +2712,8 @@ def _return_schema_parsers():
         # stat columns named from each sport's `names` / NFL-only `needs`: one schema per captured league
         "athlete_stats": (P.parse_athlete_stats, "dataframe"),
         "season_draft": (P.parse_draft, "dataframe"),
+        # optional injury keys differ by league (NFL/MLB add details_detail, MLB has no comments): one per capture
+        "athlete_injuries": (P.parse_items, "dataframe"),
     }
 
 
