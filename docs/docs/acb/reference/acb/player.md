@@ -7,6 +7,12 @@ toc_max_heading_level: 2
 ---
 # ACB — ACB API (api2.acb.com, Spain) — Player
 
+**See also** (this API family):
+
+- [ACB](https://www.acb.com) — the league site whose API these wrappers read
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+
 ## acb_player_box
 
 Per-player box score of a game, per period (quarter 0 = the whole game).

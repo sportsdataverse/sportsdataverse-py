@@ -652,6 +652,11 @@ Teams site.
 espn_ucl_teams_site()
 ```
 
+### See Also {#espn_ucl_teams_site-see-also}
+
+- [`espn_ucl_teams_core`](core/other.md#espn_ucl_teams_core) — the Core v2 index of team `$ref` pointers.
+
+
 ## espn_ucl_team
 
 Team.
@@ -727,6 +732,11 @@ Team.
 ```python
 espn_ucl_team(team_id='4')
 ```
+
+### See Also {#espn_ucl_team-see-also}
+
+- [`espn_ucl_team_core`](core/other.md#espn_ucl_team_core) — the same team from Core v2.
+
 
 ## espn_ucl_team_roster
 
@@ -868,6 +878,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_ucl_team_record(team_id='4')
 ```
 
+### See Also {#espn_ucl_team_record-see-also}
+
+- [`espn_ucl_team`](site.md#espn_ucl_team) — its replacement; this wrapper is deprecated.
+
+
 ## espn_ucl_team_depthcharts
 
 Team depth charts.
@@ -940,6 +955,11 @@ Deprecated, removed in 0.4.0; use `espn_ucl_injuries` instead. ESPN answers this
 espn_ucl_team_injuries(team_id='4')
 ```
 
+### See Also {#espn_ucl_team_injuries-see-also}
+
+- [`espn_ucl_injuries`](site.md#espn_ucl_injuries) — its replacement; this wrapper is deprecated.
+
+
 ## espn_ucl_team_transactions
 
 Deprecated, removed in 0.4.0; use `espn_ucl_transactions` instead. ESPN answers this team route with an empty object.
@@ -973,6 +993,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ```python
 espn_ucl_team_transactions(team_id='4')
 ```
+
+### See Also {#espn_ucl_team_transactions-see-also}
+
+- [`espn_ucl_transactions`](site.md#espn_ucl_transactions) — its replacement; this wrapper is deprecated.
+
 
 ## espn_ucl_team_history
 
@@ -1061,6 +1086,11 @@ Deprecated, removed in 0.4.0; use `espn_ucl_news` instead. ESPN answers this tea
 espn_ucl_team_news(team_id='4')
 ```
 
+### See Also {#espn_ucl_team_news-see-also}
+
+- [`espn_ucl_news`](site.md#espn_ucl_news) — its replacement; this wrapper is deprecated.
+
+
 ## espn_ucl_team_leaders
 
 Deprecated, removed in 0.4.0; use `espn_ucl_season_type_leaders` instead. ESPN answers this team route with an empty object.
@@ -1094,6 +1124,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ```python
 espn_ucl_team_leaders(team_id='4')
 ```
+
+### See Also {#espn_ucl_team_leaders-see-also}
+
+- [`espn_ucl_season_type_leaders`](core/season.md#espn_ucl_season_type_leaders) — its replacement; this wrapper is deprecated.
+
 
 ## espn_ucl_player_info
 
@@ -1270,3 +1305,7 @@ Standings.
 ```python
 espn_ucl_standings()
 ```
+
+### See Also {#espn_ucl_standings-see-also}
+
+- [`espn_ucl_standings_core`](core/other.md#espn_ucl_standings_core) — the Core v2 `$ref` pointer to the current standings.

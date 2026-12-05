@@ -297,3 +297,7 @@ Leaders.
 ```python
 espn_nhl_leaders()
 ```
+
+### See Also {#espn_nhl_leaders-see-also}
+
+- [`espn_nhl_season_type_leaders`](core/season.md#espn_nhl_season_type_leaders) — Core v2 leaders by category, raw JSON only: pass `return_parsed=False` (the parsed frame is empty).

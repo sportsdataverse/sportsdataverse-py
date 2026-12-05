@@ -449,6 +449,10 @@ The injury reports ESPN currently lists for an athlete under one season, one row
 espn_nbasl_lv_player_injuries(athlete_id='4593815', season=2026)
 ```
 
+### See Also {#espn_nbasl_lv_player_injuries-see-also}
+
+- [`espn_nbasl_lv_injuries`](../site.md#espn_nbasl_lv_injuries) — the league-wide injury feed, every team in one request (Site v2).
+
 ## espn_nbasl_lv_player_notes
 
 Athlete notes.

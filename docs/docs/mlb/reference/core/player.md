@@ -447,6 +447,10 @@ The injury reports ESPN currently lists for an athlete under one season, one row
 espn_mlb_player_injuries(athlete_id='4837406', season=2026)
 ```
 
+### See Also {#espn_mlb_player_injuries-see-also}
+
+- [`espn_mlb_injuries`](../site.md#espn_mlb_injuries) — the league-wide injury feed, every team in one request (Site v2).
+
 ## espn_mlb_player_notes
 
 Athlete notes.

@@ -264,3 +264,7 @@ Leaders.
 ```python
 espn_ligue1_leaders()
 ```
+
+### See Also {#espn_ligue1_leaders-see-also}
+
+- [`espn_ligue1_season_type_leaders`](core/season.md#espn_ligue1_season_type_leaders) — Core v2 leaders by category, raw JSON only: pass `return_parsed=False` (the parsed frame is empty).

@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # KBL — KBL API (api.kbl.or.kr, Korea) — Player
 
+**See also** (this API family):
+
+- [Korean Basketball League](https://www.kbl.or.kr) — the league site whose API these wrappers read
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball package (R)
+
 ## kbl_player_box
 
 Player box score of a final game with the vendor's advanced rates, one row per player of both teams.

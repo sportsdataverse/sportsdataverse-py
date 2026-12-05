@@ -15,6 +15,11 @@ toc_max_heading_level: 2
 
 > **Note:** Tour codes: `R` PGA TOUR, `S` PGA TOUR Champions, `H` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (`R2026014` is the 2026 Masters): read them from `pgatour_schedule`.
 
+**See also** (this API family):
+
+- [PGA TOUR](https://www.pgatour.com/) — the site whose own GraphQL API these wrappers read
+- [espn_golf_leaderboard](https://py.sportsdataverse.org/docs/golf/) — ESPN's leaderboard for the PGA TOUR, LPGA, LIV, DP World Tour and Champions
+
 ## Player
 
 | Function | Summary |

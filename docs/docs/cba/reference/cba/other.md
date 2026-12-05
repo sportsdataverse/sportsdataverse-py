@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # CBA — CBA data API (data-server.cbaleague.com, China; encrypted bodies) — Other
 
+**See also** (this API family):
+
+- [CBA data](https://www.cbaleague.com/data/) — the Chinese Basketball Association data site whose API these wrappers read
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+
 ## cba_seasons
 
 Every season of the CBA data site, newest first (the upcoming season is the default), 1995-96 on.

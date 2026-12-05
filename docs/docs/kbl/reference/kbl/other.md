@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # KBL — KBL API (api.kbl.or.kr, Korea) — Other
 
+**See also** (this API family):
+
+- [Korean Basketball League](https://www.kbl.or.kr) — the league site whose API these wrappers read
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball package (R)
+
 ## kbl_seasons
 
 Every KBL regular season (1997 to the next one) with its competition key and date range, newest first.

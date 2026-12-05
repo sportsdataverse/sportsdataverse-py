@@ -7,6 +7,12 @@ toc_max_heading_level: 2
 ---
 # TPBL — TPBL API (api.tpbl.basketball, Taiwan) — Player
 
+**See also** (this API family):
+
+- [TPBL](https://tpbl.basketball) — the Taiwan Professional Basketball League site whose API these wrappers read
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+
 ## tpbl_player_shots
 
 Every field-goal attempt of one player in one division with its court position.
