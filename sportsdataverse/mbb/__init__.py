@@ -55,6 +55,7 @@ from sportsdataverse.mbb.mbb_ncaa_team_parsers import *
 from sportsdataverse.mbb.mbb_ncaa_box_stats import *
 from sportsdataverse.mbb.mbb_ncaa_box_tabs import *
 from sportsdataverse.mbb.mbb_ncaa_game_pbp import *
+from sportsdataverse.mbb.mbb_ncaa_pbp_canonical import *
 from sportsdataverse.mbb.mbb_ncaa_lineups import *
 from sportsdataverse.mbb.mbb_ncaa_possession_seg import *
 from sportsdataverse.mbb.mbb_ncaa_schedule import *

@@ -1,0 +1,22 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+
+- [NCAA pbp canonical-columns corpus](#ncaa-pbp-canonical-columns-corpus)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
+# NCAA pbp canonical-columns corpus
+
+Whole contests from the `ncaa_{mbb,wbb}_pbp` release assets, every column, rows unedited (zstd level 19).
+They were read from the local release copies (ncaa-mbb-hoops-data / ncaa-wbb-hoops-data `*/pbp/parquet`)
+on 2026-12-05. Each contest was picked with `sample(1, seed=6)` from the season's sorted per-contest summary.
+
+| File | Contests | Why |
+|---|---|---|
+| `ncaa_mbb_pbp_2027.parquet` | 6650600 (1,099 rows together with the next) | A Division I game that went to overtime (4 periods), on a page that writes the play tags |
+| | 6656194 | A regulation game against a non-Division I opponent (null `away_espn_team_id`) |
+| `ncaa_mbb_pbp_2015.parquet` | 526721 (398 rows) | A regulation game from the 2026-08-12 build of 2015 (87 columns), whose pages carry no play tags |
+| `ncaa_wbb_pbp_2027.parquet` | 6651118 (439 rows) | A Division I women's game in four 10-minute quarters |
+
+Used by `tests/mbb/test_mbb_ncaa_pbp_canonical.py`.
