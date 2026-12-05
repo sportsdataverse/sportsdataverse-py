@@ -501,7 +501,7 @@ _SITE_CURRENT = {
     "qol": ["from sportsdataverse.nba import espn_nba_summary", "**deprecated**"],
     "espn": ["| CFB | 125 |", "default to `return_parsed=True`"],
     "parsers": ["21-section", "**Errors.**", "21 sub-frames"],
-    "ecosystem": ["nineteen executed", "cfbfastR-cfb-data", "nfl/reference/loaders.md"],
+    "ecosystem": ["twenty-two executed", "cfbfastR-cfb-data", "nfl/reference/loaders.md"],
 }
 
 

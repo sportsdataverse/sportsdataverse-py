@@ -290,6 +290,8 @@ under [`examples/notebooks/`](examples/notebooks):
 | `18_prediction_markets_intro.ipynb` | Kalshi and Polymarket market data: events, markets, order books |
 | `19_more_sources_intro.ipynb` | NBA G League (ESPN), Formula 1, TheSportsDB, ESPN content |
 | `20_espn_fantasy_intro.ipynb` | ESPN Fantasy: games, player universe, pro schedule, default scoring, a public league |
+| `21_plotting_with_sdvplot.ipynb` | Team logos and colours on charts of nflverse team EPA, with sdvplot |
+| `22_espn_core_v2_players.ipynb` | ESPN Core v2 athletes: lookup, career stats, event log, `player_injuries` |
 
 ## **Using with AI agents**
 
