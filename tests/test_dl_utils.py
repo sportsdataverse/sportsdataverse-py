@@ -8,7 +8,7 @@ import pytest
 import requests
 
 from sportsdataverse.dl_utils import _MAX_RETRY_AFTER, _parse_retry_after, _retry_delay, download
-from sportsdataverse.errors import NoESPNDataError
+from sportsdataverse.errors import NoDataError, NoESPNDataError
 from tests.conftest import skip_if_no_live
 
 
@@ -756,3 +756,235 @@ def test_download_without_a_logger_adds_no_handler():
         _, _, got = init_request_settings(None, None, None)
     assert got is log
     assert len(log.handlers) == before
+
+
+# --------------------------------------------------------------------------------------
+# both Site API hosts refuse: ProxyBonanza, then Decodo (SDV_PY_ESPN_PROXY=1)
+# --------------------------------------------------------------------------------------
+
+_PB = "http://pbuser:pbpass@10.0.0.1:8080"
+_DECODO_PW = "decodo-secret-pw"
+
+
+def _proxied(monkeypatch, answers: dict[str, int], chain_on: bool = True):
+    """Direct answers ``answers["direct"]`` (403 when absent); through a proxy the leg's status is
+    ``answers[leg]`` (200 when absent), and ``"raise"`` raises ``ProxyError`` as requests does for a dead
+    HTTPS proxy (Decodo's 407 included). Returns the ``(url, leg)`` of every request."""
+    import sportsdataverse.cache as _cache
+    from sportsdataverse import dl_utils as d
+
+    monkeypatch.setattr(_cache, "get_cache_mode", lambda: "off")
+    monkeypatch.setattr("sportsdataverse.dl_utils.time.sleep", lambda s: None)
+    monkeypatch.setattr(d, "_pb_pool", [_PB])
+    for name, value in (("PROXY_KEY", "k"), ("PROXY_PKG", "p"), ("DECODO_USER_NAME", "user-x")):
+        monkeypatch.setenv(name, value)
+    monkeypatch.setenv("DECODO_PASSWORD", _DECODO_PW)
+    if chain_on:
+        monkeypatch.setenv("SDV_PY_ESPN_PROXY", "1")
+    else:
+        monkeypatch.delenv("SDV_PY_ESPN_PROXY", raising=False)
+    calls = []
+
+    def fake_get(self, url, proxies=None, **kwargs):
+        p = (proxies or {}).get("https")
+        leg = "direct" if not p else "proxybonanza" if p == _PB else "decodo" if "decodo.com" in p else p
+        calls.append((url, leg))
+        status = answers.get(leg, 403 if leg == "direct" else 200)
+        if status == "raise":
+            raise requests.exceptions.ProxyError("Unable to connect to proxy")
+        return types.SimpleNamespace(
+            status_code=status, url=url, reason="x", headers={"Content-Type": "application/json"}, json=lambda: {}
+        )
+
+    monkeypatch.setattr(requests.Session, "get", fake_get)
+    return calls
+
+
+def test_both_hosts_refusing_is_answered_via_proxybonanza(monkeypatch, caplog):
+    calls = _proxied(monkeypatch, {})
+    with caplog.at_level("WARNING"):
+        assert download(_SITE, num_retries=3).status_code == 200
+    assert calls == [(_SITE, "direct"), (_WEB, "direct"), (_SITE, "proxybonanza")]
+    assert "pbpass" not in caplog.text and _DECODO_PW not in caplog.text
+
+
+def test_proxybonanza_refusing_falls_to_decodo_with_the_env_credentials(monkeypatch):
+    calls = _proxied(monkeypatch, {"proxybonanza": 403})
+    assert download(_SITE, num_retries=0).status_code == 200
+    assert calls[-2:] == [(_SITE, "proxybonanza"), (_SITE, "decodo")]
+
+
+def test_decodo_url_carries_the_quoted_env_credentials(monkeypatch):
+    from sportsdataverse import dl_utils as d
+
+    monkeypatch.setenv("SDV_PY_ESPN_PROXY", "1")
+    for name in ("PROXY_KEY", "PROXY_PKG", "SDV_PY_PROXYBONANZA_KEY", "SDV_PY_PROXYBONANZA_PKG", "DECODO_ENDPOINT"):
+        monkeypatch.delenv(name, raising=False)  # a developer's own env must not reach a live pool API
+    monkeypatch.setenv("DECODO_USER_NAME", "user-x")
+    monkeypatch.setenv("DECODO_PASSWORD", "p@ss:w/rd")
+    import logging
+
+    assert d._espn_proxy_legs(logging.getLogger("t")) == [
+        ("decodo", "http://user-x:p%40ss%3Aw%2Frd@us.decodo.com:10001")
+    ]
+
+
+def test_every_leg_refusing_returns_the_403_after_one_pass(monkeypatch):
+    calls = _proxied(monkeypatch, {"proxybonanza": 403, "decodo": "raise"})
+    assert download(_SITE, num_retries=3).status_code == 403
+    assert [leg for _, leg in calls].count("decodo") == 1  # once per call, not once per retry
+
+
+def test_the_chain_is_off_without_sdv_py_espn_proxy(monkeypatch):
+    calls = _proxied(monkeypatch, {}, chain_on=False)
+    assert download(_SITE, num_retries=0).status_code == 403
+    assert {leg for _, leg in calls} == {"direct"}
+
+
+def test_the_answering_leg_is_used_first_for_the_window(monkeypatch):
+    from sportsdataverse import dl_utils as d
+
+    calls = _proxied(monkeypatch, {"proxybonanza": 403})
+    now = [1000.0]
+    monkeypatch.setattr("sportsdataverse.dl_utils.time.monotonic", lambda: now[0])
+    download(_SITE, num_retries=0)
+    calls.clear()
+    download(_SITE, num_retries=0)
+    assert calls == [(_SITE, "decodo")]  # straight through the leg that answered
+    calls.clear()
+    now[0] += d._ESPN_TWIN_TTL + 1
+    download(_SITE, num_retries=0)
+    assert calls[0] == (_SITE, "direct")  # the window over, direct is tried again
+
+
+def test_a_callers_own_proxy_never_enters_the_chain(monkeypatch):
+    from sportsdataverse import dl_utils as d
+
+    calls = _proxied(monkeypatch, {"http://mine:1": 403})
+    mine = {"https": "http://mine:1"}
+    assert download(_SITE, num_retries=0, proxy=mine).status_code == 403
+    assert {leg for _, leg in calls} == {"http://mine:1"}
+    assert d._espn_proxy_until == {}
+
+
+def test_a_404_through_a_leg_is_no_data_and_no_further_leg_is_paid(monkeypatch):
+    calls = _proxied(monkeypatch, {"proxybonanza": 404})
+    with pytest.raises(NoDataError):
+        download(_SITE, num_retries=3)
+    assert "decodo" not in {leg for _, leg in calls}
+
+
+def test_a_twin_url_with_a_port_is_not_sent_through_the_proxies(monkeypatch):
+    calls = _proxied(monkeypatch, {})
+    download("https://site.api.espn.com:8443/x", num_retries=0)
+    assert {leg for _, leg in calls} == {"direct"}
+
+
+def test_core_v2_403_is_not_sent_through_the_proxies(monkeypatch):
+    calls = _proxied(monkeypatch, {})
+    download("https://sports.core.api.espn.com/v2/x", num_retries=0)
+    assert {leg for _, leg in calls} == {"direct"}
+
+
+def test_the_ncaa_pool_names_win_over_the_renviron_ones(monkeypatch):
+    import logging
+
+    from sportsdataverse import dl_utils as d
+
+    seen = []
+    monkeypatch.setattr(
+        "sportsdataverse.mbb.mbb_ncaa_fetch.load_proxybonanza_pool",
+        lambda k, p, transport=None: seen.append((k, p, transport)) or [_PB],
+    )
+    monkeypatch.setenv("SDV_PY_ESPN_PROXY", "1")
+    for name, value in (("SDV_PY_PROXYBONANZA_KEY", "a"), ("SDV_PY_PROXYBONANZA_PKG", "b"), ("PROXY_KEY", "x")):
+        monkeypatch.setenv(name, value)
+    monkeypatch.setenv("PROXY_PKG", "y")
+    monkeypatch.delenv("DECODO_USER_NAME", raising=False)
+    assert d._espn_proxy_legs(logging.getLogger("t")) == [("proxybonanza", _PB)]
+    # resolved once, with the SDV_PY_ names, over requests (curl_cffi is an extra the scrapers lack)
+    assert seen == [("a", "b", d._pb_transport)]
+    d._espn_proxy_legs(logging.getLogger("t"))
+    assert len(seen) == 1
+
+
+def test_a_sticky_leg_that_dies_is_dropped_and_the_call_goes_direct(monkeypatch):
+    from sportsdataverse import dl_utils as d
+
+    answers = {"proxybonanza": 403}
+    calls = _proxied(monkeypatch, answers)
+    download(_SITE, num_retries=1)  # pins decodo
+    answers.update(decodo="raise", direct=200)  # decodo out of quota; the block lifted
+    calls.clear()
+    assert download(_SITE, num_retries=1).status_code == 200
+    assert calls == [(_SITE, "decodo"), (_SITE, "direct")]
+    assert d._espn_proxy_until == {}
+
+
+def test_a_sticky_leg_answering_403_does_not_carry_the_retries(monkeypatch):
+    answers = {"proxybonanza": 403}
+    calls = _proxied(monkeypatch, answers)
+    download(_SITE, num_retries=1)  # pins decodo
+    answers.update(decodo=403, direct=200)  # decodo's IP now refused; the direct block lifted
+    calls.clear()
+    assert download(_SITE, num_retries=1).status_code == 200
+    assert calls[-1] == (_SITE, "direct")
+
+
+@pytest.mark.parametrize("bad", [503, 429])
+def test_a_sticky_leg_that_stops_answering_with_data_is_dropped_for_direct(monkeypatch, bad):
+    from sportsdataverse import dl_utils as d
+
+    answers = {"proxybonanza": 403}
+    calls = _proxied(monkeypatch, answers)
+    download(_SITE, num_retries=2)  # pins decodo
+    answers.update(decodo=bad, direct=200)
+    calls.clear()
+    assert download(_SITE, num_retries=2).status_code == 200
+    assert calls == [(_SITE, "decodo"), (_SITE, "direct")]
+    assert d._espn_proxy_until == {}
+
+
+def test_a_url_with_a_port_never_reuses_a_sticky_leg(monkeypatch):
+    calls = _proxied(monkeypatch, {"proxybonanza": 403})
+    download(_SITE, num_retries=0)  # pins decodo
+    calls.clear()
+    download("https://site.api.espn.com:8443/x", num_retries=0)
+    assert {leg for _, leg in calls} == {"direct"}
+
+
+@pytest.mark.parametrize("first", [RuntimeError("blip"), []], ids=["raises", "empty-package"])
+def test_a_failed_pool_lookup_is_tried_again_after_the_window(monkeypatch, first):
+    import logging
+
+    from sportsdataverse import dl_utils as d
+
+    results = [first, [_PB]]
+
+    def loader(k, p, transport=None):
+        r = results.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+    monkeypatch.setattr("sportsdataverse.mbb.mbb_ncaa_fetch.load_proxybonanza_pool", loader)
+    now = [1000.0]
+    monkeypatch.setattr("sportsdataverse.dl_utils.time.monotonic", lambda: now[0])
+    monkeypatch.setattr(d, "_pb_retry_at", 0.0)
+    for name in ("SDV_PY_ESPN_PROXY", "PROXY_KEY", "PROXY_PKG"):
+        monkeypatch.setenv(name, "1")
+    monkeypatch.delenv("DECODO_USER_NAME", raising=False)
+    log = logging.getLogger("t")
+    assert d._espn_proxy_legs(log) == []  # the blip
+    assert d._espn_proxy_legs(log) == [] and results  # inside the window: not asked again
+    now[0] += d._ESPN_TWIN_TTL
+    assert d._espn_proxy_legs(log) == [("proxybonanza", _PB)]
+
+
+def test_the_off_switch_also_stops_a_sticky_leg(monkeypatch):
+    calls = _proxied(monkeypatch, {"proxybonanza": 403})
+    download(_SITE, num_retries=0)  # pins decodo
+    monkeypatch.delenv("SDV_PY_ESPN_PROXY")
+    calls.clear()
+    download(_SITE, num_retries=0)
+    assert {leg for _, leg in calls} == {"direct"}

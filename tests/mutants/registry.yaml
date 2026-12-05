@@ -1317,8 +1317,8 @@
   group: provider-gates
   finding: ESPN site.api 403 to DigitalOcean IPs (2026-12-02)
   file: sportsdataverse/dl_utils.py
-  snippet: 'ok = _is_data_body(twin_url, alt.json())'
-  mutant: 'ok = True'
+  snippet: 'return _is_data_body(url, response.json())'
+  mutant: 'return True'
   test: tests/test_dl_utils.py -k "espn_error_body"
   expected: kill
 - id: download-espn-twin-non-json-accepted
@@ -1326,20 +1326,134 @@
   finding: ESPN site.api 403 to DigitalOcean IPs (2026-12-02)
   file: sportsdataverse/dl_utils.py
   snippet: |-
-    except ValueError:
-                            ok = False
+    return _is_data_body(url, response.json())
+        except ValueError:
+            return False
   mutant: |-
-    except ValueError:
-                            ok = True
+    return _is_data_body(url, response.json())
+        except ValueError:
+            return True
   test: tests/test_dl_utils.py -k "twin_200_that_is_not_json"
   expected: kill
 - id: download-espn-twin-binary-accepted
   group: provider-gates
   finding: ESPN site.api 403 to DigitalOcean IPs (2026-12-02)
   file: sportsdataverse/dl_utils.py
-  snippet: '< 300 and _may_be_json(alt)'
-  mutant: '< 300'
+  snippet: |-
+    if not _may_be_json(response):
+            return False
+  mutant: |-
+    if False:
+            return False
   test: tests/test_dl_utils.py -k "binary_typed_twin"
+  expected: kill
+- id: download-espn-proxy-chain-every-retry
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: |-
+    proxy_url = None
+                    if alt is not None:
+  mutant: |-
+    pass
+                    if alt is not None:
+  test: tests/test_dl_utils.py -k "every_leg_refusing"
+  expected: kill
+- id: download-espn-proxy-leg-not-sticky
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'sticky = None if proxy is not None else _espn_sticky_proxy(url)'
+  mutant: 'sticky = None'
+  test: tests/test_dl_utils.py -k "answering_leg_is_used_first"
+  expected: kill
+- id: download-espn-proxy-any-host
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'if host not in _ESPN_TWINS or parts.port is not None:'
+  mutant: 'if parts.port is not None:'
+  test: tests/test_dl_utils.py -k "core_v2_403_is_not_sent"
+  expected: kill
+- id: download-espn-proxy-url-logged
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'logger.warning("HTTP 403 from %s; answered via %s", host, name)'
+  mutant: 'logger.warning("HTTP 403 from %s; answered via %s", host, proxy)'
+  test: tests/test_dl_utils.py -k "answered_via_proxybonanza"
+  expected: kill
+- id: download-espn-dead-sticky-leg-kept
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'if sticky is not None and proxy is sticky:'
+  mutant: 'if False:'
+  test: tests/test_dl_utils.py -k "sticky_leg_that_dies"
+  expected: kill
+- id: download-espn-sticky-403-carries-retries
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'proxy = None  # a sticky leg that answered 403 must not carry this call''s retries'
+  mutant: 'pass'
+  test: tests/test_dl_utils.py -k "sticky_leg_answering_403"
+  expected: kill
+- id: download-espn-proxy-404-swallowed
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'raise  # the leg reached ESPN'
+  mutant: 'continue  # the leg reached ESPN'
+  test: tests/test_dl_utils.py -k "404_through_a_leg"
+  expected: kill
+- id: download-espn-proxy-port-url
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'if host not in _ESPN_TWINS or parts.port is not None:'
+  mutant: 'if host not in _ESPN_TWINS:'
+  test: tests/test_dl_utils.py -k "url_with_a_port"
+  expected: kill
+- id: download-espn-proxy-empty-pool-cached
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: '_pb_pool = load_proxybonanza_pool(key, pkg, transport=_pb_transport) or None'
+  mutant: '_pb_pool = load_proxybonanza_pool(key, pkg, transport=_pb_transport)'
+  test: tests/test_dl_utils.py -k "empty-package"
+  expected: kill
+- id: download-espn-proxy-callers-proxy-chained
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'proxy_url = url if proxy is None else None'
+  mutant: 'proxy_url = url'
+  test: tests/test_dl_utils.py -k "callers_own_proxy"
+  expected: kill
+- id: download-espn-sticky-non-answer-kept
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'if sticky is not None and proxy is sticky and status != 403 and not _is_espn_answer(fetch_url, response):'
+  mutant: 'if False:'
+  test: tests/test_dl_utils.py -k "stops_answering_with_data"
+  expected: kill
+- id: download-espn-sticky-port-url
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'if os.getenv(_ENV_ESPN_PROXY) != "1" or parts.port is not None:  # the chain''s own port rule'
+  mutant: 'if os.getenv(_ENV_ESPN_PROXY) != "1":'
+  test: tests/test_dl_utils.py -k "port_never_reuses"
+  expected: kill
+- id: download-espn-dead-leg-raises
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'logger.warning("%s via %s did not answer (%s)", host, name, type(e).__name__)'
+  mutant: 'raise'
+  test: tests/test_dl_utils.py -k "every_leg_refusing"
   expected: kill
 
 # --- task 1.5: model and analytics gates (ledger test-harness.md) ------------------------------------
