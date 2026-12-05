@@ -265,8 +265,12 @@ def _forget_espn_403_hosts():
     from sportsdataverse import dl_utils
 
     dl_utils._espn_403_until.clear()
+    dl_utils._espn_proxy_until.clear()
+    dl_utils._pb_pool = None
     yield
     dl_utils._espn_403_until.clear()
+    dl_utils._espn_proxy_until.clear()
+    dl_utils._pb_pool = None
 
 
 @pytest.fixture(params=["installed", "pandas2"])

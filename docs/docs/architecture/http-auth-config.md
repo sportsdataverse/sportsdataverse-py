@@ -92,6 +92,7 @@ passed on every call, or a source-specific env var.
 | stats.nba.com / stats.wnba.com | `proxy_url=` (note the different name) | — | No |
 | stats.ncaa.org (`ncaa_mbb_*`/`ncaa_wbb_*`/`cfb_ncaa_*`/college baseball) | via `update_config(proxy_url=...)` | `SDV_PY_NCAA_PROXY_URL`, plus a managed rotating pool via `SDV_PY_PROXYBONANZA_KEY`/`SDV_PY_PROXYBONANZA_PKG` | No |
 | Every ESPN cross-league wrapper + other flat-API families | `proxy=` → `download()` | — | No |
+| ESPN Site API (`site.api` / `site.web.api`), only after BOTH hosts answer 403 | — (a caller's `proxy=` turns it off) | `SDV_PY_ESPN_PROXY=1`, then ProxyBonanza (`SDV_PY_PROXYBONANZA_KEY`/`_PKG`, or `PROXY_KEY`/`PROXY_PKG`) and Decodo (`DECODO_USER_NAME`/`DECODO_PASSWORD`, `DECODO_ENDPOINT` default `us.decodo.com:10001`), in that order; the leg that answers is used first for 30 min | No |
 
 The KenPom/Her Hoop Stats/RealGM three are the only sources where setting one
 env var (`SDV_PY_PROXY`) transparently covers every call with no per-call

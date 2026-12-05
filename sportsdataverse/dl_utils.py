@@ -8,7 +8,7 @@ import re
 import time
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import quote, urlsplit, urlunsplit
 from itertools import chain, starmap
 from typing import Any
 
@@ -188,6 +188,101 @@ def _espn_twin_order(url: str) -> tuple[str, str | None]:
     if _espn_403_until.get(host, 0.0) > time.monotonic():
         return twin_url, url
     return url, twin_url
+
+
+def _is_espn_answer(url: str, response: Any) -> bool:
+    """True when ``response`` is a 2xx JSON data body: what a twin or proxy leg must return to be used.
+
+    The Site API serves JSON: a binary-typed 2xx is not an answer, and is never decoded; neither is a
+    200 carrying ESPN's ``{"code": 503, ...}`` error body.
+    """
+    if response is None or not 200 <= (getattr(response, "status_code", None) or 0) < 300:
+        return False
+    if not _may_be_json(response):
+        return False
+    try:
+        return _is_data_body(url, response.json())
+    except ValueError:
+        return False
+
+
+# When BOTH ESPN Site API hosts refuse (or the twin swap is off), the request goes through the owner's
+# proxies in order, once each, inside the same attempt: one random IP of the ProxyBonanza package (flat
+# rate, datacenter), then Decodo (residential, billed per GB). Opt-in with ``SDV_PY_ESPN_PROXY=1``; the
+# credentials are read from the environment at call time -- ``SDV_PY_PROXYBONANZA_KEY`` + ``_PKG`` (or
+# ``PROXY_KEY`` + ``PROXY_PKG``; ProxyBonanza),
+# ``DECODO_USER_NAME`` + ``DECODO_PASSWORD`` (+ ``DECODO_ENDPOINT``, default ``us.decodo.com:10001``) --
+# and a leg without them is skipped. The leg that answers is used first for that host for
+# ``_ESPN_TWIN_TTL`` seconds; a 403 through it runs the chain again. Only the twin hosts: Core v2's 403 is
+# load shedding (retried), not a network block. A caller's own ``proxy=`` never enters the chain.
+# ponytail: a sticky Decodo leg carries every call to that host for 30 min (per-GB cost); add a byte
+# budget if ESPN traffic through it ever shows on the Decodo bill.
+_ENV_ESPN_PROXY = "SDV_PY_ESPN_PROXY"
+_DECODO_ENDPOINT = "us.decodo.com:10001"
+_pb_pool: list[str] | None = None  # resolved once per process; [] = unavailable
+_espn_proxy_until: dict[str, tuple[str, float]] = {}  # host -> (proxy URL, time.monotonic() until)
+
+
+def _pb_transport(url: str, headers: dict[str, str]) -> tuple[int, str]:
+    """The ProxyBonanza package API over ``requests``: its default transport needs curl_cffi, an extra."""
+    r = requests.get(url, headers=headers, timeout=30)
+    return r.status_code, r.text
+
+
+def _espn_proxy_legs(logger: logging.Logger) -> list[tuple[str, str]]:
+    """``[(leg name, proxy URL), ...]`` in the owner's order; empty when the chain is off."""
+    global _pb_pool
+    if os.getenv(_ENV_ESPN_PROXY) != "1":
+        return []
+    legs = []
+    # the NCAA pool's names first, then the ones in the maintainers' .Renviron
+    key = os.getenv("SDV_PY_PROXYBONANZA_KEY") or os.getenv("PROXY_KEY")
+    pkg = os.getenv("SDV_PY_PROXYBONANZA_PKG") or os.getenv("PROXY_PKG")
+    if key and pkg and _pb_pool is None:
+        from sportsdataverse.mbb.mbb_ncaa_fetch import load_proxybonanza_pool
+
+        try:
+            _pb_pool = load_proxybonanza_pool(key, pkg, transport=_pb_transport)
+        except Exception as e:  # noqa: BLE001 -- a leg's setup failure skips the leg, never the call
+            logger.warning("ProxyBonanza pool unavailable (%s); skipping that leg", type(e).__name__)
+            _pb_pool = []
+    if key and pkg and _pb_pool:
+        legs.append(("proxybonanza", random.choice(_pb_pool)))
+    user, password = os.getenv("DECODO_USER_NAME"), os.getenv("DECODO_PASSWORD")
+    if user and password:
+        endpoint = os.getenv("DECODO_ENDPOINT") or _DECODO_ENDPOINT
+        legs.append(("decodo", f"http://{quote(user, safe='')}:{quote(password, safe='')}@{endpoint}"))
+    return legs
+
+
+def _espn_sticky_proxy(url: str) -> dict[str, str] | None:
+    """The ``proxies=`` of the leg that last answered for ``url``'s host, inside its window."""
+    host = (urlsplit(str(url)).hostname or "").lower()
+    proxy, until = _espn_proxy_until.get(host, ("", 0.0))
+    return {"http": proxy, "https": proxy} if until > time.monotonic() else None
+
+
+def _espn_via_proxy(send: Any, url: str, logger: logging.Logger, **kwargs: Any) -> Any:
+    """The first proxy leg's data answer for an ESPN Site API ``url`` both hosts refused, else ``None``.
+
+    Logs leg names only: a proxy URL carries its credentials.
+    """
+    host = (urlsplit(str(url)).hostname or "").lower()
+    if host not in _ESPN_TWINS:
+        return None
+    _espn_proxy_until.pop(host, None)  # the sticky leg (if any) just failed
+    for name, proxy in _espn_proxy_legs(logger):
+        try:
+            alt = no_espn_data(send(url, proxies={"http": proxy, "https": proxy}, **kwargs))
+        except Exception as e:  # noqa: BLE001 -- a leg is a bonus: its failure is logged, not raised
+            logger.warning("%s via %s did not answer (%s)", host, name, type(e).__name__)
+            continue
+        if _is_espn_answer(url, alt):
+            logger.warning("HTTP 403 from %s; answered via %s", host, name)
+            _espn_proxy_until[host] = (proxy, time.monotonic() + _ESPN_TWIN_TTL)
+            return alt
+        logger.warning("%s via %s answered HTTP %s without data", host, name, getattr(alt, "status_code", None))
+    return None
 
 
 def _parse_retry_after(value: str) -> float | None:
@@ -508,6 +603,8 @@ def download(
     # retry budget is exhausted instead of silently returning a stale or
     # unbound `response`.
     fetch_url, twin_url = _espn_twin_order(url)
+    proxy_url = url if proxy is None else None  # a caller's own proxy never enters the chain
+    proxy = proxy if proxy is not None else _espn_sticky_proxy(url)
     attempts = max(int(num_retries), 0) + 1
     status_budget = min(attempts - 1, _MAX_STATUS_RETRIES)
     response = None
@@ -545,20 +642,18 @@ def download(
                     _redact_exception(e)
                     logger.warning("%s did not answer: %r", other, e)
                     alt = None
-                # The Site API serves JSON: a binary-typed 2xx is not an answer, and is never decoded.
-                ok = alt is not None and 200 <= (getattr(alt, "status_code", None) or 0) < 300 and _may_be_json(alt)
-                if ok:
-                    try:  # a 200 carrying ESPN's {"code": 503, ...} error body is not an answer
-                        ok = _is_data_body(twin_url, alt.json())
-                    except ValueError:
-                        ok = False
-                if ok:
+                if _is_espn_answer(twin_url, alt):
                     _espn_403_until[denied] = time.monotonic() + _ESPN_TWIN_TTL
                     _espn_403_until.pop(other.lower(), None)
                     response, status = alt, alt.status_code
                 elif alt is not None:
                     logger.warning("%s answered HTTP %s without data; keeping the 403", other, alt.status_code)
                 twin_url = None
+            if status == 403 and proxy_url is not None:  # both hosts refused: the proxy chain, once
+                alt = _espn_via_proxy(send, proxy_url, logger, params=params, headers=headers, timeout=timeout, **body)
+                proxy_url = None
+                if alt is not None:
+                    response, status = alt, alt.status_code
             retryable = status in retry_statuses and not (status == 403 and permanent_403)
             # `attempt < attempts - 1` is load-bearing, not redundant with the
             # budget: when status_budget == attempts-1 (small num_retries) a
