@@ -1321,7 +1321,8 @@ _PAT_CONTEXT_COLUMNS = (
 
 
 def _espn_pat_try_columns(pat_text: pl.Expr, paa: pl.Expr, schema: pl.Schema) -> list[pl.Expr]:
-    """A split PAT row's derived columns: ``type.text``, the two results, ``play_type_nfl``, ``aborted_play``.
+    """A split PAT row's derived columns: ``type.text``, the two results, ``play_type_nfl``, ``aborted_play``, and
+    the holder / long snapper its text names ("Center-X, Holder-Y").
 
     Results come from ESPN's own columns where the feed has them, else from the try's text; a blocked PAT
     is ``blocked`` (ESPN leaves it null). Used by :func:`split_pat_rows` on its touchdown rows.
@@ -1370,6 +1371,7 @@ def _espn_pat_try_columns(pat_text: pl.Expr, paa: pl.Expr, schema: pl.Schema) ->
     if "aborted_play" in schema:
         aborted = pat_text.str.contains("Aborted", literal=True).fill_null(False)
         cols.append(aborted.cast(schema["aborted_play"]).alias("aborted_play"))
+    cols += [e.alias(c) for c, e in _crew_from_text(pat_text.fill_null("")).items() if c in schema]
     return cols
 
 
@@ -1425,7 +1427,7 @@ def split_pat_rows(plays: pl.DataFrame) -> pl.DataFrame:
     (``good`` / ``failed`` / ``blocked``; ESPN leaves a blocked PAT null), ``two_point_conv_result``
     (``success`` / ``failure``), ``play_type_nfl`` (``XP_KICK`` / ``PAT2``) and ``type.text``. The results come
     from ESPN's columns where the feed has them, else from the text. The touchdown row hands the try over
-    (its PAT flags become ``False`` and its PAT results null). Every other column of a split row is null.
+    (its PAT flags become ``False`` and its PAT results null). Other columns are null but the try's holder / snapper.
 
     ESPN gives the try no id, so the split row's ``id`` is the touchdown's ``id + 1`` and ``pat_of_id`` names
     the touchdown (null on every other row). Its ``game_play_number`` is the touchdown's.
@@ -1494,10 +1496,6 @@ def split_pat_rows(plays: pl.DataFrame) -> pl.DataFrame:
         *_espn_pat_try_columns(pat_text, paa, plays.schema),
     )
     pat = _espn_pat_scoring_side(td, pat)
-    # the try's holder / snapper are named in its own text ("..., Center-X, Holder-Y."), never on the touchdown row
-    crew = {c: e for c, e in _crew_from_text(pl.col("text").fill_null("")).items() if c in has}
-    if crew:
-        pat = pat.with_columns(**crew)
     cleared = marked.with_columns(
         pl.when(is_folded).then(False).otherwise(pl.col("xp_attempt")).alias("xp_attempt"),
         pl.when(is_folded).then(False).otherwise(pl.col("two_point_attempt")).alias("two_point_attempt"),

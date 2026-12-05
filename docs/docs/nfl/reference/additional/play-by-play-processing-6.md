@@ -24,7 +24,7 @@ the play text, and carries the try: `xp_attempt` / `two_point_attempt`, `extra_p
 (`good` / `failed` / `blocked`; ESPN leaves a blocked PAT null), `two_point_conv_result`
 (`success` / `failure`), `play_type_nfl` (`XP_KICK` / `PAT2`) and `type.text`. The results come
 from ESPN's columns where the feed has them, else from the text. The touchdown row hands the try over
-(its PAT flags become `False` and its PAT results null). Every other column of a split row is null.
+(its PAT flags become `False` and its PAT results null). Other columns are null but the try's holder / snapper.
 
 ESPN gives the try no id, so the split row's `id` is the touchdown's `id + 1` and `pat_of_id` names
 the touchdown (null on every other row). Its `game_play_number` is the touchdown's.
