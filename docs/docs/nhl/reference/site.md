@@ -538,6 +538,11 @@ Injuries.
 espn_nhl_injuries()
 ```
 
+### See Also {#espn_nhl_injuries-see-also}
+
+- [`espn_nhl_player_injuries`](core/player.md#espn_nhl_player_injuries) — one player's current injury report (Core v2).
+
+
 ## espn_nhl_transactions
 
 Transactions.
@@ -741,6 +746,11 @@ Teams site.
 espn_nhl_teams_site()
 ```
 
+### See Also {#espn_nhl_teams_site-see-also}
+
+- [`espn_nhl_teams_core`](core/other.md#espn_nhl_teams_core) — the Core v2 index of team `$ref` pointers.
+
+
 ## espn_nhl_team
 
 Team.
@@ -816,6 +826,11 @@ Team.
 ```python
 espn_nhl_team(team_id='4')
 ```
+
+### See Also {#espn_nhl_team-see-also}
+
+- [`espn_nhl_team_core`](core/other.md#espn_nhl_team_core) — the same team from Core v2.
+
 
 ## espn_nhl_team_roster
 
@@ -992,6 +1007,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_nhl_team_record(team_id='4')
 ```
 
+### See Also {#espn_nhl_team_record-see-also}
+
+- [`espn_nhl_team`](site.md#espn_nhl_team) — its replacement; this wrapper is deprecated.
+
+
 ## espn_nhl_team_depthcharts
 
 Team depth charts.
@@ -1064,6 +1084,11 @@ Deprecated, removed in 0.4.0; use `espn_nhl_injuries` instead. ESPN answers this
 espn_nhl_team_injuries(team_id='4')
 ```
 
+### See Also {#espn_nhl_team_injuries-see-also}
+
+- [`espn_nhl_injuries`](site.md#espn_nhl_injuries) — its replacement; this wrapper is deprecated.
+
+
 ## espn_nhl_team_transactions
 
 Deprecated, removed in 0.4.0; use `espn_nhl_transactions` instead. ESPN answers this team route with an empty object.
@@ -1097,6 +1122,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ```python
 espn_nhl_team_transactions(team_id='4')
 ```
+
+### See Also {#espn_nhl_team_transactions-see-also}
+
+- [`espn_nhl_transactions`](site.md#espn_nhl_transactions) — its replacement; this wrapper is deprecated.
+
 
 ## espn_nhl_team_history
 
@@ -1185,6 +1215,11 @@ Deprecated, removed in 0.4.0; use `espn_nhl_news` instead. ESPN answers this tea
 espn_nhl_team_news(team_id='4')
 ```
 
+### See Also {#espn_nhl_team_news-see-also}
+
+- [`espn_nhl_news`](site.md#espn_nhl_news) — its replacement; this wrapper is deprecated.
+
+
 ## espn_nhl_team_leaders
 
 Deprecated, removed in 0.4.0; use `espn_nhl_season_type_leaders` instead. ESPN answers this team route with an empty object.
@@ -1218,6 +1253,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ```python
 espn_nhl_team_leaders(team_id='4')
 ```
+
+### See Also {#espn_nhl_team_leaders-see-also}
+
+- [`espn_nhl_season_type_leaders`](core/season.md#espn_nhl_season_type_leaders) — its replacement; this wrapper is deprecated.
+
 
 ## espn_nhl_player_info
 
@@ -1339,6 +1379,11 @@ Deprecated, removed in 0.4.0; use `espn_nhl_player_overview` instead. ESPN answe
 espn_nhl_player_news(athlete_id='4239')
 ```
 
+### See Also {#espn_nhl_player_news-see-also}
+
+- [`espn_nhl_player_overview`](web.md#espn_nhl_player_overview) — its replacement; this wrapper is deprecated.
+
+
 ## espn_nhl_standings
 
 Standings.
@@ -1410,3 +1455,7 @@ Standings.
 ```python
 espn_nhl_standings()
 ```
+
+### See Also {#espn_nhl_standings-see-also}
+
+- [`espn_nhl_standings_core`](core/other.md#espn_nhl_standings_core) — the Core v2 `$ref` pointer to the current standings.

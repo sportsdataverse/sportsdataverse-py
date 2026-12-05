@@ -710,6 +710,11 @@ Teams site.
 espn_cfl_teams_site()
 ```
 
+### See Also {#espn_cfl_teams_site-see-also}
+
+- [`espn_cfl_teams_core`](core/other.md#espn_cfl_teams_core) — the Core v2 index of team `$ref` pointers.
+
+
 ## espn_cfl_team
 
 Team.
@@ -785,6 +790,11 @@ Team.
 ```python
 espn_cfl_team(team_id='4')
 ```
+
+### See Also {#espn_cfl_team-see-also}
+
+- [`espn_cfl_team_core`](core/other.md#espn_cfl_team_core) — the same team from Core v2.
+
 
 ## espn_cfl_team_roster
 
@@ -973,6 +983,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_cfl_team_record(team_id='4')
 ```
 
+### See Also {#espn_cfl_team_record-see-also}
+
+- [`espn_cfl_team`](site.md#espn_cfl_team) — its replacement; this wrapper is deprecated.
+
+
 ## espn_cfl_team_depthcharts
 
 Team depth charts.
@@ -1045,6 +1060,11 @@ Deprecated, removed in 0.4.0; use `espn_cfl_injuries` instead. ESPN answers this
 espn_cfl_team_injuries(team_id='4')
 ```
 
+### See Also {#espn_cfl_team_injuries-see-also}
+
+- [`espn_cfl_injuries`](site.md#espn_cfl_injuries) — its replacement; this wrapper is deprecated.
+
+
 ## espn_cfl_team_transactions
 
 Deprecated, removed in 0.4.0; use `espn_cfl_transactions` instead. ESPN answers this team route with an empty object.
@@ -1078,6 +1098,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ```python
 espn_cfl_team_transactions(team_id='4')
 ```
+
+### See Also {#espn_cfl_team_transactions-see-also}
+
+- [`espn_cfl_transactions`](site.md#espn_cfl_transactions) — its replacement; this wrapper is deprecated.
+
 
 ## espn_cfl_team_history
 
@@ -1166,6 +1191,11 @@ Deprecated, removed in 0.4.0; use `espn_cfl_news` instead. ESPN answers this tea
 espn_cfl_team_news(team_id='4')
 ```
 
+### See Also {#espn_cfl_team_news-see-also}
+
+- [`espn_cfl_news`](site.md#espn_cfl_news) — its replacement; this wrapper is deprecated.
+
+
 ## espn_cfl_team_leaders
 
 Deprecated, removed in 0.4.0; use `espn_cfl_season_type_leaders` instead. ESPN answers this team route with an empty object.
@@ -1199,6 +1229,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ```python
 espn_cfl_team_leaders(team_id='4')
 ```
+
+### See Also {#espn_cfl_team_leaders-see-also}
+
+- [`espn_cfl_season_type_leaders`](core/season.md#espn_cfl_season_type_leaders) — its replacement; this wrapper is deprecated.
+
 
 ## espn_cfl_player_info
 
@@ -1320,6 +1355,11 @@ Deprecated, removed in 0.4.0; use `espn_cfl_player_overview` instead. ESPN answe
 espn_cfl_player_news(athlete_id='4239')
 ```
 
+### See Also {#espn_cfl_player_news-see-also}
+
+- [`espn_cfl_player_overview`](web.md#espn_cfl_player_overview) — its replacement; this wrapper is deprecated.
+
+
 ## espn_cfl_standings
 
 Standings.
@@ -1387,3 +1427,7 @@ Standings.
 ```python
 espn_cfl_standings()
 ```
+
+### See Also {#espn_cfl_standings-see-also}
+
+- [`espn_cfl_standings_core`](core/other.md#espn_cfl_standings_core) — the Core v2 `$ref` pointer to the current standings.

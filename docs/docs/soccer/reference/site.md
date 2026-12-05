@@ -19,6 +19,7 @@ Scoreboard.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `dates` | `dates` |  |  | `Y` | One day (YYYYMMDD) or one calendar year (YYYY). A range (YYYYMMDD-YYYYMMDD) is rejected with HTTP 400; request each day, or use the Core v2 ``events`` wrapper. |
 | `week` | `week` |  |  | `Y` | Week number within the season. |
 | `seasontype` | `season_type` |  |  | `Y` | Season phase: 1=preseason, 2=regular season, 3=postseason. |
@@ -73,6 +74,7 @@ Summary.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `event` | `event_id` |  |  | `Y` | event query parameter. |
 
 ### Returns {#espn_soccer_summary-returns}
@@ -338,6 +340,7 @@ Calendar.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 
 ### Returns {#espn_soccer_calendar-returns}
 
@@ -371,6 +374,7 @@ News.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
 | `team` | `team` |  |  | `Y` | ESPN team id; only that team's articles. Omitted, the whole league's feed. |
 
@@ -424,6 +428,7 @@ Injuries.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 
 ### Returns {#espn_soccer_injuries-returns}
 
@@ -451,6 +456,11 @@ Injuries.
 espn_soccer_injuries(league='eng.1')
 ```
 
+### See Also {#espn_soccer_injuries-see-also}
+
+- [`espn_soccer_player_injuries`](core/player.md#espn_soccer_player_injuries) — one player's current injury report (Core v2).
+
+
 ## espn_soccer_transactions
 
 Transactions.
@@ -461,6 +471,7 @@ Transactions.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
 
 ### Returns {#espn_soccer_transactions-returns}
@@ -507,6 +518,7 @@ Conferences.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 
 ### Returns {#espn_soccer_conferences-returns}
 
@@ -549,6 +561,7 @@ Statistics league.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 
 ### Returns {#espn_soccer_statistics_league-returns}
 
@@ -582,6 +595,7 @@ Draft.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 
 ### Returns {#espn_soccer_draft-returns}
 
@@ -615,6 +629,7 @@ Teams site.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
 
 ### Returns {#espn_soccer_teams_site-returns}
@@ -653,6 +668,11 @@ Teams site.
 espn_soccer_teams_site(league='eng.1')
 ```
 
+### See Also {#espn_soccer_teams_site-see-also}
+
+- [`espn_soccer_teams_core`](core/other.md#espn_soccer_teams_core) — the Core v2 index of team `$ref` pointers.
+
+
 ## espn_soccer_team
 
 Team.
@@ -663,6 +683,7 @@ Team.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 
 ### Returns {#espn_soccer_team-returns}
@@ -729,6 +750,11 @@ Team.
 espn_soccer_team(league='eng.1', team_id='4')
 ```
 
+### See Also {#espn_soccer_team-see-also}
+
+- [`espn_soccer_team_core`](core/other.md#espn_soccer_team_core) — the same team from Core v2.
+
+
 ## espn_soccer_team_roster
 
 Team roster.
@@ -739,6 +765,7 @@ Team roster.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
 
@@ -796,6 +823,7 @@ Team schedule.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 | `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
 
@@ -845,6 +873,7 @@ Deprecated, removed in 0.4.0; use `espn_soccer_team` instead. ESPN answers this 
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 
 ### Returns {#espn_soccer_team_record-returns}
@@ -869,6 +898,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_soccer_team_record(league='eng.1', team_id='4')
 ```
 
+### See Also {#espn_soccer_team_record-see-also}
+
+- [`espn_soccer_team`](site.md#espn_soccer_team) — its replacement; this wrapper is deprecated.
+
+
 ## espn_soccer_team_depthcharts
 
 Team depth charts.
@@ -879,6 +913,7 @@ Team depth charts.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 
 ### Returns {#espn_soccer_team_depthcharts-returns}
@@ -913,6 +948,7 @@ Deprecated, removed in 0.4.0; use `espn_soccer_injuries` instead. ESPN answers t
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 
 ### Returns {#espn_soccer_team_injuries-returns}
@@ -941,6 +977,11 @@ Deprecated, removed in 0.4.0; use `espn_soccer_injuries` instead. ESPN answers t
 espn_soccer_team_injuries(league='eng.1', team_id='4')
 ```
 
+### See Also {#espn_soccer_team_injuries-see-also}
+
+- [`espn_soccer_injuries`](site.md#espn_soccer_injuries) — its replacement; this wrapper is deprecated.
+
+
 ## espn_soccer_team_transactions
 
 Deprecated, removed in 0.4.0; use `espn_soccer_transactions` instead. ESPN answers this team route with an empty object.
@@ -951,6 +992,7 @@ Deprecated, removed in 0.4.0; use `espn_soccer_transactions` instead. ESPN answe
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 
 ### Returns {#espn_soccer_team_transactions-returns}
@@ -975,6 +1017,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_soccer_team_transactions(league='eng.1', team_id='4')
 ```
 
+### See Also {#espn_soccer_team_transactions-see-also}
+
+- [`espn_soccer_transactions`](site.md#espn_soccer_transactions) — its replacement; this wrapper is deprecated.
+
+
 ## espn_soccer_team_history
 
 Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
@@ -985,6 +1032,7 @@ Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 
 ### Returns {#espn_soccer_team_history-returns}
@@ -1019,6 +1067,7 @@ Deprecated, removed in 0.4.0; use `espn_soccer_news` instead. ESPN answers this 
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
 
@@ -1062,6 +1111,11 @@ Deprecated, removed in 0.4.0; use `espn_soccer_news` instead. ESPN answers this 
 espn_soccer_team_news(league='eng.1', team_id='4')
 ```
 
+### See Also {#espn_soccer_team_news-see-also}
+
+- [`espn_soccer_news`](site.md#espn_soccer_news) — its replacement; this wrapper is deprecated.
+
+
 ## espn_soccer_team_leaders
 
 Deprecated, removed in 0.4.0; use `espn_soccer_season_type_leaders` instead. ESPN answers this team route with an empty object.
@@ -1072,6 +1126,7 @@ Deprecated, removed in 0.4.0; use `espn_soccer_season_type_leaders` instead. ESP
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `team_id` | `team_id` |  | `Y` |  | team_id path parameter. |
 
 ### Returns {#espn_soccer_team_leaders-returns}
@@ -1096,6 +1151,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_soccer_team_leaders(league='eng.1', team_id='4')
 ```
 
+### See Also {#espn_soccer_team_leaders-see-also}
+
+- [`espn_soccer_season_type_leaders`](core/season.md#espn_soccer_season_type_leaders) — its replacement; this wrapper is deprecated.
+
+
 ## espn_soccer_player_info
 
 Athlete info.
@@ -1106,6 +1166,7 @@ Athlete info.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 
 ### Returns {#espn_soccer_player_info-returns}
@@ -1140,6 +1201,7 @@ Athlete bio.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 
 ### Returns {#espn_soccer_player_bio-returns}
@@ -1174,6 +1236,7 @@ Deprecated, removed in 0.4.0; use `espn_soccer_player_overview` instead. ESPN an
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
 
 ### Returns {#espn_soccer_player_news-returns}
@@ -1216,6 +1279,11 @@ Deprecated, removed in 0.4.0; use `espn_soccer_player_overview` instead. ESPN an
 espn_soccer_player_news(league='eng.1', athlete_id='4239')
 ```
 
+### See Also {#espn_soccer_player_news-see-also}
+
+- [`espn_soccer_player_overview`](web.md#espn_soccer_player_overview) — its replacement; this wrapper is deprecated.
+
+
 ## espn_soccer_standings
 
 Standings.
@@ -1226,6 +1294,7 @@ Standings.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `eng.1` (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
 | `group` | `group` |  |  | `Y` | Conference or group id filter (e.g. an ESPN conference id). |
 | `type` | `standings_type` |  |  | `Y` | Standings variant (e.g. 'by-division' or 'by-conference'). |
@@ -1271,3 +1340,7 @@ Standings.
 ```python
 espn_soccer_standings(league='eng.1')
 ```
+
+### See Also {#espn_soccer_standings-see-also}
+
+- [`espn_soccer_standings_core`](core/other.md#espn_soccer_standings_core) — the Core v2 `$ref` pointer to the current standings.

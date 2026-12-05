@@ -66,4 +66,12 @@ No returns table is published for this endpoint: {{ ep.unverified }}.
 ```python
 {{ ep.example_call }}
 ```
+{%- if ep.see_also_rows %}
+
+
+### See Also {{ "{#" ~ ep.fn_name ~ "-see-also}" }}
+
+{% for r in ep.see_also_rows %}- {{ r.link }}{{ (" — " ~ r.note) if r.note else "" }}
+{% endfor %}
+{%- endif %}
 {%- endmacro %}

@@ -25,6 +25,8 @@ except ModuleNotFoundError:  # run as a script: this file's directory is sys.pat
     from gen_soccer_common import rewrite_schema_dir, write_yaml
 
 ROOT = Path(__file__).resolve().parents[2]
+# The docs site (build_docs_index.DOCS_URL; importing it here would pull in the whole docs build).
+_DOCS_URL = "https://py.sportsdataverse.org/docs/"
 CAT = json.loads((ROOT / "tools/codegen/inputs/nba_canonical_catalog.json").read_text(encoding="utf-8"))
 _CAT_BY_SLUG = {e["slug"]: e for e in CAT["endpoints"] if e["family"] == "stats"}
 
@@ -191,7 +193,8 @@ def _docstring_extras(slug: str, stem: str, sets: Dict[str, pl.DataFrame]) -> Di
         "see_also": [
             {
                 "name": f"{sib_stem}_{slug}",
-                "url": f"https://sportsdataverse-py.sportsdataverse.org/docs/{sib_league}/reference/{sib_stem}",
+                # the sibling's own heading: anchorForward.ts forwards it to the family page that holds it
+                "url": f"{_DOCS_URL}{sib_league}/reference/{sib_stem}#{sib_stem}_{slug}",
                 "note": f"the {sib_league.upper()} sibling wrapper (same resultSets "
                 f"envelope, LeagueID={sib_league_id})",
             },

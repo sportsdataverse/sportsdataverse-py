@@ -7,6 +7,12 @@ toc_max_heading_level: 2
 ---
 # NBL Australia (Rosetta) — NBL / WNBL / NBL1 Rosetta proxy (prod.rosetta.nbl.com.au, Australia) — Team
 
+**See also** (this API family):
+
+- [NBL](https://www.nbl.com.au/) — the site whose JSON proxy these wrappers read
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)
+
 ## nbl_rosetta_teams
 
 Every team record of an organisation: current, defunct, exhibition and development sides.

@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # W League (Japan) — W League API (api.wjbl.01core.app, Japan women) — Game
 
+**See also** (this API family):
+
+- [W League](https://www.wjbl.org) — the league site whose API these wrappers read
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball package (R)
+
 ## wjbl_game_months
 
 Months (YYYY-MM) that have games in a season, newest first; each is one page of wjbl_schedule.

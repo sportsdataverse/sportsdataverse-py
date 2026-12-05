@@ -15,6 +15,12 @@ toc_max_heading_level: 2
 
 > **Note:** Coverage: game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError; 2019-20 game 4153 is an unfinished feed). The two feeds differ: v2 ids are strings, v1 ids integers (both become text here); v1 adds leaders and the score track; the team-rebound codes 18 / 19 are swapped between them and a v1 substitution is one row where v2 has two (see `bleague_pbp`). Shot x / y exist from 2022-23 on v2 only, `side` from 2025-26; before that `bleague_shots` is empty. Player and team names are Japanese (English names only on the box score and header); the code tables are in `bleague_codes`.
 
+**See also** (this API family):
+
+- [B.LEAGUE](https://www.bleague.jp) — the Japan Professional Basketball League site whose pages and game store these wrappers read
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+
 ## Schedule
 
 | Function | Summary |

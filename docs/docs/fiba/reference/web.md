@@ -264,3 +264,7 @@ Leaders.
 ```python
 espn_fiba_leaders()
 ```
+
+### See Also {#espn_fiba_leaders-see-also}
+
+- [`espn_fiba_season_type_leaders`](core/season.md#espn_fiba_season_type_leaders) — Core v2 leaders by category: one row per category and leader, with athlete and team ids but no names.

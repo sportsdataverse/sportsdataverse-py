@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # Liiga — Liiga API v2 (liiga.fi/api/v2, Finland) — Player
 
+**See also** (this API family):
+
+- [Liiga](https://liiga.fi/) — the site whose API v2 these wrappers read
+- [fastRhockey](https://fastRhockey.sportsdataverse.org) — SportsDataverse hockey package (R)
+
 ## liiga_players_info
 
 Roster and bio of every player in a season range.

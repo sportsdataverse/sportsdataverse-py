@@ -360,10 +360,12 @@ def _espn_kind(row: Mapping[str, Any]) -> str | None:
     if etype == "Timeout":
         return "RegularTimeOut" if row.get("timeout_type") == "full" else "ShortTimeOut"
     if etype.startswith("Challenge"):
-        # the challenger keeps its timeout ("accepted") is ESPN's "Stands" type (16-game corpus: 3 and 3)
+        # the challenger keeps its timeout (the call is overturned: "accepted" in the release, whose data
+        # build still writes its own challenge_outcome, "overturned" from sdv-py's descriptors) is ESPN's
+        # swapped "Stands" type (16-game corpus: 3 and 3)
         return (
             "Coach's Challenge (Stands)"
-            if row.get("challenge_outcome") == "accepted"
+            if row.get("challenge_outcome") in ("accepted", "overturned")
             else "Coach's Challenge (Overturned)"
         )
     return None

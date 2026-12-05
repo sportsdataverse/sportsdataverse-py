@@ -515,6 +515,11 @@ Injuries.
 espn_wnba_injuries()
 ```
 
+### See Also {#espn_wnba_injuries-see-also}
+
+- [`espn_wnba_player_injuries`](core/player.md#espn_wnba_player_injuries) — one player's current injury report (Core v2).
+
+
 ## espn_wnba_transactions
 
 Transactions.
@@ -718,6 +723,11 @@ Teams site.
 espn_wnba_teams_site()
 ```
 
+### See Also {#espn_wnba_teams_site-see-also}
+
+- [`espn_wnba_teams_core`](core/other.md#espn_wnba_teams_core) — the Core v2 index of team `$ref` pointers.
+
+
 ## espn_wnba_team
 
 Team.
@@ -793,6 +803,11 @@ Team.
 ```python
 espn_wnba_team(team_id='4')
 ```
+
+### See Also {#espn_wnba_team-see-also}
+
+- [`espn_wnba_team_core`](core/other.md#espn_wnba_team_core) — the same team from Core v2.
+
 
 ## espn_wnba_team_roster_site
 
@@ -960,6 +975,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_wnba_team_record(team_id='4')
 ```
 
+### See Also {#espn_wnba_team_record-see-also}
+
+- [`espn_wnba_team`](site.md#espn_wnba_team) — its replacement; this wrapper is deprecated.
+
+
 ## espn_wnba_team_depthcharts
 
 Team depth charts.
@@ -1032,6 +1052,11 @@ Deprecated, removed in 0.4.0; use `espn_wnba_injuries` instead. ESPN answers thi
 espn_wnba_team_injuries(team_id='4')
 ```
 
+### See Also {#espn_wnba_team_injuries-see-also}
+
+- [`espn_wnba_injuries`](site.md#espn_wnba_injuries) — its replacement; this wrapper is deprecated.
+
+
 ## espn_wnba_team_transactions
 
 Deprecated, removed in 0.4.0; use `espn_wnba_transactions` instead. ESPN answers this team route with an empty object.
@@ -1065,6 +1090,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ```python
 espn_wnba_team_transactions(team_id='4')
 ```
+
+### See Also {#espn_wnba_team_transactions-see-also}
+
+- [`espn_wnba_transactions`](site.md#espn_wnba_transactions) — its replacement; this wrapper is deprecated.
+
 
 ## espn_wnba_team_history
 
@@ -1156,6 +1186,11 @@ Deprecated, removed in 0.4.0; use `espn_wnba_news` instead. ESPN answers this te
 espn_wnba_team_news(team_id='4')
 ```
 
+### See Also {#espn_wnba_team_news-see-also}
+
+- [`espn_wnba_news`](site.md#espn_wnba_news) — its replacement; this wrapper is deprecated.
+
+
 ## espn_wnba_team_leaders
 
 Deprecated, removed in 0.4.0; use `espn_wnba_season_type_leaders` instead. ESPN answers this team route with an empty object.
@@ -1189,6 +1224,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ```python
 espn_wnba_team_leaders(team_id='4')
 ```
+
+### See Also {#espn_wnba_team_leaders-see-also}
+
+- [`espn_wnba_season_type_leaders`](core/season.md#espn_wnba_season_type_leaders) — its replacement; this wrapper is deprecated.
+
 
 ## espn_wnba_player_info
 
@@ -1313,6 +1353,11 @@ Deprecated, removed in 0.4.0; use `espn_wnba_player_overview` instead. ESPN answ
 espn_wnba_player_news(athlete_id='4239')
 ```
 
+### See Also {#espn_wnba_player_news-see-also}
+
+- [`espn_wnba_player_overview`](web.md#espn_wnba_player_overview) — its replacement; this wrapper is deprecated.
+
+
 ## espn_wnba_standings_site
 
 Standings.
@@ -1380,3 +1425,7 @@ Standings.
 ```python
 espn_wnba_standings_site()
 ```
+
+### See Also {#espn_wnba_standings_site-see-also}
+
+- [`espn_wnba_standings_core`](core/other.md#espn_wnba_standings_core) — the Core v2 `$ref` pointer to the current standings.

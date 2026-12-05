@@ -454,6 +454,10 @@ Season type leaders.
 espn_nbasl_orl_season_type_leaders(season=2024, season_type=2)
 ```
 
+### See Also {#espn_nbasl_orl_season_type_leaders-see-also}
+
+- [`espn_nbasl_orl_leaders`](../web.md#espn_nbasl_orl_leaders) — the same leaderboard as a table, for a chosen season and season type (Web v3; empty for soccer and lacrosse, HTTP 404 for cricket).
+
 ## espn_nbasl_orl_season_type_corrections
 
 Season type corrections.

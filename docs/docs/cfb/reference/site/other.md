@@ -607,6 +607,10 @@ Injuries.
 espn_cfb_injuries()
 ```
 
+### See Also {#espn_cfb_injuries-see-also}
+
+- [`espn_cfb_player_injuries`](../core/player.md#espn_cfb_player_injuries) — one player's current injury report (Core v2).
+
 ## espn_cfb_transactions
 
 Transactions.
@@ -885,6 +889,10 @@ Deprecated, removed in 0.4.0; use `espn_cfb_player_overview` instead. ESPN answe
 espn_cfb_player_news(athlete_id='4239')
 ```
 
+### See Also {#espn_cfb_player_news-see-also}
+
+- [`espn_cfb_player_overview`](../web.md#espn_cfb_player_overview) — its replacement; this wrapper is deprecated.
+
 ## espn_cfb_standings
 
 Standings.
@@ -947,6 +955,10 @@ Standings.
 ```python
 espn_cfb_standings()
 ```
+
+### See Also {#espn_cfb_standings-see-also}
+
+- [`espn_cfb_standings_core`](../core/other.md#espn_cfb_standings_core) — the Core v2 `$ref` pointer to the current standings.
 
 ## espn_cfb_rankings
 

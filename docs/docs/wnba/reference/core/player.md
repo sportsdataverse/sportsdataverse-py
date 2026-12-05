@@ -469,6 +469,10 @@ The injury reports ESPN currently lists for an athlete under one season, one row
 espn_wnba_player_injuries(athlete_id='5209602', season=2026)
 ```
 
+### See Also {#espn_wnba_player_injuries-see-also}
+
+- [`espn_wnba_injuries`](../site.md#espn_wnba_injuries) — the league-wide injury feed, every team in one request (Site v2).
+
 ## espn_wnba_player_notes
 
 Athlete notes.

@@ -454,6 +454,10 @@ Season type leaders.
 espn_ufl_season_type_leaders(season=2024, season_type=2)
 ```
 
+### See Also {#espn_ufl_season_type_leaders-see-also}
+
+- [`espn_ufl_leaders`](../web.md#espn_ufl_leaders) — the same leaderboard as a table, for a chosen season and season type (Web v3; empty for soccer and lacrosse, HTTP 404 for cricket).
+
 ## espn_ufl_season_type_corrections
 
 Season type corrections.

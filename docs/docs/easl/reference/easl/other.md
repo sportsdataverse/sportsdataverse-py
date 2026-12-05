@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # EASL — EASL sync server (easl.joshricha.com, third-party over Sportradar DataCore) — Other
 
+**See also** (this API family):
+
+- [East Asia Super League](https://www.easl.basketball) — the league whose data these wrappers read through an unofficial proxy
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball package (R)
+
 ## easl_health
 
 Liveness probe of the unofficial sync server: status, message and the server's own timestamp.

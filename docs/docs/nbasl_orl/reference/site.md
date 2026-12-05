@@ -507,6 +507,11 @@ Injuries.
 espn_nbasl_orl_injuries()
 ```
 
+### See Also {#espn_nbasl_orl_injuries-see-also}
+
+- [`espn_nbasl_orl_player_injuries`](core/player.md#espn_nbasl_orl_player_injuries) — one player's current injury report (Core v2).
+
+
 ## espn_nbasl_orl_transactions
 
 Transactions.
@@ -710,6 +715,11 @@ Teams site.
 espn_nbasl_orl_teams_site()
 ```
 
+### See Also {#espn_nbasl_orl_teams_site-see-also}
+
+- [`espn_nbasl_orl_teams_core`](core/other.md#espn_nbasl_orl_teams_core) — the Core v2 index of team `$ref` pointers.
+
+
 ## espn_nbasl_orl_team
 
 Team.
@@ -785,6 +795,11 @@ Team.
 ```python
 espn_nbasl_orl_team(team_id='4')
 ```
+
+### See Also {#espn_nbasl_orl_team-see-also}
+
+- [`espn_nbasl_orl_team_core`](core/other.md#espn_nbasl_orl_team_core) — the same team from Core v2.
+
 
 ## espn_nbasl_orl_team_roster
 
@@ -973,6 +988,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 espn_nbasl_orl_team_record(team_id='4')
 ```
 
+### See Also {#espn_nbasl_orl_team_record-see-also}
+
+- [`espn_nbasl_orl_team`](site.md#espn_nbasl_orl_team) — its replacement; this wrapper is deprecated.
+
+
 ## espn_nbasl_orl_team_depthcharts
 
 Team depth charts.
@@ -1045,6 +1065,11 @@ Deprecated, removed in 0.4.0; use `espn_nbasl_orl_injuries` instead. ESPN answer
 espn_nbasl_orl_team_injuries(team_id='4')
 ```
 
+### See Also {#espn_nbasl_orl_team_injuries-see-also}
+
+- [`espn_nbasl_orl_injuries`](site.md#espn_nbasl_orl_injuries) — its replacement; this wrapper is deprecated.
+
+
 ## espn_nbasl_orl_team_transactions
 
 Deprecated, removed in 0.4.0; use `espn_nbasl_orl_transactions` instead. ESPN answers this team route with an empty object.
@@ -1078,6 +1103,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ```python
 espn_nbasl_orl_team_transactions(team_id='4')
 ```
+
+### See Also {#espn_nbasl_orl_team_transactions-see-also}
+
+- [`espn_nbasl_orl_transactions`](site.md#espn_nbasl_orl_transactions) — its replacement; this wrapper is deprecated.
+
 
 ## espn_nbasl_orl_team_history
 
@@ -1166,6 +1196,11 @@ Deprecated, removed in 0.4.0; use `espn_nbasl_orl_news` instead. ESPN answers th
 espn_nbasl_orl_team_news(team_id='4')
 ```
 
+### See Also {#espn_nbasl_orl_team_news-see-also}
+
+- [`espn_nbasl_orl_news`](site.md#espn_nbasl_orl_news) — its replacement; this wrapper is deprecated.
+
+
 ## espn_nbasl_orl_team_leaders
 
 Deprecated, removed in 0.4.0; use `espn_nbasl_orl_season_type_leaders` instead. ESPN answers this team route with an empty object.
@@ -1199,6 +1234,11 @@ No returns table is published for this endpoint: no capture: ESPN answers an emp
 ```python
 espn_nbasl_orl_team_leaders(team_id='4')
 ```
+
+### See Also {#espn_nbasl_orl_team_leaders-see-also}
+
+- [`espn_nbasl_orl_season_type_leaders`](core/season.md#espn_nbasl_orl_season_type_leaders) — its replacement; this wrapper is deprecated.
+
 
 ## espn_nbasl_orl_player_info
 
@@ -1320,6 +1360,11 @@ Deprecated, removed in 0.4.0; use `espn_nbasl_orl_player_overview` instead. ESPN
 espn_nbasl_orl_player_news(athlete_id='4239')
 ```
 
+### See Also {#espn_nbasl_orl_player_news-see-also}
+
+- [`espn_nbasl_orl_player_overview`](web.md#espn_nbasl_orl_player_overview) — its replacement; this wrapper is deprecated.
+
+
 ## espn_nbasl_orl_standings
 
 Standings.
@@ -1387,3 +1432,7 @@ Standings.
 ```python
 espn_nbasl_orl_standings()
 ```
+
+### See Also {#espn_nbasl_orl_standings-see-also}
+
+- [`espn_nbasl_orl_standings_core`](core/other.md#espn_nbasl_orl_standings_core) — the Core v2 `$ref` pointer to the current standings.

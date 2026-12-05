@@ -403,6 +403,12 @@ Draft history.
 nba_stats_drafthistory(league_id='00', season_year_nullable='2024')
 ```
 
+### See Also {#nba_stats_drafthistory-see-also}
+
+- [wnba_stats_drafthistory](https://py.sportsdataverse.org/docs/wnba/reference/wnba_stats#wnba_stats_drafthistory) — the WNBA sibling wrapper (same resultSets envelope, LeagueID=10)
+- [hoopR](https://hoopR.sportsdataverse.org) — R sister package for the NBA stats API
+- [nba_api](https://github.com/swar/nba_api) — Python alternative client
+
 ## nba_stats_fantasywidget
 
 Fantasy widget.

@@ -932,6 +932,7 @@ files = [
     "sportsdataverse/basketball/espn_order_repairs.py",
     "sportsdataverse/basketball/espn_v3_placement.py",
     "sportsdataverse/mbb/mbb_ncaa_qualifiers.py",
+    "sportsdataverse/mbb/mbb_ncaa_descriptors.py",
     "sportsdataverse/mbb/mbb_ncaa_lineups.py",
     "sportsdataverse/mbb/mbb_ncaa_possession_seg.py",
     "sportsdataverse/mbb/mbb_ncaa_schedule.py",

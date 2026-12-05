@@ -469,6 +469,10 @@ The injury reports ESPN currently lists for an athlete under one season, one row
 espn_nba_player_injuries(athlete_id='4873201', season=2027)
 ```
 
+### See Also {#espn_nba_player_injuries-see-also}
+
+- [`espn_nba_injuries`](../site.md#espn_nba_injuries) — the league-wide injury feed, every team in one request (Site v2).
+
 ## espn_nba_player_notes
 
 Athlete notes.

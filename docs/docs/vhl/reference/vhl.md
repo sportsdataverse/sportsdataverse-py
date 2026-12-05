@@ -11,6 +11,11 @@ toc_max_heading_level: 2
 
 > **Note:** Owner flag: the VHL is run by Russian league operators, and several clubs are owned or sponsored by sanctioned state companies. Fetching on your own machine is fine; a published data release or a hosted mirror needs the owner's sanctions / legal sign-off first.
 
+**See also** (this API family):
+
+- [VHL](https://www.vhlru.ru/en/) — the league site whose pages these wrappers read
+- [fastRhockey](https://fastRhockey.sportsdataverse.org) — SportsDataverse hockey package (R)
+
 ## vhl_schedule
 
 Schedule and results of one season stage: every game with its club ids, score and decision.

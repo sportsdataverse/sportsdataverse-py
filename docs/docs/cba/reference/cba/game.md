@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # CBA — CBA data API (data-server.cbaleague.com, China; encrypted bodies) — Game
 
+**See also** (this API family):
+
+- [CBA data](https://www.cbaleague.com/data/) — the Chinese Basketball Association data site whose API these wrappers read
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+
 ## cba_game_info
 
 Game report header: both teams, score, tip-off time and colours.

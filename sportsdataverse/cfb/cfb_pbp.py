@@ -3088,6 +3088,10 @@ def _overtime_period(columns: "list[str]") -> pl.Expr:
     return pl.max_horizontal(period, *drive_period, paired)
 
 
+#: A field goal the text says was blocked, whatever ESPN typed it ("... field goal BLOCKED.", "47 yd FG BLOCKED").
+_FG_BLOCKED_TEXT = r"(?i)\bfield goal\b[^.]*\bblocked\b|\bfg blocked\b"
+
+
 class CFBPlayProcess(object):
     """Process ESPN college-football play-by-play feeds into a tidy game-level dictionary.
 
@@ -6777,7 +6781,16 @@ class CFBPlayProcess(object):
             .then(
                 pl.when(pl.col("fg_made") == True)
                 .then(pl.lit("made"))
-                .when(pl.col("type.text").str.contains(r"(?i)blocked"))
+                .when(
+                    pl.col("type.text").str.contains(r"(?i)blocked")
+                    # ESPN types some blocks "Field Goal Missed" (2004-13 CFB): "Jared McLaughlin 47 yard field goal BLOCKED." Not a kick a penalty
+                    # wiped out ("... BLOCKED ... PENALTY ... No Play"): it has no result
+                    | (
+                        # the ruling that stood: a reversed review reprints the call it overturned
+                        _ruling_text().str.contains(_FG_BLOCKED_TEXT).fill_null(False)
+                        & (pl.col("penalty_no_play") == False).fill_null(True)
+                    )
+                )
                 .then(pl.lit("blocked"))
                 .otherwise(pl.lit("missed"))
             )

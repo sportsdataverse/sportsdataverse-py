@@ -343,3 +343,7 @@ Leaders.
 ```python
 espn_mbb_leaders()
 ```
+
+### See Also {#espn_mbb_leaders-see-also}
+
+- [`espn_mbb_season_type_leaders`](core/season.md#espn_mbb_season_type_leaders) — Core v2 leaders by category: one row per category and leader, with athlete and team ids but no names.

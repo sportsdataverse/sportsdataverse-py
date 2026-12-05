@@ -55,6 +55,7 @@ from typing import Any, Callable, Literal, Optional, overload, Protocol, Sequenc
 import polars as pl
 
 from sportsdataverse.mbb.mbb_ncaa_event_lineups import _event_walk
+from sportsdataverse.mbb.mbb_ncaa_descriptors import NCAA_DESCRIPTOR_SCHEMA, add_ncaa_descriptors
 from sportsdataverse.mbb.mbb_ncaa_qualifiers import _QUALIFIER_SCHEMA, _add_qualifiers
 
 from sportsdataverse.errors import AssetFetchError, NoDataError, UnsupportedPageFormatWarning
@@ -112,8 +113,8 @@ _BIGBALLR_SCHEMA: "dict[str, type[pl.DataType]]" = {
     "sub_deviate": pl.Int64,
 }
 
-#: Output contract: the bigballR columns, then the LiveStats qualifier columns.
-PBP_SCHEMA: "dict[str, type[pl.DataType]]" = {**_BIGBALLR_SCHEMA, **_QUALIFIER_SCHEMA}
+#: Output contract: the bigballR columns, the LiveStats qualifier columns, then the shared descriptors.
+PBP_SCHEMA: "dict[str, pl.DataType]" = {**_BIGBALLR_SCHEMA, **_QUALIFIER_SCHEMA, **NCAA_DESCRIPTOR_SCHEMA}
 
 _MBB_PERIOD_MODEL: "tuple[int, int, int]" = (2, 1200, 300)
 
@@ -645,7 +646,7 @@ def _assemble(
         data["status"] = [status] * n
         data["is_garbage_time"] = [r["is_garbage_time"] for r in rows]
     data["sub_deviate"] = [sub_deviate] * n
-    out = _add_qualifiers(pl.DataFrame(data, schema=_BIGBALLR_SCHEMA))
+    out = add_ncaa_descriptors(_add_qualifiers(pl.DataFrame(data, schema=_BIGBALLR_SCHEMA)))
     return out.with_columns(*_order_series(rows)) if order_repairs else out
 
 
@@ -717,7 +718,7 @@ def parse_ncaa_bb_game_pbp(
         order_repairs: When True, apply the event-order policy's stats.ncaa.org rules
             (``mbb_ncaa_pbp_order``: carried sort score, repair ``oreb_after_missed_last_ft``)
             and append ``game_play_number`` (1..n) and ``order_repair`` (the repair that moved
-            the row, else null). Default False keeps bigballR's order and the 44 columns until
+            the row, else null). Default False keeps bigballR's order and the 96 columns until
             the released seasons are rebuilt together under the republish guard.
 
     Page format: the layout bigballR reads, i.e. 2019-era and current
@@ -726,8 +727,8 @@ def parse_ncaa_bb_game_pbp(
     first, headed ``1st Half`` ... ``Total``) is NOT read.
 
     Returns:
-        A 44-column polars frame (bigballR's 35, then the 9 LiveStats qualifier
-        columns; 46 with ``order_repairs``), one row per event in bigballR's arranged order (the
+        A 96-column polars frame (bigballR's 35, the 9 LiveStats qualifier columns, then the 52
+        shared descriptors of ``mbb_ncaa_descriptors``; 98 with ``order_repairs``), one row per event in bigballR's arranged order (the
         repaired order with ``order_repairs``); a zero-row frame with the documented schema when
         the page has no usable play-by-play.
 
@@ -1370,7 +1371,7 @@ def ncaa_mbb_game_pbp(
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        The 44-column play-by-play frame (zero rows when the game is not
+        The 96-column play-by-play frame (zero rows when the game is not
         found).
 
     Raises:

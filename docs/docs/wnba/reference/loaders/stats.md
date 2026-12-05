@@ -472,6 +472,10 @@ Release: [wnba_stats_shots](https://github.com/sportsdataverse/sportsdataverse-d
 load_wnba_stats_shots(seasons=2026)
 ```
 
+### See Also {#load_wnba_stats_shots-see-also}
+
+- [sdvplot](https://sdvplot.sportsdataverse.org/) — court_coords() converts x_legacy / y_legacy to the court surface("wnba") draws
+
 ## load_wnba_stats_team_boxscores
 
 Release: [wnba_stats_team_boxscores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_team_boxscores) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_stats_team_boxscores/team_boxscores_{season}.parquet`
