@@ -222,7 +222,7 @@ def _process_game(
     order = _fallthrough_order(league, source, fallthrough)
     payloads = payloads or {}
     attempts: list[Attempt] = []
-    budget = _Budget()
+    budget = _Budget(enabled=fallthrough)
     for src in order:
         t0 = time.perf_counter()
         adapter = _adapter_for(league, src)

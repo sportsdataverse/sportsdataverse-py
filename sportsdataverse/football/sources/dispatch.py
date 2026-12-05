@@ -198,6 +198,8 @@ IDMAP_TIMEOUT = 5.0
 SOURCE_TIMEOUT_ENV = "SDV_PY_SOURCE_TIMEOUT"
 #: The budget when :data:`SOURCE_TIMEOUT_ENV` is unset, empty or not a finite number.
 SOURCE_TIMEOUT_DEFAULT = 15.0
+#: Below this much budget an alternate is skipped rather than started and abandoned at once.
+_MIN_ATTEMPT_SECONDS = 0.25
 
 
 def _source_timeout() -> float | None:
@@ -213,10 +215,14 @@ def _source_timeout() -> float | None:
 
 
 class _Budget:
-    """One :func:`_process_game` call's clock for its non-ESPN sources; starts at the first one."""
+    """One :func:`_process_game` call's clock for its non-ESPN sources; starts at the first one.
 
-    def __init__(self) -> None:
-        self.seconds = _source_timeout()
+    ``enabled=False`` (no fall-through: nothing to hand over to, as in the parity runs) leaves it off,
+    so a slow but correct source is waited for rather than reported unavailable.
+    """
+
+    def __init__(self, enabled: bool = True) -> None:
+        self.seconds = _source_timeout() if enabled else None
         self.deadline: float | None = None
 
     def remaining(self) -> float | None:
@@ -228,27 +234,32 @@ class _Budget:
 
 
 def _call_adapter(adapter: Adapter, league: str, espn_id: int, ctx: Any, src: str, budget: _Budget) -> Any:
-    """Run a non-ESPN adapter within ``budget``. ESPN, an injected payload (no fetch) and an unset budget run inline.
+    """Run a non-ESPN adapter within ``budget``. ESPN, an injected payload and an unset budget run inline.
+
+    An injected payload is the offline path (Game on Paper passes none); an adapter that fills a
+    partial payload's missing keys does so inline and unbudgeted.
 
     ponytail: an adapter past the budget is abandoned, not killed (a blocking request cannot be
     interrupted). It runs on a daemon thread, so it never holds up a worker's exit, and finishes in
-    the background within the HTTP layer's own bounds. One thread per attempt: an abandoned one
-    cannot starve the next source. Ceiling: a host that stalls on every request leaves one thread per
-    request until the HTTP timeouts end it -- pass a deadline into ``download`` if that ever matters.
+    the background within the HTTP layer's own bounds (``SDV_PY_HTTP_TIMEOUT`` and retries; the
+    library defaults allow minutes), still running its CPU-bound adapt step if the fetch returns,
+    with the result discarded. One thread per attempt: an abandoned one cannot starve the next
+    source. Ceiling: a host that stalls on every request leaves one thread per request until the
+    HTTP timeouts end it -- pass a deadline into ``download`` if that ever matters.
     """
     if src == "espn" or getattr(ctx, "payload", None) is not None:
         return adapter(league, espn_id, ctx)
     remaining = budget.remaining()
     if remaining is None:
         return adapter(league, espn_id, ctx)
-    if remaining <= 0:
+    if remaining < _MIN_ATTEMPT_SECONDS:
         raise SourceUnavailable(f"skipped: the alternate sources' {budget.seconds:g}s is spent ({SOURCE_TIMEOUT_ENV})")
     box: dict[str, Any] = {}
 
     def run() -> None:
         try:
             box["value"] = adapter(league, espn_id, ctx)
-        except Exception as exc:  # re-raised on the caller's thread below
+        except BaseException as exc:  # re-raised on the caller's thread below, as it would be inline
             box["error"] = exc
 
     worker = threading.Thread(target=run, name=f"sdv-source-{league}-{src}", daemon=True)
@@ -463,7 +474,7 @@ def _process_game(
     order = _fallthrough_order(league, source, fallthrough)
     payloads = payloads or {}
     attempts: list[Attempt] = []
-    budget = _Budget()
+    budget = _Budget(enabled=fallthrough)
     # GOP passes the ESPN event id and nothing else, so the id map is resolved here rather than
     # per adapter -- but only once, and only when a non-ESPN source is actually *reached*. The
     # default order puts ESPN first and it serves almost always, so resolving up front billed

@@ -142,7 +142,6 @@ def test_a_registered_alternate_falls_through_to_espn(monkeypatch: pytest.Monkey
 def test_a_stalled_alternate_hands_over_within_the_budget(monkeypatch: pytest.MonkeyPatch) -> None:
     """The football dispatch's alternate-source budget covers basketball's adapters too."""
     import threading
-    import time
 
     from sportsdataverse.football.sources import dispatch as football_dispatch
 
@@ -156,12 +155,12 @@ def test_a_stalled_alternate_hands_over_within_the_budget(monkeypatch: pytest.Mo
         raise dispatch.SourceUnavailable("released")
 
     monkeypatch.setitem(dispatch._ADAPTERS, ("nba", "live"), stalled)
-    t0 = time.perf_counter()
     try:
         game = _process_game("nba", _game_id(summary), source="live", payloads={"espn": summary})
     finally:
         release.set()
-    assert time.perf_counter() - t0 < 4.5
+    # the abandoned leg, not the whole call: ESPN's real parse after it takes 3-8 s under load
+    assert game.provenance["attempts"][0]["seconds"] < 3
     assert game.provenance["served"] == "espn"
     assert game.health["live"].startswith("SourceUnavailable: live gave no game within the alternate sources' 1s")
 

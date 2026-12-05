@@ -265,8 +265,10 @@ def test_a_stalled_source_hands_over_within_the_budget(
     import time
 
     release = threading.Event()
+    daemon = []
 
     def _stalled(league, espn_id, ctx):
+        daemon.append(threading.current_thread().daemon)  # an abandoned thread must not hold up exit
         release.wait(5)
         raise SourceUnavailable("released")
 
@@ -283,6 +285,52 @@ def test_a_stalled_source_hands_over_within_the_budget(
         "SourceUnavailable: shield gave no game within the alternate sources' 1s (SDV_PY_SOURCE_TIMEOUT)"
     )
     assert out.health["cbs"].startswith("SourceUnavailable: skipped: the alternate sources' 1s is spent")
+    assert daemon == [True]
+
+
+def test_the_id_map_read_does_not_spend_the_budget(nfl_summary, fast_processor, alternates_unavailable, monkeypatch):
+    """The clock starts at the first alternate, after the id-map read (which has its own ceiling)."""
+    import time
+
+    def _slow_idmap(league, espn_id):
+        time.sleep(1.2)
+        return {}, "data_api"
+
+    monkeypatch.setenv(dispatch.SOURCE_TIMEOUT_ENV, "1")
+    monkeypatch.setattr(dispatch, "_resolve_idmap_row", _slow_idmap)
+    monkeypatch.setitem(
+        dispatch._ADAPTERS, ("nfl", "shield"), lambda league, espn_id, ctx: AdaptedGame(summary=nfl_summary)
+    )
+    out = _process_game("nfl", NFL_GAME_ID, source="shield", payloads={"espn": nfl_summary})
+    assert out.provenance["served"] == "shield"
+
+
+def test_without_fallthrough_a_slow_source_is_waited_for(nfl_summary, fast_processor, monkeypatch):
+    """With nothing to hand over to (the parity runs), the budget is off."""
+    import time
+
+    def _slow(league, espn_id, ctx):
+        time.sleep(1.3)
+        return AdaptedGame(summary=nfl_summary)
+
+    monkeypatch.setenv(dispatch.SOURCE_TIMEOUT_ENV, "1")
+    monkeypatch.setitem(dispatch._ADAPTERS, ("nfl", "shield"), _slow)
+    out = _process_game("nfl", NFL_GAME_ID, source="shield", idmap_row={}, fallthrough=False)
+    assert out.provenance["served"] == "shield"
+
+
+def test_a_base_exception_reaches_the_caller(monkeypatch):
+    """What an inline adapter would propagate (SystemExit, pytest's outcomes) still propagates."""
+
+    class _Stop(BaseException):
+        pass
+
+    def _adapter(league, espn_id, ctx):
+        raise _Stop
+
+    monkeypatch.setenv(dispatch.SOURCE_TIMEOUT_ENV, "30")
+    with pytest.raises(_Stop):
+        dispatch._call_adapter(_adapter, "nfl", 1, dispatch.SourceContext(), "cbs", dispatch._Budget())
 
 
 def test_within_budget_the_next_source_runs_and_errors_pass_through(
