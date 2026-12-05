@@ -480,19 +480,26 @@ def test_refresh_officials_halts_on_two_failures_in_a_row(tmp_path):
 
 
 def test_refresh_officials_answers_between_failures_reset_the_run(tmp_path):
+    """Every answer between two failures resets the run: a page-server error, a NoDataError and a refresh.
+    Dropping any one reset makes the second failure halt the pass."""
     from sportsdataverse.mbb.mbb_ncaa_fetch import _PageServerError
 
-    for cid in ("6634700", "6634732", "6635843", "6635900"):
-        _bundle_with_officials(tmp_path, cid, OFFICIALS_BLANK)
     answers: Dict[str, object] = {
         "6634700": AssetFetchError("a"),
-        "6634732": _PageServerError("HTTP 500 on 3 proxies"),  # the origin's answer: the session is fine
-        "6635843": AssetFetchError("b"),
-        "6635900": NoDataError("Contest not found"),
+        "6634710": _PageServerError("HTTP 500 on 3 proxies"),  # the origin's answer: the session is fine
+        "6634720": AssetFetchError("b"),
+        "6634730": NoDataError("Contest not found"),
+        "6634740": AssetFetchError("c"),
+        "6634750": OFFICIALS,
+        "6634760": AssetFetchError("d"),
+        "6634770": OFFICIALS,
     }
+    for cid in answers:
+        _bundle_with_officials(tmp_path, cid, OFFICIALS_BLANK)
     f = _PerContestOfficials(answers)
     counts = capture.refresh_officials(2027, league="mbb", root=tmp_path, fetcher_factory=lambda: f)
-    assert counts == {"checked": 4, "refreshed": 0, "still_blank": 1, "failed": 3}
+    assert counts == {"checked": 8, "refreshed": 2, "still_blank": 1, "failed": 5}
+    assert len(f.paths) == 8  # never halted
 
 
 def test_team_stats_not_posted_yet_leaves_the_contest_for_the_next_run(tmp_path):
