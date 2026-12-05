@@ -3880,7 +3880,7 @@ def espn_cricket_player_injuries(
     Bound to sport='cricket'; ``league`` is a required argument (e.g. '8048').
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/athletes/{athlete_id}/injuries``
-    Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2027/athletes/4873201/injuries?limit=1000&page=1
+    Example URL: https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2026/athletes/253802/injuries?limit=1000&page=1
 
     Args:
         athlete_id: athlete_id path parameter.
@@ -3903,7 +3903,7 @@ def espn_cricket_player_injuries(
     Example:
         Quick start::
 
-            espn_cricket_player_injuries(league='8048', athlete_id='4873201', season=2027)
+            espn_cricket_player_injuries(league='8048', athlete_id='253802', season=2026)
 
     Notes:
         * Deprecated: removed in 0.4.0. ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and /v2/sports/cricket/leagues/8048 answers HTTP 400 "Invalid sport/league combination" for every route (checked 2026-12-03). Use the Site v2 cricket wrappers instead (espn_cricket_scoreboard, espn_cricket_summary, espn_cricket_standings, espn_cricket_news).

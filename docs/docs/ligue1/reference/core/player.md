@@ -394,7 +394,7 @@ An athlete's injury records for one season, one row per record. An athlete with 
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/seasons/{season}/athletes/{athlete_id}/injuries`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/seasons/2027/athletes/4873201/injuries?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/seasons/2027/athletes/4873201/injuries?limit=1000&page=1)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/seasons/2026/athletes/248699/injuries?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/seasons/2026/athletes/248699/injuries?limit=1000&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -446,7 +446,7 @@ An athlete's injury records for one season, one row per record. An athlete with 
 ### Example {#espn_ligue1_player_injuries-example}
 
 ```python
-espn_ligue1_player_injuries(athlete_id='4873201', season=2027)
+espn_ligue1_player_injuries(athlete_id='248699', season=2026)
 ```
 
 ## espn_ligue1_player_notes

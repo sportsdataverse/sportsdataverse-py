@@ -454,7 +454,7 @@ An athlete's injury records for one season, one row per record. An athlete with 
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/athletes/{athlete_id}/injuries`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2027/athletes/4873201/injuries?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2027/athletes/4873201/injuries?limit=1000&page=1)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2026/athletes/253802/injuries?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2026/athletes/253802/injuries?limit=1000&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -506,7 +506,7 @@ An athlete's injury records for one season, one row per record. An athlete with 
 ### Example {#espn_cricket_player_injuries-example}
 
 ```python
-espn_cricket_player_injuries(league='8048', athlete_id='4873201', season=2027)
+espn_cricket_player_injuries(league='8048', athlete_id='253802', season=2026)
 ```
 
 ## espn_cricket_player_notes

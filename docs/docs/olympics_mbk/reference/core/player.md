@@ -394,7 +394,7 @@ An athlete's injury records for one season, one row per record. An athlete with 
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/seasons/{season}/athletes/{athlete_id}/injuries`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/seasons/2027/athletes/4873201/injuries?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/seasons/2027/athletes/4873201/injuries?limit=1000&page=1)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/seasons/2024/athletes/2094017/injuries?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/seasons/2024/athletes/2094017/injuries?limit=1000&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -446,7 +446,7 @@ An athlete's injury records for one season, one row per record. An athlete with 
 ### Example {#espn_olympics_mbk_player_injuries-example}
 
 ```python
-espn_olympics_mbk_player_injuries(athlete_id='4873201', season=2027)
+espn_olympics_mbk_player_injuries(athlete_id='2094017', season=2024)
 ```
 
 ## espn_olympics_mbk_player_notes

@@ -620,20 +620,133 @@ endpoints:
     default: 1
   parser: parse_items
   returns_schema: athlete_injuries
-  # Only nba, nfl, nhl and mlb examples name an athlete who was on that league's injury report
-  # when captured; every other league falls back to the NBA athlete and season.
+  # Every league names an athlete of its own league (tests/codegen/test_core_v2_wiring.py checks
+  # that no two leagues share one). The route answers 200 with an empty page for ANY athlete id,
+  # even one that does not exist, so each athlete was checked against that league and season with
+  # /seasons/{season}/athletes/{athlete_id} (200 for a member, 404 otherwise); probed 2026-12-04.
+  # "injured": the page had an injury record; "empty": 200 with count 0; "500"/"400": what Core v2
+  # answers that league for every athlete. cfl has none: Core v2 lists no CFL athletes in any season
+  # (2019-2023), so it keeps the NBA default below.
   example_args:
     athlete_id: '4873201'
     season: 2027
   league_example_args:
-    nfl:
+    nba:  # injured (Asa Newell)
+      athlete_id: '4873201'
+      season: 2027
+    nfl:  # injured (Max Melton)
       athlete_id: '4698113'
       season: 2026
-    nhl:
+    nhl:  # injured (Roger McQueen)
       athlete_id: '5291946'
       season: 2027
-    mlb:
+    mlb:  # injured (Ryan Bruno)
       athlete_id: '4837406'
+      season: 2026
+    wnba:  # injured (Matilde Villa)
+      athlete_id: '5209602'
+      season: 2026
+    nbagl:  # empty (Ileri Ayo-Faleye)
+      athlete_id: '4701259'
+      season: 2027
+    nbl:  # empty (Raheim Brown Jr)
+      athlete_id: '5454077'
+      season: 2027
+    fiba:  # empty (Kokoro Tanaka)
+      athlete_id: '5346805'
+      season: 2026
+    olympics_mbk:  # empty (Alex Garcia); 2024 is the latest season Core v2 lists
+      athlete_id: '2094017'
+      season: 2024
+    olympics_wbk:  # empty (Rachel Jarry); 2024 is the latest season Core v2 lists
+      athlete_id: '2557416'
+      season: 2024
+    nbasl_lv:  # empty (Rashaun Agee)
+      athlete_id: '4593815'
+      season: 2026
+    nbasl_ut:  # empty (Jaylen Adams)
+      athlete_id: '3133874'
+      season: 2026
+    nbasl_ca:  # empty (Robbie Avila)
+      athlete_id: '4917097'
+      season: 2026
+    nbasl_sac:  # empty (Stephaun Branch); the league's current season is 2024
+      athlete_id: '4355425'
+      season: 2024
+    nbasl_orl:  # empty (Bam Adebayo); the league's current season is 2017
+      athlete_id: '4066261'
+      season: 2017
+    nbasl_gs:  # empty (Gabriel Chachashvili); the league's current season is 2022
+      athlete_id: '5078270'
+      season: 2022
+    mbb:  # empty (Marek Hajdukovich)
+      athlete_id: '5322195'
+      season: 2027
+    wbb:  # empty (Mylee Anderson)
+      athlete_id: '5319629'
+      season: 2027
+    cfb:  # empty (Kahleil Jackson: on the Site v2 injury list, no Core v2 record)
+      athlete_id: '4693740'
+      season: 2026
+    mch:  # empty (Tony Achille)
+      athlete_id: '5275563'
+      season: 2027
+    wch:  # empty (Audrey Garton)
+      athlete_id: '5339483'
+      season: 2027
+    college_baseball:  # 500 for every athlete (Elliott Anderson)
+      athlete_id: '28547'
+      season: 2026
+    college_softball:  # 500 for every athlete (J. Abbott)
+      athlete_id: '4911'
+      season: 2026
+    ufl:  # empty (Aaron Adeoye)
+      athlete_id: '3910148'
+      season: 2026
+    xfl:  # empty (Ryquell Armstead); the league's last season is 2023
+      athlete_id: '3923397'
+      season: 2023
+    soccer:  # empty (Fraser Forster); called with league='eng.1'
+      athlete_id: '93193'
+      season: 2026
+    epl:  # empty (Michael Keane)
+      athlete_id: '4946'
+      season: 2026
+    laliga:  # empty (Wojciech Szczesny)
+      athlete_id: '131634'
+      season: 2026
+    bundesliga:  # empty (Ron-Robert Zieler)
+      athlete_id: '121007'
+      season: 2026
+    seriea:  # empty (Pietro Terracciano)
+      athlete_id: '143100'
+      season: 2026
+    ligue1:  # empty (Matvei Safonov)
+      athlete_id: '248699'
+      season: 2026
+    mls:  # 500 for every athlete (Josh Cohen)
+      athlete_id: '254291'
+      season: 2026
+    ligamx:  # 500 for every athlete (Camilo Vargas)
+      athlete_id: '185147'
+      season: 2026
+    ucl:  # 500 for every athlete (Patrick Drewes)
+      athlete_id: '174521'
+      season: 2026
+    uel:  # 500 for every athlete (Andrei Radu)
+      athlete_id: '144720'
+      season: 2026
+    nwsl:  # 500 for every athlete (Alyssa Naeher)
+      athlete_id: '219043'
+      season: 2026
+    wwc:  # 500 for every athlete (Vanina Correa); 2023 is the latest tournament
+      athlete_id: '37803'
+      season: 2023
+    wc:  # 500 for every athlete (David Raya)
+      athlete_id: '196176'
+      season: 2026
+    cricket:  # 400 for cricket/8048, wrapper already deprecated (Virat Kohli)
+      athlete_id: '253802'
       season: 2026
 - short: athlete_notes
   returns_schema: athlete_notes

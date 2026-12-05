@@ -394,7 +394,7 @@ An athlete's injury records for one season, one row per record. An athlete with 
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nbl/seasons/{season}/athletes/{athlete_id}/injuries`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/nbl/seasons/2027/athletes/4873201/injuries?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/basketball/leagues/nbl/seasons/2027/athletes/4873201/injuries?limit=1000&page=1)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/nbl/seasons/2027/athletes/5454077/injuries?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/basketball/leagues/nbl/seasons/2027/athletes/5454077/injuries?limit=1000&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -446,7 +446,7 @@ An athlete's injury records for one season, one row per record. An athlete with 
 ### Example {#espn_nbl_player_injuries-example}
 
 ```python
-espn_nbl_player_injuries(athlete_id='4873201', season=2027)
+espn_nbl_player_injuries(athlete_id='5454077', season=2027)
 ```
 
 ## espn_nbl_player_notes
