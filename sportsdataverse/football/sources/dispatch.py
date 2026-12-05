@@ -21,6 +21,8 @@ import os
 import time
 import warnings
 from collections.abc import Callable, Mapping
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FuturesTimeout
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -180,6 +182,42 @@ def _register(league: str, source: str) -> Callable[[Adapter], Adapter]:
 #: Both optional: an unset env var just means that step of the cascade is skipped.
 IDMAP_BASE_URL_ENV = "SDV_DATA_API_URL"
 IDMAP_DIR_ENV = "SDV_IDMAP_DIR"
+
+#: Seconds one non-ESPN adapter (fetch + adapt) may take before dispatch hands over to the next
+#: source; ``0`` turns the budget off. The HTTP layer bounds each request, but an adapter makes
+#: several, each with retries, so a stalled host could hold a request for a minute or more.
+SOURCE_TIMEOUT_ENV = "SDV_PY_SOURCE_TIMEOUT"
+SOURCE_TIMEOUT_DEFAULT = 10.0
+
+# ponytail: an adapter past its budget is abandoned, not killed (a blocking request cannot be
+# interrupted); it finishes in the background within the HTTP layer's own bounds. Four workers:
+# a pool full of abandoned adapters makes the next source wait out its budget and fall through.
+_SOURCE_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="sdv-source")
+
+
+def _source_timeout() -> float | None:
+    """The per-source budget in seconds (``$SDV_PY_SOURCE_TIMEOUT``), or None when it is off."""
+    raw = os.environ.get(SOURCE_TIMEOUT_ENV)
+    try:
+        seconds = float(raw) if raw else SOURCE_TIMEOUT_DEFAULT
+    except ValueError:
+        seconds = SOURCE_TIMEOUT_DEFAULT
+    return seconds if seconds > 0 else None
+
+
+def _call_adapter(adapter: Adapter, league: str, espn_id: int, ctx: SourceContext, src: str) -> Any:
+    """Run a non-ESPN adapter under :func:`_source_timeout`; ESPN, the terminal fallback, runs unbounded."""
+    budget = _source_timeout()
+    if src == "espn" or budget is None:
+        return adapter(league, espn_id, ctx)
+    future = _SOURCE_POOL.submit(adapter, league, espn_id, ctx)
+    try:
+        return future.result(timeout=budget)
+    except FuturesTimeout:
+        if future.done():  # the adapter itself raised a timeout: report that, not the budget
+            raise
+        future.cancel()  # still queued behind abandoned adapters: never start it
+        raise SourceUnavailable(f"{src} gave no game within {budget:g}s ({SOURCE_TIMEOUT_ENV})") from None
 
 
 def _resolve_idmap_row(league: str, espn_id: int) -> tuple[dict | None, str]:
@@ -404,7 +442,7 @@ def _process_game(
             odds_override=odds_override,
         )
         try:
-            adapted = adapter(league, espn_id, ctx)
+            adapted = _call_adapter(adapter, league, espn_id, ctx, src)
             if not isinstance(adapted, AdaptedGame):
                 raise SourceUnavailable(f"adapter returned {type(adapted).__name__}, expected AdaptedGame")
         except Exception as exc:

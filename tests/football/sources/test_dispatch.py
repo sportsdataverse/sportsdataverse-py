@@ -254,3 +254,39 @@ def test_adapter_returning_the_wrong_type_falls_through(
     out = _process_game("nfl", NFL_GAME_ID, source="shield", payloads={"espn": nfl_summary})
     assert out.provenance["served"] == "espn"
     assert out.health["shield"] == "SourceUnavailable: adapter returned NoneType, expected AdaptedGame"
+
+
+def test_a_stalled_source_hands_over_within_its_budget(
+    nfl_summary, fast_processor, alternates_unavailable, monkeypatch
+):
+    """A non-ESPN adapter past ``$SDV_PY_SOURCE_TIMEOUT`` is a fall-through reason, so a hung host
+    costs the request one budget rather than every retry of every request the adapter makes."""
+    import threading
+    import time
+
+    release = threading.Event()
+
+    def _stalled(league, espn_id, ctx):
+        release.wait(5)
+        raise SourceUnavailable("released")
+
+    monkeypatch.setenv(dispatch.SOURCE_TIMEOUT_ENV, "0.2")
+    monkeypatch.setitem(dispatch._ADAPTERS, ("nfl", "shield"), _stalled)
+    t0 = time.perf_counter()
+    try:
+        out = _process_game("nfl", NFL_GAME_ID, source="shield", payloads={"espn": nfl_summary})
+    finally:
+        release.set()  # let the abandoned worker go, so it never holds the pool for later tests
+    assert time.perf_counter() - t0 < 3
+    assert out.provenance["served"] == "espn"
+    assert out.health["shield"] == "SourceUnavailable: shield gave no game within 0.2s (SDV_PY_SOURCE_TIMEOUT)"
+    assert out.health["cbs"] == "SourceUnavailable: cbs down"  # the next source still ran
+
+
+@pytest.mark.parametrize(("raw", "expected"), [(None, 10.0), ("", 10.0), ("2.5", 2.5), ("0", None), ("x", 10.0)])
+def test_source_timeout_env(raw, expected, monkeypatch):
+    if raw is None:
+        monkeypatch.delenv(dispatch.SOURCE_TIMEOUT_ENV, raising=False)
+    else:
+        monkeypatch.setenv(dispatch.SOURCE_TIMEOUT_ENV, raw)
+    assert dispatch._source_timeout() == expected
