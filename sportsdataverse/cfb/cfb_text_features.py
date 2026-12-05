@@ -34,7 +34,14 @@ import polars as pl
 from sportsdataverse.cfb.cfb_pbp import _resolve_team_side, _squash_team, _team_candidates
 
 #: The text the features read: the ruling, not the original call a reversed review reprints after it.
-_RULING = pl.col("text").fill_null("").str.replace(r"(?s)\s*\(Original Play:.*$", "")
+_RULING = pl.col("text").fill_null("").str.replace(r"(?is)\s*\((?:Original|OVERTURNED) Play:.*$", "")
+
+#: The text the out-of-bounds test reads: the ruling, without a review's reason ('under automatic review -
+#: "Runner was out of bounds"') or a penalty named for out of bounds ("Kickoff Out of Bounds", "Blocking Out Of
+#: Bounds", "Return From Out Of Bounds"), none of which says the ball carrier went out.
+_OOB_TEXT = _RULING.str.replace_all(r'(?i)under (?:automatic )?review - "[^"]*"', "").str.replace_all(
+    r"(?i)(?:onside )?kick(?:off)? out[- ]of[- ]bounds|blocking out[- ]of[- ]bounds|return from out[- ]of[- ]bounds", ""
+)
 
 #: The formation word, at the start of the text or after a clock ("Jai Patel 29 yd FG ... (03:46) Shotgun").
 _FORMATION_RE = r"(?:^|\(\d{1,2}:\d{2}\)\s*)(No Huddle-Shotgun|No Huddle|Shotgun|SHOT,|SGUN,|NHSG,|SG,|SH,|NH,)"
@@ -58,7 +65,17 @@ _PENALTY_FROM_RE = r"\d+ yards? from (\d*[A-Za-z][A-Za-z.'&\-]*)\s?(\d{1,2}) to 
 _INT_SPOT_RE = r"(?i:intercepted by)\s.{0,40}?\bat\s+(?:the\s+)?(\d*[A-Za-z][A-Za-z.'&\-]*)\s?(\d{1,2})\b"
 
 #: A review note, and its ruling.
-_REVIEW_RE = r"(?i)under (?:automatic )?review|\bCALL (?:OVERTURNED|UPHELD|CONFIRMED|STANDS)\b|\(Original Play:"
+_REVIEW_RE = (
+    r"(?i)under (?:automatic )?review|after review|ruling on the field (?:is |was |has been )?(?:overturned|confirmed"
+    r"|stands|upheld)|\b(?:CALL|PLAY) (?:OVERTURNED|UPHELD|CONFIRMED|STANDS)\b|\((?:Original|OVERTURNED) Play:"
+)
+#: The ruling a review states, in every form the text uses: "CALL OVERTURNED", "The ruling on the field stands.",
+#: "The ruling on the field has been overturned", "PLAY CONFIRMED.", "(OVERTURNED PLAY: ...", "OVERTURNED AFTER
+#: REVIEW", "(Play was confirmed after review)", "(After review, play stands as called on the field)".
+_RULING_WORD_RE = (
+    r"(?i)(?:\bcall |ruling on the field (?:is |was |has been )?|\bplay (?:was )?|\()(overturned|upheld|confirmed"
+    r"|stands)\b|\b(overturned) after review"
+)
 
 #: The columns :func:`_add_text_features` adds, with their dtypes.
 TEXT_FEATURE_SCHEMA: dict[str, type[pl.DataType]] = {
@@ -105,7 +122,7 @@ def _formation_cols() -> list[pl.Expr]:
     return [
         form.str.contains(r"Shotgun|SH|SG").fill_null(False).cast(pl.Int8).alias("shotgun"),
         form.str.contains(r"No Huddle|NH").fill_null(False).cast(pl.Int8).alias("no_huddle"),
-        _RULING.str.contains(r"(?i)out of bounds").cast(pl.Int8).alias("out_of_bounds"),
+        _OOB_TEXT.str.contains(r"(?i)out[- ]of[- ]bounds").cast(pl.Int8).alias("out_of_bounds"),
     ]
 
 
@@ -113,13 +130,13 @@ def _review_cols() -> list[pl.Expr]:
     """``replay_or_challenge`` 0/1 and the ruling: ``reversed`` / ``upheld`` / ``confirmed``, else ``denied`` (nflfastR)."""
     t = pl.col("text").fill_null("")
     reviewed = t.str.contains(_REVIEW_RE)
-    ruling = t.str.extract(r"\bCALL (OVERTURNED|UPHELD|CONFIRMED|STANDS)\b", 1)
+    ruling = pl.coalesce(t.str.extract(_RULING_WORD_RE, 1), t.str.extract(_RULING_WORD_RE, 2)).str.to_lowercase()
     result = (
-        pl.when(ruling == "OVERTURNED")
+        pl.when(ruling == "overturned")
         .then(pl.lit("reversed"))
-        .when(ruling.is_in(["UPHELD", "STANDS"]))
+        .when(ruling.is_in(["upheld", "stands"]))
         .then(pl.lit("upheld"))
-        .when(ruling == "CONFIRMED")
+        .when(ruling == "confirmed")
         .then(pl.lit("confirmed"))
     )
     return [
