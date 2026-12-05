@@ -1019,6 +1019,9 @@ _TRY_TYPES = (
 #: are dropped in __add_downs_data, the untyped ones (_UNTYPED_ADMIN_RE) before the plays
 #: are ordered; the EP chain treats the two as stoppages wherever one is left.
 _CLOCK_STOPPAGES = ("Timeout", "End Period")
+#: A two-point try on its own row, once the processor has typed it (the 2004-13 "2pt Conversion" and the
+#: kick-typed or untyped tries are retyped to the first two).
+_TWO_POINT_TRY_TYPES = ("Two-Point Conversion Good", "Two-Point Conversion Missed", "Two Point Pass", "Two Point Rush")
 
 
 def _next(col: pl.Expr, skip: pl.Expr) -> pl.Expr:
@@ -3083,6 +3086,10 @@ def _overtime_period(columns: "list[str]") -> pl.Expr:
     paired = 5 + (new_ot_drive.cast(pl.Int64).cum_sum() - 1).clip(lower_bound=0) // 2
     drive_period = [pl.col("drive.start.period.number")] if "drive.start.period.number" in columns else []
     return pl.max_horizontal(period, *drive_period, paired)
+
+
+#: A field goal the text says was blocked, whatever ESPN typed it ("... field goal BLOCKED.", "47 yd FG BLOCKED").
+_FG_BLOCKED_TEXT = r"(?i)\bfield goal\b[^.]*\bblocked\b|\bfg blocked\b"
 
 
 class CFBPlayProcess(object):
@@ -6774,7 +6781,16 @@ class CFBPlayProcess(object):
             .then(
                 pl.when(pl.col("fg_made") == True)
                 .then(pl.lit("made"))
-                .when(pl.col("type.text").str.contains(r"(?i)blocked"))
+                .when(
+                    pl.col("type.text").str.contains(r"(?i)blocked")
+                    # ESPN types some blocks "Field Goal Missed" (2004-13 CFB): "Jared McLaughlin 47 yard field goal BLOCKED." Not a kick a penalty
+                    # wiped out ("... BLOCKED ... PENALTY ... No Play"): it has no result
+                    | (
+                        # the ruling that stood: a reversed review reprints the call it overturned
+                        _ruling_text().str.contains(_FG_BLOCKED_TEXT).fill_null(False)
+                        & (pl.col("penalty_no_play") == False).fill_null(True)
+                    )
+                )
                 .then(pl.lit("blocked"))
                 .otherwise(pl.lit("missed"))
             )
@@ -8132,6 +8148,100 @@ class CFBPlayProcess(object):
                 fumble_recovered=(pl.col("fumble_vec") == True) & ~lost,  # noqa: E712
             )
         return play_df
+
+    def __add_two_point_cols(self, play_df):
+        """nflfastR's ``two_point_attempt`` / ``two_point_pass`` / ``two_point_rush`` (Boolean), one row per try.
+
+        The offence's try is on its own row (a ``_TWO_POINT_TRY_TYPES`` row: 2004-13, 2020+, overtime) or folded
+        into its touchdown row (2014+): "(X pass to Y for Two-Point Conversion)", "(Two-Point Run Conversion
+        Failed)", the 2025+ "... TOUCHDOWN, clock 01:34 #98 R.Harris rush attempt failed", or ESPN's
+        ``pointAfterAttempt`` alone. A touchdown row whose try has its own row after it leaves the try to that
+        row (282432641 writes it on both). A try the defence returned counts once: on the touchdown row when it
+        names the try ("Two Point Rush" / failure, 401525860), else on the "Defensive 2pt Conversion" row that
+        does ("Evans, D. pass attempt failed (intercepted), returned by Hamlin, M for defensive PAT.",
+        272650152). A kick returned for two is no two-point try, nor is a try a penalty wiped out (the re-try
+        is its own row). Pass or rush is ESPN's (the row type, then ``pointAfterAttempt.text``), else the try's
+        own words, never the touchdown's; a try that names neither ("(Two-Point Conversion failed)") is False
+        in both.
+        """
+        if "text" not in play_df.columns:
+            return play_df
+        t = pl.col("type.text")
+        text = pl.col("text").fill_null("")
+        has = set(play_df.columns)
+        paa = (
+            pl.col("pointAfterAttempt.text").cast(pl.Utf8) if "pointAfterAttempt.text" in has else pl.lit(None, pl.Utf8)
+        )
+        result = pl.col("two_point_conv_result") if "two_point_conv_result" in has else pl.lit(None, pl.Utf8)
+        # the offence's words: the defence's return of a kick ("... returned by Kenny Okoro for two point
+        # conversion", 302450154) and a review's "(Original Play: ...)" are not the try
+        words = (
+            text.str.replace_all(_DEFENSIVE_TRY_RETURN, "")
+            .str.to_lowercase()
+            .str.replace_all(r"\(original play:[^)]*\)", "")
+        )
+        try_words = pl.coalesce(
+            # the 2025+ vendor form; the last attempt is the one that stood
+            words.str.extract_all(r"(?:pass|rush) attempt (?:failed|successful)").list.last(),
+            # not a bare "2 pt": "(Kyle Brindza PAT blocked, returned by defense for 2 pt conv)" is a kick
+            words.str.extract(r"\(([^()]*(?:conversion|(?:two|2) pt (?:pass|rush))[^()]*)\)", 1),
+            # a kick cannot be intercepted: "... for a TD, (Phil Jurkovec intercepted )" (401234597, no
+            # pointAfterAttempt; the defence's row reads only "Trey Morrison return for defensive PAT")
+            words.str.extract(r"\(([^()]*\bintercepted\b[^()]*)\)", 1),
+            # the whole sentence, so a 2004-13 passer written before the words is read: "... for a
+            # TOUCHDOWN. Graham Harrell pass to Detron Lewis two-point conversion GOOD."
+            words.str.extract(r"([^.]*(?:two|2)[- ]point (?:conversion|pass|rush).*)$", 1),
+        )
+        stop = t.is_in(_CLOCK_STOPPAGES)
+        # 2004-13 types many tries as the kick ("Aaron Murray pass attempt failed .", Extra Point Missed; ~280
+        # rows), the rule __add_xp_suffix_cols uses to leave them out of xp_attempt
+        own_row = t.is_in(_TWO_POINT_TRY_TYPES) | (
+            t.is_in(["Extra Point Good", "Extra Point Missed"])
+            & text.str.contains(r"(?i)(?:pass|rush) attempt")
+            & (pl.col("td_play") == False).fill_null(True)
+        )
+        # a try ESPN files twice, again after the kickoff, counts once (313090197: "Two-point conversion
+        # attempt, Brandon Weeden pass to Justin Blackmon GOOD." on both rows, the score unmoved by the second);
+        # within a period, so a shootout's repeated "X Two-Point Rush Attempt Failed" are each counted
+        prev_try = pl.when(own_row).then(text).forward_fill().shift(1)
+        prev_try_period = pl.when(own_row).then(pl.col("period.number")).forward_fill().shift(1)
+        repeat = (prev_try == text) & (prev_try_period == pl.col("period.number"))
+        own_try = (own_row & (repeat == False).fill_null(True)).fill_null(False)
+        # the try has its own row right after, in the same period: an overtime touchdown's try is not the
+        # shootout attempt that opens the next period (401524025), and the last row has no next row
+        try_row_next = (
+            _next(own_row, stop) & (_next(pl.col("period.number"), stop) == pl.col("period.number"))
+        ).fill_null(False)
+        folded = (
+            (pl.col("td_play") == True)
+            & ~t.is_in(_TRY_TYPES)
+            & (try_words.is_not_null() | paa.str.contains("(?i)two point") | result.is_not_null())
+            & (try_row_next == False)
+        ).fill_null(False)
+        play_df = play_df.with_columns(folded.alias("_two_folded"))
+        returned = (
+            (t == "Defensive 2pt Conversion")
+            # "pass attempt failed (intercepted)"; 2008-09 "Two-point conversion attempt, Ricky Dobbs pass FAILED."
+            & text.str.contains(r"(?i)(?:pass|rush) attempt|two-point conversion attempt")
+            & (pl.when(stop).then(None).otherwise(pl.col("_two_folded")).forward_fill().shift(1) == False)
+        ).fill_null(False)
+        attempt = own_try | (pl.col("_two_folded") == True) | returned
+        said = pl.when(own_try | returned).then(words).otherwise(try_words)
+        kind = (
+            pl.when((t == "Two Point Pass") | (paa == "Two Point Pass"))
+            .then(pl.lit("pass"))
+            .when((t == "Two Point Rush") | (paa == "Two Point Rush"))
+            .then(pl.lit("rush"))
+            .when(said.str.contains(r"\bpass|\bintercepted\b"))
+            .then(pl.lit("pass"))
+            .when(said.str.contains(r"\b(?:rush|run|ran|scramble|sneak|keeper)"))
+            .then(pl.lit("rush"))
+        )
+        return play_df.with_columns(
+            attempt.alias("two_point_attempt"),
+            (attempt & (kind == "pass")).fill_null(False).alias("two_point_pass"),
+            (attempt & (kind == "rush")).fill_null(False).alias("two_point_rush"),
+        ).drop("_two_folded")
 
     def __refine_play_types_post_attribution(self, play_df):
         """Correct two play-type labels that need the post-attribution turnover signal."""
@@ -11887,6 +11997,7 @@ class CFBPlayProcess(object):
                     .pipe(self.__add_xp_suffix_cols)
                     .pipe(self.__add_attribution_cols)
                     .pipe(self.__refine_play_types_post_attribution)
+                    .pipe(self.__add_two_point_cols)
                     .pipe(self.__after_cols)
                     .pipe(self.__add_series_data)
                     .pipe(self.__add_spread_time)

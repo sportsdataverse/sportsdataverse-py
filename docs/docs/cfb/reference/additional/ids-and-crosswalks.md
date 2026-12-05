@@ -160,7 +160,7 @@ the same upstream data always builds the same rows.
 
 **Returns**
 
-A polars DataFrame (pandas when `return_as_pandas=True`) with columns `matchup_key`, `espn_game_id`, `fox_game_id`, `yahoo_game_id`, `yahoo_global_game_id`, `home_team`, `away_team`, `espn_date`, `fox_date`, `yahoo_date`, `matched_sources`. `yahoo_global_game_id` is always null: it came from Yahoo's editorial scoreboard, retired 2026-11-20, and shangrila has no counterpart.
+A polars DataFrame (pandas when `return_as_pandas=True`) with columns `matchup_key`, `espn_game_id`, `fox_game_id`, `yahoo_game_id`, `yahoo_global_game_id`, `home_team`, `away_team`, `espn_date`, `fox_date`, `yahoo_date`, `matched_sources`. `yahoo_global_game_id` is always null here: it came from Yahoo's editorial scoreboard, retired 2026-11-20, and shangrila has no counterpart. The published files (`load_cfb_schedule_crosswalk`) keep the values they had, because the data repo's build carries them across rebuilds.
 
 | col_name | type | description |
 |---|---|---|
