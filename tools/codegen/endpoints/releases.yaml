@@ -145,6 +145,15 @@ loaders:
   min_season: 2004
   example_args:
     seasons: 2024
+- fn: load_cfb_players_crosswalk
+  league: cfb
+  base: sdv_releases
+  url: cfb_crosswalk/cfb_players_crosswalk_{season}.parquet
+  tag: cfb_crosswalk
+  min_season: 2016
+  example_args:
+    seasons: 2024
+  notes: "One row per ESPN athlete and ESPN team in a season that at least one of CBS, Fox or Yahoo matched, from their box scores. Fox ids start in 2017. For one table across seasons and sources (also NCAA, 247Sports and On3), use load_cfb_player_aliases."
 # --- ESPN per-game / per-season datasets from the cfb-data python dual-write
 # (backfilled gap-free 2004-2025; play_participants 2014+, power_index 2015+). ---
 - fn: load_cfb_team_box

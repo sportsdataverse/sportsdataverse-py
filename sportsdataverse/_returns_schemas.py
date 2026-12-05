@@ -6099,6 +6099,18 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "season_type_id": pl.Int64,
         "is_postseason": pl.Boolean,
     },
+    "loader_schemas:load_cfb_players_crosswalk": {
+        "season": pl.Int32,
+        "espn_team_id": pl.Int32,
+        "espn_athlete_id": pl.String,
+        "espn_player_name": pl.String,
+        "cbs_player_id": pl.String,
+        "cbs_player_name": pl.String,
+        "fox_athlete_id": pl.String,
+        "fox_player_name": pl.String,
+        "yahoo_player_id": pl.String,
+        "yahoo_player_name": pl.String,
+    },
     "loader_schemas:load_cfb_power_index": {
         "season": pl.Int64,
         "game_id": pl.Int64,
