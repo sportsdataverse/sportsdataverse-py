@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # UEFA Champions League — ESPN core API (v2)
 
-`sportsdataverse.soccer.ucl` — 82 endpoints.
+`sportsdataverse.soccer.ucl` — 81 endpoints.
 
 ## Game
 
@@ -50,7 +50,6 @@ toc_max_heading_level: 2
 | [espn_ucl_player_awards](core/player.md#espn_ucl_player_awards) | Athlete awards. |
 | [espn_ucl_player_seasons](core/player.md#espn_ucl_player_seasons) | Athlete seasons. |
 | [espn_ucl_player_records](core/player.md#espn_ucl_player_records) | Athlete records. |
-| [espn_ucl_player_injuries](core/player.md#espn_ucl_player_injuries) | The injury reports ESPN currently lists for an athlete under one season, one row per report. It is not a history: ESPN normally lists only the latest report … |
 | [espn_ucl_player_notes](core/player.md#espn_ucl_player_notes) | Athlete notes. |
 | [espn_ucl_player_vs_player](core/player.md#espn_ucl_player_vs_player) | Athlete vs athlete. |
 
