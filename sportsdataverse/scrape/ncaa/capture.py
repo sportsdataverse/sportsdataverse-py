@@ -35,7 +35,8 @@ OPTIONAL_PAGE_KEYS = ("team_stats", "officials")
 _OFFICIALS_REFRESH_DAYS = 14
 # The officials refresh skips a contest whose fetch fails, so one bad page (deleted MBB contest 6634732
 # swept the 50-proxy pool every night, 2026-12-02..04) cannot fail the pass or block the contests after
-# it. A second failure in a row is the session, not the page, and halts it like capture's BAN-SUSPECT.
+# it. A second failure in a row is the session, not the page, and halts it with BAN-SUSPECT -- one
+# failure more lenient than capture_contests, which stops on the first.
 _OFFICIALS_FAILURES_IN_A_ROW = 2
 _MIN_BYTES = 20000
 # ponytail: 30, not the round-number 50 -- the committed real-capture
@@ -298,7 +299,7 @@ def refresh_officials(
 
     Raises:
         AssetFetchError: Two contests in a row failed to fetch, so the session, not one page, is
-            the problem (the same BAN-SUSPECT stop as :func:`capture_contests`).
+            the problem (BAN-SUSPECT, like :func:`capture_contests`, which stops on the first).
     """
     from .bundle import read_bundle
     from sportsdataverse.mbb.mbb_ncaa_fetch import _PageServerError
