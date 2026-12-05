@@ -3105,17 +3105,15 @@ def _credit_rush_to_spot_of_foul(play_df: pl.DataFrame) -> pl.DataFrame:
     can be wrong ("for 1 yard gain (-19)" on a fumble the defence returned, 401762869; "for 5 yards gain (10)" on a
     defensive foul, 401862693). On 21 rusher-games the box matched 2 before and 17 after (the rest are QBs, whose
     college box nets sack yards). Runs after EPA: the penalty counterfactual and the rush metrics keep the text's
-    gain, only ``yds_rushed`` (and so the box) is credited.
+    gain, only ``yds_rushed`` (and so the box) is credited. A touchdown a penalty nullified keeps the run to the spot
+    ("rush left for 14 yards gain (3) to the UMD00 TOUCHDOWN nullified by penalty", ESPN's box: 3); a NO PLAY's
+    ``statYardage`` disagrees with the parenthetical, so it is left alone.
     """
     if not {"text", "rush", "yds_rushed", "statYardage"} <= set(play_df.columns):
         return play_df
     credited = pl.col("text").str.extract(_CREDITED_RUSH_RE, 1).cast(pl.Int32, strict=False)
-    stood = (
-        (pl.col("penalty_no_play") == False).fill_null(True) if "penalty_no_play" in play_df.columns else pl.lit(True)
-    )
     take = (
         (pl.col("rush") == True)
-        & stood
         & credited.is_not_null()
         & (credited == pl.col("statYardage").cast(pl.Int32, strict=False))
     ).fill_null(False)

@@ -52,6 +52,14 @@ _CASES = [
         1,
         1,
     ),
+    # 401752887 563: a touchdown the penalty nullified (the processor's penalty_no_play is set): credited to the
+    # spot, as ESPN's box (80) does
+    (
+        "(13:36) Shotgun #28 K.Martin rush left for 14 yards gain (3) to the UMD00 TOUCHDOWN nullified by penalty",
+        3,
+        14,
+        3,
+    ),
     # 401862693 820: a defensive foul spotted past the run (statYardage 5, ESPN's box credits 5): the gain stands
     (
         "(02:23) Shotgun #28 M.Covey rush middle for 5 yards gain (10) to the UNLV48 (#7 J.Pope; #10 T.Fulton) PENALTY "
@@ -68,6 +76,6 @@ def test_credit_is_taken_only_where_espns_stat_yardage_agrees(text, stat, gain, 
     from sportsdataverse.cfb.cfb_pbp import _credit_rush_to_spot_of_foul
 
     frame = pl.DataFrame(
-        {"text": [text], "rush": [True], "yds_rushed": [gain], "statYardage": [stat], "penalty_no_play": [False]}
+        {"text": [text], "rush": [True], "yds_rushed": [gain], "statYardage": [stat], "penalty_no_play": [True]}
     )
     assert _credit_rush_to_spot_of_foul(frame)["yds_rushed"].to_list() == [expected]
