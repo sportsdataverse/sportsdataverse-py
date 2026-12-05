@@ -150,7 +150,7 @@ One row per possession in `~sportsdataverse._common.team_season_rates.RATE_ROWS_
 | `offense_team_id` | Int64 | stats.nba.com id of the team with the ball. |
 | `defense_team_id` | Int64 | stats.nba.com id of the team on defense. |
 | `offense_is_home` | Boolean | True when the offense is the (nominal) home team; it signs the running score for the clutch margin. |
-| `neutral_site` | Boolean | Always False: the schedule names a home team for every NBA and WNBA game. |
+| `neutral_site` | Boolean | True for a 2020 bubble game (the NBA restart at Walt Disney World, the WNBA season at IMG Academy) and for the curated neutral-site games (regular-season games abroad, NBA Cup knockout games in Las Vegas), from nba_neutral_site; False otherwise. |
 | `points` | Int64 | Points the offense scored on the possession, from its made shots and free throws (2 * fg2m + 3 * fg3m + ftm). |
 | `fga` | Float64 | Offense field-goal attempts on the possession. |
 | `fgm` | Float64 | Offense field goals made on the possession. |
@@ -272,7 +272,7 @@ One row per game of the season in the ESPN schedule release (scheduled games inc
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `game_id` | Int64 | ESPN game id (Int32, as in the pbp release). |
+| `game_id` | Int32 | ESPN game id (Int32, as in the pbp release). |
 | `game_date` | Date | Game date (ESPN schedule); the ratings use the games dated strictly before it. |
 | `home_team_id` | Int64 | ESPN home team id. |
 | `away_team_id` | Int64 | ESPN away team id. |
@@ -798,7 +798,7 @@ One row per possession in `~sportsdataverse._common.situational_splits.situation
 | `offense_team_id` | Int64 | stats.nba.com id of the team with the ball. |
 | `defense_team_id` | Int64 | stats.nba.com id of the team on defense. |
 | `offense_is_home` | Boolean | True when the offense is the (nominal) home team; it signs the running score for the clutch margin. |
-| `neutral_site` | Boolean | Always False: the schedule names a home team for every NBA and WNBA game. |
+| `neutral_site` | Boolean | True for a 2020 bubble game (the NBA restart at Walt Disney World, the WNBA season at IMG Academy) and for the curated neutral-site games (regular-season games abroad, NBA Cup knockout games in Las Vegas), from nba_neutral_site; False otherwise. |
 | `points` | Int64 | Points the offense scored on the possession, from its made shots and free throws (2 * fg2m + 3 * fg3m + ftm). |
 | `fga` | Float64 | Offense field-goal attempts on the possession. |
 | `fgm` | Float64 | Offense field goals made on the possession. |

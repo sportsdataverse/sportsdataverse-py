@@ -287,40 +287,40 @@ columns:
   type: integer
   description: ''
 - name: rim_rate_n
-  type: double
+  type: integer
   description: ''
 - name: mid_rate_n
-  type: double
+  type: integer
   description: ''
 - name: fg3_rate_n
-  type: double
+  type: integer
   description: ''
 - name: rim_pct_n
-  type: double
+  type: integer
   description: ''
 - name: mid_pct_n
-  type: double
+  type: integer
   description: ''
 - name: fg3_pct_n
-  type: double
+  type: integer
   description: ''
 - name: opp_rim_rate_n
-  type: double
+  type: integer
   description: ''
 - name: opp_mid_rate_n
-  type: double
+  type: integer
   description: ''
 - name: opp_fg3_rate_n
-  type: double
+  type: integer
   description: ''
 - name: opp_rim_pct_n
-  type: double
+  type: integer
   description: ''
 - name: opp_mid_pct_n
-  type: double
+  type: integer
   description: ''
 - name: opp_fg3_pct_n
-  type: double
+  type: integer
   description: ''
 - name: pts_per75
   type: double

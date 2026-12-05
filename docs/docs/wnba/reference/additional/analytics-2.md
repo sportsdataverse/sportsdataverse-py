@@ -208,18 +208,18 @@ One row per `(season, team_id, n_players, lineup_id)`: `n_players` (2, 3 or 5), 
 | `opp_tov_pct_n` | Int64 | Sample size of opp_tov_pct: opp_poss. |
 | `opp_orb_pct_n` | Int64 | Sample size of opp_orb_pct: the opponent's offensive-rebound chances. |
 | `opp_ft_rate_n` | Int64 | Sample size of opp_ft_rate: the opponent's field-goal attempts. |
-| `rim_rate_n` | Float64 | Sample size of rim_rate: the unit's field-goal attempts. |
-| `mid_rate_n` | Float64 | Sample size of mid_rate: the unit's field-goal attempts. |
-| `fg3_rate_n` | Float64 | Sample size of fg3_rate: the unit's field-goal attempts. |
-| `rim_pct_n` | Float64 | Sample size of rim_pct: the unit's rim attempts. |
-| `mid_pct_n` | Float64 | Sample size of mid_pct: the unit's mid-range attempts. |
-| `fg3_pct_n` | Float64 | Sample size of fg3_pct: the unit's three-point attempts. |
-| `opp_rim_rate_n` | Float64 | Sample size of opp_rim_rate: the opponent's field-goal attempts. |
-| `opp_mid_rate_n` | Float64 | Sample size of opp_mid_rate: the opponent's field-goal attempts. |
-| `opp_fg3_rate_n` | Float64 | Sample size of opp_fg3_rate: the opponent's field-goal attempts. |
-| `opp_rim_pct_n` | Float64 | Sample size of opp_rim_pct: the opponent's rim attempts. |
-| `opp_mid_pct_n` | Float64 | Sample size of opp_mid_pct: the opponent's mid-range attempts. |
-| `opp_fg3_pct_n` | Float64 | Sample size of opp_fg3_pct: the opponent's three-point attempts. |
+| `rim_rate_n` | Int64 | Sample size of rim_rate: the unit's field-goal attempts. |
+| `mid_rate_n` | Int64 | Sample size of mid_rate: the unit's field-goal attempts. |
+| `fg3_rate_n` | Int64 | Sample size of fg3_rate: the unit's field-goal attempts. |
+| `rim_pct_n` | Int64 | Sample size of rim_pct: the unit's rim attempts. |
+| `mid_pct_n` | Int64 | Sample size of mid_pct: the unit's mid-range attempts. |
+| `fg3_pct_n` | Int64 | Sample size of fg3_pct: the unit's three-point attempts. |
+| `opp_rim_rate_n` | Int64 | Sample size of opp_rim_rate: the opponent's field-goal attempts. |
+| `opp_mid_rate_n` | Int64 | Sample size of opp_mid_rate: the opponent's field-goal attempts. |
+| `opp_fg3_rate_n` | Int64 | Sample size of opp_fg3_rate: the opponent's field-goal attempts. |
+| `opp_rim_pct_n` | Int64 | Sample size of opp_rim_pct: the opponent's rim attempts. |
+| `opp_mid_pct_n` | Int64 | Sample size of opp_mid_pct: the opponent's mid-range attempts. |
+| `opp_fg3_pct_n` | Int64 | Sample size of opp_fg3_pct: the opponent's three-point attempts. |
 | `pts_per75` | Float64 | Per 75 possessions: 0.75 * off_rtg (BB-G8's per-75 basis). A unit has no per-game basis: it plays stretches of many games, never a game of its own. |
 | `opp_pts_per75` | Float64 | Per 75 possessions: 0.75 * def_rtg (BB-G8's per-75 basis). A unit has no per-game basis: it plays stretches of many games, never a game of its own. |
 | `plus_minus_per75` | Float64 | Per 75 possessions: 0.75 * net_rtg (BB-G8's per-75 basis). A unit has no per-game basis: it plays stretches of many games, never a game of its own. |

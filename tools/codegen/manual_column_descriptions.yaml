@@ -39316,7 +39316,9 @@ nba_possession_rate_rows:
   game_id: stats.nba.com game id.
   late: 'True in the last regulation period (the 4th quarter; the 2nd half of a two-halves game) or an overtime: the periods
     the clutch window can fall in.'
-  neutral_site: 'Always False: the schedule names a home team for every NBA and WNBA game.'
+  neutral_site: True for a 2020 bubble game (the NBA restart at Walt Disney World, the WNBA season at IMG Academy) and for
+    the curated neutral-site games (regular-season games abroad, NBA Cup knockout games in Las Vegas), from nba_neutral_site;
+    False otherwise.
   offense_is_home: True when the offense is the (nominal) home team; it signs the running score for the clutch margin.
   offense_team_id: stats.nba.com id of the team with the ball.
   oreb: Offense offensive rebounds on the possession.
@@ -79522,7 +79524,9 @@ nba_situation_rows:
   is_transition: The possession is transition (BB-D7's flag for the pros, the release's own for college).
   late: 'True in the last regulation period (the 4th quarter; the 2nd half of a two-halves game) or an overtime: the periods
     the clutch window can fall in.'
-  neutral_site: 'Always False: the schedule names a home team for every NBA and WNBA game.'
+  neutral_site: True for a 2020 bubble game (the NBA restart at Walt Disney World, the WNBA season at IMG Academy) and for
+    the curated neutral-site games (regular-season games abroad, NBA Cup knockout games in Las Vegas), from nba_neutral_site;
+    False otherwise.
   off_1: Offense player 1 on the floor as the possession starts.
   off_2: Offense player 2 on the floor as the possession starts.
   off_3: Offense player 3 on the floor as the possession starts.
