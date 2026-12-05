@@ -8,7 +8,7 @@ import pytest
 import requests
 
 from sportsdataverse.dl_utils import _MAX_RETRY_AFTER, _parse_retry_after, _retry_delay, download
-from sportsdataverse.errors import NoESPNDataError
+from sportsdataverse.errors import NoDataError, NoESPNDataError
 from tests.conftest import skip_if_no_live
 
 
@@ -858,10 +858,26 @@ def test_the_answering_leg_is_used_first_for_the_window(monkeypatch):
 
 
 def test_a_callers_own_proxy_never_enters_the_chain(monkeypatch):
-    calls = _proxied(monkeypatch, {})
+    from sportsdataverse import dl_utils as d
+
+    calls = _proxied(monkeypatch, {"http://mine:1": 403})
     mine = {"https": "http://mine:1"}
-    download(_SITE, num_retries=0, proxy=mine)
+    assert download(_SITE, num_retries=0, proxy=mine).status_code == 403
     assert {leg for _, leg in calls} == {"http://mine:1"}
+    assert d._espn_proxy_until == {}
+
+
+def test_a_404_through_a_leg_is_no_data_and_no_further_leg_is_paid(monkeypatch):
+    calls = _proxied(monkeypatch, {"proxybonanza": 404})
+    with pytest.raises(NoDataError):
+        download(_SITE, num_retries=3)
+    assert "decodo" not in {leg for _, leg in calls}
+
+
+def test_a_twin_url_with_a_port_is_not_sent_through_the_proxies(monkeypatch):
+    calls = _proxied(monkeypatch, {})
+    download("https://site.api.espn.com:8443/x", num_retries=0)
+    assert {leg for _, leg in calls} == {"direct"}
 
 
 def test_core_v2_403_is_not_sent_through_the_proxies(monkeypatch):
@@ -915,12 +931,13 @@ def test_a_sticky_leg_answering_403_does_not_carry_the_retries(monkeypatch):
     assert calls[-1] == (_SITE, "direct")
 
 
-def test_a_failed_pool_lookup_is_tried_again_after_the_window(monkeypatch):
+@pytest.mark.parametrize("first", [RuntimeError("blip"), []], ids=["raises", "empty-package"])
+def test_a_failed_pool_lookup_is_tried_again_after_the_window(monkeypatch, first):
     import logging
 
     from sportsdataverse import dl_utils as d
 
-    results = [RuntimeError("blip"), [_PB]]
+    results = [first, [_PB]]
 
     def loader(k, p, transport=None):
         r = results.pop(0)

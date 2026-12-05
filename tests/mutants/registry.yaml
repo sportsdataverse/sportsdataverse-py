@@ -1371,12 +1371,8 @@
   group: provider-gates
   finding: ESPN Site API refusing both hosts (2026-12-05)
   file: sportsdataverse/dl_utils.py
-  snippet: |-
-    if host not in _ESPN_TWINS:
-            return None
-        _espn_proxy_until.pop(host, None)
-  mutant: |-
-    _espn_proxy_until.pop(host, None)
+  snippet: 'if host not in _ESPN_TWINS or parts.port is not None:'
+  mutant: 'if parts.port is not None:'
   test: tests/test_dl_utils.py -k "core_v2_403_is_not_sent"
   expected: kill
 - id: download-espn-proxy-url-logged
@@ -1402,6 +1398,38 @@
   snippet: 'proxy = None  # a sticky leg that answered 403 must not carry this call''s retries'
   mutant: 'pass'
   test: tests/test_dl_utils.py -k "sticky_leg_answering_403"
+  expected: kill
+- id: download-espn-proxy-404-swallowed
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'raise  # the leg reached ESPN'
+  mutant: 'continue  # the leg reached ESPN'
+  test: tests/test_dl_utils.py -k "404_through_a_leg"
+  expected: kill
+- id: download-espn-proxy-port-url
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'if host not in _ESPN_TWINS or parts.port is not None:'
+  mutant: 'if host not in _ESPN_TWINS:'
+  test: tests/test_dl_utils.py -k "url_with_a_port"
+  expected: kill
+- id: download-espn-proxy-empty-pool-cached
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: '_pb_pool = load_proxybonanza_pool(key, pkg, transport=_pb_transport) or None'
+  mutant: '_pb_pool = load_proxybonanza_pool(key, pkg, transport=_pb_transport)'
+  test: tests/test_dl_utils.py -k "empty-package"
+  expected: kill
+- id: download-espn-proxy-callers-proxy-chained
+  group: provider-gates
+  finding: ESPN Site API refusing both hosts (2026-12-05)
+  file: sportsdataverse/dl_utils.py
+  snippet: 'proxy_url = url if proxy is None else None'
+  mutant: 'proxy_url = url'
+  test: tests/test_dl_utils.py -k "callers_own_proxy"
   expected: kill
 - id: download-espn-dead-leg-raises
   group: provider-gates

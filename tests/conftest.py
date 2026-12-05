@@ -261,14 +261,23 @@ def _isolate_ncaa_season_cache(tmp_path_factory):
 
 @pytest.fixture(autouse=True)
 def _forget_espn_403_hosts():
-    """Start every test with no ESPN Site API host marked as 403'd (dl_utils' process-wide memory)."""
+    """Start every test with no ESPN Site API host marked as 403'd (dl_utils' process-wide memory),
+    and with the ESPN proxy chain's env unset: a scraper box exports it, and a test must never reach
+    the live ProxyBonanza API or bill Decodo. ``mock.patch.dict`` for the fixture-order reason above."""
+    from unittest import mock
+
     from sportsdataverse import dl_utils
 
     dl_utils._espn_403_until.clear()
     dl_utils._espn_proxy_until.clear()
     dl_utils._pb_pool = None
     dl_utils._pb_retry_at = 0.0
-    yield
+    names = ("SDV_PY_ESPN_PROXY", "SDV_PY_PROXYBONANZA_KEY", "SDV_PY_PROXYBONANZA_PKG", "PROXY_KEY", "PROXY_PKG")
+    names += ("DECODO_USER_NAME", "DECODO_PASSWORD", "DECODO_ENDPOINT")
+    with mock.patch.dict(os.environ):
+        for name in names:
+            os.environ.pop(name, None)
+        yield
     dl_utils._espn_403_until.clear()
     dl_utils._espn_proxy_until.clear()
     dl_utils._pb_pool = None

@@ -243,10 +243,11 @@ def _espn_proxy_legs(logger: logging.Logger) -> list[tuple[str, str]]:
         from sportsdataverse.mbb.mbb_ncaa_fetch import load_proxybonanza_pool
 
         try:
-            _pb_pool = load_proxybonanza_pool(key, pkg, transport=_pb_transport)
+            _pb_pool = load_proxybonanza_pool(key, pkg, transport=_pb_transport) or None
         except Exception as e:  # noqa: BLE001 -- a leg's setup failure skips the leg, never the call
             logger.warning("ProxyBonanza pool unavailable (%s); skipping that leg", type(e).__name__)
-            _pb_retry_at = time.monotonic() + _ESPN_TWIN_TTL  # a blip must not leave only per-GB Decodo
+        if _pb_pool is None:  # a blip or an empty package must not leave only per-GB Decodo for good
+            _pb_retry_at = time.monotonic() + _ESPN_TWIN_TTL
     if key and pkg and _pb_pool:
         legs.append(("proxybonanza", random.choice(_pb_pool)))
     user, password = os.getenv("DECODO_USER_NAME"), os.getenv("DECODO_PASSWORD")
@@ -270,13 +271,16 @@ def _espn_via_proxy(send: Any, url: str, logger: logging.Logger, **kwargs: Any) 
 
     Logs leg names only: a proxy URL carries its credentials.
     """
-    host = (urlsplit(str(url)).hostname or "").lower()
-    if host not in _ESPN_TWINS:
+    parts = urlsplit(str(url))
+    host = (parts.hostname or "").lower()
+    if host not in _ESPN_TWINS or parts.port is not None:  # the twin's rule: an explicit port is not ESPN's edge
         return None
     _espn_proxy_until.pop(host, None)  # the sticky leg (if any) just failed
     for name, proxy in _espn_proxy_legs(logger):
         try:
             alt = no_espn_data(send(url, proxies={"http": proxy, "https": proxy}, **kwargs))
+        except NoDataError:
+            raise  # the leg reached ESPN: this URL has no data, and the next leg would only pay to hear it again
         except Exception as e:  # noqa: BLE001 -- a leg is a bonus: its failure is logged, not raised
             logger.warning("%s via %s did not answer (%s)", host, name, type(e).__name__)
             continue
@@ -442,6 +446,12 @@ def download(
     host that answered 403 is skipped for 30 minutes; any other answer leaves
     the call as it was. The swap can add one ``timeout`` to the first attempt.
     ``SDV_PY_ESPN_TWIN=0`` (exactly ``"0"``) turns this off.
+
+    With ``SDV_PY_ESPN_PROXY=1`` (and no ``proxy=``), a 403 that neither host
+    answers with data is then tried once per call through ProxyBonanza and then
+    Decodo, credentials from the environment; the leg that answers carries that
+    host's calls for 30 minutes. This can add a pool lookup and two ``timeout``
+    to the call, and a 404 through a leg raises like any other 404.
 
     Args:
         url: Target URL.
