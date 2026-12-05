@@ -28,6 +28,15 @@ def summary() -> dict:
     return json.loads(FIX.read_text())
 
 
+@pytest.fixture(autouse=True)
+def _no_model_downloads(monkeypatch):
+    """The fourth-down stage downloads its models on a cache miss (``ep_wp`` imports ``download`` inside the
+    loader, out of reach of a patch on ``nfl_pbp.download``); stub the resolver as ``_whole_game`` does."""
+    from sportsdataverse.nfl import nfl_fourth_down
+
+    monkeypatch.setattr(nfl_fourth_down, "_try_load", lambda name: None)
+
+
 def test_espn_nfl_pbp_accepts_a_prefetched_summary(summary, monkeypatch):
     import sportsdataverse.nfl.nfl_pbp as mod
 
