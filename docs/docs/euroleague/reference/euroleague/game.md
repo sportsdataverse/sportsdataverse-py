@@ -271,6 +271,10 @@ Shot chart of one game: one row per made/missed FG and made FT, with COORD_X/COO
 euroleague_game_points(game_code=1, season_code='E2025')
 ```
 
+### See Also {#euroleague_game_points-see-also}
+
+- [sdvplot](https://sdvplot.sportsdataverse.org/) — court_coords(provider="euroleague") converts coord_x / coord_y to meters on the FIBA court surface("fiba") draws
+
 ## euroleague_game_report
 
 Game report: date, round, phase, both clubs with score and last-5 form.

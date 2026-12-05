@@ -19,6 +19,11 @@ toc_max_heading_level: 2
 
 > **Note:** Coverage: scores from 2007/08; box scores and play-by-play from 2015/16. Some 2020/21 men's games have a box score but no play-by-play (NoDataError): the Genius data.json (genius_match_id in kzs_matches) is the fallback. Shot x/y are Genius court percent; side (LEFT/RIGHT) names the basket end and teams switch ends at half time, so normalise with side before stacking shots. Advanced box-score fields are 0 in every observed game.
 
+**See also** (every function on this page):
+
+- [Košarkarska zveza Slovenije](https://www.kzs.si/) — the federation site whose API these wrappers read
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball package (R)
+
 ## Player
 
 | Function | Summary |

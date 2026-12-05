@@ -9,6 +9,10 @@ toc_max_heading_level: 2
 
 `sportsdataverse.hockey.eihl` — 9 endpoints.
 
+**See also** (every function on this page):
+
+- [EIHL](https://www.eliteleague.co.uk/) — the league site whose widgets read this public eSports bucket
+
 ## eihl_schedule
 
 Schedule and results of one competition season, one row per match, played or not.

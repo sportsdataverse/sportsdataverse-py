@@ -17,6 +17,12 @@ toc_max_heading_level: 2
 
 > **Note:** Times: `CET` means Central European wall-clock time including summer time (the label never changes); ABA League 2 prints `Local time`. Officials appear by name only; the player bio (birth date and place, nationality) is the public player profile.
 
+**See also** (every function on this page):
+
+- [ABA League](https://www.aba-liga.com) — the league site whose pages and chart helpers these wrappers read
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)
+
 ## aba_game
 
 Header of one finished game: round, date, venue, attendance, both clubs with their score, commissioner and referees.

@@ -19,6 +19,11 @@ toc_max_heading_level: 2
 
 > **Note:** No shot x/y, no game clock and no lineups exist on this server. The play-by-play text always says 'missed' for field goals and 'Free throw K of M made' for free throws, made or not: use points_scored (the change of the event team's running score), which lags on a minority of events. 301 of 2,444 sampled box rows are players who did not play (null minutes and counting stats; points are 0); player_box.played tells them apart. easl_player_stats ignores a season filter: it is the career line over every season. Names: nameFullLocal is the English display name and nameFullLatin the native-script name, so the columns are name and name_native.
 
+**See also** (every function on this page):
+
+- [East Asia Super League](https://www.easl.basketball) — the league whose data these wrappers read through an unofficial proxy
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball package (R)
+
 ## Player
 
 | Function | Summary |

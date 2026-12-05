@@ -449,6 +449,10 @@ The injury reports ESPN currently lists for an athlete under one season, one row
 espn_laliga_player_injuries(athlete_id='131634', season=2026)
 ```
 
+### See Also {#espn_laliga_player_injuries-see-also}
+
+- [`espn_laliga_injuries`](../site.md#espn_laliga_injuries) — the league-wide injury feed, every team in one request (Site v2).
+
 ## espn_laliga_player_notes
 
 Athlete notes.

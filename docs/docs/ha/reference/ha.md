@@ -9,6 +9,11 @@ toc_max_heading_level: 2
 
 `sportsdataverse.hockey.ha` — 11 endpoints.
 
+**See also** (every function on this page):
+
+- [HockeyAllsvenskan](https://hockeyallsvenskan.se/) — the site whose own API routes these wrappers read
+- [fastRhockey](https://fastRhockey.sportsdataverse.org) — SportsDataverse hockey package (R)
+
 ## ha_schedule
 
 The current season's games (CMS records, decoded from the schedule page): slug, StatNet game number and team ids, start time, score.

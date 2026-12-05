@@ -17,6 +17,12 @@ toc_max_heading_level: 2
 
 > **Note:** Scope checks: the box-score wrappers fetch the game detail first (one extra request) and refuse a stats body whose teams, final scores, quarter count or player points disagree with it; the season game list, roster and player game log are checked against the object asked for. The two shot lists name no team, player or division in the body, so they cannot be scoped. tpbl_games(verify=True) additionally checks every division's completed games against its standings (falling back to the team-filtered lists for a division whose standings answer empty, as the 2024-25 playoffs do). tpbl_standings raises NoDataError for such a division.
 
+**See also** (every function on this page):
+
+- [TPBL](https://tpbl.basketball) — the Taiwan Professional Basketball League site whose API these wrappers read
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+
 ## Box
 
 | Function | Summary |

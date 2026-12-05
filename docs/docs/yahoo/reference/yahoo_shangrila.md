@@ -9,6 +9,11 @@ toc_max_heading_level: 2
 
 `sportsdataverse.providers.yahoo` — 105 endpoints.
 
+**See also** (every function on this page):
+
+- [cfbfastR](https://cfbfastR.sportsdataverse.org) — R sister package for college football
+- [Yahoo Sports](https://sports.yahoo.com) — data origin (unofficial, undocumented endpoints)
+
 ## Game
 
 | Function | Summary |

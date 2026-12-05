@@ -264,3 +264,7 @@ Leaders.
 ```python
 espn_fiba_leaders()
 ```
+
+### See Also {#espn_fiba_leaders-see-also}
+
+- [`espn_fiba_season_type_leaders`](core/season.md#espn_fiba_season_type_leaders) — Core v2 leaders by category, raw JSON only: pass `return_parsed=False` (the parsed frame is empty).

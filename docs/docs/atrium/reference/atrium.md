@@ -15,6 +15,12 @@ toc_max_heading_level: 2
 
 > **Note:** Columns are configured per site: a statistic one site omits is null. The player and team ids are shared across sites; the player stat tables carry names only, so `person_id` there is decoded from the widget link beside each name.
 
+**See also** (every function on this page):
+
+- [Sportradar Connect widget](https://widget.eui.connect.sportradar.com/) — the widget whose embed API these wrappers read
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)
+
 ## Player
 
 | Function | Summary |

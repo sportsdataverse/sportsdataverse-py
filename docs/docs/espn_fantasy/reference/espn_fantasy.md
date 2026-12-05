@@ -13,6 +13,10 @@ toc_max_heading_level: 2
 
 > **Note:** Season ids are ESPN's: the start year for football (2026 = fall 2026), the end year for basketball and hockey (2026-27 = 2027). Ids are Int64; team_id is unique only inside one league. No member or owner account id is returned.
 
+**See also** (every function on this page):
+
+- [ESPN Fantasy](https://fantasy.espn.com/) — the fantasy platform these routes serve; public leagues are listed in its draft lobby
+
 ## espn_fantasy_default_scoring
 
 Scoring items of one of ESPN's default league-settings templates (points per stat).

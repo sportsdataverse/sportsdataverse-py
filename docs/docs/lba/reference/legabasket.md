@@ -17,6 +17,11 @@ toc_max_heading_level: 2
 
 > **Note:** Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the period scores were not recorded (0 means missing).
 
+**See also** (every function on this page):
+
+- [Lega Basket Serie A](https://www.legabasket.it/) — the site whose API these wrappers read
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball package (R)
+
 ## Player
 
 | Function | Summary |

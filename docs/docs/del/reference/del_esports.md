@@ -9,6 +9,10 @@ toc_max_heading_level: 2
 
 `sportsdataverse.hockey.del_` — 12 endpoints.
 
+**See also** (every function on this page):
+
+- [DEL](https://www.penny-del.org/) — the league site whose widgets read this public eSports bucket
+
 ## del_schedule
 
 Schedule and results of one competition season, one row per match, played or not.

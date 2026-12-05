@@ -25,6 +25,11 @@ toc_max_heading_level: 2
 
 > **Note:** Stage CompIDs: the team routes (TeamRoster, TeamStats, TeamGames) also accept a stage CompID; pass it as params={'compId': 50720} instead of season. Other tags (vtbyouth, wbc, wpremier, rfb) answer through the tag argument; only vtb was captured.
 
+**See also** (every function on this page):
+
+- [VTB United League](https://www.vtb-league.com/) — the league site whose backends these wrappers read
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball package (R)
+
 ## Best
 
 | Function | Summary |

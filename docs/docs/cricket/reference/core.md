@@ -32,10 +32,10 @@ toc_max_heading_level: 2
 | [espn_cricket_game_broadcasts](core/game.md#espn_cricket_game_broadcasts) | Deprecated, removed in 0.4.0. Event broadcasts. |
 | [espn_cricket_game_predictor](core/game.md#espn_cricket_game_predictor) | Deprecated, removed in 0.4.0. Event predictor. |
 | [espn_cricket_game_powerindex](core/game.md#espn_cricket_game_powerindex) | Deprecated, removed in 0.4.0. Event power index. |
-| [espn_cricket_game_propbets](core/game.md#espn_cricket_game_propbets) | Deprecated, removed in 0.4.0. Event prop bets. |
-| [espn_cricket_game_leaders](core/game.md#espn_cricket_game_leaders) | Deprecated, removed in 0.4.0. Event leaders. |
-| [espn_cricket_game_scoringplays](core/game.md#espn_cricket_game_scoringplays) | Deprecated, removed in 0.4.0. Event scoring plays. |
-| [espn_cricket_game_official_detail](core/game.md#espn_cricket_game_official_detail) | Deprecated, removed in 0.4.0. Event official detail. |
+| [espn_cricket_game_propbets](core/game-2.md#espn_cricket_game_propbets) | Deprecated, removed in 0.4.0. Event prop bets. |
+| [espn_cricket_game_leaders](core/game-2.md#espn_cricket_game_leaders) | Deprecated, removed in 0.4.0. Event leaders. |
+| [espn_cricket_game_scoringplays](core/game-2.md#espn_cricket_game_scoringplays) | Deprecated, removed in 0.4.0. Event scoring plays. |
+| [espn_cricket_game_official_detail](core/game-2.md#espn_cricket_game_official_detail) | Deprecated, removed in 0.4.0. Event official detail. |
 
 ## Player
 
@@ -81,8 +81,8 @@ toc_max_heading_level: 2
 | [espn_cricket_season_futures](core/season.md#espn_cricket_season_futures) | Deprecated, removed in 0.4.0. Season futures. |
 | [espn_cricket_season_freeagents](core/season.md#espn_cricket_season_freeagents) | Deprecated, removed in 0.4.0. Season free agents. |
 | [espn_cricket_season_powerindex](core/season.md#espn_cricket_season_powerindex) | Deprecated, removed in 0.4.0. Season power index. |
-| [espn_cricket_season_powerindex_leaders](core/season.md#espn_cricket_season_powerindex_leaders) | Deprecated, removed in 0.4.0. Season power index leaders. |
-| [espn_cricket_season_awards](core/season.md#espn_cricket_season_awards) | Deprecated, removed in 0.4.0. Season awards. |
+| [espn_cricket_season_powerindex_leaders](core/season-2.md#espn_cricket_season_powerindex_leaders) | Deprecated, removed in 0.4.0. Season power index leaders. |
+| [espn_cricket_season_awards](core/season-2.md#espn_cricket_season_awards) | Deprecated, removed in 0.4.0. Season awards. |
 
 ## Other
 

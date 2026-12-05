@@ -19,6 +19,7 @@ FPI.
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  | `Y` |  | ESPN league slug, e.g. 'eng.1' (required; no default). ESPN lists every slug (`eng.1`, `esp.1`, `uefa.champions`, ...) at https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000 (the default page holds 25): the slug is the path segment after `/leagues/` in each item's `$ref`. |
 | `season` | `season` |  |  | `Y` | Season (4-digit year) whose FPI table to return; defaults to the current season. |
 | `limit` | `limit` |  |  | `Y` | Page size. The response is a single page for every league observed, so the default suffices. |
 | `page` | `page` |  |  | `Y` | Page number, for the paginated envelope. |

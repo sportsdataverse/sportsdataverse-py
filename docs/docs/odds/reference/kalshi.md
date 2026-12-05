@@ -9,6 +9,10 @@ toc_max_heading_level: 2
 
 `sportsdataverse.odds` — 9 endpoints.
 
+**See also** (every function on this page):
+
+- [Kalshi API docs](https://docs.kalshi.com/) — market data is keyless; /portfolio and order placement need an RSA-signed KALSHI-ACCESS-KEY and are not wrapped
+
 ## kalshi_event
 
 One event, optionally with its markets nested.

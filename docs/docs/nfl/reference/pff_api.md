@@ -9,6 +9,11 @@ toc_max_heading_level: 2
 
 `sportsdataverse.nfl` — 68 endpoints.
 
+**See also** (every function on this page):
+
+- [PFF Developer API](https://developer.pff.com) — reference + CLI guide
+- [nflverse](https://nflverse.nflverse.com) — NFL data ecosystem
+
 ## Facet
 
 | Function | Summary |

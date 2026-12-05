@@ -7,6 +7,7 @@ import dataclasses
 import functools
 import json
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -489,8 +490,7 @@ def _build_docstring(
 
     lines.append("Args:")
     if league_param:
-        e_g = example_league or league
-        lines.append(f"    league: ESPN league slug, e.g. {e_g!r} (required; no default). {slug_doc}".rstrip())
+        lines.append(f"    league: {_league_arg_doc(example_league or league, slug_doc)}")
     for p in ep.path_params:
         lines.append(f"    {p.python_name}: {_arg_doc(p, f'{p.api} path parameter.')}")
     for p in ep.query_params:
@@ -654,6 +654,28 @@ def _merge_raises(rows: list[dict]) -> list[dict]:
             text += ("" if text[-1] in ".!?" else ".") + " " + s
         out.append({"exc": m["exc"], "description": text})
     return out
+
+
+def _league_arg_doc(example_league: str, slug_doc: str) -> str:
+    """The ``league`` argument's description in a ``league_param`` family: the docstring's ``Args`` entry and the
+    reference page's parameter row both read it, so the two never drift."""
+    return f"ESPN league slug, e.g. {example_league!r} (required; no default). {slug_doc}".rstrip()
+
+
+def _see_also_md(fns: tuple[tuple[str, str], ...], links: list[dict], page_of: dict[str, str]) -> list[dict[str, str]]:
+    """``[{link, note}]``: the reference block's ``See Also`` list, in the docstring's order.
+
+    ``fns`` are the ``:func:`` rows (sibling wrappers); one on a reference page (``page_of`` maps its name to
+    the page's slug in the same ``reference/`` directory) links that page's heading, which is the name
+    itself, and one on no page stays plain code, never a broken link. :func:`_relink_see_also` moves the
+    link to the family page that holds the heading once the pages are split. ``links`` are the YAML's
+    ``see_also`` rows (``{name, url, note}``), rendered as external links."""
+    rows = []
+    for fn, note in fns:
+        page = page_of.get(fn)
+        rows.append({"link": f"[`{fn}`]({page}.md#{fn})" if page else f"`{fn}`", "note": note})
+    rows += [{"link": f"[{s['name']}]({s['url']})", "note": s.get("note") or ""} for s in links]
+    return [{"link": r["link"], "note": _normalize_rst(" ".join(str(r["note"]).split()))} for r in rows]
 
 
 def _raises_rows(lines: list[str]) -> list[dict]:
@@ -1641,6 +1663,18 @@ class _EndpointView:
         self.http_method = ep.method.upper()
         self.valid_url = self.example_url  # empty for a body endpoint (a GET would 405): its docs show the curl request
         self.param_rows = _param_rows(ep, league.prefix, fn_name)
+        if league.league_param:  # the docstring's first ``Args`` entry; not a spec param, so _param_rows omits it
+            doc = _normalize_rst(_league_arg_doc(example_league, league.slug_doc)).replace("|", "\\|")
+            row = {"api": "league", "python": "league", "pattern": "", "required": True, "nullable": False}
+            row.update(description=doc, where="query" if ep.league_query else "path")
+            self.param_rows.insert(0, row)
+        # ``See Also``: the docstring's rows. A sibling links its reference page only once
+        # :func:`render_reference_page` knows which page documents it (``see_also_pages``); a link the
+        # whole flat family shares heads the page instead of repeating on every block (``see_also_shared``).
+        self._see_also_fns = see_also_fns
+        self._see_also_links = list((doc_extras or {}).get("see_also") or [])
+        self.see_also_pages: dict[str, str] = {}
+        self.see_also_shared: list[dict] = []
         self.raises_rows = _raises_rows(
             _raises_lines(doc_extras or {}, route_module in _VOCAB_GETTERS, _GETTER_RAISES.get(route_module, ()))
         )
@@ -1669,6 +1703,12 @@ class _EndpointView:
         """The markdown returns table(s). Docs-only, so built on first read: a code-only render never
         pays for it (it was ~29 of the ~86 s of ``_render_all``)."""
         return _return_table(self._returns_schema, self.schema_league)
+
+    @property
+    def see_also_rows(self) -> list[dict[str, str]]:
+        """The reference block's ``See Also`` list (see :func:`_see_also_md`)."""
+        links = [s for s in self._see_also_links if s not in self.see_also_shared]
+        return _see_also_md(self._see_also_fns, links, self.see_also_pages)
 
     @staticmethod
     def _build_path_expr(ep: spec.Endpoint, ep_host: str, league: spec.League, quote_path: bool = False) -> str:
@@ -4302,6 +4342,7 @@ def _loader_doc_views(prefix: str) -> list[dict]:
                 ),
                 "example_seasons": (ld.example_args or {}).get("seasons", 2024),
                 "single": _loader_is_single(ld),
+                "see_also_rows": _see_also_md((), ld.see_also, {}),
             },
         )
     return out
@@ -4380,12 +4421,18 @@ def render_reference_page(prefix: str, api: str, position: int = 1) -> str:
     first, then native APIs, then the ESPN APIs (site/web/core)."""
     params = spec.load_parameters(ENDPOINTS / "parameters.yaml")
     notes: list[str] = []
+    see_also: list[dict[str, str]] = []
     if api in ESPN_APIS:
         cfg = spec.load_leagues(ENDPOINTS / "leagues.yaml")
         league = next(lg for lg in cfg.leagues if lg.prefix == prefix)
         espn_apis = [spec.load_espn_api(ENDPOINTS / f"{a}.yaml", params) for a in ESPN_APIS]
-        endpoints = [v for v in _documented_espn_views(league, espn_apis, cfg.hosts) if v.api_name == api]
+        documented = _documented_espn_views(league, espn_apis, cfg.hosts)
+        endpoints = [v for v in documented if v.api_name == api]
         _slug, label = _ESPN_API_DOC[api]
+        # A ``See Also`` sibling links the page (in this same ``reference/`` directory) that documents it.
+        page_of = {v.fn_name: _ESPN_API_DOC[v.api_name][0] for v in documented}
+        for v in endpoints:
+            v.see_also_pages = page_of
     else:
         fa = spec.load_flat_api(ENDPOINTS / f"{api}.yaml", params)
         endpoints = _flat_views(fa, league_prefix=prefix)
@@ -4393,6 +4440,11 @@ def render_reference_page(prefix: str, api: str, position: int = 1) -> str:
         # The family's docstring ``notes`` (licence, owner rulings, sanctions flags) head the page too,
         # not only every wrapper's docstring: the reference blocks have no Notes section.
         notes = [" ".join(str(n).replace("``", "`").split()) for n in fa.docstring.get("notes") or []]
+        # So do its ``see_also`` links, once: a wrapper's block lists only the links its own endpoint adds.
+        shared = list(fa.docstring.get("see_also") or [])
+        see_also = _see_also_md((), shared, {})
+        for v in endpoints:
+            v.see_also_shared = shared
     template = render.ENV.get_template("reference_page.md.jinja")
     return template.render(
         prefix=prefix,
@@ -4403,6 +4455,7 @@ def render_reference_page(prefix: str, api: str, position: int = 1) -> str:
         count=len(endpoints),
         endpoints=endpoints,
         notes=notes,
+        see_also=see_also,
     )
 
 
@@ -6039,6 +6092,8 @@ def _pack_families(
 
 
 _HEADING_LINE = re.compile(r"^#{1,6} (.+?)(?: \{#([^}\s]+)\})?\s*$")
+# A function's sub-heading ids, which the anchor map leaves to the client to strip (anchorForward.ts).
+_SUB_HEADING_SUFFIX = re.compile(r"-(returns|example|see-also)$")
 
 
 def _github_slug(text: str) -> str:
@@ -6205,10 +6260,11 @@ def _family_pages(rel: str, content: str, prefix: str | None) -> tuple[str, dict
             fn_slug[anchor] = slug
             rows.setdefault(label, []).append(f"| [{n}]({page}/{slug}.md#{anchor}) | {_summary_line(blocks[n])} |")
     # Every other heading id of the old page (a method, a family section folded into "Other") goes to the page
-    # that holds it, unless the overview still has it; ``-returns`` / ``-example`` ids the client strips.
+    # that holds it, unless the overview still has it; ``-returns`` / ``-example`` / ``-see-also`` ids the client
+    # strips (docs/src/clientModules/anchorForward.ts).
     on_overview = {i for _, i in _heading_ids(preamble)} | {_github_slug(label) for label in rows}
     for at, hid in _heading_ids(body):
-        if hid in on_overview or hid in fn_slug or re.sub(r"-(returns|example)$", "", hid) in fn_slug:
+        if hid in on_overview or hid in fn_slug or _SUB_HEADING_SUFFIX.sub("", hid) in fn_slug:
             continue
         holder = next((n for n, (a, b) in spans.items() if a <= at < b), section_of.get(at))
         if holder is not None:
@@ -6249,6 +6305,46 @@ def _split_family_pages(
         anchor_map[f"/docs/{rel[:-3]}"] = fn_slug
         moved.update({anchor: f"{page}/{slug}" for anchor, slug in fn_slug.items()})
     return moved
+
+
+_SEE_ALSO_SECTION = re.compile(r"(?ms)^### See Also \{#[^}\s]+-see-also\}\n\n.*?(?=^#|\Z)")
+# A ``See Also`` sibling as the reference block writes it: ``[`fn`](<page>.md#fn)``, ``<page>`` a sibling page.
+_SEE_ALSO_FN_LINK = re.compile(r"\[`(\w+)`\]\(([a-z0-9_]+)\.md#(\w+)\)")
+_REF_DIR = re.compile(r"^([a-z0-9_]+/reference)/")
+
+
+def _relink_see_also(out: dict[str, str], anchor_map: dict[str, dict[str, str]]) -> None:
+    """Point every ``See Also`` sibling link in ``out`` at the page that now holds its heading, in place.
+
+    The reference block links ``<page>.md#<fn>`` from ``<page>``'s own directory. Once the pages are split, the
+    linking block may sit one level down (``site/team.md``) and the target on a family page
+    (``core/team.md``): ``anchor_map`` (``{old page URL: {anchor: family slug}}``) names it, as it does for the
+    tutorial links :func:`render_notebooks.relinked_pages` rewrites. A target whose heading is on no page
+    becomes plain code, so no ``See Also`` row is ever a broken link."""
+    ids: dict[str, set[str]] = {}
+
+    def has_heading(rel: str, anchor: str) -> bool:
+        if rel not in out:
+            return False
+        if rel not in ids:
+            ids[rel] = {i for _, i in _heading_ids(out[rel])}
+        return anchor in ids[rel]
+
+    for rel in sorted(out):
+        m = _REF_DIR.match(rel)
+        if not rel.endswith(".md") or m is None or "### See Also {#" not in out[rel]:
+            continue
+        ref_dir, here = m.group(1), posixpath.dirname(rel)
+
+        def relink(link: re.Match, ref_dir: str = ref_dir, here: str = here) -> str:
+            fn, page, anchor = link.groups()
+            slug = anchor_map.get(f"/docs/{ref_dir}/{page}", {}).get(anchor)
+            target = f"{ref_dir}/{page}/{slug}.md" if slug else f"{ref_dir}/{page}.md"
+            if not has_heading(target, anchor):
+                return f"`{fn}`"
+            return f"[`{fn}`]({posixpath.relpath(target, here)}#{anchor})"
+
+        out[rel] = _SEE_ALSO_SECTION.sub(lambda s: _SEE_ALSO_FN_LINK.sub(relink, s.group(0)), out[rel])
 
 
 # ===========================================================================
@@ -6601,6 +6697,7 @@ def _render_docs_all() -> dict[str, str]:
     if global_autodoc is not None:
         out[f"reference/{_AUTODOC_GLOBAL_PAGE}"] = global_autodoc
     _split_family_pages(out, None, anchor_map)
+    _relink_see_also(out, anchor_map)
     out[_ANCHOR_MAP_REL] = json.dumps(anchor_map, indent=1, sort_keys=True)
     # The tutorial pages (rendered by render_notebooks.py) deep-link functions; relink them against THIS
     # anchor map, so a function the splitter just moved never strands a link and --check covers them.

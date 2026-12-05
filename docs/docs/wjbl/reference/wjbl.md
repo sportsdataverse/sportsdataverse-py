@@ -21,6 +21,11 @@ toc_max_heading_level: 2
 
 > **Note:** Personal data: the organiser's contact details (phones, e-mail) and the player's blood type are never output, and phone numbers and e-mail addresses inside free text are replaced by [redacted-phone] / [redacted-email]. Do not add them back. Player bio fields and referee names are public and stay.
 
+**See also** (every function on this page):
+
+- [W League](https://www.wjbl.org) — the league site whose API these wrappers read
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball package (R)
+
 ## Game
 
 | Function | Summary |

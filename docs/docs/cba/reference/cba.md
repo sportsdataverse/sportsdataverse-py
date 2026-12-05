@@ -25,6 +25,11 @@ toc_max_heading_level: 2
 
 > **Note:** Personal data: the operator ids (createdBy / lastModifiedBy, one holds a mobile number) are removed from every body. Players' public bio fields (birth date, height, weight) are kept.
 
+**See also** (every function on this page):
+
+- [CBA data](https://www.cbaleague.com/data/) — the Chinese Basketball Association data site whose API these wrappers read
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+
 ## Game
 
 | Function | Summary |

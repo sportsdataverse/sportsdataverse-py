@@ -9,6 +9,10 @@ toc_max_heading_level: 2
 
 `sportsdataverse.odds` — 14 endpoints.
 
+**See also** (every function on this page):
+
+- [Polymarket docs](https://docs.polymarket.com/) — gamma = market/event/tag metadata, clob = order books and prices, us = the Polymarket US exchange's markets and best bid/offer; reads are keyless, trading needs keys
+
 ## polymarket_gamma_events
 
 Events -- groups of related markets -- on the Gamma metadata host.
