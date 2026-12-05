@@ -95,8 +95,6 @@ endpoints:
   path: /{sport}/{league}/calendar
   parser: parse_items
 - short: news
-  related:
-    athlete_news: news for one player (Site v2).
   scope: universal
   path: /{sport}/{league}/news
   extra_params:
@@ -108,7 +106,7 @@ endpoints:
   returns_schema: news
 - short: injuries
   related:
-    athlete_injuries: one player's injury records (Core v2).
+    athlete_injuries: one player's current injury report (Core v2).
   scope: universal
   path: /{sport}/{league}/injuries
   parser: parse_injuries
@@ -360,8 +358,6 @@ endpoints:
   example_args:
     athlete_id: '4239'
 - short: athlete_news
-  related:
-    news: the league-wide news feed (Site v2).
   scope: universal
   path: /{sport}/{league}/athletes/{athlete_id}/news
   path_params:

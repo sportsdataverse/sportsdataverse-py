@@ -178,7 +178,7 @@ endpoints:
       group_id: 90
 - short: season_type_leaders
   related:
-    leaders: the league's current leaders (Web v3).
+    leaders: the same leaderboard as a table, for any season and season type (Web v3).
   returns_schema: season_type_leaders
   scope: universal
   path: /{sport}/leagues/{league}/seasons/{season}/types/{season_type}/leaders

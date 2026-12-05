@@ -348,9 +348,6 @@ def espn_mls_news(
         Quick start::
 
             espn_mls_news()
-
-        See Also:
-            * :func:`espn_mls_player_news` - news for one player (Site v2).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_mls_news", kwargs)
@@ -1339,9 +1336,6 @@ def espn_mls_player_news(
         Quick start::
 
             espn_mls_player_news(athlete_id='4239')
-
-        See Also:
-            * :func:`espn_mls_news` - the league-wide news feed (Site v2).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_mls_player_news", kwargs)
@@ -1659,7 +1653,7 @@ def espn_mls_leaders(
             espn_mls_leaders()
 
         See Also:
-            * :func:`espn_mls_season_type_leaders` - one season type's leaders, with the athlete and team refs (Core v2).
+            * :func:`espn_mls_season_type_leaders` - Core v2 leaders by category, raw JSON only: pass ``return_parsed=False`` (the parsed frame is empty).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_mls_leaders", kwargs)
@@ -2211,7 +2205,7 @@ def espn_mls_season_type_leaders(
             espn_mls_season_type_leaders(season=2024, season_type=2)
 
         See Also:
-            * :func:`espn_mls_leaders` - the league's current leaders (Web v3).
+            * :func:`espn_mls_leaders` - the same leaderboard as a table, for any season and season type (Web v3).
 
     Notes:
         * Soccer publishes its season leaders under season type 1, not 2 (eng.1 2025: type 1 answered, type 2 was 404, 2026-11-17).

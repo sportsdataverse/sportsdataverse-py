@@ -97,7 +97,7 @@ def espn_golf_scoreboard(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/golf/pga/scoreboard?dates=20240115&limit=500
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         dates: One day (YYYYMMDD) or one calendar year (YYYY). A range (YYYYMMDD-YYYYMMDD) is rejected with HTTP 400; request each day, or use the Core v2 ``events`` wrapper.
         week: Week number within the season.
         season_type: Season phase: 1=preseason, 2=regular season, 3=postseason.
@@ -156,7 +156,7 @@ def espn_golf_leaderboard(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/golf/leaderboard?league=pga&event=401811941
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         event_id: ESPN event (tournament) id; omitted, the tour's current or most recent event.
         return_parsed: parse the payload through parse_golf_leaderboard -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -208,7 +208,7 @@ def espn_golf_news(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/golf/pga/news?limit=50
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_news -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -258,7 +258,7 @@ def espn_golf_conferences(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/golf/tgl/groups
 
     Args:
-        league: ESPN league slug, e.g. 'tgl' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'tgl' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         return_parsed: parse the payload through parse_groups -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -305,7 +305,7 @@ def espn_golf_statistics_league(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/golf/pga/statistics
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -353,7 +353,7 @@ def espn_golf_teams_site(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/golf/tgl/teams?limit=1000
 
     Args:
-        league: ESPN league slug, e.g. 'tgl' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'tgl' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_teams -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -407,7 +407,7 @@ def espn_golf_team(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/golf/pga/teams/4
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -460,7 +460,7 @@ def espn_golf_team_schedule(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/golf/tgl/teams/130349/schedule
 
     Args:
-        league: ESPN league slug, e.g. 'tgl' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'tgl' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         team_id: team_id path parameter.
         season: Season year (e.g. 2024).
         return_parsed: parse the payload through parse_team_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -514,7 +514,7 @@ def espn_golf_standings(
     Example URL: https://site.api.espn.com/apis/v2/sports/golf/tgl/standings
 
     Args:
-        league: ESPN league slug, e.g. 'tgl' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'tgl' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         season: Season year (e.g. 2024).
         group: Conference or group id filter (e.g. an ESPN conference id).
         standings_type: Standings variant (e.g. 'by-division' or 'by-conference').
@@ -569,7 +569,7 @@ def espn_golf_player_overview(
     Example URL: https://site.web.api.espn.com/apis/common/v3/sports/golf/pga/athletes/4239/overview
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_athlete_overview -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -623,7 +623,7 @@ def espn_golf_leaders(
     Example URL: https://site.web.api.espn.com/apis/common/v3/sports/golf/pga/statistics/byathlete?limit=50&page=1
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         category: Leaderboard population: the athletes ranked in that category, whose values it fills (other categories come back null). Football takes `<group>:<category>` (`offense:passing`, `offense:rushing`, `offense:receiving`, `defense:defensive`, `scoring:scoring`); a bare `passing` is rejected with HTTP 400 (ValueError). Basketball takes the bare name (`offensive`).
         season: Season year (e.g. 2024).
         season_type: Season phase: 1=preseason, 2=regular season, 3=postseason.
@@ -648,7 +648,7 @@ def espn_golf_leaders(
             espn_golf_leaders(league='pga')
 
         See Also:
-            * :func:`espn_golf_season_type_leaders` - one season type's leaders, with the athlete and team refs (Core v2).
+            * :func:`espn_golf_season_type_leaders` - Core v2 leaders by category, raw JSON only: pass ``return_parsed=False`` (the parsed frame is empty).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_golf_leaders", kwargs)
@@ -686,7 +686,7 @@ def espn_golf_league_root(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -733,7 +733,7 @@ def espn_golf_season_pointer(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/season
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -781,7 +781,7 @@ def espn_golf_seasons(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons?limit=200
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -832,7 +832,7 @@ def espn_golf_season_info(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/2024
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         season: season path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -881,7 +881,7 @@ def espn_golf_season_types(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/2024/types
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         season: season path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -931,7 +931,7 @@ def espn_golf_season_type(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/2024/types/2
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         season: season path parameter.
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -983,7 +983,7 @@ def espn_golf_season_group(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/2024/types/2/groups/80
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         season: season path parameter.
         season_type: season_type path parameter.
         group_id: group_id path parameter.
@@ -1035,7 +1035,7 @@ def espn_golf_season_groups(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/2024/types/2/groups
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         season: season path parameter.
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1088,7 +1088,7 @@ def espn_golf_season_group_children(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/2024/types/2/groups/80/children?limit=500
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         season: season path parameter.
         season_type: season_type path parameter.
         group_id: group_id path parameter.
@@ -1143,7 +1143,7 @@ def espn_golf_season_type_leaders(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/2024/types/2/leaders
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         season: season path parameter.
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1165,7 +1165,7 @@ def espn_golf_season_type_leaders(
             espn_golf_season_type_leaders(league='pga', season=2024, season_type=2)
 
         See Also:
-            * :func:`espn_golf_leaders` - the league's current leaders (Web v3).
+            * :func:`espn_golf_leaders` - the same leaderboard as a table, for any season and season type (Web v3).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_golf_season_type_leaders", kwargs)
@@ -1198,7 +1198,7 @@ def espn_golf_season_weeks(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/2024/types/2/weeks
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         season: season path parameter.
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1250,7 +1250,7 @@ def espn_golf_season_week(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/2024/types/2/weeks/1
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         season: season path parameter.
         season_type: season_type path parameter.
         week: week path parameter.
@@ -1304,7 +1304,7 @@ def espn_golf_season_week_games(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/2024/types/2/weeks/1/events?limit=500
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         season: season path parameter.
         season_type: season_type path parameter.
         week: week path parameter.
@@ -1360,7 +1360,7 @@ def espn_golf_season_teams(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/2024/teams?limit=1000&page=1
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         season: season path parameter.
         limit: Maximum number of items to return.
         page: page query parameter.
@@ -1415,7 +1415,7 @@ def espn_golf_season_team(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/2024/teams/4
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         season: season path parameter.
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1467,7 +1467,7 @@ def espn_golf_season_players(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/seasons/2024/athletes?limit=100&page=1
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         season: season path parameter.
         limit: Maximum number of items to return.
         page: page query parameter.
@@ -1523,7 +1523,7 @@ def espn_golf_players_index(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/athletes?active=true&limit=100&page=1
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         active: active query parameter.
         limit: Maximum number of items to return.
         page: page query parameter.
@@ -1578,7 +1578,7 @@ def espn_golf_player_core(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/athletes/4239
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1627,7 +1627,7 @@ def espn_golf_player_statisticslog(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/athletes/4239/statisticslog
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1676,7 +1676,7 @@ def espn_golf_player_seasons(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/athletes/4239/seasons
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1726,7 +1726,7 @@ def espn_golf_games(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events?limit=500
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         dates: Date or date range filter (YYYYMMDD or YYYYMMDD-YYYYMMDD).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1779,7 +1779,7 @@ def espn_golf_game(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/401584793
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         event_id: event_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1829,7 +1829,7 @@ def espn_golf_game_competition(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/401584793/competitions/401584793
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1882,7 +1882,7 @@ def espn_golf_game_teams(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/401584793/competitions/401584793/competitors
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1936,7 +1936,7 @@ def espn_golf_game_team(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/401584793/competitions/401584793/competitors/4
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -1991,7 +1991,7 @@ def espn_golf_game_team_linescores(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/401584793/competitions/401584793/competitors/4/linescores
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -2046,7 +2046,7 @@ def espn_golf_game_team_statistics(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/401584793/competitions/401584793/competitors/4/statistics
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -2102,7 +2102,7 @@ def espn_golf_game_status(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/401584793/competitions/401584793/status
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2155,7 +2155,7 @@ def espn_golf_game_broadcasts(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/401584793/competitions/401584793/broadcasts
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2208,7 +2208,7 @@ def espn_golf_game_leaders(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/401584793/competitions/401584793/leaders
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2261,7 +2261,7 @@ def espn_golf_teams_core(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/tgl/teams?limit=1000&page=1
 
     Args:
-        league: ESPN league slug, e.g. 'tgl' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'tgl' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         limit: Maximum number of items to return.
         page: page query parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2317,7 +2317,7 @@ def espn_golf_team_core(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/tgl/teams/130349
 
     Args:
-        league: ESPN league slug, e.g. 'tgl' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'tgl' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2369,7 +2369,7 @@ def espn_golf_venues(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/venues?limit=1000
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2420,7 +2420,7 @@ def espn_golf_venue(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/venues/3663
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         venue_id: venue_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2469,7 +2469,7 @@ def espn_golf_tournaments(
     Example URL: https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/tournaments?limit=200
 
     Args:
-        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.

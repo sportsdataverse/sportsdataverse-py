@@ -71,7 +71,7 @@ leagues:
     slug_doc: >-
       ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family is verified on). No ESPN
       route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play,
-      each with its numeric ``slug``.
+      each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
     deprecated_apis:
       espn_core_v2: >-
         ESPN Core v2 serves no cricket: /v2/sports/cricket/leagues lists no leagues, and
@@ -93,7 +93,9 @@ leagues:
     league: pll
     league_param: true
     scopes: [universal, ncaa]
-    slug_doc: One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+    slug_doc: >-
+      One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four
+      https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
     endpoints:
       - scoreboard
       - summary
@@ -144,7 +146,8 @@ leagues:
     scopes: [universal, golf]
     slug_doc: >-
       One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``,
-      ``mens-olympics-golf`` or ``womens-olympics-golf`` (the leagues probed).
+      ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues
+      lists.
     endpoints:
       - scoreboard
       - leaderboard

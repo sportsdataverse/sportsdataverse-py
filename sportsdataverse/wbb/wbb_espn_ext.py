@@ -362,9 +362,6 @@ def espn_wbb_news(
         Quick start::
 
             espn_wbb_news()
-
-        See Also:
-            * :func:`espn_wbb_player_news` - news for one player (Site v2).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_wbb_news", kwargs)
@@ -415,7 +412,7 @@ def espn_wbb_injuries(
             espn_wbb_injuries()
 
         See Also:
-            * :func:`espn_wbb_player_injuries` - one player's injury records (Core v2).
+            * :func:`espn_wbb_player_injuries` - one player's current injury report (Core v2).
 
     Notes:
         * Current injuries only, for every team in one request. College baseball and softball answered HTTP 500 on 2026-11-17 (out of season), which raises ``AssetFetchError``.
@@ -1360,9 +1357,6 @@ def espn_wbb_player_news(
         Quick start::
 
             espn_wbb_player_news(athlete_id='4239')
-
-        See Also:
-            * :func:`espn_wbb_news` - the league-wide news feed (Site v2).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_wbb_player_news", kwargs)
@@ -1729,7 +1723,7 @@ def espn_wbb_leaders(
             espn_wbb_leaders()
 
         See Also:
-            * :func:`espn_wbb_season_type_leaders` - one season type's leaders, with the athlete and team refs (Core v2).
+            * :func:`espn_wbb_season_type_leaders` - Core v2 leaders by category, raw JSON only: pass ``return_parsed=False`` (the parsed frame is empty).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_wbb_leaders", kwargs)
@@ -2281,7 +2275,7 @@ def espn_wbb_season_type_leaders(
             espn_wbb_season_type_leaders(season=2024, season_type=2)
 
         See Also:
-            * :func:`espn_wbb_leaders` - the league's current leaders (Web v3).
+            * :func:`espn_wbb_leaders` - the same leaderboard as a table, for any season and season type (Web v3).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_wbb_season_type_leaders", kwargs)

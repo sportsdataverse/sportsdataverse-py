@@ -387,7 +387,10 @@ def _deprecated_apis(lg: dict) -> Dict[str, str]:
 
 def _slug_doc(lg: dict) -> str:
     """A league's ``slug_doc``, whitespace-collapsed: required for a ``league_param`` family, refused otherwise."""
-    doc = " ".join(str(lg.get("slug_doc") or "").split())
+    raw = lg.get("slug_doc") or ""
+    if not isinstance(raw, str):
+        raise SpecError(f"leagues.yaml {lg.get('prefix')}: slug_doc must be a string, got {raw!r}")
+    doc = " ".join(raw.split())
     if bool(lg.get("league_param", False)) != bool(doc):
         raise SpecError(
             f"leagues.yaml {lg.get('prefix')}: slug_doc is required for, and only for, a league_param family"
@@ -649,6 +652,7 @@ def validate_league_keys(apis: List[EspnApi], cfg: "LeaguesConfig") -> None:
     would otherwise silently drop (or keep) the endpoint (or its example) for that league."""
     known = {lg.prefix for lg in cfg.leagues}
     slugs = {lg.league for lg in cfg.leagues}
+    by_short = {e.short: e for a in apis for e in a.endpoints}
     for api in apis:
         for ep in api.endpoints:
             bad = (set(ep.include_prefixes) | set(ep.league_example_args) | set(ep.league_defaults)) - known
@@ -668,20 +672,16 @@ def validate_league_keys(apis: List[EspnApi], cfg: "LeaguesConfig") -> None:
                     )
             if set(ep.deprecated) - {"replacement", "note"}:
                 raise SpecError(f"{api.api}.{ep.short}: deprecated takes only replacement / note")
-            shorts = {e.short for a in apis for e in a.endpoints}
-            if ep.deprecated.get("replacement") and ep.deprecated["replacement"] not in shorts:
-                raise SpecError(
-                    f"{api.api}.{ep.short}: deprecated replacement {ep.deprecated['replacement']!r} is no endpoint"
-                )
-            _validate_related(api, ep, apis)
             replacement = ep.deprecated.get("replacement")
-            if replacement and {e.short: e for a in apis for e in a.endpoints}[replacement].deprecated:
+            if replacement and replacement not in by_short:
+                raise SpecError(f"{api.api}.{ep.short}: deprecated replacement {replacement!r} is no endpoint")
+            if replacement and by_short[replacement].deprecated:
                 raise SpecError(f"{api.api}.{ep.short}: deprecated replacement {replacement!r} is deprecated too")
+            _validate_related(api, ep, by_short)
 
 
-def _validate_related(api: "EspnApi", ep: Endpoint, apis: List["EspnApi"]) -> None:
+def _validate_related(api: "EspnApi", ep: Endpoint, by_short: Dict[str, Endpoint]) -> None:
     """``ep.related`` names real endpoints, each with a one-line note, and the pair is declared both ways."""
-    by_short = {e.short: e for a in apis for e in a.endpoints}
     for short, note in ep.related.items():
         where = f"{api.api}.{ep.short}: related[{short!r}]"
         if short == ep.short or short not in by_short:

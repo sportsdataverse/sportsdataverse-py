@@ -85,7 +85,7 @@ def espn_lacrosse_scoreboard(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/scoreboard?dates=20260801&limit=500
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         dates: One day (YYYYMMDD) or one calendar year (YYYY). A range (YYYYMMDD-YYYYMMDD) is rejected with HTTP 400; request each day, or use the Core v2 ``events`` wrapper.
         week: Week number within the season.
         season_type: Season phase: 1=preseason, 2=regular season, 3=postseason.
@@ -144,7 +144,7 @@ def espn_lacrosse_summary(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/summary?event=401867221
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         event_id: event query parameter.
         return_parsed: parse the payload through parse_summary -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
@@ -196,7 +196,7 @@ def espn_lacrosse_news(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/news?limit=50
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_news -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -246,7 +246,7 @@ def espn_lacrosse_conferences(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/groups
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         return_parsed: parse the payload through parse_groups -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -293,7 +293,7 @@ def espn_lacrosse_draft(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/draft
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -341,7 +341,7 @@ def espn_lacrosse_teams_site(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/teams?limit=1000
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_teams -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -395,7 +395,7 @@ def espn_lacrosse_team(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/teams/122896
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -448,7 +448,7 @@ def espn_lacrosse_team_schedule(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/teams/122896/schedule
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         team_id: team_id path parameter.
         season: Season year (e.g. 2024).
         return_parsed: parse the payload through parse_team_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -502,7 +502,7 @@ def espn_lacrosse_standings(
     Example URL: https://site.api.espn.com/apis/v2/sports/lacrosse/pll/standings
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         season: Season year (e.g. 2024).
         group: Conference or group id filter (e.g. an ESPN conference id).
         standings_type: Standings variant (e.g. 'by-division' or 'by-conference').
@@ -556,7 +556,7 @@ def espn_lacrosse_rankings(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/lacrosse/mens-college-lacrosse/rankings
 
     Args:
-        league: ESPN league slug, e.g. 'mens-college-lacrosse' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'mens-college-lacrosse' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         return_parsed: parse the payload through parse_rankings -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -603,7 +603,7 @@ def espn_lacrosse_league_root(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -650,7 +650,7 @@ def espn_lacrosse_season_pointer(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/season
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -698,7 +698,7 @@ def espn_lacrosse_seasons(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons?limit=200
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -749,7 +749,7 @@ def espn_lacrosse_season_info(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/2026
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         season: season path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -798,7 +798,7 @@ def espn_lacrosse_season_types(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/2026/types
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         season: season path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -848,7 +848,7 @@ def espn_lacrosse_season_type(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/2026/types/2
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         season: season path parameter.
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -900,7 +900,7 @@ def espn_lacrosse_season_group(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/2026/types/2/groups/118
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         season: season path parameter.
         season_type: season_type path parameter.
         group_id: group_id path parameter.
@@ -952,7 +952,7 @@ def espn_lacrosse_season_groups(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/2026/types/2/groups
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         season: season path parameter.
         season_type: season_type path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1005,7 +1005,7 @@ def espn_lacrosse_season_group_teams(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/2026/types/2/groups/118/teams?limit=500
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         season: season path parameter.
         season_type: season_type path parameter.
         group_id: group_id path parameter.
@@ -1062,7 +1062,7 @@ def espn_lacrosse_season_group_children(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/mens-college-lacrosse/seasons/2026/types/2/groups/90/children?limit=500
 
     Args:
-        league: ESPN league slug, e.g. 'mens-college-lacrosse' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'mens-college-lacrosse' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         season: season path parameter.
         season_type: season_type path parameter.
         group_id: group_id path parameter.
@@ -1118,7 +1118,7 @@ def espn_lacrosse_season_teams(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/2026/teams?limit=1000&page=1
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         season: season path parameter.
         limit: Maximum number of items to return.
         page: page query parameter.
@@ -1173,7 +1173,7 @@ def espn_lacrosse_season_team(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/2026/teams/122896
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         season: season path parameter.
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1224,7 +1224,7 @@ def espn_lacrosse_games(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events?limit=500
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         dates: Date or date range filter (YYYYMMDD or YYYYMMDD-YYYYMMDD).
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1277,7 +1277,7 @@ def espn_lacrosse_game(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events/401867221
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         event_id: event_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1327,7 +1327,7 @@ def espn_lacrosse_game_competition(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events/401867221/competitions/401867221
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1380,7 +1380,7 @@ def espn_lacrosse_game_teams(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events/401867221/competitions/401867221/competitors
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1434,7 +1434,7 @@ def espn_lacrosse_game_team(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events/401867221/competitions/401867221/competitors/122896
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -1489,7 +1489,7 @@ def espn_lacrosse_game_team_linescores(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events/401867221/competitions/401867221/competitors/122896/linescores
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         event_id: event_id path parameter.
         team_id: team_id path parameter.
         cid: cid path parameter.
@@ -1543,7 +1543,7 @@ def espn_lacrosse_game_status(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events/401867221/competitions/401867221/status
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1596,7 +1596,7 @@ def espn_lacrosse_game_broadcasts(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events/401867221/competitions/401867221/broadcasts
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         event_id: event_id path parameter.
         cid: cid path parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1649,7 +1649,7 @@ def espn_lacrosse_teams_core(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/teams?limit=1000&page=1
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         limit: Maximum number of items to return.
         page: page query parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -1705,7 +1705,7 @@ def espn_lacrosse_team_core(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/teams/122896
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         team_id: team_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1757,7 +1757,7 @@ def espn_lacrosse_franchises(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/franchises?limit=200
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         limit: Maximum number of items to return.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1808,7 +1808,7 @@ def espn_lacrosse_franchise(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/franchises/122896
 
     Args:
-        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         franchise_id: franchise_id path parameter.
         return_parsed: parse the payload through parse_single_entity -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -1859,7 +1859,7 @@ def espn_lacrosse_season_week_rankings(
     Example URL: https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/mens-college-lacrosse/seasons/2026/types/2/weeks/1/rankings
 
     Args:
-        league: ESPN league slug, e.g. 'mens-college-lacrosse' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse`` (the leagues probed).
+        league: ESPN league slug, e.g. 'mens-college-lacrosse' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         season: season path parameter.
         season_type: season_type path parameter.
         week: week path parameter.

@@ -105,17 +105,60 @@ def test_every_see_also_target_is_a_live_wrapper_of_the_same_module(prefix):
                 assert not docs[target].startswith("Deprecated"), (prefix, name, target)
 
 
-def test_see_also_is_not_vacuous_and_follows_the_example():
-    seen = 0
+# a related note names the API of the sibling it points at: the label, and what its ``_get`` URL must contain
+_API_LABEL = {
+    "Site v2": "/apis/site/v2/",
+    "Web v3": "/apis/common/v3/",
+    "Core v2": "sports.core.api.espn.com/v2/",
+    "``/apis/v2``": "/apis/v2/",
+}
+_EP = {e.short: e for api in _APIS for e in api.endpoints}
+_VIEWS = {lg.prefix: {v.short: v for v in generate._espn_league_views(lg, _APIS, _CFG.hosts)} for lg in _CFG.leagues}
+
+
+def _expected_rows():
+    """``(prefix, wrapper, sibling wrapper, note)`` for every ``related`` pair a league emits, whole and live."""
+    for prefix, views in _VIEWS.items():
+        for short, v in views.items():
+            if v.deprecation is not None:
+                continue
+            for sibling, note in _EP[short].related.items():
+                w = views.get(sibling)
+                if w is not None and w.deprecation is None:
+                    yield prefix, v.fn_name, w.fn_name, note
+
+
+def test_every_declared_pair_is_a_see_also_row_wherever_both_wrappers_are_live():
+    rows = list(_expected_rows())
+    assert len(rows) > 300, len(rows)
+    docs = {p: _module_docs(p)[1] for p in _ALL_PREFIXES}
+    for prefix, fn, sibling, note in rows:
+        assert f"* :func:`{sibling}` - {note}" in docs[prefix][fn], (prefix, fn, sibling)
+    # nothing else: each module's :func: rows are these plus the deprecated wrappers' replacements
+    replaced = sum(
+        1 for views in _VIEWS.values() for v in views.values() if v.deprecation and v.deprecation["replacement"]
+    )
+    on_disk = sum(len(_FUNC_REF.findall(d)) for p in _ALL_PREFIXES for d in docs[p].values())
+    assert on_disk == len(rows) + replaced, (on_disk, len(rows), replaced)
+
+
+def test_a_related_note_names_the_api_of_the_wrapper_it_points_at():
+    for short, ep in _EP.items():
+        for sibling, note in ep.related.items():
+            labels = [lb for lb in _API_LABEL if lb in note]
+            assert labels, (short, sibling, note)  # a note says which API the sibling comes from
+            target = next(v for views in _VIEWS.values() for k, v in views.items() if k == sibling)
+            for lb in labels:
+                assert _API_LABEL[lb] in target.host_url + "/", (short, sibling, lb, target.host_url)
+
+
+def test_see_also_follows_the_example():
     for prefix in _ALL_PREFIXES:
         names, docs = _module_docs(prefix)
         for name in names:
-            doc = docs[name]
-            if "See Also:" in doc:
-                seen += 1
-                assert doc.index("Example:") < doc.index("See Also:"), (prefix, name)
-                assert _FUNC_REF.search(doc), (prefix, name)
-    assert seen > 500, seen  # siblings across every league, plus the deprecated wrappers' replacements
+            if "See Also:" in docs[name]:
+                assert docs[name].index("Example:") < docs[name].index("See Also:"), (prefix, name)
+                assert _FUNC_REF.search(docs[name]), (prefix, name)
 
 
 def test_the_player_injuries_example_names_the_league_feed_and_back():
@@ -226,3 +269,8 @@ def test_a_deprecated_replacement_must_not_itself_be_deprecated():
     # team_record names ``team`` as its replacement
     with pytest.raises(spec.SpecError, match="deprecated replacement 'team' is deprecated too"):
         spec.validate_league_keys(out, _CFG)
+
+
+def test_a_slug_doc_that_is_not_a_string_is_refused():
+    with pytest.raises(spec.SpecError, match="slug_doc must be a string"):
+        spec._slug_doc({"prefix": "x", "league_param": True, "slug_doc": ["a", "slug"]})
