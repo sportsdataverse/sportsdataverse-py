@@ -91,36 +91,51 @@ def test_a_folded_try_crew_goes_to_the_try_row_not_the_touchdown():
 def test_text_rules_on_gamebook_forms_the_whole_game_fixtures_lack():
     from sportsdataverse.nfl.nfl_text_flags import add_qb_hit, fill_crew_from_text
 
-    rows = [  # (text, type.text, sack), all real ESPN texts
-        ("M.Bulger sacked at SL 41 for -2 yards (R.Ayodele, C.Grant).", "Sack", True),  # 2009 comma split
-        ("J.Goff sacked at DET 45 for -6 yards (sack split by A.Van Ginkel and T.Ingram-Dawkins).", "Sack", True),
-        ("A.Dalton sacked at ATL 39 for -10 yards (T.McKinley; J.Crawford).", "Sack", True),  # 2018 semicolon split
-        ("X.Name sacked at DEN 30 for -7 yards (Split Sack by S.Ray and D.Wolfe).", "Sack", True),  # 2016 capitals
-        ("X.Name sacked at NE 20 for -5 yards (Team).", "Sack", True),  # credited to no player: no hit
-        ("J.Bates 45 yard field goal is GOOD, Center-A.Van Ginkel, Holder-J.De Leon.", "Field Goal Good", False),
+    rows = [  # (text, type.text, sack, penalty_no_play), all real ESPN texts
+        ("M.Bulger sacked at SL 41 for -2 yards (R.Ayodele, C.Grant).", "Sack", True, False),  # 2009 comma split
+        (
+            "J.Goff sacked at DET 45 for -6 yards (sack split by A.Van Ginkel and T.Ingram-Dawkins).",
+            "Sack",
+            True,
+            False,
+        ),
+        ("A.Dalton sacked at ATL 39 for -10 yards (T.McKinley; J.Crawford).", "Sack", True, False),  # 2018 semicolon
+        ("X.Name sacked at DEN 30 for -7 yards (Split Sack by S.Ray and D.Wolfe).", "Sack", True, False),  # 2016
+        ("X.Name sacked at NE 20 for -5 yards (Team).", "Sack", True, False),  # credited to no player: no hit
+        # 2009: the fumble was reversed, the sack stands
+        (
+            "(Shotgun) B.Croyle sacked at KC 14 for -7 yards (J.Johnson). FUMBLES (J.Johnson), RECOVERED by "
+            "BLT-T.Suggs at KC 13. The Replay Assistant challenged the fumble ruling, and the play was REVERSED. "
+            "(Shotgun) B.Croyle sacked at KC 13 for -8 yards (J.Johnson).",
+            "Sack",
+            True,
+            False,
+        ),
+        ("J.Bates 45 yard field goal is GOOD, Center-A.Van Ginkel, Holder-J.De Leon.", "Field Goal Good", False, False),
         # ESPN's scoring-summary touchdown form (2015-22): the try's crew belongs to the try row, not this one
         (
             "Travis Kelce Pass From Patrick Mahomes for 20 Yrds H.Butker extra point is GOOD, Center-J.Winchester, "
             "Holder-T.Townsend.",
             "Passing Touchdown",
             False,
+            False,
+        ),
+        # 2008: a kick a penalty wiped out names its crew, but a no-play has none
+        (
+            "M.Stover extra point is GOOD, Center-M.Katula, Holder-S.Koch.PENALTY on BLT-J.Bannan, False Start, "
+            "5 yards, enforced at PHI 2 - No Play.",
+            "Penalty",
+            False,
+            True,
         ),
     ]
-    n = len(rows)
-    df = pl.DataFrame(
-        {
-            "text": [r[0] for r in rows],
-            "type.text": [r[1] for r in rows],
-            "sack": [r[2] for r in rows],
-            "penalty_no_play": [False] * n,
-            "holder_player_name": [None] * n,
-            "long_snapper_player_name": [None] * n,
-        },
-        schema_overrides={"holder_player_name": pl.String, "long_snapper_player_name": pl.String},
+    cols = ("text", "type.text", "sack", "penalty_no_play")
+    df = pl.DataFrame([dict(zip(cols, r, strict=True)) for r in rows]).with_columns(
+        holder_player_name=pl.lit(None, dtype=pl.String), long_snapper_player_name=pl.lit(None, dtype=pl.String)
     )
     out = fill_crew_from_text(add_qb_hit(df))
-    names = ["R.Ayodele", "A.Van Ginkel", "T.McKinley", "S.Ray", None, None, None]
+    names = ["R.Ayodele", "A.Van Ginkel", "T.McKinley", "S.Ray", None, "J.Johnson", None, None, None]
     assert out["qb_hit_1_player_name"].to_list() == names
-    assert out["qb_hit"].to_list() == [1, 1, 1, 1, 0, 0, 0]
+    assert out["qb_hit"].to_list() == [1, 1, 1, 1, 0, 1, 0, 0, 0]
     crew = list(zip(out["holder_player_name"], out["long_snapper_player_name"], strict=True))
-    assert crew[5:] == [("J.De Leon", "A.Van Ginkel"), (None, None)]
+    assert crew[6:] == [("J.De Leon", "A.Van Ginkel"), (None, None), (None, None)]

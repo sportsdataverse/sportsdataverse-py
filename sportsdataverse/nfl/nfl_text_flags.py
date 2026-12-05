@@ -15,8 +15,9 @@ from __future__ import annotations
 
 import polars as pl
 
-#: A Gamebook short name ("S.Koch", "A.Van Ginkel"; "A.St. Brown" stops at "A.St"): initial(s), a dot, the surname.
-_SHORT_NAME = r"[A-Z][\w'\-]*\.[\w'\-]+(?: [A-Z][\w'\-]+)*"
+#: A Gamebook short name ("S.Koch", "J.J.Jansen", "A.Van Ginkel"; "A.St. Brown" stops at "A.St"): initial(s), a
+#: dot, the surname.
+_SHORT_NAME = r"[A-Z][\w'\-]*(?:\.[\w'\-]+)+(?: [A-Z][\w'\-]+)*"
 _BRACKET_RE = r"\[([^\]]+)\]"
 #: A sack credited to a defender: "sacked at KC 15 for -6 yards (A.Name)", "sacked at 50 for ...". A split sack
 #: ("(sack split by A.Name and B.Name)", 2016's "(Split Sack by ...)", 2009's "(A.Name, B.Name)", 2018's
@@ -41,10 +42,12 @@ def add_qb_hit(df: pl.DataFrame) -> pl.DataFrame:
         ``df`` with the two columns added.
     """
     text = pl.col("text").fill_null("")
+    # the ruling that stands: a reversed fumble's "... the play was REVERSED. X sacked at ..." restates the play
+    ruling = text.str.replace(r"(?s)^.*\bthe play was REVERSED\.", "")
     bracket = text.str.extract(_BRACKET_RE, 1).str.strip_chars()
     sacker = (
-        pl.when((pl.col("sack") == True) & ~text.str.contains("FUMBLES", literal=True))
-        .then(text.str.extract(_CREDITED_SACK_RE, 1))
+        pl.when((pl.col("sack") == True) & ~ruling.str.contains("FUMBLES", literal=True))
+        .then(ruling.str.extract(_CREDITED_SACK_RE, 1))
         .otherwise(None)
     )
     sacker = pl.when(sacker != "Team").then(sacker)  # "(Team)": a sack credited to no player
@@ -76,7 +79,7 @@ def fill_crew_from_text(df: pl.DataFrame) -> pl.DataFrame:
     A touchdown row carries its try, in the play form ("..., TOUCHDOWN. J.Elliott extra point is GOOD, Center-X,
     Holder-Y") or the scoring-summary one ("Travis Kelce Pass From Patrick Mahomes for 20 Yrds H.Butker extra
     point is GOOD, Center-X, Holder-Y."); on a touchdown row only the text before the try is read, so its crew
-    is not put on the scoring play (a punt return touchdown keeps its punt's snapper).
+    is not put on the scoring play (a punt return touchdown keeps its punt's snapper). A no-play is not filled.
 
     Args:
         df: The ESPN NFL play frame, after its participant slots.
@@ -91,4 +94,6 @@ def fill_crew_from_text(df: pl.DataFrame) -> pl.DataFrame:
         .otherwise(text)
     )
     crew = crew_from_text(own)
-    return df.with_columns(**{c: pl.coalesce(c, e) for c, e in crew.items()})
+    # a nullified kick names its crew, but the participant slots leave a no-play's crew null: so does this
+    counts = pl.col("penalty_no_play") != True
+    return df.with_columns(**{c: pl.coalesce(c, pl.when(counts).then(e)) for c, e in crew.items()})
