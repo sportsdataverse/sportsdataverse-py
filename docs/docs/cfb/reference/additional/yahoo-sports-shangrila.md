@@ -289,7 +289,7 @@ the columns are new: they are listed below.
 
 **Returns**
 
-A polars DataFrame (default; pandas when `return_as_pandas=True`) with one row per game, and zero rows with the same columns for an empty week.
+A polars DataFrame (default; pandas when `return_as_pandas=True`) with one row per game, and zero rows with the same columns for an empty week. When `scoreboardGame` returns only some of the listed games, the rest are missing from the frame and a `UserWarning` names them (see Warns).
 
 | col_name | type | description |
 |---|---|---|
@@ -319,7 +319,7 @@ A polars DataFrame (default; pandas when `return_as_pandas=True`) with one row p
 | Exception | Description |
 |---|---|
 | `NoDataError` | Yahoo answered 404 for the week's game-id listing. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, or an empty or unreadable 200 body), or `scoreboardGame` answered 404, 204, an empty body or no games for ids the listing named. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, or an empty or unreadable 200 body), or `scoreboardGame` returned none of the listed games (a 404, a 204, an empty body, or only duplicate, null or unrequested ids) for a chunk of ids the listing named. |
 
 **Example**
 

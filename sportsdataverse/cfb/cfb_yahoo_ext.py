@@ -17,6 +17,7 @@ Mirrors the sibling ``cfb_fox_ext.py`` contract (``return_parsed`` /
 from __future__ import annotations
 
 import re
+import warnings
 from typing import TYPE_CHECKING, Any, Dict, List, Literal, Union, overload
 
 import polars as pl
@@ -560,6 +561,17 @@ def _games(payload: Any) -> List[Dict[str, Any]]:
     return [g for g in games or [] if isinstance(g, dict)]
 
 
+def _id_head(ids: List[str]) -> tuple[str, int]:
+    """The first three ids, comma-joined, and how many more there are."""
+    return ", ".join(ids[:3]), max(len(ids) - 3, 0)
+
+
+def _id_list(ids: List[str]) -> str:
+    """``"a, b, c, +k more"`` -- an id list short enough for an error message."""
+    head, more = _id_head(ids)
+    return head + (f", +{more} more" if more else "")
+
+
 def _scoreboard_row(game: Dict[str, Any]) -> Dict[str, Any]:
     """One scoreboardGame entry -> one flat scoreboard row."""
     home = game.get("homeTeam") or {}
@@ -657,13 +669,21 @@ def yahoo_cfb_scoreboard(
     Returns:
         A polars DataFrame (default; pandas when ``return_as_pandas=True``)
         with one row per game, and zero rows with the same columns for an
-        empty week.
+        empty week. When ``scoreboardGame`` returns only some of the listed
+        games, the rest are missing from the frame and a ``UserWarning``
+        names them (see Warns).
 
     Raises:
         NoDataError: Yahoo answered 404 for the week's game-id listing.
         AssetFetchError: The fetch failed (a non-2xx answer or a connection failure
             after retries, or an empty or unreadable 200 body), or ``scoreboardGame``
-            answered 404, 204, an empty body or no games for ids the listing named.
+            returned none of the listed games (a 404, a 204, an empty body, or only
+            duplicate, null or unrequested ids) for a chunk of ids the listing named.
+
+    Warns:
+        UserWarning: ``scoreboardGame`` returned some but not all of a chunk's listed
+            games; the message names the count and the first missing ids, and the
+            games it did return are kept (each requested id once).
 
     Example:
         Pull week 1 of the 2024 season::
@@ -673,20 +693,41 @@ def yahoo_cfb_scoreboard(
     """
     ids_raw = _shangrila_get("leagueGameIdsByDate", {"leagues": "ncaaf", "season": season, "week": week}, **kwargs)
     leagues = ((ids_raw or {}).get("data") or {}).get("leagues") or [{}]
-    ids = [g.get("gameId") for g in (leagues[0] or {}).get("games") or [] if g.get("gameId")]
+    # deduped once, in listing order, so a repeated id cannot skew "n of m"
+    ids = list(dict.fromkeys(g.get("gameId") for g in (leagues[0] or {}).get("games") or [] if g.get("gameId")))
     games: List[Dict[str, Any]] = []
     for i in range(0, len(ids), _SCOREBOARD_CHUNK):
-        chunk = ",".join(ids[i : i + _SCOREBOARD_CHUNK])
+        listed = ids[i : i + _SCOREBOARD_CHUNK]
         # leagueGameIdsByDate listed these games, so "nothing" here (a 404, a 204, an empty
         # body or no games) is a failed fetch, not an empty week: NoDataError or zero rows
         # would make callers drop the whole week
         try:
-            found = _games(_shangrila_get("scoreboardGame", {"gameId": chunk}, **kwargs))
+            raw = _shangrila_get("scoreboardGame", {"gameId": ",".join(listed)}, **kwargs)
         except NoDataError as exc:
-            raise AssetFetchError(f"yahoo scoreboardGame 404 for listed ids ({chunk}): {exc}") from exc
+            raise AssetFetchError(
+                f"scoreboardGame answered 404 for the {len(listed)} listed games ({_id_list(listed)})"
+            ) from exc
+        # keep only requested ids, first occurrence: duplicates, null and unrequested ids are dropped
+        wanted = set(listed)
+        found: Dict[str, Dict[str, Any]] = {}
+        for game in _games(raw):
+            gid = game.get("gameId")
+            if isinstance(gid, str) and gid in wanted and gid not in found:
+                found[gid] = game
         if not found:
-            raise AssetFetchError(f"yahoo scoreboardGame returned no games for listed ids ({chunk})")
-        games += found
+            raise AssetFetchError(
+                f"scoreboardGame returned none of the {len(listed)} listed games ({_id_list(listed)})"
+            )
+        missing = [gid for gid in listed if gid not in found]
+        if missing:
+            head, more = _id_head(missing)
+            warnings.warn(
+                f"scoreboardGame returned {len(found)} of {len(listed)} listed games; missing: {head}"
+                + (f" (+{more} more)" if more else ""),
+                UserWarning,
+                stacklevel=2,
+            )
+        games += found.values()
     if not return_parsed:
         return {"data": {"games": games}}
     frame = pl.DataFrame([_scoreboard_row(g) for g in games], schema=_SCOREBOARD_SCHEMA, strict=False)

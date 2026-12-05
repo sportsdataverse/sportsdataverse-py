@@ -188,8 +188,17 @@ def test_scoreboard_on_a_real_capture(monkeypatch):
 
 def test_scoreboard_chunks_a_big_week_and_keeps_schema_on_an_empty_one(monkeypatch):
     ids = {"data": {"leagues": [{"games": [{"gameId": f"ncaaf.g.{i}"} for i in range(y._SCOREBOARD_CHUNK + 2)]}]}}
-    calls = _route(monkeypatch, leagueGameIdsByDate=ids, scoreboardGame={"data": {"games": [{"gameId": "g"}]}})
-    y.yahoo_cfb_scoreboard(season=2025, week=1)
+    calls = []
+
+    def fake_get(url, params=None, headers=None, **k):  # scoreboardGame answers every requested id
+        query = url.rsplit("/", 1)[-1]
+        calls.append((query, dict(params or {})))
+        if query == "leagueGameIdsByDate":
+            return ids
+        return {"data": {"games": [{"gameId": gid} for gid in params["gameId"].split(",")]}}
+
+    monkeypatch.setattr(y, "_get", fake_get)
+    assert y.yahoo_cfb_scoreboard(season=2025, week=1).height == y._SCOREBOARD_CHUNK + 2
     assert [len(p["gameId"].split(",")) for q, p in calls if q == "scoreboardGame"] == [
         y._SCOREBOARD_CHUNK,
         2,
@@ -213,7 +222,7 @@ def test_scoreboard_404_on_listed_ids_is_a_failed_fetch(monkeypatch):
         return ids
 
     monkeypatch.setattr(y, "_get", fake_get)
-    with pytest.raises(AssetFetchError, match="listed ids"):
+    with pytest.raises(AssetFetchError, match=r"404 for the 1 listed games \(ncaaf\.g\.1\)"):
         y.yahoo_cfb_scoreboard(season=2025, week=1)
 
 
@@ -230,11 +239,13 @@ class _HttpResp:
 @pytest.mark.parametrize(
     ("status", "body", "match"),
     [
-        (200, '{"data": {"games": []}}', "returned no games for listed ids"),
-        (204, "", "returned no games for listed ids"),
+        (200, '{"data": {"games": []}}', "returned none of the 3 listed games"),
+        (204, "", "returned none of the 3 listed games"),
+        # regression pin for _get: its decoder already rejects an empty 200 body, before
+        # the scoreboard's own no-games check runs
         (200, "", "empty body"),
     ],
-    ids=["empty-games", "http-204", "empty-body"],
+    ids=["empty-games", "http-204", "empty-body-get-pin"],
 )
 def test_scoreboard_listed_ids_with_no_games_is_a_failed_fetch(monkeypatch, status, body, match):
     """Ids leagueGameIdsByDate listed must come back; "nothing" from scoreboardGame raises.
@@ -253,6 +264,98 @@ def test_scoreboard_listed_ids_with_no_games_is_a_failed_fetch(monkeypatch, stat
     monkeypatch.setattr(rt, "download", download)
     with pytest.raises(AssetFetchError, match=match):
         y.yahoo_cfb_scoreboard(season=2025, week=5)
+
+
+def test_scoreboard_errors_name_a_count_and_three_ids_not_the_whole_chunk(monkeypatch):
+    from sportsdataverse.errors import AssetFetchError
+
+    ids = {"data": {"leagues": [{"games": [{"gameId": f"ncaaf.g.{i}"} for i in range(y._SCOREBOARD_CHUNK)]}]}}
+    _route(monkeypatch, leagueGameIdsByDate=ids, scoreboardGame={"data": {"games": []}})
+    with pytest.raises(AssetFetchError) as err:
+        y.yahoo_cfb_scoreboard(season=2025, week=1)
+    msg = str(err.value)
+    assert msg == "scoreboardGame returned none of the 150 listed games (ncaaf.g.0, ncaaf.g.1, ncaaf.g.2, +147 more)"
+    assert "ncaaf.g.3" not in msg and len(msg) < 200
+
+
+def test_scoreboard_partial_return_warns_and_keeps_the_games(monkeypatch):
+    """Some but not all listed games back: a warning naming the count and missing ids, not an error."""
+    listed = _fixture("shangrila_league_game_ids_by_date_ncaaf_2025_w5.json")
+    games = _fixture("shangrila_scoreboard_game_ncaaf_2025_w5.json")
+    games = {"data": {"games": games["data"]["games"][:1]}}
+    _route(monkeypatch, leagueGameIdsByDate=listed, scoreboardGame=games)
+    with pytest.warns(UserWarning) as rec:
+        df = y.yahoo_cfb_scoreboard(season=2025, week=5)
+    assert [str(w.message) for w in rec] == [
+        "scoreboardGame returned 1 of 3 listed games; missing: ncaaf.g.202509260008, ncaaf.g.202509260058"
+    ]
+    assert df["game_id"].to_list() == ["ncaaf.g.202509250099"]
+
+
+def _listing(*ids):
+    return {"data": {"leagues": [{"games": [{"gameId": gid} for gid in ids]}]}}
+
+
+def test_scoreboard_partial_warning_names_three_missing_ids_and_how_many_more(monkeypatch):
+    _route(monkeypatch, leagueGameIdsByDate=_listing(*"abcdef"), scoreboardGame={"data": {"games": [{"gameId": "a"}]}})
+    with pytest.warns(UserWarning) as rec:
+        y.yahoo_cfb_scoreboard(season=2025, week=1)
+    assert [str(w.message) for w in rec] == ["scoreboardGame returned 1 of 6 listed games; missing: b, c, d (+2 more)"]
+
+
+def test_scoreboard_keeps_only_requested_ids_once(monkeypatch):
+    """Duplicates, a null id and an unrequested id are dropped; the count is of requested ids."""
+    junk = {
+        "data": {
+            "games": [
+                {"gameId": "a", "displayName": "first"},
+                {"gameId": "a", "displayName": "second"},
+                {"gameId": None},
+                {"gameId": "zzz"},
+            ]
+        }
+    }
+    calls = _route(monkeypatch, leagueGameIdsByDate=_listing("a", "b", "c"), scoreboardGame=junk)
+    with pytest.warns(UserWarning) as rec:
+        df = y.yahoo_cfb_scoreboard(season=2025, week=1)
+    assert df.select("game_id", "display_name").rows() == [("a", "first")]  # first occurrence kept
+    assert [str(w.message) for w in rec] == ["scoreboardGame returned 1 of 3 listed games; missing: b, c"]
+    assert calls[1][1]["gameId"] == "a,b,c"
+
+
+def test_scoreboard_all_junk_response_is_no_games(monkeypatch):
+    from sportsdataverse.errors import AssetFetchError
+
+    junk = {"data": {"games": [{"gameId": None}, {"gameId": "zzz"}, {}]}}
+    _route(monkeypatch, leagueGameIdsByDate=_listing("a", "b"), scoreboardGame=junk)
+    with pytest.raises(AssetFetchError, match=r"^scoreboardGame returned none of the 2 listed games \(a, b\)$"):
+        y.yahoo_cfb_scoreboard(season=2025, week=1)
+
+
+def test_scoreboard_dedupes_a_repeated_listed_id(monkeypatch):
+    calls = _route(
+        monkeypatch,
+        leagueGameIdsByDate=_listing("a", "b", "a", "c"),
+        scoreboardGame={"data": {"games": [{"gameId": "a"}, {"gameId": "b"}]}},
+    )
+    with pytest.warns(UserWarning) as rec:
+        df = y.yahoo_cfb_scoreboard(season=2025, week=1)
+    assert calls[1][1]["gameId"] == "a,b,c"
+    assert [str(w.message) for w in rec] == ["scoreboardGame returned 2 of 3 listed games; missing: c"]
+    assert df["game_id"].to_list() == ["a", "b"]
+
+
+def test_scoreboard_full_return_does_not_warn(monkeypatch):
+    import warnings
+
+    _route(
+        monkeypatch,
+        leagueGameIdsByDate=_fixture("shangrila_league_game_ids_by_date_ncaaf_2025_w5.json"),
+        scoreboardGame=_fixture("shangrila_scoreboard_game_ncaaf_2025_w5.json"),
+    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert y.yahoo_cfb_scoreboard(season=2025, week=5).height == 3
 
 
 def test_scoreboard_empty_listing_is_an_empty_typed_frame(monkeypatch):
