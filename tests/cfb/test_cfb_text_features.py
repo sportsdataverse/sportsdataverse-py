@@ -20,7 +20,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.cfb.cfb_pbp import _PENALTY_ENFORCED_RE, CFBPlayProcess
+from sportsdataverse.cfb.cfb_pbp import _PENALTY_ENFORCED_RE, CFBPlayProcess, _penalty_enforced
 from sportsdataverse.cfb.cfb_text_features import (
     _INT_SPOT_RE,
     _PENALTY_FROM_RE,
@@ -297,6 +297,20 @@ def test_spike_and_blocked_try():
         (False, False, None),
         (False, False, None),
     ]
+    older = pl.DataFrame(
+        {
+            "text": [
+                "Extra point by Ben Jones (PU) is blocked.",  # 2004
+                "RIPPA, Garrison PAT kick attempt blocked, blocked by RILEY, Quincy.",  # 2021-24
+                "Knahlij Harrell 0 Yd Return of Blocked Punt (John Love Kick)",  # a blocked punt, not the try
+            ]
+        }
+    ).select(*_try_cols())
+    assert older.select("xp_blocked", "xp_block_player_name").rows() == [
+        (True, None),
+        (True, "RILEY, Quincy"),
+        (False, None),
+    ]
 
 
 def test_a_declined_or_offsetting_foul_enforces_no_yards_unless_another_is_enforced():
@@ -326,3 +340,47 @@ def _gz_processed(name: str) -> pl.DataFrame:
     proc.espn_cfb_pbp(summary=summary)
     proc.run_processing_pipeline()
     return proc.plays_frame
+
+
+# Real texts whose enforced foul a "text after the last marker" rule alone gets wrong (#1544 review), as
+# (text, enforced): 2014-24 lists the enforced foul first; a review note repeats a declined foul; an offsetting
+# foul states its own yardage; "10 yards after the change of possession".
+_ENFORCEMENT_FORMS = [
+    (
+        "Wolford, J pass incomplete to Dortch, G, PENALTY GT pass interference (Austin, Law.) 15 yards to the GT6, "
+        "1ST DOWN WF, NO PLAY, PENALTY GT roughing passer declined.",
+        True,
+    ),
+    (
+        "(08:20) No Huddle-Shotgun #2 D.Lipovski pass incomplete deep right to #8 M.Kuehner thrown to UC13 PENALTY UC "
+        "Pass Interference (#6 R.Dorilas) 15 yards from UC45 to UC30, 1ST DOWN. NO PLAY. The previous play is under "
+        'automatic review - "Pass completion". CALL OVERTURNED. (Original Play: (08:20) No Huddle-Shotgun #2 '
+        "D.Lipovski pass complete deep right to #8 M.Kuehner caught at UC13, for 32 yards to the UC13, End Of Play, "
+        "1ST DOWN, PENALTY UC Pass Interference declined)",
+        True,
+    ),
+    ("Taylor Lamb pass incomplete APPALACHIAN ST Penalty, holding off-setting (-13 Yards) to the AppSt 14", False),
+    (
+        "(05:00) CHITTENDEN, Caden kickoff 58 yards from the NLV35 to the HOU7, MASSEY, Bryan returned 27 yards to "
+        "the HOU34 (EGBASE, Ose), clock 04:51. PENALTY HOU Holding on YOUNG, Koby declined HOU Unnecessary Roughness "
+        "on WILLIAMS, Devan enforced half the distance from the goal, 10 yards after the change of possession from "
+        "the HOU20 to the HOU10. NO PLAY (replay the down).",
+        True,
+    ),
+]
+
+
+def test_penalty_enforcement_reads_each_penalty_clause_and_the_ruling():
+    frame = pl.DataFrame({"text": [t for t, _ in _ENFORCEMENT_FORMS]})
+    assert frame.select(_penalty_enforced())[:, 0].to_list() == [e for _, e in _ENFORCEMENT_FORMS]
+
+
+def test_load_cfb_pbp_hook_publishes_yds_penalty_int64(monkeypatch):
+    import sportsdataverse.cfb._season_type as season_type
+    from sportsdataverse.cfb.cfb_player_slots import _load_cfb_pbp_post_hook
+
+    monkeypatch.setattr(season_type, "_attach_season_type", lambda df: df)
+    # a load mixing a pre-#1544 season (integers as text) with a later one comes back String from diagonal_relaxed
+    out = _load_cfb_pbp_post_hook(pl.DataFrame({"yds_penalty": ["15", "-5", None]}))
+    assert out.schema["yds_penalty"] == pl.Int64
+    assert out["yds_penalty"].to_list() == [15, -5, None]

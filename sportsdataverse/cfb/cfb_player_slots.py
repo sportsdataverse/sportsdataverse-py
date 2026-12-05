@@ -394,4 +394,8 @@ def _load_cfb_pbp_post_hook(df: pl.DataFrame) -> pl.DataFrame:
     df = df.with_columns(
         pl.col(c).cast(t) if c in df.columns else pl.lit(None, t).alias(c) for c, t in _SLOT_COLUMNS.items()
     )
+    if "yds_penalty" in df.columns:
+        # Int64 since #1544; a season built before it holds the same integers as text, and a mixed load would
+        # otherwise come back String (diagonal_relaxed). Every published value 2004-26 is an integer string.
+        df = df.with_columns(pl.col("yds_penalty").cast(pl.Int64, strict=False))
     return _attach_season_type(df)

@@ -19,10 +19,12 @@ that parser's ``_FORMATION_RE`` / ``_tacklers`` / ``_PENALTY_RE`` and of the NFL
   penalized player and the sacker, who have their own columns).
 * ``text_penalty_player_name``: the first penalized player ("PENALTY UCF Holding (#73 H.Tabansi)",
   "LSU Penalty, Personal Foul (Whit Weeks)").
-* ``qb_spike``: the vendor's "pass incomplete, Spike" (2025 on; no earlier text marks a spike).
-* ``xp_blocked`` / ``xp_block_player_name``: a blocked kicked try, "kick attempt failed ( blocked by #2 J.Mayo)"
-  on a 2014+ touchdown row, "(Kason Mullis PAT blocked)" / "extra point blocked" before; never a blocked punt
-  or field goal returned for the touchdown. The blocker is named only in the vendor form.
+* ``qb_spike``: the vendor's "pass incomplete, Spike" (from 2023; no other form marks a spike).
+* ``xp_blocked`` / ``xp_block_player_name``: a blocked kicked try in any of its wordings: "kick attempt failed (
+  blocked by #2 J.Mayo)", "kick attempt failed (blocked) (blocked by Wichmann)", "PAT kick attempt blocked,
+  blocked by RILEY, Quincy", "(Kason Mullis PAT blocked)", "Extra point by Ben Jones (PU) is blocked", "Blocked
+  PAT returned by ..."; never a blocked punt or field goal returned for the touchdown. The blocker is named only
+  in the "blocked by" forms, and kept when it reads as a name (a bare "Wichmann" does not).
 
 The spots are yards from the possession team's target end zone (0-100), the convention of
 ``penalty_spot_yardsToEndzone``, with the side code resolved by the same team-token scorer. Every name
@@ -60,11 +62,15 @@ _PENALTY_FROM_RE = r"\d+ yards? from (\d*[A-Za-z][A-Za-z.'&\-]*)\s?(\d{1,2}) to 
 #: "intercepted by <name> at [the ]<SIDE><NN>"; the name may hold a comma ("Marshall,Andrew").
 _INT_SPOT_RE = r"(?i:intercepted by)\s.{0,40}?\bat\s+(?:the\s+)?(\d*[A-Za-z][A-Za-z.'&\-]*)\s?(\d{1,2})\b"
 
-#: A review note, and its ruling.
 #: A blocked kicked try, in the vendor's and the older ESPN wordings.
 _XP_BLOCKED_RE = (
-    r"(?i)kick attempt failed \(\s*blocked by|\bPAT blocked|extra point (?:is |was )?blocked|kick (?:is |was )?blocked"
+    r"(?i)kick attempt failed \(\s*blocked\b|\bPAT (?:kick attempt )?blocked|\bblocked PAT\b"
+    r"|extra point\b[^.,;]{0,40}?\b(?:is |was )?blocked|kick (?:attempt |is |was )?blocked"
 )
+#: The blocker of a blocked try: "( blocked by #9 Z.Saez)", "(blocked) (blocked by X)"; "blocked, blocked by L, F."
+_XP_BLOCKER_PAREN_RE = r"(?i)kick attempt failed \(\s*(?:blocked\)\s*\()?blocked by ([^()]+?)\s*\)"
+_XP_BLOCKER_PAT_RE = r"(?i)PAT kick attempt blocked,\s*blocked by ([^.()]+?)\."
+#: A review note, and its ruling.
 _REVIEW_RE = r"(?i)under (?:automatic )?review|\bCALL (?:OVERTURNED|UPHELD|CONFIRMED|STANDS)\b|\(Original Play:"
 
 #: The columns :func:`_add_text_features` adds, with their dtypes.
@@ -208,13 +214,13 @@ def _spot_col(pattern: str, name: str) -> pl.Expr:
 
 
 def _try_cols() -> list[pl.Expr]:
-    """``qb_spike``, ``xp_blocked`` and ``xp_block_player_name`` (the blocker of a vendor-format blocked try)."""
+    """``qb_spike``, ``xp_blocked`` and ``xp_block_player_name`` (the blocker a "blocked by" form names)."""
     return [
         _RULING.str.contains(r", Spike\b").alias("qb_spike"),
         _RULING.str.contains(_XP_BLOCKED_RE).alias("xp_blocked"),
-        _name(_RULING.str.extract(r"kick attempt failed \(\s*blocked by ([^()]+?)\s*\)", 1)).alias(
-            "xp_block_player_name"
-        ),
+        _name(
+            pl.coalesce(_RULING.str.extract(_XP_BLOCKER_PAREN_RE, 1), _RULING.str.extract(_XP_BLOCKER_PAT_RE, 1))
+        ).alias("xp_block_player_name"),
     ]
 
 

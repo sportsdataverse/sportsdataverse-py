@@ -402,34 +402,49 @@ def _signed_yards(tail: pl.Expr, *, before_fumble: bool = False) -> pl.Expr:
     )
 
 
-#: An enforced foul's yardage: the vendor's "10 yards from TTU27 to TTU37", 2014-24's "(15 Yards) to the OKLAST31",
-#: 2005-13's "Arizona St penalty 10 yard holding accepted". Read after a play's last "declined" / "offsetting".
+#: An enforced foul's yardage: the vendor's "10 yards from TTU27 to TTU37", 2014-24's "15 yards to the GT6" /
+#: "(15 Yards) to the OKLAST31", "10 yards after the change of possession", 2005-13's "penalty 10 yard holding".
 _PENALTY_ENFORCED_RE = (
-    r"(?i)\b\d{1,3} (?:yards?|yds?) (?:from|to)\b|\(-?\d{1,3} yards?\)|\bpenalty \d{1,3} (?:yards?|yds?)\b"
+    r"(?i)\b\d{1,3} (?:yards?|yds?) (?:from|to|after)\b|\(-?\d{1,3} yards?\)|\bpenalty \d{1,3} (?:yards?|yds?)\b"
 )
 #: 2005-13 can list the accepted foul first: "SMU penalty 13 yard personal foul accepted, SMU penalty ... declined."
 _PENALTY_ACCEPTED_CLAUSE_RE = r"(?i)\bpenalty [1-9]\d{0,2} (?:yards?|yds?)\b[^,]*\baccepted\b"
+_NOT_ENFORCED_RE = r"(?i)declined|off-?setting"
 
 
 def _penalty_enforced() -> pl.Expr:
     """Whether a play with a declined / offsetting foul also enforces one (so its ``yds_penalty`` is not 0).
 
-    The vendor and 2014-24 texts list the enforced foul after the last "declined" / "offsetting"; 2005-13 may
-    list it first, in a comma clause of its own that says "accepted" (an offsetting pair is "0 yard ...
-    off-setting accepted", so such a clause does not count).
+    Read from the ruling, without a review's "(Original Play: ...)" / "(OVERTURNED PLAY: ...)" note. A foul is
+    enforced when some "PENALTY" clause states enforcement yardage and is not itself declined or offsetting
+    (2014-24 lists the enforced foul first: "PENALTY GT pass interference ... 15 yards to the GT6, ..., PENALTY GT
+    roughing passer declined."); when the text after the last "declined" / "offsetting" does (the vendor's one
+    clause for two fouls: "PENALTY COLO Holding declined COLO Holding (#20 C.Thomas) 10 yards from TTU27 to
+    TTU37"), less an offsetting foul's own "(-13 Yards)"; or, in 2005-13, when a comma clause says
+    "penalty N yard ... accepted" (an offsetting pair is "0 yard ... off-setting accepted", which does not count).
     """
-    text = pl.col("text").fill_null("")
-    after_last = text.str.replace(r"(?is)^.*(?:declined|off-?setting)", "").str.contains(_PENALTY_ENFORCED_RE)
+    text = pl.col("text").fill_null("").str.replace(r"(?is)\s*\((?:Original|OVERTURNED) Play:.*$", "")
+    after_last = (
+        text.str.replace(r"(?is)^.*(?:declined|off-?setting)", "")
+        .str.replace(r"(?i)^\W*\(-?\d{1,3} yards?\)", "")
+        .str.contains(_PENALTY_ENFORCED_RE)
+    )
     clause = pl.element()
-    accepted = (
-        text.str.split(",")
-        .list.filter(
-            clause.str.contains(_PENALTY_ACCEPTED_CLAUSE_RE) & ~clause.str.contains(r"(?i)off-?setting|declined")
-        )
+    penalty_clause = (
+        text.str.replace_all(r"(?i)\bpenalty\b", "\x1f")
+        .str.split("\x1f")
+        .list.slice(1)
+        .list.filter(clause.str.contains(_PENALTY_ENFORCED_RE) & ~clause.str.contains(_NOT_ENFORCED_RE))
         .list.len()
         > 0
     )
-    return after_last | accepted
+    accepted = (
+        text.str.split(",")
+        .list.filter(clause.str.contains(_PENALTY_ACCEPTED_CLAUSE_RE) & ~clause.str.contains(_NOT_ENFORCED_RE))
+        .list.len()
+        > 0
+    )
+    return after_last | penalty_clause | accepted
 
 
 def _strip_presentational_tokens(name_expr: pl.Expr) -> pl.Expr:
