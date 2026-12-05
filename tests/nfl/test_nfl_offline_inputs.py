@@ -204,3 +204,50 @@ def test_pickcenter_all_null_spread_takes_the_default_path(summary):
         "homeFavorite": True,
         "gameSpreadAvailable": False,
     }
+
+
+def _plays_frame(out) -> pl.DataFrame:
+    plays = out["plays"]
+    return plays if isinstance(plays, pl.DataFrame) else pl.DataFrame(plays, infer_schema_length=None)
+
+
+def test_disk_reads_a_verbatim_summary(summary, tmp_path):
+    """``nfl_pbp_disk`` gives a stored ESPN summary's absent sections the defaults ``espn_nfl_pbp`` gives them.
+
+    nfl-raw stores the summary verbatim, and ESPN leaves ``videos`` out of it (this fixture has none), so the
+    pipeline raised ``KeyError: 'videos'`` on the disk path while ``espn_nfl_pbp(summary=...)`` ran.
+    """
+    assert "videos" not in summary
+    (tmp_path / f"{GAME_ID}.json").write_text(json.dumps(summary), encoding="utf-8")
+    proc = NFLPlayProcess(gameId=GAME_ID, path_to_json=str(tmp_path), join_participants=False)
+    assert proc.nfl_pbp_disk()["videos"] == []
+    assert len(_plays_frame(proc.run_processing_pipeline())) > 100
+
+
+def test_structured_play_objects_have_one_schema(summary):
+    """ESPN's 2025+ ``penalty`` / ``review`` / ``yardsAfterCatch`` objects reach the frame only on the plays that carry
+    them, so the column set changed between games (a review is rare) and seasons (none before 2025). Every frame
+    carries them now, with one dtype: a game with none of them and a game with all of them have the same columns."""
+    from sportsdataverse.nfl.nfl_pbp import _OPTIONAL_PLAY_COLS
+
+    bare = json.loads(json.dumps(summary))
+    for drive in bare["drives"]["previous"]:
+        for play in drive["plays"]:
+            for key in ("penalty", "review", "yardsAfterCatch"):
+                play.pop(key, None)
+
+    def run(payload):
+        proc = NFLPlayProcess(gameId=GAME_ID)
+        proc.espn_nfl_pbp(summary=payload)
+        proc.run_processing_pipeline()
+        return proc.plays_frame  # the typed frame producers publish; ``plays`` is its rows as dicts
+
+    full, stripped = run(summary), run(bare)
+    for col, dtype in _OPTIONAL_PLAY_COLS.items():
+        assert full.schema[col] == dtype, col
+        assert stripped.schema[col] == dtype, col
+        if col.split(".")[0] in ("penalty", "review", "yardsAfterCatch"):  # the objects stripped above
+            assert stripped[col].null_count() == stripped.height, col
+    assert full["review.type"].drop_nulls().len() + full["review.team.$ref"].drop_nulls().len() >= 1
+    assert full["yardsAfterCatch"].drop_nulls().len() > 0
+    assert set(full.columns) == set(stripped.columns)
