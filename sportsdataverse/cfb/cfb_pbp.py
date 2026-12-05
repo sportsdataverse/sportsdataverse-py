@@ -6786,7 +6786,8 @@ class CFBPlayProcess(object):
                     # ESPN types some blocks "Field Goal Missed" (2004-13 CFB): "Jared McLaughlin 47 yard field goal BLOCKED." Not a kick a penalty
                     # wiped out ("... BLOCKED ... PENALTY ... No Play"): it has no result
                     | (
-                        pl.col("text").str.contains(_FG_BLOCKED_TEXT).fill_null(False)
+                        # the ruling that stood: a reversed review reprints the call it overturned
+                        _ruling_text().str.contains(_FG_BLOCKED_TEXT).fill_null(False)
                         & (pl.col("penalty_no_play") == False).fill_null(True)
                     )
                 )
