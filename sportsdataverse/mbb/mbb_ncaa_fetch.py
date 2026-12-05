@@ -492,7 +492,7 @@ def _is_not_available(text: str) -> bool:
 
 #: The whole body (HTTP 200, 57 bytes) of every tab of a contest stats.ncaa.org has deleted, seen
 #: live 2026-11-12 on MBB 6646892, an exhibition still listed on both teams' schedules.
-_NOT_FOUND_RE = re.compile(r"^\s*Contest not found\s+Couldn't find Contest with 'id'=\d+\s*$")
+_NOT_FOUND_RE = re.compile(r"^\s*Contest not found(?:\s+Couldn't find Contest with 'id'=\d+)?\s*$")
 
 
 def _is_not_found(text: str) -> bool:
@@ -500,6 +500,9 @@ def _is_not_found(text: str) -> bool:
 
     A deleted contest, so a definite answer like :func:`_is_not_available`: every proxy gets the
     same body, and reading it as an unsolved stub halted every MBB capture from 2026-11-01 on.
+    Two forms are served: the 57-byte sentence with the id (play_by_play, box_score) and the
+    17-byte bare ``Contest not found`` (officials, team_stats, individual_stats; deleted MBB
+    contest 6634732, 2026-12-05), which swept the 50-proxy pool every night.
     """
     return bool(text) and len(text) < 200 and _NOT_FOUND_RE.match(text) is not None
 
