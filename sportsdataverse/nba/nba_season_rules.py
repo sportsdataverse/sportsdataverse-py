@@ -46,9 +46,16 @@ the 2025 format, kept for the 2026 15-team league (Portland Fire and Toronto Tem
 missed the playoffs is in, ordered by its combined record over the two latest regular seasons,
 worst first (an expansion team counts its seasons played). Two picks are drawn, and the rest go
 by that order. The published chances are 442 / 276 / 178 / 104 for four teams and
-420 / 261 / 167 / 97 / 55 for five (:data:`WNBA_LOTTERY_CHANCES`). The 2027 lottery has seven
-teams and its chances are not published yet: pass them in, or the lottery odds stay null. Tied
-teams share their chances evenly; their order is the current season's record, then a drawing.
+420 / 261 / 167 / 97 / 55 for five (:data:`WNBA_LOTTERY_CHANCES`). Tied teams share their
+chances evenly; their order is the current season's record, then a drawing.
+
+The 2027 lottery (WNBA.com "2027 WNBA Draft Lottery: FAQ", read 2026-12-05) has seven slots,
+which six teams hold: 329 / 329 / 161 / 93 / 52 / 24 / 12. Houston (22-66) and Toronto (11-33)
+tied at .250, so those 329 / 329 are the first two slots' chances already split; the unsplit
+pair was not published, only that it sums to 658 (CBS Sports, "2027 WNBA Draft Lottery odds").
+The table keeps the split pair, which is exact whenever slots 1 and 2 tie and gives the two
+worst records the same chances when they don't. Any other lottery size has no table: pass the
+chances in, or the lottery odds stay null and :func:`lottery_chances` warns.
 
 Ignored on purpose: traded and swapped picks (the odds belong to the slot, not the owner), the
 NBA's 2025-26 lottery-reform proposals, and the NBA Cup final (not a regular-season game).
@@ -59,6 +66,7 @@ NBA's 2025-26 lottery-reform proposals, and the NBA Cup final (not a regular-sea
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, Literal, overload
 
@@ -116,6 +124,11 @@ NBA_LOTTERY_DRAWS = 4
 WNBA_LOTTERY_CHANCES: dict[int, tuple[int, ...]] = {
     4: (442, 276, 178, 104),
     5: (420, 261, 167, 97, 55),
+    # The 2027 lottery, https://www.wnba.com/news/2027-wnba-draft-lottery-faq (Houston 22-66 and
+    # Toronto 11-33 tied at .250 and split their combined 658 evenly, per
+    # https://www.cbssports.com/wnba/news/2027-wnba-draft-lottery-odds/). The unsplit slot-1 /
+    # slot-2 chances are unpublished, so the split pair stands in for them.
+    7: (329, 329, 161, 93, 52, 24, 12),
 }
 WNBA_LOTTERY_DRAWS = 2
 WNBA_PLAYOFF_TEAMS = 8
@@ -138,20 +151,32 @@ STANDINGS_SCHEMA: dict[str, pl.DataType] = {
 }
 
 
-def lottery_chances(league_id: str, n_teams: int) -> tuple[int, ...] | None:
+def lottery_chances(league_id: str, n_teams: int, *, season: int | None = None) -> tuple[int, ...] | None:
     """The published lottery chances for ``n_teams`` lottery teams, or None when there are none.
 
     Args:
         league_id: ``"00"`` NBA or ``"10"`` WNBA.
         n_teams: The number of teams in the lottery.
+        season: The season, named in the warning when there is no table. Optional.
 
     Returns:
-        Chances in 1,000 per slot, worst record first; None when the league has published no
-        table for that many teams (the 2027 WNBA lottery's seven teams).
+        Chances in 1,000 per slot, worst record first (WNBA: 4, 5 or 7 teams); None, with a
+        :class:`UserWarning` naming the league, season and lottery size, when the league has
+        published no table for that many teams.
     """
     if league_id == "00":
-        return NBA_LOTTERY_CHANCES if n_teams == len(NBA_LOTTERY_CHANCES) else None
-    return WNBA_LOTTERY_CHANCES.get(n_teams)
+        found = NBA_LOTTERY_CHANCES if n_teams == len(NBA_LOTTERY_CHANCES) else None
+    else:
+        found = WNBA_LOTTERY_CHANCES.get(n_teams)
+    if found is None:
+        league = "NBA" if league_id == "00" else "WNBA"
+        when = f" {season}" if season is not None else ""
+        warnings.warn(
+            f"no published {league}{when} draft-lottery chances for {n_teams} lottery teams: "
+            "the lottery odds stay null unless chances are passed in",
+            stacklevel=2,
+        )
+    return found
 
 
 class Season:
@@ -401,7 +426,8 @@ def nba_draft_lottery_odds(
     Args:
         league_id: ``"00"`` NBA or ``"10"`` WNBA.
         chances: Chances per slot, worst record first. Default: :data:`NBA_LOTTERY_CHANCES`
-            (NBA) or the five-team :data:`WNBA_LOTTERY_CHANCES` table (WNBA, the 2026 lottery).
+            (NBA) or the five-team :data:`WNBA_LOTTERY_CHANCES` table (WNBA, the 2026 lottery;
+            pass ``WNBA_LOTTERY_CHANCES[7]`` for the seven-team 2027 lottery).
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:

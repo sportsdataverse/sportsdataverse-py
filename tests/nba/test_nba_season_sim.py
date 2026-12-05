@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import datetime as dt
 import importlib
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -48,7 +49,9 @@ from sportsdataverse.nba.nba_season_rules import (
     NBA_DIVISIONS,
     NBA_LOTTERY_CHANCES,
     STANDINGS_SCHEMA,
+    WNBA_LOTTERY_CHANCES,
     draw_picks,
+    lottery_chances,
     lottery_slots,
     nba_draft_lottery_odds,
     nba_season_standings,
@@ -191,6 +194,46 @@ def test_wnba_lottery_draws_two_picks() -> None:
     m = m.to_numpy()
     np.testing.assert_allclose(m[:, 0], [0.420, 0.261, 0.167, 0.097, 0.055])
     assert m[0, 3:].sum() == 0  # the worst record is guaranteed a top-3 pick (WNBA.com 2026 FAQ)
+
+
+def test_wnba_2027_lottery_has_seven_slots() -> None:
+    """WNBA.com 2027 FAQ: 329 / 329 / 161 / 93 / 52 / 24 / 12 of 1,000 (HOU and TOR tied, split)."""
+    assert WNBA_LOTTERY_CHANCES[7] == (329, 329, 161, 93, 52, 24, 12)
+    assert lottery_chances("10", 7) == WNBA_LOTTERY_CHANCES[7]
+    for table in (*WNBA_LOTTERY_CHANCES.values(), NBA_LOTTERY_CHANCES):
+        assert sum(table) == 1000, table
+    odds = nba_draft_lottery_odds(league_id="10", chances=WNBA_LOTTERY_CHANCES[7])
+    m = odds.pivot(on="pick", index="lottery_slot", values="probability").sort("lottery_slot").drop("lottery_slot")
+    m = m.to_numpy()
+    np.testing.assert_allclose(m[:, 0], [0.329, 0.329, 0.161, 0.093, 0.052, 0.024, 0.012])
+    np.testing.assert_allclose(m.sum(0), 1.0)
+    np.testing.assert_allclose(m.sum(1), 1.0)
+    # CBS: HOU (slot 1) no lower than 3rd, TOR (slot 2) no lower than 4th
+    assert m[0, 3:].sum() == 0 and m[1, 4:].sum() == 0
+    assert m[1, 3] > 0  # slot 2 falls to 4th when neither draw picks the two worst
+
+
+def test_unknown_lottery_size_warns() -> None:
+    with pytest.warns(UserWarning, match=r"no published WNBA 2026 draft-lottery chances for 6 lottery teams"):
+        assert lottery_chances("10", 6, season=2026) is None
+    with pytest.warns(UserWarning, match=r"no published NBA draft-lottery chances for 13 lottery teams"):
+        assert lottery_chances("00", 13) is None
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert lottery_chances("00", 14) == NBA_LOTTERY_CHANCES
+        for n in (4, 5, 7):
+            assert lottery_chances("10", n, season=2027) == WNBA_LOTTERY_CHANCES[n]
+
+
+def test_sim_warns_when_the_lottery_size_has_no_table() -> None:
+    """WNBA 2025 without two teams: 11 teams, so 3 in the lottery, which has no table."""
+    games = _regular("wnba", 2025).filter(
+        ~pl.col("home_team_id").is_in([GSV, CONN]) & ~pl.col("away_team_id").is_in([GSV, CONN])
+    )
+    model = sim_mod.as_of_game_model(pl.DataFrame(schema=RATE_ROWS_SCHEMA), league_id="10")
+    with pytest.warns(UserWarning, match=r"WNBA 2025 draft-lottery chances for 3 lottery teams"):
+        sim = sim_mod.simulate_pro_season(games, model, league_id="10", n_sims=10)
+    assert sim["p_pick_1"].null_count() == sim.height == 11
 
 
 def test_batched_draws_match_the_exact_odds() -> None:

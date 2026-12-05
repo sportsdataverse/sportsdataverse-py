@@ -585,12 +585,12 @@ def _add_cup_games(draws: CupDraws, wins: np.ndarray, point_diff: np.ndarray, ne
 
 
 def _lottery_setup(
-    chances: list[float] | None, n_t: int, league_id: str
+    chances: list[float] | None, n_t: int, league_id: str, season: int | None = None
 ) -> tuple[list[float] | tuple[int, ...] | None, int, int, bool]:
     """``(chances, lottery teams, draws, have_odds)``: the published chances unless ``chances`` overrides them."""
     n_lottery = n_t - (16 if league_id == "00" else WNBA_PLAYOFF_TEAMS)
     _check_chances(chances, n_lottery, league_id)
-    lot_chances = chances if chances is not None else lottery_chances(league_id, n_lottery)
+    lot_chances = chances if chances is not None else lottery_chances(league_id, n_lottery, season=season)
     draws = NBA_LOTTERY_DRAWS if league_id == "00" else WNBA_LOTTERY_DRAWS
     return lot_chances, n_lottery, draws, lot_chances is not None and n_lottery >= draws
 
@@ -943,7 +943,8 @@ def _simulate_season_draws(
         extra = _add_cup_games(cup_draws, wins, point_diff, extra)
     xw, xpd = _unscheduled_games(model, (net, sd, shift), extra, rating_uncertainty, rng)
     point_diff, total_wins, total_games = point_diff + xpd, wins.sum(2) + xw, wins.sum(2) + wins.sum(1) + extra
-    lot_chances, n_lottery, draws, have_odds = _lottery_setup(chances, n_t, league_id)
+    season = int(games.get_column("season")[0])
+    lot_chances, n_lottery, draws, have_odds = _lottery_setup(chances, n_t, league_id, season)
     prior_w, prior_g = _prior_arrays(prior_records, index)
 
     seed_of, leader, playoff, slot_team, slot_chance = _rank_seasons(
@@ -964,7 +965,7 @@ def _simulate_season_draws(
         np.put_along_axis(pick_of, slot_team, draw_picks(slot_chance, draws, rng), axis=1)
     sims = {"seed_of": seed_of, "leader": leader, "playoff": playoff, "pick_of": pick_of, "total_wins": total_wins}
     out = {
-        "season": [int(games.get_column("season")[0])] * n_t,
+        "season": [season] * n_t,
         "as_of_date": [as_of_date] * n_t,
         "team_id": teams,
         "conference": conf.tolist(),
