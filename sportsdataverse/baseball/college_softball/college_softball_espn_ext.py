@@ -356,6 +356,9 @@ def espn_college_softball_news(
         Quick start::
 
             espn_college_softball_news()
+
+        See Also:
+            * :func:`espn_college_softball_player_news` - news for one player (Site v2).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_college_softball_news", kwargs)
@@ -638,6 +641,9 @@ def espn_college_softball_teams_site(
         Quick start::
 
             espn_college_softball_teams_site()
+
+        See Also:
+            * :func:`espn_college_softball_teams_core` - the same team list from Core v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_college_softball_teams_site", kwargs)
@@ -687,6 +693,9 @@ def espn_college_softball_team(
         Quick start::
 
             espn_college_softball_team(team_id='4')
+
+        See Also:
+            * :func:`espn_college_softball_team_core` - the same team from Core v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_college_softball_team", kwargs)
@@ -838,6 +847,9 @@ def espn_college_softball_team_record(
 
             espn_college_softball_team_record(team_id='4')
 
+        See Also:
+            * :func:`espn_college_softball_team` - its replacement; this wrapper is deprecated.
+
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_college_softball_team`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The team document carries the record (its ``record.items``).
     """
@@ -942,6 +954,9 @@ def espn_college_softball_team_injuries(
 
             espn_college_softball_team_injuries(team_id='4')
 
+        See Also:
+            * :func:`espn_college_softball_injuries` - its replacement; this wrapper is deprecated.
+
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_college_softball_injuries`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed lists every team; filter it by team.
     """
@@ -998,6 +1013,9 @@ def espn_college_softball_team_transactions(
         Quick start::
 
             espn_college_softball_team_transactions(team_id='4')
+
+        See Also:
+            * :func:`espn_college_softball_transactions` - its replacement; this wrapper is deprecated.
 
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_college_softball_transactions`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed lists every team; filter it by team.
@@ -1115,6 +1133,9 @@ def espn_college_softball_team_news(
 
             espn_college_softball_team_news(team_id='4')
 
+        See Also:
+            * :func:`espn_college_softball_news` - its replacement; this wrapper is deprecated.
+
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_college_softball_news`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed takes ``params={'team': <team_id>}``.
     """
@@ -1173,6 +1194,9 @@ def espn_college_softball_team_leaders(
         Quick start::
 
             espn_college_softball_team_leaders(team_id='4')
+
+        See Also:
+            * :func:`espn_college_softball_season_type_leaders` - its replacement; this wrapper is deprecated.
 
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_college_softball_season_type_leaders`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). That is the league list; ESPN's per-team leaders are on the Core v2 route seasons/{season}/types/{type}/teams/{team_id}/leaders.
@@ -1323,6 +1347,9 @@ def espn_college_softball_player_news(
         Quick start::
 
             espn_college_softball_player_news(athlete_id='4239')
+
+        See Also:
+            * :func:`espn_college_softball_news` - the league-wide news feed (Site v2).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_college_softball_player_news", kwargs)
@@ -1374,6 +1401,9 @@ def espn_college_softball_standings(
         Quick start::
 
             espn_college_softball_standings()
+
+        See Also:
+            * :func:`espn_college_softball_standings_core` - the same standings from Core v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_college_softball_standings", kwargs)
@@ -1680,6 +1710,9 @@ def espn_college_softball_leaders(
         Quick start::
 
             espn_college_softball_leaders()
+
+        See Also:
+            * :func:`espn_college_softball_leaders_core` - the same leaders from Core v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_college_softball_leaders", kwargs)
@@ -4929,6 +4962,9 @@ def espn_college_softball_teams_core(
         Quick start::
 
             espn_college_softball_teams_core()
+
+        See Also:
+            * :func:`espn_college_softball_teams_site` - the same team list from Site v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_college_softball_teams_core", kwargs)
@@ -4979,6 +5015,9 @@ def espn_college_softball_team_core(
         Quick start::
 
             espn_college_softball_team_core(team_id='4')
+
+        See Also:
+            * :func:`espn_college_softball_team` - the same team from Site v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_college_softball_team_core", kwargs)
@@ -5602,6 +5641,9 @@ def espn_college_softball_standings_core(
         Quick start::
 
             espn_college_softball_standings_core()
+
+        See Also:
+            * :func:`espn_college_softball_standings` - the same standings from Site v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_college_softball_standings_core", kwargs)
@@ -5648,6 +5690,9 @@ def espn_college_softball_leaders_core(
         Quick start::
 
             espn_college_softball_leaders_core()
+
+        See Also:
+            * :func:`espn_college_softball_leaders` - the same leaders from Web v3.
 
     Notes:
         * Published for nba, nfl, nhl and mlb. College football, college basketball and soccer answer HTTP 400 ("getLeadersAllTime not supported") and the WNBA 404, both raised as ``NoDataError``. For one season use the ``season_type_leaders`` wrapper.

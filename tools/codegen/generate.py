@@ -433,6 +433,8 @@ def _build_docstring(
     vocab_raises: bool = False,
     getter_raises: tuple = (),
     curl_example: str = "",
+    slug_doc: str = "",
+    see_also_fns: tuple[tuple[str, str], ...] = (),
 ) -> str:
     """Build a function docstring as a 4-space-indented block (precise indentation).
 
@@ -454,6 +456,10 @@ def _build_docstring(
     ``NoDataError`` / ``ValueError`` / ``AssetFetchError`` lines, merged with any ``raises:``
     line naming the same error (see :func:`_raises_lines`); ``getter_raises`` (:data:`_GETTER_RAISES`)
     adds the getter's other errors the same way.
+
+    ``slug_doc`` (a ``league_param`` family's :attr:`spec.League.slug_doc`) ends the ``league`` entry of
+    ``Args``. ``see_also_fns`` is ``((wrapper name, note), ...)``: the sibling wrappers of the same module,
+    rendered as ``:func:`` lines of ``See Also`` ahead of any ``see_also`` link the YAML declares.
     """
     extras = doc_extras or {}
     raw_doc = str(extras.get("raw_doc") or "")
@@ -481,6 +487,8 @@ def _build_docstring(
         return ((p.description or generic).replace("\n", " ").strip() + _choices_note(p)).strip()
 
     lines.append("Args:")
+    if league_param:
+        lines.append(f"    league: ESPN league slug, e.g. {league!r} (required; no default). {slug_doc}".rstrip())
     for p in ep.path_params:
         lines.append(f"    {p.python_name}: {_arg_doc(p, f'{p.api} path parameter.')}")
     for p in ep.query_params:
@@ -561,10 +569,12 @@ def _build_docstring(
         lines.append(f"        from {example_module} import {example_call.split('(', 1)[0]}")
     lines.append(f"        {example_call}")
     see_also = list(extras.get("see_also") or [])
-    if see_also:
+    if see_also or see_also_fns:
         lines.append("")
         lines.append("    See Also:")
+        lines += [f"        * :func:`{fn}` - {note}" for fn, note in see_also_fns]
         lines += [f"        * `{s['name']}`_ - {s['note']}" for s in see_also]
+    if see_also:
         lines.append("")
         lines += [f"    .. _{s['name']}: {s['url']}" for s in see_also]
     # Trailing on purpose: docstring_parser has no Notes section, and the reference
@@ -1503,6 +1513,7 @@ class _EndpointView:
         getter_module: str = "sportsdataverse._codegen_runtime",
         schema_league: str | None = None,
         route_getter: tuple[str, str] | None = None,
+        see_also_fns: tuple[tuple[str, str], ...] = (),
     ):
         # ``schema_league`` keys the per-league returns-schema lookup (``_schema_doc``);
         # a sport-specific parser override documents its sport's schema, not the prefix's.
@@ -1617,6 +1628,8 @@ class _EndpointView:
             vocab_raises=route_module in _VOCAB_GETTERS,
             getter_raises=_GETTER_RAISES.get(route_module, ()),
             curl_example=self.curl_example,
+            slug_doc=league.slug_doc,
+            see_also_fns=see_also_fns,
         )
 
         # ---- docs-rendering fields (consumed by _reference_block.jinja) ----
@@ -1956,10 +1969,15 @@ def _espn_league_views(league: spec.League, apis, hosts) -> list[_EndpointView]:
     by_short = {ep.short: fn_name for ep, fn_name, *_ in pending}
     # wrappers of an API the league deprecates whole: never named as another wrapper's replacement
     dead = {fn_name: league.deprecated_apis[api] for _, fn_name, *_, api, _ in pending if api in league.deprecated_apis}
+    # wrappers that warn, for whatever reason: never named as a sibling in ``See Also``
+    bad = {fn for ep, fn, *_, api, _ in pending if ep.deprecated or api in league.deprecated_apis}
     for ep, fn_name, ep_host, doc_extras, schema_league, api_name, renamed_from in pending:
         league_note = league.deprecated_apis.get(api_name)
         deprecation, doc_extras = _deprecation(ep, by_short, doc_extras, league_note, dead)
-        view = _EndpointView(ep, fn_name, ep_host, league, doc_extras=doc_extras, schema_league=schema_league)
+        see_also = _see_also_fns(ep, deprecation, by_short, bad)
+        view = _EndpointView(
+            ep, fn_name, ep_host, league, doc_extras=doc_extras, schema_league=schema_league, see_also_fns=see_also
+        )
         view.api_name = api_name
         view.renamed_from = renamed_from
         view.deprecation = deprecation
@@ -1970,6 +1988,27 @@ def _espn_league_views(league: spec.League, apis, hosts) -> list[_EndpointView]:
             )
         views.append(view)
     return views
+
+
+def _see_also_fns(
+    ep: spec.Endpoint, deprecation: dict | None, by_short: dict[str, str], deprecated_fns: set[str]
+) -> tuple[tuple[str, str], ...]:
+    """The ``See Also`` rows ``((wrapper name, note), ...)`` of one wrapper: its siblings in the league's module.
+
+    The rule, the same for every wrapper: a deprecated wrapper names its replacement (when the league has
+    one that is not itself deprecated, see :func:`_deprecation`) and nothing else; any other wrapper names the
+    siblings its endpoint declares in ``related`` (the same resource served by another ESPN API, or its
+    league-wide / per-athlete counterpart; ``spec.validate_league_keys`` enforces that a pair lists each other).
+    ``by_short`` maps every endpoint short the league emits to its final wrapper name, so a sibling the league
+    does not emit is dropped, as is a deprecated one: no row ever names a function the module lacks."""
+    if deprecation is not None:
+        replacement = deprecation["replacement"]
+        return ((str(replacement), "its replacement; this wrapper is deprecated."),) if replacement else ()
+    return tuple(
+        (by_short[short], note)
+        for short, note in ep.related.items()
+        if short in by_short and by_short[short] not in deprecated_fns
+    )
 
 
 def _with_league_defaults(ep: spec.Endpoint, prefix: str) -> spec.Endpoint:

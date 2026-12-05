@@ -347,6 +347,9 @@ def espn_laliga_news(
         Quick start::
 
             espn_laliga_news()
+
+        See Also:
+            * :func:`espn_laliga_player_news` - news for one player (Site v2).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_laliga_news", kwargs)
@@ -395,6 +398,9 @@ def espn_laliga_injuries(
         Quick start::
 
             espn_laliga_injuries()
+
+        See Also:
+            * :func:`espn_laliga_player_injuries` - one player's injury records (Core v2).
 
     Notes:
         * Current injuries only, for every team in one request. College baseball and softball answered HTTP 500 on 2026-11-17 (out of season), which raises ``AssetFetchError``.
@@ -629,6 +635,9 @@ def espn_laliga_teams_site(
         Quick start::
 
             espn_laliga_teams_site()
+
+        See Also:
+            * :func:`espn_laliga_teams_core` - the same team list from Core v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_laliga_teams_site", kwargs)
@@ -678,6 +687,9 @@ def espn_laliga_team(
         Quick start::
 
             espn_laliga_team(team_id='4')
+
+        See Also:
+            * :func:`espn_laliga_team_core` - the same team from Core v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_laliga_team", kwargs)
@@ -829,6 +841,9 @@ def espn_laliga_team_record(
 
             espn_laliga_team_record(team_id='4')
 
+        See Also:
+            * :func:`espn_laliga_team` - its replacement; this wrapper is deprecated.
+
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_laliga_team`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The team document carries the record (its ``record.items``).
     """
@@ -933,6 +948,9 @@ def espn_laliga_team_injuries(
 
             espn_laliga_team_injuries(team_id='4')
 
+        See Also:
+            * :func:`espn_laliga_injuries` - its replacement; this wrapper is deprecated.
+
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_laliga_injuries`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed lists every team; filter it by team.
     """
@@ -989,6 +1007,9 @@ def espn_laliga_team_transactions(
         Quick start::
 
             espn_laliga_team_transactions(team_id='4')
+
+        See Also:
+            * :func:`espn_laliga_transactions` - its replacement; this wrapper is deprecated.
 
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_laliga_transactions`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed lists every team; filter it by team.
@@ -1106,6 +1127,9 @@ def espn_laliga_team_news(
 
             espn_laliga_team_news(team_id='4')
 
+        See Also:
+            * :func:`espn_laliga_news` - its replacement; this wrapper is deprecated.
+
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_laliga_news`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed takes ``params={'team': <team_id>}``.
     """
@@ -1164,6 +1188,9 @@ def espn_laliga_team_leaders(
         Quick start::
 
             espn_laliga_team_leaders(team_id='4')
+
+        See Also:
+            * :func:`espn_laliga_season_type_leaders` - its replacement; this wrapper is deprecated.
 
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_laliga_season_type_leaders`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). That is the league list; ESPN's per-team leaders are on the Core v2 route seasons/{season}/types/{type}/teams/{team_id}/leaders.
@@ -1314,6 +1341,9 @@ def espn_laliga_player_news(
         Quick start::
 
             espn_laliga_player_news(athlete_id='4239')
+
+        See Also:
+            * :func:`espn_laliga_news` - the league-wide news feed (Site v2).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_laliga_player_news", kwargs)
@@ -1365,6 +1395,9 @@ def espn_laliga_standings(
         Quick start::
 
             espn_laliga_standings()
+
+        See Also:
+            * :func:`espn_laliga_standings_core` - the same standings from Core v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_laliga_standings", kwargs)
@@ -1626,6 +1659,9 @@ def espn_laliga_leaders(
         Quick start::
 
             espn_laliga_leaders()
+
+        See Also:
+            * :func:`espn_laliga_leaders_core` - the same leaders from Core v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_laliga_leaders", kwargs)
@@ -3480,6 +3516,9 @@ def espn_laliga_player_injuries(
         Quick start::
 
             espn_laliga_player_injuries(athlete_id='131634', season=2026)
+
+        See Also:
+            * :func:`espn_laliga_injuries` - the league-wide injury feed, every team in one request (Site v2).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_laliga_player_injuries", kwargs)
@@ -4934,6 +4973,9 @@ def espn_laliga_teams_core(
         Quick start::
 
             espn_laliga_teams_core()
+
+        See Also:
+            * :func:`espn_laliga_teams_site` - the same team list from Site v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_laliga_teams_core", kwargs)
@@ -4984,6 +5026,9 @@ def espn_laliga_team_core(
         Quick start::
 
             espn_laliga_team_core(team_id='4')
+
+        See Also:
+            * :func:`espn_laliga_team` - the same team from Site v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_laliga_team_core", kwargs)
@@ -5607,6 +5652,9 @@ def espn_laliga_standings_core(
         Quick start::
 
             espn_laliga_standings_core()
+
+        See Also:
+            * :func:`espn_laliga_standings` - the same standings from Site v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_laliga_standings_core", kwargs)
@@ -5653,6 +5701,9 @@ def espn_laliga_leaders_core(
         Quick start::
 
             espn_laliga_leaders_core()
+
+        See Also:
+            * :func:`espn_laliga_leaders` - the same leaders from Web v3.
 
     Notes:
         * Published for nba, nfl, nhl and mlb. College football, college basketball and soccer answer HTTP 400 ("getLeadersAllTime not supported") and the WNBA 404, both raised as ``NoDataError``. For one season use the ``season_type_leaders`` wrapper.

@@ -348,6 +348,9 @@ def espn_ucl_news(
         Quick start::
 
             espn_ucl_news()
+
+        See Also:
+            * :func:`espn_ucl_player_news` - news for one player (Site v2).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_ucl_news", kwargs)
@@ -630,6 +633,9 @@ def espn_ucl_teams_site(
         Quick start::
 
             espn_ucl_teams_site()
+
+        See Also:
+            * :func:`espn_ucl_teams_core` - the same team list from Core v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_ucl_teams_site", kwargs)
@@ -679,6 +685,9 @@ def espn_ucl_team(
         Quick start::
 
             espn_ucl_team(team_id='4')
+
+        See Also:
+            * :func:`espn_ucl_team_core` - the same team from Core v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_ucl_team", kwargs)
@@ -830,6 +839,9 @@ def espn_ucl_team_record(
 
             espn_ucl_team_record(team_id='4')
 
+        See Also:
+            * :func:`espn_ucl_team` - its replacement; this wrapper is deprecated.
+
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_ucl_team`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The team document carries the record (its ``record.items``).
     """
@@ -934,6 +946,9 @@ def espn_ucl_team_injuries(
 
             espn_ucl_team_injuries(team_id='4')
 
+        See Also:
+            * :func:`espn_ucl_injuries` - its replacement; this wrapper is deprecated.
+
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_ucl_injuries`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed lists every team; filter it by team.
     """
@@ -990,6 +1005,9 @@ def espn_ucl_team_transactions(
         Quick start::
 
             espn_ucl_team_transactions(team_id='4')
+
+        See Also:
+            * :func:`espn_ucl_transactions` - its replacement; this wrapper is deprecated.
 
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_ucl_transactions`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed lists every team; filter it by team.
@@ -1107,6 +1125,9 @@ def espn_ucl_team_news(
 
             espn_ucl_team_news(team_id='4')
 
+        See Also:
+            * :func:`espn_ucl_news` - its replacement; this wrapper is deprecated.
+
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_ucl_news`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed takes ``params={'team': <team_id>}``.
     """
@@ -1165,6 +1186,9 @@ def espn_ucl_team_leaders(
         Quick start::
 
             espn_ucl_team_leaders(team_id='4')
+
+        See Also:
+            * :func:`espn_ucl_season_type_leaders` - its replacement; this wrapper is deprecated.
 
     Notes:
         * Deprecated: removed in 0.4.0; use ``espn_ucl_season_type_leaders`` instead. ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). That is the league list; ESPN's per-team leaders are on the Core v2 route seasons/{season}/types/{type}/teams/{team_id}/leaders.
@@ -1315,6 +1339,9 @@ def espn_ucl_player_news(
         Quick start::
 
             espn_ucl_player_news(athlete_id='4239')
+
+        See Also:
+            * :func:`espn_ucl_news` - the league-wide news feed (Site v2).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_ucl_player_news", kwargs)
@@ -1366,6 +1393,9 @@ def espn_ucl_standings(
         Quick start::
 
             espn_ucl_standings()
+
+        See Also:
+            * :func:`espn_ucl_standings_core` - the same standings from Core v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_ucl_standings", kwargs)
@@ -1627,6 +1657,9 @@ def espn_ucl_leaders(
         Quick start::
 
             espn_ucl_leaders()
+
+        See Also:
+            * :func:`espn_ucl_leaders_core` - the same leaders from Core v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_ucl_leaders", kwargs)
@@ -4879,6 +4912,9 @@ def espn_ucl_teams_core(
         Quick start::
 
             espn_ucl_teams_core()
+
+        See Also:
+            * :func:`espn_ucl_teams_site` - the same team list from Site v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_ucl_teams_core", kwargs)
@@ -4929,6 +4965,9 @@ def espn_ucl_team_core(
         Quick start::
 
             espn_ucl_team_core(team_id='4')
+
+        See Also:
+            * :func:`espn_ucl_team` - the same team from Site v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_ucl_team_core", kwargs)
@@ -5552,6 +5591,9 @@ def espn_ucl_standings_core(
         Quick start::
 
             espn_ucl_standings_core()
+
+        See Also:
+            * :func:`espn_ucl_standings` - the same standings from Site v2.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_ucl_standings_core", kwargs)
@@ -5598,6 +5640,9 @@ def espn_ucl_leaders_core(
         Quick start::
 
             espn_ucl_leaders_core()
+
+        See Also:
+            * :func:`espn_ucl_leaders` - the same leaders from Web v3.
 
     Notes:
         * Published for nba, nfl, nhl and mlb. College football, college basketball and soccer answer HTTP 400 ("getLeadersAllTime not supported") and the WNBA 404, both raised as ``NoDataError``. For one season use the ``season_type_leaders`` wrapper.

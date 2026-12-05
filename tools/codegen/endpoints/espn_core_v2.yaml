@@ -584,6 +584,8 @@ endpoints:
   example_args:
     athlete_id: '4239'
 - short: athlete_injuries
+  related:
+    injuries: the league-wide injury feed, every team in one request (Site v2).
   scope: universal
   summary: >-
     The injury reports ESPN currently lists for an athlete under one season, one row per report.
@@ -1237,6 +1239,8 @@ endpoints:
     event_id: '401584793'
     official_id: '1'
 - short: teams_core
+  related:
+    teams_site: the same team list from Site v2.
   scope: universal
   path: /{sport}/leagues/{league}/teams
   extra_params:
@@ -1257,6 +1261,8 @@ endpoints:
     golf:  # the team shorts answer only for the team match-play leagues
       league: tgl
 - short: team_core
+  related:
+    team: the same team from Site v2.
   returns_schema: team_core
   scope: universal
   path: /{sport}/leagues/{league}/teams/{team_id}
@@ -1418,6 +1424,8 @@ endpoints:
   example_args:
     award_id: '1'
 - short: standings_core
+  related:
+    standings: the same standings from Site v2.
   scope: universal
   path: /{sport}/leagues/{league}/standings
   # Core v2 answers one {"$ref": ".../seasons/{year}/types/{type}/groups/{group}/standings"}
@@ -1425,6 +1433,8 @@ endpoints:
   parser: parse_single_entity
   returns_schema: standings_core
 - short: leaders_core
+  related:
+    leaders: the same leaders from Web v3.
   returns_schema: leaders_core
   scope: universal
   path: /{sport}/leagues/{league}/leaders
