@@ -461,7 +461,7 @@ so the function can run twice.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | `load_nba_stats_pbp` / `load_wnba_stats_pbp` rows (or `enhanced_pbp_from_payload` output), whole games; `order_index` orders the score carry-forward within each `game_id`. |
+| `pbp` | `DataFrame` |  | `load_nba_stats_pbp` / `load_wnba_stats_pbp` rows, whole games; `order_index` orders the score carry-forward within each `game_id`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
 
 **Returns**
@@ -476,7 +476,7 @@ so the function can run twice.
 | `period` | Int64 | Period of the action (1-4 regulation, 5+ overtime). |
 | `team_id` | Int64 | Stats API team id of the action's team; 0 for neutral actions. |
 | `team_tricode` | String | Three-letter code of the action's team (e.g. GSW); empty for neutral actions. |
-| `person_id` | Int64 | Stats API person id of the action's primary player; 0 for team and neutral actions. |
+| `person_id` | Int64 | Stats API id on the action: the player's id on a player action, and the team's id on a team rebound, turnover or timeout (where `team_id` is 0). |
 | `player_name` | String | Last name of the action's primary player; empty for team and neutral actions. |
 | `player_name_i` | String | Initial-and-last-name form of the primary player (e.g. "S. Curry"). |
 | `x_legacy` | Int64 | Shot x coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots. |
@@ -484,10 +484,10 @@ so the function can run twice.
 | `shot_distance` | Int64 | Shot distance in feet; 0 on non-shot actions. |
 | `shot_result` | String | Made or Missed on a shot; empty otherwise. |
 | `is_field_goal` | Int64 | 1 when the action is a field-goal attempt, else 0. |
-| `score_home` | String | Home score after the action, as text; empty on non-scoring actions. |
-| `score_away` | String | Visitor score after the action, as text; empty on non-scoring actions. |
+| `score_home` | String | Home score after the action, as text. Through 2017 non-scoring rows post `"0"`; from 2018 they are blank. Read `home_score` instead. |
+| `score_away` | String | Visitor score after the action, as text. Through 2017 non-scoring rows post `"0"`; from 2018 they are blank. Read `away_score` instead. |
 | `points_total` | Int64 | Combined home + visitor score after the action (running game total). |
-| `location` | String | Side of the action, h (home) or v (visitor); empty for neutral actions. |
+| `location` | String | Side of the action: `h` (home) or `v` (visitor); blank (`""` or `" "`) on period, Instant Replay and ejection rows and on some foul and timeout rows. |
 | `description` | String | Text description of the action (e.g. "Curry 26' 3PT Jump Shot (3 PTS)"). |
 | `action_type` | String | Action family (e.g. Made Shot, Missed Shot, Free Throw, Rebound, Turnover, Foul, Substitution, period). |
 | `sub_type` | String | Action subtype (e.g. Jump Shot, Driving Layup, Personal, Bad Pass, start, end). |
@@ -525,22 +525,22 @@ so the function can run twice.
 | `away_score` | Int64 | Away team's running score (Int64), carried forward like `home_score`. |
 | `ft_number` | Int64 | Which free throw of the trip this attempt is (the 1 of `Free Throw 1 of 2`); null on technical and other free throws without a count, and on every other row. |
 | `ft_attempts` | Int64 | Free throws in the trip (the 2 of `Free Throw 1 of 2`); null where `ft_number` is. |
-| `foul_class` | String | Foul class under the NCAA names: `personal`, `offensive`, `technical` or `adminTechnical`, from `sub_type`; an unmapped foul is `personal`. Null on non-foul rows. |
+| `foul_class` | String | Foul class under the NCAA names: `personal`, `offensive`, `technical` or `adminTechnical`, from `sub_type`; an unmapped foul is `personal`. Null on non-foul rows and on a foul with a blank `sub_type`. |
 | `is_shooting_foul` | Boolean | True on a foul whose `sub_type` starts with `Shooting`. |
 | `is_looseball_foul` | Boolean | True on a `Loose Ball` foul. |
 | `is_flagrant` | Boolean | True on a flagrant foul (`Flagrant Type 1` / `Flagrant Type 2`). |
-| `turnover_type` | String | Turnover kind under the NCAA words (`badpass`, `lostball`, `travel`, `offensive`, `shotclock`, `outofbounds`, ...), from `sub_type` including the pre-2018 names; `other` for a kind the NCAA has no word for. Null on non-turnover rows. |
+| `turnover_type` | String | Turnover kind under the NCAA words (`badpass`, `lostball`, `travel`, `offensive`, `shotclock`, `outofbounds`, ...), from `sub_type` including the pre-2018 names; `other` for a kind the NCAA has no word for. Null on non-turnover rows and on a turnover with a blank `sub_type`. |
 | `is_team_turnover` | Boolean | True on a turnover charged to the team (no `player_name`). |
-| `timeout_type` | String | Timeout kind: `full`, `short`, `official` or `challenge`; null on other rows. |
+| `timeout_type` | String | Timeout kind: `full`, `short`, `official` (`Official` and `Official TV`) or `challenge`. Null on other rows and on a kind not mapped (the WNBA's `Reset`, blank). |
 | `challenge_outcome` | String | Coach's challenge result, `accepted` (overturned) or `rejected`, on the Instant Replay row; null otherwise. |
 | `assist_player_name` | String | The assister as the description writes him (`Brunson` in `(Brunson 5 AST)`); null on unassisted rows. |
-| `assist_player_id` | Int64 | The assister's `person_id` (Int64): the shooter's teammate in the game whose name, accents folded, is the assist name. Null when no teammate or two teammates carry it. |
+| `assist_player_id` | Int64 | The assister's `person_id` (Int64): the shooter's teammate in the game whose name, accents, commas and case folded, is the assist name. Null when no teammate or two teammates carry it. |
 
 **Raises**
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If a column the function reads is missing. |
+| `ValueError` | If a column the function reads is missing, or `team_id` is not an integer column. |
 
 **Example**
 

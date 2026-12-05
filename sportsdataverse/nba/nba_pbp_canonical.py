@@ -12,14 +12,16 @@ so one consumer reads both leagues:
   values: ``ft_number`` / ``ft_attempts`` (``Free Throw 1 of 2``), ``foul_class`` (``personal``,
   ``offensive``, ``technical``, ``adminTechnical``), ``is_shooting_foul``, ``is_looseball_foul``,
   ``is_flagrant``, ``turnover_type`` (``badpass``, ``lostball``, ``travel``, ...; ``other`` for a kind the
-  NCAA has no word for), ``is_team_turnover``, ``timeout_type`` and ``challenge_outcome``;
+  NCAA has no word for), ``is_team_turnover``, ``timeout_type`` and ``challenge_outcome``. The NBA-only
+  values are the ``official`` and ``challenge`` timeouts and the ``8sec`` turnover; a blank ``sub_type``, and
+  a timeout kind not mapped (the WNBA's ``Reset``), give no class;
 * the assister, ``assist_player_name`` (as the description writes it, ``"(Brunson 5 AST)"``) and
   ``assist_player_id``.
 
-The assister id is the shooter's teammate in the same game whose name, accents folded (``Jovic`` for
+The assister id is the shooter's teammate in the same game whose name, accents, commas and case folded (``Jovic`` for
 ``Jović``), the description's assist name is: his ``player_name``, his ``player_name_i``, or the name his own
 rows' descriptions use (``Jay. Williams``, which tells him from ``Jal. Williams`` when both are ``J. Williams``).
-A name no teammate or two teammates carry leaves the id null: 89 of 73,919 assists in 2026, 340 of 62,988 in
+A name no teammate or two teammates carry leaves the id null: 89 of 73,919 assists in 2026, 328 of 62,988 in
 2016 (2026: the release's ``Yang`` is ``Hansen`` in descriptions; 2016: ``Kanter`` is ``Freedom`` today).
 
 ``is_field_goal`` stays the release's Int64 0/1: the NCAA's Boolean waits for the republish that may
@@ -29,7 +31,6 @@ counterpart and are not added.
 
 from __future__ import annotations
 
-import unicodedata
 from typing import TYPE_CHECKING
 
 import polars as pl
@@ -119,15 +120,18 @@ _ADDED = (
     "assist_player_name",
     "assist_player_id",
 )
-_TIMEOUT_TYPE = {"Regular": "full", "Short": "short", "Official": "official", "Coach Challenge": "challenge"}
+_TIMEOUT_TYPE = {
+    "Regular": "full",
+    "Short": "short",
+    "Official": "official",
+    "Official TV": "official",
+    "Coach Challenge": "challenge",
+}
 
 
 def _fold(col: pl.Expr) -> pl.Expr:
-    """Accents folded to ASCII (``Jović`` -> ``Jovic``)."""
-    return col.map_elements(
-        lambda s: unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode(),
-        return_dtype=pl.Utf8,
-    )
+    """Accents, commas and case folded (``Jović`` -> ``jovic``, ``Porter, Jr.`` -> ``porter jr.``)."""
+    return col.str.normalize("NFKD").str.replace_all(r"\p{Mn}|,", "").str.to_lowercase()
 
 
 def _own_name(through: pl.Expr) -> pl.Expr:
@@ -194,15 +198,14 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
     so the function can run twice.
 
     Args:
-        pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows (or ``enhanced_pbp_from_payload`` output),
-            whole games; ``order_index`` orders the score carry-forward within each ``game_id``.
+        pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows, whole games; ``order_index`` orders the score carry-forward within each ``game_id``.
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
         ``pbp`` with the canonical columns appended. Empty input gives zero rows with them.
 
     Raises:
-        ValueError: If a column the function reads is missing.
+        ValueError: If a column the function reads is missing, or ``team_id`` is not an integer column.
 
     Example:
         Quick start::
@@ -222,7 +225,11 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
     missing = [c for c in _NEEDED if c not in pbp.columns]
     if missing:
         raise ValueError(f"nba_pbp_canonical: missing column(s) {missing}")
-    at, st = pl.col("action_type"), pl.col("sub_type")
+    if not pbp.schema["team_id"].is_integer():
+        raise ValueError(f"nba_pbp_canonical: team_id must be an integer column, got {pbp.schema['team_id']}")
+    # 11 games of 2001 pad action_type with trailing spaces ("Foul" + 36 blanks).
+    at, st = pl.col("action_type").str.strip_chars(), pl.col("sub_type")
+    named = st.fill_null("") != ""  # a blank sub_type gives no class rather than the default
     is_foul, is_to = at == "Foul", at == "Turnover"
     ast_name = pbp.select(pl.col("description").str.extract(r"\(([^()]+?) \d+ AST\)", 1))["description"]
     home_of = (
@@ -237,7 +244,7 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
     home_of = home_of.select("game_id", pl.col("h").alias("home_team_id"), pl.col("v").alias("away_team_id"))
 
     # Through 2017 the release posts "0"/"0" on every non-scoring row and period rows only restate the score (eight
-    # 2026 games restate it wrong), so neither is read; a real 0-0 is the leading fill anyway. A score
+    # period rows in four 2026 games restate it wrong), so neither is read; a real 0-0 is the leading fill anyway. A score
     # that goes down stays: an overturned basket (Instant Replay) lowers it.
     def posted(col: str) -> pl.Expr:
         return pl.col(col).cast(pl.Utf8).str.strip_chars().replace("", None).cast(pl.Float64).cast(pl.Int64)
@@ -259,11 +266,11 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
             score("score_away").alias("away_score"),
             st.str.extract(r"(\d+) of \d+", 1).cast(pl.Int64).alias("ft_number"),
             st.str.extract(r"\d+ of (\d+)", 1).cast(pl.Int64).alias("ft_attempts"),
-            pl.when(is_foul).then(st.replace_strict(_FOUL_CLASS, default="personal")).alias("foul_class"),
+            pl.when(is_foul & named).then(st.replace_strict(_FOUL_CLASS, default="personal")).alias("foul_class"),
             (is_foul & st.str.starts_with("Shooting")).fill_null(False).alias("is_shooting_foul"),
             (is_foul & (st == "Loose Ball")).fill_null(False).alias("is_looseball_foul"),
             (is_foul & st.str.contains("Flagrant")).fill_null(False).alias("is_flagrant"),
-            pl.when(is_to).then(st.replace_strict(_TURNOVER_TYPE, default="other")).alias("turnover_type"),
+            pl.when(is_to & named).then(st.replace_strict(_TURNOVER_TYPE, default="other")).alias("turnover_type"),
             (is_to & pl.col("player_name").fill_null("").eq("")).fill_null(False).alias("is_team_turnover"),
             pl.when(at == "Timeout").then(st.replace_strict(_TIMEOUT_TYPE, default=None)).alias("timeout_type"),
             pl.when((at == "Instant Replay") & st.str.starts_with("Coach Challenge"))

@@ -1,4 +1,4 @@
-"""``nba_pbp_canonical`` on three real games from the ``nba_stats_pbp`` release (fixture README)."""
+"""``nba_pbp_canonical`` on four real games from the ``nba_stats_pbp`` release (fixture README)."""
 
 from __future__ import annotations
 
@@ -9,8 +9,9 @@ import pytest
 
 from sportsdataverse.nba.nba_pbp_canonical import _ADDED, _name_keys, nba_pbp_canonical
 
-FIXTURE = Path(__file__).parents[1] / "fixtures" / "nba_pbp_canonical" / "nba_pbp_3games.parquet"
+FIXTURE = Path(__file__).parents[1] / "fixtures" / "nba_pbp_canonical" / "nba_pbp_4games.parquet"
 NEW = list(_ADDED)
+AT, ST = pl.col("action_type").str.strip_chars(), pl.col("sub_type")  # 2001 pads action_type
 
 
 @pytest.fixture(scope="module")
@@ -41,6 +42,7 @@ def test_scores_carry_forward_to_the_final(out: pl.DataFrame) -> None:
         )
     )
     assert sorted(final.rows()) == [
+        ("0020000376", 1610612761, 1610612737, 72, 78),  # TOR 72 ATL 78 (2001 schedule), padded rows read
         ("0021500002", 1610612741, 1610612739, 97, 95),  # CHI 97 CLE 95, "0"/"0" placeholders ignored
         ("0022500232", 1610612750, 1610612743, 112, 123),  # the 60-55 "End of 4th Period" row is not read
         ("0022500597", 1610612748, 1610612760, 122, 120),
@@ -54,48 +56,58 @@ def test_scores_carry_forward_to_the_final(out: pl.DataFrame) -> None:
 
 
 def test_free_throw_numbers(out: pl.DataFrame) -> None:
-    ft = out.filter(pl.col("action_type") == "Free Throw").select("sub_type", "ft_number", "ft_attempts").unique()
+    ft = out.filter(AT == "Free Throw").select(ST, "ft_number", "ft_attempts").unique()
     got = {r[0]: r[1:] for r in ft.rows()}
     assert got["Free Throw 2 of 3"] == (2, 3)
     assert got["Free Throw Flagrant 1 of 2"] == (1, 2)
     assert got["Free Throw Technical"] == (None, None)
-    assert (
-        out.filter(pl.col("action_type") != "Free Throw")["ft_number"].null_count()
-        == out.filter(pl.col("action_type") != "Free Throw").height
-    )
+    assert out.filter(AT != "Free Throw")["ft_number"].null_count() == out.filter(AT != "Free Throw").height
 
 
 def test_fouls(out: pl.DataFrame) -> None:
-    fouls = out.filter(pl.col("action_type") == "Foul")
-    assert fouls["foul_class"].null_count() == 0
-    assert out.filter(pl.col("action_type") != "Foul")["foul_class"].null_count() == out.height - fouls.height
-    by_sub = dict(fouls.select("sub_type", "foul_class").unique().rows())
+    fouls = out.filter(AT == "Foul")
+    assert fouls["foul_class"].null_count() == 0  # the 28 padded 2001 fouls included
+    assert out.filter(AT != "Foul")["foul_class"].null_count() == out.height - fouls.height
+    by_sub = dict(fouls.select(ST, "foul_class").unique().rows())
     assert by_sub["Shooting"] == "personal"
     assert by_sub["Offensive Charge"] == "offensive"
     assert by_sub["Technical"] == "technical"
-    assert fouls.filter(pl.col("is_shooting_foul"))["sub_type"].unique().to_list() == ["Shooting"]
-    assert fouls.filter(pl.col("is_looseball_foul"))["sub_type"].unique().to_list() == ["Loose Ball"]
-    assert out.filter(pl.col("is_flagrant"))["sub_type"].to_list() == ["Flagrant Type 1"]
+    assert fouls.filter(pl.col("is_shooting_foul") == True).select(ST).unique().to_series().to_list() == ["Shooting"]
+    assert fouls.filter(pl.col("is_looseball_foul") == True).select(ST).unique().to_series().to_list() == ["Loose Ball"]
+    assert out.filter(pl.col("is_flagrant") == True)["sub_type"].to_list() == ["Flagrant Type 1"]
     assert out.select(pl.col("is_shooting_foul", "is_looseball_foul", "is_flagrant").null_count()).row(0) == (0, 0, 0)
 
 
 def test_turnovers(out: pl.DataFrame) -> None:
-    to = out.filter(pl.col("action_type") == "Turnover")
-    by_sub = dict(to.select("sub_type", "turnover_type").unique().rows())
+    to = out.filter(AT == "Turnover")
+    assert to["turnover_type"].null_count() == 0  # the 26 padded 2001 turnovers included
+    by_sub = dict(to.select(ST, "turnover_type").unique().rows())
     assert by_sub["Bad Pass"] == "badpass"
     assert by_sub["Out of Bounds Lost Ball Turnover"] == "lostball"
     assert by_sub["Shot Clock Turnover"] == "shotclock"
     assert by_sub["Foul"] == "offensive"  # 2016's name for an offensive-foul turnover
     assert by_sub["Poss Lost Ball Turnover"] == "lostball"
     assert set(to.filter(pl.col("turnover_type") == "other")["sub_type"]) <= {"Backcourt Turnover", "Inbound Turnover"}
-    team = to.filter(pl.col("is_team_turnover"))
-    assert team.height == 3 and (team["player_name"].fill_null("") == "").all()
-    assert not out.filter(pl.col("action_type") != "Turnover")["is_team_turnover"].any()
+    team = to.filter(pl.col("is_team_turnover") == True)
+    assert team.height == 6 and (team["player_name"].fill_null("") == "").all()
+    assert not out.filter(AT != "Turnover")["is_team_turnover"].any()
 
 
 def test_timeouts_and_challenges(out: pl.DataFrame) -> None:
-    assert dict(out["timeout_type"].drop_nulls().value_counts().rows()) == {"full": 35, "short": 2, "challenge": 1}
+    # 2001 adds 9 Regular, 2 Short and 4 "Official TV" timeouts, all padded
+    assert dict(out["timeout_type"].drop_nulls().value_counts().rows()) == {
+        "full": 44,
+        "short": 4,
+        "official": 4,
+        "challenge": 1,
+    }
     ch = out.filter(pl.col("challenge_outcome").is_not_null()).select("sub_type", "challenge_outcome").unique()
+    # the referees' own "Support Ruling" / "Replay Center" rows are not a coach's challenge
+    assert set(ch["sub_type"]) == {
+        "Coach Challenge Overturn Ruling",
+        "Coach Challenge Ruling Stands",
+        "Coach Challenge Support Ruling",
+    }
     assert {r[1] for r in ch.rows() if "Overturn" in r[0]} == {"accepted"}
     assert {r[1] for r in ch.rows() if "Overturn" not in r[0]} == {"rejected"}
 
@@ -119,9 +131,22 @@ def test_a_name_two_teammates_share_points_to_nobody(pbp: pl.DataFrame) -> None:
     assert _name_keys(people, ("player_name", "player_name_i")).height == 0  # "Williams", "J. Williams" dropped
 
 
+def test_a_blank_sub_type_gets_no_class(pbp: pl.DataFrame) -> None:
+    # 2001 has 4 Foul and 613 Turnover rows with a blank sub_type; blank the first real one of each kind here
+    first = (
+        pbp.filter(pl.col("action_type").str.strip_chars().is_in(["Foul", "Turnover"])).group_by("action_type").first()
+    )
+    keys = first.select("game_id", "order_index").rows()
+    hit = pl.struct("game_id", "order_index").is_in([{"game_id": g, "order_index": o} for g, o in keys])
+    out = nba_pbp_canonical(pbp.with_columns(pl.when(hit).then(pl.lit("")).otherwise("sub_type").alias("sub_type")))
+    assert out.filter(hit).select("foul_class", "turnover_type").null_count().row(0) == (len(keys), len(keys))
+
+
 def test_missing_column_and_empty_input(pbp: pl.DataFrame) -> None:
     with pytest.raises(ValueError, match="score_home"):
         nba_pbp_canonical(pbp.drop("score_home"))
+    with pytest.raises(ValueError, match="team_id must be an integer"):
+        nba_pbp_canonical(pbp.with_columns(pl.col("team_id").cast(pl.Utf8)))
     empty = nba_pbp_canonical(pbp.head(0))
     assert empty.height == 0 and empty.columns == pbp.columns + NEW
 
