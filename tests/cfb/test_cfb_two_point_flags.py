@@ -43,6 +43,13 @@ _PINNED = {
     272650152: {272650152179: (True, True, False)},
     # 2026: "kick attempt failed (blocked ...)" returned for two
     401858228: {401858228509: (False, False, False)},
+    # 2016: a walk-off overtime touchdown, the frame's last row: "(Two-Point Pass Conversion Failed)"
+    400869264: {400869264105000317: (True, True, False)},
+    # 2023: a 2OT touchdown's own try, though the next row is a shootout attempt (its own try, period 7)
+    401524025: {401524025106270229: (True, True, False), 401524025107280234: (True, False, True)},
+    # 2020: "(Phil Jurkovec intercepted )", no pointAfterAttempt: a pass try (a kick is not intercepted); the
+    # Defensive 2pt Conversion row that returned it does not count it again
+    401234597: {401234597104995401: (True, True, False), 401234597104995404: (False, False, False)},
 }
 
 
@@ -65,5 +72,6 @@ def test_flags_are_boolean_never_null_and_pass_rush_imply_attempt():
     plays = _plays(400547980)
     assert all(plays.schema[c] == pl.Boolean for c in _FLAGS)
     assert all(plays[c].null_count() == 0 for c in _FLAGS)
-    assert plays.filter(pl.col("two_point_pass") & pl.col("two_point_rush")).is_empty()
-    assert plays.filter((pl.col("two_point_pass") | pl.col("two_point_rush")) & ~pl.col("two_point_attempt")).is_empty()
+    assert plays.filter((pl.col("two_point_pass") == True) & (pl.col("two_point_rush") == True)).is_empty()
+    either = (pl.col("two_point_pass") == True) | (pl.col("two_point_rush") == True)
+    assert plays.filter(either & (pl.col("two_point_attempt") == False)).is_empty()

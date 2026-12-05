@@ -8172,30 +8172,41 @@ class CFBPlayProcess(object):
             words.str.extract_all(r"(?:pass|rush) attempt (?:failed|successful)").list.last(),
             # not a bare "2 pt": "(Kyle Brindza PAT blocked, returned by defense for 2 pt conv)" is a kick
             words.str.extract(r"\(([^()]*(?:conversion|(?:two|2) pt (?:pass|rush))[^()]*)\)", 1),
-            words.str.extract(r"((?:two|2)[- ]point (?:conversion|pass|rush).*)$", 1),
+            # a kick cannot be intercepted: "... for a TD, (Phil Jurkovec intercepted )" (401234597, no
+            # pointAfterAttempt; the defence's row reads only "Trey Morrison return for defensive PAT")
+            words.str.extract(r"\(([^()]*\bintercepted\b[^()]*)\)", 1),
+            # the whole sentence, so a 2004-13 passer written before the words is read: "... for a
+            # TOUCHDOWN. Graham Harrell pass to Detron Lewis two-point conversion GOOD."
+            words.str.extract(r"([^.]*(?:two|2)[- ]point (?:conversion|pass|rush).*)$", 1),
         )
         own_row = t.is_in(_TWO_POINT_TRY_TYPES)
-        real = pl.when(t.is_in(_CLOCK_STOPPAGES)).then(None).otherwise(t)
+        stop = t.is_in(_CLOCK_STOPPAGES)
+        # the try has its own row right after, in the same period: an overtime touchdown's try is not the
+        # shootout attempt that opens the next period (401524025), and the last row has no next row
+        try_row_next = (
+            _next(t, stop).is_in(_TWO_POINT_TRY_TYPES)
+            & (_next(pl.col("period.number"), stop) == pl.col("period.number"))
+        ).fill_null(False)
         folded = (
             (pl.col("td_play") == True)
             & ~t.is_in(_TRY_TYPES)
             & (try_words.is_not_null() | paa.str.contains("(?i)two point") | result.is_not_null())
-            & ~real.backward_fill().shift(-1).is_in(_TWO_POINT_TRY_TYPES)
+            & (try_row_next == False)
         ).fill_null(False)
         play_df = play_df.with_columns(folded.alias("_two_folded"))
         returned = (
             (t == "Defensive 2pt Conversion")
             & text.str.contains(r"(?i)(?:pass|rush) attempt")
-            & ~pl.when(t.is_in(_CLOCK_STOPPAGES)).then(None).otherwise(pl.col("_two_folded")).forward_fill().shift(1)
+            & (pl.when(stop).then(None).otherwise(pl.col("_two_folded")).forward_fill().shift(1) == False)
         ).fill_null(False)
-        attempt = own_row | pl.col("_two_folded") | returned
+        attempt = own_row | (pl.col("_two_folded") == True) | returned
         said = pl.when(own_row | returned).then(words).otherwise(try_words)
         kind = (
             pl.when((t == "Two Point Pass") | (paa == "Two Point Pass"))
             .then(pl.lit("pass"))
             .when((t == "Two Point Rush") | (paa == "Two Point Rush"))
             .then(pl.lit("rush"))
-            .when(said.str.contains(r"\bpass"))
+            .when(said.str.contains(r"\bpass|\bintercepted\b"))
             .then(pl.lit("pass"))
             .when(said.str.contains(r"\b(?:rush|run|ran|scramble|sneak|keeper)"))
             .then(pl.lit("rush"))
