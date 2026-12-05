@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_bundesliga_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1`
 
@@ -103,7 +103,7 @@ espn_bundesliga_league_root()
 
 ## espn_bundesliga_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/seasons`
 
@@ -141,7 +141,7 @@ espn_bundesliga_seasons()
 
 ## espn_bundesliga_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/events`
 
@@ -180,7 +180,7 @@ espn_bundesliga_games()
 
 ## espn_bundesliga_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/events/{event_id}`
 
@@ -228,7 +228,7 @@ espn_bundesliga_game(event_id='401584793')
 
 ## espn_bundesliga_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/teams`
 
@@ -267,7 +267,7 @@ espn_bundesliga_teams_core()
 
 ## espn_bundesliga_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/teams/{team_id}`
 
@@ -342,7 +342,7 @@ espn_bundesliga_team_core(team_id='4')
 
 ## espn_bundesliga_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/venues`
 
@@ -380,7 +380,7 @@ espn_bundesliga_venues()
 
 ## espn_bundesliga_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/venues/{venue_id}`
 
@@ -422,7 +422,7 @@ espn_bundesliga_venue(venue_id='3663')
 
 ## espn_bundesliga_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/franchises`
 
@@ -460,7 +460,7 @@ espn_bundesliga_franchises()
 
 ## espn_bundesliga_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/franchises/{franchise_id}`
 
@@ -517,7 +517,7 @@ espn_bundesliga_franchise(franchise_id='2')
 
 ## espn_bundesliga_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/coaches/{coach_id}`
 
@@ -562,7 +562,7 @@ espn_bundesliga_coach(coach_id='1')
 
 ## espn_bundesliga_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/coaches/{coach_id}/record/{record_type}`
 
@@ -606,7 +606,7 @@ espn_bundesliga_coach_record(coach_id='1')
 
 ## espn_bundesliga_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/coaches/{coach_id}/seasons/{season}`
 
@@ -641,7 +641,7 @@ espn_bundesliga_coach_season(coach_id='1', season=2024)
 
 ## espn_bundesliga_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/positions`
 
@@ -679,7 +679,7 @@ espn_bundesliga_positions()
 
 ## espn_bundesliga_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/positions/{position_id}`
 
@@ -721,7 +721,7 @@ espn_bundesliga_position(position_id='1')
 
 ## espn_bundesliga_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/tournaments`
 
@@ -759,7 +759,7 @@ espn_bundesliga_tournaments()
 
 ## espn_bundesliga_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/awards`
 
@@ -797,7 +797,7 @@ espn_bundesliga_awards()
 
 ## espn_bundesliga_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/awards/{award_id}`
 
@@ -837,7 +837,7 @@ espn_bundesliga_award(award_id='1')
 
 ## espn_bundesliga_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/standings`
 
@@ -905,7 +905,7 @@ espn_bundesliga_leaders_core()
 
 ## espn_bundesliga_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/notes`
 
@@ -938,7 +938,7 @@ espn_bundesliga_league_notes()
 
 ## espn_bundesliga_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/talentpicks`
 

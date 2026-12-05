@@ -33,6 +33,11 @@ PAGE_KEYS = ("play_by_play", "box_score", "individual_stats")
 #: :func:`refresh_officials` re-fetches it).
 OPTIONAL_PAGE_KEYS = ("team_stats", "officials")
 _OFFICIALS_REFRESH_DAYS = 14
+# The officials refresh skips a contest whose fetch fails, so one bad page (deleted MBB contest 6634732
+# swept the 50-proxy pool every night, 2026-12-02..04) cannot fail the pass or block the contests after
+# it. A second failure in a row is the session, not the page, and halts it with BAN-SUSPECT -- one
+# failure more lenient than capture_contests, which stops on the first.
+_OFFICIALS_FAILURES_IN_A_ROW = 2
 _MIN_BYTES = 20000
 # ponytail: 30, not the round-number 50 -- the committed real-capture
 # fixtures show box_score is a small fixed-structure team-stats table
@@ -289,23 +294,26 @@ def refresh_officials(
         now: Clock for tests.
 
     Returns:
-        ``{"checked": n, "refreshed": n, "still_blank": n}``.
+        ``{"checked": n, "refreshed": n, "still_blank": n, "failed": n}``. A contest whose fetch
+        failed is skipped and counted in ``failed``.
+
+    Raises:
+        AssetFetchError: Two contests in a row failed to fetch, so the session, not one page, is
+            the problem (BAN-SUSPECT, like :func:`capture_contests`, which stops on the first).
     """
     from .bundle import read_bundle
+    from sportsdataverse.mbb.mbb_ncaa_fetch import _PageServerError
 
     season_dir = Path(root) / league / "raw" / str(season)
     cutoff = (now or datetime.now(timezone.utc)).timestamp() - days * 86400
-    counts = {"checked": 0, "refreshed": 0, "still_blank": 0}
-    candidates = []
-    for path in sorted(season_dir.glob("*.json.gz")) if season_dir.is_dir() else []:
-        if path.stat().st_mtime < cutoff:
-            continue
-        counts["checked"] += 1
-        if _officials_missing(read_bundle(path).get("pages") or {}):
-            candidates.append(path)  # the path, not the bundle: one decoded bundle in memory at a time
+    recent = [p for p in sorted(season_dir.glob("*.json.gz")) if p.stat().st_mtime >= cutoff]
+    counts = {"checked": len(recent), "refreshed": 0, "still_blank": 0, "failed": 0}
+    # the paths, not the bundles: one decoded bundle in memory at a time
+    candidates = [p for p in recent if _officials_missing(read_bundle(p).get("pages") or {})]
     if not candidates:
         return counts
     fetcher = fetcher_factory()
+    in_a_row = 0  # consecutive transport failures: one is that page's, two is the session's
     try:
         for path in candidates:
             bundle = read_bundle(path)
@@ -313,8 +321,23 @@ def refresh_officials(
             try:
                 html = fetcher.fetch_html(f"contests/{cid}/officials", force=True)
             except NoDataError:
+                in_a_row = 0
                 counts["still_blank"] += 1
                 continue
+            except _PageServerError as exc:  # the origin's answer on every proxy, so the session is fine
+                in_a_row = 0
+                logger.warning("contest_id=%s officials not served by stats.ncaa.org -- skipped: %s", cid, exc)
+                counts["failed"] += 1
+                continue
+            except AssetFetchError as exc:
+                counts["failed"] += 1
+                in_a_row += 1
+                if in_a_row >= _OFFICIALS_FAILURES_IN_A_ROW:
+                    logger.error("BAN-SUSPECT: officials refresh halted at contest_id=%s: %s", cid, exc)
+                    raise
+                logger.warning("contest_id=%s officials fetch failed -- skipped, next contest tried: %s", cid, exc)
+                continue
+            in_a_row = 0
             pages = dict(bundle.get("pages") or {}, officials=html)
             if _officials_missing(pages):
                 counts["still_blank"] += 1
@@ -539,5 +562,5 @@ def _refresh_officials_cli(args: Any) -> None:
     )
     print(
         f"officials: checked={refreshed['checked']} refreshed={refreshed['refreshed']} "
-        f"still_blank={refreshed['still_blank']}"
+        f"still_blank={refreshed['still_blank']} failed={refreshed['failed']}"
     )

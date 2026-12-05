@@ -13,7 +13,7 @@ columns:
   type: character
 - description: ''
   name: draft
-  type: list
+  type: character
 - description: ''
   name: first_name
   type: character
@@ -37,7 +37,7 @@ columns:
   type: numeric
 - description: ''
   name: team
-  type: list
+  type: character
 - description: ''
   name: weight
   type: numeric

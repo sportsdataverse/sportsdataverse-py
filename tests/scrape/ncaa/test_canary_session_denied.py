@@ -70,7 +70,8 @@ class _AnswerPage(_DeniedPage):
 
 
 @pytest.mark.parametrize(
-    "body", ["Play by play not available", "Contest not found Couldn't find Contest with 'id'=6646892"]
+    "body",
+    ["Play by play not available", "Contest not found Couldn't find Contest with 'id'=6646892", "Contest not found"],
 )
 @pytest.mark.parametrize("cls", [_PatchrightTransport, _ManagedCdpTransport])
 def test_canary_transport_returns_a_short_answer(cls: type, body: str, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_ufl_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl`
 
@@ -103,7 +103,7 @@ espn_ufl_league_root()
 
 ## espn_ufl_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/seasons`
 
@@ -141,7 +141,7 @@ espn_ufl_seasons()
 
 ## espn_ufl_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/events`
 
@@ -180,7 +180,7 @@ espn_ufl_games()
 
 ## espn_ufl_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/events/{event_id}`
 
@@ -228,7 +228,7 @@ espn_ufl_game(event_id='401584793')
 
 ## espn_ufl_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/teams`
 
@@ -267,7 +267,7 @@ espn_ufl_teams_core()
 
 ## espn_ufl_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/teams/{team_id}`
 
@@ -342,7 +342,7 @@ espn_ufl_team_core(team_id='4')
 
 ## espn_ufl_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/venues`
 
@@ -380,7 +380,7 @@ espn_ufl_venues()
 
 ## espn_ufl_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/venues/{venue_id}`
 
@@ -422,7 +422,7 @@ espn_ufl_venue(venue_id='3663')
 
 ## espn_ufl_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/franchises`
 
@@ -460,7 +460,7 @@ espn_ufl_franchises()
 
 ## espn_ufl_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/franchises/{franchise_id}`
 
@@ -517,7 +517,7 @@ espn_ufl_franchise(franchise_id='2')
 
 ## espn_ufl_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/coaches/{coach_id}`
 
@@ -562,7 +562,7 @@ espn_ufl_coach(coach_id='1')
 
 ## espn_ufl_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/coaches/{coach_id}/record/{record_type}`
 
@@ -606,7 +606,7 @@ espn_ufl_coach_record(coach_id='1')
 
 ## espn_ufl_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/coaches/{coach_id}/seasons/{season}`
 
@@ -641,7 +641,7 @@ espn_ufl_coach_season(coach_id='1', season=2024)
 
 ## espn_ufl_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/positions`
 
@@ -679,7 +679,7 @@ espn_ufl_positions()
 
 ## espn_ufl_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/positions/{position_id}`
 
@@ -721,7 +721,7 @@ espn_ufl_position(position_id='1')
 
 ## espn_ufl_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/tournaments`
 
@@ -759,7 +759,7 @@ espn_ufl_tournaments()
 
 ## espn_ufl_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/awards`
 
@@ -797,7 +797,7 @@ espn_ufl_awards()
 
 ## espn_ufl_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/awards/{award_id}`
 
@@ -837,7 +837,7 @@ espn_ufl_award(award_id='1')
 
 ## espn_ufl_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/standings`
 
@@ -905,7 +905,7 @@ espn_ufl_leaders_core()
 
 ## espn_ufl_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/notes`
 
@@ -938,7 +938,7 @@ espn_ufl_league_notes()
 
 ## espn_ufl_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/ufl/talentpicks`
 

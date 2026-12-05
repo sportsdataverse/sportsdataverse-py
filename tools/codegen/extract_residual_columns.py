@@ -249,7 +249,7 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     "scoreboard": 102,
     "scoreboard.yaml": 36,
     "standings": 8,
-    "summary": 211,
+    "summary": 209,
     "team_roster": 24,
     "team_schedule": 2,
     # wave-2 intake families, same situation: the specs are capture-derived and these providers

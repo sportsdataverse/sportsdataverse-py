@@ -426,8 +426,37 @@ def test_not_found_is_no_data_after_one_request(tmp_path: Path) -> None:
     assert len(transport.calls) == 1  # never rotated through the pool
 
 
-@pytest.mark.parametrize("body", ["Contest not found", "<p>Contest not found Couldn't find Contest with 'id'=1</p>"])
-def test_only_the_bare_not_found_sentence_counts(body: str) -> None:
+#: The whole body stats.ncaa.org served on 2026-12-05 for the officials, team_stats and individual_stats
+#: tabs of deleted MBB contest 6634732 (play_by_play and box_score served the long form above).
+_NOT_FOUND_BARE = "Contest not found"
+
+
+def test_the_bare_not_found_answer_is_no_data_after_one_request(tmp_path: Path) -> None:
+    transport = FakeTransport([(200, _NOT_FOUND_BARE)])
+    cfg = NcaaFetchConfig(cache_dir=tmp_path, transport=transport, rotation_backoff=0.0)
+    with pytest.raises(NoDataError, match="no such contest"):
+        NcaaFetcher(cfg, proxy_pool=_POOL).fetch_html("contests/6634732/officials")
+    assert len(transport.calls) == 1  # never rotated through the pool
+
+
+def test_the_bare_not_found_answer_is_not_a_challenge() -> None:
+    page = _FakePage([_NOT_FOUND_BARE])
+    t = _transport_with(page)
+
+    assert t("https://stats.ncaa.org/contests/6634732/officials", {"http": _POOL[0]}, {}) == (200, _NOT_FOUND_BARE)
+    assert page.gotos == 1  # no re-solve on the answer
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "<p>Contest not found Couldn't find Contest with 'id'=1</p>",
+        "<p>Contest not found</p>",
+        "Contest not found. Try again",
+        "Contest not found Couldn't find Contest with 'id'=",
+    ],
+)
+def test_only_the_whole_body_not_found_sentence_counts(body: str) -> None:
     from sportsdataverse.mbb.mbb_ncaa_fetch import _is_not_found
 
     assert not _is_not_found(body)

@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_golf_game_competition
 
-ESPN endpoint.
+Event competition.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/{event_id}/competitions/{cid}`
 
@@ -126,7 +126,7 @@ espn_golf_game_competition(league='pga', event_id='401584793')
 
 ## espn_golf_game_teams
 
-ESPN endpoint.
+Event competitors.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/{event_id}/competitions/{cid}/competitors`
 
@@ -178,7 +178,7 @@ espn_golf_game_teams(league='pga', event_id='401584793')
 
 ## espn_golf_game_team
 
-ESPN endpoint.
+Event competitor.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/{event_id}/competitions/{cid}/competitors/{team_id}`
 
@@ -229,7 +229,7 @@ espn_golf_game_team(league='pga', event_id='401584793', team_id='4')
 
 ## espn_golf_game_team_linescores
 
-ESPN endpoint.
+Event competitor linescores.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/{event_id}/competitions/{cid}/competitors/{team_id}/linescores`
 
@@ -272,7 +272,7 @@ espn_golf_game_team_linescores(league='pga', event_id='401584793', team_id='4')
 
 ## espn_golf_game_team_statistics
 
-ESPN endpoint.
+Event competitor statistics.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/{event_id}/competitions/{cid}/competitors/{team_id}/statistics`
 
@@ -316,7 +316,7 @@ espn_golf_game_team_statistics(league='pga', event_id='401584793', team_id='4')
 
 ## espn_golf_game_status
 
-ESPN endpoint.
+Event status.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/{event_id}/competitions/{cid}/status`
 
@@ -363,7 +363,7 @@ espn_golf_game_status(league='pga', event_id='401584793')
 
 ## espn_golf_game_broadcasts
 
-ESPN endpoint.
+Event broadcasts.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/{event_id}/competitions/{cid}/broadcasts`
 
@@ -422,7 +422,7 @@ espn_golf_game_broadcasts(league='pga', event_id='401584793')
 
 ## espn_golf_game_leaders
 
-ESPN endpoint.
+Event leaders.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/{event_id}/competitions/{cid}/leaders`
 

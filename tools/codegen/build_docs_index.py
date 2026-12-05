@@ -9,8 +9,8 @@ inputs that --offline skips: the sdv-swagger OpenAPI specs and the R packages' p
 llms.txt function indexes. Writes sdv_docs.schema.ASSET, its gzip RELEASE_ASSET (the file
 the release serves) and MANIFEST into --out.
 
-generate.py has no public model interface, so this module reads 13 of its private names:
-_R_PARITY_PACKAGE, _autodoc_return_columns, _autodoc_return_frames, _doc_view,
+generate.py has no public model interface, so this module reads 14 of its private names:
+_R_PARITY_PACKAGE, _autodoc_return_columns, _autodoc_return_frames, _doc_view, _ep_summary,
 _documented_espn_views, _flat_views, _loader_schemas, _r_exports, _r_parity_aliases,
 _release_page_url, _schema_doc, _stable_signature and _table_cell_desc. Renaming or reshaping one of them is a
 change to this builder too; tests/codegen/test_docs_index.py exercises the build offline.
@@ -125,12 +125,25 @@ def header_comments(path: Path) -> str:
     return "\n".join(out).strip()
 
 
-def endpoint_row(api: str, path: str, ep: Any, wrapper: str, notes: str, spec_url: str) -> tuple:
+def endpoint_row(
+    api: str, path: str, ep: Any, wrapper: str, notes: str, spec_url: str, family_of: Optional[dict] = None
+) -> tuple:
+    """One endpoints-table row. ``family_of`` maps an ESPN endpoint short to its API, so a replacement in
+    another family is named with it (``use the espn_core_v2 ``season_type_leaders`` endpoint``)."""
     params = [
         {"name": p.python_name, "api": p.api, "type": p.type, "required": p.required, "description": p.description}
         for p in (*ep.path_params, *ep.query_params)
     ]
-    return (api, "GET", path, ep.summary or "", json.dumps(params), wrapper, notes, "codegen", spec_url)
+    summary = G._ep_summary(ep)  # a bare ``GET /path`` or blank summary becomes the humanized short
+    if ep.deprecated:  # lead with it, as the wrappers' own summary lines do
+        repl = str(ep.deprecated.get("replacement") or "")
+        fam = (family_of or {}).get(repl, api)
+        where = f"{fam} " if fam != api else ""
+        lead = f"Deprecated, removed in {G.LOADER_DEPRECATION_REMOVED_IN}" + (
+            f"; use the {where}``{repl}`` endpoint instead." if repl else "."
+        )
+        summary = f"{lead} {summary}".strip()
+    return (api, "GET", path, summary, json.dumps(params), wrapper, notes, "codegen", spec_url)
 
 
 def codegen_wrappers(commit: str, rows: Rows) -> dict[str, Wrapper]:
@@ -164,11 +177,15 @@ def codegen_wrappers(commit: str, rows: Rows) -> dict[str, Wrapper]:
                 ),
             )
             found.setdefault((v.api_name, v.short), (v.host_url, []))[1].append(v.fn_name)
+    family_of: dict = {}
+    for stem, api in apis.items():
+        for ep in api.endpoints:
+            family_of.setdefault(ep.short, stem)
     for stem, api in apis.items():
         notes, url = header_comments(G.ENDPOINTS / f"{stem}.yaml"), ENDPOINT_BLOB.format(commit=commit, stem=stem)
         for ep in api.endpoints:
             host, names = found.get((stem, ep.short), (cfg.hosts[api.host], []))
-            rows.endpoints.append(endpoint_row(stem, host + ep.path, ep, " ".join(names), notes, url))
+            rows.endpoints.append(endpoint_row(stem, host + ep.path, ep, " ".join(names), notes, url, family_of))
     for stem, prefix in G.FLAT_APIS:
         path = G.ENDPOINTS / f"{stem}.yaml"
         if not path.exists():

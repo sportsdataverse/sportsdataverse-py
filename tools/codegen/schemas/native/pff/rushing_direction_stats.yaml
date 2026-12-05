@@ -1,7 +1,7 @@
 columns:
 - description: ''
   name: directions
-  type: list
+  type: character
 - description: ''
   name: draft_season
   type: numeric
