@@ -394,7 +394,7 @@ An athlete's injury records for one season, one row per record. An athlete with 
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/seasons/{season}/athletes/{athlete_id}/injuries`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/seasons/2027/athletes/5319629/injuries?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/seasons/2027/athletes/5319629/injuries?limit=1000&page=1)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/seasons/2027/athletes/5174491/injuries?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/seasons/2027/athletes/5174491/injuries?limit=1000&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -446,7 +446,7 @@ An athlete's injury records for one season, one row per record. An athlete with 
 ### Example {#espn_wbb_player_injuries-example}
 
 ```python
-espn_wbb_player_injuries(athlete_id='5319629', season=2027)
+espn_wbb_player_injuries(athlete_id='5174491', season=2027)
 ```
 
 ## espn_wbb_player_notes

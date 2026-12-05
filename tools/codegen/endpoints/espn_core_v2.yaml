@@ -621,9 +621,12 @@ endpoints:
   parser: parse_items
   returns_schema: athlete_injuries
   # Every league names an athlete of its own league (tests/codegen/test_core_v2_wiring.py checks
-  # that no two leagues share one). The route answers 200 with an empty page for ANY athlete id,
-  # even one that does not exist, so each athlete was checked against that league and season with
-  # /seasons/{season}/athletes/{athlete_id} (200 for a member, 404 otherwise); probed 2026-12-04.
+  # each league has its own example and that no two share an athlete; membership is checked live,
+  # not in the test). Where a league's route works at all, it answers 200 with an empty page for
+  # any athlete id, even one that does not exist (9 leagues answer 500 for every athlete, cricket
+  # 400). So each athlete was checked with /seasons/{season}/athletes/{athlete_id}, probed
+  # 2026-12-04: a 404 there rules out an athlete of another sport, but leagues of one sport share an
+  # athlete pool, so within a sport membership was confirmed by the athlete document's team link.
   # "injured": the page had an injury record; "empty": 200 with count 0; "500"/"400": what Core v2
   # answers that league for every athlete. cfl has none: Core v2 lists no CFL athletes in any season
   # (2019-2023), so it keeps the NBA default below.
@@ -655,11 +658,11 @@ endpoints:
     fiba:  # empty (Kokoro Tanaka)
       athlete_id: '5346805'
       season: 2026
-    olympics_mbk:  # empty (Alex Garcia); 2024 is the latest season Core v2 lists
-      athlete_id: '2094017'
+    olympics_mbk:  # empty (Bruno Caboclo, Brazil, 4 games in 2024)
+      athlete_id: '3113297'
       season: 2024
-    olympics_wbk:  # empty (Rachel Jarry); 2024 is the latest season Core v2 lists
-      athlete_id: '2557416'
+    olympics_wbk:  # empty (Ezi Magbegor, Australia, 6 games in 2024)
+      athlete_id: '4420318'
       season: 2024
     nbasl_lv:  # empty (Rashaun Agee)
       athlete_id: '4593815'
@@ -679,11 +682,11 @@ endpoints:
     nbasl_gs:  # empty (Gabriel Chachashvili); the league's current season is 2022
       athlete_id: '5078270'
       season: 2022
-    mbb:  # empty (Marek Hajdukovich)
-      athlete_id: '5322195'
+    mbb:  # empty (Cayden Boozer, Duke)
+      athlete_id: '5041937'
       season: 2027
-    wbb:  # empty (Mylee Anderson)
-      athlete_id: '5319629'
+    wbb:  # empty (KK Arnold, UConn)
+      athlete_id: '5174491'
       season: 2027
     cfb:  # empty (Kahleil Jackson: on the Site v2 injury list, no Core v2 record)
       athlete_id: '4693740'
@@ -694,10 +697,10 @@ endpoints:
     wch:  # empty (Audrey Garton)
       athlete_id: '5339483'
       season: 2027
-    college_baseball:  # 500 for every athlete (Elliott Anderson)
+    college_baseball:  # 500 for every athlete; unverified (Elliott Anderson, Site v2 roster, no team link)
       athlete_id: '28547'
       season: 2026
-    college_softball:  # 500 for every athlete (J. Abbott)
+    college_softball:  # 500 for every athlete; unverified (J. Abbott, Site v2 roster, no team link)
       athlete_id: '4911'
       season: 2026
     ufl:  # empty (Aaron Adeoye)

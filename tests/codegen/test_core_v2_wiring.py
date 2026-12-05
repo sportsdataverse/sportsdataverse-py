@@ -174,12 +174,14 @@ def test_player_injuries_for_an_athlete_with_none_is_an_empty_frame(monkeypatch)
 _NO_LEAGUE_ATHLETE = {"cfl"}
 
 
-def test_player_injuries_examples_name_an_athlete_of_their_own_league():
-    """Each league's example names its own athlete, so its docs and Valid URL point at that league.
+def test_player_injuries_each_league_has_a_distinct_example():
+    """Each league has its own example athlete, and no athlete id is copied to a second league.
 
-    The seasoned route answers 200 with an empty page for any athlete id, so a wrong-league example
-    still "works"; before each league had its own, every league but nba/nfl/nhl/mlb showed the NBA
-    athlete 4873201."""
+    Where a league's route works at all, it answers 200 with an empty page for any athlete id, so a
+    wrong-league example still "works"; before each league had its own, every league but
+    nba/nfl/nhl/mlb showed the NBA athlete 4873201. That each athlete belongs to its league was
+    checked live (see the YAML comments), not here: this test cannot tell two leagues' examples
+    swapped, or an unused athlete of another league."""
     ep = _endpoint("athlete_injuries")
     emitting = {lg.prefix for lg in _CFG.leagues if lg.emits(ep)}
     examples = ep.league_example_args
@@ -191,4 +193,4 @@ def test_player_injuries_examples_name_an_athlete_of_their_own_league():
         assert {"athlete_id", "season"} <= set(args), prefix
         owners.setdefault(str(args["athlete_id"]), []).append(prefix)
     assert {a: p for a, p in owners.items() if len(p) > 1} == {}
-    assert owners[str(ep.example_args["athlete_id"])] == ["nba"]
+    assert owners.get(str(ep.example_args["athlete_id"])) == ["nba"]

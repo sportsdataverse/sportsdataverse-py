@@ -3455,7 +3455,7 @@ def espn_olympics_mbk_player_injuries(
     Bound to sport='basketball', league='mens-olympics-basketball'.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/seasons/{season}/athletes/{athlete_id}/injuries``
-    Example URL: https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/seasons/2024/athletes/2094017/injuries?limit=1000&page=1
+    Example URL: https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-olympics-basketball/seasons/2024/athletes/3113297/injuries?limit=1000&page=1
 
     Args:
         athlete_id: athlete_id path parameter.
@@ -3477,7 +3477,7 @@ def espn_olympics_mbk_player_injuries(
     Example:
         Quick start::
 
-            espn_olympics_mbk_player_injuries(athlete_id='2094017', season=2024)
+            espn_olympics_mbk_player_injuries(athlete_id='3113297', season=2024)
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_olympics_mbk_player_injuries", kwargs)
