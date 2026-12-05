@@ -444,7 +444,7 @@ espn_cricket_player_records(league='8048', athlete_id='4239')
 
 ## espn_cricket_player_injuries
 
-Deprecated, removed in 0.4.0. An athlete's injury records for one season, one row per record. An athlete with none that season gets an empty page (count 0) and an empty frame with no columns (nba and nfl, 2026-12-03). The optional keys differ by league, so the columns do too: the table below is the NBA record; MLB had no comments or details_location, NFL and MLB add details_detail, and NHL had no details_location or details_side (2026-12-03). Concatenate frames from several leagues with `how="diagonal"`.
+Deprecated, removed in 0.4.0. An athlete's injury records for one season, one row per record. An athlete with none that season gets an empty page (count 0) and an empty frame with no columns (nba and nfl, 2026-12-03). The optional keys differ by league, so the columns do too: the table below is the NBA record; MLB had no comments or details_location, NFL and MLB add details_detail, and NHL had no details_location or details_side (2026-12-03). Concatenate frames from several leagues with `how="diagonal"`. MLS, Liga MX, the Champions League, the Europa League, NWSL, the World Cup, the Women's World Cup, college baseball and college softball answered HTTP 500 for every athlete tried (2026-12-04/05), so their example URL fails too.
 
 :::warning[Deprecated]
 
@@ -454,7 +454,7 @@ Deprecated, removed in 0.4.0. An athlete's injury records for one season, one ro
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/{season}/athletes/{athlete_id}/injuries`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2027/athletes/4873201/injuries?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2027/athletes/4873201/injuries?limit=1000&page=1)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2026/athletes/253802/injuries?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/cricket/leagues/8048/seasons/2026/athletes/253802/injuries?limit=1000&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -506,7 +506,7 @@ Deprecated, removed in 0.4.0. An athlete's injury records for one season, one ro
 ### Example {#espn_cricket_player_injuries-example}
 
 ```python
-espn_cricket_player_injuries(league='8048', athlete_id='4873201', season=2027)
+espn_cricket_player_injuries(league='8048', athlete_id='253802', season=2026)
 ```
 
 ## espn_cricket_player_notes
