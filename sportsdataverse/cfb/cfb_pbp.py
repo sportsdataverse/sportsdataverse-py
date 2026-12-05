@@ -9664,6 +9664,7 @@ class CFBPlayProcess(object):
             "start.yardsToEndzone",
             "start.TimeSecsRem",
             "pos_score_diff_start",
+            "penalty_no_play",
         )
         if any(c not in play_df.columns for c in required):
             return play_df.with_columns(pl.col("EPA").cast(pl.Float64).alias("qb_epa"))
@@ -9675,6 +9676,8 @@ class CFBPlayProcess(object):
             # completion can be set on a fumble-recovery row whose pass was intercepted or incomplete
             & pl.col("text").str.contains("(?i)pass complete").fill_null(False)
             & (pl.col("fumble_lost") == True)
+            # a catch a penalty wiped out (NO PLAY) did not happen: qb_epa stays EPA
+            & (pl.col("penalty_no_play") == False)
             & pl.col("EPA").is_not_null()
             & pl.col("start.down").is_between(1, 4)
             & gain.is_not_null()
