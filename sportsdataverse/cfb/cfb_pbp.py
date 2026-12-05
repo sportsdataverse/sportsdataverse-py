@@ -1019,6 +1019,9 @@ _TRY_TYPES = (
 #: are dropped in __add_downs_data, the untyped ones (_UNTYPED_ADMIN_RE) before the plays
 #: are ordered; the EP chain treats the two as stoppages wherever one is left.
 _CLOCK_STOPPAGES = ("Timeout", "End Period")
+#: A two-point try on its own row, once the processor has typed it (the 2004-13 "2pt Conversion" and the
+#: kick-typed or untyped tries are retyped to the first two).
+_TWO_POINT_TRY_TYPES = ("Two-Point Conversion Good", "Two-Point Conversion Missed", "Two Point Pass", "Two Point Rush")
 
 
 def _next(col: pl.Expr, skip: pl.Expr) -> pl.Expr:
@@ -8133,6 +8136,100 @@ class CFBPlayProcess(object):
             )
         return play_df
 
+    def __add_two_point_cols(self, play_df):
+        """nflfastR's ``two_point_attempt`` / ``two_point_pass`` / ``two_point_rush`` (Boolean), one row per try.
+
+        The offence's try is on its own row (a ``_TWO_POINT_TRY_TYPES`` row: 2004-13, 2020+, overtime) or folded
+        into its touchdown row (2014+): "(X pass to Y for Two-Point Conversion)", "(Two-Point Run Conversion
+        Failed)", the 2025+ "... TOUCHDOWN, clock 01:34 #98 R.Harris rush attempt failed", or ESPN's
+        ``pointAfterAttempt`` alone. A touchdown row whose try has its own row after it leaves the try to that
+        row (282432641 writes it on both). A try the defence returned counts once: on the touchdown row when it
+        names the try ("Two Point Rush" / failure, 401525860), else on the "Defensive 2pt Conversion" row that
+        does ("Evans, D. pass attempt failed (intercepted), returned by Hamlin, M for defensive PAT.",
+        272650152). A kick returned for two is no two-point try, nor is a try a penalty wiped out (the re-try
+        is its own row). Pass or rush is ESPN's (the row type, then ``pointAfterAttempt.text``), else the try's
+        own words, never the touchdown's; a try that names neither ("(Two-Point Conversion failed)") is False
+        in both.
+        """
+        if "text" not in play_df.columns:
+            return play_df
+        t = pl.col("type.text")
+        text = pl.col("text").fill_null("")
+        has = set(play_df.columns)
+        paa = (
+            pl.col("pointAfterAttempt.text").cast(pl.Utf8) if "pointAfterAttempt.text" in has else pl.lit(None, pl.Utf8)
+        )
+        result = pl.col("two_point_conv_result") if "two_point_conv_result" in has else pl.lit(None, pl.Utf8)
+        # the offence's words: the defence's return of a kick ("... returned by Kenny Okoro for two point
+        # conversion", 302450154) and a review's "(Original Play: ...)" are not the try
+        words = (
+            text.str.replace_all(_DEFENSIVE_TRY_RETURN, "")
+            .str.to_lowercase()
+            .str.replace_all(r"\(original play:[^)]*\)", "")
+        )
+        try_words = pl.coalesce(
+            # the 2025+ vendor form; the last attempt is the one that stood
+            words.str.extract_all(r"(?:pass|rush) attempt (?:failed|successful)").list.last(),
+            # not a bare "2 pt": "(Kyle Brindza PAT blocked, returned by defense for 2 pt conv)" is a kick
+            words.str.extract(r"\(([^()]*(?:conversion|(?:two|2) pt (?:pass|rush))[^()]*)\)", 1),
+            # a kick cannot be intercepted: "... for a TD, (Phil Jurkovec intercepted )" (401234597, no
+            # pointAfterAttempt; the defence's row reads only "Trey Morrison return for defensive PAT")
+            words.str.extract(r"\(([^()]*\bintercepted\b[^()]*)\)", 1),
+            # the whole sentence, so a 2004-13 passer written before the words is read: "... for a
+            # TOUCHDOWN. Graham Harrell pass to Detron Lewis two-point conversion GOOD."
+            words.str.extract(r"([^.]*(?:two|2)[- ]point (?:conversion|pass|rush).*)$", 1),
+        )
+        stop = t.is_in(_CLOCK_STOPPAGES)
+        # 2004-13 types many tries as the kick ("Aaron Murray pass attempt failed .", Extra Point Missed; ~280
+        # rows), the rule __add_xp_suffix_cols uses to leave them out of xp_attempt
+        own_row = t.is_in(_TWO_POINT_TRY_TYPES) | (
+            t.is_in(["Extra Point Good", "Extra Point Missed"])
+            & text.str.contains(r"(?i)(?:pass|rush) attempt")
+            & (pl.col("td_play") == False).fill_null(True)
+        )
+        # a try ESPN files twice, again after the kickoff, counts once (313090197: "Two-point conversion
+        # attempt, Brandon Weeden pass to Justin Blackmon GOOD." on both rows, the score unmoved by the second);
+        # within a period, so a shootout's repeated "X Two-Point Rush Attempt Failed" are each counted
+        prev_try = pl.when(own_row).then(text).forward_fill().shift(1)
+        prev_try_period = pl.when(own_row).then(pl.col("period.number")).forward_fill().shift(1)
+        repeat = (prev_try == text) & (prev_try_period == pl.col("period.number"))
+        own_try = (own_row & (repeat == False).fill_null(True)).fill_null(False)
+        # the try has its own row right after, in the same period: an overtime touchdown's try is not the
+        # shootout attempt that opens the next period (401524025), and the last row has no next row
+        try_row_next = (
+            _next(own_row, stop) & (_next(pl.col("period.number"), stop) == pl.col("period.number"))
+        ).fill_null(False)
+        folded = (
+            (pl.col("td_play") == True)
+            & ~t.is_in(_TRY_TYPES)
+            & (try_words.is_not_null() | paa.str.contains("(?i)two point") | result.is_not_null())
+            & (try_row_next == False)
+        ).fill_null(False)
+        play_df = play_df.with_columns(folded.alias("_two_folded"))
+        returned = (
+            (t == "Defensive 2pt Conversion")
+            # "pass attempt failed (intercepted)"; 2008-09 "Two-point conversion attempt, Ricky Dobbs pass FAILED."
+            & text.str.contains(r"(?i)(?:pass|rush) attempt|two-point conversion attempt")
+            & (pl.when(stop).then(None).otherwise(pl.col("_two_folded")).forward_fill().shift(1) == False)
+        ).fill_null(False)
+        attempt = own_try | (pl.col("_two_folded") == True) | returned
+        said = pl.when(own_try | returned).then(words).otherwise(try_words)
+        kind = (
+            pl.when((t == "Two Point Pass") | (paa == "Two Point Pass"))
+            .then(pl.lit("pass"))
+            .when((t == "Two Point Rush") | (paa == "Two Point Rush"))
+            .then(pl.lit("rush"))
+            .when(said.str.contains(r"\bpass|\bintercepted\b"))
+            .then(pl.lit("pass"))
+            .when(said.str.contains(r"\b(?:rush|run|ran|scramble|sneak|keeper)"))
+            .then(pl.lit("rush"))
+        )
+        return play_df.with_columns(
+            attempt.alias("two_point_attempt"),
+            (attempt & (kind == "pass")).fill_null(False).alias("two_point_pass"),
+            (attempt & (kind == "rush")).fill_null(False).alias("two_point_rush"),
+        ).drop("_two_folded")
+
     def __refine_play_types_post_attribution(self, play_df):
         """Correct two play-type labels that need the post-attribution turnover signal."""
         return _refine_play_types_post_attribution(play_df, normalplay=normalplay, end_change_vec=end_change_vec)
@@ -9642,6 +9739,89 @@ class CFBPlayProcess(object):
                 pl.lit(None, dtype=pl.Float64).alias("pass_oe"),
             )
         return play_df
+
+    def __process_qb_epa(self, play_df):
+        """nflfastR's ``qb_epa`` (``add_qb_epa``): EPA without the receiver's lost fumble after a catch.
+
+        Equal to ``EPA`` except on a completion the receiver then fumbled away (``fumble_lost``): that play is
+        re-spotted as if he had been tackled at the fumble spot, the ball kept, and ``qb_epa`` is the bundled EP
+        model's value of that state minus ``EP_start`` (negated when the re-spot is a turnover on downs), as
+        the NFL processor does. The spot is the catch's gain (``yds_receiving``, "for 16 yards to the AUB43
+        fumbled ...", where ESPN's ``statYardage`` is 23 in 401752746); ``statYardage``, which can carry the
+        return, only where the text names no gain. The clock is run 6 seconds, as nflfastR does. Float64, null
+        wherever ``EPA`` is.
+        """
+        required = (
+            "completion",
+            "fumble_lost",
+            "EPA",
+            "EP_start",
+            "start.down",
+            "start.distance",
+            "start.yardsToEndzone",
+            "start.TimeSecsRem",
+            "pos_score_diff_start",
+            "penalty_no_play",
+        )
+        if any(c not in play_df.columns for c in required):
+            return play_df.with_columns(pl.col("EPA").cast(pl.Float64).alias("qb_epa"))
+        gain = pl.coalesce(
+            pl.col("yds_receiving") if "yds_receiving" in play_df.columns else pl.lit(None), pl.col("statYardage")
+        ).cast(pl.Float64)
+        lost_catch = (
+            (pl.col("completion") == True)
+            # completion can be set on a fumble-recovery row whose pass was intercepted or incomplete
+            & pl.col("text").str.contains("(?i)pass complete").fill_null(False)
+            & (pl.col("fumble_lost") == True)
+            # a catch a penalty wiped out (NO PLAY) did not happen: qb_epa stays EPA
+            & (pl.col("penalty_no_play") == False)
+            & pl.col("EPA").is_not_null()
+            & pl.col("start.down").is_between(1, 4)
+            & gain.is_not_null()
+        ).fill_null(False)
+        play_df = play_df.with_row_index("_qb_row")
+        spot = play_df.filter(lost_catch).with_columns(gain.alias("_gain"))
+        if spot.is_empty():
+            return play_df.drop("_qb_row").with_columns(pl.col("EPA").cast(pl.Float64).alias("qb_epa"))
+        made = pl.col("_gain") >= pl.col("start.distance")
+        on_downs = (made == False) & (pl.col("start.down") == 4)
+        # ponytail: a re-spot is held inside the field (1-99); nflfastR does not special-case a gain to the goal
+        ytg = (pl.col("start.yardsToEndzone") - pl.col("_gain")).clip(1, 99)
+        spot = spot.with_columns(
+            on_downs.alias("_on_downs"),
+            (pl.col("start.TimeSecsRem").cast(pl.Float64) - 6).clip(lower_bound=0).alias("_secs"),
+            pl.when(on_downs).then(100 - ytg).otherwise(ytg).alias("_ytg"),
+            pl.when(made | on_downs).then(1).otherwise(pl.col("start.down") + 1).alias("_down"),
+            pl.when(on_downs)
+            .then(-pl.col("pos_score_diff_start"))
+            .otherwise(pl.col("pos_score_diff_start"))
+            .alias("_diff"),
+        ).with_columns(
+            pl.when(made | on_downs)
+            .then(pl.min_horizontal(pl.lit(10.0), pl.col("_ytg")))
+            .otherwise(pl.min_horizontal(pl.col("start.distance") - pl.col("_gain"), pl.col("_ytg")))
+            .alias("_dist"),
+        )
+        features = spot.select(
+            "_secs",
+            "_ytg",
+            "_dist",
+            *[(pl.col("_down") == d).alias(f"_d{d}") for d in (1, 2, 3, 4)],
+            "_diff",
+        )
+        features.columns = ep_final_names
+        ep = pl.Series("_ep", self.__calculate_ep_exp_val(ep_model.predict(DMatrix(features))), dtype=pl.Float64)
+        fixed = spot.with_columns(ep).select(
+            "_qb_row",
+            (pl.when(pl.col("_on_downs")).then(-pl.col("_ep")).otherwise(pl.col("_ep")) - pl.col("EP_start")).alias(
+                "_qb_epa"
+            ),
+        )
+        return (
+            play_df.join(fixed, on="_qb_row", how="left", maintain_order="left")
+            .with_columns(pl.coalesce("_qb_epa", pl.col("EPA")).cast(pl.Float64).alias("qb_epa"))
+            .drop("_qb_row", "_qb_epa")
+        )
 
     def __process_wpa(self, play_df):
         # ---- prepare variables for wp_before calculations ----
@@ -11804,10 +11984,12 @@ class CFBPlayProcess(object):
                     .pipe(self.__add_xp_suffix_cols)
                     .pipe(self.__add_attribution_cols)
                     .pipe(self.__refine_play_types_post_attribution)
+                    .pipe(self.__add_two_point_cols)
                     .pipe(self.__after_cols)
                     .pipe(self.__add_series_data)
                     .pipe(self.__add_spread_time)
                     .pipe(self.__process_epa)
+                    .pipe(self.__process_qb_epa)
                     .pipe(self.__process_wpa)
                     .pipe(self.__process_cpoe)
                     .pipe(self.__process_xpass)
