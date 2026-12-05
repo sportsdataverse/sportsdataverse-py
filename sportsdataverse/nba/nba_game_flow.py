@@ -2,11 +2,13 @@
 
 Builds the :mod:`sportsdataverse._common.game_flow` tables from three stats.nba.com releases:
 
-* ``nba_stats_pbp`` -- the running score after each action (``score_home`` / ``score_away``,
-  carried forward over the blank or ``"0"`` non-scoring rows, as BB-D6 reads it), the period and
-  its clock. Only the made shots and free throws are read for the score: the "period" and
-  "replay" rows can carry a stale one (the end of the 3rd in 0022500232 reads 60-55 at 86-87, a
-  replay in 0022500109 13-15 at 16-15).
+* ``nba_stats_pbp`` -- the running score after each action, summed from the actions that scored
+  (a made field goal its ``shot_value``, a made free throw 1, to the action's ``team_id``; BB-D6's
+  :func:`~sportsdataverse.nba.nba_game_impact._event_points`), the period and its clock. The
+  feed's own ``score_home`` / ``score_away`` are not read as a score: single rows carry a wrong
+  one (the end of the 3rd in 0022500232 reads 60-55 at 86-87, a replay in 0022500109 13-15 at
+  16-15, and a made layup of 0022600101 sits at the end of the 1st quarter with the final 108-111,
+  which put GSW 50 points up for one action).
 * ``nba_stats_possessions`` -- the stops, through BB-D3's
   :func:`~sportsdataverse.nba.nba_team_season_rates.nba_possession_rate_rows` (points from the
   made-shot counts; they agree with the play-by-play's score on whether a possession scored on
@@ -35,7 +37,7 @@ from sportsdataverse._common.game_flow import (
     team_season_flow,
 )
 from sportsdataverse.nba import nba_neutral_site
-from sportsdataverse.nba.nba_game_impact import _running_score
+from sportsdataverse.nba.nba_game_impact import _event_points
 from sportsdataverse.nba.nba_team_season_rates import _check_args, nba_possession_rate_rows
 
 if TYPE_CHECKING:
@@ -48,8 +50,6 @@ _LEAGUES = {"00": (720.0, "nba"), "10": (600.0, "wnba")}
 _OT_SECONDS = 300.0
 #: A first period longer than this is a half (two 20-minute halves).
 _HALF_GAME_FIRST_PERIOD_SECONDS = 900.0
-#: The events whose score the running score reads.
-_SCORING_EVENTS = ("made_shot", "free_throw")
 
 
 def nba_score_rows(
@@ -65,8 +65,8 @@ def nba_score_rows(
 
     Args:
         pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows (``game_id``, ``order_index``,
-            ``period``, ``seconds_remaining``, ``event_type``, ``team_id``, ``score_home``,
-            ``score_away``, ``season``).
+            ``period``, ``seconds_remaining``, ``event_type``, ``team_id``, ``shot_value``,
+            ``score_home``, ``score_away``, ``season``).
         schedule: ``load_nba_stats_schedules`` / ``load_wnba_stats_schedules`` rows (``game_id``,
             ``season_type``, ``home_team_id``, ``away_team_id``, ``home_pts``).
         league_id: ``"00"`` NBA (12-minute quarters) or ``"10"`` WNBA (10-minute quarters).
@@ -103,7 +103,6 @@ def nba_score_rows(
     in_reg = period <= n_reg
     start = pl.when(in_reg).then((period - 1) * reg_len).otherwise(n_reg * reg_len + (period - n_reg - 1) * _OT_SECONDS)
     length = pl.when(in_reg).then(reg_len).otherwise(_OT_SECONDS)
-    scores = pl.col("event_type").is_in(_SCORING_EVENTS)
     return (
         pbp.select(
             "season",
@@ -113,14 +112,14 @@ def nba_score_rows(
             "seconds_remaining",
             "event_type",
             "team_id",
+            "shot_value",
             "score_home",
             "score_away",
         )
         .with_columns(pl.col("game_id").cast(pl.Utf8))
         .join(games, on="game_id", how="inner", validate="m:1")
         .sort("game_id", "order_index")
-        .with_columns(pl.when(scores).then(pl.col(f"score_{s}")).alias(f"score_{s}") for s in ("home", "away"))
-        .with_columns(_running_score("home").alias("home_score"), _running_score("away").alias("away_score"))
+        .with_columns(_event_points(s).cum_sum().over("game_id").alias(f"{s}_score") for s in ("home", "away"))
         .with_columns(halves.alias("_halves"))
         .with_columns(
             (start + length - clock).alias("elapsed"),

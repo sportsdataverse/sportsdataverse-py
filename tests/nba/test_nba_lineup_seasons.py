@@ -36,6 +36,13 @@ from sportsdataverse.nba.nba_game_impact import nba_impact_rows
 from sportsdataverse.nba.nba_lineup_seasons import nba_lineup_count_rows, nba_lineup_seasons
 from sportsdataverse.wnba import wnba_loaders
 from sportsdataverse.wnba.wnba_lineup_seasons import wnba_lineup_seasons
+from tests.lineup_warnings import IGNORE_LINEUP_SEASONS_SHORT
+
+# The published 2024-25 NBA and 2025 WNBA lineups here hold games with stretches of fewer than
+# five distinct players (11 NBA games, WNBA 1022500218), which warns LineupTotalsWarning.
+# tests/nba/test_nba_lineup_totals.py asserts those game sets; the tests here ignore the warning
+# only while it names exactly them (tests/lineup_warnings.py).
+pytestmark = list(IGNORE_LINEUP_SEASONS_SHORT.values())
 
 adapter = importlib.import_module("sportsdataverse.nba.nba_lineup_seasons")
 
