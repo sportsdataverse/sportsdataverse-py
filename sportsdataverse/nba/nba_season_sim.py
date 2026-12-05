@@ -1200,7 +1200,8 @@ def nba_season_sim(
         * ``p_lottery``, ``p_pick_1``, ``p_drawn_pick`` (a pick from the drawing: the NBA's top
           four, the WNBA's top two) and ``mean_pick`` (given a lottery finish). The pick columns
           are null, with a :class:`UserWarning` naming the league, season and lottery size, when
-          the league has no published chances for that many lottery teams.
+          ``chances`` is not passed and the league has no published chances for that many
+          lottery teams.
         * ``n_sims``.
 
     Raises:
