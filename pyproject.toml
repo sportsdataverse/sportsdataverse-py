@@ -566,6 +566,7 @@ files = [
     "sportsdataverse/_crosswalk_basketball_torvik.py",
     "sportsdataverse/_crosswalk_alt.py",
     "sportsdataverse/_crosswalk_history.py",
+    "sportsdataverse/_basketball_pbp_flags.py",
     "sportsdataverse/_espn_basketball_pbp.py",
     "sportsdataverse/_espn_basketball_roles.py",
     "sportsdataverse/mbb/mbb_crosswalk.py",
