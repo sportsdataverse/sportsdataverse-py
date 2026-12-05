@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # EuroLeague — EuroLeague APIs (api-live.euroleague.net v2 + v3, live.euroleague.net/api) — Game
 
+**See also** (this API family):
+
+- [EuroLeague Basketball](https://www.euroleaguebasketball.net/) — the site the Competition Engine and live APIs serve (competitions, seasons, clubs, games)
+- [euroleague-api](https://github.com/giasemidis/euroleague_api) — community Python client over the same v2 / v3 / live APIs
+
 ## euroleague_game_boxscore
 
 Box score of one game: per-player and team totals per side, by-quarter scores, referees, attendance.
@@ -270,6 +275,10 @@ Shot chart of one game: one row per made/missed FG and made FT, with COORD_X/COO
 ```python
 euroleague_game_points(game_code=1, season_code='E2025')
 ```
+
+### See Also {#euroleague_game_points-see-also}
+
+- [sdvplot](https://sdvplot.sportsdataverse.org/) — court_coords(provider="euroleague") converts coord_x / coord_y to meters on the FIBA court surface("fiba") draws
 
 ## euroleague_game_report
 

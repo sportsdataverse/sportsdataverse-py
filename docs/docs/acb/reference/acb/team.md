@@ -7,6 +7,12 @@ toc_max_heading_level: 2
 ---
 # ACB — ACB API (api2.acb.com, Spain) — Team
 
+**See also** (this API family):
+
+- [ACB](https://www.acb.com) — the league site whose API these wrappers read
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+
 ## acb_team_box
 
 Team totals of a game per period: everything the team did, and the part credited to the team itself.

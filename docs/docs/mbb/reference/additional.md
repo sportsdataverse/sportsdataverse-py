@@ -133,7 +133,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [name_in_v0_box_format](additional/stats-ncaa-org-2.md#name_in_v0_box_format) | Switch a v1-box-format name (`"first_name names"`) to v0-box format |
 | [ncaa_mbb_box_scores](additional/stats-ncaa-org-2.md#ncaa_mbb_box_scores) | Box scores for one or more NCAA games (bigballR `get_box_scores` port). |
 | [ncaa_mbb_date_games](additional/stats-ncaa-org-2.md#ncaa_mbb_date_games) | Discover every NCAA MBB game played on a date (bigballR `get_date_games`). |
-| [ncaa_mbb_join_pbp_shots](additional/stats-ncaa-org-2.md#ncaa_mbb_join_pbp_shots) | Attach shot-chart coordinates to play-by-play rows (bigballR |
+| [ncaa_mbb_join_pbp_shots](additional/stats-ncaa-org-3.md#ncaa_mbb_join_pbp_shots) | Attach shot-chart coordinates to play-by-play rows (bigballR |
 | [ncaa_mbb_player_stats](additional/stats-ncaa-org-3.md#ncaa_mbb_player_stats) | Aggregate bigballR-contract play-by-play into per-player box stats. |
 | [ncaa_mbb_possessions](additional/stats-ncaa-org-3.md#ncaa_mbb_possessions) | Aggregate bigballR-contract play-by-play into one row per possession. |
 | [ncaa_mbb_shot_locations](additional/stats-ncaa-org-3.md#ncaa_mbb_shot_locations) | Scrape MBB shot locations for one or more games (bigballR |
@@ -142,13 +142,13 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [ncaa_pbp_shot_locations](additional/stats-ncaa-org-3.md#ncaa_pbp_shot_locations) | Add the shot chart's location to each field goal of the stats.ncaa.org play-by-play release. |
 | [normalize_player_key](additional/stats-ncaa-org-3.md#normalize_player_key) | Normalize a player name-code so possessions and rosters agree. |
 | [observed_pairs](additional/stats-ncaa-org-3.md#observed_pairs) | Distinct `(team, player)` pairs across the ten on-floor slots. |
-| [phase1_shot_event_enrichment](additional/stats-ncaa-org-3.md#phase1_shot_event_enrichment) | The court-geometry enrichment pass: ascending time, coordinate |
-| [playwright_transport](additional/stats-ncaa-org-3.md#playwright_transport) | Build the **suggested** stats.ncaa.org game-detail scraping transport. |
-| [possession_deciles](additional/stats-ncaa-org-3.md#possession_deciles) | Equal-count possession bins: median of every SE column, mean of every coverage flag. |
-| [remove_diacritics](additional/stats-ncaa-org-3.md#remove_diacritics) | Strip diacritical marks, e.g. `"Juhász"` -> `"Juhasz"` |
-| [remove_html_encoding](additional/stats-ncaa-org-3.md#remove_html_encoding) | Undo a handful of literal HTML entity escapes (``ExtractorUtils |
-| [reorder_and_reverse](additional/stats-ncaa-org-3.md#reorder_and_reverse) | Orders same-minute play-by-play events so subs never enclose the plays |
-| [reset_config](additional/stats-ncaa-org-3.md#reset_config) | Reset the active config to its env-var-derived defaults. |
+| [phase1_shot_event_enrichment](additional/stats-ncaa-org-4.md#phase1_shot_event_enrichment) | The court-geometry enrichment pass: ascending time, coordinate |
+| [playwright_transport](additional/stats-ncaa-org-4.md#playwright_transport) | Build the **suggested** stats.ncaa.org game-detail scraping transport. |
+| [possession_deciles](additional/stats-ncaa-org-4.md#possession_deciles) | Equal-count possession bins: median of every SE column, mean of every coverage flag. |
+| [remove_diacritics](additional/stats-ncaa-org-4.md#remove_diacritics) | Strip diacritical marks, e.g. `"Juhász"` -> `"Juhasz"` |
+| [remove_html_encoding](additional/stats-ncaa-org-4.md#remove_html_encoding) | Undo a handful of literal HTML entity escapes (``ExtractorUtils |
+| [reorder_and_reverse](additional/stats-ncaa-org-4.md#reorder_and_reverse) | Orders same-minute play-by-play events so subs never enclose the plays |
+| [reset_config](additional/stats-ncaa-org-4.md#reset_config) | Reset the active config to its env-var-derived defaults. |
 | [resolve_possessions](additional/stats-ncaa-org-4.md#resolve_possessions) | Attach a `player_id` to each of the ten on-floor slots. |
 | [right_kind_of_shot](additional/stats-ncaa-org-4.md#right_kind_of_shot) | Whether `pbp_event`'s shot type is compatible with `shot`'s |
 | [run_iterative_adjustment_with_hca](additional/stats-ncaa-org-4.md#run_iterative_adjustment_with_hca) | Iterative SoS + HCA fixed-point solver (`runIterativeAdjustmentWithHCA`, `ts:306-527`). |

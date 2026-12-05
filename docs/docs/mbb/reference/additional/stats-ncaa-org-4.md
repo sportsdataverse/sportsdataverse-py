@@ -1,10 +1,271 @@
 ---
-title: "Men's college basketball — additional Python functions — stats.ncaa.org: resolve_possessions–validate_lineup"
-sidebar_label: "stats.ncaa.org: resolve_possessions–validate_lineup"
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: phase1_shot–validate_lineup"
+sidebar_label: "stats.ncaa.org: phase1_shot–validate_lineup"
 sidebar_position: 6
-description: "Men's college basketball — additional Python functions — stats.ncaa.org: resolve_possessions–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: phase1_shot–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — stats.ncaa.org: resolve_possessions–validate_lineup
+# Men's college basketball — additional Python functions — stats.ncaa.org: phase1_shot–validate_lineup
+
+### phase1_shot_event_enrichment {#phase1_shot_event_enrichment}
+
+`phase1_shot_event_enrichment(sorted_very_raw_events: 'list[tuple[int, ShotEvent]]', second_half_override: 'Optional[set[int]]' = None) -> 'list[ShotEvent]'`
+
+The court-geometry enrichment pass: ascending time, coordinate
+
+transform + geo synthesis, and the self-correcting side-flip re-run
+(`ShotEventParser.phase1_shot_event_enrichment`).
+
+For each shot: compute the ascending game time, decide (from
+`is_team_shooting_left_to_start` + which half the period falls in)
+whether the shot's side needs flipping, run `transform_shot_location`
+to get both the believed-correct and alternative (mirrored) locations,
+keep whichever is closer to the basket (a >1.2x distance advantage for
+the "alternative" wins, or ANY shot taken with <0.1 min left on the
+clock always keeps the original -- a half-court heave near the buzzer
+is plausible, so the tie-break favors trusting the raw geometry there),
+then synthesize a lat/lon.
+
+After all shots are processed, if any period had >=6 shots AND more than
+75% of them came back implausibly long-distance (>50ft), the whole pass
+re-runs ONCE with those periods' orientation flipped (the self-correcting
+part) -- `second_half_override` is `None` on the initial call and a
+non-`None` set on the one allowed retry, preventing infinite recursion.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `sorted_very_raw_events` | `list[tuple[int, ShotEvent]]` |  | The chronologically-sorted (period, shot) pairs from `parse_shot_html`, pre-geometry-transform. |
+| `second_half_override` | `Optional[set[int]]` | `None` | The set of periods whose `second_half_switch` orientation should be inverted (the self-correction re-run's input); `None` on the first call. |
+
+**Returns**
+
+The fully court-geometry-enriched shots, in the same order as `sorted_very_raw_events`.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_shot_parser import phase1_shot_event_enrichment
+shots = phase1_shot_event_enrichment([(1, very_raw_shot)])
+```
+
+### playwright_transport {#playwright_transport}
+
+`playwright_transport(*, headless_new: 'bool' = True, challenge_wait_ms: 'int' = 8000, nav_timeout_ms: 'int' = 45000, user_agent: 'Optional[str]' = None, solve_attempts: 'int' = 3, relaunch_backoff: 'float' = 2.0) -> "'_PlaywrightTransport'"`
+
+Build the **suggested** stats.ncaa.org game-detail scraping transport.
+
+Drives a real Chromium via Playwright in Chrome's new-headless mode
+(`--headless=new`) to clear the Akamai `bm-verify` challenge that
+`curl_cffi` cannot, then serves raw server HTML for the 5a-5e parsers.
+Playwright is a **lazy optional import** (not a hard dependency); a clear
+`ImportError` fires on first use if it is missing.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `headless_new` | `bool` | `True` | Use `--headless=new` (real-GPU render, no window) -- the default and the proven-working mode. `False` runs old headless (`headless_shell`), which Akamai flags -- avoid. |
+| `challenge_wait_ms` | `int` | `8000` | Milliseconds to let the bm-verify sensor run after the first navigation. |
+| `nav_timeout_ms` | `int` | `45000` | Per-navigation timeout. |
+| `user_agent` | `Optional[str]` | `None` | Override the Chrome UA string. |
+| `solve_attempts` | `int` | `3` |  |
+| `relaunch_backoff` | `float` | `2.0` |  |
+
+**Returns**
+
+A stateful, callable `FetchTransport` reusing one browser for the session. Close it when done (it is a context manager, has `close()`, and registers an `atexit` safety net).
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_fetch import NcaaFetcher
+with NcaaFetcher.with_browser() as fetcher:
+    pbp = fetcher.fetch_game_pbp("1613299")               # raw PBP HTML
+    box = fetcher.fetch_game_individual_stats("1613299")  # raw box HTML
+# -> feed to get_box_lineup / create_lineup_data (mbb_ncaa_*_parser)
+```
+
+### possession_deciles {#possession_deciles}
+
+`possession_deciles(players: 'pl.DataFrame', *, n_bins: 'int' = 10) -> 'pl.DataFrame'`
+
+Equal-count possession bins: median of every SE column, mean of every coverage flag.
+
+One table serves both SE validations: on `solve_rapm_league`
+output the median posterior SE must fall with playing time (Spearman
+strongly negative; the top deciles flatten at a collinearity floor --
+heavy-minute starters share the floor with the same four teammates); on
+`split_half_se_check` output the sampling coverage should sit
+near 0.95 in every bin. Uses `poss` when present, else
+`off_poss + def_poss`. Bins are rank-based (always `n_bins`
+equal-count bins), so heavy ties at low possessions cannot collapse a
+decile.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `players` | `DataFrame` |  | Output of `solve_rapm_league` or the `per_player` frame of `split_half_se_check`. |
+| `n_bins` | `int` | `10` | Number of equal-count bins (10 = deciles). |
+
+**Returns**
+
+One row per bin, sorted: `decile` (0 = fewest possessions), `n`, `poss_min`, `poss_max`, `median_<se col>` ... and `coverage_<c>[_sampling]` ... (only for the columns present).
+
+| col_name | type | description |
+|---|---|---|
+| `decile` | Int64 | Possession-exposure bin, 0 = the players with the fewest possessions. |
+| `n` | Int64 | Number of players in the bin. |
+| `poss_min` | Int64 | Fewest possessions of any player in the bin. |
+| `poss_max` | Int64 | Most possessions of any player in the bin. |
+| `median_orapm_se` | Float64 | Median orapm_se of the players in the bin. |
+| `median_drapm_se` | Float64 | Median drapm_se of the players in the bin. |
+| `median_rapm_net_se` | Float64 | Median rapm_net_se of the players in the bin. |
+| `median_orapm_se_sampling` | Float64 | Median orapm_se_sampling of the players in the bin. |
+| `median_drapm_se_sampling` | Float64 | Median drapm_se_sampling of the players in the bin. |
+| `median_rapm_net_se_sampling` | Float64 | Median rapm_net_se_sampling of the players in the bin. |
+| `coverage_orapm` | Float64 | Share of the bin's players whose split-half orapm difference falls within 2 posterior SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
+| `coverage_orapm_sampling` | Float64 | Share of the bin's players whose split-half orapm difference falls within 2 sampling SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
+| `coverage_drapm` | Float64 | Share of the bin's players whose split-half drapm difference falls within 2 posterior SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
+| `coverage_drapm_sampling` | Float64 | Share of the bin's players whose split-half drapm difference falls within 2 sampling SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
+| `coverage_rapm_net` | Float64 | Share of the bin's players whose split-half rapm_net difference falls within 2 posterior SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
+| `coverage_rapm_net_sampling` | Float64 | Share of the bin's players whose split-half rapm_net difference falls within 2 sampling SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
+
+**Example**
+
+```python
+d = possession_deciles(players)
+assert d["median_rapm_net_se"][0] > d["median_rapm_net_se"][-1]
+```
+
+### remove_diacritics {#remove_diacritics}
+
+`remove_diacritics(fragment: 'str') -> 'str'`
+
+Strip diacritical marks, e.g. `"Juhász"` -> `"Juhasz"`
+
+(NFD normalization then removal of the
+combining-diacritical-marks block).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `fragment` | `str` |  | Any string (a full player name or a name fragment). |
+
+**Returns**
+
+The string with combining marks removed.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_stints import remove_diacritics
+print(remove_diacritics("Dorka Juhász"))  # "Dorka Juhasz"
+```
+
+### remove_html_encoding {#remove_html_encoding}
+
+`remove_html_encoding(html_str: 'str') -> 'str'`
+
+Undo a handful of literal HTML entity escapes (``ExtractorUtils
+
+.remove_html_encoding`). **Scope
+addition** -- the first consumer is
+`mbb_ncaa_shot_parser.parse_shot_html` (the `player` name / shooting
+team name extracted from an SVG shot's `<title>` text).
+
+In practice bs4/lxml already decode standard HTML entities (`&#39;`,
+`&quot;`, `&amp;``) while parsing text nodes, so this is usually a
+no-op by the time it runs on already-parsed text -- ported anyway for
+exact behavioral parity with any double-escaped input the upstream
+Scala guards against (JSoup has the same auto-decoding behavior, so the
+Scala original is equally a defensive no-op in the common case).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `html_str` | `str` |  | Any string, typically already-parsed element text. |
+
+**Returns**
+
+`html_str` with `&#39;`/`&quot;`/`&amp;` replaced by their literal characters, only if `"&"` appears at all (short-circuit matching the Scala's `if (html_str.indexOf("&") >= 0)` guard).
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_stints import remove_html_encoding
+remove_html_encoding("De&#39;Shayne")  # "De'Shayne"
+remove_html_encoding("Plain Name")  # "Plain Name" (unchanged)
+```
+
+### reorder_and_reverse {#reorder_and_reverse}
+
+`reorder_and_reverse(reversed_partial_events: 'Iterable[PlayByPlayEvent]') -> 'list[PlayByPlayEvent]'`
+
+Orders same-minute play-by-play events so subs never enclose the plays
+
+they logically precede/follow.
+
+Groups consecutive events sharing the same `min` into a block (the
+input arrives in descending/reverse-chronological order, so blocks are
+discovered and internally accumulated in reverse too), then -- for any
+block containing a sub -- reorders it via `inner_sort`: events
+referencing a subbed-OUT player (or scoring no higher than the sub) land
+in a pre-sub group, the subs themselves come next (in ascending-score
+order), and events referencing a subbed-IN player (or scoring higher
+than the sub) land in a trailing post-sub group. Free-throw attempts
+sharing the sub's inferred "direction" (team vs. opponent, inferred from
+the nearest preceding shot/FT/foul) are pulled into the pre-sub group
+unless the shooter is one of the players being subbed in. Blocks with no
+sub are returned unchanged apart from the initial score-based sort.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `reversed_partial_events` | `Iterable[PlayByPlayEvent]` |  | Events for one lineup event, in reverse-chronological (descending-time) order -- the natural order encountered walking play-by-play text bottom-up. |
+
+**Returns**
+
+The same events, forward-chronological (ascending time), with each same-minute block internally reordered so no sub encloses a play it logically shouldn't.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_models import Score
+from sportsdataverse.mbb.mbb_ncaa_stints import (
+    OtherTeamEvent,
+    SubInEvent,
+    reorder_and_reverse,
+)
+events = [
+    SubInEvent(0.4, Score(0, 0), "player1"),
+    OtherTeamEvent(0.4, Score(0, 0), "rebound"),
+]
+reorder_and_reverse(events)
+# [OtherTeamEvent(...), SubInEvent(...)]
+```
+
+### reset_config {#reset_config}
+
+`reset_config() -> 'NcaaFetchConfig'`
+
+Reset the active config to its env-var-derived defaults.
+
+**Returns**
+
+The live singleton, now holding the env-var-derived defaults again.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_fetch import update_config, reset_config
+update_config(timeout=5)
+reset_config()
+```
 
 ### resolve_possessions {#resolve_possessions}
 

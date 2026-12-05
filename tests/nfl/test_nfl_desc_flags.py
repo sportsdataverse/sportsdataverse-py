@@ -54,3 +54,88 @@ def test_known_plays_carry_the_flags_their_text_reads():
     plays = run(400791493).plays.filter(pl.col("id").is_in(list(_PINNED)))
     got = {r[0]: r[1:] for r in plays.select("id", *_FLAGS).iter_rows()}
     assert got == _PINNED
+
+
+# The P1 text columns, read off each play's text by hand: (qb_hit, qb_hit_1_player_name, qb_scramble, run_gap,
+# touchback, penalty_type).
+_TEXT_COLS = ("qb_hit", "qb_hit_1_player_name", "qb_scramble", "run_gap", "touchback", "penalty_type")
+_PINNED_TEXT = {
+    401772726827: (1, "M.Garrett", 0, None, 0, None),  # "sacked at BLT 12 ... (sack split by M.Garrett and C.Thomas)"
+    4017727262341: (1, "M.Garrett", 0, None, 0, None),  # "sacked at CLV 14 for -9 yards (M.Garrett)"
+    40177272663: (1, "K.Van Noy", 0, None, 0, None),  # "... (C.Awuzie) [K.Van Noy]"
+    401772726160: (0, None, 0, None, 0, "False Start"),  # "PENALTY on CLV-D.Jones, False Start, 5 yards ..."
+    2910180182127: (0, None, 0, None, 0, None),  # "sacked at NYG 25 ... (R.Harper). FUMBLES": a sack, not a hit
+    4007914932655: (0, None, 1, "end", 0, None),  # "A.Smith scrambles right end to HST 37"
+    4007914931848: (0, None, 0, "guard", 0, None),  # "J.Grimes right guard to HST 34"
+    4007914931727: (0, None, 0, None, 1, None),  # "D.Colquitt punts 48 yards to end zone, ..., Touchback."
+}
+
+
+def test_known_plays_carry_the_text_columns_their_text_reads():
+    plays = pl.concat([run(g).plays.select("id", *_TEXT_COLS) for g in _GAMES], how="vertical_relaxed")
+    got = {r[0]: r[1:] for r in plays.filter(pl.col("id").is_in(list(_PINNED_TEXT))).iter_rows()}
+    assert got == _PINNED_TEXT
+
+
+def test_a_folded_try_crew_goes_to_the_try_row_not_the_touchdown():
+    from sportsdataverse.nfl import split_pat_rows
+
+    plays = split_pat_rows(run(401772726).plays)
+    crew = {r[0]: r[1:] for r in plays.select("id", "holder_player_name", "long_snapper_player_name").iter_rows()}
+    # "L.Jackson pass short right to T.Wallace for 15 yards, TOUCHDOWN. T.Loop extra point is GOOD,
+    # Center-N.Moore, Holder-J.Stout."
+    assert crew[4017727261185] == (None, None)
+    assert crew[4017727261186] == ("J.Stout", "N.Moore")
+
+
+def test_text_rules_on_gamebook_forms_the_whole_game_fixtures_lack():
+    from sportsdataverse.nfl.nfl_text_flags import add_qb_hit, fill_crew_from_text
+
+    rows = [  # (text, type.text, sack, penalty_no_play), all real ESPN texts
+        ("M.Bulger sacked at SL 41 for -2 yards (R.Ayodele, C.Grant).", "Sack", True, False),  # 2009 comma split
+        (
+            "J.Goff sacked at DET 45 for -6 yards (sack split by A.Van Ginkel and T.Ingram-Dawkins).",
+            "Sack",
+            True,
+            False,
+        ),
+        ("A.Dalton sacked at ATL 39 for -10 yards (T.McKinley; J.Crawford).", "Sack", True, False),  # 2018 semicolon
+        ("X.Name sacked at DEN 30 for -7 yards (Split Sack by S.Ray and D.Wolfe).", "Sack", True, False),  # 2016
+        ("X.Name sacked at NE 20 for -5 yards (Team).", "Sack", True, False),  # credited to no player: no hit
+        # 2009: the fumble was reversed, the sack stands
+        (
+            "(Shotgun) B.Croyle sacked at KC 14 for -7 yards (J.Johnson). FUMBLES (J.Johnson), RECOVERED by "
+            "BLT-T.Suggs at KC 13. The Replay Assistant challenged the fumble ruling, and the play was REVERSED. "
+            "(Shotgun) B.Croyle sacked at KC 13 for -8 yards (J.Johnson).",
+            "Sack",
+            True,
+            False,
+        ),
+        ("J.Bates 45 yard field goal is GOOD, Center-A.Van Ginkel, Holder-J.De Leon.", "Field Goal Good", False, False),
+        # ESPN's scoring-summary touchdown form (2015-22): the try's crew belongs to the try row, not this one
+        (
+            "Travis Kelce Pass From Patrick Mahomes for 20 Yrds H.Butker extra point is GOOD, Center-J.Winchester, "
+            "Holder-T.Townsend.",
+            "Passing Touchdown",
+            False,
+            False,
+        ),
+        # 2008: a kick a penalty wiped out names its crew, but a no-play has none
+        (
+            "M.Stover extra point is GOOD, Center-M.Katula, Holder-S.Koch.PENALTY on BLT-J.Bannan, False Start, "
+            "5 yards, enforced at PHI 2 - No Play.",
+            "Penalty",
+            False,
+            True,
+        ),
+    ]
+    cols = ("text", "type.text", "sack", "penalty_no_play")
+    df = pl.DataFrame([dict(zip(cols, r, strict=True)) for r in rows]).with_columns(
+        holder_player_name=pl.lit(None, dtype=pl.String), long_snapper_player_name=pl.lit(None, dtype=pl.String)
+    )
+    out = fill_crew_from_text(add_qb_hit(df))
+    names = ["R.Ayodele", "A.Van Ginkel", "T.McKinley", "S.Ray", None, "J.Johnson", None, None, None]
+    assert out["qb_hit_1_player_name"].to_list() == names
+    assert out["qb_hit"].to_list() == [1, 1, 1, 1, 0, 1, 0, 0, 0]
+    crew = list(zip(out["holder_player_name"], out["long_snapper_player_name"], strict=True))
+    assert crew[6:] == [("J.De Leon", "A.Van Ginkel"), (None, None), (None, None)]

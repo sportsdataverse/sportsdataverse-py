@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # Golf — PGA TOUR GraphQL API (orchestrator.pgatour.com; runtime only, public frontend key or $PGA_API_KEY) — Player
 
+**See also** (this API family):
+
+- [PGA TOUR](https://www.pgatour.com/) — the site whose own GraphQL API these wrappers read
+- [espn_golf_leaderboard](https://py.sportsdataverse.org/docs/golf/) — ESPN's leaderboard for the PGA TOUR, LPGA, LIV, DP World Tour and Champions
+
 ## pgatour_player
 
 One player's profile: name, country, world ranking, height, weight, birth date and place, year turned pro, school, residence.

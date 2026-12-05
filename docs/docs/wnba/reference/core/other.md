@@ -265,6 +265,10 @@ Teams core.
 espn_wnba_teams_core()
 ```
 
+### See Also {#espn_wnba_teams_core-see-also}
+
+- [`espn_wnba_teams_site`](../site.md#espn_wnba_teams_site) — the team list itself, with names and ids (Site v2).
+
 ## espn_wnba_team_core
 
 Team core.
@@ -339,6 +343,10 @@ Team core.
 ```python
 espn_wnba_team_core(team_id='4')
 ```
+
+### See Also {#espn_wnba_team_core-see-also}
+
+- [`espn_wnba_team`](../site.md#espn_wnba_team) — the same team from Site v2.
 
 ## espn_wnba_venues
 
@@ -869,6 +877,10 @@ Standings core.
 ```python
 espn_wnba_standings_core()
 ```
+
+### See Also {#espn_wnba_standings_core-see-also}
+
+- [`espn_wnba_standings_site`](../site.md#espn_wnba_standings_site) — the standings table itself (ESPN's `/apis/v2` Site host).
 
 ## espn_wnba_leaders_core
 

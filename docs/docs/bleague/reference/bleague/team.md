@@ -7,6 +7,12 @@ toc_max_heading_level: 2
 ---
 # B.LEAGUE — B.LEAGUE game contexts (S3) and pages (www.bleague.jp, Japan) — Team
 
+**See also** (this API family):
+
+- [B.LEAGUE](https://www.bleague.jp) — the Japan Professional Basketball League site whose pages and game store these wrappers read
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+
 ## bleague_team_box
 
 Team rows of the box score (team-credited stats and team totals) per period category.

@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # KZS — KZS FMS public API (Basketball Federation of Slovenia) — Other
 
+**See also** (this API family):
+
+- [Košarkarska zveza Slovenije](https://www.kzs.si/) — the federation site whose API these wrappers read
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball package (R)
+
 ## kzs_seasons
 
 Every season (39: 1991/1992 to 2029/2030) with its opaque id and the sdv END year.

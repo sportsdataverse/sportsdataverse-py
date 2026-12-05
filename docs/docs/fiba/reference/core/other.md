@@ -265,6 +265,10 @@ Teams core.
 espn_fiba_teams_core()
 ```
 
+### See Also {#espn_fiba_teams_core-see-also}
+
+- [`espn_fiba_teams_site`](../site.md#espn_fiba_teams_site) — the team list itself, with names and ids (Site v2).
+
 ## espn_fiba_team_core
 
 Team core.
@@ -339,6 +343,10 @@ Team core.
 ```python
 espn_fiba_team_core(team_id='4')
 ```
+
+### See Also {#espn_fiba_team_core-see-also}
+
+- [`espn_fiba_team`](../site.md#espn_fiba_team) — the same team from Site v2.
 
 ## espn_fiba_venues
 
@@ -869,6 +877,10 @@ Standings core.
 ```python
 espn_fiba_standings_core()
 ```
+
+### See Also {#espn_fiba_standings_core-see-also}
+
+- [`espn_fiba_standings`](../site.md#espn_fiba_standings) — the standings table itself (ESPN's `/apis/v2` Site host).
 
 ## espn_fiba_leaders_core
 

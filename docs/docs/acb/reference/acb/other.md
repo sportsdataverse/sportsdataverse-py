@@ -7,6 +7,12 @@ toc_max_heading_level: 2
 ---
 # ACB — ACB API (api2.acb.com, Spain) — Other: period_scores–bracket_games
 
+**See also** (this API family):
+
+- [ACB](https://www.acb.com) — the league site whose API these wrappers read
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball (R)
+- [hoopR](https://hoopR.sportsdataverse.org) — SportsDataverse men's basketball (R)
+
 ## acb_period_scores
 
 Points each team scored in each period of a game.

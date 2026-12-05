@@ -2011,7 +2011,7 @@ def wnba_stats_drafthistory(
             * `wehoop`_ - R sister package for the WNBA stats API
             * `nba_api`_ - Python alternative client
 
-        .. _nba_stats_drafthistory: https://sportsdataverse-py.sportsdataverse.org/docs/nba/reference/nba_stats
+        .. _nba_stats_drafthistory: https://py.sportsdataverse.org/docs/nba/reference/nba_stats#nba_stats_drafthistory
         .. _wehoop: https://wehoop.sportsdataverse.org
         .. _nba_api: https://github.com/swar/nba_api
     """

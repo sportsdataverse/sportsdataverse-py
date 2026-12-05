@@ -19,6 +19,11 @@ toc_max_heading_level: 2
 
 > **Note:** ESPN: `espn_lacrosse_*` (league pll) already carries PLL scoreboards, schedules, standings and team pages, but ESPN's PLL summary has no play-by-play and empty box scores; these wrappers add play-by-play, box scores, season and advanced stats, leaders, rosters and bios. The two share no game id: join on the UTC start time and the team codes (ESPN's abbreviations equal `team_id` here).
 
+**See also** (this API family):
+
+- [PLL Stats](https://stats.premierlacrosseleague.com/) — the league's stats site whose API these wrappers read
+- [espn_lacrosse_scoreboard](https://py.sportsdataverse.org/docs/lacrosse/) — ESPN's PLL and college lacrosse scoreboards
+
 ## Player
 
 | Function | Summary |

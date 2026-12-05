@@ -449,6 +449,10 @@ The injury reports ESPN currently lists for an athlete under one season, one row
 espn_cfb_player_injuries(athlete_id='4693740', season=2026)
 ```
 
+### See Also {#espn_cfb_player_injuries-see-also}
+
+- [`espn_cfb_injuries`](../site/other.md#espn_cfb_injuries) — the league-wide injury feed, every team in one request (Site v2).
+
 ## espn_cfb_player_notes
 
 Athlete notes.

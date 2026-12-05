@@ -449,6 +449,10 @@ The injury reports ESPN currently lists for an athlete under one season, one row
 espn_olympics_mbk_player_injuries(athlete_id='3113297', season=2024)
 ```
 
+### See Also {#espn_olympics_mbk_player_injuries-see-also}
+
+- [`espn_olympics_mbk_injuries`](../site.md#espn_olympics_mbk_injuries) — the league-wide injury feed, every team in one request (Site v2).
+
 ## espn_olympics_mbk_player_notes
 
 Athlete notes.

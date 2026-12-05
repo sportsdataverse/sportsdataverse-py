@@ -1,10 +1,167 @@
 ---
-title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–reset_config"
-sidebar_label: "stats.ncaa.org: ncaa_mbb–reset_config"
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–observed_pairs"
+sidebar_label: "stats.ncaa.org: ncaa_mbb–observed_pairs"
 sidebar_position: 5
-description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–reset_config — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–observed_pairs — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–reset_config
+# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–observed_pairs
+
+### ncaa_mbb_join_pbp_shots {#ncaa_mbb_join_pbp_shots}
+
+`ncaa_mbb_join_pbp_shots(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, Any]'"`
+
+Attach shot-chart coordinates to play-by-play rows (bigballR
+
+`join_pbp_shots`, `get_shot_locations.R:93-135`).
+
+FG attempts (`shot_value` 2/3) are matched to chart shots on
+`(game_id, game_seconds, event_result == shot_result, shot_no)` where
+`shot_no` is the within-second same-result sequence number on BOTH
+sides — free throws and non-shot rows are deliberately excluded from
+matching (the chart plots FGs only) and pass through NA-filled. Row
+count and per-game row order are preserved; the explicit `shot_dist`
+carry-through is fork-skew fix #11 (wbigballR's unexported copy drops
+it). Works identically for the WBB extension — feed it quarter-model
+pbp + shots frames.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | The snake_case pbp contract frame (see `~sportsdataverse.mbb.mbb_ncaa_game_pbp.PBP_SCHEMA`). |
+| `shots` | `DataFrame` |  | A `SHOTS_SCHEMA` frame (from `parse_ncaa_bb_shots` / `ncaa_mbb_shot_locations`) covering exactly the same game ids. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+The input pbp frame + `team`, `player`, `x`, `y`, `shot_dist` (null on non-FG rows and unmatched FG rows), sorted by (game_id, original per-game row order) exactly as R's `arrange(row, .by_group = TRUE)`.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Unique game identifier. |
+| `game_date` | String | Game date (YYYY-MM-DD). |
+| `home` | String | Home. |
+| `away` | String | Away record. |
+| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
+| `clock` | String | Game clock value. |
+| `game_time` | String | Game start time. |
+| `game_seconds` | Int64 |  |
+| `home_score` | Int64 | Home team score at the time of the play. |
+| `away_score` | Int64 | Away team score at the time of the play. |
+| `event_team` | String |  |
+| `event_description` | String |  |
+| `player_1` | String |  |
+| `player_2` | String |  |
+| `event_type` | String | Event / play type code (V2 PBP). |
+| `event_result` | String |  |
+| `shot_value` | Int64 | Point value of the shot (2 or 3). |
+| `event_length` | Int64 |  |
+| `poss_num` | Int64 |  |
+| `poss_team` | String |  |
+| `poss_length` | Int64 |  |
+| `is_transition` | Boolean |  |
+| `home_1` | String |  |
+| `home_2` | String |  |
+| `home_3` | String |  |
+| `home_4` | String |  |
+| `home_5` | String |  |
+| `away_1` | String |  |
+| `away_2` | String |  |
+| `away_3` | String |  |
+| `away_4` | String |  |
+| `away_5` | String |  |
+| `status` | String | Status label. |
+| `is_garbage_time` | Boolean |  |
+| `sub_deviate` | Int64 |  |
+| `points_in_paint` | Int8 | 1 when the event's stats.ncaa.org (LiveStats) description carries the pointsinthepaint qualifier, else 0; null on a pre-LiveStats (V1) page, which has no qualifiers. Same flag as the NBA / WNBA CDN qualifier of that name. |
+| `from_turnover` | Int8 | 1 when the description carries the fromturnover qualifier (the shot or free throw came off a turnover), else 0; null on a V1 page. |
+| `second_chance` | Int8 | 1 when the description carries the 2ndchance qualifier (the shot or free throw came after an offensive rebound), else 0; null on a V1 page. |
+| `fast_break` | Int8 | 1 when the description carries the fastbreak qualifier, else 0; null on a V1 page. The vendor's own tag, independent of is_transition, which bigballR derives from the possession's timing. |
+| `in_penalty` | Int8 | Always null for stats.ncaa.org, which ships no penalty or bonus qualifier; kept so the column set matches the NBA / WNBA CDN play-by-play. |
+| `foul_subtype` | String | The LiveStats foul type on a foul row, the lower-case token after "foul" (e.g., "personal", "offensive", "technical", "flagrant1"); null on every other row and on V1 pages. |
+| `foul_descriptor` | String | The LiveStats qualifiers after the foul type, lower-case and ';'-joined in vendor order (e.g., "shooting", "oneandone", "looseball", "flagrant1", "classa", "looseball;oneandone"), without the free-throw count (free_throws_awarded) and the "Technical" repeated on coach / bench / admin fouls; null when the foul carries none, on other rows and on V1 pages. |
+| `turnover_subtype` | String | The LiveStats turnover type on a turnover row, the lower-case token after "turnover" (e.g., "badpass", "lostball", "travel", "offensive", "shotclock"); null on every other row and on V1 pages. |
+| `free_throws_awarded` | Int8 | Free throws a foul awards, read from its 1freethrow / 2freethrow / 3freethrow token; null when the foul row carries none (a one-and-one, or a foul with no free throws) and on non-foul rows. |
+| `is_field_goal` | Boolean | True on a field-goal attempt (bigballR event_type Two/Three Point Jumper, Layup, Dunk, Hook or Tip In); read on both page formats. A game whose page bigballR cannot split (most 2009-10 pages, 'First Last made Layup' left in event_type) gets every descriptor null. |
+| `is_made_shot` | Boolean | True on a made field goal (event_result 'made'). |
+| `is_missed_shot` | Boolean | True on a missed field goal (event_result 'missed'). |
+| `is_free_throw` | Boolean | True on a free-throw attempt. |
+| `is_rebound` | Boolean | True on a rebound row (offensive, defensive or deadball). |
+| `is_turnover` | Boolean | True on a turnover row. |
+| `is_foul` | Boolean | True on a committed foul; False on the 'Draw Foul' row of the player fouled and on a head coach's challenge of a foul call, which bigballR also types 'Commits Foul'. |
+| `is_substitution` | Boolean | True on an 'Enters Game' or 'Leaves Game' row. |
+| `is_jump_ball` | Boolean | True on a jump-ball row, including a block that ends in a held ball ('Team, jumpball blocktieup', typed 'Blocked Shot'). |
+| `is_timeout` | Boolean | True on a timeout row (V1 pages: '30 Second', 'Media', 'Team' timeouts). |
+| `is_steal` | Boolean | True on a steal row; the turnover it ends, when the page logs one, is flagged is_live_ball_turnover. |
+| `is_block` | Boolean | True on a block row, but not the held ball after a block; the shot it stops is flagged is_blocked. |
+| `shot_family` | String | Family of the field goal: jump_shot, layup, dunk, hook or tip (a tip-in layup; a tip-in dunk stays a dunk with is_tip); null off field goals. The same values as the ESPN play-by-play. |
+| `is_driving` | Boolean | True when the field goal is a driving layup (LiveStats shot token drivinglayup); False off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_pullup` | Boolean | True when the field goal is a pull-up jumper (LiveStats shot token pullupjumpshot); False off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_step_back` | Boolean | True when the field goal is a step-back jumper (LiveStats shot token stepbackjumpshot); False off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_floater` | Boolean | True when the field goal is a floater (LiveStats shot token floatingjumpshot); False off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_turnaround` | Boolean | True when the field goal is a turnaround jumper (LiveStats shot token turnaroundjumpshot); False off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_fadeaway` | Boolean | ESPN descriptor kept for a shared column set: stats.ncaa.org has no fadeaway token, so False on a field goal of a LiveStats page and off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_running` | Boolean | ESPN descriptor kept for a shared column set: stats.ncaa.org has no running-shot token, so False on a field goal of a LiveStats page and off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_cutting` | Boolean | ESPN descriptor kept for a shared column set: stats.ncaa.org has no cutting-shot token, so False on a field goal of a LiveStats page and off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_alley_oop` | Boolean | True when the field goal is an alley-oop (LiveStats shot token alleyoop); False off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_putback_type` | Boolean | ESPN descriptor kept for a shared column set: stats.ncaa.org has no putback token, so False on a field goal of a LiveStats page and off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_tip` | Boolean | True when the field goal is a tip-in (LiveStats shot token tipinlayup / tipindunk); False off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_bank` | Boolean | ESPN descriptor kept for a shared column set: stats.ncaa.org has no bank-shot token, so False on a field goal of a LiveStats page and off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_reverse` | Boolean | ESPN descriptor kept for a shared column set: stats.ncaa.org has no reverse-layup token, so False on a field goal of a LiveStats page and off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_finger_roll` | Boolean | ESPN descriptor kept for a shared column set: stats.ncaa.org has no finger-roll token, so False on a field goal of a LiveStats page and off field goals; null on a pre-LiveStats (V1) page, which carries no tokens. |
+| `is_assisted` | Boolean | True on a made field goal with an assister (bigballR's player_2); False otherwise. |
+| `is_blocked` | Boolean | True on a missed field goal that was blocked: a LiveStats shot carries the blocked token; on a V1 page the block is the next shot-or-block row, the other team's, in the same period and within 24 seconds. |
+| `ft_number` | Int32 | Attempt number of a free throw, from the LiveStats 'freethrow NofM' token (the N); null off free throws and on V1 pages. |
+| `ft_attempts` | Int32 | Free throws in the trip, from the 'freethrow NofM' token (the M); null off free throws and on V1 pages. |
+| `ft_kind` | String | Kind of free throw: 'technical' or 'flagrant' when a technical or flagrant foul shares its clock reading (the parser's fix_technicals rule), else 'regular'; null off free throws and on a V1 page's regular free throws. |
+| `foul_class` | String | Canonical class of a committed foul: personal, shooting, offensive, loose_ball, technical (player, coach, bench, administrative, or WBB unsportsmanlike), flagrant_1, flagrant_2, double_personal or intentional (WBB); null off fouls and on V1 pages. The vendor token stays in foul_subtype. |
+| `is_shooting_foul` | Boolean | True on a shooting foul; False on other fouls and off fouls; null on a V1 page's fouls. |
+| `is_offensive_foul` | Boolean | True on an offensive foul; False on other fouls and off fouls; null on a V1 page's fouls. |
+| `is_flagrant` | Boolean | True on a flagrant 1 or 2 foul (a WBB intentional foul is its own class); False otherwise; null on a V1 page's fouls. |
+| `is_technical` | Boolean | True on a technical foul (player, coach, bench or administrative); False otherwise; null on a V1 page's fouls. |
+| `is_take_foul` | Boolean | ESPN descriptor kept for a shared column set: stats.ncaa.org has no take foul, so False on a LiveStats foul and off fouls; null on a V1 page's fouls. |
+| `is_looseball_foul` | Boolean | True on a loose-ball foul; False otherwise; null on a V1 page's fouls. |
+| `turnover_type_std` | String | Canonical turnover type (the ESPN values): bad_pass, lost_ball, offensive_foul, traveling, out_of_bounds, shot_clock, ten_seconds, five_seconds, three_seconds, offensive_goaltending, lane_violation, dribbling (NCAA only: the vendor does not split double dribble, discontinued dribble and palming) or unspecified (the vendor's other, or no token); null off turnovers and on a V1 page's turnovers, which name no type. |
+| `is_live_ball_turnover` | Boolean | True on a turnover the other team's steal ends: the next steal-or-turnover row is that steal (same period, within 24 seconds), or the previous one is that steal at most 3 seconds earlier (a V1 page sometimes logs the steal first) and no earlier turnover took it. A steal pairs with at most one turnover. |
+| `is_team_turnover` | Boolean | True on a turnover charged to the team (player_1 TEAM, or the LiveStats team token). |
+| `violation_type` | String | ESPN descriptor kept for a shared column set: always null, stats.ncaa.org logs violations as turnovers (turnover_type_std). |
+| `timeout_type` | String | Timeout kind: 'full' or 'short' (LiveStats), 'short' for a V1 '30 Second' timeout and 'official' for a media timeout; null off timeouts and on a V1 'Team Timeout'. |
+| `challenge_outcome` | String | Outcome of a head coach's challenge: 'overturned' (the vendor's accepted) or 'stands' (rejected); null off challenges. |
+| `is_ref_review` | Boolean | ESPN descriptor kept for a shared column set: stats.ncaa.org logs no referee-initiated review, so always False. |
+| `challenge_timeout_retained` | Boolean | False off challenges; null on a challenge, since stats.ncaa.org does not say whether the challenger kept its timeout. |
+| `is_offensive_rebound` | Boolean | True on an offensive rebound, including a deadball rebound whose LiveStats token says offensivedeadball; False on defensive rebounds and off rebounds; null on a V1 page's deadball rebounds, whose side is unrecorded. |
+| `is_deadball_rebound` | Boolean | True on a deadball rebound row. |
+| `is_team_play` | Boolean | True on a rebound, turnover, field goal or free throw credited to the team (player_1 TEAM, or the LiveStats team token). |
+| `is_one_and_one` | Boolean | True on a foul whose LiveStats token says oneandone (the bonus one-and-one); False on other fouls and off fouls; null on a V1 page's fouls. |
+| `foul_tech_class` | String | Class of a technical foul, lower-cased: the word after the technical token (classa, classb, administrative, contactdeadball, benchclassb, coachclassb; WBB also direct, coachindirect, delaycourt..., toomanyplayers); null otherwise. |
+| `team` | String | Team-side label or team identifier. |
+| `player` | String | Player name. |
+| `x` | Float64 | X. |
+| `y` | Float64 | Y. |
+| `shot_dist` | Float64 |  |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If the pbp and shots game-id sets differ (R `stop("PBP and Shot Locations do not match.")`, `:97-99`), or if a join-key dtype disagrees between the two frames. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_game_pbp import ncaa_mbb_play_by_play
+from sportsdataverse.mbb.mbb_ncaa_shots import (
+    ncaa_mbb_join_pbp_shots,
+    ncaa_mbb_shot_locations,
+)
+pbp = ncaa_mbb_play_by_play(["6470186"])
+shots = ncaa_mbb_shot_locations(["6470186"])
+joined = ncaa_mbb_join_pbp_shots(pbp, shots)
+
+# Pipeline next step (one line)
+
+joined.filter(pl.col("x").is_not_null()).head()
+```
 
 ### ncaa_mbb_player_stats {#ncaa_mbb_player_stats}
 
@@ -791,265 +948,4 @@ Unique `team`/`player` frame, the input `expand_xwalk_aliases` expects.
 from sportsdataverse.mbb.mbb_ncaa_rapm_input import observed_pairs
 
 pairs = observed_pairs(possessions)
-```
-
-### phase1_shot_event_enrichment {#phase1_shot_event_enrichment}
-
-`phase1_shot_event_enrichment(sorted_very_raw_events: 'list[tuple[int, ShotEvent]]', second_half_override: 'Optional[set[int]]' = None) -> 'list[ShotEvent]'`
-
-The court-geometry enrichment pass: ascending time, coordinate
-
-transform + geo synthesis, and the self-correcting side-flip re-run
-(`ShotEventParser.phase1_shot_event_enrichment`).
-
-For each shot: compute the ascending game time, decide (from
-`is_team_shooting_left_to_start` + which half the period falls in)
-whether the shot's side needs flipping, run `transform_shot_location`
-to get both the believed-correct and alternative (mirrored) locations,
-keep whichever is closer to the basket (a >1.2x distance advantage for
-the "alternative" wins, or ANY shot taken with <0.1 min left on the
-clock always keeps the original -- a half-court heave near the buzzer
-is plausible, so the tie-break favors trusting the raw geometry there),
-then synthesize a lat/lon.
-
-After all shots are processed, if any period had >=6 shots AND more than
-75% of them came back implausibly long-distance (>50ft), the whole pass
-re-runs ONCE with those periods' orientation flipped (the self-correcting
-part) -- `second_half_override` is `None` on the initial call and a
-non-`None` set on the one allowed retry, preventing infinite recursion.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `sorted_very_raw_events` | `list[tuple[int, ShotEvent]]` |  | The chronologically-sorted (period, shot) pairs from `parse_shot_html`, pre-geometry-transform. |
-| `second_half_override` | `Optional[set[int]]` | `None` | The set of periods whose `second_half_switch` orientation should be inverted (the self-correction re-run's input); `None` on the first call. |
-
-**Returns**
-
-The fully court-geometry-enriched shots, in the same order as `sorted_very_raw_events`.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_shot_parser import phase1_shot_event_enrichment
-shots = phase1_shot_event_enrichment([(1, very_raw_shot)])
-```
-
-### playwright_transport {#playwright_transport}
-
-`playwright_transport(*, headless_new: 'bool' = True, challenge_wait_ms: 'int' = 8000, nav_timeout_ms: 'int' = 45000, user_agent: 'Optional[str]' = None, solve_attempts: 'int' = 3, relaunch_backoff: 'float' = 2.0) -> "'_PlaywrightTransport'"`
-
-Build the **suggested** stats.ncaa.org game-detail scraping transport.
-
-Drives a real Chromium via Playwright in Chrome's new-headless mode
-(`--headless=new`) to clear the Akamai `bm-verify` challenge that
-`curl_cffi` cannot, then serves raw server HTML for the 5a-5e parsers.
-Playwright is a **lazy optional import** (not a hard dependency); a clear
-`ImportError` fires on first use if it is missing.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `headless_new` | `bool` | `True` | Use `--headless=new` (real-GPU render, no window) -- the default and the proven-working mode. `False` runs old headless (`headless_shell`), which Akamai flags -- avoid. |
-| `challenge_wait_ms` | `int` | `8000` | Milliseconds to let the bm-verify sensor run after the first navigation. |
-| `nav_timeout_ms` | `int` | `45000` | Per-navigation timeout. |
-| `user_agent` | `Optional[str]` | `None` | Override the Chrome UA string. |
-| `solve_attempts` | `int` | `3` |  |
-| `relaunch_backoff` | `float` | `2.0` |  |
-
-**Returns**
-
-A stateful, callable `FetchTransport` reusing one browser for the session. Close it when done (it is a context manager, has `close()`, and registers an `atexit` safety net).
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_fetch import NcaaFetcher
-with NcaaFetcher.with_browser() as fetcher:
-    pbp = fetcher.fetch_game_pbp("1613299")               # raw PBP HTML
-    box = fetcher.fetch_game_individual_stats("1613299")  # raw box HTML
-# -> feed to get_box_lineup / create_lineup_data (mbb_ncaa_*_parser)
-```
-
-### possession_deciles {#possession_deciles}
-
-`possession_deciles(players: 'pl.DataFrame', *, n_bins: 'int' = 10) -> 'pl.DataFrame'`
-
-Equal-count possession bins: median of every SE column, mean of every coverage flag.
-
-One table serves both SE validations: on `solve_rapm_league`
-output the median posterior SE must fall with playing time (Spearman
-strongly negative; the top deciles flatten at a collinearity floor --
-heavy-minute starters share the floor with the same four teammates); on
-`split_half_se_check` output the sampling coverage should sit
-near 0.95 in every bin. Uses `poss` when present, else
-`off_poss + def_poss`. Bins are rank-based (always `n_bins`
-equal-count bins), so heavy ties at low possessions cannot collapse a
-decile.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `players` | `DataFrame` |  | Output of `solve_rapm_league` or the `per_player` frame of `split_half_se_check`. |
-| `n_bins` | `int` | `10` | Number of equal-count bins (10 = deciles). |
-
-**Returns**
-
-One row per bin, sorted: `decile` (0 = fewest possessions), `n`, `poss_min`, `poss_max`, `median_<se col>` ... and `coverage_<c>[_sampling]` ... (only for the columns present).
-
-| col_name | type | description |
-|---|---|---|
-| `decile` | Int64 | Possession-exposure bin, 0 = the players with the fewest possessions. |
-| `n` | Int64 | Number of players in the bin. |
-| `poss_min` | Int64 | Fewest possessions of any player in the bin. |
-| `poss_max` | Int64 | Most possessions of any player in the bin. |
-| `median_orapm_se` | Float64 | Median orapm_se of the players in the bin. |
-| `median_drapm_se` | Float64 | Median drapm_se of the players in the bin. |
-| `median_rapm_net_se` | Float64 | Median rapm_net_se of the players in the bin. |
-| `median_orapm_se_sampling` | Float64 | Median orapm_se_sampling of the players in the bin. |
-| `median_drapm_se_sampling` | Float64 | Median drapm_se_sampling of the players in the bin. |
-| `median_rapm_net_se_sampling` | Float64 | Median rapm_net_se_sampling of the players in the bin. |
-| `coverage_orapm` | Float64 | Share of the bin's players whose split-half orapm difference falls within 2 posterior SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
-| `coverage_orapm_sampling` | Float64 | Share of the bin's players whose split-half orapm difference falls within 2 sampling SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
-| `coverage_drapm` | Float64 | Share of the bin's players whose split-half drapm difference falls within 2 posterior SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
-| `coverage_drapm_sampling` | Float64 | Share of the bin's players whose split-half drapm difference falls within 2 sampling SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
-| `coverage_rapm_net` | Float64 | Share of the bin's players whose split-half rapm_net difference falls within 2 posterior SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
-| `coverage_rapm_net_sampling` | Float64 | Share of the bin's players whose split-half rapm_net difference falls within 2 sampling SEs (\|z\| <= 2); present only on split_half_se_check per_player input, should sit near 0.95. |
-
-**Example**
-
-```python
-d = possession_deciles(players)
-assert d["median_rapm_net_se"][0] > d["median_rapm_net_se"][-1]
-```
-
-### remove_diacritics {#remove_diacritics}
-
-`remove_diacritics(fragment: 'str') -> 'str'`
-
-Strip diacritical marks, e.g. `"Juhász"` -> `"Juhasz"`
-
-(NFD normalization then removal of the
-combining-diacritical-marks block).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `fragment` | `str` |  | Any string (a full player name or a name fragment). |
-
-**Returns**
-
-The string with combining marks removed.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_stints import remove_diacritics
-print(remove_diacritics("Dorka Juhász"))  # "Dorka Juhasz"
-```
-
-### remove_html_encoding {#remove_html_encoding}
-
-`remove_html_encoding(html_str: 'str') -> 'str'`
-
-Undo a handful of literal HTML entity escapes (``ExtractorUtils
-
-.remove_html_encoding`). **Scope
-addition** -- the first consumer is
-`mbb_ncaa_shot_parser.parse_shot_html` (the `player` name / shooting
-team name extracted from an SVG shot's `<title>` text).
-
-In practice bs4/lxml already decode standard HTML entities (`&#39;`,
-`&quot;`, `&amp;``) while parsing text nodes, so this is usually a
-no-op by the time it runs on already-parsed text -- ported anyway for
-exact behavioral parity with any double-escaped input the upstream
-Scala guards against (JSoup has the same auto-decoding behavior, so the
-Scala original is equally a defensive no-op in the common case).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `html_str` | `str` |  | Any string, typically already-parsed element text. |
-
-**Returns**
-
-`html_str` with `&#39;`/`&quot;`/`&amp;` replaced by their literal characters, only if `"&"` appears at all (short-circuit matching the Scala's `if (html_str.indexOf("&") >= 0)` guard).
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_stints import remove_html_encoding
-remove_html_encoding("De&#39;Shayne")  # "De'Shayne"
-remove_html_encoding("Plain Name")  # "Plain Name" (unchanged)
-```
-
-### reorder_and_reverse {#reorder_and_reverse}
-
-`reorder_and_reverse(reversed_partial_events: 'Iterable[PlayByPlayEvent]') -> 'list[PlayByPlayEvent]'`
-
-Orders same-minute play-by-play events so subs never enclose the plays
-
-they logically precede/follow.
-
-Groups consecutive events sharing the same `min` into a block (the
-input arrives in descending/reverse-chronological order, so blocks are
-discovered and internally accumulated in reverse too), then -- for any
-block containing a sub -- reorders it via `inner_sort`: events
-referencing a subbed-OUT player (or scoring no higher than the sub) land
-in a pre-sub group, the subs themselves come next (in ascending-score
-order), and events referencing a subbed-IN player (or scoring higher
-than the sub) land in a trailing post-sub group. Free-throw attempts
-sharing the sub's inferred "direction" (team vs. opponent, inferred from
-the nearest preceding shot/FT/foul) are pulled into the pre-sub group
-unless the shooter is one of the players being subbed in. Blocks with no
-sub are returned unchanged apart from the initial score-based sort.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `reversed_partial_events` | `Iterable[PlayByPlayEvent]` |  | Events for one lineup event, in reverse-chronological (descending-time) order -- the natural order encountered walking play-by-play text bottom-up. |
-
-**Returns**
-
-The same events, forward-chronological (ascending time), with each same-minute block internally reordered so no sub encloses a play it logically shouldn't.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_models import Score
-from sportsdataverse.mbb.mbb_ncaa_stints import (
-    OtherTeamEvent,
-    SubInEvent,
-    reorder_and_reverse,
-)
-events = [
-    SubInEvent(0.4, Score(0, 0), "player1"),
-    OtherTeamEvent(0.4, Score(0, 0), "rebound"),
-]
-reorder_and_reverse(events)
-# [OtherTeamEvent(...), SubInEvent(...)]
-```
-
-### reset_config {#reset_config}
-
-`reset_config() -> 'NcaaFetchConfig'`
-
-Reset the active config to its env-var-derived defaults.
-
-**Returns**
-
-The live singleton, now holding the env-var-derived defaults again.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_fetch import update_config, reset_config
-update_config(timeout=5)
-reset_config()
 ```

@@ -7,6 +7,11 @@ toc_max_heading_level: 2
 ---
 # W League (Japan) — W League API (api.wjbl.01core.app, Japan women) — Player
 
+**See also** (this API family):
+
+- [W League](https://www.wjbl.org) — the league site whose API these wrappers read
+- [wehoop](https://wehoop.sportsdataverse.org) — SportsDataverse women's basketball package (R)
+
 ## wjbl_player_period_leaders
 
 Leading scorer, passer and rebounder of each team per period, half and game (2018-19 on).
