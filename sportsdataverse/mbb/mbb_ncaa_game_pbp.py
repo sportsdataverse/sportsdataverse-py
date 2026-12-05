@@ -170,9 +170,9 @@ _V2_EVENT_MAP: "tuple[tuple[tuple[str, ...], str], ...]" = (
     (("layup", "missed"), "missed Layup"),
     (("layup", "made"), "made Layup"),
     (("steal",), "Steal"),
-    # ponytail: R maps "foulon" -> "Draw Foul" (all_functions.R:3202) while the
-    # isTransition rule tests "Draws Foul" (:458) — V2 games can never satisfy
-    # the foul-drawn transition branch. Latent upstream bug, kept for parity.
+    # R maps "foulon" -> "Draw Foul" (all_functions.R:3202) while its isTransition rule
+    # tests "Draws Foul" (:458), so R's foul-drawn transition branch never fires
+    # (V1 pages have no foul-drawn row at all). ``fix_transition`` tests "Draw Foul".
     (("foulon",), "Draw Foul"),
     (("assist",), "Assist"),
     (("foul ",), "Commits Foul"),
@@ -664,6 +664,7 @@ def parse_ncaa_bb_game_pbp(
     fix_technicals: bool = True,
     event_lineups: bool = True,
     order_repairs: bool = False,
+    fix_transition: bool = True,
 ) -> pl.DataFrame:
     """Parse one stats.ncaa.org play-by-play page (bigballR ``scrape_game``).
 
@@ -699,6 +700,14 @@ def parse_ncaa_bb_game_pbp(
             issue #48), and a game with a placeholder sub shipped with no lineups at all. That
             freeze dropped 1.4% of points from their scorer's lineup (2026 MBB). Parity tests
             pass False.
+        fix_transition: When True (default, and the CORRECT behavior), a possession of 10
+            seconds or less that opens with the offense's ``Draw Foul`` or the defense's
+            ``Commits Foul`` is a transition possession on every row, as bigballR's
+            ``isTransition`` rule intends. When False, reproduce bigballR
+            (``all_functions.R:455-459``): the rule tests ``"Draws Foul"``, a type the parse
+            never emits (it maps ``foulon`` to ``"Draw Foul"``, :3202), so that branch never
+            fires, and it compares each row's own team to the offense, so a possession opened
+            by a foul is transition only on some of its rows. Parity tests pass False.
         order_repairs: When True, apply the event-order policy's stats.ncaa.org rules
             (``mbb_ncaa_pbp_order``: carried sort score, repair ``oreb_after_missed_last_ft``)
             and append ``game_play_number`` (1..n) and ``order_repair`` (the repair that moved
@@ -908,10 +917,14 @@ def parse_ncaa_bb_game_pbp(
     for r in rows:
         first = first_row_of_poss[r["poss_num"]]
         first_et = first["event_type"]
+        # R (:458) tests "Draws Foul", a type never emitted, and each row's own team, so a
+        # possession opened by a foul is transition on some of its rows only. The fix reads
+        # "Draw Foul" and the first row's team: transition is a property of the possession.
+        drawn, team = ("Draw Foul", first["event_team"]) if fix_transition else ("Draws Foul", r["event_team"])
         head = (
             first_et in _TRANSITION_FIRST_TYPES
-            or (first_et == "Draws Foul" and r["event_team"] == r["poss_team"])
-            or (first_et == "Commits Foul" and r["event_team"] != r["poss_team"])
+            or (first_et == drawn and team == r["poss_team"])
+            or (first_et == "Commits Foul" and team != r["poss_team"])
         )
         r["is_transition"] = bool(first["poss_length"] <= 10 and head and valid_flag[r["poss_num"]])
 
