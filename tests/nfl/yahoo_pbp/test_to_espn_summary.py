@@ -623,7 +623,7 @@ def test_a_yahoo_run_side_is_never_written_as_a_gap(cle_jax_pair):
 
 def test_a_yahoo_run_side_matches_espn_play_by_play(cle_jax_pair):
     """The side agrees with ESPN on every paired run but the 5 Yahoo itself calls "up the middle"
-    (ESPN names the guard's side). A kneel has no side in Yahoo's text, so it stays null like ESPN's:
+    (ESPN names the guard's or tackle's side). A kneel has no side in Yahoo's text, so it stays null like ESPN's:
     Yahoo's ``subPlays[].direction`` says LEFT on it, a default, and must not be read as a side."""
     reference, candidate = cle_jax_pair
     side = pl.col("rush") == True
@@ -631,6 +631,6 @@ def test_a_yahoo_run_side_matches_espn_play_by_play(cle_jax_pair):
     yahoo = _snaps(candidate.plays_frame).filter(side).select(*KEY, pl.col("rush_direction").alias("yahoo"))
     paired = espn.join(yahoo, on=list(KEY), how="inner", nulls_equal=True)
     assert paired.height >= 50
-    differ = paired.filter(~pl.col("espn").eq_missing(pl.col("yahoo")))
-    assert differ.height <= 5 and set(differ["yahoo"]) == {"middle"}, differ
+    differ = paired.filter(pl.col("espn").ne_missing(pl.col("yahoo")))
+    assert differ.height <= 5 and set(differ["yahoo"]) <= {"middle"}, differ
     assert paired.filter(pl.col("yahoo").is_null()).height >= 3  # the three N.Mullens kneels

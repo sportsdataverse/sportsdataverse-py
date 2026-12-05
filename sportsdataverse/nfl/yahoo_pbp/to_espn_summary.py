@@ -264,8 +264,9 @@ _RESULT = r"(?P<res>\d+ yard gain|\d+ yard loss|no gain|\d+ yard touchdown|\d+ y
 # columns) on all of them.
 _TACKLE = r"(?:,? tackled by (?P<t1>[^,]+?)(?: and (?P<t2>[^,]+?))?)?"
 # Yahoo gives a side, never a gap: "to the left" is not "left end", so no end/tackle/guard is written
-# (run_gap stays null). ``subPlays[].direction`` is NOT a fallback: a sideless run is a kneel and Yahoo
-# defaults it to LEFT (66 of the 68 in 2026).
+# (run_gap stays null). ``subPlays[].direction`` is NOT a fallback: a sideless run is a kneel (274 of
+# 275 in 2026 go for no gain or a loss), and when Yahoo gives one a direction it is a default LEFT
+# (66 of 68; the other 207 have none).
 _RUSH_DIR = {"up the middle": "up the middle", "to the left": "left", "to the right": "right"}
 _PASS_DIR = {"down the middle": "middle", "to the left": "left", "to the right": "right"}
 _DIR = r"(?P<dir>up the middle|down the middle|to the left|to the right)"
