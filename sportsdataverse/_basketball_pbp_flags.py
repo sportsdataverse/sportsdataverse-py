@@ -125,8 +125,8 @@ _MODIFIERS = {
 #: Foul class, first match wins. "personalfoul" (the college catch-all) is handled before this.
 _FOUL_CLASS = (
     (r"double technical", "double_technical"),
-    (r"defensive 3-second|defensive three", "defensive_three_seconds"),
-    (r"flagrant foul type 2|flagrant 2\b|flagrant2", "flagrant_2"),
+    (r"defensive 3-second|defensive three|defense 3 second", "defensive_three_seconds"),
+    (r"flagrant (?:foul )?type 2|flagrant 2\b|flagrant2", "flagrant_2"),
     (r"flagrant", "flagrant_1"),
     (r"transition take", "transition_take"),
     (r"take foul|personal ?take", "take"),
@@ -160,7 +160,7 @@ _TURNOVER_TYPE = (
     (r"\b10[ -]sec", "ten_seconds"),
     (r"palming", "palming"),
     (r"double dribble", "double_dribble"),
-    (r"disc(?:ontinued)? dribble", "discontinued_dribble"),
+    (r"disc(?:ontinued?)? dribble", "discontinued_dribble"),
     (r"kicked ball", "kicked_ball"),
     (r"inbound", "inbound"),
     (r"lane violation", "lane_violation"),
