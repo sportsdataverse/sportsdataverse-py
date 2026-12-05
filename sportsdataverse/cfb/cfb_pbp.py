@@ -3092,6 +3092,41 @@ def _overtime_period(columns: "list[str]") -> pl.Expr:
 _FG_BLOCKED_TEXT = r"(?i)\bfield goal\b[^.]*\bblocked\b|\bfg blocked\b"
 
 
+#: The 2025+ vendor text's credited rushing yards: "rush right for 14 yards gain (7)", "rush left for 0 yards (-1)".
+_CREDITED_RUSH_RE = r"for -?\d+ yards?(?: gain| loss)? \((-?\d+)\)"
+
+
+def _credit_rush_to_spot_of_foul(play_df: pl.DataFrame) -> pl.DataFrame:
+    """``yds_rushed`` credited to the spot of a foul, as ESPN's box (and the NFL processor) credits it.
+
+    The 2025+ vendor text writes the credited yards in parentheses on a penalty play: "#4 M.Washington rush right
+    for 14 yards gain (7) ... PENALTY ARK Holding ... 10 yards from ARK32 to ARK22" (ESPN's box: 7). The number is
+    taken only where ESPN's ``statYardage`` agrees: on a play typed as a rush ESPN's box follows ``statYardage``
+    (a carry the feed types as a penalty, ``rush`` False, is not reached here), and the parenthetical alone
+    can be wrong ("for 1 yard gain (-19)" on a fumble the defence returned, 401762869; "for 5 yards gain (10)" on a
+    defensive foul, 401862693). On 21 rusher-games the box matched 2 before and 17 after (the rest are QBs, whose
+    college box nets sack yards). Runs after EPA: the penalty counterfactual and the rush metrics keep the text's
+    gain, only ``yds_rushed`` (and so the box) is credited. A touchdown a penalty nullified keeps the run to the spot
+    ("rush left for 14 yards gain (3) to the UMD00 TOUCHDOWN nullified by penalty", ESPN's box: 3); a NO PLAY's
+    ``statYardage`` disagrees with the parenthetical, so it is left alone.
+    """
+    if not {"text", "rush", "yds_rushed", "statYardage"} <= set(play_df.columns):
+        return play_df
+    credited = pl.col("text").str.extract(_CREDITED_RUSH_RE, 1).cast(pl.Int32, strict=False)
+    take = (
+        (pl.col("rush") == True)
+        & credited.is_not_null()
+        & (credited == pl.col("statYardage").cast(pl.Int32, strict=False))
+    ).fill_null(False)
+    return play_df.with_columns(
+        pl.when(take)
+        .then(credited)
+        .otherwise(pl.col("yds_rushed"))
+        .cast(play_df.schema["yds_rushed"])
+        .alias("yds_rushed")
+    )
+
+
 class CFBPlayProcess(object):
     """Process ESPN college-football play-by-play feeds into a tidy game-level dictionary.
 
@@ -12002,6 +12037,7 @@ class CFBPlayProcess(object):
                     .pipe(self.__add_series_data)
                     .pipe(self.__add_spread_time)
                     .pipe(self.__process_epa)
+                    .pipe(_credit_rush_to_spot_of_foul)
                     .pipe(self.__process_qb_epa)
                     .pipe(self.__process_wpa)
                     .pipe(self.__process_cpoe)
