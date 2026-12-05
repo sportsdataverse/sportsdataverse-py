@@ -2717,6 +2717,11 @@ def _return_schema_parsers():
     }
 
 
+# Curated schemas whose GENERIC ``schemas/<name>.yaml`` (the table the leagues without their own
+# capture fall back to) is written from one league's capture alongside the per-league files.
+_GENERIC_FROM_LEAGUE = {"athlete_injuries": "nba"}
+
+
 def _espn_parser(name: str):
     """An ESPN parser by function name (``parse_items``), or the one ``ENDPOINT_PARSERS`` maps a short to."""
     from sportsdataverse import _common_espn_parsers as P
@@ -2999,6 +3004,9 @@ def refresh_return_schemas() -> int:
                 doc = {"schema": name, "kind": "dataframe", "columns": cols}
             _write_schema_yaml(outdir / f"{league}.yaml", doc)
             written += 1
+            if _GENERIC_FROM_LEAGUE.get(name) == league:
+                _write_schema_yaml(outdir.parent / f"{name}.yaml", doc)
+                written += 1
 
     written += _write_auto_espn_schemas(_FIX, ROOT / "tools" / "codegen" / "schemas")
 

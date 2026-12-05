@@ -1,3 +1,3 @@
-- **ESPN:** an empty page from a Core v2 list wrapper whose returns table lists columns (`teams_core`,
-  `player_injuries`, `venues`, ...) is a zero-row frame with those columns, not none; wrappers with
-  no recorded capture still give none. `player_injuries` tables are per league. (#1504)
+- **ESPN:** an empty Core v2 list page is a zero-row frame with the wrapper's returns-table columns (`teams_core`,
+  `player_injuries`, ...), not none; `player_injuries` is per league for NBA, NFL, MLB and NHL, the rest
+  use the NBA table. (#1504)
