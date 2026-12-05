@@ -621,14 +621,16 @@ def test_a_yahoo_run_side_is_never_written_as_a_gap(cle_jax_pair):
     assert set(runs["rush_direction"].drop_nulls()) == {"left", "middle", "right"}
 
 
-def test_a_run_with_no_side_in_its_text_takes_the_subplay_direction():
-    from sportsdataverse.nfl.yahoo_pbp.to_espn_summary import _TextContext, _reskin
-
-    play = {
-        "playTypeId": "RUSH",
-        "teamId": "1",
-        "subPlays": [{"subPlayType": "RUSH", "direction": "RIGHT", "yards": 3}],
-    }
-    text, matched = _reskin(play, "B.Tuten rushed for 3 yards", _TextContext({"1": "JAX", "2": "CLE"}, {}), {})
-    assert matched
-    assert text.startswith("B.Tuten right for 3 yards"), text
+def test_a_yahoo_run_side_matches_espn_play_by_play(cle_jax_pair):
+    """The side agrees with ESPN on every paired run but the 5 Yahoo itself calls "up the middle"
+    (ESPN names the guard's side). A kneel has no side in Yahoo's text, so it stays null like ESPN's:
+    Yahoo's ``subPlays[].direction`` says LEFT on it, a default, and must not be read as a side."""
+    reference, candidate = cle_jax_pair
+    side = pl.col("rush") == True
+    espn = _snaps(reference.plays_frame).filter(side).select(*KEY, pl.col("rush_direction").alias("espn"))
+    yahoo = _snaps(candidate.plays_frame).filter(side).select(*KEY, pl.col("rush_direction").alias("yahoo"))
+    paired = espn.join(yahoo, on=list(KEY), how="inner", nulls_equal=True)
+    assert paired.height >= 50
+    differ = paired.filter(~pl.col("espn").eq_missing(pl.col("yahoo")))
+    assert differ.height <= 5 and set(differ["yahoo"]) == {"middle"}, differ
+    assert paired.filter(pl.col("yahoo").is_null()).height >= 3  # the three N.Mullens kneels

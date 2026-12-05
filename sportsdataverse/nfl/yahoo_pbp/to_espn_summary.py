@@ -264,9 +264,9 @@ _RESULT = r"(?P<res>\d+ yard gain|\d+ yard loss|no gain|\d+ yard touchdown|\d+ y
 # columns) on all of them.
 _TACKLE = r"(?:,? tackled by (?P<t1>[^,]+?)(?: and (?P<t2>[^,]+?))?)?"
 # Yahoo gives a side, never a gap: "to the left" is not "left end", so no end/tackle/guard is written
-# (run_gap stays null). ``subPlays[].direction`` fills the side when the text has none.
+# (run_gap stays null). ``subPlays[].direction`` is NOT a fallback: a sideless run is a kneel and Yahoo
+# defaults it to LEFT (66 of the 68 in 2026).
 _RUSH_DIR = {"up the middle": "up the middle", "to the left": "left", "to the right": "right"}
-_SUB_RUSH_DIR = {"LEFT": "left", "MIDDLE": "up the middle", "RIGHT": "right"}
 _PASS_DIR = {"down the middle": "middle", "to the left": "left", "to the right": "right"}
 _DIR = r"(?P<dir>up the middle|down the middle|to the left|to the right)"
 
@@ -392,10 +392,10 @@ def _last(pattern: "re.Pattern[str]", text: str) -> "Optional[re.Match[str]]":
     return None
 
 
-def _sub_field(play: Mapping[str, Any], sub_type: str, key: str = "teamId") -> Optional[str]:
+def _sub_team(play: Mapping[str, Any], sub_type: str) -> Optional[str]:
     for sub in play.get("subPlays") or []:
-        if isinstance(sub, dict) and sub.get("subPlayType") == sub_type and sub.get(key):
-            return str(sub[key])
+        if isinstance(sub, dict) and sub.get("subPlayType") == sub_type and sub.get("teamId"):
+            return str(sub["teamId"])
     return None
 
 
@@ -421,7 +421,7 @@ def _reskin(play: Mapping[str, Any], text: str, ctx: _TextContext, player_team: 
     # fumbled. X recovered fumble" has two, and cutting at the first throws the return away.
     penalty_tail = _last(_RE_PENALTY_TAIL, body)
     if penalty_tail and kind != "PENALTY":
-        on = ctx.abbr(_sub_field(play, "PENALTY"), ctx.team_from_text(penalty_tail.group("team"), possession))
+        on = ctx.abbr(_sub_team(play, "PENALTY"), ctx.team_from_text(penalty_tail.group("team"), possession))
         foul = penalty_tail.group("foul") or "Penalty"
         tail = f" PENALTY on {on}, {foul}, {penalty_tail.group('n')} yards."
         body = body[: penalty_tail.start()]
@@ -444,9 +444,7 @@ def _reskin(play: Mapping[str, Any], text: str, ctx: _TextContext, player_team: 
         body = body[: fumble_tail.start()]
 
     if kind == "RUSH" and (m := _RE_RUSH.match(body)):
-        direction = _RUSH_DIR.get(m.group("dir") or "") or _SUB_RUSH_DIR.get(
-            _sub_field(play, "RUSH", "direction") or "", ""
-        )
+        direction = _RUSH_DIR.get(m.group("dir") or "", "")
         return (
             f"{m.group('p')} {direction + ' ' if direction else ''}{_yards_phrase(m.group('res'))}{_tacklers(m)}.{fumble}{tail}",
             True,
@@ -524,7 +522,7 @@ def _reskin(play: Mapping[str, Any], text: str, ctx: _TextContext, player_team: 
         outcome = {"kicked": "GOOD", "missed": "No Good", "had blocked": "BLOCKED"}[m.group("verb")]
         return f"{m.group('k')} {m.group('n')} yard field goal is {outcome}.{tail}", True
     if kind == "PENALTY" and (m := _RE_PENALTY.match(body)):
-        on = ctx.abbr(_sub_field(play, "PENALTY"), ctx.team_from_text(m.group("team"), possession))
+        on = ctx.abbr(_sub_team(play, "PENALTY"), ctx.team_from_text(m.group("team"), possession))
         spot = play.get("yardLine") or "50"
         foul = m.group("foul") or "Penalty"
         return f"PENALTY on {on}, {foul}, {m.group('n') or 0} yards, enforced at {spot} - No Play.", True
@@ -537,7 +535,7 @@ def _reskin(play: Mapping[str, Any], text: str, ctx: _TextContext, player_team: 
             # the TEXT names the club, and only the text: see ``_RE_TIMEOUT``. A club the header
             # does not carry falls back to the sub-play rather than to possession, and a timeout
             # is never charged to a club the feed did not name.
-            club = ctx.team_from_text(m.group("team"), "") or ctx.abbr(_sub_field(play, "TIMEOUT"), possession)
+            club = ctx.team_from_text(m.group("team"), "") or ctx.abbr(_sub_team(play, "TIMEOUT"), possession)
             half = 1 if int(play.get("period") or 1) <= 2 else 2
             key = (club, half)
             ctx.timeouts[key] = ctx.timeouts.get(key, 0) + 1
