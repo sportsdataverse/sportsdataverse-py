@@ -281,6 +281,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`cf
 | [`load_cfb_play_participants`](reference/loaders/other#load_cfb_play_participants) | [`load_espn_cfb_play_participants`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_play_participants.html) |
 | [`load_cfb_player_aliases`](reference/loaders/player#load_cfb_player_aliases) | [`load_cfb_player_aliases`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_player_aliases.html) |
 | [`load_cfb_player_box`](reference/loaders/player#load_cfb_player_box) | [`load_espn_cfb_player_box`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_player_box.html) |
+| [`load_cfb_players_crosswalk`](reference/loaders/player#load_cfb_players_crosswalk) | [`load_cfb_players_crosswalk`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_players_crosswalk.html) |
 | [`load_cfb_power_index`](reference/loaders/other#load_cfb_power_index) | [`load_espn_cfb_power_index`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_power_index.html) |
 | [`load_cfb_ratings`](reference/loaders/other#load_cfb_ratings) | [`load_cfb_ratings`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_ratings.html) |
 | [`load_cfb_ratings_weekly`](reference/loaders/other-2#load_cfb_ratings_weekly) | [`load_cfb_ratings_weekly`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_ratings_weekly.html) |
