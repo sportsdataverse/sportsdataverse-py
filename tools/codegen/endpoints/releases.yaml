@@ -145,6 +145,15 @@ loaders:
   min_season: 2004
   example_args:
     seasons: 2024
+- fn: load_cfb_players_crosswalk
+  league: cfb
+  base: sdv_releases
+  url: cfb_crosswalk/cfb_players_crosswalk_{season}.parquet
+  tag: cfb_crosswalk
+  min_season: 2016
+  example_args:
+    seasons: 2024
+  notes: "One row per ESPN athlete and ESPN team in a season that at least one of CBS, Fox or Yahoo matched, from their box scores. 2016 is CBS-only: Fox and Yahoo ids start in 2017. Rarely, one provider id maps to two ESPN athlete ids, so a join from the provider side can return extra rows. For one table across seasons and sources (also NCAA, 247Sports and On3), use load_cfb_player_aliases."
 # --- ESPN per-game / per-season datasets from the cfb-data python dual-write
 # (backfilled gap-free 2004-2025; play_participants 2014+, power_index 2015+). ---
 - fn: load_cfb_team_box
@@ -3084,7 +3093,7 @@ loaders:
   base: sdv_releases
   url: cfb_groups/cfb_player_aliases.parquet
   tag: cfb_groups
-  notes: "One season-less file: every player id another source (cbs, fox, ncaa, yahoo) uses for an ESPN athlete (athlete_id, a string; athlete_id_source = espn), with the ESPN team the match was made on (team_id) and the seasons it held (valid_from / valid_to, inclusive). match_method and match_confidence carry the matching leg's own method and score. Filter on source before joining on source_player_id. stats.ncaa.org roster ids (source ncaa) are new every season. Seasons are the STARTING year (2025 = the fall 2025 season)."
+  notes: "One season-less file: every player id another source (cbs, fox, ncaa, yahoo, and the 247Sports / On3 recruit ids as sports247 / on3) uses for an ESPN athlete (athlete_id, a string; athlete_id_source = espn), with the ESPN team the match was made on (team_id) and the seasons it held (valid_from / valid_to, inclusive). match_method and match_confidence carry the matching leg's own method and score. Filter on source before joining on source_player_id. stats.ncaa.org roster ids (source ncaa) are new every season. Seasons are the STARTING year (2025 = the fall 2025 season)."
 - fn: load_nba_player_aliases
   league: nba
   base: sdv_releases

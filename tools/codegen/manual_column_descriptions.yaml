@@ -9938,17 +9938,19 @@ load_cfb_player_aliases:
   evidence: The release asset or sportsdataverse/sdv-reference-data file the row came from.
   league: League code of the table ("cfb").
   match_confidence: The leg's own match confidence where it gives one (the lowest in the window); the NCAA tiers score 1.0
-    / 0.95 / 0.9 / 0.85; null otherwise.
+    / 0.95 / 0.9 / 0.85, the recruit tiers name_position / name 1.0 / 0.95, and CFB rosters name 0.95; null otherwise.
   match_method: The matching leg's own method (exact_name, fuzzy_jw, the NCAA tiers name_jersey / name / last_jersey / jaro_winkler,
-    CFB rosters name); crosswalk for a leg that names none; propagated when a pair matched in another season was carried to
+    CFB rosters name, the 247Sports / On3 recruit tiers name_position / name); crosswalk for a leg that names none; propagated when a pair matched in another season was carried to
     this provider id; override for a hand-verified override.
-  source: 'Provider whose player id this is (in this table: cbs, fox, ncaa, yahoo).'
+  source: 'Provider whose player id this is (in this table: cbs, fox, ncaa, on3, sports247, yahoo). An on3 or sports247 row
+    is a recruit: its season is the recruiting class and its team the school the recruit committed to.'
   source_player_id: The source's own player id (e.g. Yahoo ncaaf.p.316907, Fox 76284). It means something only within its source,
     so filter on source first. stats.ncaa.org roster ids (source ncaa) are new every season.
-  source_team_id: The source's own team id when the matching leg gives one (the season's stats.ncaa.org team id; the Fox /
-    Yahoo / CBS team for the NFL); null otherwise.
+  source_team_id: The source's own team id when the matching leg gives one (the season's stats.ncaa.org team id; Fox's team
+    id on rows from the CFB rosters crosswalk; the On3 school key of an On3 recruit's commitment); null otherwise.
   team_id: 'ESPN team id (a string) the athlete was on in these seasons: the team block the match was made in, an ESPN team-season
-    of load_cfb_team_group_seasons.'
+    of load_cfb_team_group_seasons. On an on3 or sports247 recruit row it is the school the recruit committed to, whatever
+    team the athlete later played for.'
   valid_from: 'First season the id is on that team, inclusive (STARTING year: 2025 = the fall 2025 season).'
   valid_to: 'Last season the id is on that team, inclusive (STARTING year: 2025 = the fall 2025 season). A gap or a change
     of match method splits the window into two rows.'
@@ -11163,6 +11165,21 @@ load_cfb_player_box:
   yardsPerPuntReturn: Yards gained per punt return.
   yardsPerReception: Yards gained per reception.
   yardsPerRushAttempt: Yards gained per rushing attempt.
+load_cfb_players_crosswalk:
+  cbs_player_id: CBS Sports player id matched to the ESPN athlete for this team and season (e.g. '26698324'); null when no
+    CBS box score in the season names the player. Filled 87-100% of rows from 2016.
+  cbs_player_name: Player name as CBS Sports prints it in its box scores; null when cbs_player_id is null.
+  espn_athlete_id: ESPN athlete id as a string (e.g. '4683912'). Cast it before joining ESPN player loaders such as
+    load_cfb_player_box, which carry it as an integer; load_cfb_player_aliases keeps it as a string.
+  espn_player_name: Player name as ESPN's game rosters give it.
+  espn_team_id: ESPN team id the athlete played for that season. A player on two teams in one season has one row per team.
+  fox_athlete_id: Fox Sports player id matched to the ESPN athlete for this team and season (e.g. '188486'); null when no
+    Fox box score names the player. Empty in 2016 (Fox history starts in 2017), 83-95% from 2017.
+  fox_player_name: Player name as Fox Sports prints it in its box scores; null when fox_athlete_id is null.
+  season: College football season (the fall year).
+  yahoo_player_id: Yahoo Sports player id in Yahoo's dotted form (e.g. 'ncaaf.p.323333'); null when no Yahoo box score
+    names the player. Empty in 2016 and 31-64% filled in 2017-2022, 91-94% from 2023.
+  yahoo_player_name: Player name as Yahoo Sports prints it in its box scores; null when yahoo_player_id is null.
 load_cfb_power_index:
   gameprojection: Team's predicted win percentage in this game at time of given BPI run.
   matchupquality: A measure of projected competitiveness and excitement in the game, using a 0 to 100 scale, with 100 as the

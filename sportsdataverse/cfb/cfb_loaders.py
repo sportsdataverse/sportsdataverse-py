@@ -33,6 +33,7 @@ __all__ = [
     "load_cfb_team_talent",
     "load_cfb_teams_crosswalk",
     "load_cfb_schedule_crosswalk",
+    "load_cfb_players_crosswalk",
     "load_cfb_team_box",
     "load_cfb_player_box",
     "load_cfb_drives",
@@ -1720,6 +1721,67 @@ def load_cfb_schedule_crosswalk(seasons, return_as_pandas: bool = False):
         pl.concat(frames, how="diagonal_relaxed")
         if frames
         else _empty_from_schema("loader_schemas:load_cfb_schedule_crosswalk")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_cfb_players_crosswalk(seasons, return_as_pandas: bool = False):
+    """Load cfb_crosswalk (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_crosswalk
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2016).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name          |type   |
+        |:-----------------|:------|
+        |season            |Int32  |
+        |espn_team_id      |Int32  |
+        |espn_athlete_id   |String |
+        |espn_player_name  |String |
+        |cbs_player_id     |String |
+        |cbs_player_name   |String |
+        |fox_athlete_id    |String |
+        |fox_player_name   |String |
+        |yahoo_player_id   |String |
+        |yahoo_player_name |String |
+
+    Note:
+        One row per ESPN athlete and ESPN team in a season that at least one of CBS, Fox or Yahoo matched, from their box scores. 2016 is CBS-only: Fox and Yahoo ids start in 2017. Rarely, one provider id maps to two ESPN athlete ids, so a join from the provider side can return extra rows. For one table across seasons and sources (also NCAA, 247Sports and On3), use load_cfb_player_aliases.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2016.
+
+    Example:
+        Quick start::
+
+            load_cfb_players_crosswalk(seasons=2024)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2016:
+            raise SeasonNotFoundError("season cannot be less than 2016")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_crosswalk/cfb_players_crosswalk_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_cfb_players_crosswalk: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_cfb_players_crosswalk")
     )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
@@ -10374,7 +10436,7 @@ def load_cfb_player_aliases(return_as_pandas: bool = False):
         |evidence          |String  |
 
     Note:
-        One season-less file: every player id another source (cbs, fox, ncaa, yahoo) uses for an ESPN athlete (athlete_id, a string; athlete_id_source = espn), with the ESPN team the match was made on (team_id) and the seasons it held (valid_from / valid_to, inclusive). match_method and match_confidence carry the matching leg's own method and score. Filter on source before joining on source_player_id. stats.ncaa.org roster ids (source ncaa) are new every season. Seasons are the STARTING year (2025 = the fall 2025 season).
+        One season-less file: every player id another source (cbs, fox, ncaa, yahoo, and the 247Sports / On3 recruit ids as sports247 / on3) uses for an ESPN athlete (athlete_id, a string; athlete_id_source = espn), with the ESPN team the match was made on (team_id) and the seasons it held (valid_from / valid_to, inclusive). match_method and match_confidence carry the matching leg's own method and score. Filter on source before joining on source_player_id. stats.ncaa.org roster ids (source ncaa) are new every season. Seasons are the STARTING year (2025 = the fall 2025 season).
 
     Example:
         Quick start::

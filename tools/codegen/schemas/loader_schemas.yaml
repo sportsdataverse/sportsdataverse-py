@@ -6249,6 +6249,27 @@ load_cfb_player_box:
   type: Int64
 - name: is_postseason
   type: Boolean
+load_cfb_players_crosswalk:
+- name: season
+  type: Int32
+- name: espn_team_id
+  type: Int32
+- name: espn_athlete_id
+  type: String
+- name: espn_player_name
+  type: String
+- name: cbs_player_id
+  type: String
+- name: cbs_player_name
+  type: String
+- name: fox_athlete_id
+  type: String
+- name: fox_player_name
+  type: String
+- name: yahoo_player_id
+  type: String
+- name: yahoo_player_name
+  type: String
 load_cfb_power_index:
 - name: season
   type: Int64
