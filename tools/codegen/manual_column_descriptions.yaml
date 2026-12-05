@@ -83547,6 +83547,9 @@ build_nfl_season:
   penalty_safety: True on a safety that ESPN types "Penalty".
   penalty_text: The play text after "Penalty" (" on NE-M.Onwenu, False Start, 5 yards, ..."); null when no penalty
     is flagged.
+  penalty_type: The penalty named in the play text ("PENALTY on X, <type>, N yards"), nflfastR's rule, on a play with a
+    penalty flag; the two dynamic-kickoff fouls (2024+) are named as nflverse names them. Null otherwise and on a try
+    row that split_pat_rows adds.
   period: Quarter of the game from ESPN's period.number (5 and up in overtime), with out-of-place periods repaired.
   play_type_nfl: nflverse NFL play type (PASS, RUSH, SACK, PENALTY, KICK_OFF, XP_KICK, ...) mapped from ESPN's
     type.text -- PENALTY on a no-play penalty and then SACK on a sack, whatever ESPN typed (a nullified sack is
@@ -83571,9 +83574,18 @@ build_nfl_season:
   punt_return_player_id: ESPN athlete id of the punt returner.
   punt_safety: True on a safety whose text mentions a punt.
   punt_tb: True on a punt whose text says touchback.
+  qb_hit: 'Binary indicator (1/0) that the passer was hit: a bracketed name in the play text ("[A.Name]"), or a sack
+    credited to a defender that is neither out of bounds nor a fumble, as nflverse''s stat feed counts it; 0 on a
+    no-play. Null on a try row that split_pat_rows adds.'
+  qb_hit_1_player_name: 'Name of the player who hit the passer, as the play text writes it: the bracketed name, else the
+    credited sacker. Null when qb_hit is 0.'
   qb_hurry: 'Whether ESPN''s play text says the quarterback was hurried into the throw ("hurried by ..."). ESPN''s NFL
     feed does not write the phrase (no play in the 2002, 2010, 2018 and 2024-26 summaries checked), so it is False on
     every play; it is kept to match the CFB processor''s columns.'
+  qb_scramble: Binary indicator (1/0) that the play text says the quarterback scrambled (" scrambles"), nflfastR's rule.
+    Null on a try row that split_pat_rows adds.
+  qb_spike: Binary indicator (1/0) that the play text says the ball was spiked (" spiked"), nflfastR's rule. Null on a
+    try row that split_pat_rows adds.
   replay_or_challenge: Binary indicator (1/0) that the play text mentions a review (a booth review or a coach's
     challenge), nflfastR's rule; 0 means no review is in the text, not that the play was not reviewed. ESPN's text carries
     the wording from week 8 of 2008 on, so earlier games read 0, and from 2025 ESPN records some reviews the text never
@@ -83588,6 +83600,8 @@ build_nfl_season:
     null when the play was not reviewed or ESPN attaches no review object.
   review.upheld: True when ESPN records the reviewed ruling as upheld, False when reversed; null when the play was not
     reviewed or ESPN attaches no review object.
+  run_gap: The gap of a run as the play text names it (end, tackle or guard; "left end" is end), nflfastR's rule; null
+    on a run up the middle, on a play that is not a run, and on a try row that split_pat_rows adds.
   rush_td: True on the offense's rushing touchdown; False on a return touchdown and on a touchdown that did not
     stand.
   rz_play: True when the play starts 20 or fewer yards from the end zone.
@@ -83609,6 +83623,8 @@ build_nfl_season:
     the play out.
   td_play: True when the play text or type names a touchdown that stood ("touchdown", "for a TD").
   text: ESPN's play description, with the HTML entities `&apos;`, `&quot;` and `&amp;` unescaped.
+  touchback: Binary indicator (1/0) that the play text mentions a touchback (kickoff, punt, interception or fumble),
+    nflfastR's rule; kickoff_tb / punt_tb remain the kick-specific flags. Null on a try row that split_pat_rows adds.
   turnover_vec: True when ESPN's play type is a turnover type (interception, opponent fumble recovery, blocked or
     missed field goal, blocked punt, punt-return touchdown, ...).
   two_point_pass: True on a two-point try whose text describes a pass.

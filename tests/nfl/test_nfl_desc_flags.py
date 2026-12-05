@@ -54,3 +54,24 @@ def test_known_plays_carry_the_flags_their_text_reads():
     plays = run(400791493).plays.filter(pl.col("id").is_in(list(_PINNED)))
     got = {r[0]: r[1:] for r in plays.select("id", *_FLAGS).iter_rows()}
     assert got == _PINNED
+
+
+# The P1 text columns, read off each play's text by hand: (qb_hit, qb_hit_1_player_name, qb_scramble, run_gap,
+# touchback, penalty_type).
+_TEXT_COLS = ("qb_hit", "qb_hit_1_player_name", "qb_scramble", "run_gap", "touchback", "penalty_type")
+_PINNED_TEXT = {
+    401772726827: (1, "M.Garrett", 0, None, 0, None),  # "sacked at BLT 12 ... (sack split by M.Garrett and C.Thomas)"
+    4017727262341: (1, "M.Garrett", 0, None, 0, None),  # "sacked at CLV 14 for -9 yards (M.Garrett)"
+    40177272663: (1, "K.Van Noy", 0, None, 0, None),  # "... (C.Awuzie) [K.Van Noy]"
+    401772726160: (0, None, 0, None, 0, "False Start"),  # "PENALTY on CLV-D.Jones, False Start, 5 yards ..."
+    2910180182127: (0, None, 0, None, 0, None),  # "sacked at NYG 25 ... (R.Harper). FUMBLES": a sack, not a hit
+    4007914932655: (0, None, 1, "end", 0, None),  # "A.Smith scrambles right end to HST 37"
+    4007914931848: (0, None, 0, "guard", 0, None),  # "J.Grimes right guard to HST 34"
+    4007914931727: (0, None, 0, None, 1, None),  # "D.Colquitt punts 48 yards to end zone, ..., Touchback."
+}
+
+
+def test_known_plays_carry_the_text_columns_their_text_reads():
+    plays = pl.concat([run(g).plays.select("id", *_TEXT_COLS) for g in _GAMES], how="vertical_relaxed")
+    got = {r[0]: r[1:] for r in plays.filter(pl.col("id").is_in(list(_PINNED_TEXT))).iter_rows()}
+    assert got == _PINNED_TEXT

@@ -1708,3 +1708,24 @@ columns:
 - name: replay_or_challenge_result
   type: character
   description: ''
+- name: touchback
+  type: Int8
+  description: ''
+- name: penalty_type
+  type: character
+  description: ''
+- name: qb_scramble
+  type: Int8
+  description: ''
+- name: qb_spike
+  type: Int8
+  description: ''
+- name: run_gap
+  type: character
+  description: ''
+- name: qb_hit
+  type: Int8
+  description: ''
+- name: qb_hit_1_player_name
+  type: character
+  description: ''
