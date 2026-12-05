@@ -252,7 +252,9 @@ def _with_feed_score(rows: pl.DataFrame, pbp: pl.DataFrame) -> pl.DataFrame:
 
     Event points never lower a score or move both sides on one row, but a running score read from
     a feed does (a review takes points back; one row carries both teams' points), and
-    :func:`game_flow` serves such scores too. This rebuilds the NBA input from before 0022600101.
+    :func:`game_flow` serves such scores too. No committed input (college included) moves a score
+    that way any more, so this rebuilds the NBA input from before 0022600101 by hand to keep the run
+    branches for corrections and two-sided rows tested.
     """
     feed = (
         pbp.select(

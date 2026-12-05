@@ -1096,7 +1096,9 @@ def _resolve_sub_in(
 
     Returns:
         Resolved ``person_id`` int, or ``None`` if the name cannot be matched
-        or the match is ambiguous.
+        or the match is ambiguous. A name that matches no one on the team's box score is
+        logged: the incoming player is then unknown, and the walk keeps the slot's previous
+        player only while he is not already on that side (else the slot stays empty).
     """
     name = _parse_sub_in_name(description)
     if not name:
@@ -1104,6 +1106,9 @@ def _resolve_sub_in(
     candidates = name_map_team.get(name, [])
     if len(candidates) == 1:
         return candidates[0]
+    if not candidates:
+        logger.warning("substitution %r: no player named %r on the team's box score", description, name)
+        return None
     # collision: prefer a candidate currently OFF court
     off = [c for c in candidates if c not in five]
     if len(off) == 1:
@@ -1428,8 +1433,9 @@ def _patch_slot_gaps(df: pl.DataFrame) -> pl.DataFrame:
     A substitution whose incoming player cannot be named leaves its slot empty. The patch keeps
     the slot's previous player on the floor, the best guess the pbp allows; but if that player is
     already in another slot of the side on that row (he came back through a substitution that
-    did resolve), the patch would list him twice, so the slot stays empty instead. Two empty
-    slots patched with one player keep him in the first.
+    did resolve), the patch would list him twice, so the slot stays empty instead. The slots are
+    patched in order and each is checked against the ones already patched, so two empty slots
+    whose patch is the same player keep him in the first.
 
     Args:
         df: ``LINEUPS_SCHEMA`` rows of one or more games, in game order.
@@ -1440,20 +1446,12 @@ def _patch_slot_gaps(df: pl.DataFrame) -> pl.DataFrame:
     out = df
     for side in ("home", "away"):
         cols = [f"{side}_player_{i}" for i in range(1, 6)]
-        patched = []
-        for c in cols:
+        for c in cols:  # one at a time: a slot's check sees the slots patched before it
             fill = pl.col(c).forward_fill().backward_fill().over("game_id")
             taken = pl.any_horizontal([(fill == pl.col(o)).fill_null(False) for o in cols if o != c])
-            patched.append(pl.when(pl.col(c).is_not_null()).then(pl.col(c)).when(taken == False).then(fill).alias(c))  # noqa: E712
-        out = out.with_columns(patched)
-        out = out.with_columns(
-            pl.when(pl.any_horizontal([(pl.col(c) == pl.col(o)).fill_null(False) for o in cols[:k]]))
-            .then(None)
-            .otherwise(pl.col(c))
-            .alias(c)
-            for k, c in enumerate(cols)
-            if k
-        )
+            out = out.with_columns(
+                pl.when(pl.col(c).is_not_null()).then(pl.col(c)).when(taken == False).then(fill).alias(c)  # noqa: E712
+            )
     return out
 
 

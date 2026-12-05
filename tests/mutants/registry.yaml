@@ -10113,6 +10113,26 @@
   expected: kill
   note: 0022500314 / 0022600138 - the ASCII Vucevic in a SUB line must find Vučević, or the slot fills with the player going out.
 
+- id: bb-lt-sub-of-a-seated-player-vacates
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_lineups.py
+  snippet: '        five[five.index(sub_out)] = _VACANT if sub_in is not None and sub_in in five else sub_in'
+  mutant: '        five[five.index(sub_out)] = sub_in'
+  test: tests/nba/test_nba_lineup_totals.py::test_a_bench_player_seated_twice_leaves_a_flagged_short_stretch
+  expected: kill
+  note: A SUB bringing in a player already on the floor leaves the slot vacant, never the player in two slots.
+
+- id: bb-lt-gap-fill-never-duplicates
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_lineups.py
+  snippet: 'pl.when(pl.col(c).is_not_null()).then(pl.col(c)).when(taken == False).then(fill).alias(c)  # noqa: E712'
+  mutant: 'pl.when(pl.col(c).is_not_null()).then(pl.col(c)).otherwise(fill).alias(c)  # noqa: E712'
+  test: tests/nba/test_nba_lineup_totals.py::test_a_name_miss_leaves_a_flagged_short_stretch_not_a_duplicate
+  expected: kill
+  note: An unresolved SUB's slot is not filled with its outgoing player once he is back in another slot.
+
 - id: bb-lt-check-warns
   group: bb-game-impact
   finding: nba-lineup-totals

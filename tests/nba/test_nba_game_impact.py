@@ -42,18 +42,20 @@ pytestmark = pytest.mark.filterwarnings(
 IMPACT = Path(__file__).resolve().parents[1] / "fixtures" / "bb_game_impact"
 LEAGUES = {"nba": (2025, "00", 2880.0), "wnba": (2026, "10", 2400.0)}
 #: Observed on the fixture games: (player-games whose +/- equals the box, player-games in the box).
-OBSERVED_EXACT = {"nba": (299, 331), "wnba": (303, 309)}
+OBSERVED_EXACT = {"nba": (299, 331), "wnba": (309, 309)}
 #: The same among player-games whose minutes are within 6 s of the box (the lineup is right).
-OBSERVED_RIGHT = {"nba": (290, 297), "wnba": (303, 309)}
+OBSERVED_RIGHT = {"nba": (290, 297), "wnba": (309, 309)}
 #: Games whose released ``order_index`` predates the event-order repair: free throws the feed logs
 #: before a substitution sit after it (0022500775 actions 462 and 451, 0022500013 action 803;
 #: ``enhanced_pbp_from_payload`` on the raw payload puts them back before it). Points are each play's
-#: own since 0022600101, so on these rows they land on the lineup after the substitution: six
-#: player-games off the box by one. The running score had credited them before it, which matched
-#: (305 exact, 296 right). Every other right-lineup player-game is exact.
+#: own since 0022600101, so on these rows they land on the lineup after the substitution: six more
+#: player-games off the box by one. The running score had credited them before it (305 exact, 296
+#: right then; its one right-lineup miss was in 0022500013 too). Republishing these games' pbp
+#: and lineups from the current ``enhanced_pbp_from_payload`` order fixes them. The WNBA gate rose
+#: (303 -> 309): event points put 1022600228's six player-games back on the box.
 STALE_ORDER_GAMES = {"nba": {"0022500013", "0022500775"}, "wnba": set()}
-#: Observed: right-lineup player-games off the box outside those games (the same before the change).
-OBSERVED_RIGHT_OFF_ELSEWHERE = {"nba": 1, "wnba": 0}
+#: Observed: right-lineup player-games off the box outside those games.
+OBSERVED_RIGHT_OFF_ELSEWHERE = {"nba": 0, "wnba": 0}
 #: Games with a possession or action whose lineup lists fewer than five distinct players.
 SHORT_LINEUP_GAMES = {"nba": {"0022500559", "0022500632"}, "wnba": set()}
 #: Observed impact rows with no box-score row (a player the source lineup puts on the floor wrongly).
@@ -135,7 +137,7 @@ def test_plus_minus_matches_the_box_score(lg: str) -> None:
     assert right.height == right_n
     assert int((right["plus_minus"] == right["box_plus_minus"]).sum()) >= right_floor
     off = right.filter(pl.col("plus_minus") != pl.col("box_plus_minus"))
-    # the drop from the running-score era is all in the stale-order games: elsewhere, as many off as before
+    # every right-lineup miss is in the stale-order games
     assert (
         off.filter(~pl.col("game_id").is_in(sorted(STALE_ORDER_GAMES[lg]))).height <= OBSERVED_RIGHT_OFF_ELSEWHERE[lg]
     )

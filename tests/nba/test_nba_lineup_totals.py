@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import logging
 from pathlib import Path
 
 import polars as pl
@@ -32,10 +33,12 @@ from sportsdataverse.nba.nba_game_flow import nba_score_rows
 from sportsdataverse.nba.nba_game_impact import nba_impact_rows, nba_lineup_totals_check
 from sportsdataverse.nba.nba_lineups import (
     _boxscore_name_map,
+    _fold_name,
     _resolve_sub_in,
     _shows_on_court,
     boxscore_home_away,
     parse_rotation_resultsets,
+    players_on_court_from_pbp,
     players_on_court_from_quarter_boxscores,
     players_on_court_from_rotation,
 )
@@ -172,15 +175,13 @@ def test_bench_technical_is_not_an_appearance() -> None:
     assert _shows_on_court(shot)
 
 
-@pytest.mark.parametrize(("game_id", "action", "player"), [("0022500314", 635, 202696), ("0022600138", 622, None)])
-def test_accented_names_resolve_from_ascii_substitutions(game_id: str, action: int, player: int | None) -> None:
+@pytest.mark.parametrize(("game_id", "action", "player"), [("0022500314", 635, 202696), ("0022600138", 622, 1642881)])
+def test_accented_names_resolve_from_ascii_substitutions(game_id: str, action: int, player: int) -> None:
     game = _build(game_id)
     sub = game["pbp"].filter(pl.col("action_number") == action).to_dicts()[0]
     names = _boxscore_name_map(game["box"])[int(sub["team_id"])]
     resolved = _resolve_sub_in(sub["description"], names, [])
-    assert resolved is not None, sub["description"]
-    if player is not None:
-        assert resolved == player
+    assert resolved == player, sub["description"]  # Vučević, Bogoljub Marković
 
 
 def test_the_check_names_games_that_do_not_add_up() -> None:
@@ -204,3 +205,109 @@ def test_an_integer_game_id_in_the_finals_is_refused() -> None:
     finals = pl.DataFrame({"game_id": [22500232], "team_id": [game["schedule"]["home_team_id"][0]], "pts": [112]})
     with pytest.raises(TypeError, match="finals.game_id must be String"):
         lineup_totals_check(rows, finals)
+
+
+#: Recreating the CHI / MIL miss (an ASCII ``SUB:`` name that matches no one): game -> (side, actions).
+NAME_MISS_SHORT = {"0022500314": ("away", 7), "0022600138": ("home", 20)}
+
+
+@pytest.mark.parametrize("game_id", list(NAME_MISS_SHORT))
+def test_a_name_miss_leaves_a_flagged_short_stretch_not_a_duplicate(
+    game_id: str, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    # Undo the name folding: the box and pbp keep the accents, the SUB line does not, as before the fix.
+    monkeypatch.setattr("sportsdataverse.nba.nba_lineups._fold_name", lambda name: str(name).lower())
+    with caplog.at_level(logging.WARNING, logger="sportsdataverse.nba.nba_lineups"):
+        game = _build(game_id)
+    lineups = game["lineups"]
+    side, n_short = NAME_MISS_SHORT[game_id]
+    for s, slots in _SIDES.items():
+        known = pl.concat_list(slots).list.drop_nulls()
+        assert lineups.filter(known.list.n_unique() != known.list.len()).height == 0, s  # never one player twice
+        assert lineups.filter(known.list.len() < 5).height == (n_short if s == side else 0), s
+    assert any("no player named" in r.getMessage() for r in caplog.records)
+    assert any(
+        f"fewer than five known players on {n_short} actions of game {game_id}" in r.getMessage()
+        for r in caplog.records
+    )
+    with pytest.warns(LineupTotalsWarning, match=game_id):
+        _rows(game)
+
+
+def test_the_pbp_producer_seats_no_bench_technical() -> None:
+    # The same game through players_on_court_from_pbp (the producer without quarter boxes).
+    game = _build("0022500595")
+    home, away = boxscore_home_away(game["box"])
+    lineups = players_on_court_from_pbp(game["pbp"].drop("season"), game["box"], home_team_id=home, away_team_id=away)
+    assert lineups.height == game["lineups"].height
+    for side, slots in _SIDES.items():
+        known = pl.concat_list(slots).list.drop_nulls()
+        assert lineups.filter(known.list.n_unique() != 5).height == 0, side
+
+
+def test_fold_name_strips_accents() -> None:
+    assert [_fold_name(n) for n in ("Vučević", "Marković", "Jokić", "Dončić", "Šarić")] == [
+        "vucevic",
+        "markovic",
+        "jokic",
+        "doncic",
+        "saric",
+    ]
+
+
+#: The published bb_lineup_seasons lineups whose units do not add up (2024-25 NBA; 2025 WNBA).
+LINEUP_SEASONS_SHORT = {
+    "nba": {
+        "0022400078",
+        "0022400249",
+        "0022400422",
+        "0022400433",
+        "0022400522",
+        "0022400565",
+        "0022400656",
+        "0022400685",
+        "0022400826",
+        "0022400849",
+        "0022401088",
+    },
+    "wnba": {"1022500218"},
+}
+
+
+@pytest.mark.parametrize("lg", list(LINEUP_SEASONS_SHORT))
+def test_the_check_names_exactly_the_short_games_of_the_lineup_seasons_corpus(lg: str) -> None:
+    fx = Path(__file__).resolve().parents[1] / "fixtures" / "bb_lineup_seasons"
+    read = {
+        n: pl.read_parquet(fx / f"{lg}_{n}_2025.parquet") for n in ("pbp", "game_lineups", "possessions", "schedule")
+    }
+    with pytest.warns(LineupTotalsWarning):
+        rows = nba_impact_rows(
+            read["pbp"],
+            read["game_lineups"],
+            read["possessions"],
+            read["schedule"],
+            league_id="00" if lg == "nba" else "10",
+        )
+    off = nba_lineup_totals_check(rows, read["schedule"])
+    assert set(off["game_id"]) == LINEUP_SEASONS_SHORT[lg]
+    assert (off["unit_seconds"] < off["team_seconds"]).all()
+
+
+def test_a_bench_player_seated_twice_leaves_a_flagged_short_stretch(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    # Undo the technical-foul rule, as before the fix: Stewart starts the 3rd from the bench, so
+    # "SUB: Stewart FOR ..." brings in a player already on the floor. His slot goes vacant instead.
+    monkeypatch.setattr("sportsdataverse.nba.nba_lineups._shows_on_court", lambda row: True)
+    with caplog.at_level(logging.WARNING, logger="sportsdataverse.nba.nba_lineups"):
+        game = _build("0022500595")
+    lineups = game["lineups"]
+    for s, slots in _SIDES.items():
+        known = pl.concat_list(slots).list.drop_nulls()
+        assert lineups.filter(known.list.n_unique() != known.list.len()).height == 0, s
+        assert lineups.filter(known.list.len() < 5).height == (9 if s == "home" else 0), s
+    assert any(
+        "fewer than five known players on 9 actions of game 0022500595" in r.getMessage() for r in caplog.records
+    )
+    with pytest.warns(LineupTotalsWarning, match="0022500595"):
+        _rows(game)
