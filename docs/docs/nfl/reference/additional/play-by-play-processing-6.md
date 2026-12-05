@@ -1,10 +1,10 @@
 ---
-title: "NFL — additional Python functions — Play-by-play processing: split_pat–team_name"
-sidebar_label: "Play-by-play processing: split_pat–team_name"
+title: "NFL — additional Python functions — Play-by-play processing: split_pat"
+sidebar_label: "Play-by-play processing: split_pat"
 sidebar_position: 16
-description: "NFL — additional Python functions — Play-by-play processing: split_pat–team_name — function reference in sdv-py, the SportsDataverse Python package."
+description: "NFL — additional Python functions — Play-by-play processing: split_pat — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NFL — additional Python functions — Play-by-play processing: split_pat–team_name
+# NFL — additional Python functions — Play-by-play processing: split_pat
 
 ### split_pat_rows {#split_pat_rows}
 
@@ -24,7 +24,7 @@ the play text, and carries the try: `xp_attempt` / `two_point_attempt`, `extra_p
 (`good` / `failed` / `blocked`; ESPN leaves a blocked PAT null), `two_point_conv_result`
 (`success` / `failure`), `play_type_nfl` (`XP_KICK` / `PAT2`) and `type.text`. The results come
 from ESPN's columns where the feed has them, else from the text. The touchdown row hands the try over
-(its PAT flags become `False` and its PAT results null). Every other column of a split row is null.
+(its PAT flags become `False` and its PAT results null). Other columns are null but the try's holder / snapper.
 
 ESPN gives the try no id, so the split row's `id` is the touchdown's `id + 1` and `pat_of_id` names
 the touchdown (null on every other row). Its `game_play_number` is the touchdown's.
@@ -607,6 +607,13 @@ The rows of `plays` in their original order, each folded try right after its tou
 | `out_of_bounds` | Int8 | Binary indicator (1/0) that the play text says the ball carrier went out of bounds (ran ob, pushed ob or sacked ob), nflfastR's rule; a kick out of bounds is 0. ESPN's text carries the wording from week 8 of 2008 on, so earlier games read 0. Null on a try row that split_pat_rows adds. |
 | `replay_or_challenge` | Int8 | Binary indicator (1/0) that the play text mentions a review (a booth review or a coach's challenge), nflfastR's rule; 0 means no review is in the text, not that the play was not reviewed. ESPN's text carries the wording from week 8 of 2008 on, so earlier games read 0, and from 2025 ESPN records some reviews the text never mentions (an automatic touchdown review) only in review.type / review.upheld. Null on a try row that split_pat_rows adds. |
 | `replay_or_challenge_result` | String | Result of the review read from the play text (upheld, reversed, confirmed, else denied), nflfastR's rule; null when the text mentions no review, which includes a review recorded only in review.type / review.upheld, and on a try row that split_pat_rows adds. |
+| `touchback` | Int8 | Binary indicator (1/0) that the play text mentions a touchback (kickoff, punt, interception or fumble), nflfastR's rule; kickoff_tb / punt_tb remain the kick-specific flags. Null on a try row that split_pat_rows adds. ESPN's text names it from week 8 of 2008 on; before that the text is mostly a stub or prose and this reads 0 / null on most plays. |
+| `penalty_type` | String | The penalty named in the play text ("PENALTY on X, <type>, N yards"), nflfastR's rule, on a play with a penalty flag; the two dynamic-kickoff fouls (2024+) are named as nflverse names them. Null on a declined or offsetting foul ("Penalty on X, <type>, declined."), on a foul not written in that form (no uppercase "PENALTY on" or no yardage), as nflverse's own column is, and on a try row that split_pat_rows adds. ESPN's text names it from week 8 of 2008 on; before that the text is mostly a stub or prose and this reads 0 / null on most plays. |
+| `qb_scramble` | Int8 | Binary indicator (1/0) that the play text says the quarterback scrambled (" scrambles"), nflfastR's rule. With source="shield" the column is nflverse's own, whose fix_scrambles also marks 1999-2005 scrambles the text does not name. Null on a try row that split_pat_rows adds. ESPN's text names it from week 8 of 2008 on; before that the text is mostly a stub or prose and this reads 0 / null on most plays. |
+| `qb_spike` | Int8 | Binary indicator (1/0) that the play text says the ball was spiked (" spiked"), nflfastR's rule. Null on a try row that split_pat_rows adds. ESPN's text names it from week 8 of 2008 on; before that the text is mostly a stub or prose and this reads 0 / null on most plays. |
+| `run_gap` | String | The gap of a run as the play text names it (end, tackle or guard; "left end" is end), nflfastR's rule; null on a run up the middle, on a no-play, on a play that is not a run, and on a try row that split_pat_rows adds. ESPN's text names it from week 8 of 2008 on; before that the text is mostly a stub or prose and this reads 0 / null on most plays. |
+| `qb_hit` | Int8 | Binary indicator (1/0) that the passer was hit: a bracketed name in the play text ("[A.Name]"), or a sack credited to a defender that is neither out of bounds nor a fumble (read from the ruling that stands after a review), as nflverse's stat feed counts it; 0 on a no-play. The nflverse view's qb_hit counts every sack. Null on a try row that split_pat_rows adds. ESPN's text names it from week 8 of 2008 on; before that the text is mostly a stub or prose and this reads 0 / null on most plays. |
+| `qb_hit_1_player_name` | String | Name of the player who hit the passer, as the play text writes it: the bracketed name, else the credited sacker (the first of a split sack). Null when qb_hit is 0. |
 
 **Raises**
 
@@ -623,27 +630,3 @@ proc.espn_nfl_pbp()
 proc.run_processing_pipeline()
 plays = split_pat_rows(proc.plays_frame)
 ```
-
-### team_name_fn {#team_name_fn}
-
-`team_name_fn(expr: 'pl.Expr') -> 'pl.Expr'`
-
-Fold historical/relocated team codes onto their current abbreviation.
-
-Verbatim port of nflfastR's `team_name_fn` (a plain
-`stringr::str_replace_all` over a 10-entry named vector). Operates as a
-**substring** replace (not a full-value lookup) so it also fixes
-embedded codes like `"SD 49" -> "LAC 49"` on yard-line columns. The
-10 from-codes are disjoint from all of their to-values, so the order of
-the 10 sequential replacements does not matter (verified in
-`tests.nfl.test_nfl_clean`).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `expr` | `Expr` |  | A `polars.Expr` over a Utf8 column (e.g. `pl.col("posteam")`). |
-
-**Returns**
-
-The same expression with every occurrence of the 10 historical codes replaced by their current-franchise code.

@@ -146,7 +146,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [shield_nfl_pbp](additional/play-by-play-processing-5.md#shield_nfl_pbp) | Build one NFL game's nflverse-shape play-by-play from Shield, at ANY game phase. |
 | [shield_to_espn_summary](additional/play-by-play-processing-5.md#shield_to_espn_summary) | Project one Shield game (any phase) onto an ESPN-summary-shaped dict. |
 | [split_pat_rows](additional/play-by-play-processing-6.md#split_pat_rows) | Give every PAT that ESPN folded into its touchdown row a row of its own, as nflverse does. |
-| [team_name_fn](additional/play-by-play-processing-6.md#team_name_fn) | Fold historical/relocated team codes onto their current abbreviation. |
+| [team_name_fn](additional/play-by-play-processing-7.md#team_name_fn) | Fold historical/relocated team codes onto their current abbreviation. |
 
 ## Models and calculators
 
