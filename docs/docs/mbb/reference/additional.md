@@ -157,7 +157,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [select_matching](additional/stats-ncaa-org-3.md#select_matching) | JSoup `root.select(sel + ":matches(regex)")`: candidates whose full |
 | [select_matching_own](additional/stats-ncaa-org-3.md#select_matching_own) | JSoup `root.select(sel + ":matchesOwn(regex)")`: candidates whose |
 | [shot_js_to_html](additional/stats-ncaa-org-3.md#shot_js_to_html) | Converts client-side `addShot(...)` JS calls into parseable |
-| [shot_value](additional/stats-ncaa-org-3.md#shot_value) | Classify a play-by-play event string as a 3, a 2, or an assist |
+| [shot_value](additional/stats-ncaa-org-4.md#shot_value) | Classify a play-by-play event string as a 3, a 2, or an assist |
 | [sides_from_box](additional/stats-ncaa-org-4.md#sides_from_box) | Lets the play-by-play and shot parsers reuse the pairing `get_box_lineup` |
 | [solve_rapm_league](additional/stats-ncaa-org-4.md#solve_rapm_league) | Weighted sparse joint O/D ridge over matchup stints. |
 | [split_half_se_check](additional/stats-ncaa-org-4.md#split_half_se_check) | Odd-vs-even-game refit: are the standard errors on the right scale? |

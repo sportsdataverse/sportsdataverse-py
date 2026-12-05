@@ -1,10 +1,41 @@
 ---
-title: "Men's college basketball — additional Python functions — stats.ncaa.org: sides_from–validate_lineup"
-sidebar_label: "stats.ncaa.org: sides_from–validate_lineup"
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: shot_value–validate_lineup"
+sidebar_label: "stats.ncaa.org: shot_value–validate_lineup"
 sidebar_position: 6
-description: "Men's college basketball — additional Python functions — stats.ncaa.org: sides_from–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: shot_value–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — stats.ncaa.org: sides_from–validate_lineup
+# Men's college basketball — additional Python functions — stats.ncaa.org: shot_value–validate_lineup
+
+### shot_value {#shot_value}
+
+`shot_value(event_str: 'str') -> 'int'`
+
+Classify a play-by-play event string as a 3, a 2, or an assist
+
+(`ShotEnrichmentUtils.shot_value`).
+
+Ported as an ordered first-match cascade, exactly mirroring the Scala
+`match` arm order (assist is tested first, so an assist string never
+falls through to a shot classifier).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `event_str` | `str` |  | The raw play-by-play event string. |
+
+**Returns**
+
+`0` for an assist, `3` for any 3-pointer (made or missed), `2` for any 2-pointer (made or missed), or `-1` for anything else (rebounds, turnovers, unparseable, ...).
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_pbp_glue import shot_value
+shot_value("18:28:00,0-0,Eric Ayala, 3pt jumpshot made")   # 3
+shot_value("18:28:00,0-0,Kyle Guy, assist")                # 0
+shot_value("04:28:0,52-59,Team, rebound deadballdeadball")  # -1
+```
 
 ### sides_from_box {#sides_from_box}
 

@@ -86750,13 +86750,20 @@ ncaa_pbp_canonical:
   event_team_ncaa_team_id: stats.ncaa.org team identifier of the team credited with the event.
   event_type: Event type parsed from the play text (Two Point Jumper, Draw Foul, Commits Foul, Enters Game, ...); empty on
     the few shots the parse leaves untyped.
-  fast_break: 1 when the secondary feed marks the shot as a fast break, else 0; null on contests that feed lacks.
+  fast_break: 1 when the play text marks the shot a fast break (the token is_fastbreak reads), else 0; parsed from the LiveStats
+    tokens in event_description (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release built before
+    the column existed.
   foul_class: Parsed category of the foul event (e.g. personal, offensive).
-  foul_descriptor: Foul detail from the secondary feed (shooting, classa, flagrant1, oneandone, ...); null otherwise.
-  foul_subtype: Foul kind from the secondary feed (personal, offensive, technical); null otherwise.
+  foul_descriptor: Foul detail (shooting, classa, flagrant1, oneandone, ...); parsed from the LiveStats tokens in event_description
+    (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release built before the column existed.
+  foul_subtype: Foul kind (personal, offensive, technical, admin, coach, bench); parsed from the LiveStats tokens in event_description
+    (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release built before the column existed.
   foul_tech_class: Parsed technical-foul class for technical foul events, when present.
-  free_throws_awarded: Free throws the foul awards, from the secondary feed; null otherwise.
-  from_turnover: 1 when the secondary feed marks the shot as off a turnover, else 0; null on contests that feed lacks.
+  free_throws_awarded: Free throws the foul awards (the count ft_awarded reads); parsed from the LiveStats tokens in event_description
+    (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release built before the column existed.
+  from_turnover: 1 when the play text marks the shot off a turnover (the token is_from_turnover reads), else 0; parsed from
+    the LiveStats tokens in event_description (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release
+    built before the column existed.
   ft_attempts: Total free throws in the trip this attempt belongs to.
   ft_awarded: Number of free throws awarded by the foul.
   ft_number: Which free throw of the trip this attempt is (1 of 2, 2 of 2, etc.).
@@ -86783,7 +86790,7 @@ ncaa_pbp_canonical:
   home_ncaa_team_id: stats.ncaa.org team identifier for the home team.
   home_score: Home team score after the event.
   home_team_id: ESPN team identifier of the home team (home_espn_team_id as Int64); null for a non-Division I team.
-  in_penalty: Penalty-situation marker from the secondary feed; null on contests that feed lacks.
+  in_penalty: 'Always null: stats.ncaa.org prints no penalty or bonus token. Kept for the NBA qualifiers schema.'
   is_fastbreak: Flag marking the shot as a fast-break attempt, from the stats.ncaa.org play text.
   is_field_goal: 'True for a field-goal attempt: a made or missed event that is not a free throw, untyped shots included.'
   is_flagrant: Flag marking the foul as flagrant.
@@ -86792,7 +86799,7 @@ ncaa_pbp_canonical:
   is_from_turnover: Flag marking an attempt generated off an opponent turnover.
   is_garbage_time: Flag marking events in garbage time under the score-margin and clock rule of the pbp builder.
   is_home_offense: True when the home team has the ball (poss_team is home).
-  is_jump_ball: True for a jump ball (won or lost).
+  is_jump_ball: True for a jump-ball row (won, lost, held, lodged or out of bounds).
   is_looseball_foul: Flag marking the foul as a loose-ball foul.
   is_made_shot: True for a made field goal.
   is_missed_shot: True for a missed field goal.
@@ -86820,7 +86827,9 @@ ncaa_pbp_canonical:
   player_2: Name of the secondary player on the event (e.g., the assister or the player subbed for), when present.
   player_2_clean_name: Normalized (diacritics- and punctuation-cleaned) name for player_2.
   player_2_id: stats.ncaa.org player identifier for player_2, resolved through the roster name matcher.
-  points_in_paint: 1 when the secondary feed marks the shot as in the paint, else 0; null on contests that feed lacks.
+  points_in_paint: 1 when the play text marks the shot in the paint (the token is_paint reads), else 0; parsed from the LiveStats
+    tokens in event_description (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release built before
+    the column existed.
   poss_length: Duration of the enclosing possession in seconds.
   poss_num: Sequential possession number within the game that the event belongs to.
   poss_team: Name of the team in possession when the event occurred.
@@ -86828,12 +86837,16 @@ ncaa_pbp_canonical:
   poss_team_ncaa_team_id: stats.ncaa.org team identifier of the team in possession.
   possession_number: Possession number within the contest (poss_num as Int64).
   season: Season, the year in which it ends.
-  second_chance: 1 when the secondary feed marks the shot as a second chance, else 0; null on contests that feed lacks.
-  seconds_remaining: Seconds remaining in the period, read from clock.
+  second_chance: 1 when the play text marks the shot a second chance (the token is_second_chance reads), else 0; parsed from
+    the LiveStats tokens in event_description (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release
+    built before the column existed.
+  seconds_remaining: Seconds remaining in the period, read from clock; null when clock is blank.
   shot_value: Point value of a field goal (2 or 3); null for other events and for an untyped shot.
-  status: "Parse status of the contest (bigballR's): CLEAN, SUB_MISTAKE when the substitutions do not pair up, NO_PLAYER when the page has no usable player names or substitutions (no lineups)."
+  status: 'Parse status of the contest (bigballR''s): CLEAN, SUB_MISTAKE when the substitutions do not pair up, NO_PLAYER
+    when the page has no usable player names or substitutions (no lineups).'
   sub_deviate: Per-game count of substitution-tracking deviations found while walking lineups forward; nonzero flags imperfect
     substitution data.
-  timeout_type: Type of timeout called (e.g. full, 30-second, media).
-  turnover_subtype: Turnover kind from the secondary feed (badpass, lostball, outofbounds, ...); null otherwise.
-  turnover_type: Parsed turnover subtype (e.g. lost ball, bad pass, travel).
+  timeout_type: Timeout kind from the play text (short or full on the LiveStats pages); null otherwise.
+  turnover_subtype: Turnover kind (badpass, lostball, offensive, outofbounds, ...); parsed from the LiveStats tokens in event_description
+    (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release built before the column existed.
+  turnover_type: Turnover kind from the play text, as the page spells it (badpass, lostball, travel, ...); null otherwise.

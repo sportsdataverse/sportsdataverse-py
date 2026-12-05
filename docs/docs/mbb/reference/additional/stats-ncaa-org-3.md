@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–shot_value"
-sidebar_label: "stats.ncaa.org: ncaa_mbb–shot_value"
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–shot_js"
+sidebar_label: "stats.ncaa.org: ncaa_mbb–shot_js"
 sidebar_position: 5
-description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–shot_value — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–shot_js — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–shot_value
+# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–shot_js
 
 ### ncaa_mbb_player_stats {#ncaa_mbb_player_stats}
 
@@ -427,7 +427,7 @@ same name is replaced, so the function can run twice.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | `load_ncaa_mbb_pbp` / `load_ncaa_wbb_pbp` rows, whole contests in the release's row order. The tags are added only when `event_description` is present. |
+| `pbp` | `DataFrame` |  | `load_ncaa_mbb_pbp` / `load_ncaa_wbb_pbp` rows, whole contests in the release's row order (`order_index` numbers the rows as given). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
 
 **Returns**
@@ -518,23 +518,23 @@ same name is replaced, so the function can run twice.
 | `is_flagrant` | Boolean | Flag marking the foul as flagrant. |
 | `foul_tech_class` | String | Parsed technical-foul class for technical foul events, when present. |
 | `ft_awarded` | Int64 | Number of free throws awarded by the foul. |
-| `turnover_type` | String | Parsed turnover subtype (e.g. lost ball, bad pass, travel). |
+| `turnover_type` | String | Turnover kind from the play text, as the page spells it (badpass, lostball, travel, ...); null otherwise. |
 | `is_team_turnover` | Boolean | Flag marking a turnover charged to the team rather than an individual player. |
-| `timeout_type` | String | Type of timeout called (e.g. full, 30-second, media). |
+| `timeout_type` | String | Timeout kind from the play text (short or full on the LiveStats pages); null otherwise. |
 | `challenge_outcome` | String | Outcome of a coach's challenge or video-review event, when present. |
 | `season` | Int64 | Season, the year in which it ends. |
-| `points_in_paint` | Int64 | 1 when the secondary feed marks the shot as in the paint, else 0; null on contests that feed lacks. |
-| `from_turnover` | Int64 | 1 when the secondary feed marks the shot as off a turnover, else 0; null on contests that feed lacks. |
-| `second_chance` | Int64 | 1 when the secondary feed marks the shot as a second chance, else 0; null on contests that feed lacks. |
-| `fast_break` | Int64 | 1 when the secondary feed marks the shot as a fast break, else 0; null on contests that feed lacks. |
-| `in_penalty` | String | Penalty-situation marker from the secondary feed; null on contests that feed lacks. |
-| `foul_subtype` | String | Foul kind from the secondary feed (personal, offensive, technical); null otherwise. |
-| `foul_descriptor` | String | Foul detail from the secondary feed (shooting, classa, flagrant1, oneandone, ...); null otherwise. |
-| `turnover_subtype` | String | Turnover kind from the secondary feed (badpass, lostball, outofbounds, ...); null otherwise. |
-| `free_throws_awarded` | Int64 | Free throws the foul awards, from the secondary feed; null otherwise. |
+| `points_in_paint` | Int64 | 1 when the play text marks the shot in the paint (the token is_paint reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release built before the column existed. |
+| `from_turnover` | Int64 | 1 when the play text marks the shot off a turnover (the token is_from_turnover reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release built before the column existed. |
+| `second_chance` | Int64 | 1 when the play text marks the shot a second chance (the token is_second_chance reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release built before the column existed. |
+| `fast_break` | Int64 | 1 when the play text marks the shot a fast break (the token is_fastbreak reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release built before the column existed. |
+| `in_penalty` | String | Always null: stats.ncaa.org prints no penalty or bonus token. Kept for the NBA qualifiers schema. |
+| `foul_subtype` | String | Foul kind (personal, offensive, technical, admin, coach, bench); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release built before the column existed. |
+| `foul_descriptor` | String | Foul detail (shooting, classa, flagrant1, oneandone, ...); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release built before the column existed. |
+| `turnover_subtype` | String | Turnover kind (badpass, lostball, offensive, outofbounds, ...); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release built before the column existed. |
+| `free_throws_awarded` | Int64 | Free throws the foul awards (the count ft_awarded reads); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release built before the column existed. |
 | `order_index` | Int64 | Event order within the contest, 1..n, from the release's row order (game order). |
 | `possession_number` | Int64 | Possession number within the contest (poss_num as Int64). |
-| `seconds_remaining` | Float64 | Seconds remaining in the period, read from clock. |
+| `seconds_remaining` | Float64 | Seconds remaining in the period, read from clock; null when clock is blank. |
 | `home_team_id` | Int64 | ESPN team identifier of the home team (home_espn_team_id as Int64); null for a non-Division I team. |
 | `away_team_id` | Int64 | ESPN team identifier of the away team (away_espn_team_id as Int64); null for a non-Division I team. |
 | `offense_team_id` | Int64 | ESPN team identifier of the team in possession (poss_team); null for a non-Division I team. |
@@ -558,7 +558,7 @@ same name is replaced, so the function can run twice.
 | `is_turnover` | Boolean | True for a turnover. |
 | `is_foul` | Boolean | True on the fouler's row (Commits Foul), not the fouled player's Draw Foul row, so a foul counts once. |
 | `is_substitution` | Boolean | True for a player entering or leaving the game. |
-| `is_jump_ball` | Boolean | True for a jump ball (won or lost). |
+| `is_jump_ball` | Boolean | True for a jump-ball row (won, lost, held, lodged or out of bounds). |
 | `is_timeout` | Boolean | True for a timeout. |
 
 **Raises**
@@ -1293,35 +1293,4 @@ The `circle.shot` elements reconstructed from every matching line (non-matching 
 from sportsdataverse.mbb.mbb_ncaa_shot_parser import shot_js_to_html
 js = "addShot(27.0, 77.0, 392, false, 1, 'title text', 'class', false);"
 circles = shot_js_to_html(js)
-```
-
-### shot_value {#shot_value}
-
-`shot_value(event_str: 'str') -> 'int'`
-
-Classify a play-by-play event string as a 3, a 2, or an assist
-
-(`ShotEnrichmentUtils.shot_value`).
-
-Ported as an ordered first-match cascade, exactly mirroring the Scala
-`match` arm order (assist is tested first, so an assist string never
-falls through to a shot classifier).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `event_str` | `str` |  | The raw play-by-play event string. |
-
-**Returns**
-
-`0` for an assist, `3` for any 3-pointer (made or missed), `2` for any 2-pointer (made or missed), or `-1` for anything else (rebounds, turnovers, unparseable, ...).
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_pbp_glue import shot_value
-shot_value("18:28:00,0-0,Eric Ayala, 3pt jumpshot made")   # 3
-shot_value("18:28:00,0-0,Kyle Guy, assist")                # 0
-shot_value("04:28:0,52-59,Team, rebound deadballdeadball")  # -1
 ```
