@@ -1115,16 +1115,16 @@ else:
     │ ---     ┆ ---             ┆ ---               ┆ ---    ┆ ---         ┆ ---  │
     │ i64     ┆ str             ┆ str               ┆ f64    ┆ f64         ┆ f64  │
     ╞═════════╪═════════════════╪═══════════════════╪════════╪═════════════╪══════╡
-    │ 349     ┆ Black Knights   ┆ ARMY              ┆ 2.0    ┆ 0.8333333   ┆ 10.0 │
-    │ 178     ┆ Tigers          ┆ RIT               ┆ 10.0   ┆ 0.230769    ┆ 3.0  │
-    │ 2529    ┆ Pioneers        ┆ SHU               ┆ 8.0    ┆ 0.428571    ┆ 6.0  │
-    │ 2060    ┆ Falcons         ┆ BENT              ┆ 6.0    ┆ 0.6         ┆ 9.0  │
-    │ 2523    ┆ Colonials       ┆ RMU               ┆ 8.0    ┆ 0.466667    ┆ 7.0  │
-    │ 2005    ┆ Falcons         ┆ AFA               ┆ 10.0   ┆ 0.375       ┆ 6.0  │
-    │ 2099    ┆ Golden Griffins ┆ CAN               ┆ 10.0   ┆ 0.2857143   ┆ 4.0  │
+    │ 349     ┆ Black Knights   ┆ ARMY              ┆ 3.0    ┆ 0.7692308   ┆ 10.0 │
+    │ 178     ┆ Tigers          ┆ RIT               ┆ 10.0   ┆ 0.2857143   ┆ 4.0  │
+    │ 2060    ┆ Falcons         ┆ BENT              ┆ 6.0    ┆ 0.625       ┆ 10.0 │
+    │ 2523    ┆ Colonials       ┆ RMU               ┆ 9.0    ┆ 0.4375      ┆ 7.0  │
+    │ 2529    ┆ Pioneers        ┆ SHU               ┆ 8.0    ┆ 0.5         ┆ 8.0  │
     │ 107     ┆ Crusaders       ┆ HC                ┆ 11.0   ┆ 0.3529412   ┆ 6.0  │
-    │ 315     ┆ Purple Eagles   ┆ NIA               ┆ 6.0    ┆ 0.6         ┆ 9.0  │
-    │ 127     ┆ Spartans        ┆ MSU               ┆ 4.0    ┆ 0.6363636   ┆ 7.0  │
+    │ 2005    ┆ Falcons         ┆ AFA               ┆ 11.0   ┆ 0.3529412   ┆ 6.0  │
+    │ 2099    ┆ Golden Griffins ┆ CAN               ┆ 10.0   ┆ 0.333333    ┆ 5.0  │
+    │ 315     ┆ Purple Eagles   ┆ NIA               ┆ 6.0    ┆ 0.625       ┆ 10.0 │
+    │ 127     ┆ Spartans        ┆ MSU               ┆ 4.0    ┆ 0.6923077   ┆ 9.0  │
     └─────────┴─────────────────┴───────────────────┴────────┴─────────────┴──────┘
 
 
@@ -1474,19 +1474,15 @@ else:
 ```
 
     ✅ ufl teams
-
-
     ✅ xfl teams
+
+
     ✅ cfl teams
-
-
     ✅ college_baseball teams
 
 
     ✅ college_softball teams
     ✅ mch teams
-
-
     ✅ wch teams
     Total teams across all 7 leagues: 1067
 
@@ -1532,7 +1528,7 @@ else:
     print('no CFL games today (or offseason)')
 ```
 
-    ✅ today's CFL slate (20261201)
+    ✅ today's CFL slate (20261205)
     no CFL games today (or offseason)
 
 
@@ -1567,8 +1563,6 @@ player_info
 ```
 
     No site v2 athlete page for the first 5 roster players; showing the core v2 record
-
-
     ✅ MCH player core (id=5136656)
 
 
@@ -1611,8 +1605,6 @@ _keys(injuries_cfl)
 
     ✅ UFL news
     <class 'polars.dataframe.frame.DataFrame'>
-
-
     ✅ CFL injuries
     <class 'polars.dataframe.frame.DataFrame'>
 
@@ -1648,8 +1640,8 @@ This means:
   a generic fall-through like `parse_items`, `parse_single_entity`, or
   `parse_summary`). You can always get the raw dict by omitting the kwarg.
 
-**Total wrappers across all eight SDV leagues** (including the 0.0.51 originals
-plus the 0.0.59 expansion): **819 registered functions**.
+The wrapper count per league is computed live in the last cell of this section, so it
+cannot go stale when a wrapper is added or removed.
 
 ### Listing all functions on any league module
 
@@ -1668,20 +1660,24 @@ print('sample:', ufl_fns[:8], '...')
 
 ```python
 # Quick cross-league count
+total = 0
 for name, mod in [('ufl', ufl), ('xfl', xfl), ('cfl', cfl),
                   ('college_baseball', cbb), ('college_softball', cbs),
                   ('mch', mch), ('wch', wch)]:
     n = len([f for f in dir(mod) if f.startswith('espn_')])
+    total += n
     print(f'  {name:20s}: {n} wrappers')
+print('  ' + 'all seven'.ljust(20) + f': {total} wrappers')
 ```
 
       ufl                 : 113 wrappers
       xfl                 : 112 wrappers
-      cfl                 : 112 wrappers
-      college_baseball    : 124 wrappers
-      college_softball    : 121 wrappers
+      cfl                 : 111 wrappers
+      college_baseball    : 123 wrappers
+      college_softball    : 120 wrappers
       mch                 : 118 wrappers
       wch                 : 118 wrappers
+      all seven           : 815 wrappers
 
 
 ---

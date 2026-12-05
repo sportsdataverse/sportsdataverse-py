@@ -69,6 +69,8 @@ TUTORIALS: list[tuple[str, str, int]] = [
     ("18_prediction_markets_intro", "Prediction markets", 18),
     ("19_more_sources_intro", "More sources", 19),
     ("20_espn_fantasy_intro", "ESPN Fantasy", 20),
+    ("21_plotting_with_sdvplot", "Plotting with sdvplot", 21),
+    ("22_espn_core_v2_players", "ESPN Core v2 players", 22),
 ]
 
 
