@@ -163,12 +163,12 @@ By default you get a flat polars frame; pass `return_parsed=False` for the dict.
 
 ```python
 # Raw payload — orient yourself with the top-level keys
-board_raw = safe('UFL scoreboard (raw)', lambda: ufl.espn_ufl_scoreboard(dates=UFL_DATE))
+board_raw = safe('UFL scoreboard (raw)', lambda: ufl.espn_ufl_scoreboard(dates=UFL_DATE, return_parsed=False))
 _keys(board_raw)
 ```
 
     ✅ UFL scoreboard (raw)
-    <class 'polars.dataframe.frame.DataFrame'>
+    top-level keys: ['leagues', 'events', 'provider', 'week']
 
 
 
@@ -361,13 +361,13 @@ UFL_CHAMPIONSHIP_ID = int(board['game_id'][0]) if board is not None and board.he
 
 summary_ufl = safe(
     'UFL game summary (raw)',
-    lambda: ufl.espn_ufl_summary(event_id=UFL_CHAMPIONSHIP_ID),
+    lambda: ufl.espn_ufl_summary(event_id=UFL_CHAMPIONSHIP_ID, return_parsed=False),
 )
 _keys(summary_ufl)
 ```
 
     ✅ UFL game summary (raw)
-    top-level keys: ['boxscore_player', 'boxscore_team', 'plays', 'winprobability', 'leaders', 'game_info', 'officials', 'header', 'season_series', 'against_the_spread', 'standings', 'broadcasts', 'format', 'pickcenter', 'odds']
+    top-level keys: ['boxscore', 'format', 'gameInfo', 'leaders', 'broadcasts', 'pickcenter', 'odds', 'againstTheSpread', 'news', 'header', 'winprobability', 'videos', 'wallclockAvailable', 'meta', 'standings']
 
 
 
@@ -960,13 +960,13 @@ CBS_CHAMPIONSHIP_ID = int(board_cbs['game_id'][0]) if board_cbs is not None and 
 
 summary_cbs = safe(
     'college softball game summary (raw)',
-    lambda: cbs.espn_college_softball_summary(event_id=CBS_CHAMPIONSHIP_ID),
+    lambda: cbs.espn_college_softball_summary(event_id=CBS_CHAMPIONSHIP_ID, return_parsed=False),
 )
 _keys(summary_cbs)
 ```
 
     ✅ college softball game summary (raw)
-    top-level keys: ['boxscore_player', 'boxscore_team', 'plays', 'winprobability', 'leaders', 'game_info', 'officials', 'header', 'season_series', 'against_the_spread', 'standings', 'broadcasts', 'format', 'pickcenter', 'odds']
+    top-level keys: ['notes', 'boxscore', 'format', 'gameInfo', 'seasonseries', 'broadcasts', 'pickcenter', 'odds', 'againstTheSpread', 'rosters', 'news', 'header', 'videos', 'plays', 'playsMap']
 
 
 ---
@@ -1478,12 +1478,10 @@ else:
 
 
     ✅ cfl teams
-
-
     ✅ college_baseball teams
+
+
     ✅ college_softball teams
-
-
     ✅ mch teams
 
 
@@ -1593,26 +1591,29 @@ player_info
 
 [`espn_{prefix}_news()`](../ufl/reference/site.md#espn_ufl_news) and
 [`espn_{prefix}_injuries()`](../ufl/reference/site.md#espn_ufl_injuries)
-need no arguments — just call them for the latest feed. Both return raw
-dicts; parsed versions are available where a parser is registered.
+need no arguments — just call them for the latest feed. The cell below asks for
+the raw dicts with `return_parsed=False`; leave it out for parsed frames where a
+parser is registered.
 
 
 ```python
 # UFL news (current, no date needed)
-news_ufl = safe('UFL news', lambda: ufl.espn_ufl_news())
+news_ufl = safe('UFL news (raw)', lambda: ufl.espn_ufl_news(return_parsed=False))
 _keys(news_ufl)
 
 # CFL injuries
-injuries_cfl = safe('CFL injuries', lambda: cfl.espn_cfl_injuries())
+injuries_cfl = safe('CFL injuries (raw)', lambda: cfl.espn_cfl_injuries(return_parsed=False))
 _keys(injuries_cfl)
 ```
 
-    ✅ UFL news
-    <class 'polars.dataframe.frame.DataFrame'>
+    ✅ UFL news (raw)
 
 
-    ✅ CFL injuries
-    <class 'polars.dataframe.frame.DataFrame'>
+    top-level keys: ['header', 'link', 'articles']
+
+
+    ✅ CFL injuries (raw)
+    top-level keys: ['timestamp', 'status', 'season', 'injuries']
 
 
 ---
