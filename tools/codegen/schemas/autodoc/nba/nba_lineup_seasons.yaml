@@ -79,6 +79,42 @@ columns:
 - name: opp_ft_rate
   type: double
   description: ''
+- name: rim_rate
+  type: double
+  description: ''
+- name: mid_rate
+  type: double
+  description: ''
+- name: fg3_rate
+  type: double
+  description: ''
+- name: rim_pct
+  type: double
+  description: ''
+- name: mid_pct
+  type: double
+  description: ''
+- name: fg3_pct
+  type: double
+  description: ''
+- name: opp_rim_rate
+  type: double
+  description: ''
+- name: opp_mid_rate
+  type: double
+  description: ''
+- name: opp_fg3_rate
+  type: double
+  description: ''
+- name: opp_rim_pct
+  type: double
+  description: ''
+- name: opp_mid_pct
+  type: double
+  description: ''
+- name: opp_fg3_pct
+  type: double
+  description: ''
 - name: off_rtg_rank
   type: double
   description: ''
@@ -110,6 +146,42 @@ columns:
   type: double
   description: ''
 - name: opp_ft_rate_rank
+  type: double
+  description: ''
+- name: rim_rate_rank
+  type: double
+  description: ''
+- name: mid_rate_rank
+  type: double
+  description: ''
+- name: fg3_rate_rank
+  type: double
+  description: ''
+- name: rim_pct_rank
+  type: double
+  description: ''
+- name: mid_pct_rank
+  type: double
+  description: ''
+- name: fg3_pct_rank
+  type: double
+  description: ''
+- name: opp_rim_rate_rank
+  type: double
+  description: ''
+- name: opp_mid_rate_rank
+  type: double
+  description: ''
+- name: opp_fg3_rate_rank
+  type: double
+  description: ''
+- name: opp_rim_pct_rank
+  type: double
+  description: ''
+- name: opp_mid_pct_rank
+  type: double
+  description: ''
+- name: opp_fg3_pct_rank
   type: double
   description: ''
 - name: off_rtg_pct
@@ -145,6 +217,42 @@ columns:
 - name: opp_ft_rate_pct
   type: double
   description: ''
+- name: rim_rate_pct
+  type: double
+  description: ''
+- name: mid_rate_pct
+  type: double
+  description: ''
+- name: fg3_rate_pct
+  type: double
+  description: ''
+- name: rim_pct_pct
+  type: double
+  description: ''
+- name: mid_pct_pct
+  type: double
+  description: ''
+- name: fg3_pct_pct
+  type: double
+  description: ''
+- name: opp_rim_rate_pct
+  type: double
+  description: ''
+- name: opp_mid_rate_pct
+  type: double
+  description: ''
+- name: opp_fg3_rate_pct
+  type: double
+  description: ''
+- name: opp_rim_pct_pct
+  type: double
+  description: ''
+- name: opp_mid_pct_pct
+  type: double
+  description: ''
+- name: opp_fg3_pct_pct
+  type: double
+  description: ''
 - name: off_rtg_n
   type: integer
   description: ''
@@ -177,6 +285,42 @@ columns:
   description: ''
 - name: opp_ft_rate_n
   type: integer
+  description: ''
+- name: rim_rate_n
+  type: double
+  description: ''
+- name: mid_rate_n
+  type: double
+  description: ''
+- name: fg3_rate_n
+  type: double
+  description: ''
+- name: rim_pct_n
+  type: double
+  description: ''
+- name: mid_pct_n
+  type: double
+  description: ''
+- name: fg3_pct_n
+  type: double
+  description: ''
+- name: opp_rim_rate_n
+  type: double
+  description: ''
+- name: opp_mid_rate_n
+  type: double
+  description: ''
+- name: opp_fg3_rate_n
+  type: double
+  description: ''
+- name: opp_rim_pct_n
+  type: double
+  description: ''
+- name: opp_mid_pct_n
+  type: double
+  description: ''
+- name: opp_fg3_pct_n
+  type: double
   description: ''
 - name: pts_per75
   type: double

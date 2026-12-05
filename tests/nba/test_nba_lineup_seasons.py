@@ -61,8 +61,8 @@ def _read(lg: str, name: str) -> pl.DataFrame:
 def _built(lg: str, level: str | None = None) -> pl.DataFrame:
     poss, schedule = _read(lg, "possessions"), _read(lg, "schedule")
     rows = nba_impact_rows(_read(lg, "pbp"), _read(lg, "game_lineups"), poss, schedule, league_id=LEAGUES[lg])
-    counts = nba_lineup_count_rows(poss, schedule)
-    return lineup_seasons(rows, counts, player_dtype=pl.Int64(), min_poss=400, level=level)
+    counts = nba_lineup_count_rows(poss, schedule, pbp=_read(lg, "pbp"))
+    return lineup_seasons(rows, counts, player_dtype=pl.Int64(), min_poss=400, zones=True, level=level)
 
 
 def _oracle() -> pl.DataFrame:
@@ -235,7 +235,13 @@ def test_public_builder_reads_the_start_year(monkeypatch: pytest.MonkeyPatch) ->
         return real(*args, **kwargs)  # type: ignore[arg-type]
 
     monkeypatch.setattr(adapter, "lineup_seasons", spy)
-    assert nba_lineup_seasons(2025).equals(_built("nba", level="nba"))
+    built = nba_lineup_seasons(2025)
+    assert built.equals(_built("nba", level="nba"))
+    assert {"rim_rate", "opp_mid_pct", "fg3_rate_rank"} <= set(built.columns)  # the pbp reaches the zone counts
+    fives = built.filter((pl.col("n_players") == 5) & (pl.col("rim_rate").is_not_null()))
+    assert fives.height > 0
+    shares = fives.select(pl.col("rim_rate") + pl.col("mid_rate") + pl.col("fg3_rate")).to_series()
+    assert ((shares - 1).abs() < 1e-9).all()  # rim, mid and three split every field-goal attempt
     assert not _built("nba", level="nba").equals(_built("nba"))  # the adapter's level gate changes ranks
     assert nba_lineup_seasons(2025, season_type="preseason").height == 0  # the fixture has no preseason game
     assert set(seen) == {"nba"}
