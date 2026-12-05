@@ -590,7 +590,9 @@ endpoints:
     2026-12-03). The optional keys differ by league, so the columns do too: the table below is
     the NBA record; MLB had no comments or details_location, NFL and MLB add details_detail, and
     NHL had no details_location or details_side (2026-12-03). Concatenate frames from several
-    leagues with ``how="diagonal"``.
+    leagues with ``how="diagonal"``. MLS, Liga MX, the Champions League, the Europa League, NWSL,
+    the World Cup, the Women's World Cup, college baseball and college softball answered HTTP 500
+    for every athlete tried (2026-12-04/05), so their example URL fails too.
   # Core v2 keeps an athlete's injuries under the season; the unseasoned
   # /athletes/{athlete_id}/injuries answers 404 (checked 2026-12-03, nba/nfl/nhl/mlb/cfb). Each item
   # is a full injury object (status, date, type, details), not a bare $ref.
