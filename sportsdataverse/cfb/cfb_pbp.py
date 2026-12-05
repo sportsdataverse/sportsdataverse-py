@@ -9672,6 +9672,8 @@ class CFBPlayProcess(object):
         ).cast(pl.Float64)
         lost_catch = (
             (pl.col("completion") == True)
+            # completion can be set on a fumble-recovery row whose pass was intercepted or incomplete
+            & pl.col("text").str.contains("(?i)pass complete").fill_null(False)
             & (pl.col("fumble_lost") == True)
             & pl.col("EPA").is_not_null()
             & pl.col("start.down").is_between(1, 4)
