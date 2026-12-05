@@ -9643,6 +9643,89 @@ class CFBPlayProcess(object):
             )
         return play_df
 
+    def __process_qb_epa(self, play_df):
+        """nflfastR's ``qb_epa`` (``add_qb_epa``): EPA without the receiver's lost fumble after a catch.
+
+        Equal to ``EPA`` except on a completion the receiver then fumbled away (``fumble_lost``): that play is
+        re-spotted as if he had been tackled at the fumble spot, the ball kept, and ``qb_epa`` is the bundled EP
+        model's value of that state minus ``EP_start`` (negated when the re-spot is a turnover on downs), as
+        the NFL processor does. The spot is the catch's gain (``yds_receiving``, "for 16 yards to the AUB43
+        fumbled ...", where ESPN's ``statYardage`` is 23 in 401752746); ``statYardage``, which can carry the
+        return, only where the text names no gain. The clock is run 6 seconds, as nflfastR does. Float64, null
+        wherever ``EPA`` is.
+        """
+        required = (
+            "completion",
+            "fumble_lost",
+            "EPA",
+            "EP_start",
+            "start.down",
+            "start.distance",
+            "start.yardsToEndzone",
+            "start.TimeSecsRem",
+            "pos_score_diff_start",
+            "penalty_no_play",
+        )
+        if any(c not in play_df.columns for c in required):
+            return play_df.with_columns(pl.col("EPA").cast(pl.Float64).alias("qb_epa"))
+        gain = pl.coalesce(
+            pl.col("yds_receiving") if "yds_receiving" in play_df.columns else pl.lit(None), pl.col("statYardage")
+        ).cast(pl.Float64)
+        lost_catch = (
+            (pl.col("completion") == True)
+            # completion can be set on a fumble-recovery row whose pass was intercepted or incomplete
+            & pl.col("text").str.contains("(?i)pass complete").fill_null(False)
+            & (pl.col("fumble_lost") == True)
+            # a catch a penalty wiped out (NO PLAY) did not happen: qb_epa stays EPA
+            & (pl.col("penalty_no_play") == False)
+            & pl.col("EPA").is_not_null()
+            & pl.col("start.down").is_between(1, 4)
+            & gain.is_not_null()
+        ).fill_null(False)
+        play_df = play_df.with_row_index("_qb_row")
+        spot = play_df.filter(lost_catch).with_columns(gain.alias("_gain"))
+        if spot.is_empty():
+            return play_df.drop("_qb_row").with_columns(pl.col("EPA").cast(pl.Float64).alias("qb_epa"))
+        made = pl.col("_gain") >= pl.col("start.distance")
+        on_downs = (made == False) & (pl.col("start.down") == 4)
+        # ponytail: a re-spot is held inside the field (1-99); nflfastR does not special-case a gain to the goal
+        ytg = (pl.col("start.yardsToEndzone") - pl.col("_gain")).clip(1, 99)
+        spot = spot.with_columns(
+            on_downs.alias("_on_downs"),
+            (pl.col("start.TimeSecsRem").cast(pl.Float64) - 6).clip(lower_bound=0).alias("_secs"),
+            pl.when(on_downs).then(100 - ytg).otherwise(ytg).alias("_ytg"),
+            pl.when(made | on_downs).then(1).otherwise(pl.col("start.down") + 1).alias("_down"),
+            pl.when(on_downs)
+            .then(-pl.col("pos_score_diff_start"))
+            .otherwise(pl.col("pos_score_diff_start"))
+            .alias("_diff"),
+        ).with_columns(
+            pl.when(made | on_downs)
+            .then(pl.min_horizontal(pl.lit(10.0), pl.col("_ytg")))
+            .otherwise(pl.min_horizontal(pl.col("start.distance") - pl.col("_gain"), pl.col("_ytg")))
+            .alias("_dist"),
+        )
+        features = spot.select(
+            "_secs",
+            "_ytg",
+            "_dist",
+            *[(pl.col("_down") == d).alias(f"_d{d}") for d in (1, 2, 3, 4)],
+            "_diff",
+        )
+        features.columns = ep_final_names
+        ep = pl.Series("_ep", self.__calculate_ep_exp_val(ep_model.predict(DMatrix(features))), dtype=pl.Float64)
+        fixed = spot.with_columns(ep).select(
+            "_qb_row",
+            (pl.when(pl.col("_on_downs")).then(-pl.col("_ep")).otherwise(pl.col("_ep")) - pl.col("EP_start")).alias(
+                "_qb_epa"
+            ),
+        )
+        return (
+            play_df.join(fixed, on="_qb_row", how="left", maintain_order="left")
+            .with_columns(pl.coalesce("_qb_epa", pl.col("EPA")).cast(pl.Float64).alias("qb_epa"))
+            .drop("_qb_row", "_qb_epa")
+        )
+
     def __process_wpa(self, play_df):
         # ---- prepare variables for wp_before calculations ----
         play_df = (
@@ -11808,6 +11891,7 @@ class CFBPlayProcess(object):
                     .pipe(self.__add_series_data)
                     .pipe(self.__add_spread_time)
                     .pipe(self.__process_epa)
+                    .pipe(self.__process_qb_epa)
                     .pipe(self.__process_wpa)
                     .pipe(self.__process_cpoe)
                     .pipe(self.__process_xpass)
