@@ -484,6 +484,10 @@ endpoints:
     type: bool
     default: true
     transform: bool_str
+    description: >-
+      True for active athletes only, False for inactive ones, None to send no filter (every athlete).
+      Only the NBA, NFL, MLB, NHL, men's and women's college basketball and hockey, college football
+      and golf take it; every other league answers HTTP 400, so its wrapper defaults to None.
   - name: limit
     query_key: limit
     type: int
@@ -492,6 +496,41 @@ endpoints:
     query_key: page
     type: int
     default: 1
+  # Core v2 answered HTTP 400 "'active' query param not supported for sport/league" for
+  # ``active=true`` in each league below, and 200 without it (one sequential probe per league,
+  # 2026-12-05, #1526). nba, wbb, mbb, cfb, nfl, mlb, nhl, mch, wch and all ten golf slugs answered
+  # 200 with it. ``null`` sends no ``active``.
+  league_defaults:
+    wnba: {active: null}
+    nbagl: {active: null}
+    nbl: {active: null}
+    fiba: {active: null}
+    olympics_mbk: {active: null}
+    olympics_wbk: {active: null}
+    nbasl_lv: {active: null}
+    nbasl_ut: {active: null}
+    nbasl_ca: {active: null}
+    nbasl_sac: {active: null}
+    nbasl_orl: {active: null}
+    nbasl_gs: {active: null}
+    college_baseball: {active: null}
+    college_softball: {active: null}
+    ufl: {active: null}
+    xfl: {active: null}
+    cfl: {active: null}
+    soccer: {active: null}
+    epl: {active: null}
+    laliga: {active: null}
+    bundesliga: {active: null}
+    seriea: {active: null}
+    ligue1: {active: null}
+    mls: {active: null}
+    ligamx: {active: null}
+    ucl: {active: null}
+    uel: {active: null}
+    nwsl: {active: null}
+    wwc: {active: null}
+    wc: {active: null}
   parser: parse_items
 - short: athlete_core
   returns_schema: athlete_core

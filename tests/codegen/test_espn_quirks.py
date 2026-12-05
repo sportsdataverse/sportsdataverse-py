@@ -32,6 +32,34 @@ def test_other_400s_stay_value_errors():
         _check_status("https://api.example.com/x", 400, "not supported")
 
 
+def test_espn_query_param_not_supported_is_a_bad_request():
+    # Core v2 /athletes?active=true for the CFL, verbatim (2026-12-05): a parameter the sport does
+    # not take, so the request is wrong. It must not read as "no data" (#1526).
+    url = "https://sports.core.api.espn.com/v2/sports/football/leagues/cfl/athletes"
+    body = '{"error":{"message":"\'active\' query param not supported for sport/league","code":400}}'
+    with pytest.raises(ValueError, match="query param not supported") as info:
+        _check_status(url, 400, body)
+    assert not isinstance(info.value, NoDataError)
+
+
+@pytest.mark.parametrize(
+    ("module", "prefix", "default"),
+    [
+        ("sportsdataverse.nba.nba_espn_ext", "nba", True),
+        ("sportsdataverse.nfl.nfl_espn_ext", "nfl", True),
+        ("sportsdataverse.wnba.wnba_espn_ext", "wnba", None),
+        ("sportsdataverse.football.cfl.cfl_espn_ext", "cfl", None),
+        ("sportsdataverse.soccer.mls.mls_espn_ext", "mls", None),
+        ("sportsdataverse.soccer.soccer_espn_ext", "soccer", None),
+    ],
+)
+def test_players_index_sends_active_only_where_core_v2_takes_it(module, prefix, default):
+    import importlib
+
+    fn = getattr(importlib.import_module(module), f"espn_{prefix}_players_index")
+    assert inspect.signature(fn).parameters["active"].default is default
+
+
 @pytest.mark.parametrize("prefix", ["mbb", "wbb"])
 def test_college_basketball_scoreboard_defaults_to_division_one(prefix):
     import importlib

@@ -3413,7 +3413,7 @@ def espn_cricket_players_index(
 
     Args:
         league: ESPN league slug, e.g. '8048' (required; no default). ESPN names cricket leagues by number (``'8048'``, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric ``slug`` (when that is empty, its ``id``, which works the same).
-        active: active query parameter.
+        active: True for active athletes only, False for inactive ones, None to send no filter (every athlete). Only the NBA, NFL, MLB, NHL, men's and women's college basketball and hockey, college football and golf take it; every other league answers HTTP 400, so its wrapper defaults to None.
         limit: Maximum number of items to return.
         page: page query parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.

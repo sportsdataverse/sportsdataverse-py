@@ -13,11 +13,11 @@ Athletes index.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-utah/athletes`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-utah/athletes?active=true&limit=100&page=1](https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-utah/athletes?active=true&limit=100&page=1)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-utah/athletes?limit=100&page=1](https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-utah/athletes?limit=100&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `active` | `active` |  |  | `Y` | active query parameter. |
+| `active` | `active` |  |  | `Y` | True for active athletes only, False for inactive ones, None to send no filter (every athlete). Only the NBA, NFL, MLB, NHL, men's and women's college basketball and hockey, college football and golf take it; every other league answers HTTP 400, so its wrapper defaults to None. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
 | `page` | `page` |  |  | `Y` | page query parameter. |
 

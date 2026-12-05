@@ -1524,7 +1524,7 @@ def espn_golf_players_index(
 
     Args:
         league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
-        active: active query parameter.
+        active: True for active athletes only, False for inactive ones, None to send no filter (every athlete). Only the NBA, NFL, MLB, NHL, men's and women's college basketball and hockey, college football and golf take it; every other league answers HTTP 400, so its wrapper defaults to None.
         limit: Maximum number of items to return.
         page: page query parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.

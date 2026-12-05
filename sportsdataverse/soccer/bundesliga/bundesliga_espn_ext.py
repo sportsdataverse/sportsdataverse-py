@@ -3038,7 +3038,7 @@ def espn_bundesliga_season_awards(
 
 
 def espn_bundesliga_players_index(
-    active: Optional[bool] = True,
+    active: Optional[bool] = None,
     limit: Optional[int] = 100,
     page: Optional[int] = 1,
     *,
@@ -3051,10 +3051,10 @@ def espn_bundesliga_players_index(
     Bound to sport='soccer', league='ger.1'.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes``
-    Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/athletes?active=true&limit=100&page=1
+    Example URL: https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/athletes?limit=100&page=1
 
     Args:
-        active: active query parameter.
+        active: True for active athletes only, False for inactive ones, None to send no filter (every athlete). Only the NBA, NFL, MLB, NHL, men's and women's college basketball and hockey, college football and golf take it; every other league answers HTTP 400, so its wrapper defaults to None.
         limit: Maximum number of items to return.
         page: page query parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
