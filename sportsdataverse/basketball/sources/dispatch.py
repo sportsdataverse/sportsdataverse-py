@@ -30,7 +30,13 @@ from typing import Any
 
 # ponytail: sport-neutral, shared so a caller catches one AllSourcesFailed for every league
 from sportsdataverse.basketball.sources.contract import KNOWN_LOSSY, LEAGUES, ContractReport, _validate_summary
-from sportsdataverse.football.sources.dispatch import AllSourcesFailed, Attempt, SourceUnavailable
+from sportsdataverse.football.sources.dispatch import (
+    AllSourcesFailed,
+    Attempt,
+    SourceUnavailable,
+    _Budget,
+    _call_adapter,
+)
 from sportsdataverse.nba.nba_game_page import game_page_frames, league_pbp_functions
 
 #: Failover order per league: ESPN first and the terminal fallback. An alternate joins only once
@@ -216,6 +222,7 @@ def _process_game(
     order = _fallthrough_order(league, source, fallthrough)
     payloads = payloads or {}
     attempts: list[Attempt] = []
+    budget = _Budget()
     for src in order:
         t0 = time.perf_counter()
         adapter = _adapter_for(league, src)
@@ -223,7 +230,9 @@ def _process_game(
             attempts.append(Attempt(src, False, _ADAPTER_IMPORT_ERRORS.get((league, src), "not implemented")))
             continue
         try:
-            adapted, report, final, frames = _run_source(league, espn_id, adapter, payloads.get(src))
+            adapted, report, final, frames = _run_source(
+                league, espn_id, _bounded(adapter, src, budget), payloads.get(src)
+            )
         except _SourceFailed as exc:
             attempts.append(Attempt(src, False, str(exc), time.perf_counter() - t0))
             continue
@@ -247,6 +256,14 @@ def _process_game(
             health={a.source: ("ok" if a.ok else a.error or "failed") for a in attempts},
         )
     raise AllSourcesFailed(league, espn_id, attempts)
+
+
+def _bounded(adapter: Adapter, src: str, budget: _Budget) -> Adapter:
+    """``adapter`` under the football dispatch's alternate-source budget (:func:`...football.sources.dispatch._call_adapter`).
+
+    Applied here, not in :func:`_run_source`, which the parity runs share and which must stay unbudgeted.
+    """
+    return lambda league, espn_id, ctx: _call_adapter(adapter, league, espn_id, ctx, src, budget)
 
 
 class _SourceFailed(Exception):

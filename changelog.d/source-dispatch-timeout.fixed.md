@@ -1,3 +1,3 @@
-- **Football sources:** dispatch gives each non-ESPN adapter a wall-clock budget (`SDV_PY_SOURCE_TIMEOUT`,
-  default 10 s, `0` turns it off) and hands over to the next source when it runs out, so a stalled CBS,
-  Fox, Yahoo, Shield or NCAA host no longer holds a request through every retry. (#1504)
+- **Sources:** football and basketball dispatch give the non-ESPN sources one wall-clock budget
+  (`SDV_PY_SOURCE_TIMEOUT`, default 15 s, `0` = off) and the id-map read 5 s with no retry, so a stalled
+  alternate host or Data API hands over to ESPN instead of holding the request through every retry. (#1505)

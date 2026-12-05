@@ -11,18 +11,19 @@ Every other source in :data:`SOURCE_ORDER` is a named slot that is skipped with
 its adapter lands (Stage 2 items 2+), so the fall-through path is exercised now and the
 adapters plug in later without touching this module or GOP. A registered adapter hands over
 to the next source by raising anything (:class:`SourceUnavailable` is the conventional
-choice) or by returning something other than an :class:`AdaptedGame`.
+choice), by returning something other than an :class:`AdaptedGame`, or by outrunning the
+alternate sources' shared budget (:data:`SOURCE_TIMEOUT_ENV`).
 """
 
 from __future__ import annotations
 
 import importlib
+import math
 import os
+import threading
 import time
 import warnings
 from collections.abc import Callable, Mapping
-from concurrent.futures import ThreadPoolExecutor
-from concurrent.futures import TimeoutError as FuturesTimeout
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -183,41 +184,83 @@ def _register(league: str, source: str) -> Callable[[Adapter], Adapter]:
 IDMAP_BASE_URL_ENV = "SDV_DATA_API_URL"
 IDMAP_DIR_ENV = "SDV_IDMAP_DIR"
 
-#: Seconds one non-ESPN adapter (fetch + adapt) may take before dispatch hands over to the next
-#: source; ``0`` turns the budget off. The HTTP layer bounds each request, but an adapter makes
-#: several, each with retries, so a stalled host could hold a request for a minute or more.
-SOURCE_TIMEOUT_ENV = "SDV_PY_SOURCE_TIMEOUT"
-SOURCE_TIMEOUT_DEFAULT = 10.0
+#: Seconds for the Data API id-map read, which does not retry. It precedes every non-ESPN attempt and
+#: sits outside their budgets, so a stalled Data API must cost one ceiling, not ``download``'s retries
+#: (the NCAA contest read, ``cfb.ncaa_pbp.fetch.API_TIMEOUT``, does the same).
+IDMAP_TIMEOUT = 5.0
 
-# ponytail: an adapter past its budget is abandoned, not killed (a blocking request cannot be
-# interrupted); it finishes in the background within the HTTP layer's own bounds. Four workers:
-# a pool full of abandoned adapters makes the next source wait out its budget and fall through.
-_SOURCE_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="sdv-source")
+#: Seconds the non-ESPN sources of one :func:`_process_game` call may take together, counted from the
+#: first one tried; ``0`` or a negative value turns the budget off. A source that has not produced its
+#: summary when the budget runs out is abandoned and every source left is skipped, so ESPN, the
+#: terminal fallback (never budgeted), gets its turn. The HTTP layer bounds each request, but an
+#: adapter makes several, each with retries, so a stalled host could otherwise hold a request for a
+#: minute or more. Adapters take 0.1-1.5 s and a source's processor run another 1-4 s, which count too.
+SOURCE_TIMEOUT_ENV = "SDV_PY_SOURCE_TIMEOUT"
+#: The budget when :data:`SOURCE_TIMEOUT_ENV` is unset, empty or not a finite number.
+SOURCE_TIMEOUT_DEFAULT = 15.0
 
 
 def _source_timeout() -> float | None:
-    """The per-source budget in seconds (``$SDV_PY_SOURCE_TIMEOUT``), or None when it is off."""
+    """The alternates' budget in seconds (``$SDV_PY_SOURCE_TIMEOUT``), or None when it is off."""
     raw = os.environ.get(SOURCE_TIMEOUT_ENV)
     try:
         seconds = float(raw) if raw else SOURCE_TIMEOUT_DEFAULT
     except ValueError:
         seconds = SOURCE_TIMEOUT_DEFAULT
+    if not math.isfinite(seconds):
+        seconds = SOURCE_TIMEOUT_DEFAULT
     return seconds if seconds > 0 else None
 
 
-def _call_adapter(adapter: Adapter, league: str, espn_id: int, ctx: SourceContext, src: str) -> Any:
-    """Run a non-ESPN adapter under :func:`_source_timeout`; ESPN, the terminal fallback, runs unbounded."""
-    budget = _source_timeout()
-    if src == "espn" or budget is None:
+class _Budget:
+    """One :func:`_process_game` call's clock for its non-ESPN sources; starts at the first one."""
+
+    def __init__(self) -> None:
+        self.seconds = _source_timeout()
+        self.deadline: float | None = None
+
+    def remaining(self) -> float | None:
+        if self.seconds is None:
+            return None
+        if self.deadline is None:
+            self.deadline = time.monotonic() + self.seconds
+        return self.deadline - time.monotonic()
+
+
+def _call_adapter(adapter: Adapter, league: str, espn_id: int, ctx: Any, src: str, budget: _Budget) -> Any:
+    """Run a non-ESPN adapter within ``budget``. ESPN, an injected payload (no fetch) and an unset budget run inline.
+
+    ponytail: an adapter past the budget is abandoned, not killed (a blocking request cannot be
+    interrupted). It runs on a daemon thread, so it never holds up a worker's exit, and finishes in
+    the background within the HTTP layer's own bounds. One thread per attempt: an abandoned one
+    cannot starve the next source. Ceiling: a host that stalls on every request leaves one thread per
+    request until the HTTP timeouts end it -- pass a deadline into ``download`` if that ever matters.
+    """
+    if src == "espn" or getattr(ctx, "payload", None) is not None:
         return adapter(league, espn_id, ctx)
-    future = _SOURCE_POOL.submit(adapter, league, espn_id, ctx)
-    try:
-        return future.result(timeout=budget)
-    except FuturesTimeout:
-        if future.done():  # the adapter itself raised a timeout: report that, not the budget
-            raise
-        future.cancel()  # still queued behind abandoned adapters: never start it
-        raise SourceUnavailable(f"{src} gave no game within {budget:g}s ({SOURCE_TIMEOUT_ENV})") from None
+    remaining = budget.remaining()
+    if remaining is None:
+        return adapter(league, espn_id, ctx)
+    if remaining <= 0:
+        raise SourceUnavailable(f"skipped: the alternate sources' {budget.seconds:g}s is spent ({SOURCE_TIMEOUT_ENV})")
+    box: dict[str, Any] = {}
+
+    def run() -> None:
+        try:
+            box["value"] = adapter(league, espn_id, ctx)
+        except Exception as exc:  # noqa: BLE001 -- re-raised on the caller's thread below
+            box["error"] = exc
+
+    worker = threading.Thread(target=run, name=f"sdv-source-{league}-{src}", daemon=True)
+    worker.start()
+    worker.join(remaining)
+    if worker.is_alive():
+        raise SourceUnavailable(
+            f"{src} gave no game within the alternate sources' {budget.seconds:g}s ({SOURCE_TIMEOUT_ENV})"
+        )
+    if "error" in box:
+        raise box["error"]
+    return box["value"]
 
 
 def _resolve_idmap_row(league: str, espn_id: int) -> tuple[dict | None, str]:
@@ -241,7 +284,7 @@ def _resolve_idmap_row(league: str, espn_id: int) -> tuple[dict | None, str]:
         try:
             from sportsdataverse.football.sources.idmap import _fetch_idmap_row
 
-            row = _fetch_idmap_row(league, espn_id, base_url=base_url)
+            row = _fetch_idmap_row(league, espn_id, base_url=base_url, timeout=IDMAP_TIMEOUT, num_retries=0)
             if row:
                 return row, "data_api"
         except Exception as exc:  # noqa: BLE001 -- the route is optional and may not exist yet
@@ -384,7 +427,8 @@ def _process_game(
         espn_id: the ESPN event id -- the only game id GOP knows; alternate ids come from ``idmap_row``.
         source: source to try first (a key of :data:`SOURCE_ORDER`).
         fallthrough: when True, a failing source (fetch error, unmapped id, contract failure,
-            processor exception) hands over to the next one; ESPN is the terminal fallback.
+            processor exception, the alternates' :data:`SOURCE_TIMEOUT_ENV` budget spent) hands over to
+            the next one; ESPN is the terminal fallback.
         payloads: native payloads by source for offline runs, e.g. ``{"espn": summary_dict}``.
             A source with no entry fetches.
         participants: optional pre-shaped ``participants=`` frame (ESPN athlete-id space).
@@ -419,6 +463,7 @@ def _process_game(
     order = _fallthrough_order(league, source, fallthrough)
     payloads = payloads or {}
     attempts: list[Attempt] = []
+    budget = _Budget()
     # GOP passes the ESPN event id and nothing else, so the id map is resolved here rather than
     # per adapter -- but only once, and only when a non-ESPN source is actually *reached*. The
     # default order puts ESPN first and it serves almost always, so resolving up front billed
@@ -442,7 +487,7 @@ def _process_game(
             odds_override=odds_override,
         )
         try:
-            adapted = _call_adapter(adapter, league, espn_id, ctx, src)
+            adapted = _call_adapter(adapter, league, espn_id, ctx, src, budget)
             if not isinstance(adapted, AdaptedGame):
                 raise SourceUnavailable(f"adapter returned {type(adapted).__name__}, expected AdaptedGame")
         except Exception as exc:
