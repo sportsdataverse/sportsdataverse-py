@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_mch_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey`
 
@@ -103,7 +103,7 @@ espn_mch_league_root()
 
 ## espn_mch_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/seasons`
 
@@ -141,7 +141,7 @@ espn_mch_seasons()
 
 ## espn_mch_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/events`
 
@@ -180,7 +180,7 @@ espn_mch_games()
 
 ## espn_mch_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/events/{event_id}`
 
@@ -228,7 +228,7 @@ espn_mch_game(event_id='401584793')
 
 ## espn_mch_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/teams`
 
@@ -267,7 +267,7 @@ espn_mch_teams_core()
 
 ## espn_mch_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/teams/{team_id}`
 
@@ -342,7 +342,7 @@ espn_mch_team_core(team_id='4')
 
 ## espn_mch_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/venues`
 
@@ -380,7 +380,7 @@ espn_mch_venues()
 
 ## espn_mch_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/venues/{venue_id}`
 
@@ -422,7 +422,7 @@ espn_mch_venue(venue_id='3663')
 
 ## espn_mch_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/franchises`
 
@@ -460,7 +460,7 @@ espn_mch_franchises()
 
 ## espn_mch_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/franchises/{franchise_id}`
 
@@ -517,7 +517,7 @@ espn_mch_franchise(franchise_id='2')
 
 ## espn_mch_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/coaches/{coach_id}`
 
@@ -562,7 +562,7 @@ espn_mch_coach(coach_id='1')
 
 ## espn_mch_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/coaches/{coach_id}/record/{record_type}`
 
@@ -606,7 +606,7 @@ espn_mch_coach_record(coach_id='1')
 
 ## espn_mch_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/coaches/{coach_id}/seasons/{season}`
 
@@ -641,7 +641,7 @@ espn_mch_coach_season(coach_id='1', season=2024)
 
 ## espn_mch_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/positions`
 
@@ -679,7 +679,7 @@ espn_mch_positions()
 
 ## espn_mch_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/positions/{position_id}`
 
@@ -721,7 +721,7 @@ espn_mch_position(position_id='1')
 
 ## espn_mch_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/tournaments`
 
@@ -759,7 +759,7 @@ espn_mch_tournaments()
 
 ## espn_mch_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/awards`
 
@@ -797,7 +797,7 @@ espn_mch_awards()
 
 ## espn_mch_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/awards/{award_id}`
 
@@ -837,7 +837,7 @@ espn_mch_award(award_id='1')
 
 ## espn_mch_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/standings`
 
@@ -905,7 +905,7 @@ espn_mch_leaders_core()
 
 ## espn_mch_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/notes`
 
@@ -938,7 +938,7 @@ espn_mch_league_notes()
 
 ## espn_mch_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/talentpicks`
 
@@ -986,7 +986,7 @@ espn_mch_talentpicks()
 
 ## espn_mch_recruiting_years
 
-ESPN endpoint.
+Recruiting years.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/recruiting`
 
@@ -1023,7 +1023,7 @@ espn_mch_recruiting_years()
 
 ## espn_mch_recruiting_players
 
-ESPN endpoint.
+Recruiting athletes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/recruiting/{year}/athletes`
 
@@ -1096,7 +1096,7 @@ espn_mch_recruiting_players(year=2026)
 
 ## espn_mch_recruiting_rankings
 
-ESPN endpoint.
+Recruiting rankings.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/mens-college-hockey/recruiting/{year}/rankings`
 

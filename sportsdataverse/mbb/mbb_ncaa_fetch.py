@@ -490,9 +490,9 @@ def _is_not_available(text: str) -> bool:
     return bool(text) and len(text) < 200 and _NOT_AVAILABLE_RE.match(text) is not None
 
 
-#: The whole body (HTTP 200, 57 bytes) of every tab of a contest stats.ncaa.org has deleted, seen
-#: live 2026-11-12 on MBB 6646892, an exhibition still listed on both teams' schedules.
-_NOT_FOUND_RE = re.compile(r"^\s*Contest not found\s+Couldn't find Contest with 'id'=\d+\s*$")
+#: A deleted contest's whole body (HTTP 200): 57 bytes with the id (MBB 6646892, 2026-11-12), or bare 17-byte
+#: ``Contest not found`` (officials, team_stats, individual_stats of MBB 6634732, 2026-12-05; swept the proxy pool).
+_NOT_FOUND_RE = re.compile(r"^\s*Contest not found(?:\s+Couldn't find Contest with 'id'=\d+)?\s*$")
 
 
 def _is_not_found(text: str) -> bool:

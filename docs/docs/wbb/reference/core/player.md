@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_wbb_players_index
 
-ESPN endpoint.
+Athletes index.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/athletes`
 
@@ -49,7 +49,7 @@ espn_wbb_players_index()
 
 ## espn_wbb_player_core
 
-ESPN endpoint.
+Athlete core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/athletes/{athlete_id}`
 
@@ -138,7 +138,7 @@ espn_wbb_player_core(athlete_id='4239')
 
 ## espn_wbb_player_career_stats
 
-ESPN endpoint.
+Athlete career stats.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/athletes/{athlete_id}/statistics[/{stat_type}]`
 
@@ -173,7 +173,7 @@ espn_wbb_player_career_stats(athlete_id='4239')
 
 ## espn_wbb_player_statisticslog
 
-ESPN endpoint.
+Athlete statistics log.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/athletes/{athlete_id}/statisticslog`
 
@@ -212,7 +212,7 @@ espn_wbb_player_statisticslog(athlete_id='4239')
 
 ## espn_wbb_player_eventlog
 
-ESPN endpoint.
+Athlete eventlog.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/athletes/{athlete_id}/eventlog`
 
@@ -246,7 +246,7 @@ espn_wbb_player_eventlog(athlete_id='4239')
 
 ## espn_wbb_player_contracts
 
-ESPN endpoint.
+Athlete contracts.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/athletes/{athlete_id}/contracts`
 
@@ -284,7 +284,7 @@ espn_wbb_player_contracts(athlete_id='4239')
 
 ## espn_wbb_player_awards
 
-ESPN endpoint.
+Athlete awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/athletes/{athlete_id}/awards`
 
@@ -318,7 +318,7 @@ espn_wbb_player_awards(athlete_id='4239')
 
 ## espn_wbb_player_seasons
 
-ESPN endpoint.
+Athlete seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/athletes/{athlete_id}/seasons`
 
@@ -356,7 +356,7 @@ espn_wbb_player_seasons(athlete_id='4239')
 
 ## espn_wbb_player_records
 
-ESPN endpoint.
+Athlete records.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/athletes/{athlete_id}/records`
 
@@ -451,7 +451,7 @@ espn_wbb_player_injuries(athlete_id='5174491', season=2027)
 
 ## espn_wbb_player_notes
 
-ESPN endpoint.
+Athlete notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/athletes/{athlete_id}/notes`
 
@@ -485,7 +485,7 @@ espn_wbb_player_notes(athlete_id='4239')
 
 ## espn_wbb_player_vs_player
 
-ESPN endpoint.
+Athlete vs athlete.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/athletes/{athlete_id}/vsathlete/{opp_id}`
 

@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_mlb_player_overview
 
-ESPN endpoint.
+Athlete overview.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/baseball/mlb/athletes/{athlete_id}/overview`
 
@@ -67,7 +67,7 @@ espn_mlb_player_overview(athlete_id='4239')
 
 ## espn_mlb_player_stats_v3
 
-ESPN endpoint.
+Athlete stats.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/baseball/mlb/athletes/{athlete_id}/stats`
 
@@ -149,7 +149,7 @@ espn_mlb_player_stats_v3(athlete_id='39832')
 
 ## espn_mlb_player_gamelog
 
-ESPN endpoint.
+Athlete game log.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/baseball/mlb/athletes/{athlete_id}/gamelog`
 
@@ -211,7 +211,7 @@ espn_mlb_player_gamelog(athlete_id='4239')
 
 ## espn_mlb_player_splits
 
-ESPN endpoint.
+Athlete splits.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/baseball/mlb/athletes/{athlete_id}/splits`
 
@@ -254,7 +254,7 @@ espn_mlb_player_splits(athlete_id='4239')
 
 ## espn_mlb_leaders
 
-ESPN endpoint.
+Leaders.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/baseball/mlb/statistics/byathlete`
 

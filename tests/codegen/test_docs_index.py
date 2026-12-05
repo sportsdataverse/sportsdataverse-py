@@ -43,7 +43,7 @@ def test_header_comments_keep_the_espn_cdn_probe_matrix():
 
 def test_endpoint_row_serializes_params():
     p = spec.Param(python_name="team_id", api="team", required=True, description="ESPN team id.")
-    ep = SimpleNamespace(summary="Team roster.", path_params=[p], query_params=[])
+    ep = SimpleNamespace(summary="Team roster.", short="team_roster", deprecated={}, path_params=[p], query_params=[])
     row = B.endpoint_row(
         "espn_site_v2", "https://x/{league}/teams/{team_id}/roster", ep, "espn_nba_team_roster", "", "https://spec"
     )

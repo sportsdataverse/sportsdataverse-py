@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_nbagl_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-development`
 
@@ -103,7 +103,7 @@ espn_nbagl_league_root()
 
 ## espn_nbagl_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-development/seasons`
 
@@ -141,7 +141,7 @@ espn_nbagl_seasons()
 
 ## espn_nbagl_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-development/events`
 
@@ -180,7 +180,7 @@ espn_nbagl_games()
 
 ## espn_nbagl_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-development/events/{event_id}`
 
@@ -228,7 +228,7 @@ espn_nbagl_game(event_id='401584793')
 
 ## espn_nbagl_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-development/teams`
 
@@ -267,7 +267,7 @@ espn_nbagl_teams_core()
 
 ## espn_nbagl_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-development/teams/{team_id}`
 
@@ -342,7 +342,7 @@ espn_nbagl_team_core(team_id='4')
 
 ## espn_nbagl_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-development/venues`
 
@@ -380,7 +380,7 @@ espn_nbagl_venues()
 
 ## espn_nbagl_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-development/venues/{venue_id}`
 
@@ -422,7 +422,7 @@ espn_nbagl_venue(venue_id='3663')
 
 ## espn_nbagl_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-development/franchises`
 
@@ -460,7 +460,7 @@ espn_nbagl_franchises()
 
 ## espn_nbagl_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-development/franchises/{franchise_id}`
 
@@ -517,7 +517,7 @@ espn_nbagl_franchise(franchise_id='2')
 
 ## espn_nbagl_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-development/coaches/{coach_id}`
 
@@ -562,7 +562,7 @@ espn_nbagl_coach(coach_id='1')
 
 ## espn_nbagl_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-development/coaches/{coach_id}/record/{record_type}`
 
@@ -606,7 +606,7 @@ espn_nbagl_coach_record(coach_id='1')
 
 ## espn_nbagl_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-development/coaches/{coach_id}/seasons/{season}`
 
@@ -641,7 +641,7 @@ espn_nbagl_coach_season(coach_id='1', season=2024)
 
 ## espn_nbagl_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-development/positions`
 
@@ -679,7 +679,7 @@ espn_nbagl_positions()
 
 ## espn_nbagl_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-development/positions/{position_id}`
 
@@ -721,7 +721,7 @@ espn_nbagl_position(position_id='1')
 
 ## espn_nbagl_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-development/tournaments`
 
@@ -759,7 +759,7 @@ espn_nbagl_tournaments()
 
 ## espn_nbagl_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-development/awards`
 
@@ -797,7 +797,7 @@ espn_nbagl_awards()
 
 ## espn_nbagl_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-development/awards/{award_id}`
 
@@ -837,7 +837,7 @@ espn_nbagl_award(award_id='1')
 
 ## espn_nbagl_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-development/standings`
 
@@ -905,7 +905,7 @@ espn_nbagl_leaders_core()
 
 ## espn_nbagl_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-development/notes`
 
@@ -938,7 +938,7 @@ espn_nbagl_league_notes()
 
 ## espn_nbagl_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-development/talentpicks`
 

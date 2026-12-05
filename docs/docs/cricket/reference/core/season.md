@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_cricket_season_pointer
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season pointer.
 
 :::warning[Deprecated]
 
@@ -81,7 +81,7 @@ espn_cricket_season_pointer(league='8048')
 
 ## espn_cricket_season_info
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season info.
 
 :::warning[Deprecated]
 
@@ -155,7 +155,7 @@ espn_cricket_season_info(league='8048', season=2024)
 
 ## espn_cricket_season_types
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season types.
 
 :::warning[Deprecated]
 
@@ -199,7 +199,7 @@ espn_cricket_season_types(league='8048', season=2024)
 
 ## espn_cricket_season_type
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season type.
 
 :::warning[Deprecated]
 
@@ -257,7 +257,7 @@ espn_cricket_season_type(league='8048', season=2024, season_type=2)
 
 ## espn_cricket_season_group
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season group.
 
 :::warning[Deprecated]
 
@@ -314,7 +314,7 @@ espn_cricket_season_group(league='8048', season=2024, season_type=2, group_id=80
 
 ## espn_cricket_season_groups
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season groups.
 
 :::warning[Deprecated]
 
@@ -359,7 +359,7 @@ espn_cricket_season_groups(league='8048', season=2024, season_type=2)
 
 ## espn_cricket_season_group_teams
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season group teams.
 
 :::warning[Deprecated]
 
@@ -406,7 +406,7 @@ espn_cricket_season_group_teams(league='8048', season=2024, season_type=2, group
 
 ## espn_cricket_season_group_children
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season group children.
 
 :::warning[Deprecated]
 
@@ -453,7 +453,7 @@ espn_cricket_season_group_children(league='8048', season=2024, season_type=2, gr
 
 ## espn_cricket_season_type_leaders
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season type leaders.
 
 :::warning[Deprecated]
 
@@ -494,7 +494,7 @@ espn_cricket_season_type_leaders(league='8048', season=2024, season_type=2)
 
 ## espn_cricket_season_type_corrections
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season type corrections.
 
 :::warning[Deprecated]
 
@@ -545,7 +545,7 @@ espn_cricket_season_type_corrections(league='8048', season=2024, season_type=2)
 
 ## espn_cricket_season_weeks
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season weeks.
 
 :::warning[Deprecated]
 
@@ -590,7 +590,7 @@ espn_cricket_season_weeks(league='8048', season=2024, season_type=2)
 
 ## espn_cricket_season_week
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season week.
 
 :::warning[Deprecated]
 
@@ -639,7 +639,7 @@ espn_cricket_season_week(league='8048', season=2024, season_type=2, week=1)
 
 ## espn_cricket_season_week_powerindex
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season week power index.
 
 :::warning[Deprecated]
 
@@ -720,7 +720,7 @@ espn_cricket_season_week_powerindex(league='8048', season=2024, season_type=2, w
 
 ## espn_cricket_season_week_games
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season week events.
 
 :::warning[Deprecated]
 
@@ -767,7 +767,7 @@ espn_cricket_season_week_games(league='8048', season=2024, season_type=2, week=1
 
 ## espn_cricket_season_teams
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season teams.
 
 :::warning[Deprecated]
 
@@ -813,7 +813,7 @@ espn_cricket_season_teams(league='8048', season=2024)
 
 ## espn_cricket_season_team
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season team.
 
 :::warning[Deprecated]
 
@@ -895,7 +895,7 @@ espn_cricket_season_team(league='8048', season=2024, team_id='4')
 
 ## espn_cricket_season_players
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season athletes.
 
 :::warning[Deprecated]
 
@@ -941,7 +941,7 @@ espn_cricket_season_players(league='8048', season=2024)
 
 ## espn_cricket_season_coaches
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season coaches.
 
 :::warning[Deprecated]
 
@@ -984,7 +984,7 @@ espn_cricket_season_coaches(league='8048', season=2024)
 
 ## espn_cricket_season_draft
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season draft.
 
 :::warning[Deprecated]
 
@@ -1036,7 +1036,7 @@ espn_cricket_season_draft(league='8048', season=2024)
 
 ## espn_cricket_season_draft_round_picks
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season draft round picks.
 
 :::warning[Deprecated]
 
@@ -1077,7 +1077,7 @@ espn_cricket_season_draft_round_picks(league='8048', season=2024, round_num='1')
 
 ## espn_cricket_season_futures
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season futures.
 
 :::warning[Deprecated]
 
@@ -1126,7 +1126,7 @@ espn_cricket_season_futures(league='8048', season=2024)
 
 ## espn_cricket_season_freeagents
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season free agents.
 
 :::warning[Deprecated]
 
@@ -1166,7 +1166,7 @@ espn_cricket_season_freeagents(league='8048', season=2024)
 
 ## espn_cricket_season_powerindex
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season power index.
 
 :::warning[Deprecated]
 
@@ -1219,7 +1219,7 @@ espn_cricket_season_powerindex(league='8048', season=2024)
 
 ## espn_cricket_season_powerindex_leaders
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season power index leaders.
 
 :::warning[Deprecated]
 
@@ -1265,7 +1265,7 @@ espn_cricket_season_powerindex_leaders(league='8048', season=2024)
 
 ## espn_cricket_season_awards
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Season awards.
 
 :::warning[Deprecated]
 

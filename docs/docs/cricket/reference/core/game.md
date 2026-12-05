@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_cricket_game_competition
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event competition.
 
 :::warning[Deprecated]
 
@@ -132,7 +132,7 @@ espn_cricket_game_competition(league='8048', event_id='401584793')
 
 ## espn_cricket_game_teams
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event competitors.
 
 :::warning[Deprecated]
 
@@ -190,7 +190,7 @@ espn_cricket_game_teams(league='8048', event_id='401584793')
 
 ## espn_cricket_game_team
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event competitor.
 
 :::warning[Deprecated]
 
@@ -247,7 +247,7 @@ espn_cricket_game_team(league='8048', event_id='401584793', team_id='4')
 
 ## espn_cricket_game_team_roster
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event competitor roster.
 
 :::warning[Deprecated]
 
@@ -295,7 +295,7 @@ espn_cricket_game_team_roster(league='8048', event_id='401584793', team_id='4')
 
 ## espn_cricket_game_team_linescores
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event competitor linescores.
 
 :::warning[Deprecated]
 
@@ -344,7 +344,7 @@ espn_cricket_game_team_linescores(league='8048', event_id='401584793', team_id='
 
 ## espn_cricket_game_team_statistics
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event competitor statistics.
 
 :::warning[Deprecated]
 
@@ -394,7 +394,7 @@ espn_cricket_game_team_statistics(league='8048', event_id='401584793', team_id='
 
 ## espn_cricket_game_team_record
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event competitor record.
 
 :::warning[Deprecated]
 
@@ -436,7 +436,7 @@ espn_cricket_game_team_record(league='8048', event_id='401584793', team_id='4')
 
 ## espn_cricket_game_team_leaders
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event competitor leaders.
 
 :::warning[Deprecated]
 
@@ -478,7 +478,7 @@ espn_cricket_game_team_leaders(league='8048', event_id='401584793', team_id='4')
 
 ## espn_cricket_game_odds
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event odds.
 
 :::warning[Deprecated]
 
@@ -697,7 +697,7 @@ espn_cricket_game_odds(league='8048', event_id='401584793')
 
 ## espn_cricket_game_probabilities
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event probabilities.
 
 :::warning[Deprecated]
 
@@ -758,7 +758,7 @@ espn_cricket_game_probabilities(league='8048', event_id='401584793')
 
 ## espn_cricket_game_plays
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event plays.
 
 :::warning[Deprecated]
 
@@ -828,7 +828,7 @@ espn_cricket_game_plays(league='8048', event_id='401584793')
 
 ## espn_cricket_game_play
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event play.
 
 :::warning[Deprecated]
 
@@ -897,7 +897,7 @@ espn_cricket_game_play(league='8048', event_id='401584793', play_id='1')
 
 ## espn_cricket_game_play_personnel
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event play personnel.
 
 :::warning[Deprecated]
 
@@ -939,7 +939,7 @@ espn_cricket_game_play_personnel(league='8048', event_id='401584793', play_id='1
 
 ## espn_cricket_game_situation
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event situation.
 
 :::warning[Deprecated]
 
@@ -995,7 +995,7 @@ espn_cricket_game_situation(league='8048', event_id='401584793')
 
 ## espn_cricket_game_status
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event status.
 
 :::warning[Deprecated]
 
@@ -1048,7 +1048,7 @@ espn_cricket_game_status(league='8048', event_id='401584793')
 
 ## espn_cricket_game_officials
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event officials.
 
 :::warning[Deprecated]
 
@@ -1102,7 +1102,7 @@ espn_cricket_game_officials(league='8048', event_id='401584793')
 
 ## espn_cricket_game_broadcasts
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event broadcasts.
 
 :::warning[Deprecated]
 
@@ -1167,7 +1167,7 @@ espn_cricket_game_broadcasts(league='8048', event_id='401584793')
 
 ## espn_cricket_game_predictor
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event predictor.
 
 :::warning[Deprecated]
 
@@ -1216,7 +1216,7 @@ espn_cricket_game_predictor(league='8048', event_id='401584793')
 
 ## espn_cricket_game_powerindex
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event power index.
 
 :::warning[Deprecated]
 
@@ -1263,7 +1263,7 @@ espn_cricket_game_powerindex(league='8048', event_id='401584793')
 
 ## espn_cricket_game_propbets
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event prop bets.
 
 :::warning[Deprecated]
 
@@ -1304,7 +1304,7 @@ espn_cricket_game_propbets(league='8048', event_id='401584793')
 
 ## espn_cricket_game_leaders
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event leaders.
 
 :::warning[Deprecated]
 
@@ -1345,7 +1345,7 @@ espn_cricket_game_leaders(league='8048', event_id='401584793')
 
 ## espn_cricket_game_scoringplays
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event scoring plays.
 
 :::warning[Deprecated]
 
@@ -1386,7 +1386,7 @@ espn_cricket_game_scoringplays(league='8048', event_id='401584793')
 
 ## espn_cricket_game_official_detail
 
-ESPN endpoint.
+Deprecated, removed in 0.4.0. Event official detail.
 
 :::warning[Deprecated]
 

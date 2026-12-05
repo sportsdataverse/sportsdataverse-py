@@ -168,7 +168,7 @@ def espn_fiba_scoreboard(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Scoreboard.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -225,7 +225,7 @@ def espn_fiba_summary(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[Dict[str, pl.DataFrame], Dict[str, pd.DataFrame], Dict]:
-    """
+    """Summary.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -274,7 +274,7 @@ def espn_fiba_calendar(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Calendar.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -320,7 +320,7 @@ def espn_fiba_news(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """News.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -368,7 +368,7 @@ def espn_fiba_injuries(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Injuries.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -418,7 +418,7 @@ def espn_fiba_transactions(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Transactions.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -466,7 +466,7 @@ def espn_fiba_conferences(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Conferences.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -511,7 +511,7 @@ def espn_fiba_statistics_league(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Statistics league.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -556,7 +556,7 @@ def espn_fiba_draft(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Draft.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -602,7 +602,7 @@ def espn_fiba_teams_site(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Teams site.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -651,7 +651,7 @@ def espn_fiba_team(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Team.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -699,7 +699,7 @@ def espn_fiba_team_roster(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Team roster.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -750,7 +750,7 @@ def espn_fiba_team_schedule(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Team schedule.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -800,7 +800,7 @@ def espn_fiba_team_record(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated: ESPN answers this team route with an empty object.
+    """Deprecated, removed in 0.4.0; use ``espn_fiba_team`` instead. ESPN answers this team route with an empty object.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -857,7 +857,7 @@ def espn_fiba_team_depthcharts(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Team depth charts.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -904,7 +904,7 @@ def espn_fiba_team_injuries(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated: ESPN answers this team route with an empty object.
+    """Deprecated, removed in 0.4.0; use ``espn_fiba_injuries`` instead. ESPN answers this team route with an empty object.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -961,7 +961,7 @@ def espn_fiba_team_transactions(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated: ESPN answers this team route with an empty object.
+    """Deprecated, removed in 0.4.0; use ``espn_fiba_transactions`` instead. ESPN answers this team route with an empty object.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -1018,7 +1018,7 @@ def espn_fiba_team_history(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated: ESPN answers this team route with an empty object.
+    """Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -1076,7 +1076,7 @@ def espn_fiba_team_news(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated: ESPN answers this team route with an empty object.
+    """Deprecated, removed in 0.4.0; use ``espn_fiba_news`` instead. ESPN answers this team route with an empty object.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -1136,7 +1136,7 @@ def espn_fiba_team_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated: ESPN answers this team route with an empty object.
+    """Deprecated, removed in 0.4.0; use ``espn_fiba_season_type_leaders`` instead. ESPN answers this team route with an empty object.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -1193,7 +1193,7 @@ def espn_fiba_player_info(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete info.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -1240,7 +1240,7 @@ def espn_fiba_player_bio(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete bio.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -1287,7 +1287,7 @@ def espn_fiba_player_news(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete news.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -1336,7 +1336,7 @@ def espn_fiba_standings(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Standings.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -1389,7 +1389,7 @@ def espn_fiba_player_overview(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete overview.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -1437,7 +1437,7 @@ def espn_fiba_player_stats(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete stats.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -1488,7 +1488,7 @@ def espn_fiba_player_gamelog(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete game log.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -1539,7 +1539,7 @@ def espn_fiba_player_splits(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete splits.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -1594,7 +1594,7 @@ def espn_fiba_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Leaders.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -1652,7 +1652,7 @@ def espn_fiba_league_root(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """League root.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -1697,7 +1697,7 @@ def espn_fiba_season_pointer(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season pointer.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -1743,7 +1743,7 @@ def espn_fiba_seasons(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Seasons.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -1792,7 +1792,7 @@ def espn_fiba_season_info(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season info.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -1839,7 +1839,7 @@ def espn_fiba_season_types(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season types.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -1887,7 +1887,7 @@ def espn_fiba_season_type(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season type.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -1937,7 +1937,7 @@ def espn_fiba_season_group(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season group.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -1987,7 +1987,7 @@ def espn_fiba_season_groups(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season groups.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -2038,7 +2038,7 @@ def espn_fiba_season_group_teams(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season group teams.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -2093,7 +2093,7 @@ def espn_fiba_season_group_children(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season group children.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -2146,7 +2146,7 @@ def espn_fiba_season_type_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season type leaders.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -2173,9 +2173,6 @@ def espn_fiba_season_type_leaders(
         Quick start::
 
             espn_fiba_season_type_leaders(season=2024, season_type=2)
-
-    Notes:
-        * Soccer publishes its season leaders under season type 1, not 2 (eng.1 2025: type 1 answered, type 2 was 404, 2026-11-17).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_fiba_season_type_leaders", kwargs)
@@ -2199,7 +2196,7 @@ def espn_fiba_season_type_corrections(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season type corrections.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -2248,7 +2245,7 @@ def espn_fiba_season_weeks(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season weeks.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -2298,7 +2295,7 @@ def espn_fiba_season_week(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season week.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -2350,7 +2347,7 @@ def espn_fiba_season_week_powerindex(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season week power index.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -2407,7 +2404,7 @@ def espn_fiba_season_week_games(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season week events.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -2461,7 +2458,7 @@ def espn_fiba_season_teams(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season teams.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -2514,7 +2511,7 @@ def espn_fiba_season_team(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season team.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -2564,7 +2561,7 @@ def espn_fiba_season_players(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season athletes.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -2617,7 +2614,7 @@ def espn_fiba_season_coaches(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season coaches.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -2667,7 +2664,7 @@ def espn_fiba_season_draft(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season draft.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -2715,7 +2712,7 @@ def espn_fiba_season_draft_round_picks(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season draft round picks.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -2763,7 +2760,7 @@ def espn_fiba_season_futures(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season futures.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -2810,7 +2807,7 @@ def espn_fiba_season_freeagents(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season free agents.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -2858,7 +2855,7 @@ def espn_fiba_season_powerindex(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season power index.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -2911,7 +2908,7 @@ def espn_fiba_season_powerindex_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season power index leaders.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -2959,7 +2956,7 @@ def espn_fiba_season_awards(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season awards.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -3011,7 +3008,7 @@ def espn_fiba_players_index(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athletes index.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -3064,7 +3061,7 @@ def espn_fiba_player_core(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete core.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -3112,7 +3109,7 @@ def espn_fiba_player_career_stats(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete career stats.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -3165,7 +3162,7 @@ def espn_fiba_player_statisticslog(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete statistics log.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -3212,7 +3209,7 @@ def espn_fiba_player_eventlog(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete eventlog.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -3259,7 +3256,7 @@ def espn_fiba_player_contracts(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete contracts.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -3306,7 +3303,7 @@ def espn_fiba_player_awards(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete awards.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -3353,7 +3350,7 @@ def espn_fiba_player_seasons(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete seasons.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -3400,7 +3397,7 @@ def espn_fiba_player_records(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete records.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -3503,7 +3500,7 @@ def espn_fiba_player_notes(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete notes.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -3551,7 +3548,7 @@ def espn_fiba_player_vs_player(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Athlete vs athlete.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -3600,7 +3597,7 @@ def espn_fiba_games(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Events.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -3651,7 +3648,7 @@ def espn_fiba_game(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -3699,7 +3696,7 @@ def espn_fiba_game_competition(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competition.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -3750,7 +3747,7 @@ def espn_fiba_game_teams(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitors.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -3802,7 +3799,7 @@ def espn_fiba_game_team(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -3855,7 +3852,7 @@ def espn_fiba_game_team_roster(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor roster.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -3910,7 +3907,7 @@ def espn_fiba_game_team_linescores(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor linescores.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -3963,7 +3960,7 @@ def espn_fiba_game_team_statistics(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor statistics.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -4018,7 +4015,7 @@ def espn_fiba_game_team_record(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor record.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -4071,7 +4068,7 @@ def espn_fiba_game_team_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor leaders.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -4123,7 +4120,7 @@ def espn_fiba_game_odds(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event odds.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -4175,7 +4172,7 @@ def espn_fiba_game_probabilities(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event probabilities.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -4234,7 +4231,7 @@ def espn_fiba_game_plays(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event plays.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -4289,7 +4286,7 @@ def espn_fiba_game_play(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event play.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -4342,7 +4339,7 @@ def espn_fiba_game_play_personnel(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event play personnel.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -4394,7 +4391,7 @@ def espn_fiba_game_situation(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event situation.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -4445,7 +4442,7 @@ def espn_fiba_game_status(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event status.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -4496,7 +4493,7 @@ def espn_fiba_game_officials(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event officials.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -4547,7 +4544,7 @@ def espn_fiba_game_broadcasts(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event broadcasts.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -4598,7 +4595,7 @@ def espn_fiba_game_predictor(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event predictor.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -4649,7 +4646,7 @@ def espn_fiba_game_powerindex(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event power index.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -4700,7 +4697,7 @@ def espn_fiba_game_propbets(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event prop bets.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -4751,7 +4748,7 @@ def espn_fiba_game_leaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event leaders.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -4802,7 +4799,7 @@ def espn_fiba_game_scoringplays(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event scoring plays.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -4854,7 +4851,7 @@ def espn_fiba_game_official_detail(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event official detail.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -4906,7 +4903,7 @@ def espn_fiba_teams_core(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Teams core.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -4957,7 +4954,7 @@ def espn_fiba_team_core(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Team core.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -5004,7 +5001,7 @@ def espn_fiba_venues(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Venues.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -5053,7 +5050,7 @@ def espn_fiba_venue(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Venue.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -5100,7 +5097,7 @@ def espn_fiba_franchises(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Franchises.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -5149,7 +5146,7 @@ def espn_fiba_franchise(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Franchise.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -5196,7 +5193,7 @@ def espn_fiba_coach(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Coach.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -5244,7 +5241,7 @@ def espn_fiba_coach_record(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Coach record.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -5293,7 +5290,7 @@ def espn_fiba_coach_season(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Coach season.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -5341,7 +5338,7 @@ def espn_fiba_positions(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Positions.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -5390,7 +5387,7 @@ def espn_fiba_position(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Position.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -5437,7 +5434,7 @@ def espn_fiba_tournaments(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Tournaments.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -5486,7 +5483,7 @@ def espn_fiba_awards(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Awards.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -5535,7 +5532,7 @@ def espn_fiba_award(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Award.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -5581,7 +5578,7 @@ def espn_fiba_standings_core(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Standings core.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -5675,7 +5672,7 @@ def espn_fiba_league_notes(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """League notes.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -5720,7 +5717,7 @@ def espn_fiba_talentpicks(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Talentpicks.
 
     Bound to sport='basketball', league='fiba'.
 
@@ -5768,7 +5765,7 @@ def espn_fiba_fpi(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """FPI.
 
     Bound to sport='basketball', league='fiba'.
 

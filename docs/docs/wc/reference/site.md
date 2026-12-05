@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_wc_scoreboard
 
-ESPN endpoint.
+Scoreboard.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/scoreboard`
 
@@ -65,7 +65,7 @@ espn_wc_scoreboard(dates='20240115')
 
 ## espn_wc_summary
 
-ESPN endpoint.
+Summary.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/summary`
 
@@ -330,7 +330,7 @@ espn_wc_summary()
 
 ## espn_wc_calendar
 
-ESPN endpoint.
+Calendar.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/calendar`
 
@@ -363,7 +363,7 @@ espn_wc_calendar()
 
 ## espn_wc_news
 
-ESPN endpoint.
+News.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/news`
 
@@ -415,7 +415,7 @@ espn_wc_news()
 
 ## espn_wc_injuries
 
-ESPN endpoint.
+Injuries.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/injuries`
 
@@ -452,7 +452,7 @@ espn_wc_injuries()
 
 ## espn_wc_transactions
 
-ESPN endpoint.
+Transactions.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/transactions`
 
@@ -498,7 +498,7 @@ espn_wc_transactions()
 
 ## espn_wc_conferences
 
-ESPN endpoint.
+Conferences.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/groups`
 
@@ -540,7 +540,7 @@ espn_wc_conferences()
 
 ## espn_wc_statistics_league
 
-ESPN endpoint.
+Statistics league.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/statistics`
 
@@ -573,7 +573,7 @@ espn_wc_statistics_league()
 
 ## espn_wc_draft
 
-ESPN endpoint.
+Draft.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/draft`
 
@@ -606,7 +606,7 @@ espn_wc_draft()
 
 ## espn_wc_teams_site
 
-ESPN endpoint.
+Teams site.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/teams`
 
@@ -654,7 +654,7 @@ espn_wc_teams_site()
 
 ## espn_wc_team
 
-ESPN endpoint.
+Team.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/teams/{team_id}`
 
@@ -730,7 +730,7 @@ espn_wc_team(team_id='4')
 
 ## espn_wc_team_roster
 
-ESPN endpoint.
+Team roster.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/teams/{team_id}/roster`
 
@@ -787,7 +787,7 @@ espn_wc_team_roster(team_id='4')
 
 ## espn_wc_team_schedule
 
-ESPN endpoint.
+Team schedule.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/teams/{team_id}/schedule`
 
@@ -836,7 +836,7 @@ espn_wc_team_schedule(team_id='4')
 
 ## espn_wc_team_record
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_wc_team` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/teams/{team_id}/record`
 
@@ -870,7 +870,7 @@ espn_wc_team_record(team_id='4')
 
 ## espn_wc_team_depthcharts
 
-ESPN endpoint.
+Team depth charts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/teams/{team_id}/depthcharts`
 
@@ -904,7 +904,7 @@ espn_wc_team_depthcharts(team_id='4')
 
 ## espn_wc_team_injuries
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_wc_injuries` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/teams/{team_id}/injuries`
 
@@ -942,7 +942,7 @@ espn_wc_team_injuries(team_id='4')
 
 ## espn_wc_team_transactions
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_wc_transactions` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/teams/{team_id}/transactions`
 
@@ -976,7 +976,7 @@ espn_wc_team_transactions(team_id='4')
 
 ## espn_wc_team_history
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/teams/{team_id}/history`
 
@@ -1010,7 +1010,7 @@ espn_wc_team_history(team_id='4')
 
 ## espn_wc_team_news
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_wc_news` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/teams/{team_id}/news`
 
@@ -1063,7 +1063,7 @@ espn_wc_team_news(team_id='4')
 
 ## espn_wc_team_leaders
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_wc_season_type_leaders` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/teams/{team_id}/leaders`
 
@@ -1097,7 +1097,7 @@ espn_wc_team_leaders(team_id='4')
 
 ## espn_wc_player_info
 
-ESPN endpoint.
+Athlete info.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/athletes/{athlete_id}`
 
@@ -1131,7 +1131,7 @@ espn_wc_player_info(athlete_id='4239')
 
 ## espn_wc_player_bio
 
-ESPN endpoint.
+Athlete bio.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/athletes/{athlete_id}/bio`
 
@@ -1165,7 +1165,7 @@ espn_wc_player_bio(athlete_id='4239')
 
 ## espn_wc_player_news
 
-ESPN endpoint.
+Athlete news.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/athletes/{athlete_id}/news`
 
@@ -1217,7 +1217,7 @@ espn_wc_player_news(athlete_id='4239')
 
 ## espn_wc_standings
 
-ESPN endpoint.
+Standings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/soccer/fifa.world/standings`
 
