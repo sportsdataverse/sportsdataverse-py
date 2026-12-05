@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_soccer_player_overview
 
-ESPN endpoint.
+Athlete overview.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/soccer/eng.1/athletes/{athlete_id}/overview`
 
@@ -67,7 +67,7 @@ espn_soccer_player_overview(league='eng.1', athlete_id='4239')
 
 ## espn_soccer_player_stats
 
-ESPN endpoint.
+Athlete stats.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/soccer/eng.1/athletes/{athlete_id}/stats`
 
@@ -110,7 +110,7 @@ espn_soccer_player_stats(league='eng.1', athlete_id='4239')
 
 ## espn_soccer_player_gamelog
 
-ESPN endpoint.
+Athlete game log.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/soccer/eng.1/athletes/{athlete_id}/gamelog`
 
@@ -172,7 +172,7 @@ espn_soccer_player_gamelog(league='eng.1', athlete_id='4239')
 
 ## espn_soccer_player_splits
 
-ESPN endpoint.
+Athlete splits.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/soccer/eng.1/athletes/{athlete_id}/splits`
 
@@ -215,7 +215,7 @@ espn_soccer_player_splits(league='eng.1', athlete_id='4239')
 
 ## espn_soccer_leaders
 
-ESPN endpoint.
+Leaders.
 
 **Endpoint URL:** `GET https://site.web.api.espn.com/apis/common/v3/sports/soccer/eng.1/statistics/byathlete`
 

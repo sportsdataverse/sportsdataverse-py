@@ -5439,7 +5439,7 @@ fox_wnba_teamnav:
   fox_id: Fox Sports team id as a string, the trailing number of content_uri (e.g. '6').
   web_url: Site-relative foxsports.com path of the team page, shaped '/wnba/<city-nickname>-team'.
 franchise_groups:
-  heirarchy: Nested hierarchy of franchise groupings as returned by the PFF API; the field name's spelling follows the source.
+  heirarchy: Hierarchy of franchise groupings as returned by the PFF API, JSON-stringified; the field name's spelling follows the source.
   id: PFF id of the conference, division or tier group (e.g. 1 = AFC, 2 = AFC East).
   name: Group name (e.g. "AFC", "AFC East"; NCAA groups such as "FBS" or "The American").
   slug: URL-style slug of the group (e.g. "afc-east").
@@ -6844,8 +6844,8 @@ leagues:
   season_state: A string describing the current phase of the league's season (e.g., 'inProgress', 'offseason', 'preseason').
   seasons: Nested list (stringified) of the seasons the source publishes for the league.
   slug: URL slug of the league on premium.pff.com (e.g. nfl).
-  week_groups: Nested list of week-group objects (phase label and week span) defined for the league.
-  weeks: Nested list of week objects available for the league.
+  week_groups: Week-group objects (phase label and week span) defined for the league, JSON-stringified.
+  weeks: Week objects available for the league, JSON-stringified.
 leagueseasonmatchups:
   def_player_id: Stats API identifier for defensive player identifier associated with this NBA or WNBA Stats row.
   def_player_name: Display name for defensive player name associated with this NBA or WNBA Stats row.
@@ -17586,6 +17586,11 @@ load_cfb_usage_drive_scripting:
 load_cfb_usage_players:
   epa: Play EPA summed over the player's rushes and targets.
   epa_per_opportunity: epa / opportunities; null with no opportunities.
+  epa_per_rush: rush_epa / rushes; null with no rushes or when rush_epa is null.
+  epa_per_target: target_epa / targets; null with no targets or when target_epa is null. It counts only targets with a
+    named receiver. The play-by-play names the receiver on nearly every completion but not on every incompletion, so it
+    runs above a rate over all of the team's targets in every season; the named targets are 65-71% caught in most seasons
+    (the team completion rate is 56-62%), 74-89% in 2008 and 2021-2024, and 99.7% in 2004.
   explosive_plays: Rushes and targets of the player flagged EPA_explosive on the play-by-play.
   explosive_rate: explosive_plays / opportunities; null with no opportunities.
   fd_or_td: Rushes and targets of the player that produced a first down or an offensive touchdown (a play counts once even when both
@@ -17607,6 +17612,8 @@ load_cfb_usage_players:
   receiving_yards: Yards gained on the player's receptions (yds_receiving, falling back to statYardage); an incomplete target
     adds 0.
   receptions: Targets the player caught (completed passes).
+  rush_epa: Play EPA summed over the player's rushes, the rush part of epa (a rush with no EPA adds 0).
+    Null for a season whose release was built before the rush / target split.
   rush_yards: Yards gained on the player's rushes (yds_rushed, falling back to the play's statYardage).
   rushes: Rushing attempts on which the player was the rusher, on standing scrimmage plays (plays nullified by penalty are
     excluded).
@@ -17625,6 +17632,8 @@ load_cfb_usage_players:
   so_touches: Touches (rushes plus receptions) by the player snapped in scoring-opportunity territory.
   success_rate: successful_plays / opportunities; null with no opportunities.
   successful_plays: Rushes and targets of the player flagged EPA_success (positive EPA) on the play-by-play.
+  target_epa: Play EPA summed over the player's targets, the target part of epa (a target with no EPA adds 0).
+    Null for a season whose release was built before the rush / target split.
   target_share: 'targets / team_targets: the player''s share of the team''s targets over the same games.'
   targets: Pass targets on which the player was the receiver, complete or not, on standing scrimmage plays.
   team_first_downs: The team's first downs created on standing scrimmage plays over the same games -- the denominator of first_down_share.
@@ -17658,6 +17667,11 @@ load_cfb_usage_position_group_tackles:
 load_cfb_usage_position_groups:
   epa: Play EPA summed over the position group's rushes and targets.
   epa_per_opportunity: epa / opportunities; null with no opportunities.
+  epa_per_rush: rush_epa / rushes; null with no rushes or when rush_epa is null.
+  epa_per_target: target_epa / targets; null with no targets or when target_epa is null. It counts only targets whose
+    named receiver has a position group. The play-by-play names the receiver on nearly every completion but not on every
+    incompletion, so it runs above a rate over all of the team's targets in every season; the named targets are 65-68%
+    caught in 2014-2020 and 2025 (the team completion rate is 56-62%) and 74-89% in 2021-2024.
   explosive_plays: Rushes and targets of the position group flagged EPA_explosive on the play-by-play.
   explosive_rate: explosive_plays / opportunities; null with no opportunities.
   fd_or_td: Rushes and targets of the position group that produced a first down or an offensive touchdown (a play counts once even when
@@ -17677,6 +17691,8 @@ load_cfb_usage_position_groups:
   receiving_yards: Yards gained on the position group's receptions (yds_receiving, falling back to statYardage); an incomplete
     target adds 0.
   receptions: Targets the position group caught (completed passes).
+  rush_epa: Play EPA summed over the position group's rushes, the rush part of epa (a rush with no EPA adds 0).
+    Null for a season whose release was built before the rush / target split.
   rush_yards: Yards gained on the position group's rushes (yds_rushed, falling back to the play's statYardage).
   rushes: Rushing attempts on which the position group was the rusher, on standing scrimmage plays (plays nullified by penalty
     are excluded).
@@ -17695,6 +17711,8 @@ load_cfb_usage_position_groups:
   so_touches: Touches (rushes plus receptions) by the position group snapped in scoring-opportunity territory.
   success_rate: successful_plays / opportunities; null with no opportunities.
   successful_plays: Rushes and targets of the position group flagged EPA_success (positive EPA) on the play-by-play.
+  target_epa: Play EPA summed over the position group's targets, the target part of epa (a target with no EPA adds 0).
+    Null for a season whose release was built before the rush / target split.
   target_share: 'targets / team_targets: the position group''s share of the team''s targets over the same games.'
   targets: Pass targets on which the position group was the receiver, complete or not, on standing scrimmage plays.
   team_first_downs: The team's first downs created on standing scrimmage plays over the same games -- the denominator of first_down_share.
@@ -62941,7 +62959,7 @@ players:
   current_eligible_year: Year the player is or was first draft-eligible, per PFF.
   depth_chart_position: Position slot on the team depth chart, where the source lists it.
   dob: Player's date of birth (YYYY-MM-DD).
-  draft: Nested draft-selection details for the player (year, round, pick, and franchise) as returned by the source API.
+  draft: Draft-selection details for the player (year, round, pick, and franchise) as returned by the source API, JSON-stringified.
   espn_id: ESPN athlete id, as a string.
   fantasy_data_id: FantasyData player id, as a string.
   first_name: Player's first name as the source lists it.
@@ -64639,7 +64657,7 @@ run_defense_summary:
   team: Team abbreviation the player is credited to for the range.
   team_name: Team abbreviation the player is credited to for the range.
 rushing_direction_stats:
-  directions: Nested per-direction rushing splits (attempts and results by run direction) as returned by the PFF API.
+  directions: Per-direction rushing splits (attempts and results by run direction) as returned by the PFF API, JSON-stringified.
   draft_season: Season of the player's NFL draft class, per PFF.
   eligible_season: Season of the player's NFL draft eligibility, per PFF.
   franchise_id: PFF franchise (team) id (integer join key).
@@ -66716,6 +66734,8 @@ summary:
   noresult: Number of matches that ended without a result (e.g., rain-affected or abandoned) for the team.
   offsides: Total number of offside calls against the team during the match.
   on_base_pct: Percentage of plate appearances in which the player reached base safely in the game.
+  opponent: 'The other team in the game, relative to perspective_team_id (head_to_head) or team_id (last_five): ESPN''s nested
+    team object (id, uid, displayName, abbreviation, links, logo, logos).'
   overs: Number of overs bowled by the bowler in this innings.
   partnership_overs: Number of overs faced during the batting partnership for this fall-of-wicket record.
   partnership_runs: Total runs scored during the batting partnership for this fall-of-wicket record.
@@ -76693,6 +76713,7 @@ athlete_injuries:
   athlete_$ref: Core v2 URL of the injured athlete for the requested season.
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   date: Date and time of the injury record, ISO 8601 in UTC (e.g. 2026-11-17T21:16Z).
+  details_detail: Finer detail of the injury (e.g. Not Specified); present in the NFL and MLB records when captured.
   details_fantasy_status_abbreviation: Fantasy-game status abbreviation for the injury (e.g. OUT, QUESTIONABLE).
   details_fantasy_status_description: Fantasy-game status for the injury (e.g. OUT, Day-To-Day).
   details_location: Body region of the injury (e.g. Leg); absent when ESPN does not record one.
@@ -83902,7 +83923,7 @@ pll_schedule:
   season_segment: 'Season segment: regular, post (playoffs), champseries (Championship Series) or allstar.'
   week: Week of the season (0 for the Championship Series).
   game_number: Game number within the season.
-  start_time: 'Start time, UTC: a polars Datetime(ms, UTC), whatever the type column of this table says.'
+  start_time: 'Start time, UTC: a polars Datetime(ms, UTC).'
   event_status: Game status code (3 on final 2021-2026 games; the 2019 games carry 2).
   period: Period (quarter; 5 and up is overtime).
   home_team_id: Home team code (e.g. WAT; equals ESPN's abbreviation).
@@ -83932,7 +83953,7 @@ pll_glg_schedule:
   season_segment: 'Season segment: regular, post (playoffs), champseries (Championship Series) or allstar.'
   week: Week of the season (0 for the Championship Series).
   game_number: Game number within the season.
-  start_time: 'Start time, UTC: a polars Datetime(ms, UTC), whatever the type column of this table says.'
+  start_time: 'Start time, UTC: a polars Datetime(ms, UTC).'
   event_status: Game status code (3 on final 2021-2026 games; the 2019 games carry 2).
   period: Period (quarter; 5 and up is overtime).
   home_team_id: Home team code (e.g. WAT; equals ESPN's abbreviation).
@@ -83962,7 +83983,7 @@ pll_wll_schedule:
   season_segment: 'Season segment: regular, post (playoffs), champseries (Championship Series) or allstar.'
   week: Week of the season (0 for the Championship Series).
   game_number: Game number within the season.
-  start_time: 'Start time, UTC: a polars Datetime(ms, UTC), whatever the type column of this table says.'
+  start_time: 'Start time, UTC: a polars Datetime(ms, UTC).'
   event_status: Game status code (3 on final 2021-2026 games; the 2019 games carry 2).
   period: Period (quarter; 5 and up is overtime).
   home_team_id: Home team code (e.g. WAT; equals ESPN's abbreviation).
@@ -83992,7 +84013,7 @@ pll_game:
   season_segment: 'Season segment: regular, post (playoffs), champseries (Championship Series) or allstar.'
   week: Week of the season (0 for the Championship Series).
   game_number: Game number within the season.
-  start_time: 'Start time, UTC: a polars Datetime(ms, UTC), whatever the type column of this table says.'
+  start_time: 'Start time, UTC: a polars Datetime(ms, UTC).'
   event_status: Game status code (3 on final 2021-2026 games; the 2019 games carry 2).
   period: Period (quarter; 5 and up is overtime).
   home_team_id: Home team code (e.g. WAT; equals ESPN's abbreviation).
@@ -86664,3 +86685,28 @@ pwhl_goalie_gsax:
   ga: Goals allowed on those shots.
   gsax: Goals saved above expected, xga minus ga.
   gsax_per_60: gsax per 60 minutes of the event-span time-on-ice proxy.
+repair_espn_pbp_order:
+  order_index: 0-based position of the play in the repaired order within its game (Int64); game_play_number keeps ESPN's array position.
+  order_repair: 'The repair that moved this row: "andone_ft_after_basket" (R1, a made basket moved ahead of the foul and free throw of its own trip) or "putback_rebound_before_basket" (R2, a rebound moved ahead of its putback); null for a row that did not move.'
+  order_source: 'Per game: "espn_array+R1/R2" when the repairs moved any row, else "espn_array" (ESPN''s array order kept). The helper_<lg>_play_by_play builders give "espn_array+scores_kept" to a game they leave in array order because it keeps ESPN''s posted scores although a repair applies.'
+  away_timeout_called: True when the away team called a timeout on the play.
+  end_period_seconds_remaining: Seconds left in the period when the play ended.
+  home_timeout_called: True when the home team called a timeout on the play.
+  lag_period: Period number of the previous play in ESPN's array order within the game (period_number shifted forward one row within game_id, before any repair), and null on each game's first array row.
+  lead_period: Period number of the next play in ESPN's array order within the game (period_number shifted back one row within game_id, before any repair), and null on each game's final array row.
+  points_attempted: Point value at stake on the shot attempt (3 for threes, 2 for other field goals, 1 for free throws), from the ESPN play type.
+  score_source: 'Where this game''s home_score/away_score come from: ''rebuilt'' (summed from the scoring plays in the order given and equal to the official final on the last play) or ''espn'' (ESPN''s per-play values, kept when the rebuild misses the final or the game has no final). The play-by-play builders repair only a ''rebuilt'' game.'
+  short_description: Shortened version of ESPN's play description text, without score context.
+  start_period_seconds_remaining: Seconds left in the current period when the play started, computed as 60 times the game clock minutes plus the seconds, so 1200 at the tip of each 20-minute half and 300 at the start of an overtime.
+place_espn_by_v3:
+  game_play_number: ESPN's array position of the play within its game (1-based). place_espn_by_v3 never renumbers or casts it, so it keeps the input's dtype (Int32 from helper_<lg>_play_by_play and load_<lg>_pbp).
+  order_index: 0-based position of the play in the placed order within its game (Int64); game_play_number keeps ESPN's array position.
+  order_repair: 'The R1 / R2 repair that moved this row, in a game left to R1 / R2 or in a tick of a v3-placed game where no row aligned to v3: "andone_ft_after_basket" (R1, a made basket moved ahead of the foul and free throw of its own trip) or "putback_rebound_before_basket" (R2, a rebound moved ahead of its putback); null for a row no named repair moved, including every row v3 placement ordered.'
+  order_source: 'Per game: "v3_placement" when its rows were ordered inside each ESPN clock tick by the aligned stats.nba.com / stats.wnba.com v3 actions; otherwise the R1 / R2 result, "espn_array+R1/R2" when a repair moved any row, else "espn_array". The helper_<lg>_play_by_play builders give "espn_array+scores_kept" to a game they leave in array order because it keeps ESPN''s posted scores although a move applies.'
+  v3_game_id: The zero-padded stats.nba.com / stats.wnba.com game id (String, e.g. "0021400168") the game was aligned to, from the schedule crosswalk; null unless order_source is "v3_placement".
+  v3_action_number: The v3 actionNumber of the action this row aligned to (same event class and period, at most 1.5 s of game clock and 3 numbers apart); null for an unaligned row and in a game that was not v3-placed.
+  away_timeout_called: True when the away team called a timeout on the play.
+  home_timeout_called: True when the home team called a timeout on the play.
+  points_attempted: Point value at stake on the shot attempt (3 for threes, 2 for other field goals, 1 for free throws), from the ESPN play type.
+  score_source: 'Where this game''s home_score/away_score come from: ''rebuilt'' (summed from the scoring plays in the order given and equal to the official final on the last play) or ''espn'' (ESPN''s per-play values, kept when the rebuild misses the final or the game has no final). The play-by-play builders place or repair only a ''rebuilt'' game.'
+  short_description: Shortened version of ESPN's play description text, without score context.

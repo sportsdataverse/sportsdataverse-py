@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_college_softball_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball`
 
@@ -103,7 +103,7 @@ espn_college_softball_league_root()
 
 ## espn_college_softball_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/seasons`
 
@@ -141,7 +141,7 @@ espn_college_softball_seasons()
 
 ## espn_college_softball_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/events`
 
@@ -180,7 +180,7 @@ espn_college_softball_games()
 
 ## espn_college_softball_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/events/{event_id}`
 
@@ -228,7 +228,7 @@ espn_college_softball_game(event_id='401584793')
 
 ## espn_college_softball_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/teams`
 
@@ -267,7 +267,7 @@ espn_college_softball_teams_core()
 
 ## espn_college_softball_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/teams/{team_id}`
 
@@ -342,7 +342,7 @@ espn_college_softball_team_core(team_id='4')
 
 ## espn_college_softball_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/venues`
 
@@ -380,7 +380,7 @@ espn_college_softball_venues()
 
 ## espn_college_softball_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/venues/{venue_id}`
 
@@ -422,7 +422,7 @@ espn_college_softball_venue(venue_id='3663')
 
 ## espn_college_softball_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/franchises`
 
@@ -460,7 +460,7 @@ espn_college_softball_franchises()
 
 ## espn_college_softball_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/franchises/{franchise_id}`
 
@@ -517,7 +517,7 @@ espn_college_softball_franchise(franchise_id='2')
 
 ## espn_college_softball_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/coaches/{coach_id}`
 
@@ -562,7 +562,7 @@ espn_college_softball_coach(coach_id='1')
 
 ## espn_college_softball_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/coaches/{coach_id}/record/{record_type}`
 
@@ -606,7 +606,7 @@ espn_college_softball_coach_record(coach_id='1')
 
 ## espn_college_softball_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/coaches/{coach_id}/seasons/{season}`
 
@@ -641,7 +641,7 @@ espn_college_softball_coach_season(coach_id='1', season=2024)
 
 ## espn_college_softball_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/positions`
 
@@ -679,7 +679,7 @@ espn_college_softball_positions()
 
 ## espn_college_softball_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/positions/{position_id}`
 
@@ -721,7 +721,7 @@ espn_college_softball_position(position_id='1')
 
 ## espn_college_softball_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/tournaments`
 
@@ -759,7 +759,7 @@ espn_college_softball_tournaments()
 
 ## espn_college_softball_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/awards`
 
@@ -797,7 +797,7 @@ espn_college_softball_awards()
 
 ## espn_college_softball_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/awards/{award_id}`
 
@@ -837,7 +837,7 @@ espn_college_softball_award(award_id='1')
 
 ## espn_college_softball_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/standings`
 
@@ -905,7 +905,7 @@ espn_college_softball_leaders_core()
 
 ## espn_college_softball_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/notes`
 
@@ -938,7 +938,7 @@ espn_college_softball_league_notes()
 
 ## espn_college_softball_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/talentpicks`
 
@@ -986,7 +986,7 @@ espn_college_softball_talentpicks()
 
 ## espn_college_softball_recruiting_years
 
-ESPN endpoint.
+Recruiting years.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/recruiting`
 
@@ -1023,7 +1023,7 @@ espn_college_softball_recruiting_years()
 
 ## espn_college_softball_recruiting_players
 
-ESPN endpoint.
+Recruiting athletes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/recruiting/{year}/athletes`
 
@@ -1096,7 +1096,7 @@ espn_college_softball_recruiting_players(year=2026)
 
 ## espn_college_softball_recruiting_rankings
 
-ESPN endpoint.
+Recruiting rankings.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/recruiting/{year}/rankings`
 

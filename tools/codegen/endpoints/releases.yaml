@@ -465,6 +465,12 @@ loaders:
   min_season: 2004
   example_args:
     seasons: 2024
+  post_hook: sportsdataverse.football._usage_split:_usage_players_post_hook
+  post_hook_columns:
+    rush_epa: Float64
+    target_epa: Float64
+    epa_per_rush: Float64
+    epa_per_target: Float64
   notes: "position_group is null for seasons whose play-by-play carried no participant positions."
 - fn: load_cfb_usage_position_groups
   league: cfb
@@ -474,6 +480,12 @@ loaders:
   min_season: 2004
   example_args:
     seasons: 2024
+  post_hook: sportsdataverse.football._usage_split:_usage_position_groups_post_hook
+  post_hook_columns:
+    rush_epa: Float64
+    target_epa: Float64
+    epa_per_rush: Float64
+    epa_per_target: Float64
   notes: "Needs ESPN play participants: rows exist only for seasons whose play-by-play carried player positions."
 - fn: load_cfb_usage_tackles
   league: cfb

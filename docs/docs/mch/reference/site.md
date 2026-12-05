@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_mch_scoreboard
 
-ESPN endpoint.
+Scoreboard.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/scoreboard`
 
@@ -100,7 +100,7 @@ espn_mch_scoreboard(dates='20240115')
 
 ## espn_mch_summary
 
-ESPN endpoint.
+Summary.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/summary`
 
@@ -386,7 +386,7 @@ espn_mch_summary()
 
 ## espn_mch_calendar
 
-ESPN endpoint.
+Calendar.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/calendar`
 
@@ -419,7 +419,7 @@ espn_mch_calendar()
 
 ## espn_mch_news
 
-ESPN endpoint.
+News.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/news`
 
@@ -471,7 +471,7 @@ espn_mch_news()
 
 ## espn_mch_injuries
 
-ESPN endpoint.
+Injuries.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/injuries`
 
@@ -508,7 +508,7 @@ espn_mch_injuries()
 
 ## espn_mch_transactions
 
-ESPN endpoint.
+Transactions.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/transactions`
 
@@ -554,7 +554,7 @@ espn_mch_transactions()
 
 ## espn_mch_conferences
 
-ESPN endpoint.
+Conferences.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/groups`
 
@@ -596,7 +596,7 @@ espn_mch_conferences()
 
 ## espn_mch_statistics_league
 
-ESPN endpoint.
+Statistics league.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/statistics`
 
@@ -629,7 +629,7 @@ espn_mch_statistics_league()
 
 ## espn_mch_draft
 
-ESPN endpoint.
+Draft.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/draft`
 
@@ -662,7 +662,7 @@ espn_mch_draft()
 
 ## espn_mch_teams_site
 
-ESPN endpoint.
+Teams site.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/teams`
 
@@ -711,7 +711,7 @@ espn_mch_teams_site()
 
 ## espn_mch_team
 
-ESPN endpoint.
+Team.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/teams/{team_id}`
 
@@ -787,7 +787,7 @@ espn_mch_team(team_id='4')
 
 ## espn_mch_team_roster
 
-ESPN endpoint.
+Team roster.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/teams/{team_id}/roster`
 
@@ -891,7 +891,7 @@ espn_mch_team_roster(team_id='4')
 
 ## espn_mch_team_schedule
 
-ESPN endpoint.
+Team schedule.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/teams/{team_id}/schedule`
 
@@ -940,7 +940,7 @@ espn_mch_team_schedule(team_id='4')
 
 ## espn_mch_team_record
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_mch_team` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/teams/{team_id}/record`
 
@@ -974,7 +974,7 @@ espn_mch_team_record(team_id='4')
 
 ## espn_mch_team_depthcharts
 
-ESPN endpoint.
+Team depth charts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/teams/{team_id}/depthcharts`
 
@@ -1008,7 +1008,7 @@ espn_mch_team_depthcharts(team_id='4')
 
 ## espn_mch_team_injuries
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_mch_injuries` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/teams/{team_id}/injuries`
 
@@ -1046,7 +1046,7 @@ espn_mch_team_injuries(team_id='4')
 
 ## espn_mch_team_transactions
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_mch_transactions` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/teams/{team_id}/transactions`
 
@@ -1080,7 +1080,7 @@ espn_mch_team_transactions(team_id='4')
 
 ## espn_mch_team_history
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/teams/{team_id}/history`
 
@@ -1114,7 +1114,7 @@ espn_mch_team_history(team_id='4')
 
 ## espn_mch_team_news
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_mch_news` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/teams/{team_id}/news`
 
@@ -1167,7 +1167,7 @@ espn_mch_team_news(team_id='4')
 
 ## espn_mch_team_leaders
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_mch_season_type_leaders` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/teams/{team_id}/leaders`
 
@@ -1201,7 +1201,7 @@ espn_mch_team_leaders(team_id='4')
 
 ## espn_mch_player_info
 
-ESPN endpoint.
+Athlete info.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/athletes/{athlete_id}`
 
@@ -1235,7 +1235,7 @@ espn_mch_player_info(athlete_id='4239')
 
 ## espn_mch_player_bio
 
-ESPN endpoint.
+Athlete bio.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/athletes/{athlete_id}/bio`
 
@@ -1269,7 +1269,7 @@ espn_mch_player_bio(athlete_id='4239')
 
 ## espn_mch_player_news
 
-ESPN endpoint.
+Athlete news.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/athletes/{athlete_id}/news`
 
@@ -1321,7 +1321,7 @@ espn_mch_player_news(athlete_id='4239')
 
 ## espn_mch_standings
 
-ESPN endpoint.
+Standings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/hockey/mens-college-hockey/standings`
 
@@ -1389,7 +1389,7 @@ espn_mch_standings()
 
 ## espn_mch_rankings
 
-ESPN endpoint.
+Rankings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/hockey/mens-college-hockey/rankings`
 

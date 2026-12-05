@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_golf_scoreboard
 
-ESPN endpoint.
+Scoreboard.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/golf/pga/scoreboard`
 
@@ -143,7 +143,7 @@ espn_golf_leaderboard(league='pga', event_id='401811941')
 
 ## espn_golf_news
 
-ESPN endpoint.
+News.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/golf/pga/news`
 
@@ -195,7 +195,7 @@ espn_golf_news(league='pga')
 
 ## espn_golf_conferences
 
-ESPN endpoint.
+Conferences.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/golf/pga/groups`
 
@@ -237,7 +237,7 @@ espn_golf_conferences(league='tgl')
 
 ## espn_golf_statistics_league
 
-ESPN endpoint.
+Statistics league.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/golf/pga/statistics`
 
@@ -270,7 +270,7 @@ espn_golf_statistics_league(league='pga')
 
 ## espn_golf_teams_site
 
-ESPN endpoint.
+Teams site.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/golf/pga/teams`
 
@@ -319,7 +319,7 @@ espn_golf_teams_site(league='tgl')
 
 ## espn_golf_team
 
-ESPN endpoint.
+Team.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/golf/pga/teams/{team_id}`
 
@@ -395,7 +395,7 @@ espn_golf_team(league='pga', team_id='4')
 
 ## espn_golf_team_schedule
 
-ESPN endpoint.
+Team schedule.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/golf/pga/teams/{team_id}/schedule`
 
@@ -444,7 +444,7 @@ espn_golf_team_schedule(league='tgl', team_id='130349')
 
 ## espn_golf_standings
 
-ESPN endpoint.
+Standings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/golf/pga/standings`
 

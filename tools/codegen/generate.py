@@ -354,8 +354,11 @@ _SLUG_WORDS = frozenset(
     "clutch locations defend finder log logs viz on off details detail season standings rollup play by awards "
     "career college compare dashboard splits general last n opponent performance year over pass reb shots "
     "estimated metrics profile bar graph streak index vs picture schedule int scoreboard chart wide synergy "
-    "types video events asset status v2 v3".split()
+    "types video events asset status v2 v3 depth charts power free agents prop bets plays talent hot zones statistics".split()
 )
+
+
+_SLUG_ACRONYMS = frozenset({"pt", "fpi", "qbr"})  # spelled upper-case: "Season QBR week", not "qbr"
 
 
 def _humanize_slug(slug: str) -> str:
@@ -374,20 +377,44 @@ def _humanize_slug(slug: str) -> str:
         return best[-1] or [part]
 
     words = [w for part in re.split(r"[_\-\s]+", slug.lower()) if part for w in split(part)]
-    text = " ".join("PT" if w == "pt" else w for w in words)
+    text = " ".join(w.upper() if w in _SLUG_ACRONYMS else w for w in words)
     return text[:1].upper() + text[1:]
 
 
-def _ep_summary(ep: spec.Endpoint) -> str:
+def _ep_summary(ep: spec.Endpoint, doc_extras: dict | None = None) -> str:
     """The one-line summary a wrapper's docstring and its reference row lead with.
 
     A family generated from an OpenAPI spec or a catalog without prose names the request instead
     (``GET /stats/boxscoreadvancedv3``), which the docstring's ``Endpoint:`` line already says; such a
-    summary reads as the endpoint's humanized short name ("Box score advanced v3.")."""
+    summary reads as the endpoint's humanized short name ("Box score advanced v3."). A deprecated
+    wrapper's summary leads with the ``summary_lead`` that :func:`_deprecation` puts in its doc extras."""
     summary = ep.summary or ""
-    if re.fullmatch(r"(?:GET|POST|PUT|DELETE) /\S*", summary.strip()):
-        return f"{_humanize_slug(ep.short)}."
-    return summary
+    if not summary.strip() or re.fullmatch(r"(?:GET|POST|PUT|DELETE) /\S*", summary.strip()):
+        summary = f"{_humanize_slug(ep.short)}."
+    lead = str((doc_extras or {}).get("summary_lead") or "")  # set by _deprecation
+    return " ".join(p for p in (lead, summary) if p)
+
+
+def _note_for_sport(note: object, sport: str) -> str | None:
+    """The text of one docstring note as the wrapper for ``sport`` shows it, or None to leave it out.
+
+    A note is a string, shown for every league, or ``{text, sports}``, shown only for the leagues
+    of those ESPN sports, so a caveat about one sport stays out of every other sport's docstring.
+    :func:`spec._docstring` checked the note's shape at load; a sport no league has (a typo) is refused
+    here, since it would hide the note from every league.
+    """
+    if isinstance(note, str):
+        return note
+    unknown = sorted(set(note["sports"]) - _espn_sports())  # type: ignore[index]
+    if unknown:
+        raise spec.SpecError(f"a docstring note names sports no league in leagues.yaml has: {unknown}")
+    return note["text"] if sport in note["sports"] else None  # type: ignore[index]
+
+
+@functools.lru_cache(maxsize=1)
+def _espn_sports() -> frozenset[str]:
+    """Every ESPN sport leagues.yaml lists (``soccer``, ``basketball``, ...)."""
+    return frozenset(lg.sport for lg in spec.load_leagues(ENDPOINTS / "leagues.yaml").leagues)
 
 
 def _build_docstring(
@@ -434,7 +461,7 @@ def _build_docstring(
     # parser returns something other than a single DataFrame (e.g. the video
     # endpoints' dict of ``videoUrls``/``playlist`` frames).
     parsed_doc = str(extras.get("parsed_doc") or "")
-    lines = [_ep_summary(ep), ""]
+    lines = [_ep_summary(ep, extras), ""]
     if not flat:
         if league_param:
             lines.append(f"Bound to sport={sport!r}; ``league`` is a required argument (e.g. {league!r}).")
@@ -542,7 +569,7 @@ def _build_docstring(
         lines += [f"    .. _{s['name']}: {s['url']}" for s in see_also]
     # Trailing on purpose: docstring_parser has no Notes section, and the reference
     # renderer's _clean_example stops at the "Notes:" sentinel, so the example stays clean.
-    notes = list(extras.get("notes") or [])
+    notes = [n for n in (_note_for_sport(n, sport) for n in extras.get("notes") or []) if n]
     if notes:
         lines.append("")
         lines.append("Notes:")
@@ -1390,6 +1417,7 @@ _R_TO_POLARS_TYPE = {
     "logical": "Boolean",
     "list": "List",
     "data.frame": "List(Struct)",
+    "struct": "Struct",
     "date": "Date",
     "datetime": "Datetime",
 }
@@ -1493,7 +1521,7 @@ class _EndpointView:
         self.parsed_doc_md = str((doc_extras or {}).get("parsed_doc") or "").replace("``", "`")
         self.fn_name = fn_name
         self.short = ep.short
-        self.summary = _normalize_rst(_ep_summary(ep))
+        self.summary = _normalize_rst(_ep_summary(ep, doc_extras))
         self.query_params = ep.query_params
         self.fixed_params = ep.fixed_params
         # ``league_query``: the league slug travels as a query param (the path has no ``{league}``).
@@ -1617,6 +1645,8 @@ class _EndpointView:
         self.unverified = str(schema_doc.get("unverified") or "")
         self.returns_prose = _normalize_rst(ep.summary or "")
         self.api_name = ""  # set by _espn_league_views for per-API docs filtering
+        # the league's ``deprecated_apis`` reason, when it deprecates this wrapper (the reference page says so)
+        self.league_deprecation = ""
 
     @functools.cached_property
     def return_table(self) -> str:
@@ -1864,6 +1894,9 @@ def _espn_league_views(league: spec.League, apis, hosts) -> list[_EndpointView]:
     drops = _load_espn_drops()
     handwritten = _handwritten_espn_names(league.prefix)
     overrides = _SPORT_PARSER_OVERRIDES.get(league.sport, {})
+    unknown = set(league.deprecated_apis) - {api.api for api in apis}
+    if unknown:
+        raise spec.SpecError(f"leagues.yaml {league.prefix}: deprecated_apis names no ESPN API: {sorted(unknown)}")
     collected = []  # (ep, ep_host, base, api_name)
     for api in apis:
         host_url = hosts[api.host]
@@ -1921,12 +1954,20 @@ def _espn_league_views(league: spec.League, apis, hosts) -> list[_EndpointView]:
         pending.append((ep, fn_name, ep_host, doc_extras, schema_league, api_name, renamed_from))
     # A deprecated endpoint names its replacement by short; only now is every wrapper name known.
     by_short = {ep.short: fn_name for ep, fn_name, *_ in pending}
+    # wrappers of an API the league deprecates whole: never named as another wrapper's replacement
+    dead = {fn_name: league.deprecated_apis[api] for _, fn_name, *_, api, _ in pending if api in league.deprecated_apis}
     for ep, fn_name, ep_host, doc_extras, schema_league, api_name, renamed_from in pending:
-        deprecation, doc_extras = _deprecation(ep, by_short, doc_extras)
+        league_note = league.deprecated_apis.get(api_name)
+        deprecation, doc_extras = _deprecation(ep, by_short, doc_extras, league_note, dead)
         view = _EndpointView(ep, fn_name, ep_host, league, doc_extras=doc_extras, schema_league=schema_league)
         view.api_name = api_name
         view.renamed_from = renamed_from
         view.deprecation = deprecation
+        if league_note:
+            view.league_deprecation = (
+                f"`{fn_name}` warns when called and is removed in {LOADER_DEPRECATION_REMOVED_IN}. "
+                + league.deprecated_apis[api_name]
+            )
         views.append(view)
     return views
 
@@ -1943,16 +1984,36 @@ def _with_league_defaults(ep: spec.Endpoint, prefix: str) -> spec.Endpoint:
     return dataclasses.replace(ep, query_params=params)
 
 
-def _deprecation(ep: spec.Endpoint, by_short: dict, doc_extras: dict | None) -> tuple[dict | None, dict | None]:
+def _deprecation(
+    ep: spec.Endpoint,
+    by_short: dict,
+    doc_extras: dict | None,
+    league_note: str | None = None,
+    dead: dict | None = None,
+) -> tuple[dict | None, dict | None]:
     """The ``warn_deprecated`` arguments of a deprecated endpoint, plus its docstring notes with the notice first.
 
     ``by_short`` maps every endpoint short in the league to its final wrapper name, so the
-    replacement is named as this league spells it (``espn_nba_team``)."""
-    if not ep.deprecated:
+    replacement is named as this league spells it (``espn_nba_team``). ``league_note`` is the
+    league's ``deprecated_apis`` reason for the endpoint's API: it deprecates the endpoint whether
+    or not the YAML does, and comes first in the note. ``dead`` maps the wrappers of such an API to
+    that reason: one is never named as a replacement, since it is deprecated too."""
+    if not ep.deprecated and not league_note:
         return None, doc_extras
     replacement = by_short.get(str(ep.deprecated.get("replacement") or "")) or None
-    note = " ".join(str(ep.deprecated.get("note") or "").split()) or None
+    parts = [league_note]
+    if replacement and replacement in (dead or {}):
+        if not league_note:  # say why there is no replacement, before an endpoint note that may point at it
+            parts.append(f"Its replacement ``{replacement}`` is deprecated for this league too, so there is none here.")
+        replacement = None
+    parts.append(" ".join(str(ep.deprecated.get("note") or "").split()))
+    note = " ".join(p for p in parts if p) or None
     extras = dict(doc_extras or {})
+    # The one-line summary leads with it too: the reference index rows, the docs index and the llms
+    # function listings read only that line, so without it a deprecated wrapper looks current there.
+    extras["summary_lead"] = f"Deprecated, removed in {LOADER_DEPRECATION_REMOVED_IN}" + (
+        f"; use ``{replacement}`` instead." if replacement else "."
+    )
     extras["notes"] = [
         f"Deprecated: removed in {LOADER_DEPRECATION_REMOVED_IN}"
         + (f"; use ``{replacement}`` instead." if replacement else ".")
@@ -2684,7 +2745,14 @@ def _return_schema_parsers():
         # stat columns named from each sport's `names` / NFL-only `needs`: one schema per captured league
         "athlete_stats": (P.parse_athlete_stats, "dataframe"),
         "season_draft": (P.parse_draft, "dataframe"),
+        # optional injury keys differ by league (NFL/MLB add details_detail, MLB has no comments): one per capture
+        "athlete_injuries": (P.parse_items, "dataframe"),
     }
+
+
+# Curated schemas whose GENERIC ``schemas/<name>.yaml`` (the table the leagues without their own
+# capture fall back to) is written from one league's capture alongside the per-league files.
+_GENERIC_FROM_LEAGUE = {"athlete_injuries": "nba"}
 
 
 def _espn_parser(name: str):
@@ -2767,17 +2835,20 @@ def _desc_lookup(schema_name: str) -> dict:
 def _pl_to_doc_type(pl_type: str) -> str:
     """The house doc type (``integer``, ``date``, ``list``...) for a polars or pandas dtype string.
 
-    Containers first: ``List(Int64)`` is a ``list``, not its inner ``integer``. ``Datetime``
-    before ``Date`` (one contains the other). ``Duration`` and ``Time`` fall through to ``character``.
+    Containers first: ``List(Int64)`` is a ``list`` and ``Struct({...})`` a ``struct``, not an inner
+    field's ``integer``. ``Datetime`` before ``Date`` (one contains the other). ``Duration`` and
+    ``Time`` fall through to ``character``.
     """
     s = pl_type.lower()
     if s.startswith(("list", "array")):
         return "list"
+    if s.startswith("struct"):
+        return "struct"
     if s.startswith("datetime"):
         return "datetime"
     if s.startswith("date"):
         return "date"
-    if s.startswith(("struct", "enum", "categorical", "category")):
+    if s.startswith(("enum", "categorical", "category")):
         return "character"  # before the substring tests: "points" / "print" contain "int"
     if s.startswith("decimal"):
         return "double"
@@ -2839,16 +2910,28 @@ _SPORT_SPECIFIC_SCHEMAS = [
 
 
 def _refresh_sport_specific_return_schemas() -> int:
-    """Emit per-prefix schemas for the soccer/cricket sport-specific parsers,
-    unioning columns/sections across the captured leagues so the schema is
-    representative (e.g. uefa.champions adds the summary `shootout` section)."""
+    """Emit per-prefix schemas for the soccer/cricket sport-specific parsers (see :func:`_sport_specific_schema_docs`)."""
+    written = 0
+    for path, doc in _sport_specific_schema_docs():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            yaml.safe_dump(doc, sort_keys=False, width=120, allow_unicode=True), encoding="utf-8", newline="\n"
+        )
+        written += 1
+    return written
+
+
+def _sport_specific_schema_docs() -> list[tuple[Path, dict]]:
+    """``(schema path, schema doc)`` for each soccer/cricket sport-specific parser, unioning columns/sections
+    across the captured leagues so the schema is representative (e.g. uefa.champions adds the summary
+    `shootout` section). Split from the writer so a test can compare it with the committed schemas."""
     import importlib
     import json
 
     def cols(df) -> list:
         return [{"name": n, "type": _pl_to_doc_type(str(t)), "description": ""} for n, t in zip(df.columns, df.dtypes)]
 
-    written = 0
+    out: list[tuple[Path, dict]] = []
     for sport, prefix, leagues, endpoints, modpath in _SPORT_SPECIFIC_SCHEMAS:
         pmod = importlib.import_module(modpath)
         for schema_key, (parser_attr, kind) in endpoints.items():
@@ -2878,15 +2961,8 @@ def _refresh_sport_specific_return_schemas() -> int:
                     for c in cols(parser(p)):
                         seen.setdefault(c["name"], c)
                 doc = {"schema": schema_key, "kind": "dataframe", "columns": list(seen.values())}
-            outdir = ROOT / "tools" / "codegen" / "schemas" / schema_key
-            outdir.mkdir(parents=True, exist_ok=True)
-            (outdir / f"{prefix}.yaml").write_text(
-                yaml.safe_dump(doc, sort_keys=False, width=120, allow_unicode=True),
-                encoding="utf-8",
-                newline="\n",
-            )
-            written += 1
-    return written
+            out.append((ROOT / "tools" / "codegen" / "schemas" / schema_key / f"{prefix}.yaml", doc))
+    return out
 
 
 def _write_native_schemas(nat: dict) -> tuple[int, list[str]]:
@@ -2969,6 +3045,9 @@ def refresh_return_schemas() -> int:
                 doc = {"schema": name, "kind": "dataframe", "columns": cols}
             _write_schema_yaml(outdir / f"{league}.yaml", doc)
             written += 1
+            if _GENERIC_FROM_LEAGUE.get(name) == league:
+                _write_schema_yaml(outdir.parent / f"{name}.yaml", doc)
+                written += 1
 
     written += _write_auto_espn_schemas(_FIX, ROOT / "tools" / "codegen" / "schemas")
 
@@ -5470,8 +5549,8 @@ def _merge_autodoc_columns(committed: list, df) -> tuple:
             # The committed type in its polars form (``double`` -> ``Float64``, ``Int32`` as is), then folded the way
             # the fresh capture was: ``Int32`` matches ``integer``, but ``double`` never matches ``character``.
             f["type"] in (c["type"], _pl_to_doc_type(_doc_dtype(c["type"])))
-            # a pandas list or ``datetime.date`` column is dtype ``object``, which maps to ``character``
-            or (c["type"] in ("list", "date") and f["type"] == "character")
+            # a pandas list, dict or ``datetime.date`` column is dtype ``object``, which maps to ``character``
+            or (c["type"] in ("list", "struct", "date") and f["type"] == "character")
             or all_null(c["name"])
         )
         if keep and f["type"] != c["type"]:

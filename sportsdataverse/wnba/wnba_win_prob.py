@@ -37,6 +37,7 @@ from typing import TYPE_CHECKING, Literal, Union, overload
 import polars as pl
 
 from sportsdataverse._common.ratings import id_text
+from sportsdataverse.basketball.espn_order_repairs import _sort_in_play_order
 from sportsdataverse.nba.nba_team_ratings import _normalize_schedule
 from sportsdataverse.wnba.wnba_game_predict import (
     wnba_in_game_win_prob,
@@ -137,8 +138,11 @@ def _compile_season_wp(pbp: pl.DataFrame, schedule: pl.DataFrame, team_box: pl.D
 
     Returns:
         The pbp frame with ``pregame_home_prob`` + ``home_win_prob`` appended
-        (both ``Float64``), sorted
-        by ``game_id`` then ``game_play_number``. Empty pbp returns unchanged.
+        (both ``Float64``), sorted by ``game_id`` then play order: ``order_index``
+        (the repaired event order of a frame built with ``order_repairs=True`` or
+        ``v3_placement=True``) for a game whose every row has a distinct one, else
+        ``game_play_number``. Each game is scored in that order. Empty pbp returns
+        unchanged.
     """
     if pbp.height == 0:
         return pbp
@@ -152,7 +156,9 @@ def _compile_season_wp(pbp: pl.DataFrame, schedule: pl.DataFrame, team_box: pl.D
     fallback = wnba_win_prob_from_margin(wnba_predict_margin(0.0, 0.0, home_pace=1.0, away_pace=1.0, neutral=False))
 
     frames: list[pl.DataFrame] = []
-    for (gid,), sub in pbp.group_by("game_id", maintain_order=True):
+    # score each game in play order; wnba_in_game_win_prob reads each row on its own today,
+    # so this fixes the row order of the output, not any value
+    for (gid,), sub in _sort_in_play_order(pbp).group_by("game_id", maintain_order=True):
         p0 = pmap.get(str(gid), fallback)
         if not math.isfinite(p0):  # never publish a non-finite anchor (belt-and-suspenders vs _pregame_probs)
             p0 = fallback
@@ -164,7 +170,7 @@ def _compile_season_wp(pbp: pl.DataFrame, schedule: pl.DataFrame, team_box: pl.D
             )
         )
 
-    return pl.concat(frames).sort(["game_id", "game_play_number"])
+    return _sort_in_play_order(pl.concat(frames))
 
 
 def _load_wnba_frames(season: int) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:

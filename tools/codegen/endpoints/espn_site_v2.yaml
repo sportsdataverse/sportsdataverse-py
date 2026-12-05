@@ -43,6 +43,9 @@ endpoints:
   league_example_args:
     lacrosse:
       dates: '20260801'
+    # The cricket scoreboard ignores ``dates``: 8048 answered 0 events for every date tried, IPL
+    # match days included (20260531, the 2026 final), and the latest match without it (2026-12-03).
+    cricket: {}
 # Golf only. The tournament leaderboard lives at /golf/leaderboard with the league as a
 # query param (``/golf/{league}/leaderboard`` is 404), so the slug travels as ``league=``
 # (``league_query``). It carries what the scoreboard lacks: the displayed position (``T5``)
@@ -211,7 +214,7 @@ endpoints:
       team_id: '130349'
 - short: team_record
   summary: >-
-    Deprecated: ESPN answers this team route with an empty object.
+    ESPN answers this team route with an empty object.
   deprecated:
     replacement: team
     note: >-
@@ -239,7 +242,7 @@ endpoints:
     team_id: '4'
 - short: team_injuries
   summary: >-
-    Deprecated: ESPN answers this team route with an empty object.
+    ESPN answers this team route with an empty object.
   deprecated:
     replacement: injuries
     note: >-
@@ -256,7 +259,7 @@ endpoints:
     team_id: '4'
 - short: team_transactions
   summary: >-
-    Deprecated: ESPN answers this team route with an empty object.
+    ESPN answers this team route with an empty object.
   deprecated:
     replacement: transactions
     note: >-
@@ -273,7 +276,7 @@ endpoints:
     team_id: '4'
 - short: team_history
   summary: >-
-    Deprecated: ESPN answers this team route with an empty object.
+    ESPN answers this team route with an empty object.
   deprecated:
     note: >-
       ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). ESPN publishes no season-by-season team history route.
@@ -289,7 +292,7 @@ endpoints:
     team_id: '4'
 - short: team_news
   summary: >-
-    Deprecated: ESPN answers this team route with an empty object.
+    ESPN answers this team route with an empty object.
   deprecated:
     replacement: news
     note: >-
@@ -311,7 +314,7 @@ endpoints:
     team_id: '4'
 - short: team_leaders
   summary: >-
-    Deprecated: ESPN answers this team route with an empty object.
+    ESPN answers this team route with an empty object.
   deprecated:
     replacement: season_type_leaders
     note: >-

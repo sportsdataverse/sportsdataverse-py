@@ -419,7 +419,7 @@ def test_refresh_officials_fills_a_blank_crew(tmp_path):
     _bundle_with_officials(tmp_path, "5722355", OFFICIALS)  # already has its crew: never re-fetched
     f = _TabFetcher({"officials": OFFICIALS})
     counts = capture.refresh_officials(2027, league="mbb", root=tmp_path, fetcher_factory=lambda: f)
-    assert counts == {"checked": 2, "refreshed": 1, "still_blank": 0}
+    assert counts == {"checked": 2, "refreshed": 1, "still_blank": 0, "failed": 0}
     assert f.paths == ["contests/6635843/officials"]
     b = read_bundle(bundle_path(tmp_path, "mbb", "2027", "6635843"))
     assert b["pages"]["officials"] == OFFICIALS
@@ -430,7 +430,7 @@ def test_refresh_officials_leaves_a_still_blank_crew_and_builds_no_fetcher_when_
     path = _bundle_with_officials(tmp_path, "6635843", OFFICIALS_BLANK)
     f = _TabFetcher({"officials": OFFICIALS_BLANK})
     assert capture.refresh_officials(2027, league="mbb", root=tmp_path, fetcher_factory=lambda: f) == {
-        "checked": 1, "refreshed": 0, "still_blank": 1}  # fmt: skip
+        "checked": 1, "refreshed": 0, "still_blank": 1, "failed": 0}  # fmt: skip
     # past the window the bundle is not even opened, and no browser is launched
     old = (datetime.now(timezone.utc) - timedelta(days=30)).timestamp()
     os.utime(path, (old, old))
@@ -439,7 +439,67 @@ def test_refresh_officials_leaves_a_still_blank_crew_and_builds_no_fetcher_when_
         raise AssertionError("fetcher built with nothing to refresh")
 
     assert capture.refresh_officials(2027, league="mbb", root=tmp_path, fetcher_factory=_never) == {
-        "checked": 0, "refreshed": 0, "still_blank": 0}  # fmt: skip
+        "checked": 0, "refreshed": 0, "still_blank": 0, "failed": 0}  # fmt: skip
+
+
+class _PerContestOfficials:
+    """Answers each contest's officials tab from *answers* (a str page or an exception to raise)."""
+
+    def __init__(self, answers: Dict[str, object]):
+        self.answers = answers
+        self.paths: List[str] = []
+
+    def fetch_html(self, path, force=False):
+        self.paths.append(path)
+        answer = self.answers[path.split("/")[1]]
+        if isinstance(answer, BaseException):
+            raise answer
+        return answer
+
+
+def test_refresh_officials_skips_one_failing_contest_and_refreshes_the_rest(tmp_path):
+    """Deleted MBB contest 6634732 swept the proxy pool every night (2026-12-02..04) and, sorted first,
+    left every contest after it unrefreshed."""
+    for cid in ("6634732", "6635843", "6635900"):
+        _bundle_with_officials(tmp_path, cid, OFFICIALS_BLANK)
+    f = _PerContestOfficials({"6634732": AssetFetchError("pool exhausted"), "6635843": OFFICIALS, "6635900": OFFICIALS})
+    counts = capture.refresh_officials(2027, league="mbb", root=tmp_path, fetcher_factory=lambda: f)
+    assert counts == {"checked": 3, "refreshed": 2, "still_blank": 0, "failed": 1}
+    assert f.paths == [f"contests/{c}/officials" for c in ("6634732", "6635843", "6635900")]
+    assert read_bundle(bundle_path(tmp_path, "mbb", "2027", "6635900"))["pages"]["officials"] == OFFICIALS
+
+
+def test_refresh_officials_halts_on_two_failures_in_a_row(tmp_path):
+    """Two in a row is the session, not a page: stop like capture's BAN-SUSPECT instead of sweeping the pool again."""
+    for cid in ("6634732", "6635843", "6635900"):
+        _bundle_with_officials(tmp_path, cid, OFFICIALS_BLANK)
+    f = _PerContestOfficials({"6634732": AssetFetchError("a"), "6635843": AssetFetchError("b"), "6635900": OFFICIALS})
+    with pytest.raises(AssetFetchError, match="b"):
+        capture.refresh_officials(2027, league="mbb", root=tmp_path, fetcher_factory=lambda: f)
+    assert f.paths == ["contests/6634732/officials", "contests/6635843/officials"]  # the third is never asked
+
+
+def test_refresh_officials_answers_between_failures_reset_the_run(tmp_path):
+    """Every answer between two failures resets the run: a page-server error, a NoDataError and a refresh.
+    Dropping any one reset makes the second failure halt the pass."""
+    from sportsdataverse.mbb.mbb_ncaa_fetch import _PageServerError
+
+    answers: Dict[str, object] = {
+        "6634700": AssetFetchError("a"),
+        "6634710": _PageServerError("HTTP 500 on 3 proxies"),  # the origin's answer: the session is fine
+        "6634720": AssetFetchError("b"),
+        "6634730": NoDataError("Contest not found"),
+        "6634740": AssetFetchError("c"),
+        "6634750": OFFICIALS,
+        "6634760": AssetFetchError("d"),
+        "6634770": OFFICIALS,
+    }
+    for cid in answers:
+        _bundle_with_officials(tmp_path, cid, OFFICIALS_BLANK)
+    f = _PerContestOfficials(answers)
+    counts = capture.refresh_officials(2027, league="mbb", root=tmp_path, fetcher_factory=lambda: f)
+    assert counts == {"checked": 8, "refreshed": 2, "still_blank": 1, "failed": 5}
+    assert len(f.paths) == 8  # never halted
 
 
 def test_team_stats_not_posted_yet_leaves_the_contest_for_the_next_run(tmp_path):
@@ -474,7 +534,7 @@ def test_capture_main_refresh_days_env_falls_back_on_a_bad_value(tmp_path, monke
 
     def _refresh(season, **kwargs):
         seen.update(kwargs)
-        return {"checked": 0, "refreshed": 0, "still_blank": 0}
+        return {"checked": 0, "refreshed": 0, "still_blank": 0, "failed": 0}
 
     monkeypatch.setattr(capture, "refresh_officials", _refresh)
     monkeypatch.setattr(capture, "_vendor_fetcher", lambda vendor, root, **kw: ("vendor", vendor))

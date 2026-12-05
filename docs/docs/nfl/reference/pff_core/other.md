@@ -30,10 +30,10 @@ LEGACY (premium.pff.com cookie auth; prefer the pff_api_* Developer API wrappers
 | `default_week_group` | String | Identifier of the week grouping (e.g., regular season or postseason phase) currently set as the league default. |
 | `id` | Float64 | Numeric league id from the source API (PFF: 1 = NFL). |
 | `name` | String | League display name as the source lists it (PFF: 'Pro Football'). |
-| `seasons` | List | Nested list (stringified) of the seasons the source publishes for the league. |
+| `seasons` | String | Nested list (stringified) of the seasons the source publishes for the league. |
 | `slug` | String | URL slug of the league on premium.pff.com (e.g. nfl). |
-| `week_groups` | List | Nested list of week-group objects (phase label and week span) defined for the league. |
-| `weeks` | List | Nested list of week objects available for the league. |
+| `week_groups` | String | Week-group objects (phase label and week span) defined for the league, JSON-stringified. |
+| `weeks` | String | Week objects available for the league, JSON-stringified. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -70,7 +70,7 @@ LEGACY (premium.pff.com cookie auth; prefer the pff_api_* Developer API wrappers
 
 | col_name | type | description |
 |---|---|---|
-| `heirarchy` | List | Nested hierarchy of franchise groupings as returned by the PFF API; the field name's spelling follows the source. |
+| `heirarchy` | String | Hierarchy of franchise groupings as returned by the PFF API, JSON-stringified; the field name's spelling follows the source. |
 | `id` | Float64 | PFF id of the conference, division or tier group (e.g. 1 = AFC, 2 = AFC East). |
 | `name` | String | Group name (e.g. "AFC", "AFC East"; NCAA groups such as "FBS" or "The American"). |
 | `slug` | String | URL-style slug of the group (e.g. "afc-east"). |
@@ -170,15 +170,15 @@ LEGACY (premium.pff.com cookie auth; prefer the pff_api_* Developer API wrappers
 | col_name | type | description |
 |---|---|---|
 | `away_franchise_id` | Float64 | PFF franchise id of the away team. |
-| `away_team` | List | Away team object (JSON-stringified in the tidy frame). |
+| `away_team` | String | Away team object (JSON-stringified in the tidy frame). |
 | `has_stats` | Boolean | Whether PFF has published stats for the game. |
 | `home_franchise_id` | Float64 | PFF franchise id of the home team. |
-| `home_team` | List | Home team object (JSON-stringified in the tidy frame). |
+| `home_team` | String | Home team object (JSON-stringified in the tidy frame). |
 | `id` | Float64 | PFF game id (integer join key). |
-| `league` | List | Nested league object of the game (stringified) with the PFF league id, name and abbreviation (e.g. NFL). |
+| `league` | String | Nested league object of the game (stringified) with the PFF league id, name and abbreviation (e.g. NFL). |
 | `league_id` | Float64 | PFF league id (integer). |
 | `lock_status` | String | Data lock/publish status for the game. |
-| `score` | List | Nested final-score object of the game (stringified) with away_team and home_team points. |
+| `score` | String | Nested final-score object of the game (stringified) with away_team and home_team points. |
 | `season` | Float64 | Season (starting year) of the game. |
 | `stadium_id` | Float64 | PFF stadium identifier for the game venue. |
 | `start` | String | Kickoff timestamp (ISO 8601 string). |

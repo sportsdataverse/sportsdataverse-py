@@ -77,7 +77,7 @@ def espn_lacrosse_scoreboard(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Scoreboard.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -135,7 +135,7 @@ def espn_lacrosse_summary(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[Dict[str, pl.DataFrame], Dict[str, pd.DataFrame], Dict]:
-    """
+    """Summary.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -186,7 +186,7 @@ def espn_lacrosse_news(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """News.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -235,7 +235,7 @@ def espn_lacrosse_conferences(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Conferences.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -281,7 +281,7 @@ def espn_lacrosse_draft(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Draft.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -328,7 +328,7 @@ def espn_lacrosse_teams_site(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Teams site.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -378,7 +378,7 @@ def espn_lacrosse_team(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Team.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -427,7 +427,7 @@ def espn_lacrosse_team_schedule(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Team schedule.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -480,7 +480,7 @@ def espn_lacrosse_standings(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Standings.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -533,7 +533,7 @@ def espn_lacrosse_rankings(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Rankings.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -579,7 +579,7 @@ def espn_lacrosse_league_root(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """League root.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -625,7 +625,7 @@ def espn_lacrosse_season_pointer(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season pointer.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -672,7 +672,7 @@ def espn_lacrosse_seasons(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Seasons.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -710,7 +710,7 @@ def espn_lacrosse_seasons(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="seasons")
     return raw
 
 
@@ -722,7 +722,7 @@ def espn_lacrosse_season_info(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season info.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -770,7 +770,7 @@ def espn_lacrosse_season_types(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season types.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -806,7 +806,7 @@ def espn_lacrosse_season_types(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_types")
     return raw
 
 
@@ -819,7 +819,7 @@ def espn_lacrosse_season_type(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season type.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -870,7 +870,7 @@ def espn_lacrosse_season_group(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season group.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -921,7 +921,7 @@ def espn_lacrosse_season_groups(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season groups.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -958,7 +958,7 @@ def espn_lacrosse_season_groups(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_groups")
     return raw
 
 
@@ -973,7 +973,7 @@ def espn_lacrosse_season_group_teams(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season group teams.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -1014,7 +1014,7 @@ def espn_lacrosse_season_group_teams(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_group_teams")
     return raw
 
 
@@ -1029,7 +1029,7 @@ def espn_lacrosse_season_group_children(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season group children.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -1070,7 +1070,7 @@ def espn_lacrosse_season_group_children(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_group_children")
     return raw
 
 
@@ -1084,7 +1084,7 @@ def espn_lacrosse_season_teams(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season teams.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -1125,7 +1125,7 @@ def espn_lacrosse_season_teams(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_teams")
     return raw
 
 
@@ -1138,7 +1138,7 @@ def espn_lacrosse_season_team(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season team.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -1188,7 +1188,7 @@ def espn_lacrosse_games(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Events.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -1228,7 +1228,7 @@ def espn_lacrosse_games(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="events")
     return raw
 
 
@@ -1240,7 +1240,7 @@ def espn_lacrosse_game(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -1289,7 +1289,7 @@ def espn_lacrosse_game_competition(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competition.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -1341,7 +1341,7 @@ def espn_lacrosse_game_teams(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitors.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -1380,7 +1380,7 @@ def espn_lacrosse_game_teams(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="event_competitors")
     return raw
 
 
@@ -1394,7 +1394,7 @@ def espn_lacrosse_game_team(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -1448,7 +1448,7 @@ def espn_lacrosse_game_team_linescores(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event competitor linescores.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -1501,7 +1501,7 @@ def espn_lacrosse_game_status(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event status.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -1553,7 +1553,7 @@ def espn_lacrosse_game_broadcasts(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Event broadcasts.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -1592,7 +1592,7 @@ def espn_lacrosse_game_broadcasts(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="event_broadcasts")
     return raw
 
 
@@ -1605,7 +1605,7 @@ def espn_lacrosse_teams_core(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Teams core.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -1645,7 +1645,7 @@ def espn_lacrosse_teams_core(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="teams_core")
     return raw
 
 
@@ -1657,7 +1657,7 @@ def espn_lacrosse_team_core(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Team core.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -1705,7 +1705,7 @@ def espn_lacrosse_franchises(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Franchises.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -1743,7 +1743,7 @@ def espn_lacrosse_franchises(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="franchises")
     return raw
 
 
@@ -1755,7 +1755,7 @@ def espn_lacrosse_franchise(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Franchise.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -1805,7 +1805,7 @@ def espn_lacrosse_season_week_rankings(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """
+    """Season week rankings.
 
     Bound to sport='lacrosse'; ``league`` is a required argument (e.g. 'pll').
 
@@ -1843,5 +1843,5 @@ def espn_lacrosse_season_week_rankings(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_items(raw, return_as_pandas=return_as_pandas, documented_table="season_week_rankings")
     return raw

@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_lacrosse_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll`
 
@@ -105,7 +105,7 @@ espn_lacrosse_league_root(league='pll')
 
 ## espn_lacrosse_season_pointer
 
-ESPN endpoint.
+Season pointer.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/season`
 
@@ -171,7 +171,7 @@ espn_lacrosse_season_pointer(league='pll')
 
 ## espn_lacrosse_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons`
 
@@ -209,7 +209,7 @@ espn_lacrosse_seasons(league='pll')
 
 ## espn_lacrosse_season_info
 
-ESPN endpoint.
+Season info.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/{season}`
 
@@ -277,7 +277,7 @@ espn_lacrosse_season_info(league='pll', season=2026)
 
 ## espn_lacrosse_season_types
 
-ESPN endpoint.
+Season types.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/{season}/types`
 
@@ -315,7 +315,7 @@ espn_lacrosse_season_types(league='pll', season=2026)
 
 ## espn_lacrosse_season_type
 
-ESPN endpoint.
+Season type.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/{season}/types/{season_type}`
 
@@ -367,7 +367,7 @@ espn_lacrosse_season_type(league='pll', season=2026, season_type=2)
 
 ## espn_lacrosse_season_group
 
-ESPN endpoint.
+Season group.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/{season}/types/{season_type}/groups/{group_id}`
 
@@ -418,7 +418,7 @@ espn_lacrosse_season_group(league='pll', season=2026, season_type=2, group_id=11
 
 ## espn_lacrosse_season_groups
 
-ESPN endpoint.
+Season groups.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/{season}/types/{season_type}/groups`
 
@@ -457,7 +457,7 @@ espn_lacrosse_season_groups(league='pll', season=2026, season_type=2)
 
 ## espn_lacrosse_season_group_teams
 
-ESPN endpoint.
+Season group teams.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/{season}/types/{season_type}/groups/{group_id}/teams`
 
@@ -498,7 +498,7 @@ espn_lacrosse_season_group_teams(league='pll', season=2026, season_type=2, group
 
 ## espn_lacrosse_season_group_children
 
-ESPN endpoint.
+Season group children.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/{season}/types/{season_type}/groups/{group_id}/children`
 
@@ -539,7 +539,7 @@ espn_lacrosse_season_group_children(league='mens-college-lacrosse', season=2026,
 
 ## espn_lacrosse_season_teams
 
-ESPN endpoint.
+Season teams.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/{season}/teams`
 
@@ -579,7 +579,7 @@ espn_lacrosse_season_teams(league='pll', season=2026)
 
 ## espn_lacrosse_season_team
 
-ESPN endpoint.
+Season team.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/{season}/teams/{team_id}`
 
@@ -655,7 +655,7 @@ espn_lacrosse_season_team(league='pll', season=2026, team_id='122896')
 
 ## espn_lacrosse_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events`
 
@@ -694,7 +694,7 @@ espn_lacrosse_games(league='pll')
 
 ## espn_lacrosse_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events/{event_id}`
 
@@ -742,7 +742,7 @@ espn_lacrosse_game(league='pll', event_id='401867221')
 
 ## espn_lacrosse_game_competition
 
-ESPN endpoint.
+Event competition.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events/{event_id}/competitions/{cid}`
 
@@ -859,7 +859,7 @@ espn_lacrosse_game_competition(league='pll', event_id='401867221')
 
 ## espn_lacrosse_game_teams
 
-ESPN endpoint.
+Event competitors.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events/{event_id}/competitions/{cid}/competitors`
 
@@ -911,7 +911,7 @@ espn_lacrosse_game_teams(league='pll', event_id='401867221')
 
 ## espn_lacrosse_game_team
 
-ESPN endpoint.
+Event competitor.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events/{event_id}/competitions/{cid}/competitors/{team_id}`
 
@@ -962,7 +962,7 @@ espn_lacrosse_game_team(league='pll', event_id='401867221', team_id='122896')
 
 ## espn_lacrosse_game_team_linescores
 
-ESPN endpoint.
+Event competitor linescores.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events/{event_id}/competitions/{cid}/competitors/{team_id}/linescores`
 
@@ -1005,7 +1005,7 @@ espn_lacrosse_game_team_linescores(league='pll', event_id='401867221', team_id='
 
 ## espn_lacrosse_game_status
 
-ESPN endpoint.
+Event status.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events/{event_id}/competitions/{cid}/status`
 
@@ -1052,7 +1052,7 @@ espn_lacrosse_game_status(league='pll', event_id='401867221')
 
 ## espn_lacrosse_game_broadcasts
 
-ESPN endpoint.
+Event broadcasts.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/events/{event_id}/competitions/{cid}/broadcasts`
 
@@ -1111,7 +1111,7 @@ espn_lacrosse_game_broadcasts(league='pll', event_id='401867221')
 
 ## espn_lacrosse_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/teams`
 
@@ -1150,7 +1150,7 @@ espn_lacrosse_teams_core(league='pll')
 
 ## espn_lacrosse_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/teams/{team_id}`
 
@@ -1225,7 +1225,7 @@ espn_lacrosse_team_core(league='pll', team_id='122896')
 
 ## espn_lacrosse_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/franchises`
 
@@ -1263,7 +1263,7 @@ espn_lacrosse_franchises(league='pll')
 
 ## espn_lacrosse_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/franchises/{franchise_id}`
 
@@ -1320,7 +1320,7 @@ espn_lacrosse_franchise(league='pll', franchise_id='122896')
 
 ## espn_lacrosse_season_week_rankings
 
-ESPN endpoint.
+Season week rankings.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/lacrosse/leagues/pll/seasons/{season}/types/{season_type}/weeks/{week}/rankings`
 

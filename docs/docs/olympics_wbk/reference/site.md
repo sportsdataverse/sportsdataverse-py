@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_olympics_wbk_scoreboard
 
-ESPN endpoint.
+Scoreboard.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/scoreboard`
 
@@ -100,7 +100,7 @@ espn_olympics_wbk_scoreboard(dates='20240115')
 
 ## espn_olympics_wbk_summary
 
-ESPN endpoint.
+Summary.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/summary`
 
@@ -386,7 +386,7 @@ espn_olympics_wbk_summary()
 
 ## espn_olympics_wbk_calendar
 
-ESPN endpoint.
+Calendar.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/calendar`
 
@@ -419,7 +419,7 @@ espn_olympics_wbk_calendar()
 
 ## espn_olympics_wbk_news
 
-ESPN endpoint.
+News.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/news`
 
@@ -471,7 +471,7 @@ espn_olympics_wbk_news()
 
 ## espn_olympics_wbk_injuries
 
-ESPN endpoint.
+Injuries.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/injuries`
 
@@ -508,7 +508,7 @@ espn_olympics_wbk_injuries()
 
 ## espn_olympics_wbk_transactions
 
-ESPN endpoint.
+Transactions.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/transactions`
 
@@ -554,7 +554,7 @@ espn_olympics_wbk_transactions()
 
 ## espn_olympics_wbk_conferences
 
-ESPN endpoint.
+Conferences.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/groups`
 
@@ -596,7 +596,7 @@ espn_olympics_wbk_conferences()
 
 ## espn_olympics_wbk_statistics_league
 
-ESPN endpoint.
+Statistics league.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/statistics`
 
@@ -629,7 +629,7 @@ espn_olympics_wbk_statistics_league()
 
 ## espn_olympics_wbk_draft
 
-ESPN endpoint.
+Draft.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/draft`
 
@@ -662,7 +662,7 @@ espn_olympics_wbk_draft()
 
 ## espn_olympics_wbk_teams_site
 
-ESPN endpoint.
+Teams site.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/teams`
 
@@ -711,7 +711,7 @@ espn_olympics_wbk_teams_site()
 
 ## espn_olympics_wbk_team
 
-ESPN endpoint.
+Team.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/teams/{team_id}`
 
@@ -787,7 +787,7 @@ espn_olympics_wbk_team(team_id='4')
 
 ## espn_olympics_wbk_team_roster
 
-ESPN endpoint.
+Team roster.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/teams/{team_id}/roster`
 
@@ -891,7 +891,7 @@ espn_olympics_wbk_team_roster(team_id='4')
 
 ## espn_olympics_wbk_team_schedule
 
-ESPN endpoint.
+Team schedule.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/teams/{team_id}/schedule`
 
@@ -940,7 +940,7 @@ espn_olympics_wbk_team_schedule(team_id='4')
 
 ## espn_olympics_wbk_team_record
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_olympics_wbk_team` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/teams/{team_id}/record`
 
@@ -974,7 +974,7 @@ espn_olympics_wbk_team_record(team_id='4')
 
 ## espn_olympics_wbk_team_depthcharts
 
-ESPN endpoint.
+Team depth charts.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/teams/{team_id}/depthcharts`
 
@@ -1008,7 +1008,7 @@ espn_olympics_wbk_team_depthcharts(team_id='4')
 
 ## espn_olympics_wbk_team_injuries
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_olympics_wbk_injuries` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/teams/{team_id}/injuries`
 
@@ -1046,7 +1046,7 @@ espn_olympics_wbk_team_injuries(team_id='4')
 
 ## espn_olympics_wbk_team_transactions
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_olympics_wbk_transactions` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/teams/{team_id}/transactions`
 
@@ -1080,7 +1080,7 @@ espn_olympics_wbk_team_transactions(team_id='4')
 
 ## espn_olympics_wbk_team_history
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/teams/{team_id}/history`
 
@@ -1114,7 +1114,7 @@ espn_olympics_wbk_team_history(team_id='4')
 
 ## espn_olympics_wbk_team_news
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_olympics_wbk_news` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/teams/{team_id}/news`
 
@@ -1167,7 +1167,7 @@ espn_olympics_wbk_team_news(team_id='4')
 
 ## espn_olympics_wbk_team_leaders
 
-Deprecated: ESPN answers this team route with an empty object.
+Deprecated, removed in 0.4.0; use `espn_olympics_wbk_season_type_leaders` instead. ESPN answers this team route with an empty object.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/teams/{team_id}/leaders`
 
@@ -1201,7 +1201,7 @@ espn_olympics_wbk_team_leaders(team_id='4')
 
 ## espn_olympics_wbk_player_info
 
-ESPN endpoint.
+Athlete info.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/athletes/{athlete_id}`
 
@@ -1235,7 +1235,7 @@ espn_olympics_wbk_player_info(athlete_id='4239')
 
 ## espn_olympics_wbk_player_bio
 
-ESPN endpoint.
+Athlete bio.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/athletes/{athlete_id}/bio`
 
@@ -1269,7 +1269,7 @@ espn_olympics_wbk_player_bio(athlete_id='4239')
 
 ## espn_olympics_wbk_player_news
 
-ESPN endpoint.
+Athlete news.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/womens-olympics-basketball/athletes/{athlete_id}/news`
 
@@ -1321,7 +1321,7 @@ espn_olympics_wbk_player_news(athlete_id='4239')
 
 ## espn_olympics_wbk_standings
 
-ESPN endpoint.
+Standings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/basketball/womens-olympics-basketball/standings`
 

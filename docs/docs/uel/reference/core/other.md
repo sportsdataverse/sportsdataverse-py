@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_uel_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa`
 
@@ -103,7 +103,7 @@ espn_uel_league_root()
 
 ## espn_uel_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/seasons`
 
@@ -141,7 +141,7 @@ espn_uel_seasons()
 
 ## espn_uel_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/events`
 
@@ -180,7 +180,7 @@ espn_uel_games()
 
 ## espn_uel_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/events/{event_id}`
 
@@ -228,7 +228,7 @@ espn_uel_game(event_id='401584793')
 
 ## espn_uel_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/teams`
 
@@ -267,7 +267,7 @@ espn_uel_teams_core()
 
 ## espn_uel_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/teams/{team_id}`
 
@@ -342,7 +342,7 @@ espn_uel_team_core(team_id='4')
 
 ## espn_uel_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/venues`
 
@@ -380,7 +380,7 @@ espn_uel_venues()
 
 ## espn_uel_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/venues/{venue_id}`
 
@@ -422,7 +422,7 @@ espn_uel_venue(venue_id='3663')
 
 ## espn_uel_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/franchises`
 
@@ -460,7 +460,7 @@ espn_uel_franchises()
 
 ## espn_uel_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/franchises/{franchise_id}`
 
@@ -517,7 +517,7 @@ espn_uel_franchise(franchise_id='2')
 
 ## espn_uel_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/coaches/{coach_id}`
 
@@ -562,7 +562,7 @@ espn_uel_coach(coach_id='1')
 
 ## espn_uel_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/coaches/{coach_id}/record/{record_type}`
 
@@ -606,7 +606,7 @@ espn_uel_coach_record(coach_id='1')
 
 ## espn_uel_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/coaches/{coach_id}/seasons/{season}`
 
@@ -641,7 +641,7 @@ espn_uel_coach_season(coach_id='1', season=2024)
 
 ## espn_uel_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/positions`
 
@@ -679,7 +679,7 @@ espn_uel_positions()
 
 ## espn_uel_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/positions/{position_id}`
 
@@ -721,7 +721,7 @@ espn_uel_position(position_id='1')
 
 ## espn_uel_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/tournaments`
 
@@ -759,7 +759,7 @@ espn_uel_tournaments()
 
 ## espn_uel_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/awards`
 
@@ -797,7 +797,7 @@ espn_uel_awards()
 
 ## espn_uel_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/awards/{award_id}`
 
@@ -837,7 +837,7 @@ espn_uel_award(award_id='1')
 
 ## espn_uel_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/standings`
 
@@ -905,7 +905,7 @@ espn_uel_leaders_core()
 
 ## espn_uel_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/notes`
 
@@ -938,7 +938,7 @@ espn_uel_league_notes()
 
 ## espn_uel_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa/talentpicks`
 

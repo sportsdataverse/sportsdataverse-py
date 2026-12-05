@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_seriea_players_index
 
-ESPN endpoint.
+Athletes index.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ita.1/athletes`
 
@@ -49,7 +49,7 @@ espn_seriea_players_index()
 
 ## espn_seriea_player_core
 
-ESPN endpoint.
+Athlete core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ita.1/athletes/{athlete_id}`
 
@@ -138,7 +138,7 @@ espn_seriea_player_core(athlete_id='4239')
 
 ## espn_seriea_player_career_stats
 
-ESPN endpoint.
+Athlete career stats.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ita.1/athletes/{athlete_id}/statistics[/{stat_type}]`
 
@@ -173,7 +173,7 @@ espn_seriea_player_career_stats(athlete_id='4239')
 
 ## espn_seriea_player_statisticslog
 
-ESPN endpoint.
+Athlete statistics log.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ita.1/athletes/{athlete_id}/statisticslog`
 
@@ -212,7 +212,7 @@ espn_seriea_player_statisticslog(athlete_id='4239')
 
 ## espn_seriea_player_eventlog
 
-ESPN endpoint.
+Athlete eventlog.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ita.1/athletes/{athlete_id}/eventlog`
 
@@ -246,7 +246,7 @@ espn_seriea_player_eventlog(athlete_id='4239')
 
 ## espn_seriea_player_contracts
 
-ESPN endpoint.
+Athlete contracts.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ita.1/athletes/{athlete_id}/contracts`
 
@@ -284,7 +284,7 @@ espn_seriea_player_contracts(athlete_id='4239')
 
 ## espn_seriea_player_awards
 
-ESPN endpoint.
+Athlete awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ita.1/athletes/{athlete_id}/awards`
 
@@ -318,7 +318,7 @@ espn_seriea_player_awards(athlete_id='4239')
 
 ## espn_seriea_player_seasons
 
-ESPN endpoint.
+Athlete seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ita.1/athletes/{athlete_id}/seasons`
 
@@ -356,7 +356,7 @@ espn_seriea_player_seasons(athlete_id='4239')
 
 ## espn_seriea_player_records
 
-ESPN endpoint.
+Athlete records.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ita.1/athletes/{athlete_id}/records`
 
@@ -390,11 +390,11 @@ espn_seriea_player_records(athlete_id='4239')
 
 ## espn_seriea_player_injuries
 
-An athlete's injury records for one season, one row per record. An athlete with none that season gets an empty page (count 0) and an empty frame with no columns (nba and nfl, 2026-12-03). The optional keys differ by league, so the columns do too: the table below is the NBA record; MLB had no comments or details_location, NFL and MLB add details_detail, and NHL had no details_location or details_side (2026-12-03). Concatenate frames from several leagues with `how="diagonal"`.
+The injury reports ESPN currently lists for an athlete under one season, one row per report. It is not a history: ESPN normally lists only the latest report (an NHL athlete's Day-To-Day report dated 2026-12-02 left the list on the evening of 2026-12-04 ET, when an Out report replaced it), so snapshot the league's injuries feed to keep one. Only ESPN's current season lists reports: an earlier season answered count 0 for every NHL athlete tried (2026-12-04). An athlete with none gets an empty page (count 0, nba and nfl, 2026-12-03) and a zero-row frame with its documented columns. The optional keys differ by league, so the columns do too: the NBA, NFL, MLB and NHL tables are each league's own capture (2026-12-03; MLB had no comments or details_location, NFL and MLB add details_detail, NHL had no details_location or details_side), and every other league shows the NBA record. Concatenate frames from several leagues with `how="diagonal"`. MLS, Liga MX, the Champions League, the Europa League, NWSL, the World Cup, the Women's World Cup, college baseball and college softball answered HTTP 500 for every athlete tried (2026-12-04/05), so their example URL fails too.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ita.1/seasons/{season}/athletes/{athlete_id}/injuries`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/ita.1/seasons/2027/athletes/4873201/injuries?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/soccer/leagues/ita.1/seasons/2027/athletes/4873201/injuries?limit=1000&page=1)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/ita.1/seasons/2026/athletes/143100/injuries?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/soccer/leagues/ita.1/seasons/2026/athletes/143100/injuries?limit=1000&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -446,12 +446,12 @@ An athlete's injury records for one season, one row per record. An athlete with 
 ### Example {#espn_seriea_player_injuries-example}
 
 ```python
-espn_seriea_player_injuries(athlete_id='4873201', season=2027)
+espn_seriea_player_injuries(athlete_id='143100', season=2026)
 ```
 
 ## espn_seriea_player_notes
 
-ESPN endpoint.
+Athlete notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ita.1/athletes/{athlete_id}/notes`
 
@@ -485,7 +485,7 @@ espn_seriea_player_notes(athlete_id='4239')
 
 ## espn_seriea_player_vs_player
 
-ESPN endpoint.
+Athlete vs athlete.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ita.1/athletes/{athlete_id}/vsathlete/{opp_id}`
 

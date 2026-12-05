@@ -13,7 +13,7 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 43 | none |
 | [WNBA Stats API](#wnba-stats-api) | `stats.wnba.com` | 113 | none (curl_cffi chrome TLS impersonation) |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 26 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 128 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 130 | — |
 
 ## ESPN {#espn}
 
@@ -50,6 +50,8 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 ### Play-by-play processing {#play-by-play-processing}
 
 - [`build_athlete_identity_lookup`](reference/additional/play-by-play-processing#build_athlete_identity_lookup)
+- [`place_espn_by_v3`](reference/additional/play-by-play-processing#place_espn_by_v3)
+- [`repair_espn_pbp_order`](reference/additional/play-by-play-processing#repair_espn_pbp_order)
 - [`wnba_enhanced_pbp`](reference/additional/play-by-play-processing#wnba_enhanced_pbp)
 - [`wnba_on_court`](reference/additional/play-by-play-processing#wnba_on_court)
 - [`wnba_pbp_disk`](reference/additional/play-by-play-processing#wnba_pbp_disk)

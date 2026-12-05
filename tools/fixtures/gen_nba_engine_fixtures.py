@@ -66,6 +66,7 @@ import bisect
 import json
 import re
 import time
+from itertools import pairwise
 from pathlib import Path
 
 import polars as pl
@@ -476,6 +477,115 @@ def _putback_anchor(rows: list[dict]) -> dict[int, int]:
     return out
 
 
+def _score_of(r: dict) -> tuple[int, int] | None:
+    """The (home, away) score a row posts ("105" or "105.0"); None for a blank, non-integral or 0-0 one."""
+    try:
+        home, away = float(r["score_home"]), float(r["score_away"])
+    except ValueError:
+        return None
+    if not (home.is_integer() and away.is_integer()):
+        return None
+    sc = (int(home), int(away))
+    return sc if sc != (0, 0) else None
+
+
+_ECHO_TYPES = ("Instant Replay", "period")
+
+
+def _echo_anchor(rows: list[dict], echo_type: str) -> dict[int, tuple[int, int]]:
+    """``{_payload_pos: (anchor actionId, side)}`` for each ``echo_type`` row moved to its typed slot.
+
+    A parity re-implementation of ``nba_enhanced_pbp._echo_at_typed_position`` (``replay_at_typed_position``
+    for ``"Instant Replay"``, ``period_row_at_typed_position`` for ``"period"``): per (period, clock)
+    tick, a row listed on the wrong side (by actionId) of a shot (Made/Missed Shot or Free Throw)
+    typed before or after it is anchored just before (side 0) the earliest-listed shot typed after it
+    when one of those is listed before it, else just after (side 2) the latest-listed shot typed before
+    it, but only when its posted score
+    equals the running score at that slot and differs from the running score where actionId lists it.
+    ``build_enhanced_pbp_expected`` passes rows whose ``_action_id`` is their rank in the order the other
+    repairs give, so a free-throw run is read as typed.
+    """
+    order = sorted(rows, key=lambda r: (r["period"], -r["clock_seconds"], r["_action_id"]))
+    out: dict[int, tuple[int, int]] = {}
+    running: tuple[int, int] | None = None
+    i = 0
+    while i < len(order):
+        j = i
+        while j < len(order) and (order[j]["period"], order[j]["clock"]) == (order[i]["period"], order[i]["clock"]):
+            j += 1
+        tick = order[i:j]
+        non_replay = [r for r in tick if r["action_type"] not in _ECHO_TYPES]
+
+        def score_at(cut: int, through: bool, start: tuple[int, int] | None = running, rs: list = non_replay):
+            sc = start
+            for r in rs:
+                if r["_action_id"] < cut or (through and r["_action_id"] == cut):
+                    sc = _score_of(r) or sc
+            return sc
+
+        shots = [r for r in non_replay if r["action_type"] in ("Made Shot", "Missed Shot", "Free Throw")]
+        for rp in tick:
+            if rp["action_type"] != echo_type or _score_of(rp) is None or not shots:
+                continue
+            typed_before = [r["_action_id"] for r in shots if r["action_number"] < rp["action_number"]]
+            typed_after = [r["_action_id"] for r in shots if r["action_number"] > rp["action_number"]]
+            if all(x < rp["_action_id"] for x in typed_before) and all(x > rp["_action_id"] for x in typed_after):
+                continue
+            # The out-of-order side decides: an after-typed shot listed first -> before the earliest of them.
+            late = any(x < rp["_action_id"] for x in typed_after)
+            slot = (min(typed_after), 0) if late else (max(typed_before), 2)
+            if score_at(slot[0], slot[1] == 2) == _score_of(rp) != score_at(rp["_action_id"], False):
+                out[rp["_payload_pos"]] = slot
+        running = score_at(10**12, True)
+        i = j
+    return out
+
+
+def _ft_run_anchor(rows: list[dict]) -> dict[int, int]:
+    """``{_payload_pos: anchor actionId}`` for each row of a free-throw run that actionId lists out of order.
+
+    A parity re-implementation of ``nba_enhanced_pbp._ft_in_typed_order``: per (period, clock) tick whose
+    free throws' actionIds do not rise with their actionNumbers, every tick row typed between the first
+    and last free throw or listed between the smallest and largest actionId of those rows (widened until
+    no further row joins) is anchored at the smallest
+    actionId among them (sorted there by actionNumber), unless one is a Made Shot, when the posted scores
+    never fall in actionNumber order and do fall in actionId order. The package also leaves a run holding a
+    row with no actionNumber; here every row has one (``int()`` at ingest), so that case cannot arise.
+    """
+    from collections import defaultdict as _dd
+
+    def never_falls(rs: list[dict]) -> bool:
+        seq = [sc for sc in (_score_of(r) for r in rs) if sc]
+        return all(b[0] >= a[0] and b[1] >= a[1] for a, b in pairwise(seq))
+
+    ticks: dict = _dd(list)
+    for r in rows:
+        ticks[(r["period"], r["clock"])].append(r)
+    out: dict[int, int] = {}
+    for tick in ticks.values():
+        fts = sorted((r for r in tick if r["action_type"] == "Free Throw"), key=lambda r: r["action_number"])
+        aids = [r["_action_id"] for r in fts]
+        if aids == sorted(aids):
+            continue
+        n_lo, n_hi = fts[0]["action_number"], fts[-1]["action_number"]
+        span = fts
+        while True:  # widen the actionId range until no further tick row falls inside it
+            a_lo, a_hi = min(r["_action_id"] for r in span), max(r["_action_id"] for r in span)
+            wider = [r for r in tick if n_lo <= r["action_number"] <= n_hi or a_lo <= r["_action_id"] <= a_hi]
+            if len(wider) == len(span):
+                break
+            span = wider
+        if any(r["action_type"] == "Made Shot" for r in span):
+            continue
+        if never_falls(sorted(span, key=lambda r: r["action_number"])) and not never_falls(
+            sorted(span, key=lambda r: r["_action_id"])
+        ):
+            low = min(r["_action_id"] for r in span)
+            for r in span:
+                out[r["_payload_pos"]] = low
+    return out
+
+
 def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
     """
     Derive ``enhanced_pbp_expected`` directly from the captured v3 payload.
@@ -502,7 +612,16 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
                                             ``putback_reb_before_make``: a rebound typed
                                             before the same player's putback, which
                                             action_id places after it, sorts just before
-                                            the made shot
+                                            the made shot; ``replay_at_typed_position``:
+                                            an Instant Replay listed on the wrong side of
+                                            a shot it was typed before or after sorts at
+                                            that typed slot when its posted score
+                                            confirms it; ``period_row_at_typed_position``:
+                                            the same for a period start or end row; and
+                                            ``ft_in_typed_order``: a tick's free throws
+                                            listed out of typed order sort as typed, with
+                                            the rows between them, when the posted scores
+                                            confirm it
           4. action_number     ASCENDING   (typing order, then
           5. _payload_pos      ASCENDING    the 0-based index in the raw ``actions``
                                             list: a STRICT total order even when two
@@ -513,7 +632,8 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
         contiguous 0..N-1, no nulls.
 
     Spec string: "order_index = dense rank over (period asc, seconds_remaining desc,
-    action_id asc with sub_before_last_ft and putback_reb_before_make, action_number asc,
+    action_id asc with sub_before_last_ft, putback_reb_before_make, replay_at_typed_position,
+    period_row_at_typed_position and ft_in_typed_order, action_number asc,
     payload_position asc)". This generator derives it with its own walks below, a parity re-implementation of
     ``nba_enhanced_pbp``. Like the package, it uses actionId only when every action carries one.
     """
@@ -566,6 +686,24 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
 
     if not rows:
         return pl.DataFrame(schema=schema)
+    # Anchors and sides: 0 sorts just before the anchor's id, 2 just after it. A free-throw run wins last.
+    ft_run = _ft_run_anchor(rows)
+    first: dict[int, tuple[int, int]] = {
+        p: (a, 0) for p, a in (_sub_anchor(rows) | _putback_anchor(rows) | ft_run).items()
+    }
+
+    def first_key(r: dict) -> tuple:
+        anchor, tie = first.get(r["_payload_pos"], (r["_action_id"], 1))
+        return (r["period"], -r["clock_seconds"], anchor, tie, r["action_number"], r["_payload_pos"])
+
+    # The replay and period rows are placed second, against the order those repairs give: each row's
+    # rank in it stands in for its actionId. A row a free-throw run took keeps the run's order.
+    rows = [{**r, "_action_id": rank} for rank, r in enumerate(sorted(rows, key=first_key))]
+    moved: dict[int, tuple[int, int]] = {
+        p: slot
+        for p, slot in (_echo_anchor(rows, "Instant Replay") | _echo_anchor(rows, "period")).items()
+        if p not in ft_run
+    }
 
     df = (
         pl.DataFrame(rows)
@@ -582,12 +720,13 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
         )
         .with_columns(
             pl.col("_payload_pos")
-            .replace_strict(_sub_anchor(rows) | _putback_anchor(rows), default=pl.col("_action_id"))
-            .alias("_anchor")
+            .replace_strict({p: a for p, (a, _) in moved.items()}, default=pl.col("_action_id"))
+            .alias("_anchor"),
+            pl.col("_payload_pos").replace_strict({p: t for p, (_, t) in moved.items()}, default=1).alias("_tie"),
         )
-        .with_columns(pl.when(pl.col("_anchor") != pl.col("_action_id")).then(0).otherwise(1).alias("_tie"))
-        # CANONICAL total order: period asc, seconds_remaining desc, action_id asc (a moved sub or
-        # putback rebound takes its anchor's id and sorts just before it), action_number asc,
+        # CANONICAL total order: period asc, seconds_remaining desc, action_id asc (a moved row takes
+        # its anchor's id and sorts just before it; a moved replay or period row sorts just before or
+        # just after its anchor, by its side), action_number asc,
         # payload_position asc.
         .sort(
             ["period", "clock_seconds", "_anchor", "_tie", "action_number", "_payload_pos"],

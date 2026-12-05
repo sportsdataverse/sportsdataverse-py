@@ -29,6 +29,13 @@ from sportsdataverse.mbb.mbb_team_ratings import (
     raw_game_efficiency,
 )
 
+# The tiny synthetic slates and early as-of ratings here leave adj_net moving at the solver's cap, which warns
+# RatingsConvergenceWarning. tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
+# asserts that warning; the tests here check other things.
+pytestmark = pytest.mark.filterwarnings(
+    r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
+)
+
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "mbb_prediction"
 SCHED = pl.read_parquet(FIX / "pregame_projection_schedule_2027.parquet")
 BOX = pl.read_parquet(FIX / "pregame_projection_team_box_2027.parquet")

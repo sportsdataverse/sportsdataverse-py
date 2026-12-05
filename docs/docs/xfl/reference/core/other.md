@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_xfl_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/xfl`
 
@@ -103,7 +103,7 @@ espn_xfl_league_root()
 
 ## espn_xfl_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/xfl/seasons`
 
@@ -141,7 +141,7 @@ espn_xfl_seasons()
 
 ## espn_xfl_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/xfl/events`
 
@@ -180,7 +180,7 @@ espn_xfl_games()
 
 ## espn_xfl_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/xfl/events/{event_id}`
 
@@ -228,7 +228,7 @@ espn_xfl_game(event_id='401584793')
 
 ## espn_xfl_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/xfl/teams`
 
@@ -267,7 +267,7 @@ espn_xfl_teams_core()
 
 ## espn_xfl_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/xfl/teams/{team_id}`
 
@@ -342,7 +342,7 @@ espn_xfl_team_core(team_id='4')
 
 ## espn_xfl_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/xfl/venues`
 
@@ -380,7 +380,7 @@ espn_xfl_venues()
 
 ## espn_xfl_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/xfl/venues/{venue_id}`
 
@@ -422,7 +422,7 @@ espn_xfl_venue(venue_id='3663')
 
 ## espn_xfl_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/xfl/franchises`
 
@@ -460,7 +460,7 @@ espn_xfl_franchises()
 
 ## espn_xfl_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/xfl/franchises/{franchise_id}`
 
@@ -517,7 +517,7 @@ espn_xfl_franchise(franchise_id='2')
 
 ## espn_xfl_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/xfl/coaches/{coach_id}`
 
@@ -562,7 +562,7 @@ espn_xfl_coach(coach_id='1')
 
 ## espn_xfl_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/xfl/coaches/{coach_id}/record/{record_type}`
 
@@ -606,7 +606,7 @@ espn_xfl_coach_record(coach_id='1')
 
 ## espn_xfl_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/xfl/coaches/{coach_id}/seasons/{season}`
 
@@ -641,7 +641,7 @@ espn_xfl_coach_season(coach_id='1', season=2024)
 
 ## espn_xfl_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/xfl/positions`
 
@@ -679,7 +679,7 @@ espn_xfl_positions()
 
 ## espn_xfl_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/xfl/positions/{position_id}`
 
@@ -721,7 +721,7 @@ espn_xfl_position(position_id='1')
 
 ## espn_xfl_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/xfl/tournaments`
 
@@ -759,7 +759,7 @@ espn_xfl_tournaments()
 
 ## espn_xfl_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/xfl/awards`
 
@@ -797,7 +797,7 @@ espn_xfl_awards()
 
 ## espn_xfl_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/xfl/awards/{award_id}`
 
@@ -837,7 +837,7 @@ espn_xfl_award(award_id='1')
 
 ## espn_xfl_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/xfl/standings`
 
@@ -905,7 +905,7 @@ espn_xfl_leaders_core()
 
 ## espn_xfl_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/xfl/notes`
 
@@ -938,7 +938,7 @@ espn_xfl_league_notes()
 
 ## espn_xfl_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/football/leagues/xfl/talentpicks`
 

@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 ## espn_lacrosse_scoreboard
 
-ESPN endpoint.
+Scoreboard.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/scoreboard`
 
@@ -100,7 +100,7 @@ espn_lacrosse_scoreboard(league='pll', dates='20260801')
 
 ## espn_lacrosse_summary
 
-ESPN endpoint.
+Summary.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/summary`
 
@@ -386,7 +386,7 @@ espn_lacrosse_summary(league='pll', event_id='401867221')
 
 ## espn_lacrosse_news
 
-ESPN endpoint.
+News.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/news`
 
@@ -438,7 +438,7 @@ espn_lacrosse_news(league='pll')
 
 ## espn_lacrosse_conferences
 
-ESPN endpoint.
+Conferences.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/groups`
 
@@ -480,7 +480,7 @@ espn_lacrosse_conferences(league='pll')
 
 ## espn_lacrosse_draft
 
-ESPN endpoint.
+Draft.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/draft`
 
@@ -513,7 +513,7 @@ espn_lacrosse_draft(league='pll')
 
 ## espn_lacrosse_teams_site
 
-ESPN endpoint.
+Teams site.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/teams`
 
@@ -562,7 +562,7 @@ espn_lacrosse_teams_site(league='pll')
 
 ## espn_lacrosse_team
 
-ESPN endpoint.
+Team.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/teams/{team_id}`
 
@@ -638,7 +638,7 @@ espn_lacrosse_team(league='pll', team_id='122896')
 
 ## espn_lacrosse_team_schedule
 
-ESPN endpoint.
+Team schedule.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/teams/{team_id}/schedule`
 
@@ -687,7 +687,7 @@ espn_lacrosse_team_schedule(league='pll', team_id='122896')
 
 ## espn_lacrosse_standings
 
-ESPN endpoint.
+Standings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/v2/sports/lacrosse/pll/standings`
 
@@ -755,7 +755,7 @@ espn_lacrosse_standings(league='pll')
 
 ## espn_lacrosse_rankings
 
-ESPN endpoint.
+Rankings.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/lacrosse/pll/rankings`
 

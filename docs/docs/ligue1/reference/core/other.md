@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_ligue1_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1`
 
@@ -103,7 +103,7 @@ espn_ligue1_league_root()
 
 ## espn_ligue1_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/seasons`
 
@@ -141,7 +141,7 @@ espn_ligue1_seasons()
 
 ## espn_ligue1_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/events`
 
@@ -180,7 +180,7 @@ espn_ligue1_games()
 
 ## espn_ligue1_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/events/{event_id}`
 
@@ -228,7 +228,7 @@ espn_ligue1_game(event_id='401584793')
 
 ## espn_ligue1_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/teams`
 
@@ -267,7 +267,7 @@ espn_ligue1_teams_core()
 
 ## espn_ligue1_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/teams/{team_id}`
 
@@ -342,7 +342,7 @@ espn_ligue1_team_core(team_id='4')
 
 ## espn_ligue1_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/venues`
 
@@ -380,7 +380,7 @@ espn_ligue1_venues()
 
 ## espn_ligue1_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/venues/{venue_id}`
 
@@ -422,7 +422,7 @@ espn_ligue1_venue(venue_id='3663')
 
 ## espn_ligue1_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/franchises`
 
@@ -460,7 +460,7 @@ espn_ligue1_franchises()
 
 ## espn_ligue1_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/franchises/{franchise_id}`
 
@@ -517,7 +517,7 @@ espn_ligue1_franchise(franchise_id='2')
 
 ## espn_ligue1_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/coaches/{coach_id}`
 
@@ -562,7 +562,7 @@ espn_ligue1_coach(coach_id='1')
 
 ## espn_ligue1_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/coaches/{coach_id}/record/{record_type}`
 
@@ -606,7 +606,7 @@ espn_ligue1_coach_record(coach_id='1')
 
 ## espn_ligue1_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/coaches/{coach_id}/seasons/{season}`
 
@@ -641,7 +641,7 @@ espn_ligue1_coach_season(coach_id='1', season=2024)
 
 ## espn_ligue1_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/positions`
 
@@ -679,7 +679,7 @@ espn_ligue1_positions()
 
 ## espn_ligue1_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/positions/{position_id}`
 
@@ -721,7 +721,7 @@ espn_ligue1_position(position_id='1')
 
 ## espn_ligue1_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/tournaments`
 
@@ -759,7 +759,7 @@ espn_ligue1_tournaments()
 
 ## espn_ligue1_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/awards`
 
@@ -797,7 +797,7 @@ espn_ligue1_awards()
 
 ## espn_ligue1_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/awards/{award_id}`
 
@@ -837,7 +837,7 @@ espn_ligue1_award(award_id='1')
 
 ## espn_ligue1_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/standings`
 
@@ -905,7 +905,7 @@ espn_ligue1_leaders_core()
 
 ## espn_ligue1_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/notes`
 
@@ -938,7 +938,7 @@ espn_ligue1_league_notes()
 
 ## espn_ligue1_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/fra.1/talentpicks`
 

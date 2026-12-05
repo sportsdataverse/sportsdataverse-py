@@ -16,7 +16,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 | [KenPom](#kenpom) | `kenpom.com` | 32 | subscription (KENPOM_EMAIL / KENPOM_PASSWORD) |
 | [Bart Torvik T-Rank](#bart-torvik-t-rank) | `barttorvik.com` | 5 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 27 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 401 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 402 | — |
 
 ## ESPN {#espn}
 
@@ -74,6 +74,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`mbb_shot_data`](reference/additional/play-by-play-processing#mbb_shot_data)
 - [`ncaa_mbb_game_pbp`](reference/additional/play-by-play-processing#ncaa_mbb_game_pbp)
 - [`ncaa_mbb_play_by_play`](reference/additional/highlights#ncaa_mbb_play_by_play)
+- [`repair_espn_pbp_order`](reference/additional/play-by-play-processing#repair_espn_pbp_order)
 - [`shot_events_to_frame`](reference/additional/play-by-play-processing#shot_events_to_frame)
 
 ### Models and calculators {#models-and-calculators}

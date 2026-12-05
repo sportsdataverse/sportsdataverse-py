@@ -16,6 +16,13 @@ import pytest
 from sportsdataverse.nba.nba_game_predict import nba_predict_games
 from sportsdataverse.nba.nba_prediction_constants import brier_score, mae
 
+# Early as-of solves, and those after the All-Star game, leave adj_net moving at the solver's cap, which warns
+# RatingsConvergenceWarning. tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
+# asserts that warning; the tests here check other things.
+pytestmark = pytest.mark.filterwarnings(
+    r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
+)
+
 FIXTURE_DIR = Path(__file__).resolve().parents[1] / "fixtures" / "nba_prediction"
 
 

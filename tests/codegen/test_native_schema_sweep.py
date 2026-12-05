@@ -136,11 +136,12 @@ def _doc_type(dtype: Any) -> str:
         return "logical"
     if s in ("String", "Utf8", "Categorical", "Null"):
         return "character"
-    return ""  # Date, List, Struct, ...: writers spell these differently, so names only
+    return ""  # Date, List, Struct, ...: not a primitive; the container check below compares them
 
 
 _SCHEMA_TYPE = {"double": "number", "numeric": "number"}
-_PRIMITIVE = {"integer", "number", "logical", "character"}  # list / Date: writers differ, names only
+_CONTAINERS = {"list", "struct", "datetime", "date"}
+_PRIMITIVE = {"integer", "number", "logical", "character"}  # list / Date / Struct: the container check
 
 
 def _frames(parsed: Any) -> Dict[Any, Any]:
@@ -184,7 +185,7 @@ def test_native_schema_rederives_from_its_capture(stem, short, cap):
         got = {sec: df}
     assert list(got) == list(want) or doc.get("frames_by"), f"frames {list(got)} != schema {list(want)}"
     for sec, df in got.items():
-        cols = {c["name"]: _SCHEMA_TYPE.get(c["type"], c["type"]) for c in want[sec]}
+        cols = {c["name"]: _SCHEMA_TYPE.get(c["type"].lower(), c["type"].lower()) for c in want[sec]}
         assert list(df.columns) == list(cols), f"{sec}: columns differ from the schema"
         bad = {
             col: (cols[col], _doc_type(dt))
@@ -196,3 +197,12 @@ def test_native_schema_rederives_from_its_capture(stem, short, cap):
             and cols[col] != _doc_type(dt)
         }
         assert not bad, f"{sec}: (schema, parser) {bad}"
+        # containers and temporals by the writer's own map (``_doc_type`` above returns "" for them)
+        wrong = {
+            col: (cols[col], kind)
+            for col, dt in df.schema.items()
+            if df[col].null_count() < df.height
+            and ((kind := generate._pl_to_doc_type(str(dt))) in _CONTAINERS or cols[col] in _CONTAINERS)
+            and cols[col] != kind
+        }
+        assert not wrong, f"{sec}: (schema, parser) {wrong}"

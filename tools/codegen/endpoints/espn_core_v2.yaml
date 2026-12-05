@@ -190,9 +190,10 @@ endpoints:
   parser: parse_items
   docstring:
     notes:
-    - >-
-      Soccer publishes its season leaders under season type 1, not 2 (eng.1 2025: type 1
-      answered, type 2 was 404, 2026-11-17).
+    - sports: [soccer]
+      text: >-
+        Soccer publishes its season leaders under season type 1, not 2 (eng.1 2025: type 1
+        answered, type 2 was 404, 2026-11-17).
   example_args:
     season: 2024
     season_type: 2
@@ -585,12 +586,19 @@ endpoints:
 - short: athlete_injuries
   scope: universal
   summary: >-
-    An athlete's injury records for one season, one row per record. An athlete with none that
-    season gets an empty page (count 0) and an empty frame with no columns (nba and nfl,
-    2026-12-03). The optional keys differ by league, so the columns do too: the table below is
-    the NBA record; MLB had no comments or details_location, NFL and MLB add details_detail, and
-    NHL had no details_location or details_side (2026-12-03). Concatenate frames from several
-    leagues with ``how="diagonal"``.
+    The injury reports ESPN currently lists for an athlete under one season, one row per report.
+    It is not a history: ESPN normally lists only the latest report (an NHL athlete's Day-To-Day
+    report dated 2026-12-02 left the list on the evening of 2026-12-04 ET, when an Out report
+    replaced it), so snapshot the league's injuries feed to keep one. Only ESPN's current season
+    lists reports: an earlier season answered count 0 for every NHL athlete tried (2026-12-04).
+    An athlete with none gets an empty page (count 0, nba and nfl, 2026-12-03) and a zero-row
+    frame with its documented columns. The optional keys differ by league, so the columns do too: the
+    NBA, NFL, MLB and NHL tables are each league's own capture (2026-12-03; MLB had no comments
+    or details_location, NFL and MLB add details_detail, NHL had no details_location or
+    details_side), and every other league shows the NBA record. Concatenate frames from several
+    leagues with ``how="diagonal"``. MLS, Liga MX, the Champions League, the Europa League, NWSL,
+    the World Cup, the Women's World Cup, college baseball and college softball answered HTTP 500
+    for every athlete tried (2026-12-04/05), so their example URL fails too.
   # Core v2 keeps an athlete's injuries under the season; the unseasoned
   # /athletes/{athlete_id}/injuries answers 404 (checked 2026-12-03, nba/nfl/nhl/mlb/cfb). Each item
   # is a full injury object (status, date, type, details), not a bare $ref.
@@ -620,20 +628,140 @@ endpoints:
     default: 1
   parser: parse_items
   returns_schema: athlete_injuries
-  # Only nba, nfl, nhl and mlb examples name an athlete who was on that league's injury report
-  # when captured; every other league falls back to the NBA athlete and season.
+  # Every league but cfl has its own example athlete; college_baseball and college_softball are
+  # unverified (no team link). tests/codegen/test_core_v2_wiring.py checks each league has its own
+  # example and that no two share an athlete; membership is checked live, not in the test. Where a
+  # league's route works at all, it answers 200 with an empty page for any athlete id, even one that
+  # does not exist (9 leagues answer 500 for every athlete, cricket 400). Each athlete was checked
+  # with /seasons/{season}/athletes/{athlete_id}, probed 2026-12-04/05: a 404 there rules out an
+  # athlete of another sport only, since leagues of one sport share an athlete pool. The athlete
+  # document's team link is built from the requested league and the athlete's team id, so it proves
+  # membership only where team ids are unique to the league: not men's vs women's college (UConn is
+  # team 41 in both) or the NBA summer leagues (NBA franchise ids). Those picks cite games from the
+  # athlete's event log or a box score instead; mch and wch have no event log (team link only).
+  # "injured": the page had an injury record; "empty": 200 with count 0; "500"/"400": what Core v2
+  # answers that league for every athlete. cfl has none: Core v2 lists no CFL athletes (seasons
+  # 2019-2023 and 2026), so it keeps the NBA default below.
   example_args:
     athlete_id: '4873201'
     season: 2027
   league_example_args:
-    nfl:
+    nba:  # injured (Asa Newell)
+      athlete_id: '4873201'
+      season: 2027
+    nfl:  # injured (Max Melton)
       athlete_id: '4698113'
       season: 2026
-    nhl:
+    nhl:  # injured (Roger McQueen)
       athlete_id: '5291946'
       season: 2027
-    mlb:
+    mlb:  # injured (Ryan Bruno)
       athlete_id: '4837406'
+      season: 2026
+    wnba:  # injured (Matilde Villa)
+      athlete_id: '5209602'
+      season: 2026
+    nbagl:  # empty (Ileri Ayo-Faleye)
+      athlete_id: '4701259'
+      season: 2027
+    nbl:  # empty (Raheim Brown Jr)
+      athlete_id: '5454077'
+      season: 2027
+    fiba:  # empty (Kokoro Tanaka)
+      athlete_id: '5346805'
+      season: 2026
+    olympics_mbk:  # empty (Bruno Caboclo, Brazil, 4 games in 2024)
+      athlete_id: '3113297'
+      season: 2024
+    olympics_wbk:  # empty (Ezi Magbegor, Australia, 6 games in 2024)
+      athlete_id: '4420318'
+      season: 2024
+    nbasl_lv:  # empty (Rashaun Agee, 5 games in 2026)
+      athlete_id: '4593815'
+      season: 2026
+    nbasl_ut:  # empty (Aday Mara, Thunder, in the box score of event 401879920)
+      athlete_id: '5367328'
+      season: 2026
+    nbasl_ca:  # empty (Robbie Avila, 1 game in 2026)
+      athlete_id: '4917097'
+      season: 2026
+    nbasl_sac:  # empty (Colin Castleton, Lakers, in the box score of event 401679122); the league's current season is 2024
+      athlete_id: '4397204'
+      season: 2024
+    nbasl_orl:  # empty (Bam Adebayo, 4 games in 2017); the league's current season is 2017
+      athlete_id: '4066261'
+      season: 2017
+    nbasl_gs:  # empty (Gabriel Chachashvili, 3 games in 2022); the league's current season is 2022
+      athlete_id: '5078270'
+      season: 2022
+    mbb:  # empty (Cayden Boozer, Duke, 9 games in 2027)
+      athlete_id: '5041937'
+      season: 2027
+    wbb:  # empty (KK Arnold, UConn, 8 games in 2027)
+      athlete_id: '5174491'
+      season: 2027
+    cfb:  # empty (Kahleil Jackson, 6 games in 2026; on the Site v2 injury list, no Core v2 record)
+      athlete_id: '4693740'
+      season: 2026
+    mch:  # empty (Tony Achille); team link only, no event log
+      athlete_id: '5275563'
+      season: 2027
+    wch:  # empty (Audrey Garton); team link only, no event log
+      athlete_id: '5339483'
+      season: 2027
+    college_baseball:  # 500 for every athlete; unverified (Elliott Anderson, Site v2 roster, no team link)
+      athlete_id: '28547'
+      season: 2026
+    college_softball:  # 500 for every athlete; unverified (J. Abbott, Site v2 roster, no team link)
+      athlete_id: '4911'
+      season: 2026
+    ufl:  # empty (Aaron Adeoye)
+      athlete_id: '3910148'
+      season: 2026
+    xfl:  # empty (Ryquell Armstead); the league's last season is 2023
+      athlete_id: '3923397'
+      season: 2023
+    soccer:  # empty (Fraser Forster); called with league='eng.1'
+      athlete_id: '93193'
+      season: 2026
+    epl:  # empty (Michael Keane)
+      athlete_id: '4946'
+      season: 2026
+    laliga:  # empty (Wojciech Szczesny)
+      athlete_id: '131634'
+      season: 2026
+    bundesliga:  # empty (Ron-Robert Zieler)
+      athlete_id: '121007'
+      season: 2026
+    seriea:  # empty (Pietro Terracciano)
+      athlete_id: '143100'
+      season: 2026
+    ligue1:  # empty (Matvei Safonov)
+      athlete_id: '248699'
+      season: 2026
+    mls:  # 500 for every athlete (Josh Cohen)
+      athlete_id: '254291'
+      season: 2026
+    ligamx:  # 500 for every athlete (Camilo Vargas)
+      athlete_id: '185147'
+      season: 2026
+    ucl:  # 500 for every athlete (Patrick Drewes)
+      athlete_id: '174521'
+      season: 2026
+    uel:  # 500 for every athlete (Andrei Radu)
+      athlete_id: '144720'
+      season: 2026
+    nwsl:  # 500 for every athlete (Alyssa Naeher)
+      athlete_id: '219043'
+      season: 2026
+    wwc:  # 500 for every athlete (Vanina Correa); 2023 is the latest tournament
+      athlete_id: '37803'
+      season: 2023
+    wc:  # 500 for every athlete (David Raya)
+      athlete_id: '196176'
+      season: 2026
+    cricket:  # 400 for cricket/8048, wrapper already deprecated (Virat Kohli)
+      athlete_id: '253802'
       season: 2026
 - short: athlete_notes
   returns_schema: athlete_notes

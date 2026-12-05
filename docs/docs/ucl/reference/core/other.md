@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_ucl_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions`
 
@@ -103,7 +103,7 @@ espn_ucl_league_root()
 
 ## espn_ucl_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/seasons`
 
@@ -141,7 +141,7 @@ espn_ucl_seasons()
 
 ## espn_ucl_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/events`
 
@@ -180,7 +180,7 @@ espn_ucl_games()
 
 ## espn_ucl_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/events/{event_id}`
 
@@ -228,7 +228,7 @@ espn_ucl_game(event_id='401584793')
 
 ## espn_ucl_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/teams`
 
@@ -267,7 +267,7 @@ espn_ucl_teams_core()
 
 ## espn_ucl_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/teams/{team_id}`
 
@@ -342,7 +342,7 @@ espn_ucl_team_core(team_id='4')
 
 ## espn_ucl_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/venues`
 
@@ -380,7 +380,7 @@ espn_ucl_venues()
 
 ## espn_ucl_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/venues/{venue_id}`
 
@@ -422,7 +422,7 @@ espn_ucl_venue(venue_id='3663')
 
 ## espn_ucl_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/franchises`
 
@@ -460,7 +460,7 @@ espn_ucl_franchises()
 
 ## espn_ucl_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/franchises/{franchise_id}`
 
@@ -517,7 +517,7 @@ espn_ucl_franchise(franchise_id='2')
 
 ## espn_ucl_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/coaches/{coach_id}`
 
@@ -562,7 +562,7 @@ espn_ucl_coach(coach_id='1')
 
 ## espn_ucl_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/coaches/{coach_id}/record/{record_type}`
 
@@ -606,7 +606,7 @@ espn_ucl_coach_record(coach_id='1')
 
 ## espn_ucl_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/coaches/{coach_id}/seasons/{season}`
 
@@ -641,7 +641,7 @@ espn_ucl_coach_season(coach_id='1', season=2024)
 
 ## espn_ucl_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/positions`
 
@@ -679,7 +679,7 @@ espn_ucl_positions()
 
 ## espn_ucl_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/positions/{position_id}`
 
@@ -721,7 +721,7 @@ espn_ucl_position(position_id='1')
 
 ## espn_ucl_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/tournaments`
 
@@ -759,7 +759,7 @@ espn_ucl_tournaments()
 
 ## espn_ucl_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/awards`
 
@@ -797,7 +797,7 @@ espn_ucl_awards()
 
 ## espn_ucl_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/awards/{award_id}`
 
@@ -837,7 +837,7 @@ espn_ucl_award(award_id='1')
 
 ## espn_ucl_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/standings`
 
@@ -905,7 +905,7 @@ espn_ucl_leaders_core()
 
 ## espn_ucl_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/notes`
 
@@ -938,7 +938,7 @@ espn_ucl_league_notes()
 
 ## espn_ucl_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.champions/talentpicks`
 

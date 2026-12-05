@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_soccer_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1`
 
@@ -103,7 +103,7 @@ espn_soccer_league_root(league='eng.1')
 
 ## espn_soccer_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons`
 
@@ -141,7 +141,7 @@ espn_soccer_seasons(league='eng.1')
 
 ## espn_soccer_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events`
 
@@ -180,7 +180,7 @@ espn_soccer_games(league='eng.1')
 
 ## espn_soccer_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}`
 
@@ -228,7 +228,7 @@ espn_soccer_game(league='eng.1', event_id='401584793')
 
 ## espn_soccer_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/teams`
 
@@ -267,7 +267,7 @@ espn_soccer_teams_core(league='eng.1')
 
 ## espn_soccer_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/teams/{team_id}`
 
@@ -342,7 +342,7 @@ espn_soccer_team_core(league='eng.1', team_id='4')
 
 ## espn_soccer_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/venues`
 
@@ -380,7 +380,7 @@ espn_soccer_venues(league='eng.1')
 
 ## espn_soccer_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/venues/{venue_id}`
 
@@ -422,7 +422,7 @@ espn_soccer_venue(league='eng.1', venue_id='3663')
 
 ## espn_soccer_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/franchises`
 
@@ -460,7 +460,7 @@ espn_soccer_franchises(league='eng.1')
 
 ## espn_soccer_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/franchises/{franchise_id}`
 
@@ -517,7 +517,7 @@ espn_soccer_franchise(league='eng.1', franchise_id='2')
 
 ## espn_soccer_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/coaches/{coach_id}`
 
@@ -562,7 +562,7 @@ espn_soccer_coach(league='eng.1', coach_id='1')
 
 ## espn_soccer_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/coaches/{coach_id}/record/{record_type}`
 
@@ -606,7 +606,7 @@ espn_soccer_coach_record(league='eng.1', coach_id='1')
 
 ## espn_soccer_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/coaches/{coach_id}/seasons/{season}`
 
@@ -641,7 +641,7 @@ espn_soccer_coach_season(league='eng.1', coach_id='1', season=2024)
 
 ## espn_soccer_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/positions`
 
@@ -679,7 +679,7 @@ espn_soccer_positions(league='eng.1')
 
 ## espn_soccer_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/positions/{position_id}`
 
@@ -721,7 +721,7 @@ espn_soccer_position(league='eng.1', position_id='1')
 
 ## espn_soccer_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/tournaments`
 
@@ -759,7 +759,7 @@ espn_soccer_tournaments(league='eng.1')
 
 ## espn_soccer_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/awards`
 
@@ -797,7 +797,7 @@ espn_soccer_awards(league='eng.1')
 
 ## espn_soccer_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/awards/{award_id}`
 
@@ -837,7 +837,7 @@ espn_soccer_award(league='eng.1', award_id='1')
 
 ## espn_soccer_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/standings`
 
@@ -905,7 +905,7 @@ espn_soccer_leaders_core(league='eng.1')
 
 ## espn_soccer_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/notes`
 
@@ -938,7 +938,7 @@ espn_soccer_league_notes(league='eng.1')
 
 ## espn_soccer_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/talentpicks`
 

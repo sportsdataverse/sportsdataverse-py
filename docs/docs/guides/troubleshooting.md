@@ -104,6 +104,17 @@ The other package warnings, all `UserWarning` subclasses in `sportsdataverse.err
 - `AsOfCutWarning`: a pregame projection could not place its target game in time.
 - `UnsupportedPageFormatWarning`: a scraped page is in a layout its parser does not
   read.
+- `RatingsConvergenceWarning`: a team-ratings solve (`nba_team_ratings`, `wnba_team_ratings`,
+  `mbb_team_ratings`, `wbb_team_ratings` and their `adjust_efficiency`, `nba_season_sim`,
+  `mch_ratings`, `wch_ratings`) stopped at its iteration cap with some team's `adj_net` still
+  moving. The message names the season and the number of teams. A season whose All-Star teams
+  form their own group split into two sides warns for those teams only (NBA 2023-24: 2 of 32;
+  2024-25's four-team bracket: 4 of 34; 2025-26's three-team round robin settles): the league
+  teams' `adj_net` has converged, while their `adj_off` / `adj_def` keep a shared level swing. A
+  larger count, or a sparse early-season college slate, means league teams have not settled.
+- `V3PlacementWarning`: an NBA / WNBA game asked for `v3_placement=True` was built
+  without it (no single schedule crosswalk row, or no rows in the v3 release), using the
+  R1 / R2 repairs instead.
 
 ## stats.nba.com and stats.wnba.com
 

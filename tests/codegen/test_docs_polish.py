@@ -33,6 +33,7 @@ def test_every_page_title_is_the_registry_label():
         ("double", "Float64"),
         ("logical", "Boolean"),
         ("list", "List"),
+        ("struct", "Struct"),
         ("Utf8", "String"),
         ("integer / character", "Int64 / String"),
         ("Int32", "Int32"),

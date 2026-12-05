@@ -185,15 +185,34 @@ def test_autodoc_capture_keeps_committed_type_for_all_null_and_list_columns(tmp_
 
 
 def test_autodoc_capture_keeps_list_and_date_against_a_pandas_object_column(tmp_path, monkeypatch):
-    """A pandas list or ``datetime.date`` column is ``object``; that is no evidence against ``list`` / ``date``."""
+    """A pandas list, dict or ``datetime.date`` column is ``object``; that is no evidence against ``list`` /
+    ``struct`` / ``date``."""
     import datetime
 
     import pandas as pd
 
-    committed = {"schema": "f", "kind": "dataframe", "columns": _cols(("y", "list"), ("d", "date"))}
-    frame = pd.DataFrame({"y": [[1, 2], [3]], "d": [datetime.date(2026, 1, 1), datetime.date(2026, 1, 2)]})
+    committed = {"schema": "f", "kind": "dataframe", "columns": _cols(("y", "list"), ("s", "struct"), ("d", "date"))}
+    frame = pd.DataFrame(
+        {"y": [[1, 2], [3]], "s": [{"id": 1}, {"id": 2}], "d": [datetime.date(2026, 1, 1), datetime.date(2026, 1, 2)]}
+    )
     out = _capture(tmp_path, monkeypatch, committed, frame)
-    assert {c["name"]: c["type"] for c in out["columns"]} == {"y": "list", "d": "date"}
+    assert {c["name"]: c["type"] for c in out["columns"]} == {"y": "list", "s": "struct", "d": "date"}
+
+
+def test_sport_specific_schemas_carry_the_parsed_types():
+    """Each soccer/cricket schema's column names, order and types are what ``--schemas`` derives from the
+    committed captures now, so a stale type (soccer summary ``opponent`` documented ``integer`` while it
+    parses to a Struct) fails here, not only when the reference pages are regenerated."""
+    import yaml
+
+    docs = generate._sport_specific_schema_docs()
+    assert len(docs) >= 8  # soccer + cricket schedule, summary, standings, ...
+    stale = {
+        (path.parent.name, path.stem): doc
+        for path, doc in docs
+        if yaml.safe_load(path.read_text(encoding="utf-8")) != doc
+    }
+    assert stale == {}
 
 
 def test_autodoc_capture_overwrites_a_list_with_a_populated_scalar(tmp_path, monkeypatch):
@@ -527,7 +546,7 @@ def test_pl_to_doc_type_reads_pandas_dtypes() -> None:
 
 
 def test_pl_to_doc_type_keeps_dates_and_lists() -> None:
-    """Dates, datetimes and lists keep their own doc types; only scalars fold by family."""
+    """Dates, datetimes, lists and structs keep their own doc types; only scalars fold by family."""
     import polars as pl
 
     got = {
@@ -558,6 +577,6 @@ def test_pl_to_doc_type_keeps_dates_and_lists() -> None:
         "double",
         "logical",
         "character",
-        "character",
+        "struct",
         "double",
     ]

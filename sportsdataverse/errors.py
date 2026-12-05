@@ -719,6 +719,62 @@ class PlayOrderWarning(UserWarning):
     """
 
 
+class RatingsConvergenceWarning(UserWarning):
+    """Warned when the opponent-adjustment fixed point stops at ``max_iter`` without converging.
+
+    :func:`sportsdataverse._common.ratings.iterative_opponent_adjust` (the MBB / WBB, NBA / WNBA
+    and college hockey team ratings) iterates until the largest rating change is below ``tol``.
+    When the cap comes first with some team's ``adj_net`` still changing by ``tol`` or more, the
+    ratings it returns are the last iterate, not a fixed point, and nothing in the frame says
+    so. The message names how many teams are still moving, the largest last ``adj_net`` change
+    and the tolerance. A group of teams that plays only itself and splits into two sides (an
+    All-Star game between two teams, a knockout bracket) flips its nets every sweep and never
+    settles; a sparse early-season slate can fail to settle too.
+
+    Example:
+        Strict mode for a producer::
+
+            import warnings
+            from sportsdataverse.errors import RatingsConvergenceWarning
+
+            warnings.simplefilter("error", RatingsConvergenceWarning)
+
+    See Also:
+        * :mod:`warnings` -- ``filterwarnings`` / ``simplefilter`` turn it into an error or silence it
+    """
+
+
+class V3PlacementWarning(UserWarning):
+    """Warned when an ESPN NBA / WNBA game is built without v3 placement although it was asked for.
+
+    ``helper_<lg>_play_by_play(..., v3_placement=True)`` and ``espn_<lg>_pbp(..., v3_placement=True)`` read
+    the stats.nba.com / stats.wnba.com v3 play-by-play release and the schedule crosswalk for the game. When
+    the crosswalk has no single row for the ESPN game, or the v3 release has no rows for its v3 game, the
+    game is built with the named repairs R1 / R2 instead, and this warning names the league, the season and
+    the game. A failed read is not this warning: it raises ``AssetFetchError``.
+
+    It covers a missing input only. A game before the 2013 season, a game whose rows align under the 95% gate,
+    and a game that keeps ESPN's posted scores are also built without placement, by rule and without this
+    warning, so turning it into an error does not guarantee a placed game. A producer that must publish only
+    placed games checks ``order_source == "v3_placement"`` on every game as well.
+
+    Example:
+        Strict mode for a producer::
+
+            import warnings
+            from sportsdataverse.errors import V3PlacementWarning
+
+            warnings.simplefilter("error", V3PlacementWarning)
+
+        Silence it deliberately::
+
+            warnings.filterwarnings("ignore", category=V3PlacementWarning)
+
+    See Also:
+        * :mod:`warnings` -- ``filterwarnings`` / ``simplefilter`` turn it into an error or silence it
+    """
+
+
 def no_espn_data(response: "requests.Response") -> "requests.Response":
     """Validate an ESPN response, raising :class:`NoDataError` if empty.
 

@@ -88,12 +88,17 @@ def _call(monkeypatch, prefix: str, fn_name: str, payload: dict, **kwargs):
     return _SEEN.get("url"), frame
 
 
-def _documented_columns(short: str) -> list:
-    """The Returns-table columns of the schema the endpoint's ``returns_schema`` names."""
+def _endpoint(short: str) -> spec.Endpoint:
     params = spec.load_parameters(generate.ENDPOINTS / "parameters.yaml")
     api = spec.load_espn_api(generate.ENDPOINTS / "espn_core_v2.yaml", params)
     (ep,) = [e for e in api.endpoints if e.short == short]
-    doc = yaml.safe_load((_SCHEMAS / f"{ep.returns_schema}.yaml").read_text(encoding="utf-8"))
+    return ep
+
+
+def _documented_columns(short: str, table: str | None = None) -> list:
+    """The Returns-table columns of the schema the endpoint's ``returns_schema`` names (or of ``table``)."""
+    ep = _endpoint(short)
+    doc = yaml.safe_load((_SCHEMAS / f"{table or ep.returns_schema}.yaml").read_text(encoding="utf-8"))
     return [c["name"] for c in doc["columns"]]
 
 
@@ -137,7 +142,7 @@ def test_player_injuries_requests_the_season_path(monkeypatch, prefix, season, a
     # The schema is written from the NBA capture; the other leagues' injury objects carry a few
     # optional keys more or fewer (MLB: no comments or details_location; NFL and MLB add
     # details_detail; NHL: no details_location or details_side).
-    documented = _documented_columns("athlete_injuries")
+    documented = _documented_columns("athlete_injuries", "athlete_injuries/nba")
     if prefix == "nba":
         assert frame.columns == documented
     else:
@@ -161,4 +166,41 @@ def test_player_injuries_for_an_athlete_with_none_is_an_empty_frame(monkeypatch)
     payload = {"count": 0, "pageIndex": 0, "pageSize": 25, "pageCount": 0, "items": []}
     url, frame = _call(monkeypatch, "nba", "espn_nba_player_injuries", payload, season=2027, athlete_id=3112335)
     assert url.endswith("/seasons/2027/athletes/3112335/injuries")
-    assert frame.height == 0
+    assert frame.height == 0 and frame.columns == _documented_columns("athlete_injuries", "athlete_injuries/nba")
+
+
+def test_generic_athlete_injuries_table_equals_the_nba_capture():
+    """The leagues without their own table fall back to the generic one, which ``--schemas`` writes from NBA."""
+    docs = [
+        yaml.safe_load((_SCHEMAS / f"{t}.yaml").read_text(encoding="utf-8"))
+        for t in ("athlete_injuries", "athlete_injuries/nba")
+    ]
+    generic, nba = ([(c["name"], c["type"]) for c in d["columns"]] for d in docs)
+    assert generic == nba
+
+
+# Leagues with no same-league athlete to name: Core v2 lists no CFL athletes (seasons 2019-2023
+# and 2026, checked 2026-12-04/05), so cfl keeps the endpoint's default (NBA) example.
+_NO_LEAGUE_ATHLETE = {"cfl"}
+
+
+def test_player_injuries_each_league_has_a_distinct_example():
+    """Each league has its own example athlete, and no athlete id is copied to a second league.
+
+    Where a league's route works at all, it answers 200 with an empty page for any athlete id, so a
+    wrong-league example still "works"; before each league had its own, every league but
+    nba/nfl/nhl/mlb showed the NBA athlete 4873201. That each athlete belongs to its league was
+    checked live (see the YAML comments), not here: this test cannot tell two leagues' examples
+    swapped, or an unused athlete of another league."""
+    ep = _endpoint("athlete_injuries")
+    emitting = {lg.prefix for lg in _CFG.leagues if lg.emits(ep)}
+    examples = ep.league_example_args
+    assert sorted(emitting - set(examples) - _NO_LEAGUE_ATHLETE) == []
+    assert sorted(set(examples) & _NO_LEAGUE_ATHLETE) == []  # an exemption that gained an example
+    assert sorted(set(examples) - emitting) == []
+    owners: dict = {}
+    for prefix, args in examples.items():
+        assert {"athlete_id", "season"} <= set(args), prefix
+        owners.setdefault(str(args["athlete_id"]), []).append(prefix)
+    assert {a: p for a, p in owners.items() if len(p) > 1} == {}
+    assert owners.get(str(ep.example_args["athlete_id"])) == ["nba"]

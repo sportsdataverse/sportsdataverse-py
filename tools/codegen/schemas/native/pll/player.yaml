@@ -92,7 +92,7 @@ columns:
   type: character
   description: ''
 - name: all_years
-  type: integer
+  type: list
   description: ''
 - name: bio
   type: character

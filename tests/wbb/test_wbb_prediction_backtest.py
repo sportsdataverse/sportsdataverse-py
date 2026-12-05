@@ -49,6 +49,18 @@ def wbb_corpus() -> dict[str, pl.DataFrame]:
     return corpus
 
 
+# wbb_weekly_backtest's first two weekly cutoffs (2023-11-13 and -20: 429 and 767 prior games, solved without a
+# prior) leave
+# adj_net moving at the solver's cap, which warns
+# RatingsConvergenceWarning; tests/common/test_ratings_iterative.py::test_cap_with_adj_net_still_moving_warns
+# asserts that warning. Those cutoffs feed no gated row: no team has the _MIN_PRIOR_GAMES (8) prior games yet.
+# The filter matches the message, not the cutoff, so a later weekly solve that stopped converging would be
+# silenced here too; only the tests without the fixture (which carry no filter) would still fail on one.
+_ADJ_NET_STILL_MOVING = pytest.mark.filterwarnings(
+    r"ignore:iterative_opponent_adjust\x3a adj_net still moving:sportsdataverse.errors.RatingsConvergenceWarning"
+)
+
+
 @pytest.fixture(scope="module")
 def wbb_weekly_backtest(wbb_corpus) -> pl.DataFrame:
     """Weekly as-of pregame predictions for the WBB 2024 season."""
@@ -106,6 +118,7 @@ def test_wbb_ratings_vs_torvik(wbb_corpus):
     assert rho >= 0.95, f"wbb torvik spearman = {rho:.4f}"
 
 
+@_ADJ_NET_STILL_MOVING
 def test_wbb_pregame_brier_vs_espn(wbb_weekly_backtest, wbb_corpus):
     """Phase-2 gate (same threshold): Brier <= ESPN + 0.01. Observed: 0.1613 vs 0.1570."""
     pred = wbb_corpus["espn_predictor_sample"]
@@ -119,6 +132,7 @@ def test_wbb_pregame_brier_vs_espn(wbb_weekly_backtest, wbb_corpus):
     assert b_ours <= b_espn + 0.01, f"wbb brier ours={b_ours:.5f} espn={b_espn:.5f}"
 
 
+@_ADJ_NET_STILL_MOVING
 def test_wbb_pregame_spread_and_total_mae_vs_close(wbb_weekly_backtest, wbb_corpus):
     """Phase-2 observed-floor gates: spread MAE <= 4.0, total MAE <= 6.5.
 
@@ -182,6 +196,7 @@ def test_wbb_bracketology_seed_order_vs_committee(wbb_corpus):
     assert rho >= 0.9, f"wbb resume-vs-seed spearman = {rho:.4f}"
 
 
+@_ADJ_NET_STILL_MOVING
 def test_wbb_neutral_site_calibration_slope(wbb_weekly_backtest):
     """Phase-6 gate (same threshold): slope in [0.9, 1.1]. Observed: 0.9165."""
     neutral = wbb_weekly_backtest.filter(pl.col("neutral_site") == True)  # noqa: E712

@@ -36,6 +36,8 @@ import warnings
 import numpy as np
 import polars as pl
 
+from sportsdataverse.errors import RatingsConvergenceWarning
+
 __all__ = ["dropped_level_ridge", "id_text", "iterative_opponent_adjust", "opponent_adjusted_ridge"]
 
 
@@ -326,6 +328,7 @@ def iterative_opponent_adjust(
     tol: float = 1e-4,
     prior: dict[str, tuple[float, float]] | None = None,
     prior_weight: float = 0.0,
+    label: str = "",
 ) -> pl.DataFrame:
     """Iterative opponent-adjustment fixed point for one group of game rows.
 
@@ -365,10 +368,21 @@ def iterative_opponent_adjust(
             in ``prior`` with no game yet is returned at its prior (``games`` 0, raw rates null);
             a team not in ``prior`` is not shrunk.
         prior_weight: Pseudo-games of prior per listed team (0 turns the prior off).
+        label: Optional context the convergence warning ends with, such as ``"season 2024"``.
 
     Raises:
         ValueError: If ``game_eff`` is empty and a prior is given without ``baseline`` (the
             league average the prior's deviations are from).
+
+    Warns:
+        RatingsConvergenceWarning: If ``max_iter`` iterations end with some team's ``adj_net`` still
+            changing by ``tol`` or more; the ratings returned are then the last iterate. A run that
+            stops at the cap with only the common level of ``adj_off`` / ``adj_def`` still moving
+            (the same shift on every team's two sides, which leaves ``adj_net`` alone) does not
+            warn: that level never settles when ``baseline`` differs from the data's own mean. A group
+            of teams that plays only itself and splits into two sides (an All-Star game between two
+            teams, a knockout bracket) flips its nets every sweep, so it warns for that group's teams;
+            a larger count means other teams have not settled either.
 
     Returns:
         One row per team: ``team_id, adj_off, adj_def, adj_net, raw_off,
@@ -421,15 +435,33 @@ def iterative_opponent_adjust(
 
     adj_o = np.where(counts > 0, raw_o, pri_o)
     adj_d = np.where(counts > 0, raw_d, pri_d)
+    net_step: np.ndarray = np.full(n, np.inf)
     for _ in range(max_iter):
         contrib_o = off - (adj_d[oi] - avg) - loc_o
         contrib_d = dfn - (adj_o[oi] - avg) - loc_d
         new_o = (np.bincount(ti, weights=contrib_o, minlength=n) + w * pri_o) / denom
         new_d = (np.bincount(ti, weights=contrib_d, minlength=n) + w * pri_d) / denom
         delta = max(float(np.abs(new_o - adj_o).max()), float(np.abs(new_d - adj_d).max()))
+        with np.errstate(invalid="ignore"):  # an inf rate already warns from the lines above
+            net_step = np.abs((new_o - new_d) - (adj_o - adj_d))
         adj_o, adj_d = new_o, new_d
         if delta < tol:
             break
+    else:  # the cap came first: warn when adj_net itself has not settled, not for a level-only drift
+        # ``~(step < tol)`` also counts a NaN step: a NaN cell poisons every net and never meets tol.
+        moving = int((~(net_step < tol)).sum())
+        if moving and max_iter > 0:
+            finite = net_step[np.isfinite(net_step)]
+            largest = f"{float(finite.max()):.3g}" if finite.size else "none finite"
+            if finite.size < net_step.size:
+                largest += f", {net_step.size - finite.size} non-finite"
+            warnings.warn(
+                f"iterative_opponent_adjust: adj_net still moving after {max_iter} iterations for {moving}"
+                f" of {n} teams (largest last change {largest}, tol {tol:g}); returning"
+                " the last iterate" + (f" ({label})" if label else ""),
+                RatingsConvergenceWarning,
+                stacklevel=2,
+            )
 
     return pl.DataFrame(
         {

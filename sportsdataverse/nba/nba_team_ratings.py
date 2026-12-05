@@ -189,6 +189,7 @@ def _adjust_one_season(
         baseline=avg,
         max_iter=max_iter,
         tol=tol,
+        label=f"season {season}",
     )
     return (
         core.rename(
@@ -236,6 +237,10 @@ def adjust_efficiency(
         One row per (season, team_id): ``season, team_id, adj_off_rtg,
         adj_def_rtg, adj_net_rtg, raw_off_rtg, raw_def_rtg, games``. Empty
         input returns that schema with zero rows.
+
+    Warns:
+        RatingsConvergenceWarning: A season's solve stopped at its cap with an ``adj_net`` still moving: league
+            teams on a partial slate, or an All-Star group split in two (full 2023-24: 2 teams; 2024-25: 4).
 
     Example:
         Quick start::
@@ -457,6 +462,10 @@ def nba_team_ratings(
         so an early cut can also null regular teams. ``_n`` counts the sample:
         possessions (rounded) for the ratings, games for the paces. Empty
         input returns that schema with zero rows.
+
+    Warns:
+        RatingsConvergenceWarning: A season's solve stopped at its cap with an ``adj_net`` still moving: league
+            teams on a partial slate, or an All-Star group split in two (full 2023-24: 2 teams; 2024-25: 4).
 
     Example:
         Quick start::
