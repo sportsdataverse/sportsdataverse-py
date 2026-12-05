@@ -201,9 +201,11 @@ def _fox_game(payload: Any, season: int) -> tuple:
     sides = {"away": header.get("leftTeam") or {}, "home": header.get("rightTeam") or {}}
 
     def team_name(t: Mapping[str, Any]) -> Optional[str]:
-        return _text(t.get("imageAltText")) or _text(
-            " ".join(x for x in (t.get("stackedNameTop"), t.get("stackedNameBottom")) if x)
-        )
+        alt = _text(t.get("imageAltText"))
+        # A team without a logo (most non-D1 opponents) carries the alt text "Default Logo".
+        if alt and not alt.lower().startswith("default"):
+            return alt
+        return _text(" ".join(x for x in (t.get("stackedNameTop"), t.get("stackedNameBottom")) if x))
 
     row = {
         "season": season,
@@ -287,6 +289,32 @@ def _cbs_games(raw_root: Path, league: str, season: int) -> List[Dict[str, Any]]
     return list(games.values())
 
 
+def _fox_listing_games(raw_root: Path, league: str, season: int) -> List[Dict[str, Any]]:
+    """Finished games from the stored scores-segment pages.
+
+    Fox box scores start later than its listings (WBB boxes from 2023, listings from 2019), so a
+    season can have every game listed and no box at all. Postponed and cancelled games are listed
+    too, with the same ``eventStatus``, and none ever turns final, so only a ``FINAL`` status line
+    counts.
+    """
+    from sportsdataverse._fox_layout import parse_segment_events
+
+    games: Dict[str, Dict[str, Any]] = {}
+    for f in sorted((raw_root / "fox" / league / "scores_segment" / str(season)).glob("*.json*")):
+        for r in parse_segment_events(_read(f) or {}):
+            gid = _text(r.get("game_id"))
+            if not gid or gid in games or not (_text(r.get("status")) or "").upper().startswith("FINAL"):
+                continue
+            games[gid] = {
+                "season": season,
+                "game_id": gid,
+                "game_date": to_eastern(r.get("date")),
+                **{f"{s}_team_id": _text(r.get(f"{s}_team_id")) for s in ("home", "away")},
+                **{f"{s}_team_name": _text(r.get(f"{s}_team")) for s in ("home", "away")},
+            }
+    return list(games.values())
+
+
 def parse_season(provider: str, league: str, season: int, raw_root: Union[str, Path]) -> Dict[str, pl.DataFrame]:
     """Parse one season of stored payloads into ``games`` and ``game_rosters`` frames.
 
@@ -297,9 +325,13 @@ def parse_season(provider: str, league: str, season: int, raw_root: Union[str, P
         raw_root: The ``*-alt-raw`` checkout.
 
     Returns:
-        ``{"games": GAMES_SCHEMA frame, "game_rosters": ROSTERS_SCHEMA frame}``. Fox and
-        Yahoo games come from the per-game payloads; CBS games come from the week
-        scoreboard pages, so they include listed games without a stored box score.
+        ``{"games": GAMES_SCHEMA frame, "game_rosters": ROSTERS_SCHEMA frame}``. Yahoo games
+        come from the per-game payloads. CBS games come from the week scoreboard pages, and Fox
+        games from the box scores plus the finished games of the scores-segment pages, so both
+        include listed games without a stored box score (a box row wins for a game in both).
+
+    Raises:
+        ValueError: ``provider`` is not one of :data:`PROVIDERS`.
     """
     if provider not in PROVIDERS:
         raise ValueError(f"provider must be one of {PROVIDERS}, got {provider!r}")
@@ -317,6 +349,8 @@ def parse_season(provider: str, league: str, season: int, raw_root: Union[str, P
             players.extend(rows)
     if provider == "cbs":
         games = _cbs_games(root, league, season)
+    elif provider == "fox":
+        games += _fox_listing_games(root, league, season)  # after the boxes: unique(keep="first") keeps a box row
     return {
         "games": pl.DataFrame(games, schema=GAMES_SCHEMA).unique("game_id", keep="first", maintain_order=True),
         "game_rosters": pl.DataFrame(players, schema=ROSTERS_SCHEMA),

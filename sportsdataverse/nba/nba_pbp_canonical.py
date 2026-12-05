@@ -1,0 +1,321 @@
+"""Canonical columns for the stats.nba.com play-by-play release (``nba_stats_pbp`` / ``wnba_stats_pbp``).
+
+:func:`nba_pbp_canonical` adds, without touching an existing column, the names the NCAA play-by-play
+already uses (:func:`~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_pbp_canonical` goes the other way),
+so one consumer reads both leagues:
+
+* the running score as Int64, ``home_score`` / ``away_score``: the release's ``score_home`` / ``score_away``
+  are strings, blank on the rows that do not score (through 2017 most post ``"0"``/``"0"`` instead), so the
+  last posted score is carried forward in ``order_index`` order, 0-0 before the first. A period row restates
+  the score and is read unless it lowers it: over 1997-2027 the final is the schedule's in all but 24 of
+  39,684 games;
+* ``home_team_id`` / ``away_team_id``, the team each ``location`` (``h`` / ``v``) most often marks;
+* the event detail the NCAA release parses from its play text, from ``sub_type`` under the NCAA names and
+  values: ``ft_number`` / ``ft_attempts`` (``Free Throw 1 of 2``), ``foul_class`` (``personal``,
+  ``offensive``, ``technical``, ``adminTechnical``), ``is_shooting_foul``, ``is_looseball_foul``,
+  ``is_flagrant``, ``turnover_type`` (``badpass``, ``lostball``, ``travel``, ...; ``other`` for a kind the
+  NCAA has no word for), ``is_team_turnover``, ``timeout_type`` and ``challenge_outcome``. The NBA-only
+  values are the ``official`` and ``challenge`` timeouts and the ``8sec`` turnover; a blank ``sub_type``, and
+  a timeout kind not mapped (the WNBA's ``Reset``), give no class;
+* the assister, ``assist_player_name`` (as the description writes it, ``"(Brunson 5 AST)"``) and
+  ``assist_player_id``.
+
+The assister id is the shooter's teammate in the same game whose name, accents, commas and case folded
+(``Jovic`` for ``Jović``), the description's assist name is: his ``player_name``, his ``player_name_i``, or the
+name his own rows' descriptions use (``Jay. Williams``, which tells him from ``Jal. Williams`` when both are
+``J. Williams``). A name no teammate or two teammates carry leaves the id null: 89 of 73,919 assists in 2026,
+328 of 62,988 in 2016 (2026: the release's ``Yang`` is ``Hansen`` in descriptions; 2016: ``Kanter`` is
+``Freedom`` today; 2013: the Morris twins are both ``Morris``). Over 1997-2027 no id is off the shooter's team
+or the shooter himself.
+
+``is_field_goal`` stays the release's Int64 0/1: the NCAA's Boolean waits for the republish that may
+change the released column. ``foul_tech_class``, ``ft_awarded`` and ``is_one_and_one`` have no NBA
+counterpart and are not added.
+"""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+import polars as pl
+
+from sportsdataverse._codegen_runtime import _pandas_ids
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+__all__ = ["nba_pbp_canonical"]
+
+#: The release columns the function reads.
+_NEEDED = (
+    "game_id",
+    "order_index",
+    "team_id",
+    "person_id",
+    "player_name",
+    "player_name_i",
+    "location",
+    "description",
+    "action_type",
+    "sub_type",
+    "score_home",
+    "score_away",
+)
+
+_FOUL_CLASS = {
+    "Offensive": "offensive",
+    "Offensive Charge": "offensive",
+    "Technical": "technical",
+    "Double Technical": "technical",
+    "Hanging Technical": "technical",
+    "Non-Unsportsmanlike Technical": "technical",
+    "Defense 3 Second": "technical",
+    "Flopping": "technical",
+    "Bench": "technical",
+    "Delay Technical": "adminTechnical",
+    "Excess Timeout Technical": "adminTechnical",
+    "Too Many Players Technical": "adminTechnical",
+    "Taunting Technical": "technical",
+}
+_TURNOVER_TYPE = {
+    "Bad Pass": "badpass",
+    "Out of Bounds - Bad Pass Turnover": "badpass",
+    "Lost Ball": "lostball",
+    "Out of Bounds Lost Ball Turnover": "lostball",
+    "Offensive Foul Turnover": "offensive",
+    "Traveling": "travel",
+    "Step Out of Bounds Turnover": "outofbounds",
+    "Shot Clock Turnover": "shotclock",
+    "Double Dribble": "dribbling",
+    "Discontinue Dribble": "dribbling",
+    "Palming Turnover": "dribbling",
+    "3 Second Violation": "3sec",
+    "5 Second Violation": "5sec",
+    "8 Second Violation": "8sec",
+    "10 Second Violaton": "10sec",
+    "Lane Violation": "laneviolation",
+    "Offensive Goaltending": "offensivegoaltending",
+    # the names before about 2018
+    "Foul": "offensive",
+    "Illegal Screen Turnover": "offensive",
+    "Illegal Pick": "offensive",
+    "Poss Lost Ball Turnover": "lostball",
+    "Stolen Pass Turnover": "badpass",
+    "Out Of Bounds": "outofbounds",
+    "Player Out of Bounds Violation Turnover": "outofbounds",
+    "5 Second Inbound Turnover": "5sec",
+}
+#: The columns the function adds, in output order; a column of the same name in the input is replaced.
+_ADDED = (
+    "home_team_id",
+    "away_team_id",
+    "home_score",
+    "away_score",
+    "ft_number",
+    "ft_attempts",
+    "foul_class",
+    "is_shooting_foul",
+    "is_looseball_foul",
+    "is_flagrant",
+    "turnover_type",
+    "is_team_turnover",
+    "timeout_type",
+    "challenge_outcome",
+    "assist_player_name",
+    "assist_player_id",
+)
+_TIMEOUT_TYPE = {
+    "Regular": "full",
+    "Short": "short",
+    "Official": "official",
+    "Official TV": "official",
+    "Coach Challenge": "challenge",
+}
+
+
+def _fold(col: pl.Expr) -> pl.Expr:
+    """Accents, commas and case folded (``Jović`` -> ``jovic``, ``Porter, Jr.`` -> ``porter jr.``)."""
+    return col.str.normalize("NFKD").str.replace_all(r"\p{Mn}|,", "").str.to_lowercase()
+
+
+def _own_name(through: pl.Expr) -> pl.Expr:
+    """The description's leading text through ``through`` ("Jay. Williams 1' Layup" -> "Jay. Williams")."""
+    desc = pl.col("description").str.strip_prefix("MISS ")
+    at = desc.str.find(through, literal=True)
+    return pl.when(at <= 8).then(desc.str.slice(0, at + through.str.len_chars()))
+
+
+def _name_keys(people: pl.DataFrame, cols: tuple[str, ...]) -> pl.DataFrame:
+    """(game_id, team_id, folded name) -> the one person the name points to; a name two teammates share drops."""
+    return (
+        pl.concat([people.select("game_id", "team_id", "person_id", pl.col(c).alias("_key")) for c in cols])
+        .filter(pl.col("_key").is_not_null())
+        .unique()
+        .with_columns(_fold(pl.col("_key")))
+        .group_by("game_id", "team_id", "_key")
+        .agg(pl.col("person_id").unique())
+        .filter(pl.col("person_id").list.len() == 1)
+        .select("game_id", "team_id", "_key", pl.col("person_id").list.first())
+    )
+
+
+def _assister_ids(pbp: pl.DataFrame, name: pl.Series) -> pl.Series:
+    """Each row's assister id: the one teammate in its game the description's assist name points to.
+
+    Exact keys first: ``player_name`` and ``player_name_i``. Only where those find nobody, the own-row name:
+    how the player's own descriptions write him, through his whole ``player_name`` or else its first word. That
+    tells apart teammates sharing a ``player_name_i`` ("Jay. Williams 1' Running Layup" vs "Jal. Williams", both
+    "J. Williams"), and finds a player the release names today ("Butler III") where older descriptions use the
+    name of the day ("Butler"). An exact key another teammate's own rows also write points to nobody: the
+    release's "Morris Sr." is "Morris" in 2013's descriptions, as is his twin's, so "(Morris 2 AST)" stays null.
+    """
+    family = pl.col("player_name").str.split(" ").list.first()
+    people = pbp.filter(pl.col("player_name").is_not_null() & (pl.col("player_name") != "")).select(
+        "game_id",
+        "team_id",
+        pl.col("person_id").cast(pl.Int64),
+        "player_name",
+        "player_name_i",
+        pl.coalesce(_own_name(pl.col("player_name")), _own_name(family)).alias("own_name"),
+    )
+    rows = pbp.select("game_id", "team_id").with_columns(
+        _fold(pl.lit(name)).alias("_key"), pl.int_range(pl.len()).alias("_i")
+    )
+    on = ["game_id", "team_id", "_key"]
+    exact = _name_keys(people, ("player_name", "player_name_i"))
+    others = people.select(
+        "game_id", "team_id", pl.col("person_id").alias("_other"), _fold(pl.col("own_name")).alias("_key")
+    )
+    shared = others.drop_nulls().join(exact, on=on).filter(pl.col("_other") != pl.col("person_id")).select(on).unique()
+    exact = exact.join(shared, on=on, how="anti")
+    own = _name_keys(people, ("own_name",))  # after the line above, a key in both points to one person
+    assert rows.schema["team_id"] == exact.schema["team_id"]
+    return (
+        rows.join(exact, on=on, how="left")
+        .join(own, on=on, how="left", suffix="_own")
+        .sort("_i")
+        .select(pl.coalesce("person_id", "person_id_own"))
+        .to_series()
+    )
+
+
+def _home_away(pbp: pl.DataFrame) -> pl.DataFrame:
+    """(game_id, home_team_id, away_team_id): the team each ``location`` most often marks."""
+    home_of = (
+        pbp.filter(pl.col("location").is_in(["h", "v"]) & pl.col("team_id").is_not_null() & (pl.col("team_id") != 0))
+        .group_by("game_id", "location")
+        .agg(pl.col("team_id").mode().first().cast(pl.Int64))
+        .pivot("location", index="game_id", values="team_id")
+    )
+    for side in ("h", "v"):
+        if side not in home_of.columns:
+            home_of = home_of.with_columns(pl.lit(None, pl.Int64).alias(side))
+    home_of = home_of.select("game_id", pl.col("h").alias("home_team_id"), pl.col("v").alias("away_team_id"))
+    return home_of
+
+
+def _running_score(at: pl.Expr) -> tuple[pl.Expr, pl.Expr]:
+    """``home_score`` / ``away_score``: the posted score carried forward in ``order_index`` order."""
+
+    # Through 2017 the release posts "0"/"0" on most non-scoring rows, so 0-0 is not read; a real 0-0 is the
+    # leading fill anyway. A period row restates the score: it is read unless it lowers the score the plays carry
+    # (eight period rows in four 2026 games restate it wrong, 60-55 after a 112-123 final), and where plays are
+    # missing it holds the true score. A play that lowers the score stays: an overturned basket (Instant Replay).
+    def posted(col: str) -> pl.Expr:
+        return pl.col(col).cast(pl.Utf8).str.strip_chars().replace("", None).cast(pl.Float64).cast(pl.Int64)
+
+    def carry(kept: pl.Expr) -> pl.Expr:
+        return kept.forward_fill().over("game_id", order_by="order_index").fill_null(0)
+
+    zero = ((posted("score_home") == 0) & (posted("score_away") == 0)).fill_null(False)
+    is_period = at == "period"
+
+    def plays(col: str) -> pl.Expr:
+        return carry(pl.when(zero | is_period).then(None).otherwise(posted(col)))
+
+    lowers = (posted("score_home") < plays("score_home")) | (posted("score_away") < plays("score_away"))
+    skip = zero | (is_period & lowers.fill_null(True))
+
+    def score(col: str) -> pl.Expr:
+        return carry(pl.when(skip).then(None).otherwise(posted(col)))
+
+    return score("score_home"), score("score_away")
+
+
+def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+    """Add the canonical cross-league columns to ``nba_stats_pbp`` / ``wnba_stats_pbp`` rows.
+
+    The returns table describes each column; the module docstring
+    (:mod:`sportsdataverse.nba.nba_pbp_canonical`) gives the rules and the mapping from ``sub_type`` to the
+    NCAA values. Existing columns are kept and rows keep their order; a column of the same name is replaced,
+    so the function can run twice.
+
+    Args:
+        pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows, whole games; ``order_index`` orders the score carry-forward within each ``game_id``.
+        return_as_pandas: Return a pandas frame instead of polars.
+
+    Returns:
+        ``pbp`` with the canonical columns appended. Empty input gives zero rows with them.
+
+    Raises:
+        ValueError: If a column the function reads is missing, or ``team_id`` is not an integer column.
+
+    Example:
+        Quick start::
+
+            import polars as pl
+            from sportsdataverse.nba import load_nba_stats_pbp, nba_pbp_canonical
+            pbp = nba_pbp_canonical(load_nba_stats_pbp(2025))
+            pbp.filter(pl.col("turnover_type") == "badpass").group_by("team_id").len()
+
+    See Also:
+        * `hoopR`_ -- the R loaders for the NBA release
+        * `wehoop`_ -- the R loaders for the WNBA release
+
+    .. _hoopR: https://hoopR.sportsdataverse.org
+    .. _wehoop: https://wehoop.sportsdataverse.org
+    """
+    missing = [c for c in _NEEDED if c not in pbp.columns]
+    if missing:
+        raise ValueError(f"nba_pbp_canonical: missing column(s) {missing}")
+    if not pbp.schema["team_id"].is_integer():
+        raise ValueError(f"nba_pbp_canonical: team_id must be an integer column, got {pbp.schema['team_id']}")
+    # 11 games of 2001 pad action_type with trailing spaces ("Foul" + 36 blanks); a WNBA 2026 timeout pads
+    # its sub_type ("Coach Challenge   "), and 2011/2013 turnovers carry a sub_type of " ".
+    at, st = pl.col("action_type").str.strip_chars(), pl.col("sub_type").str.strip_chars()
+    named = st.fill_null("") != ""  # a blank sub_type gives no class rather than the default
+    is_foul, is_to = at == "Foul", at == "Turnover"
+    ast_name = pbp.select(pl.col("description").str.extract(r"\(([^()]+?) \d+ AST\)", 1))["description"]
+    home_of = _home_away(pbp)
+
+    home_score, away_score = _running_score(at)
+
+    out = (
+        pbp.drop([c for c in _ADDED if c in pbp.columns])
+        .with_row_index("__row")
+        .join(home_of, on="game_id", how="left")
+        .sort("__row")
+        .drop("__row")
+        .with_columns(
+            home_score.alias("home_score"),
+            away_score.alias("away_score"),
+            st.str.extract(r"(\d+) of \d+", 1).cast(pl.Int64).alias("ft_number"),
+            st.str.extract(r"\d+ of (\d+)", 1).cast(pl.Int64).alias("ft_attempts"),
+            pl.when(is_foul & named).then(st.replace_strict(_FOUL_CLASS, default="personal")).alias("foul_class"),
+            (is_foul & st.str.starts_with("Shooting")).fill_null(False).alias("is_shooting_foul"),
+            (is_foul & (st == "Loose Ball")).fill_null(False).alias("is_looseball_foul"),
+            (is_foul & st.str.contains("Flagrant")).fill_null(False).alias("is_flagrant"),
+            pl.when(is_to & named).then(st.replace_strict(_TURNOVER_TYPE, default="other")).alias("turnover_type"),
+            (is_to & (pl.col("team_id") == 0) & pl.col("player_name").fill_null("").eq(""))
+            .fill_null(False)
+            .alias("is_team_turnover"),
+            pl.when(at == "Timeout").then(st.replace_strict(_TIMEOUT_TYPE, default=None)).alias("timeout_type"),
+            pl.when((at == "Instant Replay") & st.str.starts_with("Coach Challenge"))
+            .then(pl.when(st.str.contains("Overturn")).then(pl.lit("accepted")).otherwise(pl.lit("rejected")))
+            .alias("challenge_outcome"),
+            ast_name.alias("assist_player_name"),
+            _assister_ids(pbp, ast_name).alias("assist_player_id"),
+        )
+    )
+    out = out.select(*[c for c in pbp.columns if c not in _ADDED], *_ADDED)
+    return _pandas_ids(out) if return_as_pandas else out
