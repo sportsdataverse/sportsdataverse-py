@@ -263,7 +263,8 @@ _NFL_TAGGED_XP_KICKER_RE = r"Extra point by " + _NFL_LONG_NAME
 _NFL_TAGGED_INTERCEPTOR_RE = r"intercepted by " + _NFL_LONG_NAME
 _NFL_TAGGED_FUMBLER_RE = r"fumble by " + _NFL_LONG_NAME
 _NFL_TAGGED_RECOVERER_RE = r"recovered by " + _NFL_LONG_NAME
-_NFL_RUSH_DIRECTION = r"(?:up the middle|left (?:end|tackle|guard)|right (?:end|tackle|guard)|scrambles|kneels)"
+# "left for" / "right for": a side with no gap, as the Yahoo adapter writes it (Yahoo gives no gap).
+_NFL_RUSH_DIRECTION = r"(?:up the middle|(?:left|right) (?:end|tackle|guard|for)|scrambles|kneels)"
 # A ball-carrier followed by a rush direction, or (aborted-snap recoveries: "J.Williams
 # to DET 32 for 7 yards") by the spot / gain the run ends at.
 _NFL_RUSHER_RE = (

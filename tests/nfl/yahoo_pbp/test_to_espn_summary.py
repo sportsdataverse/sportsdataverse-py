@@ -608,3 +608,29 @@ def test_a_float_home_id_computes_the_same_yahoo_id(monkeypatch):
     floats.update(home_espn_team_id=30.0, away_espn_team_id=5.0)
     _row, game_id, how = _resolve_row(CLE_JAX_ESPN_ID, floats)
     assert game_id == CLE_JAX_YAHOO_ID and how["yahoo_id_resolved_by"] == "computed"
+
+
+def test_a_yahoo_run_side_is_never_written_as_a_gap(cle_jax_pair):
+    """Yahoo says "to the left", not "left end": the re-skin wrote an end on every side run, so
+    ``run_gap`` read "end" off a gap Yahoo never gave. The side stays; the rusher must still parse."""
+    _, candidate = cle_jax_pair
+    runs = candidate.plays_frame.filter(pl.col("rush") == True)
+    assert runs.height >= 50
+    assert runs.filter(pl.col("text").str.contains(r" (?:end|tackle|guard)\b")).height == 0
+    assert runs["rusher_player_name"].null_count() == 0
+    assert set(runs["rush_direction"].drop_nulls()) == {"left", "middle", "right"}
+
+
+def test_a_yahoo_run_side_matches_espn_play_by_play(cle_jax_pair):
+    """The side agrees with ESPN on every paired run but the 5 Yahoo itself calls "up the middle"
+    (ESPN names the guard's or tackle's side). A kneel has no side in Yahoo's text, so it stays null like ESPN's:
+    Yahoo's ``subPlays[].direction`` says LEFT on it, a default, and must not be read as a side."""
+    reference, candidate = cle_jax_pair
+    side = pl.col("rush") == True
+    espn = _snaps(reference.plays_frame).filter(side).select(*KEY, pl.col("rush_direction").alias("espn"))
+    yahoo = _snaps(candidate.plays_frame).filter(side).select(*KEY, pl.col("rush_direction").alias("yahoo"))
+    paired = espn.join(yahoo, on=list(KEY), how="inner", nulls_equal=True)
+    assert paired.height >= 50
+    differ = paired.filter(pl.col("espn").ne_missing(pl.col("yahoo")))
+    assert differ.height <= 5 and set(differ["yahoo"]) <= {"middle"}, differ
+    assert paired.filter(pl.col("yahoo").is_null()).height >= 3  # the three N.Mullens kneels
