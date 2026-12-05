@@ -326,6 +326,11 @@ def _trip_order_is_evidenced(listed: list[dict[str, Any]], run: list[dict[str, A
       attempt is followed by a rebound, a made one is not (0011700007, 2nd 9:47: listed, the made 1 of 2 comes last
       and the rebound follows it; in attempt order the missed 2 of 2 comes last and the rebound follows the miss).
       Where both orders fit, or the result is unknown, the listed order stands.
+
+    Both orders are read as listed, before the other repairs place their rows, so a row another repair moves next
+    to the trip is not seen. For the 9 trips this moves in the release (2026-12-05 check), the rows read, from the
+    trip through the next ball row, are the same rows in the same order after every repair. A trip need not be
+    complete: where the feed lacks its final attempt (a 1 of 3 and 2 of 3 only), the last attempt present is read.
     """
     own = {r["payload_position"] for r in run}
     first = next(i for i, r in enumerate(listed) if r["payload_position"] in own)
@@ -602,7 +607,9 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
     ``ft_in_typed_order`` (a tick's free throws that ``action_id`` lists out of typed order sort as
     typed, with the rows between them, when the free throws' posted scores confirm it) and
     ``ft_in_trip_order`` (one shooter's trip that ``action_id`` lists out of attempt order, typed in
-    it, sorts as typed with the rows it spans when at most one attempt posts a score).
+    it, sorts as typed with the rows it spans when at most one attempt posts a score and the live ball backs
+    attempt order: the last attempt as typed fits what follows it, a miss a rebound and a make none, and the
+    last attempt as listed does not).
 
     Args:
         payload: Raw ``playbyplayv3`` dict from stats.nba.com.

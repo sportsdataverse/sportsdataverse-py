@@ -603,8 +603,9 @@ def _ft_trip_anchor(rows: list[dict]) -> dict[int, int]:
     A parity re-implementation of ``nba_enhanced_pbp._ft_in_trip_order``: per (period, clock) tick, a known
     shooter's (person_id not null or 0, and only trip in the tick) non-technical "N of M" trip (``_trips_in_tick``, so N rises in actionNumber order) whose actionIds do not rise
     with N and which posts at most one score spans the tick rows of ``_ft_span``; unless one of them is a Made
-    Shot or another Free Throw, every one is anchored at the smallest actionId among them (sorted there by
-    actionNumber).
+    Shot or another Free Throw, or another trip's span shares a row, every one is anchored at the smallest actionId
+    among them (sorted there by actionNumber) when ``_trip_evidenced`` finds that the live ball backs attempt order
+    and not the listed one.
     """
     from collections import defaultdict as _dd
 
@@ -803,7 +804,9 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict, *, with_repairs: bo
                                             confirm it; and ``ft_in_trip_order``: one
                                             shooter's trip listed out of attempt order,
                                             typed in it, sorts as typed with the rows it
-                                            spans when at most one attempt posts a score
+                                            spans when at most one attempt posts a
+                                            score and the live ball backs attempt
+                                            order but not the listed one
           4. action_number     ASCENDING   (typing order, then
           5. _payload_pos      ASCENDING    the 0-based index in the raw ``actions``
                                             list: a STRICT total order even when two
