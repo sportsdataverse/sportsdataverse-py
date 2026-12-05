@@ -169,8 +169,8 @@ def test_player_injuries_for_an_athlete_with_none_is_an_empty_frame(monkeypatch)
     assert frame.height == 0
 
 
-# Leagues with no same-league athlete to name: Core v2 lists no CFL athletes in any season
-# (2019-2023, checked 2026-12-04), so cfl keeps the endpoint's default (NBA) example.
+# Leagues with no same-league athlete to name: Core v2 lists no CFL athletes (seasons 2019-2023
+# and 2026, checked 2026-12-04/05), so cfl keeps the endpoint's default (NBA) example.
 _NO_LEAGUE_ATHLETE = {"cfl"}
 
 

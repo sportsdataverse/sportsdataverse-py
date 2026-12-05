@@ -394,7 +394,7 @@ An athlete's injury records for one season, one row per record. An athlete with 
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/seasons/{season}/athletes/{athlete_id}/injuries`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/seasons/2024/athletes/4355425/injuries?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/seasons/2024/athletes/4355425/injuries?limit=1000&page=1)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/seasons/2024/athletes/4397204/injuries?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-sacramento/seasons/2024/athletes/4397204/injuries?limit=1000&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -446,7 +446,7 @@ An athlete's injury records for one season, one row per record. An athlete with 
 ### Example {#espn_nbasl_sac_player_injuries-example}
 
 ```python
-espn_nbasl_sac_player_injuries(athlete_id='4355425', season=2024)
+espn_nbasl_sac_player_injuries(athlete_id='4397204', season=2024)
 ```
 
 ## espn_nbasl_sac_player_notes
