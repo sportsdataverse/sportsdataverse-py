@@ -91,22 +91,36 @@ def test_a_folded_try_crew_goes_to_the_try_row_not_the_touchdown():
 def test_text_rules_on_gamebook_forms_the_whole_game_fixtures_lack():
     from sportsdataverse.nfl.nfl_text_flags import add_qb_hit, fill_crew_from_text
 
-    texts = [
-        "M.Bulger sacked at SL 41 for -2 yards (R.Ayodele, C.Grant).",  # 2009's comma split sack
-        "J.Goff sacked at DET 45 for -6 yards (sack split by A.Van Ginkel and T.Ingram-Dawkins).",
-        "J.Bates 45 yard field goal is GOOD, Center-A.Van Ginkel, Holder-J.De Leon.",
+    rows = [  # (text, type.text, sack), all real ESPN texts
+        ("M.Bulger sacked at SL 41 for -2 yards (R.Ayodele, C.Grant).", "Sack", True),  # 2009 comma split
+        ("J.Goff sacked at DET 45 for -6 yards (sack split by A.Van Ginkel and T.Ingram-Dawkins).", "Sack", True),
+        ("A.Dalton sacked at ATL 39 for -10 yards (T.McKinley; J.Crawford).", "Sack", True),  # 2018 semicolon split
+        ("X.Name sacked at DEN 30 for -7 yards (Split Sack by S.Ray and D.Wolfe).", "Sack", True),  # 2016 capitals
+        ("X.Name sacked at NE 20 for -5 yards (Team).", "Sack", True),  # credited to no player: no hit
+        ("J.Bates 45 yard field goal is GOOD, Center-A.Van Ginkel, Holder-J.De Leon.", "Field Goal Good", False),
+        # ESPN's scoring-summary touchdown form (2015-22): the try's crew belongs to the try row, not this one
+        (
+            "Travis Kelce Pass From Patrick Mahomes for 20 Yrds H.Butker extra point is GOOD, Center-J.Winchester, "
+            "Holder-T.Townsend.",
+            "Passing Touchdown",
+            False,
+        ),
     ]
+    n = len(rows)
     df = pl.DataFrame(
         {
-            "text": texts,
-            "sack": [True, True, False],
-            "penalty_no_play": [False] * 3,
-            "holder_player_name": [None] * 3,
-            "long_snapper_player_name": [None] * 3,
+            "text": [r[0] for r in rows],
+            "type.text": [r[1] for r in rows],
+            "sack": [r[2] for r in rows],
+            "penalty_no_play": [False] * n,
+            "holder_player_name": [None] * n,
+            "long_snapper_player_name": [None] * n,
         },
         schema_overrides={"holder_player_name": pl.String, "long_snapper_player_name": pl.String},
     )
     out = fill_crew_from_text(add_qb_hit(df))
-    assert out["qb_hit_1_player_name"].to_list() == ["R.Ayodele", "A.Van Ginkel", None]
-    assert out.row(2, named=True)["holder_player_name"] == "J.De Leon"
-    assert out.row(2, named=True)["long_snapper_player_name"] == "A.Van Ginkel"
+    names = ["R.Ayodele", "A.Van Ginkel", "T.McKinley", "S.Ray", None, None, None]
+    assert out["qb_hit_1_player_name"].to_list() == names
+    assert out["qb_hit"].to_list() == [1, 1, 1, 1, 0, 0, 0]
+    crew = list(zip(out["holder_player_name"], out["long_snapper_player_name"], strict=True))
+    assert crew[5:] == [("J.De Leon", "A.Van Ginkel"), (None, None)]

@@ -19,10 +19,11 @@ import polars as pl
 _SHORT_NAME = r"[A-Z][\w'\-]*\.[\w'\-]+(?: [A-Z][\w'\-]+)*"
 _BRACKET_RE = r"\[([^\]]+)\]"
 #: A sack credited to a defender: "sacked at KC 15 for -6 yards (A.Name)", "sacked at 50 for ...". A split sack
-#: ("(sack split by A.Name and B.Name)", 2009's "(A.Name, B.Name)") names the first, as nflverse's
-#: qb_hit_1_player_name does.
+#: ("(sack split by A.Name and B.Name)", 2016's "(Split Sack by ...)", 2009's "(A.Name, B.Name)", 2018's
+#: "(A.Name; B.Name)") names the first, as nflverse's qb_hit_1_player_name does.
 _CREDITED_SACK_RE = (
-    r"sacked at (?:[A-Z]{2,3} )?\d+ for -?\d+ yards? \((?:sack split by )?([^),]+?)(?:(?:,| and) [^)]+)?\)"
+    r"sacked at (?:[A-Z]{2,3} )?\d+ for -?\d+ yards? "
+    r"\((?i:(?:sack split|split sack) by )?([^),;]+?)(?:(?:,|;| and) [^)]+)?\)"
 )
 
 
@@ -46,6 +47,7 @@ def add_qb_hit(df: pl.DataFrame) -> pl.DataFrame:
         .then(text.str.extract(_CREDITED_SACK_RE, 1))
         .otherwise(None)
     )
+    sacker = pl.when(sacker != "Team").then(sacker)  # "(Team)": a sack credited to no player
     hitter = pl.when(pl.col("penalty_no_play") == True).then(None).otherwise(pl.coalesce(bracket, sacker))
     return df.with_columns(
         qb_hit=hitter.is_not_null().cast(pl.Int8),
@@ -71,9 +73,10 @@ def crew_from_text(text: pl.Expr) -> dict[str, pl.Expr]:
 def fill_crew_from_text(df: pl.DataFrame) -> pl.DataFrame:
     """Fill a null ``holder_player_name`` / ``long_snapper_player_name`` from "Holder-X" / "Center-X".
 
-    A touchdown row from 2014 carries its try ("..., TOUCHDOWN. J.Elliott extra point is GOOD, Center-X,
-    Holder-Y"); only the text before "TOUCHDOWN" is read, so the try's crew is not put on the scoring play
-    (a punt return touchdown keeps its punt's snapper).
+    A touchdown row carries its try, in the play form ("..., TOUCHDOWN. J.Elliott extra point is GOOD, Center-X,
+    Holder-Y") or the scoring-summary one ("Travis Kelce Pass From Patrick Mahomes for 20 Yrds H.Butker extra
+    point is GOOD, Center-X, Holder-Y."); on a touchdown row only the text before the try is read, so its crew
+    is not put on the scoring play (a punt return touchdown keeps its punt's snapper).
 
     Args:
         df: The ESPN NFL play frame, after its participant slots.
@@ -81,5 +84,11 @@ def fill_crew_from_text(df: pl.DataFrame) -> pl.DataFrame:
     Returns:
         ``df`` with the two name columns filled where the text names the player.
     """
-    crew = crew_from_text(pl.col("text").fill_null("").str.split("TOUCHDOWN").list.first())
+    text = pl.col("text").fill_null("")
+    own = (
+        pl.when(pl.col("type.text").str.contains("Touchdown", literal=True))
+        .then(text.str.replace(r"(?:TOUCHDOWN|TWO-POINT CONVERSION|\S+ extra point\b).*$", ""))
+        .otherwise(text)
+    )
+    crew = crew_from_text(own)
     return df.with_columns(**{c: pl.coalesce(c, e) for c, e in crew.items()})
