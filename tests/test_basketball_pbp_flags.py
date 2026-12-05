@@ -184,3 +184,39 @@ def test_wbb_2010_to_2013_labels(wbb12: pl.DataFrame) -> None:
     blocks = wbb12.filter(pl.col("type_text") == "PersonalBlock")
     assert blocks.height and blocks["is_block"].all() and not blocks["is_foul"].any()
     assert wbb12["is_blocked"].sum() == blocks.height
+
+
+@pytest.fixture(scope="module")
+def wnba_old() -> pl.DataFrame:
+    return espn_descriptor_flags(pl.read_parquet(FIX / "espn_wnba_pbp_2006_2015.parquet"))
+
+
+def test_wnba_2002_to_2012_text_forms(wnba_old: pl.DataFrame) -> None:
+    g06 = wnba_old.filter(pl.col("game_id") == 260805013)
+    # "Foul Turnover" / "X Foul" is the turnover of an "Offensive Foul" row on the same clock
+    xfoul = g06.filter((pl.col("type_text") == "Foul Turnover") & pl.col("text").str.ends_with(" Foul"))
+    off = g06.filter(pl.col("type_text") == "Offensive Foul")
+    assert xfoul.height and xfoul["is_turnover"].all() and not xfoul["is_foul"].any()
+    assert set(xfoul["clock_display_value"]) <= set(off["clock_display_value"]) and off["is_foul"].all()
+    stolen = g06.filter(pl.col("text").str.contains("Stolen by"))
+    assert stolen.height and stolen["is_steal"].all() and stolen["is_live_ball_turnover"].all()
+    blocked = g06.filter(pl.col("text").str.contains("blocked by"))
+    assert blocked.height and blocked["is_blocked"].all() and blocked["is_block"].all()
+
+
+def test_wnba_personal_block_and_take_are_fouls(wnba_old: pl.DataFrame) -> None:
+    rows = wnba_old.filter(pl.col("type_text").is_in(["PersonalBlock", "PersonalTake"]))
+    assert set(rows["type_text"]) == {"PersonalBlock", "PersonalTake"}
+    assert rows["is_foul"].all() and not rows["is_block"].any()
+    assert set(rows["foul_class"]) == {"blocking", "take"}
+
+
+def test_a_block_links_to_a_miss_a_second_earlier_but_never_a_make() -> None:
+    # WBB 2010-13 clocks the block a second after the shot; a made shot is never blocked
+    src = pl.read_parquet(FIX / "espn_wbb_pbp_2012.parquet")
+    i = src.with_row_index("i").filter(pl.col("type_text") == "PersonalBlock")["i"][0]
+    pair = src.slice(i - 1, 2).with_columns(pl.Series("clock_display_value", ["17:45", "17:44"]))
+    assert pair["shooting_play"][0] and not pair["scoring_play"][0]
+    assert espn_descriptor_flags(pair)["is_blocked"].to_list() == [True, False]
+    made = pair.with_columns(pl.Series("scoring_play", [True, False]))
+    assert espn_descriptor_flags(made)["is_blocked"].to_list() == [False, False]

@@ -22,9 +22,13 @@ which read ``text`` first. The college foul text ("foul on NAME.") names no clas
 ESPN's college challenge type labels are swapped. "Coach's Challenge (Stands)" carries the text
 "(Overturned) ... retains its timeout", so ``challenge_outcome`` reads the text.
 
-A college block or steal is its own row, right after the shot or turnover on the same clock (a
-block sometimes comes after the rebound). ``is_blocked`` and ``is_live_ball_turnover`` therefore
-look ahead within the game. The NBA names the blocker or stealer inline.
+A college block or steal is its own row, right after the missed shot or turnover (a block
+sometimes comes after the rebound). ``is_blocked`` and ``is_live_ball_turnover`` therefore look
+ahead within the game. The NBA names the blocker or stealer inline ("X blocks", "Stolen by X").
+
+Before 2014 the college labels are coarser still, and the text decides: "Foul Turnover" is a foul
+("Foul on X") or a turnover, and WBB 2010-13 types its block row "PersonalBlock". MBB 2003-08 and
+WBB 2004-08 record no turnover rows at all, so their steals link to nothing.
 """
 
 from __future__ import annotations
@@ -176,6 +180,12 @@ _VIOLATIONS = {
 _GENERIC_TURNOVER_TYPE = "lost ball turnover"
 #: college foul labels whose text ("Foul on NAME") names no class
 _GENERIC_FOUL_TYPES = ("personalfoul", "foul turnover")
+#: the stealer / blocker named inline: "X steals", "Stolen by X" (NBA 2002-06, WNBA 2002-12), "X blocks", "Blocked by X"
+_STEAL_TEXT = r"\bsteals?\b|\bstolen by\b"
+_BLOCK_TEXT = r"\bblocks\b|\bblocked by\b"
+#: the shooter's name and the assist clause, cut from the text before the shot rules read it
+_SHOT_NAME = r"^.*?\b(?:made|missed|makes|misses)\b"
+_ASSIST_CLAUSE = r"assisted by .*|\([^)]*assists?\)"
 _NEEDED = ("game_id", "type_text", "text")
 #: read when present; a missing one is an all-null column (an older or participant-less payload)
 _OPTIONAL: dict[str, pl.DataType] = {
@@ -207,8 +217,8 @@ def _event_flags(tt: pl.Expr, tx: pl.Expr, f: dict[str, pl.Expr]) -> list[pl.Exp
         f["sub"].alias("is_substitution"),
         f["jump"].alias("is_jump_ball"),
         (tt.str.contains(r"time ?out") & ~f["tov"]).alias("is_timeout"),
-        (f["steal_row"] | (f["tov"] & tx.str.contains(r"\bsteals?\b"))).alias("is_steal"),
-        (f["block_row"] | (f["fga"] & tx.str.contains(r" blocks "))).alias("is_block"),
+        (f["steal_row"] | (f["tov"] & tx.str.contains(_STEAL_TEXT))).alias("is_steal"),
+        (f["block_row"] | (f["fga"] & tx.str.contains(_BLOCK_TEXT))).alias("is_block"),
         f["steal_row"].alias("_steal_row"),
         f["block_row"].alias("_block_row"),
     ]
@@ -290,8 +300,6 @@ def _other_flags(tt: pl.Expr, tx: pl.Expr, s: pl.Expr) -> list[pl.Expr]:
         s.str.contains("ref-initiated").alias("is_ref_review"),
         pl.when(~chall)
         .then(False)
-        .when(tx.str.contains(r"(?:\bnot|n't) retain"))
-        .then(False)
         .when(tx.str.contains(r"\bretains?\b"))
         .then(True)
         .when(tx.str.contains("timeout"))
@@ -322,10 +330,10 @@ def _linked_flags(order: str | None) -> list[pl.Expr]:
     )
     tx = pl.col("_tx")
     return [
-        (pl.col("is_field_goal") & (tx.str.contains(r" blocks ") | (block1 | block2).fill_null(False))).alias(
+        (pl.col("is_missed_shot") & (tx.str.contains(_BLOCK_TEXT) | (block1 | block2).fill_null(False))).alias(
             "is_blocked"
         ),
-        (pl.col("is_turnover") & (tx.str.contains(r"\bsteals?\b") | ahead("_steal_row", 1).fill_null(False))).alias(
+        (pl.col("is_turnover") & (tx.str.contains(_STEAL_TEXT) | ahead("_steal_row", 1).fill_null(False))).alias(
             "is_live_ball_turnover"
         ),
     ]
@@ -362,6 +370,7 @@ def espn_descriptor_flags(pbp: pl.DataFrame) -> pl.DataFrame:
     order = "game_play_number" if "game_play_number" in pbp.columns else None
     tt, tx = pl.col("_tt"), pl.col("_tx")
     s = tt + pl.lit(" | ") + tx
+    shot_s = tt + pl.lit(" | ") + tx.str.replace(_SHOT_NAME, "").str.replace(_ASSIST_CLAUSE, "")
     out = (
         pbp.with_columns(pl.lit(None, dtype=t).alias(c) for c, t in _OPTIONAL.items() if c not in pbp.columns)
         .with_columns(
@@ -369,7 +378,7 @@ def espn_descriptor_flags(pbp: pl.DataFrame) -> pl.DataFrame:
             pl.col("text").fill_null("").str.to_lowercase().alias("_tx"),
         )
         .with_columns(_event_flags(tt, tx, _flags(pbp.columns)))
-        .with_columns(_shot_flags(s, tx) + _foul_flags(tt, s) + _other_flags(tt, tx, s) + _linked_flags(order))
+        .with_columns(_shot_flags(shot_s, tx) + _foul_flags(tt, s) + _other_flags(tt, tx, s) + _linked_flags(order))
     )
     return out.with_columns([pl.col(c).cast(t) for c, t in DESCRIPTOR_SCHEMA.items()]).select(
         [*pbp.columns, *DESCRIPTOR_SCHEMA]

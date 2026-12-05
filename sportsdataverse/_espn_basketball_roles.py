@@ -139,10 +139,12 @@ def _flags(columns: list[str]) -> dict[str, pl.Expr]:
     fga = shot & ~ft
     # older WBB types a steal row "Lost Ball Turnover"; its text ("X Steal.") says it is the steal
     steal_row = tt.str.contains(r"(?i)^steal$") | txt.str.contains(r"^\S.* Steal\.?\s*$")
-    # through 2013 the college (and early WNBA) "Foul Turnover" types both: the text says which
+    # through 2013 the college (and early WNBA) "Foul Turnover" types both: the foul reads "Foul on X"
+    # (college) or "X Foul. Y gains possession." (WNBA 2011-12); the WNBA "X Foul" with no more is the
+    # turnover half of an offensive foul, on the clock of its "Offensive Foul" row
     foul_tov = tt.str.contains(r"(?i)^foul turnover$")
-    foul_text = txt.str.contains(r"(?i)\bfoul\b|draws")
-    tov = tt.str.contains(r"(?i)turnover|^traveling$") & ~steal_row & ~(foul_tov & ~txt.str.contains(r"(?i)turnover"))
+    foul_text = txt.str.contains(r"(?i)^(?:team )?foul\b|\bfoul on\b|gains possession|draws")
+    tov = tt.str.contains(r"(?i)turnover|^traveling$") & ~steal_row & ~(foul_tov & foul_text)
     # NBA/WNBA "PersonalBlock" is a blocking foul; WBB 2010-13 types the blocked-shot row so ("X Block.")
     block_row = tt.str.contains(r"(?i)^block") | (tt.str.contains(r"(?i)^personal ?block$") & ~foul_text)
     return {
