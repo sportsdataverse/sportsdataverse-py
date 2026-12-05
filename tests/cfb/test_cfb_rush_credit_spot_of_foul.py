@@ -60,6 +60,13 @@ _CASES = [
         14,
         3,
     ),
+    # 401856817 842: a run fumbled and recovered by the offense, its foul behind the run: credited (ESPN's box 51)
+    (
+        "(00:33) No Huddle-Shotgun #23 M.Turner rush right for 23 yards gain (3) to the ASU01 fumbled by #23 M.Turner at ASU01 forced by #6 A.Wilson recovered by BAY #76 L.Petty at ASU01, End Of Play PENALTY BAY Holding (#46 P.Almanza) 10 yards from ASU21 to ASU31",
+        3,
+        23,
+        3,
+    ),
     # 401862693 820: a defensive foul spotted past the run (statYardage 5, ESPN's box credits 5): the gain stands
     (
         "(02:23) Shotgun #28 M.Covey rush middle for 5 yards gain (10) to the UNLV48 (#7 J.Pope; #10 T.Fulton) PENALTY "

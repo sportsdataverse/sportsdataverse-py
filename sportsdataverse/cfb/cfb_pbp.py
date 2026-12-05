@@ -3101,7 +3101,8 @@ def _credit_rush_to_spot_of_foul(play_df: pl.DataFrame) -> pl.DataFrame:
 
     The 2025+ vendor text writes the credited yards in parentheses on a penalty play: "#4 M.Washington rush right
     for 14 yards gain (7) ... PENALTY ARK Holding ... 10 yards from ARK32 to ARK22" (ESPN's box: 7). The number is
-    taken only where ESPN's ``statYardage`` agrees: ESPN's box follows ``statYardage``, and the parenthetical alone
+    taken only where ESPN's ``statYardage`` agrees: on a play typed as a rush ESPN's box follows ``statYardage``
+    (a carry the feed types as a penalty, ``rush`` False, is not reached here), and the parenthetical alone
     can be wrong ("for 1 yard gain (-19)" on a fumble the defence returned, 401762869; "for 5 yards gain (10)" on a
     defensive foul, 401862693). On 21 rusher-games the box matched 2 before and 17 after (the rest are QBs, whose
     college box nets sack yards). Runs after EPA: the penalty counterfactual and the rush metrics keep the text's
