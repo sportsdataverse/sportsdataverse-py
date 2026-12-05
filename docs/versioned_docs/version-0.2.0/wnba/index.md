@@ -13,7 +13,7 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 43 | none |
 | [WNBA Stats API](#wnba-stats-api) | `stats.wnba.com` | 113 | none (curl_cffi chrome TLS impersonation) |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 26 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 128 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 130 | — |
 
 ## ESPN {#espn}
 
@@ -50,6 +50,8 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 ### Play-by-play processing {#play-by-play-processing}
 
 - [`build_athlete_identity_lookup`](reference/additional/play-by-play-processing#build_athlete_identity_lookup)
+- [`place_espn_by_v3`](reference/additional/play-by-play-processing#place_espn_by_v3)
+- [`repair_espn_pbp_order`](reference/additional/play-by-play-processing#repair_espn_pbp_order)
 - [`wnba_enhanced_pbp`](reference/additional/play-by-play-processing#wnba_enhanced_pbp)
 - [`wnba_on_court`](reference/additional/play-by-play-processing#wnba_on_court)
 - [`wnba_pbp_disk`](reference/additional/play-by-play-processing#wnba_pbp_disk)
@@ -100,7 +102,7 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 - [`wnba_official_seasons`](reference/additional/analytics-2#wnba_official_seasons)
 - [`wnba_player_factor_rapm`](reference/additional/analytics-2#wnba_player_factor_rapm)
 - [`wnba_player_game_expected_box`](reference/additional/analytics-2#wnba_player_game_expected_box)
-- [`wnba_player_on_off`](reference/additional/analytics-2#wnba_player_on_off)
+- [`wnba_player_on_off`](reference/additional/analytics-3#wnba_player_on_off)
 - [`wnba_player_props`](reference/additional/analytics-3#wnba_player_props)
 - [`wnba_player_season_box_rates`](reference/additional/analytics-3#wnba_player_season_box_rates)
 - [`wnba_player_shot_zones`](reference/additional/analytics-3#wnba_player_shot_zones)
@@ -111,10 +113,10 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 - [`wnba_playoff_series_teams`](reference/additional/analytics-3#wnba_playoff_series_teams)
 - [`wnba_playtype_ratings`](reference/additional/analytics-3#wnba_playtype_ratings)
 - [`wnba_referee_assignments`](reference/additional/analytics-3#wnba_referee_assignments)
-- [`wnba_season_sim`](reference/additional/analytics-3#wnba_season_sim)
-- [`wnba_season_standings`](reference/additional/analytics-3#wnba_season_standings)
-- [`wnba_shot_value`](reference/additional/analytics-3#wnba_shot_value)
-- [`wnba_situational_lineup`](reference/additional/analytics-3#wnba_situational_lineup)
+- [`wnba_season_sim`](reference/additional/analytics-4#wnba_season_sim)
+- [`wnba_season_standings`](reference/additional/analytics-4#wnba_season_standings)
+- [`wnba_shot_value`](reference/additional/analytics-4#wnba_shot_value)
+- [`wnba_situational_lineup`](reference/additional/analytics-4#wnba_situational_lineup)
 - [`wnba_situational_player`](reference/additional/analytics-4#wnba_situational_player)
 - [`wnba_situational_team`](reference/additional/analytics-4#wnba_situational_team)
 - [`wnba_situational_team_games`](reference/additional/analytics-4#wnba_situational_team_games)

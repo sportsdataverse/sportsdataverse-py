@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_nhl_players_index
 
-ESPN endpoint.
+Athletes index.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes`
 
@@ -49,7 +49,7 @@ espn_nhl_players_index()
 
 ## espn_nhl_player_core
 
-ESPN endpoint.
+Athlete core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/{athlete_id}`
 
@@ -138,7 +138,7 @@ espn_nhl_player_core(athlete_id='4239')
 
 ## espn_nhl_player_career_stats
 
-ESPN endpoint.
+Athlete career stats.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/{athlete_id}/statistics[/{stat_type}]`
 
@@ -173,7 +173,7 @@ espn_nhl_player_career_stats(athlete_id='4239')
 
 ## espn_nhl_player_statisticslog
 
-ESPN endpoint.
+Athlete statistics log.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/{athlete_id}/statisticslog`
 
@@ -212,7 +212,7 @@ espn_nhl_player_statisticslog(athlete_id='4239')
 
 ## espn_nhl_player_eventlog
 
-ESPN endpoint.
+Athlete eventlog.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/{athlete_id}/eventlog`
 
@@ -246,7 +246,7 @@ espn_nhl_player_eventlog(athlete_id='4239')
 
 ## espn_nhl_player_contracts
 
-ESPN endpoint.
+Athlete contracts.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/{athlete_id}/contracts`
 
@@ -284,7 +284,7 @@ espn_nhl_player_contracts(athlete_id='4239')
 
 ## espn_nhl_player_awards
 
-ESPN endpoint.
+Athlete awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/{athlete_id}/awards`
 
@@ -318,7 +318,7 @@ espn_nhl_player_awards(athlete_id='4239')
 
 ## espn_nhl_player_seasons
 
-ESPN endpoint.
+Athlete seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/{athlete_id}/seasons`
 
@@ -356,7 +356,7 @@ espn_nhl_player_seasons(athlete_id='4239')
 
 ## espn_nhl_player_records
 
-ESPN endpoint.
+Athlete records.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/{athlete_id}/records`
 
@@ -390,15 +390,18 @@ espn_nhl_player_records(athlete_id='4239')
 
 ## espn_nhl_player_injuries
 
-ESPN endpoint.
+The injury reports ESPN currently lists for an athlete under one season, one row per report. It is not a history: ESPN normally lists only the latest report (an NHL athlete's Day-To-Day report dated 2026-12-02 left the list on the evening of 2026-12-04 ET, when an Out report replaced it), so snapshot the league's injuries feed to keep one. Only ESPN's current season lists reports: an earlier season answered count 0 for every NHL athlete tried (2026-12-04). An athlete with none gets an empty page (count 0, nba and nfl, 2026-12-03) and a zero-row frame with its documented columns. The optional keys differ by league, so the columns do too: the NBA, NFL, MLB and NHL tables are each league's own capture (2026-12-03; MLB had no comments or details_location, NFL and MLB add details_detail, NHL had no details_location or details_side), and every other league shows the NBA record. Concatenate frames from several leagues with `how="diagonal"`. MLS, Liga MX, the Champions League, the Europa League, NWSL, the World Cup, the Women's World Cup, college baseball and college softball answered HTTP 500 for every athlete tried (2026-12-04/05), and Core v2 lists no CFL athletes to ask about, so those leagues get no wrapper. `espn_soccer_player_injuries` with `league=` `usa.1`, `mex.1`, `uefa.champions`, `uefa.europa`, `usa.nwsl`, `fifa.world` or `fifa.wwc` raises `AssetFetchError` (HTTP 500).
 
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/{athlete_id}/injuries`
+**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons/{season}/athletes/{athlete_id}/injuries`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/4239/injuries](https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/4239/injuries)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons/2027/athletes/5291946/injuries?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons/2027/athletes/5291946/injuries?limit=1000&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
+| `season` | `season` |  | `Y` |  | The year in the league's Core v2 seasons/{year} paths: the year the season ends for the NBA and NHL (2027 for 2026-27), the year it starts for soccer (2026 for 2026-27), and the calendar year for the NFL, MLB and college football. |
+| `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
+| `page` | `page` |  |  | `Y` | page query parameter. |
 
 ### Returns {#espn_nhl_player_injuries-returns}
 
@@ -406,9 +409,27 @@ ESPN endpoint.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 | ESPN numeric identifier for the athlete. |
-| `display_name` | String | Athlete's full display name as shown on ESPN. |
-| `injuries` | String | Injury entries for the athlete (list of dicts, stringified): status, type, details, dates. |
+| `$ref` | String | Core v2 URL of this injury record (.../seasons/{season}/athletes/{athlete_id}/injuries/{id}). |
+| `id` | Int64 | ESPN identifier of the injury record; can be negative. |
+| `long_comment` | String | Longer news note on the injury; absent in leagues that carry no notes (MLB when captured). |
+| `short_comment` | String | Short news note on the injury; absent in leagues that carry no notes (MLB when captured). |
+| `status` | String | Injury status as displayed (e.g. Out, Questionable, Day-To-Day). |
+| `date` | String | Date and time of the injury record, ISO 8601 in UTC (e.g. 2026-11-17T21:16Z). |
+| `athlete_$ref` | String | Core v2 URL of the injured athlete for the requested season. |
+| `team_$ref` | String | Core v2 URL of the athlete's team for the requested season. |
+| `source_id` | Int64 | ESPN identifier of the injury record's source. |
+| `source_description` | String | Where ESPN's injury record came from (e.g. basic/manual). |
+| `source_state` | String | State of the injury record's source (e.g. basic). |
+| `type_id` | Int64 | ESPN identifier of the injury status type. |
+| `type_name` | String | ESPN constant naming the injury status (e.g. INJURY_STATUS_OUT). |
+| `type_description` | String | Injury status in lower case (e.g. out, questionable, day-to-day). |
+| `type_abbreviation` | String | Injury status abbreviation (e.g. O, Q, DD). |
+| `details_fantasy_status_description` | String | Fantasy-game status for the injury (e.g. OUT, Day-To-Day). |
+| `details_fantasy_status_abbreviation` | String | Fantasy-game status abbreviation for the injury (e.g. OUT, QUESTIONABLE). |
+| `details_type` | String | Body part or kind of injury (e.g. Foot, Illness, Undisclosed). |
+| `details_return_date` | String | Expected return date, YYYY-MM-DD; absent when ESPN gives no estimate. |
+| `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
+| `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -423,12 +444,12 @@ ESPN endpoint.
 ### Example {#espn_nhl_player_injuries-example}
 
 ```python
-espn_nhl_player_injuries(athlete_id='4239')
+espn_nhl_player_injuries(athlete_id='5291946', season=2027)
 ```
 
 ## espn_nhl_player_notes
 
-ESPN endpoint.
+Athlete notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/{athlete_id}/notes`
 
@@ -462,7 +483,7 @@ espn_nhl_player_notes(athlete_id='4239')
 
 ## espn_nhl_player_vs_player
 
-ESPN endpoint.
+Athlete vs athlete.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/{athlete_id}/vsathlete/{opp_id}`
 

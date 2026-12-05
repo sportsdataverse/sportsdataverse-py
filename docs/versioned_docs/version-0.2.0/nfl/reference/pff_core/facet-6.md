@@ -444,7 +444,7 @@ LEGACY (premium.pff.com cookie auth; prefer the pff_api_* Developer API wrappers
 
 | col_name | type | description |
 |---|---|---|
-| `directions` | List | Nested per-direction rushing splits (attempts and results by run direction) as returned by the PFF API. |
+| `directions` | String | Per-direction rushing splits (attempts and results by run direction) as returned by the PFF API, JSON-stringified. |
 | `draft_season` | Float64 | Season of the player's NFL draft class, per PFF. |
 | `eligible_season` | Float64 | Season of the player's NFL draft eligibility, per PFF. |
 | `franchise_id` | Float64 | PFF franchise (team) id (integer join key). |

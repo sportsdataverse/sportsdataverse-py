@@ -1,10 +1,41 @@
 ---
-title: "Women's college basketball — additional Python functions — Models and calculators: wbb_team–win_prob"
-sidebar_label: "Models and calculators: wbb_team–win_prob"
+title: "Women's college basketball — additional Python functions — Models and calculators: wbb_season–win_prob"
+sidebar_label: "Models and calculators: wbb_season–win_prob"
 sidebar_position: 10
-description: "Women's college basketball — additional Python functions — Models and calculators: wbb_team–win_prob — function reference in sdv-py, the SportsDataverse Python package."
+description: "Women's college basketball — additional Python functions — Models and calculators: wbb_season–win_prob — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Women's college basketball — additional Python functions — Models and calculators: wbb_team–win_prob
+# Women's college basketball — additional Python functions — Models and calculators: wbb_season–win_prob
+
+### wbb_season_sim {#wbb_season_sim}
+
+`wbb_season_sim(ratings: 'pl.DataFrame', remaining_schedule: 'pl.DataFrame', *, n_sims: 'int' = 10000, seed: 'int' = 0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Women's remaining-schedule Monte Carlo.
+
+Delegates to `sportsdataverse.mbb.mbb_season_sim.mbb_season_sim` with `league="womens"`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `ratings` | `DataFrame` |  | One row per team (`season, team_id, adj_em` + optional `conference` / `current_wins`). |
+| `remaining_schedule` | `DataFrame` |  | Games to simulate. |
+| `n_sims` | `int` | `10000` | Number of simulated seasons. |
+| `seed` | `int` | `0` | RNG seed (deterministic output). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per team: `season, team_id, exp_wins, playoff_prob, conf_title_prob` -- see the mbb core for the full contract.
+
+No returns table is published for this function: no capture: it raises KeyError on a real schedule (the schedule's team ids are integers, the ratings' are strings).
+
+**Example**
+
+```python
+from sportsdataverse.wbb import wbb_season_sim
+odds = wbb_season_sim(ratings, remaining, n_sims=5000, seed=42)
+```
 
 ### wbb_team_ratings {#wbb_team_ratings}
 

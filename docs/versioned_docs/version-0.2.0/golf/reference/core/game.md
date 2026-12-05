@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_golf_game_competition
 
-ESPN endpoint.
+Event competition.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/{event_id}/competitions/{cid}`
 
@@ -126,7 +126,7 @@ espn_golf_game_competition(league='pga', event_id='401584793')
 
 ## espn_golf_game_teams
 
-ESPN endpoint.
+Event competitors.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/{event_id}/competitions/{cid}/competitors`
 
@@ -178,7 +178,7 @@ espn_golf_game_teams(league='pga', event_id='401584793')
 
 ## espn_golf_game_team
 
-ESPN endpoint.
+Event competitor.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/{event_id}/competitions/{cid}/competitors/{team_id}`
 
@@ -229,7 +229,7 @@ espn_golf_game_team(league='pga', event_id='401584793', team_id='4')
 
 ## espn_golf_game_team_linescores
 
-ESPN endpoint.
+Event competitor linescores.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/{event_id}/competitions/{cid}/competitors/{team_id}/linescores`
 
@@ -243,9 +243,16 @@ ESPN endpoint.
 
 ### Returns {#espn_golf_game_team_linescores-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_event_competitor_linescores`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: the page holds zero items (count 0) in nba with the documented example arguments (2026-10-07).
+| col_name | type | description |
+|---|---|---|
+| `period` | Int64 | Period number as ESPN numbers it (quarter, half, inning or period, depending on the sport; later numbers are overtime or extra periods). When ESPN omits it, the item's position in the list (1 = first). |
+| `$ref` | String | Core v2 URL of this period's linescore resource. |
+| `value` | Float64 | Score the competitor recorded in the period (points, runs or goals, depending on the sport). |
+| `display_value` | String | The period's score as ESPN displays it (a string, e.g., "24"). |
+| `source_id` | Int64 | ESPN id of the linescore's data source (e.g., 1). |
+| `source_description` | String | ESPN's name for the linescore's data source (e.g., "Basic/Manual"). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -265,7 +272,7 @@ espn_golf_game_team_linescores(league='pga', event_id='401584793', team_id='4')
 
 ## espn_golf_game_team_statistics
 
-ESPN endpoint.
+Event competitor statistics.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/{event_id}/competitions/{cid}/competitors/{team_id}/statistics`
 
@@ -309,7 +316,7 @@ espn_golf_game_team_statistics(league='pga', event_id='401584793', team_id='4')
 
 ## espn_golf_game_status
 
-ESPN endpoint.
+Event status.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/{event_id}/competitions/{cid}/status`
 
@@ -356,7 +363,7 @@ espn_golf_game_status(league='pga', event_id='401584793')
 
 ## espn_golf_game_broadcasts
 
-ESPN endpoint.
+Event broadcasts.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/{event_id}/competitions/{cid}/broadcasts`
 
@@ -415,7 +422,7 @@ espn_golf_game_broadcasts(league='pga', event_id='401584793')
 
 ## espn_golf_game_leaders
 
-ESPN endpoint.
+Event leaders.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/golf/leagues/pga/events/{event_id}/competitions/{cid}/leaders`
 

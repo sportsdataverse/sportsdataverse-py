@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_mlb_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb`
 
@@ -103,7 +103,7 @@ espn_mlb_league_root()
 
 ## espn_mlb_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons`
 
@@ -141,7 +141,7 @@ espn_mlb_seasons()
 
 ## espn_mlb_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/events`
 
@@ -180,7 +180,7 @@ espn_mlb_games()
 
 ## espn_mlb_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/events/{event_id}`
 
@@ -228,7 +228,7 @@ espn_mlb_game(event_id='401584793')
 
 ## espn_mlb_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/teams`
 
@@ -245,20 +245,9 @@ ESPN endpoint.
 
 | col_name | type | description |
 |---|---|---|
-| `team_abbreviation` | String | Short team abbreviation (e.g. "BOS"). |
-| `team_alternate_color` | String | Secondary team color as a hex string (no leading '#'). |
-| `team_color` | String | Primary team color as a hex string (no leading '#'). |
-| `team_display_name` | String | Full team display name (location + nickname). |
-| `team_id` | Int64 | ESPN team id (stable join key across ESPN endpoints). |
-| `team_is_active` | Boolean | Whether the team is currently active. |
-| `team_is_all_star` | Boolean | Whether the entry is an all-star squad rather than a franchise. |
-| `team_location` | String | Team location / city (e.g. "Boston"). |
-| `team_logos` | String | Pipe-delimited logo image URLs. |
-| `team_name` | String | Team nickname/mascot (e.g. "Celtics"). |
-| `team_nickname` | String | Team nickname as ESPN labels it (often equals team_name). |
-| `team_short_display_name` | String | Abbreviated display name for compact UIs. |
-| `team_slug` | String | URL slug used in ESPN web paths. |
-| `team_uid` | String | ESPN global UID (encodes sport/league/team). |
+| `$ref` | String | Core v2 URL of one team in the league (.../teams/{team_id}); one row per team on the requested page. |
+| `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
+| `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -278,7 +267,7 @@ espn_mlb_teams_core()
 
 ## espn_mlb_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/teams/{team_id}`
 
@@ -353,7 +342,7 @@ espn_mlb_team_core(team_id='4')
 
 ## espn_mlb_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/venues`
 
@@ -391,7 +380,7 @@ espn_mlb_venues()
 
 ## espn_mlb_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/venues/{venue_id}`
 
@@ -433,7 +422,7 @@ espn_mlb_venue(venue_id='3663')
 
 ## espn_mlb_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/franchises`
 
@@ -471,7 +460,7 @@ espn_mlb_franchises()
 
 ## espn_mlb_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/franchises/{franchise_id}`
 
@@ -528,7 +517,7 @@ espn_mlb_franchise(franchise_id='2')
 
 ## espn_mlb_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/coaches/{coach_id}`
 
@@ -573,7 +562,7 @@ espn_mlb_coach(coach_id='1')
 
 ## espn_mlb_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/coaches/{coach_id}/record/{record_type}`
 
@@ -617,7 +606,7 @@ espn_mlb_coach_record(coach_id='1')
 
 ## espn_mlb_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/coaches/{coach_id}/seasons/{season}`
 
@@ -652,7 +641,7 @@ espn_mlb_coach_season(coach_id='1', season=2024)
 
 ## espn_mlb_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/positions`
 
@@ -690,7 +679,7 @@ espn_mlb_positions()
 
 ## espn_mlb_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/positions/{position_id}`
 
@@ -732,7 +721,7 @@ espn_mlb_position(position_id='1')
 
 ## espn_mlb_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/tournaments`
 
@@ -770,7 +759,7 @@ espn_mlb_tournaments()
 
 ## espn_mlb_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/awards`
 
@@ -808,7 +797,7 @@ espn_mlb_awards()
 
 ## espn_mlb_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/awards/{award_id}`
 
@@ -848,7 +837,7 @@ espn_mlb_award(award_id='1')
 
 ## espn_mlb_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/standings`
 
@@ -863,53 +852,7 @@ ESPN endpoint.
 
 | col_name | type | description |
 |---|---|---|
-| `group_name` | String | Group name. |
-| `group_abbreviation` | String | Group abbreviation. |
-| `team_id` | Int64 | Team id. |
-| `team_name` | String | Team name. |
-| `team_abbreviation` | String | Team abbreviation. |
-| `team_display_name` | String | Team display name. |
-| `team_location` | String | Team location. |
-| `team_logo` | String | Team logo. |
-| `ot_losses` | Float64 |  |
-| `ot_wins` | Float64 |  |
-| `avg_points_against` | Float64 | Avg points against. |
-| `avg_points_for` | Float64 | Avg points for. |
-| `clincher` | Float64 | Clincher. |
-| `differential` | Float64 | Differential. |
-| `division_win_percent` | Float64 | Division win percent. |
-| `games_behind` | Float64 | Games behind. |
-| `games_played` | Float64 | Matches played. |
-| `league_win_percent` | Float64 | League win percent. |
-| `losses` | Float64 | Losses. |
-| `playoff_seed` | Float64 | Playoff seed. |
-| `point_differential` | Float64 | Point differential. |
-| `points` | Float64 | Points. |
-| `points_against` | Float64 | Points against. |
-| `points_for` | Float64 | Points for. |
-| `streak` | Float64 | Streak. |
-| `ties` | Float64 | Number of matches the team has drawn. |
-| `win_percent` | Float64 | Win percent. |
-| `wins` | Float64 | Wins. |
-| `division_games_behind` | Float64 | Number of games the team trails the division leader in the standings, expressed as a decimal (e.g., 0.5 for half a game back). |
-| `division_percent` | Float64 | The team's winning percentage in division games, calculated as division wins divided by total division games played. |
-| `division_tied` | Float64 | Number of games the team has tied against opponents within their own division. |
-| `home_losses` | Float64 |  |
-| `home_ties` | Float64 |  |
-| `home_wins` | Float64 |  |
-| `magic_number_division` | Float64 | Combination of wins needed by the team (or losses needed by the division leader) for the team to clinch a division title. |
-| `magic_number_wildcard` | Float64 | Combination of wins needed by the team (or losses needed by the next wildcard team) for the team to clinch a wildcard playoff berth. |
-| `playoff_percent` | Float64 | Estimated or model-derived probability that the team will qualify for the playoffs, expressed as a decimal between 0 and 1. |
-| `road_losses` | Float64 |  |
-| `road_ties` | Float64 |  |
-| `road_wins` | Float64 |  |
-| `wild_card_percent` | Float64 | The team's winning percentage in games that count toward wildcard standings positioning. |
-| `overall` | String | Overall. |
-| `home` | String | Home. |
-| `road` | String | Road. |
-| `intradivision` | String | Intradivision. |
-| `intraleague` | String | Intraleague. |
-| `last ten games` | String | Last ten games. |
+| `$ref` | String | Core v2 URL of the league's current standings (.../seasons/{year}/types/{type}/groups/{group}/standings); fetch it for the standings themselves. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -962,7 +905,7 @@ espn_mlb_leaders_core()
 
 ## espn_mlb_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/notes`
 
@@ -995,7 +938,7 @@ espn_mlb_league_notes()
 
 ## espn_mlb_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/talentpicks`
 

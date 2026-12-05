@@ -12,11 +12,11 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 | [Highlights](reference/additional#highlights) | curated "start here" functions | 9 | — |
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 132 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 36 | none |
-| [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 136 | none (Terms gate + rate rotation) |
+| [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 137 | none (Terms gate + rate rotation) |
 | [KenPom](#kenpom) | `kenpom.com` | 32 | subscription (KENPOM_EMAIL / KENPOM_PASSWORD) |
 | [Bart Torvik T-Rank](#bart-torvik-t-rank) | `barttorvik.com` | 5 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 27 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 401 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 403 | — |
 
 ## ESPN {#espn}
 
@@ -39,7 +39,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 
 | Reference | Functions |
 |---|---:|
-| [Hand-written wrappers](reference/additional/stats-ncaa-org) | 136 |
+| [Hand-written wrappers](reference/additional/stats-ncaa-org) | 137 |
 
 ## KenPom {#kenpom}
 
@@ -74,6 +74,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`mbb_shot_data`](reference/additional/play-by-play-processing#mbb_shot_data)
 - [`ncaa_mbb_game_pbp`](reference/additional/play-by-play-processing#ncaa_mbb_game_pbp)
 - [`ncaa_mbb_play_by_play`](reference/additional/highlights#ncaa_mbb_play_by_play)
+- [`repair_espn_pbp_order`](reference/additional/play-by-play-processing#repair_espn_pbp_order)
 - [`shot_events_to_frame`](reference/additional/play-by-play-processing#shot_events_to_frame)
 
 ### Models and calculators {#models-and-calculators}
@@ -270,7 +271,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`ncaa_stint_rows`](reference/additional/analytics-6#ncaa_stint_rows)
 - [`ncaa_team_box_count_rows`](reference/additional/analytics-6#ncaa_team_box_count_rows)
 - [`ncaa_team_coaches`](reference/additional/analytics-6#ncaa_team_coaches)
-- [`ncaa_team_game_counts`](reference/additional/analytics-6#ncaa_team_game_counts)
+- [`ncaa_team_game_counts`](reference/additional/analytics-7#ncaa_team_game_counts)
 - [`order_lineup`](reference/additional/analytics-7#order_lineup)
 - [`pos_class_to_score`](reference/additional/analytics-7#pos_class_to_score)
 - [`project_bracket`](reference/additional/analytics-7#project_bracket)

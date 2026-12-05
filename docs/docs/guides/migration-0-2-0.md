@@ -47,6 +47,19 @@ to be run against 0.2.0) and `# 0.2.0` marks the replacement.
   `fetch_game_pbp(id, force=True)`. (#1406)
 - **NBA / WNBA raw store:** read-only mode with no store root raises `RawStoreMissError` instead of fetching live,
   and a read-only `compile_nba_season` with no captured leaguegamelog raises. (#1406)
+- **NBA / WNBA / G League stats pbp:** `enhanced_pbp_from_payload` orders rows within a clock tick by v3 `actionId`,
+  not `actionNumber`, so row order and `order_index` change in every season until it is republished. A substitution
+  typed between a trip's free throws moves just before the last one and is flagged in the new `order_repair`
+  column; a few other rows go back to the position they were typed in. Don't join old and new rows on
+  `order_index`. (#1473, #1485, #1494, #1498)
+- **ESPN Core v2 injuries:** `espn_<league>_player_injuries` takes a required `season`, requests the seasoned path
+  (the unseasoned one answered 404) and returns one row per report ESPN currently lists. Pass `season=`. (#1484)
+- **ESPN Core v2 injuries, removed:** `espn_<league>_player_injuries` is gone for mls, ligamx, ucl, uel, nwsl, wc,
+  wwc, college_baseball, college_softball and cfl, whose route answered HTTP 500 or lists no athletes.
+  `espn_<league>_injuries` (the league's feed) remains, but on 2026-12-05 it returned no entries for the CFL and
+  soccer, and HTTP 500 for college baseball and softball. (#1508)
+- **ESPN Core v2 teams:** `espn_<league>_teams_core` names its team URL column `$ref`, not `team_$ref`, adds
+  `count` and `page_count`. Rename `team_$ref` in your code. (#1484)
 
 ## Ids are Int64 at the parser boundary
 

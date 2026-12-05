@@ -9,7 +9,7 @@ description: "sdv-py College baseball: endpoint references, dataset loaders and 
 
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
-| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 124 | none |
+| [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 123 | none |
 | [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 3 | none (Terms gate + rate rotation) |
 | [Additional functions](reference/additional) | hand-written wrappers & helpers | 6 | — |
 
@@ -19,7 +19,7 @@ description: "sdv-py College baseball: endpoint references, dataset loaders and 
 |---|---:|
 | [ESPN site API (v2)](reference/site) | 25 |
 | [ESPN web API (v3)](reference/web) | 5 |
-| [ESPN core API (v2)](reference/core) | 87 |
+| [ESPN core API (v2)](reference/core) | 86 |
 | [ESPN FPI API (fitt v3)](reference/fitt) | 1 |
 | [ESPN CDN API (cdn.espn.com)](reference/cdn) | 4 |
 | [Hand-written wrappers](reference/additional) | 2 |

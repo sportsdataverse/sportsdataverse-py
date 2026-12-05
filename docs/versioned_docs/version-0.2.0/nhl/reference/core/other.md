@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_nhl_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl`
 
@@ -103,7 +103,7 @@ espn_nhl_league_root()
 
 ## espn_nhl_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons`
 
@@ -141,7 +141,7 @@ espn_nhl_seasons()
 
 ## espn_nhl_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events`
 
@@ -180,7 +180,7 @@ espn_nhl_games()
 
 ## espn_nhl_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/events/{event_id}`
 
@@ -228,7 +228,7 @@ espn_nhl_game(event_id='401584793')
 
 ## espn_nhl_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/teams`
 
@@ -245,20 +245,9 @@ ESPN endpoint.
 
 | col_name | type | description |
 |---|---|---|
-| `team_abbreviation` | String | Short team abbreviation (e.g. "BOS"). |
-| `team_alternate_color` | String | Secondary team color as a hex string (no leading '#'). |
-| `team_color` | String | Primary team color as a hex string (no leading '#'). |
-| `team_display_name` | String | Full team display name (location + nickname). |
-| `team_id` | Int64 | ESPN team id (stable join key across ESPN endpoints). |
-| `team_is_active` | Boolean | Whether the team is currently active. |
-| `team_is_all_star` | Boolean | Whether the entry is an all-star squad rather than a franchise. |
-| `team_location` | String | Team location / city (e.g. "Boston"). |
-| `team_logos` | String | Pipe-delimited logo image URLs. |
-| `team_name` | String | Team nickname/mascot (e.g. "Celtics"). |
-| `team_nickname` | String | Team nickname as ESPN labels it (often equals team_name). |
-| `team_short_display_name` | String | Abbreviated display name for compact UIs. |
-| `team_slug` | String | URL slug used in ESPN web paths. |
-| `team_uid` | String | ESPN global UID (encodes sport/league/team). |
+| `$ref` | String | Core v2 URL of one team in the league (.../teams/{team_id}); one row per team on the requested page. |
+| `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
+| `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -278,7 +267,7 @@ espn_nhl_teams_core()
 
 ## espn_nhl_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/teams/{team_id}`
 
@@ -353,7 +342,7 @@ espn_nhl_team_core(team_id='4')
 
 ## espn_nhl_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/venues`
 
@@ -391,7 +380,7 @@ espn_nhl_venues()
 
 ## espn_nhl_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/venues/{venue_id}`
 
@@ -433,7 +422,7 @@ espn_nhl_venue(venue_id='3663')
 
 ## espn_nhl_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/franchises`
 
@@ -471,7 +460,7 @@ espn_nhl_franchises()
 
 ## espn_nhl_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/franchises/{franchise_id}`
 
@@ -528,7 +517,7 @@ espn_nhl_franchise(franchise_id='2')
 
 ## espn_nhl_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/coaches/{coach_id}`
 
@@ -573,7 +562,7 @@ espn_nhl_coach(coach_id='1')
 
 ## espn_nhl_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/coaches/{coach_id}/record/{record_type}`
 
@@ -617,7 +606,7 @@ espn_nhl_coach_record(coach_id='1')
 
 ## espn_nhl_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/coaches/{coach_id}/seasons/{season}`
 
@@ -652,7 +641,7 @@ espn_nhl_coach_season(coach_id='1', season=2024)
 
 ## espn_nhl_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/positions`
 
@@ -690,7 +679,7 @@ espn_nhl_positions()
 
 ## espn_nhl_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/positions/{position_id}`
 
@@ -732,7 +721,7 @@ espn_nhl_position(position_id='1')
 
 ## espn_nhl_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/tournaments`
 
@@ -770,7 +759,7 @@ espn_nhl_tournaments()
 
 ## espn_nhl_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/awards`
 
@@ -808,7 +797,7 @@ espn_nhl_awards()
 
 ## espn_nhl_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/awards/{award_id}`
 
@@ -848,7 +837,7 @@ espn_nhl_award(award_id='1')
 
 ## espn_nhl_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/standings`
 
@@ -863,41 +852,7 @@ ESPN endpoint.
 
 | col_name | type | description |
 |---|---|---|
-| `group_name` | String | Group name. |
-| `group_abbreviation` | String | Group abbreviation. |
-| `team_id` | Int64 | Team id. |
-| `team_name` | String | Team name. |
-| `team_abbreviation` | String | Team abbreviation. |
-| `team_display_name` | String | Team display name. |
-| `team_location` | String | Team location. |
-| `team_logo` | String | Team logo. |
-| `ot_losses` | Float64 | Overtime losses. |
-| `clincher` | Float64 | Clincher. |
-| `differential` | Float64 | Differential. |
-| `games_behind` | Float64 | Games behind. |
-| `games_played` | Float64 | Matches played. |
-| `losses` | Float64 | Losses. |
-| `playoff_seed` | Float64 | Playoff seed. |
-| `point_differential` | Float64 | Point differential. |
-| `points` | Float64 | Points. |
-| `points_against` | Float64 | Points against. |
-| `points_for` | Float64 | Points for. |
-| `streak` | Float64 | Streak. |
-| `wins` | Float64 | Wins. |
-| `overtime_losses` | Float64 | Total overtime losses. |
-| `overtime_wins` | Float64 | Overtime wins. |
-| `points_diff` | Float64 | Difference between total points scored for and against the team across all games played. |
-| `reg_losses` | Float64 | Number of losses the team has suffered in regulation time (excluding overtime and shootout losses). |
-| `reg_wins` | Float64 | Number of wins the team has earned in regulation time (excluding overtime and shootout wins). |
-| `rot_losses` | Float64 | Number of losses the team has suffered in overtime or the shootout (non-regulation losses). |
-| `rot_wins` | Float64 | Number of wins the team has earned in overtime or the shootout (non-regulation wins). |
-| `shootout_losses` | Float64 | Shootout losses. |
-| `shootout_wins` | Float64 | Shootout wins. |
-| `overall` | String | Overall. |
-| `home` | String | Home. |
-| `road` | String | Road. |
-| `last ten games` | String | Last ten games. |
-| `vs. div.` | String | Vs. div.. |
+| `$ref` | String | Core v2 URL of the league's current standings (.../seasons/{year}/types/{type}/groups/{group}/standings); fetch it for the standings themselves. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -950,7 +905,7 @@ espn_nhl_leaders_core()
 
 ## espn_nhl_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/notes`
 
@@ -983,7 +938,7 @@ espn_nhl_league_notes()
 
 ## espn_nhl_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/talentpicks`
 

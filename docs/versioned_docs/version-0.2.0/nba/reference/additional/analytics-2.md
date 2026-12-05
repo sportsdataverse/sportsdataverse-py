@@ -403,7 +403,7 @@ NBA), so the odds are exact, not simulated.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. |
-| `chances` | `Sequence[float] \| None` | `None` | Chances per slot, worst record first. Default: `NBA_LOTTERY_CHANCES` (NBA) or the five-team `WNBA_LOTTERY_CHANCES` table (WNBA, the 2026 lottery). |
+| `chances` | `Sequence[float] \| None` | `None` | Chances per slot, worst record first. Default: `NBA_LOTTERY_CHANCES` (NBA) or the five-team `WNBA_LOTTERY_CHANCES` table (WNBA, the 2026 lottery; pass `WNBA_LOTTERY_CHANCES[7]` for the seven-team 2027 lottery). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
 
 **Returns**

@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_college_softball_players_index
 
-ESPN endpoint.
+Athletes index.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/athletes`
 
@@ -49,7 +49,7 @@ espn_college_softball_players_index()
 
 ## espn_college_softball_player_core
 
-ESPN endpoint.
+Athlete core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/athletes/{athlete_id}`
 
@@ -138,7 +138,7 @@ espn_college_softball_player_core(athlete_id='4239')
 
 ## espn_college_softball_player_career_stats
 
-ESPN endpoint.
+Athlete career stats.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/athletes/{athlete_id}/statistics[/{stat_type}]`
 
@@ -173,7 +173,7 @@ espn_college_softball_player_career_stats(athlete_id='4239')
 
 ## espn_college_softball_player_statisticslog
 
-ESPN endpoint.
+Athlete statistics log.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/athletes/{athlete_id}/statisticslog`
 
@@ -212,7 +212,7 @@ espn_college_softball_player_statisticslog(athlete_id='4239')
 
 ## espn_college_softball_player_eventlog
 
-ESPN endpoint.
+Athlete eventlog.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/athletes/{athlete_id}/eventlog`
 
@@ -246,7 +246,7 @@ espn_college_softball_player_eventlog(athlete_id='4239')
 
 ## espn_college_softball_player_contracts
 
-ESPN endpoint.
+Athlete contracts.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/athletes/{athlete_id}/contracts`
 
@@ -284,7 +284,7 @@ espn_college_softball_player_contracts(athlete_id='4239')
 
 ## espn_college_softball_player_awards
 
-ESPN endpoint.
+Athlete awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/athletes/{athlete_id}/awards`
 
@@ -318,7 +318,7 @@ espn_college_softball_player_awards(athlete_id='4239')
 
 ## espn_college_softball_player_seasons
 
-ESPN endpoint.
+Athlete seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/athletes/{athlete_id}/seasons`
 
@@ -356,7 +356,7 @@ espn_college_softball_player_seasons(athlete_id='4239')
 
 ## espn_college_softball_player_records
 
-ESPN endpoint.
+Athlete records.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/athletes/{athlete_id}/records`
 
@@ -388,47 +388,9 @@ No returns table is published for this endpoint: no capture: the page holds zero
 espn_college_softball_player_records(athlete_id='4239')
 ```
 
-## espn_college_softball_player_injuries
-
-ESPN endpoint.
-
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/athletes/{athlete_id}/injuries`
-
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/athletes/4239/injuries](https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/athletes/4239/injuries)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `athlete_id` | `athlete_id` |  | `Y` |  | athlete_id path parameter. |
-
-### Returns {#espn_college_softball_player_injuries-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `id` | Int64 | ESPN numeric identifier for the athlete. |
-| `display_name` | String | Athlete's full display name as shown on ESPN. |
-| `injuries` | String | Injury entries for the athlete (list of dicts, stringified): status, type, details, dates. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_college_softball_player_injuries-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_college_softball_player_injuries-example}
-
-```python
-espn_college_softball_player_injuries(athlete_id='4239')
-```
-
 ## espn_college_softball_player_notes
 
-ESPN endpoint.
+Athlete notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/athletes/{athlete_id}/notes`
 
@@ -462,7 +424,7 @@ espn_college_softball_player_notes(athlete_id='4239')
 
 ## espn_college_softball_player_vs_player
 
-ESPN endpoint.
+Athlete vs athlete.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/college-softball/athletes/{athlete_id}/vsathlete/{opp_id}`
 

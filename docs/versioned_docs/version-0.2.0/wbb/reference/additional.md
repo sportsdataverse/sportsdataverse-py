@@ -199,6 +199,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [infer_wbb_period_model](additional/play-by-play-processing.md#infer_wbb_period_model) | Tell a halves-era WBB page from a quarters-era one by its first-period clock. |
 | [ncaa_wbb_game_pbp](additional/play-by-play-processing.md#ncaa_wbb_game_pbp) | Scrape one WBB game's play-by-play (wbigballR `scrape_game`, era-aware). |
 | [ncaa_wbb_play_by_play](additional/play-by-play-processing.md#ncaa_wbb_play_by_play) | Scrape many WBB games' play-by-play (wbigballR `get_play_by_play`, era-aware). |
+| [repair_espn_pbp_order](additional/play-by-play-processing.md#repair_espn_pbp_order) | Apply the named in-tick order repairs R1 and R2 to ESPN basketball play-by-play. |
 | [shot_events_to_frame](additional/play-by-play-processing.md#shot_events_to_frame) | Flatten NCAA HTML `ShotEvent` objects to the canonical frame. |
 | [wbb_pbp_disk](additional/play-by-play-processing.md#wbb_pbp_disk) | Read a saved ESPN WBB play-by-play payload from disk. |
 
@@ -298,7 +299,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [wbb_in_game_win_prob](additional/models-and-calculators-2.md#wbb_in_game_win_prob) | Women's per-play in-game win probability (bundled `wbb_in_game_wp.ubj`). |
 | [wbb_predict_games](additional/models-and-calculators-2.md#wbb_predict_games) | Women's vectorized pregame predictions over a schedule. |
 | [wbb_season_projections](additional/models-and-calculators-2.md#wbb_season_projections) | Women's daily `season_sim` table: projected W-L, conference standings, title and bid odds. |
-| [wbb_season_sim](additional/models-and-calculators-2.md#wbb_season_sim) | Women's remaining-schedule Monte Carlo. |
+| [wbb_season_sim](additional/models-and-calculators-3.md#wbb_season_sim) | Women's remaining-schedule Monte Carlo. |
 | [wbb_team_ratings](additional/models-and-calculators-3.md#wbb_team_ratings) | Women's opponent-adjusted team ratings (AdjO/AdjD/AdjEM/AdjTempo). |
 | [win_prob_from_margin](additional/models-and-calculators-3.md#win_prob_from_margin) | Women's home win probability from an expected margin. |
 

@@ -9,7 +9,7 @@ toc_max_heading_level: 2
 
 ## espn_soccer_league_root
 
-ESPN endpoint.
+League root.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1`
 
@@ -103,7 +103,7 @@ espn_soccer_league_root(league='eng.1')
 
 ## espn_soccer_seasons
 
-ESPN endpoint.
+Seasons.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons`
 
@@ -141,7 +141,7 @@ espn_soccer_seasons(league='eng.1')
 
 ## espn_soccer_games
 
-ESPN endpoint.
+Events.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events`
 
@@ -180,7 +180,7 @@ espn_soccer_games(league='eng.1')
 
 ## espn_soccer_game
 
-ESPN endpoint.
+Event.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/events/{event_id}`
 
@@ -228,7 +228,7 @@ espn_soccer_game(league='eng.1', event_id='401584793')
 
 ## espn_soccer_teams_core
 
-ESPN endpoint.
+Teams core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/teams`
 
@@ -245,19 +245,9 @@ ESPN endpoint.
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String | ESPN numeric identifier for the team. |
-| `display_name` | String | Full display name of the team (e.g. 'Los Angeles Lakers'). |
-| `abbreviation` | String | Team abbreviation. |
-| `location` | String | Team location/city. |
-| `name` | String | Short team name, typically the mascot (e.g. 'Lakers'). |
-| `short_display_name` | String | Short team display name. |
-| `nickname` | String | Alternative nickname used by ESPN for the team. |
-| `slug` | String | URL slug for the team. |
-| `uid` | String | ESPN universal id for the team. |
-| `color` | String | Primary team color (hex). |
-| `alternate_color` | String | Secondary team color (hex). |
-| `is_active` | Boolean | Whether the team is currently active. |
-| `is_all_star` | Boolean | Whether the team is an all-star side. |
+| `$ref` | String | Core v2 URL of one team in the league (.../teams/{team_id}); one row per team on the requested page. |
+| `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
+| `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -277,7 +267,7 @@ espn_soccer_teams_core(league='eng.1')
 
 ## espn_soccer_team_core
 
-ESPN endpoint.
+Team core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/teams/{team_id}`
 
@@ -352,7 +342,7 @@ espn_soccer_team_core(league='eng.1', team_id='4')
 
 ## espn_soccer_venues
 
-ESPN endpoint.
+Venues.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/venues`
 
@@ -390,7 +380,7 @@ espn_soccer_venues(league='eng.1')
 
 ## espn_soccer_venue
 
-ESPN endpoint.
+Venue.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/venues/{venue_id}`
 
@@ -432,7 +422,7 @@ espn_soccer_venue(league='eng.1', venue_id='3663')
 
 ## espn_soccer_franchises
 
-ESPN endpoint.
+Franchises.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/franchises`
 
@@ -470,7 +460,7 @@ espn_soccer_franchises(league='eng.1')
 
 ## espn_soccer_franchise
 
-ESPN endpoint.
+Franchise.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/franchises/{franchise_id}`
 
@@ -527,7 +517,7 @@ espn_soccer_franchise(league='eng.1', franchise_id='2')
 
 ## espn_soccer_coach
 
-ESPN endpoint.
+Coach.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/coaches/{coach_id}`
 
@@ -572,7 +562,7 @@ espn_soccer_coach(league='eng.1', coach_id='1')
 
 ## espn_soccer_coach_record
 
-ESPN endpoint.
+Coach record.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/coaches/{coach_id}/record/{record_type}`
 
@@ -616,7 +606,7 @@ espn_soccer_coach_record(league='eng.1', coach_id='1')
 
 ## espn_soccer_coach_season
 
-ESPN endpoint.
+Coach season.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/coaches/{coach_id}/seasons/{season}`
 
@@ -651,7 +641,7 @@ espn_soccer_coach_season(league='eng.1', coach_id='1', season=2024)
 
 ## espn_soccer_positions
 
-ESPN endpoint.
+Positions.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/positions`
 
@@ -689,7 +679,7 @@ espn_soccer_positions(league='eng.1')
 
 ## espn_soccer_position
 
-ESPN endpoint.
+Position.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/positions/{position_id}`
 
@@ -731,7 +721,7 @@ espn_soccer_position(league='eng.1', position_id='1')
 
 ## espn_soccer_tournaments
 
-ESPN endpoint.
+Tournaments.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/tournaments`
 
@@ -769,7 +759,7 @@ espn_soccer_tournaments(league='eng.1')
 
 ## espn_soccer_awards
 
-ESPN endpoint.
+Awards.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/awards`
 
@@ -807,7 +797,7 @@ espn_soccer_awards(league='eng.1')
 
 ## espn_soccer_award
 
-ESPN endpoint.
+Award.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/awards/{award_id}`
 
@@ -847,7 +837,7 @@ espn_soccer_award(league='eng.1', award_id='1')
 
 ## espn_soccer_standings_core
 
-ESPN endpoint.
+Standings core.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/standings`
 
@@ -862,25 +852,7 @@ ESPN endpoint.
 
 | col_name | type | description |
 |---|---|---|
-| `group` | String | Conference/group/table the row belongs to, flattened from the standings children hierarchy. |
-| `team` | String | Display name of the team in this standings row. |
-| `team_id` | String | ESPN numeric identifier for the team. |
-| `team_abbreviation` | String | Team abbreviation. |
-| `note` | String | Standings note (e.g. qualification/relegation marker). |
-| `games_played` | Float64 | Matches played. |
-| `losses` | Float64 | Number of matches the team has lost. |
-| `point_differential` | Float64 | Goal difference (for minus against). |
-| `points` | Float64 | Competition points. |
-| `points_against` | Float64 | Goals conceded. |
-| `points_for` | Float64 | Goals (or runs) scored by the team. |
-| `ties` | Float64 | Number of matches the team has drawn. |
-| `wins` | Float64 | Number of matches the team has won. |
-| `advanced` | Float64 | Whether the team has advanced/qualified. |
-| `deductions` | Float64 | Points deducted. |
-| `ppg` | Float64 | Points per game. |
-| `rank` | Float64 | Position within the group/table. |
-| `rank_change` | Float64 | Change in rank versus the previous update. |
-| `overall` | String | Overall record summary as published by ESPN. |
+| `$ref` | String | Core v2 URL of the league's current standings (.../seasons/{year}/types/{type}/groups/{group}/standings); fetch it for the standings themselves. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -933,7 +905,7 @@ espn_soccer_leaders_core(league='eng.1')
 
 ## espn_soccer_league_notes
 
-ESPN endpoint.
+League notes.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/notes`
 
@@ -966,7 +938,7 @@ espn_soccer_league_notes(league='eng.1')
 
 ## espn_soccer_talentpicks
 
-ESPN endpoint.
+Talentpicks.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/talentpicks`
 

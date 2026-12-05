@@ -328,7 +328,7 @@ GET /schedule — Savant schedule feed (one row per game).
 | `teams_home_spring_league_link` | String | Home team spring league link. |
 | `teams_home_spring_league_abbreviation` | String | Home team spring league abbreviation. |
 | `linescore_scheduled_innings` | Int64 | Linescore scheduled innings. |
-| `linescore_innings` | String | Linescore innings. |
+| `linescore_innings` | List | Linescore innings. |
 | `linescore_defense_team_id` | Int64 | Linescore defense team id. |
 | `linescore_defense_team_name` | String | Linescore defense team name. |
 | `linescore_defense_team_link` | String | Linescore defense team link. |
