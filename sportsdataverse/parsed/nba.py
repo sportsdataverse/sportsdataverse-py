@@ -393,6 +393,7 @@ from sportsdataverse.nba import nba_neutral_site_games as nba_neutral_site_games
 from sportsdataverse.nba import nba_official_seasons as nba_official_seasons  # noqa: F401
 from sportsdataverse.nba import nba_pbp_canonical as nba_pbp_canonical  # noqa: F401
 from sportsdataverse.nba import nba_pbp_disk as nba_pbp_disk  # noqa: F401
+from sportsdataverse.nba import nba_pbp_possession_flags as nba_pbp_possession_flags  # noqa: F401
 from sportsdataverse.nba import nba_play_context as nba_play_context  # noqa: F401
 from sportsdataverse.nba import nba_play_style_features as nba_play_style_features  # noqa: F401
 from sportsdataverse.nba import nba_player_ages as nba_player_ages  # noqa: F401
@@ -903,6 +904,7 @@ __all__ = [
     "nba_official_seasons",
     "nba_pbp_canonical",
     "nba_pbp_disk",
+    "nba_pbp_possession_flags",
     "nba_play_context",
     "nba_play_style_features",
     "nba_player_ages",

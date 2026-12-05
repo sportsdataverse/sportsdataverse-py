@@ -550,3 +550,105 @@ from sportsdataverse.nba import load_nba_stats_pbp, nba_pbp_canonical
 pbp = nba_pbp_canonical(load_nba_stats_pbp(2025))
 pbp.filter(pl.col("turnover_type") == "badpass").group_by("team_id").len()
 ```
+
+### nba_pbp_possession_flags {#nba_pbp_possession_flags}
+
+`nba_pbp_possession_flags(pbp: 'pl.DataFrame', possessions: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Add each row's possession offense, defense and flags from the stats.nba.com possessions release.
+
+The NCAA play-by-play carries its possession team, `is_transition` and `is_garbage_time` on every row;
+the NBA and WNBA releases keep them on `{nba,wnba}_stats_possessions`. This gives each play-by-play row the
+possession whose `start_order_index`..`end_order_index` holds its `order_index`. The WNBA release has no
+`possession_number` column, so the order range is the join for both leagues; on the NBA it agrees with
+`possession_number` on every row.
+
+The two leagues' rules differ. The NBA `is_transition` is a possession that starts off a made shot, a missed
+shot or a live-ball turnover, is not its period's first, and gets its first field-goal attempt within 8
+seconds; the NCAA one is a possession whose first event (a shot, a steal, the offense's drawn foul or the
+defense's foul) comes within 10 seconds of the previous one, after a possession that ended on a terminal
+event. A row no possession covers (period rows, and a few replay, substitution, timeout and foul rows) gets
+nulls.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | `load_nba_stats_pbp` / `load_wnba_stats_pbp` rows. |
+| `possessions` | `DataFrame` |  | `load_nba_stats_possessions` / `load_wnba_stats_possessions` rows of the same games, from the same build: a pbp from one rebuild and possessions from another assign rows to the wrong possessions (the NBA's `possession_number` catches it; the WNBA has none to check). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+`pbp` in its own row order with `offense_team_id` / `defense_team_id` (Int64) and `is_transition` / `is_garbage_time` (Boolean) appended. A column of the same name is replaced, so the function can run twice.
+
+| col_name | type | description |
+|---|---|---|
+| `order_index` | Int64 | Stable within-game ordering index for events after pbpstats-style reordering of the raw feed. |
+| `action_number` | Int64 | Stats API action number of the event within the game; gaps mark actions the feed removed. |
+| `clock` | String | Game clock remaining in the period as an ISO-8601 duration (e.g. PT11M42.00S). |
+| `period` | Int64 | Period number: quarters 1-4, then overtimes (the WNBA played two halves through 2005). |
+| `team_id` | Int64 | Stats API team id of the action's team; 0 for neutral actions. |
+| `team_tricode` | String | Three-letter code of the action's team (e.g. GSW); empty for neutral actions. |
+| `person_id` | Int64 | Stats API id on the action: the player's id on a player action, and the team's id on a team rebound, turnover or timeout (where `team_id` is 0). |
+| `player_name` | String | Last name of the action's primary player; empty for team and neutral actions. |
+| `player_name_i` | String | Initial-and-last-name form of the primary player (e.g. "S. Curry"). |
+| `x_legacy` | Int64 | Shot x coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots. |
+| `y_legacy` | Int64 | Shot y coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots. |
+| `shot_distance` | Int64 | Shot distance in feet; 0 on non-shot actions. |
+| `shot_result` | String | Made or Missed on a shot; empty otherwise. |
+| `is_field_goal` | Int64 | 1 when the action is a field-goal attempt, else 0. |
+| `score_home` | String | Home score after the action, as text. Blank on non-scoring rows; through 2017 most of them post `"0"` instead. `home_score` carries the running score. |
+| `score_away` | String | Visitor score after the action, as text. Blank on non-scoring rows; through 2017 most of them post `"0"` instead. `away_score` carries the running score. |
+| `points_total` | Int64 | Combined home + visitor score after the action (running game total). |
+| `location` | String | Side of the action: `h` (home) or `v` (visitor); blank (`""` or `" "`) on period, Instant Replay and ejection rows and on some foul and timeout rows. |
+| `description` | String | Text description of the action (e.g. "Curry 26' 3PT Jump Shot (3 PTS)"). |
+| `action_type` | String | Action family (e.g. Made Shot, Missed Shot, Free Throw, Rebound, Turnover, Foul, Substitution, period). |
+| `sub_type` | String | Action subtype (e.g. Jump Shot, Driving Layup, Personal, Bad Pass, start, end). |
+| `video_available` | Int64 | 1 when the stats site has video of the action, else 0. |
+| `shot_value` | Int64 | Points a field-goal attempt was worth (2 or 3); 0 on free throws and non-shot actions. |
+| `action_id` | Int64 | Sequential id of the action in the feed's order (1-based); unlike action_number it has no gaps. |
+| `game_id` | String | Ten-character stats API game id (e.g. "0022500100"), shared by every action in the game. |
+| `seconds_remaining` | Float64 | State: seconds left in the period after the event. |
+| `event_type` | String | The release's event type (made_shot, missed_shot, rebound, foul, free_throw, turnover, ...). |
+| `is_made_shot` | Boolean | Whether the event is a made field goal. |
+| `is_missed_shot` | Boolean | Whether the event is a missed field goal. |
+| `is_free_throw` | Boolean | Whether the event is a free throw attempt. |
+| `is_rebound` | Boolean | Whether the event is a rebound. |
+| `is_turnover` | Boolean | Whether the event is a turnover. |
+| `is_foul` | Boolean | Whether the event is a foul. |
+| `is_substitution` | Boolean | Whether the event is a substitution. |
+| `is_jump_ball` | Boolean | Whether the event is a jump ball. |
+| `is_timeout` | Boolean | Whether the event is a timeout. |
+| `is_period` | Boolean | Whether the event is a period start or end marker. |
+| `possession_number` | Int64 | The possession's number in the game (the possessions release's). |
+| `off_player_1` | Int64 | NBA Stats player id of offensive on-court player 1 of 5 during the event. |
+| `off_player_2` | Int64 | NBA Stats player id of offensive on-court player 2 of 5 during the event. |
+| `off_player_3` | Int64 | NBA Stats player id of offensive on-court player 3 of 5 during the event. |
+| `off_player_4` | Int64 | NBA Stats player id of offensive on-court player 4 of 5 during the event. |
+| `off_player_5` | Int64 | NBA Stats player id of offensive on-court player 5 of 5 during the event. |
+| `def_player_1` | Int64 | NBA Stats player id of defensive on-court player 1 of 5 during the event. |
+| `def_player_2` | Int64 | NBA Stats player id of defensive on-court player 2 of 5 during the event. |
+| `def_player_3` | Int64 | NBA Stats player id of defensive on-court player 3 of 5 during the event. |
+| `def_player_4` | Int64 | NBA Stats player id of defensive on-court player 4 of 5 during the event. |
+| `def_player_5` | Int64 | NBA Stats player id of defensive on-court player 5 of 5 during the event. |
+| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
+| `offense_team_id` | Int64 | Team id of the possession's offense (Int64), from `{nba,wnba}_stats_possessions`: the possession whose `start_order_index`..`end_order_index` holds the row's `order_index`. Null on a row no possession covers. |
+| `defense_team_id` | Int64 | Team id of the possession's defense (Int64), from the same possession; null where `offense_team_id` is. |
+| `is_transition` | Boolean | The possession's transition flag from the possessions release: it starts off a made shot, a missed shot or a live-ball turnover, is not its period's first, and gets its first field-goal attempt within 8 seconds. The NCAA flag is a different rule: a first event within 10 seconds of the previous one, after a possession that ended on a terminal event. Null where `offense_team_id` is. |
+| `is_garbage_time` | Boolean | The possession's garbage-time flag from the possessions release (bigballR's margin-and-clock rule, the one behind the college flag); null where `offense_team_id` is. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a column the function reads is missing, the `game_id` dtypes differ between the two frames, a possession's order range is invalid or overlaps another, or (NBA) rows fall in another possession's range than their own `possession_number`, which means the frames come from different builds. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nba import load_nba_stats_pbp, load_nba_stats_possessions, nba_pbp_possession_flags
+pbp = nba_pbp_possession_flags(load_nba_stats_pbp(2025), load_nba_stats_possessions(2025))
+pbp.filter(pl.col("is_transition") == True).group_by("offense_team_id").len()
+```

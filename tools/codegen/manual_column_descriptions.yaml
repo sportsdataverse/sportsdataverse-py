@@ -87302,3 +87302,57 @@ nba_pbp_canonical:
   video_available: 1 when the stats site has video of the action, else 0.
   x_legacy: Shot x coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
   y_legacy: Shot y coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
+nba_pbp_possession_flags:
+  action_id: Sequential id of the action in the feed's order (1-based); unlike action_number it has no gaps.
+  action_number: Stats API action number of the event within the game; gaps mark actions the feed removed.
+  action_type: Action family (e.g. Made Shot, Missed Shot, Free Throw, Rebound, Turnover, Foul, Substitution, period).
+  clock: Game clock remaining in the period as an ISO-8601 duration (e.g. PT11M42.00S).
+  def_player_1: NBA Stats player id of defensive on-court player 1 of 5 during the event.
+  def_player_2: NBA Stats player id of defensive on-court player 2 of 5 during the event.
+  def_player_3: NBA Stats player id of defensive on-court player 3 of 5 during the event.
+  def_player_4: NBA Stats player id of defensive on-court player 4 of 5 during the event.
+  def_player_5: NBA Stats player id of defensive on-court player 5 of 5 during the event.
+  defense_team_id: 'Team id of the possession''s defense (Int64), from the same possession; null where ``offense_team_id`` is.'
+  description: Text description of the action (e.g. "Curry 26' 3PT Jump Shot (3 PTS)").
+  event_type: The release's event type (made_shot, missed_shot, rebound, foul, free_throw, turnover, ...).
+  game_id: Ten-character stats API game id (e.g. "0022500100"), shared by every action in the game.
+  is_field_goal: 1 when the action is a field-goal attempt, else 0.
+  is_foul: Whether the event is a foul.
+  is_free_throw: Whether the event is a free throw attempt.
+  is_garbage_time: 'The possession''s garbage-time flag from the possessions release (bigballR''s margin-and-clock rule, the one behind the college flag); null where ``offense_team_id`` is.'
+  is_jump_ball: Whether the event is a jump ball.
+  is_made_shot: Whether the event is a made field goal.
+  is_missed_shot: Whether the event is a missed field goal.
+  is_period: Whether the event is a period start or end marker.
+  is_rebound: Whether the event is a rebound.
+  is_substitution: Whether the event is a substitution.
+  is_timeout: Whether the event is a timeout.
+  is_transition: 'The possession''s transition flag from the possessions release: it starts off a made shot, a missed shot or a live-ball turnover, is not its period''s first, and gets its first field-goal attempt within 8 seconds. The NCAA flag is a different rule: a first event within 10 seconds of the previous one, after a possession that ended on a terminal event. Null where ``offense_team_id`` is.'
+  is_turnover: Whether the event is a turnover.
+  location: 'Side of the action: ``h`` (home) or ``v`` (visitor); blank (``""`` or ``" "``) on period, Instant Replay and ejection rows and on some foul and timeout rows.'
+  off_player_1: NBA Stats player id of offensive on-court player 1 of 5 during the event.
+  off_player_2: NBA Stats player id of offensive on-court player 2 of 5 during the event.
+  off_player_3: NBA Stats player id of offensive on-court player 3 of 5 during the event.
+  off_player_4: NBA Stats player id of offensive on-court player 4 of 5 during the event.
+  off_player_5: NBA Stats player id of offensive on-court player 5 of 5 during the event.
+  offense_team_id: 'Team id of the possession''s offense (Int64), from ``{nba,wnba}_stats_possessions``: the possession whose ``start_order_index``..``end_order_index`` holds the row''s ``order_index``. Null on a row no possession covers.'
+  order_index: Stable within-game ordering index for events after pbpstats-style reordering of the raw feed.
+  period: 'Period number: quarters 1-4, then overtimes (the WNBA played two halves through 2005).'
+  person_id: 'Stats API id on the action: the player''s id on a player action, and the team''s id on a team rebound, turnover or timeout (where ``team_id`` is 0).'
+  player_name: Last name of the action's primary player; empty for team and neutral actions.
+  player_name_i: Initial-and-last-name form of the primary player (e.g. "S. Curry").
+  points_total: Combined home + visitor score after the action (running game total).
+  possession_number: The possession's number in the game (the possessions release's).
+  score_away: Visitor score after the action, as text. Blank on non-scoring rows; through 2017 most of them post ``"0"`` instead. ``away_score`` carries the running score.
+  score_home: Home score after the action, as text. Blank on non-scoring rows; through 2017 most of them post ``"0"`` instead. ``home_score`` carries the running score.
+  season: Season, named by the year it ends (the WNBA season is its calendar year).
+  seconds_remaining: 'State: seconds left in the period after the event.'
+  shot_distance: Shot distance in feet; 0 on non-shot actions.
+  shot_result: Made or Missed on a shot; empty otherwise.
+  shot_value: Points a field-goal attempt was worth (2 or 3); 0 on free throws and non-shot actions.
+  sub_type: Action subtype (e.g. Jump Shot, Driving Layup, Personal, Bad Pass, start, end).
+  team_id: Stats API team id of the action's team; 0 for neutral actions.
+  team_tricode: Three-letter code of the action's team (e.g. GSW); empty for neutral actions.
+  video_available: 1 when the stats site has video of the action, else 0.
+  x_legacy: Shot x coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
+  y_legacy: Shot y coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.

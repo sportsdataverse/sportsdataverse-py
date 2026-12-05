@@ -5433,6 +5433,7 @@
   "nba_official_seasons": "analytics-4",
   "nba_pbp_canonical": "nba-stats-api",
   "nba_pbp_disk": "play-by-play-processing",
+  "nba_pbp_possession_flags": "nba-stats-api",
   "nba_play_context": "analytics-4",
   "nba_play_style_features": "analytics-4",
   "nba_player_ages": "analytics-4",
