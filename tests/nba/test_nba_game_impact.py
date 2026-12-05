@@ -53,9 +53,29 @@ STALE_ORDER_GAMES = {"nba": {"0022500013", "0022500775"}, "wnba": set()}
 OBSERVED_EXACT = {"nba": (270, 290), "wnba": (309, 309)}
 #: The same among player-games whose minutes are within 6 s of the box (the lineup is right).
 OBSERVED_RIGHT = {"nba": (262, 262), "wnba": (309, 309)}
-#: Inside the stale-order games, pinned: (exact, player-games, sorted |+/- - box| of the right-lineup
-#: misses). The released order puts six right-lineup player-games off by 1; the 2 was off before too.
-STALE_ORDER_PINNED = {"nba": (29, 41, [1, 1, 1, 1, 1, 1, 2]), "wnba": (0, 0, [])}
+#: Inside the stale-order games, every player-game is pinned: (player-games, {(game, player): +/- minus
+#: box} for each one off the box; the other 29 match). Six of these are right-lineup player-games
+#: that the released order puts off by 1; the rest were off the box before points came from each play.
+STALE_ORDER_PINNED: dict[str, tuple[int, dict[tuple[str, int], int]]] = {
+    "nba": (
+        41,
+        {
+            ("0022500013", 202685): -1,
+            ("0022500013", 203999): -1,
+            ("0022500013", 1630162): 1,
+            ("0022500013", 1630538): -1,
+            ("0022500013", 1642461): 2,
+            ("0022500775", 203468): -1,
+            ("0022500775", 1629638): 1,
+            ("0022500775", 1629684): 6,
+            ("0022500775", 1630182): -4,
+            ("0022500775", 1641750): -1,
+            ("0022500775", 1641790): 1,
+            ("0022500775", 1642275): -2,
+        },
+    ),
+    "wnba": (0, {}),
+}
 #: Games with a possession or action whose lineup lists fewer than five distinct players.
 SHORT_LINEUP_GAMES = {"nba": {"0022500559", "0022500632"}, "wnba": set()}
 #: Observed impact rows with no box-score row (a player the source lineup puts on the floor wrongly).
@@ -141,10 +161,12 @@ def test_plus_minus_matches_the_box_score(lg: str) -> None:
     assert right.height == right_n
     assert int(right.select(hit.sum()).item()) >= right_floor
     inside = joined.filter(stale)
-    pinned_exact, pinned_n, pinned_off = STALE_ORDER_PINNED[lg]
-    assert (int(inside.select(hit.sum()).item()), inside.height) == (pinned_exact, pinned_n)
-    misses = inside.filter(is_right & (hit == False))  # noqa: E712
-    assert sorted((misses["plus_minus"] - misses["box_plus_minus"]).abs().to_list()) == pinned_off
+    pinned_n, pinned_off = STALE_ORDER_PINNED[lg]
+    assert inside.height == pinned_n
+    misses = inside.filter(hit == False)  # noqa: E712
+    off = misses.select("game_id", "player_id", pl.col("plus_minus") - pl.col("box_plus_minus")).iter_rows()
+    assert {(g, p): d for g, p, d in off} == pinned_off
+    assert inside.filter(pl.col("plus_minus").is_null()).height == 0
 
 
 @pytest.mark.parametrize("lg", list(LEAGUES))
