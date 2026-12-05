@@ -1660,3 +1660,33 @@ columns:
 - name: pat_of_id
   type: integer
   description: ''
+- name: nflverse_game_id
+  type: character
+  description: ''
+- name: penalty.status.slug
+  type: character
+  description: ''
+- name: penalty.status.text
+  type: character
+  description: ''
+- name: penalty.type.slug
+  type: character
+  description: ''
+- name: penalty.type.text
+  type: character
+  description: ''
+- name: penalty.yards
+  type: double
+  description: ''
+- name: review.team.$ref
+  type: character
+  description: ''
+- name: review.type
+  type: character
+  description: ''
+- name: review.upheld
+  type: logical
+  description: ''
+- name: yardsAfterCatch
+  type: double
+  description: ''
