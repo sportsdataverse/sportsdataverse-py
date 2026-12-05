@@ -345,7 +345,8 @@ def espn_descriptor_flags(pbp: pl.DataFrame) -> pl.DataFrame:
     Args:
         pbp: ``helper_<lg>_play_by_play`` rows (one game or a season). Needs ``game_id``,
             ``type_text`` and ``text``; reads ``shooting_play``, ``scoring_play``, ``athlete_id_1``,
-            ``clock_display_value`` and ``game_play_number`` (the in-game row order) when present.
+            ``clock_display_value`` and the in-game row order when present: ``order_index`` (the
+            ``order_repairs`` / ``v3_placement`` order), else ``game_play_number``.
             Descriptor columns already on ``pbp`` are replaced.
 
     Returns:
@@ -367,7 +368,8 @@ def espn_descriptor_flags(pbp: pl.DataFrame) -> pl.DataFrame:
     missing = [c for c in _NEEDED if c not in pbp.columns]
     if missing:
         raise ValueError(f"espn_descriptor_flags: missing column(s) {missing}")
-    order = "game_play_number" if "game_play_number" in pbp.columns else None
+    # the repaired / v3-placed order (``order_index``) when the frame carries one, else ESPN's
+    order = next((c for c in ("order_index", "game_play_number") if c in pbp.columns), None)
     tt, tx = pl.col("_tt"), pl.col("_tx")
     s = tt + pl.lit(" | ") + tx
     shot_s = tt + pl.lit(" | ") + tx.str.replace(_SHOT_NAME, "").str.replace(_ASSIST_CLAUSE, "")

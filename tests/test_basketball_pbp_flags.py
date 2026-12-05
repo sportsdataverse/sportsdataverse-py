@@ -220,3 +220,16 @@ def test_a_block_links_to_a_miss_a_second_earlier_but_never_a_make() -> None:
     assert espn_descriptor_flags(pair)["is_blocked"].to_list() == [True, False]
     made = pair.with_columns(pl.Series("scoring_play", [True, False]))
     assert espn_descriptor_flags(made)["is_blocked"].to_list() == [False, False]
+
+
+def test_the_repaired_order_wins_over_espns(mbb: pl.DataFrame) -> None:
+    # order_repairs / v3_placement put rows in order_index order; game_play_number stays ESPN's position
+    src = pl.read_parquet(FIX / "espn_mbb_pbp_2027.parquet")
+    scrambled = src.with_columns(
+        pl.int_range(pl.len(), dtype=pl.Int64).over("game_id").alias("order_index"),
+        pl.col("game_play_number").shuffle(seed=3).over("game_id"),
+    )
+    out = espn_descriptor_flags(scrambled)
+    assert out["is_blocked"].equals(mbb["is_blocked"]) and out["is_live_ball_turnover"].equals(
+        mbb["is_live_ball_turnover"]
+    )
