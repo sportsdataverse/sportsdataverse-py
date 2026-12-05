@@ -1,4 +1,16 @@
 {
+ "athlete_career_stats_nba": {
+  "": {
+   "athlete_id": "Int64",
+   "split_name": "String",
+   "category_name": "String",
+   "stat_name": "String",
+   "stat_abbreviation": "String",
+   "stat_value": "Float64",
+   "stat_display_value": "String",
+   "stat_description": "String"
+  }
+ },
  "athlete_contracts_nba": {
   "": {
    "$ref": "String",
@@ -62,6 +74,19 @@
    "status_name": "String",
    "status_type": "String",
    "team_$ref": "String"
+  }
+ },
+ "athlete_eventlog_nba": {
+  "": {
+   "event_id": "Int64",
+   "competition_id": "Int64",
+   "team_id": "Int64",
+   "played": "Boolean",
+   "event_ref": "String",
+   "competition_ref": "String",
+   "statistics_ref": "String",
+   "count": "Int64",
+   "page_count": "Int64"
   }
  },
  "athlete_gamelog_nba": {
@@ -3478,6 +3503,23 @@
    "team_$ref": "String",
    "count": "Int64",
    "page_count": "Int64"
+  }
+ },
+ "season_type_leaders_nba": {
+  "": {
+   "category_name": "String",
+   "category_display_name": "String",
+   "category_short_display_name": "String",
+   "category_abbreviation": "String",
+   "sort_order": "Int64",
+   "athlete_id": "Int64",
+   "team_id": "Int64",
+   "value": "Float64",
+   "display_value": "String",
+   "short_display_value": "String",
+   "athlete_ref": "String",
+   "team_ref": "String",
+   "statistics_ref": "String"
   }
  },
  "season_type_nba": {

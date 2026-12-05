@@ -358,6 +358,17 @@ endpoints:
   example_args:
     athlete_id: '4239'
 - short: athlete_news
+  summary: >-
+    ESPN answers this athlete route with no news of the athlete.
+  deprecated:
+    replacement: athlete_overview
+    note: >-
+      Probed 2026-12-05 for 13 athletes in nba, wnba, nfl, mlb, nhl, college-football,
+      mens-college-basketball and pga, ESPN answered HTTP 200 with no articles and the unfilled
+      header "{0} News". Every soccer athlete tried (eng.1, esp.1, usa.1, usa.nwsl) got the same 10
+      articles, with only the header naming the athlete. The athlete's news is the ``news`` list in the
+      Web v3 athlete overview's raw payload (``return_parsed=False``); ``espn_fantasy_player_news``
+      has it too for the five fantasy games.
   scope: universal
   path: /{sport}/{league}/athletes/{athlete_id}/news
   path_params:

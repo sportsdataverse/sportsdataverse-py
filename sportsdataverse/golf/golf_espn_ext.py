@@ -14,6 +14,7 @@ import polars as pl  # noqa: F401
 from sportsdataverse._codegen_runtime import _check_kwargs, _get, _path_seg, bool_str
 from sportsdataverse._common_espn_parsers import (
     parse_athlete_overview,
+    parse_core_leaders,
     parse_event_competitor_linescores,
     parse_event_competitor_statistics,
     parse_groups,
@@ -648,7 +649,7 @@ def espn_golf_leaders(
             espn_golf_leaders(league='pga')
 
         See Also:
-            * :func:`espn_golf_season_type_leaders` - Core v2 leaders by category, raw JSON only: pass ``return_parsed=False`` (the parsed frame is empty).
+            * :func:`espn_golf_season_type_leaders` - Core v2 leaders by category: one row per category and leader, with athlete and team ids but no names.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_golf_leaders", kwargs)
@@ -1146,7 +1147,7 @@ def espn_golf_season_type_leaders(
         league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         season: season path parameter.
         season_type: season_type path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_core_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
@@ -1177,7 +1178,7 @@ def espn_golf_season_type_leaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_core_leaders(raw, return_as_pandas=return_as_pandas)
     return raw
 
 

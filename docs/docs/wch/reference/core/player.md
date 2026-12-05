@@ -151,9 +151,18 @@ Athlete career stats.
 
 ### Returns {#espn_wch_player_career_stats-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: parser: parse_items returns no columns on the live payload (nba, mlb, mbb, 2026-10-07); its rows sit under keys it does not read (top level: $ref, athlete, splits).
+| col_name | type | description |
+|---|---|---|
+| `athlete_id` | Int64 | ESPN athlete id, read from the payload's athlete link; the same on every row. |
+| `split_name` | String | Name of the stat split (Core v2 answers one, "All Splits"). |
+| `category_name` | String | ESPN stat category of the row (e.g., "defensive", "general", "offensive"). |
+| `stat_name` | String | ESPN stat key in camelCase (e.g., "blocks", "defensiveRebounds"). |
+| `stat_abbreviation` | String | Short label of the stat (e.g., "BLK"). |
+| `stat_value` | Float64 | Numeric value of the athlete's stat; without a stat_type, a career total (or per-game rate, for the per-game stats). |
+| `stat_display_value` | String | The value as ESPN displays it (a string, e.g., "249"). |
+| `stat_description` | String | ESPN's one-sentence definition of the stat. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -216,7 +225,7 @@ Athlete eventlog.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/hockey/leagues/womens-college-hockey/athletes/{athlete_id}/eventlog`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/hockey/leagues/womens-college-hockey/athletes/4239/eventlog](https://sports.core.api.espn.com/v2/sports/hockey/leagues/womens-college-hockey/athletes/4239/eventlog)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/hockey/leagues/womens-college-hockey/athletes/3945274/eventlog](https://sports.core.api.espn.com/v2/sports/hockey/leagues/womens-college-hockey/athletes/3945274/eventlog)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -224,9 +233,19 @@ Athlete eventlog.
 
 ### Returns {#espn_wch_player_eventlog-returns}
 
-**`return_parsed=True`** (default) — the output of `parse_items`; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
 
-No returns table is published for this endpoint: no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07).
+| col_name | type | description |
+|---|---|---|
+| `event_id` | Int64 | ESPN event (game) id, read from the item's event link. |
+| `competition_id` | Int64 | ESPN competition id, read from the item's competition link (the event id for a one-game event). |
+| `team_id` | Int64 | ESPN id of the team the athlete played for in that game. |
+| `played` | Boolean | True when the athlete appeared in the game. |
+| `event_ref` | String | Core v2 URL of the event. |
+| `competition_ref` | String | Core v2 URL of the competition. |
+| `statistics_ref` | String | Core v2 URL of the athlete's statistics for that game (one more request reads them). |
+| `count` | Int64 | Games in the athlete's log across every page (the events envelope's count), the same on every row; more than the row count means this is one page of several (pass params={'page': n}). |
+| `page_count` | Int64 | Pages the log spans (the events envelope's pageCount, 25 games a page), the same on every row; above 1 means rows are missing from this frame. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -241,7 +260,7 @@ No returns table is published for this endpoint: no capture: 404 in nba, nfl, ml
 ### Example {#espn_wch_player_eventlog-example}
 
 ```python
-espn_wch_player_eventlog(athlete_id='4239')
+espn_wch_player_eventlog(athlete_id='3945274')
 ```
 
 ## espn_wch_player_contracts

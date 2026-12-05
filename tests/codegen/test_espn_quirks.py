@@ -85,3 +85,12 @@ def test_empty_team_route_warns_and_names_its_replacement(monkeypatch):
         DeprecationWarning, match=r"espn_nba_team_history is deprecated and will be removed in 0\.4\.0\."
     ):
         mod.espn_nba_team_history(team_id=13, return_parsed=False)
+
+
+def test_athlete_news_warns_and_names_the_overview(monkeypatch):
+    """#1520: Site v2 athletes/{id}/news answered no news of the athlete in every league probed."""
+    from sportsdataverse.nba import nba_espn_ext as mod
+
+    monkeypatch.setattr(mod, "_get", lambda url, params=None, **kw: {"header": "{0} News", "articles": []})
+    with pytest.warns(DeprecationWarning, match=r"espn_nba_player_news is deprecated.*use espn_nba_player_overview"):
+        mod.espn_nba_player_news(athlete_id=1966, return_parsed=False)

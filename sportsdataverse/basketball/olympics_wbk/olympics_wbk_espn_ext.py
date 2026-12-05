@@ -14,11 +14,14 @@ import polars as pl  # noqa: F401
 from sportsdataverse._codegen_runtime import _check_kwargs, _get, _path_seg, bool_str
 from sportsdataverse._deprecation import warn_deprecated
 from sportsdataverse._common_espn_parsers import (
+    parse_athlete_career_stats,
+    parse_athlete_eventlog,
     parse_athlete_gamelog,
     parse_athlete_overview,
     parse_athlete_splits,
     parse_athlete_stats,
     parse_coaches,
+    parse_core_leaders,
     parse_draft,
     parse_event_competitor_linescores,
     parse_event_competitor_roster,
@@ -1311,7 +1314,7 @@ def espn_olympics_wbk_player_news(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Athlete news.
+    """Deprecated, removed in 0.4.0; use ``espn_olympics_wbk_player_overview`` instead. ESPN answers this athlete route with no news of the athlete.
 
     Bound to sport='basketball', league='womens-olympics-basketball'.
 
@@ -1322,6 +1325,7 @@ def espn_olympics_wbk_player_news(
         athlete_id: athlete_id path parameter.
         return_parsed: parse the payload through parse_news -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
         A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
@@ -1336,7 +1340,19 @@ def espn_olympics_wbk_player_news(
         Quick start::
 
             espn_olympics_wbk_player_news(athlete_id='4239')
+
+        See Also:
+            * :func:`espn_olympics_wbk_player_overview` - its replacement; this wrapper is deprecated.
+
+    Notes:
+        * Deprecated: removed in 0.4.0; use ``espn_olympics_wbk_player_overview`` instead. Probed 2026-12-05 for 13 athletes in nba, wnba, nfl, mlb, nhl, college-football, mens-college-basketball and pga, ESPN answered HTTP 200 with no articles and the unfilled header "{0} News". Every soccer athlete tried (eng.1, esp.1, usa.1, usa.nwsl) got the same 10 articles, with only the header naming the athlete. The athlete's news is the ``news`` list in the Web v3 athlete overview's raw payload (``return_parsed=False``); ``espn_fantasy_player_news`` has it too for the five fantasy games.
     """
+    warn_deprecated(
+        "espn_olympics_wbk_player_news",
+        replacement="espn_olympics_wbk_player_overview",
+        removed_in="0.4.0",
+        extra="Probed 2026-12-05 for 13 athletes in nba, wnba, nfl, mlb, nhl, college-football, mens-college-basketball and pga, ESPN answered HTTP 200 with no articles and the unfilled header \"{0} News\". Every soccer athlete tried (eng.1, esp.1, usa.1, usa.nwsl) got the same 10 articles, with only the header naming the athlete. The athlete's news is the news list in the Web v3 athlete overview's raw payload (return_parsed=False); espn_fantasy_player_news has it too for the five fantasy games.",
+    )
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_olympics_wbk_player_news", kwargs)
     _params = {}
@@ -1653,7 +1669,7 @@ def espn_olympics_wbk_leaders(
             espn_olympics_wbk_leaders()
 
         See Also:
-            * :func:`espn_olympics_wbk_season_type_leaders` - Core v2 leaders by category, raw JSON only: pass ``return_parsed=False`` (the parsed frame is empty).
+            * :func:`espn_olympics_wbk_season_type_leaders` - Core v2 leaders by category: one row per category and leader, with athlete and team ids but no names.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_olympics_wbk_leaders", kwargs)
@@ -2186,7 +2202,7 @@ def espn_olympics_wbk_season_type_leaders(
     Args:
         season: season path parameter.
         season_type: season_type path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_core_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
@@ -2217,7 +2233,7 @@ def espn_olympics_wbk_season_type_leaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_core_leaders(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -3152,7 +3168,7 @@ def espn_olympics_wbk_player_career_stats(
     Args:
         athlete_id: athlete_id path parameter.
         stat_type: stat_type path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_athlete_career_stats -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -3184,7 +3200,7 @@ def espn_olympics_wbk_player_career_stats(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_athlete_career_stats(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -3247,11 +3263,11 @@ def espn_olympics_wbk_player_eventlog(
     Bound to sport='basketball', league='womens-olympics-basketball'.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/athletes/{athlete_id}/eventlog``
-    Example URL: https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes/4239/eventlog
+    Example URL: https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-olympics-basketball/athletes/3945274/eventlog
 
     Args:
         athlete_id: athlete_id path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_athlete_eventlog -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
     Returns:
@@ -3266,7 +3282,7 @@ def espn_olympics_wbk_player_eventlog(
     Example:
         Quick start::
 
-            espn_olympics_wbk_player_eventlog(athlete_id='4239')
+            espn_olympics_wbk_player_eventlog(athlete_id='3945274')
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_olympics_wbk_player_eventlog", kwargs)
@@ -3278,7 +3294,7 @@ def espn_olympics_wbk_player_eventlog(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_athlete_eventlog(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
