@@ -4187,8 +4187,12 @@ class NFLPlayProcess(object):
                 .then(pl.lit("made"))
                 .when(
                     pl.col("type.text").str.contains(r"(?i)blocked")
-                    # 2007-13 types a block "Field Goal Missed": "Jared McLaughlin 47 yard field goal BLOCKED."
-                    | pl.col("text").str.contains(_FG_BLOCKED_TEXT).fill_null(False)
+                    # ESPN types some blocks "Field Goal Missed" (ESPN NFL): "J.Feely 28 yard field goal is BLOCKED (S.Brown)." Not a kick a penalty
+                    # wiped out ("... BLOCKED ... PENALTY ... No Play"): it has no result
+                    | (
+                        pl.col("text").str.contains(_FG_BLOCKED_TEXT).fill_null(False)
+                        & (pl.col("penalty_no_play") == False).fill_null(True)
+                    )
                 )
                 .then(pl.lit("blocked"))
                 .otherwise(pl.lit("missed"))
