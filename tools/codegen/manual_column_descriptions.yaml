@@ -87247,7 +87247,7 @@ nba_pbp_possession_flags:
   off_player_5: NBA Stats player id of offensive on-court player 5 of 5 during the event.
   offense_team_id: 'Team id of the possession''s offense (Int64), from ``{nba,wnba}_stats_possessions``: the possession whose ``start_order_index``..``end_order_index`` holds the row''s ``order_index``. Null on a row no possession covers.'
   order_index: Stable within-game ordering index for events after pbpstats-style reordering of the raw feed.
-  period: Period of the action (1-4 regulation, 5+ overtime).
+  period: 'Period number: quarters 1-4, then overtimes (the WNBA played two halves through 2005).'
   person_id: 'Stats API id on the action: the player''s id on a player action, and the team''s id on a team rebound, turnover or timeout (where ``team_id`` is 0).'
   player_name: Last name of the action's primary player; empty for team and neutral actions.
   player_name_i: Initial-and-last-name form of the primary player (e.g. "S. Curry").

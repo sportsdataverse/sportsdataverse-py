@@ -35,12 +35,15 @@ def test_appends_columns_and_keeps_rows(pbp: pl.DataFrame, poss: pl.DataFrame, o
     assert [out.schema[c] for c in _POSS_ADDED] == [pl.Int64, pl.Int64, pl.Boolean, pl.Boolean]
 
 
-def test_the_order_range_is_the_possession_number(pbp: pl.DataFrame, out: pl.DataFrame) -> None:
-    # every row a possession covers is the possession its own possession_number names; the rest are the 21 rows
-    # with no possession_number (period rows and a few others)
-    nulls = out.filter(pl.col("offense_team_id").is_null())
-    assert nulls.height == pbp["possession_number"].null_count() == 21
-    assert nulls["possession_number"].null_count() == nulls.height
+def test_the_order_range_is_the_possession_number(pbp: pl.DataFrame, poss: pl.DataFrame, out: pl.DataFrame) -> None:
+    by_number = pbp.join(
+        poss.select("game_id", "possession_number", *_POSS_ADDED),
+        on=["game_id", "possession_number"],
+        how="left",
+        maintain_order="left",
+    )
+    assert out.equals(by_number)  # every row gets the possession its own possession_number names
+    assert out["offense_team_id"].null_count() == pbp["possession_number"].null_count() == 21
 
 
 def test_offense_is_the_shooters_team(out: pl.DataFrame) -> None:
@@ -86,12 +89,34 @@ def test_wnba_has_no_possession_number_and_still_joins() -> None:
 def test_errors(pbp: pl.DataFrame, poss: pl.DataFrame) -> None:
     with pytest.raises(ValueError, match="cover the same order_index"):
         nba_pbp_possession_flags(pbp, pl.concat([poss, poss.head(1)]))
+    with pytest.raises(ValueError, match="order range is invalid"):  # end before start
+        nba_pbp_possession_flags(pbp, poss.with_columns(pl.col("end_order_index") - 1_000))
     with pytest.raises(ValueError, match="possessions is missing column"):
         nba_pbp_possession_flags(pbp, poss.drop("is_garbage_time"))
     with pytest.raises(ValueError, match="pbp is missing column"):
         nba_pbp_possession_flags(pbp.drop("order_index"), poss)
-    with pytest.raises(ValueError, match="game_id must be String"):  # an integer id loses its leading zeros
-        nba_pbp_possession_flags(pbp.with_columns(pl.col("game_id").cast(pl.Int64)), poss)
+    for side in ("pbp", "possessions"):  # an integer id on one side only would never match the other
+        frames = {"pbp": pbp, "possessions": poss}
+        frames[side] = frames[side].with_columns(pl.col("game_id").cast(pl.Int64))
+        with pytest.raises(ValueError, match="game_id dtypes differ"):
+            nba_pbp_possession_flags(frames["pbp"], frames["possessions"])
+
+
+def test_a_pbp_and_possessions_from_different_builds_raise(pbp: pl.DataFrame, poss: pl.DataFrame) -> None:
+    # Swap the numbers of two neighbouring possessions, as a rebuild that re-orders rows does: every row of both
+    # now falls in the range of a possession its own possession_number does not name.
+    g = poss.filter(pl.col("game_id") == "0021500002").sort("possession_number")
+    a, b = g["possession_number"][10], g["possession_number"][11]
+    swapped = poss.with_columns(
+        pl.when((pl.col("game_id") == "0021500002") & (pl.col("possession_number") == a))
+        .then(b)
+        .when((pl.col("game_id") == "0021500002") & (pl.col("possession_number") == b))
+        .then(a)
+        .otherwise(pl.col("possession_number"))
+        .alias("possession_number")
+    )
+    with pytest.raises(ValueError, match="different builds"):
+        nba_pbp_possession_flags(pbp, swapped)
 
 
 def test_pandas_keeps_nullable_ids(pbp: pl.DataFrame, poss: pl.DataFrame) -> None:

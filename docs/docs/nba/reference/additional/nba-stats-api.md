@@ -575,7 +575,7 @@ nulls.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | `load_nba_stats_pbp` / `load_wnba_stats_pbp` rows. |
-| `possessions` | `DataFrame` |  | `load_nba_stats_possessions` / `load_wnba_stats_possessions` rows of the same games, from the same build: a pbp from one rebuild and possessions from another give each other's ranges. |
+| `possessions` | `DataFrame` |  | `load_nba_stats_possessions` / `load_wnba_stats_possessions` rows of the same games, from the same build: a pbp from one rebuild and possessions from another assign rows to the wrong possessions (the NBA's `possession_number` catches it; the WNBA has none to check). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
 
 **Returns**
@@ -587,7 +587,7 @@ nulls.
 | `order_index` | Int64 | Stable within-game ordering index for events after pbpstats-style reordering of the raw feed. |
 | `action_number` | Int64 | Stats API action number of the event within the game; gaps mark actions the feed removed. |
 | `clock` | String | Game clock remaining in the period as an ISO-8601 duration (e.g. PT11M42.00S). |
-| `period` | Int64 | Period of the action (1-4 regulation, 5+ overtime). |
+| `period` | Int64 | Period number: quarters 1-4, then overtimes (the WNBA played two halves through 2005). |
 | `team_id` | Int64 | Stats API team id of the action's team; 0 for neutral actions. |
 | `team_tricode` | String | Three-letter code of the action's team (e.g. GSW); empty for neutral actions. |
 | `person_id` | Int64 | Stats API id on the action: the player's id on a player action, and the team's id on a team rebound, turnover or timeout (where `team_id` is 0). |
@@ -642,7 +642,7 @@ nulls.
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If a column the function reads is missing, `game_id` is not a String on both sides (an integer id loses its leading zeros), or two possessions of a game cover the same `order_index`. |
+| `ValueError` | If a column the function reads is missing, the `game_id` dtypes differ between the two frames, a possession's order range is invalid or overlaps another, or (NBA) rows fall in another possession's range than their own `possession_number`, which means the frames come from different builds. |
 
 **Example**
 

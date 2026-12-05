@@ -325,6 +325,27 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
 _POSS_ADDED = ("offense_team_id", "defense_team_id", "is_transition", "is_garbage_time")
 
 
+def _possession_cover(possessions: pl.DataFrame, number: bool) -> pl.DataFrame:
+    """One row per (game_id, order_index) a possession covers, with its offense, defense and flags."""
+    start, end = pl.col("start_order_index").cast(pl.Int64), pl.col("end_order_index").cast(pl.Int64)
+    width = possessions.select((end - start).min().alias("lo"), (end - start).max().alias("hi")).row(0)
+    # ponytail: real possessions cover at most 141 rows (2001); a corrupt range would expand to millions of rows
+    if width[0] is not None and (width[0] < 0 or width[1] > 2000):
+        raise ValueError(f"nba_pbp_possession_flags: a possession's order range is invalid (widths {width})")
+    cover = possessions.select(
+        "game_id",
+        pl.int_ranges(start, end + 1).alias("order_index"),
+        pl.col("offense_team_id").cast(pl.Int64),
+        pl.col("defense_team_id").cast(pl.Int64),
+        pl.col("is_transition").cast(pl.Boolean),
+        pl.col("is_garbage_time").cast(pl.Boolean),
+        *([pl.col("possession_number").cast(pl.Int64).alias("__number")] if number else []),
+    ).explode("order_index", empty_as_null=False)
+    if not cover.select("game_id", "order_index").is_unique().all():
+        raise ValueError("nba_pbp_possession_flags: two possessions of a game cover the same order_index")
+    return cover
+
+
 def nba_pbp_possession_flags(
     pbp: pl.DataFrame, possessions: pl.DataFrame, *, return_as_pandas: bool = False
 ) -> pl.DataFrame | pd.DataFrame:
@@ -346,7 +367,8 @@ def nba_pbp_possession_flags(
     Args:
         pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows.
         possessions: ``load_nba_stats_possessions`` / ``load_wnba_stats_possessions`` rows of the same games, from
-            the same build: a pbp from one rebuild and possessions from another give each other's ranges.
+            the same build: a pbp from one rebuild and possessions from another assign rows to the wrong possessions
+            (the NBA's ``possession_number`` catches it; the WNBA has none to check).
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
@@ -355,8 +377,10 @@ def nba_pbp_possession_flags(
         function can run twice.
 
     Raises:
-        ValueError: If a column the function reads is missing, ``game_id`` is not a String on both sides (an
-            integer id loses its leading zeros), or two possessions of a game cover the same ``order_index``.
+        ValueError: If a column the function reads is missing, the ``game_id`` dtypes differ between the two
+            frames, a possession's order range is invalid or overlaps another, or (NBA) rows fall in another
+            possession's range than their own ``possession_number``, which means the frames come from different
+            builds.
 
     Example:
         Quick start::
@@ -381,26 +405,25 @@ def nba_pbp_possession_flags(
         missing = [c for c in needed if c not in frame.columns]
         if missing:
             raise ValueError(f"nba_pbp_possession_flags: {label} is missing column(s) {missing}")
-        if frame.schema["game_id"] != pl.Utf8:
-            raise ValueError(f"nba_pbp_possession_flags: {label} game_id must be String, got {frame.schema['game_id']}")
-    cover = (
-        possessions.select(
-            "game_id",
-            pl.int_ranges(pl.col(span[0]).cast(pl.Int64), pl.col(span[1]).cast(pl.Int64) + 1).alias("order_index"),
-            pl.col("offense_team_id").cast(pl.Int64),
-            pl.col("defense_team_id").cast(pl.Int64),
-            pl.col("is_transition").cast(pl.Boolean),
-            pl.col("is_garbage_time").cast(pl.Boolean),
+    if pbp.schema["game_id"] != possessions.schema["game_id"]:
+        raise ValueError(
+            "nba_pbp_possession_flags: game_id dtypes differ, "
+            f"pbp {pbp.schema['game_id']} vs possessions {possessions.schema['game_id']}"
         )
-        .explode("order_index", empty_as_null=False)
-        .drop_nulls("order_index")
-    )
-    if not cover.select("game_id", "order_index").is_unique().all():
-        raise ValueError("nba_pbp_possession_flags: two possessions of a game cover the same order_index")
+    number = "possession_number" in pbp.columns and "possession_number" in possessions.columns
+    cover = _possession_cover(possessions, number)
     base = pbp.drop([c for c in _POSS_ADDED if c in pbp.columns])
-    out = (
-        base.with_columns(pl.col("order_index").cast(pl.Int64).alias("__order"))
-        .join(cover.rename({"order_index": "__order"}), on=["game_id", "__order"], how="left", maintain_order="left")
-        .drop("__order")
+    out = base.with_columns(pl.col("order_index").cast(pl.Int64).alias("__order")).join(
+        cover.rename({"order_index": "__order"}), on=["game_id", "__order"], how="left", maintain_order="left"
     )
+    if number:
+        # NBA: both builds number their possessions, so a pbp from one rebuild and possessions from another show up
+        # as rows whose range names another possession than their own possession_number
+        crossed = out.filter(pl.col("__number").is_not_null() & (pl.col("__number") != pl.col("possession_number")))
+        if crossed.height:
+            raise ValueError(
+                f"nba_pbp_possession_flags: {crossed.height} rows fall in another possession's order range than "
+                "their possession_number; pbp and possessions look like different builds"
+            )
+    out = out.drop("__order", "__number", strict=False)
     return _pandas_ids(out) if return_as_pandas else out

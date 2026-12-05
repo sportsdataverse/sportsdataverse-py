@@ -25,9 +25,10 @@ read 2026-12-05). They were chosen so each rule of `nba_pbp_canonical` has a rea
 | 0029600879 | 1997 | one MIA row is marked `h` among CHA's 207, so the home team is the `location` mode |
 
 `nba_possessions.parquet` holds the same nine games' rows of the `nba_stats_possessions` release
-(`nba_stats/possessions/parquet/nba_possessions_{season}.parquet`) for `nba_pbp_possession_flags`, from the same
+(`nba_stats/possessions/parquet/nba_possessions_{season}.parquet`) for `nba_pbp_possession_flags` (8 columns the older seasons lack dropped), from the same
 build as the pbp rows: the two 2026 games come from hoopR-nba-stats-data `6b829afb`, the commit before the
-2026-12-05 rebuild `96f0ee96` (which re-ordered 0022500232's 4:19 and-one), since `nba_pbp_canonical.parquet` was
+2026-12-05 rebuild `96f0ee96` (which re-ordered rows in 1,168 games of 2026, 0022500232's 4:19 and-one among them),
+since `nba_pbp_canonical.parquet` was
 taken from that build. 0020000376 has only 4 possessions there, one per period: the producer does not strip the
 padded `action_type`.
 
