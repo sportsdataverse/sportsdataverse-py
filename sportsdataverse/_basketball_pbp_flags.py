@@ -91,12 +91,15 @@ DESCRIPTOR_SCHEMA: dict[str, pl.DataType] = {
     "is_team_play": _B,
 }
 
+#: word-bounded so a player's name ("Tipler", "Dunkley", "Travelle") never reads as a shot or turnover;
+#: the college type is CamelCase ("TipShot", "DunkShot"), hence the ``shot`` suffix
+_TIP = r"\btip(?:-?in|ped|shot)?\b"
 #: Shot family, first match wins (a "Tip Dunk Shot" is a dunk with ``is_tip``).
 _SHOT_FAMILY = (
-    (r"heave", "heave"),
-    (r"dunk", "dunk"),
-    (r"\btip", "tip"),
-    (r"hook", "hook"),
+    (r"\bheave\b", "heave"),
+    (r"\bdunk(?:shot)?\b", "dunk"),
+    (_TIP, "tip"),
+    (r"\bhook(?:shot)?\b", "hook"),
     (r"lay ?up|finger roll", "layup"),
 )
 _MODIFIERS = {
@@ -110,7 +113,7 @@ _MODIFIERS = {
     "is_cutting": r"\bcutting\b",
     "is_alley_oop": r"alley ?oop",
     "is_putback_type": r"putback",
-    "is_tip": r"\btip",
+    "is_tip": _TIP,
     "is_bank": r"\bbank\b",
     "is_reverse": r"\breverse\b",
     "is_finger_roll": r"finger ?roll",
@@ -122,11 +125,13 @@ _FOUL_CLASS = (
     (r"flagrant foul type 2|flagrant 2\b|flagrant2", "flagrant_2"),
     (r"flagrant", "flagrant_1"),
     (r"transition take", "transition_take"),
-    (r"take foul|personal take", "take"),
+    (r"take foul|personal ?take", "take"),
+    (r"shooting ?block", "shooting_block"),
+    (r"personal ?block", "blocking"),
     (r"technical|flopping|hanging", "technical"),
-    (r"shooting", "shooting"),
-    (r"charge", "charge"),
-    (r"offensive", "offensive"),
+    (r"\bshooting\b", "shooting"),
+    (r"\bcharge\b", "charge"),
+    (r"\boffensive\b", "offensive"),
     (r"loose ball", "loose_ball"),
     (r"away from play", "away_from_play"),
     (r"clear path", "clear_path"),
@@ -143,7 +148,7 @@ _TURNOVER_TYPE = (
     (r"lost ball", "lost_ball"),
     (r"offensive (?:foul|charge)", "offensive_foul"),
     (r"shot clock", "shot_clock"),
-    (r"travel", "traveling"),
+    (r"\btravel(?:ing|ed|s)?\b", "traveling"),
     (r"back ?court", "backcourt"),
     (r"\b3[ -]sec", "three_seconds"),
     (r"\b5[ -]sec", "five_seconds"),
@@ -169,8 +174,16 @@ _VIOLATIONS = {
 }
 #: ``type_text`` values that carry no detail, so the ``text`` alone decides.
 _GENERIC_TURNOVER_TYPE = "lost ball turnover"
-_GENERIC_FOUL_TYPE = "personalfoul"
-_NEEDED = ("game_id", "type_text", "text", "shooting_play", "scoring_play", "athlete_id_1", "clock_display_value")
+#: college foul labels whose text ("Foul on NAME") names no class
+_GENERIC_FOUL_TYPES = ("personalfoul", "foul turnover")
+_NEEDED = ("game_id", "type_text", "text")
+#: read when present; a missing one is an all-null column (an older or participant-less payload)
+_OPTIONAL: dict[str, pl.DataType] = {
+    "shooting_play": pl.Boolean,
+    "scoring_play": pl.Boolean,
+    "athlete_id_1": pl.Int64,
+    "clock_display_value": pl.String,
+}
 
 
 def _first_match(col: pl.Expr, table: tuple[tuple[str, str], ...]) -> pl.Expr:
@@ -181,25 +194,23 @@ def _first_match(col: pl.Expr, table: tuple[tuple[str, str], ...]) -> pl.Expr:
     return out
 
 
-def _event_flags(tt: pl.Expr, tx: pl.Expr) -> list[pl.Expr]:
-    """The ``nba_enhanced_pbp`` event Booleans plus ``is_steal`` / ``is_block``."""
-    ft = tt.str.contains(r"free ?throw")
-    fga = (pl.col("shooting_play") == True) & ~ft
-    made = pl.col("scoring_play") == True
-    tov = tt.str.contains("turnover") | (tt == "traveling")
+def _event_flags(tt: pl.Expr, tx: pl.Expr, f: dict[str, pl.Expr]) -> list[pl.Expr]:
+    """The ``nba_enhanced_pbp`` event Booleans plus ``is_steal`` / ``is_block``, from the roles masks."""
     return [
-        fga.alias("is_field_goal"),
-        (fga & made).alias("is_made_shot"),
-        (fga & ~made).alias("is_missed_shot"),
-        ft.alias("is_free_throw"),
-        tt.str.contains("rebound").alias("is_rebound"),
-        tov.alias("is_turnover"),
-        (tt.str.contains(r"foul|charge|technical|flagrant") & ~tov & ~ft).alias("is_foul"),
-        (tt == "substitution").alias("is_substitution"),
-        (tt.str.contains(r"jump ?ball") & ~tov).alias("is_jump_ball"),
-        tt.str.contains(r"time ?out").alias("is_timeout"),
-        ((tt == "steal") | (tov & tx.str.contains(r"\bsteals?\b"))).alias("is_steal"),
-        ((tt == "block shot") | (fga & tx.str.contains(r" blocks "))).alias("is_block"),
+        f["fga"].alias("is_field_goal"),
+        f["made"].alias("is_made_shot"),
+        f["missed"].alias("is_missed_shot"),
+        f["ft"].alias("is_free_throw"),
+        f["rebound"].alias("is_rebound"),
+        f["tov"].alias("is_turnover"),
+        f["foul"].alias("is_foul"),
+        f["sub"].alias("is_substitution"),
+        f["jump"].alias("is_jump_ball"),
+        (tt.str.contains(r"time ?out") & ~f["tov"]).alias("is_timeout"),
+        (f["steal_row"] | (f["tov"] & tx.str.contains(r"\bsteals?\b"))).alias("is_steal"),
+        (f["block_row"] | (f["fga"] & tx.str.contains(r" blocks "))).alias("is_block"),
+        f["steal_row"].alias("_steal_row"),
+        f["block_row"].alias("_block_row"),
     ]
 
 
@@ -218,7 +229,7 @@ def _shot_flags(s: pl.Expr, tx: pl.Expr) -> list[pl.Expr]:
 def _foul_flags(tt: pl.Expr, s: pl.Expr) -> list[pl.Expr]:
     """``foul_class`` and its Booleans: null on a foul whose source names no class, False off fouls."""
     foul = pl.col("is_foul")
-    cls = pl.when(foul & (tt != _GENERIC_FOUL_TYPE)).then(_first_match(s, _FOUL_CLASS))
+    cls = pl.when(foul & ~tt.is_in(_GENERIC_FOUL_TYPES)).then(_first_match(s, _FOUL_CLASS))
     known = pl.when(foul & cls.is_null()).then(None).otherwise(True)  # null where the class is unknown
 
     def flag(*classes: str) -> pl.Expr:
@@ -226,7 +237,7 @@ def _foul_flags(tt: pl.Expr, s: pl.Expr) -> list[pl.Expr]:
 
     return [
         cls.alias("foul_class"),
-        flag("shooting").alias("is_shooting_foul"),
+        flag("shooting", "shooting_block").alias("is_shooting_foul"),
         flag("offensive", "charge").alias("is_offensive_foul"),
         flag("flagrant_1", "flagrant_2").alias("is_flagrant"),
         flag("technical", "double_technical", "defensive_three_seconds").alias("is_technical"),
@@ -243,10 +254,11 @@ def _other_flags(tt: pl.Expr, tx: pl.Expr, s: pl.Expr) -> list[pl.Expr]:
     from_text = _first_match(tx, _TURNOVER_TYPE)
     from_type = pl.when(tt != _GENERIC_TURNOVER_TYPE).then(_first_match(tt, _TURNOVER_TYPE))
     chall = tt.str.contains(r"challenge|review")
-    team = (
-        (reb | tov | pl.col("is_field_goal") | ftr)
-        & (pl.col("athlete_id_1").is_null() | tx.str.contains(r"team rebound|^team\b"))
-    ).fill_null(False)
+    says_team = tx.str.contains(r"team rebound|^team\b")
+    # a missing athlete marks a team rebound or turnover; a shot or free throw needs the text to say so
+    # ... but only in a game that names athletes at all (a participant-less payload names none)
+    no_athlete = pl.col("athlete_id_1").is_null() & pl.col("athlete_id_1").is_not_null().any().over("game_id")
+    team = ((reb | tov) & no_athlete) | ((reb | tov | pl.col("is_field_goal") | ftr) & says_team)
     return [
         pl.when(ftr).then(s.str.extract(r"(\d) of \d", 1).cast(pl.Int32)).alias("ft_number"),
         pl.when(ftr).then(s.str.extract(r"\d of (\d)", 1).cast(pl.Int32)).alias("ft_attempts"),
@@ -276,9 +288,13 @@ def _other_flags(tt: pl.Expr, tx: pl.Expr, s: pl.Expr) -> list[pl.Expr]:
         )
         .alias("challenge_outcome"),
         s.str.contains("ref-initiated").alias("is_ref_review"),
-        pl.when(chall & tx.str.contains("retain"))
+        pl.when(~chall)
+        .then(False)
+        .when(tx.str.contains(r"(?:\bnot|n't) retain"))
+        .then(False)
+        .when(tx.str.contains(r"\bretains?\b"))
         .then(True)
-        .when(chall & tx.str.contains("timeout"))
+        .when(tx.str.contains("timeout"))
         .then(False)
         .alias("challenge_timeout_retained"),
         (reb & s.str.contains("offensive")).alias("is_offensive_rebound"),
@@ -287,30 +303,29 @@ def _other_flags(tt: pl.Expr, tx: pl.Expr, s: pl.Expr) -> list[pl.Expr]:
     ]
 
 
-def _linked_flags() -> list[pl.Expr]:
+def _linked_flags(order: str | None) -> list[pl.Expr]:
     """``is_blocked`` / ``is_live_ball_turnover``: inline (NBA) or a following row in the game (college).
 
-    A college block is the next row, or the one after a rebound (ESPN sometimes orders shot,
-    rebound, block), always on the shot's clock.
+    A college block or steal is the next row (WBB 2010-13 clocks it a second after the shot or
+    turnover, so the clock is not compared), or, for a block, the row after a rebound on the
+    shot's clock (ESPN sometimes orders shot, rebound, block). Rows are taken in ``order`` within
+    each game when the frame has it.
     """
 
     def ahead(col: str, k: int) -> pl.Expr:
-        return pl.col(col).shift(-k).over("game_id")
+        return pl.col(col).shift(-k).over("game_id", order_by=order)
 
     clock = pl.col("clock_display_value")
-    block1 = (ahead("_tt", 1) == "block shot") & (ahead("clock_display_value", 1) == clock)
+    block1 = ahead("_block_row", 1)
     block2 = (
-        ahead("_tt", 1).str.contains("rebound")
-        & (ahead("_tt", 2) == "block shot")
-        & (ahead("clock_display_value", 2) == clock)
+        ahead("_tt", 1).str.contains("rebound") & ahead("_block_row", 2) & (ahead("clock_display_value", 2) == clock)
     )
-    steal1 = (ahead("_tt", 1) == "steal") & (ahead("clock_display_value", 1) == clock)
     tx = pl.col("_tx")
     return [
         (pl.col("is_field_goal") & (tx.str.contains(r" blocks ") | (block1 | block2).fill_null(False))).alias(
             "is_blocked"
         ),
-        (pl.col("is_turnover") & (tx.str.contains(r"\bsteals?\b") | steal1.fill_null(False))).alias(
+        (pl.col("is_turnover") & (tx.str.contains(r"\bsteals?\b") | ahead("_steal_row", 1).fill_null(False))).alias(
             "is_live_ball_turnover"
         ),
     ]
@@ -320,34 +335,41 @@ def espn_descriptor_flags(pbp: pl.DataFrame) -> pl.DataFrame:
     """Append the :data:`DESCRIPTOR_SCHEMA` columns to one or more games of ESPN basketball pbp.
 
     Args:
-        pbp: ``helper_<lg>_play_by_play`` rows (one game or a season, in game order). Needs
-            ``game_id``, ``type_text``, ``text``, ``shooting_play``, ``scoring_play``,
-            ``athlete_id_1`` and ``clock_display_value``.
+        pbp: ``helper_<lg>_play_by_play`` rows (one game or a season). Needs ``game_id``,
+            ``type_text`` and ``text``; reads ``shooting_play``, ``scoring_play``, ``athlete_id_1``,
+            ``clock_display_value`` and ``game_play_number`` (the in-game row order) when present.
+            Descriptor columns already on ``pbp`` are replaced.
 
     Returns:
         ``pbp`` with the descriptor columns appended, in :data:`DESCRIPTOR_SCHEMA` order and dtypes.
-        An empty frame gets the columns, typed and empty. Flags are False where they do not apply.
-        They are null only where the source cannot say: the college foul class, and a
-        ``challenge_timeout_retained`` whose text names no timeout.
+        An empty frame gets the columns, typed and empty. Booleans are False where they do not apply
+        and null only where the source cannot say (the class of a college "Foul on NAME", and a
+        challenge whose text names no timeout). A label is null off its play kind, and also when
+        the play names none: ``ft_number`` / ``ft_attempts`` on a technical free throw,
+        ``challenge_outcome`` on a replay-center review, ``timeout_type`` on an unclassed timeout.
 
     Raises:
-        ValueError: When a needed column is missing from a non-empty frame.
+        ValueError: When ``game_id``, ``type_text`` or ``text`` is missing from a non-empty frame.
     """
+    from sportsdataverse._espn_basketball_roles import _flags
+
+    pbp = pbp.drop(list(DESCRIPTOR_SCHEMA), strict=False)
     if pbp.is_empty():
         return pbp.with_columns([pl.lit(None, dtype=t).alias(c) for c, t in DESCRIPTOR_SCHEMA.items()])
     missing = [c for c in _NEEDED if c not in pbp.columns]
     if missing:
         raise ValueError(f"espn_descriptor_flags: missing column(s) {missing}")
+    order = "game_play_number" if "game_play_number" in pbp.columns else None
     tt, tx = pl.col("_tt"), pl.col("_tx")
     s = tt + pl.lit(" | ") + tx
     out = (
-        pbp.with_columns(
+        pbp.with_columns(pl.lit(None, dtype=t).alias(c) for c, t in _OPTIONAL.items() if c not in pbp.columns)
+        .with_columns(
             pl.col("type_text").fill_null("").str.to_lowercase().str.replace_all(r"\s+", " ").alias("_tt"),
             pl.col("text").fill_null("").str.to_lowercase().alias("_tx"),
         )
-        .with_columns(_event_flags(tt, tx))
-        .with_columns(_shot_flags(s, tx) + _foul_flags(tt, s) + _other_flags(tt, tx, s) + _linked_flags())
-        .drop("_tt", "_tx")
+        .with_columns(_event_flags(tt, tx, _flags(pbp.columns)))
+        .with_columns(_shot_flags(s, tx) + _foul_flags(tt, s) + _other_flags(tt, tx, s) + _linked_flags(order))
     )
     return out.with_columns([pl.col(c).cast(t) for c, t in DESCRIPTOR_SCHEMA.items()]).select(
         [*pbp.columns, *DESCRIPTOR_SCHEMA]

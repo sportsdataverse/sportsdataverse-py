@@ -28,6 +28,11 @@ def nba() -> pl.DataFrame:
     return espn_descriptor_flags(pl.read_parquet(FIX / "espn_nba_pbp_2027.parquet"))
 
 
+@pytest.fixture(scope="module")
+def wbb12() -> pl.DataFrame:
+    return espn_descriptor_flags(pl.read_parquet(FIX / "espn_wbb_pbp_2012.parquet"))
+
+
 def _n(df: pl.DataFrame, expr: pl.Expr) -> int:
     return df.filter(expr).height
 
@@ -45,8 +50,38 @@ def test_empty_frame_gets_typed_columns() -> None:
 
 
 def test_missing_column_raises() -> None:
-    with pytest.raises(ValueError, match="clock_display_value"):
-        espn_descriptor_flags(pl.DataFrame({"game_id": [1], "type_text": ["x"], "text": ["y"]}))
+    with pytest.raises(ValueError, match="type_text"):
+        espn_descriptor_flags(pl.DataFrame({"game_id": [1], "text": ["y"]}))
+
+
+def test_optional_columns_may_be_missing_or_null() -> None:
+    # an older or participant-less payload: no flags column, no athletes, no clock
+    frame = pl.DataFrame(
+        {"game_id": [1, 1], "type_text": ["JumpShot", "Defensive Rebound"], "text": ["A misses jumper", "B rebound"]}
+    )
+    out = espn_descriptor_flags(frame)
+    assert out.columns == frame.columns + list(DESCRIPTOR_SCHEMA)
+    assert out["is_field_goal"].to_list() == [False, False] and out["is_rebound"].to_list() == [False, True]
+    assert out["is_team_play"].to_list() == [False, False]  # no athlete anywhere in the game: no team rebound
+    nulls = frame.with_columns(pl.lit(None, dtype=pl.Boolean).alias("shooting_play"))
+    assert espn_descriptor_flags(nulls)["is_made_shot"].null_count() == 0
+
+
+def test_a_second_call_replaces_the_columns(mbb: pl.DataFrame) -> None:
+    assert espn_descriptor_flags(mbb).equals(mbb)
+
+
+def test_row_order_does_not_change_the_links(mbb: pl.DataFrame) -> None:
+    src = pl.read_parquet(FIX / "espn_mbb_pbp_2027.parquet")
+    shuffled = espn_descriptor_flags(src.sample(fraction=1.0, shuffle=True, seed=7))
+    key = ["game_id", "game_play_number"]
+    assert shuffled.sort(key).equals(mbb.sort(key))
+    assert mbb["is_blocked"].sum() > 0
+
+
+def test_off_challenge_rows_do_not_retain_a_timeout(mbb: pl.DataFrame) -> None:
+    off = mbb.filter(~pl.col("type_text").str.contains("Challenge"))
+    assert off["challenge_timeout_retained"].null_count() == 0 and not off["challenge_timeout_retained"].any()
 
 
 @pytest.mark.parametrize("lg", ["mbb", "nba"])
@@ -67,6 +102,8 @@ def test_text_counts(lg: str, request: pytest.FixtureRequest) -> None:
     assert (ft["ft_number"] <= ft["ft_attempts"]).all()
     tov = df.filter(pl.col("is_turnover") == True)
     assert tov.height and tov["turnover_type_std"].null_count() == 0
+    bad_pass = tov.filter(pl.col("turnover_type_std").is_in(["bad_pass", "out_of_bounds_bad_pass"])).height
+    assert bad_pass == tov.filter(tx.str.contains("bad pass") | pl.col("type_text").str.contains("Bad Pass")).height
 
 
 def test_college_links_blocks_and_steals_to_the_row_before(mbb: pl.DataFrame) -> None:
@@ -126,3 +163,24 @@ def test_links_stop_at_the_game_boundary(mbb: pl.DataFrame) -> None:
     assert espn_descriptor_flags(frame)["is_blocked"].to_list() == [False, False]
     same = frame.with_columns(pl.lit(1, dtype=pl.Int32).alias("game_id"))
     assert espn_descriptor_flags(same)["is_blocked"].to_list() == [True, False]
+
+
+def test_wbb_2010_to_2013_labels(wbb12: pl.DataFrame) -> None:
+    # "Foul Turnover" types both kinds; the text says which
+    ft = wbb12.filter(pl.col("type_text") == "Foul Turnover")
+    fouls, tovs = (
+        ft.filter(pl.col("text").str.starts_with("Foul on")),
+        ft.filter(pl.col("text").str.ends_with("Turnover.")),
+    )
+    assert fouls.height and fouls["is_foul"].all() and not fouls["is_turnover"].any()
+    assert fouls["foul_class"].null_count() == fouls.height  # "Foul on NAME" names no class
+    assert tovs.height and tovs["is_turnover"].all() and not tovs["is_foul"].any()
+    # the steal row ("NAME Steal.", typed "Lost Ball Turnover") is a steal, not a second turnover
+    steals = wbb12.filter(pl.col("text").str.ends_with(" Steal."))
+    assert steals.height and steals["is_steal"].all() and not steals["is_turnover"].any()
+    linked = wbb12.with_columns(pl.col("is_steal").shift(-1).alias("_next_steal")).filter(pl.col("is_turnover"))
+    assert linked["is_live_ball_turnover"].equals(linked["_next_steal"].fill_null(False))
+    # "PersonalBlock" is the blocked-shot row, and the shot before it is blocked
+    blocks = wbb12.filter(pl.col("type_text") == "PersonalBlock")
+    assert blocks.height and blocks["is_block"].all() and not blocks["is_foul"].any()
+    assert wbb12["is_blocked"].sum() == blocks.height
