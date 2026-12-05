@@ -7276,8 +7276,10 @@ class NFLPlayProcess(object):
 
         Documented gaps (NOT text-derivable on the ESPN path): ``air_yards``
         (a tracking/GSIS measure, absent here) and ``qb_hit`` (left at 0). ESPN's text carries the
-        out-of-bounds and review wording from 2008 on: on 2002-2007 games those three flags are 0 / null
-        because the text cannot show them, not because no play went out of bounds or was reviewed.
+        out-of-bounds and review wording from week 8 of 2008 (2008-10-26) on: before that it is a stub ("Rush")
+        or prose without it, so those three flags read 0 / null because the text cannot show them, not because no
+        play went out of bounds or was reviewed. From 2025 ESPN also records some reviews the text never mentions
+        (an automatic touchdown review): those are in ``review.type`` / ``review.upheld``, not these flags.
         """
         text = pl.col("text").fill_null("")
         # nflverse's own patterns, kept verbatim for parity (shield_pbp/description.py has the

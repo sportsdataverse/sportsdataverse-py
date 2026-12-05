@@ -606,9 +606,9 @@ All plays from the requested games/seasons, concatenated with schema-union seman
 | `review.type` | String | ESPN's review type (CHALLENGE for a coach's challenge, OFFICIAL TD for an automatic touchdown review); null when the play was not reviewed or ESPN attaches no review object. |
 | `review.upheld` | Boolean | True when ESPN records the reviewed ruling as upheld, False when reversed; null when the play was not reviewed or ESPN attaches no review object. |
 | `yardsAfterCatch` | Float64 | ESPN's yards after catch on a completed pass; null otherwise and on seasons ESPN does not carry it. |
-| `out_of_bounds` | Int64 | Binary indicator (1/0) that the play text says the ball carrier went out of bounds (ran ob, pushed ob or sacked ob), nflfastR's rule; a kick out of bounds is 0. ESPN's text carries the wording from 2008 on, so earlier games read 0. |
-| `replay_or_challenge` | Int64 | Binary indicator (1/0) that the play was reviewed (a booth review or a coach's challenge), from the play text with nflfastR's rule. ESPN's text carries the wording from 2008 on, so earlier games read 0. |
-| `replay_or_challenge_result` | String | Result of the review read from the play text (upheld, reversed, confirmed, else denied), nflfastR's rule; null when the play was not reviewed. |
+| `out_of_bounds` | Int64 | Binary indicator (1/0) that the play text says the ball carrier went out of bounds (ran ob, pushed ob or sacked ob), nflfastR's rule; a kick out of bounds is 0. ESPN's text carries the wording from week 8 of 2008 on, so earlier games read 0. |
+| `replay_or_challenge` | Int64 | Binary indicator (1/0) that the play was reviewed (a booth review or a coach's challenge), from the play text with nflfastR's rule. ESPN's text carries the wording from week 8 of 2008 on, so earlier games read 0. |
+| `replay_or_challenge_result` | String | Result of the review read from the play text (upheld, reversed, confirmed, else denied), nflfastR's rule; null when the play was not reviewed. From 2025 ESPN also records reviews the text never mentions (an automatic touchdown review) in review.type / review.upheld. |
 
 **Raises**
 
