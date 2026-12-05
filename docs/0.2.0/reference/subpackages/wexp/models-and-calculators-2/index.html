@@ -1,0 +1,836 @@
+<!doctype html><html lang=en dir=ltr class="docs-wrapper plugin-docs plugin-id-default docs-version-0.2.0 docs-doc-page docs-doc-id-reference/subpackages/wexp/models-and-calculators-2" data-has-hydrated=false><head><meta charset=UTF-8><meta name=generator content="Docusaurus v3.10.2"><title data-rh=true>Win expectancy (wexp) — Models and calculators: result_rows–winner_accuracy | sdv-py</title><meta data-rh=true name=viewport content="width=device-width, initial-scale=1.0"/><meta data-rh=true name=twitter:card content=summary_large_image /><meta data-rh=true property=og:image content=https://py.sportsdataverse.org/img/Sportsdataverse_gh.jpg /><meta data-rh=true name=twitter:image content=https://py.sportsdataverse.org/img/Sportsdataverse_gh.jpg /><meta data-rh=true property=og:url content=https://py.sportsdataverse.org/docs/0.2.0/reference/subpackages/wexp/models-and-calculators-2 /><meta data-rh=true property=og:locale content=en /><meta data-rh=true name=docusaurus_locale content=en /><meta data-rh=true name=docsearch:language content=en /><meta data-rh=true property=og:type content=website /><meta data-rh=true property=og:site_name content="sdv-py | SportsDataverse"/><meta data-rh=true property=og:image:width content=1080 /><meta data-rh=true property=og:image:height content=540 /><meta data-rh=true property=og:image:alt content="sportsdataverse-py: sports data for Python"/><meta data-rh=true name=twitter:site content=@sportsdataverse /><meta data-rh=true name=twitter:creator content=@saiemgilani /><meta data-rh=true name=twitter:image:alt content="sportsdataverse-py: sports data for Python"/><meta data-rh=true name=docusaurus_version content=0.2.0 /><meta data-rh=true name=docusaurus_tag content=docs-default-0.2.0 /><meta data-rh=true name=docsearch:version content=0.2.0 /><meta data-rh=true name=docsearch:docusaurus_tag content=docs-default-0.2.0 /><meta data-rh=true property=og:title content="Win expectancy (wexp) — Models and calculators: result_rows–winner_accuracy | sdv-py"/><meta data-rh=true name=description content="Win expectancy (wexp) — Models and calculators: result_rows–winner_accuracy — function reference in sdv-py, the SportsDataverse Python package."/><meta data-rh=true property=og:description content="Win expectancy (wexp) — Models and calculators: result_rows–winner_accuracy — function reference in sdv-py, the SportsDataverse Python package."/><link data-rh=true rel=icon href=/img/favicon.ico /><link data-rh=true rel=canonical href=https://py.sportsdataverse.org/docs/0.2.0/reference/subpackages/wexp/models-and-calculators-2 /><link data-rh=true rel=alternate href=https://py.sportsdataverse.org/docs/0.2.0/reference/subpackages/wexp/models-and-calculators-2 hreflang=en /><link data-rh=true rel=alternate href=https://py.sportsdataverse.org/docs/0.2.0/reference/subpackages/wexp/models-and-calculators-2 hreflang=x-default /><script data-rh=true type=application/ld+json>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://py.sportsdataverse.org/docs/0.2.0/architecture-and-reference","name":"Architecture & reference","position":1},{"@type":"ListItem","item":"https://py.sportsdataverse.org/docs/0.2.0/reference/subpackages/wexp","name":"Win expectancy (wexp)","position":2},{"@type":"ListItem","item":"https://py.sportsdataverse.org/docs/0.2.0/reference/subpackages/wexp/models-and-calculators-2","name":"Models and calculators: result_rows–winner_accuracy","position":3}]}</script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}},plausible.init()</script><link rel=preload href=/fonts/inter-latin-wght-normal.woff2 as=font type=font/woff2 crossorigin=anonymous><link rel=preload href=/fonts/barlow-condensed-latin-700-normal.woff2 as=font type=font/woff2 crossorigin=anonymous><link rel=apple-touch-icon sizes=180x180 href=/img/favicon/apple-touch-icon-180x180.png><script src=https://plausible.io/js/pa-weWpHgIcVfaVUEgwwTBHX.js async></script><link rel=stylesheet href=/assets/css/styles.b50f5433.css /><script src=/assets/js/runtime~main.8b3631bc.js defer></script><script src=/assets/js/main.5bfe7254.js defer></script></head><body><svg style="display: none;"><defs>
+<symbol id=theme-svg-external-link viewBox="0 0 24 24"><path fill=currentColor d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>!function(){var t=function(){try{return new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}}()||function(){try{return window.localStorage.getItem("theme-a54")}catch(t){}}();document.documentElement.setAttribute("data-theme",t||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")),document.documentElement.setAttribute("data-theme-choice",t||"system")}(),function(){try{for(var[t,e]of new URLSearchParams(window.location.search).entries())if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id=__docusaurus><link rel=preload as=image href=/img/logo.png /><div role=region aria-label="Skip to main content"><a class=skipToContent_fXgn href=#__docusaurus_skipToContent_fallback>Skip to main content</a></div><nav aria-label=Main class="theme-layout-navbar navbar navbar--fixed-top navbarHideable_m1mJ navbar--dark"><div class=navbar__inner><div class="theme-layout-navbar-left navbar__items"><button aria-label="Toggle navigation bar" aria-expanded=false class="navbar__toggle clean-btn" type=button><svg width=30 height=30 viewBox="0 0 30 30" aria-hidden=true><path stroke=currentColor stroke-linecap=round stroke-miterlimit=10 stroke-width=2 d="M4 7h22M4 15h22M4 23h22"/></svg></button><a class=navbar__brand href=/><div class=navbar__logo><img src=/img/logo.png alt="sportsdataverse-py Logo" class="themedComponent_mlkZ themedComponent--light_NVdE"/><img src=/img/logo.png alt="sportsdataverse-py Logo" class="themedComponent_mlkZ themedComponent--dark_xIcU"/></div><b class="navbar__title text--truncate">sdv-py</b></a><a aria-current=page class="navbar__item navbar__link navbar__link--active" href=/docs/0.2.0/intro>Docs</a><a class="navbar__item navbar__link" href=/CHANGELOG>Changelog</a><div class="navbar__item dropdown dropdown--hoverable"><a href=# aria-haspopup=true aria-expanded=false role=button class="navbar__link sdv-packages-dropdown">SDV</a><ul class=dropdown__menu><li><a href=https://sportsdataverse.org target=_self rel="noopener noreferrer" class="dropdown__link sdv-section-header">SportsDataverse<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sportsdataverse.org/cheatsheets/sportsdataverse-py.pdf target=_self rel="noopener noreferrer" class=dropdown__link>Cheat Sheet (PDF)<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://py.sportsdataverse.org/ target=_self rel="noopener noreferrer" class="dropdown__link sdv-section-header">Python Packages<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://py.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportsdataverse-py<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sdvplot.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sdvplot<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sportypy.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportypy<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://collegebaseball.readthedocs.io/en/latest/index.html target=_self rel="noopener noreferrer" class=dropdown__link>collegebaseball<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/nwslR/nwslpy target=_self rel="noopener noreferrer" class=dropdown__link>nwslpy<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://r.sportsdataverse.org/ target=_blank rel="noopener noreferrer" class="dropdown__link sdv-section-header">R Packages<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://r.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportsdataverse-R<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sdvplotR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sdvplotR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://cfbfastR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>cfbfastR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://hoopR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>hoopR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://wehoop.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>wehoop<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://fastRhockey.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>fastRhockey<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://baseballr.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>baseballr<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://sportyR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportyR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://abhiamishra.github.io/ggshakeR/ target=_self rel="noopener noreferrer" class=dropdown__link>ggshakeR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/Dato-Futbol/soccerAnimate target=_self rel="noopener noreferrer" class=dropdown__link>soccerAnimate<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://oddsapiR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>oddsapiR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://camdenk.github.io/mlbplotR/ target=_self rel="noopener noreferrer" class=dropdown__link>mlbplotR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://cfbplotR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>cfbplotR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://cfb4th.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>cfb4th<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://cfbseedR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>cfbseedR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/sportsdataverse/softballR/ target=_self rel="noopener noreferrer" class=dropdown__link>softballR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/nwslR/nwslR/ target=_self rel="noopener noreferrer" class=dropdown__link>nwslR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://usfootballR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>usfootballR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://recruitR.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>recruitR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://puntalytics.github.io/puntr/ target=_self rel="noopener noreferrer" class=dropdown__link>puntr<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://jaseziv.github.io/chessR/ target=_self rel="noopener noreferrer" class=dropdown__link>chessR<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://js.sportsdataverse.org/ target=_blank rel="noopener noreferrer" class="dropdown__link sdv-section-header">Node.js Packages<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://js.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sportsdataverse.js<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://plot.sportsdataverse.org/ target=_self rel="noopener noreferrer" class=dropdown__link>sdvplot-js<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li><a href=https://github.com/nntrn/nfl-nerd/ target=_self rel="noopener noreferrer" class=dropdown__link>nfl-nerd<svg width=12 height=12 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a></ul></div></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><div class="navbar__item dropdown dropdown--hoverable dropdown--right"><a class=navbar__link aria-haspopup=true aria-expanded=false role=button href=/docs/0.2.0/reference/subpackages/wexp/models-and-calculators-2>0.2.0</a><ul class=dropdown__menu><li><a class=dropdown__link href=/docs/reference/subpackages/wexp/models-and-calculators-2>main (latest)</a><li><a aria-current=page class="dropdown__link dropdown__link--active" href=/docs/0.2.0/reference/subpackages/wexp/models-and-calculators-2>0.2.0</a><li><a class=dropdown__link href=/docs/0.0.75/intro>0.0.75</a><li><a class=dropdown__link href=/docs/0.0.74/intro>0.0.74</a></ul></div><a href=https://sportsdataverse.org/status target=_blank rel="noopener noreferrer" class="navbar__item navbar__link">Data status<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><a href=https://github.com/sportsdataverse/sportsdataverse-py/ target=_blank rel="noopener noreferrer" class="navbar__item navbar__link">GitHub<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><div class="toggle_vylO colorModeToggle_DEke"><button class="clean-btn toggleButton_gllP toggleButtonDisabled_aARS darkNavbarColorModeToggle_X3D1" type=button disabled title="system mode" aria-label="Switch between dark and light mode (currently system mode)"><svg viewBox="0 0 24 24" width=24 height=24 aria-hidden=true class="toggleIcon_g3eP lightToggleIcon_pyhR"><path fill=currentColor d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"/></svg><svg viewBox="0 0 24 24" width=24 height=24 aria-hidden=true class="toggleIcon_g3eP darkToggleIcon_wfgR"><path fill=currentColor d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"/></svg><svg viewBox="0 0 24 24" width=24 height=24 aria-hidden=true class="toggleIcon_g3eP systemToggleIcon_QzmC"><path fill=currentColor d="m12 21c4.971 0 9-4.029 9-9s-4.029-9-9-9-9 4.029-9 9 4.029 9 9 9zm4.95-13.95c1.313 1.313 2.05 3.093 2.05 4.95s-0.738 3.637-2.05 4.95c-1.313 1.313-3.093 2.05-4.95 2.05v-14c1.857 0 3.637 0.737 4.95 2.05z"/></svg></button></div><div class=navbarSearchContainer_Bca1><div class="navbar__search searchBarContainer_NW3z" dir=ltr><svg aria-hidden=true class=searchIcon_T3tP focusable=false viewBox="0 0 16 16"><path fill=currentColor d="M6.02945 10.20327a4.17382 4.17382 0 1 1 4.17382-4.17382 4.15609 4.15609 0 0 1-4.17382 4.17382Zm9.69195 4.2199-4.8225-4.82338A5.88021 5.88021 0 0 0 12.058 6.02856 6.00467 6.00467 0 1 0 9.59979 10.8989l4.82338 4.82338a.89729.89729 0 0 0 1.29912 0 .89749.89749 0 0 0-.00087-1.29909Z"/></svg><input placeholder=Search aria-label=Search class="navbar__search-input searchInput_YFbd" value="" /><div class="loadingRing_RJI3 searchBarLoadingRing_YnHq"><div></div><div></div><div></div><div></div></div></div></div></div></div><div role=presentation class=navbar-sidebar__backdrop></div></nav><div id=__docusaurus_skipToContent_fallback class="theme-layout-main main-wrapper mainWrapper_z2l0"><div class=docsWrapper_hBAB><button aria-label="Scroll back to top" class="clean-btn theme-back-to-top-button backToTopButton_sjWU" type=button></button><div class=docRoot_UBD9><aside class="theme-doc-sidebar-container docSidebarContainer_YfHR"><div class=sidebarViewport_aRkj><div class="sidebar_njMd sidebarWithHideableNavbar_wUlq"><a tabindex=-1 class=sidebarLogo_isFc href=/><img src=/img/logo.png alt="sportsdataverse-py Logo" class="themedComponent_mlkZ themedComponent--light_NVdE"/><img src=/img/logo.png alt="sportsdataverse-py Logo" class="themedComponent_mlkZ themedComponent--dark_xIcU"/><b>sdv-py</b></a><nav aria-label="Docs sidebar" class="menu thin-scrollbar menu_SIkG"><ul class="theme-doc-sidebar-menu menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-1 menu__list-item"><a class=menu__link href=/docs/0.2.0/intro><span class=linkLabel_WmDU>Getting Started</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-1 menu__list-item"><a class=menu__link href=/docs/0.2.0/ecosystem><span class=linkLabel_WmDU>Ecosystem & philosophy</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-1 menu__list-item"><a class=menu__link href=/docs/0.2.0/quality-of-life><span class=linkLabel_WmDU>Quality-of-life</span></a><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/0.2.0/guides><span class=categoryLinkLabel_W154>Guides</span></a><button aria-label="Expand sidebar category 'Guides'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/0.2.0/category/tutorials><span class=categoryLinkLabel_W154>Tutorials</span></a><button aria-label="Expand sidebar category 'Tutorials'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/0.2.0/leagues/football><span class=categoryLinkLabel_W154>Football</span></a><button aria-label="Expand sidebar category 'Football'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/0.2.0/leagues/basketball><span class=categoryLinkLabel_W154>Basketball</span></a><button aria-label="Expand sidebar category 'Basketball'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/0.2.0/leagues/hockey><span class=categoryLinkLabel_W154>Hockey</span></a><button aria-label="Expand sidebar category 'Hockey'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/0.2.0/leagues/baseball><span class=categoryLinkLabel_W154>Baseball</span></a><button aria-label="Expand sidebar category 'Baseball'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/0.2.0/leagues/soccer><span class=categoryLinkLabel_W154>Soccer</span></a><button aria-label="Expand sidebar category 'Soccer'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" href=/docs/0.2.0/leagues/other><span class=categoryLinkLabel_W154>More sports & sources</span></a><button aria-label="Expand sidebar category 'More sports & sources'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" href=/docs/0.2.0/architecture-and-reference><span class=categoryLinkLabel_W154>Architecture & reference</span></a><button aria-label="Collapse sidebar category 'Architecture & reference'" aria-expanded=true type=button class="clean-btn menu__caret"></button></div><ul class=menu__list><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/architecture/espn-cross-league><span class=linkLabel_WmDU>ESPN cross-league architecture</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/architecture/codegen><span class=linkLabel_WmDU>Codegen</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/architecture/http-auth-config><span class=linkLabel_WmDU>HTTP, auth & proxy config</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/architecture/metric-registry><span class=linkLabel_WmDU>Metric registry</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/architecture/model-lineage><span class=linkLabel_WmDU>Model lineage</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/parsers/><span class=linkLabel_WmDU>Parsers</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/reference/parameters><span class=linkLabel_WmDU>Parameters</span></a><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex=0 href=/docs/0.2.0/reference/python-helpers><span class=categoryLinkLabel_W154>Package helpers</span></a><button aria-label="Expand sidebar category 'Package helpers'" aria-expanded=false type=button class="clean-btn menu__caret"></button></div><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret menu__link--active" role=button aria-expanded=true tabindex=0 href=/docs/0.2.0/reference/subpackages/hockeytech><span class=categoryLinkLabel_W154>Subpackages</span></a></div><ul class=menu__list><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/reference/subpackages/hockeytech><span class=linkLabel_WmDU>HockeyTech core</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/reference/subpackages/registry><span class=linkLabel_WmDU>Metric registry</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/reference/subpackages/schemas><span class=linkLabel_WmDU>Raw-payload schemas</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/reference/subpackages/validation><span class=linkLabel_WmDU>Validation</span></a><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item"><div class=menu__list-item-collapsible><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" tabindex=0 href=/docs/0.2.0/reference/subpackages/wexp><span class=categoryLinkLabel_W154>Win expectancy (wexp)</span></a><button aria-label="Collapse sidebar category 'Win expectancy (wexp)'" aria-expanded=true type=button class="clean-btn menu__caret"></button></div><ul class=menu__list><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class=menu__link tabindex=0 href=/docs/0.2.0/reference/subpackages/wexp/models-and-calculators><span class=linkLabel_WmDU>Models and calculators: EloConfig–response_ridge</span></a><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link menu__link--active" aria-current=page tabindex=0 href=/docs/0.2.0/reference/subpackages/wexp/models-and-calculators-2><span class=linkLabel_WmDU>Models and calculators: result_rows–winner_accuracy</span></a></ul></ul></ul></ul></nav><button type=button title="Collapse sidebar" aria-label="Collapse sidebar" class="button button--secondary button--outline collapseSidebarButton_PEFL"><svg width=20 height=20 aria-hidden=true class=collapseSidebarButtonIcon_kv0_><g fill=#7a7a7a><path d="M9.992 10.023c0 .2-.062.399-.172.547l-4.996 7.492a.982.982 0 01-.828.454H1c-.55 0-1-.453-1-1 0-.2.059-.403.168-.551l4.629-6.942L.168 3.078A.939.939 0 010 2.528c0-.548.45-.997 1-.997h2.996c.352 0 .649.18.828.45L9.82 9.472c.11.148.172.347.172.55zm0 0"/><path d="M19.98 10.023c0 .2-.058.399-.168.547l-4.996 7.492a.987.987 0 01-.828.454h-3c-.547 0-.996-.453-.996-1 0-.2.059-.403.168-.551l4.625-6.942-4.625-6.945a.939.939 0 01-.168-.55 1 1 0 01.996-.997h3c.348 0 .649.18.828.45l4.996 7.492c.11.148.168.347.168.55zm0 0"/></g></svg></button></div></div></aside><main class=docMainContainer_TBSr><div class="container padding-top--md padding-bottom--lg"><div class=row><div class="col docItemCol_VOVn"><div class="theme-doc-version-banner alert alert--warning margin-bottom--md" role=alert><div>This is documentation for <!-- -->sdv-py<!-- --> <b>0.2.0</b>, which is no longer actively maintained.</div><div class=margin-top--md>For up-to-date documentation, see the <b><a href=/docs/reference/subpackages/wexp/models-and-calculators-2>latest version</a></b> (<!-- -->main (latest)<!-- -->).</div></div><div class=docItemContainer_Djhp><article><nav class="theme-doc-breadcrumbs breadcrumbsContainer_Z_bl" aria-label=Breadcrumbs><ul class=breadcrumbs><li class=breadcrumbs__item><a aria-label="Home page" class=breadcrumbs__link href=/><svg viewBox="0 0 24 24" class=breadcrumbHomeIcon_YNFT><path d="M10 19v-5h4v5c0 .55.45 1 1 1h3c.55 0 1-.45 1-1v-7h1.7c.46 0 .68-.57.33-.87L12.67 3.6c-.38-.34-.96-.34-1.34 0l-8.36 7.53c-.34.3-.13.87.33.87H5v7c0 .55.45 1 1 1h3c.55 0 1-.45 1-1z" fill=currentColor /></svg></a><li class=breadcrumbs__item><a class=breadcrumbs__link href=/docs/0.2.0/architecture-and-reference><span>Architecture & reference</span></a><li class=breadcrumbs__item><span class=breadcrumbs__link>Subpackages</span><li class=breadcrumbs__item><a class=breadcrumbs__link href=/docs/0.2.0/reference/subpackages/wexp><span>Win expectancy (wexp)</span></a><li class="breadcrumbs__item breadcrumbs__item--active"><span class=breadcrumbs__link>Models and calculators: result_rows–winner_accuracy</span></ul></nav><span class="theme-doc-version-badge badge badge--secondary">Version: 0.2.0</span><div class="tocCollapsible_ETCw theme-doc-toc-mobile tocMobile_ITEo"><button type=button class="clean-btn tocCollapsibleButton_TO0P">On this page</button></div><div class="theme-doc-markdown markdown"><header><h1>Win expectancy (wexp) — Models and calculators: result_rows–winner_accuracy</h1></header>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=result_rows>result_rows<a href=#result_rows class=hash-link aria-label="Direct link to result_rows" title="Direct link to result_rows" translate=no>​</a></h3>
+<p><code>result_rows(*, league: 'str', model_id: 'str', variant_hash: 'str', vintage_policy: 'str', season: 'int', week_slice: 'str', era: 'str', metrics: 'dict[str, float]', n: 'int') -> 'pl.DataFrame'</code></p>
+<p>Build long-format result rows (one row per metric) for the leaderboard.</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>league</code><td><code>str</code><td><td>League slug (<code>"nfl"</code> / <code>"cfb"</code>).<tr><td><code>model_id</code><td><code>str</code><td><td>Stable model family identifier.<tr><td><code>variant_hash</code><td><code>str</code><td><td>Stable hash of the full variant config.<tr><td><code>vintage_policy</code><td><code>str</code><td><td>Knowledge-cycle vintage (<code>"V0"</code>..<code>"V3"</code>).<tr><td><code>season</code><td><code>int</code><td><td>Season being scored.<tr><td><code>week_slice</code><td><code>str</code><td><td>Game slice label (<code>"all"</code>, <code>"wk1-3"</code>, ...).<tr><td><code>era</code><td><code>str</code><td><td>Era label (<code>"covid"</code>, <code>"post2017"</code>, ...).<tr><td><code>metrics</code><td><code>dict[str, float]</code><td><td>Mapping of metric name to value.<tr><td><code>n</code><td><code>int</code><td><td>Number of games scored.</table>
+<p><strong>Returns</strong></p>
+<p>A <code>polars.DataFrame</code> matching <code>RESULT_SCHEMA</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>league</code><td>String<td>League slug ("nfl" or "cfb").<tr><td><code>model_id</code><td>String<td>Model identifier (a baseline's column name without the p_ prefix for score_baselines).<tr><td><code>variant_hash</code><td>String<td>Stable hash of the full variant configuration.<tr><td><code>vintage_policy</code><td>String<td>Knowledge-cycle vintage label of the run.<tr><td><code>season</code><td>Int32<td>Season scored; -1 for the row pooled over every season.<tr><td><code>week_slice</code><td>String<td>Game-slice label ("all", "wk1-3", ...; "lined" for the rows scored only on games with a closing market line).<tr><td><code>era</code><td>String<td>Era label the run was scored under ("all" unless the caller passes one).<tr><td><code>metric</code><td>String<td>Metric name (brier, log_loss, winner_accuracy, ece).<tr><td><code>value</code><td>Float64<td>The metric's value for this model, season and slice.<tr><td><code>n</code><td>Int64<td>Games scored (ties and null probabilities dropped).</table>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">wexp</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">scoring </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> result_rows</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">result_rows</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">league</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>"nfl"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> model_id</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>"elo"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> variant_hash</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>"a1"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">            vintage_policy</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>"V2"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> season</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>2023</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> week_slice</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>"all"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">            era</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>"modern"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> metrics</span><span class="token operator" style=color:#4d5b74>=</span><span class="token punctuation" style=color:#4d5b74>{</span><span class="token string" style=color:#047857>"brier"</span><span class="token punctuation" style=color:#4d5b74>:</span><span class="token plain"> </span><span class="token number" style=color:#be123c>0.21</span><span class="token punctuation" style=color:#4d5b74>}</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> n</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>272</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=ridge_margin_vintages>ridge_margin_vintages<a href=#ridge_margin_vintages class=hash-link aria-label="Direct link to ridge_margin_vintages" title="Direct link to ridge_margin_vintages" translate=no>​</a></h3>
+<p><code>ridge_margin_vintages(oracle: 'pl.DataFrame', *, lam: 'float', resp_col: 'str' = 'home_margin', cap: 'Optional[float]' = None, close_filter: 'Optional[float]' = None, history_seasons: 'int' = 0, season_decay: 'float' = 0.5) -> 'pl.DataFrame'</code></p>
+<p>Build per-week opponent-adjusted ridge rating vintages from an oracle frame.</p>
+<p>For every <code>(season, week)</code> present, fits the ridge on that season's
+completed games in strictly earlier (walk-normalized) weeks — so the
+vintage at <code>as_of_week = W</code> satisfies the store's EXCLUSIVE
+convention by construction. Weeks with no prior completed games (week</p>
+<ol>
+<li class="">emit no rows. Neutral-site games carry no HFA indicator in the fit.</li>
+</ol>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>oracle</code><td><code>DataFrame</code><td><td>Market-oracle frame (module contract columns).<tr><td><code>lam</code><td><code>float</code><td><td>Ridge penalty on the team coefficients.<tr><td><code>resp_col</code><td><code>str</code><td><code>'home_margin'</code><td>Response column (default <code>"home_margin"</code>; a team-game EPA margin column slots in unchanged).<tr><td><code>cap</code><td><code>Optional[float]</code><td><code>None</code><td>Axis B2 capped response — clip the response to <code>[-cap, cap]</code> before the fit (blowout damping). <code>None</code> = raw (B1).<tr><td><code>close_filter</code><td><code>Optional[float]</code><td><code>None</code><td>Axis B4 garbage filter at game granularity — DROP games with <code>|response| > close_filter</code> from the fit entirely (both mirrored rows, so offense and defense sides go together), rating teams on competitive games only. Distinct from <code>cap</code>: a filtered blowout contributes nothing; a capped one still contributes at the cap. <code>None</code> = keep all.<tr><td><code>history_seasons</code><td><code>int</code><td><code>0</code><td>Prior seasons folded into each fit (default 0 = the within-season-only convention, which rates week 2 off a single week of games). Prior-season games enter down-weighted by <code>season_decay ** seasons_back</code>, applied as integer row replication of the CURRENT season (weight 1 -> the current season repeats <code>1/season_decay ** history_seasons</code> times), so the shared unweighted solver is reused unchanged.<tr><td><code>season_decay</code><td><code>float</code><td><code>0.5</code><td>Per-season-back weight for <code>history_seasons</code> (0.5 = last season counts half).</table>
+<p><strong>Returns</strong></p>
+<p>A vintage table — <code>season</code> / <code>as_of_week</code> / <code>team_id</code> (Utf8) / <code>off_coef</code> / <code>def_coef</code> plus the per-vintage <code>intercept</code> and <code>hfa</code> scalars denormalized onto every row. Expected margin for (home h, away a): <code>h.off_coef + a.def_coef + intercept [+ hfa]</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int32<td>Season of the vintage.<tr><td><code>as_of_week</code><td>Int32<td>Week the vintage is for; its current-season games all come from weeks strictly before it (history_seasons can add earlier seasons' games, from any week).<tr><td><code>team_id</code><td>String<td>The team as the oracle's home_team / away_team names it (the nflverse abbreviation for the NFL, the team name, not the ESPN id, for college football).<tr><td><code>off_coef</code><td>Float64<td>Team's offensive coefficient in margin points.<tr><td><code>def_coef</code><td>Float64<td>Team's defensive coefficient in margin points; expected home margin is home off_coef + away def_coef + intercept (+ hfa).<tr><td><code>intercept</code><td>Float64<td>Fitted intercept of the vintage, the same on every row of it.<tr><td><code>hfa</code><td>Float64<td>Home-field advantage in margin points for the vintage, the same on every row of it.<tr><td><code>lam</code><td>Float64<td>Ridge penalty the vintage was fit with.<tr><td><code>cap</code><td>Float64<td>Response cap applied before the fit (|response| clipped to it); null when no cap was set.<tr><td><code>close_filter</code><td>Float64<td>Games with |response| beyond this were left out of the fit; null when no filter was set.</table>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">wexp </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> VintageStore</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> build_nfl_market_oracle</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> ridge_margin_vintages</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">oracle </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> build_nfl_market_oracle</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token number" style=color:#be123c>2022</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token number" style=color:#be123c>2023</span><span class="token punctuation" style=color:#4d5b74>]</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">store </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> VintageStore</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">store</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">register</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token string" style=color:#047857>"ridge"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> ridge_margin_vintages</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">oracle</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> lam</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>100.0</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> entity_key</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>"team_id"</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=run_backtest>run_backtest<a href=#run_backtest class=hash-link aria-label="Direct link to run_backtest" title="Direct link to run_backtest" translate=no>​</a></h3>
+<p><code>run_backtest(oracle: 'pl.DataFrame', predict: 'WeekPredictor', *, model_id: 'str', variant: 'Optional[VariantConfig]' = None, store: 'Optional[VintageStore]' = None, vintage_policy: 'str' = 'observed', week_slice: 'str' = 'all', era: 'str' = 'all', path: 'Optional[Union[str, Path]]' = None) -> 'tuple[pl.DataFrame, pl.DataFrame]'</code></p>
+<p>Walk an oracle frame forward week by week and score the predictions.</p>
+<p>For each <code>(season, week)</code> in walk order the engine receives
+<code>(history, slate, store)</code> — history holds only completed games
+strictly earlier in the walk; the slate has <code>OUTCOME_COLUMNS</code>
+removed and its <code>week</code> postseason-normalized. Predictions are
+validated (length, range) and scored per season + pooled via
+<code>~sportsdataverse.wexp.scoring.score_probs</code>, keyed by
+<code>variant_hash(variant)</code>.</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>oracle</code><td><code>DataFrame</code><td><td>Market-oracle frame (one row per game, unique <code>game_id</code>).<tr><td><code>predict</code><td><code>WeekPredictor</code><td><td>Week predictor returning one P(home) per slate row (nulls allowed for games the engine declines to rate).<tr><td><code>model_id</code><td><code>str</code><td><td>Stable model family identifier for the result rows.<tr><td><code>variant</code><td><code>Optional[VariantConfig]</code><td><code>None</code><td>Variant config; its hash keys the result rows (<code>"none"</code> when omitted).<tr><td><code>store</code><td><code>Optional[VintageStore]</code><td><code>None</code><td>Vintage feature store handed to the engine each week.<tr><td><code>vintage_policy</code><td><code>str</code><td><code>'observed'</code><td>Vintage label for the result rows.<tr><td><code>week_slice</code><td><code>str</code><td><code>'all'</code><td>Game-slice label.<tr><td><code>era</code><td><code>str</code><td><code>'all'</code><td>Era label.<tr><td><code>path</code><td><code>Optional[Union[str, Path]]</code><td><code>None</code><td>If given, result rows are appended to this leaderboard parquet.</table>
+<p><strong>Returns</strong></p>
+<p><code>(probs, rows)</code> — the oracle with <code>p_home</code> appended (original row order and original <code>week</code> labels), and the result rows.</p>
+<p><strong>Raises</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Exception<th>Description<tbody><tr><td><code>ValueError</code><td>On duplicate <code>game_id</code> rows, a prediction length mismatch, or probabilities outside <code>[0, 1]</code>.</table>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">wexp </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> build_nfl_market_oracle</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> elo_predictor</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> run_backtest</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">oracle </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> build_nfl_market_oracle</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token number" style=color:#be123c>2022</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token number" style=color:#be123c>2023</span><span class="token punctuation" style=color:#4d5b74>]</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">probs</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> rows </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> run_backtest</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">oracle</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> elo_predictor</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> model_id</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>"elo"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> path</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>"results/wexp/leaderboard.parquet"</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=score_baselines>score_baselines<a href=#score_baselines class=hash-link aria-label="Direct link to score_baselines" title="Direct link to score_baselines" translate=no>​</a></h3>
+<p><code>score_baselines(probs: 'pl.DataFrame', *, vintage_policy: 'str' = 'observed', week_slice: 'str' = 'all', era: 'str' = 'all', path: 'str | Path | None' = None) -> 'pl.DataFrame'</code></p>
+<p>Score every <code>p_*</code> baseline column per season and pooled.</p>
+<p>Pooled rows use <code>season = -1</code>. Metrics per model/season: <code>brier</code>,
+<code>log_loss</code>, <code>winner_accuracy</code>, <code>ece</code>. Ties (null <code>home_win</code>)
+and null probabilities are dropped per model, so the open-market
+baseline is scored only on games that actually held an open.</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>probs</code><td><code>DataFrame</code><td><td>Output of <code>baseline_probs</code>.<tr><td><code>vintage_policy</code><td><code>str</code><td><code>'observed'</code><td>Vintage label for the result rows.<tr><td><code>week_slice</code><td><code>str</code><td><code>'all'</code><td>Game-slice label.<tr><td><code>era</code><td><code>str</code><td><code>'all'</code><td>Era label.<tr><td><code>path</code><td><code>str | Path | None</code><td><code>None</code><td>If given, rows are appended to this leaderboard parquet.</table>
+<p><strong>Returns</strong></p>
+<p>The result rows (long format, RESULT_SCHEMA).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>league</code><td>String<td>League slug ("nfl" or "cfb").<tr><td><code>model_id</code><td>String<td>Model identifier (a baseline's column name without the p_ prefix for score_baselines).<tr><td><code>variant_hash</code><td>String<td>Stable hash of the full variant configuration.<tr><td><code>vintage_policy</code><td>String<td>Knowledge-cycle vintage label of the run.<tr><td><code>season</code><td>Int32<td>Season scored; -1 for the row pooled over every season.<tr><td><code>week_slice</code><td>String<td>Game-slice label ("all", "wk1-3", ...; "lined" for the rows scored only on games with a closing market line).<tr><td><code>era</code><td>String<td>Era label the run was scored under ("all" unless the caller passes one).<tr><td><code>metric</code><td>String<td>Metric name (brier, log_loss, winner_accuracy, ece).<tr><td><code>value</code><td>Float64<td>The metric's value for this model, season and slice.<tr><td><code>n</code><td>Int64<td>Games scored (ties and null probabilities dropped).</table>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">wexp </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> baseline_probs</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> build_nfl_market_oracle</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> score_baselines</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">probs </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> baseline_probs</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">build_nfl_market_oracle</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token number" style=color:#be123c>2022</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token number" style=color:#be123c>2023</span><span class="token punctuation" style=color:#4d5b74>]</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">rows </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> score_baselines</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">probs</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> path</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>"results/wexp/leaderboard.parquet"</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=score_probs>score_probs<a href=#score_probs class=hash-link aria-label="Direct link to score_probs" title="Direct link to score_probs" translate=no>​</a></h3>
+<p><code>score_probs(frame: 'pl.DataFrame', prob_col: 'str', *, league: 'str', model_id: 'str', variant_hash: 'str', vintage_policy: 'str', week_slice: 'str' = 'all', era: 'str' = 'all') -> 'pl.DataFrame'</code></p>
+<p>Score one probability column per season and pooled into result rows.</p>
+<p>The canonical scoring loop shared by the baseline driver and the
+walk-forward backtest. Pooled rows use <code>season = -1</code>. Ties (null
+<code>home_win</code>) and null probabilities are dropped, so a model scored on
+a partial-coverage column (e.g. the open-market baseline) is scored
+only on the games it actually predicted.</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>frame</code><td><code>DataFrame</code><td><td>Frame with <code>season</code>, <code>home_win</code>, and <code>prob_col</code>.<tr><td><code>prob_col</code><td><code>str</code><td><td>The probability column to score.<tr><td><code>league</code><td><code>str</code><td><td>League slug for the result rows.<tr><td><code>model_id</code><td><code>str</code><td><td>Stable model family identifier.<tr><td><code>variant_hash</code><td><code>str</code><td><td>Stable hash of the variant config.<tr><td><code>vintage_policy</code><td><code>str</code><td><td>Vintage label for the result rows.<tr><td><code>week_slice</code><td><code>str</code><td><code>'all'</code><td>Game-slice label.<tr><td><code>era</code><td><code>str</code><td><code>'all'</code><td>Era label.</table>
+<p><strong>Returns</strong></p>
+<p>Result rows (long format, <code>RESULT_SCHEMA</code>); empty frame with that schema if no season has a scorable game.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>league</code><td>String<td>League slug ("nfl" or "cfb").<tr><td><code>model_id</code><td>String<td>Model identifier (a baseline's column name without the p_ prefix for score_baselines).<tr><td><code>variant_hash</code><td>String<td>Stable hash of the full variant configuration.<tr><td><code>vintage_policy</code><td>String<td>Knowledge-cycle vintage label of the run.<tr><td><code>season</code><td>Int32<td>Season scored; -1 for the row pooled over every season.<tr><td><code>week_slice</code><td>String<td>Game-slice label ("all", "wk1-3", ...; "lined" for the rows scored only on games with a closing market line).<tr><td><code>era</code><td>String<td>Era label the run was scored under ("all" unless the caller passes one).<tr><td><code>metric</code><td>String<td>Metric name (brier, log_loss, winner_accuracy, ece).<tr><td><code>value</code><td>Float64<td>The metric's value for this model, season and slice.<tr><td><code>n</code><td>Int64<td>Games scored (ties and null probabilities dropped).</table>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">wexp </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> build_nfl_market_oracle</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> elo_ratings</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> score_probs</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">probs </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> elo_ratings</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">build_nfl_market_oracle</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token number" style=color:#be123c>2022</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token number" style=color:#be123c>2023</span><span class="token punctuation" style=color:#4d5b74>]</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">rows </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> score_probs</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">probs</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token string" style=color:#047857>"p_home"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> league</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>"nfl"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> model_id</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>"elo"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> variant_hash</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>"a1"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> vintage_policy</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>"V2"</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=sos_sor_vintages>sos_sor_vintages<a href=#sos_sor_vintages class=hash-link aria-label="Direct link to sos_sor_vintages" title="Direct link to sos_sor_vintages" translate=no>​</a></h3>
+<p><code>sos_sor_vintages(oracle: 'pl.DataFrame', ratings: 'pl.DataFrame', *, sigma: 'float' = 15.5, hfa: 'float' = 3.0) -> 'pl.DataFrame'</code></p>
+<p>As-of strength of schedule + strength of record, per team per week.</p>
+<p>For each <code>(season, as_of_week)</code> the team's completed games in
+strictly earlier weeks are joined to that vintage's opponent ratings.
+Strength of record uses the standard construction: the wins a
+league-average team (rating 0) would be expected to take from the
+same opponents at the same sites, subtracted from the wins actually
+taken. Positive SOR = the record is better than the schedule alone
+would produce.</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>oracle</code><td><code>DataFrame</code><td><td>Market-oracle frame (contract columns incl. team ids, <code>home_win</code> and <code>neutral_site</code>).<tr><td><code>ratings</code><td><code>DataFrame</code><td><td>Tidy vintage ratings — <code>season</code>, <code>as_of_week</code>, <code>team_id</code> (Utf8) and <code>rating</code> in MARGIN points (e.g. <code>off_coef - def_coef</code>, or <code>adj_net</code>).<tr><td><code>sigma</code><td><code>float</code><td><code>15.5</code><td>Margin SD for the expected-wins normal link.<tr><td><code>hfa</code><td><code>float</code><td><code>3.0</code><td>Home-field advantage in margin points (0 at neutral sites).</table>
+<p><strong>Returns</strong></p>
+<p>One row per <code>(season, as_of_week, team_id)</code>: <code>sos_played</code> (mean rating of opponents already faced), <code>sos_remaining</code> (mean rating of opponents still scheduled, rated as-of; postseason games count too, so this includes opponents a team meets only by qualifying), <code>sor</code> (wins above a league-average team's expectation), <code>games_played</code>. Weeks with no completed games emit no rows.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>col_name<th>type<th>description<tbody><tr><td><code>season</code><td>Int32<td>Season of the vintage.<tr><td><code>as_of_week</code><td>Int32<td>Week the vintage is for; only games from weeks strictly before it count.<tr><td><code>team_id</code><td>String<td>Team id as text.<tr><td><code>sos_played</code><td>Float64<td>Mean rating of the opponents already faced.<tr><td><code>sos_remaining</code><td>Float64<td>Mean rating of the opponents still on the schedule from this week on, rated as of this week. Postseason games count too, so before the postseason it already includes opponents a team meets only by qualifying.<tr><td><code>sor</code><td>Float64<td>Strength of record, wins taken minus the wins a league-average team would expect from the same games.<tr><td><code>games_played</code><td>UInt32<td>Completed games against opponents that have a rating in this vintage.</table>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> polars </span><span class="token keyword" style=color:#02507f>as</span><span class="token plain"> pl</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain"></span><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">wexp </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> build_nfl_market_oracle</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> ridge_margin_vintages</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> sos_sor_vintages</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">oracle </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> build_nfl_market_oracle</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token number" style=color:#be123c>2022</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token number" style=color:#be123c>2023</span><span class="token punctuation" style=color:#4d5b74>]</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">ratings </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> ridge_margin_vintages</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">oracle</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> lam</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>25.0</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">select</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">    </span><span class="token string" style=color:#047857>"season"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token string" style=color:#047857>"as_of_week"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token string" style=color:#047857>"team_id"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> rating</span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain">pl</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">col</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token string" style=color:#047857>"off_coef"</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"> </span><span class="token operator" style=color:#4d5b74>-</span><span class="token plain"> pl</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">col</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token string" style=color:#047857>"def_coef"</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">sos </span><span class="token operator" style=color:#4d5b74>=</span><span class="token plain"> sos_sor_vintages</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">oracle</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> ratings</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">sos</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token builtin">filter</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">pl</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">col</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token string" style=color:#047857>"as_of_week"</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token plain"> </span><span class="token operator" style=color:#4d5b74>==</span><span class="token plain"> </span><span class="token number" style=color:#be123c>10</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">sort</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token string" style=color:#047857>"sor"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> descending</span><span class="token operator" style=color:#4d5b74>=</span><span class="token boolean" style=color:#be123c>True</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">head</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=spearman_corr>spearman_corr<a href=#spearman_corr class=hash-link aria-label="Direct link to spearman_corr" title="Direct link to spearman_corr" translate=no>​</a></h3>
+<p><code>spearman_corr(a: 'np.ndarray', b: 'np.ndarray') -> 'float'</code></p>
+<p>Spearman rank correlation between two arrays.</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>a</code><td><code>ndarray</code><td><td>First array of values.<tr><td><code>b</code><td><code>ndarray</code><td><td>Second array of values (same length as <code>a</code>).</table>
+<p><strong>Returns</strong></p>
+<p>The Spearman rank correlation coefficient.</p>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> numpy </span><span class="token keyword" style=color:#02507f>as</span><span class="token plain"> np</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain"></span><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">_common</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">metrics </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> spearman_corr</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">spearman_corr</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">np</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">array</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token number" style=color:#be123c>1</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token number" style=color:#be123c>2</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token number" style=color:#be123c>3</span><span class="token punctuation" style=color:#4d5b74>]</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> np</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">array</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token number" style=color:#be123c>3</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token number" style=color:#be123c>1</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token number" style=color:#be123c>2</span><span class="token punctuation" style=color:#4d5b74>]</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=spread_to_prob>spread_to_prob<a href=#spread_to_prob class=hash-link aria-label="Direct link to spread_to_prob" title="Direct link to spread_to_prob" translate=no>​</a></h3>
+<p><code>spread_to_prob(spread: 'float', sigma: 'float') -> 'float'</code></p>
+<p>Map an expected home margin to a home win probability via a normal CDF.</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>spread</code><td><code>float</code><td><td>Expected HOME margin (positive = home favored).<tr><td><code>sigma</code><td><code>float</code><td><td>Margin standard deviation (league-specific, tuned on the harness — e.g. ~13.45 NFL).</table>
+<p><strong>Returns</strong></p>
+<p>P(home win) = Phi(spread / sigma).</p>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">wexp</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">market </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> spread_to_prob</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">spread_to_prob</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token number" style=color:#be123c>7.0</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> sigma</span><span class="token operator" style=color:#4d5b74>=</span><span class="token number" style=color:#be123c>13.45</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=variant_hash>variant_hash<a href=#variant_hash class=hash-link aria-label="Direct link to variant_hash" title="Direct link to variant_hash" translate=no>​</a></h3>
+<p><code>variant_hash(config: 'VariantConfig') -> 'str'</code></p>
+<p>Stable 12-hex identifier for a variant config.</p>
+<p>Field-order-insensitive (dataclass fields serialize in declaration
+order; <code>params</code> are sorted). Any change to any axis value or tunable
+produces a different hash — a re-tuned variant is a new leaderboard row.</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>config</code><td><code>VariantConfig</code><td><td>The variant.</table>
+<p><strong>Returns</strong></p>
+<p>First 12 hex chars of the SHA-256 of the canonical JSON form.</p>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">wexp</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">variants </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> VariantConfig</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> variant_hash</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">variant_hash</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">VariantConfig</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">core</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>"elo_margin"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> response</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>"raw"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">                           opponent_adjust</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>"none"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> prior</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>"flat"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"></span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">                           wp_map</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>"elo_logistic"</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> hfa</span><span class="token operator" style=color:#4d5b74>=</span><span class="token string" style=color:#047857>"fixed"</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div>
+<h3 class="anchor anchorTargetHideOnScrollNavbar_vjPI" id=winner_accuracy>winner_accuracy<a href=#winner_accuracy class=hash-link aria-label="Direct link to winner_accuracy" title="Direct link to winner_accuracy" translate=no>​</a></h3>
+<p><code>winner_accuracy(y_true: 'np.ndarray', p_pred: 'np.ndarray') -> 'float'</code></p>
+<p>Fraction of games where the model's favorite (p >= 0.5) won.</p>
+<p><strong>Parameters</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Parameter<th>Type<th>Default<th>Description<tbody><tr><td><code>y_true</code><td><code>ndarray</code><td><td>Array of binary home-win outcomes (0/1).<tr><td><code>p_pred</code><td><code>ndarray</code><td><td>Array of predicted home win probabilities.</table>
+<p><strong>Returns</strong></p>
+<p>The winner accuracy in [0, 1].</p>
+<p><strong>Example</strong></p>
+<div class="language-python codeBlockContainer_Ckt0 theme-code-block" style=--prism-color:#0e1626;--prism-background-color:#ffffff><div class=codeBlockContent_QJqH><pre tabindex=0 class="prism-code language-python codeBlock_bY9V thin-scrollbar" style=color:#0e1626;background-color:#ffffff><code class=codeBlockLines_e6Vv><div class=token-line style=color:#0e1626><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> numpy </span><span class="token keyword" style=color:#02507f>as</span><span class="token plain"> np</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain"></span><span class="token keyword" style=color:#02507f>from</span><span class="token plain"> sportsdataverse</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">wexp</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">scoring </span><span class="token keyword" style=color:#02507f>import</span><span class="token plain"> winner_accuracy</span><br/></div><div class=token-line style=color:#0e1626><span class="token plain">winner_accuracy</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token plain">np</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">array</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token number" style=color:#be123c>1</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token number" style=color:#be123c>0</span><span class="token punctuation" style=color:#4d5b74>]</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> np</span><span class="token punctuation" style=color:#4d5b74>.</span><span class="token plain">array</span><span class="token punctuation" style=color:#4d5b74>(</span><span class="token punctuation" style=color:#4d5b74>[</span><span class="token number" style=color:#be123c>0.7</span><span class="token punctuation" style=color:#4d5b74>,</span><span class="token plain"> </span><span class="token number" style=color:#be123c>0.6</span><span class="token punctuation" style=color:#4d5b74>]</span><span class="token punctuation" style=color:#4d5b74>)</span><span class="token punctuation" style=color:#4d5b74>)</span><br/></div></code></pre></div></div></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col noPrint_WFHX"><a href=https://github.com/sportsdataverse/sportsdataverse-py/edit/main/docs/versioned_docs/version-0.2.0/reference/subpackages/wexp/models-and-calculators-2.md target=_blank rel="noopener noreferrer" class=theme-edit-this-page><svg fill=currentColor height=20 width=20 viewBox="0 0 40 40" class=iconEdit_Z9Sw aria-hidden=true><g><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"/></g></svg>Edit this page</a></div><div class="col lastUpdated_JAkA"></div></div></footer></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href=/docs/0.2.0/reference/subpackages/wexp/models-and-calculators><div class=pagination-nav__sublabel>Previous</div><div class=pagination-nav__label>Models and calculators: EloConfig–response_ridge</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href=#result_rows class="table-of-contents__link toc-highlight">result_rows</a><li><a href=#ridge_margin_vintages class="table-of-contents__link toc-highlight">ridge_margin_vintages</a><li><a href=#run_backtest class="table-of-contents__link toc-highlight">run_backtest</a><li><a href=#score_baselines class="table-of-contents__link toc-highlight">score_baselines</a><li><a href=#score_probs class="table-of-contents__link toc-highlight">score_probs</a><li><a href=#sos_sor_vintages class="table-of-contents__link toc-highlight">sos_sor_vintages</a><li><a href=#spearman_corr class="table-of-contents__link toc-highlight">spearman_corr</a><li><a href=#spread_to_prob class="table-of-contents__link toc-highlight">spread_to_prob</a><li><a href=#variant_hash class="table-of-contents__link toc-highlight">variant_hash</a><li><a href=#winner_accuracy class="table-of-contents__link toc-highlight">winner_accuracy</a></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class=footer__title>Docs</div><ul class="footer__items clean-list"><li class=footer__item><a class=footer__link-item href=/docs/intro>Getting started</a><li class=footer__item><a class=footer__link-item href=/>Leagues</a><li class=footer__item><a class=footer__link-item href=/docs/category/tutorials>Tutorials</a><li class=footer__item><a class=footer__link-item href=/CHANGELOG>Changelog</a></ul></div><div class="theme-layout-footer-column col footer__col"><div class=footer__title>Community</div><ul class="footer__items clean-list"><li class=footer__item><a href=https://github.com/sportsdataverse/sportsdataverse-py target=_blank rel="noopener noreferrer" class=footer__link-item>GitHub<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://bsky.app/profile/sportsdataverse.org target=_blank rel="noopener noreferrer" class=footer__link-item>Bluesky<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://twitter.com/sportsdataverse target=_blank rel="noopener noreferrer" class=footer__link-item>X<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a></ul></div><div class="theme-layout-footer-column col footer__col"><div class=footer__title>SportsDataverse</div><ul class="footer__items clean-list"><li class=footer__item><a href=https://sportsdataverse.org target=_blank rel="noopener noreferrer" class=footer__link-item>sportsdataverse.org<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://sdvplot.sportsdataverse.org target=_blank rel="noopener noreferrer" class=footer__link-item>sdvplot<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://r.sportsdataverse.org target=_blank rel="noopener noreferrer" class=footer__link-item>R packages<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://sportsdataverse.org/status target=_blank rel="noopener noreferrer" class=footer__link-item>Data status<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPIU><use href=#theme-svg-external-link /></svg></a></ul></div></div><div class="footer__bottom text--center"><div class=footer__copyright>Copyright © 2026 <strong>sportsdataverse-py</strong>, developed by <a href=https://twitter.com/saiemgilani>Saiem Gilani</a>, part of the <a href=https://sportsdataverse.org>SportsDataverse</a>.</div></div></div></footer></div></body>

@@ -1,0 +1,556 @@
+# Men's college basketball — additional Python functions — Play-by-play processing
+
+> Men's college basketball — additional Python functions — Play-by-play processing — function reference in sdv-py, the SportsDataverse Python package.
+
+### build_athlete_identity_lookup {#build_athlete_identity_lookup}
+
+`build_athlete_identity_lookup(rosters: 'dict[int | str, dict]') -> 'dict[str, dict[str, Any]]'`
+
+R `build_athlete_identity_lookup`: athlete_id -> identity from team rosters.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `rosters` | `dict[int \| str, dict]` |  | Mapping of team_id -> that team's raw roster payload (`wbb/team_rosters/json/{season}/{team_id}.json`). NOTE: R walks `raw$athletes` directly here (no position-bucket unwrap, unlike the rosters dataset itself). |
+
+**Returns**
+
+athlete_id (str) -> identity fields for `helper_wbb_player_season_stats`.
+
+### build_mbb_player_identity_lookup {#build_mbb_player_identity_lookup}
+
+`build_mbb_player_identity_lookup(player_box: 'pl.DataFrame') -> 'dict[str, dict[str, Any]]'`
+
+R `build_identity_lookup(season)`: athlete_id -> identity from the
+
+season's already-compiled `player_box` -- the authoritative "who played
+in season Y" source (ESPN's team-roster endpoint is current-only and
+cannot answer that for historical seasons).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `player_box` | `DataFrame` |  | The season's compiled player_box frame (e.g. `nba/player_box/parquet/player_box_{season}.parquet`, or whatever the season builder just wrote for this pass). Must carry `athlete_id`; other identity columns are best-effort. |
+
+**Returns**
+
+athlete_id (str) -> identity fields for `helper_nba_player_season_stats`. When an athlete appears in multiple rows (multiple games), the row of the LATEST `game_date` wins (frame order breaks ties and decides when there is no `game_date`) -- R's `!duplicated(athlete_id, fromLast = TRUE)`, which keeps an athlete's most recent team within the season. The published player_box is written newest game first, so frame order alone kept a traded athlete's FIRST team.
+
+### classify_point_value {#classify_point_value}
+
+`classify_point_value(dist_ft: 'float', x: 'float', y: 'float', *, league: 'str', season: 'int') -> 'int'`
+
+2 or 3 from basket-relative geometry (arc radius + corner band).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `dist_ft` | `float` |  | Euclidean distance from the basket, feet. |
+| `x` | `float` |  | Lateral offset from the basket, feet (baseline direction). |
+| `y` | `float` |  | Distance up-court from the basket, feet. |
+| `league` | `str` |  | `"mens"` or `"womens"`. |
+| `season` | `int` |  | Season-ending year (selects the arc era). |
+
+**Returns**
+
+`3` at/beyond the arc or in the corner band, else `2`.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_shots_adapter import classify_point_value
+classify_point_value(24.0, 0.0, 24.0, league="mens", season=2020)
+```
+
+### classify_zone_geometry {#classify_zone_geometry}
+
+`classify_zone_geometry(dist_ft: 'float', x: 'float', y: 'float', *, league: 'str', season: 'int') -> 'str'`
+
+Shot zone from geometry: `rim | paint | mid | corner3 | abovebreak3`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `dist_ft` | `float` |  | Euclidean distance from the basket, feet. |
+| `x` | `float` |  | Lateral offset from the basket, feet. |
+| `y` | `float` |  | Distance up-court from the basket, feet. |
+| `league` | `str` |  | `"mens"` or `"womens"`. |
+| `season` | `int` |  | Season-ending year (selects the arc era). |
+
+**Returns**
+
+One of `rim`, `paint`, `mid`, `corner3`, `abovebreak3`.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_shots_adapter import classify_zone_geometry
+classify_zone_geometry(2.0, 0.0, 2.0, league="mens", season=2020)
+```
+
+### classify_zone_type {#classify_zone_type}
+
+`classify_zone_type(type_text: "'str | None'") -> "'str | None'"`
+
+Collapse a source shot-type label to `rim | arc3 | jump`.
+
+Note: the 2025+ ESPN shots release carries NO three-point marker in
+`type_text` (vocabulary is JumpShot/LayUpShot/DunkShot/TipShot), so
+`arc3` typically comes from geometry/score_value there; the branch
+exists for sources that do label threes.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `type_text` | `str \| None` |  | Source label (e.g. `"DunkShot"`); `None` passes through. |
+
+**Returns**
+
+`rim`, `arc3`, `jump`, or `None` for null input.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_shots_adapter import classify_zone_type
+classify_zone_type("DunkShot")
+```
+
+### espn_shots_to_canonical {#espn_shots_to_canonical}
+
+`espn_shots_to_canonical(espn: 'pl.DataFrame', *, league: 'str', season: 'int', scale: "'tuple[float, float, float] | None'" = None) -> 'pl.DataFrame'`
+
+ESPN `load_mbb_shots` frame -> the canonical shot frame.
+
+Field-goal attempts only (free throws and sentinel-coordinate rows are
+dropped). `point_value` comes from `score_value` -- the release
+populates it on misses too, and its `type_text` carries NO three-point
+marker, so `arc3` is value-derived. Coordinates are re-based to the
+fitted basket origin and scaled to feet.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `espn` | `DataFrame` |  | `load_mbb_shots`-shaped frame. |
+| `league` | `str` |  | `"mens"` or `"womens"`. |
+| `season` | `int` |  | Season-ending year. |
+| `scale` | `tuple[float, float, float] \| None` | `None` | Optional pre-fitted `(origin_x, origin_y, feet_per_unit)`; fitted from `espn` when `None`. |
+
+**Returns**
+
+The canonical shot frame (`CANONICAL_SHOT_SCHEMA`); empty input returns the zero-row schema.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Unique game identifier. |
+| `season` | Int64 | Season year. |
+| `team_id` | String | Unique team identifier. |
+| `shooter_id` | String | Unique identifier for shooter. |
+| `shot_x` | Float64 |  |
+| `shot_y` | Float64 |  |
+| `dist_ft` | Float64 |  |
+| `shot_zone` | String |  |
+| `shot_type` | String | Shot type label (e.g. 'Jump Shot', 'Layup'). |
+| `made` | Boolean |  |
+| `point_value` | Int64 |  |
+| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
+| `sec_left` | Float64 |  |
+| `source` | String |  |
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_loaders import load_mbb_shots
+from sportsdataverse.mbb.mbb_shots_adapter import espn_shots_to_canonical
+df = espn_shots_to_canonical(load_mbb_shots([2025]), league="mens", season=2025)
+```
+
+### fit_espn_court_scale {#fit_espn_court_scale}
+
+`fit_espn_court_scale(espn: 'pl.DataFrame', *, league: 'str', season: 'int') -> "'tuple[float, float, float]'"`
+
+Fit the ESPN raw-coordinate court scale: `(origin_x, origin_y, feet_per_unit)`.
+
+The release's `coordinate_{x,y}_raw` grid is basket-anchored half-court
+(width 0-50, rim cluster near `(25, 2)`). Origin = median raw
+coordinates of made rim-type shots; `feet_per_unit` = arc radius /
+median unit-distance of made threes from that origin -- fitted, not
+guessed, so a units change in the release shows up as a scale shift.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `espn` | `DataFrame` |  | `load_mbb_shots`-shaped frame. |
+| `league` | `str` |  | `"mens"` or `"womens"`. |
+| `season` | `int` |  | Season-ending year (selects the arc radius). |
+
+**Returns**
+
+`(origin_x, origin_y, feet_per_unit)`; documented fallbacks `(25.0, 2.0, 1.0)` when either calibration subset is empty.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_shots_adapter import fit_espn_court_scale
+scale = fit_espn_court_scale(espn, league="mens", season=2025)
+```
+
+### mbb_pbp_disk {#mbb_pbp_disk}
+
+`mbb_pbp_disk(game_id, path_to_json)`
+
+Read a saved ESPN MBB play-by-play payload from disk.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `game_id` |  |  | The ESPN game id; the file read is `{game_id}.json`. |
+| `path_to_json` |  |  | The directory holding the saved payloads. |
+
+**Returns**
+
+The payload exactly as saved (the raw ESPN summary JSON), ready for `helper_mbb_pbp`.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `FileNotFoundError` | There is no `{game_id}.json` in `path_to_json`. |
+
+### mbb_shot_data {#mbb_shot_data}
+
+`mbb_shot_data(seasons: "'int | list[int]'", *, source: 'str' = 'espn', league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+
+Season(s) of shots in the canonical frame (the spine's data entry point).
+
+`source="espn"` loads the sportsdataverse-data shots release
+(`load_mbb_shots` / `load_wbb_shots`) and canonicalizes it. The NCAA
+HTML path is per-game, not per-season -- parse with
+`create_shot_event_data` and flatten via `shot_events_to_frame`
+instead (`source="ncaa"` raises with that pointer).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season (e.g. `2025`) or list of seasons. |
+| `source` | `str` | `'espn'` | `"espn"` (the only batch source). |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+The canonical shot frame; seasons the release doesn't cover are skipped, and no coverage at all returns the zero-row schema.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Unique game identifier. |
+| `season` | Int64 | Season year. |
+| `team_id` | String | Unique team identifier. |
+| `shooter_id` | String | Unique identifier for shooter. |
+| `shot_x` | Float64 |  |
+| `shot_y` | Float64 |  |
+| `dist_ft` | Float64 |  |
+| `shot_zone` | String |  |
+| `shot_type` | String | Shot type label (e.g. 'Jump Shot', 'Layup'). |
+| `made` | Boolean |  |
+| `point_value` | Int64 |  |
+| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
+| `sec_left` | Float64 |  |
+| `source` | String |  |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `source` is not `"espn"`. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import mbb_shot_data
+shots = mbb_shot_data(2025)
+
+# Pipeline next step (one line)
+
+shots.group_by("shot_zone").agg(pl.col("made").mean()).sort("shot_zone")
+```
+
+### ncaa_mbb_game_pbp {#ncaa_mbb_game_pbp}
+
+`ncaa_mbb_game_pbp(game_id: 'object', *, fetcher: 'Optional[_SupportsFetchGamePbp]' = None, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, Any]'"`
+
+Scrape one MBB game's play-by-play (bigballR `scrape_game`).
+
+Fetches `stats.ncaa.org/contests/{game_id}/play_by_play` and parses it
+through `parse_ncaa_bb_game_pbp` with the MBB period model
+`(2, 1200, 300)`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `game_id` | `object` |  | NCAA contest id (e.g. `"6470186"`). |
+| `fetcher` | `Optional[_SupportsFetchGamePbp]` | `None` | Optional injected fetcher exposing `fetch_game_pbp` (for tests/offline use). Defaults to a fresh `NcaaFetcher.with_browser()` context per call. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+The 44-column play-by-play frame (zero rows when the game is not found).
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Unique game identifier. |
+| `game_date` | String | Game date (YYYY-MM-DD). |
+| `home` | String | Home. |
+| `away` | String | Away record. |
+| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
+| `clock` | String | Game clock value. |
+| `game_time` | String | Game start time. |
+| `game_seconds` | Int64 |  |
+| `home_score` | Int64 | Home team score at the time of the play. |
+| `away_score` | Int64 | Away team score at the time of the play. |
+| `event_team` | String |  |
+| `event_description` | String |  |
+| `player_1` | String |  |
+| `player_2` | String |  |
+| `event_type` | String | Event / play type code (V2 PBP). |
+| `event_result` | String |  |
+| `shot_value` | Int64 | Point value of the shot (2 or 3). |
+| `event_length` | Int64 |  |
+| `poss_num` | Int64 |  |
+| `poss_team` | String |  |
+| `poss_length` | Int64 |  |
+| `is_transition` | Boolean |  |
+| `home_1` | String |  |
+| `home_2` | String |  |
+| `home_3` | String |  |
+| `home_4` | String |  |
+| `home_5` | String |  |
+| `away_1` | String |  |
+| `away_2` | String |  |
+| `away_3` | String |  |
+| `away_4` | String |  |
+| `away_5` | String |  |
+| `status` | String | Status label. |
+| `is_garbage_time` | Boolean |  |
+| `sub_deviate` | Int64 |  |
+| `points_in_paint` | Int8 | 1 when the event's stats.ncaa.org (LiveStats) description carries the pointsinthepaint qualifier, else 0; null on a pre-LiveStats (V1) page, which has no qualifiers. Same flag as the NBA / WNBA CDN qualifier of that name. |
+| `from_turnover` | Int8 | 1 when the description carries the fromturnover qualifier (the shot or free throw came off a turnover), else 0; null on a V1 page. |
+| `second_chance` | Int8 | 1 when the description carries the 2ndchance qualifier (the shot or free throw came after an offensive rebound), else 0; null on a V1 page. |
+| `fast_break` | Int8 | 1 when the description carries the fastbreak qualifier, else 0; null on a V1 page. The vendor's own tag, independent of is_transition, which bigballR derives from the possession's timing. |
+| `in_penalty` | Int8 | Always null for stats.ncaa.org, which ships no penalty or bonus qualifier; kept so the column set matches the NBA / WNBA CDN play-by-play. |
+| `foul_subtype` | String | The LiveStats foul type on a foul row, the lower-case token after "foul" (e.g., "personal", "offensive", "technical", "flagrant1"); null on every other row and on V1 pages. |
+| `foul_descriptor` | String | The LiveStats qualifiers after the foul type, lower-case and ';'-joined in vendor order (e.g., "shooting", "oneandone", "looseball", "flagrant1", "classa", "looseball;oneandone"), without the free-throw count (free_throws_awarded) and the "Technical" repeated on coach / bench / admin fouls; null when the foul carries none, on other rows and on V1 pages. |
+| `turnover_subtype` | String | The LiveStats turnover type on a turnover row, the lower-case token after "turnover" (e.g., "badpass", "lostball", "travel", "offensive", "shotclock"); null on every other row and on V1 pages. |
+| `free_throws_awarded` | Int8 | Free throws a foul awards, read from its 1freethrow / 2freethrow / 3freethrow token; null when the foul row carries none (a one-and-one, or a foul with no free throws) and on non-foul rows. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `game_id` is not an integral contest id (`None`, NaN, `6470186.5`); a float such as `6470186.0` is accepted. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_game_pbp import ncaa_mbb_game_pbp
+df = ncaa_mbb_game_pbp("6470186")
+print(df.shape)
+
+# Offline with an injected fetcher
+
+df = ncaa_mbb_game_pbp("6470186", fetcher=my_fetcher)
+
+# Pipeline next step (one line)
+
+df.filter(pl.col("event_type") == "Three Point Jumper").head()
+```
+
+### repair_espn_pbp_order {#repair_espn_pbp_order}
+
+`repair_espn_pbp_order(pbp: 'pl.DataFrame', *, games: 'Iterable[int | str] | None' = None) -> 'pl.DataFrame'`
+
+Apply the named in-tick order repairs R1 and R2 to ESPN basketball play-by-play.
+
+ESPN's `plays` array is clock-ordered, but inside one clock tick it follows ESPN's typing order. Two
+named repairs of the basketball pbp event-order policy fix the impossible placements that order
+produces. Each acts inside one tick (a run of equal `(period_number, clock_display_value)` in array
+order) and moves one row:
+
+* R1 `andone_ft_after_basket`: the shooter's lone non-technical free throw at a tick comes before that
+  shooter's made field goal at the same tick, with no rebound of any kind between (team rebounds
+  included; a turnover does not stop it), and the free throw does not already follow that shooter's
+  made field goal at the tick. The field goal moves to just before the earliest foul or free throw of
+  that trip (the rows after the tick's previous shot, rebound or turnover).
+* R2 `putback_rebound_before_basket`: a player rebound whose nearest earlier shot is the same player's
+  made field goal at the same tick (ESPN types some "Defensive Rebound"). The rebound moves to just
+  before that field goal, wherever R1 put it.
+
+Detection follows the event-order audit's checks C3 (`andone_ft_first`) and C4a (`putback_after`).
+Each game is first put back in ESPN's array order (`game_play_number`, when the frame has it), so a
+second call returns the same rows and the same provenance. Rows are never added or dropped,
+`game_play_number` keeps the array position, no row leaves its tick, and every operation is grouped
+by `game_id`. A game whose `score_source` is `"rebuilt"` and whose rows moved (a repair moved one,
+or the frame came in another order than the array order) gets its `home_score` / `away_score` summed
+again inside each tick in the repaired order (the builders' rule, crediting `home_team_id` /
+`away_team_id`), from the score entering the tick: the tick's lowest score less that row's points, so
+the result does not depend on the order the rows came in, and the rebuilt score never dips. A game that keeps ESPN's posted scores
+(`score_source` `"espn"`, or no `score_source`) keeps its score columns: a moved basket carries the
+score ESPN posted after its free throw, and the score dips. The `helper_<lg>_play_by_play(...,
+order_repairs=True)` builders repair only rebuilt games; pass `games=` to do the same.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | ESPN basketball play-by-play for one or more games (`helper_<lg>_play_by_play` or `load_<lg>_pbp` output). Reads `game_id` (a frame without it is one game), `game_play_number` (else the rows are taken as array order), `period_number`, `clock_display_value`, `type_text`, `athlete_id_1`, `scoring_play`, `shooting_play`, `score_value` and `points_attempted` (a missing one of the last six reads as null), and for the re-score `score_source`, `team_id`, `home_team_id` and `away_team_id`. |
+| `games` | `Iterable[int \| str] \| None` | `None` | Only repair these `game_id` values; the other games keep the array order (`order_source` `"espn_array"`). None (default) repairs every game. |
+
+**Returns**
+
+The same rows in the repaired order (games in first-appearance order) with three columns appended: `order_index` (Int64, 0-based position in the repaired order within the game), `order_repair` (String: `"andone_ft_after_basket"` or `"putback_rebound_before_basket"` on a moved row, else null) and `order_source` (String, per game: `"espn_array+R1/R2"` where a repair moved a row, else `"espn_array"`). Existing columns of those names are replaced in place (a frame that already has all three keeps their positions). Inside a moved tick, `end_*_seconds_remaining` and the `lag_` / `lead_` period columns keep their array-order sequence by position. A zero-row `pbp` comes back with the three columns added.
+
+| col_name | type | description |
+|---|---|---|
+| `game_play_number` | Int64 | Sequential play number within the game. |
+| `id` | Int64 | Id. |
+| `sequence_number` | Int64 | Sequence number representing a shot-possession (V3 PBP). |
+| `type_id` | Int64 | Type identifier (numeric). |
+| `type_text` | String | Display text for the type field. |
+| `text` | String | Text description of the play / record. |
+| `away_score` | Int64 | Away team score at the time of the play. |
+| `home_score` | Int64 | Home team score at the time of the play. |
+| `period_number` | Int64 | Numeric period (1-4 for quarters; 5+ for OT). |
+| `period_display_value` | String | Period display label (e.g. '1st Quarter', 'OT'). |
+| `clock_display_value` | String | Game clock display string (e.g. '8:32'). |
+| `scoring_play` | Boolean | TRUE if the play resulted in points scored. |
+| `score_value` | Int64 | Point value of the play (2 / 3 / 1). |
+| `team_id` | Int64 | Unique team identifier. |
+| `wallclock` | String | Wallclock. |
+| `shooting_play` | Boolean | TRUE if the play was a shooting attempt. |
+| `coordinate_x_raw` | Float64 | X coordinate as returned by the API before any adjustment. |
+| `coordinate_y_raw` | Float64 | Y coordinate as returned by the API before any adjustment. |
+| `points_attempted` | Int64 | Point value at stake on the shot attempt (3 for threes, 2 for other field goals, 1 for free throws), from the ESPN play type. |
+| `short_description` | String | Shortened version of ESPN's play description text, without score context. |
+| `athlete_id_1` | Int64 | Primary athlete identifier (e.g. shooter). |
+| `athlete_id_2` | Int64 | Secondary athlete identifier (e.g. assister / fouler). |
+| `game_id` | Int64 | Unique game identifier. |
+| `season` | Int64 | Season year. |
+| `season_type` | Int64 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
+| `home_team_id` | Int64 | Unique identifier for the home team. |
+| `home_team_name` | String | Home team name. |
+| `home_team_mascot` | String | Home team mascot. |
+| `home_team_abbrev` | String | Home team three-letter abbreviation. |
+| `home_team_name_alt` | String | Alternate home team name. |
+| `away_team_id` | Int64 | Unique identifier for the away team. |
+| `away_team_name` | String | Away team name. |
+| `away_team_mascot` | String | Away team mascot. |
+| `away_team_abbrev` | String | Away team three-letter abbreviation. |
+| `away_team_name_alt` | String | Alternate away team name. |
+| `game_spread` | Float64 | Game spread (signed; positive = home favored). |
+| `home_favorite` | Boolean | TRUE if the home team is the betting favorite. |
+| `game_spread_available` | Boolean | TRUE if a point spread was available. |
+| `home_team_spread` | Float64 | Home team's point spread. |
+| `half` | Int64 | Half of the game (1 or 2). |
+| `time` | String | Time / clock value. |
+| `clock_minutes` | Int64 | Clock minutes split out for convenience. |
+| `clock_seconds` | Int64 | Clock seconds split out for convenience. |
+| `home_timeout_called` | Boolean | True when the home team called a timeout on the play. |
+| `away_timeout_called` | Boolean | True when the away team called a timeout on the play. |
+| `lag_period` | Int64 | Period number of the previous play in ESPN's array order within the game (period_number shifted forward one row within game_id, before any repair), and null on each game's first array row. |
+| `lead_period` | Int64 | Period number of the next play in ESPN's array order within the game (period_number shifted back one row within game_id, before any repair), and null on each game's final array row. |
+| `lag_half` | Int64 | A lag column on the half |
+| `lead_half` | Int64 | A lead column on the half |
+| `start_period_seconds_remaining` | Int64 | Seconds left in the current period when the play started, computed as 60 times the game clock minutes plus the seconds, so 1200 at the tip of each 20-minute half and 300 at the start of an overtime. |
+| `start_game_seconds_remaining` | Int64 | Seconds remaining in the game at the start of the play. |
+| `end_period_seconds_remaining` | Int64 | Seconds left in the period when the play ended. |
+| `end_game_seconds_remaining` | Int64 | Seconds remaining in the game at the end of the play. |
+| `coordinate_x` | Float64 | X coordinate on the court (half-court layout). |
+| `coordinate_y` | Float64 | Y coordinate on the court (half-court layout). |
+| `game_date` | Date | Game date (YYYY-MM-DD). |
+| `game_date_time` | Datetime | Game start date/time (ISO 8601). |
+| `score_source` | String | Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays in the order given and equal to the official final on the last play) or 'espn' (ESPN's per-play values, kept when the rebuild misses the final or the game has no final). The play-by-play builders repair only a 'rebuilt' game. |
+| `order_index` | Int64 | 0-based position of the play in the repaired order within its game (Int64); game_play_number keeps ESPN's array position. |
+| `order_repair` | String | The repair that moved this row: "andone_ft_after_basket" (R1, a made basket moved ahead of the foul and free throw of its own trip) or "putback_rebound_before_basket" (R2, a rebound moved ahead of its putback); null for a row that did not move. |
+| `order_source` | String | Per game: "espn_array+R1/R2" when the repairs moved any row, else "espn_array" (ESPN's array order kept). The helper_<lg>_play_by_play builders give "espn_array+scores_kept" to a game they leave in array order because it keeps ESPN's posted scores although a repair applies. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | When a non-empty `pbp` lacks `period_number` or `clock_display_value`, or `games` is given and `pbp` (empty or not) has no `game_id` or holds an id `game_id` cannot take. |
+
+**Example**
+
+```python
+from sportsdataverse.basketball.espn_order_repairs import repair_espn_pbp_order
+from sportsdataverse.nba import load_nba_pbp
+pbp = load_nba_pbp(seasons=[2015])
+fixed = repair_espn_pbp_order(pbp)
+print(fixed["order_repair"].value_counts())
+
+# Repair only the games whose running score is rebuilt (the builders' choice)
+
+import polars as pl
+rebuilt = pbp.filter(pl.col("score_source") == "rebuilt")["game_id"].unique()
+fixed = repair_espn_pbp_order(pbp, games=rebuilt)
+
+# Pipeline next step (the rows a repair moved)
+
+fixed.filter(pl.col("order_repair").is_not_null()).select("game_id", "game_play_number", "order_index")
+```
+
+### shot_events_to_frame {#shot_events_to_frame}
+
+`shot_events_to_frame(events: 'list[ShotEvent]', *, season: 'int', league: 'str' = 'mens') -> 'pl.DataFrame'`
+
+Flatten NCAA HTML `ShotEvent` objects to the canonical frame.
+
+The NCAA SVG shot maps carry location + made/miss but no shot-type label
+(`shot_type = "unknown"`); `point_value`/`shot_zone` come from the
+geometry classifiers. The parser-phase `pts` field is the MADE flag
+(1/0), not the point value.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `events` | `list[ShotEvent]` |  | Parsed shot events (`create_shot_event_data` output). |
+| `season` | `int` |  | Season-ending year the events belong to. |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
+
+**Returns**
+
+The canonical shot frame (`CANONICAL_SHOT_SCHEMA`); empty input returns the zero-row schema.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Unique game identifier. |
+| `season` | Int64 | Season year. |
+| `team_id` | String | Unique team identifier. |
+| `shooter_id` | String | Unique identifier for shooter. |
+| `shot_x` | Float64 |  |
+| `shot_y` | Float64 |  |
+| `dist_ft` | Float64 |  |
+| `shot_zone` | String |  |
+| `shot_type` | String | Shot type label (e.g. 'Jump Shot', 'Layup'). |
+| `made` | Boolean |  |
+| `point_value` | Int64 |  |
+| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
+| `sec_left` | Float64 |  |
+| `source` | String |  |
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_shots_adapter import shot_events_to_frame
+df = shot_events_to_frame(events, season=2025)
+```
