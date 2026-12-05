@@ -179,9 +179,22 @@ def test_generic_athlete_injuries_table_equals_the_nba_capture():
     assert generic == nba
 
 
-# Leagues with no same-league athlete to name: Core v2 lists no CFL athletes (seasons 2019-2023
-# and 2026, checked 2026-12-04/05), so cfl keeps the endpoint's default (NBA) example.
-_NO_LEAGUE_ATHLETE = {"cfl"}
+# The leagues whose Core v2 injuries route cannot work get no wrapper (``exclude_leagues``): nine
+# answered HTTP 500 for every athlete tried and Core v2 lists no CFL athletes (seasons 2019-2023
+# and 2026), checked 2026-12-04/05. The generic ``soccer`` family (league eng.1) keeps its wrapper.
+_NO_PLAYER_INJURIES = {
+    "mls", "ligamx", "ucl", "uel", "nwsl", "wc", "wwc", "college_baseball", "college_softball", "cfl",
+}  # fmt: skip
+
+
+def test_player_injuries_is_removed_for_the_leagues_whose_route_cannot_work():
+    ep = _endpoint("athlete_injuries")
+    emitting = {lg.prefix for lg in _CFG.leagues if lg.emits(ep)}
+    assert sorted(emitting & _NO_PLAYER_INJURIES) == []
+    assert {lg.prefix for lg in _CFG.leagues} >= _NO_PLAYER_INJURIES  # a prefix typo cannot pass vacuously
+    assert {"soccer", "epl", "nba", "cfb", "ufl"} <= emitting
+    for prefix in _NO_PLAYER_INJURIES:
+        assert not hasattr(_module(prefix), f"espn_{prefix}_player_injuries"), prefix
 
 
 def test_player_injuries_each_league_has_a_distinct_example():
@@ -195,8 +208,7 @@ def test_player_injuries_each_league_has_a_distinct_example():
     ep = _endpoint("athlete_injuries")
     emitting = {lg.prefix for lg in _CFG.leagues if lg.emits(ep)}
     examples = ep.league_example_args
-    assert sorted(emitting - set(examples) - _NO_LEAGUE_ATHLETE) == []
-    assert sorted(set(examples) & _NO_LEAGUE_ATHLETE) == []  # an exemption that gained an example
+    assert sorted(emitting - set(examples)) == []
     assert sorted(set(examples) - emitting) == []
     owners: dict = {}
     for prefix, args in examples.items():

@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # CFL — ESPN core API (v2)
 
-`sportsdataverse.football.cfl` — 82 endpoints.
+`sportsdataverse.football.cfl` — 81 endpoints.
 
 ## Game
 
@@ -50,7 +50,6 @@ toc_max_heading_level: 2
 | [espn_cfl_player_awards](core/player.md#espn_cfl_player_awards) | Athlete awards. |
 | [espn_cfl_player_seasons](core/player.md#espn_cfl_player_seasons) | Athlete seasons. |
 | [espn_cfl_player_records](core/player.md#espn_cfl_player_records) | Athlete records. |
-| [espn_cfl_player_injuries](core/player.md#espn_cfl_player_injuries) | The injury reports ESPN currently lists for an athlete under one season, one row per report. It is not a history: ESPN normally lists only the latest report … |
 | [espn_cfl_player_notes](core/player.md#espn_cfl_player_notes) | Athlete notes. |
 | [espn_cfl_player_vs_player](core/player.md#espn_cfl_player_vs_player) | Athlete vs athlete. |
 
