@@ -390,7 +390,7 @@ def test_scoreboard_second_chunk_partial_warns(monkeypatch):
 
 
 def test_scoreboard_partial_warning_points_at_the_caller(monkeypatch):
-    """stacklevel=2: the warning is reported at the yahoo_cfb_scoreboard call site, this file."""
+    """The warning is reported at the yahoo_cfb_scoreboard call site, this file (not inside the module)."""
     _route(monkeypatch, leagueGameIdsByDate=_listing("a", "b"), scoreboardGame={"data": {"games": [{"gameId": "a"}]}})
     with pytest.warns(UserWarning) as rec:
         y.yahoo_cfb_scoreboard(season=2025, week=1)

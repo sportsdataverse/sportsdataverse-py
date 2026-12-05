@@ -600,6 +600,41 @@ def _scoreboard_row(game: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _scoreboard_chunk(listed: List[str], **kwargs: Any) -> List[Dict[str, Any]]:
+    """``scoreboardGame`` for one chunk of listed ids: each requested id once, in answer order.
+
+    leagueGameIdsByDate listed these games, so "nothing" here (a 404, a 204, an empty body or no games)
+    is a failed fetch, not an empty week: NoDataError or zero rows would make callers drop the whole
+    week. Some but not all of them warns, naming the missing ids, at the caller of
+    :func:`yahoo_cfb_scoreboard`.
+    """
+    try:
+        raw = _shangrila_get("scoreboardGame", {"gameId": ",".join(listed)}, **kwargs)
+    except NoDataError as exc:
+        raise AssetFetchError(
+            f"scoreboardGame answered 404 for the {len(listed)} listed games ({_id_list(listed)})"
+        ) from exc
+    # keep only requested ids, first occurrence: duplicates, null and unrequested ids are dropped
+    wanted = set(listed)
+    found: Dict[str, Dict[str, Any]] = {}
+    for game in _games(raw):
+        gid = game.get("gameId")
+        if isinstance(gid, str) and gid in wanted and gid not in found:
+            found[gid] = game
+    if not found:
+        raise AssetFetchError(f"scoreboardGame returned none of the {len(listed)} listed games ({_id_list(listed)})")
+    missing = [gid for gid in listed if gid not in found]
+    if missing:
+        head, more = _id_head(missing)
+        warnings.warn(
+            f"scoreboardGame returned {len(found)} of {len(listed)} listed games; missing: {head}"
+            + (f" (+{more} more)" if more else ""),
+            UserWarning,
+            stacklevel=3,  # past this helper, to the caller of yahoo_cfb_scoreboard
+        )
+    return list(found.values())
+
+
 @overload
 def yahoo_cfb_scoreboard(
     season: int,
@@ -709,37 +744,7 @@ def yahoo_cfb_scoreboard(
     ids = list(dict.fromkeys(g.get("gameId") for g in leagues[0].get("games") or [] if g.get("gameId")))
     games: List[Dict[str, Any]] = []
     for i in range(0, len(ids), _SCOREBOARD_CHUNK):
-        listed = ids[i : i + _SCOREBOARD_CHUNK]
-        # leagueGameIdsByDate listed these games, so "nothing" here (a 404, a 204, an empty
-        # body or no games) is a failed fetch, not an empty week: NoDataError or zero rows
-        # would make callers drop the whole week
-        try:
-            raw = _shangrila_get("scoreboardGame", {"gameId": ",".join(listed)}, **kwargs)
-        except NoDataError as exc:
-            raise AssetFetchError(
-                f"scoreboardGame answered 404 for the {len(listed)} listed games ({_id_list(listed)})"
-            ) from exc
-        # keep only requested ids, first occurrence: duplicates, null and unrequested ids are dropped
-        wanted = set(listed)
-        found: Dict[str, Dict[str, Any]] = {}
-        for game in _games(raw):
-            gid = game.get("gameId")
-            if isinstance(gid, str) and gid in wanted and gid not in found:
-                found[gid] = game
-        if not found:
-            raise AssetFetchError(
-                f"scoreboardGame returned none of the {len(listed)} listed games ({_id_list(listed)})"
-            )
-        missing = [gid for gid in listed if gid not in found]
-        if missing:
-            head, more = _id_head(missing)
-            warnings.warn(
-                f"scoreboardGame returned {len(found)} of {len(listed)} listed games; missing: {head}"
-                + (f" (+{more} more)" if more else ""),
-                UserWarning,
-                stacklevel=2,
-            )
-        games += found.values()
+        games += _scoreboard_chunk(ids[i : i + _SCOREBOARD_CHUNK], **kwargs)
     if not return_parsed:
         return {"data": {"games": games}}
     frame = pl.DataFrame([_scoreboard_row(g) for g in games], schema=_SCOREBOARD_SCHEMA, strict=False)
