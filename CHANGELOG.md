@@ -180,9 +180,9 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   feet. CFB ratings are refit (`efficiency_ratings` runs the `cfb_adjusted_epa` fit and leaves garbage time out), and
   `cfb_playoff_seeds` uses the 2026 CFP rule by default. `nba_draft_model` projects from the draft pick, plain RAPM fits
   at one penalty per league, and the `nfl_model_pbp` Shield schema changes. NBA, WNBA and G League stats play-by-play
-  orders rows within a clock tick by v3 `actionId`, so row order and `order_index` change until each season is
-  republished. `espn_<league>_player_injuries` takes a required `season`, and `espn_<league>_teams_core` names its
-  team URL column `$ref`.
+  orders rows within a clock tick by v3 `actionId` (rows whose posted scores confirm their typed position stay
+  there), so row order and `order_index` change until each season is republished. `espn_<league>_player_injuries`
+  takes a required `season`, and `espn_<league>_teams_core` names its team URL column `$ref`.
 - **Basketball analytics across the NBA, WNBA, men's and women's college.** Team strength and season rates, WAR, play
   styles, lineup, on/off and WOWY tables, game flow and game stories, official and coach seasons, and EPV on every
   play-by-play event. Season sims, pregame projections, bracketology and tournament-run tables cover the rest of a season.
@@ -227,7 +227,8 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   discovery call. (#1406)
 - **NBA/WNBA/G League:** `enhanced_pbp_from_payload` orders rows within a clock tick by v3 `actionId`, not
   `actionNumber`; a sub typed between a trip's free throws moves just before the last one, flagged in the new
-  `order_repair` column. Row order and `order_index` change in every season until republished. (#1473)
+  `order_repair` column. Row order and `order_index` change in every season until republished. A few rows whose
+  posted scores confirm their typed position stay there (#1485, #1494, under Fixed). (#1473)
 - **NBA:** `nba_draft_model` and `nba_rookie_projection` now project from the draft pick with fitted pick
   curves that tie the pick baseline, one row per drafted pick; combine data is no longer read, `draft_prob`
   is gone, and a non-NBA `league` raises. (#1322)
@@ -1558,9 +1559,10 @@ and the breaking changes in this section and in the 0.2.0b1 section (on the docs
   ran out; it is now `NotAvailableYetError` and the contest is retried later. (#1066)
 - **NCAA MBB/WBB:** under `errors="skip"`, a rejected 2018-format page is `unsupported_layout: <format>`, not
   `empty`. (#948, #1041)
-- **NCAA:** a deleted contest's bare `Contest not found` body is `NoDataError` after one request, not an unsolved
-  challenge that swept the proxy pool; `refresh_officials` skips a failing contest (new `failed` count) and halts
-  only on a second failure in a row (#1506)
+- **NCAA:** a deleted contest's bare 17-byte `Contest not found` body (its officials, team_stats and individual_stats
+  tabs; the #1171 check matched only the long form) is `NoDataError` after one request, not an unsolved challenge that
+  swept the proxy pool; `refresh_officials` skips a failing contest (new `failed` count) and halts only on a second
+  failure in a row. (#1506)
 - **NCAA:** a deleted stats.ncaa.org contest ("Contest not found ...", HTTP 200, 57 bytes) is an answer, not a
   challenge: the fetcher raises `NoDataError` and the capture moves on; the canary transports (`decodo_patchright`,
   `managed_cdp`) hand a short `"<tab> not available"` answer back instead of re-solving it. (#1171)
