@@ -62,7 +62,7 @@ V3_DESCRIPTOR_SCHEMA: dict[str, pl.DataType] = {
     **{c: t for c, t in DESCRIPTOR_SCHEMA.items() if c not in _IN_V3},
     **V3_EXTRA_SCHEMA,
 }
-_NEEDED = ("game_id", "order_index", "action_type", "event_type", "person_id", "team_id")
+_NEEDED = ("game_id", "order_index", "action_type", "person_id", "team_id")
 #: read when present; a payload without them (no ``subType``) reads as empty text
 _OPTIONAL = ("sub_type", "description")
 _VIOLATIONS = {
@@ -72,8 +72,15 @@ _VIOLATIONS = {
     "lane": "lane",
     "jump ball": "jump_ball",
 }
-_TIMEOUTS = {"regular": "full", "short": "short", "official": "official", "coach challenge": "challenge"}
-_RULING = ((r"overturn", "overturned"), (r"stands", "stands"), (r"support", "supported"))
+#: matched by contains (``Official TV`` is official); the WNBA's ``Reset`` stays unclassed, as on ESPN
+_TIMEOUTS = (
+    (r"coach challenge", "challenge"),
+    (r"official", "official"),
+    (r"short", "short"),
+    (r"full|regular", "full"),
+)
+#: ``Challenge Changed`` (G League) is a call changed on review
+_RULING = ((r"overturn|changed", "overturned"), (r"stands", "stands"), (r"support", "supported"))
 
 
 def _ahead(col: str) -> pl.Expr:
@@ -82,7 +89,7 @@ def _ahead(col: str) -> pl.Expr:
 
 def _event_flags(desc: pl.Expr) -> list[pl.Expr]:
     """``is_steal`` / ``is_block`` (their own rows) and the shot descriptors."""
-    st = pl.col("_st").str.to_lowercase()
+    st = pl.col("_st")
     fga = pl.col("is_field_goal") == 1
     return [
         ((pl.col("_at") == "") & desc.str.contains(r" STEAL \(")).alias("is_steal"),
@@ -95,14 +102,22 @@ def _event_flags(desc: pl.Expr) -> list[pl.Expr]:
 
 def _detail_flags(desc: pl.Expr) -> list[pl.Expr]:
     """Free throws, fouls, turnovers, violations, timeouts, replays and team plays."""
-    st = pl.col("_st").str.to_lowercase()
+    st = pl.col("_st")
     ftr, foul, tov = pl.col("is_free_throw"), pl.col("is_foul"), pl.col("is_turnover")
     replay = pl.col("_at") == "Instant Replay"
     team = pl.col("_team_row")
+    one_shot = st.str.contains(r"free throw \dpt")
     cls = pl.when(foul).then(_first_match(st, _FOUL_CLASS))
     return [
-        pl.when(ftr).then(st.str.extract(r"(\d) of \d", 1).cast(pl.Int32)).alias("ft_number"),
-        pl.when(ftr).then(st.str.extract(r"\d of (\d)", 1).cast(pl.Int32)).alias("ft_attempts"),
+        # the G League's single free throw ("Free Throw 2PT") is a trip of one
+        pl.when(ftr)
+        .then(pl.when(one_shot).then(pl.lit("1")).otherwise(st.str.extract(r"(\d) of \d", 1)))
+        .cast(pl.Int32)
+        .alias("ft_number"),
+        pl.when(ftr)
+        .then(pl.when(one_shot).then(pl.lit("1")).otherwise(st.str.extract(r"\d of (\d)", 1)))
+        .cast(pl.Int32)
+        .alias("ft_attempts"),
         pl.when(ftr & (st != ""))
         .then(
             pl.when(st.str.contains("technical"))
@@ -114,15 +129,13 @@ def _detail_flags(desc: pl.Expr) -> list[pl.Expr]:
         .alias("ft_kind"),
         cls.alias("foul_class"),
         pl.when(tov)
-        .then(pl.coalesce(_first_match(st, _TURNOVER_TYPE), pl.lit("unspecified")))
+        .then(pl.coalesce(_first_match(st, (*_TURNOVER_TYPE, (r"^foul$", "offensive_foul"))), pl.lit("unspecified")))
         .alias("turnover_type_std"),
         (tov & team).alias("is_team_turnover"),
         pl.when(pl.col("_at") == "Violation")
         .then(st.replace_strict(_VIOLATIONS, default=None, return_dtype=pl.String))
         .alias("violation_type"),
-        pl.when(pl.col("is_timeout"))
-        .then(st.replace_strict(_TIMEOUTS, default=None, return_dtype=pl.String))
-        .alias("timeout_type"),
+        pl.when(pl.col("is_timeout")).then(_first_match(st, _TIMEOUTS)).alias("timeout_type"),
         pl.when(replay).then(_first_match(st, _RULING)).alias("challenge_outcome"),
         (replay & ~st.str.contains("coach challenge")).alias("is_ref_review"),
         # v3 does not say whether a challenger kept its timeout
@@ -192,7 +205,7 @@ def add_v3_descriptors(pbp: pl.DataFrame) -> pl.DataFrame:
 
     Args:
         pbp: v3 rows, one game or several: ``game_id``, ``order_index`` (the event order the links
-            read), ``action_type``, ``event_type``, ``person_id``, ``team_id`` and the v3 event flags
+            read), ``action_type``, ``person_id``, ``team_id`` and the v3 event flags
             (``is_field_goal`` ... ``is_timeout``); ``sub_type`` and ``description`` when present.
             Descriptor columns already on ``pbp`` are replaced.
 
@@ -209,9 +222,15 @@ def add_v3_descriptors(pbp: pl.DataFrame) -> pl.DataFrame:
     Example:
         Quick start::
 
+            import polars as pl
+            from sportsdataverse.nba.nba_enhanced_pbp import nba_enhanced_pbp
+            pbp = nba_enhanced_pbp("0022400718")  # already carries the descriptors
+            print(pbp.filter(pl.col("is_live_ball_turnover") == True).height)
+
+        Re-reading a frame (the columns are replaced)::
+
             from sportsdataverse.nba.nba_v3_descriptors import add_v3_descriptors
-            df = add_v3_descriptors(pbp)  # enhanced_pbp_from_payload already applies it
-            print(df.filter(pl.col("is_live_ball_turnover") == True).height)
+            df = add_v3_descriptors(pbp)
 
         See Also:
             * `hoopR`_ -- men's basketball companion (R)
@@ -231,14 +250,14 @@ def add_v3_descriptors(pbp: pl.DataFrame) -> pl.DataFrame:
     out = (
         pbp.with_columns(pl.lit(None, dtype=pl.String).alias(c) for c in _OPTIONAL if c not in pbp_in)
         .with_columns(
-            pl.col("sub_type").fill_null("").alias("_st"),
+            pl.col("sub_type").fill_null("").str.to_lowercase().alias("_st"),
             pl.col("action_type").fill_null("").alias("_at"),
             # a team row (team rebound, shot-clock turnover, timeout) carries the team's id in person_id
             # and team_id 0
             pl.when(pl.col("team_id") > 0).then(pl.col("team_id")).otherwise(pl.col("person_id")).alias("_team"),
-            ((pl.col("person_id") > 0) & ((pl.col("team_id") == 0) | (pl.col("person_id") == pl.col("team_id")))).alias(
-                "_team_row"
-            ),
+            ((pl.col("person_id") > 0) & ((pl.col("team_id") == 0) | (pl.col("person_id") == pl.col("team_id"))))
+            .fill_null(False)
+            .alias("_team_row"),
         )
         .with_columns(_event_flags(desc))
         .with_columns(_detail_flags(desc))

@@ -223,6 +223,28 @@ def test_a_foul_without_an_official_and_a_row_without_a_team() -> None:
     foul = foul.with_columns(pl.col("description").str.replace(r" \([A-Z]\.[^()]+\)$", ""))
     board = base.filter(pl.col("is_rebound") & (pl.col("team_id") == 0)).head(1)
     nobody = board.with_columns(pl.lit(0, dtype=board.schema["person_id"]).alias("person_id"))
-    out = add_v3_descriptors(pl.concat([foul, board, nobody]))
+    no_team = board.with_columns(pl.lit(None, dtype=board.schema["team_id"]).alias("team_id"))
+    out = add_v3_descriptors(pl.concat([foul, board, nobody, no_team]))
     assert out["official_name"][0] is None and out["player_fouls"][0] is not None
-    assert out["is_team_play"].to_list() == [False, True, False]
+    assert out["is_team_play"].to_list() == [False, True, False, False]  # never null
+
+
+ALL_V3 = sorted(p.parent for p in (FIXTURES.parent).glob("*_engine/*/playbyplayv3.json*"))
+
+
+@pytest.mark.parametrize("game_dir", ALL_V3, ids=lambda p: f"{p.parent.name}/{p.name}")
+def test_every_league_is_labelled(game_dir: Path) -> None:
+    # NBA (incl. the legacy dialect), WNBA and G League: a label is missing only where the text names none
+    plain = game_dir / "playbyplayv3.json"
+    raw = plain.read_bytes() if plain.exists() else gzip.decompress((game_dir / "playbyplayv3.json.gz").read_bytes())
+    df = enhanced_pbp_from_payload(json.loads(raw))
+    assert df.filter(pl.col("is_foul") & pl.col("foul_class").is_null()).height == 0
+    assert df.filter((pl.col("action_type") == "Violation") & pl.col("violation_type").is_null()).height == 0
+    unclassed = df.filter(pl.col("is_timeout") & pl.col("timeout_type").is_null())
+    assert set(unclassed["sub_type"]) <= {"Reset"}  # the WNBA's, unclassed on ESPN too
+    unnumbered = df.filter(pl.col("is_free_throw") & pl.col("ft_number").is_null())
+    assert set(unnumbered["sub_type"]) <= {"Free Throw Technical"}  # G League "Free Throw 2PT" is 1 of 1
+    unspecified = df.filter(pl.col("is_turnover") & (pl.col("turnover_type_std") == "unspecified"))
+    assert set(unspecified["sub_type"]) <= {""}
+    no_ruling = df.filter((pl.col("action_type") == "Instant Replay") & pl.col("challenge_outcome").is_null())
+    assert set(no_ruling["sub_type"]) <= {"Altercation Ruling", "Replay Center"}
