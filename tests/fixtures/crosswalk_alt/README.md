@@ -8,7 +8,8 @@
 
 # crosswalk_alt fixtures
 
-Real payloads and real ESPN rows for `tests/test_crosswalk_alt.py`, copied 2026-10-12.
+Real payloads and real ESPN rows for `tests/test_crosswalk_alt.py` and `tests/test_crosswalk_history.py`, first
+copied 2026-10-12; the Fox listing and box entries were added 2026-12-05.
 
 - `raw/` mirrors the `*-alt-raw` layout written by `sportsdataverse._crosswalk_history`:
   - `yahoo/nba/playbook_boxscore/2024/nba.g.2023110619.json.gz`: Yahoo `playbookBoxscore`,
