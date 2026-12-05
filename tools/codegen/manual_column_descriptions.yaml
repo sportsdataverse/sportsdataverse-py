@@ -86751,19 +86751,22 @@ ncaa_pbp_canonical:
   event_type: Event type parsed from the play text (Two Point Jumper, Draw Foul, Commits Foul, Enters Game, ...); empty on
     the few shots the parse leaves untyped.
   fast_break: 1 when the play text marks the shot a fast break (the token is_fastbreak reads), else 0; parsed from the LiveStats
-    tokens in event_description (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release built before
-    the column existed.
+    tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on
+    an old-format (V1) row and on a 2027 contest built before then.
   foul_class: Parsed category of the foul event (e.g. personal, offensive).
   foul_descriptor: Foul detail (shooting, classa, flagrant1, oneandone, ...); parsed from the LiveStats tokens in event_description
-    (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release built before the column existed.
+    (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and
+    on a 2027 contest built before then.
   foul_subtype: Foul kind (personal, offensive, technical, admin, coach, bench); parsed from the LiveStats tokens in event_description
-    (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release built before the column existed.
+    (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and
+    on a 2027 contest built before then.
   foul_tech_class: Parsed technical-foul class for technical foul events, when present.
   free_throws_awarded: Free throws the foul awards (the count ft_awarded reads); parsed from the LiveStats tokens in event_description
-    (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release built before the column existed.
+    (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and
+    on a 2027 contest built before then.
   from_turnover: 1 when the play text marks the shot off a turnover (the token is_from_turnover reads), else 0; parsed from
-    the LiveStats tokens in event_description (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release
-    built before the column existed.
+    the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30;
+    null on an old-format (V1) row and on a 2027 contest built before then.
   ft_attempts: Total free throws in the trip this attempt belongs to.
   ft_awarded: Number of free throws awarded by the foul.
   ft_number: Which free throw of the trip this attempt is (1 of 2, 2 of 2, etc.).
@@ -86828,8 +86831,8 @@ ncaa_pbp_canonical:
   player_2_clean_name: Normalized (diacritics- and punctuation-cleaned) name for player_2.
   player_2_id: stats.ncaa.org player identifier for player_2, resolved through the roster name matcher.
   points_in_paint: 1 when the play text marks the shot in the paint (the token is_paint reads), else 0; parsed from the LiveStats
-    tokens in event_description (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release built before
-    the column existed.
+    tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on
+    an old-format (V1) row and on a 2027 contest built before then.
   poss_length: Duration of the enclosing possession in seconds.
   poss_num: Sequential possession number within the game that the event belongs to.
   poss_team: Name of the team in possession when the event occurred.
@@ -86838,15 +86841,16 @@ ncaa_pbp_canonical:
   possession_number: Possession number within the contest (poss_num as Int64).
   season: Season, the year in which it ends.
   second_chance: 1 when the play text marks the shot a second chance (the token is_second_chance reads), else 0; parsed from
-    the LiveStats tokens in event_description (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release
-    built before the column existed.
-  seconds_remaining: Seconds remaining in the period, read from clock; null when clock is blank.
+    the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30;
+    null on an old-format (V1) row and on a 2027 contest built before then.
+  seconds_remaining: Seconds remaining in the period, read from clock; null when clock is not MM:SS (blank or garbled).
   shot_value: Point value of a field goal (2 or 3); null for other events and for an untyped shot.
   status: 'Parse status of the contest (bigballR''s): CLEAN, SUB_MISTAKE when the substitutions do not pair up, NO_PLAYER
     when the page has no usable player names or substitutions (no lineups).'
   sub_deviate: Per-game count of substitution-tracking deviations found while walking lineups forward; nonzero flags imperfect
     substitution data.
   timeout_type: Timeout kind from the play text (short or full on the LiveStats pages); null otherwise.
-  turnover_subtype: Turnover kind (badpass, lostball, offensive, outofbounds, ...); parsed from the LiveStats tokens in event_description
-    (mbb_ncaa_qualifiers); null on an old-format (V1) row and on contests the release built before the column existed.
+  turnover_subtype: Turnover kind, the same value as turnover_type where both are set (badpass, lostball, offensive, outofbounds,
+    ...); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release
+    built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then.
   turnover_type: Turnover kind from the play text, as the page spells it (badpass, lostball, travel, ...); null otherwise.

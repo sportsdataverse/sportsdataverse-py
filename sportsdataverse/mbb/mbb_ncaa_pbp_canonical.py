@@ -17,12 +17,13 @@ The release already carries the play-description tags (``is_fastbreak``, ``is_pa
 ``foul_class``, ``turnover_type``, ...), so they are left as they are.
 
 The offense is the possession team (``poss_team``), so a defensive rebound belongs to the
-possession it ends; a row with no ``poss_team`` has no offense, defense or player slots. A shot is a row with a ``made`` / ``missed`` result that is not a free throw;
-that includes the few shots the parse leaves without a type (``"made 2PTR"`` on older pages), whose
-``shot_value`` is null. ``is_foul`` marks the fouler's row (``Commits Foul``), not the fouled
-player's ``Draw Foul`` row, so a foul counts once. The flags read the parsed ``event_type`` /
-``event_result``: where the parse left the player's name inside ``event_type`` (most of the 2010 season,
-a few rows in others) they are all False.
+possession it ends; a row with no ``poss_team`` has no offense, defense or player slots. A shot is
+a row with a ``made`` / ``missed`` result that is not a free throw; that includes the few shots
+the parse leaves without a type (``"NAME made 2PTR"``), whose ``shot_value`` is null. ``is_foul``
+marks the fouler's row (``Commits Foul``), not the fouled player's ``Draw Foul`` row, so a foul
+counts once. The flags read the parsed ``event_type`` / ``event_result``: where the parse left the
+player's name inside ``event_type`` (most of the 2010 season, a few rows in others) they are
+False, except ``is_timeout`` and ``is_jump_ball``, which match a substring.
 """
 
 from __future__ import annotations
@@ -60,9 +61,9 @@ _NEEDED = (
 def ncaa_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Add the canonical cross-league columns to ``ncaa_{mbb,wbb}_pbp`` rows.
 
-    The columns and their definitions are in the module docstring
-    (:mod:`sportsdataverse.mbb.mbb_ncaa_pbp_canonical`). Existing columns are kept; a column of the
-    same name is replaced, so the function can run twice.
+    The returns table describes each column; the module docstring
+    (:mod:`sportsdataverse.mbb.mbb_ncaa_pbp_canonical`) gives the rules behind them. Existing columns
+    are kept; a column of the same name is replaced, so the function can run twice.
 
     Args:
         pbp: ``load_ncaa_mbb_pbp`` / ``load_ncaa_wbb_pbp`` rows, whole contests in the release's row
@@ -95,6 +96,8 @@ def ncaa_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> 
         raise ValueError(f"ncaa_pbp_canonical: missing column(s) {missing}")
     etype, result = pl.col("event_type"), pl.col("event_result")
     home_off = pl.col("poss_team") == pl.col("home")
+    # null-safe branches: a null poss_team gives null ids and slots, never the away side by default
+    home_ball, away_ball = home_off == True, home_off == False  # noqa: E712
     home_id = pl.col("home_espn_team_id").cast(pl.Int64)
     away_id = pl.col("away_espn_team_id").cast(pl.Int64)
     mins = pl.col("clock").str.extract(r"^(\d+):", 1).cast(pl.Float64)
@@ -106,13 +109,13 @@ def ncaa_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> 
         (mins * 60 + secs).alias("seconds_remaining"),
         home_id.alias("home_team_id"),
         away_id.alias("away_team_id"),
-        pl.when(home_off == True).then(home_id).when(home_off == False).then(away_id).alias("offense_team_id"),  # noqa: E712
-        pl.when(home_off == True).then(away_id).when(home_off == False).then(home_id).alias("defense_team_id"),  # noqa: E712
+        pl.when(home_ball).then(home_id).when(away_ball).then(away_id).alias("offense_team_id"),
+        pl.when(home_ball).then(away_id).when(away_ball).then(home_id).alias("defense_team_id"),
         home_off.alias("is_home_offense"),
         *(
-            pl.when(home_off == True)  # noqa: E712 -- a null poss_team leaves the slot null
+            pl.when(home_ball)
             .then(pl.col(f"{own}_{n}_player_id"))
-            .when(home_off == False)  # noqa: E712
+            .when(away_ball)
             .then(pl.col(f"{other}_{n}_player_id"))
             .cast(pl.Utf8)
             .alias(f"{role}_player_{n}_id")

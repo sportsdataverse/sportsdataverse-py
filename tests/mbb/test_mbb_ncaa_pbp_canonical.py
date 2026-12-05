@@ -14,6 +14,8 @@ FIX = Path(__file__).resolve().parents[1] / "fixtures" / "bb_ncaa_pbp_canonical"
 CASES = [("mbb", 2027, 2, 1200), ("mbb", 2015, 2, 1200), ("wbb", 2027, 4, 600)]
 FLAGS = ("is_field_goal", "is_made_shot", "is_missed_shot", "is_free_throw", "is_rebound", "is_turnover", "is_foul",
          "is_substitution", "is_timeout")  # fmt: skip
+SLOTS = [f"{role}_player_{n}_id" for role in ("off", "def") for n in range(1, 6)]
+TEAM_IDS = ("home_team_id", "away_team_id", "offense_team_id", "defense_team_id")
 
 
 def _raw(lg: str, season: int) -> pl.DataFrame:
@@ -38,9 +40,9 @@ def test_columns_follow_the_release(lg: str, season: int, reg: int, plen: int) -
     assert out["possession_number"].null_count() == raw["poss_num"].null_count()
     # game order: order_index never runs backwards against the cumulative clock
     back = out.sort("contest_id", "order_index").filter(pl.col("game_seconds").diff().over("contest_id") < 0)
+    assert back.height == 0 and out["order_index"].null_count() == 0
     assert (
-        back.height == 0
-        and out.group_by("contest_id").agg(pl.col("order_index").max() == pl.len())["order_index"].all()
+        out.group_by("contest_id").agg(pl.col("order_index").max() == pl.len())["order_index"].all(ignore_nulls=False)
     )
 
 
@@ -65,7 +67,7 @@ def test_event_flags_rebuild_the_final_score(lg: str, season: int, reg: int, ple
     assert made.height > 0 and (made["event_team"] == made["poss_team"]).all()  # the shooter's side is the offense
     assert out["is_foul"].sum() == (out["event_type"] == "Commits Foul").sum()  # the fouler's row only
     assert all(out[f].sum() > 0 for f in FLAGS)  # every event kind occurs in a whole game
-    assert out["is_jump_ball"].sum() == out["event_type"].str.contains("(?i)jumpball").sum()  # none on the 2015 page
+    assert not (out["is_free_throw"] & out["is_field_goal"]).any()  # a free throw is never a field goal
     assert out["is_rebound"].sum() == out["event_type"].str.ends_with("Rebound").sum()
     assert out["is_substitution"].sum() == out["event_type"].str.ends_with(" Game").sum()
     assert (out["is_field_goal"] == (out["is_made_shot"] ^ out["is_missed_shot"])).all()  # made or missed, never both
@@ -74,16 +76,18 @@ def test_event_flags_rebuild_the_final_score(lg: str, season: int, reg: int, ple
 
 def test_offense_orientation_and_ids() -> None:
     out = ncaa_pbp_canonical(_raw("mbb", 2027))
-    assert out["is_jump_ball"].sum() > 0
     made = out.filter(pl.col("is_made_shot") == True)  # noqa: E712
-    assert (made["is_home_offense"] == (made["event_team"] == made["home"])).all()  # the shooter's side has the ball
-    home = out.filter(pl.col("is_home_offense") == True)  # noqa: E712
-    assert home["offense_team_id"].eq_missing(home["home_team_id"]).all()
-    assert home["off_player_1_id"].eq_missing(home["home_1_player_id"]).all()
-    assert home["def_player_5_id"].eq_missing(home["away_5_player_id"]).all()
-    away = out.filter(pl.col("is_home_offense") == False)  # noqa: E712
-    assert away["defense_team_id"].eq_missing(away["home_team_id"]).all()
-    assert away["off_player_3_id"].eq_missing(away["away_3_player_id"]).all()
+    # the shooter's side has the ball
+    assert (made["is_home_offense"] == (made["event_team"] == made["home"])).all(ignore_nulls=False)
+    # the release's own possession-team ESPN id agrees on every row (null for a non-Division I side)
+    assert out["offense_team_id"].eq_missing(out["poss_team_espn_team_id"].cast(pl.Int64)).all()
+    for home_ball, off_side, def_side in ((True, "home", "away"), (False, "away", "home")):
+        part = out.filter(pl.col("is_home_offense") == home_ball)
+        assert part.height > 0
+        for n in range(1, 6):
+            assert part[f"off_player_{n}_id"].eq_missing(part[f"{off_side}_{n}_player_id"]).all()
+            assert part[f"def_player_{n}_id"].eq_missing(part[f"{def_side}_{n}_player_id"]).all()
+        assert part["defense_team_id"].eq_missing(part[f"{def_side}_team_id"]).all()
     both = out.filter(pl.col("home_espn_team_id").is_not_null() & pl.col("away_espn_team_id").is_not_null())
     assert both.height > 0 and both.select("offense_team_id", "defense_team_id").null_count().sum_horizontal()[0] == 0
     assert out.schema["offense_team_id"] == pl.Int64 and out.schema["off_player_1_id"] == pl.Utf8
@@ -97,7 +101,7 @@ def test_no_possession_team_means_no_offense() -> None:
         pl.when(pl.int_range(pl.len()) < 5).then(None).otherwise(pl.col("poss_team")).alias("poss_team")
     )
     head = ncaa_pbp_canonical(raw).head(5)
-    cols = ["is_home_offense", "offense_team_id", "defense_team_id", "off_player_1_id", "def_player_5_id"]
+    cols = ["is_home_offense", "offense_team_id", "defense_team_id", *SLOTS]
     assert head.select(cols).null_count().row(0) == (5,) * len(cols)  # null, never the away side by default
 
 
@@ -109,4 +113,16 @@ def test_empty_missing_and_pandas() -> None:
         ncaa_pbp_canonical(raw.drop("poss_team"))
     pdf = ncaa_pbp_canonical(raw, return_as_pandas=True)
     assert pdf.shape == ncaa_pbp_canonical(raw).shape
-    assert str(pdf["offense_team_id"].dtype) == "Int64"  # nullable ints, never float ids
+    assert all(str(pdf[c].dtype) == "Int64" for c in TEAM_IDS)  # nullable ints, never float ids
+
+
+@pytest.mark.parametrize("lg", ["mbb", "wbb"])
+def test_flags_match_the_play_text_tokens(lg: str) -> None:
+    """The newer pages spell each event in event_description: an independent read of the parsed event_type."""
+    out = ncaa_pbp_canonical(_raw(lg, 2027))
+    tokens = {"is_turnover": ", turnover ", "is_timeout": ", timeout ", "is_free_throw": r"freethrow \dof\d",
+              "is_jump_ball": "(?i)jumpball"}  # fmt: skip
+    for flag, token in tokens.items():
+        said = pl.col("event_description").str.contains(token).fill_null(False)
+        assert out.select((pl.col(flag) == said).all(ignore_nulls=False)).item(), flag
+        assert out[flag].sum() > 0, flag
