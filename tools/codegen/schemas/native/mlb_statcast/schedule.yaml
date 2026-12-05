@@ -602,7 +602,7 @@ columns:
   type: integer
   description: "Linescore scheduled innings."
 - name: linescore_innings
-  type: character
+  type: list
   description: "Linescore innings."
 - name: linescore_defense_team_id
   type: integer

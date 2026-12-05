@@ -140,6 +140,7 @@ def _doc_type(dtype: Any) -> str:
 
 
 _SCHEMA_TYPE = {"double": "number", "numeric": "number"}
+_CONTAINERS = {"list", "struct", "datetime", "date"}
 _PRIMITIVE = {"integer", "number", "logical", "character"}  # list / Date: writers differ, names only
 
 
@@ -196,3 +197,12 @@ def test_native_schema_rederives_from_its_capture(stem, short, cap):
             and cols[col] != _doc_type(dt)
         }
         assert not bad, f"{sec}: (schema, parser) {bad}"
+        # containers and temporals by the writer's own map (``_doc_type`` above leaves them to names only)
+        wrong = {
+            col: (cols[col], kind)
+            for col, dt in df.schema.items()
+            if df[col].null_count() < df.height
+            and ((kind := generate._pl_to_doc_type(str(dt))) in _CONTAINERS or cols[col] in _CONTAINERS)
+            and cols[col] != kind
+        }
+        assert not wrong, f"{sec}: (schema, parser) {wrong}"

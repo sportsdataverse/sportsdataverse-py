@@ -2871,16 +2871,28 @@ _SPORT_SPECIFIC_SCHEMAS = [
 
 
 def _refresh_sport_specific_return_schemas() -> int:
-    """Emit per-prefix schemas for the soccer/cricket sport-specific parsers,
-    unioning columns/sections across the captured leagues so the schema is
-    representative (e.g. uefa.champions adds the summary `shootout` section)."""
+    """Emit per-prefix schemas for the soccer/cricket sport-specific parsers (see :func:`_sport_specific_schema_docs`)."""
+    written = 0
+    for path, doc in _sport_specific_schema_docs():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            yaml.safe_dump(doc, sort_keys=False, width=120, allow_unicode=True), encoding="utf-8", newline="\n"
+        )
+        written += 1
+    return written
+
+
+def _sport_specific_schema_docs() -> list[tuple[Path, dict]]:
+    """``(schema path, schema doc)`` for each soccer/cricket sport-specific parser, unioning columns/sections
+    across the captured leagues so the schema is representative (e.g. uefa.champions adds the summary
+    `shootout` section). Split from the writer so a test can compare it with the committed schemas."""
     import importlib
     import json
 
     def cols(df) -> list:
         return [{"name": n, "type": _pl_to_doc_type(str(t)), "description": ""} for n, t in zip(df.columns, df.dtypes)]
 
-    written = 0
+    out: list[tuple[Path, dict]] = []
     for sport, prefix, leagues, endpoints, modpath in _SPORT_SPECIFIC_SCHEMAS:
         pmod = importlib.import_module(modpath)
         for schema_key, (parser_attr, kind) in endpoints.items():
@@ -2910,15 +2922,8 @@ def _refresh_sport_specific_return_schemas() -> int:
                     for c in cols(parser(p)):
                         seen.setdefault(c["name"], c)
                 doc = {"schema": schema_key, "kind": "dataframe", "columns": list(seen.values())}
-            outdir = ROOT / "tools" / "codegen" / "schemas" / schema_key
-            outdir.mkdir(parents=True, exist_ok=True)
-            (outdir / f"{prefix}.yaml").write_text(
-                yaml.safe_dump(doc, sort_keys=False, width=120, allow_unicode=True),
-                encoding="utf-8",
-                newline="\n",
-            )
-            written += 1
-    return written
+            out.append((ROOT / "tools" / "codegen" / "schemas" / schema_key / f"{prefix}.yaml", doc))
+    return out
 
 
 def _write_native_schemas(nat: dict) -> tuple[int, list[str]]:
@@ -5502,8 +5507,8 @@ def _merge_autodoc_columns(committed: list, df) -> tuple:
             # The committed type in its polars form (``double`` -> ``Float64``, ``Int32`` as is), then folded the way
             # the fresh capture was: ``Int32`` matches ``integer``, but ``double`` never matches ``character``.
             f["type"] in (c["type"], _pl_to_doc_type(_doc_dtype(c["type"])))
-            # a pandas list or ``datetime.date`` column is dtype ``object``, which maps to ``character``
-            or (c["type"] in ("list", "date") and f["type"] == "character")
+            # a pandas list, dict or ``datetime.date`` column is dtype ``object``, which maps to ``character``
+            or (c["type"] in ("list", "struct", "date") and f["type"] == "character")
             or all_null(c["name"])
         )
         if keep and f["type"] != c["type"]:
