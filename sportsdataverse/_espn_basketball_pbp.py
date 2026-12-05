@@ -290,11 +290,35 @@ def add_athlete_names(pbp: pl.DataFrame, final: dict[str, Any]) -> pl.DataFrame:
     return pbp
 
 
+def enrich_release_pbp(pbp: pl.DataFrame, final: dict[str, Any]) -> pl.DataFrame:
+    """Every column the release adds to ``helper_<lg>_play_by_play`` output, for one game.
+
+    Appends ``athlete_name_{1,2,3}`` (:func:`add_athlete_names`), the labeled actor roles and
+    ``shot_distance`` (:func:`~sportsdataverse._espn_basketball_roles.add_roles`), and the descriptor
+    flags (:func:`~sportsdataverse._basketball_pbp_flags.espn_descriptor_flags`). The season
+    producers (hoopR-mbb-data, hoopR-nba-data and their wehoop siblings) and :func:`release_frame`
+    both call this, so the release and the online loader carry the same columns.
+
+    Args:
+        pbp: ``helper_<lg>_play_by_play`` output for one game.
+        final: The same game's dict (``espn_<lg>_pbp(..., return_parsed=False)``).
+
+    Returns:
+        The enriched frame. An empty ``pbp`` gets the role and descriptor columns, typed and empty.
+    """
+    from sportsdataverse._basketball_pbp_flags import espn_descriptor_flags
+    from sportsdataverse._espn_basketball_roles import add_roles
+
+    if pbp.is_empty():
+        return espn_descriptor_flags(add_roles(pbp, {}))
+    return espn_descriptor_flags(add_roles(add_athlete_names(pbp, final), box_names(final), box_teams(final)))
+
+
 def release_frame(pbp: pl.DataFrame, final: dict[str, Any], loader: str) -> pl.DataFrame:
     """``helper_<lg>_play_by_play`` output as the release ``loader`` returns it.
 
-    Appends ``athlete_name_{1,2,3}`` (:func:`add_athlete_names`), the labeled actor roles and
-    ``shot_distance`` (:func:`~sportsdataverse._espn_basketball_roles.add_roles`), adds ``play_id`` (an Int64 copy of
+    Appends the release's added columns (:func:`enrich_release_pbp`: athlete names, labeled actor
+    roles, ``shot_distance`` and the descriptor flags), adds ``play_id`` (an Int64 copy of
     the play ``id``, right after it, as ``load_<lg>_pbp`` derives it) and puts the columns in the
     release's order, so the frame stacks with ``load_<lg>_pbp`` output. An empty ``pbp`` (no
     play-by-play, or 10 or fewer plays) is the release's zero-row frame, columns and dtypes included,
@@ -312,14 +336,12 @@ def release_frame(pbp: pl.DataFrame, final: dict[str, Any], loader: str) -> pl.D
     from sportsdataverse._codegen_runtime import _empty_from_schema, _with_play_id
     from sportsdataverse._returns_schemas import SCHEMAS
 
-    from sportsdataverse._espn_basketball_roles import add_roles
-
     if pbp.is_empty():
-        empty = add_roles(_empty_from_schema(f"loader_schemas:{loader}"), {})
+        empty = enrich_release_pbp(_empty_from_schema(f"loader_schemas:{loader}"), {})
         # the order columns an ``order_repairs`` builder appends ride along on the empty frame
         out = empty.with_columns([pl.lit(None, dtype=pbp.schema[c]).alias(c) for c in pbp.columns])
     else:
-        out = _with_play_id(add_roles(add_athlete_names(pbp, final), box_names(final), box_teams(final)))
+        out = _with_play_id(enrich_release_pbp(pbp, final))
         order = list(SCHEMAS[f"loader_schemas:{loader}"])
         out = out.select([c for c in order if c in out.columns] + [c for c in out.columns if c not in order])
     return out.select(_order_columns_after_score_source(out.columns))

@@ -139,8 +139,16 @@ def _flags(columns: list[str]) -> dict[str, pl.Expr]:
     fga = shot & ~ft
     # older WBB types a steal row "Lost Ball Turnover"; its text ("X Steal.") says it is the steal
     steal_row = tt.str.contains(r"(?i)^steal$") | txt.str.contains(r"^\S.* Steal\.?\s*$")
-    tov = tt.str.contains(r"(?i)turnover|^traveling$") & ~steal_row
+    # through 2013 the college (and early WNBA) "Foul Turnover" types both: the foul reads "Foul on X"
+    # (college) or "X Foul. Y gains possession." (WNBA 2011-12); the WNBA "X Foul" with no more is the
+    # turnover half of an offensive foul, on the clock of its "Offensive Foul" row
+    foul_tov = tt.str.contains(r"(?i)^foul turnover$")
+    foul_text = txt.str.contains(r"(?i)^(?:team )?foul\b|\bfoul on\b|gains possession|draws")
+    tov = tt.str.contains(r"(?i)turnover|^traveling$") & ~steal_row & ~(foul_tov & foul_text)
+    # NBA/WNBA "PersonalBlock" is a blocking foul; WBB 2010-13 types the blocked-shot row so ("X Block.")
+    block_row = tt.str.contains(r"(?i)^block") | (tt.str.contains(r"(?i)^personal ?block$") & ~foul_text)
     return {
+        "ft": ft,
         "shot": shot,
         "fga": fga,
         "made": fga & flag("scoring_play"),
@@ -149,12 +157,14 @@ def _flags(columns: list[str]) -> dict[str, pl.Expr]:
         # "Shooting Block" / "PersonalBlock" are blocking fouls and "PersonalTake" a take foul, not blocks
         "foul": tt.str.contains(r"(?i)foul|charge|technical|flagrant|take|personal ?block|shooting ?block")
         & ~ft
-        & ~tov,
+        & ~tov
+        & ~block_row
+        & ~(foul_tov & ~foul_text),
         "rebound": tt.str.contains(r"(?i)rebound"),
         "sub": tt.str.contains(r"(?i)substitution"),
         "jump": tt.str.contains(r"(?i)^jump ?ball$") & ~txt.str.contains(r"(?i)violation"),
         "steal_row": steal_row,
-        "block_row": tt.str.contains(r"(?i)^block"),
+        "block_row": block_row,
         "in_text": txt.str.contains(r"(?i)subbing in|enters the game"),
         "out_text": txt.str.contains(r"(?i)subbing out|leaves the game"),
         "won_text": txt.str.contains(r"(?i)won by"),
