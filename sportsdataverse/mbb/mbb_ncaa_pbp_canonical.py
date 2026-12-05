@@ -219,7 +219,7 @@ def ncaa_pbp_shot_locations(
 
     Of the field goals in contests the chart covers: 2027 (timed) pairs 99.9% for both leagues (99.8% by time);
     2019-2026, by sequence alone, 91.8-95.5%. Where both passes could pair a 2027 field goal they pick the same
-    shot 99.7-99.8% of the time. Under a minute the chart keeps tenths of a second and the pbp clock whole
+    shot 99.8-99.9% of the time. Under a minute the chart keeps tenths of a second and the pbp clock whole
     seconds, so the time key is the chart's floor. Free throws, non-shots and unpaired field goals get nulls.
 
     Args:

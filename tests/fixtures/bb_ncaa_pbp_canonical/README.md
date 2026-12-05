@@ -20,7 +20,7 @@ on 2026-12-05. Each contest was picked with `sample(1, seed=6)` from the season'
 | `ncaa_wbb_pbp_2027.parquet` | 6651118 (439 rows) | A Division I women's game in four 10-minute quarters |
 | `ncaa_{mbb,wbb}_shots_2027.parquet` | the 2027 contests above | Their `ncaa_{mbb,wbb}_shots` release rows (timed): every field goal pairs by time, the late-period ones only through the floor of the chart's tenths, and the non-Division I side's 66 with no shooter id |
 | `ncaa_mbb_pbp_2026.parquet` + `ncaa_mbb_shots_2026.parquet` | 6466452, 6389095 | 2026 as released: shot `period` / `sec_left` are all-null columns (dtype Null), so only the sequence pass runs; 6389095 pairs differently if the result is not a sequence key |
-| `shot_join_mbb_2027_{pbp,shots}.parquet` | 6613751, 6630675 | Timed contests that pair differently if the point value (6613751) or the period (6630675) is not a time key |
+| `shot_join_mbb_2027_{pbp,shots}.parquet` | 6613751, 6630675, 6625134 | Timed contests that pair differently if the point value (6613751), the period (6630675) or the result (6625134) is not a time key |
 
 The shots files and the 2026 / `shot_join` contests were added 2026-12-05 for `ncaa_pbp_shot_locations`, picked by
 measuring which contests change when a join key is dropped. Used by `tests/mbb/test_mbb_ncaa_pbp_canonical.py`

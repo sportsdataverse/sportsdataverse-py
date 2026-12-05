@@ -87281,7 +87281,7 @@ ncaa_pbp_shot_locations:
   shot_value: Point value of a field goal (2 or 3); null for other events and for an untyped shot.
   shot_x: Shot location across the court, in feet from the basket, in the shot chart's frame (``shot_x`` of the ``ncaa_{mbb,wbb}_shots`` release); null on a non-field-goal row and on a field goal not paired with a charted shot.
   shot_y: Shot location along the court, in feet from the basket, in the shot chart's frame (``shot_y`` of the shots release); null where ``shot_x`` is.
-  shot_zone: Shot zone from the shots release (``paint``, ``mid``, ``corner3``, ...); null where ``shot_x`` is.
+  shot_zone: 'Shot zone from the shots release, a distance band: ``rim``, ``paint``, ``mid``, ``corner3`` or ``abovebreak3`` (``paint`` is a distance, not the painted lane); null where ``shot_x`` is.'
   status: 'Parse status of the contest (bigballR''s): CLEAN, SUB_MISTAKE when the substitutions do not pair up, NO_PLAYER when the page has no usable player names or substitutions (no lineups).'
   sub_deviate: Per-game count of substitution-tracking deviations found while walking lineups forward; nonzero flags imperfect substitution data.
   timeout_type: Timeout kind from the play text (short or full on the LiveStats pages); null otherwise.

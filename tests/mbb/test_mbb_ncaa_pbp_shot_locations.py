@@ -14,7 +14,7 @@ FG = pl.col("shot_value").is_in([2, 3]) & pl.col("event_result").is_in(["made", 
 
 
 def _load(league: str, season: int) -> tuple[pl.DataFrame, pl.DataFrame]:
-    if league == "join":  # shot_join_mbb_2027_*: 6613751 pins the point value and 6630675 the period in the time key
+    if league == "join":  # shot_join_mbb_2027_*: 6613751, 6630675 and 6625134 pin the time key's value, period, result
         return (
             pl.read_parquet(FIX / "shot_join_mbb_2027_pbp.parquet"),
             pl.read_parquet(FIX / "shot_join_mbb_2027_shots.parquet"),
@@ -42,7 +42,7 @@ def test_appends_columns_and_keeps_rows(mbb27: tuple[pl.DataFrame, pl.DataFrame,
 def test_a_timed_season_pairs_by_time(mbb27: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
     out = mbb27[2].filter(FG)
     got = dict(((c, m), n) for c, m, n in out.group_by("contest_id", "shot_match").len().rows())
-    # every field goal, the 18 + 1 taken with under a minute left included: the chart keeps tenths there
+    # every field goal, the 18 + 4 taken with under a minute left included: the chart keeps tenths there
     # (53.9) and the pbp clock whole seconds (00:53), so the time key is the chart's floor
     assert got == {("6650600", "time"): 138, ("6656194", "time"): 140}
     late = out.filter((pl.col("period") == 1) & (pl.col("clock") < "01:00"))
@@ -87,13 +87,36 @@ def test_an_untimed_season_pairs_by_sequence() -> None:
     assert dict(out["shot_match"].value_counts().rows()) == {"sequence": 213, None: 1}
 
 
-def test_period_and_point_value_are_time_keys() -> None:
+def test_period_result_and_point_value_are_time_keys() -> None:
     pbp, shots = _load("join", 2027)
     out = ncaa_pbp_shot_locations(pbp, shots).filter(FG)
     got = dict(((c, m), n) for c, m, n in out.group_by("contest_id", "shot_match").len().rows())
-    # without the period, Rickey Ballard's 2nd-half miss at 19:08 (6630675) falls out of the time pass;
-    # without the point value, 6613751 pairs a two with a three at the same second
-    assert got == {("6613751", "time"): 113, ("6613751", None): 1, ("6630675", "time"): 119, ("6630675", None): 1}
+    # without the period, Rickey Ballard's 2nd-half miss at 19:08 (6630675) falls out of the time pass; without the
+    # point value, 6613751 pairs a two with a three at the same second; without the result, 6625134's two makes and
+    # two misses at 17:46 of the 2nd half swap shots
+    assert got == {
+        ("6613751", "time"): 113,
+        ("6613751", None): 1,
+        ("6630675", "time"): 119,
+        ("6630675", None): 1,
+        ("6625134", "time"): 159,
+        ("6625134", None): 1,
+    }
+
+
+def test_a_clock_without_a_colon_falls_to_the_sequence_pass(
+    mbb27: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame],
+) -> None:
+    pbp, shots, _ = mbb27
+    first = pbp.with_row_index("_i").filter(FG)["_i"][0]
+    blanked = (
+        pbp.with_row_index("_i")
+        .with_columns(pl.when(pl.col("_i") == first).then(pl.lit("")).otherwise("clock").alias("clock"))
+        .drop("_i")
+    )
+    out = ncaa_pbp_shot_locations(blanked, shots)
+    assert out.height == pbp.height
+    assert dict(out.filter(FG)["shot_match"].value_counts().rows()) == {"time": 277, "sequence": 1}
 
 
 def test_women_quarters() -> None:
