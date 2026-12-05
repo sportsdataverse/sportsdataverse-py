@@ -98,7 +98,8 @@ const sidebars: SidebarsConfig = {
           'one per sport (NBA, WNBA, MBB, WBB, NFL, CFB, MLB, NHL, PWHL), a combined ' +
           'junior & minor hockey tour (AHL/OHL/WHL/QMJHL), a betting-odds intro, ' +
           'soccer, cricket and the other ESPN leagues, international basketball, ' +
-          'European and college hockey, prediction markets, and more sources. ' +
+          'European and college hockey, prediction markets, more sources, ESPN Fantasy, ' +
+          'plotting with sdvplot, and ESPN Core v2 players. ' +
           'Refreshed weekly against the live APIs; source notebooks live in ' +
           'examples/notebooks/.',
       },

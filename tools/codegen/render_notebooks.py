@@ -32,6 +32,7 @@ import functools
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 import unicodedata
@@ -69,6 +70,8 @@ TUTORIALS: list[tuple[str, str, int]] = [
     ("18_prediction_markets_intro", "Prediction markets", 18),
     ("19_more_sources_intro", "More sources", 19),
     ("20_espn_fantasy_intro", "ESPN Fantasy", 20),
+    ("21_plotting_with_sdvplot", "Plotting with sdvplot", 21),
+    ("22_espn_core_v2_players", "ESPN Core v2 players", 22),
 ]
 
 
@@ -93,6 +96,8 @@ def _to_markdown(nb, stem: str) -> str:
     )
     exporter = MarkdownExporter(config=cfg)
     body, resources = exporter.from_notebook_node(nb, resources={"unique_key": stem})
+    # Drop the page's earlier figures first: a renumbered figure would otherwise leave its old file behind.
+    shutil.rmtree(OUT_DIR / f"{stem}_files", ignore_errors=True)
     # Persist any extracted image outputs.
     for fname, data in (resources.get("outputs") or {}).items():
         dest = OUT_DIR / fname
@@ -202,7 +207,12 @@ _MD_INLINE = re.compile(r"`([^`]*)`|\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|\[([^\]]+)
 
 def _plain(md: str) -> str:
     """Markdown inline text as plain text: code, emphasis and links unwrapped, emoji dropped, whitespace collapsed."""
-    text = _MD_INLINE.sub(lambda m: next(g for g in m.groups() if g is not None), md)
+    text = md
+    while True:  # until stable: a link's text can hold code, and bold can hold a link
+        unwrapped = _MD_INLINE.sub(lambda m: next(g for g in m.groups() if g is not None), text)
+        if unwrapped == text:
+            break
+        text = unwrapped
     text = "".join(ch for ch in text if unicodedata.category(ch) not in ("So", "Cf", "Mn"))
     return " ".join(text.split())
 

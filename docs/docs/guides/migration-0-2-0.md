@@ -55,8 +55,9 @@ to be run against 0.2.0) and `# 0.2.0` marks the replacement.
 - **ESPN Core v2 injuries:** `espn_<league>_player_injuries` takes a required `season`, requests the seasoned path
   (the unseasoned one answered 404) and returns one row per report ESPN currently lists. Pass `season=`. (#1484)
 - **ESPN Core v2 injuries, removed:** `espn_<league>_player_injuries` is gone for mls, ligamx, ucl, uel, nwsl, wc,
-  wwc, college_baseball, college_softball and cfl, whose route answered HTTP 500 or lists no athletes. Read
-  `espn_<league>_injuries` (the league's feed) instead. (#1508)
+  wwc, college_baseball, college_softball and cfl, whose route answered HTTP 500 or lists no athletes.
+  `espn_<league>_injuries` (the league's feed) remains, but on 2026-12-05 it returned no entries for the CFL and
+  soccer, and HTTP 500 for college baseball and softball. (#1508)
 - **ESPN Core v2 teams:** `espn_<league>_teams_core` names its team URL column `$ref`, not `team_$ref`, adds
   `count` and `page_count`. Rename `team_$ref` in your code. (#1484)
 

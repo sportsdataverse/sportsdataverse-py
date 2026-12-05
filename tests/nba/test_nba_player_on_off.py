@@ -37,6 +37,13 @@ from sportsdataverse.nba.nba_lineup_seasons import nba_lineup_count_rows
 from sportsdataverse.nba.nba_player_on_off import nba_player_on_off, nba_player_wowy
 from sportsdataverse.wnba import wnba_loaders
 from sportsdataverse.wnba.wnba_player_on_off import wnba_player_on_off, wnba_player_wowy
+from tests.lineup_warnings import IGNORE_LINEUP_SEASONS_SHORT
+
+# The published 2024-25 NBA and 2025 WNBA lineups here hold games with stretches of fewer than
+# five distinct players (11 NBA games, WNBA 1022500218), which warns LineupTotalsWarning.
+# tests/nba/test_nba_lineup_totals.py asserts those game sets; the tests here ignore the warning
+# only while it names exactly them (tests/lineup_warnings.py).
+pytestmark = list(IGNORE_LINEUP_SEASONS_SHORT.values())
 
 adapter = importlib.import_module("sportsdataverse.nba.nba_player_on_off")
 
@@ -90,7 +97,9 @@ def _traded(*, tenure: bool = True, rosters: bool = True) -> pl.DataFrame:
     ``rosters=True`` (the default) is the adapter's build; ``False`` opens each span at his first game on the floor.
     """
     names = ("pbp", "game_lineups", "possessions", "schedule")
-    frames = [pl.concat([_read(n), pl.read_parquet(FIX / f"nba_{n}_2025_trades.parquet")]) for n in names]
+    trades = [pl.read_parquet(FIX / f"nba_{n}_2025_trades.parquet") for n in names]
+    # the fixture's pbp and possessions carry the lineup-seasons shot-zone columns too; on/off reads none of them
+    frames = [pl.concat([_read(n).select(t.columns), t]) for n, t in zip(names, trades, strict=True)]
     dates = adapter._game_dates(frames[3])
     return player_on_off(
         nba_impact_rows(*frames),

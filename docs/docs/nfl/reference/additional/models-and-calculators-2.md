@@ -607,6 +607,16 @@ The input frame with the EPA derivation applied. `EP_start` is rewritten to `0.9
 | `ep_end` | Float64 | Alias of EP_end -- expected points for the start-of-play offense at the end of the play; on a score, the scoring value for that offense (negative when the defense scored). A touchdown whose try is not recognised gets 6.92 (-6.92 for the defense's), which includes an expected 0.92 for the try rather than realised points. |
 | `aborted_play` | Int64 | Binary indicator (1/0) that the play text contains "Aborted" (a botched snap or exchange), nflfastR's clean_pbp rule. |
 | `play_type_nfl` | String | nflverse NFL play type (PASS, RUSH, SACK, PENALTY, KICK_OFF, XP_KICK, ...) mapped from ESPN's type.text -- PENALTY on a no-play penalty and then SACK on a sack, whatever ESPN typed (a nullified sack is PENALTY), PASS / RUSH from the play flags on a fumble or safety type, UNSPECIFIED for an ESPN type with no mapping. |
+| `nflverse_game_id` | String | nflverse game_id (YYYY_WW_AWAY_HOME) built from the ESPN header -- nflverse's week count and team abbreviations for the season; null for a game between non-NFL sides (the Pro Bowl). |
+| `penalty.status.slug` | String | ESPN's status of the play's penalty, as a slug (accepted, declined, offsetting); null when ESPN attaches no penalty object to the play. |
+| `penalty.status.text` | String | ESPN's status of the play's penalty, as display text (Accepted, Declined, ...); null when ESPN attaches no penalty object. |
+| `penalty.type.slug` | String | ESPN's penalty type, as a slug (false-start, defensive-holding, kickoff-out-of-bounds, ...); null when ESPN attaches no penalty object. |
+| `penalty.type.text` | String | ESPN's penalty type, as display text (False Start, Defensive Holding, ...); null when ESPN attaches no penalty object. |
+| `penalty.yards` | Float64 | ESPN's structured yardage for the play's penalty; null when ESPN attaches no penalty object. Present on recent seasons only. |
+| `review.team.$ref` | String | ESPN Core API link to the team that challenged the ruling; null for a booth review or an unreviewed play. |
+| `review.type` | String | ESPN's review type (CHALLENGE for a coach's challenge, OFFICIAL TD for an automatic touchdown review); null when the play was not reviewed or ESPN attaches no review object. |
+| `review.upheld` | Boolean | True when ESPN records the reviewed ruling as upheld, False when reversed; null when the play was not reviewed or ESPN attaches no review object. |
+| `yardsAfterCatch` | Float64 | ESPN's yards after catch on a completed pass; null otherwise and on seasons ESPN does not carry it. |
 
 **Raises**
 

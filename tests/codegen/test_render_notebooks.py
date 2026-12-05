@@ -90,4 +90,18 @@ def test_the_page_description_is_the_notebooks_first_paragraph(tmp_path, monkeyp
     head = rn._frontmatter("04_nba_intro", "NBA", 2)
     assert 'description: "Pull NBA teams and box scores with sportsdataverse"\n' in head
     assert rn._description("missing_notebook") is None
+    assert rn._plain("[`sdvplot`](https://x.test) draws **logos**") == "sdvplot draws logos"  # code inside a link
+    assert rn._plain("**[`x`](https://x.test)** and `y`") == "x and y"  # code in a link in bold
     assert "description" not in rn._frontmatter("missing_notebook", "X", 1)
+
+
+def test_a_rerender_drops_the_figures_a_renumbered_cell_left_behind(tmp_path, monkeypatch):
+    """Cells that move change figure numbers; the old file must not stay in `<stem>_files/`."""
+    import nbformat
+
+    stale = tmp_path / "16_demo_files" / "16_demo_9_9.png"
+    stale.parent.mkdir()
+    stale.write_bytes(b"old")
+    monkeypatch.setattr(rn, "OUT_DIR", tmp_path)
+    rn._to_markdown(nbformat.v4.new_notebook(cells=[nbformat.v4.new_code_cell("1")]), "16_demo")
+    assert not stale.exists()

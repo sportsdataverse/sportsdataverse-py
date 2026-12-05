@@ -4,7 +4,8 @@ Builds :func:`sportsdataverse._common.lineup_seasons.lineup_seasons` from the fo
 releases the game impact box reads (:mod:`sportsdataverse.nba.nba_game_impact`): possessions,
 minutes and points are the season sum of ``nba_game_lineups_used``, and the four-factor counts come
 from the ``nba_stats_possessions`` rows (each possession's shots, free throws, rebounds and
-turnovers on the lineup that started it). ``league_id="10"`` reads the WNBA twins;
+turnovers on the lineup that started it). The shot zones come from the pbp shots of each possession,
+a rim attempt being a two from under 4 feet. ``league_id="10"`` reads the WNBA twins;
 :mod:`sportsdataverse.wnba.wnba_lineup_seasons` binds it.
 
 Checked against stats.nba.com's five-man ``lineups`` dashboard (Base and Advanced, Regular Season,
@@ -160,7 +161,7 @@ def nba_lineup_seasons(
     min_poss: int | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
-    """Lineup seasons: 2-, 3- and 5-man units with possessions, minutes, ratings and four factors.
+    """Lineup seasons: 2-, 3- and 5-man units with possessions, minutes, ratings, four factors and shot zones.
 
     The definitions are in :mod:`sportsdataverse._common.lineup_seasons`.
 
@@ -179,7 +180,9 @@ def nba_lineup_seasons(
         ``lineup_id`` (the player ids sorted and joined with ``-``), ``player_1..5``, ``minutes``,
         ``poss`` / ``opp_poss``, ``pts`` / ``opp_pts``, ``plus_minus``, ``off_rtg`` / ``def_rtg`` /
         ``net_rtg`` (per 100 possessions), the four factors for (``efg_pct``, ``tov_pct``,
-        ``orb_pct``, ``ft_rate``) and against (``opp_*``) as fractions, and for every rate
+        ``orb_pct``, ``ft_rate``) and against (``opp_*``) as fractions, the shot zones for and against
+        (``rim_rate`` / ``mid_rate`` / ``fg3_rate`` and ``rim_pct`` / ``mid_pct`` / ``fg3_pct``, the
+        rim a two from under 4 feet), and for every rate
         ``<m>_rank`` / ``<m>_pct`` (within the season and unit size, among units with at least
         ``min_poss``) and ``<m>_n``. Ids are the stats.nba.com ids (Int64). Empty input returns
         that schema with zero rows.
@@ -204,9 +207,10 @@ def nba_lineup_seasons(
         schedule = schedule.filter(pl.col("season_type") == season_type)
     out = lineup_seasons(
         nba_impact_rows(pbp, game_lineups, possessions, schedule, league_id=league_id),
-        nba_lineup_count_rows(possessions, schedule),
+        nba_lineup_count_rows(possessions, schedule, pbp=pbp),
         player_dtype=_PLAYER,
         min_poss=_MIN_POSS[league_id] if min_poss is None else min_poss,
+        zones=True,
         level=NBA_LEVEL[league_id],
     )
     return out.to_pandas() if return_as_pandas else out

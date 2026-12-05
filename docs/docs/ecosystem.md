@@ -167,7 +167,8 @@ Beyond the sport packages, the SportsDataverse spans languages and utilities:
   (field/court/rink plots), and [sdvplotR](https://sdvplotR.sportsdataverse.org)
   (team logos, wordmarks, headshots and colors for ggplot2, gt and reactable).
 - **Python siblings** — [sdvplot](https://sdvplot.sportsdataverse.org) (team logos,
-  wordmarks, headshots and colors for Python plots and tables), [sportypy](https://sportypy.sportsdataverse.org)
+  wordmarks, headshots and colors for Python plots and tables; see the
+  [plotting tutorial](tutorials/21_plotting_with_sdvplot.md)), [sportypy](https://sportypy.sportsdataverse.org)
   (the Python port of sportyR) and [collegebaseball](https://collegebaseball.readthedocs.io).
 - **Node.js** — [sportsdataverse.js](https://js.sportsdataverse.org) and
   [sdvplot-js](https://plot.sportsdataverse.org) (`@sportsdataverse/sdvplot`,
@@ -194,10 +195,11 @@ SportsDataverse builds on and complements two neighboring communities:
 
 ## Where to go next
 
-- New here? Browse the **[Tutorials](tutorials/01_quickstart.md)** — nineteen executed
+- New here? Browse the **[Tutorials](tutorials/01_quickstart.md)** — twenty-two executed
   example notebooks (Quickstart, one per sport, and tours of international basketball,
-  European and college hockey, prediction markets and more sources) rendered as pages with real outputs. They are CI-executed weekly
-  (`nbmake`) so they stay in sync with the API; the source notebooks live under
+  European and college hockey, prediction markets, more sources, ESPN Fantasy, plotting with sdvplot and
+  ESPN Core v2 players) rendered as pages with real outputs. They are re-executed weekly
+  (`tutorials-refresh`) and run nightly under `nbmake`, so they stay in sync with the API; the source notebooks live under
   `examples/notebooks/`.
 - Want the design details? [ESPN cross-league architecture](architecture/espn-cross-league.md)
   and the [parser layer](parsers/index.md).

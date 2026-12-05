@@ -18,7 +18,7 @@ game-impact builders read (zstd level 19). Nothing is synthetic or edited: rows 
 
 | File | Rows | Release asset | Kept |
 |---|---:|---|---|
-| `nba_pbp_2025.parquet` | 7,932 | `nba_stats_pbp/nba_play_by_play_2026` | 16 games of 2025-26 (15 regular season, 1 playoff). Cols: `game_id, order_index, action_number, period, seconds_remaining, score_home, score_away, is_free_throw, is_foul, season`. |
+| `nba_pbp_2025.parquet` | 7,932 | `nba_stats_pbp/nba_play_by_play_2026` | 16 games of 2025-26 (15 regular season, 1 playoff). Cols: `game_id, order_index, action_number, period, seconds_remaining, score_home, score_away, is_free_throw, is_foul, season, event_type, team_id, shot_value`. |
 | `nba_game_lineups_2025.parquet` | 7,932 | `nba_stats_game_lineups/nba_lineups_2026` | The same games, every column. |
 | `nba_possessions_2025.parquet` | 3,175 | `nba_stats_possessions/nba_possessions_2026` | The same games. Cols: `game_id, offense_team_id, defense_team_id, off_player_1..5, def_player_1..5, season`. |
 | `nba_schedule_2025.parquet` | 16 | `nba_stats_schedules/nba_schedule_2026` | Cols: `game_id, season, season_type, home_team_id, away_team_id, home_pts, away_pts`. |
@@ -65,3 +65,5 @@ The builders cast every team id to Int64 and keep each league's player id dtype.
 
 Season naming: the NBA files are named by the loader's START year (`load_nba_stats_pbp(2025)`
 reads the `_2026` assets, whose `season` column is 2026).
+
+**Re-projected 2026-12-05** (points from the play, not the running score): the pbp files above were projected again from the same release assets with `event_type`, `team_id` and `shot_value` added. The rows are the same rows in the same order, and every earlier column was asserted equal to the committed file before it was written.

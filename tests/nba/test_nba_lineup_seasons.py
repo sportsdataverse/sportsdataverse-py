@@ -36,6 +36,13 @@ from sportsdataverse.nba.nba_game_impact import nba_impact_rows
 from sportsdataverse.nba.nba_lineup_seasons import nba_lineup_count_rows, nba_lineup_seasons
 from sportsdataverse.wnba import wnba_loaders
 from sportsdataverse.wnba.wnba_lineup_seasons import wnba_lineup_seasons
+from tests.lineup_warnings import IGNORE_LINEUP_SEASONS_SHORT
+
+# The published 2024-25 NBA and 2025 WNBA lineups here hold games with stretches of fewer than
+# five distinct players (11 NBA games, WNBA 1022500218), which warns LineupTotalsWarning.
+# tests/nba/test_nba_lineup_totals.py asserts those game sets; the tests here ignore the warning
+# only while it names exactly them (tests/lineup_warnings.py).
+pytestmark = list(IGNORE_LINEUP_SEASONS_SHORT.values())
 
 adapter = importlib.import_module("sportsdataverse.nba.nba_lineup_seasons")
 
@@ -61,8 +68,8 @@ def _read(lg: str, name: str) -> pl.DataFrame:
 def _built(lg: str, level: str | None = None) -> pl.DataFrame:
     poss, schedule = _read(lg, "possessions"), _read(lg, "schedule")
     rows = nba_impact_rows(_read(lg, "pbp"), _read(lg, "game_lineups"), poss, schedule, league_id=LEAGUES[lg])
-    counts = nba_lineup_count_rows(poss, schedule)
-    return lineup_seasons(rows, counts, player_dtype=pl.Int64(), min_poss=400, level=level)
+    counts = nba_lineup_count_rows(poss, schedule, pbp=_read(lg, "pbp"))
+    return lineup_seasons(rows, counts, player_dtype=pl.Int64(), min_poss=400, zones=True, level=level)
 
 
 def _oracle() -> pl.DataFrame:
@@ -235,13 +242,28 @@ def test_public_builder_reads_the_start_year(monkeypatch: pytest.MonkeyPatch) ->
         return real(*args, **kwargs)  # type: ignore[arg-type]
 
     monkeypatch.setattr(adapter, "lineup_seasons", spy)
-    assert nba_lineup_seasons(2025).equals(_built("nba", level="nba"))
+    built = nba_lineup_seasons(2025)
+    assert built.equals(_built("nba", level="nba"))
+    assert {"rim_rate", "opp_mid_pct", "fg3_rate_rank"} <= set(built.columns)  # the pbp reaches the zone counts
+    fives = built.filter((pl.col("n_players") == 5) & (pl.col("rim_rate").is_not_null()))
+    assert fives.height > 0
+    shares = fives.select(pl.col("rim_rate") + pl.col("mid_rate") + pl.col("fg3_rate")).to_series()
+    assert ((shares - 1).abs() < 1e-9).all()  # rim, mid and three split every field-goal attempt
+    # no unit reaches the NBA fg3_pct gate of 1,800 attempts (the fixture's most is 1,722, a 2-man unit)
+    assert built["fg3_pct_rank"].null_count() == built.height
+    made = fives.select(
+        ((pl.col(f"{z}_pct") * pl.col(f"{z}_pct_n")).sum() / pl.col(f"{z}_pct_n").sum()).alias(z)
+        for z in ("rim", "mid")
+    )
+    assert made["rim"][0] > made["mid"][0] + 0.1  # rim twos go in far more often: the split is not reversed
     assert not _built("nba", level="nba").equals(_built("nba"))  # the adapter's level gate changes ranks
     assert nba_lineup_seasons(2025, season_type="preseason").height == 0  # the fixture has no preseason game
     assert set(seen) == {"nba"}
     seen.clear()
     wnba = wnba_lineup_seasons(2025)
     assert seen == ["wnba"]  # each adapter passes its own level: a stricter one would pass the null checks below
+    w = wnba.filter(pl.col("rim_rate").is_not_null())  # the WNBA builder reads its pbp for the zones too
+    assert w.height > 0 and ((w["rim_rate"] + w["mid_rate"] + w["fg3_rate"] - 1).abs() < 1e-9).all()
     ranked = wnba.filter(pl.col("net_rtg_rank").is_not_null())
     assert ranked.filter(pl.col("poss") + pl.col("opp_poss") < 200).height == 0  # the WNBA floor is 200
     over_floor = wnba.filter(pl.col("poss") + pl.col("opp_poss") >= 200)

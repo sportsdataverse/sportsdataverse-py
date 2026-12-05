@@ -53,7 +53,7 @@ None of them is needed for the core loaders and ESPN wrappers.
 | `nflpro` | `pip install "sportsdataverse[nflpro]"` | Playwright, for the NFL Pro (pro.nfl.com) Next Gen Stats client |
 | `models` | `pip install "sportsdataverse[models]"` | Nothing. It is kept so that existing `[models]` installs keep working; the models ship in the wheel |
 | `pff` | `pip install "sportsdataverse[pff]"` | Playwright, for the optional headless sign-in of the legacy PFF Premium client |
-| `sdvplot` | `pip install "sportsdataverse[sdvplot]"` | [sdvplot](https://sdvplot.sportsdataverse.org/) 0.1.1 or later with matplotlib (`sdvplot[mpl]`): team logos, colors and chart themes |
+| `sdvplot` | `pip install "sportsdataverse[sdvplot]"` | [sdvplot](https://sdvplot.sportsdataverse.org/) 0.1.1 or later with matplotlib (`sdvplot[mpl]`): team logos, colors and chart themes; see the [plotting tutorial](../tutorials/21_plotting_with_sdvplot.md) |
 | `sportypy` | `pip install "sportsdataverse[sportypy]"` | [sportypy](https://sportypy.sportsdataverse.org/): rulebook fields, rinks and courts to draw coordinates on |
 | `mcp` | `pip install "sportsdataverse[mcp]>=0.2.0"` | The `mcp` SDK, for the [sdv-docs MCP server](#the-sdv-docs-mcp-server) |
 | `all` | `pip install "sportsdataverse[all]"` | Every extra above except `mcp`, plus `patchright` (the stats.ncaa.org browser transport) |

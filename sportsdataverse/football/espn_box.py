@@ -15,12 +15,16 @@ __all__ = ["espn_num", "espn_passes_defended", "parse_espn_player_box", "parse_e
 def espn_num(value):
     """Best-effort numeric cast of an ESPN ``displayValue``.
 
-    Returns ``int`` for whole numbers, ``float`` for decimals, and the original value
-    unchanged when it is not purely numeric (e.g. ``'8-37'``, ``'31:24'``, ``'16/32'``).
+    Returns ``int`` for whole numbers, ``float`` for decimals, ``None`` for ESPN's "no value"
+    placeholders (``'--'``, ``'-'``, ``''``; a quarterback without a QBR reads ``'--'``, which
+    otherwise turned that game's numeric column into text), and the original value unchanged
+    when it is not purely numeric (e.g. ``'8-37'``, ``'31:24'``, ``'16/32'``).
     """
     if not isinstance(value, str):
         return value
     v = value.strip()
+    if v in ("--", "-", ""):
+        return None
     if v.lstrip("-").isdigit():
         return int(v)
     try:
