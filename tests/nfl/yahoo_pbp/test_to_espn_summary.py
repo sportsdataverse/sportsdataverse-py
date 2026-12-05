@@ -608,3 +608,27 @@ def test_a_float_home_id_computes_the_same_yahoo_id(monkeypatch):
     floats.update(home_espn_team_id=30.0, away_espn_team_id=5.0)
     _row, game_id, how = _resolve_row(CLE_JAX_ESPN_ID, floats)
     assert game_id == CLE_JAX_YAHOO_ID and how["yahoo_id_resolved_by"] == "computed"
+
+
+def test_a_yahoo_run_side_is_never_written_as_a_gap(cle_jax_pair):
+    """Yahoo says "to the left", not "left end": the re-skin wrote an end on every side run, so
+    ``run_gap`` read "end" off a gap Yahoo never gave. The side stays; the rusher must still parse."""
+    _, candidate = cle_jax_pair
+    runs = candidate.plays_frame.filter(pl.col("rush") == True)
+    assert runs.height >= 50
+    assert runs.filter(pl.col("text").str.contains(r" (?:end|tackle|guard)\b")).height == 0
+    assert runs["rusher_player_name"].null_count() == 0
+    assert set(runs["rush_direction"].drop_nulls()) == {"left", "middle", "right"}
+
+
+def test_a_run_with_no_side_in_its_text_takes_the_subplay_direction():
+    from sportsdataverse.nfl.yahoo_pbp.to_espn_summary import _TextContext, _reskin
+
+    play = {
+        "playTypeId": "RUSH",
+        "teamId": "1",
+        "subPlays": [{"subPlayType": "RUSH", "direction": "RIGHT", "yards": 3}],
+    }
+    text, matched = _reskin(play, "B.Tuten rushed for 3 yards", _TextContext({"1": "JAX", "2": "CLE"}, {}), {})
+    assert matched
+    assert text.startswith("B.Tuten right for 3 yards"), text
