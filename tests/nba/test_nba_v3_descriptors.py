@@ -144,3 +144,85 @@ def test_a_steal_named_on_the_turnover_row_is_not_a_steal_row() -> None:
     ).drop("r")
     out = add_v3_descriptors(merged)
     assert not out["is_steal"][tov["r"]] and out["is_steal"].sum() == df["is_steal"].sum()
+
+
+@pytest.mark.parametrize("game", GAMES)
+def test_values_match_the_payload(game: str) -> None:
+    actions, df = _parse(game)
+    by_n = {r["action_number"]: r for r in df.iter_rows(named=True)}
+    for a in actions:
+        r, text, st = by_n[a["actionNumber"]], a.get("description") or "", a.get("subType") or ""
+        if a["actionType"] == "Timeout":
+            m = re.search(r"\((?:Full|Reg\.) ?(\d+) Short (\d+)\)", text)
+            assert r["timeout_type"] == {
+                "Regular": "full",
+                "Short": "short",
+                "Official": "official",
+                "Coach Challenge": "challenge",
+            }.get(st), text
+            assert (r["timeouts_remaining_full"], r["timeouts_remaining_short"]) == (
+                (int(m.group(1)), int(m.group(2))) if m else (None, None)
+            )
+        if a["actionType"] == "Foul":
+            m = re.search(r"\(([A-Z]\.[^()]+)\)$", text)
+            assert r["official_name"] == (m.group(1) if m else None), text
+            assert r["in_penalty"] == ((".PN)" in text) if re.search(r"\(P\d+\.", text) else None), text
+        if a["actionType"] == "Jump Ball":
+            assert r["jump_ball_recoverer_name"] == (text.split("Tip to ", 1)[1] if "Tip to " in text else None)
+        if a["actionType"] == "Instant Replay":
+            # an "Altercation Ruling" reviews a scuffle and has no outcome
+            words = (("Overturn", "overturned"), ("Stand", "stands"), ("Support", "supported"))
+            assert r["challenge_outcome"] == next((v for w, v in words if w in st), None), st
+
+
+@pytest.mark.parametrize("game", GAMES)
+def test_deadball_rebounds_follow_a_nonfinal_miss(game: str) -> None:
+    # the board after "MISS X Free Throw 1 of 2" is dead-ball; the one after the trip's last miss is live
+    actions, df = _parse(game)
+    expected: list[int] = []
+    last_nonfinal = False
+    for a in actions:
+        text, st = a.get("description") or "", a.get("subType") or ""
+        if a["actionType"] == "Missed Shot":
+            last_nonfinal = False
+        elif a["actionType"] == "Free Throw" and text.startswith("MISS "):
+            m = re.search(r"(\d) of (\d)", st)
+            last_nonfinal = bool(m) and int(m.group(1)) < int(m.group(2))
+        elif a["actionType"] == "Rebound" and last_nonfinal:
+            expected.append(a["actionNumber"])
+    got = df.filter(pl.col("is_deadball_rebound"))["action_number"].sort().to_list()
+    assert got == sorted(expected) and expected
+
+
+def test_a_missed_technical_is_a_trip_of_one() -> None:
+    # a non-final miss and its dead-ball board, then a missed technical (no "n of m") and its board: the
+    # second board is live, not handed the first miss's dead-ball state
+    _, df = _parse("0022500584")
+    base = df.drop(list(V3_DESCRIPTOR_SCHEMA)).with_row_index("r")
+    miss = base.filter(pl.col("description").str.starts_with("MISS ") & pl.col("sub_type").str.contains("1 of 2")).head(
+        1
+    )
+    board = base.filter(pl.col("r") == miss["r"][0] + 1)
+    tech = miss.with_columns(
+        pl.lit("Free Throw Technical").alias("sub_type"),
+        pl.col("description").str.replace(r"Free Throw 1 of 2", "Free Throw Technical"),
+    )
+    rows = pl.concat([miss, board, tech, board]).drop("r")
+    rows = rows.with_columns(pl.int_range(pl.len(), dtype=rows.schema["order_index"]).alias("order_index"))
+    assert add_v3_descriptors(rows)["is_deadball_rebound"].to_list() == [False, True, False, False]
+
+
+def test_a_foul_without_an_official_and_a_row_without_a_team() -> None:
+    # a counter is not an official ("... P.FOUL (P1.T2)" names none), and a rebound carrying neither a
+    # team nor a person is not a team play
+    _, df = _parse("0022500584")
+    base = df.drop(list(V3_DESCRIPTOR_SCHEMA))
+    foul = base.filter((pl.col("action_type") == "Foul") & pl.col("description").str.contains(r"\(P\d+\.T\d+\)")).head(
+        1
+    )
+    foul = foul.with_columns(pl.col("description").str.replace(r" \([A-Z]\.[^()]+\)$", ""))
+    board = base.filter(pl.col("is_rebound") & (pl.col("team_id") == 0)).head(1)
+    nobody = board.with_columns(pl.lit(0, dtype=board.schema["person_id"]).alias("person_id"))
+    out = add_v3_descriptors(pl.concat([foul, board, nobody]))
+    assert out["official_name"][0] is None and out["player_fouls"][0] is not None
+    assert out["is_team_play"].to_list() == [False, True, False]

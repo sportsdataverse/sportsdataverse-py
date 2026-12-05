@@ -13,7 +13,8 @@ Bounds - Bad Pass Turnover``, ``Free Throw Flagrant 1 of 2``, ``Coach Challenge 
 Regular (Reg.5 Short 0)``). A steal and a block are their own rows (an empty ``action_type``, ``X STEAL
 (3 STL)``), each right after its turnover or missed shot in the event order. A rebound is offensive when
 it goes to the team of the last missed shot or free throw, and dead-ball when that miss is a free throw
-that is not the trip's last.
+that is not the trip's last. The two are independent, as in the NCAA's ``offensivedeadball`` /
+``defensivedeadball``: the dead-ball board after a shooter's non-final miss is his team's, so offensive too.
 """
 
 from __future__ import annotations
@@ -153,7 +154,8 @@ def _linked_flags(desc: pl.Expr) -> list[pl.Expr]:
     miss = pl.col("is_missed_shot") | missed_ft
     by_order = {"order_by": "order_index"}
     last_team = pl.when(miss).then(pl.col("_team")).forward_fill().over("game_id", **by_order)
-    nonfinal_ft = missed_ft & (pl.col("ft_number") < pl.col("ft_attempts"))
+    # a free throw without "n of m" (a technical, or no sub_type) is a trip of one: never non-final
+    nonfinal_ft = missed_ft & (pl.col("ft_number") < pl.col("ft_attempts")).fill_null(False)
     last_nonfinal = pl.when(miss).then(nonfinal_ft).forward_fill().over("game_id", **by_order)
     reb = pl.col("is_rebound")
     return [
@@ -234,7 +236,7 @@ def add_v3_descriptors(pbp: pl.DataFrame) -> pl.DataFrame:
             # a team row (team rebound, shot-clock turnover, timeout) carries the team's id in person_id
             # and team_id 0
             pl.when(pl.col("team_id") > 0).then(pl.col("team_id")).otherwise(pl.col("person_id")).alias("_team"),
-            (((pl.col("team_id") == 0) & (pl.col("person_id") > 0)) | (pl.col("person_id") == pl.col("team_id"))).alias(
+            ((pl.col("person_id") > 0) & ((pl.col("team_id") == 0) | (pl.col("person_id") == pl.col("team_id")))).alias(
                 "_team_row"
             ),
         )
