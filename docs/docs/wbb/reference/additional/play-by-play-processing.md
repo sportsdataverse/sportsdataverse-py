@@ -235,7 +235,7 @@ quarters from 2015-16 (see the module docstring).
 
 **Returns**
 
-The 44-column play-by-play frame (zero rows when the game is not found).
+The 96-column play-by-play frame (zero rows when the game is not found).
 
 | col_name | type | description |
 |---|---|---|
