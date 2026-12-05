@@ -166,7 +166,7 @@ def _reb_after_its_miss(df: pl.DataFrame) -> dict[int, int]:
     text = [pl.col(c).cast(pl.Utf8).fill_null("") for c in ("sub_type", "description") if c in df.columns]
     technical = pl.concat_str(text).str.contains("(?i)technical") if text else pl.lit(False)
     desc = pl.col("description").cast(pl.Utf8).fill_null("").str.strip_chars()
-    made_ft = ~desc.str.starts_with("MISS") & desc.str.contains(r"\(\d+ PTS\)")  # unknown reads as not made
+    made_ft = (desc.str.starts_with("MISS") == False) & desc.str.contains(r"\(\d+ PTS\)")  # unknown: not made
     rows = (
         df.select(
             *cols,
@@ -189,6 +189,7 @@ def _reb_after_its_miss(df: pl.DataFrame) -> dict[int, int]:
             and r["team_id"]  # a team row carries team_id 0
             and nxt is not None
             and nxt["event_type"] == "missed_shot"
+            and None not in (r["period"], r["clock"])  # an unknown tick never matches another
             and (nxt["period"], nxt["clock"]) == (r["period"], r["clock"])
             and None not in (r["action_number"], nxt["action_number"])
             and nxt["action_number"] < r["action_number"]
@@ -605,10 +606,9 @@ def _event_order(df: pl.DataFrame) -> pl.DataFrame:
     provider's placement; action_number is the typing order), plus the named repairs
     ``sub_before_last_ft``, ``putback_reb_before_make``, ``reb_after_its_miss``, ``replay_at_typed_position``,
     ``period_row_at_typed_position``, ``ft_in_typed_order`` and ``ft_in_trip_order``, flagged in
-    ``order_repair``. A payload
-    without action_id orders on action_number. An event-type priority tiebreak was empirically
-    DISPROVEN (worse pbpstats agreement): never add one. Expects ``payload_position`` (a unique row
-    key, the last tiebreak) and drops it. ``sportsdataverse.basketball.espn_v3_placement`` also orders
+    ``order_repair``. A payload without action_id orders on action_number. An event-type priority
+    tiebreak was empirically DISPROVEN (worse pbpstats agreement): never add one. Expects
+    ``payload_position`` (a unique row key, the last tiebreak) and drops it. ``sportsdataverse.basketball.espn_v3_placement`` also orders
     one game's published v3 release rows with it, since a release's ``order_index`` can predate a repair.
     """
     has_id = "action_id" in df.columns and df["action_id"].null_count() == 0

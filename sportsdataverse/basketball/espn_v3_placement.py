@@ -269,7 +269,12 @@ def _v3_ranked(v3_pbp: pl.DataFrame) -> pl.DataFrame:
     # The posted score and team_id are optional: without the score the four score-reading repairs, and without
     # team_id reb_after_its_miss, leave the order as action_id lists it.
     read = [*_V3_READ, *(c for c in _V3_OPTIONAL if c in v3_pbp.columns)]
-    v3 = v3_pbp.select(read).with_columns(_v3_ids(v3_pbp["game_id"], "v3_pbp game_id").alias("__v3gid"))
+    v3 = v3_pbp.select(read).with_columns(
+        _v3_ids(v3_pbp["game_id"], "v3_pbp game_id").alias("__v3gid"),
+        # One id dtype at the boundary (the release ships Int64): a String "0" or a float NaN team_id would
+        # otherwise read as a player's id, and reb_after_its_miss would move a team rebound.
+        *(pl.col(c).cast(pl.Int64, strict=False) for c in ("person_id", "team_id") if c in read),
+    )
     ranked = [
         _event_order(g.sort("action_id", "action_number", nulls_last=True).with_row_index("payload_position"))
         for g in v3.partition_by("__v3gid", maintain_order=True)

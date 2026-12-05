@@ -663,6 +663,13 @@ def _reb_after_a_free_throw_of_unknown_result() -> dict[str, Any]:
     return payload
 
 
+def _reb_with_json_null_ids() -> dict[str, Any]:
+    """0029800075 with the 4th 7:40 rebound's ``teamId`` and ``personId`` JSON null: both read as unknown."""
+    payload = _gz_payload("0029800075")
+    _action(payload, 422).update(teamId=None, personId=None)
+    return payload
+
+
 def test_replay_at_typed_position_places_against_the_repaired_free_throw_run() -> None:
     """The replay is placed against the order the free-throw repair gives, not against ``action_id``: anchored on the
     first free throw's listed id (514) it would sort after the whole run, which sits at the ejection's 510."""
@@ -761,6 +768,7 @@ def _load_fixture_generator() -> Any:
         "ft_trip_with_unknown_shooters",
         "ft_trip_split_into_fragments",
         "reb_after_a_free_throw_of_unknown_result",
+        "reb_with_json_null_ids",
     ],
 )
 def test_fixture_generator_orders_the_typed_position_games_like_the_package(game_id: str) -> None:
@@ -781,12 +789,16 @@ def test_fixture_generator_orders_the_typed_position_games_like_the_package(game
             "ft_trip_with_unknown_shooters": _ft_trip_with_unknown_shooters,
             "ft_trip_split_into_fragments": _ft_trip_split_into_fragments,
             "reb_after_a_free_throw_of_unknown_result": _reb_after_a_free_throw_of_unknown_result,
+            "reb_with_json_null_ids": _reb_with_json_null_ids,
         }[game_id]()
     package = enhanced_pbp_from_payload(payload).sort("order_index")
-    expected = _load_fixture_generator().build_enhanced_pbp_expected(game_id, payload).sort("order_index")
-    assert (
-        package.select("action_number", "description").rows() == expected.select("action_number", "description").rows()
+    expected = (
+        _load_fixture_generator().build_enhanced_pbp_expected(game_id, payload, with_repairs=True).sort("order_index")
     )
+    # the order and each row's repair label: descriptions repeat, so a swap of two equal rows or a wrong label
+    # would pass a comparison of (action_number, description) alone
+    cols = ["order_index", "action_number", "description", "order_repair"]
+    assert package.select(cols).rows() == expected.select(cols).rows()
 
 
 def test_period_row_at_typed_position_moves_the_period_end_before_the_free_throw_typed_after_it() -> None:
@@ -875,6 +887,61 @@ def test_reb_after_its_miss_needs_the_typing_and_a_make_before_it(edit: dict[int
     df = enhanced_pbp_from_payload(payload)
     assert "reb_after_its_miss" not in df["order_repair"].to_list()
     assert _tick(df, 4, "PT07M40.00S")["action_id"].to_list() == [422, 423]
+
+
+_GILL_MISS_TYPED_LATER = {  # Gill's miss moved one row down (typed 432, before his rebound's 434), a foul in its place
+    423: {"actionType": "Foul", "subType": "Personal", "description": "Brown P.FOUL (P2.T1)", "actionNumber": 433},
+    424: {
+        "actionType": "Missed Shot",
+        "subType": "Jump Shot",
+        "description": "MISS Gill 8' Jump Shot",
+        "personId": 383,
+        "teamId": 1610612751,
+        "clock": "PT07M40.00S",
+        "period": 4,
+        "actionNumber": 432,
+        "scoreHome": "",
+        "scoreAway": "",
+    },
+}
+
+
+@pytest.mark.parametrize(
+    ("edit", "miss"),
+    [
+        # the rebound and its miss opened a new period: the last shot before them (Brown's make) is in the one before
+        ({422: {"period": 5}, 423: {"period": 5}}, 423),
+        ({422: {"teamId": None}}, 423),  # unknown team: no evidence the rebound is a player's
+        ({422: {"personId": None}}, 423),  # unknown rebounder
+        ({422: {"actionNumber": None}}, 423),  # an unknown typing is no evidence of a wrong slot
+        ({423: {"actionNumber": None}}, 423),
+        ({422: {"clock": None}, 423: {"clock": None}}, 423),  # two unknown ticks are not one tick
+        ({423: {"clock": "PT07M39.00S"}}, 423),  # the miss is a second later: another tick
+        (_GILL_MISS_TYPED_LATER, 424),  # a row between the rebound and the miss: only the next row is read
+    ],
+    ids=[
+        "period",
+        "team-null",
+        "person-null",
+        "reb-number-null",
+        "miss-number-null",
+        "clock-null",
+        "next-tick",
+        "row-between",
+    ],
+)
+def test_reb_after_its_miss_guards_leave_the_rebound_first(edit: dict[int, dict[str, Any]], miss: int) -> None:
+    """Edits of the real 0029800075 4th 7:40 rebound (action 422, typed 434) and miss (423, typed 433), each removing
+    one piece of the evidence ``reb_after_its_miss`` needs: the rebound keeps its payload slot before the miss."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    payload = _gz_payload("0029800075")
+    for action_id, change in edit.items():
+        _action(payload, action_id).update(change)
+    df = enhanced_pbp_from_payload(payload)
+    assert "reb_after_its_miss" not in df["order_repair"].to_list()
+    at = dict(df.select("action_id", "order_index").rows())
+    assert at[422] < at[miss]
 
 
 def test_reb_after_its_miss_reads_a_free_throw_with_its_points_tally_as_a_make() -> None:

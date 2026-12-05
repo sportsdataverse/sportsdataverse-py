@@ -678,9 +678,10 @@ def _reb_after_miss_anchor(rows: list[dict]) -> dict[int, int]:
     return out
 
 
-def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
+def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict, *, with_repairs: bool = False) -> pl.DataFrame:
     """
-    Derive ``enhanced_pbp_expected`` directly from the captured v3 payload.
+    Derive ``enhanced_pbp_expected`` directly from the captured v3 payload. ``with_repairs=True`` adds the
+    ``order_repair`` label each row's named repair gives (the parity test compares it with the package's).
 
     This is self-consistent with what Task 2/3 will compute because it uses the
     same documented rules (actionType→event_type map, clock parsing, order_index).
@@ -752,8 +753,9 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
                 "period": int(a.get("period", 0)),
                 "clock": clock_str,
                 "clock_seconds": _clock_to_seconds(clock_str),
-                "team_id": int(a.get("teamId", 0)),
-                "person_id": int(a.get("personId", 0)),
+                # a JSON-null id is unknown, as in the package (falsy: it never moves a rebound or joins a trip)
+                "team_id": int(a.get("teamId") or 0),
+                "person_id": int(a.get("personId") or 0),
                 "action_type": action_type_str,
                 "sub_type": str(a.get("subType", "") or ""),
                 "event_type": event_type_int,
@@ -787,12 +789,22 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
         return pl.DataFrame(schema=schema)
     # Anchors and sides: 0 sorts just before the anchor's id, 2 just after it. A free-throw run wins last.
     # A score-confirmed run wins over a trip ordered by attempt number.
-    ft_run = _ft_trip_anchor(rows) | _ft_run_anchor(rows)
-    putback = _putback_anchor(rows)
+    trip, typed = _ft_trip_anchor(rows), _ft_run_anchor(rows)
+    ft_run = trip | typed
+    sub, putback = _sub_anchor(rows), _putback_anchor(rows)
+    miss = {p: a for p, a in _reb_after_miss_anchor(rows).items() if p not in putback}
     first: dict[int, tuple[int, int]] = (
-        {p: (a, 0) for p, a in (_sub_anchor(rows) | putback).items()}
-        | {p: (a, 2) for p, a in _reb_after_miss_anchor(rows).items() if p not in putback}
+        {p: (a, 0) for p, a in (sub | putback).items()}
+        | {p: (a, 2) for p, a in miss.items()}
         | {p: (a, 0) for p, a in ft_run.items()}
+    )
+    # The label of the repair that places each row; a later repair wins, as in the package.
+    repairs: dict[int, str] = (
+        dict.fromkeys(sub, "sub_before_last_ft")
+        | dict.fromkeys(putback, "putback_reb_before_make")
+        | dict.fromkeys(miss, "reb_after_its_miss")
+        | dict.fromkeys(trip, "ft_in_trip_order")
+        | dict.fromkeys(typed, "ft_in_typed_order")
     )
 
     def first_key(r: dict) -> tuple:
@@ -802,14 +814,14 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
     # The replay and period rows are placed second, against the order those repairs give: each row's
     # rank in it stands in for its actionId. A row a free-throw run took keeps the run's order.
     rows = [{**r, "_action_id": rank} for rank, r in enumerate(sorted(rows, key=first_key))]
-    moved: dict[int, tuple[int, int]] = {
-        p: slot
-        for p, slot in (_echo_anchor(rows, "Instant Replay") | _echo_anchor(rows, "period")).items()
-        if p not in ft_run
-    }
+    replay, period = _echo_anchor(rows, "Instant Replay"), _echo_anchor(rows, "period")
+    moved: dict[int, tuple[int, int]] = {p: slot for p, slot in (replay | period).items() if p not in ft_run}
+    repairs |= {p: "replay_at_typed_position" for p in replay if p not in ft_run}
+    repairs |= {p: "period_row_at_typed_position" for p in period if p not in ft_run}
+    rows = [{**r, "order_repair": repairs.get(r["_payload_pos"])} for r in rows]
 
     df = (
-        pl.DataFrame(rows)
+        pl.DataFrame(rows, infer_schema_length=None)  # order_repair is null on most rows
         .cast(
             {
                 "action_number": pl.Int64,
@@ -819,6 +831,7 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
                 "person_id": pl.Int64,
                 "event_type": pl.Int64,
                 "_payload_pos": pl.Int64,
+                "order_repair": pl.Utf8,
             }
         )
         .with_columns(
@@ -839,7 +852,7 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict) -> pl.DataFrame:
         .with_row_index("order_index")
         .drop("_payload_pos", "_action_id", "_anchor", "_tie")
         .with_columns(pl.col("order_index").cast(pl.Int64))
-        .select(list(schema.keys()))
+        .select([*schema, *(["order_repair"] if with_repairs else [])])
     )
 
     # --- invariants: strict total order ---
