@@ -306,14 +306,10 @@ def refresh_officials(
 
     season_dir = Path(root) / league / "raw" / str(season)
     cutoff = (now or datetime.now(timezone.utc)).timestamp() - days * 86400
-    counts = {"checked": 0, "refreshed": 0, "still_blank": 0, "failed": 0}
-    candidates = []
-    for path in sorted(season_dir.glob("*.json.gz")) if season_dir.is_dir() else []:
-        if path.stat().st_mtime < cutoff:
-            continue
-        counts["checked"] += 1
-        if _officials_missing(read_bundle(path).get("pages") or {}):
-            candidates.append(path)  # the path, not the bundle: one decoded bundle in memory at a time
+    recent = [p for p in sorted(season_dir.glob("*.json.gz")) if p.stat().st_mtime >= cutoff]
+    counts = {"checked": len(recent), "refreshed": 0, "still_blank": 0, "failed": 0}
+    # the paths, not the bundles: one decoded bundle in memory at a time
+    candidates = [p for p in recent if _officials_missing(read_bundle(p).get("pages") or {})]
     if not candidates:
         return counts
     fetcher = fetcher_factory()
