@@ -600,7 +600,7 @@ def _scoreboard_row(game: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _scoreboard_chunk(listed: List[str], **kwargs: Any) -> List[Dict[str, Any]]:
+def _scoreboard_chunk(listed: List[str], /, **kwargs: Any) -> List[Dict[str, Any]]:
     """``scoreboardGame`` for one chunk of listed ids: each requested id once, in answer order.
 
     leagueGameIdsByDate listed these games, so "nothing" here (a 404, a 204, an empty body or no games)
