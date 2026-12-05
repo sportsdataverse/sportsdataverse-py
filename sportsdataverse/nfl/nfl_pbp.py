@@ -1531,8 +1531,9 @@ _NFL_SUMMARY_DICT_KEYS = ("boxscore", "format", "gameInfo", "drives", "predictor
 #: the others: ``wallclock`` (2015+), ``pointAfterAttempt`` (2014+, and ``extra_point_result`` derived
 #: from it), and the structured ``penalty`` / ``review`` / ``yardsAfterCatch`` objects (2025+; a
 #: ``review.team.$ref`` marks a coach's challenge, ``review.type`` an official's review). Every processed
-#: frame carries them with these dtypes (``__documented_dtypes``): the ones already published, which the CFB
-#: frame shares (``pandas`` floats a gapped int, so the numbers are Float64 in both leagues).
+#: frame carries them with these dtypes (``__documented_dtypes``): the ones already published, the same dtypes
+#: the CFB frame has where it carries them (``pandas`` floats a gapped int, so the numbers are Float64 in both
+#: leagues). CFB does not pin them yet: its absent columns stay absent (``tests/cfb/schema_allowlist.yaml``).
 _OPTIONAL_PLAY_COLS: dict[str, pl.DataType] = {
     "wallclock": pl.String(),
     "extra_point_result": pl.String(),
@@ -1757,10 +1758,13 @@ class NFLPlayProcess(object):
 
         Use this to replay an old game offline without hitting the ESPN
         endpoint -- handy for snapshot-driven tests and reproducible
-        feature engineering.
+        feature engineering. Sections a verbatim ESPN summary leaves out (``videos``, ...) get the defaults
+        :meth:`espn_nfl_pbp` gives them. As with ``CFBPlayProcess.cfb_pbp_disk``, the run is fully offline only
+        with ``join_participants=False`` and ``odds_override``: a summary with fewer than two pickcenter
+        providers otherwise asks the odds endpoint (``espn_nfl_pbp(summary=)`` implies both).
 
         Returns:
-            Dict: The parsed JSON content; also stored on ``self.json``.
+            Dict: The parsed JSON content with the default sections; also stored on ``self.json``.
 
         Example:
             Replay a dump on disk::
@@ -8888,7 +8892,7 @@ class NFLPlayProcess(object):
         # from game to game and season to season. Every consumer has already run, so pinning them here
         # (null when absent, one dtype when present) changes no value.
         play_df = play_df.with_columns(
-            pl.col(c).cast(dtype, strict=False) if c in play_df.columns else pl.lit(None, dtype=dtype).alias(c)
+            pl.col(c).cast(dtype) if c in play_df.columns else pl.lit(None, dtype=dtype).alias(c)
             for c, dtype in _OPTIONAL_PLAY_COLS.items()
         )
         if "teamParticipants" not in play_df.columns:
