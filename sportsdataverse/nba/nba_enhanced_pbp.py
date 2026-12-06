@@ -723,7 +723,6 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
         (et == "period").alias("is_period"),
     )
 
-    # the shared play descriptors (steal / block links, shot / foul / turnover detail, the description counters)
     return add_v3_descriptors(_event_order(df))
 
 
