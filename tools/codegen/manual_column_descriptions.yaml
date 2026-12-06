@@ -87459,5 +87459,5 @@ nba_pbp_possession_flags:
   video_available: 1 when the stats site has video of the action, else 0.
   x_legacy: Shot x coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
   y_legacy: Shot y coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
-  is_second_chance: 'True on the offense''s shot or free throw after a rebound by the offense earlier in the same possession, a team rebound included, a dead-ball one after a missed non-final, technical or flagrant free throw not (the NCAA event-level tag). The possessions release''s own ``is_second_chance`` is possession-level. Null where ``offense_team_id`` is.'
-  is_from_turnover: 'True on the offense''s shot or free throw in a possession that follows one with a turnover in the same period (the NCAA "points off turnovers" tag). Null where ``offense_team_id`` is.'
+  is_second_chance: 'True on the offense''s shot or free throw after a rebound by the offense earlier in the same possession (the NCAA event-level tag). A team rebound counts, on the side its ``location`` names; a rebound after a free throw that leaves the ball dead (not the last of its trip, or technical or flagrant) does not. The possessions release''s own ``is_second_chance`` is possession-level. Null where ``offense_team_id`` is.'
+  is_from_turnover: 'True on the offense''s shot or free throw in a possession that follows the other side''s possession ending on a turnover, in the same period (the NCAA "points off turnovers" tag). Null where ``offense_team_id`` is.'

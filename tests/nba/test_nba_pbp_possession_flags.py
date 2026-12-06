@@ -116,7 +116,9 @@ def test_team_rebounds_and_free_throw_placeholders(out: pl.DataFrame) -> None:
     assert nxt["is_second_chance"] is False
 
 
-def test_offensive_rebound_counts_match_the_release(pbp: pl.DataFrame, poss: pl.DataFrame, out: pl.DataFrame) -> None:
+def test_no_tag_in_a_release_possession_without_an_offensive_rebound(
+    pbp: pl.DataFrame, poss: pl.DataFrame, out: pl.DataFrame
+) -> None:
     # a possession's tagged attempts start after its first offensive rebound; a release possession with no
     # offensive rebound never has a tagged row (the padded 2001 game aside)
     tagged = out.filter(pl.col("is_second_chance") == True).select("game_id", "possession_number").unique()
@@ -130,6 +132,67 @@ def test_offensive_rebound_counts_match_the_release(pbp: pl.DataFrame, poss: pl.
     key = ["game_id", "order_index"]
     cols = ["is_second_chance", "is_from_turnover"]
     assert shuffled.sort(key).select(*key, *cols).equals(out.sort(key).select(*key, *cols))
+
+
+def _tags_at(pbp: pl.DataFrame, poss: pl.DataFrame, order: int) -> bool:
+    # the input's row order must not matter: the rule reads the last shot or free throw before a rebound in game order
+    tags = {
+        nba_pbp_possession_flags(frame, poss).filter(
+            (pl.col("game_id") == "0022500597") & (pl.col("order_index") == order)
+        )["is_second_chance"][0]
+        for frame in (pbp, pbp.reverse())
+    }
+    assert len(tags) == 1
+    return tags.pop()
+
+
+@pytest.mark.parametrize(
+    ("sub_type", "live"),
+    [
+        ("Free Throw 2 of 2", True),  # the last of its trip: the team rebound after a miss is a live board
+        ("Free Throw 1 of 1", True),
+        ("Free Throw 1 of 2", False),  # not the last: the ball is dead
+        ("Free Throw Flagrant 2 of 2", False),  # flagrant: the shooting team keeps the ball
+        ("Free Throw Technical", False),  # no "n of m" (technical, clear path)
+        ("Free Throw Clear Path", False),
+    ],
+)
+def test_a_team_rebound_after_a_free_throw(pbp: pl.DataFrame, poss: pl.DataFrame, sub_type: str, live: bool) -> None:
+    # Adebayo's miss (7) turned into a missed free throw of each kind: "HEAT Rebound" (8) is a board only when the
+    # free throw was the last of its trip and not flagrant, and Powell's fadeaway (10) follows it
+    hit = (pl.col("game_id") == "0022500597") & (pl.col("order_index") == 7)
+    ft = pbp.with_columns(
+        pl.when(hit).then(pl.lit("Free Throw")).otherwise(pl.col("action_type")).alias("action_type"),
+        pl.when(hit).then(pl.lit(sub_type)).otherwise(pl.col("sub_type")).alias("sub_type"),
+    )
+    assert _tags_at(ft, poss, 10) is live
+
+
+def test_a_team_rebound_is_its_location_side_not_its_person_id(pbp: pl.DataFrame, poss: pl.DataFrame) -> None:
+    # 1997-2002 Charlotte team rows carry the New Orleans id in person_id; the side comes from location
+    hit = (pl.col("game_id") == "0022500597") & (pl.col("order_index") == 8)
+    assert pbp.filter(hit)["location"][0] in ("h", "v")
+    other = pbp.with_columns(pl.when(hit).then(1610612740).otherwise(pl.col("person_id")).alias("person_id"))
+    assert _tags_at(other, poss, 10) is True
+
+
+def test_reverse_sorted_input_gives_the_same_tags(pbp: pl.DataFrame, poss: pl.DataFrame, out: pl.DataFrame) -> None:
+    key, cols = ["game_id", "order_index"], ["is_second_chance", "is_from_turnover"]
+    rev = nba_pbp_possession_flags(pbp.reverse(), poss.reverse())
+    assert rev.sort(key).select(*key, *cols).equals(out.sort(key).select(*key, *cols))
+
+
+def test_a_teams_own_turnover_is_not_its_next_possessions(pbp: pl.DataFrame, poss: pl.DataFrame) -> None:
+    # give the possession before a from-turnover one the same offense: a team does not gain the ball from itself
+    out = nba_pbp_possession_flags(pbp, poss)
+    g = out.filter((pl.col("game_id") == "0022500597") & (pl.col("is_from_turnover") == True))
+    number = g["possession_number"].min()
+    offense = g.filter(pl.col("possession_number") == number)["offense_team_id"][0]
+    hit = (pl.col("game_id") == "0022500597") & (pl.col("possession_number") == number - 1)
+    own = poss.with_columns(pl.when(hit).then(offense).otherwise(pl.col("offense_team_id")).alias("offense_team_id"))
+    after = nba_pbp_possession_flags(pbp, own)
+    rows = after.filter((pl.col("game_id") == "0022500597") & (pl.col("possession_number") == number))
+    assert not rows["is_from_turnover"].any()
 
 
 def test_a_turnover_ending_a_period_does_not_carry_over(pbp: pl.DataFrame, poss: pl.DataFrame) -> None:
