@@ -147,6 +147,31 @@ def test_assisters(out: pl.DataFrame) -> None:
     assert (a["assist_player_id"] != a["person_id"].cast(pl.Int64)).all()  # never the shooter
 
 
+def test_paint_is_a_two_in_the_lane(out: pl.DataFrame) -> None:
+    at = pl.col("action_type").str.strip_chars()
+    paint = out.filter(pl.col("is_paint") == True)
+    assert paint.height == 711 and set(paint.select(at).to_series()) == {"Made Shot", "Missed Shot"}
+    assert (paint["shot_value"] == 2).all()
+    assert paint.select((pl.col("x_legacy").abs() <= 80) & (pl.col("y_legacy") <= 137)).to_series().all()
+    # a two just outside the lane, and every three, are not
+    fga = out.filter(at.is_in(["Made Shot", "Missed Shot"]))
+    assert not fga.filter((pl.col("shot_value") == 3) | (pl.col("x_legacy").abs() > 80))["is_paint"].any()
+    assert out["is_paint"].null_count() == 0
+
+
+def test_a_three_at_the_releases_zero_location_is_not_paint(pbp: pl.DataFrame) -> None:
+    # 1997 writes 457 threes at (0, 0), a missing location; put one of the fixture's threes there
+    three = pbp.with_row_index("_i").filter(pl.col("shot_value") == 3)["_i"][0]
+    moved = (
+        pbp.with_row_index("_i")
+        .with_columns(
+            pl.when(pl.col("_i") == three).then(0).otherwise(pl.col(c)).alias(c) for c in ("x_legacy", "y_legacy")
+        )
+        .drop("_i")
+    )
+    assert not nba_pbp_canonical(moved).filter(pl.col("shot_value") == 3)["is_paint"].any()
+
+
 def test_a_name_two_teammates_share_points_to_nobody(pbp: pl.DataFrame) -> None:
     okc = pbp.filter((pl.col("game_id") == "0022500597") & (pl.col("player_name") == "Williams"))
     assert okc["person_id"].n_unique() == 2  # Jalen and Jaylin

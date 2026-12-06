@@ -21,7 +21,9 @@ output always holds these values (the v3 play descriptors of
   values are the ``official`` and ``challenge`` timeouts and the ``8sec`` turnover; a blank ``sub_type``, and
   a timeout kind not mapped (the WNBA's ``Reset``), give no class;
 * the assister, ``assist_player_name`` (as the description writes it, ``"(Brunson 5 AST)"``) and
-  ``assist_player_id``.
+  ``assist_player_id``;
+* ``is_paint``, a two-point attempt in the lane, the NCAA scorer's "points in the paint": 45-49% of NBA
+  field-goal attempts in 2005-2026 against 49% for 2027 NCAA men.
 
 The assister id is the shooter's teammate in the same game whose name, accents, commas and case folded
 (``Jovic`` for ``Jović``), the description's assist name is: his ``player_name``, his ``player_name_i``, or the
@@ -63,6 +65,9 @@ _NEEDED = (
     "sub_type",
     "score_home",
     "score_away",
+    "shot_value",
+    "x_legacy",
+    "y_legacy",
 )
 
 _FOUL_CLASS = {
@@ -126,6 +131,7 @@ _ADDED = (
     "challenge_outcome",
     "assist_player_name",
     "assist_player_id",
+    "is_paint",
 )
 _TIMEOUT_TYPE = {
     "Regular": "full",
@@ -245,6 +251,19 @@ def _running_score(at: pl.Expr) -> tuple[pl.Expr, pl.Expr]:
     return score("score_home"), score("score_away")
 
 
+def _paint() -> pl.Expr:
+    """A two-point attempt in the lane: 16 ft wide (``|x_legacy| <= 80``), out to the free-throw line
+    (``y_legacy <= 137``, tenths of a foot from the hoop). That is what the NCAA scorer's "points in the paint"
+    tag marks; ``add_shot_zones``' ``in_the_paint_non_ra`` (pbpstats) stops at 8 ft and is a different zone.
+    The release writes rim shots at (0, 0): 22-36% of field goals in 1997-2010, 2.6-2.9% (tips and putbacks)
+    in 2021-2027. A few twos there are hooks and jumpers with no location (509 of 70,412 in 1997), and they
+    count; the two-point test keeps the threes at (0, 0) out (457 in 1997).
+    """
+    shot = pl.col("action_type").str.strip_chars().is_in(["Made Shot", "Missed Shot"]) & (pl.col("shot_value") == 2)
+    lane = (pl.col("x_legacy").abs() <= 80) & (pl.col("y_legacy") <= 137)
+    return (shot & lane).fill_null(False)
+
+
 def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Add the canonical cross-league columns to ``nba_stats_pbp`` / ``wnba_stats_pbp`` rows.
 
@@ -254,7 +273,8 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
     so the function can run twice.
 
     Args:
-        pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows, whole games; ``order_index`` orders the score carry-forward within each ``game_id``.
+        pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows, whole games; ``order_index`` orders the score
+            carry-forward within each ``game_id``.
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
@@ -318,6 +338,7 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
             .alias("challenge_outcome"),
             ast_name.alias("assist_player_name"),
             _assister_ids(pbp, ast_name).alias("assist_player_id"),
+            _paint().alias("is_paint"),
         )
     )
     out = out.select(*[c for c in pbp.columns if c not in _ADDED], *_ADDED)
@@ -325,12 +346,22 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
 
 
 #: The possession columns :func:`nba_pbp_possession_flags` adds, in order.
-_POSS_ADDED = ("offense_team_id", "defense_team_id", "is_transition", "is_garbage_time")
+_POSS_ADDED = (
+    "offense_team_id",
+    "defense_team_id",
+    "is_transition",
+    "is_garbage_time",
+    "is_second_chance",
+    "is_from_turnover",
+)
+#: The possessions columns the function reads.
+_POSS_NEEDED = ("offense_team_id", "defense_team_id", "is_transition", "is_garbage_time", "period", "tov")
 
 
 def _possession_cover(possessions: pl.DataFrame, number: bool) -> pl.DataFrame:
     """One row per (game_id, order_index) a possession covers, with its offense, defense and flags."""
     start, end = pl.col("start_order_index").cast(pl.Int64), pl.col("end_order_index").cast(pl.Int64)
+    offense, prev = pl.col("offense_team_id").cast(pl.Int64), ["game_id", pl.col("period").cast(pl.Int64)]
     width = possessions.select((end - start).min().alias("lo"), (end - start).max().alias("hi")).row(0)
     # ponytail: real possessions cover at most 141 rows (2001); a corrupt range would expand to millions of rows
     if width[0] is not None and (width[0] < 0 or width[1] > 2000):
@@ -342,11 +373,77 @@ def _possession_cover(possessions: pl.DataFrame, number: bool) -> pl.DataFrame:
         pl.col("defense_team_id").cast(pl.Int64),
         pl.col("is_transition").cast(pl.Boolean),
         pl.col("is_garbage_time").cast(pl.Boolean),
+        start.alias("__poss"),
+        # a possession right after one that ended on the other side's turnover, in the same period, is a "from
+        # turnover" one (a team does not gain the ball from its own turnover)
+        (
+            (pl.col("tov").cast(pl.Int64).fill_null(0) > 0).shift(1).over(prev, order_by=start)
+            & (pl.col("offense_team_id").cast(pl.Int64).shift(1).over(prev, order_by=start) != offense)
+        )
+        .fill_null(False)
+        .alias("__after_tov"),
         *([pl.col("possession_number").cast(pl.Int64).alias("__number")] if number else []),
     ).explode("order_index", empty_as_null=False)
     if not cover.select("game_id", "order_index").is_unique().all():
         raise ValueError("nba_pbp_possession_flags: two possessions of a game cover the same order_index")
     return cover
+
+
+def _scoring_tags(out: pl.DataFrame) -> pl.DataFrame:
+    """``is_second_chance`` / ``is_from_turnover`` on the offense's shots and free throws, per possession.
+
+    An offensive rebound is a rebound by the offense, a team rebound included: the release writes those with
+    ``team_id`` 0 and the side in ``location``. A rebound after a free throw that leaves the ball dead (one that is
+    not the last of its trip, or is technical or flagrant) is a placeholder, not one.
+    """
+    sides = _home_away(out).rename({"home_team_id": "__home", "away_team_id": "__away"})
+    out = out.join(sides, on="game_id", how="left", maintain_order="left")
+    at = pl.col("action_type").str.strip_chars()
+    covered = pl.col("offense_team_id").is_not_null()
+    scoring = (
+        covered
+        & at.is_in(["Made Shot", "Missed Shot", "Free Throw"])
+        & (pl.col("team_id") == pl.col("offense_team_id"))
+    )
+    sub = pl.col("sub_type").fill_null("")
+    trip = sub.str.extract_groups(r"(\d+)\s+of\s+(\d+)")
+    # the possession engine's rule (nba_possession_rules): a free throw leaves the ball dead unless it is the last of
+    # its trip ("n of n", or a G League "Free Throw nPT") and not a flagrant one, so a technical, a clear-path one
+    # with no "n of m" and a non-final one all do; a rebound after one is a placeholder, not a live rebound
+    last = (trip.struct.field("1") == trip.struct.field("2")).fill_null(False) | sub.str.contains(
+        r"Free Throw \d+\s*PT\b"
+    )
+    # a technical free throw leaves the ball with the side that had it even as the last of a numbered trip ("Free Throw
+    # Technical 2 of 2", where the engine reads the rebound as live: one rebound in 1997-2026)
+    dead_after = (at == "Free Throw") & (~last | sub.str.contains("(?i)flagrant|technical"))
+    # judged on the last shot or free throw before the row (substitutions and fouls in between do not count)
+    after_dead = (
+        pl.when(at.is_in(["Made Shot", "Missed Shot", "Free Throw"]))
+        .then(dead_after)
+        .forward_fill()
+        .over("game_id", order_by="__order")
+    )
+    # a team rebound carries team_id 0; its side is its location (its person_id is not always the team's id: 1997-2002
+    # Charlotte team rows carry the New Orleans id), as the engine's resolve_event_team reads it
+    rebounder = (
+        pl.when(pl.col("team_id") != 0)
+        .then(pl.col("team_id"))
+        .when(pl.col("location") == "h")
+        .then(pl.col("__home"))
+        .when(pl.col("location") == "v")
+        .then(pl.col("__away"))
+    )
+    oreb = ((at == "Rebound") & (rebounder == pl.col("offense_team_id")) & ~after_dead.fill_null(False)).fill_null(
+        False
+    )
+    # materialized first: inside the per-possession window below, the game-wide look-back would run per possession
+    out = out.with_columns(oreb.alias("__oreb"))
+    # a rebound row is never a scoring row, so counting the row itself changes nothing
+    before = pl.col("__oreb").cast(pl.Int64).cum_sum().over(["game_id", "__poss"], order_by="__order") > 0
+    return out.with_columns(
+        pl.when(covered).then((scoring & before).fill_null(False)).alias("is_second_chance"),
+        pl.when(covered).then((scoring & (pl.col("__after_tov") == True)).fill_null(False)).alias("is_from_turnover"),
+    )
 
 
 def nba_pbp_possession_flags(
@@ -368,16 +465,21 @@ def nba_pbp_possession_flags(
     nulls.
 
     Args:
-        pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows.
+        pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows, every row of each game: the scoring tags read the
+            rebounds and free throws before each shot, so a frame of shots alone tags nothing second-chance.
         possessions: ``load_nba_stats_possessions`` / ``load_wnba_stats_possessions`` rows of the same games, from
             the same build: a pbp from one rebuild and possessions from another assign rows to the wrong possessions
             (the NBA's ``possession_number`` catches it; the WNBA has none to check).
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
-        ``pbp`` in its own row order with ``offense_team_id`` / ``defense_team_id`` (Int64) and
-        ``is_transition`` / ``is_garbage_time`` (Boolean) appended. A column of the same name is replaced, so the
-        function can run twice.
+        ``pbp`` in its own row order with ``offense_team_id`` / ``defense_team_id`` (Int64),
+        ``is_transition`` / ``is_garbage_time`` (Boolean) and the NCAA's event-level scoring tags appended:
+        ``is_second_chance`` (an offense shot or free throw after a rebound by the offense earlier in the
+        possession) and ``is_from_turnover`` (one in a possession that follows the other side's turnover in the same
+        period).
+        The possessions release's own ``is_second_chance`` is possession-level and is not the one added. A column of
+        the same name is replaced, so the function can run twice.
 
     Raises:
         ValueError: If a column the function reads is missing, the ``game_id`` dtypes differ between the two
@@ -402,8 +504,8 @@ def nba_pbp_possession_flags(
     """
     span = ("start_order_index", "end_order_index")
     for frame, needed, label in (
-        (pbp, ("game_id", "order_index"), "pbp"),
-        (possessions, ("game_id", *span, *_POSS_ADDED), "possessions"),
+        (pbp, ("game_id", "order_index", "action_type", "team_id", "location", "sub_type"), "pbp"),
+        (possessions, ("game_id", *span, *_POSS_NEEDED), "possessions"),
     ):
         missing = [c for c in needed if c not in frame.columns]
         if missing:
@@ -428,5 +530,7 @@ def nba_pbp_possession_flags(
                 f"nba_pbp_possession_flags: {crossed.height} rows fall in another possession's order range than "
                 "their possession_number; pbp and possessions look like different builds"
             )
-    out = out.drop("__order", "__number", strict=False)
+    out = _scoring_tags(out).drop(
+        "__order", "__number", "__poss", "__after_tov", "__home", "__away", "__oreb", strict=False
+    )
     return _pandas_ids(out) if return_as_pandas else out
