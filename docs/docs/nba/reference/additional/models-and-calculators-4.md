@@ -660,6 +660,7 @@ The season's `SeasonGram`.
 The plays with their possession, chance number and second-chance flags (works mid-game).
 
 As the module docstring defines them. One or many games; each game's plays are read in
+`order_index` order where the game's is complete and distinct (`order_repairs`), else
 `game_play_number` order, and the rows come back in their input order. Rows without a `game_id` are
 dropped with a UserWarning.
 
