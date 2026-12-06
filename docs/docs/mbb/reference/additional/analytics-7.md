@@ -53,7 +53,7 @@ One row per possession in `~sportsdataverse._common.team_season_rates.RATE_ROWS_
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If `league` is not `"mens"` or `"womens"`, or `pbp` lacks a column `~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_possessions_canonical` reads or its `contest_id` type differs from the possessions'. |
+| `ValueError` | If `league` is not `"mens"` or `"womens"`, `pbp` matches none of the possessions, or it lacks a column `~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_possessions_canonical` reads or its `contest_id` type differs from the possessions'. |
 
 **Example**
 

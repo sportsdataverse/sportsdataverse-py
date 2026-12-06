@@ -1,3 +1,3 @@
-- **MBB/WBB:** `mbb_team_season_rates` / `wbb_team_season_rates` take `pbp_counts=True` to rate the four factors from
-  each possession's own box (`ncaa_possessions_canonical`), as the NBA does, so `clutch` has them too; the `all`
-  split matches the team box (eFG% and TOV% correlation 1.0, 2026). `ncaa_possession_rate_rows` takes `pbp=`. (#1577)
+- **MBB/WBB:** `mbb_team_season_rates` / `wbb_team_season_rates` take `pbp_counts=True`: four factors from each
+  possession's own box, as the NBA's, so `clutch` has them; against the team box (2026) the same eFG% and TOV%, ORB%
+  about 0.005 higher, FT rate 0.003 lower. A pbp matching no possession raises. (#1577)

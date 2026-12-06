@@ -92,12 +92,14 @@ def ncaa_possession_rate_rows(
         ``pbp``, null without it.
 
     Raises:
-        ValueError: If ``league`` is not ``"mens"`` or ``"womens"``, or ``pbp`` lacks a column
+        ValueError: If ``league`` is not ``"mens"`` or ``"womens"``, ``pbp`` matches none of the possessions, or it
+            lacks a column
             :func:`~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_possessions_canonical` reads or its
             ``contest_id`` type differs from the possessions'.
 
     Warns:
-        UserWarning: If ``pbp`` has no rows for some possessions (they are out of the four factors).
+        UserWarning: If ``pbp`` has no rows for some possessions (they are out of the four factors); none
+            matched raises ``ValueError`` instead.
 
     Example:
         Quick start::
@@ -116,6 +118,11 @@ def ncaa_possession_rate_rows(
         # the possession's own box, in the possessions' row order (the canonical columns appended)
         possessions = ncaa_possessions_canonical(possessions, pbp)
         unboxed = possessions["tov"].null_count()
+        if unboxed == possessions.height:
+            raise ValueError(
+                "ncaa_possession_rate_rows: the play-by-play matches none of the possessions (another league, "
+                "season or build?): pass the pbp of the same contests"
+            )
         if unboxed:
             warnings.warn(
                 f"ncaa_possession_rate_rows: {unboxed} of {possessions.height} possessions have no play-by-play "
@@ -270,7 +277,9 @@ def mbb_team_season_rates(
         factors ``efg_pct``, ``tov_pct``, ``orb_pct``, ``ft_rate`` and the same four against
         (``opp_*``), all fractions. The four factors are game-level (the NCAA team box) and null
         in the ``clutch`` split; with ``pbp_counts`` they come from each possession's box, in every
-        split. Each rate has ``<m>_rank`` (1 = best; ``def_rtg``,
+        split. Against the team box the possession box
+        gives the same eFG% and TOV%, an ORB% about 0.005 higher and a FT rate about 0.003 lower (2026; the
+        ORB% gap is the defense's team rebounds, counted from #1578). Each rate has ``<m>_rank`` (1 = best; ``def_rtg``,
         ``tov_pct``, ``opp_efg_pct``, ``opp_orb_pct`` and ``opp_ft_rate`` rank low first; pace
         ranks high first), ``<m>_pct`` (the Weibull percentile) and ``<m>_n`` (the sample:
         possessions for the ratings, the clock in regulation games for pace, field-goal attempts
@@ -283,6 +292,9 @@ def mbb_team_season_rates(
     Raises:
         ValueError: If ``league`` is not ``"mens"`` or ``"womens"``, or (``pbp_counts``) the play-by-play
             release lacks a column the possession box reads.
+
+    Warns:
+        UserWarning: With ``pbp_counts``, if the play-by-play has no rows for some possessions.
 
     Example:
         Quick start::
