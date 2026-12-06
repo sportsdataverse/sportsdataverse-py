@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_possessions–transform_shot"
-sidebar_label: "stats.ncaa.org: ncaa_possessions–transform_shot"
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_possessions–team_aggregate"
+sidebar_label: "stats.ncaa.org: ncaa_possessions–team_aggregate"
 sidebar_position: 6
-description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_possessions–transform_shot — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_possessions–team_aggregate — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_possessions–transform_shot
+# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_possessions–team_aggregate
 
 ### ncaa_possessions_canonical {#ncaa_possessions_canonical}
 
@@ -26,7 +26,8 @@ This gives the NCAA rows the NBA names, from the possessions release and its pla
 * `points`, the offense's own points (`2 * fg2m + 3 * fg3m + ftm`). The release's `pts` also counts
   the few defense points its play-by-play files under the possession: they agree on 99.9% of 2026
   possessions;
-* `is_second_chance`, the possession has an offensive rebound, as in the NBA release. A team rebound the
+* `is_second_chance`, the possession has an offensive rebound (`oreb > 0`). The NBA release's own flag also
+  requires the rebound to extend the possession, so it is False on a few NBA possessions with `oreb > 0`. A team rebound the
   shooting team takes after its own missed shot is logged `Deadball Rebound`; it counts in `oreb` (looking
   past a block, a foul, a steal, a substitution or a timeout in between), except at the period's buzzer, where
   it is a placeholder. One after a missed free throw does not count: the NCAA logs most of those as dead;
@@ -146,7 +147,7 @@ defensive rebounds) and so costs about 1,300 2026 possessions their `is_second_c
 | `oreb` | Int64 | The offense's offensive rebounds in the possession. A team rebound the shooting team takes after its own missed shot (logged Deadball Rebound) counts, looking past a block, foul, steal, substitution or timeout in between; not one at the period's buzzer or after a free throw. |
 | `dreb` | Int64 | The defense's defensive rebounds in the possession; a rebound the play-by-play files under the wrong side's possession is not counted (1.8% of 2026's). |
 | `tov` | Int64 | The offense's turnovers in the possession. |
-| `is_second_chance` | Boolean | True when the possession has an offensive rebound (`oreb > 0`), as in the NBA possessions release. A rebound the play-by-play files under the wrong side's possession is missed (about 1,300 2026 possessions). |
+| `is_second_chance` | Boolean | True when the possession has an offensive rebound (`oreb > 0`). The NBA possessions release's own flag also requires the rebound to extend the possession. A rebound the play-by-play files under the wrong side's possession is missed (about 1,300 2026 possessions). |
 | `is_transition` | Boolean | The release's transition flag as a Boolean: the possession's first event comes within 10 seconds of the previous one, after a possession that ended on a terminal event (8 seconds and a field-goal attempt for the NBA). |
 | `is_garbage_time` | Boolean | The release's garbage-time flag as a Boolean. |
 | `is_assisted` | Boolean | True when an assisted shot falls in the possession (the release counts them, 0 to 2). |
@@ -1289,34 +1290,4 @@ One row per team: `team`, `team_orapm`, `team_drapm`, `team_net`, `off_poss`, `d
 ```python
 teams = team_aggregate(stints, players)
 joined = teams.join(torvik, on="team", how="inner")
-```
-
-### transform_shot_location {#transform_shot_location}
-
-`transform_shot_location(x: 'float', y: 'float', second_half_switch: 'bool', team_shooting_left_in_first_period: 'bool', is_offensive: 'bool') -> 'tuple[float, float, float, float]'`
-
-Transforms a raw SVG pixel location into feet from the basket, always
-
-oriented as if shooting towards the left goal (`ShotEventParser
-.transform_shot_location`).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `x` | `float` |  | Raw SVG `cx` pixel coordinate. |
-| `y` | `float` |  | Raw SVG `cy` pixel coordinate. |
-| `second_half_switch` | `bool` |  | Whether this shot is in the "other" half of the game from `team_shooting_left_in_first_period` (each `False` factor below flips which side is treated as "left"). |
-| `team_shooting_left_in_first_period` | `bool` |  | Whether the team under analysis shot towards the left goal in the first period (see `is_team_shooting_left_to_start`). |
-| `is_offensive` | `bool` |  | Whether the team under analysis is shooting (an opponent shot flips the expected side again). |
-
-**Returns**
-
-`(x, y, alt_x, alt_y)` in feet -- the believed-correct location, then the alternative (mirror-image) location, both relative to the goal the shot is (believed to be) attacking.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_shot_parser import transform_shot_location
-transform_shot_location(310.2, 235, False, False, True)
 ```

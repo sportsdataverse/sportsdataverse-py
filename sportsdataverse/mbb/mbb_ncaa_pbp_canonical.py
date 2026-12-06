@@ -460,7 +460,8 @@ def ncaa_possessions_canonical(
     * ``points``, the offense's own points (``2 * fg2m + 3 * fg3m + ftm``). The release's ``pts`` also counts
       the few defense points its play-by-play files under the possession: they agree on 99.9% of 2026
       possessions;
-    * ``is_second_chance``, the possession has an offensive rebound, as in the NBA release. A team rebound the
+    * ``is_second_chance``, the possession has an offensive rebound (``oreb > 0``). The NBA release's own flag also
+      requires the rebound to extend the possession, so it is False on a few NBA possessions with ``oreb > 0``. A team rebound the
       shooting team takes after its own missed shot is logged ``Deadball Rebound``; it counts in ``oreb`` (looking
       past a block, a foul, a steal, a substitution or a timeout in between), except at the period's buzzer, where
       it is a placeholder. One after a missed free throw does not count: the NCAA logs most of those as dead;

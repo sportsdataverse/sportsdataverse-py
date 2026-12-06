@@ -1,10 +1,40 @@
 ---
-title: "Men's college basketball — additional Python functions — stats.ncaa.org: update_config–validate_lineup"
-sidebar_label: "stats.ncaa.org: update_config–validate_lineup"
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: transform_shot–validate_lineup"
+sidebar_label: "stats.ncaa.org: transform_shot–validate_lineup"
 sidebar_position: 7
-description: "Men's college basketball — additional Python functions — stats.ncaa.org: update_config–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: transform_shot–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — stats.ncaa.org: update_config–validate_lineup
+# Men's college basketball — additional Python functions — stats.ncaa.org: transform_shot–validate_lineup
+
+### transform_shot_location {#transform_shot_location}
+
+`transform_shot_location(x: 'float', y: 'float', second_half_switch: 'bool', team_shooting_left_in_first_period: 'bool', is_offensive: 'bool') -> 'tuple[float, float, float, float]'`
+
+Transforms a raw SVG pixel location into feet from the basket, always
+
+oriented as if shooting towards the left goal (`ShotEventParser
+.transform_shot_location`).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `x` | `float` |  | Raw SVG `cx` pixel coordinate. |
+| `y` | `float` |  | Raw SVG `cy` pixel coordinate. |
+| `second_half_switch` | `bool` |  | Whether this shot is in the "other" half of the game from `team_shooting_left_in_first_period` (each `False` factor below flips which side is treated as "left"). |
+| `team_shooting_left_in_first_period` | `bool` |  | Whether the team under analysis shot towards the left goal in the first period (see `is_team_shooting_left_to_start`). |
+| `is_offensive` | `bool` |  | Whether the team under analysis is shooting (an opponent shot flips the expected side again). |
+
+**Returns**
+
+`(x, y, alt_x, alt_y)` in feet -- the believed-correct location, then the alternative (mirror-image) location, both relative to the goal the shot is (believed to be) attacking.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_shot_parser import transform_shot_location
+transform_shot_location(310.2, 235, False, False, True)
+```
 
 ### update_config {#update_config}
 
