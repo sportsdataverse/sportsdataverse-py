@@ -30,6 +30,7 @@ from sportsdataverse.cfb.cfb_ncaa_box import (
 )
 from sportsdataverse.cfb.cfb_ncaa_cfbfastr import (
     _FLAGS,
+    _MARKER_TYPES,
     CFBFASTR_SCHEMA,
     _first_last,
     _native_extras,
@@ -1054,19 +1055,52 @@ def test_the_bundle_frame_keeps_formation_out_of_bounds_and_the_try_unit() -> No
     assert flagged.height > 0 and flagged["penalty_player_name"].null_count() == 0
 
 
-def test_the_parsers_extras_and_text_flags_reach_the_cfbfastr_frame():
-    pbp = parse_cfb_ncaa_pbp((FIX / "cfb_ncaa_pbp_5362535.html").read_text(encoding="utf-8"), contest_id=5362535)
-    cf = to_cfbfastr(pbp, season=2024)
+@pytest.mark.parametrize("contest", [6386335, 1735890])  # the newer LiveStats grammar; the older one (flags null)
+def test_the_parsers_extras_and_text_flags_reach_the_cfbfastr_frame_row_by_row(contest):
+    pbp = parse_cfb_ncaa_pbp((FIX / f"mfb_play_by_play_{contest}.html").read_text(encoding="utf-8"), contest_id=contest)
+    cf = to_cfbfastr(pbp, season=2025)
+    # one cfbfastR row per non-marker parse row, in order (synthesized OT rows aside)
+    src = pbp.filter(pl.col("play_type").is_in(list(_MARKER_TYPES)).not_())
+    body = cf.filter(pl.col("ot_synthesized") == False)
+    assert body["play_text"].equals(src["play_text"])
+    live = pl.col("penalty_no_play") == False
     for c in _FLAGS:
-        assert cf.schema[c] == pl.Boolean, c
-        assert cf[c].fill_null(False).sum() == pbp[c].fill_null(0).sum(), c
-    assert cf["air_yards"].is_not_null().sum() == pbp["air_yards"].is_not_null().sum() > 40
-    assert cf["pass_direction"].is_not_null().sum() == pbp["pass_direction"].is_not_null().sum() > 0
-    # the older grammar's unknown stays unknown, not False; a 0/1 becomes a boolean
-    extras = _native_extras({"pass_breakup": None, "qb_hurry": 1, "muffed_player_name": "Jones,Tremel"})
+        assert body[c].equals(src[c].cast(pl.Boolean)), c
+    for c in ("run_direction", "pass_depth", "pass_direction", "air_yards", "timeout_team"):
+        assert body[c].equals(src[c]), c
+    assert body.filter(live)["qb_scramble"].equals(src.filter(body["penalty_no_play"] == False)["qb_scramble"])
+    assert body["replay_or_challenge"].equals(src["replay_or_challenge"].cast(pl.Int64))
+    if contest == 1735890:
+        assert body["pass_breakup"].null_count() == body.height  # unknown on the older grammar, never False
+    else:
+        assert body["replay_or_challenge"].sum() > 0 and body["air_yards"].is_not_null().sum() > 40
+    # a wiped-out run is no scramble (even one the parser read as a QB run), and ESPN's kick-only touchbacks never
+    # count an end-zone turnover
+    planted = to_cfbfastr(
+        pbp.with_columns(pl.when(pl.col("no_play") == True).then(True).alias("qb_scramble")), season=2025
+    )
+    wiped = planted.filter(pl.col("penalty_no_play") == True)
+    assert wiped.height > 0 and wiped["qb_scramble"].fill_null(False).sum() == 0
+    kicks = body.filter((pl.col("kickoff_tb") == True) | (pl.col("punt_tb") == True))
+    assert kicks.height > 0 and kicks["play_type"].str.contains("(?i)kickoff|punt").all()
+
+
+def test_native_extras_keep_unknown_and_type_like_espn():
+    extras = _native_extras(
+        {
+            "pass_breakup": None,
+            "qb_hurry": 1,
+            "touchback": 1,
+            "replay_or_challenge": 1,
+            "muffed_player_name": "Jones,Tremel",
+        },
+        "punt",
+    )
     assert (extras["pass_breakup"], extras["qb_hurry"], extras["muffed_player_name"]) == (None, True, "Tremel Jones")
-    # declined fouls come from the parser's flag (which skips a reprinted original play), and a frame parsed before
-    # the flags existed falls back to the text
+    assert (extras["replay_or_challenge"], extras["punt_tb"], extras["kickoff_tb"]) == (1, True, False)
+
+
+def test_declined_fouls_come_from_the_parsers_flag_and_fall_back_to_the_text():
     fouls = parse_cfb_ncaa_pbp((FIX / "mfb_play_by_play_6396796.html").read_text(encoding="utf-8"), contest_id=6396796)
     assert to_cfbfastr(fouls, season=2025)["penalty_declined"].sum() > 0
     zeroed = to_cfbfastr(fouls.with_columns(pl.lit(0, pl.Int8).alias("penalty_declined")), season=2025)

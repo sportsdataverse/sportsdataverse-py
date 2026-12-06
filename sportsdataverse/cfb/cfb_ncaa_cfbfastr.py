@@ -214,11 +214,13 @@ CFBFASTR_SCHEMA: "dict[str, pl.DataType]" = {
     "qb_hurry": pl.Boolean,
     "kickoff_onside": pl.Boolean,
     "touchback": pl.Boolean,
+    "kickoff_tb": pl.Boolean,
+    "punt_tb": pl.Boolean,
     "muffed": pl.Boolean,
     "muffed_player_name": pl.Utf8,
     "kick_blocked": pl.Boolean,
     "kick_block_player_name": pl.Utf8,
-    "replay_or_challenge": pl.Boolean,
+    "replay_or_challenge": pl.Int64,
     "replay_or_challenge_result": pl.Utf8,
     "timeout_team": pl.Utf8,
     "qb_spike": pl.Boolean,
@@ -381,17 +383,24 @@ _FLAGS = (
     "touchback",
     "muffed",
     "kick_blocked",
-    "replay_or_challenge",
     "qb_spike",
     "targeting",
     "lateral",
 )
 
 
-def _native_extras(r: dict[str, Any], teams: list[str] | None = None) -> dict[str, Any]:
-    """The parser's native extras and play-text flags, cfbfastR-typed (see ``_PASSED_THROUGH`` / ``_FLAGS``)."""
+def _native_extras(r: dict[str, Any], pt: str | None, teams: list[str] | None = None) -> dict[str, Any]:
+    """The parser's native extras and play-text flags, cfbfastR-typed (see ``_PASSED_THROUGH`` / ``_FLAGS``).
+
+    ``replay_or_challenge`` stays a 0/1 integer, as the ESPN CFB release has it. The text's ``touchback`` also
+    counts an end-zone interception or fumble; ``kickoff_tb`` / ``punt_tb`` are ESPN's kick-only split.
+    """
     out: dict[str, Any] = {k: r.get(k) for k in _PASSED_THROUGH}
     out.update({k: None if r.get(k) is None else bool(r[k]) for k in _FLAGS})
+    review = r.get("replay_or_challenge")
+    out["replay_or_challenge"] = None if review is None else int(review)
+    out["kickoff_tb"] = None if out["touchback"] is None else out["touchback"] and pt == "kickoff"
+    out["punt_tb"] = None if out["touchback"] is None else out["touchback"] and pt == "punt"
     for key in ("muffed_player_name", "kick_block_player_name"):
         name = _first_last(r.get(key), teams=teams)
         out[key] = None if name == "TEAM" else name  # a team in a player's place names no player
@@ -554,6 +563,7 @@ _NO_PLAY_FALSE = (
     "kickoff_play",
     "kick_play",
     "fg_inds",
+    "qb_scramble",
 )
 _NO_PLAY_NULL = (
     # not a flag here: this mapper leaves ``fg_made`` null on every row that is not a
@@ -683,6 +693,13 @@ def to_cfbfastr(
         ``return_as_pandas``) with one row per play (markers/furniture dropped)
         and the columns of :data:`CFBFASTR_SCHEMA`. Empty input returns a
         **zero-row frame carrying the documented schema**.
+
+        The parser's scramble, run / pass direction, pass depth, air yards and
+        play-text flags (``cfb_ncaa_text_flags``) come through as they are, the
+        flags as booleans: ``pass_breakup``, ``qb_spike`` and
+        ``replay_or_challenge`` are null, not False, on a game whose text uses
+        the older grammar (every game before 2020), and ``touchback`` includes
+        end-zone turnovers (``kickoff_tb`` / ``punt_tb`` do not).
 
         Two conventions the NCAA page forces, both matching the ESPN processor:
         a play wiped out by a penalty ("... NO PLAY.") is typed ``"Penalty"``
@@ -1206,7 +1223,7 @@ def to_cfbfastr(
                 "kickoff_player_name": _first_last(r["kicker"]) if pt == "kickoff" else None,
                 "kickoff_returner_player_name": _first_last(r["returner"]) if pt == "kickoff" else None,
                 **_actor_names(r, is_sack, teams),
-                **_native_extras(r, teams),
+                **_native_extras(r, pt, teams),
                 "yds_rushed": r["yards_gained"] if is_rush else None,
                 "yds_receiving": r["yards_gained"] if completion else None,
                 "yds_sacked": -r["yards_gained"] if is_sack and r["yards_gained"] is not None else None,
