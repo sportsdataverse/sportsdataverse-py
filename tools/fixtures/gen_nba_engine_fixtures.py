@@ -445,7 +445,7 @@ def _sub_anchor(rows: list[dict]) -> dict[int, int]:
             for s in tick:
                 if (
                     s["is_substitution"]
-                    and s["person_id"] != last["person_id"]
+                    and not (s["person_id"] and s["person_id"] == last["person_id"])
                     and first["action_number"] < s["action_number"] < last["action_number"]
                     and s["_action_id"] > last["_action_id"]
                 ):
@@ -474,7 +474,8 @@ def _own_sub_anchor(rows: list[dict]) -> dict[int, int]:
     own_types = ("Made Shot", "Missed Shot", "Free Throw", "Rebound", "Turnover")
     ticks: dict = _dd(list)
     for r in rows:
-        ticks[(r["period"], r["clock"])].append(r)
+        if r["clock_known"]:  # an unknown clock is not one tick (nor the 0:00 it reads as)
+            ticks[(r["period"], r["clock"])].append(r)
     out: dict[int, int] = {}
     for tick in ticks.values():
         for s in tick:
@@ -492,7 +493,9 @@ def _own_sub_anchor(rows: list[dict]) -> dict[int, int]:
             anchor = max(r["_rank"] for r in tick if r["action_number"] == last["action_number"])
             others = [o for o in tick if o is not s]
             back_on = any(o["is_substitution"] and o["team_id"] == s["team_id"] and incoming(o) == fam for o in others)
-            ejected = any(o["person_id"] == s["person_id"] and "ejection" in o["description"].lower() for o in others)
+            ejected = any(
+                o["person_id"] == s["person_id"] and "ejection" in (o["description"] or "").lower() for o in others
+            )
             x_acts = bool(x) and any(
                 o["team_id"] == s["team_id"] and s["_rank"] < o["_rank"] <= anchor and _fold_name(o["player_name"]) == x
                 for o in others
@@ -1037,7 +1040,12 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict, *, with_repairs: bo
         .with_columns(pl.col("_rank").cast(pl.Int64))
     )
     # Last, as in the package: a sub goes after its outgoing player's own rows in its tick, in this order.
-    own = _own_sub_anchor(df.to_dicts())
+    # the package reads description and player_name only when the payload carries them
+    own = (
+        _own_sub_anchor(df.to_dicts())
+        if all(any(k in a for a in actions) for k in ("description", "playerName"))
+        else {}
+    )
     if own:
         df = df.with_columns(
             pl.col("_payload_pos").replace_strict(own, default=pl.col("_rank")).alias("_anchor"),

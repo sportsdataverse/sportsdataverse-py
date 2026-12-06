@@ -75,7 +75,7 @@ def _sub_before_last_ft(df: pl.DataFrame) -> dict[int, int]:
     A shooter's free throws in one tick split into trips where the attempt number starts again,
     and a sub two trips could claim goes before the earlier one. A payload without ``subType``
     has no trips to repair. The shooter's own sub never moves: he shoots the trip's last free throw
-    before he leaves (0030500001, 1st 3:38, O'Neal).
+    before he leaves (0030500001, 1st 3:38, O'Neal); a sub with an unknown ``person_id`` is not his.
     """
     cols = ["payload_position", "period", "clock", "event_type", "sub_type", "action_number", "_order_id", "person_id"]
     if any(c not in df.columns for c in cols):
@@ -87,7 +87,7 @@ def _sub_before_last_ft(df: pl.DataFrame) -> dict[int, int]:
             for r in tick:
                 if (
                     r["event_type"] == "substitution"
-                    and r["person_id"] != last["person_id"]
+                    and not (r["person_id"] and r["person_id"] == last["person_id"])  # two unknown ids are not one
                     and first["action_number"] < r["action_number"] < last["action_number"]
                     and r["_order_id"] > last["_order_id"]
                 ):
@@ -146,7 +146,7 @@ def _own_sub_after_own_events(df: pl.DataFrame) -> dict[int, int]:
     ``SUB: Y FOR ...`` for his team, matched on the folded family name, so ``"S. Abdur-Rahim"`` and an
     ASCII spelling of an accented name count), when Y is ejected in the tick (0012500008, 2nd 10:29:
     Hart's turnover after his ejection is a scorer's error), or when X already has a row between the
-    sub and the anchor (there Kolek's jump ball).
+    sub and the anchor (there Kolek's jump ball). A tick with an unknown period or clock moves nothing.
     """
     cols = [
         "payload_position",
@@ -164,6 +164,8 @@ def _own_sub_after_own_events(df: pl.DataFrame) -> dict[int, int]:
         return {}
     moves: dict[int, int] = {}
     for tick in _ticks(df, cols):
+        if tick[0]["period"] is None or tick[0]["clock"] is None:  # an unknown clock is not one tick
+            continue
         for s in tick:
             if s["event_type"] != "substitution" or not s["person_id"]:
                 continue
@@ -177,7 +179,9 @@ def _own_sub_after_own_events(df: pl.DataFrame) -> dict[int, int]:
             if not later:
                 continue
             last = max(later, key=lambda r: r["_order_id"])
-            anchor = max(r["_order_id"] for r in tick if r["action_number"] == last["action_number"])
+            anchor = last["_order_id"]
+            if last["action_number"] is not None:  # rows sharing its action_number (a turnover's steal) stay before
+                anchor = max(r["_order_id"] for r in tick if r["action_number"] == last["action_number"])
             if not _own_sub_blocked(s, tick, anchor):
                 moves[s["payload_position"]] = anchor
     return moves

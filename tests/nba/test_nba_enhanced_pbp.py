@@ -134,6 +134,24 @@ def test_sub_before_last_ft_moves_subs_typed_between_the_free_throws() -> None:
     assert _enhanced("0022200001")["order_repair"].null_count() == 468  # no sub typed inside a trip
 
 
+def _sub_with_unknown_ids() -> dict[str, Any]:
+    """0022100001 1st 5:13 with ``personId`` null on both free throws (70, 71) and on ``SUB: Hill FOR Allen`` (72)."""
+    payload = _game_payload("0022100001")
+    for a in payload["game"]["actions"]:
+        if a["actionId"] in (70, 71, 72):
+            a["personId"] = None
+    return payload
+
+
+def test_sub_before_last_ft_does_not_take_an_unknown_id_for_the_shooter() -> None:
+    """A sub and a shooter that both lack a ``person_id`` are not one player: the sub still moves before FT 2 of 2."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    row = {r["action_id"]: r for r in enhanced_pbp_from_payload(_sub_with_unknown_ids()).to_dicts()}
+    assert row[72]["order_repair"] == "sub_before_last_ft"
+    assert row[72]["order_index"] < row[71]["order_index"]
+
+
 #: A sub its outgoing player still acted after at the same clock: game -> (period, clock, sub's action_id, the
 #: player's own rows that must come first, by action_id, and the repair label the sub carries).
 _OWN_SUB_TICKS = {
@@ -172,7 +190,7 @@ def _mourning_back_on(back_in: str = "Mourning", out_name: str | None = None) ->
     payload = _gz_payload("0029900528")
     acts = {a["actionId"]: a for a in payload["game"]["actions"]}
     acts[154]["description"] = f"SUB: {back_in} FOR Thorpe"
-    if out_name:
+    if out_name is not None:
         acts[152]["playerName"] = out_name
     return payload
 
@@ -181,6 +199,7 @@ _BACK_ON = {
     "mourning_back_on": {},
     "mourning_back_on_by_initial": {"back_in": "A. Mourning"},
     "mourning_back_on_in_ascii": {"out_name": "Mourníng"},
+    "mourning_unnamed": {"out_name": ""},  # no name to match: the sub stays too
 }
 
 
@@ -203,6 +222,31 @@ def _hart_ejection(drop: tuple[int, ...] = ()) -> dict[str, Any]:
     payload = _gz_payload("0012500008")
     payload["game"]["actions"] = [a for a in payload["game"]["actions"] if a["actionId"] not in drop]
     return payload
+
+
+def _abdur_rahim_edited(edit: str) -> dict[str, Any]:
+    """0029600750 4th 11:25 (``SUB: Reeves FOR Abdur-Rahim`` 321 before his FT 2 of 2, 322) with ``clock`` null on
+    both rows (``"null_clock"``) or ``description`` dropped from every action (``"no_descriptions"``)."""
+    payload = _gz_payload("0029600750")
+    for a in payload["game"]["actions"]:
+        if edit == "no_descriptions":
+            a.pop("description", None)
+        elif a["actionId"] in (321, 322):
+            a["clock"] = None
+    return payload
+
+
+_ABDUR_RAHIM_EDITS = ("null_clock", "no_descriptions")
+
+
+@pytest.mark.parametrize("edit", _ABDUR_RAHIM_EDITS)
+def test_own_sub_after_own_events_needs_a_known_clock_and_descriptions(edit: str) -> None:
+    """The own-sub move needs a known (period, clock) tick and the payload's descriptions; without them it leaves
+    the sub where ``action_id`` lists it."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    df = enhanced_pbp_from_payload(_abdur_rahim_edited(edit))
+    assert "own_sub_after_own_events" not in df["order_repair"].drop_nulls().to_list()
 
 
 _HART = {
@@ -1163,6 +1207,8 @@ def _load_fixture_generator() -> Any:
         "0021000075",
         *sorted(_BACK_ON),
         *sorted(_HART),
+        "no_descriptions",  # not null_clock: the two copies already place a mid-period null clock differently
+        "sub_with_unknown_ids",
     ],
 )
 def test_fixture_generator_orders_the_typed_position_games_like_the_package(game_id: str) -> None:
@@ -1177,6 +1223,10 @@ def test_fixture_generator_orders_the_typed_position_games_like_the_package(game
         payload = _mourning_back_on(**_BACK_ON[game_id])
     elif game_id in _HART:
         payload = _hart_ejection(_HART[game_id][0])
+    elif game_id in _ABDUR_RAHIM_EDITS:
+        payload = _abdur_rahim_edited(game_id)
+    elif game_id == "sub_with_unknown_ids":
+        payload = _sub_with_unknown_ids()
     elif game_id[0].isdigit():
         payload = _gz_payload(game_id)
     else:
