@@ -1,3 +1,3 @@
-- **MBB:** `ncaa_possessions_canonical` counts an offensive rebound the play-by-play files under the other team's
-  (next) possession in the rebounder's possession before it, under #1578's guards: 1,641 more `oreb` and 1,385 more
-  `is_second_chance` possessions in MBB 2026. (#1580)
+- **MBB:** `ncaa_possessions_canonical` counts an offensive rebound filed under the other team's (next) possession
+  in the rebounder's possession before it, after the rebounder's own miss and at most one per unrebounded miss:
+  1,687 more `oreb` and 1,365 more `is_second_chance` possessions in MBB 2026. (#1580)

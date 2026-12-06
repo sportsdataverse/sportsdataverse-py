@@ -367,3 +367,35 @@ def test_an_offensive_rebound_filed_under_the_other_team_counts_in_the_rebounder
     )
     assert sorted(lost["poss_num"].to_list()) == [73, 108]
     assert (lost["oreb"] - lost["oreb_less"]).to_list() == [1, 1]
+
+
+def test_an_offensive_rebound_credit_needs_its_own_miss_and_one_left(
+    frames: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame],
+) -> None:
+    # 6388907: UCLA's offensive rebound at order 291, filed under Pepperdine's 74, follows UCLA's missed free throw
+    # and extends UCLA's 73; order is the row's place in its contest, as the function numbers it
+    poss, pbp, out = frames
+    in_73 = (pl.col("contest_id").cast(pl.Utf8) == "6388907") & (pl.col("poss_num") == 73)
+    base = out.filter(in_73)["oreb"].item()
+    pbp = pbp.with_columns(pl.int_range(1, pl.len() + 1).over("contest_id").alias("__o"))
+
+    def at(order: int) -> pl.Expr:
+        return (pl.col("contest_id").cast(pl.Utf8) == "6388907") & (pl.col("__o") == order)
+
+    assert pbp.filter(at(291))["event_type"].item() == "Offensive Rebound"
+    # the same rebound logged twice: 73 has one miss left to rebound, so it gains one, not two
+    twice = pl.concat([pbp, pbp.filter(at(291))]).sort("contest_id", "__o", maintain_order=True).drop("__o")
+    assert ncaa_possessions_canonical(poss, twice).filter(in_73)["oreb"].item() == base
+    # the last miss before it Pepperdine's (its made free throw at 290 a missed jumper): not UCLA's to extend
+    other = pbp.with_columns(
+        *(
+            pl.when(at(290)).then(pl.lit(v, dtype=pbp.schema[c])).otherwise(pl.col(c)).alias(c)
+            for c, v in (
+                ("event_type", "Two Point Jumper"),
+                ("event_result", "missed"),
+                ("event_team", "Pepperdine"),
+                ("shot_value", 2),
+            )
+        )
+    ).drop("__o")
+    assert ncaa_possessions_canonical(poss, other).filter(in_73)["oreb"].item() == base - 1

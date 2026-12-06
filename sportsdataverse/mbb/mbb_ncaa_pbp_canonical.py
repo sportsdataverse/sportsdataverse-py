@@ -418,6 +418,15 @@ def _possession_box(pbp: pl.DataFrame) -> pl.DataFrame:
     ).fill_null(False)
     missed_by = pl.when(~aside).then(pl.when(pl.col("is_missed_shot")).then(pl.col("event_team")).otherwise(pl.lit("")))
     last_missed_by = missed_by.shift(1).forward_fill().over("contest_id", order_by="order_index")
+    # the team of the last missed field goal or free throw before the row (an offensive rebound rebounds its own)
+    miss = pl.col("is_missed_shot") | (pl.col("is_free_throw") & (made == False))
+    last_miss_team = (
+        pl.when(miss == True)
+        .then(pl.col("event_team"))
+        .shift(1)
+        .forward_fill()
+        .over("contest_id", order_by="order_index")
+    )
     buzzer = (pl.col("seconds_remaining") == 0).fill_null(False)
     deadball = (et == "Deadball Rebound") & (buzzer == False)
     deadball_oreb = deadball & (last_missed_by == pl.col("event_team")).fill_null(False)
@@ -433,7 +442,9 @@ def _possession_box(pbp: pl.DataFrame) -> pl.DataFrame:
         # a defensive rebound filed under the rebounder's own (new) possession ended the one before it
         ((et == "Defensive Rebound") & offense).alias("__dreb_next"),
         # an offensive rebound filed under the other team's (next) possession extended the one before it
-        ((et == "Offensive Rebound") & defense).alias("__oreb_next"),
+        ((et == "Offensive Rebound") & defense & (last_miss_team == pl.col("event_team")).fill_null(False)).alias(
+            "__oreb_next"
+        ),
     )
     box = rows.group_by("contest_id", pl.col("possession_number").alias("poss_num")).agg(
         pl.col("period").first().alias("__period"),
@@ -455,7 +466,8 @@ def _possession_box(pbp: pl.DataFrame) -> pl.DataFrame:
         pl.col("__oreb_next").sum().cast(pl.Int64).alias("__oreb_next"),
         pl.col("poss_team").first().alias("__team"),
         # a missed field goal or free throw by the offense: a rebound has a miss to end
-        ((pl.col("is_missed_shot") | (pl.col("is_free_throw") & (made == False))) & offense).any().alias("__missed"),
+        (miss & offense).any().alias("__missed"),
+        (miss & offense).sum().cast(pl.Int64).alias("__nmiss"),
         (pl.col("is_turnover") & offense).sum().cast(pl.Int64).alias("tov"),
     )
     # the possession's place in its period, from the whole contest's play-by-play (not the possessions given). The
@@ -465,8 +477,15 @@ def _possession_box(pbp: pl.DataFrame) -> pl.DataFrame:
     return box.with_columns(
         pl.col("poss_num").rank("dense").over("contest_id", "__period").cast(pl.Int64).alias("number_in_period"),
         (pl.col("dreb") + _filed_next_credit("__dreb_next")).alias("dreb"),
-        (pl.col("oreb") + _filed_next_credit("__oreb_next")).alias("oreb"),
-    ).drop("__dreb_next", "__oreb_next", "__team", "__missed")
+        # an offensive rebound needs a miss of this possession left to rebound: at most its unrebounded misses. Both
+        # credits read the uncredited dreb (side by side), and no possession takes both in the releases
+        (
+            pl.col("oreb")
+            + pl.min_horizontal(
+                _filed_next_credit("__oreb_next"), (pl.col("__nmiss") - pl.col("oreb")).clip(lower_bound=0)
+            )
+        ).alias("oreb"),
+    ).drop("__dreb_next", "__oreb_next", "__team", "__missed", "__nmiss")
 
 
 def _possession_columns() -> list[pl.Expr]:
