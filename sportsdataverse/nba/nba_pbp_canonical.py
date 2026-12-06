@@ -273,7 +273,8 @@ def _home_away(pbp: pl.DataFrame) -> pl.DataFrame:
     home_of = (
         pbp.filter(pl.col("location").is_in(["h", "v"]) & pl.col("team_id").is_not_null() & (pl.col("team_id") != 0))
         .group_by("game_id", "location")
-        .agg(pl.col("team_id").mode().first().cast(pl.Int64))
+        # mode() returns tied modes in no fixed order: the smallest id keeps a tie the same from run to run
+        .agg(pl.col("team_id").mode().min().cast(pl.Int64))
         .pivot("location", index="game_id", values="team_id")
     )
     for side in ("h", "v"):

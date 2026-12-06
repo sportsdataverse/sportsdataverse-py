@@ -13,6 +13,7 @@ from sportsdataverse.nba.nba_pbp_canonical import (
     _LINEUP_ADDED,
     _OFF,
     _fold,
+    _home_away,
     _name_keys,
     _own_name,
     nba_pbp_canonical,
@@ -326,3 +327,27 @@ def test_the_input_slots_keep_their_dtype(pbp: pl.DataFrame) -> None:
     assert got.select(*_OFF, *_DEF).equals(floats.select(*_OFF, *_DEF))  # only the new columns are Int64
     text = pbp.with_columns(pl.col(c).cast(pl.Float64).cast(pl.Utf8) for c in (*_OFF, *_DEF))  # "203501.0"
     assert nba_pbp_canonical(text).select(_LINEUP_ADDED).equals(nba_pbp_canonical(pbp).select(_LINEUP_ADDED))
+
+
+def test_home_away_tie_takes_the_smaller_id(pbp: pl.DataFrame) -> None:
+    # one real game, with as many of the away team's "v" rows relabelled "h" as the home team has "h" rows: the two
+    # teams tie under "h", and polars returns tied modes in no fixed order
+    game = pbp["game_id"][0]
+    rows = pbp.filter((pl.col("game_id") == game) & (pl.col("team_id") != 0) & pl.col("team_id").is_not_null())
+    sides = _home_away(rows).row(0, named=True)
+    home, away = sides["home_team_id"], sides["away_team_id"]
+    n_home = rows.filter((pl.col("location") == "h") & (pl.col("team_id") == home)).height
+    flip = rows.with_row_index("__i").filter((pl.col("location") == "v") & (pl.col("team_id") == away)).head(n_home)
+    assert flip.height == n_home
+    tied = (
+        rows.with_row_index("__i")
+        .with_columns(
+            pl.when(pl.col("__i").is_in(flip["__i"].implode()))
+            .then(pl.lit("h"))
+            .otherwise("location")
+            .alias("location")
+        )
+        .drop("__i")
+    )
+    picks = {_home_away(tied).row(0, named=True)["home_team_id"] for _ in range(20)}
+    assert picks == {min(home, away)}
