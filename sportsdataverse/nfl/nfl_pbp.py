@@ -4014,18 +4014,21 @@ class NFLPlayProcess(object):
                 # ``punt`` needs no equivalent guard -- it reads type.text only, so the
                 # 1,365 "(Punt formation)" rows with no other "punt" mention are already
                 # False.
+                # a kick a penalty wiped out (No Play) is no attempt, as nflverse's field_goal_attempt
                 fg_attempt=pl.when(
                     (pl.col("type.text").str.contains(r"(?i)Field Goal")).or_(
                         pl.col("text")
                         .str.replace_all(r"(?i)\(Field Goal formation\)", "")
                         .str.contains(r"(?i)Field Goal"),
-                    ),
+                    )
+                    & (pl.col("penalty_no_play") == False).fill_null(True),
                 )
                 .then(True)
                 .otherwise(False),
                 # ESPN types some blocks "Field Goal Good" ("Joshua Shene 45 yard field goal BLOCKED, returned by
                 # Patrick Peterson for 52 yards ... TOUCHDOWN", CFB 293250145): the ruling's block wins
                 fg_made=(pl.col("type.text") == "Field Goal Good")
+                & (pl.col("penalty_no_play") == False).fill_null(True)
                 & (_standing_ruling(pl.col("text")).str.contains(_FG_BLOCKED_TEXT).fill_null(False) == False),
                 yds_fg=pl.col("text")
                 .str.extract(
@@ -5659,8 +5662,10 @@ class NFLPlayProcess(object):
         # the play's own gains, kept for the penalty counterfactual (__process_epa), which prices a flag as the play
         # it took away: "22 yards plus the 10", not the gain to the spot (dropped there, and by the cleaning run)
         play_df = play_df.with_columns(
-            _yds_rushed_play=pl.col("yds_rushed") if "yds_rushed" in play_df.columns else pl.lit(None),
-            _yds_receiving_play=pl.col("yds_receiving") if "yds_receiving" in play_df.columns else pl.lit(None),
+            _yds_rushed_play=pl.col("yds_rushed") if "yds_rushed" in play_df.columns else pl.lit(None, dtype=pl.Int32),
+            _yds_receiving_play=(
+                pl.col("yds_receiving") if "yds_receiving" in play_df.columns else pl.lit(None, dtype=pl.Int32)
+            ),
         )
         needed = {
             "penalty_flag",
@@ -6621,7 +6626,12 @@ class NFLPlayProcess(object):
 
         fumbles = play_df.filter(
             (pl.col("completion") == True)
-            .and_(pl.col("fumble_lost") == True)
+            # fumble_lost reads the next play's possession, so a catch fumbled away as a half ends needs its type
+            # (4015474182062: Goff to St. Brown, Seattle recovers as the half expires)
+            .and_(
+                (pl.col("fumble_lost") == True)
+                | (pl.col("fumble_vec") == True) & pl.col("type.text").str.starts_with("Fumble Recovery (Opponent)")
+            )
             .and_(pl.col("EPA").is_not_null())
             .and_(pl.col("start.down").is_not_null())
         )

@@ -3165,7 +3165,9 @@ def _credit_rush_to_spot_of_foul(play_df: pl.DataFrame) -> pl.DataFrame:
     if not {"text", "rush", "yds_rushed", "statYardage"} <= set(play_df.columns):
         return play_df
     credited = pl.col("text").str.extract(_CREDITED_RUSH_RE, 1).cast(pl.Int32, strict=False)
-    gain = pl.col("text").str.extract(r"for (-?\d+) yards?(?: gain| loss)? \(", 1).cast(pl.Int32, strict=False)
+    gain = pl.col("text").str.extract(r"for (-?\d+) yards?(?: gain| loss)? \(", 1).cast(pl.Int32, strict=False) * (
+        pl.when(pl.col("text").str.contains(r"for -?\d+ yards? loss \(")).then(-1).otherwise(1)
+    )
     agrees = credited == pl.col("statYardage").cast(pl.Int32, strict=False)
     # a run ESPN typed "Penalty": its statYardage carries the penalty, and ESPN's box credits the parenthetical
     # (401762442 "for 59 yards gain (10)": 10) unless it is no yardage at all ("for 0 yards (-94)", 401871066)
@@ -3207,10 +3209,13 @@ def _credit_to_spot_of_foul(play_df: pl.DataFrame) -> pl.DataFrame:
     if not {"text", "completion", "yds_receiving", "statYardage"} <= have:
         return play_df
     text = pl.col("text").fill_null("")
-    end, frm = text.str.extract(_CATCH_END_RE, 1), text.str.extract(_ENFORCED_FROM_RE, 1)
+    # midfield is one spot whichever team's code spells it ("UNH50" / "SYR50")
+    end, frm = (text.str.extract(rx, 1).str.replace(r"^\D*50$", "50") for rx in (_CATCH_END_RE, _ENFORCED_FROM_RE))
     stat = pl.col("statYardage").cast(pl.Int32, strict=False)
     take = (
         (pl.col("completion") == True)
+        # a fumbled catch: its statYardage carries the return (401864550, 20 -> -12)
+        & ((pl.col("fumble_vec") == False) if "fumble_vec" in have else pl.lit(True))
         & text.str.contains("PENALTY")
         & (text.str.contains("NO PLAY") == False)
         & (end != frm)
@@ -5871,7 +5876,10 @@ class CFBPlayProcess(object):
                     (pl.col("td_play") == True)
                     .and_(pl.col("rush") == True)
                     .and_(pl.col("fumble_vec") == False)
-                    .and_((pl.col("td_check") == True) | offence_scored_td),
+                    .and_((pl.col("td_check") == True) | offence_scored_td)
+                    # a run ESPN typed "Penalty" had its touchdown taken back ("... to the BGSU00 TOUCHDOWN ...
+                    # PENALTY ISU Holding", 401856798; "... TOUCHDOWN nullified by penalty")
+                    .and_(pl.col("type.text") != "Penalty"),
                 )
                 .then(pl.lit("Rushing Touchdown"))
                 .otherwise(pl.col("type.text"))
@@ -6649,6 +6657,9 @@ class CFBPlayProcess(object):
                 .then(True)
                 .when(pl.col("type.text").str.contains(_NOT_OFFENSE_TD_TYPE_RE))
                 .then(False)
+                # a run ESPN typed "Penalty": its touchdown did not stand
+                .when(pl.col("type.text") == "Penalty")
+                .then(False)
                 .when((pl.col("rush") == True).and_(pl.col("td_play") == True))
                 .then(True)
                 .otherwise(False),
@@ -6704,14 +6715,16 @@ class CFBPlayProcess(object):
                     _espn_text.jersey_punt_yards(),
                 ),
                 yds_punt_gained=pl.when(pl.col("punt") == True).then(pl.col("statYardage")).otherwise(None),
+                # a kick a penalty wiped out (NO PLAY) is no attempt, as nflverse's field_goal_attempt
                 fg_attempt=pl.when(
                     (pl.col("type.text").str.contains(r"(?i)Field Goal")).or_(
                         pl.col("text").str.contains(r"(?i)Field Goal"),
-                    ),
+                    )
+                    & (pl.col("penalty_no_play") == False).fill_null(True),
                 )
                 .then(True)
                 .otherwise(False),
-                fg_made=_fg_made(),
+                fg_made=_fg_made() & (pl.col("penalty_no_play") == False).fill_null(True),
                 # "47 Yd Field Goal Good" (through 2024) or the jersey style's "field goal
                 # attempt from 26 yards GOOD" / "NO GOOD" / "BLOCKED" (2025).
                 yds_fg=pl.coalesce(
@@ -6859,7 +6872,9 @@ class CFBPlayProcess(object):
                                 "Penalty",
                             ],
                         )
-                        == False,
+                        == False
+                        # a run ESPN typed "Penalty" (__add_rush_pass_flags) is a snap that stood
+                        | ((pl.col("type.text") == "Penalty") & (pl.col("rush") == True)),
                     ),
                 )
                 .then(True)

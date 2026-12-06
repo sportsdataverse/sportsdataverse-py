@@ -174,3 +174,48 @@ def test_a_catch_enforced_short_of_its_end_takes_espns_stat_yardage(text, stat, 
         schema_overrides={"yds_rushed": pl.Int32, "yds_receiving": pl.Int32},
     )
     assert _credit_to_spot_of_foul(frame)["yds_receiving"].to_list() == [expected]
+
+
+@pytest.mark.parametrize(
+    ("fixture", "play_id", "credited"),
+    [
+        # "#29 L.Beebe Jr. rush right for 6 yards gain (2) to the HOW00 TOUCHDOWN nullified by penalty ... IND Holding"
+        ("summary_401858439.json", 401858439370, 2),
+        # "#3 T.Davis rush right for 12 yards gain (1) to the UB02 ... PENALTY CMU Holding"
+        ("summary_401762858.json", 401762858478, 1),
+    ],
+)
+def test_a_run_espn_typed_penalty_is_a_credited_scrimmage_rush_without_a_touchdown(fixture, play_id, credited):
+    row = _processed(fixture).filter(pl.col("id").cast(pl.Int64) == play_id).row(0, named=True)
+    assert (row["type.text"], row["rush"], row["scrimmage_play"], row["yds_rushed"]) == (
+        "Penalty",
+        True,
+        True,
+        credited,
+    )
+    assert row["rush_td"] is False
+
+
+def test_a_fumbled_catch_keeps_its_gain():
+    """401864550 718: "pass complete ... for 20 yards to the NIU47 fumbled ... recovered by UTEP ... return for loss of 3
+    yards ... PENALTY UTEP Personal Foul ... from NIU50": statYardage (-12) carries the return, not a credit."""
+    from sportsdataverse.cfb.cfb_pbp import _credit_to_spot_of_foul
+
+    text = (
+        "pass complete short right to #1 X caught at NIU35, for 20 yards to the NIU47 fumbled by #1 X recovered by UTEP "
+        "#2 Y return for loss of 3 yards PENALTY UTEP Personal Foul 15 yards from NIU50 to UTEP35"
+    )
+    frame = pl.DataFrame(
+        {
+            "text": [text],
+            "type.text": ["Fumble Recovery (Opponent)"],
+            "rush": [False],
+            "completion": [True],
+            "fumble_vec": [True],
+            "yds_rushed": [None],
+            "yds_receiving": [20],
+            "statYardage": [-12],
+        },
+        schema_overrides={"yds_rushed": pl.Int32, "yds_receiving": pl.Int32},
+    )
+    assert _credit_to_spot_of_foul(frame)["yds_receiving"].to_list() == [20]
