@@ -115,7 +115,8 @@ KNOWN_LOSSY: dict[tuple[str, str], tuple[str, ...]] = {
     # 2026 CLE-JAX (135 paired plays), the catch spot (air yards, YAC and the CP built on them), the wallclock
     # (``secs_since_prev_snap``) and every id
     ("nfl", "shield"): ("air_yards", "yards_after_catch", "cp", "cpoe", "secs_since_prev_snap", "*_player_id"),
-    ("nfl", "cbs"): ("air_yards", "yards_after_catch", "cp", "cpoe", "shotgun", "*_player_id"),
+    # CBS strips most GSIS formation prefixes: "Shotgun" survives in 82 of 179 2026 games, "No Huddle" in 12
+    ("nfl", "cbs"): ("air_yards", "yards_after_catch", "cp", "cpoe", "shotgun", "no_huddle", "hurry_up", "*_player_id"),
     ("nfl", "yahoo"): (
         "air_yards",
         "yards_after_catch",
@@ -148,6 +149,8 @@ KNOWN_LOSSY: dict[tuple[str, str], tuple[str, ...]] = {
     # processor fills those only from text, never from participants), the PBU and QB-hurry players
     # (CBS charts neither), and every id (CBS player ids are not ESPN's).
     ("cfb", "cbs"): (
+        "shotgun",  # the vendor grammar writes no formation (0 of 871 2026 games)
+        "no_huddle",
         "yds_receiving",
         "yds_rushed",
         "yds_kickoff",

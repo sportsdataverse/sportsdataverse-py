@@ -107,7 +107,38 @@ CBS_TEAMS: Dict[str, Tuple[str, str, str, str]] = {
 #: the legacy GSIS codes (``CLV``, ``ARZ``) which ``nfl_pbp._NFL_TEXT_TEAM_ALIASES`` already
 #: folds; these two it does not, and ``JAC`` does not prefix-match ``JAX`` either, so a
 #: Jacksonville game lost ``penalty_spot_side``, ``recovery_team`` and every timeout charge.
-_TEXT_ABBR_FIXES = {"JAC": "JAX", "WAS": "WSH"}
+#: "LARC" is the Chargers' GSIS code in 2020-22 (52 / 90 / 32 CBS foul clauses), which the 2-3 letter foul rules miss.
+_TEXT_ABBR_FIXES = {"JAC": "JAX", "WAS": "WSH", "LARC": "LAC"}
+#: A GSIS name: "S.Williams", "E.McNeil-Warren", a particle surname ("A.St. Brown", "R.Van Demark", "R.Jean Francois",
+#: "L.Vander Esch")
+#: and a suffix ("C.Leno Jr", "W.Jackson III", 2018-21).
+_GSIS_NAME = (
+    r"[A-Z][\w']*\.(?:(?:Van|St\.|De|Le|La|Du|Da|Di|Del|Mac|Mc|Jean|Vander) )?[A-Z][\w'\-]*"
+    r"(?: (?:Jr|Sr|II|III|IV|V)\.?)?"
+)
+#: CBS prints ESPN's "PENALTY on CLE-E.Name, Offensive Holding, 10 yards, enforced at ..." without its commas, either
+#: bare ("... CLE-E.Name Offensive Holding 10 yards enforced at ...") or with dashes ("... BUF-B.Chubb - Roughing
+#: the Passer - 15 yards - enforced at ..."; 2021: "... 10 yards accepted."): 2,472 of 2,521 2026 clauses; the processor reads the foul's type,
+#: and its first-down / enforcement rules read the foul, between the commas. Only an enforced foul is rewritten: a
+#: declined or offsetting one has no type on ESPN either.
+_CBS_FOUL_RE = re.compile(
+    rf"PENALTY on (?P<who>(?P<team>[A-Z]{{2,4}})(?:-(?P=team)|-{_GSIS_NAME})?)(?: - | )(?P<type>[A-Z][^,.]*?)(?: - | )"
+    r"(?P<yards>\d{1,2} yards?)(?: - | )(?:enforced|accepted)"
+)
+
+
+def _gsis_penalty_commas(text: str) -> str:
+    """CBS's comma-less foul clause in ESPN's punctuation (see ``_CBS_FOUL_RE``)."""
+
+    def fix(m: re.Match) -> str:
+        # a team foul 2021 writes "DAL-DAL" is ESPN's "PENALTY on DAL,"
+        who = m.group("team") if m.group("who") == f"{m.group('team')}-{m.group('team')}" else m.group("who")
+        # 2021 also names the side ("Personal Foul / Defense"), which ESPN's type does not
+        foul = re.sub(r" / (?:Offense|Defense)$", "", m.group("type"))
+        return f"PENALTY on {who}, {foul}, {m.group('yards')}, enforced"
+
+    return _CBS_FOUL_RE.sub(fix, text)
+
 
 #: An unresolved jersey placeholder in provisional live text (``"[14] kneels to JAC 27"``).
 #: Left in the text on purpose -- no name pattern can match it, so the name column is null,
@@ -815,7 +846,7 @@ def _cbs_nfl_to_espn_summary(
     for play in ordered:
         subplays = list((play.get("subplays") or {}).get("subplay") or [])
         types = [str(s.get("type") or "") for s in subplays]
-        text = _norm_text(play.get("description"), _TEXT_ABBR_FIXES)
+        text = _gsis_penalty_commas(_norm_text(play.get("description"), _TEXT_ABBR_FIXES))
         placeholders += 1 if _PLACEHOLDER_RE.search(text) else 0
         offense = str(play.get("team_in_possession") or "")
         score_type = _score_type(play, types, text)
