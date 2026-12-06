@@ -100,6 +100,38 @@ def test_scoring_tags(out: pl.DataFrame, poss: pl.DataFrame) -> None:
     assert dict(out.group_by("game_id").agg((pl.col("is_from_turnover") == True).sum()).rows())["0020000376"] == 0
 
 
+def test_team_rebounds_and_free_throw_placeholders(out: pl.DataFrame) -> None:
+    g = out.filter(pl.col("game_id") == "0022500597").sort("order_index")
+
+    def row(order: int) -> dict:
+        return g.filter(pl.col("order_index") == order).row(0, named=True)
+
+    # Adebayo misses (7), "HEAT Rebound" (8: team_id 0, the team in person_id): Powell's fadeaway (10) is second chance
+    assert (row(8)["team_id"], row(8)["person_id"]) == (0, 1610612748)
+    assert row(10)["is_second_chance"] is True
+    # "HEAT Rebound" (227) after Powell's missed free throw 1 of 2 is the dead-ball placeholder, not a board
+    assert row(227)["description"] == "HEAT Rebound"
+    nxt = g.filter((pl.col("order_index") > 227) & (pl.col("action_type") == "Free Throw")).row(0, named=True)
+    assert nxt["description"].startswith("Powell Free Throw 2 of 2") or nxt["sub_type"] == "Free Throw 2 of 2"
+    assert nxt["is_second_chance"] is False
+
+
+def test_offensive_rebound_counts_match_the_release(pbp: pl.DataFrame, poss: pl.DataFrame, out: pl.DataFrame) -> None:
+    # a possession's tagged attempts start after its first offensive rebound; a release possession with no
+    # offensive rebound never has a tagged row (the padded 2001 game aside)
+    tagged = out.filter(pl.col("is_second_chance") == True).select("game_id", "possession_number").unique()
+    zero = tagged.join(
+        poss.filter(pl.col("oreb") == 0).select("game_id", "possession_number"), on=["game_id", "possession_number"]
+    )
+    assert zero["game_id"].unique().to_list() == ["0020000376"]
+    shuffled = nba_pbp_possession_flags(
+        pbp.sample(fraction=1.0, shuffle=True, seed=5), poss.sample(fraction=1.0, shuffle=True, seed=6)
+    )
+    key = ["game_id", "order_index"]
+    cols = ["is_second_chance", "is_from_turnover"]
+    assert shuffled.sort(key).select(*key, *cols).equals(out.sort(key).select(*key, *cols))
+
+
 def test_a_turnover_ending_a_period_does_not_carry_over(pbp: pl.DataFrame, poss: pl.DataFrame) -> None:
     # Give the 1st period's last possession of 0022500597 a turnover: the 2nd period's first possession must not
     # count as one after a turnover, which is a new period's inbound, not points off a turnover.
@@ -122,7 +154,8 @@ def test_wnba_has_no_possession_number_and_still_joins() -> None:
     assert made.height == 52 and (made["offense_team_id"] == made["team_id"]).all()
     assert out["offense_team_id"].null_count() == 3
     assert ((out["is_transition"] == True).sum(), (out["is_garbage_time"] == True).sum()) == (69, 91)
-    assert ((out["is_second_chance"] == True).sum(), (out["is_from_turnover"] == True).sum()) == (14, 38)
+    # 15: "Sun Rebound" (277), a team offensive rebound, makes Mabrey's three (280) one
+    assert ((out["is_second_chance"] == True).sum(), (out["is_from_turnover"] == True).sum()) == (15, 38)
 
 
 def test_errors(pbp: pl.DataFrame, poss: pl.DataFrame) -> None:

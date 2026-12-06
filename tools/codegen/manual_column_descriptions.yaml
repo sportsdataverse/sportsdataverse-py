@@ -87302,7 +87302,7 @@ nba_pbp_canonical:
   video_available: 1 when the stats site has video of the action, else 0.
   x_legacy: Shot x coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
   y_legacy: Shot y coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
-  is_paint: 'True on a two-point attempt in the lane: 16 ft wide (``|x_legacy| <= 80``) out to the free-throw line (``y_legacy <= 137``), what the NCAA scorer''s "points in the paint" tag marks. Through 2010 the release writes rim shots, and a few attempts with no location, at (0, 0); those twos count.'
+  is_paint: 'True on a two-point attempt in the lane: 16 ft wide (``|x_legacy| <= 80``) out to the free-throw line (``y_legacy <= 137``), what the NCAA scorer''s "points in the paint" tag marks. The release writes rim shots, and a few twos with no location, at (0, 0); those count.'
 ncaa_pbp_shot_locations:
   assist_player: Name of the player credited with the assist on a made shot, when present.
   away: Away team name as stats.ncaa.org prints it.
@@ -87459,6 +87459,5 @@ nba_pbp_possession_flags:
   video_available: 1 when the stats site has video of the action, else 0.
   x_legacy: Shot x coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
   y_legacy: Shot y coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
-
-  is_second_chance: 'True on the offense''s shot or free throw after a rebound by the offense earlier in the same possession (the NCAA event-level tag). The possessions release''s own ``is_second_chance`` is possession-level. Null where ``offense_team_id`` is.'
+  is_second_chance: 'True on the offense''s shot or free throw after a rebound by the offense earlier in the same possession, a team rebound included, a dead-ball one after a missed non-final, technical or flagrant free throw not (the NCAA event-level tag). The possessions release''s own ``is_second_chance`` is possession-level. Null where ``offense_team_id`` is.'
   is_from_turnover: 'True on the offense''s shot or free throw in a possession that follows one with a turnover in the same period (the NCAA "points off turnovers" tag). Null where ``offense_team_id`` is.'

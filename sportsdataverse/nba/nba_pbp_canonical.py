@@ -19,7 +19,7 @@ so one consumer reads both leagues:
   a timeout kind not mapped (the WNBA's ``Reset``), give no class;
 * the assister, ``assist_player_name`` (as the description writes it, ``"(Brunson 5 AST)"``) and
   ``assist_player_id``;
-* ``is_paint``, a two-point attempt in the lane, the NCAA scorer's "points in the paint": 45-48% of NBA
+* ``is_paint``, a two-point attempt in the lane, the NCAA scorer's "points in the paint": 45-49% of NBA
   field-goal attempts in 2005-2026 against 49% for 2027 NCAA men.
 
 The assister id is the shooter's teammate in the same game whose name, accents, commas and case folded
@@ -252,9 +252,9 @@ def _paint() -> pl.Expr:
     """A two-point attempt in the lane: 16 ft wide (``|x_legacy| <= 80``), out to the free-throw line
     (``y_legacy <= 137``, tenths of a foot from the hoop). That is what the NCAA scorer's "points in the paint"
     tag marks; ``add_shot_zones``' ``in_the_paint_non_ra`` (pbpstats) stops at 8 ft and is a different zone.
-    Through 2010 the release writes a quarter of its field goals at (0, 0): layups, dunks and tips at the rim,
-    and a few threes and jumpers whose location is missing (509 of 70,412 such twos in 1997), which count.
-    The two-point test keeps the threes out.
+    The release writes rim shots at (0, 0): 22-36% of field goals in 1997-2010, 2.6-2.9% (tips and putbacks)
+    in 2021-2027. A few twos there are hooks and jumpers with no location (509 of 70,412 in 1997), and they
+    count; the two-point test keeps the threes at (0, 0) out (457 in 1997).
     """
     shot = pl.col("action_type").str.strip_chars().is_in(["Made Shot", "Missed Shot"]) & (pl.col("shot_value") == 2)
     lane = (pl.col("x_legacy").abs() <= 80) & (pl.col("y_legacy") <= 137)
@@ -270,7 +270,8 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
     so the function can run twice.
 
     Args:
-        pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows, whole games; ``order_index`` orders the score carry-forward within each ``game_id``.
+        pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows, whole games; ``order_index`` orders the score
+            carry-forward within each ``game_id``.
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
@@ -383,7 +384,12 @@ def _possession_cover(possessions: pl.DataFrame, number: bool) -> pl.DataFrame:
 
 
 def _scoring_tags(out: pl.DataFrame) -> pl.DataFrame:
-    """``is_second_chance`` / ``is_from_turnover`` on the offense's shots and free throws, per possession."""
+    """``is_second_chance`` / ``is_from_turnover`` on the offense's shots and free throws, per possession.
+
+    An offensive rebound is a rebound by the offense, a team rebound included: the release writes those with
+    ``team_id`` 0 and the team's id in ``person_id``. A team rebound after a missed free throw that is not the
+    last of its trip, or a technical or flagrant free throw, is a dead-ball placeholder, not one.
+    """
     at = pl.col("action_type").str.strip_chars()
     covered = pl.col("offense_team_id").is_not_null()
     scoring = (
@@ -391,12 +397,29 @@ def _scoring_tags(out: pl.DataFrame) -> pl.DataFrame:
         & at.is_in(["Made Shot", "Missed Shot", "Free Throw"])
         & (pl.col("team_id") == pl.col("offense_team_id"))
     )
-    oreb = ((at == "Rebound") & (pl.col("team_id") == pl.col("offense_team_id"))).fill_null(False).cast(pl.Int64)
+    trip = pl.col("sub_type").str.extract_groups(r"(\d+) of (\d+)")
+    # after these the ball is dead and stays with the side it was with: a team "rebound" there is a placeholder
+    dead_after = (at == "Free Throw") & pl.col("sub_type").str.contains("Technical|Flagrant")
+    dead_after = dead_after | (
+        (at == "Free Throw")
+        & (trip.struct.field("1").cast(pl.Int64, strict=False) < trip.struct.field("2").cast(pl.Int64, strict=False))
+    )
+    # judged on the last shot or free throw before the row (substitutions and fouls in between do not count)
+    after_dead = (
+        pl.when(at.is_in(["Made Shot", "Missed Shot", "Free Throw"]))
+        .then(dead_after.fill_null(False))
+        .forward_fill()
+        .over("game_id", order_by="__order")
+    )
+    team = pl.col("team_id") == 0
+    rebounder = pl.when(team).then(pl.col("person_id").cast(pl.Int64)).otherwise(pl.col("team_id"))
+    placeholder = team & after_dead.fill_null(False)
+    oreb = ((at == "Rebound") & (rebounder == pl.col("offense_team_id")) & ~placeholder).fill_null(False)
     # a rebound row is never a scoring row, so counting the row itself changes nothing
-    before = oreb.cum_sum().over(["game_id", "__poss"], order_by="__order") > 0
+    before = oreb.cast(pl.Int64).cum_sum().over(["game_id", "__poss"], order_by="__order") > 0
     return out.with_columns(
         pl.when(covered).then((scoring & before).fill_null(False)).alias("is_second_chance"),
-        pl.when(covered).then((scoring & pl.col("__after_tov")).fill_null(False)).alias("is_from_turnover"),
+        pl.when(covered).then((scoring & (pl.col("__after_tov") == True)).fill_null(False)).alias("is_from_turnover"),
     )
 
 
@@ -430,8 +453,8 @@ def nba_pbp_possession_flags(
         ``is_transition`` / ``is_garbage_time`` (Boolean) and the NCAA's event-level scoring tags appended:
         ``is_second_chance`` (an offense shot or free throw after a rebound by the offense earlier in the
         possession) and ``is_from_turnover`` (one in a possession that follows a turnover in the same period).
-        The possessions release's own ``is_second_chance`` is possession-level and is not the one added. A column of the same name is replaced, so the
-        function can run twice.
+        The possessions release's own ``is_second_chance`` is possession-level and is not the one added. A column of
+        the same name is replaced, so the function can run twice.
 
     Raises:
         ValueError: If a column the function reads is missing, the ``game_id`` dtypes differ between the two
@@ -456,7 +479,7 @@ def nba_pbp_possession_flags(
     """
     span = ("start_order_index", "end_order_index")
     for frame, needed, label in (
-        (pbp, ("game_id", "order_index"), "pbp"),
+        (pbp, ("game_id", "order_index", "action_type", "team_id", "person_id", "sub_type"), "pbp"),
         (possessions, ("game_id", *span, *_POSS_NEEDED), "possessions"),
     ):
         missing = [c for c in needed if c not in frame.columns]
