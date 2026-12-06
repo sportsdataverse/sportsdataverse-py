@@ -12,6 +12,7 @@ import polars as pl
 
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.nba import nba_pbp_constants as C
+from sportsdataverse.nba.nba_v3_descriptors import add_v3_descriptors
 
 
 # ---------------------------------------------------------------------------
@@ -654,7 +655,8 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
             reserved for G-League (``"20"``) and Summer League (``"15"``) support.
 
     Returns:
-        Polars DataFrame with schema ``ENHANCED_PBP_SCHEMA``. Empty actions array
+        Polars DataFrame with schema ``ENHANCED_PBP_SCHEMA``, ending with the shared play descriptors
+        (:func:`~sportsdataverse.nba.nba_v3_descriptors.add_v3_descriptors`). Empty actions array
         returns a zero-row frame with the documented schema (never raises).
 
     Example:
@@ -721,7 +723,7 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
         (et == "period").alias("is_period"),
     )
 
-    return _event_order(df)
+    return add_v3_descriptors(_event_order(df))
 
 
 def _event_order(df: pl.DataFrame) -> pl.DataFrame:
