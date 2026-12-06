@@ -8,7 +8,9 @@ import polars as pl
 __all__ = ["add_fixed_drives_series"]
 
 
-def add_fixed_drives_series(play_df: pl.DataFrame, *, ot_drive_ids: bool = False) -> pl.DataFrame:
+def add_fixed_drives_series(
+    play_df: pl.DataFrame, *, ot_drive_ids: bool = False, series_from: str | None = None
+) -> pl.DataFrame:
     """Add nflfastR-parity ``fixed_drive`` and ``series`` columns (used by the NFL and CFB play processors).
 
     ``ot_drive_ids`` (CFB): in overtime (``period.number`` > 4) each of ESPN's drives (``drive.id``, read across
@@ -17,6 +19,12 @@ def add_fixed_drives_series(play_df: pl.DataFrame, *, ot_drive_ids: bool = False
     touchdown were one drive in 401677180); ESPN's period number cannot mark it, since it files every overtime play
     under period 5 in about a third of multi-overtime games (252600228). A two-point shootout possession (third
     overtime on, 2021+) has no nflfastR result: ``fixed_drive_result`` is null, or "End of half" on the game's last.
+
+    ``series_from`` (CFB: ``"new_series"``): a Boolean column whose True rows start a series, numbered instead of by
+    nflfastR's rule. cfbfastR's ``new_series`` (a half's first play, an ESPN drive change, or the play after a first
+    down) then numbers the series exactly, and ``series_result`` / ``series_success`` take nflfastR's ladder over
+    them. The two rules split 98.8% of 2026 CFB snaps the same way; they differ where they read a first down
+    differently.
 
     Reconstructs nflverse/nflfastR's drive- and series-numbering scheme on
     top of the ESPN ``NFLPlayProcess`` frame so the ESPN-constructed output
@@ -393,7 +401,13 @@ def add_fixed_drives_series(play_df: pl.DataFrame, *, ot_drive_ids: bool = False
             pl.col("_ff_ns").fill_null(0).alias("_ff_ns"),
         )
         .with_columns(
-            series=pl.col("_ff_ns").cum_sum().over("game_id"),
+            series=(
+                pl.col("_ff_ns")
+                if series_from is None
+                else (pl.col(series_from) == True).fill_null(False).cast(pl.Int32)
+            )
+            .cum_sum()
+            .over("game_id"),
         )
     )
     play_df = play_df.with_columns(

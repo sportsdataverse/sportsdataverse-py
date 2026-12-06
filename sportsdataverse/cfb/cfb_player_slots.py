@@ -381,7 +381,8 @@ def _add_cfb_fumbler(
     ).drop("_fum_id", "_fum_name", "_fum_eq_rec")
 
 
-#: Columns added to the processed pbp after some seasons were built (#1544's text flags, the possession flags):
+#: Columns added to the processed pbp after some seasons were built (#1544's text flags, the possession flags, the
+#: fixed drives and series):
 #: each comes back in its documented dtype, null in a season built before it.
 _LATE_COLUMNS: dict[str, type[pl.DataType]] = {
     "yds_penalty": pl.Int64,
@@ -395,6 +396,11 @@ _LATE_COLUMNS: dict[str, type[pl.DataType]] = {
     "two_minute_drill": pl.Int64,
     "hurry_up": pl.Int64,
     "garbage_time": pl.Int64,
+    "fixed_drive": pl.Int64,
+    "fixed_drive_result": pl.String,
+    "series": pl.Int64,
+    "series_success": pl.Int64,
+    "series_result": pl.String,
 }
 
 

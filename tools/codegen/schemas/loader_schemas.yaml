@@ -4526,6 +4526,16 @@ load_cfb_pbp:
   type: Int64
 - name: garbage_time
   type: Int64
+- name: fixed_drive
+  type: Int64
+- name: fixed_drive_result
+  type: String
+- name: series
+  type: Int64
+- name: series_success
+  type: Int64
+- name: series_result
+  type: String
 - name: passer_player_jersey
   type: String
 - name: passer_player_position

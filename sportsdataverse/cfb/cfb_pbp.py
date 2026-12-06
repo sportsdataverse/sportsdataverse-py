@@ -12097,7 +12097,7 @@ class CFBPlayProcess(object):
                     .pipe(self.__process_xpass)
                     .pipe(self.__add_drive_data)
                     .pipe(_add_possession_flags, league="cfb")
-                    .pipe(_add_fixed_drives_series, ot_drive_ids=True)
+                    .pipe(_add_fixed_drives_series, ot_drive_ids=True, series_from="new_series")
                     .pipe(self.__process_qbr)
                 )
                 self.plays_json = self.plays_json.pipe(self.__join_participants)
