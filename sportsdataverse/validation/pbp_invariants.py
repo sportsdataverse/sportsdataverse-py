@@ -957,10 +957,48 @@ def _ep_wp(df: pl.DataFrame, summary: dict[str, Any] | None) -> list[RuleResult 
 # ---------------------------------------------------------------------------
 
 
-#: The vendor text's credited rushing yards, as ``cfb_pbp._CREDITED_RUSH_RE`` (a test pins the two equal): a run a
-#: penalty wiped out still credits its yards to the spot of the foul ("rush right for 6 yards gain (2) to the HOW00
-#: TOUCHDOWN nullified by penalty ... Holding 10 yards from HOW04", 401858439).
+#: ``cfb_pbp``'s patterns for its credit to the spot of a foul, copied (validation does not import the processors; a
+#: test pins them equal): a run's credited yards ("rush right for 6 yards gain (2) to the HOW00 TOUCHDOWN nullified by
+#: penalty", 401858439), a catch's end and the foul's enforcement spot ("for 44 yards to the OSU00 ... 10 yards from
+#: OSU42 to OSU32", 401752946).
 _CREDITED_RUSH_RE = r"for -?\d+ yards?(?: gain| loss)? \((-?\d+)\)"
+_CATCH_END_RE = r"for -?\d+ yards? to the (\w+?\d+)"
+_ENFORCED_FROM_RE = r"yards? from (\w+?\d+) to "
+
+
+def _credited_to_spot(df: pl.DataFrame) -> tuple[pl.Expr, pl.Expr]:
+    """(run, catch): the rows ``cfb_pbp._credit_to_spot_of_foul`` credits to the spot of a foul, by its own guards.
+
+    A run takes the text's parenthetical when ESPN's ``statYardage`` agrees, or on a run ESPN typed ``Penalty`` when it
+    is no more than the gain and at least -30. A completed catch, not fumbled, whose foul is enforced from a spot other
+    than its end and whose text has no "NO PLAY", takes ``statYardage``. False where the frame lacks an input.
+    """
+    have = set(df.columns)
+    text = c("text").fill_null("")
+    stat = c("statYardage").cast(pl.Int64, strict=False)
+    run = catch = pl.lit(False)
+    if {"text", "rush", "yds_rushed", "statYardage", "type.text"} <= have:
+        credited = text.str.extract(_CREDITED_RUSH_RE, 1).cast(pl.Int64, strict=False)
+        gain = text.str.extract(r"for (-?\d+) yards?(?: gain| loss)? \(", 1).cast(pl.Int64, strict=False) * pl.when(
+            text.str.contains(r"for -?\d+ yards? loss \(")
+        ).then(-1).otherwise(1)
+        penalty_typed = (c("type.text") == "Penalty") & (credited <= gain) & (credited >= -30)
+        run = (
+            _t("rush")
+            & (c("yds_rushed").cast(pl.Int64, strict=False) == credited)
+            & ((credited == stat) | penalty_typed)
+        )
+    if {"text", "completion", "yds_receiving", "statYardage"} <= have:
+        end, frm = (text.str.extract(rx, 1).str.replace(r"^\D*50$", "50") for rx in (_CATCH_END_RE, _ENFORCED_FROM_RE))
+        catch = (
+            _t("completion")
+            & ((c("fumble_vec") == False) if "fumble_vec" in have else pl.lit(True))  # noqa: E712
+            & text.str.contains("PENALTY")
+            & (text.str.contains("NO PLAY") == False)  # noqa: E712
+            & (end != frm)
+            & (c("yds_receiving").cast(pl.Int64, strict=False) == stat)
+        )
+    return run.fill_null(False), catch.fill_null(False)
 
 
 def _flags(df: pl.DataFrame) -> list[RuleResult | None]:
@@ -968,6 +1006,7 @@ def _flags(df: pl.DataFrame) -> list[RuleResult | None]:
     text = c("text").fill_null("")
     orig = c("orig_play_type").fill_null("") if "orig_play_type" in df.columns else typ
     no_play = _t("penalty_no_play")
+    credited_run, credited_catch = _credited_to_spot(df)
     return [
         _row_rule(
             df,
@@ -1072,16 +1111,10 @@ def _flags(df: pl.DataFrame) -> list[RuleResult | None]:
             df,
             "flags.no_play_yardage_credited",
             7,
-            "a play wiped out by penalty credits no rushing/receiving yards, beyond a run's credit to the spot of the foul",
+            "a play wiped out by penalty credits no rushing/receiving yards, beyond its credit to the spot of the foul",
             no_play,
-            (
-                (c("yds_rushed").fill_null(0) != 0)
-                & (
-                    c("yds_rushed").cast(pl.Int64, strict=False)
-                    != text.str.extract(_CREDITED_RUSH_RE, 1).cast(pl.Int64, strict=False)
-                ).fill_null(True)
-            )
-            | (c("yds_receiving").fill_null(0) != 0),
+            ((c("yds_rushed").fill_null(0) != 0) & ~credited_run)
+            | ((c("yds_receiving").fill_null(0) != 0) & ~credited_catch),
             ("penalty_no_play", "yds_rushed", "yds_receiving", "type.text"),
         ),
         _row_rule(
