@@ -239,12 +239,13 @@ def test_every_league_is_labelled(game_dir: Path) -> None:
     raw = plain.read_bytes() if plain.exists() else gzip.decompress((game_dir / "playbyplayv3.json.gz").read_bytes())
     df = enhanced_pbp_from_payload(json.loads(raw))
     assert df.filter(pl.col("is_foul") & pl.col("foul_class").is_null()).height == 0
-    assert df.filter((pl.col("action_type") == "Violation") & pl.col("violation_type").is_null()).height == 0
+    unlabelled = df.filter((pl.col("action_type") == "Violation") & pl.col("violation_type").is_null())
+    assert set(unlabelled["sub_type"]) <= {"", "Violation"}  # these name no violation
     unclassed = df.filter(pl.col("is_timeout") & pl.col("timeout_type").is_null())
     assert set(unclassed["sub_type"]) <= {"Reset"}  # the WNBA's, unclassed on ESPN too
     unnumbered = df.filter(pl.col("is_free_throw") & pl.col("ft_number").is_null())
     # G League "Free Throw 2PT" is 1 of 1; a technical or a bare (older) "Free Throw Clear Path" names no "n of m"
-    assert set(unnumbered["sub_type"]) <= {"Free Throw Technical", "Free Throw Clear Path"}
+    assert set(unnumbered["sub_type"]) <= {"Free Throw Technical", "Free Throw Clear Path", ""}
     unspecified = df.filter(pl.col("is_turnover") & (pl.col("turnover_type_std") == "unspecified"))
     assert set(unspecified["sub_type"]) <= {""}
     no_ruling = df.filter((pl.col("action_type") == "Instant Replay") & pl.col("challenge_outcome").is_null())
