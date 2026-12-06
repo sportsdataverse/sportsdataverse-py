@@ -632,8 +632,11 @@ _PC_LINEUP = (
 )
 
 
-def _possession_context(possessions: pl.DataFrame, pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
-    """Per possession start, the score before its first row and whether a basket was assisted; per game, its teams."""
+def _possession_context(
+    possessions: pl.DataFrame, pbp: pl.DataFrame
+) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
+    """Per possession start, the score before its first row and whether a basket was assisted; per game, its teams;
+    per period, its opening clock."""
     # only the columns nba_pbp_canonical reads: the lineup ids and the rest of the pbp are not needed here
     rows = nba_pbp_canonical(pbp.select(_NEEDED)).select(
         "game_id",
@@ -664,16 +667,28 @@ def _possession_context(possessions: pl.DataFrame, pbp: pl.DataFrame) -> tuple[p
     if not cover.select("game_id", "order_index").is_unique().all():
         raise ValueError("nba_possessions_canonical: two possessions of a game cover the same order_index")
     joined = cover.join(rows, on=["game_id", "order_index"], how="inner")
-    return joined.group_by("game_id", "__poss").agg(
-        pl.col("__home_score").sort_by("order_index").first().alias("__h0"),
-        pl.col("__away_score").sort_by("order_index").first().alias("__a0"),
-        (pl.col("__assisted") & (pl.col("team_id") == pl.col("__offense"))).any().alias("is_assisted"),
-    ), rows.group_by("game_id").agg(pl.col("home_team_id", "away_team_id").drop_nulls().first())
+    return (
+        joined.group_by("game_id", "__poss").agg(
+            pl.col("__home_score").sort_by("order_index").first().alias("__h0"),
+            pl.col("__away_score").sort_by("order_index").first().alias("__a0"),
+            (pl.col("__assisted") & (pl.col("team_id") == pl.col("__offense"))).any().alias("is_assisted"),
+        ),
+        rows.group_by("game_id").agg(pl.col("home_team_id", "away_team_id").drop_nulls().first()),
+        (
+            # each period's opening clock, from its rows (12:00 on the period row): a period's first possession runs
+            # from it, though its first row can come later
+            pbp.group_by("game_id", pl.col("period").cast(pl.Int64).alias("__period")).agg(
+                pl.col("seconds_remaining").cast(pl.Float64).max().alias("__open")
+            )
+        ),
+    )
 
 
 def _possession_view(lineups: bool) -> list[pl.Expr]:
     """The canonical columns read from a (prefixed) possessions row joined to its pbp context."""
-    home_off = pl.col("__in_offense_team_id").cast(pl.Int64) == pl.col("home_team_id")
+    offense = pl.col("__in_offense_team_id").cast(pl.Int64)
+    # the side either team id decides; null only when neither does
+    home_off = pl.when(offense == pl.col("home_team_id")).then(True).when(offense == pl.col("away_team_id")).then(False)
     period = [pl.col("__in_game_id"), pl.col("__in_period").cast(pl.Int64)]
     return [
         home_off.alias("is_home_offense"),
@@ -693,7 +708,7 @@ def _possession_view(lineups: bool) -> list[pl.Expr]:
         (
             pl.coalesce(
                 pl.col("__in_end_seconds_remaining").shift(1).over(period, order_by="__poss"),
-                pl.col("__in_start_seconds_remaining").max().over(period),
+                pl.col("__open"),
             )
             - pl.col("__in_end_seconds_remaining")
         ).alias("duration_seconds"),
@@ -758,8 +773,9 @@ def nba_possessions_canonical(
     missing = [c for c in (*_PC_NEEDED, "offense_team_id") if c not in possessions.columns]
     if missing:
         raise ValueError(f"nba_possessions_canonical: possessions is missing column(s) {missing}")
-    if "game_id" not in pbp.columns:
-        raise ValueError("nba_possessions_canonical: pbp is missing column(s) ['game_id']")
+    pbp_missing = [c for c in (*_NEEDED, "period", "seconds_remaining") if c not in pbp.columns]
+    if pbp_missing:
+        raise ValueError(f"nba_possessions_canonical: pbp is missing column(s) {pbp_missing}")
     if possessions.schema["game_id"] != pbp.schema["game_id"]:
         raise ValueError(
             "nba_possessions_canonical: game_id dtypes differ, "
@@ -767,7 +783,7 @@ def nba_possessions_canonical(
         )
     lineups = all(c in possessions.columns for c in (*_PC_OFF, *_PC_DEF))
     added = (*_PC_ADDED, *(_PC_LINEUP if lineups else ()))
-    ctx, teams = _possession_context(possessions, pbp)
+    ctx, teams, opens = _possession_context(possessions, pbp)
     out = (
         possessions.drop([c for c in added if c in possessions.columns])
         .select(pl.all().name.prefix("__in_"))  # an input column named like a helper one cannot collide
@@ -776,6 +792,8 @@ def nba_possessions_canonical(
         )
         .join(ctx, on=["game_id", "__poss"], how="left", maintain_order="left")
         .join(teams, on="game_id", how="left", maintain_order="left")
+        .with_columns(pl.col("__in_period").cast(pl.Int64).alias("__period"))
+        .join(opens, on=["game_id", "__period"], how="left", maintain_order="left")
         .with_columns(_possession_view(lineups))
     )
     fill = [pl.lit(None, dtype).alias(c) for c, dtype in _PC_FILL.items() if c not in possessions.columns]

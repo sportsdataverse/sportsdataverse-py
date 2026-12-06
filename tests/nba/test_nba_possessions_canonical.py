@@ -165,3 +165,34 @@ def test_an_unknown_side_gets_null_scores_and_bad_input_raises(
     )
     with pytest.raises(ValueError, match="cover the same order_index"):
         nba_possessions_canonical(overlap, pbp)
+
+
+def test_the_side_the_away_id_decides_and_a_late_first_row(
+    case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame],
+) -> None:
+    poss, pbp, out = case
+    game = out["game_id"][0]
+    # the home location rows blanked: the home id is unknown, but the away id still decides the away offense
+    no_home = pbp.with_columns(
+        pl.when((pl.col("game_id") == game) & (pl.col("location") == "h"))
+        .then(None)
+        .otherwise(pl.col("location"))
+        .alias("location")
+    )
+    got = nba_possessions_canonical(poss, no_home).filter(pl.col("game_id") == game)
+    away = got.filter(pl.col("offense_team_id") == got["away_team_id"].drop_nulls()[0])
+    assert away.height > 0 and (away["is_home_offense"] == False).all() and away["start_score_off"].null_count() == 0
+    # a period's first possession whose first row comes late still runs from the period's opening clock
+    first = out.sort("start_order_index").filter(pl.col("game_id") == game).row(0, named=True)
+    late = poss.with_columns(
+        pl.when((pl.col("game_id") == game) & (pl.col("start_order_index") == first["start_order_index"]))
+        .then(pl.col("start_seconds_remaining") - 10)
+        .otherwise(pl.col("start_seconds_remaining"))
+        .alias("start_seconds_remaining")
+    )
+    again = nba_possessions_canonical(late, pbp).filter(
+        (pl.col("game_id") == game) & (pl.col("start_order_index") == first["start_order_index"])
+    )
+    assert again["duration_seconds"][0] == first["duration_seconds"]
+    with pytest.raises(ValueError, match="pbp is missing"):
+        nba_possessions_canonical(poss, pbp.drop("score_home"))

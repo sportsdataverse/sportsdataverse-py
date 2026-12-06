@@ -160,7 +160,7 @@ one) is below `2 * fg2m + 3 * fg3m + ftm` on about 7% of those possessions.
 | `end_seconds_remaining` | Float64 | Seconds remaining in the period when the possession ended. |
 | `points` | Int64 | Points the offense scored in the possession (its score step), plus any score it made while on defense since its previous possession (a technical free throw, say), credited here with its shots. |
 | `is_second_chance` | Boolean | Whether the row is a second-chance continuation following an offensive rebound. |
-| `number_in_period` | Int64 | Sequential possession number for the offense within the period. |
+| `number_in_period` | Int64 | The possession's place in its period, both teams' possessions counted together (the release's own column). |
 | `possession_start_type` | String | How the possession began (e.g. off a made shot, defensive rebound, turnover, or period start). |
 | `count_as_possession` | Boolean | Whether the row counts as a true possession for per-possession rate stats. |
 | `fg2a` | Int64 | Two-point field goal attempts during the possession. |
@@ -168,7 +168,7 @@ one) is below `2 * fg2m + 3 * fg3m + ftm` on about 7% of those possessions.
 | `fg3a` | Int64 | The offense's three-point attempts in the possession. |
 | `fg3m` | Int64 | The offense's made three-pointers in the possession. |
 | `fta` | Int64 | The offense's free-throw attempts in the possession. |
-| `ftm` | Int64 | The offense's made free throws in the possession. |
+| `ftm` | Int64 | The offense's made free throws in the possession. The WNBA 1997-2002 releases count some missed free throws here, so `points` (the release's own) can be below the box there. |
 | `oreb` | Int64 | The offense's offensive rebounds in the possession. |
 | `dreb` | Int64 | The defense's defensive rebounds in the possession. |
 | `tov` | Int64 | The offense's turnovers in the possession. |
@@ -184,7 +184,7 @@ one) is below `2 * fg2m + 3 * fg3m + ftm` on about 7% of those possessions.
 | `def_player_5` | Int64 | NBA Stats player id of defensive on-court player 5 of 5 for the possession. |
 | `lineup_source` | String | Provenance of the on-court lineup identification for the row (how the five-man units were resolved). |
 | `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `seconds_to_first_shot` | Float64 | Seconds from the possession's start to its first field-goal attempt, Float64; null with no attempt. |
+| `seconds_to_first_shot` | Float64 | Seconds from the change of possession (the previous possession's end, or the period's start) to the first field-goal attempt, Float64; null with none. The WNBA release has no such column: null. |
 | `is_transition` | Boolean | The possessions release's transition flag: the possession starts off a made shot, a missed shot or a live-ball turnover, is not its period's first, and gets its first field-goal attempt within 8 seconds. |
 | `is_garbage_time` | Boolean | The possessions release's garbage-time flag (margin-by-time bands, sticky to the game's end). |
 | `home_team_id` | Int64 | The home team's stats id, Int64 (from the play-by-play's `location`, as in `nba_pbp_canonical`). |
