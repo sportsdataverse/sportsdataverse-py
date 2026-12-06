@@ -8,6 +8,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.nba.nba_pbp_canonical import (
+    _SHARED,
     _ADDED,
     _DEF,
     _LINEUP_ADDED,
@@ -91,8 +92,9 @@ def test_fouls(out: pl.DataFrame) -> None:
     assert fouls["foul_class"].null_count() == 0  # the 28 padded 2001 fouls included
     assert out.filter(AT != "Foul")["foul_class"].null_count() == out.height - fouls.height
     by_sub = dict(fouls.select(ST, "foul_class").unique().rows())
-    assert by_sub["Shooting"] == "personal"
-    assert by_sub["Offensive Charge"] == "offensive"
+    assert by_sub["Shooting"] == "shooting"  # the shared vocabulary of the v3 descriptors
+    assert by_sub["Offensive Charge"] == "charge"
+    assert by_sub["Personal Take"] == "take"
     assert by_sub["Technical"] == "technical"
     assert fouls.filter(pl.col("is_shooting_foul") == True).select(ST).unique().to_series().to_list() == ["Shooting"]
     assert fouls.filter(pl.col("is_looseball_foul") == True).select(ST).unique().to_series().to_list() == ["Loose Ball"]
@@ -127,14 +129,13 @@ def test_timeouts_and_challenges(out: pl.DataFrame) -> None:
         "challenge": 1,
     }
     ch = out.filter(pl.col("challenge_outcome").is_not_null()).select("sub_type", "challenge_outcome").unique()
-    # the referees' own "Support Ruling" / "Replay Center" rows are not a coach's challenge
-    assert set(ch["sub_type"]) == {
-        "Coach Challenge Overturn Ruling",
-        "Coach Challenge Ruling Stands",
-        "Coach Challenge Support Ruling",
+    # every replay ruling, a coach's challenge or the referees' own review (``is_ref_review`` on the v3 rows)
+    assert dict(ch.rows()) == {
+        "Coach Challenge Overturn Ruling": "overturned",
+        "Coach Challenge Ruling Stands": "stands",
+        "Coach Challenge Support Ruling": "supported",
+        "Support Ruling": "supported",
     }
-    assert {r[1] for r in ch.rows() if "Overturn" in r[0]} == {"accepted"}
-    assert {r[1] for r in ch.rows() if "Overturn" not in r[0]} == {"rejected"}
 
 
 def test_assisters(out: pl.DataFrame) -> None:
@@ -277,6 +278,13 @@ def test_float_or_text_slots_give_the_same_lineups(pbp: pl.DataFrame, out: pl.Da
         assert got.select(_LINEUP_ADDED).equals(out.select(_LINEUP_ADDED))
 
 
+def test_float_or_text_ids_give_the_same_event_detail(pbp: pl.DataFrame, out: pl.DataFrame) -> None:
+    # the shared columns' team-turnover rule compares person_id as a number (team_id must already be an integer)
+    for dtype in (pl.Float64, pl.Utf8):
+        got = nba_pbp_canonical(pbp.with_columns(pl.col("person_id").cast(dtype)))
+        assert got.select(list(_SHARED)).equals(out.select(list(_SHARED))), dtype
+
+
 def test_partial_slots_and_a_column_of_the_same_name_are_kept(pbp: pl.DataFrame) -> None:
     # without all ten slots no lineup column is built, and an input column of a lineup name stays as it was
     partial = pbp.drop("def_player_5").with_columns(pl.lit(7).alias("home_1_player_id"))
@@ -351,3 +359,32 @@ def test_home_away_tie_takes_the_smaller_id(pbp: pl.DataFrame) -> None:
     )
     picks = {_home_away(tied).row(0, named=True)["home_team_id"] for _ in range(20)}
     assert picks == {min(home, away)}
+
+
+def test_a_release_with_the_shared_columns_keeps_them(pbp: pl.DataFrame, out: pl.DataFrame) -> None:
+    # a release built with the v3 descriptors carries all nine; they are read, not rebuilt from sub_type
+    carried = pbp.with_columns(out.select(list(_SHARED)).get_columns()).with_columns(
+        pl.when(pl.col("foul_class").is_not_null()).then(pl.lit("from_the_release")).alias("foul_class")
+    )
+    again = nba_pbp_canonical(carried)
+    assert set(again["foul_class"].drop_nulls()) == {"from_the_release"}
+
+
+def test_a_bench_foul_is_technical_and_an_unnamed_class_is_null(pbp: pl.DataFrame) -> None:
+    # real foul and free-throw rows relabelled: "Bench" (the old map's technical), a sub_type naming no class, and
+    # a one-shot technical free throw, which has no "n of m"
+    foul = pbp.with_row_index("r").filter(pl.col("action_type").str.strip_chars() == "Foul")["r"].head(2).to_list()
+    ft = pbp.with_row_index("r").filter(pl.col("action_type").str.strip_chars() == "Free Throw")["r"][0]
+    sub = {foul[0]: "Bench", foul[1]: "Unclassed Thing", ft: "Free Throw Technical"}
+    r = pl.int_range(pl.len(), dtype=pl.UInt32)
+    edited = pbp.with_columns(
+        pl.when(r.is_in(list(sub)))
+        .then(r.replace_strict(sub, default=None))
+        .otherwise(pl.col("sub_type"))
+        .alias("sub_type")
+    )
+    out = nba_pbp_canonical(edited)
+    assert out["foul_class"][foul[0]] == "technical"
+    assert out["foul_class"][foul[1]] is None
+    assert out["ft_number"][ft] is None and out["ft_attempts"][ft] is None
+    assert out.schema["ft_number"] == pl.Int32

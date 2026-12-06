@@ -2,10 +2,8 @@
 
 :func:`nba_pbp_canonical` adds the names the NCAA play-by-play release already uses
 (:func:`~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_pbp_canonical` goes the other way), so one consumer
-reads both leagues. It touches no other column; a name below that the input already carries is rebuilt, so the
-output always holds these values (the v3 play descriptors of
-:func:`~sportsdataverse.nba.nba_v3_descriptors.add_v3_descriptors` name ``ft_number``, ``foul_class``,
-``timeout_type`` and seven more under the shared, finer vocabulary):
+reads both leagues. It touches no other column; a name below that the input already carries is rebuilt (except the
+nine shared event-detail columns, kept when all nine arrive, typed), so the output always holds these values:
 
 * the running score as Int64, ``home_score`` / ``away_score``: the release's ``score_home`` / ``score_away``
   are strings, blank on the rows that do not score (through 2017 most post ``"0"``/``"0"`` instead), so the
@@ -13,13 +11,14 @@ output always holds these values (the v3 play descriptors of
   the score and is read unless it lowers it: over 1997-2027 the final is the schedule's in all but 24 of
   39,684 games;
 * ``home_team_id`` / ``away_team_id``, the team each ``location`` (``h`` / ``v``) most often marks;
-* the event detail the NCAA release parses from its play text, from ``sub_type`` under the NCAA names and
-  values: ``ft_number`` / ``ft_attempts`` (``Free Throw 1 of 2``), ``foul_class`` (``personal``,
-  ``offensive``, ``technical``, ``adminTechnical``), ``is_shooting_foul``, ``is_looseball_foul``,
-  ``is_flagrant``, ``turnover_type`` (``badpass``, ``lostball``, ``travel``, ...; ``other`` for a kind the
-  NCAA has no word for), ``is_team_turnover``, ``timeout_type`` and ``challenge_outcome``. The NBA-only
-  values are the ``official`` and ``challenge`` timeouts and the ``8sec`` turnover; a blank ``sub_type``, and
-  a timeout kind not mapped (the WNBA's ``Reset``), give no class;
+* the event detail the NCAA release parses from its play text: ``ft_number`` / ``ft_attempts``
+  (``Free Throw 1 of 2``), ``foul_class``, ``is_shooting_foul``, ``is_looseball_foul``, ``is_flagrant``,
+  ``is_team_turnover``, ``timeout_type`` and ``challenge_outcome`` under the shared vocabulary of
+  :func:`~sportsdataverse.nba.nba_v3_descriptors.add_v3_descriptors`, which the NCAA release's sdv-py columns
+  use too (a release that already carries all nine keeps its own), and ``turnover_type`` from ``sub_type``
+  under the NCAA's own words (``badpass``, ``lostball``, ``travel``, ...; ``other`` for a kind the NCAA has no
+  word for). The NBA-only values are the ``official`` and ``challenge`` timeouts and the ``8sec`` turnover; a
+  blank ``sub_type``, and a timeout kind not mapped (the WNBA's ``Reset``), give no class;
 * the assister, ``assist_player_name`` (as the description writes it, ``"(Brunson 5 AST)"``) and
   ``assist_player_id``;
 * ``is_paint``, a two-point attempt in the lane, the NCAA scorer's "points in the paint": 45-49% of NBA
@@ -51,6 +50,8 @@ from typing import TYPE_CHECKING
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _pandas_ids
+from sportsdataverse.nba.nba_enhanced_pbp import _classify_events
+from sportsdataverse.nba.nba_v3_descriptors import add_v3_descriptors
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -76,21 +77,6 @@ _NEEDED = (
     "y_legacy",
 )
 
-_FOUL_CLASS = {
-    "Offensive": "offensive",
-    "Offensive Charge": "offensive",
-    "Technical": "technical",
-    "Double Technical": "technical",
-    "Hanging Technical": "technical",
-    "Non-Unsportsmanlike Technical": "technical",
-    "Defense 3 Second": "technical",
-    "Flopping": "technical",
-    "Bench": "technical",
-    "Delay Technical": "adminTechnical",
-    "Excess Timeout Technical": "adminTechnical",
-    "Too Many Players Technical": "adminTechnical",
-    "Taunting Technical": "technical",
-}
 _TURNOVER_TYPE = {
     "Bad Pass": "badpass",
     "Out of Bounds - Bad Pass Turnover": "badpass",
@@ -193,12 +179,18 @@ def _lineup_ids(out: pl.DataFrame) -> pl.DataFrame:
     return out.with_columns(slots.get_columns())
 
 
-_TIMEOUT_TYPE = {
-    "Regular": "full",
-    "Short": "short",
-    "Official": "official",
-    "Official TV": "official",
-    "Coach Challenge": "challenge",
+#: The event detail shared with the v3 descriptors (and the NCAA release built on sdv-py's NCAA columns), with
+#: their dtypes: the shared vocabulary of :mod:`sportsdataverse._basketball_pbp_flags`.
+_SHARED: dict[str, pl.DataType] = {
+    "ft_number": pl.Int32(),
+    "ft_attempts": pl.Int32(),
+    "foul_class": pl.String(),
+    "is_shooting_foul": pl.Boolean(),
+    "is_looseball_foul": pl.Boolean(),
+    "is_flagrant": pl.Boolean(),
+    "is_team_turnover": pl.Boolean(),
+    "timeout_type": pl.String(),
+    "challenge_outcome": pl.String(),
 }
 
 
@@ -331,7 +323,7 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
     The returns table describes each column; the module docstring
     (:mod:`sportsdataverse.nba.nba_pbp_canonical`) gives the rules and the mapping from ``sub_type`` to the
     NCAA values. Existing columns are kept and rows keep their order; a column of the same name is replaced,
-    so the function can run twice.
+    so the function can run twice (the nine shared event-detail columns are kept when all nine arrive, typed).
 
     Args:
         pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows, whole games; ``order_index`` orders the score
@@ -370,12 +362,25 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
     # its sub_type ("Coach Challenge   "), and 2011/2013 turnovers carry a sub_type of " ".
     at, st = pl.col("action_type").str.strip_chars(), pl.col("sub_type").str.strip_chars()
     named = st.fill_null("") != ""  # a blank sub_type gives no class rather than the default
-    is_foul, is_to = at == "Foul", at == "Turnover"
+    is_to = at == "Turnover"
     ast_name = pbp.select(pl.col("description").str.extract(r"\(([^()]+?) \d+ AST\)", 1))["description"]
     home_of = _home_away(pbp)
 
     home_score, away_score = _running_score(at)
     lineups = all(c in pbp.columns for c in (*_OFF, *_DEF))
+    # the event detail the NCAA release shares with the v3 descriptors: a release built with them keeps its own,
+    # an older one gets them from add_v3_descriptors (same rules, same vocabulary)
+    if all(c in pbp.columns for c in _SHARED):
+        shared = pbp.select(pl.col(c).cast(t) for c, t in _SHARED.items())
+    else:
+        # the release's flags are partial (is_field_goal an Int64 0/1): classify action_type as the v3 build does
+        padded = pl.col("action_type", "sub_type").str.strip_chars()  # 2001 pads them
+        # the team-row rule compares person_id as a number; a pandas or CSV round trip leaves it Float64 or text
+        ids = pl.col("person_id").cast(pl.Float64, strict=False).cast(pl.Int64)
+        flagged = _classify_events(pbp.drop(list(_SHARED), strict=False).with_columns(padded, ids)).with_columns(
+            (pl.col("is_made_shot") | pl.col("is_missed_shot")).alias("is_field_goal")
+        )
+        shared = add_v3_descriptors(flagged).select(pl.col(c).cast(t) for c, t in _SHARED.items())
 
     out = (
         pbp.drop([c for c in (*_ADDED, *(_LINEUP_ADDED if lineups else ())) if c in pbp.columns])
@@ -386,20 +391,8 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
         .with_columns(
             home_score.alias("home_score"),
             away_score.alias("away_score"),
-            st.str.extract(r"(\d+) of \d+", 1).cast(pl.Int64).alias("ft_number"),
-            st.str.extract(r"\d+ of (\d+)", 1).cast(pl.Int64).alias("ft_attempts"),
-            pl.when(is_foul & named).then(st.replace_strict(_FOUL_CLASS, default="personal")).alias("foul_class"),
-            (is_foul & st.str.starts_with("Shooting")).fill_null(False).alias("is_shooting_foul"),
-            (is_foul & (st == "Loose Ball")).fill_null(False).alias("is_looseball_foul"),
-            (is_foul & st.str.contains("Flagrant")).fill_null(False).alias("is_flagrant"),
+            *shared.get_columns(),
             pl.when(is_to & named).then(st.replace_strict(_TURNOVER_TYPE, default="other")).alias("turnover_type"),
-            (is_to & (pl.col("team_id") == 0) & pl.col("player_name").fill_null("").eq(""))
-            .fill_null(False)
-            .alias("is_team_turnover"),
-            pl.when(at == "Timeout").then(st.replace_strict(_TIMEOUT_TYPE, default=None)).alias("timeout_type"),
-            pl.when((at == "Instant Replay") & st.str.starts_with("Coach Challenge"))
-            .then(pl.when(st.str.contains("Overturn")).then(pl.lit("accepted")).otherwise(pl.lit("rejected")))
-            .alias("challenge_outcome"),
             ast_name.alias("assist_player_name"),
             _assister_ids(pbp, ast_name).alias("assist_player_id"),
             _paint().alias("is_paint"),

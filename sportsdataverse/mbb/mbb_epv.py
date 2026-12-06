@@ -318,6 +318,9 @@ def _possessions(ev: pl.DataFrame) -> pl.DataFrame:
 def ncaa_epv_inputs(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame, pl.DataFrame]:
     """The NBA engine's inputs from the ``ncaa_{mbb,wbb}_pbp`` release.
 
+    A release built on sdv-py's NCAA columns names the vendor's paint tag ``points_in_paint`` (1 / 0); seasons
+    built before keep the data build's ``is_paint``. Either is read.
+
     Args:
         pbp: ``load_ncaa_mbb_pbp`` / ``load_ncaa_wbb_pbp`` rows, in release (game) order.
 
@@ -334,6 +337,8 @@ def ncaa_epv_inputs(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame, pl.D
     Raises:
         ValueError: If a needed column is missing.
     """
+    if "is_paint" not in pbp.columns and "points_in_paint" in pbp.columns:
+        pbp = pbp.with_columns((pl.col("points_in_paint") == 1).alias("is_paint"))
     missing = [c for c in _PBP_COLS if c not in pbp.columns]
     if missing:
         raise ValueError(f"missing columns {missing}")

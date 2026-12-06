@@ -161,10 +161,10 @@ columns:
   type: integer
   description: ''
 - name: ft_number
-  type: integer
+  type: Int32
   description: ''
 - name: ft_attempts
-  type: integer
+  type: Int32
   description: ''
 - name: foul_class
   type: character

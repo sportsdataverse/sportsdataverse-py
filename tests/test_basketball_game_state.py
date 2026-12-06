@@ -159,8 +159,9 @@ def test_v3_two_for_one_and_transition_match_the_nba_rules(path: Path) -> None:
     assert j.height == ref.height
     assert j.filter(~pl.col("two_for_one").eq_missing(pl.col("ctx_two_for_one"))).is_empty()
     off = j.filter(~pl.col("ref_transition").eq_missing(pl.col("ctx_is_transition")))
-    # the engine types three starts after a dead ball or a timeout ahead of the rebound we see; no other differ
-    known = {("0022100001", 17), ("0029800075", 49), ("0029800075", 162)}
+    # the engine types four starts after a dead ball or a timeout ahead of the rebound we see (0029900528's 140: a
+    # team rebound of a missed last free throw, out of bounds); no other differ
+    known = {("0022100001", 17), ("0029800075", 49), ("0029800075", 162), ("0029900528", 140)}
     assert {(path.parent.name, n) for n in off["possession_number"]} <= known
 
 

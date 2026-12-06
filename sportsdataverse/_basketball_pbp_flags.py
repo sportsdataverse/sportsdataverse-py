@@ -132,7 +132,7 @@ _FOUL_CLASS = (
     (r"take foul|personal ?take", "take"),
     (r"shooting ?block", "shooting_block"),
     (r"personal ?block", "blocking"),
-    (r"technical|flopping|hanging", "technical"),
+    (r"technical|flopping|hanging|\bbench\b", "technical"),
     (r"\bshooting\b", "shooting"),
     (r"\bcharge\b", "charge"),
     (r"\boffensive\b", "offensive"),
