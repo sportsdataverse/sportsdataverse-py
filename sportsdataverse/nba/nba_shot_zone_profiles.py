@@ -8,7 +8,8 @@ field-goal rows, regular season only) onto its shot rows. ``league_id="10"`` rea
 release; :mod:`sportsdataverse.wnba.wnba_shot_zone_profiles` binds it.
 
 * **Zones** come from :func:`sportsdataverse.nba.nba_shot_zones.add_shot_zones` (the restricted
-  area is under 4 ft from ``x_legacy`` / ``y_legacy``, :func:`sportsdataverse._common.shot_rim.is_rim`; a corner three is a three with ``y_legacy <= 87.5``, the band below
+  area is under 4 ft from ``x_legacy`` / ``y_legacy``, :func:`sportsdataverse._common.shot_rim.is_rim`; a corner
+  three is a three with ``y_legacy <= 87.5``, the band below
   the NBA break, and for the NBA also ``|x_legacy| >= 220``, which every such three already
   reaches). The WNBA's corner sat nearer than 22 ft until 2013 (19 ft 9 in, then 20 ft 6.25 in),
   so the WNBA keeps the band test alone.

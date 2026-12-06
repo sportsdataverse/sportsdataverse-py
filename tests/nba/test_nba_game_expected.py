@@ -179,8 +179,8 @@ def test_expected_columns_with_cells(monkeypatch: pytest.MonkeyPatch, history: p
     cells = ge.shot_cells(history, dt.date(2025, 7, 10))
     f = _frames(monkeypatch, "wnba", EXP / "wnba_401736239.json.gz", cells)
     e = f["team_game_expected"]
-    # paint possessions: the possessions holding an attempt in the restricted area or the rest of the
-    # paint, recounted from the play text's distance (else the coordinates') (add_shot_zones' rule)
+    # paint possessions: the possessions holding an attempt in the restricted area (under 4 ft from the
+    # coordinates, the shared rim) or the rest of the paint (the play text's distance, else the coordinates')
     fga = f["pbp"].filter(
         pl.col("shooting_play")
         & ~pl.col("type_text").str.contains("(?i)free ?throw")
@@ -189,7 +189,8 @@ def test_expected_columns_with_cells(monkeypatch: pytest.MonkeyPatch, history: p
     hypot = ((fga["x_legacy"] ** 2 + fga["y_legacy"] ** 2).sqrt() / 10 + 0.5).floor().cast(pl.Int64)
     feet = fga["text"].str.extract(r"(\d+)-foot", 1).cast(pl.Int64).fill_null(hypot)
     two = ~fga["text"].str.contains("(?i)three point")
-    in_paint = two & ((feet < 4) | ((feet < 8) & (fga["x_legacy"].abs() <= 80)))
+    exact = (fga["x_legacy"] ** 2 + fga["y_legacy"] ** 2).sqrt() / 10
+    in_paint = two & ((exact < 4) | ((feet < 8) & (fga["x_legacy"].abs() <= 80)))
     assert int(in_paint.sum()) == int(e["rim_fga"].sum() + e["short_mid_fga"].sum())
     assert (e["paint_poss"] >= 1).all() and e["paint_poss"].sum() <= in_paint.sum()
     assert e["paint_poss"].sum() > e["rim_fga"].sum()

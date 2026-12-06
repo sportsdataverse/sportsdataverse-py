@@ -7,7 +7,7 @@ from typing import Union
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._common.shot_rim import is_rim, legacy_distance_ft
+from sportsdataverse._common.shot_rim import is_rim, shot_distance_ft
 
 SHOT_ZONES: list[str] = [
     "restricted_area",
@@ -25,15 +25,16 @@ def add_shot_zones(enhanced_pbp: pl.DataFrame, *, corner_min_abs_x: float = 220)
     - 3PT shots: ``corner_3`` if ``|x_legacy| >= 220`` **and**
       ``y_legacy <= 87.5``; else ``above_the_break_3``.
     - 2PT shots: ``restricted_area`` if at the rim (:func:`sportsdataverse._common.shot_rim.is_rim`: under 4 ft
-      from ``x_legacy`` / ``y_legacy``, which the whole-foot ``shot_distance`` rounds 3.5-3.9 ft past; without a
-      location, a dunk, layup or tip-in ``sub_type``); else ``in_the_paint_non_ra`` if ``shot_distance < 8``
+      from ``x_legacy`` / ``y_legacy``, which the whole-foot ``shot_distance`` rounds 3.5-3.9 ft past, else from
+      ``shot_distance``; with neither, a dunk, layup, tip-in or finger-roll ``sub_type``); else
+      ``in_the_paint_non_ra`` if ``shot_distance < 8``
       **and** ``|x_legacy| <= 80``; else ``mid_range``.
     - All other event types: ``null``.
 
     Args:
         enhanced_pbp: Enhanced PBP frame from :func:`enhanced_pbp_from_payload`,
             with columns ``is_field_goal``, ``shot_value``, ``shot_distance``,
-            ``x_legacy``, ``y_legacy``.
+            ``x_legacy``, ``y_legacy`` (and ``sub_type``, read for a shot with no distance, if present).
         corner_min_abs_x: The ``|x_legacy|`` a corner three must reach (``220``, the NBA's
             22 ft corner). ``0`` keeps the band test alone (``y_legacy <= 87.5``), for a line
             whose corner sits nearer than 22 ft (the WNBA's, 19 ft 9 in to 22 ft).
@@ -60,7 +61,8 @@ def add_shot_zones(enhanced_pbp: pl.DataFrame, *, corner_min_abs_x: float = 220)
 
     x = pl.col("x_legacy").abs()
     dist = pl.col("shot_distance")
-    rim = is_rim(legacy_distance_ft(), pl.col("sub_type") if "sub_type" in enhanced_pbp.columns else None)
+    shot_type = pl.col("sub_type") if "sub_type" in enhanced_pbp.columns else None
+    rim = is_rim(shot_distance_ft(enhanced_pbp.columns), shot_type)
     is_fg = pl.col("is_field_goal") == 1
     is_three = pl.col("shot_value") == 3
 
