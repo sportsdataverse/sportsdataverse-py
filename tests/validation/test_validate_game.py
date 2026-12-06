@@ -474,6 +474,14 @@ def test_a_run_credited_to_the_spot_of_the_foul_is_the_only_no_play_yardage():
         assert len(fired) == 1 and fired[0].sample_row_ids == [401858439370], (plant, [f.to_dict() for f in fired])
 
 
+@pytest.mark.parametrize("game_id", [401754598, 401858439])
+def test_the_live_rush_yards_count_the_runs_the_box_credits(game_id):
+    """401754598 #323 (typed Penalty) and 401858439 #370 (nullified, credited 2): the box's rushes, the plays' too."""
+    proc, game = _process("cfb", game_id, f"cfb/fixtures/summary_{game_id}.json")
+    report = validate_game(proc.plays_frame, "cfb", header=game["header"], summary=game, box=game.get("advBoxScore"))
+    assert "box.adv_rush_yards_vs_live_plays" not in report.counts_by_rule
+
+
 def test_a_catch_credited_to_the_spot_of_the_foul_is_no_no_play_yardage():
     """401752946 #760, "for 44 yards to the OSU00 TOUCHDOWN nullified by penalty ... 10 yards from OSU42", is credited
     the 2 yards to the spot (#1556); the catch's full 44 is a defect."""

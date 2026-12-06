@@ -1350,14 +1350,23 @@ def _box(
     )
     if not espn or not _has(df, *need):
         return []
-    live = df.filter(~_t("penalty_no_play")) if "penalty_no_play" in df.columns else df
-    agg = live.group_by(c("pos_team").cast(pl.Int64)).agg(
-        comp=(_t("completion") & ~_t("sack")).sum(),
-        att=(_t("pass_attempt") & ~_t("sack")).sum(),
-        sacks=_t("sack").sum(),
-        rush_att=(_t("rush") & _t("scrimmage_play")).sum(),
-        rush_yds=pl.when(_t("rush") & _t("scrimmage_play")).then(c("yds_rushed").fill_null(0)).otherwise(0).sum(),
-        pass_yds=pl.when(_t("pass") & _t("scrimmage_play")).then(c("yds_receiving").fill_null(0)).otherwise(0).sum(),
+    live = ~_t("penalty_no_play") if "penalty_no_play" in df.columns else pl.lit(True)
+    # the rushes the box counts: CFB's `_ran` (a run ESPN typed "Penalty" too, its yards credited to the spot of the
+    # foul, on any row, as create_box_score sums it); NFL's live scrimmage rushes
+    if league == "cfb" and "type.text" in df.columns:
+        ran = _t("rush") & (_t("scrimmage_play") | (c("type.text") == "Penalty").fill_null(False))
+    else:
+        ran = live & _t("rush") & _t("scrimmage_play")
+    agg = df.group_by(c("pos_team").cast(pl.Int64)).agg(
+        comp=(live & _t("completion") & ~_t("sack")).sum(),
+        att=(live & _t("pass_attempt") & ~_t("sack")).sum(),
+        sacks=(live & _t("sack")).sum(),
+        rush_att=ran.sum(),
+        rush_yds=pl.when(ran).then(c("yds_rushed").fill_null(0)).otherwise(0).sum(),
+        pass_yds=pl.when(live & _t("pass") & _t("scrimmage_play"))
+        .then(c("yds_receiving").fill_null(0))
+        .otherwise(0)
+        .sum(),
     )
     adv = {}
     for row in (box or {}).get("team") or []:
