@@ -190,6 +190,7 @@ def test_add_series_data_noop_shape_on_empty_frame():
     for col, dtype in _OUTPUT_SCHEMA.items():
         assert col in out.columns
         assert out.schema[col] == dtype
+    assert (out.schema["series"], out.schema["series_success"]) == (pl.Int64, pl.Int64)
 
 
 def test_add_series_data_noop_without_required_columns():

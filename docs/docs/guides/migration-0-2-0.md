@@ -100,9 +100,9 @@ games.filter(pl.col("home_id") == 19)               # compare to an int, not "19
   output raises `SchemaError`, so cast first:
   `release.with_columns(pl.col("game_id").cast(pl.Int64))`. An Int32 id joins an
   Int64 one as it is. [IDs and joins](ids-and-joins.md) has a worked example.
-- **`build_nfl_season` cache:** `PIPELINE_VERSION` is 2, so per-game frames cached by
-  an earlier version are rebuilt rather than mixed into a season with the new Int64
-  ids. Nothing to do.
+- **`build_nfl_season` cache:** `PIPELINE_VERSION` went to 2 for this change (later
+  changes raise it again), so per-game frames cached by an earlier version are rebuilt
+  rather than mixed into a season with the new Int64 ids. Nothing to do.
 - **Producers that store or republish these frames** should move the published ids
   to Int64 now, not back to String, and rewrite the stored history in one pass:
   - Deploy order: update (or pin) every producer that writes these frames first,
