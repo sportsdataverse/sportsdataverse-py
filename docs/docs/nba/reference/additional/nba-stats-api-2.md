@@ -124,9 +124,13 @@ rest, so one consumer reads all four leagues under one set of names: `home_team_
 row (the release's running score, carried forward by `nba_pbp_canonical`); `duration_seconds`, the clock
 from the change of possession (the previous possession's end, or the period's start for its first) to its end,
 as the NCAA's `last_event_time` (`start_seconds_remaining` is the first row's clock, which can come later);
-`is_assisted`, a basket by the offense with an assister; and, when the possessions carry the release's
-`off_player_n` / `def_player_n` slots, `off_player_n_id` / `def_player_n_id` under the NCAA names. The
-WNBA release has no `seconds_to_first_shot`, `is_transition` or `is_garbage_time`: they come as typed nulls.
+`is_assisted`, a basket by the offense with an assister; `first_shot_type`, the offense's first field-goal
+attempt in the classes the current NCAA release uses (`Three Point Jumper`, `Two Point Jumper`, `Layup`,
+`Dunk`, `Hook`: an alley-oop is a `Dunk`, a tip-in a `Layup`; a `Heave`, as in the release's `fg3a`,
+and a jumper without a `shot_value` are not counted; null without one); and, when the
+possessions carry the release's `off_player_n` / `def_player_n` slots, `off_player_n_id` /
+`def_player_n_id` under the NCAA names. The WNBA release has no `seconds_to_first_shot`, `is_transition` or
+`is_garbage_time`: they come as typed nulls.
 
 What differs between the leagues: the player ids keep each league's dtype (Int64 stats ids here, String
 stats.ncaa.org ids in the NCAA view), so a cross-league concat casts them first. `is_second_chance` is the
@@ -145,7 +149,7 @@ one) is below `2 * fg2m + 3 * fg3m + ftm` on about 7% of those possessions.
 
 **Returns**
 
-`possessions` in its own row order with the columns appended; a column of the same name is replaced. A possession whose range holds no pbp row has null scores and `is_assisted`; one whose side the game's `location` cannot decide has null `is_home_offense` and scores.
+`possessions` in its own row order with the columns appended; a column of the same name is replaced. A possession whose range holds no pbp row has null scores, `is_assisted` and `first_shot_type`; one whose side the game's `location` cannot decide has null `is_home_offense` and scores.
 
 | col_name | type | description |
 |---|---|---|
@@ -194,6 +198,7 @@ one) is below `2 * fg2m + 3 * fg3m + ftm` on about 7% of those possessions.
 | `start_score_def` | Int64 | The defense's score before the possession's first row. |
 | `duration_seconds` | Float64 | Seconds from the change of possession (the previous possession's end, or the period's start for its first) to the possession's end, Float64, as the NCAA's `last_event_time`. |
 | `is_assisted` | Boolean | True when the offense makes a basket with an assister (`(X n AST)` in the description) in the possession. |
+| `first_shot_type` | String | The offense's first field-goal attempt of the possession, in the classes the current (2025+) NCAA release gives `first_shot_type`: `Three Point Jumper`, `Two Point Jumper`, `Layup`, `Dunk` or `Hook` (from `sub_type`; every alley-oop and tip dunk is a `Dunk`, a tip-in a `Layup`; a `Heave`, the team attempt from 2025-26, is not counted, as in the release's `fg3a`, nor an attempt with no class, a jumper without a `shot_value`, 7 in all NBA seasons: the next attempt is then the first); null when the offense attempts none. |
 | `off_player_1_id` | Int64 | The offense's on-floor player 1 of 5 (`off_player_1`) under the NCAA canonical name, Int64. Only when the possessions carry the release's `off_player_n` / `def_player_n` slots. |
 | `off_player_2_id` | Int64 | The offense's on-floor player 2 of 5 (`off_player_2`) under the NCAA canonical name, Int64. Only when the possessions carry the release's `off_player_n` / `def_player_n` slots. |
 | `off_player_3_id` | Int64 | The offense's on-floor player 3 of 5 (`off_player_3`) under the NCAA canonical name, Int64. Only when the possessions carry the release's `off_player_n` / `def_player_n` slots. |
