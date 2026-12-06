@@ -447,7 +447,9 @@ def _possession_cover(possessions: pl.DataFrame, number: bool) -> pl.DataFrame:
             start.alias("__poss"),
             # a possession right after one that ended on the other side's turnover, in the same period, is a "from
             # turnover" one (a team does not gain the ball from its own turnover)
-            (
+            # (a null period is no period: its possessions are not grouped as one, as in hoopR)
+            pl.when(pl.col("period").is_not_null())
+            .then(
                 (pl.col("tov").cast(pl.Int64).fill_null(0) > 0).shift(1).over(prev, order_by=start)
                 & (pl.col("offense_team_id").cast(pl.Int64).shift(1).over(prev, order_by=start) != offense)
             )

@@ -59,9 +59,13 @@ _NEEDED = (
 
 
 def _espn_id(col: str) -> pl.Expr:
-    """An ESPN team id as Int64: null for a non-Division I team, given as null or an empty string (padding stripped)."""
-    text = pl.col(col).cast(pl.Utf8).str.strip_chars()
-    return pl.when(text != "").then(text).cast(pl.Int64)
+    """An ESPN team id as Int64: null for a non-Division I team, given as null or an empty string.
+
+    Read as R's ``as.integer`` reads it: ASCII padding stripped, through Float64 so a Float64 column or ``"12.0"`` is
+    read too; any other text raises.
+    """
+    text = pl.col(col).cast(pl.Utf8).str.strip_chars(" \t\n\r\f\v")
+    return pl.when(text != "").then(text).cast(pl.Float64).cast(pl.Int64)
 
 
 def ncaa_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:

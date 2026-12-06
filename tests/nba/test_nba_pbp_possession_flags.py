@@ -304,3 +304,33 @@ def test_a_possession_without_an_end_keeps_its_place(pbp: pl.DataFrame, poss: pl
     )
     assert got.filter(inside)["offense_team_id"].null_count() == got.filter(inside).height
     assert got.filter(inside == False).equals(out.filter(inside == False))
+
+
+def test_a_possession_without_a_start_is_as_if_absent(pbp: pl.DataFrame, poss: pl.DataFrame) -> None:
+    # a mid-period turnover possession with no start: it has no place in the period, so the result is the one without it
+    nxt = poss.sort("game_id", "period", "start_order_index").with_columns(
+        pl.col("offense_team_id").shift(-1).over("game_id", "period").alias("__next")
+    )
+    turn = nxt.filter((pl.col("tov") > 0) & (pl.col("__next") != pl.col("offense_team_id"))).row(5, named=True)
+    hit = (pl.col("game_id") == turn["game_id"]) & (pl.col("start_order_index") == turn["start_order_index"])
+    no_start = poss.with_columns(pl.when(hit).then(None).otherwise("start_order_index").alias("start_order_index"))
+    absent = poss.filter(hit == False)
+    assert nba_pbp_possession_flags(pbp, no_start).equals(nba_pbp_possession_flags(pbp, absent))
+
+
+def test_two_possessions_without_an_end_and_a_null_period(
+    pbp: pl.DataFrame, poss: pl.DataFrame, out: pl.DataFrame
+) -> None:
+    # the game with the most from-turnover rows, so a null period has something to change
+    game = out.filter(pl.col("is_from_turnover") == True)["game_id"].mode().sort()[0]
+    first = poss.filter(pl.col("game_id") == game).sort("start_order_index").head(4)["start_order_index"].to_list()
+    mine = (pl.col("game_id") == game) & pl.col("start_order_index").is_in(first)
+    no_end = poss.with_columns(pl.when(mine).then(None).otherwise("end_order_index").alias("end_order_index"))
+    got = nba_pbp_possession_flags(pbp, no_end)  # two null ends raised "cover the same order_index"
+    assert got.height == pbp.height
+    # possessions with a null period are not one group: none is "after" another's turnover
+    no_period = poss.with_columns(
+        pl.when(pl.col("game_id") == game).then(None).otherwise(pl.col("period")).alias("period")
+    )
+    flagged = nba_pbp_possession_flags(pbp, no_period)
+    assert flagged.filter((pl.col("game_id") == game) & (pl.col("is_from_turnover") == True)).height == 0

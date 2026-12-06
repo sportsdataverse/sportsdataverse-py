@@ -150,5 +150,7 @@ def test_an_empty_or_padded_espn_id() -> None:
         pbp.with_columns((pl.lit(" ") + pl.col("home_espn_team_id") + pl.lit(" ")).alias("home_espn_team_id"))
     )
     assert padded["home_team_id"].equals(want["home_team_id"])
+    floats = ncaa_pbp_canonical(pbp.with_columns(pl.col("home_espn_team_id").cast(pl.Float64)))
+    assert floats["home_team_id"].equals(want["home_team_id"])
     with pytest.raises(pl.exceptions.InvalidOperationError):
         ncaa_pbp_canonical(pbp.with_columns(pl.lit("abc").alias("home_espn_team_id")))
