@@ -27,8 +27,9 @@ differ (garbage time, college overtime, the hurry-up feed) the league picks the 
 * ``two_minute_drill``: the drive began with 2:00 or less left in the 2nd or 4th quarter, and in the 4th the
   offense was not ahead.
 * ``hurry_up``: at least half of the drive's snaps were no-huddle (2026: 2.8% of NFL snaps, 60% of CFB ones). Null
-  where the feed records no no-huddle: a CFB game with none (the feed is partial game by game before 2025), an NFL
-  season with none (before 2008; later, an NFL game without one simply had none).
+  where the feed records no no-huddle in the game: CFB's is partial game by game before 2025, and the NFL feeds tag
+  it stadium by stadium (ESPN 2010: seven home teams with no tag all season; Shield 2003: 21 of 32), so a game with
+  none is unknown, not 0. A few NFL games that truly had none read null too (ESPN 2022: 2).
 * ``garbage_time``: the margin says the result is settled. CFB: Bill Connelly's rule, the margin above 43 / 37 /
   27 / 21 points in the 1st / 2nd / 3rd / 4th quarter (and overtime). NFL (owner's choice, 2026-12-05): above 28
   in the 3rd quarter, above 21 in the 4th or overtime, or above 16 in the last 5:00; 4.5% of 2026 nflverse
@@ -183,9 +184,10 @@ def _drive_table(df: pl.DataFrame, league: Literal["cfb", "nfl"]) -> pl.DataFram
             ),
             # the previous real drive's period: entering overtime is a kickoff, as a new half is
             _prev_period=pl.col("_period").shift(1).forward_fill().over(_GAME),
-            # a feed that records no no-huddle snap cannot say hurry-up: CFB's is partial game by game before 2025;
-            # the NFL's runs from 2008, so an NFL game without one simply had none (judged by season)
-            _no_huddle_known=pl.col("_no_huddle").sum().over(_GAME if league == "cfb" else "_season") > 0,
+            # a feed that records no no-huddle snap in a game cannot say hurry-up there: CFB's is partial game by
+            # game before 2025, and the NFL feeds tag it stadium by stadium (ESPN 2008-14 and Shield 2003-15 have
+            # home teams with no tag all season). Judged by game, so a one-game frame (the processors) works too.
+            _no_huddle_known=pl.col("_no_huddle").sum().over(_GAME) > 0,
         )
     )
     prev, same = pl.col("_prev_result"), pl.col("_prev_team") == pl.col("_team")

@@ -604,6 +604,7 @@ files = [
     "sportsdataverse/football/possession_flags.py",
     "sportsdataverse/football/play_flags.py",
     "sportsdataverse/nfl/shield_pbp/extras.py",
+    "sportsdataverse/nfl/shield_pbp/possession.py",
     "sportsdataverse/nfl/nfl_build.py",
     "sportsdataverse/nfl/nfl_availability.py",
     "sportsdataverse/nfl/nfl_draft_model.py",

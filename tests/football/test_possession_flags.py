@@ -221,6 +221,9 @@ def test_hurry_up_is_null_where_the_feed_records_no_no_huddle():
     assert add_possession_flags(frame, league="cfb")["hurry_up"].to_list() == [None, None]
     tempo = frame.with_columns(no_huddle=pl.lit(1))
     assert add_possession_flags(tempo, league="cfb")["hurry_up"].to_list() == [1, 1]
+    # NFL feeds tag it stadium by stadium too: a game without a tag is unknown even when the season has some
+    two = pl.concat([tempo, frame.with_columns(game_id=pl.lit(2, pl.Int64), no_huddle=pl.lit(0))])
+    assert add_possession_flags(two, league="nfl")["hurry_up"].to_list() == [1, 1, None, None]
 
 
 def test_empty_and_full_frames_share_one_column_order():
