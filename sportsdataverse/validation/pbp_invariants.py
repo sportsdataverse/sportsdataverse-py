@@ -957,11 +957,56 @@ def _ep_wp(df: pl.DataFrame, summary: dict[str, Any] | None) -> list[RuleResult 
 # ---------------------------------------------------------------------------
 
 
+#: ``cfb_pbp``'s patterns for its credit to the spot of a foul, copied (validation does not import the processors; a
+#: test pins them equal): a run's credited yards ("rush right for 6 yards gain (2) to the HOW00 TOUCHDOWN nullified by
+#: penalty", 401858439), a catch's end and the foul's enforcement spot ("for 44 yards to the OSU00 ... 10 yards from
+#: OSU42 to OSU32", 401752946).
+_CREDITED_RUSH_RE = r"for -?\d+ yards?(?: gain| loss)? \((-?\d+)\)"
+_CATCH_END_RE = r"for -?\d+ yards? to the (\w+?\d+)"
+_ENFORCED_FROM_RE = r"yards? from (\w+?\d+) to "
+
+
+def _credited_to_spot(df: pl.DataFrame) -> tuple[pl.Expr, pl.Expr]:
+    """(run, catch): the rows ``cfb_pbp._credit_to_spot_of_foul`` credits to the spot of a foul, by its own guards.
+
+    A run takes the text's parenthetical when ESPN's ``statYardage`` agrees, or on a run ESPN typed ``Penalty`` when it
+    is no more than the gain and at least -30. A completed catch, not fumbled, whose foul is enforced from a spot other
+    than its end and whose text has no "NO PLAY", takes ``statYardage``. False where the frame lacks an input.
+    """
+    have = set(df.columns)
+    text = c("text").fill_null("")
+    stat = c("statYardage").cast(pl.Int64, strict=False)
+    run = catch = pl.lit(False)
+    if {"text", "rush", "yds_rushed", "statYardage", "type.text"} <= have:
+        credited = text.str.extract(_CREDITED_RUSH_RE, 1).cast(pl.Int64, strict=False)
+        gain = text.str.extract(r"for (-?\d+) yards?(?: gain| loss)? \(", 1).cast(pl.Int64, strict=False) * pl.when(
+            text.str.contains(r"for -?\d+ yards? loss \(")
+        ).then(-1).otherwise(1)
+        penalty_typed = (c("type.text") == "Penalty") & (credited <= gain) & (credited >= -30)
+        run = (
+            _t("rush")
+            & (c("yds_rushed").cast(pl.Int64, strict=False) == credited)
+            & ((credited == stat) | penalty_typed)
+        )
+    if {"text", "completion", "yds_receiving", "statYardage"} <= have:
+        end, frm = (text.str.extract(rx, 1).str.replace(r"^\D*50$", "50") for rx in (_CATCH_END_RE, _ENFORCED_FROM_RE))
+        catch = (
+            _t("completion")
+            & ((c("fumble_vec") == False) if "fumble_vec" in have else pl.lit(True))
+            & text.str.contains("PENALTY")
+            & (text.str.contains("NO PLAY") == False)
+            & (end != frm)
+            & (c("yds_receiving").cast(pl.Int64, strict=False) == stat)
+        )
+    return run.fill_null(False), catch.fill_null(False)
+
+
 def _flags(df: pl.DataFrame) -> list[RuleResult | None]:
     typ = c("type.text").fill_null("")
     text = c("text").fill_null("")
     orig = c("orig_play_type").fill_null("") if "orig_play_type" in df.columns else typ
     no_play = _t("penalty_no_play")
+    credited_run, credited_catch = _credited_to_spot(df)
     return [
         _row_rule(
             df,
@@ -1066,9 +1111,10 @@ def _flags(df: pl.DataFrame) -> list[RuleResult | None]:
             df,
             "flags.no_play_yardage_credited",
             7,
-            "a play wiped out by penalty credits no rushing/receiving yards",
+            "a play wiped out by penalty credits no rushing/receiving yards, beyond its credit to the spot of the foul",
             no_play,
-            (c("yds_rushed").fill_null(0) != 0) | (c("yds_receiving").fill_null(0) != 0),
+            ((c("yds_rushed").fill_null(0) != 0) & ~credited_run)
+            | ((c("yds_receiving").fill_null(0) != 0) & ~credited_catch),
             ("penalty_no_play", "yds_rushed", "yds_receiving", "type.text"),
         ),
         _row_rule(
@@ -1304,14 +1350,23 @@ def _box(
     )
     if not espn or not _has(df, *need):
         return []
-    live = df.filter(~_t("penalty_no_play")) if "penalty_no_play" in df.columns else df
-    agg = live.group_by(c("pos_team").cast(pl.Int64)).agg(
-        comp=(_t("completion") & ~_t("sack")).sum(),
-        att=(_t("pass_attempt") & ~_t("sack")).sum(),
-        sacks=_t("sack").sum(),
-        rush_att=(_t("rush") & _t("scrimmage_play")).sum(),
-        rush_yds=pl.when(_t("rush") & _t("scrimmage_play")).then(c("yds_rushed").fill_null(0)).otherwise(0).sum(),
-        pass_yds=pl.when(_t("pass") & _t("scrimmage_play")).then(c("yds_receiving").fill_null(0)).otherwise(0).sum(),
+    live = ~_t("penalty_no_play") if "penalty_no_play" in df.columns else pl.lit(True)
+    # the rushes the box counts: CFB's `_ran` (a run ESPN typed "Penalty" too, its yards credited to the spot of the
+    # foul, on any row, as create_box_score sums it); NFL's live scrimmage rushes
+    if league == "cfb" and "type.text" in df.columns:
+        ran = _t("rush") & (_t("scrimmage_play") | (c("type.text") == "Penalty").fill_null(False))
+    else:
+        ran = live & _t("rush") & _t("scrimmage_play")
+    agg = df.group_by(c("pos_team").cast(pl.Int64)).agg(
+        comp=(live & _t("completion") & ~_t("sack")).sum(),
+        att=(live & _t("pass_attempt") & ~_t("sack")).sum(),
+        sacks=(live & _t("sack")).sum(),
+        rush_att=ran.sum(),
+        rush_yds=pl.when(ran).then(c("yds_rushed").fill_null(0)).otherwise(0).sum(),
+        pass_yds=pl.when(live & _t("pass") & _t("scrimmage_play"))
+        .then(c("yds_receiving").fill_null(0))
+        .otherwise(0)
+        .sum(),
     )
     adv = {}
     for row in (box or {}).get("team") or []:
