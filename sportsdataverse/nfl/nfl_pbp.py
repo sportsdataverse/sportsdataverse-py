@@ -6585,7 +6585,7 @@ class NFLPlayProcess(object):
         ESPN-column port of :func:`sportsdataverse.nfl.ep_wp._derive_qb_epa`
         (nflfastR ``add_qb_epa``).  On every play ``qb_epa == EPA`` EXCEPT plays
         where the receiver caught the ball and *then* lost a fumble
-        (``completion == True & fumble_vec == True``): those are RE-SPOTTED as if
+        (``completion == True & fumble_lost == True``): those are RE-SPOTTED as if
         the receiver had simply been tackled at the fumble spot (no turnover),
         EP is re-scored with the bundled ``ep_model``, and
         ``qb_epa = ep_respotted - EP_start`` (negated when the re-spot is a
@@ -6596,7 +6596,8 @@ class NFLPlayProcess(object):
         completed-pass-fumble play exists in the game), ``qb_epa == EPA``
         exactly.  ``qb_epa`` is float64 and null wherever ``EPA`` is null.
         """
-        required = ("completion", "fumble_vec", "statYardage", "EPA", "EP_start")
+        # nflfastR's filter is fumble_lost: a fumble the offense recovers costs the quarterback nothing to undo
+        required = ("completion", "fumble_lost", "statYardage", "EPA", "EP_start")
         if any(c not in play_df.columns for c in required):
             return play_df.with_columns(pl.col("EPA").cast(pl.Float64).alias("qb_epa"))
 
@@ -6604,7 +6605,7 @@ class NFLPlayProcess(object):
 
         fumbles = play_df.filter(
             (pl.col("completion") == True)
-            .and_(pl.col("fumble_vec") == True)
+            .and_(pl.col("fumble_lost") == True)
             .and_(pl.col("EPA").is_not_null())
             .and_(pl.col("start.down").is_not_null())
         )
