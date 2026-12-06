@@ -108,6 +108,28 @@ CBS_TEAMS: Dict[str, Tuple[str, str, str, str]] = {
 #: folds; these two it does not, and ``JAC`` does not prefix-match ``JAX`` either, so a
 #: Jacksonville game lost ``penalty_spot_side``, ``recovery_team`` and every timeout charge.
 _TEXT_ABBR_FIXES = {"JAC": "JAX", "WAS": "WSH"}
+#: A GSIS name ("S.Williams", "E.McNeil-Warren", "A.St. Brown", "R.Van Demark": 6 of 892 2026 names hold a space,
+#: every one after a particle).
+_GSIS_NAME = r"[A-Z][\w']*\.(?:(?:Van|St\.|De|Le|La|Du|Da|Di|Del|Mac|Mc) )?[A-Z][\w'\-]*"
+#: CBS prints ESPN's "PENALTY on CLE-E.Name, Offensive Holding, 10 yards, enforced at ..." without its commas, either
+#: bare ("... CLE-E.Name Offensive Holding 10 yards enforced at ...", 1,870 of 2,208 2026 fouls) or with dashes
+#: ("... BUF-B.Chubb - Roughing the Passer - 15 yards - enforced at ...", 338); the processor reads the foul's type
+#: between the commas.
+_CBS_FOUL_RE = re.compile(
+    rf"PENALTY on (?P<who>[A-Z]{{2,3}}(?:-{_GSIS_NAME})?)(?: - | )(?P<type>[A-Z][^,.]*?)(?: - | )"
+    r"(?P<yards>\d{1,2} yards?)(?:(?: - | )(?P<enforced>enforced))?"
+)
+
+
+def _gsis_penalty_commas(text: str) -> str:
+    """CBS's comma-less foul clause in ESPN's punctuation (see ``_CBS_FOUL_RE``)."""
+
+    def fix(m: re.Match) -> str:
+        tail = ", enforced" if m.group("enforced") else ""
+        return f"PENALTY on {m.group('who')}, {m.group('type')}, {m.group('yards')}{tail}"
+
+    return _CBS_FOUL_RE.sub(fix, text)
+
 
 #: An unresolved jersey placeholder in provisional live text (``"[14] kneels to JAC 27"``).
 #: Left in the text on purpose -- no name pattern can match it, so the name column is null,
@@ -815,7 +837,7 @@ def _cbs_nfl_to_espn_summary(
     for play in ordered:
         subplays = list((play.get("subplays") or {}).get("subplay") or [])
         types = [str(s.get("type") or "") for s in subplays]
-        text = _norm_text(play.get("description"), _TEXT_ABBR_FIXES)
+        text = _gsis_penalty_commas(_norm_text(play.get("description"), _TEXT_ABBR_FIXES))
         placeholders += 1 if _PLACEHOLDER_RE.search(text) else 0
         offense = str(play.get("team_in_possession") or "")
         score_type = _score_type(play, types, text)

@@ -13,6 +13,7 @@ import gzip
 import json
 from pathlib import Path
 
+import polars as pl
 import pytest
 
 from sportsdataverse.football.sources.contract import _validate_summary
@@ -735,3 +736,22 @@ def test_a_missing_team_id_without_a_schedule_row_hands_over(missing, monkeypatc
 
     with pytest.raises(SourceUnavailable, match="no ESPN team ids"):
         _adapter_for("nfl", "cbs")("nfl", CLE_JAX_ESPN_ID, _Ctx())
+
+
+def test_a_cbs_foul_keeps_its_type_without_espns_commas(cle_jax_pair):
+    # CBS prints "PENALTY on CLE-54-S.Williams Neutral Zone Infraction 5 yards ..." (or with " - " separators);
+    # the adapter restores ESPN's commas, so every foul ESPN types keeps its type on the CBS path
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _gsis_penalty_commas
+
+    reference, candidate = cle_jax_pair
+    paired = reference.plays_frame.join(candidate.plays_frame, on="id", suffix="__cbs")
+    fouls = paired.filter(pl.col("penalty_type").is_not_null())
+    assert fouls.height == 15
+    assert fouls["penalty_type__cbs"].equals(fouls["penalty_type"].alias("penalty_type__cbs"))
+    dashed = "PENALTY on BUF-B.Chubb - Roughing the Passer - 15 yards - enforced at BUF 47 - No Play."
+    particle = "PENALTY on DET-A.St. Brown Unnecessary Roughness 15 yards enforced at DET 30."
+    assert (
+        _gsis_penalty_commas(dashed)
+        == "PENALTY on BUF-B.Chubb, Roughing the Passer, 15 yards, enforced at BUF 47 - No Play."
+    )
+    assert _gsis_penalty_commas(particle).startswith("PENALTY on DET-A.St. Brown, Unnecessary Roughness, 15 yards")
