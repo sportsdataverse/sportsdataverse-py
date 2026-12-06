@@ -433,24 +433,33 @@ def _possession_cover(possessions: pl.DataFrame, number: bool) -> pl.DataFrame:
     # ponytail: real possessions cover at most 141 rows (2001); a corrupt range would expand to millions of rows
     if width[0] is not None and (width[0] < 0 or width[1] > 2000):
         raise ValueError(f"nba_pbp_possession_flags: a possession's order range is invalid (widths {width})")
-    cover = possessions.select(
-        "game_id",
-        pl.int_ranges(start, end + 1).alias("order_index"),
-        pl.col("offense_team_id").cast(pl.Int64),
-        pl.col("defense_team_id").cast(pl.Int64),
-        pl.col("is_transition").cast(pl.Boolean),
-        pl.col("is_garbage_time").cast(pl.Boolean),
-        start.alias("__poss"),
-        # a possession right after one that ended on the other side's turnover, in the same period, is a "from
-        # turnover" one (a team does not gain the ball from its own turnover)
-        (
-            (pl.col("tov").cast(pl.Int64).fill_null(0) > 0).shift(1).over(prev, order_by=start)
-            & (pl.col("offense_team_id").cast(pl.Int64).shift(1).over(prev, order_by=start) != offense)
+    # a possession without a start has no place in its period: dropped first, so it is no other possession's previous
+    # one (polars sorts a null first); one without an end keeps its place and covers no row (its null order_index)
+    cover = (
+        possessions.filter(start.is_not_null())
+        .select(
+            "game_id",
+            pl.int_ranges(start, end + 1).alias("order_index"),
+            pl.col("offense_team_id").cast(pl.Int64),
+            pl.col("defense_team_id").cast(pl.Int64),
+            pl.col("is_transition").cast(pl.Boolean),
+            pl.col("is_garbage_time").cast(pl.Boolean),
+            start.alias("__poss"),
+            # a possession right after one that ended on the other side's turnover, in the same period, is a "from
+            # turnover" one (a team does not gain the ball from its own turnover)
+            # (a null period is no period: its possessions are not grouped as one, as in hoopR)
+            pl.when(pl.col("period").is_not_null())
+            .then(
+                (pl.col("tov").cast(pl.Int64).fill_null(0) > 0).shift(1).over(prev, order_by=start)
+                & (pl.col("offense_team_id").cast(pl.Int64).shift(1).over(prev, order_by=start) != offense)
+            )
+            .fill_null(False)
+            .alias("__after_tov"),
+            *([pl.col("possession_number").cast(pl.Int64).alias("__number")] if number else []),
         )
-        .fill_null(False)
-        .alias("__after_tov"),
-        *([pl.col("possession_number").cast(pl.Int64).alias("__number")] if number else []),
-    ).explode("order_index", empty_as_null=False)
+        .explode("order_index", empty_as_null=False)
+        .filter(pl.col("order_index").is_not_null())
+    )
     if not cover.select("game_id", "order_index").is_unique().all():
         raise ValueError("nba_pbp_possession_flags: two possessions of a game cover the same order_index")
     return cover
@@ -659,12 +668,16 @@ def _possession_context(
         ),
     )
     start, end = pl.col("start_order_index").cast(pl.Int64), pl.col("end_order_index").cast(pl.Int64)
-    cover = possessions.select(
-        "game_id",
-        start.alias("__poss"),
-        pl.col("offense_team_id").cast(pl.Int64).alias("__offense"),
-        pl.int_ranges(start, end + 1).alias("order_index"),
-    ).explode("order_index", empty_as_null=False)
+    cover = (
+        possessions.filter(start.is_not_null() & end.is_not_null())
+        .select(
+            "game_id",
+            start.alias("__poss"),
+            pl.col("offense_team_id").cast(pl.Int64).alias("__offense"),
+            pl.int_ranges(start, end + 1).alias("order_index"),
+        )
+        .explode("order_index", empty_as_null=False)
+    )
     if not cover.select("game_id", "order_index").is_unique().all():
         raise ValueError("nba_possessions_canonical: two possessions of a game cover the same order_index")
     joined = cover.join(rows, on=["game_id", "order_index"], how="inner")
@@ -706,13 +719,19 @@ def _possession_view(lineups: bool) -> list[pl.Expr]:
         .alias("start_score_def"),
         # from the change of possession, the previous possession's end (the period's start for its first), as
         # the NCAA's last_event_time: start_seconds_remaining is the first row's clock, which can come later
-        (
+        # a possession without a start has none, and is no possession's previous one (polars sorts it first)
+        pl.when(pl.col("__poss").is_not_null())
+        .then(
             pl.coalesce(
-                pl.col("__in_end_seconds_remaining").shift(1).over(period, order_by="__poss"),
+                pl.when(pl.col("__poss").is_not_null())
+                .then(pl.col("__in_end_seconds_remaining"))
+                .shift(1)
+                .over(period, order_by="__poss"),
                 pl.col("__open"),
             )
             - pl.col("__in_end_seconds_remaining")
-        ).alias("duration_seconds"),
+        )
+        .alias("duration_seconds"),
         *([pl.col(f"__in_{c}").cast(pl.Int64).alias(f"{c}_id") for c in (*_PC_OFF, *_PC_DEF)] if lineups else []),
     ]
 

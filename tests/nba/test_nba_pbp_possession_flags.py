@@ -259,3 +259,78 @@ def test_pandas_keeps_nullable_ids(pbp: pl.DataFrame, poss: pl.DataFrame) -> Non
     pdf = nba_pbp_possession_flags(pbp, poss, return_as_pandas=True)
     assert str(pdf["offense_team_id"].dtype) in {"Int64", "int64[pyarrow]"}
     assert str(pdf["defense_team_id"].dtype) in {"Int64", "int64[pyarrow]"}
+
+
+def test_a_possession_without_an_order_range_covers_nothing(
+    pbp: pl.DataFrame, poss: pl.DataFrame, out: pl.DataFrame
+) -> None:
+    # two periods' last possessions without a range: no error, their rows uncovered, every other row unchanged
+    last = poss.group_by("game_id", "period").agg(pl.col("start_order_index").max()).sort("game_id", "period").head(2)
+    hit = pl.struct("game_id", "period", "start_order_index").is_in(last.to_struct().implode())
+    ranges = poss.filter(hit).select("game_id", "start_order_index", "end_order_index")
+    nulled = poss.with_columns(
+        *(pl.when(hit).then(None).otherwise(pl.col(c)).alias(c) for c in ("start_order_index", "end_order_index"))
+    )
+    got = nba_pbp_possession_flags(pbp, nulled)
+    inside = pl.any_horizontal(
+        (pl.col("game_id") == g) & pl.col("order_index").is_between(s, e) for g, s, e in ranges.iter_rows()
+    )
+    assert got.filter(inside)["offense_team_id"].null_count() == got.filter(inside).height > 0
+    assert got.filter(inside == False).equals(out.filter(inside == False))
+
+
+def test_a_possession_without_an_end_keeps_its_place(pbp: pl.DataFrame, poss: pl.DataFrame, out: pl.DataFrame) -> None:
+    # a turnover possession with no end covers no row, but the next possession still follows a turnover
+    nxt = poss.sort("game_id", "period", "start_order_index").with_columns(
+        pl.col(c).shift(-1).over("game_id", "period").alias(f"__next_{c}")
+        for c in ("offense_team_id", "start_order_index", "end_order_index")
+    )
+    scored = out.filter(pl.col("is_from_turnover") == True).select("game_id", "order_index")
+    turn = next(
+        t
+        for t in nxt.filter(
+            (pl.col("tov") > 0) & (pl.col("__next_offense_team_id") != pl.col("offense_team_id"))
+        ).iter_rows(named=True)
+        if scored.filter(
+            (pl.col("game_id") == t["game_id"])
+            & pl.col("order_index").is_between(t["__next_start_order_index"], t["__next_end_order_index"])
+        ).height
+    )
+    hit = (pl.col("game_id") == turn["game_id"]) & (pl.col("start_order_index") == turn["start_order_index"])
+    no_end = poss.with_columns(pl.when(hit).then(None).otherwise("end_order_index").alias("end_order_index"))
+    got = nba_pbp_possession_flags(pbp, no_end)
+    inside = (pl.col("game_id") == turn["game_id"]) & pl.col("order_index").is_between(
+        turn["start_order_index"], turn["end_order_index"]
+    )
+    assert got.filter(inside)["offense_team_id"].null_count() == got.filter(inside).height
+    assert got.filter(inside == False).equals(out.filter(inside == False))
+
+
+def test_a_possession_without_a_start_is_as_if_absent(pbp: pl.DataFrame, poss: pl.DataFrame) -> None:
+    # a mid-period turnover possession with no start: it has no place in the period, so the result is the one without it
+    nxt = poss.sort("game_id", "period", "start_order_index").with_columns(
+        pl.col("offense_team_id").shift(-1).over("game_id", "period").alias("__next")
+    )
+    turn = nxt.filter((pl.col("tov") > 0) & (pl.col("__next") != pl.col("offense_team_id"))).row(5, named=True)
+    hit = (pl.col("game_id") == turn["game_id"]) & (pl.col("start_order_index") == turn["start_order_index"])
+    no_start = poss.with_columns(pl.when(hit).then(None).otherwise("start_order_index").alias("start_order_index"))
+    absent = poss.filter(hit == False)
+    assert nba_pbp_possession_flags(pbp, no_start).equals(nba_pbp_possession_flags(pbp, absent))
+
+
+def test_two_possessions_without_an_end_and_a_null_period(
+    pbp: pl.DataFrame, poss: pl.DataFrame, out: pl.DataFrame
+) -> None:
+    # the game with the most from-turnover rows, so a null period has something to change
+    game = out.filter(pl.col("is_from_turnover") == True)["game_id"].mode().sort()[0]
+    first = poss.filter(pl.col("game_id") == game).sort("start_order_index").head(4)["start_order_index"].to_list()
+    mine = (pl.col("game_id") == game) & pl.col("start_order_index").is_in(first)
+    no_end = poss.with_columns(pl.when(mine).then(None).otherwise("end_order_index").alias("end_order_index"))
+    got = nba_pbp_possession_flags(pbp, no_end)  # two null ends raised "cover the same order_index"
+    assert got.height == pbp.height
+    # possessions with a null period are not one group: none is "after" another's turnover
+    no_period = poss.with_columns(
+        pl.when(pl.col("game_id") == game).then(None).otherwise(pl.col("period")).alias("period")
+    )
+    flagged = nba_pbp_possession_flags(pbp, no_period)
+    assert flagged.filter((pl.col("game_id") == game) & (pl.col("is_from_turnover") == True)).height == 0

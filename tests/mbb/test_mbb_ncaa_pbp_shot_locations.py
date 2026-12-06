@@ -7,7 +7,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.mbb.mbb_ncaa_pbp_canonical import _SHOT_ADDED, ncaa_pbp_shot_locations
+from sportsdataverse.mbb.mbb_ncaa_pbp_canonical import _SHOT_ADDED, _shot_keys, ncaa_pbp_shot_locations
 
 FIX = Path(__file__).parents[1] / "fixtures" / "bb_ncaa_pbp_canonical"
 FG = pl.col("shot_value").is_in([2, 3]) & pl.col("event_result").is_in(["made", "missed"])
@@ -188,3 +188,20 @@ def test_every_pair_is_one_shot_of_the_same_period_result_value_and_shooter(leag
     assert (known["player_1_id"] == known["shooter_player_id"]).all()
     timed = both.filter(pl.col("period_chart").is_not_null())
     assert (timed["period"] == timed["period_chart"]).all()
+
+
+def test_a_nan_chart_time_is_a_missing_one(mbb27: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    # polars sorts NaN first and joins it to another NaN: it must behave as a null time
+    pbp, shots, _ = mbb27
+    idx = pl.int_range(pl.len()).is_in([0, 5, 9])
+    nan = shots.with_columns(pl.when(idx).then(float("nan")).otherwise(pl.col("sec_left")).alias("sec_left"))
+    null = shots.with_columns(pl.when(idx).then(None).otherwise(pl.col("sec_left")).alias("sec_left"))
+    assert ncaa_pbp_shot_locations(pbp, nan).equals(ncaa_pbp_shot_locations(pbp, null))
+    # the pairing order itself: a NaN-timed shot goes where a null-timed one does (last), not first
+    assert _shot_keys(pbp, nan)[1].equals(_shot_keys(pbp, null)[1])
+
+
+def test_a_float_shot_value(mbb27: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    pbp, shots, out = mbb27
+    got = ncaa_pbp_shot_locations(pbp.with_columns(pl.col("shot_value").cast(pl.Float64)), shots)
+    assert got.select(_SHOT_ADDED).equals(out.select(_SHOT_ADDED))
