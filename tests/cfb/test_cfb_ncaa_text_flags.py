@@ -137,11 +137,12 @@ def test_the_older_grammar_reads_hurries_and_onside_kicks_and_leaves_the_rest_un
         "MCCOY, Brandon pass incomplete.",
         "JONES, Al punt 20 yards to the UTC40 blocked by Cody Brooks).",
         "MCCOY, Brandon sacked for loss of 5 yards, fumbled, forced by Fede, QB hurry by SHEMBO.",
+        "SMITH, Jo rush for 3 yards, fumbled, forced by Mbu, PENALTY UTC Holding declined.",
     )
     assert out["kick_block_player_name"].to_list()[3] == "Cody Brooks"
-    assert out["fumble_forced_player_name"].to_list()[4] == "Fede"
-    assert out["qb_hurry"].to_list() == [1, 0, 0, 0, 1]
-    assert out["kickoff_onside"].to_list() == [0, 1, 0, 0, 0]
+    assert out["fumble_forced_player_name"].to_list()[4:] == ["Fede", "Mbu"]
+    assert out["qb_hurry"].to_list() == [1, 0, 0, 0, 1, 0]
+    assert out["kickoff_onside"].to_list() == [0, 1, 0, 0, 0, 0]
     for col in ("pass_breakup", "qb_spike", "replay_or_challenge"):
         assert out[col].null_count() == out.height, col
 

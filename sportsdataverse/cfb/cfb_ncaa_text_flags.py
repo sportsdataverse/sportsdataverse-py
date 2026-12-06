@@ -79,8 +79,9 @@ _OUTPUTS = (
 
 
 def _actor(trigger: str) -> pl.Expr:
-    # a bare last name before the next clause ("forced by Fede, QB hurry by ...") reads ", QB" as a first name
-    name = _name(_RULING.str.extract(rf"(?i:{trigger})\s+{_ACTOR}", 1)).str.replace(r",\s?QB$", "")
+    # a bare last name before the next clause ("forced by Fede, QB hurry by ...", "Mbu, PENALTY ...") reads the
+    # clause's first word as a first name
+    name = _name(_RULING.str.extract(rf"(?i:{trigger})\s+{_ACTOR}", 1)).str.replace(r",\s?(?:QB|PENALTY)$", "")
     # the sentence's period ("broken up by Rosemond Jr.,Garry."), unless the first name is initials ("Estes,D.J.")
     return pl.when(name.str.contains(r",(?:[A-Z]\.)+$")).then(name).otherwise(name.str.replace(r"\.$", ""))
 
