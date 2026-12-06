@@ -612,7 +612,7 @@ def _build_sub_map(
     pbp_rows: list[dict],
     pbp_times: list[float],
     team_id: int,
-) -> dict[float, list[tuple[int, Optional[int], Optional[str]]]]:
+) -> dict[float, list[tuple[int, int | None, str | None]]]:
     """Return ``elapsed -> [(order key, outgoing id, incoming name), ...]`` for *team_id* substitutions.
 
     Only rows where ``is_substitution is True`` and ``team_id`` matches are
@@ -622,7 +622,7 @@ def _build_sub_map(
     ``person_id`` and the incoming name comes from its ``SUB: X FOR Y`` description
     (:func:`_parse_sub_in_name`); either is ``None`` when the row lacks it.
     """
-    sub_map: dict[float, list[tuple[int, Optional[int], Optional[str]]]] = {}
+    sub_map: dict[float, list[tuple[int, int | None, str | None]]] = {}
     for row, elapsed in zip(pbp_rows, pbp_times):
         if row.get("is_substitution") and row.get("team_id") == team_id:
             out_id = row.get("person_id")
@@ -641,7 +641,7 @@ def _build_sub_map(
 _NAME_SUFFIX = re.compile(r"\s+(?:jr|sr|ii|iii|iv|v)\.?$")
 
 
-def _stint_name_map(stints: list[dict]) -> tuple[Dict[str, set[int]], Dict[str, set[int]]]:
+def _stint_name_map(stints: list[dict]) -> tuple[dict[str, set[int]], dict[str, set[int]]]:
     """Map folded ``PLAYER_LAST`` and ``"f. last"`` keys to the stints' person ids.
 
     Args:
@@ -653,8 +653,8 @@ def _stint_name_map(stints: list[dict]) -> tuple[Dict[str, set[int]], Dict[str, 
         description may write ``"Bullock"`` (0021900505, 0022200410), but a team can hold both
         ``"Jackson Jr."`` and ``"Jackson"``, so the exact key is tried first.
     """
-    exact: Dict[str, set[int]] = {}
-    loose: Dict[str, set[int]] = {}
+    exact: dict[str, set[int]] = {}
+    loose: dict[str, set[int]] = {}
     for s in stints:
         full = _fold_name(s.get("PLAYER_LAST"))
         if not full:
@@ -672,9 +672,9 @@ def _keep_actor_lineup(
     pre: list[int | None],
     post: list[int | None],
     actor: int,
-    in_name: Optional[str],
-    names: tuple[Dict[str, set[int]], Dict[str, set[int]]],
-) -> Optional[list[int | None]]:
+    in_name: str | None,
+    names: tuple[dict[str, set[int]], dict[str, set[int]]],
+) -> list[int | None] | None:
     """The *post* lineup with *actor* kept on court in place of his own substitute.
 
     A player whose own sub at a tick is still to come, with an event of his own still to come
@@ -704,12 +704,39 @@ def _keep_actor_lineup(
     return [*five, *[None] * (5 - len(five))]
 
 
+def _last_own_rows(
+    pbp_rows: list[dict], pbp_times: list[float], sub_map: dict[float, list[tuple[int, int | None, str | None]]]
+) -> dict[tuple[float, int], int]:
+    """``(tick, person id) -> order`` of that player's last non-sub row at each of the team's sub ticks."""
+    last_own: dict[tuple[float, int], int] = {}
+    for row, elapsed in zip(pbp_rows, pbp_times, strict=True):
+        pid = row.get("person_id")
+        if pid and elapsed in sub_map and not row.get("is_substitution"):
+            key = (elapsed, int(pid))
+            last_own[key] = max(last_own.get(key, -1), int(row["_order"]))
+    return last_own
+
+
+def _keep_pending(
+    pre: list[int | None],
+    post: list[int | None],
+    pending: list[tuple[int, int | None, str | None]],
+    names: tuple[dict[str, set[int]], dict[str, set[int]]],
+) -> list[int | None]:
+    """*post* with each *pending* sub's outgoing player kept on court (:func:`_keep_actor_lineup`)."""
+    lineup = post
+    for _, out_id, in_name in pending:
+        kept = _keep_actor_lineup(pre, lineup, int(out_id or 0), in_name, names)
+        lineup = kept if kept is not None else lineup
+    return lineup
+
+
 def _resolve_team_oncourt(
     stints: list[dict],
     pbp_rows: list[dict],
     pbp_times: list[float],
     pbp_period_start: list[bool],
-    sub_map: dict[float, list[tuple[int, Optional[int], Optional[str]]]],
+    sub_map: dict[float, list[tuple[int, int | None, str | None]]],
 ) -> list[list[int | None]]:
     """Map PBP elapsed times to sorted 5-player lineups using rotation stints.
 
@@ -783,14 +810,7 @@ def _resolve_team_oncourt(
 
     # Build a fast boundary-membership set for O(1) lookup.
     boundary_set: set[float] = set(boundaries.tolist())
-    names: Optional[tuple[Dict[str, set[int]], Dict[str, set[int]]]] = None  # built on first use
-    # (tick, outgoing id) -> order of that player's last non-sub row at the tick
-    last_own: dict[tuple[float, int], int] = {}
-    for row, elapsed in zip(pbp_rows, pbp_times):
-        pid = row.get("person_id")
-        if pid and elapsed in sub_map and not row.get("is_substitution"):
-            key = (elapsed, int(pid))
-            last_own[key] = max(last_own.get(key, -1), int(row["_order"]))
+    names, last_own = _stint_name_map(stints), _last_own_rows(pbp_rows, pbp_times, sub_map)
 
     result: list[list[int | None]] = []
     for row, elapsed, is_ps in zip(pbp_rows, pbp_times, pbp_period_start):
@@ -820,13 +840,7 @@ def _resolve_team_oncourt(
                 pending = [s for s in subs if s[0] > an and s[1] and last_own.get((elapsed, s[1]), -1) >= an]
                 if pending:
                     pre_idx = max(0, min(int(np.searchsorted(boundaries, elapsed, side="left") - 1), n_intervals))
-                    if names is None:
-                        names = _stint_name_map(stints)
-                    lineup = all_lineups[post_idx]
-                    for _, out_id, in_name in pending:
-                        kept = _keep_actor_lineup(all_lineups[pre_idx], lineup, int(out_id or 0), in_name, names)
-                        lineup = kept if kept is not None else lineup
-                    result.append(lineup)
+                    result.append(_keep_pending(all_lineups[pre_idx], all_lineups[post_idx], pending, names))
                     continue
 
         idx = max(0, min(idx, n_intervals))
