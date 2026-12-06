@@ -334,7 +334,7 @@ def nba_matchup_stints(
         One row per ``(season, game_id, stint_number)``: ``home_team_id`` / ``away_team_id``, ``stint_number``
         (1 = the first in the game), ``period``, ``clock_in`` / ``clock_out`` (seconds left in the period),
         ``seconds`` / ``minutes``, ``home_player_1..5`` / ``away_player_1..5`` (person ids, Int64, sorted),
-        ``home_pts`` / ``away_pts``, ``home_poss`` / ``away_poss`` and ``n_actions``. Empty input returns that
+        ``home_pts`` / ``away_pts``, the possessions started in it (``home_poss`` / ``away_poss``) and ``n_actions``. Empty input returns that
         schema with zero rows.
 
     Raises:
@@ -345,6 +345,11 @@ def nba_matchup_stints(
 
             from sportsdataverse.nba.nba_game_stints import nba_matchup_stints
             stints = nba_matchup_stints(2026)
+
+        See Also:
+            * `hoopR`_ -- the R loaders for the league's releases
+
+        .. _hoopR: https://hoopR.sportsdataverse.org
     """
     pbp, game_lineups, possessions, schedule = _load_releases(seasons, league_id)
     rows = nba_stint_rows(pbp, game_lineups, possessions, schedule, league_id=league_id)

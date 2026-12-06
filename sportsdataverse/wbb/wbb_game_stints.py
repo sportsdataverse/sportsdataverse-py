@@ -138,5 +138,10 @@ def wbb_matchup_stints(seasons: int | list[int], *, return_as_pandas: bool = Fal
 
             from sportsdataverse.wbb import wbb_matchup_stints
             wbb_matchup_stints(2025).head()
+
+        See Also:
+            * `wehoop`_ -- the R loaders for the league's releases
+
+        .. _wehoop: https://wehoop.sportsdataverse.org
     """
     return mbb_matchup_stints(seasons, league="womens", return_as_pandas=return_as_pandas)

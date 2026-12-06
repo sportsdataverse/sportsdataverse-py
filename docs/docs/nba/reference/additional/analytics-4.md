@@ -196,19 +196,19 @@ The definitions are in `sportsdataverse._common.game_stints.matchup_stints`; the
 
 **Returns**
 
-One row per `(season, game_id, stint_number)`: `home_team_id` / `away_team_id`, `stint_number` (1 = the first in the game), `period`, `clock_in` / `clock_out` (seconds left in the period), `seconds` / `minutes`, `home_player_1..5` / `away_player_1..5` (person ids, Int64, sorted), `home_pts` / `away_pts`, `home_poss` / `away_poss` and `n_actions`. Empty input returns that schema with zero rows.
+One row per `(season, game_id, stint_number)`: `home_team_id` / `away_team_id`, `stint_number` (1 = the first in the game), `period`, `clock_in` / `clock_out` (seconds left in the period), `seconds` / `minutes`, `home_player_1..5` / `away_player_1..5` (person ids, Int64, sorted), `home_pts` / `away_pts`, the possessions started in it (`home_poss` / `away_poss`) and `n_actions`. Empty input returns that schema with zero rows.
 
 | col_name | type | description |
 |---|---|---|
 | `season` | Int64 | Season, named by the year it ends. |
 | `game_id` | String | Game id (the NCAA contest id in college, the stats.nba.com game id in the pros). |
-| `home_team_id` | Int64 | Home team id (ESPN team id in college). |
-| `away_team_id` | Int64 | Away team id (ESPN team id in college). |
+| `home_team_id` | Int64 | Home team id (ESPN team id in college; null for a non-Division I side, which has none). |
+| `away_team_id` | Int64 | Away team id (ESPN team id in college; null for a non-Division I side, which has none). |
 | `stint_number` | Int64 | The matchup stint's place in the game, 1 for the first: a new stint starts when either side's five or the period changes. |
 | `period` | Int64 | Period of the stint. |
 | `clock_in` | Float64 | Period clock (seconds left) when the stint began: where the previous stint of the period ended, or the period's full length. |
 | `clock_out` | Float64 | Period clock (seconds left) when the stint ended. |
-| `seconds` | Float64 | Seconds the stint lasted; a period's stints add up to its length. |
+| `seconds` | Float64 | Seconds the stint lasted, rounded to 6 places; a period's stints add up to its length, and a stint always has time on it (a substitution's 0-second half-made lineups fold into the next). |
 | `minutes` | Float64 | `seconds` / 60. |
 | `home_player_1` | Int64 | Home on-floor player 1 of 5 (player ids sorted; null where fewer than five are known). |
 | `home_player_2` | Int64 | Home on-floor player 2 of 5 (player ids sorted; null where fewer than five are known). |
@@ -222,8 +222,8 @@ One row per `(season, game_id, stint_number)`: `home_team_id` / `away_team_id`, 
 | `away_player_5` | Int64 | Away on-floor player 5 of 5 (player ids sorted; null where fewer than five are known). |
 | `home_pts` | Int64 | Points the home side scored in the stint. |
 | `away_pts` | Int64 | Points the away side scored in the stint. |
-| `home_poss` | Int64 | Home possessions counted in the stint. |
-| `away_poss` | Int64 | Away possessions counted in the stint. |
+| `home_poss` | Int64 | Home possessions started in the stint. |
+| `away_poss` | Int64 | Away possessions started in the stint. |
 | `n_actions` | Int64 | Stint rows (actions) in the stint. |
 
 **Raises**

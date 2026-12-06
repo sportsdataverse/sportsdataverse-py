@@ -7,6 +7,8 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from sportsdataverse._common.game_impact import AWAY_SLOTS as AWAY
+from sportsdataverse._common.game_impact import HOME_SLOTS as HOME
 from sportsdataverse._common.game_stints import matchup_stints, matchup_stints_schema
 from sportsdataverse.mbb.mbb_game_stints import ncaa_stint_rows
 from sportsdataverse.nba.nba_game_stints import nba_stint_rows
@@ -95,9 +97,9 @@ def test_empty_input_and_schema() -> None:
     assert out.schema == pl.Schema(matchup_stints_schema(pl.Utf8()))
 
 
-#: Observed on the fixtures: one stint per run of the same ten players (a change on either side, or a new
-#: period, starts the next).
-STINTS = {"mbb": 411, "wbb": 409, "nba": 530, "wnba": 592}
+#: Observed on the fixtures: one stint per run of the same ten players with time on it (a change on either side,
+#: or a new period, starts the next; the 0-second runs of a multi-player substitution fold into the next).
+STINTS = {"mbb": 409, "wbb": 408, "nba": 522, "wnba": 499}
 
 
 def test_stint_counts_sorted_sides_and_row_order(case: tuple[str, pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
@@ -110,3 +112,46 @@ def test_stint_counts_sorted_sides_and_row_order(case: tuple[str, pl.DataFrame, 
     dtype = out.schema["home_player_1"]
     shuffled = matchup_stints(rows.sample(fraction=1.0, shuffle=True, seed=3), player_dtype=dtype)
     assert shuffled.equals(out)  # game order comes from ``order``, not the row order
+
+
+def test_no_zero_second_stints_numbered_per_game(case: tuple[str, pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    _, rows, _, out = case
+    assert (out["seconds"] > 0).all()  # a multi-player substitution's half-made lineups fold into the next stint
+    numbers = out.group_by("game_id").agg(
+        pl.col("stint_number").min().alias("lo"), pl.col("stint_number").max().alias("hi"), pl.len()
+    )
+    assert numbers.select(((pl.col("lo") == 1) & (pl.col("hi") == pl.col("len"))).all()).item()
+    # every row with time on it has its stint's ten players (the folded 0-second rows are the only exceptions)
+    side = [pl.concat_list(s).list.drop_nulls().list.unique().list.sort() for s in (HOME, AWAY)]
+    timed = (
+        rows.filter(pl.col("seconds") > 0).sort("game_id", "order").with_columns(side[0].alias("h"), side[1].alias("a"))
+    )
+    stint_sets = out.select(
+        "game_id",
+        "period",
+        "clock_in",
+        "clock_out",
+        pl.concat_list([f"home_player_{i}" for i in range(1, 6)]).list.drop_nulls().alias("sh"),
+        pl.concat_list([f"away_player_{i}" for i in range(1, 6)]).list.drop_nulls().alias("sa"),
+    )
+    joined = timed.join(stint_sets, on=["game_id", "period"]).filter(
+        (pl.col("clock") + pl.col("seconds") <= pl.col("clock_in") + 1e-9)
+        & (pl.col("clock") >= pl.col("clock_out") - 1e-9)
+    )
+    assert joined.select(((pl.col("h") == pl.col("sh")) & (pl.col("a") == pl.col("sa"))).all()).item()
+
+
+def test_a_player_listed_twice_counts_once_and_nulls_trail() -> None:
+    rows, _ = _college("mbb")
+    first = rows.with_row_index("_i").filter(pl.col("home_1").is_not_null())["_i"][0]
+    doubled = (
+        rows.with_row_index("_i")
+        .with_columns(pl.when(pl.col("_i") == first).then(pl.col("home_1")).otherwise(pl.col("home_2")).alias("home_2"))
+        .drop("_i")
+    )
+    out = matchup_stints(doubled, player_dtype=pl.Utf8())
+    homes = out.select(pl.concat_list([f"home_player_{i}" for i in range(1, 6)]).alias("h"))["h"]
+    for h in homes.to_list():
+        known = [x for x in h if x is not None]
+        assert len(set(known)) == len(known)  # nobody twice
+        assert h[: len(known)] == known  # nulls only at the end

@@ -182,7 +182,14 @@ def game_units_schema(player_dtype: pl.DataType) -> dict[str, pl.DataType]:
 
 
 def matchup_stints_schema(player_dtype: pl.DataType) -> dict[str, pl.DataType]:
-    """Columns of :func:`matchup_stints` for a league whose player ids are ``player_dtype``."""
+    """Columns of :func:`matchup_stints` for a league whose player ids are ``player_dtype``.
+
+    Args:
+        player_dtype: The league's player id dtype (String for college, Int64 for the NBA / WNBA).
+
+    Returns:
+        The column-name to dtype mapping, in output order.
+    """
     return {
         "season": pl.Int64(),
         "game_id": pl.Utf8(),
@@ -615,9 +622,11 @@ def matchup_stints(rows: pl.DataFrame, *, player_dtype: pl.DataType) -> pl.DataF
     """Per game, each stretch with the same ten players on the floor: clock, seconds, points and possessions.
 
     A matchup stint is a run of consecutive stint rows (in ``order``) of one period with the same home and
-    the same away on-floor set. Each row's action ran from ``clock + seconds`` down to ``clock``, so the
-    stints of a period cover its clock exactly: their ``seconds`` sum to the period's length, and the time
-    between one stint's last action and the next stint's first belongs to the stint it falls in.
+    the same away on-floor set (a player listed twice counts once). Each row's action ran from
+    ``clock + seconds`` down to ``clock``, so the stints of a period cover its clock exactly: their ``seconds``
+    sum to the period's length. A run with no time on it, the half-made lineups of a substitution logged one
+    player at a time at one clock (a fifth of NBA stints before folding), folds into the next run of its period
+    with time on it, or the previous one when it ends the period.
 
     Args:
         rows: Stint rows (:func:`stint_row_schema`).
@@ -627,14 +636,25 @@ def matchup_stints(rows: pl.DataFrame, *, player_dtype: pl.DataType) -> pl.DataF
         One row per ``(season, game_id, stint_number)`` in :func:`matchup_stints_schema`, ``stint_number``
         counting from 1 in game order. ``clock_in`` / ``clock_out`` are the period clock (seconds left) when
         the stint began and ended; ``home_player_1..5`` / ``away_player_1..5`` are each side's set, sorted (null
-        where a side has fewer than five known players); points and possessions are each side's in the stint;
-        ``n_actions`` counts its stint rows. Sorted by game and stint.
+        at the end where a side has fewer than five known players); points are each side's in the stint and
+        possessions those started in it; ``n_actions`` counts its stint rows. Sorted by game and stint.
+
+    Raises:
+        polars.exceptions.ColumnNotFoundError: If ``rows`` lacks a :func:`stint_row_schema` column.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse._common.game_stints import matchup_stints
+            from sportsdataverse.nba.nba_game_stints import nba_stint_rows
+            rows = nba_stint_rows(pbp, game_lineups, possessions, schedule)
+            stints = matchup_stints(rows, player_dtype=pl.Int64())
     """
     schema = matchup_stints_schema(player_dtype)
     if rows.height == 0:
         return pl.DataFrame(schema=schema)
     sides = [
-        pl.concat_list(slots).list.drop_nulls().list.sort().alias(name)
+        pl.concat_list(slots).list.drop_nulls().list.unique().list.sort().alias(name)
         for name, slots in (("__home", HOME_SLOTS), ("__away", AWAY_SLOTS))
     ]
     game = ["season", "game_id"]
@@ -644,21 +664,44 @@ def matchup_stints(rows: pl.DataFrame, *, player_dtype: pl.DataType) -> pl.DataF
         | (pl.col("__home") != pl.col("__home").shift(1))
         | (pl.col("__away") != pl.col("__away").shift(1))
     ).fill_null(True)
+    runs = ordered.with_columns(changed.cast(pl.Int64).cum_sum().over(game).alias("__run"))
+    # A multi-player substitution is logged as one action per player at the same clock, so each half-made lineup
+    # is a run of 0 seconds: it folds into the next run of the period with time on it (the previous one when it
+    # ends the period), points and possessions with it.
+    timed = runs.group_by([*game, "__run"]).agg(
+        pl.col("period").first(), (pl.col("seconds").sum().round(6) > 0).alias("__t")
+    )
+    target = pl.when(pl.col("__t")).then(pl.col("__run"))
+    timed = timed.with_columns(
+        pl.coalesce(
+            target.backward_fill().over([*game, "period"], order_by="__run"),
+            target.forward_fill().over([*game, "period"], order_by="__run"),
+            pl.col("__run"),
+        ).alias("__stint")
+    )
+    runs = runs.join(timed.select(*game, "__run", "__stint"), on=[*game, "__run"])
+    own = pl.col("__run") == pl.col("__stint")  # the timed run whose ten players name the stint
     stints = (
-        ordered.with_columns(changed.cast(pl.Int64).cum_sum().over(game).alias("stint_number"))
-        .group_by([*game, "stint_number"], maintain_order=True)
+        runs.sort([*game, "order"])
+        .group_by([*game, "__stint"], maintain_order=True)
         .agg(
-            pl.col("home_team_id", "away_team_id", "period", "__home", "__away").first(),
+            pl.col("home_team_id", "away_team_id", "period").first(),
+            pl.col("__home").filter(own).first(),
+            pl.col("__away").filter(own).first(),
             (pl.col("clock") + pl.col("seconds")).first().alias("clock_in"),
             pl.col("clock").last().alias("clock_out"),
             pl.col("seconds").sum(),
-            pl.col("home_pts", "away_pts", "home_poss", "away_poss").fill_null(0).sum(),
+            pl.col("home_pts", "away_pts", "home_poss", "away_poss").sum(),
             pl.len().cast(pl.Int64).alias("n_actions"),
         )
+        .with_columns(pl.col("__stint").rank("dense").over(game).cast(pl.Int64).alias("stint_number"))
     )
     return (
         stints.with_columns(
-            (pl.col("seconds") / 60).alias("minutes"),
+            pl.col("clock_in").round(6),
+            pl.col("clock_out").round(6),
+            pl.col("seconds").round(6),
+            (pl.col("seconds") / 60).round(6).alias("minutes"),
             *[pl.col("__home").list.get(i, null_on_oob=True).alias(f"home_player_{i + 1}") for i in range(5)],
             *[pl.col("__away").list.get(i, null_on_oob=True).alias(f"away_player_{i + 1}") for i in range(5)],
         )

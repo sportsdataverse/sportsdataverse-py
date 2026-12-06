@@ -258,7 +258,7 @@ def mbb_matchup_stints(
         One row per ``(season, game_id, stint_number)``: ``home_team_id`` / ``away_team_id`` (ESPN ids, Int64),
         ``stint_number`` (1 = the first in the game), ``period``, ``clock_in`` / ``clock_out`` (seconds left in the
         period), ``seconds`` / ``minutes``, ``home_player_1..5`` / ``away_player_1..5`` (NCAA player ids, String,
-        sorted), ``home_pts`` / ``away_pts``, ``home_poss`` / ``away_poss`` and ``n_actions``. Empty input returns
+        sorted), ``home_pts`` / ``away_pts``, the possessions started in it (``home_poss`` / ``away_poss``) and ``n_actions``. Empty input returns
         that schema with zero rows.
 
     Raises:
@@ -269,6 +269,11 @@ def mbb_matchup_stints(
 
             from sportsdataverse.mbb.mbb_game_stints import mbb_matchup_stints
             stints = mbb_matchup_stints(2025)
+
+        See Also:
+            * `hoopR`_ -- the R loaders for the league's releases
+
+        .. _hoopR: https://hoopR.sportsdataverse.org
     """
     pbp, possessions = _load_releases(seasons, league)
     out = matchup_stints(ncaa_stint_rows(pbp, possessions, league=league), player_dtype=_PLAYER)
