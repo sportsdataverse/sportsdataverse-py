@@ -385,10 +385,10 @@ NOT_APPLICABLE: dict[str, dict[str, str]] = {
         "flags.fg_relabeled_extra_point": "the mapper keeps no pre-relabel play type, so orig and type "
         "are the same column and the rule could never fire",
         "attr.sacker": "the mapper emits tacklers, not a sack_player_name",
-        "attr.kickoff_returner": "the mapper emits kickoff_tb and kickoff_onside but no kick-out-of-bounds "
-        "flag, so the rule cannot yet scope out every kick with no returner",
-        "attr.punt_returner": "the mapper emits punt_tb and punt_fair_catch but no downed flag, so the "
-        "rule cannot yet scope out every punt with no returner",
+        "attr.kickoff_returner": "the mapper emits kickoff_tb and kickoff_onside but no kickoff_fair_catch "
+        "or kick-out-of-bounds flag, so the rule cannot yet scope out every kick with no returner",
+        "attr.punt_returner": "the mapper emits punt_tb and punt_fair_catch but no punt_oob or downed "
+        "flag, so the rule cannot yet scope out every punt with no returner",
     },
 }
 

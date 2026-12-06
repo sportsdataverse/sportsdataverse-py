@@ -32,6 +32,7 @@ from typing import TYPE_CHECKING, Any, Optional, Union
 
 import polars as pl
 
+from sportsdataverse.cfb.model_vars import CFB_KICKOFF_FAIR_CATCH_TOUCHBACK_FROM
 from sportsdataverse.cfb.cfb_ncaa_pbp import (
     _NAME,
     _RECOVERED_BY_RE,
@@ -365,6 +366,8 @@ def _actor_names(r: dict[str, Any], is_sack: bool, teams: list[str] | None = Non
     }
 
 
+#: "fair catch by Vanhorse,Solomon at IND09": the catch's yard line, on the receiving team's side.
+_FAIR_CATCH_SPOT_RE = re.compile(r"(?i)fair catch by .+? at [^\d,]*?(\d{1,2})\b")
 #: The parser's native extras and play-text flags the cfbfastR frame carries as they are: 0/1 flags become booleans
 #: (null stays null: the older grammar cannot say, ``cfb_ncaa_text_flags``), names become "First Last".
 _PASSED_THROUGH = (
@@ -389,17 +392,33 @@ _FLAGS = (
 )
 
 
-def _native_extras(r: dict[str, Any], pt: str | None, teams: list[str] | None = None) -> dict[str, Any]:
+def _native_extras(
+    r: dict[str, Any], pt: str | None, season: int | None, teams: list[str] | None = None
+) -> dict[str, Any]:
     """The parser's native extras and play-text flags, cfbfastR-typed (see ``_PASSED_THROUGH`` / ``_FLAGS``).
 
     ``replay_or_challenge`` stays a 0/1 integer, as the ESPN CFB release has it. The text's ``touchback`` also
-    counts an end-zone interception or fumble; ``kickoff_tb`` / ``punt_tb`` are ESPN's kick-only split.
+    counts an end-zone interception or fumble; ``kickoff_tb`` / ``punt_tb`` are the ESPN processor's kick-only
+    flags, with its 2018 rule that a kickoff fair-caught at or inside the 25 (or at no stated spot) is a
+    touchback. A wiped-out run is no scramble (the no-play rule clears the touchbacks); ``qb_scramble`` stays null
+    on a play that was never a run.
     """
     out: dict[str, Any] = {k: r.get(k) for k in _PASSED_THROUGH}
     out.update({k: None if r.get(k) is None else bool(r[k]) for k in _FLAGS})
     review = r.get("replay_or_challenge")
     out["replay_or_challenge"] = None if review is None else int(review)
-    out["kickoff_tb"] = None if out["touchback"] is None else out["touchback"] and pt == "kickoff"
+    if r.get("no_play") and out["qb_scramble"] is not None:
+        out["qb_scramble"] = False
+    text = r.get("play_text") or ""
+    spot = _FAIR_CATCH_SPOT_RE.search(text)
+    fair_catch_tb = (
+        pt == "kickoff"
+        and bool(r.get("fair_catch"))
+        and season is not None
+        and season >= CFB_KICKOFF_FAIR_CATCH_TOUCHBACK_FROM
+        and not (spot and int(spot.group(1)) > 25)
+    )
+    out["kickoff_tb"] = None if out["touchback"] is None else (out["touchback"] and pt == "kickoff") or fair_catch_tb
     out["punt_tb"] = None if out["touchback"] is None else out["touchback"] and pt == "punt"
     for key in ("muffed_player_name", "kick_block_player_name"):
         name = _first_last(r.get(key), teams=teams)
@@ -563,7 +582,8 @@ _NO_PLAY_FALSE = (
     "kickoff_play",
     "kick_play",
     "fg_inds",
-    "qb_scramble",
+    "kickoff_tb",
+    "punt_tb",
 )
 _NO_PLAY_NULL = (
     # not a flag here: this mapper leaves ``fg_made`` null on every row that is not a
@@ -697,9 +717,11 @@ def to_cfbfastr(
         The parser's scramble, run / pass direction, pass depth, air yards and
         play-text flags (``cfb_ncaa_text_flags``) come through as they are, the
         flags as booleans: ``pass_breakup``, ``qb_spike`` and
-        ``replay_or_challenge`` are null, not False, on a game whose text uses
-        the older grammar (every game before 2020), and ``touchback`` includes
-        end-zone turnovers (``kickoff_tb`` / ``punt_tb`` do not).
+        ``replay_or_challenge`` (with its result) are null, not False, on a game
+        whose text uses the older grammar (every game before 2020, about 400 in
+        2021, a few through 2024), and ``touchback`` includes end-zone
+        turnovers (``kickoff_tb`` / ``punt_tb``, the ESPN processor's kick-only
+        flags, do not).
 
         Two conventions the NCAA page forces, both matching the ESPN processor:
         a play wiped out by a penalty ("... NO PLAY.") is typed ``"Penalty"``
@@ -1223,7 +1245,7 @@ def to_cfbfastr(
                 "kickoff_player_name": _first_last(r["kicker"]) if pt == "kickoff" else None,
                 "kickoff_returner_player_name": _first_last(r["returner"]) if pt == "kickoff" else None,
                 **_actor_names(r, is_sack, teams),
-                **_native_extras(r, pt, teams),
+                **_native_extras(r, pt, season, teams),
                 "yds_rushed": r["yards_gained"] if is_rush else None,
                 "yds_receiving": r["yards_gained"] if completion else None,
                 "yds_sacked": -r["yards_gained"] if is_sack and r["yards_gained"] is not None else None,

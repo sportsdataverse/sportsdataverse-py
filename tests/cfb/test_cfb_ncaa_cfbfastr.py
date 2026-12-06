@@ -1081,6 +1081,21 @@ def test_the_parsers_extras_and_text_flags_reach_the_cfbfastr_frame_row_by_row(c
     )
     wiped = planted.filter(pl.col("penalty_no_play") == True)
     assert wiped.height > 0 and wiped["qb_scramble"].fill_null(False).sum() == 0
+    # nor is a touchback the penalty wiped out ("kickoff 65 yards to the UND00, Touchback PENALTY ... NO PLAY.")
+    wiped_tb = to_cfbfastr(
+        pbp.with_columns(
+            pl.when(pl.col("no_play") == True).then(1).otherwise(pl.col("touchback")).cast(pl.Int8).alias("touchback"),
+            pl.when(pl.col("no_play") == True)
+            .then(pl.lit("kickoff"))
+            .otherwise(pl.col("play_type"))
+            .alias("play_type"),
+        ),
+        season=2025,
+    )
+    assert (
+        wiped_tb.filter(pl.col("penalty_no_play") == True).select(pl.col("kickoff_tb").fill_null(False).sum()).item()
+        == 0
+    )
     kicks = body.filter((pl.col("kickoff_tb") == True) | (pl.col("punt_tb") == True))
     assert kicks.height > 0 and kicks["play_type"].str.contains("(?i)kickoff|punt").all()
 
@@ -1095,9 +1110,23 @@ def test_native_extras_keep_unknown_and_type_like_espn():
             "muffed_player_name": "Jones,Tremel",
         },
         "punt",
+        2024,
     )
     assert (extras["pass_breakup"], extras["qb_hurry"], extras["muffed_player_name"]) == (None, True, "Tremel Jones")
     assert (extras["replay_or_challenge"], extras["punt_tb"], extras["kickoff_tb"]) == (1, True, False)
+
+
+def test_a_kickoff_fair_caught_at_or_inside_the_25_is_a_touchback_from_2018():
+    def kickoff_tb(text: str, season: int) -> bool:
+        row = {"touchback": 0, "fair_catch": True, "play_text": text}
+        return _native_extras(row, "kickoff", season)["kickoff_tb"]
+
+    at_9 = "Smith,A kickoff 56 yards to the IND09 fair catch by Vanhorse,Solomon at IND09."
+    at_30 = "Smith,A kickoff 35 yards to the IND30 fair catch by Vanhorse,Solomon at IND30."
+    assert (kickoff_tb(at_9, 2024), kickoff_tb(at_30, 2024), kickoff_tb(at_9, 2017)) == (True, False, False)
+    # a wiped-out pass was never a run: its scramble stays unknown, a wiped-out run's is False
+    assert _native_extras({"no_play": True, "qb_scramble": None}, "pass", 2024)["qb_scramble"] is None
+    assert _native_extras({"no_play": True, "qb_scramble": True}, "rush", 2024)["qb_scramble"] is False
 
 
 def test_declined_fouls_come_from_the_parsers_flag_and_fall_back_to_the_text():
