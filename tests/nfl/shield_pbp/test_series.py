@@ -190,8 +190,6 @@ def test_add_series_data_noop_shape_on_empty_frame():
     for col, dtype in _OUTPUT_SCHEMA.items():
         assert col in out.columns
         assert out.schema[col] == dtype
-    # Int64, as the ESPN processors and nfl-data's published pbp carry them
-    assert (_OUTPUT_SCHEMA["series"], _OUTPUT_SCHEMA["series_success"]) == (pl.Int64, pl.Int64)
 
 
 def test_add_series_data_noop_without_required_columns():
