@@ -250,18 +250,20 @@ def test_a_foul_enforced_at_the_runs_end_keeps_the_gain():
 
 
 @pytest.mark.parametrize(
-    ("season", "penalty", "text", "expected"),
+    ("season", "penalty", "text", "expected", "end_team"),
     [
-        (2022, -10, _SNEAD, 20),
+        (2022, -10, _SNEAD, 20, 2032),
         # before 2021 ESPN's box credits the full gain (2014-20 sample: the rule lost 1, won 0)
-        (2020, -10, _SNEAD, 26),
+        (2020, -10, _SNEAD, 26, 2032),
         # a defensive foul is enforced at the run's end
-        (2022, 10, _SNEAD, 26),
+        (2022, 10, _SNEAD, 26, 2032),
         # a fumble moves the ball, so the yard lines say nothing about the spot
-        (2022, -10, _SNEAD.replace("for a 1ST down ARK", "Brian Snead fumbled, recovered by ARK"), 26),
+        (2022, -10, _SNEAD.replace("for a 1ST down ARK", "Brian Snead fumbled, recovered by ARK"), 26, 2032),
+        # the ball changed hands, so the end yard line is in the other team's frame (401520315: "turnover on downs")
+        (2022, -10, _SNEAD, 26, 2755),
     ],
 )
-def test_the_yard_line_credit_is_gated(season, penalty, text, expected):
+def test_the_yard_line_credit_is_gated(season, penalty, text, expected, end_team):
     from sportsdataverse.cfb.cfb_pbp import _credit_rush_to_spot_of_foul
 
     frame = pl.DataFrame(
@@ -277,6 +279,9 @@ def test_the_yard_line_credit_is_gated(season, penalty, text, expected):
             "yds_penalty": [penalty],
             "penalty_declined": [False],
             "penalty_offset": [False],
+            "penalty_no_play": [False],
+            "start.pos_team.id": [2032],
+            "end.pos_team.id": [end_team],
         }
     )
     assert _credit_rush_to_spot_of_foul(frame)["yds_rushed"].to_list() == [expected]
