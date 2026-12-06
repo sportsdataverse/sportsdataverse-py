@@ -267,7 +267,7 @@ def test_the_old_era_keeps_null_penalty_yards_and_unpadded_clocks():
 
 
 def test_the_jersey_number_description_rides_along():
-    # Shield's playDescriptionWithJerseyNumbers, which nflfastR's name-to-id rules read (2015 on)
+    # Shield's playDescriptionWithJerseyNumbers, which nflfastR's name-to-id rules read
     df = _df()
     assert df.schema["desc_with_jersey_numbers"] == pl.String
     passes = df.filter(pl.col("desc").str.contains("L.Jackson pass"))

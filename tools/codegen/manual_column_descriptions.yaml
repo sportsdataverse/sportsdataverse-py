@@ -83852,8 +83852,9 @@ calculate_epa:
 # 2026-11-24 assets were built at sdv-py 2974302a, before #1255, and lack them).
 shield_nfl_pbp:
   desc_with_jersey_numbers: 'The play description with each player''s jersey number (Shield''s
-      playDescriptionWithJerseyNumbers: "31-Da.Johnson right guard ..."), 2015 on, null before. nflfastR''s name-to-id
-      rules read it (2020 HOU''s two "D.Johnson" rushers, #25 and #31). SDV extension.'
+      playDescriptionWithJerseyNumbers: "31-Da.Johnson right guard ..."), on every season''s plays from 1999; a 2026
+      preseason number can carry a letter ("12S-B.Gillikin"). nflfastR''s name-to-id rules read it (2020 HOU''s two
+      "D.Johnson" rushers, #25 and #31). SDV extension.'
   short_field: 'Binary indicator (1/0) that the drive began in the opponent''s territory after a turnover (nflverse''s
       drive_start_transition an interception, fumble, downs, blocked kick or muffed punt; the drive''s first snap inside
       the 50). SDV extension.'
