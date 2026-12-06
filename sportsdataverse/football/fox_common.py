@@ -398,7 +398,8 @@ def _classify(
         if "penalty" in low:
             # a pre-snap flag ("Delay of Game ... No Play") carries no event; ESPN types it 8
             return "8", None
-        return "2", None
+        # a spike Fox sent without its PASS event ("GT spikes the ball.", 2026 game 42925) is still a spike
+        return ("3", None) if "spikes the ball" in low else ("2", None)
 
     codes = {str(e.get("text") or "").upper() for e in events}
     # Fox does NOT always emit a ``TD`` event code: 15 of the 98 touchdowns across the captured

@@ -215,3 +215,10 @@ def test_a_fox_spike_is_an_incomplete_attempt_by_its_passer(final):
         0,
     )
     assert (row["qb_spike"], row["passer_player_name"]) == (True, "J.Mateer")
+
+
+def test_an_event_less_spike_is_still_an_incompletion():
+    from sportsdataverse.football.fox_common import _classify
+
+    play = {"title": "1st & 10 · GT 40", "playDescription": "GT spikes the ball."}
+    assert _classify(play, [], "home", {"GT": "home"}, 2)[0] == "3"  # not "2", the End Period type

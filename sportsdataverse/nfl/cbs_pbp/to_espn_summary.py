@@ -109,32 +109,54 @@ CBS_TEAMS: Dict[str, Tuple[str, str, str, str]] = {
 #: Jacksonville game lost ``penalty_spot_side``, ``recovery_team`` and every timeout charge.
 #: "LARC" is the Chargers' GSIS code in 2020-22 (52 / 90 / 32 CBS foul clauses), which the 2-3 letter foul rules miss.
 _TEXT_ABBR_FIXES = {"JAC": "JAX", "WAS": "WSH", "LARC": "LAC"}
-#: A GSIS name: "S.Williams", "E.McNeil-Warren", a particle surname ("A.St. Brown", "R.Van Demark", "R.Jean Francois",
-#: "L.Vander Esch")
-#: and a suffix ("C.Leno Jr", "W.Jackson III", 2018-21).
+#: A GSIS name: "S.Williams", "E.McNeil-Warren", "Tr. Smith" (2018-19), a particle surname ("A.St. Brown",
+#: "R.Van Demark", "R.Jean Francois", "L.Vander Esch") and a suffix ("C.Leno Jr", "W.Jackson III", 2018-21).
 _GSIS_NAME = (
-    r"[A-Z][\w']*\.(?:(?:Van|St\.|De|Le|La|Du|Da|Di|Del|Mac|Mc|Jean|Vander) )?[A-Z][\w'\-]*"
+    r"[A-Z][\w']*\. ?(?:(?:Van|St\.|De|Le|La|Du|Da|Di|Del|Mac|Mc|Jean|Vander) )?[A-Z][\w'\-]*"
     r"(?: (?:Jr|Sr|II|III|IV|V)\.?)?"
 )
-#: CBS prints ESPN's "PENALTY on CLE-E.Name, Offensive Holding, 10 yards, enforced at ..." without its commas, either
-#: bare ("... CLE-E.Name Offensive Holding 10 yards enforced at ...") or with dashes ("... BUF-B.Chubb - Roughing
-#: the Passer - 15 yards - enforced at ..."; 2021: "... 10 yards accepted."): 2,472 of 2,521 2026 clauses; the processor reads the foul's type,
-#: and its first-down / enforcement rules read the foul, between the commas. Only an enforced foul is rewritten: a
-#: declined or offsetting one has no type on ESPN either.
+#: CBS prints ESPN's "PENALTY on CLE-E.Name, Offensive Holding, 10 yards, enforced at ..." without its commas: bare
+#: ("... CLE-E.Name Offensive Holding 10 yards enforced at ..."), with dashes ("... BUF-B.Chubb - Roughing the Passer
+#: - 15 yards - enforced at ..."), 2021's "... 10 yards accepted." and 2018-19's "Penalty on JAX J.Name False start
+#: 5 yards enforced" (2,472 of 2,521 2026 clauses). The processor reads the foul's type, and its first-down /
+#: enforcement rules read the foul, between the commas. Only an enforced foul is rewritten: a declined or offsetting
+#: one has no type on ESPN either.
 _CBS_FOUL_RE = re.compile(
-    rf"PENALTY on (?P<who>(?P<team>[A-Z]{{2,4}})(?:-(?P=team)|-{_GSIS_NAME})?)(?: - | )(?P<type>[A-Z][^,.]*?)(?: - | )"
-    r"(?P<yards>\d{1,2} yards?)(?: - | )(?:enforced|accepted)"
+    rf"(?:PENALTY|Penalty|Team penalty) on (?P<team>[A-Z]{{2,4}})(?:-(?P=team)|[- ](?P<name>{_GSIS_NAME}))?(?: - | )"
+    r"(?P<type>[A-Z0-9][^,.]*?)(?: - | )(?P<yards>\d{1,2} yards?)(?: - | )(?:enforced|accepted)"
 )
+#: The words nflverse leaves lowercase inside a foul's name ("Illegal Use of Hands", "Illegal Block in the Back").
+_FOUL_SMALL_WORDS = frozenset({"a", "an", "and", "at", "by", "for", "in", "of", "on", "or", "the", "to", "with"})
+
+
+#: 2018-19 CBS labels that name one ESPN foul under another spelling (nflverse's 2018-19 names; the processor's
+#: penalty_detail reads "horse collar tackle").
+_CBS_FOUL_NAMES = {
+    "Facemasking": "Face Mask",
+    "Running Into Kicker": "Running Into the Kicker",
+    "Illegal Block in the Back": "Illegal Block Above the Waist",
+    "Horse Collar": "Horse Collar Tackle",
+}
+
+
+def _foul_title(foul: str) -> str:
+    """2018-19's sentence-case foul ("Illegal use of hands") in ESPN's title case ("Illegal Use of Hands").
+
+    Only a word's first letter is raised, so a type already in title case is left as it is ("Offensive 12 On-field").
+    """
+    words = foul.split(" ")
+    title = " ".join(w if i and w in _FOUL_SMALL_WORDS else w[:1].upper() + w[1:] for i, w in enumerate(words))
+    return _CBS_FOUL_NAMES.get(title, title)
 
 
 def _gsis_penalty_commas(text: str) -> str:
     """CBS's comma-less foul clause in ESPN's punctuation (see ``_CBS_FOUL_RE``)."""
 
     def fix(m: re.Match) -> str:
-        # a team foul 2021 writes "DAL-DAL" is ESPN's "PENALTY on DAL,"
-        who = m.group("team") if m.group("who") == f"{m.group('team')}-{m.group('team')}" else m.group("who")
+        # a team foul (2021's "DAL-DAL") is ESPN's "PENALTY on DAL,"; 2018-19's "JAX J.Name" is "JAX-J.Name"
+        who = f"{m.group('team')}-{m.group('name')}" if m.group("name") else m.group("team")
         # 2021 also names the side ("Personal Foul / Defense"), which ESPN's type does not
-        foul = re.sub(r" / (?:Offense|Defense)$", "", m.group("type"))
+        foul = _foul_title(re.sub(r" / (?:Offense|Defense)$", "", m.group("type")))
         return f"PENALTY on {who}, {foul}, {m.group('yards')}, enforced"
 
     return _CBS_FOUL_RE.sub(fix, text)
