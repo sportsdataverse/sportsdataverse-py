@@ -3176,13 +3176,42 @@ def _credit_rush_to_spot_of_foul(play_df: pl.DataFrame) -> pl.DataFrame:
     # (401762442 "for 59 yards gain (10)": 10) unless it is no yardage at all ("for 0 yards (-94)", 401871066)
     penalty_typed = (pl.col("type.text") == "Penalty") & (credited <= gain) & (credited >= -30)
     take = ((pl.col("rush") == True) & credited.is_not_null() & (agrees | penalty_typed)).fill_null(False)
-    return play_df.with_columns(
-        pl.when(take)
-        .then(credited)
-        .otherwise(pl.col("yds_rushed"))
-        .cast(play_df.schema["yds_rushed"])
-        .alias("yds_rushed")
-    )
+    yds_rushed = pl.when(take).then(credited).otherwise(pl.col("yds_rushed"))
+    if _YARDLINE_SPOT_COLS <= set(play_df.columns):
+        # Before the parenthetical the text names no spot, but ESPN's yard lines do: an offensive foul enforced from
+        # the spot ends the play `penalty` yards behind it, so the run reached (start - end) - penalty. "Trelon Smith
+        # run for 16 yds ... Penalty, Offensive Holding ... to the Misso 21" (401282145, 16 to go -> 21): 5, ESPN's
+        # box. 2021-24 only: ESPN's box credited the full gain before (2014-20 sample: 0 won, 1 lost); in 2021-24
+        # rusher-games 20 won, 0 lost over two disjoint samples. A defensive foul is enforced at the run's end.
+        spot = (pl.col("start.yardsToEndzone") - pl.col("end.yardsToEndzone") - pl.col("yds_penalty")).cast(
+            pl.Int32, strict=False
+        )
+        by_yardline = (
+            (pl.col("rush") == True)
+            & credited.is_null()
+            & (pl.col("season").cast(pl.Int32, strict=False) >= 2021)
+            & (pl.col("yds_penalty") < 0)
+            & (pl.col("penalty_declined") == False).fill_null(True)
+            & (pl.col("penalty_offset") == False).fill_null(True)
+            & (pl.col("text").str.contains(_SPOT_NOT_REBUILT_RE) == False)
+            & (spot < pl.col("yds_rushed"))
+            & (spot >= -10)
+        ).fill_null(False)
+        yds_rushed = pl.when(by_yardline).then(spot).otherwise(yds_rushed)
+    return play_df.with_columns(yds_rushed.cast(play_df.schema["yds_rushed"]).alias("yds_rushed"))
+
+
+#: Columns the yard-line credit to the spot of a foul reads (:func:`_credit_rush_to_spot_of_foul`).
+_YARDLINE_SPOT_COLS = {
+    "season",
+    "start.yardsToEndzone",
+    "end.yardsToEndzone",
+    "yds_penalty",
+    "penalty_declined",
+    "penalty_offset",
+}
+#: A run whose yard lines do not give the spot: a fumble or lateral moves the ball, a score ends the play elsewhere.
+_SPOT_NOT_REBUILT_RE = r"(?i)fumble|lateral|touchdown|\bTD\b|safety"
 
 
 #: A catch's end ("for 44 yards to the OSU00") and the foul's enforcement spot ("10 yards from OSU42 to OSU32").
