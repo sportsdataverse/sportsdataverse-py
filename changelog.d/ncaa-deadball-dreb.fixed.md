@@ -1,3 +1,3 @@
-- **MBB:** `ncaa_possessions_canonical` counts the defense's team rebound (`Deadball Rebound`) after the offense's
-  missed field goal in `dreb`, as the offense's own already counted in `oreb`; the pooled ORB% of 2026 moves from
-  0.312 to 0.310, toward the team box's. (#1578)
+- **MBB:** `ncaa_possessions_canonical`'s `dreb` counts a defensive rebound filed under the rebounder's next possession
+  (in the one before) and the defense's team rebound after the offense's miss, as `oreb` counts the offense's; the
+  pooled ORB% of 2026 now equals the team box's (0.306 MBB, 0.316 WBB). (#1578)
