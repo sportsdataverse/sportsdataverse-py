@@ -250,7 +250,12 @@ def test_public_builders(monkeypatch: pytest.MonkeyPatch) -> None:
     # a season from a polars or numpy column, or a string, is read as the loaders read it
     assert mbb_lineup_seasons(np.int64(2025), min_poss=20).height > 0 and asked == [[2025]]
     assert mbb_lineup_seasons("2025", min_poss=20).height > 0 and asked == [[2025], [2025]]
-    # a generator is read once, so the possessions and the chart see the season too
+    # a generator is read once, so the possessions and the chart see the season too (the pbp loader reads it, as
+    # the real one does)
+    monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_pbp", lambda seasons: (list(seasons), _read("mbb", "pbp"))[1])
+    monkeypatch.setattr(
+        mbb_loaders, "load_ncaa_mbb_possessions", lambda seasons: _read("mbb", "possessions") if list(seasons) else None
+    )
     assert mbb_lineup_seasons((s for s in [2025]), min_poss=20).equals(_built("mbb", level="mbb"))
     assert asked[-1] == [2025]
     with pytest.raises(ValueError, match="league"):
@@ -286,3 +291,21 @@ def test_a_charted_two_is_at_the_rim_by_its_distance() -> None:
     stale = pbp.with_columns(pl.lit(99.0).alias("shot_distance"))
     assert ncaa_lineup_count_rows(stale, shots=shots).equals(charted)
     assert total(ncaa_lineup_count_rows(stale), "rima") == 0
+
+
+def test_a_hook_is_in_the_paint_by_is_paint_or_points_in_paint() -> None:
+    # an unpaired two-point hook: at the rim in the paint, whichever tag the release carries (2027 has only
+    # points_in_paint)
+    pbp = _read("mbb", "pbp").filter((pl.col("event_type") == "Hook") & (pl.col("shot_value") == 2))
+    assert pbp.height > 0
+
+    def rims(frame: pl.DataFrame) -> int:
+        rows = ncaa_lineup_count_rows(frame)
+        return int(rows["home_rima"].sum() + rows["away_rima"].sum())
+
+    full = _read("mbb", "pbp")
+    hooked = (pl.col("event_type") == "Hook") & (pl.col("shot_value") == 2)
+    assert rims(full.with_columns(hooked.alias("is_paint"))) == rims(full) + hooks("mbb")["hooka"].sum()
+    assert rims(full.with_columns(hooked.cast(pl.Int64).alias("points_in_paint"))) == rims(
+        full.with_columns(hooked.alias("is_paint"))
+    )

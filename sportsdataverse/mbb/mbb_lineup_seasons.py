@@ -12,7 +12,7 @@ the rules behind ``ncaa_{mbb,wbb}_team_box``: summed per team and game they equa
 (:func:`sportsdataverse._common.shot_rim.is_rim`), not bigballR's shot types: a two under 4 ft from the basket
 where the ``ncaa_{mbb,wbb}_shots`` chart places it (paired by
 :func:`~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_pbp_shot_locations`, from 2019), else a dunk, layup or
-tip-in, or a hook in the paint (the 2027 release has no ``is_paint``, so none); a mid-range attempt is any other
+tip-in, or a hook in the paint (``is_paint``, or 2027's ``points_in_paint``); a mid-range attempt is any other
 two. The chart puts a third of the 2026 men's layups and dunks 4 ft or more out, so the rim is about 46% of twos
 (2026; women's 40%), as in the NBA, not bigballR's 67% (61%).
 
@@ -68,7 +68,14 @@ def _event_counts(columns: list[str]) -> dict[str, pl.Expr]:
     made = pl.col("event_result") == "made"
     shot = pl.col("shot_value")
     distance = pl.col("shot_distance") if "shot_distance" in columns else pl.lit(None, dtype=pl.Float64)
-    paint = pl.col("is_paint") if "is_paint" in columns else None
+    # the paint tag; the 2027 release carries the producer's ``points_in_paint`` qualifier instead
+    paint = (
+        pl.col("is_paint")
+        if "is_paint" in columns
+        else (pl.col("points_in_paint") == 1)
+        if "points_in_paint" in columns
+        else None
+    )
     rim = (shot == 2) & is_rim(distance, pl.col("event_type"), paint)
     flags = {
         "fga": shot.is_in([2, 3]),
