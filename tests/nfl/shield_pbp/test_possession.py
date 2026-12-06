@@ -12,12 +12,12 @@ import polars as pl
 from sportsdataverse.nfl.shield_pbp.build import build_pbp
 from sportsdataverse.nfl.shield_pbp.possession import _OUTPUTS, add_shield_possession_flags
 
-GAME = Path(__file__).resolve().parents[2] / "fixtures" / "nfl_shield" / "2024_01_BAL_KC.json.gz"
+FIX = Path(__file__).resolve().parents[2] / "fixtures" / "nfl_shield"
 
 
 @cache
-def _df() -> pl.DataFrame:
-    return build_pbp(json.loads(gzip.decompress(GAME.read_bytes())))
+def _df(name: str = "2024_01_BAL_KC") -> pl.DataFrame:
+    return build_pbp(json.loads(gzip.decompress((FIX / f"{name}.json.gz").read_bytes())))
 
 
 def _play(pattern: str) -> dict:
@@ -55,3 +55,16 @@ def test_a_recompute_replaces_the_columns_and_an_empty_frame_keeps_the_schema():
     assert again.select("success_yards", "explosive_yards").equals(df.select("success_yards", "explosive_yards"))
     empty = add_shield_possession_flags(df.head(0))
     assert empty.columns == df.columns and empty.height == 0
+
+
+def test_hurry_up_is_0_on_a_game_without_no_huddle_from_2003_and_null_before():
+    # Shield's text records no-huddle from 2003; a one-game build cannot judge the season, so the year decides
+    snaps = pl.col("play_type").is_in(["run", "pass"])
+    assert _df("2015_01_DET_SD").filter(snaps)["hurry_up"].unique().to_list() == [0]
+    assert _df("2002_16_STL_SEA").filter(snaps)["hurry_up"].null_count() == _df("2002_16_STL_SEA").filter(snaps).height
+
+
+def test_a_two_point_try_is_neither_a_snap_nor_a_scored_play():
+    tries = _df("2003_19_CAR_STL").filter(pl.col("two_point_attempt") == 1)
+    assert tries.height == 1
+    assert tries.select("success_yards", "explosive_yards", "secs_since_prev_snap").row(0) == (None, None, None)

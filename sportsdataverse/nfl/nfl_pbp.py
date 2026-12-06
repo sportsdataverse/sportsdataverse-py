@@ -8718,7 +8718,7 @@ class NFLPlayProcess(object):
                     .pipe(self.__process_xpass)
                     .pipe(self.__process_xyac)
                     .pipe(self.__add_drive_data)
-                    .pipe(_add_possession_flags, league="nfl")
+                    .pipe(_add_possession_flags, league="nfl", no_huddle_from=2008)
                     .pipe(_add_play_flags)
                     .pipe(self.__add_fixed_drives_series)
                     .pipe(self.__process_fourth_down)

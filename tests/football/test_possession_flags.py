@@ -221,6 +221,11 @@ def test_hurry_up_is_null_where_the_feed_records_no_no_huddle():
     assert add_possession_flags(frame, league="cfb")["hurry_up"].to_list() == [None, None]
     tempo = frame.with_columns(no_huddle=pl.lit(1))
     assert add_possession_flags(tempo, league="cfb")["hurry_up"].to_list() == [1, 1]
+    # a one-game NFL frame cannot judge its season: the feed's first no-huddle season decides (ESPN 2008)
+    assert add_possession_flags(frame, league="nfl")["hurry_up"].to_list() == [None, None]
+    assert add_possession_flags(frame, league="nfl", no_huddle_from=2008)["hurry_up"].to_list() == [0, 0]
+    old = frame.with_columns(season=pl.lit(2005))
+    assert add_possession_flags(old, league="nfl", no_huddle_from=2008)["hurry_up"].to_list() == [None, None]
 
 
 def test_empty_and_full_frames_share_one_column_order():

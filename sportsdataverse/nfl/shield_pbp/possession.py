@@ -9,7 +9,11 @@ modules). It runs inside ``build_pbp`` before the TIMEOUT rows are dropped, sinc
 The mapping, where it is not a rename:
 
 - a drive is nflverse's ``fixed_drive``; a team timeout is a TIMEOUT row with ``timeout_team`` (an official
-  "Timeout at 08:14." has none); a snap is a run, pass, kneel or spike ``play_type``.
+  "Timeout at 08:14." has none); a snap is a run, pass or spike ``play_type``, not a kneel-down or a two-point try,
+  as the ESPN processor's ``scrimmage_play``.
+- ``hurry_up`` is 0 on a game with no no-huddle snap from 2003 (the Shield text records them from then), null before.
+- ``drive.result``, ``drive.team.abbreviation``, ``half`` and ``kickoff_onside`` feed only the shared
+  ``drive_start_transition``, which is not kept.
 - a scramble is a run (``rush_attempt``), as ESPN has it; nflverse's ``pass`` counts it as a dropback.
 - ``wallclock`` is ``time_of_day`` without its milliseconds.
 - ``short_field`` reads nflverse's own ``drive_start_transition`` (the Shield build already has it): a turnover
@@ -24,14 +28,15 @@ from __future__ import annotations
 import polars as pl
 
 from sportsdataverse.football.play_flags import add_play_flags
-from sportsdataverse.football.possession_flags import add_possession_flags
+from sportsdataverse.football.possession_flags import _TURNOVER_STARTS, add_possession_flags
 
 _POSSESSION = ("short_field", "after_timeout", "secs_since_prev_snap", "two_minute_drill", "hurry_up", "garbage_time")
 _PLAY = ("success_yards", "explosive_yards", "fake_punt", "fake_fg")
 _OUTPUTS = (*_POSSESSION, *_PLAY)
-#: nflverse drive starts that follow a turnover (short_field), the shared module's set.
-_TURNOVER_STARTS = ("INTERCEPTION", "FUMBLE", "DOWNS", "BLOCKED_FG", "BLOCKED_PUNT", "MUFFED_PUNT")
-_SNAPS = ("run", "pass", "qb_kneel", "qb_spike")
+#: A snap, as the ESPN processor's scrimmage_play: a run, pass or spike (a kneel-down and a two-point try are not).
+_SNAPS = ("run", "pass", "qb_spike")
+#: The Shield text records no-huddle snaps from 2003 (none 1999-2001, 22 in 2002).
+_NO_HUDDLE_FROM = 2003
 
 
 def _one(df: pl.DataFrame, col: str) -> pl.Expr:
@@ -48,7 +53,9 @@ def _espn_inputs(df: pl.DataFrame) -> pl.DataFrame:
     play_type = _or_null(df, "play_type", pl.String)
     desc = _or_null(df, "desc", pl.String)
     sack = _one(df, "sack")
-    rush = _one(df, "rush_attempt")
+    # a two-point try has no down: not a snap and not a play the flags score (ESPN leaves it out too)
+    try_ = _one(df, "two_point_attempt")
+    rush = _one(df, "rush_attempt") & ~try_
     return df.select(
         "game_id",
         _or_null(df, "season", pl.Int64),
@@ -65,7 +72,7 @@ def _espn_inputs(df: pl.DataFrame) -> pl.DataFrame:
         _or_null(df, "yardline_100", pl.Int64).alias("start.yardsToEndzone"),
         _or_null(df, "down", pl.Int64).alias("start.down"),
         _or_null(df, "ydstogo", pl.Int64).alias("start.distance"),
-        play_type.is_in(_SNAPS).fill_null(False).alias("scrimmage_play"),
+        (play_type.is_in(_SNAPS).fill_null(False) & ~try_).alias("scrimmage_play"),
         _one(df, "kickoff_attempt").alias("kickoff_play"),
         (_one(df, "kickoff_attempt") & desc.str.contains("(?i)onside").fill_null(False)).alias("kickoff_onside"),
         _one(df, "punt_attempt").alias("punt"),
@@ -83,7 +90,7 @@ def _espn_inputs(df: pl.DataFrame) -> pl.DataFrame:
         _or_null(df, "time_of_day", pl.String).str.replace(r"\.\d+Z$", "Z").alias("wallclock"),
         # nflverse marks a scramble pass 1 / rush 0 (a dropback); the shared flags read it as a run, as ESPN does
         rush.alias("rush"),
-        (_one(df, "pass_attempt") & ~rush).alias("pass"),
+        (_one(df, "pass_attempt") & ~_one(df, "rush_attempt") & ~try_).alias("pass"),
         sack.alias("sack"),
         _or_null(df, "rushing_yards", pl.Int64).cast(pl.Int64, strict=False).alias("yds_rushed"),
         _or_null(df, "receiving_yards", pl.Int64).cast(pl.Int64, strict=False).alias("yds_receiving"),
@@ -109,10 +116,12 @@ def add_shield_possession_flags(df: pl.DataFrame) -> pl.DataFrame:
         ``secs_since_prev_snap`` Float64), rows and order unchanged.
 
     Example:
-        Inside the build (``build_pbp`` already calls it)::
+        On a Shield game (``build_pbp`` already calls it, before dropping the TIMEOUT rows)::
 
-            from sportsdataverse.nfl.shield_pbp.possession import add_shield_possession_flags
-            flags = add_shield_possession_flags(frame_with_timeouts)
+            import gzip, json
+            from sportsdataverse.nfl.shield_pbp.build import build_pbp
+            plays = build_pbp(json.loads(gzip.decompress(open("2024_01_BAL_KC.json.gz", "rb").read())))
+            plays.select("after_timeout", "success_yards", "hurry_up").describe()
 
     See Also:
         * `nflfastR`_ -- the nflverse columns the adapter reads
@@ -124,7 +133,7 @@ def add_shield_possession_flags(df: pl.DataFrame) -> pl.DataFrame:
         return df.with_columns(
             pl.lit(None, pl.Float64 if c == "secs_since_prev_snap" else pl.Int8).alias(c) for c in _OUTPUTS
         )
-    work = add_play_flags(add_possession_flags(_espn_inputs(df), league="nfl"))
+    work = add_play_flags(add_possession_flags(_espn_inputs(df), league="nfl", no_huddle_from=_NO_HUDDLE_FROM))
     snap_yardline = pl.col("yardline_100").filter(pl.col("play_type").is_in(_SNAPS)).first()
     short = (
         (
