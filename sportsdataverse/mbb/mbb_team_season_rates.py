@@ -1,6 +1,7 @@
 """College season team rates from possessions (BB-D3): ``mbb.team_season_rates`` / ``wbb.team_season_rates``.
 
-Builds :func:`sportsdataverse._common.team_season_rates.team_season_rates` from three releases:
+Builds :func:`sportsdataverse._common.team_season_rates.team_season_rates` from three releases (four with
+``pbp_counts``):
 
 * ``ncaa_{mbb,wbb}_possessions`` -- the stats.ncaa.org possessions (the cbb-explorer port of
   :mod:`sportsdataverse.mbb.mbb_ncaa_possessions`): who had the ball, its points, and its length
@@ -23,6 +24,7 @@ non-D1 opponent has none, so it gets no row; its points still count in the game 
 
 from __future__ import annotations
 
+import warnings
 from typing import TYPE_CHECKING
 
 import polars as pl
@@ -90,7 +92,12 @@ def ncaa_possession_rate_rows(
         ``pbp``, null without it.
 
     Raises:
-        ValueError: If ``league`` is not ``"mens"`` or ``"womens"``.
+        ValueError: If ``league`` is not ``"mens"`` or ``"womens"``, or ``pbp`` lacks a column
+            :func:`~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_possessions_canonical` reads or its
+            ``contest_id`` type differs from the possessions'.
+
+    Warns:
+        UserWarning: If ``pbp`` has no rows for some possessions (they are out of the four factors).
 
     Example:
         Quick start::
@@ -108,6 +115,14 @@ def ncaa_possession_rate_rows(
     if pbp is not None:
         # the possession's own box, in the possessions' row order (the canonical columns appended)
         possessions = ncaa_possessions_canonical(possessions, pbp)
+        unboxed = possessions["tov"].null_count()
+        if unboxed:
+            warnings.warn(
+                f"ncaa_possession_rate_rows: {unboxed} of {possessions.height} possessions have no play-by-play "
+                "rows (a pbp of another build or a missing season?); they are out of the four factors",
+                UserWarning,
+                stacklevel=2,
+            )
     poss = possessions.with_columns(pl.col("espn_game_id").cast(pl.Int64))
     assert poss.schema["espn_game_id"] == neutral.schema["espn_game_id"], "espn_game_id dtype differs"
     duration = pl.col("last_event_time").cast(pl.Float64).fill_null(0.0)
@@ -214,7 +229,8 @@ def _box_counts() -> list[pl.Expr]:
         (pl.col("fg2a") + pl.col("fg3a")).cast(pl.Float64).alias("fga"),
         (pl.col("fg2m") + pl.col("fg3m")).cast(pl.Float64).alias("fgm"),
         *[pl.col(c).cast(pl.Float64) for c in ("fg3m", "fta", "ftm", "oreb", "dreb", "tov")],
-        pl.lit(1.0).alias("ff_poss"),
+        # a possession with no play-by-play rows has no box: it is out of the turnover denominator too
+        pl.when(pl.col("tov").is_not_null()).then(1.0).alias("ff_poss"),
     ]
 
 
@@ -265,7 +281,8 @@ def mbb_team_season_rates(
         Empty input returns that schema with zero rows.
 
     Raises:
-        ValueError: If ``league`` is not ``"mens"`` or ``"womens"``.
+        ValueError: If ``league`` is not ``"mens"`` or ``"womens"``, or (``pbp_counts``) the play-by-play
+            release lacks a column the possession box reads.
 
     Example:
         Quick start::
@@ -273,6 +290,11 @@ def mbb_team_season_rates(
             from sportsdataverse.mbb.mbb_team_season_rates import mbb_team_season_rates
             rates = mbb_team_season_rates(2025)
             rates.filter(split="all").sort("net_rtg_rank").head()
+
+        Four factors in the clutch split too, from each possession's box::
+
+            rates = mbb_team_season_rates(2025, pbp_counts=True)
+            rates.filter(split="clutch").select("team_id", "efg_pct", "tov_pct")
     """
     _check_league(league)
     load_possessions, load_team_box, load_schedule = _league_loaders(league)

@@ -39189,9 +39189,9 @@ wnba_team_ratings:
     half the most games any team played, which leaves out the one-game All-Star teams); null for a non-qualifier or when fewer
     than five teams qualify; the fastest team ranks 1 (pace has no good direction), average ties.
 mbb_team_season_rates:
-  def_efg_pts: 'Defensive shooting (eFG%) points per 100 defensive possessions against the league average, positive is better for the team: the part of lg_rtg - def_rtg it explains (factor_points). The four def_*_pts add up to lg_rtg - def_rtg and, with the four off_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch).'
+  def_efg_pts: 'Defensive shooting (eFG%) points per 100 defensive possessions against the league average, positive is better for the team: the part of lg_rtg - def_rtg it explains (factor_points). The four def_*_pts add up to lg_rtg - def_rtg and, with the four off_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch without pbp_counts).'
   def_ft_pts: 'Defensive free throws points per 100 defensive possessions against the league average, positive is better for the team: the part of lg_rtg - def_rtg it explains (factor_points). The four def_*_pts add up to lg_rtg - def_rtg and, with the four off_*_pts, to net_rtg exactly. The free-throw part is the remainder of the other three: the free throws'' price plus the possessions and points the box estimate does not explain (on the pros, the possession count''s distance from the box estimate, which weights a free-throw attempt 0.44, less the league''s average gap per FGA), so its sign can differ from the free-throw factor''s.'
-  def_orb_pts: 'Defensive rebounding points (the opponents'' offensive rebounding) per 100 defensive possessions against the league average, positive is better for the team: the part of lg_rtg - def_rtg it explains (factor_points). The four def_*_pts add up to lg_rtg - def_rtg and, with the four off_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch).'
+  def_orb_pts: 'Defensive rebounding points (the opponents'' offensive rebounding) per 100 defensive possessions against the league average, positive is better for the team: the part of lg_rtg - def_rtg it explains (factor_points). The four def_*_pts add up to lg_rtg - def_rtg and, with the four off_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch without pbp_counts).'
   def_rtg: 'Defensive rating: points allowed per 100 defensive possessions.'
   def_rtg_n: 'Sample size of def_rtg: the team''s defensive possessions in the split.'
   def_rtg_pct: 'Percentile of def_rtg within the season and split among the same qualified teams: 100 * (n + 1 - rank) / (n
@@ -39200,9 +39200,9 @@ mbb_team_season_rates:
     at least half the most games any team played in the split, whose def_rtg_n is at least 460 defensive possessions (the
     sample at which the rate is half signal, rate_gates); null for a non-qualifier, a sample under that gate, a null rate,
     or fewer than five qualifiers.
-  def_tov_pts: 'Defensive turnovers points per 100 defensive possessions against the league average, positive is better for the team: the part of lg_rtg - def_rtg it explains (factor_points). The four def_*_pts add up to lg_rtg - def_rtg and, with the four off_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch).'
+  def_tov_pts: 'Defensive turnovers points per 100 defensive possessions against the league average, positive is better for the team: the part of lg_rtg - def_rtg it explains (factor_points). The four def_*_pts add up to lg_rtg - def_rtg and, with the four off_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch without pbp_counts).'
   efg_pct: Effective field-goal percentage, (FGM + 0.5 * 3PM) / FGA, as a fraction. Game-level, from the NCAA team box; null
-    in the clutch split.
+    in the clutch split unless pbp_counts=True, which rates every split from the box of each possession.
   efg_pct_n: 'Sample size of efg_pct: the team''s field-goal attempts in the split, 0 when the rate is null.'
   efg_pct_pct: 'Percentile of efg_pct within the season and split among the same qualified teams: 100 * (n + 1 - rank) / (n
     + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
@@ -39210,9 +39210,9 @@ mbb_team_season_rates:
     at least half the most games any team played in the split, whose efg_pct_n is at least 500 field-goal attempts (the sample
     at which the rate is half signal, rate_gates); null for a non-qualifier, a sample under that gate, a null rate, or fewer
     than five qualifiers.
-  efg_pts: 'Net shooting (eFG%) points per 100: off_efg_pts + def_efg_pts. The four (efg_pts, tov_pts, orb_pts, ft_pts) add up to net_rtg exactly. Null where the row has no four-factor counts (college clutch).'
-  ft_pts: 'Net free throws points per 100: off_ft_pts + def_ft_pts, the remainder parts, so more than the free throws (see off_ft_pts). The four (efg_pts, tov_pts, orb_pts, ft_pts) add up to net_rtg exactly. Null where the row has no four-factor counts (college clutch).'
-  ft_rate: Free-throw rate, FTA / FGA. Game-level, from the NCAA team box; null in the clutch split.
+  efg_pts: 'Net shooting (eFG%) points per 100: off_efg_pts + def_efg_pts. The four (efg_pts, tov_pts, orb_pts, ft_pts) add up to net_rtg exactly. Null where the row has no four-factor counts (college clutch without pbp_counts).'
+  ft_pts: 'Net free throws points per 100: off_ft_pts + def_ft_pts, the remainder parts, so more than the free throws (see off_ft_pts). The four (efg_pts, tov_pts, orb_pts, ft_pts) add up to net_rtg exactly. Null where the row has no four-factor counts (college clutch without pbp_counts).'
+  ft_rate: Free-throw rate, FTA / FGA. Game-level, from the NCAA team box; null in the clutch split unless pbp_counts=True, which rates every split from the box of each possession.
   ft_rate_n: 'Sample size of ft_rate: the team''s field-goal attempts in the split, 0 when the rate is null.'
   ft_rate_pct: 'Percentile of ft_rate within the season and split among the same qualified teams: 100 * (n + 1 - rank) / (n
     + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
@@ -39221,7 +39221,7 @@ mbb_team_season_rates:
     at which the rate is half signal, rate_gates); null for a non-qualifier, a sample under that gate, a null rate, or fewer
     than five qualifiers.
   games: Games with at least one possession in the split.
-  lg_ft_pct: 'League free-throw percentage in the season and split: every team''s FTM over every team''s FTA, so free throws can be priced without a second read. From the NCAA team box; null in the clutch split.'
+  lg_ft_pct: 'League free-throw percentage in the season and split: every team''s FTM over every team''s FTA, so free throws can be priced without a second read. From the NCAA team box; null in the clutch split unless pbp_counts=True, which rates every split from the box of each possession.'
   lg_rtg: 'Points per 100 possessions of the season''s league-average offense (all teams, all split), the zero the factor points are measured from.'
   net_rtg: 'Net rating: off_rtg minus def_rtg.'
   net_rtg_n: 'Sample size of net_rtg: the team''s offensive plus defensive possessions in the split.'
@@ -39231,9 +39231,9 @@ mbb_team_season_rates:
     at least half the most games any team played in the split, whose net_rtg_n is at least 430 possessions (offense plus defense)
     (the sample at which the rate was, on the fit seasons, half signal, rate_gates); null for a non-qualifier, a sample under that gate, a null
     rate, or fewer than five qualifiers.
-  off_efg_pts: 'Offensive shooting (eFG%) points per 100 possessions against the league average: the part of off_rtg - lg_rtg the shooting (eFG%) factor explains, at fixed linear prices from the season''s league counts (factor_points). The four off_*_pts add up to off_rtg - lg_rtg and, with the four def_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch).'
+  off_efg_pts: 'Offensive shooting (eFG%) points per 100 possessions against the league average: the part of off_rtg - lg_rtg the shooting (eFG%) factor explains, at fixed linear prices from the season''s league counts (factor_points). The four off_*_pts add up to off_rtg - lg_rtg and, with the four def_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch without pbp_counts).'
   off_ft_pts: 'Offensive free throws points per 100 possessions against the league average: the part of off_rtg - lg_rtg the free throws factor explains, at fixed linear prices from the season''s league counts (factor_points). The four off_*_pts add up to off_rtg - lg_rtg and, with the four def_*_pts, to net_rtg exactly. The free-throw part is the remainder of the other three: the free throws'' price plus the possessions and points the box estimate does not explain (on the pros, the possession count''s distance from the box estimate, which weights a free-throw attempt 0.44, less the league''s average gap per FGA), so its sign can differ from the free-throw factor''s.'
-  off_orb_pts: 'Offensive rebounding points per 100 possessions against the league average: the part of off_rtg - lg_rtg the offensive rebounding factor explains, at fixed linear prices from the season''s league counts (factor_points). The four off_*_pts add up to off_rtg - lg_rtg and, with the four def_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch).'
+  off_orb_pts: 'Offensive rebounding points per 100 possessions against the league average: the part of off_rtg - lg_rtg the offensive rebounding factor explains, at fixed linear prices from the season''s league counts (factor_points). The four off_*_pts add up to off_rtg - lg_rtg and, with the four def_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch without pbp_counts).'
   off_rtg: 'Offensive rating: points scored per 100 offensive possessions.'
   off_rtg_n: 'Sample size of off_rtg: the team''s offensive possessions in the split.'
   off_rtg_pct: 'Percentile of off_rtg within the season and split among the same qualified teams: 100 * (n + 1 - rank) / (n
@@ -39242,9 +39242,9 @@ mbb_team_season_rates:
     at least half the most games any team played in the split, whose off_rtg_n is at least 270 offensive possessions (the
     sample at which the rate is half signal, rate_gates); null for a non-qualifier, a sample under that gate, a null rate,
     or fewer than five qualifiers.
-  off_tov_pts: 'Offensive turnovers points per 100 possessions against the league average: the part of off_rtg - lg_rtg the turnovers factor explains, at fixed linear prices from the season''s league counts (factor_points). The four off_*_pts add up to off_rtg - lg_rtg and, with the four def_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch).'
+  off_tov_pts: 'Offensive turnovers points per 100 possessions against the league average: the part of off_rtg - lg_rtg the turnovers factor explains, at fixed linear prices from the season''s league counts (factor_points). The four off_*_pts add up to off_rtg - lg_rtg and, with the four def_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch without pbp_counts).'
   opp_efg_pct: Opponents' effective field-goal percentage, (FGM + 0.5 * 3PM) / FGA, as a fraction. Game-level, from the NCAA
-    team box; null in the clutch split.
+    team box; null in the clutch split unless pbp_counts=True, which rates every split from the box of each possession.
   opp_efg_pct_n: 'Sample size of opp_efg_pct: the opponents'' field-goal attempts in the split, 0 when the rate is null.'
   opp_efg_pct_pct: 'Percentile of opp_efg_pct within the season and split among the same qualified teams: 100 * (n + 1 - rank)
     / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
@@ -39252,7 +39252,7 @@ mbb_team_season_rates:
     that played at least half the most games any team played in the split, whose opp_efg_pct_n is at least 630 opponent field-goal
     attempts (the sample at which the rate was, on the fit seasons, half signal, rate_gates); null for a non-qualifier, a sample under that gate,
     a null rate, or fewer than five qualifiers.
-  opp_ft_rate: Opponents' free-throw rate, FTA / FGA. Game-level, from the NCAA team box; null in the clutch split.
+  opp_ft_rate: Opponents' free-throw rate, FTA / FGA. Game-level, from the NCAA team box; null in the clutch split unless pbp_counts=True, which rates every split from the box of each possession.
   opp_ft_rate_n: 'Sample size of opp_ft_rate: the opponents'' field-goal attempts in the split, 0 when the rate is null.'
   opp_ft_rate_pct: 'Percentile of opp_ft_rate within the season and split among the same qualified teams: 100 * (n + 1 - rank)
     / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
@@ -39261,7 +39261,7 @@ mbb_team_season_rates:
     attempts (the sample at which the rate was, on the fit seasons, half signal, rate_gates); null for a non-qualifier, a sample under that gate,
     a null rate, or fewer than five qualifiers.
   opp_orb_pct: Opponents' offensive rebound rate, as a fraction (one minus the team's defensive rebound rate). Game-level,
-    from the NCAA team box; null in the clutch split.
+    from the NCAA team box; null in the clutch split unless pbp_counts=True, which rates every split from the box of each possession.
   opp_orb_pct_n: 'Sample size of opp_orb_pct: the opponents'' offensive-rebound chances in the split, 0 when the rate is null.'
   opp_orb_pct_pct: 'Percentile of opp_orb_pct within the season and split among the same qualified teams: 100 * (n + 1 - rank)
     / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
@@ -39283,7 +39283,7 @@ mbb_team_season_rates:
     is: among the teams def_rtg_rank qualifies (half the split''s most games, and def_rtg_n at least def_rtg''s rate_gates gate);
     null otherwise or with fewer than five qualifiers. Per game is not per possession, so pace reorders it against def_rtg.'
   opp_tov_pct: Opponents' turnovers per possession (turnovers forced), as a fraction. Game-level, from the NCAA team box;
-    null in the clutch split.
+    null in the clutch split unless pbp_counts=True, which rates every split from the box of each possession.
   opp_tov_pct_n: 'Sample size of opp_tov_pct: the opponents'' NCAA team-box possessions in the split, 0 when the rate is null.'
   opp_tov_pct_pct: 'Percentile of opp_tov_pct within the season and split among the same qualified teams: 100 * (n + 1 - rank)
     / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
@@ -39292,7 +39292,7 @@ mbb_team_season_rates:
     (the sample at which the rate was, on the fit seasons, half signal, rate_gates); null for a non-qualifier, a sample under that gate, a null
     rate, or fewer than five qualifiers.
   orb_pct: 'Offensive rebound rate: offensive rebounds over offensive-rebound chances (own OREB plus the defense''s DREB),
-    as a fraction. Game-level, from the NCAA team box; null in the clutch split.'
+    as a fraction. Game-level, from the NCAA team box; null in the clutch split unless pbp_counts=True, which rates every split from the box of each possession.'
   orb_pct_n: 'Sample size of orb_pct: the team''s offensive-rebound chances in the split, 0 when the rate is null.'
   orb_pct_pct: 'Percentile of orb_pct within the season and split among the same qualified teams: 100 * (n + 1 - rank) / (n
     + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
@@ -39300,7 +39300,7 @@ mbb_team_season_rates:
     at least half the most games any team played in the split, whose orb_pct_n is at least 160 offensive-rebound chances (the
     sample at which the rate is half signal, rate_gates); null for a non-qualifier, a sample under that gate, a null rate,
     or fewer than five qualifiers.
-  orb_pts: 'Net offensive rebounding points per 100: off_orb_pts + def_orb_pts. The four (efg_pts, tov_pts, orb_pts, ft_pts) add up to net_rtg exactly. Null where the row has no four-factor counts (college clutch).'
+  orb_pts: 'Net offensive rebounding points per 100: off_orb_pts + def_orb_pts. The four (efg_pts, tov_pts, orb_pts, ft_pts) add up to net_rtg exactly. Null where the row has no four-factor counts (college clutch without pbp_counts).'
   pace: 'Pace: possessions per 40 minutes, the mean of poss and opp_poss over the game clock those possessions used.'
   pace_n: 'Sample size of pace: the game clock the split''s possessions used, in regulation games (48 minutes,
     40 in the WNBA and college), rounded: a full game counts 1, a clutch split''s five-minute windows about 0.1 each.'
@@ -39340,15 +39340,15 @@ mbb_team_season_rates:
     close (every possession of a game that had a clutch possession); clutch (a possession in play with 5:00 or less left (starting there, or starting before 5:00 and ending after it)
     in the 2nd half (the 4th quarter for league=''womens'' from 2016) or an overtime, the score within 5 as it starts).'
   team_id: ESPN team id. Non-D1 opponents have none and get no row.
-  tov_pct: Turnovers per offensive possession, as a fraction. Game-level, from the NCAA team box; null in the clutch split.
-  tov_pct_n: 'Sample size of tov_pct: the NCAA team box''s possessions (o_poss) in the split, 0 when the rate is null.'
+  tov_pct: Turnovers per offensive possession, as a fraction. Game-level, from the NCAA team box; null in the clutch split unless pbp_counts=True, which rates every split from the box of each possession.
+  tov_pct_n: 'Sample size of tov_pct: the NCAA team box''s possessions (o_poss) in the split, or with pbp_counts=True the possessions of the split, 0 when the rate is null.'
   tov_pct_pct: 'Percentile of tov_pct within the season and split among the same qualified teams: 100 * (n + 1 - rank) / (n
     + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
   tov_pct_rank: Rank of tov_pct within the season and split (the lowest value ranks 1; ties average), among teams that played
     at least half the most games any team played in the split, whose tov_pct_n is at least 450 offensive possessions (the
     sample at which the rate is half signal, rate_gates); null for a non-qualifier, a sample under that gate, a null rate,
     or fewer than five qualifiers.
-  tov_pts: 'Net turnovers points per 100: off_tov_pts + def_tov_pts. The four (efg_pts, tov_pts, orb_pts, ft_pts) add up to net_rtg exactly. Null where the row has no four-factor counts (college clutch).'
+  tov_pts: 'Net turnovers points per 100: off_tov_pts + def_tov_pts. The four (efg_pts, tov_pts, orb_pts, ft_pts) add up to net_rtg exactly. Null where the row has no four-factor counts (college clutch without pbp_counts).'
 mbb_team_game_four_factors:
   chance_pts: 'Points a chance is worth, lg_ppp / (1 - lg_tov_pct): a possession that does not end in a turnover. The price of a turnover saved and of an extra offensive rebound.'
   exp_pts: Points a league-average offense scores on the team's counted possessions, lg_ppp x poss.
@@ -39643,9 +39643,9 @@ ncaa_team_box_count_rows:
   season: Season, named by the year it ends (2025 is 2024-25).
   tov: Turnovers in the game.
 wbb_team_season_rates:
-  def_efg_pts: 'Defensive shooting (eFG%) points per 100 defensive possessions against the league average, positive is better for the team: the part of lg_rtg - def_rtg it explains (factor_points). The four def_*_pts add up to lg_rtg - def_rtg and, with the four off_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch).'
+  def_efg_pts: 'Defensive shooting (eFG%) points per 100 defensive possessions against the league average, positive is better for the team: the part of lg_rtg - def_rtg it explains (factor_points). The four def_*_pts add up to lg_rtg - def_rtg and, with the four off_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch without pbp_counts).'
   def_ft_pts: 'Defensive free throws points per 100 defensive possessions against the league average, positive is better for the team: the part of lg_rtg - def_rtg it explains (factor_points). The four def_*_pts add up to lg_rtg - def_rtg and, with the four off_*_pts, to net_rtg exactly. The free-throw part is the remainder of the other three: the free throws'' price plus the possessions and points the box estimate does not explain (on the pros, the possession count''s distance from the box estimate, which weights a free-throw attempt 0.44, less the league''s average gap per FGA), so its sign can differ from the free-throw factor''s.'
-  def_orb_pts: 'Defensive rebounding points (the opponents'' offensive rebounding) per 100 defensive possessions against the league average, positive is better for the team: the part of lg_rtg - def_rtg it explains (factor_points). The four def_*_pts add up to lg_rtg - def_rtg and, with the four off_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch).'
+  def_orb_pts: 'Defensive rebounding points (the opponents'' offensive rebounding) per 100 defensive possessions against the league average, positive is better for the team: the part of lg_rtg - def_rtg it explains (factor_points). The four def_*_pts add up to lg_rtg - def_rtg and, with the four off_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch without pbp_counts).'
   def_rtg: 'Defensive rating: points allowed per 100 defensive possessions.'
   def_rtg_n: 'Sample size of def_rtg: the team''s defensive possessions in the split.'
   def_rtg_pct: 'Percentile of def_rtg within the season and split among the same qualified teams: 100 * (n + 1 - rank) / (n
@@ -39654,9 +39654,9 @@ wbb_team_season_rates:
     at least half the most games any team played in the split, whose def_rtg_n is at least 470 defensive possessions (the
     sample at which the rate is half signal, rate_gates); null for a non-qualifier, a sample under that gate, a null rate,
     or fewer than five qualifiers.
-  def_tov_pts: 'Defensive turnovers points per 100 defensive possessions against the league average, positive is better for the team: the part of lg_rtg - def_rtg it explains (factor_points). The four def_*_pts add up to lg_rtg - def_rtg and, with the four off_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch).'
+  def_tov_pts: 'Defensive turnovers points per 100 defensive possessions against the league average, positive is better for the team: the part of lg_rtg - def_rtg it explains (factor_points). The four def_*_pts add up to lg_rtg - def_rtg and, with the four off_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch without pbp_counts).'
   efg_pct: Effective field-goal percentage, (FGM + 0.5 * 3PM) / FGA, as a fraction. Game-level, from the NCAA team box; null
-    in the clutch split.
+    in the clutch split unless pbp_counts=True, which rates every split from the box of each possession.
   efg_pct_n: 'Sample size of efg_pct: the team''s field-goal attempts in the split, 0 when the rate is null.'
   efg_pct_pct: 'Percentile of efg_pct within the season and split among the same qualified teams: 100 * (n + 1 - rank) / (n
     + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
@@ -39664,9 +39664,9 @@ wbb_team_season_rates:
     at least half the most games any team played in the split, whose efg_pct_n is at least 230 field-goal attempts (the sample
     at which the rate is half signal, rate_gates); null for a non-qualifier, a sample under that gate, a null rate, or fewer
     than five qualifiers.
-  efg_pts: 'Net shooting (eFG%) points per 100: off_efg_pts + def_efg_pts. The four (efg_pts, tov_pts, orb_pts, ft_pts) add up to net_rtg exactly. Null where the row has no four-factor counts (college clutch).'
-  ft_pts: 'Net free throws points per 100: off_ft_pts + def_ft_pts, the remainder parts, so more than the free throws (see off_ft_pts). The four (efg_pts, tov_pts, orb_pts, ft_pts) add up to net_rtg exactly. Null where the row has no four-factor counts (college clutch).'
-  ft_rate: Free-throw rate, FTA / FGA. Game-level, from the NCAA team box; null in the clutch split.
+  efg_pts: 'Net shooting (eFG%) points per 100: off_efg_pts + def_efg_pts. The four (efg_pts, tov_pts, orb_pts, ft_pts) add up to net_rtg exactly. Null where the row has no four-factor counts (college clutch without pbp_counts).'
+  ft_pts: 'Net free throws points per 100: off_ft_pts + def_ft_pts, the remainder parts, so more than the free throws (see off_ft_pts). The four (efg_pts, tov_pts, orb_pts, ft_pts) add up to net_rtg exactly. Null where the row has no four-factor counts (college clutch without pbp_counts).'
+  ft_rate: Free-throw rate, FTA / FGA. Game-level, from the NCAA team box; null in the clutch split unless pbp_counts=True, which rates every split from the box of each possession.
   ft_rate_n: 'Sample size of ft_rate: the team''s field-goal attempts in the split, 0 when the rate is null.'
   ft_rate_pct: 'Percentile of ft_rate within the season and split among the same qualified teams: 100 * (n + 1 - rank) / (n
     + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
@@ -39675,7 +39675,7 @@ wbb_team_season_rates:
     at which the rate is half signal, rate_gates); null for a non-qualifier, a sample under that gate, a null rate, or fewer
     than five qualifiers.
   games: Games with at least one possession in the split.
-  lg_ft_pct: 'League free-throw percentage in the season and split: every team''s FTM over every team''s FTA, so free throws can be priced without a second read. From the NCAA team box; null in the clutch split.'
+  lg_ft_pct: 'League free-throw percentage in the season and split: every team''s FTM over every team''s FTA, so free throws can be priced without a second read. From the NCAA team box; null in the clutch split unless pbp_counts=True, which rates every split from the box of each possession.'
   lg_rtg: 'Points per 100 possessions of the season''s league-average offense (all teams, all split), the zero the factor points are measured from.'
   net_rtg: 'Net rating: off_rtg minus def_rtg.'
   net_rtg_n: 'Sample size of net_rtg: the team''s offensive plus defensive possessions in the split.'
@@ -39685,9 +39685,9 @@ wbb_team_season_rates:
     at least half the most games any team played in the split, whose net_rtg_n is at least 360 possessions (offense plus defense)
     (the sample at which the rate was, on the fit seasons, half signal, rate_gates); null for a non-qualifier, a sample under that gate, a null
     rate, or fewer than five qualifiers.
-  off_efg_pts: 'Offensive shooting (eFG%) points per 100 possessions against the league average: the part of off_rtg - lg_rtg the shooting (eFG%) factor explains, at fixed linear prices from the season''s league counts (factor_points). The four off_*_pts add up to off_rtg - lg_rtg and, with the four def_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch).'
+  off_efg_pts: 'Offensive shooting (eFG%) points per 100 possessions against the league average: the part of off_rtg - lg_rtg the shooting (eFG%) factor explains, at fixed linear prices from the season''s league counts (factor_points). The four off_*_pts add up to off_rtg - lg_rtg and, with the four def_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch without pbp_counts).'
   off_ft_pts: 'Offensive free throws points per 100 possessions against the league average: the part of off_rtg - lg_rtg the free throws factor explains, at fixed linear prices from the season''s league counts (factor_points). The four off_*_pts add up to off_rtg - lg_rtg and, with the four def_*_pts, to net_rtg exactly. The free-throw part is the remainder of the other three: the free throws'' price plus the possessions and points the box estimate does not explain (on the pros, the possession count''s distance from the box estimate, which weights a free-throw attempt 0.44, less the league''s average gap per FGA), so its sign can differ from the free-throw factor''s.'
-  off_orb_pts: 'Offensive rebounding points per 100 possessions against the league average: the part of off_rtg - lg_rtg the offensive rebounding factor explains, at fixed linear prices from the season''s league counts (factor_points). The four off_*_pts add up to off_rtg - lg_rtg and, with the four def_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch).'
+  off_orb_pts: 'Offensive rebounding points per 100 possessions against the league average: the part of off_rtg - lg_rtg the offensive rebounding factor explains, at fixed linear prices from the season''s league counts (factor_points). The four off_*_pts add up to off_rtg - lg_rtg and, with the four def_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch without pbp_counts).'
   off_rtg: 'Offensive rating: points scored per 100 offensive possessions.'
   off_rtg_n: 'Sample size of off_rtg: the team''s offensive possessions in the split.'
   off_rtg_pct: 'Percentile of off_rtg within the season and split among the same qualified teams: 100 * (n + 1 - rank) / (n
@@ -39696,9 +39696,9 @@ wbb_team_season_rates:
     at least half the most games any team played in the split, whose off_rtg_n is at least 130 offensive possessions (the
     sample at which the rate is half signal, rate_gates); null for a non-qualifier, a sample under that gate, a null rate,
     or fewer than five qualifiers.
-  off_tov_pts: 'Offensive turnovers points per 100 possessions against the league average: the part of off_rtg - lg_rtg the turnovers factor explains, at fixed linear prices from the season''s league counts (factor_points). The four off_*_pts add up to off_rtg - lg_rtg and, with the four def_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch).'
+  off_tov_pts: 'Offensive turnovers points per 100 possessions against the league average: the part of off_rtg - lg_rtg the turnovers factor explains, at fixed linear prices from the season''s league counts (factor_points). The four off_*_pts add up to off_rtg - lg_rtg and, with the four def_*_pts, to net_rtg exactly. Null where the row has no four-factor counts (college clutch without pbp_counts).'
   opp_efg_pct: Opponents' effective field-goal percentage, (FGM + 0.5 * 3PM) / FGA, as a fraction. Game-level, from the NCAA
-    team box; null in the clutch split.
+    team box; null in the clutch split unless pbp_counts=True, which rates every split from the box of each possession.
   opp_efg_pct_n: 'Sample size of opp_efg_pct: the opponents'' field-goal attempts in the split, 0 when the rate is null.'
   opp_efg_pct_pct: 'Percentile of opp_efg_pct within the season and split among the same qualified teams: 100 * (n + 1 - rank)
     / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
@@ -39706,7 +39706,7 @@ wbb_team_season_rates:
     that played at least half the most games any team played in the split, whose opp_efg_pct_n is at least 600 opponent field-goal
     attempts (the sample at which the rate was, on the fit seasons, half signal, rate_gates); null for a non-qualifier, a sample under that gate,
     a null rate, or fewer than five qualifiers.
-  opp_ft_rate: Opponents' free-throw rate, FTA / FGA. Game-level, from the NCAA team box; null in the clutch split.
+  opp_ft_rate: Opponents' free-throw rate, FTA / FGA. Game-level, from the NCAA team box; null in the clutch split unless pbp_counts=True, which rates every split from the box of each possession.
   opp_ft_rate_n: 'Sample size of opp_ft_rate: the opponents'' field-goal attempts in the split, 0 when the rate is null.'
   opp_ft_rate_pct: 'Percentile of opp_ft_rate within the season and split among the same qualified teams: 100 * (n + 1 - rank)
     / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
@@ -39715,7 +39715,7 @@ wbb_team_season_rates:
     attempts (the sample at which the rate was, on the fit seasons, half signal, rate_gates); null for a non-qualifier, a sample under that gate,
     a null rate, or fewer than five qualifiers.
   opp_orb_pct: Opponents' offensive rebound rate, as a fraction (one minus the team's defensive rebound rate). Game-level,
-    from the NCAA team box; null in the clutch split.
+    from the NCAA team box; null in the clutch split unless pbp_counts=True, which rates every split from the box of each possession.
   opp_orb_pct_n: 'Sample size of opp_orb_pct: the opponents'' offensive-rebound chances in the split, 0 when the rate is null.'
   opp_orb_pct_pct: 'Percentile of opp_orb_pct within the season and split among the same qualified teams: 100 * (n + 1 - rank)
     / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
@@ -39737,7 +39737,7 @@ wbb_team_season_rates:
     is: among the teams def_rtg_rank qualifies (half the split''s most games, and def_rtg_n at least def_rtg''s rate_gates gate);
     null otherwise or with fewer than five qualifiers. Per game is not per possession, so pace reorders it against def_rtg.'
   opp_tov_pct: Opponents' turnovers per possession (turnovers forced), as a fraction. Game-level, from the NCAA team box;
-    null in the clutch split.
+    null in the clutch split unless pbp_counts=True, which rates every split from the box of each possession.
   opp_tov_pct_n: 'Sample size of opp_tov_pct: the opponents'' NCAA team-box possessions in the split, 0 when the rate is null.'
   opp_tov_pct_pct: 'Percentile of opp_tov_pct within the season and split among the same qualified teams: 100 * (n + 1 - rank)
     / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
@@ -39746,7 +39746,7 @@ wbb_team_season_rates:
     (the sample at which the rate was, on the fit seasons, half signal, rate_gates); null for a non-qualifier, a sample under that gate, a null
     rate, or fewer than five qualifiers.
   orb_pct: 'Offensive rebound rate: offensive rebounds over offensive-rebound chances (own OREB plus the defense''s DREB),
-    as a fraction. Game-level, from the NCAA team box; null in the clutch split.'
+    as a fraction. Game-level, from the NCAA team box; null in the clutch split unless pbp_counts=True, which rates every split from the box of each possession.'
   orb_pct_n: 'Sample size of orb_pct: the team''s offensive-rebound chances in the split, 0 when the rate is null.'
   orb_pct_pct: 'Percentile of orb_pct within the season and split among the same qualified teams: 100 * (n + 1 - rank) / (n
     + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
@@ -39754,7 +39754,7 @@ wbb_team_season_rates:
     at least half the most games any team played in the split, whose orb_pct_n is at least 160 offensive-rebound chances (the
     sample at which the rate is half signal, rate_gates); null for a non-qualifier, a sample under that gate, a null rate,
     or fewer than five qualifiers.
-  orb_pts: 'Net offensive rebounding points per 100: off_orb_pts + def_orb_pts. The four (efg_pts, tov_pts, orb_pts, ft_pts) add up to net_rtg exactly. Null where the row has no four-factor counts (college clutch).'
+  orb_pts: 'Net offensive rebounding points per 100: off_orb_pts + def_orb_pts. The four (efg_pts, tov_pts, orb_pts, ft_pts) add up to net_rtg exactly. Null where the row has no four-factor counts (college clutch without pbp_counts).'
   pace: 'Pace: possessions per 40 minutes, the mean of poss and opp_poss over the game clock those possessions used.'
   pace_n: 'Sample size of pace: the game clock the split''s possessions used, in regulation games (48 minutes,
     40 in the WNBA and college), rounded: a full game counts 1, a clutch split''s five-minute windows about 0.1 each.'
@@ -39794,15 +39794,15 @@ wbb_team_season_rates:
     close (every possession of a game that had a clutch possession); clutch (a possession in play with 5:00 or less left (starting there, or starting before 5:00 and ending after it)
     in the 4th quarter (the 2nd half before 2016) or an overtime, the score within 5 as it starts).'
   team_id: ESPN team id. Non-D1 opponents have none and get no row.
-  tov_pct: Turnovers per offensive possession, as a fraction. Game-level, from the NCAA team box; null in the clutch split.
-  tov_pct_n: 'Sample size of tov_pct: the NCAA team box''s possessions (o_poss) in the split, 0 when the rate is null.'
+  tov_pct: Turnovers per offensive possession, as a fraction. Game-level, from the NCAA team box; null in the clutch split unless pbp_counts=True, which rates every split from the box of each possession.
+  tov_pct_n: 'Sample size of tov_pct: the NCAA team box''s possessions (o_poss) in the split, or with pbp_counts=True the possessions of the split, 0 when the rate is null.'
   tov_pct_pct: 'Percentile of tov_pct within the season and split among the same qualified teams: 100 * (n + 1 - rank) / (n
     + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
   tov_pct_rank: Rank of tov_pct within the season and split (the lowest value ranks 1; ties average), among teams that played
     at least half the most games any team played in the split, whose tov_pct_n is at least 210 offensive possessions (the
     sample at which the rate is half signal, rate_gates); null for a non-qualifier, a sample under that gate, a null rate,
     or fewer than five qualifiers.
-  tov_pts: 'Net turnovers points per 100: off_tov_pts + def_tov_pts. The four (efg_pts, tov_pts, orb_pts, ft_pts) add up to net_rtg exactly. Null where the row has no four-factor counts (college clutch).'
+  tov_pts: 'Net turnovers points per 100: off_tov_pts + def_tov_pts. The four (efg_pts, tov_pts, orb_pts, ft_pts) add up to net_rtg exactly. Null where the row has no four-factor counts (college clutch without pbp_counts).'
 wbb_team_game_four_factors:
   chance_pts: 'Points a chance is worth, lg_ppp / (1 - lg_tov_pct): a possession that does not end in a turnover. The price of a turnover saved and of an extra offensive rebound.'
   exp_pts: Points a league-average offense scores on the team's counted possessions, lg_ppp x poss.

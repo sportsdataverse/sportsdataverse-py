@@ -231,11 +231,16 @@ def test_possession_box_counts_fill_every_split_clutch_included(monkeypatch: pyt
     )
     rows = mod.ncaa_possession_rate_rows(poss, sched, pbp=pbp)
     box = ncaa_possessions_canonical(poss, pbp)
-    # the counts are each possession's own box, in the possessions' row order
-    assert rows["fga"].sum() == (box["fg2a"] + box["fg3a"]).sum()
-    assert rows["fgm"].sum() == (box["fg2m"] + box["fg3m"]).sum()
-    for c in ("fg3m", "fta", "ftm", "oreb", "dreb", "tov"):
-        assert rows[c].sum() == box[c].sum(), c
+    # the counts are each possession's own box, row by row
+    want = box.select(
+        pl.col("contest_id").cast(pl.Utf8).alias("game_id"),
+        pl.col("poss_num").cast(pl.Int64).alias("possession_number"),
+        (pl.col("fg2a") + pl.col("fg3a")).cast(pl.Float64).alias("fga"),
+        (pl.col("fg2m") + pl.col("fg3m")).cast(pl.Float64).alias("fgm"),
+        *[pl.col(c).cast(pl.Float64) for c in ("fg3m", "fta", "ftm", "oreb", "dreb", "tov")],
+    )
+    cols = ["game_id", "possession_number", "fga", "fgm", "fg3m", "fta", "ftm", "oreb", "dreb", "tov"]
+    assert rows.select(cols).sort("game_id", "possession_number").equals(want.sort("game_id", "possession_number"))
     assert (rows["ff_poss"] == 1.0).all()
     # without the pbp there are none
     assert mod.ncaa_possession_rate_rows(poss, sched)["fga"].null_count() == poss.height
@@ -249,3 +254,20 @@ def test_possession_box_counts_fill_every_split_clutch_included(monkeypatch: pyt
     assert clutch.height > 0
     assert clutch["efg_pct"].null_count() < clutch.height
     assert rates.filter(split="all")["efg_pct"].null_count() == 0
+
+
+def test_a_possession_without_pbp_rows_is_out_of_the_four_factors() -> None:
+    poss = pl.read_parquet(_CANON / "possessions_mbb.parquet")
+    pbp = pl.read_parquet(_CANON / "possessions_mbb_pbp.parquet")
+    sched = (
+        poss.select(pl.col("espn_game_id").cast(pl.Int64).alias("game_id"))
+        .unique()
+        .with_columns(pl.lit(False).alias("neutral_site"))
+    )
+    gone = poss["contest_id"][0]
+    # one contest's pbp missing: its possessions have no box, so no counts and no turnover denominator
+    with pytest.warns(UserWarning, match="have no play-by-play rows"):
+        rows = mod.ncaa_possession_rate_rows(poss, sched, pbp=pbp.filter(pl.col("contest_id") != gone))
+    mine = pl.col("game_id") == str(gone)
+    assert rows.filter(mine)["ff_poss"].null_count() == rows.filter(mine).height > 0
+    assert rows.filter(mine == False)["ff_poss"].null_count() == 0
