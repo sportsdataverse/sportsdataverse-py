@@ -101,6 +101,16 @@ rotation change.  Two heuristics resolve this:
   Home and away sub maps are kept *separate* so that a substitution by the
   away team at time T does not influence the boundary resolution for a home
   team event at the same T.
+
+- **A player with rows still to come**: one exception to POST-sub. A player whose
+  own sub at T is still to come, and who has a non-sub row of his own still to come
+  at T, stays on court in place of his substitute for every row until his last such
+  row (his substitute is named in his ``SUB: X FOR Y`` row and matched to the
+  rotation by last name, the exact name before a suffix-stripped one). So a shooter
+  is not replaced before his last free throw, nor a fouler before his foul, even
+  when a teammate's sub at the same clock comes first. Rows after his last own row
+  follow the team's first sub, as a substitute at a free-throw tick enters before
+  the trip's last shot.
 """
 
 from __future__ import annotations
@@ -604,21 +614,163 @@ def _build_sub_map(
     pbp_rows: list[dict],
     pbp_times: list[float],
     team_id: int,
-) -> dict[float, int]:
-    """Return a map of ``elapsed -> earliest order key`` for *team_id* substitutions.
+) -> dict[float, list[tuple[int, int | None, str | None]]]:
+    """Return ``elapsed -> [(order key, outgoing id, incoming name), ...]`` for *team_id* substitutions.
 
     Only rows where ``is_substitution is True`` and ``team_id`` matches are
-    considered.  The smallest ``_order`` key (the row's place in the frame's
-    event order) across all substitutions at a given elapsed time gives the
-    earliest boundary-creating event for that team at that time.
+    considered. Each list is sorted by the ``_order`` key (the row's place in the
+    frame's event order), so its first entry is the earliest boundary-creating
+    event for that team at that time. The outgoing id is the sub row's
+    ``person_id`` and the incoming name comes from its ``SUB: X FOR Y`` description
+    (:func:`_parse_sub_in_name`); either is ``None`` when the row lacks it.
     """
-    sub_map: dict[float, int] = {}
+    sub_map: dict[float, list[tuple[int, int | None, str | None]]] = {}
     for row, elapsed in zip(pbp_rows, pbp_times):
         if row.get("is_substitution") and row.get("team_id") == team_id:
-            an = int(row["_order"])
-            if elapsed not in sub_map or an < sub_map[elapsed]:
-                sub_map[elapsed] = an
+            out_id = row.get("person_id")
+            sub_map.setdefault(elapsed, []).append(
+                (
+                    int(row["_order"]),
+                    int(out_id) if out_id else None,
+                    _parse_sub_in_name(row.get("description") or ""),
+                )
+            )
+    for subs in sub_map.values():
+        subs.sort(key=lambda s: s[0])
     return sub_map
+
+
+_NAME_SUFFIX = re.compile(r"\s+(?:jr|sr|ii|iii|iv|v)\.?$")
+
+
+def _stint_name_map(stints: list[dict]) -> tuple[dict[str, set[int]], dict[str, set[int]]]:
+    """Map folded ``PLAYER_LAST`` and ``"f. last"`` keys to the stints' person ids.
+
+    Args:
+        stints: Rotation stint dicts with ``PERSON_ID``, ``PLAYER_FIRST`` and ``PLAYER_LAST``.
+
+    Returns:
+        ``(exact, loose)``: *exact* keys the name as the rotation writes it; *loose* keys it
+        with any suffix stripped. The rotation writes ``"Bullock Jr."`` where the ``SUB:``
+        description may write ``"Bullock"`` (0021900505, 0022200410), but a team can hold both
+        ``"Jackson Jr."`` and ``"Jackson"``, so the exact key is tried first.
+    """
+    exact: dict[str, set[int]] = {}
+    loose: dict[str, set[int]] = {}
+    for s in stints:
+        full = _fold_name(s.get("PLAYER_LAST"))
+        if not full:
+            continue
+        pid = int(s["PERSON_ID"])
+        first = _fold_name(s.get("PLAYER_FIRST"))
+        for names, last in ((exact, full), (loose, _NAME_SUFFIX.sub("", full))):
+            names.setdefault(last, set()).add(pid)
+            if first:
+                names.setdefault(f"{first[0]}. {last}", set()).add(pid)
+    return exact, loose
+
+
+def _keep_actor_lineup(
+    pre: list[int | None],
+    post: list[int | None],
+    actor: int,
+    in_name: str | None,
+    names: tuple[dict[str, set[int]], dict[str, set[int]]],
+) -> list[int | None] | None:
+    """The *post* lineup with *actor* kept on court in place of his own substitute.
+
+    A player whose own sub at a tick is still to come, with an event of his own still to come
+    at that tick, is on court until it: a shooter is never replaced before his last free throw,
+    even when a teammate's sub at the same clock comes first (0022400832, 1021800054). His
+    substitute is the one entrant (in *post* but not *pre*) that his sub's incoming *in_name*
+    matches. Everyone else follows the team-wide rule, which matches the rule that a substitute
+    at a free-throw tick enters before the trip's last shot.
+
+    Args:
+        pre: The lineup before the boundary.
+        post: The lineup after it, possibly with an earlier actor already kept.
+        actor: The outgoing player to keep.
+        in_name: The folded incoming name from his ``SUB:`` row.
+        names: ``(exact, loose)`` from :func:`_stint_name_map`.
+
+    Returns:
+        The kept lineup, sorted and padded to five, or ``None`` when *actor* is not leaving at
+        this boundary or his substitute cannot be matched to exactly one entrant.
+    """
+    p, q = {x for x in pre if x is not None}, {x for x in post if x is not None}
+    key, entrants = in_name or "", q - p
+    # shortcut: a "Jackson" SUB row picks an entering "Jackson" over an entering "Jackson Jr.";
+    # if the provider dropped the suffix there it names the wrong one. Seen on no game; revisit if it is.
+    cand = names[0].get(key, set()) & entrants or names[1].get(_NAME_SUFFIX.sub("", key), set()) & entrants
+    if actor not in p - q or len(cand) != 1:
+        return None
+    five = sorted((q - cand) | {actor})
+    return [*five, *[None] * (5 - len(five))]
+
+
+def _own_rows(
+    pbp_rows: list[dict], pbp_times: list[float], sub_map: dict[float, list[tuple[int, int | None, str | None]]]
+) -> dict[float, dict[int, list[int]]]:
+    """``tick -> person id -> orders`` of that player's non-sub rows at each of the team's sub ticks."""
+    own: dict[float, dict[int, list[int]]] = {}
+    for row, elapsed in zip(pbp_rows, pbp_times, strict=True):
+        pid = row.get("person_id")
+        if pid and elapsed in sub_map and not row.get("is_substitution"):
+            own.setdefault(elapsed, {}).setdefault(int(pid), []).append(int(row["_order"]))
+    return own
+
+
+def _brings_on(in_name: str | None, pid: int, names: tuple[dict[str, set[int]], dict[str, set[int]]]) -> bool:
+    """Whether a ``SUB:`` row's incoming *in_name* names *pid* alone (an exact name first, then without a suffix)."""
+    key = in_name or ""
+    return (names[0].get(key) or names[1].get(_NAME_SUFFIX.sub("", key), set())) == {pid}
+
+
+def _pending_subs(
+    subs: list[tuple[int, int | None, str | None]],
+    an: int,
+    own: dict[int, list[int]],
+    names: tuple[dict[str, set[int]], dict[str, set[int]]],
+) -> list[tuple[int, int | None, str | None]]:
+    """The subs at this tick whose outgoing player is still on court for the row at order *an*.
+
+    The sub is his next one after the row, he has a non-sub row of his own from the row up to it, and
+    he is on court at the row: his last sub at the tick up to and including the row, if any, brought
+    him on rather than took him off. 0021600342 (4th 4:02) lists Payne out before Aldrich's free
+    throws and again after them, with an ejection row of his own last; Payne is off for the free
+    throws. A row of his after his own sub (a technical, an ejection) does not keep him.
+
+    Args:
+        subs: The tick's ``(order, outgoing id, incoming folded name)`` subs, in order.
+        an: The order of the row being resolved.
+        own: ``person id -> orders`` of each player's non-sub rows at this tick.
+        names: ``(exact, loose)`` from :func:`_stint_name_map`.
+    """
+    pending = []
+    for s in subs:
+        pid = s[1]
+        if s[0] <= an or not pid or any(t[1] == pid and an < t[0] < s[0] for t in subs):
+            continue  # not his next sub after the row
+        moves = [t for t in subs if t[0] <= an and (t[1] == pid or _brings_on(t[2], pid, names))]
+        if moves and max(moves)[1] == pid:
+            continue  # his last sub up to the row took him off
+        if any(an <= o < s[0] for o in own.get(pid, ())):
+            pending.append(s)
+    return pending
+
+
+def _keep_pending(
+    pre: list[int | None],
+    post: list[int | None],
+    pending: list[tuple[int, int | None, str | None]],
+    names: tuple[dict[str, set[int]], dict[str, set[int]]],
+) -> list[int | None]:
+    """*post* with each *pending* sub's outgoing player kept on court (:func:`_keep_actor_lineup`)."""
+    lineup = post
+    for _, out_id, in_name in pending:
+        kept = _keep_actor_lineup(pre, lineup, int(out_id or 0), in_name, names)
+        lineup = kept if kept is not None else lineup
+    return lineup
 
 
 def _resolve_team_oncourt(
@@ -626,7 +778,7 @@ def _resolve_team_oncourt(
     pbp_rows: list[dict],
     pbp_times: list[float],
     pbp_period_start: list[bool],
-    sub_map: dict[float, int],
+    sub_map: dict[float, list[tuple[int, int | None, str | None]]],
 ) -> list[list[int | None]]:
     """Map PBP elapsed times to sorted 5-player lineups using rotation stints.
 
@@ -643,8 +795,13 @@ def _resolve_team_oncourt(
             ``IN_TIME_REAL``/``OUT_TIME_REAL``).
         pbp_period_start: Per-row boolean — True if the event is at the very
             start of its period (``seconds_remaining >= period_length``).
-        sub_map: ``{elapsed: earliest _order}`` for substitutions belonging
-            to *this* team only (see :func:`_build_sub_map`).
+        sub_map: ``{elapsed: [(_order, outgoing id, incoming name), ...]}`` for
+            substitutions belonging to *this* team only, in event order (see
+            :func:`_build_sub_map`). A row on a boundary before all of them sees the
+            pre-boundary lineup; after any of them, the post-boundary one, except
+            that a player whose own sub at that tick is still to come, and who has a
+            non-sub row of his own still to come there, stays on court in place of his
+            substitute (:func:`_keep_pending`).
 
     Returns:
         List of length ``len(pbp_times)``, each element a list of up to 5
@@ -696,6 +853,7 @@ def _resolve_team_oncourt(
 
     # Build a fast boundary-membership set for O(1) lookup.
     boundary_set: set[float] = set(boundaries.tolist())
+    names, own_rows = _stint_name_map(stints), _own_rows(pbp_rows, pbp_times, sub_map)
 
     result: list[list[int | None]] = []
     for row, elapsed, is_ps in zip(pbp_rows, pbp_times, pbp_period_start):
@@ -712,13 +870,21 @@ def _resolve_team_oncourt(
         else:
             # Exactly on a boundary; use same-team substitution ordering to
             # decide whether this event sees the pre- or post-rotation lineup.
-            min_sub_an = sub_map.get(elapsed)
-            if min_sub_an is not None and min_sub_an < an:
-                # A same-team sub at this time preceded this event → POST-sub.
-                idx = int(np.searchsorted(boundaries, elapsed, side="right") - 1)
-            else:
+            subs = sub_map.get(elapsed, [])
+            post_idx = max(0, min(int(np.searchsorted(boundaries, elapsed, side="right") - 1), n_intervals))
+            if not subs or subs[0][0] >= an:
                 # No same-team sub preceded this event → PRE-boundary lineup.
                 idx = int(np.searchsorted(boundaries, elapsed, side="left") - 1)
+            else:
+                # A same-team sub at this time preceded this event → POST-sub, except
+                # that a player whose own sub is still to come, and who has a non-sub row of
+                # his own still to come, stays on through his last such row.
+                idx = post_idx
+                pending = _pending_subs(subs, an, own_rows.get(elapsed, {}), names)
+                if pending:
+                    pre_idx = max(0, min(int(np.searchsorted(boundaries, elapsed, side="left") - 1), n_intervals))
+                    result.append(_keep_pending(all_lineups[pre_idx], all_lineups[post_idx], pending, names))
+                    continue
 
         idx = max(0, min(idx, n_intervals))
         result.append(all_lineups[idx])
@@ -891,6 +1057,8 @@ def players_on_court_from_rotation(
 
     # Fetch per-row elapsed times, period-start flags, and team-separated sub maps.
     need_cols = ["game_id", "action_number", "period", "seconds_remaining", "is_substitution", "team_id"]
+    # person_id (the outgoing player) and description (the incoming name) place each sub per player.
+    need_cols += [c for c in ("person_id", "description") if c in enhanced_pbp.columns]
     pbp_rows = enhanced_pbp.select(need_cols).to_dicts()
     # A same-clock tie resolves in the frame's event order: ``order_index`` when the frame
     # carries a complete, unique integer one, else row position. Never ``action_number``
@@ -922,7 +1090,7 @@ def players_on_court_from_rotation(
         pbp_times.append(_elapsed_time(period, sr, clock))
         pbp_period_start.append(_is_period_start(period, sr, clock))
 
-    # Build per-team substitution ordering maps (elapsed → earliest order key).
+    # Build per-team substitution maps (elapsed → [(order, outgoing id, incoming name), ...]).
     # Kept separate so that an away sub at time T does not affect home boundary
     # resolution at the same T.
     home_sub_map = _build_sub_map(pbp_rows, pbp_times, home_team_id)
