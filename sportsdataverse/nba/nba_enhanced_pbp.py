@@ -690,6 +690,11 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
 
     # Snake-case columns; payload_position = raw actions[] order (sort tiebreak)
     df = df.rename({c: underscore(c) for c in df.columns})
+    # 11 games of 2000-01 pad actionType to 40 characters ("Foul" + 36 blanks) and subType to " ": unstripped,
+    # every action maps to "other" and the possession engine sees one possession per period
+    df = df.with_columns(
+        pl.col(c).cast(pl.Utf8).str.strip_chars() for c in ("action_type", "sub_type") if c in df.columns
+    )
 
     # Cast IDs and parse clock; add game_id
     df = df.with_columns(
