@@ -124,5 +124,5 @@ def is_rim(distance: pl.Expr, shot_type: pl.Expr | None = None, paint: pl.Expr |
         text = shot_type.cast(pl.Utf8)
         by_type = text.str.contains(_RIM_TYPE)
         if paint is not None:
-            by_type = by_type | (text.str.contains(_HOOK) & (paint == True))  # noqa: E712
+            by_type = by_type | (text.str.contains(_HOOK) & (paint == True))
     return pl.when(distance.is_not_null()).then(distance < RIM_FT).otherwise(by_type.fill_null(False))
