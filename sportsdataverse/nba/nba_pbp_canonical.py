@@ -671,6 +671,36 @@ def _possession_context(possessions: pl.DataFrame, pbp: pl.DataFrame) -> tuple[p
     ), rows.group_by("game_id").agg(pl.col("home_team_id", "away_team_id").drop_nulls().first())
 
 
+def _possession_view(lineups: bool) -> list[pl.Expr]:
+    """The canonical columns read from a (prefixed) possessions row joined to its pbp context."""
+    home_off = pl.col("__in_offense_team_id").cast(pl.Int64) == pl.col("home_team_id")
+    period = [pl.col("__in_game_id"), pl.col("__in_period").cast(pl.Int64)]
+    return [
+        home_off.alias("is_home_offense"),
+        # null where the side is unknown, never the other side's score
+        pl.when(home_off == True)
+        .then(pl.col("__h0"))
+        .when(home_off == False)
+        .then(pl.col("__a0"))
+        .alias("start_score_off"),
+        pl.when(home_off == True)
+        .then(pl.col("__a0"))
+        .when(home_off == False)
+        .then(pl.col("__h0"))
+        .alias("start_score_def"),
+        # from the change of possession, the previous possession's end (the period's start for its first), as
+        # the NCAA's last_event_time: start_seconds_remaining is the first row's clock, which can come later
+        (
+            pl.coalesce(
+                pl.col("__in_end_seconds_remaining").shift(1).over(period, order_by="__poss"),
+                pl.col("__in_start_seconds_remaining").max().over(period),
+            )
+            - pl.col("__in_end_seconds_remaining")
+        ).alias("duration_seconds"),
+        *([pl.col(f"__in_{c}").cast(pl.Int64).alias(f"{c}_id") for c in (*_PC_OFF, *_PC_DEF)] if lineups else []),
+    ]
+
+
 def nba_possessions_canonical(
     possessions: pl.DataFrame, pbp: pl.DataFrame, *, return_as_pandas: bool = False
 ) -> pl.DataFrame | pd.DataFrame:
@@ -738,8 +768,6 @@ def nba_possessions_canonical(
     lineups = all(c in possessions.columns for c in (*_PC_OFF, *_PC_DEF))
     added = (*_PC_ADDED, *(_PC_LINEUP if lineups else ()))
     ctx, teams = _possession_context(possessions, pbp)
-    home_off = pl.col("__in_offense_team_id").cast(pl.Int64) == pl.col("home_team_id")
-    period = [pl.col("__in_game_id"), pl.col("__in_period").cast(pl.Int64)]
     out = (
         possessions.drop([c for c in added if c in possessions.columns])
         .select(pl.all().name.prefix("__in_"))  # an input column named like a helper one cannot collide
@@ -748,30 +776,7 @@ def nba_possessions_canonical(
         )
         .join(ctx, on=["game_id", "__poss"], how="left", maintain_order="left")
         .join(teams, on="game_id", how="left", maintain_order="left")
-        .with_columns(
-            home_off.alias("is_home_offense"),
-            # null where the side is unknown, never the other side's score
-            pl.when(home_off == True)
-            .then(pl.col("__h0"))
-            .when(home_off == False)
-            .then(pl.col("__a0"))
-            .alias("start_score_off"),
-            pl.when(home_off == True)
-            .then(pl.col("__a0"))
-            .when(home_off == False)
-            .then(pl.col("__h0"))
-            .alias("start_score_def"),
-            # from the change of possession, the previous possession's end (the period's start for its first), as
-            # the NCAA's last_event_time: start_seconds_remaining is the first row's clock, which can come later
-            (
-                pl.coalesce(
-                    pl.col("__in_end_seconds_remaining").shift(1).over(period, order_by="__poss"),
-                    pl.col("__in_start_seconds_remaining").max().over(period),
-                )
-                - pl.col("__in_end_seconds_remaining")
-            ).alias("duration_seconds"),
-            *([pl.col(f"__in_{c}").cast(pl.Int64).alias(f"{c}_id") for c in (*_PC_OFF, *_PC_DEF)] if lineups else []),
-        )
+        .with_columns(_possession_view(lineups))
     )
     fill = [pl.lit(None, dtype).alias(c) for c, dtype in _PC_FILL.items() if c not in possessions.columns]
     out = out.select(*[pl.col(f"__in_{c}").alias(c) for c in possessions.columns if c not in added], *fill, *added)
