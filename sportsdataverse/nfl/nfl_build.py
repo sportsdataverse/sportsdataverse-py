@@ -56,7 +56,8 @@ if TYPE_CHECKING:
 # 9 -> yds_penalty is Int64 (it was a numeric String).
 # 10 -> the shared possession flags (drive_start_transition, short_field, after_timeout, secs_since_prev_snap,
 #      two_minute_drill, hurry_up, garbage_time).
-PIPELINE_VERSION: int = 10
+# 11 -> the per-play flags success_yards, explosive_yards, fake_punt, fake_fg.
+PIPELINE_VERSION: int = 11
 
 logger = logging.getLogger("sdv.nfl_build")
 logger.addHandler(logging.NullHandler())

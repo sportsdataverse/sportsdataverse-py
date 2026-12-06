@@ -395,6 +395,10 @@ _LATE_COLUMNS: dict[str, type[pl.DataType]] = {
     "two_minute_drill": pl.Int64,
     "hurry_up": pl.Int64,
     "garbage_time": pl.Int64,
+    "success_yards": pl.Int64,
+    "explosive_yards": pl.Int64,
+    "fake_punt": pl.Int64,
+    "fake_fg": pl.Int64,
 }
 
 
