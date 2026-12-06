@@ -59,3 +59,12 @@ def test_every_overtime_period_opens_a_drive():
     first = plays.with_columns(new_period=pl.col("period.number") != pl.col("period.number").shift(1))
     first = first.with_columns(new_drive=pl.col("fixed_drive") != pl.col("fixed_drive").shift(1))
     assert first.filter((pl.col("new_period") == True) & (pl.col("period.number") > 4))["new_drive"].all()
+
+
+def test_a_failed_two_point_try_is_no_first_down():
+    """401628439 (2024, eight overtimes): "Two-Point Conversion failed" rows have no distance; none ends a series
+    as a first down."""
+    plays = _plays(401628439)
+    failed = plays.filter(pl.col("text").str.contains("(?i)two-point conversion failed"))
+    assert failed.height > 0
+    assert failed.filter(pl.col("series_result") == "First down").is_empty()

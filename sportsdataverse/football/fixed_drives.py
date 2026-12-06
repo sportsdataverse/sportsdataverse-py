@@ -8,13 +8,15 @@ import polars as pl
 __all__ = ["add_fixed_drives_series"]
 
 
-def add_fixed_drives_series(play_df: pl.DataFrame, *, ot_period_drives: bool = False) -> pl.DataFrame:
+def add_fixed_drives_series(play_df: pl.DataFrame, *, ot_drive_ids: bool = False) -> pl.DataFrame:
     """Add nflfastR-parity ``fixed_drive`` and ``series`` columns (used by the NFL and CFB play processors).
 
-    ``ot_period_drives`` (CFB): every overtime period (``period.number`` > 4) is its own half, so its first play
-    opens a drive. College overtime has no kickoff, and the team with the ball last in a period is usually first
-    in the next (Toledo's last regulation drive and its overtime touchdown were one drive in 401677180). A
-    two-point shootout possession (third overtime on, 2021+) has no nflfastR result: ``fixed_drive_result`` is null.
+    ``ot_drive_ids`` (CFB): in overtime (``period.number`` > 4) each of ESPN's drives (``drive.id``, read across
+    the non-timeout rows) is its own half, so it opens a fixed drive. College overtime has no kickoff, and the team
+    with the ball last in a period is usually first in the next (Toledo's last regulation drive and its overtime
+    touchdown were one drive in 401677180); ESPN's period number cannot mark it, since it files every overtime play
+    under period 5 in about a third of multi-overtime games (252600228). A two-point shootout possession (third
+    overtime on, 2021+) has no nflfastR result: ``fixed_drive_result`` is null, or "End of half" on the game's last.
 
     Reconstructs nflverse/nflfastR's drive- and series-numbering scheme on
     top of the ESPN ``NFLPlayProcess`` frame so the ESPN-constructed output
@@ -56,14 +58,23 @@ def add_fixed_drives_series(play_df: pl.DataFrame, *, ot_period_drives: bool = F
     # fumble_lost is False on it, and its pre-2014 type is not a punt (EX-1.1-a).
     muffed_punt = type_txt.is_in(["Punt Team Fumble Recovery", "Muffed Punt Recovery (Opponent)"])
 
+    # each run of one ESPN drive id across the non-timeout rows (an overtime half key; see ot_drive_ids)
+    _ot_drive = (
+        pl.when(type_txt != "Timeout").then(pl.col("drive.id").cast(pl.Utf8)).forward_fill().over("game_id")
+        if "drive.id" in cols
+        else pl.lit(None, dtype=pl.Utf8)
+    )
+    _ot_drive_runs = (
+        (_ot_drive != _ot_drive.shift(1).over("game_id")).fill_null(True).cast(pl.Int32).cum_sum().over("game_id")
+    )
     # ---- map nflfastR inputs from ESPN columns + derive missing signals ----
     play_df = (
         play_df.with_columns(
             pl.col("pos_team").alias("_ff_posteam"),
             pl.col("def_pos_team").alias("_ff_defteam"),
             (
-                pl.when(pl.col("period.number") > 4).then(pl.col("period.number")).otherwise(pl.col("half"))
-                if ot_period_drives and "period.number" in play_df.columns
+                pl.when(pl.col("period.number") > 4).then(1000 + _ot_drive_runs).otherwise(pl.col("half"))
+                if ot_drive_ids and {"period.number", "drive.id"} <= set(play_df.columns)
                 else pl.col("half")
             ).alias("_ff_half"),
             pl.col("down").alias("_ff_down"),
@@ -149,6 +160,8 @@ def add_fixed_drives_series(play_df: pl.DataFrame, *, ot_period_drives: bool = F
         & (pl.col("start.pos_team.id") == pl.col("end.pos_team.id"))
         & (pl.col("touchdown") == False)
         & (pl.col("statYardage") >= pl.col("start.distance"))
+        # a try has no distance: a failed two-point try is no first down (CFB 401628439)
+        & (pl.col("start.distance") > 0)
     )
     fd_pen = (
         (pl.col("penalty_1st_conv") == True)
