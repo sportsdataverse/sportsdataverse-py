@@ -1,9 +1,9 @@
 """Series data derivation.
 
 Port of reference doc §7 (``helper_add_series_data.R :: add_series_data``,
-lines 13-98): ``series`` (Int32, 1-based, cumulative per game, shared numbering
+lines 13-98): ``series`` (Int64, 1-based, cumulative per game, shared numbering
 across both teams -- increments on each new first down or new drive),
-``series_success`` (Int32 0/1), ``series_result`` (Utf8 category string).
+``series_success`` (Int64 0/1), ``series_result`` (Utf8 category string).
 
 Must run AFTER :func:`sportsdataverse.nfl.shield_pbp.drives.add_drive_detail` -- ``new_series``'s
 "new drive" branch reads ``fixed_drive``, which ``add_drive_detail`` produces
@@ -47,9 +47,9 @@ _REQUIRED_SERIES_COLUMNS = {
 }
 
 _OUTPUT_SCHEMA: dict[str, pl.PolarsDataType] = {
-    "series": pl.Int32,
+    "series": pl.Int64,
     "series_result": pl.Utf8,
-    "series_success": pl.Int32,
+    "series_success": pl.Int64,
 }
 
 
@@ -97,12 +97,12 @@ def add_series_data(df: pl.DataFrame) -> pl.DataFrame:
             plus every column in :data:`_REQUIRED_SERIES_COLUMNS`.
 
     Returns:
-        The frame with ``series`` (Int32, 1-based, shared numbering across both
+        The frame with ``series`` (Int64, 1-based, shared numbering across both
         teams within a game), ``series_result`` (Utf8 category -- one of
         ``"First down"``, ``"Touchdown"``, ``"Opp touchdown"``, ``"Field goal"``,
         ``"Missed field goal"``, ``"Safety"``, ``"Punt"``, ``"Turnover"``,
         ``"Turnover on downs"``, ``"QB kneel"``, ``"End of half"``, or ``None``),
-        and ``series_success`` (Int32 0/1 -- 1 iff
+        and ``series_success`` (Int64 0/1 -- 1 iff
         ``series_result in {"Touchdown", "First down"}``) added. Empty input or
         missing required columns returns the input frame with the *absent*
         output columns added as typed nulls (never raises); output columns
@@ -125,7 +125,7 @@ def add_series_data(df: pl.DataFrame) -> pl.DataFrame:
         (pl.col("fixed_drive") != pl.col("fixed_drive").shift(1).over(g)) | fd_on_prior_play | (pl.col("_row") == 0)
     )
     df = df.with_columns(_new_series=new_series.fill_null(False).cast(pl.Int64))
-    df = df.with_columns(series=pl.col("_new_series").cum_sum().over("game_id").cast(pl.Int32))
+    df = df.with_columns(series=pl.col("_new_series").cum_sum().over("game_id").cast(pl.Int64))
 
     df = df.with_columns(_swap=swapped_posteam(df))
     df = df.with_columns(_tmp_result=_series_tmp_result(pl.col("_swap")))
@@ -135,7 +135,7 @@ def add_series_data(df: pl.DataFrame) -> pl.DataFrame:
         series_success=pl.when(pl.col("series_result").is_in(["Touchdown", "First down"]))
         .then(1)
         .otherwise(0)
-        .cast(pl.Int32)
+        .cast(pl.Int64)
     )
     df = df.drop("_row", "_new_series", "_swap", "_tmp_result")
     return df
