@@ -294,11 +294,13 @@ _NFL_FUMBLE_ROW_RUN_RE = (
     + _NFL_RUSH_DIRECTION[3:-1]
     + r")"
 )
-_NFL_NOT_A_RUN_RE = r"(?i)\bpass (?:complete|incomplete|short|deep|to)\b|sacked|spiked|spikes the ball|\bpunts\b|\bkicks\b|extra point|two-point"
+_NFL_NOT_A_RUN_RE = (
+    r"(?i)\bpass (?:complete|incomplete|short|deep|to)\b|sacked|spiked|\bpunts\b|\bkicks\b|extra point|two-point"
+)
 # ESPN typed every 2009-13 pass "Pass", completed or not: a completion is a pass to a receiver for a gain
 # (or no gain), and the text names an incompletion, interception, spike or sack when it is not one.
 _NFL_PASS_TYPE_COMPLETE_RE = r"(?i)\bpass\b.* to .*\bfor (?:-?\d+ yards?|no gain)"
-_NFL_PASS_TYPE_NOT_COMPLETE_RE = r"(?i)incomplete|intercepted|spiked|spikes the ball|sacked"
+_NFL_PASS_TYPE_NOT_COMPLETE_RE = r"(?i)incomplete|intercepted|spiked|sacked"
 # "Lateral to K.Shakir pushed ob at HST 23 for 10 yards": the lateral recipient's
 # yards are receiving yards in official scoring, credited to him, not the catcher.
 _NFL_LATERAL_NAME_RE = r"Lateral to (" + _NFL_NAME + r")"
