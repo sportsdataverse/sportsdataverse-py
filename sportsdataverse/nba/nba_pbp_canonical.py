@@ -789,8 +789,8 @@ def nba_possessions_canonical(
     as the NCAA's ``last_event_time`` (``start_seconds_remaining`` is the first row's clock, which can come later);
     ``is_assisted``, a basket by the offense with an assister; ``first_shot_type``, the offense's first field-goal
     attempt in the classes the current NCAA release uses (``Three Point Jumper``, ``Two Point Jumper``, ``Layup``,
-    ``Dunk``, ``Hook``: an alley-oop is a ``Dunk``, a tip-in a ``Layup``, a ``Heave`` not counted, as in the
-    release's ``fg3a``; null without one); and, when the
+    ``Dunk``, ``Hook``: an alley-oop is a ``Dunk``, a tip-in a ``Layup``; a ``Heave``, as in the release's ``fg3a``,
+    and a jumper without a ``shot_value`` are not counted; null without one); and, when the
     possessions carry the release's ``off_player_n`` / ``def_player_n`` slots, ``off_player_n_id`` /
     ``def_player_n_id`` under the NCAA names. The WNBA release has no ``seconds_to_first_shot``, ``is_transition`` or
     ``is_garbage_time``: they come as typed nulls.
