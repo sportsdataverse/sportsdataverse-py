@@ -9,9 +9,16 @@ __all__ = ["add_fixed_drives_series"]
 
 
 def add_fixed_drives_series(
-    play_df: pl.DataFrame, *, ot_drive_ids: bool = False, series_from: str | None = None
+    play_df: pl.DataFrame,
+    *,
+    ot_drive_ids: bool = False,
+    ot_own_half: bool = False,
+    series_from: str | None = None,
 ) -> pl.DataFrame:
     """Add nflfastR-parity ``fixed_drive`` and ``series`` columns (used by the NFL and CFB play processors).
+
+    ``ot_own_half`` (NFL): overtime (``period.number`` > 4) is its own half, nflfastR's ``game_half`` "Overtime", so
+    its first play opens a drive even when the team with the last regulation snap receives the kickoff.
 
     ``ot_drive_ids`` (CFB): in overtime (``period.number`` > 4) each of ESPN's drives (``drive.id``, read across
     the non-timeout rows) is its own half, so it opens a fixed drive. College overtime has no kickoff, and the team
@@ -54,6 +61,7 @@ def add_fixed_drives_series(
             where ``pos_team`` / ``def_pos_team`` / down / yardage / scoring
             flags / ``end_of_half`` are all populated.
         ot_drive_ids (bool): In overtime, open a fixed drive at each ESPN drive (CFB).
+        ot_own_half (bool): Overtime is its own half, as nflfastR's ``game_half`` "Overtime" (NFL).
         series_from (str | None): A Boolean column whose True rows start a series, in place of nflfastR's rule.
 
     Returns:
@@ -85,6 +93,9 @@ def add_fixed_drives_series(
             (
                 pl.when(pl.col("period.number") > 4).then(1000 + _ot_drive_runs).otherwise(pl.col("half"))
                 if ot_drive_ids and {"period.number", "drive.id"} <= set(play_df.columns)
+                # NFL: overtime is its own half, as nflfastR's game_half "Overtime"
+                else pl.when(pl.col("period.number") > 4).then(3).otherwise(pl.col("half"))
+                if ot_own_half and "period.number" in play_df.columns
                 else pl.col("half")
             ).alias("_ff_half"),
             pl.col("down").alias("_ff_down"),

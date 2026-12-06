@@ -4015,16 +4015,22 @@ class NFLPlayProcess(object):
                 # ``punt`` needs no equivalent guard -- it reads type.text only, so the
                 # 1,365 "(Punt formation)" rows with no other "punt" mention are already
                 # False.
+                # a kick a penalty wiped out (No Play) is no attempt, as nflverse's field_goal_attempt
                 fg_attempt=pl.when(
                     (pl.col("type.text").str.contains(r"(?i)Field Goal")).or_(
                         pl.col("text")
                         .str.replace_all(r"(?i)\(Field Goal formation\)", "")
                         .str.contains(r"(?i)Field Goal"),
-                    ),
+                    )
+                    & (pl.col("penalty_no_play") == False).fill_null(True),
                 )
                 .then(True)
                 .otherwise(False),
-                fg_made=pl.col("type.text") == "Field Goal Good",
+                # ESPN types some blocks "Field Goal Good" ("Joshua Shene 45 yard field goal BLOCKED, returned by
+                # Patrick Peterson for 52 yards ... TOUCHDOWN", CFB 293250145): the ruling's block wins
+                fg_made=(pl.col("type.text") == "Field Goal Good")
+                & (pl.col("penalty_no_play") == False).fill_null(True)
+                & (_standing_ruling(pl.col("text")).str.contains(_FG_BLOCKED_TEXT).fill_null(False) == False),
                 yds_fg=pl.col("text")
                 .str.extract(
                     r"(?i)(\d+)\s?Yd Field|(?i)(\d+)\s?YD FG|(?i)(\d+)\s?Yard FG|(?i)(\d+)\s?Field|(?i)(\d+)\s?Yard Field",
@@ -4126,6 +4132,14 @@ class NFLPlayProcess(object):
                             ],
                         )
                         == False,
+                    )
+                    # a field goal a penalty wiped out (No Play): no attempt (fg_attempt), and no snap either
+                    .and_(
+                        (
+                            (pl.col("penalty_no_play") == True)
+                            & pl.col("text").str.contains(r"(?i)field goal").fill_null(False)
+                        )
+                        == False
                     ),
                 )
                 .then(True)
@@ -4191,18 +4205,17 @@ class NFLPlayProcess(object):
         # two_point_conv_result require pointAfterAttempt.* from the ESPN API
         # (present on TD plays in modern data; absent for very old seasons).
         scoring_exprs: list = [
-            pl.when(pl.col("fg_attempt") == True)
+            # a kick a penalty wiped out (NO PLAY) has no result, as in nflverse
+            pl.when((pl.col("fg_attempt") == True) & (pl.col("penalty_no_play") == False).fill_null(True))
             .then(
                 pl.when(pl.col("fg_made") == True)
                 .then(pl.lit("made"))
                 .when(
                     pl.col("type.text").str.contains(r"(?i)blocked")
-                    # ESPN types some blocks "Field Goal Missed" (ESPN NFL): "J.Feely 28 yard field goal is BLOCKED (S.Brown)." Not a kick a penalty
-                    # wiped out ("... BLOCKED ... PENALTY ... No Play"): it has no result
+                    # ESPN types some blocks "Field Goal Missed" ("... field goal BLOCKED.")
                     | (
                         # the ruling that stood: a reversed review reprints the call it overturned
                         _standing_ruling(pl.col("text")).str.contains(_FG_BLOCKED_TEXT).fill_null(False)
-                        & (pl.col("penalty_no_play") == False).fill_null(True)
                     )
                 )
                 .then(pl.lit("blocked"))
@@ -5655,6 +5668,14 @@ class NFLPlayProcess(object):
         or beyond the end of the play (dead-ball) leaves the yardage standing;
         "No Play" rows are already zeroed upstream.
         """
+        # the play's own gains, kept for the penalty counterfactual (__process_epa), which prices a flag as the play
+        # it took away: "22 yards plus the 10", not the gain to the spot (dropped there, and by the cleaning run)
+        play_df = play_df.with_columns(
+            _yds_rushed_play=pl.col("yds_rushed") if "yds_rushed" in play_df.columns else pl.lit(None, dtype=pl.Int32),
+            _yds_receiving_play=(
+                pl.col("yds_receiving") if "yds_receiving" in play_df.columns else pl.lit(None, dtype=pl.Int32)
+            ),
+        )
         needed = {
             "penalty_flag",
             "penalty_side",
@@ -6370,13 +6391,17 @@ class NFLPlayProcess(object):
             .and_(pl.col("start.distance").is_not_null())
             .and_(pl.col("start.down").is_not_null())
         )
+
+        def _own(c: str) -> pl.Expr:
+            return pl.col(c) if c in play_df.columns else pl.lit(None, dtype=pl.Float64)
+
         _play_yards = (
             pl.when(pl.col("sack") == True)  # noqa: E712
             .then(pl.col("yds_sacked"))
             .when(pl.col("rush") == True)  # noqa: E712
-            .then(pl.col("yds_rushed"))
+            .then(pl.coalesce(_own("_yds_rushed_play"), pl.col("yds_rushed")))
             .when(pl.col("completion") == True)  # noqa: E712
-            .then(pl.col("yds_receiving"))
+            .then(pl.coalesce(_own("_yds_receiving_play"), pl.col("yds_receiving")))
             .when(pl.col("pass") == True)  # noqa: E712
             .then(pl.lit(0))
             .otherwise(None)
@@ -6446,7 +6471,10 @@ class NFLPlayProcess(object):
                 "_cf_d2",
                 "_cf_d3",
                 "_cf_d4",
-            ]
+                "_yds_rushed_play",
+                "_yds_receiving_play",
+            ],
+            strict=False,
         )
 
         # --- Derivation half delegated to the shared, model-free calculate_epa ---
@@ -6587,7 +6615,7 @@ class NFLPlayProcess(object):
         ESPN-column port of :func:`sportsdataverse.nfl.ep_wp._derive_qb_epa`
         (nflfastR ``add_qb_epa``).  On every play ``qb_epa == EPA`` EXCEPT plays
         where the receiver caught the ball and *then* lost a fumble
-        (``completion == True & fumble_vec == True``): those are RE-SPOTTED as if
+        (``completion == True & fumble_lost == True``): those are RE-SPOTTED as if
         the receiver had simply been tackled at the fumble spot (no turnover),
         EP is re-scored with the bundled ``ep_model``, and
         ``qb_epa = ep_respotted - EP_start`` (negated when the re-spot is a
@@ -6598,7 +6626,8 @@ class NFLPlayProcess(object):
         completed-pass-fumble play exists in the game), ``qb_epa == EPA``
         exactly.  ``qb_epa`` is float64 and null wherever ``EPA`` is null.
         """
-        required = ("completion", "fumble_vec", "statYardage", "EPA", "EP_start")
+        # nflfastR's filter is fumble_lost: a fumble the offense recovers costs the quarterback nothing to undo
+        required = ("completion", "fumble_lost", "statYardage", "EPA", "EP_start")
         if any(c not in play_df.columns for c in required):
             return play_df.with_columns(pl.col("EPA").cast(pl.Float64).alias("qb_epa"))
 
@@ -6606,7 +6635,12 @@ class NFLPlayProcess(object):
 
         fumbles = play_df.filter(
             (pl.col("completion") == True)
-            .and_(pl.col("fumble_vec") == True)
+            # fumble_lost reads the next play's possession, so a catch fumbled away as a half ends needs its type
+            # (4015474182062: Goff to St. Brown, Seattle recovers as the half expires)
+            .and_(
+                (pl.col("fumble_lost") == True)
+                | (pl.col("fumble_vec") == True) & pl.col("type.text").str.starts_with("Fumble Recovery (Opponent)")
+            )
             .and_(pl.col("EPA").is_not_null())
             .and_(pl.col("start.down").is_not_null())
         )
@@ -7467,7 +7501,7 @@ class NFLPlayProcess(object):
 
     def __add_fixed_drives_series(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """nflfastR's ``fixed_drive`` / ``series`` columns: :func:`sportsdataverse.football.fixed_drives.add_fixed_drives_series`."""
-        return _add_fixed_drives_series(play_df)
+        return _add_fixed_drives_series(play_df, ot_own_half=True)
 
     def __cast_box_score_column(self, play_df, column, target_type):
         if column in play_df.columns:
@@ -8833,7 +8867,7 @@ class NFLPlayProcess(object):
                     .pipe(self.__add_spread_time)
                     .pipe(self.__add_description_features)
                     # __process_epa drops it in the full pipeline; the cleaning run never reaches it.
-                    .drop("_kick_spot", "_kicker_recovers", strict=False)
+                    .drop("_kick_spot", "_kicker_recovers", "_yds_rushed_play", "_yds_receiving_play", strict=False)
                 )
                 self.plays_json = self.plays_json.to_dicts()
                 pbp_json = {

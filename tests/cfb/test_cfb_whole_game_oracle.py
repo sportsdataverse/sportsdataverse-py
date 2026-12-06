@@ -760,9 +760,9 @@ def _off(column: str, expected: pl.Expr) -> pl.Expr:
 def _credited_to_spot_of_foul() -> pl.Expr:
     """A carry #1545 credited to the spot of a foul: the parenthetical agrees with ``statYardage``, the gain does not.
 
-    The rush metrics keep the text's gain by design (``_credit_rush_to_spot_of_foul`` runs after them), so the
-    band tests below, which derive every metric from ``yds_rushed``, cannot hold there;
-    ``tests/cfb/test_cfb_rush_credit_spot_of_foul.py`` is those rows' test.
+    Since #1556 the credit runs right after the yardage columns (``_credit_to_spot_of_foul``), so the rush metrics
+    describe the credited carry; the bands below stay calibrated on uncredited carries, and
+    ``tests/cfb/test_cfb_rush_credit_spot_of_foul.py`` is those rows' test (the decomposition sums there).
     """
     credited = pl.col("text").str.extract(_CREDITED_RUSH_RE, 1).cast(pl.Float64, strict=False)
     carry = pl.col("text").str.extract_groups(r"for (-?\d+) yards?( loss)?")
