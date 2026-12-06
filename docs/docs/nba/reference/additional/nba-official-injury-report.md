@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — NBA Official Injury Report"
 sidebar_label: "NBA Official Injury Report"
-sidebar_position: 5
+sidebar_position: 6
 description: "NBA — additional Python functions — NBA Official Injury Report — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — NBA Official Injury Report

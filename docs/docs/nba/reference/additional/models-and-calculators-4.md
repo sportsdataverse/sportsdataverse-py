@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Models and calculators: nba_war–validate_model"
 sidebar_label: "Models and calculators: nba_war–validate_model"
-sidebar_position: 14
+sidebar_position: 15
 description: "NBA — additional Python functions — Models and calculators: nba_war–validate_model — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Models and calculators: nba_war–validate_model
