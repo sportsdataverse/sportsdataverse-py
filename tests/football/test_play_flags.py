@@ -80,6 +80,19 @@ def test_the_offense_yards_not_statyardage_and_a_turnover_never_succeeds():
     assert out.select("success_yards", "explosive_yards").rows() == [(0, 0), (0, 0), (0, 0)]
 
 
+def test_a_sack_counts_as_a_dropback_and_reads_its_own_loss():
+    # yds_receiving is a decoy: a sack reads yds_sacked, and one whose loss the feed lost gets no yardage flag
+    frame = _frame(
+        rush=[False, False],
+        **{"pass": [True, True]},
+        sack=[True, True],
+        yds_sacked=[-7, None],
+        yds_receiving=[20, 20],
+        **{"start.down": [3, 3], "start.distance": [5, 5]},
+    )
+    assert add_play_flags(frame).select("success_yards", "explosive_yards").rows() == [(0, 0), (None, None)]
+
+
 def test_a_no_play_kneel_spike_or_kick_has_no_flags_and_a_recompute_replaces_them():
     frame = _frame(
         yds_rushed=[20, 20, 20, 20, 20],
