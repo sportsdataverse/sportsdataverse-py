@@ -61,3 +61,13 @@ def test_a_block_espn_types_good_is_not_made(text, made):
 
     frame = pl.DataFrame({"type.text": ["Field Goal Good"], "text": [text]})
     assert frame.select(_fg_made())[0, 0] is made
+
+
+def test_a_field_goal_a_penalty_wiped_out_is_no_attempt_and_no_scrimmage_play():
+    """401760419 270: "J.McFadden field goal attempt from 29 yards GOOD ..., NO PLAY", typed Field Goal Good."""
+    import polars as pl
+
+    from tests.cfb.test_cfb_text_features import _processed
+
+    row = _processed("summary_401760419.json").filter(pl.col("id").cast(pl.Int64) == 401760419270).row(0, named=True)
+    assert (row["fg_attempt"], row["fg_made"], row["scrimmage_play"]) == (False, False, False)

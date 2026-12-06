@@ -3248,6 +3248,15 @@ def _kick_went_out(kick: pl.Expr) -> pl.Expr:
     ).fill_null(False)
 
 
+def _no_play_kick() -> pl.Expr:
+    """A play ESPN ruled NO PLAY: the penalty says so, or the play's own text does when ESPN files the foul on the
+    next row ("field goal attempt from 29 yards GOOD (...), NO PLAY" then "PENALTY WYO Offside ... NO PLAY",
+    401760419)."""
+    return (pl.col("penalty_no_play") == True).fill_null(False) | pl.col("text").str.contains(
+        _PENALTY_NEGATED_TEXT
+    ).fill_null(False)
+
+
 def _fg_made() -> pl.Expr:
     """``fg_made``: ESPN typed the kick "Field Goal Good" and the ruling does not say it was blocked. ESPN types some
     blocks "Field Goal Good": "Will Oliver 29 yard field goal BLOCKED, Max Bergen for 75 yards, to the ..." (312810024).
@@ -6724,11 +6733,11 @@ class CFBPlayProcess(object):
                     (pl.col("type.text").str.contains(r"(?i)Field Goal")).or_(
                         pl.col("text").str.contains(r"(?i)Field Goal"),
                     )
-                    & (pl.col("penalty_no_play") == False).fill_null(True),
+                    & (_no_play_kick() == False),
                 )
                 .then(True)
                 .otherwise(False),
-                fg_made=_fg_made() & (pl.col("penalty_no_play") == False).fill_null(True),
+                fg_made=_fg_made() & (_no_play_kick() == False),
                 # "47 Yd Field Goal Good" (through 2024) or the jersey style's "field goal
                 # attempt from 26 yards GOOD" / "NO GOOD" / "BLOCKED" (2025).
                 yds_fg=pl.coalesce(
@@ -6877,7 +6886,9 @@ class CFBPlayProcess(object):
                             ],
                         )
                         == False,
-                    ),
+                    )
+                    # a field goal a penalty wiped out (No Play): no attempt (fg_attempt), and no snap either
+                    .and_((_no_play_kick() & pl.col("text").str.contains(r"(?i)field goal").fill_null(False)) == False),
                 )
                 .then(True)
                 .otherwise(False),
