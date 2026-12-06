@@ -413,7 +413,9 @@ def _scoring_tags(out: pl.DataFrame) -> pl.DataFrame:
     last = (trip.struct.field("1") == trip.struct.field("2")).fill_null(False) | sub.str.contains(
         r"Free Throw \d+\s*PT\b"
     )
-    dead_after = (at == "Free Throw") & (~last | sub.str.contains("(?i)flagrant"))
+    # a technical free throw leaves the ball with the side that had it even as the last of a numbered trip ("Free Throw
+    # Technical 2 of 2", where the engine reads the rebound as live: one rebound in 1997-2026)
+    dead_after = (at == "Free Throw") & (~last | sub.str.contains("(?i)flagrant|technical"))
     # judged on the last shot or free throw before the row (substitutions and fouls in between do not count)
     after_dead = (
         pl.when(at.is_in(["Made Shot", "Missed Shot", "Free Throw"]))
@@ -463,7 +465,8 @@ def nba_pbp_possession_flags(
     nulls.
 
     Args:
-        pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows.
+        pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows, every row of each game: the scoring tags read the
+            rebounds and free throws before each shot, so a frame of shots alone tags nothing second-chance.
         possessions: ``load_nba_stats_possessions`` / ``load_wnba_stats_possessions`` rows of the same games, from
             the same build: a pbp from one rebuild and possessions from another assign rows to the wrong possessions
             (the NBA's ``possession_number`` catches it; the WNBA has none to check).

@@ -575,7 +575,7 @@ nulls.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | `load_nba_stats_pbp` / `load_wnba_stats_pbp` rows. |
+| `pbp` | `DataFrame` |  | `load_nba_stats_pbp` / `load_wnba_stats_pbp` rows, every row of each game: the scoring tags read the rebounds and free throws before each shot, so a frame of shots alone tags nothing second-chance. |
 | `possessions` | `DataFrame` |  | `load_nba_stats_possessions` / `load_wnba_stats_possessions` rows of the same games, from the same build: a pbp from one rebuild and possessions from another assign rows to the wrong possessions (the NBA's `possession_number` catches it; the WNBA has none to check). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
 

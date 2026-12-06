@@ -154,6 +154,7 @@ def _tags_at(pbp: pl.DataFrame, poss: pl.DataFrame, order: int) -> bool:
         ("Free Throw 1 of 2", False),  # not the last: the ball is dead
         ("Free Throw Flagrant 2 of 2", False),  # flagrant: the shooting team keeps the ball
         ("Free Throw Technical", False),  # no "n of m" (technical, clear path)
+        ("Free Throw Technical 2 of 2", False),  # a technical keeps the ball even as the last of its trip
         ("Free Throw Clear Path", False),
     ],
 )
