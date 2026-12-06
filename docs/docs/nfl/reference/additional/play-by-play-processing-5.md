@@ -372,6 +372,16 @@ A polars DataFrame, one row per play (plus, while `summary.phase` is `INGAME`, o
 | `aborted_play` | Int64 | Binary indicator (1/0) that the play description contains "Aborted" (a botched snap or exchange), nflfastR's clean_pbp rule. |
 | `success` | Float64 | Binary indicator whether epa > 0 in the given play. |
 | `first_down` | Float64 | Binary indicator if the play ended in a first down. |
+| `short_field` | Int8 | Binary indicator (1/0) that the drive began in the opponent's territory after a turnover (nflverse's drive_start_transition an interception, fumble, downs, blocked kick or muffed punt; the drive's first snap inside the 50). SDV extension. |
+| `after_timeout` | Int8 | Binary indicator (1/0) that the snap is the first after a team timeout (a Timeout row with a timeout_team; an official or TV timeout is not one), with no down or kick between. SDV extension (football.possession_flags). |
+| `secs_since_prev_snap` | Float64 | Wall-clock seconds since the drive's previous snap, from time_of_day; null on its first snap and where the gap is 0, negative or over 15 minutes. SDV extension (football.possession_flags). |
+| `two_minute_drill` | Int8 | Binary indicator (1/0) that the drive began with 2:00 or less left in the 2nd or 4th quarter, and in the 4th the offense was not ahead. SDV extension (football.possession_flags). |
+| `hurry_up` | Int8 | Binary indicator (1/0) that at least half of the drive's snaps were no-huddle. SDV extension (football.possession_flags). |
+| `garbage_time` | Int8 | Binary indicator (1/0) that the margin says the result is settled: above 28 in the 3rd quarter, above 21 in the 4th or overtime, or above 16 in the last 5:00. SDV extension (football.possession_flags). |
+| `success_yards` | Int8 | Binary indicator (1/0) that a run or pass gained 50% / 70% / 100% of the distance on 1st / 2nd / 3rd-4th down, or scored; a turnover never succeeds. On the offense's own yards (a scramble is a run, a sack a dropback); null on any other play. SDV extension (football.play_flags). |
+| `explosive_yards` | Int8 | Binary indicator (1/0) that a run gained 10+ yards or a pass 15+; null on any other play. SDV extension (football.play_flags). |
+| `fake_punt` | Int8 | Binary indicator (1/0) that a run or pass came from the text's (Punt formation). SDV extension (football.play_flags). |
+| `fake_fg` | Int8 | Binary indicator (1/0) that a run or pass came from the text's (Field Goal formation). SDV extension (football.play_flags). |
 | `penalty_declined` | Int8 | Binary indicator (1/0) that a foul on the play was declined ("Penalty on KC-C.Humphrey, Offensive Holding, declined."); a declined 10-second runoff is not a foul. SDV extension: nflverse leaves a play whose only foul was declined at penalty 0 with no penalty_type. |
 | `penalty_declined_type` | String | The first declined foul's name from the play text ("Offensive Holding"). SDV extension. |
 | `penalty_declined_team` | String | The first declined foul's team, in nflverse's abbreviations (the text's LAR, AZ, JAC, BLT, CLV and the relocated clubs mapped). SDV extension. |

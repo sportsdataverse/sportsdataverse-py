@@ -17,6 +17,7 @@ import polars as pl
 from sportsdataverse.nfl.shield_pbp.description import add_description_features, add_pass_rush, add_qb_dropback
 from sportsdataverse.nfl.shield_pbp.drives import add_drive_detail
 from sportsdataverse.nfl.shield_pbp.extras import add_sdv_extras
+from sportsdataverse.nfl.shield_pbp.possession import add_shield_possession_flags
 from sportsdataverse.nfl.shield_pbp.game_id import _RELOCATED
 from sportsdataverse.nfl.shield_pbp.features import add_game_state
 from sportsdataverse.nfl.shield_pbp.labels import add_labels
@@ -77,6 +78,8 @@ def build_pbp(
     # lighter-weight reconstruction pipeline doesn't perform.
     df = add_drive_detail(df)
     df = add_series_data(df)
+    # the shared possession / per-play flags read the TIMEOUT rows (after_timeout), so before they are dropped
+    df = add_shield_possession_flags(df)
     # Drop TIMEOUT rows (timeouts + two-minute warnings) to match nflverse's row
     # set — done AFTER add_game_state so the timeout cumsum already counted them.
     # fill_null keeps rows whose shield_play_type is null (null != "TIMEOUT" is null
