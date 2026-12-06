@@ -37,7 +37,7 @@ or in the short midrange.
 
 **Zones** reuse the season profile's classifiers (BB-D35) on the play coordinates. The pros use
 :func:`~sportsdataverse.nba.nba_shot_zones.add_shot_zones`: ``rim`` the restricted area (under 4
-ft), ``short_mid`` 4 to under 8 ft and within 8 ft of the hoop to either side,
+ft from the coordinates, :func:`~sportsdataverse._common.shot_rim.is_rim`), ``short_mid`` 4 to under 8 ft and within 8 ft of the hoop to either side,
 ``midrange`` any other two, ``corner3`` a three in the band below the break (also 22 ft out for
 the NBA) and ``above_break3`` any other three. College uses the NCAA shot chart's geometry
 (:func:`~sportsdataverse.mbb.mbb_shot_quality_constants.get_constants`): ``rim`` within 4 ft,
