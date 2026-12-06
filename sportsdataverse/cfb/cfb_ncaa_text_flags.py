@@ -1,34 +1,35 @@
 """Play-text flags on the stats.ncaa.org football pbp (``parse_cfb_ncaa_pbp``): what its text says beyond its columns.
 
 The stats.ncaa.org text is the LiveStats vendor grammar ESPN's CFB text has used since 2025, so the text-only
-readers of ``cfb_text_features`` serve both (the kick crew, the review ruling, names in any of their three forms).
-Each flag reads the ruling: a review's reprinted "(Original Play: ...)" is never read as the play.
+readers of ``cfb_text_features`` serve both (the review ruling, names in any of their three forms). Each flag reads
+the ruling: a review's reprinted "(Original Play: ...)" is never read as the play. The parser's own columns already
+name the hurriers, pass breakup, fumble forcer, holder and long snapper (``hurrier_1``, ``broken_up_by``,
+``forced_by``, ``holder``, ``long_snapper``); this module adds the 0/1 flags and the names nothing else reads.
 
 - ``air_yards``: the catch / throw spot ("caught at HAN16", "thrown to SCSU45") against the line of scrimmage, in
-  the offense's direction (a catch behind the line is negative; null 20 or more behind it, a mislabeled spot); a spot resolves as the cfbfastR mapper resolves an
-  end spot, the text's own side codes included ("HURST28" where the header says "MU").
-- ``pass_breakup`` (0/1) / ``pass_breakup_player_name``: "broken up by X".
-- ``qb_hurry`` (0/1) / ``qb_hurry_player_name``: "QB hurried by X" (the first of "X and Y"; "QB hurry by X" before
-  2021).
-- ``fumble_forced_player_name``: "forced by X" on a fumble.
-- ``kickoff_onside`` (0/1): "onside kickoff" ("on-side kick" before 2021). ``touchback`` (0/1): "Touchback".
+  the offense's direction (a catch behind the line is negative). A spot resolves as the cfbfastR mapper resolves an
+  end spot, the text's own side codes included ("HURST28" where the header says "MU"); a "00" spot is the goal line
+  nearer the line of scrimmage, whatever code it carries. Null where the text wrote the spot in the wrong team's
+  code: 20 or more yards behind the line, or on a clean completion more than 15 beyond the yards gained.
+- ``pass_breakup`` (0/1): "broken up by X". ``qb_hurry`` (0/1): "QB hurried by X" ("QB hurry by X" in the older
+  text).
+- ``kickoff_onside`` (0/1): "onside kickoff" ("on-side kick" in the older text). ``touchback`` (0/1): "Touchback".
 - ``muffed`` (0/1) / ``muffed_player_name``: "muffed by X". ``kick_blocked`` (0/1) / ``kick_block_player_name``:
   a punt, field goal or try "blocked by X".
 - ``penalty_declined`` / ``penalty_offset`` (0/1): a foul "declined" / "offsetting" (the stats.ncaa.org text uses
   neither word for anything else; a team code may hold a period, "PENALTY Louis. Holding declined").
 - ``replay_or_challenge`` (0/1) / ``replay_or_challenge_result``: ``cfb_text_features``' review reader.
-- ``timeout_team``: the team "Timeout Ole Miss, clock 01:47" names, without a ranking ("#1 Indiana"); null on an
-  official one ("Timeout Other").
-- ``qb_spike`` (0/1): "pass incomplete, Spike". ``targeting`` (0/1): a "Targeting" foul, not a review of one.
-  ``lateral`` (0/1).
-- ``holder_player_name`` / ``long_snapper_player_name``: "(H: Janish,Elliot, LS: Lucas,Konnor)".
+- ``timeout_team``: the team "Timeout Ole Miss, clock 01:47" names, without a ranking ("#1 Indiana", "16 Murray
+  St."); null on an official one ("Timeout Other").
+- ``qb_spike`` (0/1): "pass incomplete, Spike". ``targeting`` (0/1): a "Targeting" foul, not a review or challenge
+  of one. ``lateral`` (0/1).
 
 Coverage follows the text's grammar, which stats.ncaa.org changed game by game from 2020 to 2024. The older text
-writes no pass breakup, spike or review, so ``pass_breakup``, ``qb_spike`` and ``replay_or_challenge`` are null
-(unknown, not 0) on a game whose text never uses the newer grammar ("End Of Play", "broken up by", "(H: ...)"):
-every game before 2020, about 400 in 2021, 18 in 2024. ``air_yards`` needs the catch / throw spot (from 2024) and
-the kick crew names start in 2021; both are null without them. Older names may read "MCCOY, Brandon" or "Davis
-Tull"; newer ones keep the frame's "Last,First" form.
+writes no pass breakup and only rarely a spike or review ("quarterback spikes ball", about 15 in 2013-2020), so
+``pass_breakup``, ``qb_spike`` and ``replay_or_challenge`` are null (unknown, not 0) on a game whose text never uses
+the newer grammar ("End Of Play", "broken up by", "(H: ...)"): every game before 2020, 394 of 1,502 in 2021, 18 of
+1,664 in 2024. The catch / throw spot is in a few hundred to a few thousand plays a season from 2021 to 2023, and in
+nearly every pass from 2024; ``air_yards`` is null without it.
 """
 
 from __future__ import annotations
@@ -37,28 +38,28 @@ import re
 
 import polars as pl
 
-from sportsdataverse.cfb.cfb_text_features import _RULING, _kick_crew_cols, _name, _review_cols
+from sportsdataverse.cfb.cfb_text_features import _RULING, _name, _review_cols
 
-#: "Last,First", "#1 F.Last" or "First Last" up to the next clause: a period that ends the sentence, a comma clause, or a keyword.
+#: "Last,First" (a suffix may sit before the comma, "Foster, Jr.,Dan"), "#1 F.Last" or "First Last" up to the next
+#: clause: a period that ends the sentence, a comma clause, or a keyword.
 _ACTOR = (
-    r"([A-Z][^,()]*?,\s?[A-Z][\w.'\-]*(?:\s(?:Jr|Sr|II|III|IV)\.?)?|#\d{1,2}\s+[A-Z][\w.'\-]+(?:\s(?:Jr|Sr)\.)?"
+    r"([A-Z][^,()]*?(?:,\s?(?:Jr|Sr|II|III|IV)\.?)?,\s?[A-Z][\w.'\-]*(?:\s(?:Jr|Sr|II|III|IV)\.?)?"
+    r"|#\d{1,2}\s+[A-Z][\w.'\-]+(?:\s(?:Jr|Sr)\.)?"
     # "First Last" / "M. Last" (the older text, "blocked by Cody Brooks)")
     r"|[A-Z][\w.'\-]*\s[A-Z][\w'\-]+(?:\s(?:Jr|Sr)\.)?)"
 )
 #: The newer LiveStats grammar, by game: a game whose text has none of these never writes a breakup, spike or review.
 _LIVESTATS = r"End Of Play|broken up by|\(H: "
-#: A review's quoted reason ('under automatic review - "Targeting"') names a foul the ruling may not have.
-_REVIEW_REASON = r'(?i)under (?:automatic )?review\s*-\s*"[^"]*"'
+#: A review's or challenge's quoted reason ('under automatic review - "Targeting"') names a foul the ruling may lack.
+_REVIEW_REASON = r'(?i)(?:under (?:automatic )?review|challenging the ruling on the field)\s*-\s*"[^"]*"'
 _MIN_AIR = -20
+_MAX_YAC_LOSS = 15
 _REPRINT_RE = re.compile(r"\((?:original|overturned) play:", re.IGNORECASE)
 _SPOT_RE = re.compile(r"(?:caught at|thrown to)\s+(?:the\s+)?([A-Za-z&' ]{1,12}?\s?\d{1,2})\b")
 _OUTPUTS = (
     "air_yards",
     "pass_breakup",
-    "pass_breakup_player_name",
     "qb_hurry",
-    "qb_hurry_player_name",
-    "fumble_forced_player_name",
     "kickoff_onside",
     "touchback",
     "muffed",
@@ -73,17 +74,19 @@ _OUTPUTS = (
     "qb_spike",
     "targeting",
     "lateral",
-    "holder_player_name",
-    "long_snapper_player_name",
 )
 
 
 def _actor(trigger: str) -> pl.Expr:
-    # a bare last name before the next clause ("forced by Fede, QB hurry by ...", "Mbu, PENALTY ...") reads the
+    # a bare last name before the next clause ("blocked by Fede, QB hurry by ...", "Mbu, PENALTY ...") reads the
     # clause's first word as a first name
-    name = _name(_RULING.str.extract(rf"(?i:{trigger})\s+{_ACTOR}", 1)).str.replace(r",\s?(?:QB|PENALTY)$", "")
-    # the sentence's period ("broken up by Rosemond Jr.,Garry."), unless the first name is initials ("Estes,D.J.")
-    return pl.when(name.str.contains(r",(?:[A-Z]\.)+$")).then(name).otherwise(name.str.replace(r"\.$", ""))
+    piece = _RULING.str.extract(rf"(?i:{trigger})\s+{_ACTOR}", 1)
+    # "Foster, Jr.,Dan" reads as the frame's "Foster Jr.,Dan"
+    piece = piece.str.replace(r",\s?((?:Jr|Sr)\.?|II|III|IV),", " ${1},")
+    name = _name(piece).str.replace(r",\s?(?:QB|PENALTY)$", "")
+    # the sentence's period ("muffed by Rosemond Jr.,Garry."), unless the first name is initials ("Estes,D.J.",
+    # "Ross, J.")
+    return pl.when(name.str.contains(r",\s?(?:[A-Z]\.)+$")).then(name).otherwise(name.str.replace(r"\.$", ""))
 
 
 def _flag(pattern: str) -> pl.Expr:
@@ -103,8 +106,6 @@ def _air_yards(df: pl.DataFrame, rows: list[dict], codes: list[str], own: dict[s
     aliases = _end_code_aliases(df, own) if own else {}
 
     def to_go(side: str | None, num: int, mine: str | None) -> int | None:
-        if num == 0:  # a goal line: a catch "at UNA00" is in the end zone the offense attacks, whatever code it carries
-            return 0
         if side is None:  # midfield
             return 50 if num == 50 else None
         if mine is None:
@@ -118,14 +119,27 @@ def _air_yards(df: pl.DataFrame, rows: list[dict], codes: list[str], own: dict[s
         mine = own.get(r.get("offense") or "")
         spot = _split_end_yard_line(m.group(1), codes, aliases) if m else None
         los_side, los_num = r.get("yard_line_side"), r.get("yard_line_number")
-        if spot is None or los_num is None:
+        los = to_go(los_side, los_num, mine) if los_num else None  # a header line of scrimmage at yard 0 is no line
+        if spot is None or los is None:
             out.append(None)
             continue
-        los, target = to_go(los_side, los_num, mine), to_go(spot[0], spot[1], mine)
-        air = los - target if los is not None and target is not None else None
-        # no throw goes 20 yards backwards: the text wrote the spot in the wrong team's code ("caught at RIC23" on a
-        # drive at the DEL33), 15 of 100,808 spots in 2025
-        out.append(air if air is None or air > _MIN_AIR else None)
+        # a "00" spot is a goal line, and the text may spell it in either team's code ("caught at UNA00" by UNA at
+        # the UWG4; "NEB00" by NEB at its own 1): the goal line nearer the line of scrimmage
+        target = (0 if los < 50 else 100) if spot[1] == 0 else to_go(spot[0], spot[1], mine)
+        air = los - target if target is not None else None
+        # the text wrote the spot in the wrong team's code: no throw goes 20 yards backwards ("caught at RIC23" on a
+        # drive at the DEL33; 15 of 100,556 spots in the 2024 season), and no clean catch loses 15 after it
+        # ("ALA20 caught at MIZZOU13, for 26 yards to the BAMA46")
+        clean_catch = (
+            "pass complete" in text
+            and not r.get("is_fumble")
+            and not r.get("penalty_flag")
+            and "lateral" not in text.lower()
+            and r.get("yards_gained") is not None
+        )
+        if air is not None and (air <= _MIN_AIR or (clean_catch and air > r["yards_gained"] + _MAX_YAC_LOSS)):
+            air = None
+        out.append(air)
     return out
 
 
@@ -138,9 +152,11 @@ def add_ncaa_text_flags(
     """Append the play-text flags (module docstring) to a ``parse_cfb_ncaa_pbp`` frame.
 
     Args:
-        df (pl.DataFrame): One game's parsed plays, with ``play_text`` (read when present).
-        rows (list[dict] | None): The same plays as the parser's row dicts (``play_text``, ``offense``,
-            ``yard_line_side``, ``yard_line_number``), for ``air_yards``; null without them.
+        df (pl.DataFrame): Parsed plays with ``play_text`` (read when present). The newer-grammar test runs per
+            ``contest_id`` when the frame has one, else over the whole frame (one game).
+        rows (list[dict] | None): One game's plays as the parser's row dicts (``play_text``, ``offense``,
+            ``yard_line_side``, ``yard_line_number``, ``yards_gained``, ``penalty_flag``, ``is_fumble``), for
+            ``air_yards``; null without them.
         codes (list[str] | None): The game's two yard-line side codes.
         own (dict[str, str] | None): Each offense's own side code.
 
@@ -153,7 +169,7 @@ def add_ncaa_text_flags(
 
             from sportsdataverse.cfb import parse_cfb_ncaa_pbp
             plays = parse_cfb_ncaa_pbp(open("contest_6386335_pbp.html").read(), contest_id=6386335)
-            plays.select("air_yards", "pass_breakup_player_name", "qb_hurry_player_name").head()
+            plays.select("air_yards", "pass_breakup", "qb_hurry", "kick_block_player_name").head()
 
     See Also:
         * `cfbfastR`_ -- the cfbfastR frame these feed (``to_cfbfastr``)
@@ -167,8 +183,12 @@ def add_ncaa_text_flags(
         if rows is not None and len(rows) == df.height
         else pl.Series("air_yards", [None] * df.height, dtype=pl.Int64)
     )
-    timeout = _RULING.str.extract(r"(?i)^\s*(?:\(\d{1,2}:\d{2}\)\s*)?timeout\s+(?:#\d+\s+)?([^,]+?)\s*,\s*clock", 1)
+    timeout = _RULING.str.extract(
+        r"(?i)^\s*(?:\(\d{1,2}:\d{2}\)\s*)?timeout\s+(?:[#/]?\d{1,2}\s+)?([^,]+?)\s*,\s*clock", 1
+    )
     newer = pl.col("text").str.contains(_LIVESTATS).fill_null(False).any()
+    if "contest_id" in df.columns:
+        newer = newer.over("contest_id")
 
     def known(e: pl.Expr) -> pl.Expr:
         return pl.when(newer).then(e).alias(e.meta.output_name())
@@ -178,10 +198,7 @@ def add_ncaa_text_flags(
         .with_columns(
             air,
             known(_flag(r"(?i)\bbroken up by\b").alias("pass_breakup")),
-            _actor("broken up by").alias("pass_breakup_player_name"),
             _flag(r"(?i)\bhurr(?:ied|y) by\b").alias("qb_hurry"),
-            _actor("hurr(?:ied|y) by").alias("qb_hurry_player_name"),
-            _actor("forced by").alias("fumble_forced_player_name"),
             _flag(r"(?i)\bon-?side kick").alias("kickoff_onside"),
             _flag(r"(?i)\btouchback\b").alias("touchback"),
             _flag(r"(?i)\bmuffed by\b").alias("muffed"),
@@ -198,7 +215,6 @@ def add_ncaa_text_flags(
             .cast(pl.Int8)
             .alias("targeting"),
             _flag(r"(?i)\blateral(?:ed)? to\b").alias("lateral"),
-            *_kick_crew_cols(),
         )
         .drop("text")
     )

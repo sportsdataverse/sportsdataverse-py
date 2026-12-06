@@ -299,10 +299,10 @@ _PENALTY_RE = re.compile(
 
 #: Defensive / special-teams actors the text names outside the tackler parentheses. All
 #: measured on the 2024 + 2025 sample bundles (``ncaa-mfb-football-raw``):
-#: "QB hurried by Walker,Jailin." (28 plays; "... by A and B" for two hurriers),
+#: "QB hurried by Walker,Jailin." (28 plays; "... by A and B" for two hurriers; "QB hurry by" in the older text),
 #: "broken up by Wright,Ceyair." (41), "forced by Walker,Jailin" (3) and the try's
 #: "(H: Evans,James, LS: Langston,Mark)" (54).
-_HURRY_RE = re.compile(rf"QB hurried by (?P<h1>{_NAME})(?: and (?P<h2>{_NAME}))?")
+_HURRY_RE = re.compile(rf"QB hurr(?:ied|y) by (?P<h1>{_NAME})(?: and (?P<h2>{_NAME}))?")
 _BROKEN_UP_RE = re.compile(rf"broken up by (?P<p>{_NAME})")
 _FORCED_BY_RE = re.compile(rf"forced by (?P<p>{_NAME})")
 _HOLDER_RE = re.compile(rf"\(H: (?P<p>{_NAME})")
@@ -646,10 +646,7 @@ PBP_SCHEMA: "dict[str, pl.DataType]" = {
     # the play-text flags (cfb_ncaa_text_flags), after the raw text
     "air_yards": pl.Int64,
     "pass_breakup": pl.Int8,
-    "pass_breakup_player_name": pl.Utf8,
     "qb_hurry": pl.Int8,
-    "qb_hurry_player_name": pl.Utf8,
-    "fumble_forced_player_name": pl.Utf8,
     "kickoff_onside": pl.Int8,
     "touchback": pl.Int8,
     "muffed": pl.Int8,
@@ -664,8 +661,6 @@ PBP_SCHEMA: "dict[str, pl.DataType]" = {
     "qb_spike": pl.Int8,
     "targeting": pl.Int8,
     "lateral": pl.Int8,
-    "holder_player_name": pl.Utf8,
-    "long_snapper_player_name": pl.Utf8,
 }
 
 
@@ -687,9 +682,9 @@ def parse_cfb_ncaa_pbp(
     scrambles, so a rush by a player who also passes in the same game is flagged as
     a QB run.
 
-    After ``play_text`` come 22 play-text flags (``cfb_ncaa_text_flags``): air yards, pass breakups, QB
-    hurries, forced fumbles, kick events, declined / offsetting fouls, reviews, timeouts, spikes,
-    targeting, laterals and the kick crew. The older text (every game before 2020, most 2020 games and
+    After ``play_text`` come 17 play-text flags (``cfb_ncaa_text_flags``): air yards, pass breakups, QB
+    hurries, kick events, declined / offsetting fouls, reviews, timeouts, spikes, targeting and
+    laterals. The older text (every game before 2020, most 2020 games and
     some through 2024) writes no breakup, spike or review, so those three are null there, not 0.
 
     Args:
