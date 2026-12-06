@@ -38,8 +38,8 @@ def test_flags_match_raw_token_counts(game_id: str) -> None:
     html, df = _parse(game_id)
     desc = df["event_description"].fill_null("")
     for col, token in _QUALIFIER_TOKENS.items():
-        if token is None:
-            assert df[col].null_count() == df.height, col
+        if token is None:  # in_penalty: no vendor token; the builder fills it from the team-foul count
+            assert df.filter(pl.col("is_foul") != True)[col].null_count() == df.filter(pl.col("is_foul") != True).height
             continue
         # every tagged event reaches the frame, and each flagged row is exactly a row carrying the token
         assert df[col].sum() == html.count(token), col
@@ -88,7 +88,9 @@ def test_v1_pages_leave_every_column_null(game_id: str) -> None:
     html = gzip.decompress((FIXTURES / "qualifiers" / f"pbp_{game_id}.html.gz").read_bytes()).decode("utf-8")
     df = parse_ncaa_bb_game_pbp(html, game_id)
     assert df.height > 400
-    for col in [*_QUALIFIER_TOKENS, "foul_subtype", "foul_descriptor", "turnover_subtype", "free_throws_awarded"]:
+    # in_penalty is counted from the fouls (the game-state rules), not read from a token, so a V1 page has it too
+    tokens = [c for c, t in _QUALIFIER_TOKENS.items() if t is not None]
+    for col in [*tokens, "foul_subtype", "foul_descriptor", "turnover_subtype", "free_throws_awarded"]:
         assert df[col].null_count() == df.height, col
 
 

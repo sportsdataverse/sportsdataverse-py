@@ -316,6 +316,15 @@ columns:
 - name: is_clutch
   type: logical
   description: ''
+- name: team_fouls_period
+  type: integer
+  description: ''
+- name: is_foul_to_give
+  type: logical
+  description: ''
+- name: is_intentional_foul
+  type: logical
+  description: ''
 - name: team
   type: character
   description: ''

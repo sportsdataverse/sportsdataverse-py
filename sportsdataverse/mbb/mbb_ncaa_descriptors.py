@@ -29,7 +29,7 @@ from __future__ import annotations
 import polars as pl
 
 from sportsdataverse._basketball_pbp_flags import DESCRIPTOR_SCHEMA
-from sportsdataverse._basketball_possession_context import CONTEXT_SCHEMA, ncaa_possession_context
+from sportsdataverse._basketball_possession_context import NCAA_CONTEXT_SCHEMA, ncaa_possession_context
 from sportsdataverse.mbb.mbb_ncaa_qualifiers import _QUALIFIER_SCHEMA, _add_qualifiers
 
 __all__ = [
@@ -47,7 +47,7 @@ NCAA_EXTRA_SCHEMA: dict[str, pl.DataType] = {"is_one_and_one": pl.Boolean(), "fo
 #: Every column :func:`add_ncaa_descriptors` appends, in order.
 NCAA_DESCRIPTOR_SCHEMA: dict[str, pl.DataType] = {**DESCRIPTOR_SCHEMA, **NCAA_EXTRA_SCHEMA}
 #: every column ``parse_ncaa_bb_game_pbp`` adds after the qualifiers: the descriptors, then the possession context
-NCAA_PBP_ADDED_SCHEMA: dict[str, pl.DataType] = {**NCAA_DESCRIPTOR_SCHEMA, **CONTEXT_SCHEMA}
+NCAA_PBP_ADDED_SCHEMA: dict[str, pl.DataType] = {**NCAA_DESCRIPTOR_SCHEMA, **NCAA_CONTEXT_SCHEMA}
 
 _FG_TYPES = ("Two Point Jumper", "Three Point Jumper", "Layup", "Dunk", "Hook", "Tip In")
 _FAMILY = {"Layup": "layup", "Dunk": "dunk", "Hook": "hook", "Tip In": "tip"}
@@ -350,7 +350,8 @@ def add_ncaa_pbp_columns(pbp: pl.DataFrame) -> pl.DataFrame:
 
     :func:`add_ncaa_descriptors`, then
     :func:`~sportsdataverse._basketball_possession_context.ncaa_possession_context` (possession start type,
-    ATO, seconds into the possession, putback, and-one, free-throw trips, end-of-period heave, clutch).
+    ATO, seconds into the possession, putback, and-one, free-throw trips, end-of-period heave, clutch, team fouls,
+    foul to give, intentional foul), and the ``in_penalty`` qualifier filled in place.
 
     Args:
         pbp: One or more games of ``parse_ncaa_bb_game_pbp`` rows, in play order. Rows parsed before the

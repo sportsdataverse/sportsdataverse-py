@@ -454,6 +454,52 @@ def test_a_planted_defect_in_a_real_game_goes_red(nfl_401872922, rule, where, pl
     print("VALIDATE_GAME_RED_OK", rule)
 
 
+def test_a_run_credited_to_the_spot_of_the_foul_is_the_only_no_play_yardage():
+    """401858439 #370, a TD run nullified by a holding enforced at the HOW04, credits the 2 yards to the spot (#1556);
+    the run's full 6 yards on the same NO PLAY is a defect, and so are the 2 on a row the processor's guard refuses."""
+    from sportsdataverse.cfb import cfb_pbp
+
+    for name in ("_CREDITED_RUSH_RE", "_CATCH_END_RE", "_ENFORCED_FROM_RE"):
+        assert getattr(inv, name) == getattr(cfb_pbp, name), name
+    proc, game = _process("cfb", 401858439, "cfb/fixtures/summary_401858439.json")
+    kw = {"header": game["header"], "summary": game, "box": game.get("advBoxScore")}
+    play = pl.col("id") == 401858439370
+    assert proc.plays_frame.filter(play).select("penalty_no_play", "yds_rushed").row(0) == (True, 2)
+    assert "flags.no_play_yardage_credited" not in validate_game(proc.plays_frame, "cfb", **kw).counts_by_rule
+    for plant in ({"yds_rushed": pl.lit(6)}, {"rush": pl.lit(False)}):
+        bad = proc.plays_frame.with_columns(
+            pl.when(play).then(v).otherwise(pl.col(k)).alias(k) for k, v in plant.items()
+        )
+        fired = [f for f in validate_game(bad, "cfb", **kw).errors if f.rule_id == "flags.no_play_yardage_credited"]
+        assert len(fired) == 1 and fired[0].sample_row_ids == [401858439370], (plant, [f.to_dict() for f in fired])
+
+
+@pytest.mark.parametrize("game_id", [401754598, 401858439])
+def test_the_live_rush_yards_count_the_runs_the_box_credits(game_id):
+    """401754598 #323 (typed Penalty) and 401858439 #370 (nullified, credited 2): the box's rushes, the plays' too."""
+    proc, game = _process("cfb", game_id, f"cfb/fixtures/summary_{game_id}.json")
+    report = validate_game(proc.plays_frame, "cfb", header=game["header"], summary=game, box=game.get("advBoxScore"))
+    assert "box.adv_rush_yards_vs_live_plays" not in report.counts_by_rule
+
+
+def test_a_catch_credited_to_the_spot_of_the_foul_is_no_no_play_yardage():
+    """401752946 #760, "for 44 yards to the OSU00 TOUCHDOWN nullified by penalty ... 10 yards from OSU42", is credited
+    the 2 yards to the spot (#1556); the catch's full 44 is a defect."""
+    proc, game = _process("cfb", 401752946, "cfb/fixtures/summary_401752946_trimmed.json.gz")
+    kw = {"header": game["header"], "summary": game, "box": game.get("advBoxScore")}
+    play = pl.col("id") == 401752946760
+    assert proc.plays_frame.filter(play).select("penalty_no_play", "yds_receiving").row(0) == (True, 2)
+
+    def fired_on(frame: pl.DataFrame) -> bool:
+        found = [f for f in validate_game(frame, "cfb", **kw).errors if f.rule_id == "flags.no_play_yardage_credited"]
+        return any(401752946760 in f.sample_row_ids for f in found)
+
+    assert not fired_on(proc.plays_frame)
+    assert fired_on(
+        proc.plays_frame.with_columns(yds_receiving=pl.when(play).then(44).otherwise(pl.col("yds_receiving")))
+    )
+
+
 def test_float_scores_validate_like_int_scores():
     """C-M9: a pandas hop or float parquet makes the four score columns Float64; under polars 2.0 the
     ``score.delta_value`` rule's ``is_in([0, 1, ...])`` raised InvalidOperationError and the gate crashed.

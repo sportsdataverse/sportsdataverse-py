@@ -118,6 +118,8 @@ def test_build_pipeline_ordering_contract():
     fixed_drive = df["fixed_drive"].to_list()
     assert fixed_drive == sorted(fixed_drive)  # monotone non-decreasing within the game
     assert df["series"].null_count() == 0
+    # Int64 on a played game, as the ESPN processors carry them
+    assert df.schema["fixed_drive"] == df.schema["series"] == df.schema["series_success"] == pl.Int64
     assert set(df["pass"].unique().to_list()) == {0, 1}
     assert set(df["rush"].unique().to_list()) == {0, 1}
     # null exactly where play_type is (R's if_else passes NA through)

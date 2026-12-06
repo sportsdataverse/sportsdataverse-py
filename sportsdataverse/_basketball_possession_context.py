@@ -1,4 +1,4 @@
-"""Possession-context columns on the basketball play-by-play (ESPN, stats.ncaa.org).
+"""Possession-context columns on the basketball play-by-play (ESPN, stats.ncaa.org, stats.nba.com v3).
 
 :func:`possession_context` reads one or more games in play order, each row already carrying its possession
 and that possession's offense (the source's own: ESPN through
@@ -22,7 +22,8 @@ and that possession's offense (the source's own: ESPN through
   :data:`PUTBACK_SECONDS` earlier.
 * ``is_and_one``: a made field goal with, at its clock, a foul by the other team, whose team shoots the next
   free throw, alone and regular, within :data:`FT_TRIP_GAP` seconds (no foul class needed, so ESPN MBB has
-  it too); False when that free throw is a technical or flagrant one. Its trip's kind is ``and_one``.
+  it too), or listed that lone free throw just before the make at the same clock (0.4-0.7% of a season's
+  and-ones); False when that free throw is a technical or flagrant one. Its trip's kind is ``and_one``.
 * ``ft_trip_id`` / ``ft_trip_kind`` on free-throw rows: a run is one team's free throws, each within
   :data:`FT_TRIP_GAP` seconds of the last (stats.ncaa.org's clock runs between them); in a run the j-th
   ``1 of m``, ``2 of m``, ... of one kind and length make that trip j, so a source listing them out of order,
@@ -38,6 +39,12 @@ and that possession's offense (the source's own: ESPN through
 
 The regulation periods are read from the clock: a first period longer than 15 minutes is a half (two
 periods), otherwise a quarter (four). Every lag and running count is taken within a game, in play order.
+
+:func:`possession_context` also returns :mod:`~sportsdataverse._basketball_game_state`'s
+:data:`~sportsdataverse._basketball_game_state.GAME_STATE_SCHEMA` (team fouls, penalty, foul to give, intentional
+foul, 2-for-1, transition, garbage time). Each adapter appends what its source lacks: ESPN all of it
+(:data:`ESPN_CONTEXT_SCHEMA`), stats.ncaa.org all but its own pace flags and the 2-for-1
+(:data:`NCAA_CONTEXT_SCHEMA`), v3 the context and the two late-foul flags (:data:`V3_CONTEXT_SCHEMA`).
 """
 
 from __future__ import annotations
@@ -46,12 +53,17 @@ from typing import Final
 
 import polars as pl
 
+from sportsdataverse._basketball_game_state import _NON_SHOOTING, GAME_STATE_SCHEMA, game_state, infer_foul_class
+
 __all__ = [
     "CONTEXT_SCHEMA",
     "ESPN_CONTEXT_SCHEMA",
+    "NCAA_CONTEXT_SCHEMA",
+    "V3_CONTEXT_SCHEMA",
     "espn_possession_context",
     "ncaa_possession_context",
     "possession_context",
+    "v3_possession_context",
 ]
 
 #: the putback window, seconds from the offensive rebound to the shot (the audit's 2-3 s; pbpstats uses 2)
@@ -79,8 +91,9 @@ CONTEXT_SCHEMA: dict[str, pl.DataType] = {
 }
 
 #: the canonical columns an adapter adds beside the descriptors (read here, dropped after)
-CANONICAL = ("_ord", "_period", "_sec", "_team", "_poss", "_home_score", "_away_score")
-#: ... optional: ``_made_ft`` (default: never) and ``_dist`` (shot distance in feet; default: unknown)
+CANONICAL = ("_ord", "_period", "_sec", "_team", "_poss", "_offense", "_home_score", "_away_score")
+#: ... optional: ``_made_ft`` (default: never), ``_dist`` (shot distance in feet; default: unknown) and ``_pro``
+#: (a pro game; default: 12-minute quarters are pro, halves college, 10-minute quarters unknown)
 _DESCRIPTORS = (
     "is_field_goal",
     "is_made_shot",
@@ -103,7 +116,6 @@ _DESCRIPTORS = (
     "ft_kind",
     "foul_class",
 )
-_NON_SHOOTING = ("personal", "loose_ball", "take", "transition_take", "blocking", "clear_path", "inbound")
 _G = "game_id"
 
 
@@ -129,8 +141,9 @@ def _period_lengths() -> tuple[pl.Expr, pl.Expr]:
     period's own first clock reading, which a source can start late.
     """
     first = pl.col("_sec").filter(pl.col("_period") == 1).max().over(_G)
-    reg_len = pl.when(first > 720).then(1200.0).when(first > 600).then(720.0).otherwise(600.0)
-    reg_n = pl.when(reg_len == 1200.0).then(2).otherwise(4)
+    # no clock in the first period (a frame starting at the second half): regulation unknown, the lengths null
+    reg_len = pl.when(first > 720).then(1200.0).when(first > 600).then(720.0).when(first.is_not_null()).then(600.0)
+    reg_n = pl.when(reg_len == 1200.0).then(2).when(reg_len.is_not_null()).then(4)
     return pl.when(pl.col("_period") > reg_n).then(300.0).otherwise(reg_len), reg_n
 
 
@@ -243,6 +256,12 @@ def _possession_columns(ev: pl.DataFrame) -> pl.DataFrame:
 def _row_columns(ev: pl.DataFrame) -> pl.DataFrame:
     """``is_putback``, ``is_and_one``, ``is_end_period_heave`` and ``is_clutch``."""
     fga = _true("is_field_goal")
+    # a row just after its team's make at the same clock: a free throw there is that make's, never a later one's
+    last_make = (
+        pl.when(fga & _true("is_made_shot")).then(pl.struct("_team", "_period", "_sec")).forward_fill().shift(1)
+    ).over(**_over())
+    same = [last_make.struct.field(c) == pl.col(c) for c in ("_team", "_period", "_sec")]
+    ev = ev.with_columns(pl.all_horizontal(same).fill_null(False).alias("_ft_after_make"))
     live_oreb = _true("is_offensive_rebound") & ~_true("is_deadball_rebound")
     # a dead ball since the rebound (another rebound, a free throw, a timeout) means an inbound came first
     dead = _true("is_rebound") | _true("is_free_throw") | _true("is_timeout")
@@ -270,7 +289,7 @@ def _row_columns(ev: pl.DataFrame) -> pl.DataFrame:
     near = near & ((pl.col("_sec") - nxt["_sec"]) <= FT_TRIP_GAP)
     one_shot = (nxt["ft_attempts"] == 1) & (nxt["ft_kind"] == "regular")
     # a free throw naming no "n of m" (stats.ncaa.org's V1 text) cannot say it was one shot
-    and_one = (
+    after = (
         pl.when(~(fouled_make & near.fill_null(False)))
         .then(False)
         .when(nxt["ft_kind"].is_in(["technical", "flagrant"]).fill_null(False))
@@ -279,6 +298,30 @@ def _row_columns(ev: pl.DataFrame) -> pl.DataFrame:
         .then(None)
         .otherwise(one_shot.fill_null(False))
     )
+    # a source can list the and-one's free throw before its make, at the same clock: the shooter's team's lone
+    # regular free throw just before
+    cols = ("_team", "_period", "_sec", "ft_attempts", "ft_kind", "_ord", "_ft_after_make")
+    prv = pl.when(_true("is_free_throw")).then(pl.struct(cols)).forward_fill().shift(1).over(**_over())
+    # with no shot, rebound or turnover between: a putback after a missed and-one free throw is not paired with it again
+    last_play = (
+        pl.when(fga | _true("is_rebound") | _true("is_turnover"))
+        .then(pl.col("_ord"))
+        .forward_fill()
+        .shift(1)
+        .over(**_over())
+    )
+    before = (
+        fouled_make
+        & (last_play.is_null() | (last_play < prv.struct.field("_ord")))
+        & (prv.struct.field("_ft_after_make") == False)
+        & (prv.struct.field("_team") == pl.col("_team"))
+        & (prv.struct.field("_period") == pl.col("_period"))
+        & (prv.struct.field("_sec") == pl.col("_sec"))
+        & (prv.struct.field("ft_attempts") == 1)
+        & (prv.struct.field("ft_kind") == "regular")
+    ).fill_null(False)
+    and_one = pl.when(before & (after == False).fill_null(True)).then(True).otherwise(after)
+    and_one_ft = pl.when(after == True).then(nxt["_ord"]).when(and_one == True).then(prv.struct.field("_ord"))
     late = fga & (pl.col("_sec") <= HEAVE_SECONDS)
     far = (pl.col("shot_family") == "heave").fill_null(False) | (pl.col("_dist") >= HEAVE_FEET).fill_null(False)
     unknown = pl.col("shot_family").is_null() & pl.col("_dist").is_null()
@@ -292,10 +335,10 @@ def _row_columns(ev: pl.DataFrame) -> pl.DataFrame:
     return ev.with_columns(
         putback.fill_null(False).alias("is_putback"),
         and_one.alias("is_and_one"),
-        pl.when(and_one).then(nxt["_ord"]).alias("_and_one_ft"),
+        and_one_ft.alias("_and_one_ft"),
         heave.alias("is_end_period_heave"),
         clutch.fill_null(False).alias("is_clutch"),
-    )
+    ).drop("_ft_after_make")
 
 
 def _fouls_at_clock() -> list[pl.Expr]:
@@ -316,6 +359,24 @@ def _fouls_at_clock() -> list[pl.Expr]:
 def _ft_trips(ev: pl.DataFrame) -> pl.DataFrame:
     """``ft_trip_id`` / ``ft_trip_kind`` on free-throw rows."""
     and_one_fts = ev["_and_one_ft"].drop_nulls().implode()
+    # the last foul before each row, for a trip whose clock ran on from its foul's (ESPN college 6:00 -> 5:59)
+    last_foul = pl.when(_true("is_foul")).then(pl.struct("_team", "_period", "_sec", "foul_class"))
+    last_foul = last_foul.forward_fill().over(**_over())
+    near_foul = (
+        (last_foul.struct.field("_team") != pl.col("_team"))
+        & (last_foul.struct.field("_period") == pl.col("_period"))
+        & ((last_foul.struct.field("_sec") - pl.col("_sec")) <= FT_TRIP_GAP)
+    ).fill_null(False)
+    lf_class = pl.when(near_foul).then(last_foul.struct.field("foul_class"))
+    ev = ev.with_columns(
+        pl.when(lf_class.is_in(["technical", "double_technical"]))
+        .then(pl.lit("technical"))
+        .when(lf_class.is_in(["flagrant_1", "flagrant_2"]))
+        .then(pl.lit("flagrant"))
+        .alias("_lf_tech"),
+        lf_class.is_in(["shooting", "shooting_block"]).fill_null(False).alias("_lf_shoot"),
+        lf_class.is_in(_NON_SHOOTING).fill_null(False).alias("_lf_bonus"),
+    )
     ft = ev.filter(_true("is_free_throw")).with_columns(pl.col("ft_kind").fill_null("").alias("_kind"))
     # a run: one team's free throws, each within FT_TRIP_GAP seconds of the last; in a run the j-th "n of m"
     # of each kind and n joins that kind's trip j, so a source listing them out of order ("2of2" before
@@ -343,26 +404,36 @@ def _ft_trips(ev: pl.DataFrame) -> pl.DataFrame:
         .then(pl.lit("shooting"))
         .when(pl.col("_bonus_by_other").any().over(*trip))
         .then(pl.lit("bonus"))
+        .when(pl.col("_lf_tech").first().over(*trip).is_not_null())
+        .then(pl.col("_lf_tech").first().over(*trip))
+        .when(pl.col("_lf_shoot").first().over(*trip))
+        .then(pl.lit("shooting"))
+        .when(pl.col("_lf_bonus").first().over(*trip))
+        .then(pl.lit("bonus"))
     )
     ft = ft.with_columns(kind.first().over(*trip).alias("ft_trip_kind"))
     return ev.join(ft.select("_ord", "ft_trip_id", "ft_trip_kind"), on="_ord", how="left", maintain_order="left")
 
 
 def possession_context(ev: pl.DataFrame) -> pl.DataFrame:
-    """The :data:`CONTEXT_SCHEMA` columns for canonical play rows, as the module docstring defines them.
+    """The :data:`CONTEXT_SCHEMA` and game-state columns for canonical play rows, as the module docstrings define them.
 
     Args:
         ev: One or more games, any row order: ``game_id``, the canonical columns (:data:`CANONICAL`:
             ``_ord`` the play order, unique across the whole frame (the joins key on it alone); ``_period``;
             ``_sec`` the seconds left in the period; ``_team`` the row's team; ``_poss`` the possession within
-            the game, null off any; ``_home_score`` / ``_away_score`` after the play), optionally ``_made_ft`` and ``_dist``, and the shared descriptor columns.
+            the game, null off any; ``_offense`` the team with the ball; ``_home_score`` / ``_away_score``
+            after the play), optionally ``_made_ft``, ``_dist``, ``_pro`` (inferred from the period length when
+            absent) and ``_tech_class``, and the shared descriptor columns.
 
     Returns:
-        ``_ord`` and the :data:`CONTEXT_SCHEMA` columns, one row per input row. The possession columns are
-        null on a row with no possession. ``is_and_one`` is null where the next free throw names no "n of m"
-        (stats.ncaa.org's V1 text, and older ESPN college finals: "missed Free Throw."), and
-        ``is_end_period_heave`` where a late shot has neither a type nor a distance, or no clock; the other
-        Booleans are never null.
+        ``_ord`` and the :data:`CONTEXT_SCHEMA` and
+        :data:`~sportsdataverse._basketball_game_state.GAME_STATE_SCHEMA` columns, one row per input row. The
+        possession columns are null on a row with no possession. ``is_and_one`` is null where the next free
+        throw names no "n of m" (stats.ncaa.org's V1 text, and older ESPN college finals: "missed Free
+        Throw."), and ``is_end_period_heave`` where a late shot has neither a type nor a distance, or no clock;
+        the other context Booleans are never null. The game-state columns' nulls are in
+        :mod:`~sportsdataverse._basketball_game_state`.
 
     Raises:
         ValueError: When a column the rules read is missing.
@@ -372,17 +443,25 @@ def possession_context(ev: pl.DataFrame) -> pl.DataFrame:
         raise ValueError(f"possession_context: missing column(s) {missing}")
     if not ev["_ord"].is_unique().all():
         raise ValueError("possession_context: _ord must be unique across the frame")
-    ev = ev.with_columns(
-        pl.lit(None, dtype=pl.Boolean).alias("_made_ft") if "_made_ft" not in ev.columns else pl.col("_made_ft"),
-        pl.lit(None, dtype=pl.Float64).alias("_dist") if "_dist" not in ev.columns else pl.col("_dist"),
-        pl.col("_sec").cast(pl.Float64),
-    ).sort(_G, "_ord")
+    out_schema = {**CONTEXT_SCHEMA, **GAME_STATE_SCHEMA}
+    ev = (
+        ev.drop(list(out_schema), strict=False)
+        .with_columns(
+            pl.lit(None, dtype=pl.Boolean).alias("_made_ft") if "_made_ft" not in ev.columns else pl.col("_made_ft"),
+            pl.lit(None, dtype=pl.Float64).alias("_dist") if "_dist" not in ev.columns else pl.col("_dist"),
+            pl.col("_sec").cast(pl.Float64),
+        )
+        .sort(_G, "_ord")
+    )
     period_len, reg_n = _period_lengths()
     ev = ev.with_columns(period_len.alias("_period_len"), reg_n.alias("_reg_periods"), *_fouls_at_clock())
+    if "_pro" not in ev.columns:
+        pro = pl.when(pl.col("_period_len").max().over(_G) == 720.0).then(True).when(pl.col("_reg_periods") == 2)
+        ev = ev.with_columns(pro.then(False).alias("_pro"))
     if ev.is_empty():
-        return ev.select("_ord", *(pl.lit(None, dtype=t).alias(c) for c, t in CONTEXT_SCHEMA.items()))
-    out = _ft_trips(_row_columns(_possession_columns(ev)))
-    return out.select("_ord", *(pl.col(c).cast(t) for c, t in CONTEXT_SCHEMA.items())).sort("_ord")
+        return ev.select("_ord", *(pl.lit(None, dtype=t).alias(c) for c, t in out_schema.items()))
+    out = game_state(_ft_trips(_row_columns(_possession_columns(ev))))
+    return out.select("_ord", *(pl.col(c).cast(t) for c, t in out_schema.items())).sort("_ord")
 
 
 #: the ESPN release adds its possession and offense too (the second-chance count's, which the release lacked)
@@ -390,12 +469,36 @@ ESPN_CONTEXT_SCHEMA: dict[str, pl.DataType] = {
     "possession_number": pl.Int64(),
     "offense_team_id": pl.Int32(),
     **CONTEXT_SCHEMA,
+    **GAME_STATE_SCHEMA,
 }
+#: stats.ncaa.org rows already carry ``is_transition`` / ``is_garbage_time`` (bigballR's) and an ``in_penalty``
+#: qualifier (Int8, filled in place), and college has no 2-for-1
+NCAA_CONTEXT_SCHEMA: dict[str, pl.DataType] = {
+    **CONTEXT_SCHEMA,
+    **{
+        c: t
+        for c, t in GAME_STATE_SCHEMA.items()
+        if c not in ("two_for_one", "is_transition", "is_garbage_time", "in_penalty")
+    },
+}
+#: stats.nba.com's v3 text already carries the foul counters; its possessions release the pace flags
+V3_CONTEXT_SCHEMA: dict[str, pl.DataType] = {
+    **CONTEXT_SCHEMA,
+    "is_foul_to_give": pl.Boolean(),
+    "is_intentional_foul": pl.Boolean(),
+}
+_FOUL_FILLED = ("foul_class", "is_shooting_foul", "is_offensive_foul")
 
 
-def _attach(pbp: pl.DataFrame, ev: pl.DataFrame, schema: dict[str, pl.DataType]) -> pl.DataFrame:
-    """``pbp`` (with an ``_ord`` row index) plus the context columns, in input order, ``_ord`` dropped."""
-    ctx = possession_context(ev)
+def _attach(
+    pbp: pl.DataFrame, ev: pl.DataFrame, schema: dict[str, pl.DataType], rename: dict[str, str] | None = None
+) -> pl.DataFrame:
+    """``pbp`` (with an ``_ord`` row index) plus the context columns, in input order, ``_ord`` dropped.
+
+    ``rename`` maps a schema name to the context column it takes (one the frame already has under that name).
+    """
+    rename = rename or {}
+    ctx = possession_context(ev).rename({v: k for k, v in rename.items()})
     return (
         pbp.join(ctx, on="_ord", how="left", maintain_order="left")
         .with_columns(pl.col(c).cast(t) for c, t in schema.items())
@@ -403,7 +506,7 @@ def _attach(pbp: pl.DataFrame, ev: pl.DataFrame, schema: dict[str, pl.DataType])
     )
 
 
-def espn_possession_context(pbp: pl.DataFrame) -> pl.DataFrame:
+def espn_possession_context(pbp: pl.DataFrame, *, pro: bool | None = None) -> pl.DataFrame:
     """:data:`ESPN_CONTEXT_SCHEMA` appended to ESPN basketball pbp that carries the descriptor flags.
 
     The possession and its offense are
@@ -415,10 +518,14 @@ def espn_possession_context(pbp: pl.DataFrame) -> pl.DataFrame:
             ``order_index`` order where the game's is complete, else ``game_play_number``'s), with the
             :func:`~sportsdataverse._basketball_pbp_flags.espn_descriptor_flags` columns (and
             ``shot_distance``, when present, for the heave).
+        pro: A pro game (NBA, WNBA): the penalty, shot clock and 2-for-1 rules. ``None`` reads it from the
+            clock (12-minute quarters pro, halves college), which leaves a 10-minute-quarters game unknown.
 
     Returns:
-        ``pbp`` with the columns appended (null on a row without a ``game_id``); an empty ``pbp`` gets them
-        typed and empty.
+        ``pbp`` with the columns appended (null on a row without a ``game_id``), and a foul row with no
+        ``foul_class`` (ESPN's college text names none) given an inferred one
+        (:func:`~sportsdataverse._basketball_game_state.infer_foul_class`) with its ``is_shooting_foul`` /
+        ``is_offensive_foul``; an empty ``pbp`` gets the columns typed and empty.
 
     Raises:
         ValueError: When ``pbp`` has no period clock, or lacks a column the rules read.
@@ -446,19 +553,26 @@ def espn_possession_context(pbp: pl.DataFrame) -> pl.DataFrame:
         clock.alias("_sec"),
         pl.col("team_id").cast(pl.Int64).alias("_team"),
         pl.col("possession_number").alias("_poss"),
+        pl.col("offense_team_id").cast(pl.Int64).alias("_offense"),
         pl.col("home_score").alias("_home_score"),
         pl.col("away_score").alias("_away_score"),
         (_true("is_free_throw") & _true("scoring_play")).alias("_made_ft"),
         (pl.col("shot_distance") if "shot_distance" in pbp.columns else pl.lit(None, dtype=pl.Float64)).alias("_dist"),
+        *([pl.lit(pro).alias("_pro")] if pro is not None else []),
+        *([pl.col("athlete_id_1").alias("_player")] if "athlete_id_1" in pbp.columns else []),
     )
-    base = indexed.join(
-        sc.select("_ord", "possession_number", "offense_team_id"), on="_ord", how="left", maintain_order="left"
+    ev = infer_foul_class(ev)
+    base = indexed.drop(_FOUL_FILLED).join(
+        ev.select("_ord", "possession_number", "offense_team_id", *_FOUL_FILLED),
+        on="_ord",
+        how="left",
+        maintain_order="left",
     )
-    return _attach(base, ev, ESPN_CONTEXT_SCHEMA)
+    return _attach(base.select(*indexed.columns, "possession_number", "offense_team_id"), ev, ESPN_CONTEXT_SCHEMA)
 
 
 def ncaa_possession_context(pbp: pl.DataFrame) -> pl.DataFrame:
-    """:data:`CONTEXT_SCHEMA` appended to ``parse_ncaa_bb_game_pbp`` rows (with their descriptor columns).
+    """:data:`NCAA_CONTEXT_SCHEMA` appended to ``parse_ncaa_bb_game_pbp`` rows (with their descriptor columns).
 
     The possession and its offense are the page's ``poss_num`` / ``poss_team``. A game whose descriptors are
     all null (an unsplit 2009-10 page) gets null context columns. Context columns already on ``pbp`` are
@@ -473,9 +587,9 @@ def ncaa_possession_context(pbp: pl.DataFrame) -> pl.DataFrame:
     Raises:
         ValueError: When ``pbp`` lacks a column the rules read.
     """
-    pbp = pbp.drop(list(CONTEXT_SCHEMA), strict=False)
+    pbp = pbp.drop(list(NCAA_CONTEXT_SCHEMA), strict=False)
     if pbp.is_empty():
-        return pbp.with_columns(pl.lit(None, dtype=t).alias(c) for c, t in CONTEXT_SCHEMA.items())
+        return pbp.with_columns(pl.lit(None, dtype=t).alias(c) for c, t in NCAA_CONTEXT_SCHEMA.items())
     mm_ss = pl.col("clock").str.extract_groups(r"^(\d+):(\d+(?:\.\d+)?)")
     indexed = pbp.with_row_index("_ord")
     ev = indexed.with_columns(
@@ -483,10 +597,88 @@ def ncaa_possession_context(pbp: pl.DataFrame) -> pl.DataFrame:
         (mm_ss.struct.field("1").cast(pl.Float64) * 60 + mm_ss.struct.field("2").cast(pl.Float64)).alias("_sec"),
         pl.col("event_team").alias("_team"),
         pl.col("poss_num").alias("_poss"),
+        pl.col("poss_team").alias("_offense"),
         pl.col("home_score").alias("_home_score"),
         pl.col("away_score").alias("_away_score"),
         (_true("is_free_throw") & (pl.col("event_result") == "made")).alias("_made_ft"),
+        pl.lit(False).alias("_pro"),
+        pl.col("foul_tech_class").alias("_tech_class"),
     )
-    out = _attach(indexed, ev, CONTEXT_SCHEMA)
+    out = _attach(indexed, ev, {**NCAA_CONTEXT_SCHEMA, "_penalty": pl.Boolean()}, {"_penalty": "in_penalty"})
     unsplit = pl.col("is_field_goal").is_null().all().over(_G)
-    return out.with_columns(pl.when(~unsplit).then(pl.col(c)).alias(c) for c in CONTEXT_SCHEMA)
+    out = out.with_columns(pl.when(~unsplit).then(pl.col(c)).alias(c) for c in NCAA_CONTEXT_SCHEMA)
+    # the qualifier column the builder already carries (always null: the vendor prints no penalty token), filled
+    # in place and in its dtype: 1 / 0 on a foul row, null elsewhere
+    penalty = pl.when(~unsplit).then(pl.col("_penalty")).cast(pl.Int8).alias("in_penalty")
+    return out.with_columns(penalty).drop("_penalty")
+
+
+def v3_possession_context(pbp: pl.DataFrame, possessions: pl.DataFrame) -> pl.DataFrame:
+    """:data:`V3_CONTEXT_SCHEMA` appended to stats.nba.com v3 pbp, on the possession engine's possessions.
+
+    Each row takes the possession whose ``start_order_index``..``end_order_index`` holds its ``order_index``, and
+    that possession's ``offense_team_id``. The v3 text's own ``team_fouls_period`` / ``in_penalty`` stay as they are
+    (this module's rule reproduces them on the fixtures), and the pace flags (``is_transition``,
+    ``is_garbage_time``, ``two_for_one``) live on the possessions release. Context columns already on ``pbp`` are
+    replaced.
+
+    Args:
+        pbp: One or more games of ``enhanced_pbp_from_payload`` output (NBA, WNBA, G League), any row order.
+        possessions: ``build_possessions`` output for the same games (``game_id``, ``start_order_index``,
+            ``end_order_index``, ``possession_number``, ``offense_team_id``).
+
+    Returns:
+        ``pbp`` in its row order with the columns appended; a row no possession covers (the period rows, the
+        opening jump ball) gets null possession columns. An empty ``pbp`` gets them typed and empty.
+
+    Raises:
+        ValueError: When a column the rules read is missing from either frame, the ``game_id`` dtypes differ, or
+            two possessions' order-index spans overlap.
+    """
+    pbp = pbp.drop(list(V3_CONTEXT_SCHEMA), strict=False)
+    if pbp.is_empty():
+        return pbp.with_columns(pl.lit(None, dtype=t).alias(c) for c, t in V3_CONTEXT_SCHEMA.items())
+    return _attach(*_v3_events(pbp, possessions), V3_CONTEXT_SCHEMA)
+
+
+def _v3_events(pbp: pl.DataFrame, possessions: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """``pbp`` with its ``_ord`` and the canonical v3 rows for :func:`possession_context`."""
+    span = ("start_order_index", "end_order_index")
+    missing = [c for c in (_G, *span, "possession_number", "offense_team_id") if c not in possessions.columns]
+    if missing:
+        raise ValueError(f"v3_possession_context: possessions is missing column(s) {missing}")
+    need = (_G, "order_index", "period", "seconds_remaining", "team_id", "score_home", "score_away", "shot_result")
+    missing = [c for c in (*need, "shot_distance", "is_free_throw") if c not in pbp.columns]
+    if missing:
+        raise ValueError(f"v3_possession_context: pbp is missing column(s) {missing}")
+    if pbp.schema[_G] != possessions.schema[_G]:
+        raise ValueError(f"v3_possession_context: game_id dtypes differ ({pbp.schema[_G]} vs {possessions.schema[_G]})")
+    start, end = (pl.col(c).cast(pl.Int64) for c in span)
+    cover = possessions.select(
+        _G,
+        pl.int_ranges(start, end + 1).alias("_oi"),
+        pl.col("possession_number").cast(pl.Int64).alias("_poss"),
+        pl.col("offense_team_id").cast(pl.Int64).alias("_offense"),
+    ).explode("_oi", empty_as_null=False)
+    if cover.select(_G, "_oi").drop_nulls().is_duplicated().any():
+        raise ValueError("v3_possession_context: two possessions' order_index spans overlap")
+    rows = pbp.with_row_index("_row")
+    order = rows.select("_row", _G, "order_index").sort(_G, "order_index", "_row")
+    indexed = rows.join(order.select("_row").with_row_index("_ord"), on="_row", maintain_order="left").drop("_row")
+    ev = indexed.join(
+        cover,
+        left_on=[_G, pl.col("order_index").cast(pl.Int64)],
+        right_on=[_G, "_oi"],
+        how="left",
+        maintain_order="left",
+    ).with_columns(
+        pl.col("period").alias("_period"),
+        pl.col("seconds_remaining").alias("_sec"),
+        pl.col("team_id").cast(pl.Int64).alias("_team"),
+        pl.col("score_home").cast(pl.Int64, strict=False).alias("_home_score"),
+        pl.col("score_away").cast(pl.Int64, strict=False).alias("_away_score"),
+        (_true("is_free_throw") & (pl.col("shot_result") == "Made")).alias("_made_ft"),
+        pl.col("shot_distance").cast(pl.Float64).alias("_dist"),
+        pl.lit(True).alias("_pro"),
+    )
+    return indexed, ev

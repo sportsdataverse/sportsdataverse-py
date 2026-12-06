@@ -17,7 +17,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse._basketball_possession_context import (
-    CONTEXT_SCHEMA,
+    NCAA_CONTEXT_SCHEMA,
     ESPN_CONTEXT_SCHEMA,
     espn_possession_context,
     ncaa_possession_context,
@@ -109,7 +109,7 @@ def _load(case: Path | str) -> tuple[str, pl.DataFrame, list[dict[str, Any]]]:
 @pytest.mark.parametrize("case", ALL)
 def test_columns_and_period_starts(case: Path | str) -> None:
     _, df, rows = _load(case)
-    schema = ESPN_CONTEXT_SCHEMA if isinstance(case, Path) else CONTEXT_SCHEMA
+    schema = ESPN_CONTEXT_SCHEMA if isinstance(case, Path) else NCAA_CONTEXT_SCHEMA
     assert df.columns[-len(schema) :] == list(schema) and dict(df.select(list(schema)).schema) == schema
     for c in ("is_putback", "is_clutch"):
         assert df[c].null_count() == 0, c
@@ -148,10 +148,25 @@ def test_and_ones_pair_with_their_trip(case: Path | str) -> None:
     assert len(makes) == len(trips)
     if isinstance(case, Path) and case.name.startswith("nba"):
         assert makes  # every NBA final holds and-ones; a rule that finds none must fail here
-    for i in makes:  # the next free throw is the shooter's team's lone one, within the trip gap
-        nxt = next(r for r in rows[i + 1 :] if r["is_free_throw"])
-        assert nxt["_team"] == rows[i]["_team"] and nxt["ft_attempts"] == 1 and nxt["ft_trip_kind"] == "and_one"
-        assert rows[i]["_sec"] - nxt["_sec"] <= 5
+    for i in makes:  # the shooter's team's lone free throw: the next one within the trip gap, or one listed
+        # just before the make at its clock (a source can write the and-one's free throw first)
+        nxt = next((r for r in rows[i + 1 :] if r["is_free_throw"]), None)
+        prv = next((r for r in reversed(rows[:i]) if r["is_free_throw"]), None)
+        after = (
+            nxt is not None
+            and nxt["_team"] == rows[i]["_team"]
+            and nxt["ft_attempts"] == 1
+            and nxt["ft_trip_kind"] == "and_one"
+            and rows[i]["_sec"] - nxt["_sec"] <= 5
+        )
+        before = (
+            prv is not None
+            and prv["_team"] == rows[i]["_team"]
+            and prv["ft_attempts"] == 1
+            and prv["ft_trip_kind"] == "and_one"
+            and prv["_sec"] == rows[i]["_sec"]
+        )
+        assert after or before
 
 
 def _code(r: dict[str, Any], trip_fouls: set[tuple[Any, float, Any]]) -> str | None:
@@ -273,7 +288,7 @@ def test_hand_checked_rows() -> None:
 def test_unsplit_and_v1_pages() -> None:
     # the unsplit 2009-10 page carries no descriptors, so no context; the V1 text names no "n of m"
     _, unsplit = _ncaa("qualifiers/pbp_1107641")
-    assert unsplit.select(list(CONTEXT_SCHEMA)).null_count().row(0) == (unsplit.height,) * len(CONTEXT_SCHEMA)
+    assert unsplit.select(list(NCAA_CONTEXT_SCHEMA)).null_count().row(0) == (unsplit.height,) * len(NCAA_CONTEXT_SCHEMA)
     _, v1 = _ncaa("qualifiers/pbp_514736")
     assert v1["possession_start_type"].null_count() < v1.height
     fouled = v1.filter(pl.col("is_and_one").is_null())
@@ -281,8 +296,9 @@ def test_unsplit_and_v1_pages() -> None:
 
 
 def test_game_boundary_empty_and_second_call() -> None:
+    # two leagues whose clock tells pro from college (a 10-minute-quarters game needs ``pro=``)
     _, a = _final(FINALS[0])
-    _, b = _final(FINALS[-1])
+    _, b = _final(next(p for p in FINALS if p.name.startswith("nba")))
     both = pl.concat([a, b], how="diagonal_relaxed")
     again = espn_possession_context(both)
     for gid, frame in ((a["game_id"][0], a), (b["game_id"][0], b)):
@@ -301,6 +317,7 @@ def test_game_boundary_empty_and_second_call() -> None:
                 pl.lit(0.0).alias("_sec"),
                 pl.col("team_id").alias("_team"),
                 pl.col("possession_number").alias("_poss"),
+                pl.col("offense_team_id").alias("_offense"),
                 pl.col("home_score").alias("_home_score"),
                 pl.col("away_score").alias("_away_score"),
             )
@@ -320,6 +337,63 @@ def test_a_late_lone_free_throw_is_no_and_one() -> None:
     ).drop("r")
     out = ncaa_possession_context(moved)
     assert out["is_and_one"][make["r"]] is False and out["ft_trip_kind"][ft["r"]] != "and_one"
+
+
+def test_an_and_one_free_throw_listed_before_its_make() -> None:
+    # a real and-one, its free throw listed just before the make at the make's clock (0.4-0.7% of a season's
+    # and-ones are written this way): still an and-one, its trip still and_one
+    _, df = _ncaa("qualifiers/pbp_6388769", *NCAA["qualifiers/pbp_6388769"])
+    rows = df.with_row_index("r")
+    make = rows.filter(pl.col("is_and_one")).row(0, named=True)
+    ft = rows.filter((pl.col("r") > make["r"]) & pl.col("is_free_throw")).row(0, named=True)
+    order = [r for r in range(rows.height) if r != ft["r"]]
+    order.insert(order.index(make["r"]), ft["r"])
+    moved = (
+        rows.with_columns(
+            pl.when(pl.col("r") == ft["r"]).then(pl.lit(make["clock"])).otherwise(pl.col("clock")).alias("clock")
+        )
+        .join(pl.DataFrame({"r": order, "_new": range(len(order))}, schema={"r": pl.UInt32, "_new": pl.Int64}), on="r")
+        .sort("_new")
+    )
+    out = ncaa_possession_context(moved.drop("r", "_new")).with_columns(moved["r"])
+    assert out.filter(pl.col("r") == make["r"])["is_and_one"].item() is True
+    assert out.filter(pl.col("r") == ft["r"])["ft_trip_kind"].item() == "and_one"
+
+
+def test_a_putback_after_a_missed_and_one_free_throw_takes_none_of_it() -> None:
+    # the reviewer's case: a real and-one, its free throw missed, an offensive rebound and a made putback all at
+    # the make's clock; the putback sees the same foul and free throw but is not a second and-one
+    _, df = _ncaa("qualifiers/pbp_6388769", *NCAA["qualifiers/pbp_6388769"])
+    rows = df.with_row_index("r").with_columns(pl.col("r").cast(pl.Int64))
+    make = rows.filter(pl.col("is_and_one")).row(0, named=True)
+    ft = rows.filter((pl.col("r") > make["r"]) & pl.col("is_free_throw")).row(0, named=True)
+    at = {c: pl.lit(make[c], dtype=rows.schema[c]) for c in ("period", "clock")}
+    reb = rows.filter(pl.col("is_rebound") & (pl.col("event_team") == make["event_team"])).head(1)
+    extra = pl.concat([reb.with_columns(**at), rows.filter(pl.col("r") == make["r"])])
+    extra = extra.with_columns(pl.Series("r", [-1, -2], pl.Int64))
+    rows = rows.with_columns(
+        pl.when(pl.col("r") == ft["r"]).then(pl.lit("missed")).otherwise(pl.col("event_result")).alias("event_result")
+    )
+    cut = rows["r"].to_list().index(ft["r"]) + 1
+    edited = pl.concat([rows.head(cut), extra, rows.slice(cut)])
+    out = ncaa_possession_context(edited.drop("r")).with_columns(edited["r"])
+    assert out.filter(pl.col("r") == make["r"])["is_and_one"].item() is True
+    assert out.filter(pl.col("r") == -2)["is_and_one"].item() is False
+
+
+def test_a_second_make_at_the_clock_takes_no_claimed_free_throw() -> None:
+    # a real and-one whose make is duplicated after its made free throw (a feed's repeated row): the copy sees
+    # the same foul and the free throw just before it, but the free throw is the first make's
+    _, df = _ncaa("qualifiers/pbp_6388769", *NCAA["qualifiers/pbp_6388769"])
+    rows = df.with_row_index("r").with_columns(pl.col("r").cast(pl.Int64))
+    make = rows.filter(pl.col("is_and_one")).row(0, named=True)
+    ft = rows.filter((pl.col("r") > make["r"]) & pl.col("is_free_throw")).row(0, named=True)
+    copy = rows.filter(pl.col("r") == make["r"]).with_columns(r=pl.lit(-1, pl.Int64))
+    cut = rows["r"].to_list().index(ft["r"]) + 1
+    edited = pl.concat([rows.head(cut), copy, rows.slice(cut)])
+    out = ncaa_possession_context(edited.drop("r")).with_columns(edited["r"])
+    assert out.filter(pl.col("r") == make["r"])["is_and_one"].item() is True
+    assert out.filter(pl.col("r") == -1)["is_and_one"].item() is False
 
 
 def test_a_technical_free_throw_hands_nothing_over() -> None:

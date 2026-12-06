@@ -83,6 +83,14 @@ def test_a_feed_without_wallclock_has_no_snap_gaps():
     assert plays["secs_since_prev_snap"].null_count() == plays.height
 
 
+def test_an_all_null_wallclock_of_another_dtype_reads_as_missing():
+    # the CBS adapter carries wallclock as an all-null Float64; `.str` on it raised SchemaError
+    frame = _game([("1", "A", "PUNT", 1, ["snap", "snap"])]).with_columns(wallclock=pl.lit(None, pl.Float64))
+    out = add_possession_flags(frame, league="cfb")
+    assert out["secs_since_prev_snap"].null_count() == out.height
+    assert out["wallclock"].dtype == pl.String
+
+
 def test_after_timeout_marks_the_first_snap_after_a_team_timeout():
     plays = run(401772726).plays.sort("game_play_number")
     timeout = (pl.col("homeTimeoutCalled") == True) | (pl.col("awayTimeoutCalled") == True)

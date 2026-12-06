@@ -58,6 +58,16 @@ _NEEDED = (
 )
 
 
+def _espn_id(col: str) -> pl.Expr:
+    """An ESPN team id as Int64: null for a non-Division I team, given as null or an empty string.
+
+    Read as R's ``as.integer`` reads it: ASCII padding stripped, through Float64 so a Float64 column or ``"12.0"`` is
+    read too; any other text raises.
+    """
+    text = pl.col(col).cast(pl.Utf8).str.strip_chars(" \t\n\r\f\v")
+    return pl.when(text != "").then(text).cast(pl.Float64).cast(pl.Int64)
+
+
 def ncaa_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Add the canonical cross-league columns to ``ncaa_{mbb,wbb}_pbp`` rows.
 
@@ -98,8 +108,7 @@ def ncaa_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> 
     home_off = pl.col("poss_team") == pl.col("home")
     # null-safe branches: a null poss_team gives null ids and slots, never the away side by default
     home_ball, away_ball = home_off == True, home_off == False
-    home_id = pl.col("home_espn_team_id").cast(pl.Int64)
-    away_id = pl.col("away_espn_team_id").cast(pl.Int64)
+    home_id, away_id = _espn_id("home_espn_team_id"), _espn_id("away_espn_team_id")
     mins = pl.col("clock").str.extract(r"^(\d+):", 1).cast(pl.Float64)
     secs = pl.col("clock").str.extract(r":(\d+(?:\.\d+)?)$", 1).cast(pl.Float64)
     is_fg = result.is_in(["made", "missed"]).fill_null(False) & (etype != "Free Throw").fill_null(True)
@@ -170,7 +179,9 @@ def _shot_keys(pbp: pl.DataFrame, shots: pl.DataFrame) -> tuple[pl.DataFrame, pl
     clock = pl.col("clock").str.split(":")
     fg = (
         pbp.with_row_index("_r")
-        .filter(pl.col("shot_value").is_in([2, 3]) & pl.col("event_result").is_in(["made", "missed"]))
+        .filter(
+            pl.col("shot_value").cast(pl.Float64).is_in([2.0, 3.0]) & pl.col("event_result").is_in(["made", "missed"])
+        )
         .select(
             "_r",
             pl.col("contest_id").cast(pl.Utf8),
@@ -191,7 +202,8 @@ def _shot_keys(pbp: pl.DataFrame, shots: pl.DataFrame) -> tuple[pl.DataFrame, pl
         shots.select(
             pl.col("contest_id").cast(pl.Utf8),
             pl.col("period").cast(pl.Int64),
-            pl.col("sec_left").cast(pl.Float64),
+            # a NaN time is a missing one: polars would sort it first and join it to another NaN
+            pl.col("sec_left").cast(pl.Float64).fill_nan(None),
             pl.col("made").cast(pl.Boolean),
             pl.col("point_value").cast(pl.Int64),
             pl.col("shooter_player_id").cast(pl.Utf8).alias("shooter"),
@@ -417,8 +429,7 @@ def _possession_columns() -> list[pl.Expr]:
     """The canonical columns read from a possessions row and its play-by-play box."""
     home_off = pl.col("poss_team") == pl.col("home")
     home_ball, away_ball = home_off == True, home_off == False
-    home_id = pl.col("home_espn_team_id").cast(pl.Int64)
-    away_id = pl.col("away_espn_team_id").cast(pl.Int64)
+    home_id, away_id = _espn_id("home_espn_team_id"), _espn_id("away_espn_team_id")
     return [
         pl.col("contest_id").cast(pl.Utf8).alias("game_id"),
         pl.col("poss_num").cast(pl.Int64).alias("possession_number"),
