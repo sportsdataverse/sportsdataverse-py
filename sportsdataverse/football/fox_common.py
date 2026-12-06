@@ -455,7 +455,8 @@ def _classify(
         return (from_text, offence) if from_text == "59" else (from_text, None)
     if touchdown:
         return ("67", offence) if " pass " in f" {low} " or "catch made" in low else ("68", offence)
-    if "INC" in codes:
+    # Fox marks a spike with a PASS event; ESPN books it as an incompletion (no completion for the passer)
+    if "INC" in codes or "spikes the ball" in low:
         return "3", None
     if "PASS" in codes:
         return "24", None

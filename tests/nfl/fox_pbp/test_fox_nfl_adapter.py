@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import pathlib
 
+import polars as pl
 import pytest
 
 from sportsdataverse.football.sources.dispatch import SourceUnavailable, _process_game
@@ -422,3 +424,30 @@ def test_a_float_id_map_row_resolves_the_fox_id_by_integer_team_ids(row, monkeyp
     }
     _resolve_fox_event_id(floats, transport=lambda path: pytest.fail("no request"))
     assert seen == [(row["home_espn_team_id"], row["away_espn_team_id"])]
+
+
+def test_a_fox_spike_is_an_incompletion_flagged_as_a_spike_with_its_passer(row):
+    # Fox marks a spike with a PASS event and "X spikes the ball." (2026 raw); here one fixture incompletion is
+    # rewritten into that form and run through the adapter and the processor
+    payload = copy.deepcopy(_load("fox_nfl_401671775.json"))
+    play = payload["pbp"]["sections"][0]["groups"][2]["plays"][4]
+    play["playDescription"] = "K.Murray spikes the ball."
+    play["modalPlay"]["play"]["events"] = [{"leftToRight": True, "text": "PASS", "yardEnd": 28, "yardStart": 28}]
+    served = _process_game(
+        "nfl",
+        int(row["espn_event_id"]),
+        source="fox",
+        fallthrough=False,
+        payloads={"fox": payload},
+        idmap_row=row,
+        odds_override={"gameSpread": 1.5, "overUnder": 46.5, "homeFavorite": True, "gameSpreadAvailable": True},
+    )
+    spike = served.plays_frame.filter(pl.col("text") == "K.Murray spikes the ball.")
+    assert spike.height == 1
+    assert spike.select("qb_spike", "completion", "pass_attempt", "passer_player_name").row(0) == (
+        1,
+        False,
+        True,
+        "K.Murray",
+    )
+    assert spike["statYardage"].to_list() == [0]

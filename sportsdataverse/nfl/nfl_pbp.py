@@ -306,7 +306,9 @@ _NFL_PASS_TYPE_NOT_COMPLETE_RE = r"(?i)incomplete|intercepted|spiked|sacked"
 _NFL_LATERAL_NAME_RE = r"Lateral to (" + _NFL_NAME + r")"
 _NFL_LATERAL_YDS_RE = r"Lateral to " + _NFL_NAME + r"[^.]*? for (-?\d+) yards?"
 _NFL_RECOVERY_SPOT_RE = r"(?:RECOVERED|recovered) by [A-Z]{2,3}-[^,]*? at ([A-Z]{2,3}) (\d{1,2})"
-_NFL_PASSER_RE = r"(" + _NFL_NAME + r") (?:pass|sacked|spiked)"
+_NFL_PASSER_RE = r"(" + _NFL_NAME + r") (?:pass|sacked|spiked|spikes the ball)"
+#: nflfastR's " spiked" (GSIS, CBS, Yahoo) plus Fox's "X spikes the ball." -- never a bare "spikes": T.Spikes is a name.
+_NFL_SPIKE_RE = r" spiked| spikes the ball"
 _NFL_RECEIVER_RE = r"(?:^|\s)(?:to|for) (" + _NFL_NAME + r")"
 # "J.Goff pass deep left intended for A.St. Brown INTERCEPTED by C.Gonzalez": the intended
 # receiver of an interception, who is targeted on it (nflverse's receiver on the play). Only
@@ -7377,7 +7379,7 @@ class NFLPlayProcess(object):
             penalty_type=flags["penalty_type"],
             # nflfastR's add_nflscrapr_mutations patterns (shield_pbp/description.py), the gap on runs only
             qb_scramble=text.str.contains(" scrambles", literal=True).cast(pl.Int8),
-            qb_spike=text.str.contains(" spiked", literal=True).cast(pl.Int8),
+            qb_spike=text.str.contains(_NFL_SPIKE_RE).cast(pl.Int8),
             # the run's own clause: a touchdown row also carries its try ("... TWO-POINT CONVERSION ATTEMPT.
             # J.Gibbs rushes right end"), whose gap is not the run's
             run_gap=pl.when((pl.col("rush") == True) & (pl.col("penalty_no_play") == False)).then(

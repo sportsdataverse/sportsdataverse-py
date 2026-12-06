@@ -20,7 +20,8 @@ that parser's ``_FORMATION_RE`` / ``_tacklers`` / ``_PENALTY_RE`` and of the NFL
   penalized player and the sacker, who have their own columns).
 * ``text_penalty_player_name``: the first penalized player ("PENALTY UCF Holding (#73 H.Tabansi)",
   "LSU Penalty, Personal Foul (Whit Weeks)").
-* ``qb_spike``: the vendor's "pass incomplete, Spike" (from 2023; no other form marks a spike).
+* ``qb_spike``: the vendor's "pass incomplete, Spike" (from 2023), or the "X spikes the ball." / "X spiked the
+  ball" the Fox, CBS and Yahoo adapters write.
 * ``xp_blocked`` / ``xp_block_player_name``: a blocked kicked try in any of its wordings: "kick attempt failed (
   blocked by #2 J.Mayo)", "kick attempt failed (blocked) (blocked by Wichmann)", "PAT kick attempt blocked,
   blocked by RILEY, Quincy", "(Kason Mullis PAT blocked)", "Extra point by Ben Jones (PU) is blocked", "Blocked
@@ -255,7 +256,7 @@ def _try_cols() -> list[pl.Expr]:
     no_play = _RULING.str.contains(r"(?i)\bpenalty\b") & _RULING.str.contains(_PENALTY_NEGATED_TEXT)
     blocker = pl.coalesce(_RULING.str.extract(_XP_BLOCKER_PAREN_RE, 1), _RULING.str.extract(_XP_BLOCKER_PAT_RE, 1))
     return [
-        _RULING.str.contains(r", Spike\b").alias("qb_spike"),
+        _RULING.str.contains(r", Spike\b|\bspike[sd] the ball\b").alias("qb_spike"),
         (
             (
                 _RULING.str.contains(_XP_BLOCKED_RE)

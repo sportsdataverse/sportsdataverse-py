@@ -297,6 +297,9 @@ def test_spike_and_blocked_try():
         (False, False, None),
         (False, False, None),
     ]
+    # the Fox / CBS ("X spikes the ball.") and Yahoo ("X spiked the ball") adapters' words, 2026 raw
+    adapters = pl.DataFrame({"text": ["Hendrick Brooks spikes the ball.", "Jake Smith spiked the ball", "Smith rush"]})
+    assert adapters.select(*_try_cols())["qb_spike"].to_list() == [True, True, False]
     older = pl.DataFrame(
         {
             "text": [

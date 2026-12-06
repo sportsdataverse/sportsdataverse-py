@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import pathlib
 
+import polars as pl
 import pytest
 
 from sportsdataverse.cfb.fox_pbp.to_espn_summary import (
@@ -185,3 +187,31 @@ def test_a_missing_team_id_hands_over_whatever_form_it_takes(final, missing):
     """The guard tested raw truthiness: NaN passed (and failed later in the summary), pandas.NA raised."""
     with pytest.raises(SourceUnavailable, match="no ESPN team ids"):
         _fox_adapter("cfb", 401856679, _Ctx(payload=final, idmap_row={**ROW, "home_espn_team_id": missing}))
+
+
+def test_a_fox_spike_is_an_incomplete_attempt_by_its_passer(final):
+    # Fox marks a spike with a PASS event and "X spikes the ball." (2026 raw: 116 CFB rows); one fixture
+    # incompletion rewritten into that form, through the adapter and the processor
+    payload = copy.deepcopy(final)
+    play = payload["pbp"]["sections"][0]["groups"][0]["plays"][4]
+    play["playDescription"] = "J.Mateer spikes the ball."
+    play["modalPlay"]["play"]["events"] = [{"leftToRight": True, "text": "PASS", "yardEnd": 47, "yardStart": 47}]
+    served = _process_game(
+        "cfb",
+        int(ROW["espn_event_id"]),
+        source="fox",
+        fallthrough=False,
+        payloads={"fox": payload},
+        idmap_row=ROW,
+        odds_override={"gameSpread": 5.5, "overUnder": 43.5, "homeFavorite": False, "gameSpreadAvailable": True},
+    )
+    spike = served.plays_frame.filter(pl.col("text") == "J.Mateer spikes the ball.")
+    assert spike.height == 1
+    row = spike.row(0, named=True)
+    assert (row["type.text"], row["completion"], row["pass_attempt"], row["statYardage"]) == (
+        "Pass Incompletion",
+        False,
+        True,
+        0,
+    )
+    assert (row["qb_spike"], row["passer_player_name"]) == (True, "J.Mateer")
