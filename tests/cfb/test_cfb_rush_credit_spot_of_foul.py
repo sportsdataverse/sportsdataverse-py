@@ -285,3 +285,44 @@ def test_the_yard_line_credit_is_gated(season, penalty, text, expected, end_team
         }
     )
     assert _credit_rush_to_spot_of_foul(frame)["yds_rushed"].to_list() == [expected]
+
+
+@pytest.mark.parametrize(
+    ("override", "expected"),
+    [
+        ({}, 20),
+        # the real frame types the end team Int32 and the start team Int64
+        ({"end.pos_team.id": pl.Series([2032], dtype=pl.Int32)}, 20),
+        # 2025+ text carries the parenthetical; without it the yard lines are not read
+        ({"season": [2025]}, 26),
+        ({"penalty_no_play": [True]}, 26),
+        ({"penalty_declined": [True]}, 26),
+        ({"penalty_offset": [True]}, 26),
+        # a spot 10 behind the line still counts; 11 behind is not a run's spot (401404045, a touchdown, read -12)
+        ({"end.yardsToEndzone": [54]}, -10),
+        ({"end.yardsToEndzone": [55]}, 26),
+        ({"text": [_SNEAD.replace("for a 1ST down ARK", "for a TD ARK")]}, 26),
+        ({"text": [_SNEAD.replace("Brian Snead run", "Brian Snead lateral run")]}, 26),
+    ],
+)
+def test_the_yard_line_credit_guards(override, expected):
+    from sportsdataverse.cfb.cfb_pbp import _credit_rush_to_spot_of_foul
+
+    base = {
+        "text": [_SNEAD],
+        "type.text": ["Rush"],
+        "rush": [True],
+        "yds_rushed": pl.Series([26], dtype=pl.Int32),
+        "statYardage": [16],
+        "season": [2022],
+        "start.yardsToEndzone": [34],
+        "end.yardsToEndzone": [24],
+        "yds_penalty": [-10],
+        "penalty_declined": [False],
+        "penalty_offset": [False],
+        "penalty_no_play": [False],
+        "start.pos_team.id": [2032],
+        "end.pos_team.id": [2032],
+    }
+    frame = pl.DataFrame({**base, **override})
+    assert _credit_rush_to_spot_of_foul(frame)["yds_rushed"].to_list() == [expected]
