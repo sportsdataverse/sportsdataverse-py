@@ -313,6 +313,10 @@ _NOT_OFFENSE_TD_TYPE_RE = r"(?i)interception|fumble|punt|kickoff|blocked|safety|
 
 #: A return clause before the out-of-bounds token: the returner went out, the kick did not.
 _RETURNER_STEPPED_OUT_RE = r"(?i)\breturn\w*\b.*out[- ]of[- ]bounds"
+#: Penalties named for out of bounds that say nothing about where the kick went: "PENALTY ... Blocking Out Of
+#: Bounds" on a fair catch (401856802), "PENALTY UCLA Return From Out Of Bounds" after a punt that did go out
+#: (401752900). "Kickoff Out of Bounds" stays: that penalty is the kick going out.
+_KICK_OOB_PENALTY_NAMES_RE = r"(?i)blocking out[- ]of[- ]bounds|return from out[- ]of[- ]bounds"
 
 #: The yard-line number of a fair catch's spot: "fair catch by Kennedy McKoy at the WVirg 3",
 #: "fair catch by #16 C.Cobb at ASU01". Side-free on purpose: a free kick must travel 10 yards from
@@ -3173,6 +3177,22 @@ def _credit_rush_to_spot_of_foul(play_df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _kick_went_out(kick: pl.Expr) -> pl.Expr:
+    """The kick itself went out of bounds (``kickoff_oob`` / ``punt_oob``), not its returner and not a penalty's name.
+
+    "out of bounds" after a return clause is the returner stepping out (161 of 1,529 kick rows in a 2004-24 sample
+    say "return" first); "Blocking Out Of Bounds" / "Return From Out Of Bounds" are penalty names
+    (``_KICK_OOB_PENALTY_NAMES_RE``). False, never null.
+    """
+    text = pl.col("text").fill_null("").str.replace_all(_KICK_OOB_PENALTY_NAMES_RE, "")
+    return (
+        text.str.contains("(?i)out-of-bounds|(?i)out of bounds")
+        & kick
+        & (text.str.contains(_RETURNER_STEPPED_OUT_RE) == False)
+        & (_espn_text.has_jersey_return() == False)
+    ).fill_null(False)
+
+
 class CFBPlayProcess(object):
     """Process ESPN college-football play-by-play feeds into a tidy game-level dictionary.
 
@@ -5223,15 +5243,7 @@ class CFBPlayProcess(object):
                 # to the TEX48 (#81 N.Townsend), out of bounds" (2025) -- and a kick that goes
                 # out of bounds is never returned. 161 of the 1,529 kick and punt rows with the
                 # token in a 2004-2024 sample say "return" first.
-                kickoff_oob=pl.when(
-                    (pl.col("text").str.contains("(?i)out-of-bounds|(?i)out of bounds")).and_(
-                        pl.col("kickoff_play") == True,
-                        pl.col("text").str.contains(_RETURNER_STEPPED_OUT_RE) == False,
-                        _espn_text.has_jersey_return() == False,
-                    ),
-                )
-                .then(True)
-                .otherwise(False),
+                kickoff_oob=_kick_went_out(pl.col("kickoff_play") == True),
                 kickoff_fair_catch=pl.when(
                     _is_fair_catch().and_(
                         pl.col("kickoff_play") == True,
@@ -5259,15 +5271,7 @@ class CFBPlayProcess(object):
                 punt_tb=pl.when((pl.col("text").str.contains("(?i)touchback")).and_(pl.col("punt") == True))
                 .then(True)
                 .otherwise(False),
-                punt_oob=pl.when(
-                    (pl.col("text").str.contains("(?i)out-of-bounds|(?i)out of bounds")).and_(
-                        pl.col("punt") == True,
-                        pl.col("text").str.contains(_RETURNER_STEPPED_OUT_RE) == False,
-                        _espn_text.has_jersey_return() == False,
-                    ),
-                )
-                .then(True)
-                .otherwise(False),
+                punt_oob=_kick_went_out(pl.col("punt") == True),
                 punt_fair_catch=pl.when(
                     (pl.col("text").str.contains("(?i)fair catch|(?i)fair caught")).and_(pl.col("punt") == True),
                 )
