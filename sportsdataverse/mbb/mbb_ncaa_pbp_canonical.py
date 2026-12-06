@@ -366,10 +366,17 @@ def _possession_box(pbp: pl.DataFrame) -> pl.DataFrame:
     before = [
         pl.col(c).shift(1).over("contest_id", order_by="order_index").fill_null(0) for c in ("home_score", "away_score")
     ]
-    home_ball = pl.col("poss_team") == pl.col("home")
+    home_off = pl.col("poss_team") == pl.col("home")
+    home_ball, away_ball = home_off == True, home_off == False
+    # a team rebound after the team's own missed shot is logged "Deadball Rebound" by the shooting team: an
+    # offensive rebound, as the NBA builder counts the team's rebounds (not one after a free throw, which is dead)
+    missed_own = (pl.col("is_missed_shot") & offense).shift(1).over("contest_id", order_by="order_index")
     rows = rows.with_columns(
-        pl.when(home_ball).then(before[0]).otherwise(before[1]).alias("__off_before"),
-        pl.when(home_ball).then(before[1]).otherwise(before[0]).alias("__def_before"),
+        pl.when(home_ball).then(before[0]).when(away_ball).then(before[1]).alias("__off_before"),
+        pl.when(home_ball).then(before[1]).when(away_ball).then(before[0]).alias("__def_before"),
+        (((et == "Offensive Rebound") | ((et == "Deadball Rebound") & missed_own.fill_null(False))) & offense).alias(
+            "__oreb"
+        ),
     )
     return rows.group_by("contest_id", pl.col("possession_number").alias("poss_num")).agg(
         pl.col("order_index").min().alias("start_order_index"),
@@ -384,7 +391,7 @@ def _possession_box(pbp: pl.DataFrame) -> pl.DataFrame:
         (pl.col("is_field_goal") & (v == 3) & offense).sum().cast(pl.Int64).alias("fg3a"),
         (pl.col("is_free_throw") & made & offense).sum().cast(pl.Int64).alias("ftm"),
         (pl.col("is_free_throw") & offense).sum().cast(pl.Int64).alias("fta"),
-        ((et == "Offensive Rebound") & offense).sum().cast(pl.Int64).alias("oreb"),
+        pl.col("__oreb").sum().cast(pl.Int64).alias("oreb"),
         ((et == "Defensive Rebound") & defense).sum().cast(pl.Int64).alias("dreb"),
         (pl.col("is_turnover") & offense).sum().cast(pl.Int64).alias("tov"),
     )
@@ -444,14 +451,18 @@ def ncaa_possessions_canonical(
     * ``points``, the offense's own points (``2 * fg2m + 3 * fg3m + ftm``). The release's ``pts`` also counts
       the few defense points its play-by-play files under the possession: they agree on 99.9% of 2026
       possessions;
-    * ``is_second_chance``, the possession has an offensive rebound, as in the NBA release;
+    * ``is_second_chance``, the possession has an offensive rebound, as in the NBA release. A team rebound the
+      shooting team takes right after its own missed shot is logged ``Deadball Rebound``; it counts in ``oreb``;
     * ``duration_seconds`` (``last_event_time``) and ``seconds_to_first_shot`` (``first_shot_time``, null with no
-      shot), Float64;
+      shot), Float64, both from the change of possession. ``start_seconds_remaining`` is the clock at the
+      possession's first play-by-play row, which can be later, so the two clocks do not give the duration;
     * ``is_transition``, ``is_garbage_time`` and ``is_assisted`` as Booleans (the release's ``is_assisted``
       counts the assisted shots, 0 to 2).
 
     The NCAA rules stay the NCAA's: ``is_transition`` is a first event within 10 seconds (8 for the NBA), and a
-    possession ends at the next clock reading after the ball changes hands.
+    possession ends at the next clock reading after the ball changes hands. A rebound the play-by-play files under
+    the wrong side's possession counts in neither ``oreb`` nor ``dreb`` (``dreb`` is 1.8% short of the 2026
+    defensive rebounds), and a score the play-by-play corrects downward (2012) carries into the start scores.
 
     Args:
         possessions: ``load_ncaa_mbb_possessions`` / ``load_ncaa_wbb_possessions`` rows.

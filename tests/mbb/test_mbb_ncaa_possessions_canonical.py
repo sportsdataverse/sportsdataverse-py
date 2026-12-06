@@ -124,3 +124,37 @@ def test_defensive_rebounds_are_the_defenses(frames: tuple[pl.DataFrame, pl.Data
     boards = pbp.filter(pl.col("event_type") == "Defensive Rebound").height
     # nearly every defensive rebound ends the possession it belongs to, by the other side
     assert out["dreb"].sum() >= 0.95 * boards and (out["dreb"] <= 1).mean() > 0.99
+
+
+def test_a_team_rebound_after_its_own_miss_is_offensive(
+    frames: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame],
+) -> None:
+    poss, pbp, out = frames
+
+    # 6388905 possession 28: "Team, rebound offensivedeadball" right after the team's missed shot is an offensive
+    # rebound; 6388769 possession 91 has one only after a free throw (dead), which is not
+    def row(contest: str, number: int) -> dict:
+        return out.filter((pl.col("contest_id") == contest) & (pl.col("poss_num") == number)).row(0, named=True)
+
+    assert row("6388905", 28)["oreb"] >= 1 and row("6388905", 28)["is_second_chance"] is True
+    # take that row's deadball rebound away: the possession loses its offensive rebound
+    rows = pbp.with_row_index("__i")
+    deadball = rows.filter(
+        (pl.col("contest_id") == "6388905") & (pl.col("poss_num") == 28) & (pl.col("event_type") == "Deadball Rebound")
+    )["__i"]
+    plain = rows.with_columns(
+        pl.when(pl.col("__i").is_in(deadball.implode()))
+        .then(pl.lit("Timeout"))
+        .otherwise(pl.col("event_type"))
+        .alias("event_type")
+    ).drop("__i")
+    before = row("6388905", 28)["oreb"]
+    after = ncaa_possessions_canonical(poss, plain).filter(
+        (pl.col("contest_id") == "6388905") & (pl.col("poss_num") == 28)
+    )["oreb"][0]
+    assert after == before - deadball.len()
+    # a deadball team rebound after a free throw is not an offensive one
+    ft_only = pbp.filter(
+        (pl.col("contest_id") == "6388769") & (pl.col("poss_num") == 91) & (pl.col("event_type") == "Offensive Rebound")
+    )
+    assert row("6388769", 91)["oreb"] == ft_only.height
