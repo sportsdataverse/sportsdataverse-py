@@ -40,6 +40,7 @@ from sportsdataverse._common.game_stints import (
     game_player_box_splits,
     game_stints,
     game_units,
+    matchup_stints,
     stint_row_schema,
 )
 from sportsdataverse.nba.nba_game_impact import (
@@ -62,6 +63,7 @@ __all__ = [
     "nba_game_player_box_splits",
     "nba_game_stints",
     "nba_game_units",
+    "nba_matchup_stints",
     "nba_stint_rows",
 ]
 
@@ -312,6 +314,41 @@ def nba_game_stints(
     pbp, game_lineups, possessions, schedule = _load_releases(seasons, league_id)
     rows = nba_stint_rows(pbp, game_lineups, possessions, schedule, league_id=league_id)
     out = game_stints(rows, player_dtype=_PLAYER, events=nba_box_events(pbp, schedule))
+    return out.to_pandas() if return_as_pandas else out
+
+
+def nba_matchup_stints(
+    seasons: int | list[int], *, league_id: str = "00", return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
+    """Matchup stints: per game, each stretch with the same ten players on the floor.
+
+    The definitions are in :func:`sportsdataverse._common.game_stints.matchup_stints`; the college twin is
+    :func:`sportsdataverse.mbb.mbb_game_stints.mbb_matchup_stints`, on the same core.
+
+    Args:
+        seasons: A season or list of seasons, named by the year it ends (``2026`` is 2025-26).
+        league_id: ``"00"`` (NBA) or ``"10"`` (WNBA).
+        return_as_pandas: Return a pandas frame instead of polars.
+
+    Returns:
+        One row per ``(season, game_id, stint_number)``: ``home_team_id`` / ``away_team_id``, ``stint_number``
+        (1 = the first in the game), ``period``, ``clock_in`` / ``clock_out`` (seconds left in the period),
+        ``seconds`` / ``minutes``, ``home_player_1..5`` / ``away_player_1..5`` (person ids, Int64, sorted),
+        ``home_pts`` / ``away_pts``, ``home_poss`` / ``away_poss`` and ``n_actions``. Empty input returns that
+        schema with zero rows.
+
+    Raises:
+        ValueError: If ``league_id`` is not ``"00"`` or ``"10"``.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nba.nba_game_stints import nba_matchup_stints
+            stints = nba_matchup_stints(2026)
+    """
+    pbp, game_lineups, possessions, schedule = _load_releases(seasons, league_id)
+    rows = nba_stint_rows(pbp, game_lineups, possessions, schedule, league_id=league_id)
+    out = matchup_stints(rows, player_dtype=_PLAYER)
     return out.to_pandas() if return_as_pandas else out
 
 

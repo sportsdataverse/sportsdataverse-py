@@ -6,6 +6,91 @@ description: "NBA — additional Python functions — Analytics: nba_playoff–n
 ---
 # NBA — additional Python functions — Analytics: nba_playoff–nba_situational
 
+### nba_playoff_series_players {#nba_playoff_series_players}
+
+`nba_playoff_series_players(seasons: 'int | list[int]', *, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Each player's totals and per-game line in each playoff series, against the player's regular season.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2025` is 2024-25). |
+| `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per player who played (minutes above zero) in a final game of the series, keyed `(season, series_id, team_id, athlete_id)` with `athlete_display_name`: `games`, `min` and the summed counts as `nba_playoff_series_teams`; `<stat>_pg` per game for `min`, `pts`, `reb`, `ast`, `stl`, `blk`, `tov` and `fg3m`, plus `ts_pct` (`PTS / (2 * (FGA + 0.44 * FTA))`); `reg_games` and `reg_<stat>_pg` / `reg_ts_pct` over the player's regular season (every team played for; null with none); and `<stat>_pg_diff` / `ts_pct_diff`, series minus regular season.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (2025 is 2024-25; the WNBA season is its calendar year). |
+| `series_id` | String | Series key: '{season}-{lower ESPN team id}-{higher ESPN team id}'. A pair of teams meets at most once per postseason, so the pair is the series. |
+| `team_id` | Int64 | ESPN team id of the player's team in the series. |
+| `athlete_id` | Int64 | ESPN athlete id (joins the ESPN rosters and player box scores). |
+| `athlete_display_name` | String | The player's name. |
+| `games` | Int64 | Series games played (not marked did-not-play, with minutes or any box count). |
+| `min` | Float64 | Total minutes in the series. |
+| `pts` | Int64 | Total points in the series: the sum of the player's ESPN game boxes. |
+| `fgm` | Int64 | Total field goals made in the series: the sum of the player's ESPN game boxes. |
+| `fga` | Int64 | Total field goals attempted in the series: the sum of the player's ESPN game boxes. |
+| `fg3m` | Int64 | Total three-pointers made in the series: the sum of the player's ESPN game boxes. |
+| `fg3a` | Int64 | Total three-pointers attempted in the series: the sum of the player's ESPN game boxes. |
+| `ftm` | Int64 | Total free throws made in the series: the sum of the player's ESPN game boxes. |
+| `fta` | Int64 | Total free throws attempted in the series: the sum of the player's ESPN game boxes. |
+| `oreb` | Int64 | Total offensive rebounds in the series: the sum of the player's ESPN game boxes. |
+| `dreb` | Int64 | Total defensive rebounds in the series: the sum of the player's ESPN game boxes. |
+| `reb` | Int64 | Total rebounds in the series: the sum of the player's ESPN game boxes. |
+| `ast` | Int64 | Total assists in the series: the sum of the player's ESPN game boxes. |
+| `stl` | Int64 | Total steals in the series: the sum of the player's ESPN game boxes. |
+| `blk` | Int64 | Total blocks in the series: the sum of the player's ESPN game boxes. |
+| `tov` | Int64 | Total turnovers in the series: the sum of the player's ESPN game boxes. |
+| `pf` | Int64 | Total personal fouls in the series: the sum of the player's ESPN game boxes. |
+| `min_pg` | Float64 | Minutes per series game played. |
+| `pts_pg` | Float64 | Points per series game played. |
+| `reb_pg` | Float64 | Total rebounds per series game played. |
+| `ast_pg` | Float64 | Assists per series game played. |
+| `stl_pg` | Float64 | Steals per series game played. |
+| `blk_pg` | Float64 | Blocks per series game played. |
+| `tov_pg` | Float64 | Turnovers per series game played. |
+| `fg3m_pg` | Float64 | Three-pointers made per series game played. |
+| `ts_pct` | Float64 | True shooting in the series: PTS / (2 * (FGA + 0.44 * FTA)); null with no attempts. |
+| `reg_games` | Int64 | Regular-season games played (every team the player played for that season); null with none. |
+| `reg_min_pg` | Float64 | Minutes per regular-season game played. |
+| `reg_pts_pg` | Float64 | Points per regular-season game played. |
+| `reg_reb_pg` | Float64 | Total rebounds per regular-season game played. |
+| `reg_ast_pg` | Float64 | Assists per regular-season game played. |
+| `reg_stl_pg` | Float64 | Steals per regular-season game played. |
+| `reg_blk_pg` | Float64 | Blocks per regular-season game played. |
+| `reg_tov_pg` | Float64 | Turnovers per regular-season game played. |
+| `reg_fg3m_pg` | Float64 | Three-pointers made per regular-season game played. |
+| `reg_ts_pct` | Float64 | True shooting over the player's regular season. |
+| `min_pg_diff` | Float64 | min_pg - reg_min_pg: the series against the player's regular season (positive is up). |
+| `pts_pg_diff` | Float64 | pts_pg - reg_pts_pg: the series against the player's regular season (positive is up). |
+| `reb_pg_diff` | Float64 | reb_pg - reg_reb_pg: the series against the player's regular season (positive is up). |
+| `ast_pg_diff` | Float64 | ast_pg - reg_ast_pg: the series against the player's regular season (positive is up). |
+| `stl_pg_diff` | Float64 | stl_pg - reg_stl_pg: the series against the player's regular season (positive is up). |
+| `blk_pg_diff` | Float64 | blk_pg - reg_blk_pg: the series against the player's regular season (positive is up). |
+| `tov_pg_diff` | Float64 | tov_pg - reg_tov_pg: the series against the player's regular season (positive is up). |
+| `fg3m_pg_diff` | Float64 | fg3m_pg - reg_fg3m_pg: the series against the player's regular season (positive is up). |
+| `ts_pct_diff` | Float64 | ts_pct - reg_ts_pct. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `league_id` is not `"00"` or `"10"`. |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_playoff_series import nba_playoff_series_players
+p = nba_playoff_series_players(2025)
+p.filter(p["series_id"] == "2025-11-25").sort("pts_pg_diff", descending=True).head()
+```
+
 ### nba_playoff_series_teams {#nba_playoff_series_teams}
 
 `nba_playoff_series_teams(seasons: 'int | list[int]', *, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
@@ -954,62 +1039,4 @@ One row per `(season, team_id, player_id, family, split)`, the columns of `nba_s
 from sportsdataverse.nba.nba_situational import nba_situational_player
 clutch = nba_situational_player(2026).filter(split="clutch")
 clutch.filter(clutch["net_rtg_n"] >= 200).sort("net_rtg", descending=True).head()
-```
-
-### nba_situational_team {#nba_situational_team}
-
-`nba_situational_team(seasons: 'int | list[int]', *, league_id: 'str' = '00', season_type: 'str' = 'regular-season', top_n: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Team splits by situation: clutch, period, half, garbage time, score, venue, opponent, play type, chance.
-
-The families and their splits are in `sportsdataverse._common.situational_splits`; within
-a family the splits add up to the `all` row.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26). The WNBA season is its calendar year. |
-| `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. |
-| `season_type` | `str` | `'regular-season'` | `"regular-season"` (default), `"preseason"`, `"playoffs"` or `"play-in"`, matched to the schedule's `season_type`. |
-| `top_n` | `int \| None` | `None` | How many of the season's best teams (BB-D19 regular-season `adj_net_rtg`) are `vs_top`. Default 10 (NBA) or 4 (WNBA). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `(season, team_id, family, split)`: `games`, `minutes` / `seconds`, `poss` / `opp_poss`, `pts` / `opp_pts`, `plus_minus`, `off_rtg` / `def_rtg` / `net_rtg` (per 100 possessions) and their `_n`. Ids are the stats.nba.com ids (Int64). Empty input returns that schema with zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `team_id` | Int64 | stats.nba.com team id. |
-| `family` | String | The split family: all, clutch, period, half, garbage, score, venue, opponent, play_type or chance; within a family the splits add up to the all row. |
-| `split` | String | The split: all; clutch / not_clutch; p1..p4 / ot; h1 / h2 / ot; garbage_time / not_garbage_time; leading / tied / trailing; home / away / neutral; vs_top / vs_rest; transition / half_court; second_chance / first_chance. |
-| `games` | Int64 | Games with at least one possession in the split (does not add up across a family). |
-| `minutes` | Float64 | Game-clock minutes of the split's possessions (seconds / 60). |
-| `seconds` | Float64 | Game-clock seconds of the split's possessions: each possession's start clock minus its end clock. |
-| `poss` | Int64 | Offensive possessions in the split. |
-| `opp_poss` | Int64 | Defensive possessions in the split. |
-| `pts` | Int64 | Points scored on the offensive possessions. |
-| `opp_pts` | Int64 | Points allowed on the defensive possessions. |
-| `plus_minus` | Int64 | Plus-minus over the split: pts - opp_pts. |
-| `off_rtg` | Float64 | Offensive rating: pts per 100 poss; null with no offensive possessions. |
-| `def_rtg` | Float64 | Defensive rating: opp_pts per 100 opp_poss; null with no defensive possessions. |
-| `net_rtg` | Float64 | Net rating: off_rtg - def_rtg; null when either is null. |
-| `off_rtg_n` | Int64 | Sample size of off_rtg: poss. |
-| `def_rtg_n` | Int64 | Sample size of def_rtg: opp_poss. |
-| `net_rtg_n` | Int64 | Sample size of net_rtg: poss + opp_poss. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `league_id`, `season_type` or `top_n` is invalid. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_situational import nba_situational_team
-splits = nba_situational_team(2026)
-splits.filter(split="clutch").sort("net_rtg", descending=True).head()
 ```

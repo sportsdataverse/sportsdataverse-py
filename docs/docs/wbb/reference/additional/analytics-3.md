@@ -169,6 +169,60 @@ from sportsdataverse.wbb import wbb_lineup_seasons
 wbb_lineup_seasons(2025).filter(n_players=5).sort("poss").tail()
 ```
 
+### wbb_matchup_stints {#wbb_matchup_stints}
+
+`wbb_matchup_stints(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Women's college matchup stints: per game, each stretch with the same ten players on the floor.
+
+Delegates to `sportsdataverse.mbb.mbb_game_stints.mbb_matchup_stints` with `league="womens"`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2025` is 2024-25). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per `(season, game_id, stint_number)`: the teams, `period`, `clock_in` / `clock_out`, `seconds` / `minutes`, each side's five players, `home_pts` / `away_pts`, `home_poss` / `away_poss` and `n_actions`. A period's stints add up to its length.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends. |
+| `game_id` | String | Game id (the NCAA contest id in college, the stats.nba.com game id in the pros). |
+| `home_team_id` | Int64 | Home team id (ESPN team id in college). |
+| `away_team_id` | Int64 | Away team id (ESPN team id in college). |
+| `stint_number` | Int64 | The matchup stint's place in the game, 1 for the first: a new stint starts when either side's five or the period changes. |
+| `period` | Int64 | Period of the stint. |
+| `clock_in` | Float64 | Period clock (seconds left) when the stint began: where the previous stint of the period ended, or the period's full length. |
+| `clock_out` | Float64 | Period clock (seconds left) when the stint ended. |
+| `seconds` | Float64 | Seconds the stint lasted; a period's stints add up to its length. |
+| `minutes` | Float64 | `seconds` / 60. |
+| `home_player_1` | String | Home on-floor player 1 of 5 (player ids sorted; null where fewer than five are known). |
+| `home_player_2` | String | Home on-floor player 2 of 5 (player ids sorted; null where fewer than five are known). |
+| `home_player_3` | String | Home on-floor player 3 of 5 (player ids sorted; null where fewer than five are known). |
+| `home_player_4` | String | Home on-floor player 4 of 5 (player ids sorted; null where fewer than five are known). |
+| `home_player_5` | String | Home on-floor player 5 of 5 (player ids sorted; null where fewer than five are known). |
+| `away_player_1` | String | Away on-floor player 1 of 5 (player ids sorted; null where fewer than five are known). |
+| `away_player_2` | String | Away on-floor player 2 of 5 (player ids sorted; null where fewer than five are known). |
+| `away_player_3` | String | Away on-floor player 3 of 5 (player ids sorted; null where fewer than five are known). |
+| `away_player_4` | String | Away on-floor player 4 of 5 (player ids sorted; null where fewer than five are known). |
+| `away_player_5` | String | Away on-floor player 5 of 5 (player ids sorted; null where fewer than five are known). |
+| `home_pts` | Int64 | Points the home side scored in the stint. |
+| `away_pts` | Int64 | Points the away side scored in the stint. |
+| `home_poss` | Int64 | Home possessions counted in the stint. |
+| `away_poss` | Int64 | Away possessions counted in the stint. |
+| `n_actions` | Int64 | Stint rows (actions) in the stint. |
+
+**Example**
+
+```python
+from sportsdataverse.wbb import wbb_matchup_stints
+wbb_matchup_stints(2025).head()
+```
+
 ### wbb_official_seasons {#wbb_official_seasons}
 
 `wbb_official_seasons(seasons: 'int | list[int]', *, season_type: 'int | None' = 2, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`

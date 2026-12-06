@@ -65,6 +65,8 @@ __all__ = [
     "game_stints_schema",
     "game_units",
     "game_units_schema",
+    "matchup_stints",
+    "matchup_stints_schema",
     "stint_row_schema",
 ]
 
@@ -176,6 +178,29 @@ def game_units_schema(player_dtype: pl.DataType) -> dict[str, pl.DataType]:
         "plus_minus": pl.Int64(),
         **dict.fromkeys(_RATES, pl.Float64()),
         **{f"{m}_n": pl.Int64() for m in _RATES},
+    }
+
+
+def matchup_stints_schema(player_dtype: pl.DataType) -> dict[str, pl.DataType]:
+    """Columns of :func:`matchup_stints` for a league whose player ids are ``player_dtype``."""
+    return {
+        "season": pl.Int64(),
+        "game_id": pl.Utf8(),
+        "home_team_id": pl.Int64(),
+        "away_team_id": pl.Int64(),
+        "stint_number": pl.Int64(),
+        "period": pl.Int64(),
+        "clock_in": pl.Float64(),
+        "clock_out": pl.Float64(),
+        "seconds": pl.Float64(),
+        "minutes": pl.Float64(),
+        **{f"home_player_{i}": player_dtype for i in range(1, 6)},
+        **{f"away_player_{i}": player_dtype for i in range(1, 6)},
+        "home_pts": pl.Int64(),
+        "away_pts": pl.Int64(),
+        "home_poss": pl.Int64(),
+        "away_poss": pl.Int64(),
+        "n_actions": pl.Int64(),
     }
 
 
@@ -583,6 +608,63 @@ def game_units(rows: pl.DataFrame, counts: pl.DataFrame, *, player_dtype: pl.Dat
             ["season", "game_id", "team_id", "n_players", "minutes", "lineup_id"],
             descending=[False, False, False, False, True, False],
         )
+    )
+
+
+def matchup_stints(rows: pl.DataFrame, *, player_dtype: pl.DataType) -> pl.DataFrame:
+    """Per game, each stretch with the same ten players on the floor: clock, seconds, points and possessions.
+
+    A matchup stint is a run of consecutive stint rows (in ``order``) of one period with the same home and
+    the same away on-floor set. Each row's action ran from ``clock + seconds`` down to ``clock``, so the
+    stints of a period cover its clock exactly: their ``seconds`` sum to the period's length, and the time
+    between one stint's last action and the next stint's first belongs to the stint it falls in.
+
+    Args:
+        rows: Stint rows (:func:`stint_row_schema`).
+        player_dtype: The league's player id dtype.
+
+    Returns:
+        One row per ``(season, game_id, stint_number)`` in :func:`matchup_stints_schema`, ``stint_number``
+        counting from 1 in game order. ``clock_in`` / ``clock_out`` are the period clock (seconds left) when
+        the stint began and ended; ``home_player_1..5`` / ``away_player_1..5`` are each side's set, sorted (null
+        where a side has fewer than five known players); points and possessions are each side's in the stint;
+        ``n_actions`` counts its stint rows. Sorted by game and stint.
+    """
+    schema = matchup_stints_schema(player_dtype)
+    if rows.height == 0:
+        return pl.DataFrame(schema=schema)
+    sides = [
+        pl.concat_list(slots).list.drop_nulls().list.sort().alias(name)
+        for name, slots in (("__home", HOME_SLOTS), ("__away", AWAY_SLOTS))
+    ]
+    game = ["season", "game_id"]
+    ordered = rows.sort([*game, "order"]).with_columns(*sides)
+    changed = (
+        (pl.col("period") != pl.col("period").shift(1))
+        | (pl.col("__home") != pl.col("__home").shift(1))
+        | (pl.col("__away") != pl.col("__away").shift(1))
+    ).fill_null(True)
+    stints = (
+        ordered.with_columns(changed.cast(pl.Int64).cum_sum().over(game).alias("stint_number"))
+        .group_by([*game, "stint_number"], maintain_order=True)
+        .agg(
+            pl.col("home_team_id", "away_team_id", "period", "__home", "__away").first(),
+            (pl.col("clock") + pl.col("seconds")).first().alias("clock_in"),
+            pl.col("clock").last().alias("clock_out"),
+            pl.col("seconds").sum(),
+            pl.col("home_pts", "away_pts", "home_poss", "away_poss").fill_null(0).sum(),
+            pl.len().cast(pl.Int64).alias("n_actions"),
+        )
+    )
+    return (
+        stints.with_columns(
+            (pl.col("seconds") / 60).alias("minutes"),
+            *[pl.col("__home").list.get(i, null_on_oob=True).alias(f"home_player_{i + 1}") for i in range(5)],
+            *[pl.col("__away").list.get(i, null_on_oob=True).alias(f"away_player_{i + 1}") for i in range(5)],
+        )
+        .select(list(schema))
+        .cast(schema)
+        .sort([*game, "stint_number"])
     )
 
 
