@@ -39,8 +39,12 @@ import polars as pl
 
 from sportsdataverse.cfb.cfb_text_features import _RULING, _kick_crew_cols, _name, _review_cols
 
-#: "Last,First" (or "#1 F.Last") up to the next clause: a period that ends the sentence, a comma clause, or a keyword.
-_ACTOR = r"([A-Z][^,()]*?,\s?[A-Z][\w.'\-]*(?:\s(?:Jr|Sr|II|III|IV)\.?)?|#\d{1,2}\s+[A-Z][\w.'\-]+(?:\s(?:Jr|Sr)\.)?)"
+#: "Last,First", "#1 F.Last" or "First Last" up to the next clause: a period that ends the sentence, a comma clause, or a keyword.
+_ACTOR = (
+    r"([A-Z][^,()]*?,\s?[A-Z][\w.'\-]*(?:\s(?:Jr|Sr|II|III|IV)\.?)?|#\d{1,2}\s+[A-Z][\w.'\-]+(?:\s(?:Jr|Sr)\.)?"
+    # "First Last" / "M. Last" (the older text, "blocked by Cody Brooks)")
+    r"|[A-Z][\w.'\-]*\s[A-Z][\w'\-]+(?:\s(?:Jr|Sr)\.)?)"
+)
 #: The newer LiveStats grammar, by game: a game whose text has none of these never writes a breakup, spike or review.
 _LIVESTATS = r"End Of Play|broken up by|\(H: "
 #: A review's quoted reason ('under automatic review - "Targeting"') names a foul the ruling may not have.
@@ -75,7 +79,8 @@ _OUTPUTS = (
 
 
 def _actor(trigger: str) -> pl.Expr:
-    name = _name(_RULING.str.extract(rf"(?i:{trigger})\s+{_ACTOR}", 1))
+    # a bare last name before the next clause ("forced by Fede, QB hurry by ...") reads ", QB" as a first name
+    name = _name(_RULING.str.extract(rf"(?i:{trigger})\s+{_ACTOR}", 1)).str.replace(r",\s?QB$", "")
     # the sentence's period ("broken up by Rosemond Jr.,Garry."), unless the first name is initials ("Estes,D.J.")
     return pl.when(name.str.contains(r",(?:[A-Z]\.)+$")).then(name).otherwise(name.str.replace(r"\.$", ""))
 

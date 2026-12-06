@@ -112,7 +112,9 @@ def test_a_spot_written_in_the_wrong_teams_code_is_not_a_backwards_throw():
             "play_text": "Coleman,Camden pass complete short left to Griffin,Ja'Vion caught at RIC23, for 10 yards.",
         }
     ]
-    out = add_ncaa_text_flags(pl.DataFrame(rows), rows=rows, codes=["RIC", "DEL"], own={"Richmond": "RIC", "Delaware": "DEL"})
+    out = add_ncaa_text_flags(
+        pl.DataFrame(rows), rows=rows, codes=["RIC", "DEL"], own={"Richmond": "RIC", "Delaware": "DEL"}
+    )
     assert out["air_yards"].to_list() == [None]
 
 
@@ -133,9 +135,13 @@ def test_the_older_grammar_reads_hurries_and_onside_kicks_and_leaves_the_rest_un
         "MCCOY, Brandon pass incomplete to SMITH, Jo, QB hurry by Davis Tull.",
         "JONES, Al on-side kick 11 yards to the UTC46.",
         "MCCOY, Brandon pass incomplete.",
+        "JONES, Al punt 20 yards to the UTC40 blocked by Cody Brooks).",
+        "MCCOY, Brandon sacked for loss of 5 yards, fumbled, forced by Fede, QB hurry by SHEMBO.",
     )
-    assert out["qb_hurry"].to_list() == [1, 0, 0]
-    assert out["kickoff_onside"].to_list() == [0, 1, 0]
+    assert out["kick_block_player_name"].to_list()[3] == "Cody Brooks"
+    assert out["fumble_forced_player_name"].to_list()[4] == "Fede"
+    assert out["qb_hurry"].to_list() == [1, 0, 0, 0, 1]
+    assert out["kickoff_onside"].to_list() == [0, 1, 0, 0, 0]
     for col in ("pass_breakup", "qb_spike", "replay_or_challenge"):
         assert out[col].null_count() == out.height, col
 
