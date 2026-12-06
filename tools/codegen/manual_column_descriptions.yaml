@@ -10586,6 +10586,9 @@ load_cfb_pbp:
   punt_return_player_name: Name of the player returning the punt, when the punt was returned.
   punt_return_player_position: 'ESPN position abbreviation of the punt returner ("QB", "WR", "CB", ...): the play
     participant''s position, else the game roster''s for punt_return_player_id.'
+  qb_spike: 'Binary indicator (1/0) that the play text says the ball was spiked: the vendor''s "pass incomplete, Spike"
+    (from 2023). No other text form marks a spike, so it reads 0 before 2023; null in a season whose release was built
+    before this column (load_cfb_pbp adds it as null until the season is rebuilt).'
   solo_tackle_1_player_jersey: 'Jersey number of the solo tackler, as text: the play text''s ("#12 K.Russell" ->
     "12"), else the game roster''s or box score''s for solo_tackle_1_player_id; null when neither has one.'
   solo_tackle_1_player_position: 'ESPN position abbreviation of the solo tackler ("QB", "WR", "CB", ...): the play
@@ -10641,6 +10644,14 @@ load_cfb_pbp:
     neither has one.'
   two_point_receiver_player_position: 'ESPN position abbreviation of the two-point conversion receiver ("QB", "WR",
     "CB", ...): the play participant''s position, else the game roster''s for two_point_receiver_player_id.'
+  xp_block_player_name: 'The player who blocked the kicked try, as a "blocked by" form names him, without the jersey
+    ("blocked by #9 Z.Saez" gives "Z.Saez"). Null when xp_blocked is 0, on a form that names no blocker ("PAT blocked"),
+    and on a surname alone ("blocked by Wichmann").'
+  xp_blocked: 'Binary indicator (1/0) that a kicked try was blocked, in any of ESPN''s wordings: "kick attempt failed (
+    blocked by #2 J.Mayo)", "PAT kick attempt blocked, blocked by RILEY, Quincy", "(Kason Mullis PAT blocked)", "Extra
+    point by Ben Jones (PU) is blocked", "Blocked PAT returned by ...". A blocked punt or field goal returned for the
+    touchdown is not one, nor a try a penalty wiped out (NO PLAY; the down is replayed). xp_block_player_name is null on
+    that row too.'
   xp_kicker_player_jersey: 'Jersey number of the extra-point kicker, as text: the play text''s ("#12 K.Russell" ->
     "12"), else the game roster''s or box score''s for xp_kicker_player_id; null when neither has one.'
   xp_kicker_player_position: 'ESPN position abbreviation of the extra-point kicker ("QB", "WR", "CB", ...): the play
@@ -83657,8 +83668,9 @@ build_nfl_season:
   yds_kickoff_return: Kickoff return yards (0 on a fair catch or no gain); on a touchback, the season's touchback yard
     line (the 30 in 2024); null on other plays.
   yds_lateral: After a completed pass, the yards gained by the player the ball was lateraled to; null otherwise.
-  yds_penalty: Penalty yards as a signed whole number in text form -- from the penalty clause ("5 yards") or ESPN's
-    penalty.yards, else ESPN's statYardage less the play's own gain; null when no penalty or an implausible number.
+  yds_penalty: Penalty yards as a signed whole number (Int64; a numeric string before 2026-12) -- from the penalty
+    clause ("5 yards") or ESPN's penalty.yards, else ESPN's statYardage less the play's own gain; null when no penalty
+    or an implausible number.
   yds_punt_gained: ESPN's statYardage on a punt play; null on other plays.
   yds_punt_return: Punt return yards (0 on a fair catch, touchback, downed or out-of-bounds punt); null on other
     plays.
