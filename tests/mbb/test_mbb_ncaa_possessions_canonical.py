@@ -7,7 +7,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.mbb.mbb_ncaa_pbp_canonical import _POSS_ADDED, ncaa_possessions_canonical
+from sportsdataverse.mbb.mbb_ncaa_pbp_canonical import _POSS_ADDED, _possession_box, ncaa_possessions_canonical
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "bb_ncaa_pbp_canonical"
 FLAGS = ("is_transition", "is_garbage_time", "is_assisted")
@@ -455,3 +455,68 @@ def test_a_possession_takes_both_filed_next_rebounds(
     both = pl.concat([pbp, board]).sort("contest_id", "__o", maintain_order=True)
     base = _box(poss, pbp, 108)
     assert _box(poss, both, 108) == {**base, "dreb": base["dreb"] + 1}
+
+
+def _oreb_box(pbp: pl.DataFrame, poss_num: int) -> int:
+    box = _possession_box(pbp.drop("__o", strict=False))
+    return box.filter((pl.col("contest_id").cast(pl.Utf8) == "6388907") & (pl.col("poss_num") == poss_num))[
+        "oreb"
+    ].item()
+
+
+@pytest.mark.parametrize(
+    "guard",
+    ["period", "numbering", "team", "turnover"],
+)
+def test_the_onward_move_needs_every_guard(frames: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame], guard: str) -> None:
+    # 6388907 split as above (109 the rebound row alone): each broken guard keeps the rebound in 108
+    _, pbp, _ = frames
+    pbp = _numbered(pbp)
+    split = pbp.filter((_at(pbp, 440) | _at(pbp, 441)) == False)
+    assert (_oreb_box(split, 108), _oreb_box(split, 110)) == (0, 1)
+    later = (pl.col("contest_id").cast(pl.Utf8) == "6388907") & (pl.col("poss_num") >= 110)
+    in_110 = (pl.col("contest_id").cast(pl.Utf8) == "6388907") & (pl.col("poss_num") == 110)
+    broken = {
+        # the possession after in another period, numbered past +2, or the other team's
+        "period": split.with_columns(
+            pl.when(later).then(pl.lit(3, dtype=split.schema["period"])).otherwise("period").alias("period")
+        ),
+        "numbering": split.with_columns(
+            pl.when(later).then(pl.col("poss_num") + 1).otherwise("poss_num").alias("poss_num")
+        ),
+        "team": split.with_columns(pl.when(in_110).then(pl.lit("UCLA")).otherwise("poss_team").alias("poss_team")),
+        # 109 with a UCLA turnover of its own instead of rows 440-441
+        "turnover": pbp.with_columns(
+            *(
+                pl.when(_at(pbp, 440)).then(pl.lit(v, dtype=pbp.schema[c])).otherwise(pl.col(c)).alias(c)
+                for c, v in (("event_type", "Turnover"), ("event_result", None), ("shot_value", None))
+            )
+        ).filter(_at(pbp, 441) == False),
+    }[guard]
+    assert _oreb_box(broken, 108) == 1
+
+
+def test_the_cap_floors_at_zero(frames: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    # 108 with two offensive rebounds of its own and one live miss: nothing left to rebound, so the credit is 0 (not -1)
+    _, pbp, _ = frames
+    pbp = _numbered(pbp)
+    more = pbp.filter(_at(pbp, 431)).with_columns(
+        pl.lit("Offensive Rebound").alias("event_type"), pl.lit("Pepperdine").alias("event_team")
+    )
+    plus = pl.concat([pbp, more, more]).sort("contest_id", "__o", maintain_order=True)
+    assert _oreb_box(plus, 108) == 2
+
+
+def test_an_offense_rebound_in_the_next_possession_is_its_own(
+    frames: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame],
+) -> None:
+    # without Pepperdine's 439, UCLA's own offensive rebound (441, after UCLA's miss at 440) stays in UCLA's 109
+    _, pbp, _ = frames
+    pbp = _numbered(pbp)
+    own = pbp.with_columns(
+        *(
+            pl.when(_at(pbp, 441)).then(pl.lit(v)).otherwise(pl.col(c)).alias(c)
+            for c, v in (("event_type", "Offensive Rebound"), ("event_team", "UCLA"))
+        )
+    ).filter(_at(pbp, 439) == False)
+    assert (_oreb_box(own, 108), _oreb_box(own, 109)) == (0, 1)

@@ -496,9 +496,9 @@ def _credit_filed_next(box: pl.DataFrame) -> pl.DataFrame:
             _filed_next_credit("__oreb_next"), (pl.col("__nmiss") - pl.col("oreb")).clip(lower_bound=0)
         ).alias("__oreb_credit"),
     )
-    # when the next possession holds nothing of its offense's own (the rebound row alone, the release splitting the
-    # rebounder's possession in three), the offensive rebound goes on to the rebounder's possession after it, where
-    # its second chance is played
+    # when the next possession has no shot, free throw or turnover of its own (the release splitting the rebounder's
+    # possession in three around the rebound row) and the one after it is the rebounder's, in the same period and
+    # numbered next, the offensive rebound goes on to that one, where its second chance is played
     after = [pl.col(c).shift(-k).over("contest_id", order_by="poss_num") for k, c in ((1, "__acts"), (2, "__team"))]
     gap = pl.col("poss_num").shift(-2).over("contest_id", order_by="poss_num") - pl.col("poss_num")
     period_2 = pl.col("__period").shift(-2).over("contest_id", order_by="poss_num")
@@ -601,8 +601,9 @@ def ncaa_possessions_canonical(
     an offensive rebound filed under the other team's (next) possession counts in the ``oreb`` (and so the
     ``is_second_chance``) of the rebounder's possession before it, under the same conditions, when the last live miss
     (not a free throw with another to come) before it was the rebounder's and that possession has a live miss left to
-    rebound. When the next possession holds nothing of its offense's own (the rebound row alone), it goes on to the
-    rebounder's possession after that one, where the second chance is played. A wrong-side row that meets none of
+    rebound. When the next possession has no shot, free throw or turnover of its own and the one after it is the
+    rebounder's (same period, numbered next), it goes on to that one, where the second chance is played. A wrong-side
+    row that meets none of
     this (one after a dead ball or the other team's miss) still counts nowhere; a field goal with no
     ``shot_value`` (247 in 2020) is outside the box and ``points``; and a score the play-by-play corrects downward
     (2012) carries into the start scores.

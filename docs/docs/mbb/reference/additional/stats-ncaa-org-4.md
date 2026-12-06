@@ -208,8 +208,9 @@ is the other team's, in the same period, numbered just before, with a miss and n
 an offensive rebound filed under the other team's (next) possession counts in the `oreb` (and so the
 `is_second_chance`) of the rebounder's possession before it, under the same conditions, when the last live miss
 (not a free throw with another to come) before it was the rebounder's and that possession has a live miss left to
-rebound. When the next possession holds nothing of its offense's own (the rebound row alone), it goes on to the
-rebounder's possession after that one, where the second chance is played. A wrong-side row that meets none of
+rebound. When the next possession has no shot, free throw or turnover of its own and the one after it is the
+rebounder's (same period, numbered next), it goes on to that one, where the second chance is played. A wrong-side
+row that meets none of
 this (one after a dead ball or the other team's miss) still counts nowhere; a field goal with no
 `shot_value` (247 in 2020) is outside the box and `points`; and a score the play-by-play corrects downward
 (2012) carries into the start scores.
@@ -314,10 +315,10 @@ this (one after a dead ball or the other team's miss) still counts nowhere; a fi
 | `fg3m` | Int64 | The offense's made three-pointers in the possession. |
 | `fta` | Int64 | The offense's free-throw attempts in the possession. |
 | `ftm` | Int64 | The offense's made free throws in the possession. |
-| `oreb` | Int64 | The offense's offensive rebounds in the possession. A team rebound the shooting team takes after its own missed shot (logged Deadball Rebound) counts, looking past a block, foul, steal, substitution or timeout in between; not one at the period's buzzer or after a free throw. An Offensive Rebound row (not a Deadball Rebound) filed under the other team's next possession in the same period counts in the rebounder's possession just before it, when that one has a miss and no defensive rebound of its own and the last live miss (not a free throw with another to come) was the rebounder's, at most one per live miss it has left unrebounded; when the next possession holds only the rebound, it counts in the rebounder's possession after that one instead. |
+| `oreb` | Int64 | The offense's offensive rebounds in the possession. A team rebound the shooting team takes after its own missed shot (logged Deadball Rebound) counts, looking past a block, foul, steal, substitution or timeout in between; not one at the period's buzzer or after a free throw. An Offensive Rebound row (not a Deadball Rebound) filed under the other team's next possession in the same period counts in the rebounder's possession just before it, when that one has a miss and no defensive rebound of its own and the last live miss (not a free throw with another to come) was the rebounder's, at most one per live miss it has left unrebounded; when the next possession has no shot, free throw or turnover of its own and the one after it is the rebounder's (same period, numbered next), it counts in that one instead. |
 | `dreb` | Int64 | The defense's defensive rebounds in the possession, with its team rebounds (`Deadball Rebound`) after the offense's missed field goal, as the offense's own count in `oreb`; a defensive rebound the play-by-play files under the rebounder's own next possession counts here when this possession is the other team's, just before it in the same period, with a miss and no defensive rebound of its own. |
 | `tov` | Int64 | The offense's turnovers in the possession. |
-| `is_second_chance` | Boolean | True when the possession has an offensive rebound (`oreb > 0`), so a filed-next Offensive Rebound row flags the possession its `oreb` goes to under the conditions there: the rebounder's possession after a next possession that holds only the rebound, where the second chance is played. The NBA possessions release's own flag also requires the rebound to extend the possession. |
+| `is_second_chance` | Boolean | True when the possession has an offensive rebound (`oreb > 0`), so a filed-next Offensive Rebound row flags the possession its `oreb` goes to under the conditions there: the rebounder's possession after a next possession with no shot, free throw or turnover of its own, where the second chance is played. The NBA possessions release's own flag also requires the rebound to extend the possession. |
 | `is_transition` | Boolean | The release's transition flag as a Boolean: the possession's first event comes within 10 seconds of the previous one, after a possession that ended on a terminal event (8 seconds and a field-goal attempt for the NBA). |
 | `is_garbage_time` | Boolean | The release's garbage-time flag as a Boolean. |
 | `is_assisted` | Boolean | True when an assisted shot falls in the possession (the release counts them, 0 to 2). |
