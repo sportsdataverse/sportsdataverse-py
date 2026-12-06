@@ -87,13 +87,21 @@ def test_after_timeout_marks_the_first_snap_after_a_team_timeout():
     plays = run(401772726).plays.sort("game_play_number")
     timeout = (pl.col("homeTimeoutCalled") == True) | (pl.col("awayTimeoutCalled") == True)
     snap = pl.col("scrimmage_play") == True
-    # the timeouts between each snap and the snap before it
-    since = plays.with_columns(_seg=snap.cast(pl.Int32).cum_sum().shift(1).fill_null(0)).with_columns(
-        _timeouts=timeout.cast(pl.Int32).sum().over("_seg")
-    )
+    # any down or kick ends a timeout's stretch: a punt between a timeout and the next team's snap breaks it
+    action = snap | (pl.col("kickoff_play") == True) | (pl.col("punt") == True) | (pl.col("fg_attempt") == True)
+    since = plays.with_columns(
+        _seg=action.fill_null(False).cast(pl.Int32).cum_sum().shift(1).fill_null(0)
+    ).with_columns(_timeouts=timeout.fill_null(False).cast(pl.Int32).sum().over("_seg"))
     snaps = since.filter(snap)
     assert snaps["after_timeout"].sum() > 0
     assert snaps["after_timeout"].to_list() == (snaps["_timeouts"] > 0).cast(pl.Int8).to_list()
+
+
+def test_recomputing_on_a_processed_frame_replaces_the_flags():
+    plays = run(401772726).plays
+    again = add_possession_flags(plays, league="nfl")
+    assert sorted(again.columns) == sorted(plays.columns)  # no duplicated or suffixed columns
+    assert again.select(*FLAGS).equals(plays.select(*FLAGS))
 
 
 def test_flags_do_not_leak_across_games():
