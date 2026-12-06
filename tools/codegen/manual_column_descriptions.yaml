@@ -87825,7 +87825,7 @@ nba_possessions_canonical:
   is_home_offense: "True when the home team has the ball (``offense_team_id`` is ``home_team_id``)."
   start_score_off: "The offense's score before the possession's first row (the release's running score, carried forward)."
   start_score_def: "The defense's score before the possession's first row."
-  duration_seconds: "The clock the possession ran: ``start_seconds_remaining - end_seconds_remaining``, Float64."
+  duration_seconds: "Seconds from the change of possession (the previous possession's end, or the period's start for its first) to the possession's end, Float64, as the NCAA's ``last_event_time``."
   is_assisted: "True when the offense makes a basket with an assister (``(X n AST)`` in the description) in the possession."
   off_player_1_id: "The offense's on-floor player 1 of 5 (``off_player_1``) under the NCAA canonical name, Int64. Only when the possessions carry the release's ``off_player_n`` / ``def_player_n`` slots."
   off_player_2_id: "The offense's on-floor player 2 of 5 (``off_player_2``) under the NCAA canonical name, Int64. Only when the possessions carry the release's ``off_player_n`` / ``def_player_n`` slots."

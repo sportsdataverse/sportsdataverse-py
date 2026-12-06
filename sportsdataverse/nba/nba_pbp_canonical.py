@@ -603,7 +603,16 @@ def nba_pbp_possession_flags(
 
 
 #: The possessions columns :func:`nba_possessions_canonical` reads.
-_PC_NEEDED = ("game_id", "start_order_index", "end_order_index", "start_seconds_remaining", "end_seconds_remaining")
+_PC_NEEDED = (
+    "game_id",
+    "period",
+    "start_order_index",
+    "end_order_index",
+    "start_seconds_remaining",
+    "end_seconds_remaining",
+)
+#: Columns the NBA possessions release has and the WNBA one lacks: added as typed nulls where missing.
+_PC_FILL = {"seconds_to_first_shot": pl.Float64(), "is_transition": pl.Boolean(), "is_garbage_time": pl.Boolean()}
 _PC_OFF = tuple(f"off_player_{n}" for n in range(1, 6))
 _PC_DEF = tuple(f"def_player_{n}" for n in range(1, 6))
 #: The columns it adds, in order, under the names :func:`~sportsdataverse.mbb.ncaa_possessions_canonical` gives the
@@ -670,12 +679,21 @@ def nba_possessions_canonical(
     The NBA and WNBA possessions releases already carry most of the canonical possession columns (offense and
     defense ids, the order range and clock, the offense's box, ``is_second_chance``, ``number_in_period``).
     :func:`~sportsdataverse.mbb.ncaa_possessions_canonical` gives the NCAA release the same names; this adds the
-    rest, so one consumer reads all four leagues: ``home_team_id`` / ``away_team_id`` and ``is_home_offense``;
-    ``start_score_off`` / ``start_score_def``, each side's score before the possession's first row (the release's
-    running score, carried forward by :func:`nba_pbp_canonical`); ``duration_seconds``, the clock it ran
-    (``start_seconds_remaining - end_seconds_remaining``); ``is_assisted``, a basket by the offense with an assister; and,
-    when the possessions carry the release's ``off_player_n`` / ``def_player_n`` slots, ``off_player_n_id`` /
-    ``def_player_n_id`` (Int64) under the NCAA names.
+    rest, so one consumer reads all four leagues under one set of names: ``home_team_id`` / ``away_team_id`` and
+    ``is_home_offense``; ``start_score_off`` / ``start_score_def``, each side's score before the possession's first
+    row (the release's running score, carried forward by :func:`nba_pbp_canonical`); ``duration_seconds``, the clock
+    from the change of possession (the previous possession's end, or the period's start for its first) to its end,
+    as the NCAA's ``last_event_time`` (``start_seconds_remaining`` is the first row's clock, which can come later);
+    ``is_assisted``, a basket by the offense with an assister; and, when the possessions carry the release's
+    ``off_player_n`` / ``def_player_n`` slots, ``off_player_n_id`` / ``def_player_n_id`` under the NCAA names. The
+    WNBA release has no ``seconds_to_first_shot``, ``is_transition`` or ``is_garbage_time``: they come as typed nulls.
+
+    What differs between the leagues: the player ids keep each league's dtype (Int64 stats ids here, String
+    stats.ncaa.org ids in the NCAA view), so a cross-league concat casts them first. ``is_second_chance`` is the
+    release's own flag, which also requires the offensive rebound to extend the possession: it is False on a few
+    possessions with ``oreb > 0`` (777 in NBA 2026, 4% in WNBA 1997), where the NCAA view's ``oreb > 0`` is True.
+    The WNBA 1997-2002 releases count some missed free throws in ``ftm``, so ``points`` (the release's, the right
+    one) is below ``2 * fg2m + 3 * fg3m + ftm`` on about 7% of those possessions.
 
     Args:
         possessions: ``load_nba_stats_possessions`` / ``load_wnba_stats_possessions`` rows.
@@ -721,6 +739,7 @@ def nba_possessions_canonical(
     added = (*_PC_ADDED, *(_PC_LINEUP if lineups else ()))
     ctx, teams = _possession_context(possessions, pbp)
     home_off = pl.col("__in_offense_team_id").cast(pl.Int64) == pl.col("home_team_id")
+    period = [pl.col("__in_game_id"), pl.col("__in_period").cast(pl.Int64)]
     out = (
         possessions.drop([c for c in added if c in possessions.columns])
         .select(pl.all().name.prefix("__in_"))  # an input column named like a helper one cannot collide
@@ -742,9 +761,18 @@ def nba_possessions_canonical(
             .when(home_off == False)
             .then(pl.col("__h0"))
             .alias("start_score_def"),
-            (pl.col("__in_start_seconds_remaining") - pl.col("__in_end_seconds_remaining")).alias("duration_seconds"),
+            # from the change of possession, the previous possession's end (the period's start for its first), as
+            # the NCAA's last_event_time: start_seconds_remaining is the first row's clock, which can come later
+            (
+                pl.coalesce(
+                    pl.col("__in_end_seconds_remaining").shift(1).over(period, order_by="__poss"),
+                    pl.col("__in_start_seconds_remaining").max().over(period),
+                )
+                - pl.col("__in_end_seconds_remaining")
+            ).alias("duration_seconds"),
             *([pl.col(f"__in_{c}").cast(pl.Int64).alias(f"{c}_id") for c in (*_PC_OFF, *_PC_DEF)] if lineups else []),
         )
     )
-    out = out.select(*[pl.col(f"__in_{c}").alias(c) for c in possessions.columns if c not in added], *added)
+    fill = [pl.lit(None, dtype).alias(c) for c, dtype in _PC_FILL.items() if c not in possessions.columns]
+    out = out.select(*[pl.col(f"__in_{c}").alias(c) for c in possessions.columns if c not in added], *fill, *added)
     return _pandas_ids(out) if return_as_pandas else out

@@ -7,7 +7,13 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.nba.nba_pbp_canonical import _PC_ADDED, _PC_LINEUP, nba_pbp_canonical, nba_possessions_canonical
+from sportsdataverse.nba.nba_pbp_canonical import (
+    _PC_ADDED,
+    _PC_FILL,
+    _PC_LINEUP,
+    nba_pbp_canonical,
+    nba_possessions_canonical,
+)
 
 FIX = Path(__file__).parents[1] / "fixtures"
 
@@ -25,7 +31,9 @@ def case(request: pytest.FixtureRequest) -> tuple[pl.DataFrame, pl.DataFrame, pl
 
 def test_appends_columns_keeps_rows_and_runs_twice(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
     poss, pbp, out = case
-    assert out.columns == poss.columns + list(_PC_ADDED) + list(_PC_LINEUP)
+    fill = [c for c in _PC_FILL if c not in poss.columns]  # the WNBA release lacks these: typed nulls
+    assert out.columns == poss.columns + fill + list(_PC_ADDED) + list(_PC_LINEUP)
+    assert all(out[c].null_count() == out.height and out.schema[c] == _PC_FILL[c] for c in fill)
     assert out.select(poss.columns).equals(poss)
     assert nba_possessions_canonical(out, pbp).equals(out)
     key = ["game_id", "start_order_index"]
@@ -55,6 +63,7 @@ def test_start_scores_step_by_the_points(case: tuple[pl.DataFrame, pl.DataFrame,
     s = s.with_columns(pl.col("tot").shift(-1).over("game_id").alias("nx"))
     steps = s.filter(pl.col("nx").is_not_null())
     assert steps.select((pl.col("nx") - pl.col("tot") == pl.col("points")).mean()).item() > 0.99
+    assert out["start_score_off"].null_count() == 0 and out["start_score_def"].null_count() == 0
     first = s.group_by("game_id").agg(pl.col("tot").first())
     assert (first["tot"] == 0).all()  # nobody has scored before a game's first possession
     # the offense's score before its possession, as the pbp's running score has it before that row
@@ -69,8 +78,16 @@ def test_start_scores_step_by_the_points(case: tuple[pl.DataFrame, pl.DataFrame,
 
 def test_duration_and_assists(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
     _, pbp, out = case
-    assert (out["duration_seconds"] == out["start_seconds_remaining"] - out["end_seconds_remaining"]).all()
+    # from the change of possession: a period's possessions run from its start to its last end, back to back
     assert (out["duration_seconds"] >= 0).all()
+    per = out.group_by("game_id", "period").agg(
+        pl.col("duration_seconds").sum().round(6).alias("total"),
+        (pl.col("start_seconds_remaining").max() - pl.col("end_seconds_remaining").min()).round(6).alias("span"),
+    )
+    assert (per["total"] == per["span"]).all()
+    # the first shot comes inside the possession (not before its first row's clock)
+    shot = out.filter(pl.col("seconds_to_first_shot").is_not_null())
+    assert (shot["seconds_to_first_shot"] <= shot["duration_seconds"] + 1e-9).mean() > 0.99
     rows = nba_pbp_canonical(pbp)
     assisted = rows.filter(
         (pl.col("action_type").str.strip_chars() == "Made Shot") & pl.col("assist_player_name").is_not_null()

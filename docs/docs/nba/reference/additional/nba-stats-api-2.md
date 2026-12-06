@@ -119,12 +119,21 @@ Add the NCAA possessions view's remaining columns to `{nba,wnba}_stats_possessio
 The NBA and WNBA possessions releases already carry most of the canonical possession columns (offense and
 defense ids, the order range and clock, the offense's box, `is_second_chance`, `number_in_period`).
 `~sportsdataverse.mbb.ncaa_possessions_canonical` gives the NCAA release the same names; this adds the
-rest, so one consumer reads all four leagues: `home_team_id` / `away_team_id` and `is_home_offense`;
-`start_score_off` / `start_score_def`, each side's score before the possession's first row (the release's
-running score, carried forward by `nba_pbp_canonical`); `duration_seconds`, the clock it ran
-(`start_seconds_remaining - end_seconds_remaining`); `is_assisted`, a basket by the offense with an assister; and,
-when the possessions carry the release's `off_player_n` / `def_player_n` slots, `off_player_n_id` /
-`def_player_n_id` (Int64) under the NCAA names.
+rest, so one consumer reads all four leagues under one set of names: `home_team_id` / `away_team_id` and
+`is_home_offense`; `start_score_off` / `start_score_def`, each side's score before the possession's first
+row (the release's running score, carried forward by `nba_pbp_canonical`); `duration_seconds`, the clock
+from the change of possession (the previous possession's end, or the period's start for its first) to its end,
+as the NCAA's `last_event_time` (`start_seconds_remaining` is the first row's clock, which can come later);
+`is_assisted`, a basket by the offense with an assister; and, when the possessions carry the release's
+`off_player_n` / `def_player_n` slots, `off_player_n_id` / `def_player_n_id` under the NCAA names. The
+WNBA release has no `seconds_to_first_shot`, `is_transition` or `is_garbage_time`: they come as typed nulls.
+
+What differs between the leagues: the player ids keep each league's dtype (Int64 stats ids here, String
+stats.ncaa.org ids in the NCAA view), so a cross-league concat casts them first. `is_second_chance` is the
+release's own flag, which also requires the offensive rebound to extend the possession: it is False on a few
+possessions with `oreb > 0` (777 in NBA 2026, 4% in WNBA 1997), where the NCAA view's `oreb > 0` is True.
+The WNBA 1997-2002 releases count some missed free throws in `ftm`, so `points` (the release's, the right
+one) is below `2 * fg2m + 3 * fg3m + ftm` on about 7% of those possessions.
 
 **Parameters**
 
@@ -183,7 +192,7 @@ when the possessions carry the release's `off_player_n` / `def_player_n` slots, 
 | `is_home_offense` | Boolean | True when the home team has the ball (`offense_team_id` is `home_team_id`). |
 | `start_score_off` | Int64 | The offense's score before the possession's first row (the release's running score, carried forward). |
 | `start_score_def` | Int64 | The defense's score before the possession's first row. |
-| `duration_seconds` | Float64 | The clock the possession ran: `start_seconds_remaining - end_seconds_remaining`, Float64. |
+| `duration_seconds` | Float64 | Seconds from the change of possession (the previous possession's end, or the period's start for its first) to the possession's end, Float64, as the NCAA's `last_event_time`. |
 | `is_assisted` | Boolean | True when the offense makes a basket with an assister (`(X n AST)` in the description) in the possession. |
 | `off_player_1_id` | Int64 | The offense's on-floor player 1 of 5 (`off_player_1`) under the NCAA canonical name, Int64. Only when the possessions carry the release's `off_player_n` / `def_player_n` slots. |
 | `off_player_2_id` | Int64 | The offense's on-floor player 2 of 5 (`off_player_2`) under the NCAA canonical name, Int64. Only when the possessions carry the release's `off_player_n` / `def_player_n` slots. |
