@@ -204,6 +204,7 @@ from sportsdataverse.nba.nba_game_stints import (  # noqa: F401
     nba_game_player_box_splits,
     nba_game_stints,
     nba_game_units,
+    nba_matchup_stints,
     nba_stint_rows,
 )
 from sportsdataverse.nba.nba_team_season_rates import (  # noqa: F401

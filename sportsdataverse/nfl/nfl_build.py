@@ -54,7 +54,9 @@ if TYPE_CHECKING:
 # 8 -> nflfastR's text columns (qb_hit, qb_scramble, qb_spike, run_gap, touchback, penalty_type) and the
 #      holder / long snapper read from the text where ESPN's participants name none.
 # 9 -> yds_penalty is Int64 (it was a numeric String).
-PIPELINE_VERSION: int = 9
+# 10 -> the shared possession flags (drive_start_transition, short_field, after_timeout, secs_since_prev_snap,
+#      two_minute_drill, hurry_up, garbage_time).
+PIPELINE_VERSION: int = 10
 
 logger = logging.getLogger("sdv.nfl_build")
 logger.addHandler(logging.NullHandler())

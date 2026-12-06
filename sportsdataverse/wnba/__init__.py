@@ -52,6 +52,7 @@ from sportsdataverse.wnba.wnba_game_stints import (  # noqa: F401
     wnba_game_player_box_splits,
     wnba_game_stints,
     wnba_game_units,
+    wnba_matchup_stints,
 )
 from sportsdataverse.wnba.wnba_lineup_seasons import wnba_lineup_seasons  # noqa: F401
 from sportsdataverse.wnba.wnba_player_on_off import wnba_player_on_off, wnba_player_wowy  # noqa: F401

@@ -15,7 +15,7 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 | [Bart Torvik Women's T-Rank](#bart-torvik-women-s-t-rank) | `barttorvik.com` | 1 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 27 | none |
 | [Her Hoop Stats](#her-hoop-stats) | `herhoopstats.com` | 5 | subscription |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 366 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 367 | — |
 
 ## ESPN {#espn}
 
@@ -229,6 +229,7 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 - [`wbb_game_stints`](reference/additional/analytics-2#wbb_game_stints)
 - [`wbb_game_units`](reference/additional/analytics-2#wbb_game_units)
 - [`wbb_lineup_seasons`](reference/additional/analytics-3#wbb_lineup_seasons)
+- [`wbb_matchup_stints`](reference/additional/analytics-3#wbb_matchup_stints)
 - [`wbb_official_seasons`](reference/additional/analytics-3#wbb_official_seasons)
 - [`wbb_play_styles`](reference/additional/analytics-3#wbb_play_styles)
 - [`wbb_player_game_expected_box`](reference/additional/analytics-3#wbb_player_game_expected_box)

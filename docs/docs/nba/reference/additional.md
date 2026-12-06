@@ -302,13 +302,14 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_l2m_games](additional/analytics-3.md#nba_l2m_games) | Fetch the list of games with Last Two Minute reports for an NBA season. |
 | [nba_lineup_count_rows](additional/analytics-3.md#nba_lineup_count_rows) | Map `nba_stats_possessions` rows onto the lineup-seasons count frame. |
 | [nba_lineup_seasons](additional/analytics-4.md#nba_lineup_seasons) | Lineup seasons: 2-, 3- and 5-man units with possessions, minutes, ratings, four factors and shot zones. |
+| [nba_matchup_stints](additional/analytics-4.md#nba_matchup_stints) | Matchup stints: per game, each stretch with the same ten players on the floor. |
 | [nba_neutral_site_games](additional/analytics-4.md#nba_neutral_site_games) | The curated NBA / WNBA neutral-site games: played abroad, or NBA Cup knockout games in Las Vegas. |
 | [nba_official_seasons](additional/analytics-4.md#nba_official_seasons) | NBA official season profiles: games, fouls and FTA per game, pace and home splits. |
 | [nba_play_context](additional/analytics-4.md#nba_play_context) | Fetch one game and return its possessions with the full CTG play-context surface. |
 | [nba_play_style_features](additional/analytics-4.md#nba_play_style_features) | The play-style clustering features, one row per qualifying player- or team-season. |
 | [nba_player_ages](additional/analytics-4.md#nba_player_ages) | Per-player age for a season (bulk), for the DARKO aging curve. |
 | [nba_player_factor_rapm](additional/analytics-4.md#nba_player_factor_rapm) | Player RAPM split into Dean Oliver's four factors, offense and defense, per player-season. |
-| [nba_player_game_expected_box](additional/analytics-4.md#nba_player_game_expected_box) | NBA points, rebounds and assists per player-game against his season, per minute and usage-adjusted. |
+| [nba_player_game_expected_box](additional/analytics-5.md#nba_player_game_expected_box) | NBA points, rebounds and assists per player-game against his season, per minute and usage-adjusted. |
 | [nba_player_identity](additional/analytics-5.md#nba_player_identity) | Human-readable identity for every player in a season's box logs. |
 | [nba_player_on_off](additional/analytics-5.md#nba_player_on_off) | Player on/off: each player's team with him on the floor and without him, per team-season. |
 | [nba_player_play_styles](additional/analytics-5.md#nba_player_play_styles) | Offensive and defensive play-style archetypes per player-season (BB-D20). |
@@ -319,7 +320,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_player_war](additional/analytics-5.md#nba_player_war) | WAR and VORP per player-season, from our BPM, RAPM and BOBAN (regular season). |
 | [nba_player_wowy](additional/analytics-5.md#nba_player_wowy) | WOWY pairs: a team's season with two teammates together, apart and both off, per pair. |
 | [nba_playoff_series](additional/analytics-5.md#nba_playoff_series) | Every postseason game keyed to its series, with the series score after it. |
-| [nba_playoff_series_players](additional/analytics-5.md#nba_playoff_series_players) | Each player's totals and per-game line in each playoff series, against the player's regular season. |
+| [nba_playoff_series_players](additional/analytics-6.md#nba_playoff_series_players) | Each player's totals and per-game line in each playoff series, against the player's regular season. |
 | [nba_playoff_series_teams](additional/analytics-6.md#nba_playoff_series_teams) | Each team's record and box totals in each playoff series: the sum of its game boxes. |
 | [nba_playtype_ratings](additional/analytics-6.md#nba_playtype_ratings) | Season play-type-adjusted offensive/defensive team ratings. |
 | [nba_possession_rate_rows](additional/analytics-6.md#nba_possession_rate_rows) | Map `nba_stats_possessions` rows onto the team-season-rates possession frame. |
@@ -336,7 +337,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_situation_rows](additional/analytics-6.md#nba_situation_rows) | Map the stats.nba.com releases onto the situational-splits possession frame. |
 | [nba_situational_lineup](additional/analytics-6.md#nba_situational_lineup) | Five-man unit splits by situation: the team splits over the possessions each unit started. |
 | [nba_situational_player](additional/analytics-6.md#nba_situational_player) | Player on-floor splits by situation: the team splits over the possessions each player started on the floor. |
-| [nba_situational_team](additional/analytics-6.md#nba_situational_team) | Team splits by situation: clutch, period, half, garbage time, score, venue, opponent, play type, chance. |
+| [nba_situational_team](additional/analytics-7.md#nba_situational_team) | Team splits by situation: clutch, period, half, garbage time, score, venue, opponent, play type, chance. |
 | [nba_situational_team_games](additional/analytics-7.md#nba_situational_team_games) | Team splits by situation, one game at a time: `nba_situational_team` per game. |
 | [nba_stint_rows](additional/analytics-7.md#nba_stint_rows) | Map the stats.nba.com releases onto the stint-row frame. |
 | [nba_team_clutch](additional/analytics-7.md#nba_team_clutch) | Opponent-agnostic clutch skill (shrunk clutch net-rating delta) per team. |

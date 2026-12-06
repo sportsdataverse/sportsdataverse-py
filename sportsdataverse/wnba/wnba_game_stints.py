@@ -14,6 +14,7 @@ from sportsdataverse.nba.nba_game_stints import (
     nba_game_player_box_splits,
     nba_game_stints,
     nba_game_units,
+    nba_matchup_stints,
 )
 from sportsdataverse.wnba._bind import wnba_doc, wnba_signature
 
@@ -50,4 +51,18 @@ wnba_game_player_box_splits.__doc__ = wnba_doc(
     nba_game_player_box_splits,
 )
 
-__all__ = ["wnba_game_on_off", "wnba_game_player_box_splits", "wnba_game_stints", "wnba_game_units"]
+wnba_matchup_stints = functools.partial(nba_matchup_stints, league_id="10")
+functools.update_wrapper(wnba_matchup_stints, nba_matchup_stints)
+wnba_matchup_stints.__signature__ = wnba_signature(nba_matchup_stints)  # type: ignore[attr-defined]
+wnba_matchup_stints.__doc__ = wnba_doc(
+    "WNBA matchup stints (league_id='10'). See sportsdataverse.nba.nba_game_stints.nba_matchup_stints.",
+    nba_matchup_stints,
+)
+
+__all__ = [
+    "wnba_game_on_off",
+    "wnba_game_player_box_splits",
+    "wnba_game_stints",
+    "wnba_game_units",
+    "wnba_matchup_stints",
+]
