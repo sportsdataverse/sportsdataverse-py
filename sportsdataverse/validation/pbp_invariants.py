@@ -992,9 +992,9 @@ def _credited_to_spot(df: pl.DataFrame) -> tuple[pl.Expr, pl.Expr]:
         end, frm = (text.str.extract(rx, 1).str.replace(r"^\D*50$", "50") for rx in (_CATCH_END_RE, _ENFORCED_FROM_RE))
         catch = (
             _t("completion")
-            & ((c("fumble_vec") == False) if "fumble_vec" in have else pl.lit(True))  # noqa: E712
+            & ((c("fumble_vec") == False) if "fumble_vec" in have else pl.lit(True))
             & text.str.contains("PENALTY")
-            & (text.str.contains("NO PLAY") == False)  # noqa: E712
+            & (text.str.contains("NO PLAY") == False)
             & (end != frm)
             & (c("yds_receiving").cast(pl.Int64, strict=False) == stat)
         )
