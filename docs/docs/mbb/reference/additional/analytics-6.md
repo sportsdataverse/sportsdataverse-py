@@ -619,6 +619,12 @@ One row per counted event in `sportsdataverse._common.lineup_seasons.lineup_coun
 | `away_mida` | Int64 | The away side's mid-range attempts on the event (0 or 1). |
 | `away_midm` | Int64 | The away side's mid-range makes on the event (0 or 1). |
 
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `league` is not `"mens"` or `"womens"`, or `shots` lacks a column the chart pairing reads (`~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_pbp_shot_locations`). |
+
 **Example**
 
 ```python

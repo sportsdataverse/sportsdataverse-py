@@ -12,9 +12,17 @@ the rules behind ``ncaa_{mbb,wbb}_team_box``: summed per team and game they equa
 (:func:`sportsdataverse._common.shot_rim.is_rim`), not bigballR's shot types: a two under 4 ft from the basket
 where the ``ncaa_{mbb,wbb}_shots`` chart places it (paired by
 :func:`~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_pbp_shot_locations`, from 2019), else a dunk, layup or
-tip-in, or a hook in the paint; a mid-range attempt is any other two. The chart puts a third of the 2026 men's
-layups and dunks 4 ft or more out, so the rim is about 46% of twos (2026), as in the NBA, not bigballR's 67%; a
-season the chart covers only in part (2019, a third of its twos) mixes the two rules. They are counted from the
+tip-in, or a hook in the paint (the 2027 release has no ``is_paint``, so none); a mid-range attempt is any other
+two. The chart puts a third of the 2026 men's layups and dunks 4 ft or more out, so the rim is about 46% of twos
+(2026; women's 40%), as in the NBA, not bigballR's 67% (61%).
+
+A season the chart covers only in part mixes the two rules, and the type rule calls far more twos rim: the chart
+pairs 34% of the men's twos in 2019, 78% in 2020, 88% in 2021 and 91-99.7% after, so the men's rim share steps
+from 50-56% (to 2018, types only) to 53% (2019) and 42-46% (2020-2027). Within a season the uncharted games skew
+their teams: in 2020 a men's team whose games the chart mostly missed averages a 49.5% rim share against 39.7%
+for one it fully covers. Read ``rim_rate`` and its ranks in 2019-2021 with that in mind. The ESPN-side
+:func:`~sportsdataverse.mbb.mbb_shots_adapter.espn_shots_to_canonical` (``mbb_shot_quality``, with its published
+zone baselines) keeps its own rim (a rim type or within 4 ft) for now. They are counted from the
 play-by-play rather than read from the ``ncaa_{mbb,wbb}_lineups`` stints: those name players (no NCAA player id to
 join on), have no 2026 rows, and come from the cbb-explorer port.
 
@@ -39,7 +47,8 @@ from sportsdataverse.mbb.mbb_game_impact import (
     _teams,
     ncaa_impact_rows,
 )
-from sportsdataverse.mbb.mbb_ncaa_pbp_canonical import ncaa_pbp_shot_locations
+from sportsdataverse._codegen_runtime import _as_season_list
+from sportsdataverse.mbb.mbb_ncaa_pbp_canonical import _SHOT_PBP, ncaa_pbp_shot_locations
 
 __all__ = ["mbb_lineup_seasons", "ncaa_lineup_count_rows"]
 
@@ -80,7 +89,7 @@ def _event_counts(columns: list[str]) -> dict[str, pl.Expr]:
 
 def _load_shots(seasons: int | list[int], league: str) -> pl.DataFrame | None:
     """The ``ncaa_{mbb,wbb}_shots`` chart of ``seasons`` from 2019 on (``None`` before)."""
-    charted = [s for s in ([seasons] if isinstance(seasons, int) else list(seasons)) if s >= _FIRST_CHART]
+    charted = [s for s in _as_season_list(seasons) if s >= _FIRST_CHART]
     if not charted:
         return None
     if league == "womens":
@@ -115,6 +124,10 @@ def ncaa_lineup_count_rows(
         :func:`sportsdataverse._common.lineup_seasons.lineup_count_schema` (with the shot zones)
         and String player ids.
 
+    Raises:
+        ValueError: If ``league`` is not ``"mens"`` or ``"womens"``, or ``shots`` lacks a column the chart pairing
+            reads (:func:`~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_pbp_shot_locations`).
+
     Example:
         Quick start::
 
@@ -126,7 +139,9 @@ def ncaa_lineup_count_rows(
     if pbp.height == 0:
         return pl.DataFrame(schema=_COUNT_ROWS)
     if shots is not None and shots.height > 0:
-        pbp = ncaa_pbp_shot_locations(pbp, shots)
+        # pair on the columns the pairing reads: a copy of the whole pbp would be most of the peak memory again
+        located = ncaa_pbp_shot_locations(pbp.select(*(c for c in _SHOT_PBP if c in pbp.columns)), shots)
+        pbp = pbp.with_columns(located["shot_distance"])
     counts = _event_counts(pbp.columns)
     start, _ = _period_bounds(league)
     side = {s: pl.col("event_team") == pl.col(s) for s in ("home", "away")}

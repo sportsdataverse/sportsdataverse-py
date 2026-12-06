@@ -20,7 +20,7 @@ from sportsdataverse._common.game_impact import game_lineups_used, game_player_i
 from sportsdataverse._common.game_stints import game_on_off, game_stints, game_stints_schema, game_units
 from sportsdataverse.mbb import mbb_loaders
 from sportsdataverse.mbb.mbb_game_impact import ncaa_impact_rows
-from sportsdataverse.mbb.mbb_game_stints import ncaa_box_events, ncaa_stint_rows
+from sportsdataverse.mbb.mbb_game_stints import mbb_game_units, ncaa_box_events, ncaa_stint_rows
 from sportsdataverse.mbb.mbb_lineup_seasons import ncaa_lineup_count_rows
 from sportsdataverse.wbb import wbb_loaders
 from sportsdataverse.wbb.wbb_game_stints import wbb_game_on_off, wbb_game_stints, wbb_game_units
@@ -172,6 +172,14 @@ def test_womens_public_builders(monkeypatch: pytest.MonkeyPatch) -> None:
     assert wbb_game_stints(2025).equals(_stints("wbb"))
     assert wbb_game_units(2025).equals(_units("wbb"))
     assert wbb_game_on_off(2025).equals(game_on_off(_rows("wbb"), player_dtype=PLAYER))
+
+
+def test_mens_units_read_the_chart(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[object] = []
+    monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_pbp", lambda seasons: _read("mbb", "pbp"))
+    monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_possessions", lambda seasons: _read("mbb", "possessions"))
+    monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_shots", lambda seasons: asked.append(seasons) or pl.DataFrame())
+    assert mbb_game_units(2025).equals(_units("mbb")) and asked == [[2025]]
 
 
 def test_league_is_checked() -> None:

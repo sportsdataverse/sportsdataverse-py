@@ -13,10 +13,12 @@ from __future__ import annotations
 from functools import cache
 from pathlib import Path
 
+import numpy as np
 import polars as pl
 import pytest
 
 from sportsdataverse._common.lineup_seasons import lineup_seasons
+from sportsdataverse._common.shot_rim import is_rim
 from sportsdataverse.mbb import mbb_loaders
 from sportsdataverse.mbb.mbb_game_impact import ncaa_impact_rows
 from sportsdataverse.mbb.mbb_lineup_seasons import mbb_lineup_seasons, ncaa_lineup_count_rows
@@ -245,6 +247,9 @@ def test_public_builders(monkeypatch: pytest.MonkeyPatch) -> None:
     assert asked[:2] == [[2025], [2025]]  # the chart is read for the season, from 2019
     asked.clear()
     assert mbb_lineup_seasons(2018, min_poss=20).height > 0 and asked == []  # none before 2019
+    # a season from a polars or numpy column, or a string, is read as the loaders read it
+    assert mbb_lineup_seasons(np.int64(2025), min_poss=20).height > 0 and asked == [[2025]]
+    assert mbb_lineup_seasons("2025", min_poss=20).height > 0 and asked == [[2025], [2025]]
     with pytest.raises(ValueError, match="league"):
         mbb_lineup_seasons(2025, league="other")
     assert ncaa_lineup_count_rows(pl.DataFrame()).height == 0
@@ -268,9 +273,7 @@ def test_a_charted_two_is_at_the_rim_by_its_distance() -> None:
         & pl.col("shot_distance").is_not_null()
         & ((pl.col("event_team") == pl.col("home")) | (pl.col("event_team") == pl.col("away")))
     )
-    by_type = pl.col("event_type").is_in(["Dunk", "Layup", "Tip In"]) | (
-        (pl.col("event_type") == "Hook") & (pl.col("is_paint") == True)
-    )
+    by_type = is_rim(pl.lit(None, dtype=pl.Float64), pl.col("event_type"), pl.col("is_paint"))
     moved = located.select(((pl.col("shot_distance") < 4).cast(pl.Int64) - by_type.cast(pl.Int64)).sum()).item()
     assert located.height > 0 and moved != 0
     assert total(charted, "rima") == total(plain, "rima") + moved
