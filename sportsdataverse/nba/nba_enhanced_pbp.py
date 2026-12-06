@@ -12,6 +12,7 @@ import polars as pl
 
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.nba import nba_pbp_constants as C
+from sportsdataverse.nba.nba_lineups import _fold_name, _parse_sub_in_name
 from sportsdataverse.nba.nba_v3_descriptors import add_v3_descriptors
 
 
@@ -107,7 +108,9 @@ def _own_sub_after_own_events(df: pl.DataFrame) -> dict[int, int]:
     his own substitution. ``action_id`` puts the sub first in 0029600750 (4th 11:25, Abdur-Rahim's
     second free throw) and 0021000075 (4th 8:51, James's turnover). Reads ``df`` in its final order
     (``_order_id`` its rank); a sub row posts no score, so the move is score-neutral. A tick where Y
-    also comes back on (a later ``SUB: Y FOR ...``) is left alone.
+    also comes back on (another ``SUB: Y FOR ...`` there, matched on the folded family name, so
+    ``"S. Abdur-Rahim"`` and an ASCII spelling of an accented name count) is left alone, and so is a
+    sub whose outgoing player has no name to match.
     """
     cols = ["payload_position", "period", "clock", "event_type", "person_id", "player_name", "description", "_order_id"]
     if any(c not in df.columns for c in cols):
@@ -117,8 +120,12 @@ def _own_sub_after_own_events(df: pl.DataFrame) -> dict[int, int]:
         for s in tick:
             if s["event_type"] != "substitution" or not s["person_id"]:
                 continue
-            back_in = re.compile(rf"(?i)SUB:\s*{re.escape(s['player_name'] or '')}\s+FOR\b")
-            if any(o["event_type"] == "substitution" and back_in.match(o["description"] or "") for o in tick):
+            fam = _fold_name(s["player_name"])
+            if not fam or any(
+                o["event_type"] == "substitution"
+                and (_parse_sub_in_name(o["description"] or "") or "").split(". ")[-1] == fam
+                for o in tick
+            ):
                 continue
             later = [
                 r["_order_id"]
@@ -697,7 +704,8 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
     flag columns, and assigns a deterministic ``order_index`` via the event-order
     policy: ``period asc → seconds_remaining desc → action_id asc``, plus eight named
     repairs, each named in the moved row's ``order_repair``: ``sub_before_last_ft`` (a
-    substitution typed between a trip's free throws sorts just before its last one),
+    substitution typed between a trip's free throws sorts just before its last one, unless it is the
+    shooter's own),
     ``putback_reb_before_make`` (a player's rebound typed before their own putback, which
     ``action_id`` places after it, sorts just before the made shot), ``reb_after_its_miss`` (a
     player's rebound that ``action_id`` lists just before a missed shot typed before it, while the
@@ -711,7 +719,8 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
     it, sorts as typed with the rows it spans when at most one attempt posts a score and the live ball backs
     attempt order: the last attempt as typed fits what follows it, a miss a rebound and a make none, and the
     last attempt as listed does not), and last ``own_sub_after_own_events`` (a substitution sorts after its
-    outgoing player's own shots, free throws, rebounds and turnovers at its clock).
+    outgoing player's own shots, free throws, rebounds and turnovers at its clock, unless he comes back
+    on at that clock).
 
     Args:
         payload: Raw ``playbyplayv3`` dict from stats.nba.com.

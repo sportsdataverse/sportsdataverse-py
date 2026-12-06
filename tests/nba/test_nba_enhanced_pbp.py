@@ -165,17 +165,34 @@ def test_a_players_own_sub_comes_after_his_own_rows_at_that_clock(game_id: str) 
     assert sub["order_repair"] == label
 
 
-def test_own_sub_after_own_events_leaves_a_player_who_comes_back_on() -> None:
-    """A tick where the outgoing player also re-enters (a later ``SUB: Y FOR ...``) keeps the listed order."""
-    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
-
+def _abdur_rahim_back_on(back_in: str = "Abdur-Rahim", out_name: str | None = None) -> dict[str, Any]:
+    """0029600750 4th 11:25 with a second sub, ``SUB: <back_in> FOR Reeves``, putting Abdur-Rahim back on;
+    *out_name* respells his name on his own sub row (321)."""
     payload = _gz_payload("0029600750")
     acts = payload["game"]["actions"]
     sub = next(a for a in acts if a["actionId"] == 321)
+    if out_name:
+        sub["playerName"] = out_name
     acts.append(
-        {**sub, "actionId": 323, "actionNumber": 9999, "personId": 1, "description": "SUB: Abdur-Rahim FOR Reeves"}
+        {**sub, "actionId": 99999, "actionNumber": 9999, "personId": 1, "description": f"SUB: {back_in} FOR Reeves"}
     )
-    df = enhanced_pbp_from_payload(payload).sort("order_index")
+    return payload
+
+
+_BACK_ON = {
+    "abdur_rahim_back_on": {},
+    "abdur_rahim_back_on_by_initial": {"back_in": "S. Abdur-Rahim"},
+    "abdur_rahim_back_on_in_ascii": {"out_name": "Abdur-Rahím"},
+}
+
+
+@pytest.mark.parametrize("case", sorted(_BACK_ON))
+def test_own_sub_after_own_events_leaves_a_player_who_comes_back_on(case: str) -> None:
+    """A tick where the outgoing player also re-enters (another ``SUB: Y FOR ...``) keeps the listed order, whether
+    the re-entry names him by family name, by initial, or in ASCII for an accented name."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    df = enhanced_pbp_from_payload(_abdur_rahim_back_on(**_BACK_ON[case])).sort("order_index")
     row = {r["action_id"]: r for r in df.to_dicts()}
     assert row[321]["order_index"] < row[322]["order_index"]
     assert row[321]["order_repair"] is None
@@ -1112,6 +1129,7 @@ def _load_fixture_generator() -> Any:
         "0029600750",
         "0030500001",
         "0021000075",
+        *sorted(_BACK_ON),
     ],
 )
 def test_fixture_generator_orders_the_typed_position_games_like_the_package(game_id: str) -> None:
@@ -1122,6 +1140,8 @@ def test_fixture_generator_orders_the_typed_position_games_like_the_package(game
 
     if game_id == "0022500584":
         payload = _game_payload(game_id)
+    elif game_id in _BACK_ON:
+        payload = _abdur_rahim_back_on(**_BACK_ON[game_id])
     elif game_id[0].isdigit():
         payload = _gz_payload(game_id)
     else:

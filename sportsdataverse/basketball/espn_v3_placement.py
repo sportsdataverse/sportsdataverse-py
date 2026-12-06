@@ -6,9 +6,7 @@ basket. stats.nba.com's v3 play-by-play places the same events by ``actionId``, 
 :func:`sportsdataverse.nba.nba_enhanced_pbp.enhanced_pbp_from_payload` publishes (with its named repairs
 ``sub_before_last_ft``, ``putback_reb_before_make``, ``reb_after_its_miss``, ``replay_at_typed_position``,
 ``period_row_at_typed_position``, ``ft_in_typed_order``, ``ft_in_trip_order`` and ``own_sub_after_own_events``).
-:func:`place_espn_by_v3`
-takes each ESPN row's
-in-tick position from the v3 action it aligns to:
+:func:`place_espn_by_v3` takes each ESPN row's in-tick position from the v3 action it aligns to:
 
 * **Game.** An ESPN game maps to its v3 game through the schedule crosswalk (``espn_game_id`` to
   ``nba_game_id`` / ``wnba_game_id``).

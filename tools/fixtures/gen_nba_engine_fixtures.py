@@ -459,11 +459,12 @@ def _own_sub_anchor(rows: list[dict]) -> dict[int, int]:
 
     A parity re-implementation of ``nba_enhanced_pbp._own_sub_after_own_events``, on rows in their final
     order (``_rank``): a ``SUB: X FOR Y`` row before one of Y's shots, free throws, rebounds or turnovers
-    in its (period, clock) tick is anchored just after Y's last one, unless a later ``SUB: Y FOR ...`` in
-    the tick brings Y back.
+    in its (period, clock) tick is anchored just after Y's last one, unless another ``SUB: Y FOR ...`` in
+    the tick brings Y back (matched on the folded family name, as the package does).
     """
-    import re as _re
     from collections import defaultdict as _dd
+
+    from sportsdataverse.nba.nba_lineups import _fold_name, _parse_sub_in_name
 
     own_types = ("Made Shot", "Missed Shot", "Free Throw", "Rebound", "Turnover")
     ticks: dict = _dd(list)
@@ -474,8 +475,11 @@ def _own_sub_anchor(rows: list[dict]) -> dict[int, int]:
         for s in tick:
             if not (s["is_substitution"] and s["person_id"]):
                 continue
-            back_in = _re.compile(rf"(?i)SUB:\s*{_re.escape(s['player_name'])}\s+FOR\b")
-            if any(o["is_substitution"] and back_in.match(o["description"]) for o in tick):
+            fam = _fold_name(s["player_name"])
+            if not fam or any(
+                o["is_substitution"] and (_parse_sub_in_name(o["description"] or "") or "").split(". ")[-1] == fam
+                for o in tick
+            ):
                 continue
             later = [
                 r["_rank"]
