@@ -725,8 +725,10 @@ def to_cfbfastr(
 
         Two conventions the NCAA page forces, both matching the ESPN processor:
         a play wiped out by a penalty ("... NO PLAY.") is typed ``"Penalty"``
-        with every outcome flag ``False`` and every yardage column null (it
-        keeps its participants, its ``penalty_*`` columns and its spot) --
+        with every outcome flag ``False`` and every yards-gained column null (it
+        keeps its participants, its ``penalty_*`` columns, its spot and
+        ``air_yards``, the depth of a throw that was made, as ESPN's release
+        does on 2,245 of its 7,576 2025 no-play rows) --
         except ``fg_made``, which is null there as on every row that is not a
         field-goal attempt; and a
         try is attributed to the team that scored the touchdown, so a
