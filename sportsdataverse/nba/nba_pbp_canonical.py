@@ -644,17 +644,20 @@ _PC_LINEUP = (
 
 
 def _shot_class() -> pl.Expr:
-    """A field-goal attempt's ``sub_type`` in the NCAA release's six ``first_shot_type`` classes; null on other rows."""
+    """A field-goal attempt's ``sub_type`` in the classes the current NCAA release gives ``first_shot_type``.
+
+    As its page format does from 2025 (``_V2_EVENT_MAP`` in :mod:`~sportsdataverse.mbb.mbb_ncaa_game_pbp`): every
+    alley-oop and tip dunk is a ``Dunk``, a tip layup a ``Layup``, so its older ``Tip In`` class never occurs. Null on
+    other rows.
+    """
     kind = pl.col("sub_type").str.to_lowercase()
-    attempt = pl.col("action_type").str.strip_chars().is_in(["Made Shot", "Missed Shot"])
+    attempt = pl.col("action_type").str.strip_chars().is_in(["Made Shot", "Missed Shot"]).fill_null(False)
     value = pl.col("shot_value").cast(pl.Float64, strict=False)
     return (
         pl.when(attempt == False)
         .then(None)
-        .when(kind.str.contains("dunk"))
+        .when(kind.str.contains("dunk|alley oop"))
         .then(pl.lit("Dunk"))
-        .when(kind.str.contains("tip"))
-        .then(pl.lit("Tip In"))
         .when(kind.str.contains("hook"))
         .then(pl.lit("Hook"))
         .when(kind.str.contains("layup|finger roll"))
@@ -711,7 +714,9 @@ def _possession_context(
             pl.col("__home_score").sort_by("order_index").first().alias("__h0"),
             pl.col("__away_score").sort_by("order_index").first().alias("__a0"),
             (pl.col("__assisted") & (pl.col("team_id") == pl.col("__offense"))).any().alias("is_assisted"),
-            # the offense's first field-goal attempt, in the NCAA release's classes
+            # the offense's first field-goal attempt, in the NCAA release's classes. The offense's only (the NCAA
+            # counts any attempt in its possession, which is the offense's): an NBA range can run one row onto the
+            # defense's next shot (1 possession of NBA 2026, 0022500944)
             pl.when(pl.col("team_id") == pl.col("__offense"))
             .then(pl.col("__shot"))
             .sort_by("order_index")
@@ -782,10 +787,11 @@ def nba_possessions_canonical(
     from the change of possession (the previous possession's end, or the period's start for its first) to its end,
     as the NCAA's ``last_event_time`` (``start_seconds_remaining`` is the first row's clock, which can come later);
     ``is_assisted``, a basket by the offense with an assister; ``first_shot_type``, the offense's first field-goal
-    attempt in the NCAA release's classes (``Three Point Jumper``, ``Two Point Jumper``, ``Layup``, ``Dunk``, ``Hook``,
-    ``Tip In``; null without one); and, when the possessions carry the release's
-    ``off_player_n`` / ``def_player_n`` slots, ``off_player_n_id`` / ``def_player_n_id`` under the NCAA names. The
-    WNBA release has no ``seconds_to_first_shot``, ``is_transition`` or ``is_garbage_time``: they come as typed nulls.
+    attempt in the classes the current NCAA release uses (``Three Point Jumper``, ``Two Point Jumper``, ``Layup``,
+    ``Dunk``, ``Hook``: an alley-oop is a ``Dunk``, a tip layup a ``Layup``; null without one); and, when the
+    possessions carry the release's ``off_player_n`` / ``def_player_n`` slots, ``off_player_n_id`` /
+    ``def_player_n_id`` under the NCAA names. The WNBA release has no ``seconds_to_first_shot``, ``is_transition`` or
+    ``is_garbage_time``: they come as typed nulls.
 
     What differs between the leagues: the player ids keep each league's dtype (Int64 stats ids here, String
     stats.ncaa.org ids in the NCAA view), so a cross-league concat casts them first. ``is_second_chance`` is the
@@ -802,8 +808,8 @@ def nba_possessions_canonical(
 
     Returns:
         ``possessions`` in its own row order with the columns appended; a column of the same name is replaced. A
-        possession whose range holds no pbp row has null scores and ``is_assisted``; one whose side the game's
-        ``location`` cannot decide has null ``is_home_offense`` and scores.
+        possession whose range holds no pbp row has null scores, ``is_assisted`` and ``first_shot_type``; one whose
+        side the game's ``location`` cannot decide has null ``is_home_offense`` and scores.
 
     Raises:
         ValueError: If a column either function reads is missing, the ``game_id`` dtypes differ, or two possessions of

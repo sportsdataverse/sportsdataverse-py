@@ -226,7 +226,7 @@ def test_a_possession_without_an_order_range(case: tuple[pl.DataFrame, pl.DataFr
 
 def test_first_shot_type(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
     poss, pbp, out = case
-    classes = {"Three Point Jumper", "Two Point Jumper", "Layup", "Dunk", "Hook", "Tip In"}
+    classes = {"Three Point Jumper", "Two Point Jumper", "Layup", "Dunk", "Hook"}  # the current NCAA format's
     assert set(out["first_shot_type"].drop_nulls().unique()) <= classes
     if "seconds_to_first_shot" in poss.columns:  # the NBA release's own timing of the first shot agrees
         # (0020000376 is the padded 2001 game of an older build: whole-period possessions with an empty box)
@@ -251,11 +251,10 @@ def test_first_shot_type(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) 
         .first()
     )
     kind = first["sub_type"].str.to_lowercase()
-    assert (first.filter(kind.str.contains("dunk"))["first_shot_type"] == "Dunk").all()
-    assert (
-        first.filter(kind.str.contains("layup") & ~kind.str.contains("tip|dunk"))["first_shot_type"] == "Layup"
-    ).all()
-    jumpers = first.filter(~kind.str.contains("dunk|tip|hook|layup|finger roll"))
+    assert (first.filter(kind.str.contains("dunk|alley oop"))["first_shot_type"] == "Dunk").all()
+    layup = kind.str.contains("layup|finger roll") & (kind.str.contains("alley oop") == False)
+    assert (first.filter(layup)["first_shot_type"] == "Layup").all()
+    jumpers = first.filter(kind.str.contains("dunk|alley oop|hook|layup|finger roll") == False)
     assert jumpers.filter(pl.col("shot_value").cast(pl.Float64) == 3)["first_shot_type"].eq("Three Point Jumper").all()
     assert jumpers.filter(pl.col("shot_value").cast(pl.Float64) == 2)["first_shot_type"].eq("Two Point Jumper").all()
 
@@ -279,3 +278,55 @@ def test_only_the_offenses_attempt_is_the_first_shot(case: tuple[pl.DataFrame, p
     got = nba_possessions_canonical(poss, moved)
     hit = (pl.col("game_id") == row["game_id"]) & (pl.col("start_order_index") == row["start_order_index"])
     assert got.filter(hit)["first_shot_type"].item() is None
+
+
+@pytest.mark.parametrize(
+    ("sub_type", "want"),
+    [
+        ("Tip Dunk Shot", "Dunk"),  # dunk before tip
+        ("Alley Oop Layup shot", "Dunk"),  # the NCAA's alleyoop is a dunk
+        ("Tip Layup Shot", "Layup"),  # its tip-in layup a layup
+        ("Putback Layup Shot", "Layup"),
+        ("Driving Bank Hook Shot", "Hook"),
+        ("Driving Floating Jump Shot", "Two Point Jumper"),
+    ],
+)
+def test_first_shot_classes(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame], sub_type: str, want: str) -> None:
+    # one possession's first offense attempt relabelled: its class follows
+    poss, pbp, out = case
+    row = out.filter(pl.col("first_shot_type").is_not_null() & (pl.col("game_id") != "0020000376")).row(0, named=True)
+    first = (
+        pbp.filter(
+            (pl.col("game_id") == row["game_id"])
+            & pl.col("order_index").cast(pl.Int64).is_between(row["start_order_index"], row["end_order_index"])
+            & pl.col("action_type").str.strip_chars().is_in(["Made Shot", "Missed Shot"])
+            & (pl.col("team_id").cast(pl.Int64) == row["offense_team_id"])
+        )
+        .sort("order_index")["order_index"]
+        .first()
+    )
+    hit = (pl.col("game_id") == row["game_id"]) & (pl.col("order_index") == first)
+    relabelled = pbp.with_columns(
+        pl.when(hit).then(pl.lit(sub_type)).otherwise("sub_type").alias("sub_type"),
+        pl.when(hit).then(pl.lit(2)).otherwise(pl.col("shot_value")).cast(pbp.schema["shot_value"]).alias("shot_value"),
+    )
+    got = nba_possessions_canonical(poss, relabelled)
+    mine = (pl.col("game_id") == row["game_id"]) & (pl.col("start_order_index") == row["start_order_index"])
+    assert got.filter(mine)["first_shot_type"].item() == want
+
+
+def test_a_null_action_type_is_no_attempt(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    poss, pbp, out = case
+    row = out.filter(pl.col("first_shot_type").is_not_null() & (pl.col("game_id") != "0020000376")).row(0, named=True)
+    hit = (
+        (pl.col("game_id") == row["game_id"])
+        & pl.col("order_index").cast(pl.Int64).is_between(row["start_order_index"], row["end_order_index"])
+        & pl.col("action_type").str.strip_chars().is_in(["Made Shot", "Missed Shot"])
+    )
+    as_null = nba_possessions_canonical(
+        poss, pbp.with_columns(pl.when(hit).then(None).otherwise("action_type").alias("action_type"))
+    )
+    as_foul = nba_possessions_canonical(
+        poss, pbp.with_columns(pl.when(hit).then(pl.lit("Foul")).otherwise("action_type").alias("action_type"))
+    )
+    assert as_null["first_shot_type"].equals(as_foul["first_shot_type"])
