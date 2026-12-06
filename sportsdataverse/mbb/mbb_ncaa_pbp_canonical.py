@@ -98,8 +98,8 @@ def ncaa_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> 
     home_off = pl.col("poss_team") == pl.col("home")
     # null-safe branches: a null poss_team gives null ids and slots, never the away side by default
     home_ball, away_ball = home_off == True, home_off == False
-    home_id = pl.col("home_espn_team_id").cast(pl.Int64)
-    away_id = pl.col("away_espn_team_id").cast(pl.Int64)
+    home_id = pl.col("home_espn_team_id").cast(pl.Int64, strict=False)
+    away_id = pl.col("away_espn_team_id").cast(pl.Int64, strict=False)
     mins = pl.col("clock").str.extract(r"^(\d+):", 1).cast(pl.Float64)
     secs = pl.col("clock").str.extract(r":(\d+(?:\.\d+)?)$", 1).cast(pl.Float64)
     is_fg = result.is_in(["made", "missed"]).fill_null(False) & (etype != "Free Throw").fill_null(True)
@@ -170,7 +170,10 @@ def _shot_keys(pbp: pl.DataFrame, shots: pl.DataFrame) -> tuple[pl.DataFrame, pl
     clock = pl.col("clock").str.split(":")
     fg = (
         pbp.with_row_index("_r")
-        .filter(pl.col("shot_value").is_in([2, 3]) & pl.col("event_result").is_in(["made", "missed"]))
+        .filter(
+            pl.col("shot_value").cast(pl.Int64, strict=False).is_in([2, 3])
+            & pl.col("event_result").is_in(["made", "missed"])
+        )
         .select(
             "_r",
             pl.col("contest_id").cast(pl.Utf8),
@@ -191,7 +194,8 @@ def _shot_keys(pbp: pl.DataFrame, shots: pl.DataFrame) -> tuple[pl.DataFrame, pl
         shots.select(
             pl.col("contest_id").cast(pl.Utf8),
             pl.col("period").cast(pl.Int64),
-            pl.col("sec_left").cast(pl.Float64),
+            # a NaN time is a missing one: polars would sort it first and join it to another NaN
+            pl.col("sec_left").cast(pl.Float64).fill_nan(None),
             pl.col("made").cast(pl.Boolean),
             pl.col("point_value").cast(pl.Int64),
             pl.col("shooter_player_id").cast(pl.Utf8).alias("shooter"),
@@ -417,8 +421,8 @@ def _possession_columns() -> list[pl.Expr]:
     """The canonical columns read from a possessions row and its play-by-play box."""
     home_off = pl.col("poss_team") == pl.col("home")
     home_ball, away_ball = home_off == True, home_off == False
-    home_id = pl.col("home_espn_team_id").cast(pl.Int64)
-    away_id = pl.col("away_espn_team_id").cast(pl.Int64)
+    home_id = pl.col("home_espn_team_id").cast(pl.Int64, strict=False)
+    away_id = pl.col("away_espn_team_id").cast(pl.Int64, strict=False)
     return [
         pl.col("contest_id").cast(pl.Utf8).alias("game_id"),
         pl.col("poss_num").cast(pl.Int64).alias("possession_number"),

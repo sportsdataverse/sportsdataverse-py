@@ -259,3 +259,21 @@ def test_pandas_keeps_nullable_ids(pbp: pl.DataFrame, poss: pl.DataFrame) -> Non
     pdf = nba_pbp_possession_flags(pbp, poss, return_as_pandas=True)
     assert str(pdf["offense_team_id"].dtype) in {"Int64", "int64[pyarrow]"}
     assert str(pdf["defense_team_id"].dtype) in {"Int64", "int64[pyarrow]"}
+
+
+def test_a_possession_without_an_order_range_covers_nothing(
+    pbp: pl.DataFrame, poss: pl.DataFrame, out: pl.DataFrame
+) -> None:
+    # two periods' last possessions without a range: no error, their rows uncovered, every other row unchanged
+    last = poss.group_by("game_id", "period").agg(pl.col("start_order_index").max()).sort("game_id", "period").head(2)
+    hit = pl.struct("game_id", "period", "start_order_index").is_in(last.to_struct().implode())
+    ranges = poss.filter(hit).select("game_id", "start_order_index", "end_order_index")
+    nulled = poss.with_columns(
+        *(pl.when(hit).then(None).otherwise(pl.col(c)).alias(c) for c in ("start_order_index", "end_order_index"))
+    )
+    got = nba_pbp_possession_flags(pbp, nulled)
+    inside = pl.any_horizontal(
+        (pl.col("game_id") == g) & pl.col("order_index").is_between(s, e) for g, s, e in ranges.iter_rows()
+    )
+    assert got.filter(inside)["offense_team_id"].null_count() == got.filter(inside).height > 0
+    assert got.filter(~inside).equals(out.filter(~inside))

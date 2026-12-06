@@ -196,3 +196,29 @@ def test_the_side_the_away_id_decides_and_a_late_first_row(
     assert again["duration_seconds"][0] == first["duration_seconds"]
     with pytest.raises(ValueError, match="pbp is missing"):
         nba_possessions_canonical(poss, pbp.drop("score_home"))
+
+
+def _null_last_of_two_periods(poss: pl.DataFrame) -> tuple[pl.DataFrame, pl.Expr]:
+    """``poss`` with the order range of two periods' last possessions nulled: they have no successor in the period."""
+    last = poss.group_by("game_id", "period").agg(pl.col("start_order_index").max()).sort("game_id", "period").head(2)
+    hit = pl.struct("game_id", "period", "start_order_index").is_in(last.to_struct().implode())
+    nulled = poss.with_columns(
+        *(pl.when(hit).then(None).otherwise(pl.col(c)).alias(c) for c in ("start_order_index", "end_order_index"))
+    )
+    return nulled, hit
+
+
+def test_a_possession_without_an_order_range(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    # two such possessions used to explode to two null order_index rows and raise "cover the same order_index"
+    poss, pbp, out = case
+    nulled, hit = _null_last_of_two_periods(poss)
+    got = nba_possessions_canonical(nulled, pbp)
+    was = poss.select(hit.alias("__hit"))["__hit"]
+    assert was.sum() == 2
+    assert got.filter(was)["duration_seconds"].null_count() == 2
+    assert got.filter(was)["is_assisted"].null_count() == 2
+    assert (
+        got.filter(~was)
+        .drop("start_order_index", "end_order_index")
+        .equals(out.filter(~was).drop("start_order_index", "end_order_index"))
+    )

@@ -284,3 +284,16 @@ def test_number_in_period_and_scores_come_from_the_whole_pbp(
         (pl.col("contest_id") == one["contest_id"]) & (pl.col("poss_num") == one["poss_num"])
     )
     assert again.select("start_score_off", "start_score_def").row(0) == (one["start_score_off"], one["start_score_def"])
+
+
+def test_an_empty_espn_id_is_null(frames: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    # a non-Division I team as an empty string, not only as null: no error, a null id
+    poss, pbp, out = frames
+    contest = poss["contest_id"][0]
+    blank = (
+        pl.when(pl.col("contest_id") == contest).then(pl.lit("")).otherwise(pl.col("home_espn_team_id").cast(pl.Utf8))
+    )
+    got = ncaa_possessions_canonical(poss.with_columns(blank.alias("home_espn_team_id")), pbp)
+    mine = pl.col("contest_id") == contest
+    assert got.filter(mine)["home_team_id"].null_count() == got.filter(mine).height
+    assert got.filter(~mine)["home_team_id"].equals(out.filter(~mine)["home_team_id"])
