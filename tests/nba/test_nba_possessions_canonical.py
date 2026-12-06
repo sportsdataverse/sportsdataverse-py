@@ -1,0 +1,124 @@
+"""``nba_possessions_canonical`` on the ``nba_pbp_canonical`` fixture games and a WNBA fixture (fixture READMEs)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+from sportsdataverse.nba.nba_pbp_canonical import _PC_ADDED, _PC_LINEUP, nba_pbp_canonical, nba_possessions_canonical
+
+FIX = Path(__file__).parents[1] / "fixtures"
+
+
+@pytest.fixture(scope="module", params=["nba", "wnba"])
+def case(request: pytest.FixtureRequest) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
+    if request.param == "nba":
+        pbp = pl.read_parquet(FIX / "nba_pbp_canonical" / "nba_pbp_canonical.parquet")
+        poss = pl.read_parquet(FIX / "nba_pbp_canonical" / "nba_possessions.parquet")
+    else:
+        pbp = pl.read_parquet(FIX / "nba_pbp_canonical" / "wnba_pbp_one_game.parquet")
+        poss = pl.read_parquet(FIX / "nba_pbp_canonical" / "wnba_possessions_one_game.parquet")
+    return poss, pbp, nba_possessions_canonical(poss, pbp)
+
+
+def test_appends_columns_keeps_rows_and_runs_twice(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    poss, pbp, out = case
+    assert out.columns == poss.columns + list(_PC_ADDED) + list(_PC_LINEUP)
+    assert out.select(poss.columns).equals(poss)
+    assert nba_possessions_canonical(out, pbp).equals(out)
+    key = ["game_id", "start_order_index"]
+    shuffled = nba_possessions_canonical(poss.sample(fraction=1.0, shuffle=True, seed=2), pbp)
+    assert shuffled.sort(key).equals(out.sort(key))
+
+
+def test_sides_and_ids(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    _, pbp, out = case
+    assert out["is_home_offense"].null_count() == 0 and 0.45 < out["is_home_offense"].mean() < 0.55
+    home = out.filter(pl.col("is_home_offense") == True)
+    assert (home["offense_team_id"] == home["home_team_id"]).all()
+    away = out.filter(pl.col("is_home_offense") == False)
+    assert (away["offense_team_id"] == away["away_team_id"]).all()
+    assert (out["off_player_1_id"] == out["off_player_1"]).all() and out.schema["def_player_5_id"] == pl.Int64
+    teams = nba_pbp_canonical(pbp).select("game_id", "home_team_id", "away_team_id").unique()
+    assert out.select("game_id", "home_team_id", "away_team_id").unique().join(teams, on=teams.columns).height == (
+        out["game_id"].n_unique()
+    )
+
+
+def test_start_scores_step_by_the_points(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    _, pbp, out = case
+    s = out.sort("game_id", "start_order_index").with_columns(
+        (pl.col("start_score_off") + pl.col("start_score_def")).alias("tot")
+    )
+    s = s.with_columns(pl.col("tot").shift(-1).over("game_id").alias("nx"))
+    steps = s.filter(pl.col("nx").is_not_null())
+    assert steps.select((pl.col("nx") - pl.col("tot") == pl.col("points")).mean()).item() > 0.99
+    first = s.group_by("game_id").agg(pl.col("tot").first())
+    assert (first["tot"] == 0).all()  # nobody has scored before a game's first possession
+    # the offense's score before its possession, as the pbp's running score has it before that row
+    rows = nba_pbp_canonical(pbp)
+    one = out.filter(pl.col("start_score_off") > 0).row(0, named=True)
+    before = rows.filter(
+        (pl.col("game_id") == one["game_id"]) & (pl.col("order_index") < one["start_order_index"])
+    ).sort("order_index")
+    side = "home_score" if one["is_home_offense"] else "away_score"
+    assert before[side][-1] == one["start_score_off"]
+
+
+def test_duration_and_assists(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    _, pbp, out = case
+    assert (out["duration_seconds"] == out["start_seconds_remaining"] - out["end_seconds_remaining"]).all()
+    assert (out["duration_seconds"] >= 0).all()
+    rows = nba_pbp_canonical(pbp)
+    assisted = rows.filter(
+        (pl.col("action_type").str.strip_chars() == "Made Shot") & pl.col("assist_player_name").is_not_null()
+    )
+    assert 0 < out["is_assisted"].sum() <= assisted.height
+    # a possession with no made field goal is never assisted (0020000376 is the padded 2001 game, whose release
+    # possessions are one per period and count no shots)
+    rest = out.filter(pl.col("game_id") != "0020000376")
+    assert rest.filter((pl.col("fg2m") + pl.col("fg3m")) == 0)["is_assisted"].sum() == 0
+
+
+def test_without_slots_and_errors(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    poss, pbp, _ = case
+    bare = poss.drop([c for c in poss.columns if c.startswith(("off_player_", "def_player_"))])
+    got = nba_possessions_canonical(bare, pbp)
+    assert got.columns == bare.columns + list(_PC_ADDED)
+    with pytest.raises(ValueError, match="missing"):
+        nba_possessions_canonical(poss.drop("start_order_index"), pbp)
+    with pytest.raises(ValueError, match="game_id dtypes differ"):
+        nba_possessions_canonical(poss, pbp.with_columns(pl.col("game_id").cast(pl.Categorical)))
+    assert nba_possessions_canonical(poss.head(0), pbp).height == 0
+
+
+def test_shuffled_pbp_gives_the_same_possessions(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    poss, pbp, out = case
+    got = nba_possessions_canonical(poss, pbp.sample(fraction=1.0, shuffle=True, seed=9))
+    assert got.equals(out)  # the running score is read in game order (order_index), not row order
+
+
+def test_only_the_offenses_assisted_basket_counts(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    poss, pbp, out = case
+    # a possession with no made basket: make one of its rows an assisted basket by the defense
+    quiet = out.filter(
+        ((pl.col("fg2m") + pl.col("fg3m")) == 0)
+        & (pl.col("end_order_index") > pl.col("start_order_index"))
+        & (pl.col("is_assisted") == False)
+        & (pl.col("game_id") != "0020000376")  # the padded 2001 game's release counts no shots at all
+    ).row(0, named=True)
+    hit = (pl.col("game_id") == quiet["game_id"]) & (pl.col("order_index") == quiet["start_order_index"] + 1)
+    faked = pbp.with_columns(
+        pl.when(hit).then(pl.lit("Made Shot")).otherwise(pl.col("action_type")).alias("action_type"),
+        pl.when(hit).then(pl.lit(quiet["defense_team_id"])).otherwise(pl.col("team_id")).alias("team_id"),
+        pl.when(hit)
+        .then(pl.lit("Somebody 2' Layup (2 PTS) (Helper 1 AST)"))
+        .otherwise(pl.col("description"))
+        .alias("description"),
+    )
+    got = nba_possessions_canonical(poss, faked).filter(
+        (pl.col("game_id") == quiet["game_id"]) & (pl.col("start_order_index") == quiet["start_order_index"])
+    )
+    assert got["is_assisted"].to_list() == [False]
