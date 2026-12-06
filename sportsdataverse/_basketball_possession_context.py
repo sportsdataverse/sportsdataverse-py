@@ -141,8 +141,9 @@ def _period_lengths() -> tuple[pl.Expr, pl.Expr]:
     period's own first clock reading, which a source can start late.
     """
     first = pl.col("_sec").filter(pl.col("_period") == 1).max().over(_G)
-    reg_len = pl.when(first > 720).then(1200.0).when(first > 600).then(720.0).otherwise(600.0)
-    reg_n = pl.when(reg_len == 1200.0).then(2).otherwise(4)
+    # no clock in the first period (a frame starting at the second half): regulation unknown, the lengths null
+    reg_len = pl.when(first > 720).then(1200.0).when(first > 600).then(720.0).when(first.is_not_null()).then(600.0)
+    reg_n = pl.when(reg_len == 1200.0).then(2).when(reg_len.is_not_null()).then(4)
     return pl.when(pl.col("_period") > reg_n).then(300.0).otherwise(reg_len), reg_n
 
 
@@ -255,6 +256,12 @@ def _possession_columns(ev: pl.DataFrame) -> pl.DataFrame:
 def _row_columns(ev: pl.DataFrame) -> pl.DataFrame:
     """``is_putback``, ``is_and_one``, ``is_end_period_heave`` and ``is_clutch``."""
     fga = _true("is_field_goal")
+    # a row just after its team's make at the same clock: a free throw there is that make's, never a later one's
+    last_make = (
+        pl.when(fga & _true("is_made_shot")).then(pl.struct("_team", "_period", "_sec")).forward_fill().shift(1)
+    ).over(**_over())
+    same = [last_make.struct.field(c) == pl.col(c) for c in ("_team", "_period", "_sec")]
+    ev = ev.with_columns(pl.all_horizontal(same).fill_null(False).alias("_ft_after_make"))
     live_oreb = _true("is_offensive_rebound") & ~_true("is_deadball_rebound")
     # a dead ball since the rebound (another rebound, a free throw, a timeout) means an inbound came first
     dead = _true("is_rebound") | _true("is_free_throw") | _true("is_timeout")
@@ -293,7 +300,7 @@ def _row_columns(ev: pl.DataFrame) -> pl.DataFrame:
     )
     # a source can list the and-one's free throw before its make, at the same clock: the shooter's team's lone
     # regular free throw just before
-    cols = ("_team", "_period", "_sec", "ft_attempts", "ft_kind", "_ord")
+    cols = ("_team", "_period", "_sec", "ft_attempts", "ft_kind", "_ord", "_ft_after_make")
     prv = pl.when(_true("is_free_throw")).then(pl.struct(cols)).forward_fill().shift(1).over(**_over())
     # with no shot, rebound or turnover between: a putback after a missed and-one free throw is not paired with it again
     last_play = (
@@ -306,6 +313,7 @@ def _row_columns(ev: pl.DataFrame) -> pl.DataFrame:
     before = (
         fouled_make
         & (last_play.is_null() | (last_play < prv.struct.field("_ord")))
+        & (prv.struct.field("_ft_after_make") == False)
         & (prv.struct.field("_team") == pl.col("_team"))
         & (prv.struct.field("_period") == pl.col("_period"))
         & (prv.struct.field("_sec") == pl.col("_sec"))
@@ -330,7 +338,7 @@ def _row_columns(ev: pl.DataFrame) -> pl.DataFrame:
         and_one_ft.alias("_and_one_ft"),
         heave.alias("is_end_period_heave"),
         clutch.fill_null(False).alias("is_clutch"),
-    )
+    ).drop("_ft_after_make")
 
 
 def _fouls_at_clock() -> list[pl.Expr]:
@@ -652,7 +660,7 @@ def _v3_events(pbp: pl.DataFrame, possessions: pl.DataFrame) -> tuple[pl.DataFra
         pl.col("possession_number").cast(pl.Int64).alias("_poss"),
         pl.col("offense_team_id").cast(pl.Int64).alias("_offense"),
     ).explode("_oi", empty_as_null=False)
-    if cover.select(_G, "_oi").is_duplicated().any():
+    if cover.select(_G, "_oi").drop_nulls().is_duplicated().any():
         raise ValueError("v3_possession_context: two possessions' order_index spans overlap")
     rows = pbp.with_row_index("_row")
     order = rows.select("_row", _G, "order_index").sort(_G, "order_index", "_row")

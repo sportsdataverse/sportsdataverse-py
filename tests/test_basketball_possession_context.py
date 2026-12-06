@@ -381,6 +381,21 @@ def test_a_putback_after_a_missed_and_one_free_throw_takes_none_of_it() -> None:
     assert out.filter(pl.col("r") == -2)["is_and_one"].item() is False
 
 
+def test_a_second_make_at_the_clock_takes_no_claimed_free_throw() -> None:
+    # a real and-one whose make is duplicated after its made free throw (a feed's repeated row): the copy sees
+    # the same foul and the free throw just before it, but the free throw is the first make's
+    _, df = _ncaa("qualifiers/pbp_6388769", *NCAA["qualifiers/pbp_6388769"])
+    rows = df.with_row_index("r").with_columns(pl.col("r").cast(pl.Int64))
+    make = rows.filter(pl.col("is_and_one")).row(0, named=True)
+    ft = rows.filter((pl.col("r") > make["r"]) & pl.col("is_free_throw")).row(0, named=True)
+    copy = rows.filter(pl.col("r") == make["r"]).with_columns(r=pl.lit(-1, pl.Int64))
+    cut = rows["r"].to_list().index(ft["r"]) + 1
+    edited = pl.concat([rows.head(cut), copy, rows.slice(cut)])
+    out = ncaa_possession_context(edited.drop("r")).with_columns(edited["r"])
+    assert out.filter(pl.col("r") == make["r"])["is_and_one"].item() is True
+    assert out.filter(pl.col("r") == -1)["is_and_one"].item() is False
+
+
 def test_a_technical_free_throw_hands_nothing_over() -> None:
     # a real and-one whose made free throw ends the possession; read as a technical (its foul too), the ball
     # stays, so the next possession starts after the made field goal

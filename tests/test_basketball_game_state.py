@@ -158,7 +158,7 @@ def test_v3_two_for_one_and_transition_match_the_nba_rules(path: Path) -> None:
     j = ref.join(mine, on="possession_number")
     assert j.height == ref.height
     assert j.filter(~pl.col("two_for_one").eq_missing(pl.col("ctx_two_for_one"))).is_empty()
-    off = j.filter(pl.col("ref_transition") != pl.col("ctx_is_transition"))
+    off = j.filter(~pl.col("ref_transition").eq_missing(pl.col("ctx_is_transition")))
     # the engine types three starts after a dead ball or a timeout ahead of the rebound we see; no other differ
     known = {("0022100001", 17), ("0029800075", 49), ("0029800075", 162)}
     assert {(path.parent.name, n) for n in off["possession_number"]} <= known
@@ -302,7 +302,8 @@ def test_pro_late_fouls_match_a_plain_reimplementation(path: Path) -> None:
             and r["offense_team_id"] is not None
             and r["team_id"] != r["offense_team_id"]
         )
-        give = defensive and r["in_penalty"] is False and r["_sec"] <= 24.0
+        spendable = r["foul_class"] not in ("transition_take", "clear_path")  # free throws at any count
+        give = defensive and spendable and r["in_penalty"] is False and r["_sec"] <= 24.0
         own = _margin_before(rows, i, r["team_id"], home)
         late = r["period_number"] >= reg and r["_sec"] <= INTENTIONAL_SECONDS
         intentional = defensive and late and -INTENTIONAL_MARGIN <= own <= -1
@@ -389,6 +390,24 @@ def test_a_pro_foul_to_give_needs_a_shot_clock_left() -> None:
             pl.when(pl.col("r") == foul["r"]).then(sec).otherwise(pl.col(_CLOCK)).cast(df.schema[_CLOCK]).alias(_CLOCK)
         ).drop("r")
         assert espn_possession_context(edited, pro=True)["is_foul_to_give"][foul["r"]] is want
+    # a transition take at 0:20 gives free throws and the ball whatever the count; with no clock, unknown
+    at20 = pl.when(pl.col("r") == foul["r"]).then(20).otherwise(pl.col(_CLOCK)).cast(df.schema[_CLOCK]).alias(_CLOCK)
+    take = pl.when(pl.col("r") == foul["r"]).then(pl.lit("transition_take")).otherwise(pl.col("foul_class"))
+    edited = df.with_columns(at20, take.alias("foul_class")).drop("r")
+    assert espn_possession_context(edited, pro=True)["is_foul_to_give"][foul["r"]] is False
+    no_clock = pl.when(pl.col("r") == foul["r"]).then(None).otherwise(pl.col(_CLOCK)).alias(_CLOCK)
+    out = espn_possession_context(df.with_columns(no_clock).drop("r"), pro=True).row(foul["r"], named=True)
+    assert out["is_foul_to_give"] is None and out["in_penalty"] is None and out["is_intentional_foul"] is None
+
+
+def test_a_game_without_its_first_period_has_no_foul_count() -> None:
+    # a real college game cut to its second half: halves or quarters is unknown, so the counts are too
+    name = "descriptors/pbp_6616256"
+    _, df = _ncaa(name, *NCAA[name])
+    out = ncaa_possession_context(df.filter(pl.col("period") > 1))
+    fouls = out.filter(pl.col("is_foul") == True)
+    assert fouls.height and fouls["team_fouls_period"].null_count() == fouls.height
+    assert fouls["in_penalty"].null_count() == fouls.height
 
 
 def test_overtime_blowouts_are_garbage_time() -> None:
@@ -415,9 +434,11 @@ def test_a_college_overtime_continues_the_second_half_count() -> None:
     edited = df.with_row_index("r").with_columns(
         pl.when(pl.col("r").is_in(last)).then(3).otherwise(pl.col("period")).alias("period")
     )
-    out = ncaa_possession_context(edited.drop("r"))
+    out = ncaa_possession_context(edited.drop("r")).with_columns(edited["r"])
     ot = out.filter((pl.col("period") == 3) & (pl.col("is_foul") == True))
-    assert ot.height and (ot["team_fouls_period"] > 2).all()
+    # exactly the count the rows had as the half's end: the overtime carries it on
+    base = ncaa_possession_context(df).with_row_index("r").filter(pl.col("r").is_in(ot["r"].implode()))
+    assert ot.height and ot["team_fouls_period"].to_list() == base["team_fouls_period"].to_list()
     # the 7th to 9th foul of the half is the bonus (one-and-one), the 6th is not
     fouls = out.filter((pl.col("is_foul") == True) & pl.col("team_fouls_period").is_not_null())
     assert (fouls.filter(pl.col("team_fouls_period") == 6)["in_penalty"] == 0).all()

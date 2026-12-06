@@ -18,7 +18,8 @@ and the hand-over clock), and adds :data:`GAME_STATE_SCHEMA`:
   bonus) or fifth of a quarter. stats.nba.com's ``PN`` marks the same fouls.
 * ``is_foul_to_give``: a non-shooting defensive foul that leaves the fouling team short of the penalty,
   with a shot clock or less left in the period (:data:`SHOT_CLOCK`): the foul a defense spends to restart
-  the offense's clock without free throws.
+  the offense's clock without free throws (never a transition take or a clear-path foul, which give free throws
+  and the ball at any count). Null without a clock on the foul.
 * ``is_intentional_foul``: a non-shooting defensive foul by the trailing team, down by at most
   :data:`INTENTIONAL_MARGIN`, in the last :data:`INTENTIONAL_SECONDS` of regulation's last period or of an
   overtime: the foul to stop the clock. Not the officials' intentional foul, which ``foul_class`` carries.
@@ -40,7 +41,8 @@ and the hand-over clock), and adds :data:`GAME_STATE_SCHEMA`:
   on-floor players, so bigballR's starters clause is not applied: a superset of the NBA and NCAA flags.
 
 A game with 10-minute quarters and no ``_pro`` column (WNBA or women's college, which the clock cannot
-tell apart) reads null in the pro/college-dependent columns, ``team_fouls_period`` included.
+tell apart) reads null in the pro/college-dependent columns, ``team_fouls_period`` included; so does a game with no
+clock in its first period, whose regulation (halves or quarters) is unknown.
 """
 
 from __future__ import annotations
@@ -88,6 +90,9 @@ _UNCOUNTED_COLLEGE = ("technical", "double_technical")
 #: fall on the 7th to 9th team foul of the half, against 97.6% counting no technical
 _PLAYER_TECHNICALS = ("classa", "contactdeadball")
 _NON_SHOOTING = ("personal", "take", "transition_take", "loose_ball", "blocking", "clear_path", "inbound")
+#: the non-shooting fouls a defense can spend: not a transition take or a clear path, which give free throws and
+#: the ball whatever the count (a plain take, the usual label for a deliberate late foul, stays)
+_GIVE = tuple(c for c in _NON_SHOOTING if c not in ("transition_take", "clear_path"))
 _TRANSITION_STARTS = ("after_made_fg", "after_def_rebound", "after_live_ball_turnover")
 _G = "game_id"
 
@@ -127,9 +132,11 @@ def _fouls() -> list[pl.Expr]:
         .otherwise(COLLEGE_BONUS_FOULS)
     )
     penalty = (n >= limit) | (pro & (n_late >= 2))
+    # unknown with no league, no regulation (no first-period clock) or, for the penalty, no clock on the foul
+    known = foul & pro.is_not_null() & pl.col("_reg_periods").is_not_null()
     return [
-        pl.when(foul & pro.is_not_null()).then(n).alias("team_fouls_period"),
-        pl.when(foul & pro.is_not_null()).then(penalty).alias("in_penalty"),
+        pl.when(known).then(n).alias("team_fouls_period"),
+        pl.when(known & pl.col("_sec").is_not_null()).then(penalty).alias("in_penalty"),
     ]
 
 
@@ -142,16 +149,19 @@ def _late_fouls(ev: pl.DataFrame) -> pl.DataFrame:
         & (pl.col("_team") != pl.col("_offense")).fill_null(False)
     )
     shot_clock = pl.when(pro).then(SHOT_CLOCK[True]).otherwise(SHOT_CLOCK[False])
-    give = defensive & (pl.col("in_penalty") == False) & (pl.col("_sec") <= shot_clock)
+    spendable = pl.col("foul_class").is_in(_GIVE).fill_null(False)
+    give = defensive & spendable & (pl.col("in_penalty") == False) & (pl.col("_sec") <= shot_clock)
     # the fouling team's margin before the play
     lead = (pl.col("_home_score") - pl.col("_away_score")).forward_fill().shift(1).over(_G, order_by="_ord")
     own = pl.when(pl.col("_team") == pl.col("_home_team")).then(lead).otherwise(-lead)
     late = (pl.col("_period") >= pl.col("_reg_periods")) & (pl.col("_sec") <= INTENTIONAL_SECONDS)
     intentional = defensive & late & own.fill_null(0).is_between(-INTENTIONAL_MARGIN, -1)
+    # unknown without a clock or regulation, and (intentional) without a scoring row to tell the home team
+    timed = pl.col("_sec").is_not_null() & pl.col("_reg_periods").is_not_null()
+    sided = timed & pl.col("_home_team").is_not_null()
     return ev.with_columns(
-        pl.when(pro.is_not_null()).then(give.fill_null(False)).alias("is_foul_to_give"),
-        # no scoring row to tell the home team (a truncated frame): the margin's sign is unknown
-        pl.when(pl.col("_home_team").is_not_null()).then(intentional.fill_null(False)).alias("is_intentional_foul"),
+        pl.when(timed & pro.is_not_null()).then(give.fill_null(False)).alias("is_foul_to_give"),
+        pl.when(sided).then(intentional.fill_null(False)).alias("is_intentional_foul"),
     )
 
 
