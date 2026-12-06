@@ -213,3 +213,39 @@ def test_games_add_up_to_the_season(lg: str) -> None:
     assert (
         games.filter(team_id=team, split="all").height == _rates(lg).filter(team_id=team, split="all")["games"].item()
     )
+
+
+_CANON = Path(__file__).resolve().parents[1] / "fixtures" / "bb_ncaa_pbp_canonical"
+
+
+def test_possession_box_counts_fill_every_split_clutch_included(monkeypatch: pytest.MonkeyPatch) -> None:
+    """With the pbp, each possession carries its own box, so clutch has four factors (null from the team box)."""
+    from sportsdataverse.mbb.mbb_ncaa_pbp_canonical import ncaa_possessions_canonical
+
+    poss = pl.read_parquet(_CANON / "possessions_mbb.parquet")
+    pbp = pl.read_parquet(_CANON / "possessions_mbb_pbp.parquet")
+    sched = (
+        poss.select(pl.col("espn_game_id").cast(pl.Int64).alias("game_id"))
+        .unique()
+        .with_columns(pl.lit(False).alias("neutral_site"))
+    )
+    rows = mod.ncaa_possession_rate_rows(poss, sched, pbp=pbp)
+    box = ncaa_possessions_canonical(poss, pbp)
+    # the counts are each possession's own box, in the possessions' row order
+    assert rows["fga"].sum() == (box["fg2a"] + box["fg3a"]).sum()
+    assert rows["fgm"].sum() == (box["fg2m"] + box["fg3m"]).sum()
+    for c in ("fg3m", "fta", "ftm", "oreb", "dreb", "tov"):
+        assert rows[c].sum() == box[c].sum(), c
+    assert (rows["ff_poss"] == 1.0).all()
+    # without the pbp there are none
+    assert mod.ncaa_possession_rate_rows(poss, sched)["fga"].null_count() == poss.height
+    # wired through: pbp_counts reads the pbp and passes no team-box counts, so clutch gets four factors
+    monkeypatch.setattr(mod, "load_ncaa_mbb_possessions", lambda seasons: poss)
+    monkeypatch.setattr(mod, "load_mbb_schedule", lambda seasons: sched)
+    monkeypatch.setattr(mod, "load_ncaa_mbb_team_box", lambda seasons: pytest.fail("the team box is not read"))
+    monkeypatch.setattr(mod, "_league_pbp_loader", lambda league: lambda seasons: pbp)
+    rates = mod.mbb_team_season_rates(2026, pbp_counts=True)
+    clutch = rates.filter(split="clutch")
+    assert clutch.height > 0
+    assert clutch["efg_pct"].null_count() < clutch.height
+    assert rates.filter(split="all")["efg_pct"].null_count() == 0

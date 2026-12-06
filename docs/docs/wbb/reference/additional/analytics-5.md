@@ -8,7 +8,7 @@ description: "Women's college basketball — additional Python functions — Ana
 
 ### wbb_team_season_rates {#wbb_team_season_rates}
 
-`wbb_team_season_rates(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`wbb_team_season_rates(seasons: 'int | list[int]', *, pbp_counts: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Women's college season team rates from possessions, with home/away/close/clutch splits.
 
@@ -23,6 +23,7 @@ full, one that ends exactly at 5:00 does not.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2025` is 2024-25). |
+| `pbp_counts` | `bool` | `False` | Take the four factors from each possession's own box (the play-by-play release, read too) instead of the game-level team box, so `clutch` has them too. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
 
 **Returns**

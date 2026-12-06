@@ -8,7 +8,7 @@ description: "Men's college basketball — additional Python functions — Analy
 
 ### ncaa_possession_rate_rows {#ncaa_possession_rate_rows}
 
-`ncaa_possession_rate_rows(possessions: 'pl.DataFrame', schedule: 'pl.DataFrame', *, league: 'str' = 'mens') -> 'pl.DataFrame'`
+`ncaa_possession_rate_rows(possessions: 'pl.DataFrame', schedule: 'pl.DataFrame', *, league: 'str' = 'mens', pbp: 'pl.DataFrame | None' = None) -> 'pl.DataFrame'`
 
 Map `ncaa_{mbb,wbb}_possessions` rows onto the team-season-rates possession frame.
 
@@ -19,10 +19,11 @@ Map `ncaa_{mbb,wbb}_possessions` rows onto the team-season-rates possession fram
 | `possessions` | `DataFrame` |  | `load_ncaa_mbb_possessions` / `load_ncaa_wbb_possessions` rows. |
 | `schedule` | `DataFrame` |  | `load_mbb_schedule` / `load_wbb_schedule` rows (`game_id`, `neutral_site`), joined on `espn_game_id`. |
 | `league` | `str` | `'mens'` | `"mens"` (two 20-minute halves) or `"womens"` (10-minute quarters from 2016, halves before). |
+| `pbp` | `DataFrame \| None` | `None` | `load_ncaa_mbb_pbp` / `load_ncaa_wbb_pbp` rows of the same contests and build. Given, each possession carries its own box (`~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_possessions_canonical`: the offense's field goals, free throws, offensive rebounds and turnovers, the defense's defensive rebounds), as the NBA possessions do, and `ff_poss` is 1. |
 
 **Returns**
 
-One row per possession in `~sportsdataverse._common.team_season_rates.RATE_ROWS_SCHEMA`, with null four-factor counts.
+One row per possession in `~sportsdataverse._common.team_season_rates.RATE_ROWS_SCHEMA`, with the four-factor counts from `pbp`, null without it.
 
 | col_name | type | description |
 |---|---|---|
