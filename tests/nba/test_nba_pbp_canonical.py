@@ -278,6 +278,13 @@ def test_float_or_text_slots_give_the_same_lineups(pbp: pl.DataFrame, out: pl.Da
         assert got.select(_LINEUP_ADDED).equals(out.select(_LINEUP_ADDED))
 
 
+def test_float_or_text_ids_give_the_same_event_detail(pbp: pl.DataFrame, out: pl.DataFrame) -> None:
+    # the shared columns' team-turnover rule compares person_id as a number (team_id must already be an integer)
+    for dtype in (pl.Float64, pl.Utf8):
+        got = nba_pbp_canonical(pbp.with_columns(pl.col("person_id").cast(dtype)))
+        assert got.select(list(_SHARED)).equals(out.select(list(_SHARED))), dtype
+
+
 def test_partial_slots_and_a_column_of_the_same_name_are_kept(pbp: pl.DataFrame) -> None:
     # without all ten slots no lineup column is built, and an input column of a lineup name stays as it was
     partial = pbp.drop("def_player_5").with_columns(pl.lit(7).alias("home_1_player_id"))

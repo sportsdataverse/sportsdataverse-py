@@ -375,7 +375,9 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
     else:
         # the release's flags are partial (is_field_goal an Int64 0/1): classify action_type as the v3 build does
         padded = pl.col("action_type", "sub_type").str.strip_chars()  # 2001 pads them
-        flagged = _classify_events(pbp.drop(list(_SHARED), strict=False).with_columns(padded)).with_columns(
+        # the team-row rule compares person_id as a number; a pandas or CSV round trip leaves it Float64 or text
+        ids = pl.col("person_id").cast(pl.Float64, strict=False).cast(pl.Int64)
+        flagged = _classify_events(pbp.drop(list(_SHARED), strict=False).with_columns(padded, ids)).with_columns(
             (pl.col("is_made_shot") | pl.col("is_missed_shot")).alias("is_field_goal")
         )
         shared = add_v3_descriptors(flagged).select(pl.col(c).cast(t) for c, t in _SHARED.items())
