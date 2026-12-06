@@ -4131,6 +4131,14 @@ class NFLPlayProcess(object):
                             ],
                         )
                         == False,
+                    )
+                    # a field goal a penalty wiped out (No Play): no attempt (fg_attempt), and no snap either
+                    .and_(
+                        (
+                            (pl.col("penalty_no_play") == True)
+                            & pl.col("text").str.contains(r"(?i)field goal").fill_null(False)
+                        )
+                        == False
                     ),
                 )
                 .then(True)

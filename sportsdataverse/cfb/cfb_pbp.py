@@ -3143,6 +3143,8 @@ def _overtime_period(columns: "list[str]") -> pl.Expr:
 _FG_BLOCKED_TEXT = r"(?i)\bfield goal\b[^.]*\bblocked\b|\bfg blocked\b"
 
 
+#: A pre-snap foul (the snap did not count): "PENALTY Hawaii Offside 5 yards", "False Start", "Delay of Game".
+_PRE_SNAP_FOUL_RE = r"(?i)PENALTY \S+ (?:Offside|Encroachment|Neutral Zone|False Start|Delay of Game)"
 #: A run the vendor text credits to the spot of a foul ("rush left for 59 yards gain (10)"), whatever ESPN typed it.
 _PENALTY_TYPED_RUN_RE = r"\brush (?:(?:left|right|middle) )?for -?\d+ yards?(?: gain| loss)? \(-?\d+\)"
 #: The 2025+ vendor text's credited rushing yards: "rush right for 14 yards gain (7)", "rush left for 0 yards (-1)".
@@ -5395,6 +5397,8 @@ class CFBPlayProcess(object):
                         (pl.col("type.text") == "Penalty")
                         & pl.col("text").str.contains(_PENALTY_TYPED_RUN_RE).fill_null(False)
                         & (pl.col("text").str.contains("NO PLAY").fill_null(False) == False)
+                        # a pre-snap foul means the snap did not count ("PENALTY Hawaii Offside", 401778312)
+                        & (pl.col("text").str.contains(_PRE_SNAP_FOUL_RE).fill_null(False) == False)
                     ),
                 )
                 .then(True)
@@ -6872,9 +6876,7 @@ class CFBPlayProcess(object):
                                 "Penalty",
                             ],
                         )
-                        == False
-                        # a run ESPN typed "Penalty" (__add_rush_pass_flags) is a snap that stood
-                        | ((pl.col("type.text") == "Penalty") & (pl.col("rush") == True)),
+                        == False,
                     ),
                 )
                 .then(True)
@@ -10458,7 +10460,10 @@ class CFBPlayProcess(object):
             self.__cast_box_score_column(play_df, item, pl.Float32)
 
         pass_box = play_df.filter((pl.col("pass") == True) & (pl.col("scrimmage_play") == True))
-        rush_box = play_df.filter((pl.col("rush") == True) & (pl.col("scrimmage_play") == True))
+        # a rush on a scrimmage play, or a run ESPN typed "Penalty" (its carry stands, its yardage is the
+        # credited yds_rushed): the rusher box only, never the team's plays / yards / first downs
+        _ran = (pl.col("rush") == True) & ((pl.col("scrimmage_play") == True) | (pl.col("type.text") == "Penalty"))
+        rush_box = play_df.filter(_ran)
         # pass_box.yds_receiving.fillna(0.0, inplace=True)
         passer_box = (
             _fill_missing(pass_box)
@@ -10559,11 +10564,7 @@ class CFBPlayProcess(object):
         # a sack for a safety is `sack` but not `sack_vec`
         box_sack = (pl.col("sack_vec") == True) | ((pl.col("sack") == True) & (pl.col("type.text") == "Safety"))
         rush_count_box = (
-            play_df.filter(
-                ((pl.col("rush") == True) & (pl.col("scrimmage_play") == True))
-                | (box_sack & (pl.col("scrimmage_play") == True))
-                | (pl.col("kneel_down") == True)
-            )
+            play_df.filter(_ran | (box_sack & (pl.col("scrimmage_play") == True)) | (pl.col("kneel_down") == True))
             .with_columns(
                 rusher_player_name=pl.when(pl.col("kneel_down") == True)
                 .then(pl.lit("TEAM"))
@@ -10769,7 +10770,7 @@ class CFBPlayProcess(object):
         )
 
         team_scrimmage_box_rush = (
-            play_df.filter((pl.col("rush") == True) & (pl.col("scrimmage_play") == True))
+            play_df.filter(_ran)
             .pipe(_fill_missing)
             .group_by(["pos_team"])
             .agg(

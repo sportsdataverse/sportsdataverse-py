@@ -185,12 +185,14 @@ def test_a_catch_enforced_short_of_its_end_takes_espns_stat_yardage(text, stat, 
         ("summary_401762858.json", 401762858478, 1),
     ],
 )
-def test_a_run_espn_typed_penalty_is_a_credited_scrimmage_rush_without_a_touchdown(fixture, play_id, credited):
+def test_a_run_espn_typed_penalty_is_a_credited_rush_without_a_touchdown(fixture, play_id, credited):
+    # the carry reaches the rusher box (its filter takes penalty-typed rushes), but the play stays out of
+    # scrimmage_play: the team's plays, yards, first downs and series keep main's rule
     row = _processed(fixture).filter(pl.col("id").cast(pl.Int64) == play_id).row(0, named=True)
     assert (row["type.text"], row["rush"], row["scrimmage_play"], row["yds_rushed"]) == (
         "Penalty",
         True,
-        True,
+        False,
         credited,
     )
     assert row["rush_td"] is False
