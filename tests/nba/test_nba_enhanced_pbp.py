@@ -215,12 +215,15 @@ def test_own_sub_after_own_events_leaves_a_player_who_comes_back_on(case: str) -
     assert row[152]["order_repair"] is None
 
 
-def _hart_ejection(drop: tuple[int, ...] = ()) -> dict[str, Any]:
+def _hart_ejection(drop: tuple[int, ...] = (), blank: tuple[int, ...] = ()) -> dict[str, Any]:
     """0012500008 2nd 10:29: Hart's technical (154) and ejection (155), ``SUB: Kolek FOR Hart`` (157), Kolek's jump
     ball (159), then a Hart turnover (160) and Chandler's steal (161), both ``actionNumber`` 220; *drop* removes
-    rows by ``actionId``."""
+    rows and *blank* empties their ``description``, by ``actionId``."""
     payload = _gz_payload("0012500008")
     payload["game"]["actions"] = [a for a in payload["game"]["actions"] if a["actionId"] not in drop]
+    for a in payload["game"]["actions"]:
+        if a["actionId"] in blank:
+            a["description"] = ""
     return payload
 
 
@@ -231,6 +234,7 @@ def _abdur_rahim_edited(edit: str) -> dict[str, Any]:
     for a in payload["game"]["actions"]:
         if edit == "no_descriptions":
             a.pop("description", None)
+
         elif a["actionId"] in (321, 322):
             a["clock"] = None
     return payload
@@ -249,11 +253,12 @@ def test_own_sub_after_own_events_needs_a_known_clock_and_descriptions(edit: str
     assert "own_sub_after_own_events" not in df["order_repair"].drop_nulls().to_list()
 
 
-_HART = {
+_HART: dict[str, tuple[Any, ...]] = {
     "hart_ejected": ((), None),  # his turnover after the ejection is a scorer's error: the sub stays
     "hart_ejected_kolek_silent": ((159,), None),  # the ejection alone keeps it
     "hart_not_ejected": ((155,), None),  # Kolek's jump ball already puts Kolek on court: the sub stays
     "hart_not_ejected_kolek_silent": ((155, 159), 161),  # moves past the turnover and its steal
+    "hart_not_ejected_sub_unread": ((155,), None, (157,)),  # no incoming name to check Kolek's jump ball against
 }
 
 
@@ -263,8 +268,8 @@ def test_own_sub_after_own_events_skips_an_ejection_and_an_incoming_players_row(
     before the anchor, and otherwise lands after every row sharing the anchor's ``action_number``."""
     from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
 
-    drop, after = _HART[case]
-    df = enhanced_pbp_from_payload(_hart_ejection(drop)).sort("order_index")
+    drop, after, *blank = _HART[case]
+    df = enhanced_pbp_from_payload(_hart_ejection(drop, *blank)).sort("order_index")
     row = {r["action_id"]: r for r in df.to_dicts()}
     if after is None:
         assert row[157]["order_repair"] is None
@@ -1222,7 +1227,7 @@ def test_fixture_generator_orders_the_typed_position_games_like_the_package(game
     elif game_id in _BACK_ON:
         payload = _mourning_back_on(**_BACK_ON[game_id])
     elif game_id in _HART:
-        payload = _hart_ejection(_HART[game_id][0])
+        payload = _hart_ejection(_HART[game_id][0], *_HART[game_id][2:])
     elif game_id in _ABDUR_RAHIM_EDITS:
         payload = _abdur_rahim_edited(game_id)
     elif game_id == "sub_with_unknown_ids":

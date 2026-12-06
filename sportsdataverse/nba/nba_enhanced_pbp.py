@@ -108,14 +108,14 @@ def _sub_family(row: dict) -> str:
 def _own_sub_blocked(s: dict, tick: list[dict], anchor: int) -> bool:
     """Whether the own-sub move of sub row ``s`` to just after ``anchor`` must be skipped.
 
-    Skipped when the outgoing player has no name, comes back on in the tick, or is ejected there (his
-    later rows are then the scorer's error, not play), or when the incoming player (same team) already
-    has a row between the sub and the anchor: moving the sub past it would put him on court late.
+    Skipped when the outgoing player has no name, the incoming one cannot be read from the description,
+    the outgoing player comes back on in the tick or is ejected there (his later rows are then the
+    scorer's error, not play), or the incoming player (same team) already has a row between the sub and
+    the anchor: moving the sub past it would put him on court late.
     """
-    fam = _fold_name(s["player_name"])
-    if not fam:
+    fam, incoming = _fold_name(s["player_name"]), _sub_family(s)
+    if not (fam and incoming):
         return True
-    incoming = _sub_family(s)
     for o in tick:
         if o is s:
             continue
@@ -124,8 +124,7 @@ def _own_sub_blocked(s: dict, tick: list[dict], anchor: int) -> bool:
         if o["person_id"] == s["person_id"] and "ejection" in (o["description"] or "").lower():
             return True
         if (
-            incoming
-            and o["team_id"] == s["team_id"]
+            o["team_id"] == s["team_id"]
             and s["_order_id"] < o["_order_id"] <= anchor
             and _fold_name(o["player_name"]) == incoming
         ):
@@ -146,7 +145,7 @@ def _own_sub_after_own_events(df: pl.DataFrame) -> dict[int, int]:
     ``SUB: Y FOR ...`` for his team, matched on the folded family name, so ``"S. Abdur-Rahim"`` and an
     ASCII spelling of an accented name count), when Y is ejected in the tick (0012500008, 2nd 10:29:
     Hart's turnover after his ejection is a scorer's error), or when X already has a row between the
-    sub and the anchor (there Kolek's jump ball). A tick with an unknown period or clock moves nothing.
+    sub and the anchor (there Kolek's jump ball), or the sub's own description names no incoming player. A tick with an unknown period or clock moves nothing.
     """
     cols = [
         "payload_position",

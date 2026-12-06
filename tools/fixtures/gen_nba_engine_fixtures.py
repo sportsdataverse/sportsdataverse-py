@@ -487,7 +487,7 @@ def _own_sub_anchor(rows: list[dict]) -> dict[int, int]:
                 if r["action_type"] in own_types and r["person_id"] == s["person_id"] and r["_rank"] > s["_rank"]
             ]
             fam, x = _fold_name(s["player_name"]), incoming(s)
-            if not later or not fam:
+            if not (later and fam and x):
                 continue
             last = max(later, key=lambda r: r["_rank"])
             anchor = max(r["_rank"] for r in tick if r["action_number"] == last["action_number"])
@@ -496,7 +496,7 @@ def _own_sub_anchor(rows: list[dict]) -> dict[int, int]:
             ejected = any(
                 o["person_id"] == s["person_id"] and "ejection" in (o["description"] or "").lower() for o in others
             )
-            x_acts = bool(x) and any(
+            x_acts = any(
                 o["team_id"] == s["team_id"] and s["_rank"] < o["_rank"] <= anchor and _fold_name(o["player_name"]) == x
                 for o in others
             )
@@ -1040,10 +1040,10 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict, *, with_repairs: bo
         .with_columns(pl.col("_rank").cast(pl.Int64))
     )
     # Last, as in the package: a sub goes after its outgoing player's own rows in its tick, in this order.
-    # the package reads description and player_name only when the payload carries them
+    # the package reads description, player_name and team_id only when the payload carries them
     own = (
         _own_sub_anchor(df.to_dicts())
-        if all(any(k in a for a in actions) for k in ("description", "playerName"))
+        if all(any(k in a for a in actions) for k in ("description", "playerName", "teamId"))
         else {}
     )
     if own:
