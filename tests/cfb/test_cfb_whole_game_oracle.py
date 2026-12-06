@@ -124,7 +124,7 @@ import polars as pl
 import pytest
 import yaml
 
-from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+from sportsdataverse.cfb.cfb_pbp import _CREDITED_RUSH_RE, CFBPlayProcess
 from sportsdataverse.errors import PlayOrderWarning
 
 FIX = Path(__file__).parent / "fixtures"
@@ -757,11 +757,27 @@ def _off(column: str, expected: pl.Expr) -> pl.Expr:
     return diff.is_null() | (diff > RUSH_YARDS_ABS_TOL)
 
 
+def _credited_to_spot_of_foul() -> pl.Expr:
+    """A carry #1545 credited to the spot of a foul: the parenthetical agrees with ``statYardage``, the gain does not.
+
+    The rush metrics keep the text's gain by design (``_credit_rush_to_spot_of_foul`` runs after them), so the
+    band tests below, which derive every metric from ``yds_rushed``, cannot hold there;
+    ``tests/cfb/test_cfb_rush_credit_spot_of_foul.py`` is those rows' test.
+    """
+    credited = pl.col("text").str.extract(_CREDITED_RUSH_RE, 1).cast(pl.Float64, strict=False)
+    carry = pl.col("text").str.extract_groups(r"for (-?\d+) yards?( loss)?")
+    n = carry.struct.field("1").cast(pl.Float64, strict=False)
+    gain = pl.when(carry.struct.field("2").is_not_null()).then(-n.abs()).otherwise(n)
+    # the library's own test (`take`): the parenthetical agrees with ESPN's statYardage; then it moved the carry
+    return ((credited == pl.col("statYardage").cast(pl.Float64, strict=False)) & (gain != credited)).fill_null(False)
+
+
 def _rushes(game_id: int) -> pl.DataFrame:
     """Rush rows that carry their yardage; the rows that lose it are EX-1.2-a's test, not these."""
     return (
         _frame(game_id)
         .filter((pl.col("rush") == True) & pl.col("yds_rushed").is_not_null())
+        .filter(~_credited_to_spot_of_foul())
         .with_columns(
             pl.col("yds_rushed").cast(pl.Float64),
             pl.col("line_yards").cast(pl.Float64),
