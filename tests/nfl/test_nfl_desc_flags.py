@@ -139,3 +139,20 @@ def test_text_rules_on_gamebook_forms_the_whole_game_fixtures_lack():
     assert out["qb_hit"].to_list() == [1, 1, 1, 1, 0, 1, 0, 0, 0]
     crew = list(zip(out["holder_player_name"], out["long_snapper_player_name"], strict=True))
     assert crew[6:] == [("J.De Leon", "A.Van Ginkel"), (None, None), (None, None)]
+
+
+def test_a_spike_in_any_feeds_words_is_a_spike_with_its_passer():
+    import polars as pl
+
+    from sportsdataverse.nfl.nfl_pbp import _NFL_PASSER_RE, _NFL_SPIKE_RE
+
+    texts = [
+        "(:31) (Shotgun) J.Goff spiked the ball to stop the clock.",  # GSIS / ESPN / CBS
+        "J.Goff spikes the ball.",  # Fox's vendor grammar (2026 raw)
+        "B.Mayfield pass short left to T.Spikes to TB 30 for 5 yards (D.Ward).",  # a name, not a spike
+    ]
+    out = pl.DataFrame({"text": texts}).select(
+        pl.col("text").str.contains(_NFL_SPIKE_RE).alias("spike"), pl.col("text").str.extract(_NFL_PASSER_RE, 1)
+    )
+    assert out["spike"].to_list() == [True, True, False]
+    assert out["text"].to_list()[:2] == ["J.Goff", "J.Goff"]

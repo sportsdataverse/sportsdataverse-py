@@ -111,7 +111,10 @@ DRIVE_FIELDS: tuple[tuple[str, str], ...] = (
 #: Columns the processor derives from text only; every alternate source loses some of
 #: them (scorecards, "Lost vs ESPN"). Stage 3 measures these per source x season.
 KNOWN_LOSSY: dict[tuple[str, str], tuple[str, ...]] = {
-    ("nfl", "shield"): (),  # ESPN's NFL feed IS the GSIS feed re-skinned; nothing lost by construction
+    # ESPN's NFL feed is the GSIS feed re-skinned, but the adapter's summary still lacks what ESPN adds: measured on
+    # 2026 CLE-JAX (135 paired plays), the catch spot (air yards, YAC and the CP built on them), the wallclock
+    # (``secs_since_prev_snap``) and every id
+    ("nfl", "shield"): ("air_yards", "yards_after_catch", "cp", "cpoe", "secs_since_prev_snap", "*_player_id"),
     ("nfl", "cbs"): ("air_yards", "yards_after_catch", "cp", "cpoe", "shotgun", "*_player_id"),
     ("nfl", "yahoo"): (
         "air_yards",
@@ -125,7 +128,10 @@ KNOWN_LOSSY: dict[tuple[str, str], tuple[str, ...]] = {
         "punt_return_player_name",
         "*_player_id",
     ),
+    # Fox's vendor grammar writes no formation: no "Shotgun", no "No Huddle"
     ("nfl", "fox"): (
+        "shotgun",
+        "no_huddle",
         "rusher_player_name",
         "receiver_player_name",
         "sack_player_name",
@@ -183,6 +189,8 @@ KNOWN_LOSSY: dict[tuple[str, str], tuple[str, ...]] = {
         "*_player_id",
     ),
     ("cfb", "fox"): (
+        "shotgun",
+        "no_huddle",
         "receiver_player_name",
         "passer_player_name",  # half the rows
         "yds_punted",
