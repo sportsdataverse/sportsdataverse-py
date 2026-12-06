@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import pathlib
 
@@ -428,8 +429,6 @@ def test_a_float_id_map_row_resolves_the_fox_id_by_integer_team_ids(row, monkeyp
 def test_a_fox_spike_is_an_incompletion_flagged_as_a_spike_with_its_passer(row):
     # Fox marks a spike with a PASS event and "X spikes the ball." (2026 raw); here one fixture incompletion is
     # rewritten into that form and run through the adapter and the processor
-    import copy
-
     payload = copy.deepcopy(_load("fox_nfl_401671775.json"))
     play = payload["pbp"]["sections"][0]["groups"][2]["plays"][4]
     play["playDescription"] = "K.Murray spikes the ball."
@@ -445,4 +444,10 @@ def test_a_fox_spike_is_an_incompletion_flagged_as_a_spike_with_its_passer(row):
     )
     spike = served.plays_frame.filter(pl.col("text") == "K.Murray spikes the ball.")
     assert spike.height == 1
-    assert spike.select("qb_spike", "completion", "passer_player_name").row(0) == (1, False, "K.Murray")
+    assert spike.select("qb_spike", "completion", "pass_attempt", "passer_player_name").row(0) == (
+        1,
+        False,
+        True,
+        "K.Murray",
+    )
+    assert spike["statYardage"].to_list() == [0]
