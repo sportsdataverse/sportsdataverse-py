@@ -469,5 +469,5 @@ def add_fixed_drives_series(
 
     # drop all working columns -- strictly additive output
     drop_cols = [c for c in play_df.columns if c.startswith("_ff_")]
-    play_df = play_df.drop(drop_cols)
-    return play_df
+    # Int64, as the published releases (nfl-data's ESPN pbp) and the documented schema carry them
+    return play_df.drop(drop_cols).with_columns(pl.col("fixed_drive", "series", "series_success").cast(pl.Int64))

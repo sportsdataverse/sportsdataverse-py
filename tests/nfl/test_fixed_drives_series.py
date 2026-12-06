@@ -141,6 +141,10 @@ def test_fixed_drive_increments_on_possession_change_and_is_additive():
     out = _run(df)
     assert out.width == before + 5
     assert [c for c in out.columns if c.startswith("_ff_")] == []
+    # Int64, as nfl-data's published ESPN pbp and the load_cfb_pbp docs carry them
+    assert {c: out.schema[c] for c in ("fixed_drive", "series", "series_success")} == dict.fromkeys(
+        ("fixed_drive", "series", "series_success"), pl.Int64
+    )
     assert out["fixed_drive"].to_list() == [1, 1, 1, 2, 2, 3]
     # monotonic non-decreasing
     fd = out["fixed_drive"].to_list()
