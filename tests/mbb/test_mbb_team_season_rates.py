@@ -213,3 +213,116 @@ def test_games_add_up_to_the_season(lg: str) -> None:
     assert (
         games.filter(team_id=team, split="all").height == _rates(lg).filter(team_id=team, split="all")["games"].item()
     )
+
+
+_CANON = Path(__file__).resolve().parents[1] / "fixtures" / "bb_ncaa_pbp_canonical"
+
+
+def test_possession_box_counts_fill_every_split_clutch_included(monkeypatch: pytest.MonkeyPatch) -> None:
+    """With the pbp, each possession carries its own box, so clutch has four factors (null from the team box)."""
+    from sportsdataverse.mbb.mbb_ncaa_pbp_canonical import ncaa_possessions_canonical
+
+    poss = pl.read_parquet(_CANON / "possessions_mbb.parquet")
+    pbp = pl.read_parquet(_CANON / "possessions_mbb_pbp.parquet")
+    sched = (
+        poss.select(pl.col("espn_game_id").cast(pl.Int64).alias("game_id"))
+        .unique()
+        .with_columns(pl.lit(False).alias("neutral_site"))
+    )
+    rows = mod.ncaa_possession_rate_rows(poss, sched, pbp=pbp)
+    box = ncaa_possessions_canonical(poss, pbp)
+    # the counts are each possession's own box, row by row
+    want = box.select(
+        pl.col("contest_id").cast(pl.Utf8).alias("game_id"),
+        pl.col("poss_num").cast(pl.Int64).alias("possession_number"),
+        (pl.col("fg2a") + pl.col("fg3a")).cast(pl.Float64).alias("fga"),
+        (pl.col("fg2m") + pl.col("fg3m")).cast(pl.Float64).alias("fgm"),
+        *[pl.col(c).cast(pl.Float64) for c in ("fg3m", "fta", "ftm", "oreb", "dreb", "tov")],
+    )
+    cols = ["game_id", "possession_number", "fga", "fgm", "fg3m", "fta", "ftm", "oreb", "dreb", "tov"]
+    assert rows.select(cols).sort("game_id", "possession_number").equals(want.sort("game_id", "possession_number"))
+    assert (rows["ff_poss"] == 1.0).all()
+    # without the pbp there are none
+    assert mod.ncaa_possession_rate_rows(poss, sched)["fga"].null_count() == poss.height
+    # wired through: pbp_counts reads the pbp and passes no team-box counts, so clutch gets four factors
+    monkeypatch.setattr(mod, "load_ncaa_mbb_possessions", lambda seasons: poss)
+    monkeypatch.setattr(mod, "load_mbb_schedule", lambda seasons: sched)
+    monkeypatch.setattr(mod, "load_ncaa_mbb_team_box", lambda seasons: pytest.fail("the team box is not read"))
+    monkeypatch.setattr(mod, "_league_pbp_loader", lambda league: lambda seasons: pbp)
+    rates = mod.mbb_team_season_rates(2026, pbp_counts=True)
+    clutch = rates.filter(split="clutch")
+    assert clutch.height > 0
+    # every clutch team with an attempt has its four factors
+    assert clutch.filter(pl.col("efg_pct_n") > 0)["efg_pct"].null_count() == 0
+    # the all split's eFG% and TOV% are the pbp's own counts, as the team box's are
+    fg = pbp.filter(pl.col("event_result").is_in(["made", "missed"]) & pl.col("shot_value").is_in([2, 3]))
+    own = fg.join(
+        poss.select("contest_id", "poss_num", pl.col("poss_team_espn_team_id").cast(pl.Int64).alias("team_id")),
+        left_on=["contest_id", "possession_number"]
+        if "possession_number" in fg.columns
+        else ["contest_id", "poss_num"],
+        right_on=["contest_id", "poss_num"],
+        how="inner",
+    ).filter(pl.col("event_team") == pl.col("poss_team"))
+    want = own.group_by("team_id").agg(
+        (
+            (pl.col("event_result") == "made").sum()
+            + 0.5 * ((pl.col("event_result") == "made") & (pl.col("shot_value") == 3)).sum()
+        )
+        .truediv(pl.len())
+        .alias("want_efg")
+    )
+    got = rates.filter(split="all").join(want, on="team_id", how="inner")
+    assert got.height > 0
+    assert ((got["efg_pct"] - got["want_efg"]).abs() < 1e-12).all()
+
+
+def test_each_league_reads_its_own_pbp(monkeypatch: pytest.MonkeyPatch) -> None:
+    from sportsdataverse.mbb.mbb_loaders import load_ncaa_mbb_pbp
+    from sportsdataverse.wbb.wbb_loaders import load_ncaa_wbb_pbp
+
+    assert mod._league_pbp_loader("mens") is load_ncaa_mbb_pbp
+    assert mod._league_pbp_loader("womens") is load_ncaa_wbb_pbp
+    seen: dict[str, object] = {}
+
+    def spy(seasons: object, **kwargs: object) -> pl.DataFrame:
+        seen.update(kwargs)
+        return pl.DataFrame()
+
+    monkeypatch.setattr(
+        importlib.import_module("sportsdataverse.wbb.wbb_team_season_rates"), "mbb_team_season_rates", spy
+    )
+    importlib.import_module("sportsdataverse.wbb.wbb_team_season_rates").wbb_team_season_rates(2026, pbp_counts=True)
+    assert seen["pbp_counts"] is True and seen["league"] == "womens"
+
+
+def test_a_pbp_matching_no_possession_raises() -> None:
+    poss = pl.read_parquet(_CANON / "possessions_mbb.parquet")
+    pbp = pl.read_parquet(_CANON / "possessions_mbb_pbp.parquet")
+    sched = (
+        poss.select(pl.col("espn_game_id").cast(pl.Int64).alias("game_id"))
+        .unique()
+        .with_columns(pl.lit(False).alias("neutral_site"))
+    )
+    other = pbp.with_columns(
+        (pl.col("contest_id").cast(pl.Utf8) + "0").cast(pbp.schema["contest_id"]).alias("contest_id")
+    )
+    with pytest.raises(ValueError, match="matches none of the possessions"):
+        mod.ncaa_possession_rate_rows(poss, sched, pbp=other)
+
+
+def test_a_possession_without_pbp_rows_is_out_of_the_four_factors() -> None:
+    poss = pl.read_parquet(_CANON / "possessions_mbb.parquet")
+    pbp = pl.read_parquet(_CANON / "possessions_mbb_pbp.parquet")
+    sched = (
+        poss.select(pl.col("espn_game_id").cast(pl.Int64).alias("game_id"))
+        .unique()
+        .with_columns(pl.lit(False).alias("neutral_site"))
+    )
+    gone = poss["contest_id"][0]
+    # one contest's pbp missing: its possessions have no box, so no counts and no turnover denominator
+    with pytest.warns(UserWarning, match="have no play-by-play rows"):
+        rows = mod.ncaa_possession_rate_rows(poss, sched, pbp=pbp.filter(pl.col("contest_id") != gone))
+    mine = pl.col("game_id") == str(gone)
+    assert rows.filter(mine)["ff_poss"].null_count() == rows.filter(mine).height > 0
+    assert rows.filter(mine == False)["ff_poss"].null_count() == 0

@@ -37,7 +37,7 @@ with a floor of :data:`~sportsdataverse._common.league_context.MIN_COHORT_TEAMS`
 :func:`team_season_rates_league_averages` produces the league-average rows, whose ``n`` is the cohort count.
 ``lg_ft_pct`` is the league's free-throw percentage in the row's season and split, pooled over
 every team (all FTM over all FTA, the possession counts' own league), so free throws can be priced
-without a second read; null where no count carries free throws (college ``clutch``).
+without a second read; null where no count carries free throws (college ``clutch`` without ``pbp_counts``).
 
 **Four-factor accounting** (GOP Q20): :func:`team_game_four_factors` prices each team-game's four
 factors in points against that season's league-average offense; its docstring states the prices.
@@ -327,7 +327,8 @@ def team_season_rates(
         minutes_per_game: Regulation minutes, the pace basis: 48 (NBA) or 40 (WNBA, college).
         counts: Game-level four-factor counts in :data:`COUNT_ROWS_SCHEMA` for a source whose
             possessions carry none (college). They replace the possession counts for the
-            ``all`` / ``home`` / ``away`` / ``close`` splits; ``clutch`` keeps null four factors.
+            ``all`` / ``home`` / ``away`` / ``close`` splits; ``clutch`` keeps null four factors (pass none,
+            with per-possession counts on ``rows``, to rate ``clutch`` too).
             Only games present in ``rows`` are used.
         level: ``"nba"``, ``"wnba"``, ``"mbb"`` or ``"wbb"``: rank a rate only when its ``<m>_n``
             reaches that league's :data:`~sportsdataverse._common.rate_gates.TEAM_MIN_N` gate.

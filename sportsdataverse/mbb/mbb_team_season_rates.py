@@ -1,15 +1,19 @@
 """College season team rates from possessions (BB-D3): ``mbb.team_season_rates`` / ``wbb.team_season_rates``.
 
-Builds :func:`sportsdataverse._common.team_season_rates.team_season_rates` from three releases:
+Builds :func:`sportsdataverse._common.team_season_rates.team_season_rates` from three releases (four with
+``pbp_counts``):
 
 * ``ncaa_{mbb,wbb}_possessions`` -- the stats.ncaa.org possessions (the cbb-explorer port of
   :mod:`sportsdataverse.mbb.mbb_ncaa_possessions`): who had the ball, its points, and its length
   in seconds (``last_event_time``). The time left when a possession starts is the sum of its
   length and the lengths of the possessions after it in the period.
 * ``ncaa_{mbb,wbb}_team_box`` -- the same pipeline's per-game team totals, for the four factors.
-  The possession rows carry no shot or rebound counts, so the four factors are game-level: they
-  fill the ``all`` / ``home`` / ``away`` / ``close`` splits and are null for ``clutch``. The
+  The possession rows carry no shot or rebound counts, so by default the four factors are game-level:
+  they fill the ``all`` / ``home`` / ``away`` / ``close`` splits and are null for ``clutch``. The
   turnover rate uses the box's own possession count (``o_poss``) as its denominator.
+* ``ncaa_{mbb,wbb}_pbp``, with ``pbp_counts=True`` instead of the team box: each possession's own box
+  (:func:`~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_possessions_canonical`), so every split, ``clutch``
+  included, is rated from the same possessions, as the NBA's are.
 * the ESPN schedule -- ``neutral_site``, by ``espn_game_id``. A neutral-site game is in neither
   the home nor the away split. A game ESPN does not carry (no ``espn_game_id``) keeps the
   possessions' nominal home and away.
@@ -20,6 +24,7 @@ non-D1 opponent has none, so it gets no row; its points still count in the game 
 
 from __future__ import annotations
 
+import warnings
 from typing import TYPE_CHECKING
 
 import polars as pl
@@ -34,6 +39,7 @@ from sportsdataverse._common.team_season_rates import (
     team_season_rates,
 )
 from sportsdataverse.mbb.mbb_loaders import load_mbb_schedule, load_ncaa_mbb_possessions, load_ncaa_mbb_team_box
+from sportsdataverse.mbb.mbb_ncaa_pbp_canonical import ncaa_possessions_canonical
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -64,7 +70,7 @@ def _check_league(league: str) -> None:
 
 
 def ncaa_possession_rate_rows(
-    possessions: pl.DataFrame, schedule: pl.DataFrame, *, league: str = "mens"
+    possessions: pl.DataFrame, schedule: pl.DataFrame, *, league: str = "mens", pbp: pl.DataFrame | None = None
 ) -> pl.DataFrame:
     """Map ``ncaa_{mbb,wbb}_possessions`` rows onto the team-season-rates possession frame.
 
@@ -74,14 +80,26 @@ def ncaa_possession_rate_rows(
             ``neutral_site``), joined on ``espn_game_id``.
         league: ``"mens"`` (two 20-minute halves) or ``"womens"`` (10-minute quarters from 2016,
             halves before).
+        pbp: ``load_ncaa_mbb_pbp`` / ``load_ncaa_wbb_pbp`` rows of the same contests and build. Given, each
+            possession carries its own box
+            (:func:`~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_possessions_canonical`: the offense's field
+            goals, free throws, offensive rebounds and turnovers, the defense's defensive rebounds), as the NBA
+            possessions do, and ``ff_poss`` is 1.
 
     Returns:
         One row per possession in
-        :data:`~sportsdataverse._common.team_season_rates.RATE_ROWS_SCHEMA`, with null four-factor
-        counts.
+        :data:`~sportsdataverse._common.team_season_rates.RATE_ROWS_SCHEMA`, with the four-factor counts from
+        ``pbp``, null without it.
 
     Raises:
-        ValueError: If ``league`` is not ``"mens"`` or ``"womens"``.
+        ValueError: If ``league`` is not ``"mens"`` or ``"womens"``, ``pbp`` matches none of the possessions, or it
+            lacks a column
+            :func:`~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_possessions_canonical` reads or its
+            ``contest_id`` type differs from the possessions'.
+
+    Warns:
+        UserWarning: If ``pbp`` has no rows for some possessions (they are out of the four factors); none
+            matched raises ``ValueError`` instead.
 
     Example:
         Quick start::
@@ -96,6 +114,22 @@ def ncaa_possession_rate_rows(
     neutral = schedule.select(
         pl.col("game_id").cast(pl.Int64).alias("espn_game_id"), pl.col("neutral_site").cast(pl.Boolean)
     ).unique("espn_game_id")
+    if pbp is not None:
+        # the possession's own box, in the possessions' row order (the canonical columns appended)
+        possessions = ncaa_possessions_canonical(possessions, pbp)
+        unboxed = possessions["tov"].null_count()
+        if unboxed == possessions.height:
+            raise ValueError(
+                "ncaa_possession_rate_rows: the play-by-play matches none of the possessions (another league, "
+                "season or build?): pass the pbp of the same contests"
+            )
+        if unboxed:
+            warnings.warn(
+                f"ncaa_possession_rate_rows: {unboxed} of {possessions.height} possessions have no play-by-play "
+                "rows (a pbp of another build or a missing season?); they are out of the four factors",
+                UserWarning,
+                stacklevel=2,
+            )
     poss = possessions.with_columns(pl.col("espn_game_id").cast(pl.Int64))
     assert poss.schema["espn_game_id"] == neutral.schema["espn_game_id"], "espn_game_id dtype differs"
     duration = pl.col("last_event_time").cast(pl.Float64).fill_null(0.0)
@@ -124,11 +158,7 @@ def ncaa_possession_rate_rows(
             is_home.alias("offense_is_home"),
             pl.col("neutral_site").fill_null(False),
             pl.col("pts").cast(pl.Int64).alias("points"),
-            *[
-                pl.lit(None, dtype=pl.Float64).alias(c)
-                for c in ("fga", "fgm", "fg3m", "fta", "ftm", "oreb", "dreb", "tov")
-            ],
-            pl.lit(None, dtype=pl.Float64).alias("ff_poss"),
+            *(_box_counts() if pbp is not None else _no_counts()),
         )
         .cast(RATE_ROWS_SCHEMA)
     )
@@ -180,6 +210,17 @@ def ncaa_team_box_count_rows(team_box: pl.DataFrame) -> pl.DataFrame:
     ).cast(COUNT_ROWS_SCHEMA)
 
 
+def _league_pbp_loader(league: str):  # type: ignore[no-untyped-def]
+    """The play-by-play loader -- the mens core serves wbb too."""
+    if league == "womens":
+        from sportsdataverse.wbb.wbb_loaders import load_ncaa_wbb_pbp
+
+        return load_ncaa_wbb_pbp
+    from sportsdataverse.mbb.mbb_loaders import load_ncaa_mbb_pbp
+
+    return load_ncaa_mbb_pbp
+
+
 def _league_loaders(league: str):  # type: ignore[no-untyped-def]
     """(possessions, team box, schedule) loaders -- the mens core serves wbb too."""
     if league == "womens":
@@ -189,8 +230,27 @@ def _league_loaders(league: str):  # type: ignore[no-untyped-def]
     return load_ncaa_mbb_possessions, load_ncaa_mbb_team_box, load_mbb_schedule
 
 
+def _box_counts() -> list[pl.Expr]:
+    """The four-factor counts from a possession's own box (``ncaa_possessions_canonical``); ``ff_poss`` 1."""
+    return [
+        (pl.col("fg2a") + pl.col("fg3a")).cast(pl.Float64).alias("fga"),
+        (pl.col("fg2m") + pl.col("fg3m")).cast(pl.Float64).alias("fgm"),
+        *[pl.col(c).cast(pl.Float64) for c in ("fg3m", "fta", "ftm", "oreb", "dreb", "tov")],
+        # a possession with no play-by-play rows has no box: it is out of the turnover denominator too
+        pl.when(pl.col("tov").is_not_null()).then(1.0).alias("ff_poss"),
+    ]
+
+
+def _no_counts() -> list[pl.Expr]:
+    """Null four-factor counts: the possessions release alone has none."""
+    return [
+        pl.lit(None, dtype=pl.Float64).alias(c)
+        for c in ("fga", "fgm", "fg3m", "fta", "ftm", "oreb", "dreb", "tov", "ff_poss")
+    ]
+
+
 def mbb_team_season_rates(
-    seasons: int | list[int], *, league: str = "mens", return_as_pandas: bool = False
+    seasons: int | list[int], *, league: str = "mens", pbp_counts: bool = False, return_as_pandas: bool = False
 ) -> pl.DataFrame | pd.DataFrame:
     """College season team rates from possessions: ORtg/DRtg/net, tempo and the four factors, with splits.
 
@@ -204,6 +264,9 @@ def mbb_team_season_rates(
     Args:
         seasons: A season or list of seasons, named by the year it ends (``2025`` is 2024-25).
         league: ``"mens"`` or ``"womens"`` (:func:`sportsdataverse.wbb.wbb_team_season_rates.wbb_team_season_rates`).
+        pbp_counts: Take the four factors from each possession's own box (the play-by-play release, read too)
+            instead of the game-level team box: every split gets them from the same possessions, ``clutch``
+            included, as the NBA's do.
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
@@ -213,7 +276,10 @@ def mbb_team_season_rates(
         ``net_rtg`` (per 100 possessions), ``pace`` (possessions per 40 minutes), the four
         factors ``efg_pct``, ``tov_pct``, ``orb_pct``, ``ft_rate`` and the same four against
         (``opp_*``), all fractions. The four factors are game-level (the NCAA team box) and null
-        in the ``clutch`` split. Each rate has ``<m>_rank`` (1 = best; ``def_rtg``,
+        in the ``clutch`` split; with ``pbp_counts`` they come from each possession's box, in every
+        split. Against the team box the possession box
+        gives the same eFG% and TOV%, an ORB% about 0.005 higher and a FT rate about 0.003 lower (2026; the
+        ORB% gap is the defense's team rebounds, counted from #1578). Each rate has ``<m>_rank`` (1 = best; ``def_rtg``,
         ``tov_pct``, ``opp_efg_pct``, ``opp_orb_pct`` and ``opp_ft_rate`` rank low first; pace
         ranks high first), ``<m>_pct`` (the Weibull percentile) and ``<m>_n`` (the sample:
         possessions for the ratings, the clock in regulation games for pace, field-goal attempts
@@ -224,7 +290,11 @@ def mbb_team_season_rates(
         Empty input returns that schema with zero rows.
 
     Raises:
-        ValueError: If ``league`` is not ``"mens"`` or ``"womens"``.
+        ValueError: If ``league`` is not ``"mens"`` or ``"womens"``, or (``pbp_counts``) the play-by-play
+            release lacks a column the possession box reads.
+
+    Warns:
+        UserWarning: With ``pbp_counts``, if the play-by-play has no rows for some possessions.
 
     Example:
         Quick start::
@@ -232,14 +302,20 @@ def mbb_team_season_rates(
             from sportsdataverse.mbb.mbb_team_season_rates import mbb_team_season_rates
             rates = mbb_team_season_rates(2025)
             rates.filter(split="all").sort("net_rtg_rank").head()
+
+        Four factors in the clutch split too, from each possession's box::
+
+            rates = mbb_team_season_rates(2025, pbp_counts=True)
+            rates.filter(split="clutch").select("team_id", "efg_pct", "tov_pct")
     """
     _check_league(league)
     load_possessions, load_team_box, load_schedule = _league_loaders(league)
-    rows = ncaa_possession_rate_rows(load_possessions(seasons), load_schedule(seasons), league=league)
+    pbp = _league_pbp_loader(league)(seasons) if pbp_counts else None
+    rows = ncaa_possession_rate_rows(load_possessions(seasons), load_schedule(seasons), league=league, pbp=pbp)
+    # with the possessions' own box every split is rated from it; otherwise the team box fills all but clutch
+    counts = None if pbp_counts else ncaa_team_box_count_rows(load_team_box(seasons))
     out = (
-        team_season_rates(
-            rows, minutes_per_game=40, counts=ncaa_team_box_count_rows(load_team_box(seasons)), level=NCAA_LEVEL[league]
-        )
+        team_season_rates(rows, minutes_per_game=40, counts=counts, level=NCAA_LEVEL[league])
         if rows.height
         else pl.DataFrame(schema=TEAM_SEASON_RATES_SCHEMA)
     )
