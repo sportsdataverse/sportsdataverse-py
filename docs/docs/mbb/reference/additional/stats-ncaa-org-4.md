@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–shot_js"
-sidebar_label: "stats.ncaa.org: ncaa_pbp–shot_js"
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–select_matching"
+sidebar_label: "stats.ncaa.org: ncaa_pbp–select_matching"
 sidebar_position: 6
-description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–shot_js — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–select_matching — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–shot_js
+# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–select_matching
 
 ### ncaa_pbp_shot_locations {#ncaa_pbp_shot_locations}
 
@@ -129,6 +129,9 @@ seconds, so the time key is the chart's floor. Free throws, non-shots and unpair
 | `ft_trip_kind` | String | The trip's kind: technical or flagrant (the free throw says so), and_one, away_from_play, shooting (the other team's foul at that clock is a shooting foul) or bonus (a classed non-shooting foul); null when the foul's class is unknown. Null on every row of an unsplit 2009-10 page. |
 | `is_end_period_heave` | Boolean | Never True on stats.ncaa.org rows: the flag needs a shot typed a heave or a shot distance (ESPN), and stats.ncaa.org names no heave shot type and carries no distance. False on other attempts and off field goals; null on an attempt in the last 4 seconds with no shot type (a V1 text page). Null on every row of an unsplit 2009-10 page. |
 | `is_clutch` | Boolean | True in the last 5:00 of regulation's last period (the second half, or the fourth quarter for women's quarters) or of an overtime, with the score within 5 points before the play. Null on every row of an unsplit 2009-10 page. |
+| `team_fouls_period` | Int64 | On a foul row, the fouling team's team fouls in the half so far, this one included (the quarter in a women's quarters game; an overtime continues the second half's or fourth quarter's count). Every foul counts but a technical that is not a player's (Class A and contact dead-ball technicals count). Null on other rows and on every row of an unsplit 2009-10 page. |
+| `is_foul_to_give` | Boolean | True on a non-shooting defensive foul (personal, take, loose ball, blocking, clear path, inbound) that leaves the fouling team short of the bonus, with 30 seconds (a shot clock) or less left in the period. Null on every row of an unsplit 2009-10 page. |
+| `is_intentional_foul` | Boolean | True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play, in the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock; the officials' intentional foul is foul_class 'intentional'). Null on every row of an unsplit 2009-10 page. |
 | `ft_awarded` | Int64 | Number of free throws awarded by the foul. |
 | `turnover_type` | String | Turnover kind from the play text, as the page spells it (badpass, lostball, travel, ...); null otherwise. |
 | `is_team_turnover` | Boolean | Flag marking a turnover charged to the team rather than an individual player. |
@@ -139,7 +142,7 @@ seconds, so the time key is the chart's floor. Free throws, non-shots and unpair
 | `from_turnover` | Int64 | 1 when the play text marks the shot off a turnover (the token is_from_turnover reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then. |
 | `second_chance` | Int64 | 1 when the play text marks the shot a second chance (the token is_second_chance reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then. |
 | `fast_break` | Int64 | 1 when the play text marks the shot a fast break (the token is_fastbreak reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then. |
-| `in_penalty` | String | Always null: stats.ncaa.org prints no penalty or bonus token. Kept for the NBA qualifiers schema. |
+| `in_penalty` | String | On a foul row, 1 when the fouling team's team_fouls_period has reached the bonus (the 7th team foul of a half, the one-and-one; the 5th of a quarter), else 0; null on other rows and on every row of an unsplit 2009-10 page. stats.ncaa.org prints no penalty token, so this is counted, not read; an Int8 like the NBA / WNBA CDN qualifier. |
 | `foul_subtype` | String | Foul kind (personal, offensive, technical, admin, coach, bench); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then. |
 | `foul_descriptor` | String | Foul detail (shooting, classa, flagrant1, oneandone, ...); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then. |
 | `turnover_subtype` | String | Turnover kind, the same value as turnover_type where both are set (badpass, lostball, offensive, outofbounds, ...); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then. |
@@ -1014,34 +1017,4 @@ from sportsdataverse.mbb.mbb_ncaa_html import parse_html, select_matching_own
 soup = parse_html('<div class="card-header">Coach <b>Info</b></div>')
 select_matching_own(soup, "div.card-header", r"^Coach")
 # [<div class="card-header">Coach <b>Info</b></div>]
-```
-
-### shot_js_to_html {#shot_js_to_html}
-
-`shot_js_to_html(js: 'str') -> 'list[Tag]'`
-
-Converts client-side `addShot(...)` JS calls into parseable
-
-`circle.shot` HTML, for pages where the shot map is built on the fly
-rather than baked into the initial HTML (`ShotEventParser
-.shot_js_to_html`). See the module docstring's "Scala
-idiom decision" note -- the Scala's `builders`/`browser` parameters
-are dropped here since the Scala body never actually uses them.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `js` | `str` |  | The concatenated `<script>` text containing one or more `addShot(x, y, ..., 'title', ...)` calls, one per line. |
-
-**Returns**
-
-The `circle.shot` elements reconstructed from every matching line (non-matching lines, e.g. the `addShot` function definition line itself, are silently skipped).
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_shot_parser import shot_js_to_html
-js = "addShot(27.0, 77.0, 392, false, 1, 'title text', 'class', false);"
-circles = shot_js_to_html(js)
 ```

@@ -1,0 +1,445 @@
+"""Game-state columns (``_basketball_game_state``) on ESPN, stats.ncaa.org and stats.nba.com v3 pbp.
+
+The oracles are never the polars rules themselves: stats.nba.com's own ``(P#.T#)`` / ``PN`` foul counters, the
+stats.ncaa.org ``oneandone`` foul token, sdv-py's separate NBA possession-flag code
+(:func:`~sportsdataverse.nba.nba_possession_flags.add_two_for_one_flags` /
+:func:`~sportsdataverse.nba.nba_possession_flags.add_possession_flags`), and plain-Python re-implementations.
+"""
+
+from __future__ import annotations
+
+import gzip
+import json
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+import polars as pl
+import pytest
+
+from sportsdataverse._basketball_game_state import (
+    GAME_STATE_SCHEMA,
+    INTENTIONAL_MARGIN,
+    INTENTIONAL_SECONDS,
+)
+from sportsdataverse._basketball_pbp_flags import _row_order
+from sportsdataverse._basketball_possession_context import (
+    V3_CONTEXT_SCHEMA,
+    _v3_events,
+    espn_possession_context,
+    ncaa_possession_context,
+    possession_context,
+    v3_possession_context,
+)
+from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+from sportsdataverse.nba.nba_possession_flags import GARBAGE_TIME_BANDS, add_possession_flags, add_two_for_one_flags
+from sportsdataverse.nba.nba_possessions import build_possessions
+
+from tests.test_basketball_possession_context import FINALS, NCAA, _final, _ncaa
+
+FX = Path(__file__).resolve().parent / "fixtures"
+V3 = sorted(FX.glob("*_engine/*/playbyplayv3.json*"))
+_LINEUPS = [f"{side}_player_{i}" for side in ("off", "def") for i in range(1, 6)]
+
+
+@cache
+def _v3(path: Path) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
+    """(pbp, possessions, pbp + the engine's full output) for one v3 fixture."""
+    raw = json.loads(gzip.decompress(path.read_bytes()) if path.suffix == ".gz" else path.read_text())
+    pbp = enhanced_pbp_from_payload(raw)
+    poss = build_possessions(pbp)
+    indexed, ev = _v3_events(pbp, poss)
+    full = indexed.join(possession_context(ev).rename(lambda c: f"ctx_{c}"), left_on="_ord", right_on="ctx__ord")
+    return pbp, poss, full.join(ev.select("_ord", "_poss"), on="_ord")
+
+
+@cache
+def _espn(path: Path) -> pl.DataFrame:
+    return _final(path)[1]
+
+
+V3_IDS = [f"{p.parent.parent.name}/{p.parent.name}" for p in V3]
+PRO = [p for p in FINALS if p.name.split("_")[0] in ("nba", "wnba")]
+
+
+@pytest.mark.parametrize("path", V3, ids=V3_IDS)
+def test_v3_foul_counters_match_the_text(path: Path) -> None:
+    _, _, full = _v3(path)
+    if full.is_empty():
+        pytest.skip("empty payload")
+    text = full.filter(pl.col("team_fouls_period").is_not_null() | pl.col("in_penalty").is_not_null())
+    assert text.height
+    # the text writes the count only short of the penalty, PN from the penalty on
+    count_off = text.filter(
+        (pl.col("in_penalty") == False) & (pl.col("ctx_team_fouls_period") != pl.col("team_fouls_period"))
+    )
+    pen_off = text.filter(pl.col("ctx_in_penalty") != pl.col("in_penalty"))
+    if not path.parent.name.startswith("001"):
+        assert count_off.height == 0 and pen_off.height == 0
+    else:  # preseason exhibitions (an international opponent, trial rules) count a few fouls their own way
+        assert count_off.height + pen_off.height <= 4
+
+
+def _expected_fouls(rows: list[dict[str, Any]], pro: bool, reg: int, team: str, period: str) -> list[Any]:
+    """Plain-Python re-implementation of ``team_fouls_period`` / ``in_penalty`` (one pair per foul row)."""
+    uncounted = ("offensive", "charge", "technical", "double_technical", "defensive_three_seconds")
+    n: dict[Any, int] = {}
+    late: dict[Any, int] = {}
+    out = []
+    for r in rows:
+        if not r["is_foul"]:
+            continue
+        fper = r[period] if pro else min(r[period], reg)
+        key = (r[team], fper)
+        if pro:
+            counts = r["foul_class"] not in uncounted
+        else:
+            counts = r["foul_class"] not in ("technical", "double_technical") or r.get("foul_tech_class") in (
+                "classa",
+                "contactdeadball",
+            )
+        n[key] = n.get(key, 0) + counts
+        if pro and r["_sec"] <= 120:
+            late[(r[team], r[period])] = late.get((r[team], r[period]), 0) + counts
+        if pro:
+            limit = 4 if r[period] > reg else 5
+            pen = n[key] >= limit or late.get((r[team], r[period]), 0) >= 2
+        else:
+            pen = n[key] >= (5 if reg == 4 else 7)
+        out.append((n[key], pen))
+    return out
+
+
+@pytest.mark.parametrize("path", FINALS, ids=[p.name for p in FINALS])
+def test_espn_team_fouls_match_a_plain_count(path: Path) -> None:
+    rows = _rows(_espn(path))
+    pro = path.name.split("_")[0] in ("nba", "wnba")
+    got = [(r["team_fouls_period"], r["in_penalty"]) for r in rows if r["is_foul"]]
+    assert got == _expected_fouls(rows, pro, _regulation(rows), "team_id", "period_number")
+
+
+def test_espn_overtime_and_last_two_minute_penalties_occur() -> None:
+    rows = [r for p in PRO for r in _rows(_espn(p))]
+    pen = [r for r in rows if r["is_foul"] and r["in_penalty"]]
+    assert any(r["period_number"] > 4 and r["team_fouls_period"] == 4 for r in pen)  # an overtime's 4th foul
+    assert any(r["_sec"] <= 120 and r["team_fouls_period"] < 5 for r in pen)  # the last two minutes' 2nd
+
+
+@pytest.mark.parametrize("name", list(NCAA))
+def test_ncaa_team_fouls_match_a_plain_count(name: str) -> None:
+    _, df = _ncaa(name, *NCAA[name])
+    clock = df["clock"].str.extract_groups(r"^(\d+):(\d+)")
+    df = df.with_columns(
+        (clock.struct.field("1").cast(pl.Float64) * 60 + clock.struct.field("2").cast(pl.Float64)).alias("_sec")
+    )
+    rows = df.to_dicts()
+    reg = 2 if df.filter(pl.col("period") == 1)["_sec"].max() > 900 else 4
+    got = [(r["team_fouls_period"], r["in_penalty"]) for r in rows if r["is_foul"]]
+    assert got == _expected_fouls(rows, False, reg, "event_team", "period")
+
+
+@pytest.mark.parametrize("path", V3, ids=V3_IDS)
+def test_v3_two_for_one_and_transition_match_the_nba_rules(path: Path) -> None:
+    pbp, poss, full = _v3(path)
+    if full.is_empty():
+        pytest.skip("empty payload")
+    mine = (
+        full.filter(pl.col("_poss").is_not_null())
+        .group_by("_poss")
+        .agg(pl.col("ctx_two_for_one").first(), pl.col("ctx_is_transition").first())
+        .rename({"_poss": "possession_number"})
+    )
+    ref = add_two_for_one_flags(poss, pbp).join(
+        add_possession_flags(poss.with_columns(pl.lit(None, dtype=pl.Int64).alias(c) for c in _LINEUPS), pbp).select(
+            "possession_number", pl.col("is_transition").alias("ref_transition")
+        ),
+        on="possession_number",
+    )
+    j = ref.join(mine, on="possession_number")
+    assert j.height == ref.height
+    assert j.filter(~pl.col("two_for_one").eq_missing(pl.col("ctx_two_for_one"))).is_empty()
+    off = j.filter(~pl.col("ref_transition").eq_missing(pl.col("ctx_is_transition")))
+    # the engine types three starts after a dead ball or a timeout ahead of the rebound we see; no other differ
+    known = {("0022100001", 17), ("0029800075", 49), ("0029800075", 162)}
+    assert {(path.parent.name, n) for n in off["possession_number"]} <= known
+
+
+def test_v3_adapter_columns_and_errors() -> None:
+    pbp, poss, _ = _v3(FX / "nba_engine" / "0022400718" / "playbyplayv3.json.gz")
+    out = v3_possession_context(pbp, poss)
+    assert out.columns == pbp.columns + list(V3_CONTEXT_SCHEMA)
+    assert dict(out.select(list(V3_CONTEXT_SCHEMA)).schema) == V3_CONTEXT_SCHEMA
+    # the v3 text's own counters are kept, untouched
+    assert out.select("team_fouls_period", "in_penalty").equals(pbp.select("team_fouls_period", "in_penalty"))
+    # a row no possession covers (the end-of-period rows) has no possession context
+    covered = out["possession_start_type"].is_not_null()
+    assert 0 < covered.sum() < out.height
+    assert v3_possession_context(out, poss).equals(out)  # a second call replaces the columns
+    assert v3_possession_context(pbp.clear(), poss).columns == out.columns
+    with pytest.raises(ValueError, match="offense_team_id"):
+        v3_possession_context(pbp, poss.drop("offense_team_id"))
+    with pytest.raises(ValueError, match="dtypes"):
+        v3_possession_context(pbp, poss.with_columns(pl.col("game_id").cast(pl.Int64)))
+
+
+@pytest.mark.parametrize("name", list(NCAA))
+def test_ncaa_one_and_one_fouls_are_in_the_bonus(name: str) -> None:
+    league, season = NCAA[name]
+    _, df = _ncaa(name, league, season)
+    fouls = df.filter(pl.col("is_foul") == True)
+    one_and_one = fouls.filter(pl.col("is_one_and_one") == True)
+    assert (one_and_one["in_penalty"] == 1).all()
+    halves = df["period"].max() <= 3 and df.filter(pl.col("period") == 1)["clock"].max() > "10:00"
+    if halves:  # a one-and-one is the bonus short of the double bonus: the 7th to 9th foul of the half
+        assert one_and_one["team_fouls_period"].is_between(7, 9).all()
+    assert fouls["team_fouls_period"].null_count() == 0 and fouls["in_penalty"].null_count() == 0
+
+
+def test_ncaa_fixtures_have_one_and_ones() -> None:
+    assert sum(_ncaa(n, *NCAA[n])[1]["is_one_and_one"].sum() for n in NCAA) > 10
+
+
+def _rows(df: pl.DataFrame) -> list[dict[str, Any]]:
+    """The rows in the play order the engine reads (order_index where usable, then game_play_number)."""
+    clock = next(c for c in ("start_quarter_seconds_remaining", "start_period_seconds_remaining") if c in df.columns)
+    ordered = df.sort(*(_row_order(df) or []), maintain_order=True)
+    return [{**r, "_sec": float(r[clock])} for r in ordered.iter_rows(named=True)]
+
+
+def _regulation(rows: list[dict[str, Any]]) -> int:
+    return 2 if max(r["_sec"] for r in rows if r["period_number"] == 1) > 900 else 4
+
+
+def _expected_class(rows: list[dict[str, Any]], i: int, reg: int) -> str:
+    """Plain-Python re-implementation of the college foul-class inference for foul row ``i``."""
+    r = rows[i]
+    at_clock = [
+        (k, x) for k, x in enumerate(rows) if x["period_number"] == r["period_number"] and x["_sec"] == r["_sec"]
+    ]
+    k_ft, nxt = next(
+        ((k, x) for k, x in enumerate(rows) if k >= i and x["is_free_throw"] and x["ft_kind"] in (None, "regular")),
+        (None, None),
+    )
+    follows = (
+        nxt is not None
+        and nxt["team_id"] != r["team_id"]
+        and nxt["period_number"] == r["period_number"]
+        and r["_sec"] - nxt["_sec"] <= 5.0
+    )
+    tov = [k for k, x in at_clock if x["is_turnover"] and x["athlete_id_1"] == r["athlete_id_1"]]
+    if tov and (not follows or min(tov) < k_ft):
+        return "offensive"
+    shot_before = any(x["is_field_goal"] and x["team_id"] != r["team_id"] and k <= i for k, x in at_clock)
+    half = min(r["period_number"], reg)
+    n = sum(
+        1
+        for x in rows[: i + 1]
+        if x["is_foul"]
+        and x["team_id"] == r["team_id"]
+        and min(x["period_number"], reg) == half
+        and x["foul_class"] not in ("technical", "double_technical")
+    )
+    short_of_bonus = n < (5 if reg == 4 else 7)
+    return "shooting" if follows and (shot_before or short_of_bonus) else "personal"
+
+
+COLLEGE = [p for p in FINALS if p.name.split("_")[0] in ("mbb", "wbb")]
+
+
+@pytest.mark.parametrize("path", COLLEGE, ids=[p.name for p in COLLEGE])
+def test_college_foul_classes_are_inferred(path: Path) -> None:
+    df = _espn(path)
+    rows = _rows(df)
+    fouls = [i for i, r in enumerate(rows) if r["is_foul"]]
+    if not fouls:
+        pytest.skip("no fouls")
+    assert all(rows[i]["foul_class"] is not None for i in fouls)
+    reg = _regulation(rows)
+    for i in fouls:
+        if rows[i]["type_text"] == "PersonalFoul":
+            assert rows[i]["foul_class"] == _expected_class(rows, i, reg), rows[i]["text"]
+            assert rows[i]["is_shooting_foul"] == (rows[i]["foul_class"] == "shooting")
+            assert rows[i]["is_offensive_foul"] == (rows[i]["foul_class"] == "offensive")
+
+
+def test_college_inference_fills_trip_kinds() -> None:
+    for path in COLLEGE:
+        rows = _rows(_espn(path))
+        first: dict[int, int] = {}
+        for k, r in enumerate(rows):
+            if r["ft_trip_id"] is not None:
+                first.setdefault(r["ft_trip_id"], k)
+        for trip, k in first.items():
+            r = rows[k]
+            # the other team's last foul before the trip, within the trip gap: its kind follows from that foul
+            foul = next((x for x in reversed(rows[:k]) if x["is_foul"]), None)
+            if foul and foul["team_id"] != r["team_id"] and foul["period_number"] == r["period_number"]:
+                if foul["_sec"] - r["_sec"] <= 5.0:
+                    assert r["ft_trip_kind"] is not None, (path.name, trip, r["text"])
+    classes = pl.concat([_espn(p).select("foul_class") for p in COLLEGE])["foul_class"]
+    assert {"shooting", "personal", "offensive"} <= set(classes.drop_nulls().unique())
+    kinds = pl.concat([_espn(p).select("ft_trip_kind") for p in COLLEGE])["ft_trip_kind"]
+    assert {"shooting", "bonus", "and_one", "technical"} <= set(kinds.drop_nulls().unique())
+
+
+def _margin_before(rows: list[dict[str, Any]], i: int, team: Any, home: Any) -> int:
+    prev = rows[i - 1] if i else {"home_score": 0, "away_score": 0}
+    lead = (prev["home_score"] or 0) - (prev["away_score"] or 0)
+    return lead if team == home else -lead
+
+
+@pytest.mark.parametrize("path", PRO, ids=[p.name for p in PRO])
+def test_pro_late_fouls_match_a_plain_reimplementation(path: Path) -> None:
+    df = _espn(path)
+    rows = _rows(df)
+    home = df["home_team_id"][0]
+    reg = _regulation(rows)
+    for i, r in enumerate(rows):
+        defensive = (
+            r["is_foul"]
+            and r["foul_class"]
+            in ("personal", "take", "transition_take", "loose_ball", "blocking", "clear_path", "inbound")
+            and r["offense_team_id"] is not None
+            and r["team_id"] != r["offense_team_id"]
+        )
+        spendable = r["foul_class"] not in ("transition_take", "clear_path")  # free throws at any count
+        give = defensive and spendable and r["in_penalty"] is False and r["_sec"] <= 24.0
+        own = _margin_before(rows, i, r["team_id"], home)
+        late = r["period_number"] >= reg and r["_sec"] <= INTENTIONAL_SECONDS
+        intentional = defensive and late and -INTENTIONAL_MARGIN <= own <= -1
+        assert r["is_foul_to_give"] == give, (r["text"], r["_sec"])
+        assert r["is_intentional_foul"] == intentional, (r["text"], r["_sec"], own)
+
+
+def test_late_fouls_happen() -> None:
+    both = pl.concat([_espn(p).select("is_foul_to_give", "is_intentional_foul") for p in PRO])
+    assert both["is_foul_to_give"].sum() > 0 and both["is_intentional_foul"].sum() > 0
+
+
+@pytest.mark.parametrize("path", FINALS, ids=[p.name for p in FINALS])
+def test_garbage_time_matches_the_bands(path: Path) -> None:
+    df = _espn(path)
+    rows = _rows(df)
+    reg = _regulation(rows)
+    hit: dict[Any, bool] = {}
+    for r in rows:
+        if r["possession_number"] is None:
+            continue
+        m = abs((r["home_score"] or 0) - (r["away_score"] or 0))
+        band = any(r["period_number"] == reg and r["_sec"] <= left and m >= floor for left, floor in GARBAGE_TIME_BANDS)
+        band = band or (r["period_number"] > reg and m >= 15)
+        hit[r["possession_number"]] = hit.get(r["possession_number"], False) or band
+    for r in rows:
+        if r["possession_number"] is not None:
+            assert r["is_garbage_time"] == hit[r["possession_number"]]
+
+
+def test_columns_and_unknown_league() -> None:
+    wnba = next(p for p in FINALS if p.name.startswith("wnba"))
+    df = _espn(wnba)
+    assert dict(df.select(list(GAME_STATE_SCHEMA)).schema) == GAME_STATE_SCHEMA
+    assert df.filter(pl.col("is_foul") == True)["in_penalty"].null_count() == 0  # enrich passes pro from the league
+    # without the league, 10-minute quarters are WNBA or women's college: the pro/college columns read null
+    bare = espn_possession_context(df)
+    assert bare.filter(pl.col("is_foul") == True)["in_penalty"].null_count() == bare["is_foul"].sum()
+    assert bare["team_fouls_period"].null_count() == bare.height  # not a college count in pro clothing
+    assert bare["two_for_one"].null_count() == bare.height and bare["is_transition"].null_count() == bare.height
+    college = pl.concat([_espn(p) for p in COLLEGE], how="diagonal_relaxed")
+    assert college["two_for_one"].null_count() == college.height
+
+
+OT_FINAL = next(p for p in FINALS if p.name == "nba_final_400578575.json.gz")
+_CLOCK = "start_quarter_seconds_remaining"
+
+
+def _counted_fouls(df: pl.DataFrame, period: int) -> pl.DataFrame:
+    uncounted = ["offensive", "charge", "technical", "double_technical", "defensive_three_seconds"]
+    return df.with_row_index("r").filter(
+        (pl.col("is_foul") == True) & (pl.col("period_number") == period) & ~pl.col("foul_class").is_in(uncounted)
+    )
+
+
+def test_an_overtimes_fourth_foul_is_the_penalty() -> None:
+    # a real overtime: one team's first four counted fouls moved to 4:50 .. 4:20 (before the last two minutes, in
+    # order): the 4th is in the penalty (an overtime allows three), the 3rd is not
+    df = _espn(OT_FINAL)
+    fouls = _counted_fouls(df, 5)
+    team = fouls.group_by("team_id").len().filter(pl.col("len") >= 4)["team_id"][0]
+    rows = fouls.filter(pl.col("team_id") == team)["r"].head(4).to_list()
+    clocks = dict(zip(rows, (290, 280, 270, 260)))
+    edited = df.with_row_index("r").with_columns(
+        pl.col("r").replace_strict(clocks, default=pl.col(_CLOCK)).cast(df.schema[_CLOCK]).alias(_CLOCK)
+    )
+    out = espn_possession_context(edited.drop("r"), pro=True)
+    assert out["team_fouls_period"][rows[2]] == 3 and out["in_penalty"][rows[2]] is False
+    assert out["team_fouls_period"][rows[3]] == 4 and out["in_penalty"][rows[3]] is True
+
+
+def test_a_pro_foul_to_give_needs_a_shot_clock_left() -> None:
+    # a real defensive foul short of the penalty, moved to 0:20 and to 0:27 of its quarter: a foul to give only
+    # with a shot clock (24 s) or less left
+    df = _espn(OT_FINAL).with_row_index("r")
+    foul = df.filter(
+        (pl.col("is_foul") == True)
+        & (pl.col("foul_class") == "personal")
+        & (pl.col("in_penalty") == False)
+        & (pl.col("team_id") != pl.col("offense_team_id"))
+    ).row(0, named=True)
+    for sec, want in ((20, True), (27, False)):
+        edited = df.with_columns(
+            pl.when(pl.col("r") == foul["r"]).then(sec).otherwise(pl.col(_CLOCK)).cast(df.schema[_CLOCK]).alias(_CLOCK)
+        ).drop("r")
+        assert espn_possession_context(edited, pro=True)["is_foul_to_give"][foul["r"]] is want
+    # a transition take at 0:20 gives free throws and the ball whatever the count; with no clock, unknown
+    at20 = pl.when(pl.col("r") == foul["r"]).then(20).otherwise(pl.col(_CLOCK)).cast(df.schema[_CLOCK]).alias(_CLOCK)
+    take = pl.when(pl.col("r") == foul["r"]).then(pl.lit("transition_take")).otherwise(pl.col("foul_class"))
+    edited = df.with_columns(at20, take.alias("foul_class")).drop("r")
+    assert espn_possession_context(edited, pro=True)["is_foul_to_give"][foul["r"]] is False
+    no_clock = pl.when(pl.col("r") == foul["r"]).then(None).otherwise(pl.col(_CLOCK)).alias(_CLOCK)
+    out = espn_possession_context(df.with_columns(no_clock).drop("r"), pro=True).row(foul["r"], named=True)
+    assert out["is_foul_to_give"] is None and out["in_penalty"] is None and out["is_intentional_foul"] is None
+
+
+def test_a_game_without_its_first_period_has_no_foul_count() -> None:
+    # a real college game cut to its second half: halves or quarters is unknown, so the counts are too
+    name = "descriptors/pbp_6616256"
+    _, df = _ncaa(name, *NCAA[name])
+    out = ncaa_possession_context(df.filter(pl.col("period") > 1))
+    fouls = out.filter(pl.col("is_foul") == True)
+    assert fouls.height and fouls["team_fouls_period"].null_count() == fouls.height
+    assert fouls["in_penalty"].null_count() == fouls.height
+
+
+def test_overtime_blowouts_are_garbage_time() -> None:
+    # a real overtime with the home side 20 points further ahead: every overtime possession is garbage time
+    df = _espn(OT_FINAL)
+    up = df.with_columns(
+        pl.when(pl.col("period_number") == 5)
+        .then(pl.col("home_score") + 20)
+        .otherwise(pl.col("home_score"))
+        .alias("home_score")
+    )
+    out = espn_possession_context(up, pro=True).filter(
+        (pl.col("period_number") == 5) & pl.col("possession_number").is_not_null()
+    )
+    assert out.height and out["is_garbage_time"].all()
+    assert df.filter(pl.col("period_number") == 5)["is_garbage_time"].any() is False
+
+
+def test_a_college_overtime_continues_the_second_half_count() -> None:
+    # a real half's last 40 rows relabelled an overtime (period 3): the fouls there count on from the half
+    name = "descriptors/pbp_6616256"
+    _, df = _ncaa(name, *NCAA[name])
+    last = df.with_row_index("r").filter(pl.col("period") == 2)["r"].tail(40).to_list()
+    edited = df.with_row_index("r").with_columns(
+        pl.when(pl.col("r").is_in(last)).then(3).otherwise(pl.col("period")).alias("period")
+    )
+    out = ncaa_possession_context(edited.drop("r")).with_columns(edited["r"])
+    ot = out.filter((pl.col("period") == 3) & (pl.col("is_foul") == True))
+    # exactly the count the rows had as the half's end: the overtime carries it on
+    base = ncaa_possession_context(df).with_row_index("r").filter(pl.col("r").is_in(ot["r"].implode()))
+    assert ot.height and ot["team_fouls_period"].to_list() == base["team_fouls_period"].to_list()
+    # the 7th to 9th foul of the half is the bonus (one-and-one), the 6th is not
+    fouls = out.filter((pl.col("is_foul") == True) & pl.col("team_fouls_period").is_not_null())
+    assert (fouls.filter(pl.col("team_fouls_period") == 6)["in_penalty"] == 0).all()
+    assert (fouls.filter(pl.col("team_fouls_period") >= 7)["in_penalty"] == 1).all()
