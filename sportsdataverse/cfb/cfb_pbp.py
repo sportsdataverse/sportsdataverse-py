@@ -3142,6 +3142,8 @@ def _overtime_period(columns: "list[str]") -> pl.Expr:
 _FG_BLOCKED_TEXT = r"(?i)\bfield goal\b[^.]*\bblocked\b|\bfg blocked\b"
 
 
+#: A run the vendor text credits to the spot of a foul ("rush left for 59 yards gain (10)"), whatever ESPN typed it.
+_PENALTY_TYPED_RUN_RE = r"\brush (?:(?:left|right|middle) )?for -?\d+ yards?(?: gain| loss)? \(-?\d+\)"
 #: The 2025+ vendor text's credited rushing yards: "rush right for 14 yards gain (7)", "rush left for 0 yards (-1)".
 _CREDITED_RUSH_RE = r"for -?\d+ yards?(?: gain| loss)? \((-?\d+)\)"
 
@@ -3155,25 +3157,70 @@ def _credit_rush_to_spot_of_foul(play_df: pl.DataFrame) -> pl.DataFrame:
     (a carry the feed types as a penalty, ``rush`` False, is not reached here), and the parenthetical alone
     can be wrong ("for 1 yard gain (-19)" on a fumble the defence returned, 401762869; "for 5 yards gain (10)" on a
     defensive foul, 401862693). On 21 rusher-games the box matched 2 before and 17 after (the rest are QBs, whose
-    college box nets sack yards). Runs after EPA: the penalty counterfactual and the rush metrics keep the text's
-    gain, only ``yds_rushed`` (and so the box) is credited. A touchdown a penalty nullified keeps the run to the spot
+    college box nets sack yards). Called by :func:`_credit_to_spot_of_foul`. A touchdown a penalty nullified keeps the run to the spot
     ("rush left for 14 yards gain (3) to the UMD00 TOUCHDOWN nullified by penalty", ESPN's box: 3); a NO PLAY's
     ``statYardage`` disagrees with the parenthetical, so it is left alone.
     """
     if not {"text", "rush", "yds_rushed", "statYardage"} <= set(play_df.columns):
         return play_df
     credited = pl.col("text").str.extract(_CREDITED_RUSH_RE, 1).cast(pl.Int32, strict=False)
-    take = (
-        (pl.col("rush") == True)
-        & credited.is_not_null()
-        & (credited == pl.col("statYardage").cast(pl.Int32, strict=False))
-    ).fill_null(False)
+    gain = pl.col("text").str.extract(r"for (-?\d+) yards?(?: gain| loss)? \(", 1).cast(pl.Int32, strict=False)
+    agrees = credited == pl.col("statYardage").cast(pl.Int32, strict=False)
+    # a run ESPN typed "Penalty": its statYardage carries the penalty, and ESPN's box credits the parenthetical
+    # (401762442 "for 59 yards gain (10)": 10) unless it is no yardage at all ("for 0 yards (-94)", 401871066)
+    penalty_typed = (pl.col("type.text") == "Penalty") & (credited <= gain) & (credited >= -30)
+    take = ((pl.col("rush") == True) & credited.is_not_null() & (agrees | penalty_typed)).fill_null(False)
     return play_df.with_columns(
         pl.when(take)
         .then(credited)
         .otherwise(pl.col("yds_rushed"))
         .cast(play_df.schema["yds_rushed"])
         .alias("yds_rushed")
+    )
+
+
+#: A catch's end ("for 44 yards to the OSU00") and the foul's enforcement spot ("10 yards from OSU42 to OSU32").
+_CATCH_END_RE = r"for -?\d+ yards? to the (\w+?\d+)"
+_ENFORCED_FROM_RE = r"yards? from (\w+?\d+) to "
+
+
+def _credit_to_spot_of_foul(play_df: pl.DataFrame) -> pl.DataFrame:
+    """Official-scoring credit to the spot of a foul, as ESPN's box (and the NFL processor) credits it.
+
+    Runs right after the yardage columns, so the rush metrics describe the credited run. The play's own gains are
+    kept in ``_yds_rushed_play`` / ``_yds_receiving_play`` for the penalty counterfactual (``__process_epa``), which
+    prices a flag as the play it took away; it drops them (the cleaning run drops them at its end).
+
+    * A run: :func:`_credit_rush_to_spot_of_foul`.
+    * A catch whose foul is enforced from a spot that is not the catch's end ("pass complete ... for 44 yards to the
+      OSU00 TOUCHDOWN nullified by penalty ... 10 yards from OSU42 to OSU32", 401752946) takes ESPN's
+      ``statYardage``, the gain to that spot. On 18 receiver-games with such a catch ESPN's box matched 3 before,
+      15 after. Not a NO PLAY, and never more than the catch's gain.
+    """
+    have = set(play_df.columns)
+    play_df = play_df.with_columns(
+        _yds_rushed_play=pl.col("yds_rushed") if "yds_rushed" in have else pl.lit(None, dtype=pl.Int32),
+        _yds_receiving_play=pl.col("yds_receiving") if "yds_receiving" in have else pl.lit(None, dtype=pl.Int32),
+    )
+    play_df = _credit_rush_to_spot_of_foul(play_df)
+    if not {"text", "completion", "yds_receiving", "statYardage"} <= have:
+        return play_df
+    text = pl.col("text").fill_null("")
+    end, frm = text.str.extract(_CATCH_END_RE, 1), text.str.extract(_ENFORCED_FROM_RE, 1)
+    stat = pl.col("statYardage").cast(pl.Int32, strict=False)
+    take = (
+        (pl.col("completion") == True)
+        & text.str.contains("PENALTY")
+        & (text.str.contains("NO PLAY") == False)
+        & (end != frm)
+        & (stat <= pl.col("yds_receiving"))
+    ).fill_null(False)
+    return play_df.with_columns(
+        pl.when(take)
+        .then(stat)
+        .otherwise(pl.col("yds_receiving"))
+        .cast(play_df.schema["yds_receiving"])
+        .alias("yds_receiving")
     )
 
 
@@ -5334,6 +5381,14 @@ class CFBPlayProcess(object):
                         # fumbles in 2025 neither rush nor pass. Case-sensitive on purpose:
                         # "(X Run for Two-Point Conversion)" is a try, not this play.
                         .and_(pl.col("text").str.contains(r"run for|\brush (?:(?:left|right|middle) )?(?:for\b|,)")),
+                    )
+                    # a run ESPN types "Penalty" because its accepted foul is enforced: the vendor text writes the
+                    # run's credited yards in parentheses ("A.Gray rush left for 59 yards gain (10) ... PENALTY"),
+                    # and ESPN's box counts the carry (401762442). Not a NO PLAY.
+                    .or_(
+                        (pl.col("type.text") == "Penalty")
+                        & pl.col("text").str.contains(_PENALTY_TYPED_RUN_RE).fill_null(False)
+                        & (pl.col("text").str.contains("NO PLAY").fill_null(False) == False)
                     ),
                 )
                 .then(True)
@@ -9045,13 +9100,17 @@ class CFBPlayProcess(object):
             .and_(pl.col("start.distance").is_not_null())
             .and_(pl.col("start.down").is_not_null())
         )
+
+        def _own(c: str) -> pl.Expr:  # the play's own gain, kept by _credit_to_spot_of_foul
+            return pl.col(c) if c in play_df.columns else pl.lit(None, dtype=pl.Float64)
+
         _play_yards = (
             pl.when(pl.col("sack") == True)
             .then(pl.col("yds_sacked"))
             .when(pl.col("rush") == True)
-            .then(pl.col("yds_rushed"))
+            .then(pl.coalesce(_own("_yds_rushed_play"), pl.col("yds_rushed")))
             .when(pl.col("completion") == True)
-            .then(pl.col("yds_receiving"))
+            .then(pl.coalesce(_own("_yds_receiving_play"), pl.col("yds_receiving")))
             .when(pl.col("pass") == True)
             .then(pl.lit(0))
             .otherwise(None)
@@ -9094,7 +9153,19 @@ class CFBPlayProcess(object):
             penalty_cf_yardsToEndzone=pl.when(pl.col("_cf_ok") == True)
             .then(pl.col("_cf_y2ez").cast(pl.Int32))
             .otherwise(None),
-        ).drop(["_cf_play_yards", "_cf_converted", "_cf_y2ez", "_cf_ok", "_cf_down", "_cf_distance"])
+        ).drop(
+            [
+                "_cf_play_yards",
+                "_cf_converted",
+                "_cf_y2ez",
+                "_cf_ok",
+                "_cf_down",
+                "_cf_distance",
+                "_yds_rushed_play",
+                "_yds_receiving_play",
+            ],
+            strict=False,
+        )
 
         # N38: "was the play ``lag_EP_end`` was forward-filled from a scoring play?".
         # Mirrors the ``lag_EP_end`` construction below exactly (skip Timeout rows,
@@ -12090,6 +12161,7 @@ class CFBPlayProcess(object):
                     .pipe(self.__setup_penalty_data)
                     .pipe(self.__add_play_category_flags)
                     .pipe(self.__add_yardage_cols)
+                    .pipe(_credit_to_spot_of_foul)
                     .pipe(self.__add_air_yards_cols)
                     .pipe(self.__add_player_cols)
                     .pipe(self.__add_text_features)
@@ -12101,7 +12173,6 @@ class CFBPlayProcess(object):
                     .pipe(self.__add_series_data)
                     .pipe(self.__add_spread_time)
                     .pipe(self.__process_epa)
-                    .pipe(_credit_rush_to_spot_of_foul)
                     .pipe(self.__process_qb_epa)
                     .pipe(self.__process_wpa)
                     .pipe(self.__process_cpoe)
@@ -12331,6 +12402,7 @@ class CFBPlayProcess(object):
                     .pipe(self.__setup_penalty_data)
                     .pipe(self.__add_play_category_flags)
                     .pipe(self.__add_yardage_cols)
+                    .pipe(_credit_to_spot_of_foul)
                     .pipe(self.__add_air_yards_cols)
                     .pipe(self.__add_player_cols)
                     .pipe(self.__add_text_features)
@@ -12338,6 +12410,8 @@ class CFBPlayProcess(object):
                     .pipe(self.__after_cols)
                     .pipe(self.__add_series_data)
                     .pipe(self.__add_spread_time)
+                    # __process_epa drops these in the full pipeline; the cleaning run never reaches it
+                    .drop("_yds_rushed_play", "_yds_receiving_play", strict=False)
                 )
                 self.plays_json = self.plays_json.to_dicts()
                 pbp_json = _pipeline_payload(self.gameId, pbp_txt, self.plays_json)
