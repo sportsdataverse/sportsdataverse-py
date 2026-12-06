@@ -264,3 +264,11 @@ def test_the_old_era_keeps_null_penalty_yards_and_unpadded_clocks():
     assert df["drive_yards_penalized"].is_null().all()
     clocks = df["drive_game_clock_start"].drop_nulls()
     assert clocks.len() > 0 and not clocks.str.contains(r"^0\d:").any()  # "0:45" is unpadded, "07:53" is not
+
+
+def test_the_jersey_number_description_rides_along():
+    # Shield's playDescriptionWithJerseyNumbers, which nflfastR's name-to-id rules read (2015 on)
+    df = _df()
+    assert df.schema["desc_with_jersey_numbers"] == pl.String
+    passes = df.filter(pl.col("desc").str.contains("L.Jackson pass"))
+    assert passes.height > 10 and passes["desc_with_jersey_numbers"].str.contains("8-L.Jackson").all()
