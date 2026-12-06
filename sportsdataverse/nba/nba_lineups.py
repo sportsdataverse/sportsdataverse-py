@@ -102,12 +102,14 @@ rotation change.  Two heuristics resolve this:
   away team at time T does not influence the boundary resolution for a home
   team event at the same T.
 
-- **The actor's own sub**: one exception to POST-sub. When the event's actor is
-  leaving at T and his own sub row at T comes after the event, he stays on court
-  in place of his substitute (named in his ``SUB: X FOR Y`` row and matched to the
-  rotation by last name). A shooter is never replaced before his last free throw,
-  even when a teammate's sub at the same clock comes first. Everyone else still
-  follows the team's first sub, as a substitute at a free-throw tick enters before
+- **A player with rows still to come**: one exception to POST-sub. A player whose
+  own sub at T is still to come, and who has a non-sub row of his own still to come
+  at T, stays on court in place of his substitute for every row until his last such
+  row (his substitute is named in his ``SUB: X FOR Y`` row and matched to the
+  rotation by last name, the exact name before a suffix-stripped one). So a shooter
+  is not replaced before his last free throw, nor a fouler before his foul, even
+  when a teammate's sub at the same clock comes first. Rows after his last own row
+  follow the team's first sub, as a substitute at a free-throw tick enters before
   the trip's last shot.
 """
 
@@ -697,6 +699,8 @@ def _keep_actor_lineup(
     """
     p, q = {x for x in pre if x is not None}, {x for x in post if x is not None}
     key, entrants = in_name or "", q - p
+    # shortcut: a "Jackson" SUB row picks an entering "Jackson" over an entering "Jackson Jr.";
+    # if the provider dropped the suffix there it names the wrong one. Seen on no game; revisit if it is.
     cand = names[0].get(key, set()) & entrants or names[1].get(_NAME_SUFFIX.sub("", key), set()) & entrants
     if actor not in p - q or len(cand) != 1:
         return None
@@ -757,8 +761,9 @@ def _resolve_team_oncourt(
             substitutions belonging to *this* team only, in event order (see
             :func:`_build_sub_map`). A row on a boundary before all of them sees the
             pre-boundary lineup; after any of them, the post-boundary one, except
-            that a row's actor whose own sub at that tick comes later stays on
-            court in place of his substitute (:func:`_keep_actor_lineup`).
+            that a player whose own sub at that tick is still to come, and who has a
+            non-sub row of his own still to come there, stays on court in place of his
+            substitute (:func:`_keep_pending`).
 
     Returns:
         List of length ``len(pbp_times)``, each element a list of up to 5
@@ -834,8 +839,8 @@ def _resolve_team_oncourt(
                 idx = int(np.searchsorted(boundaries, elapsed, side="left") - 1)
             else:
                 # A same-team sub at this time preceded this event → POST-sub, except
-                # that a player whose own sub is still to come, and who has a row of his own
-                # still to come, stays on: a whole free-throw trip, rebounds included.
+                # that a player whose own sub is still to come, and who has a non-sub row of
+                # his own still to come, stays on through his last such row.
                 idx = post_idx
                 pending = [s for s in subs if s[0] > an and s[1] and last_own.get((elapsed, s[1]), -1) >= an]
                 if pending:

@@ -514,20 +514,22 @@ def _actor_sub_lineups(game_id: str, mangle_own_sub: bool = False) -> tuple[dict
 
 @pytest.mark.parametrize("game_id", sorted(_ACTOR_SUB_ROWS))
 def test_rotation_keeps_the_shooter_on_court_until_his_own_sub(game_id: str) -> None:
-    """A shooter stays on court for his free throws when a teammate's sub at that clock comes first.
+    """A shooter stays on court through his last free throw when a teammate's sub at that clock comes first.
 
     The team's first sub at a boundary tick switches the team to the after-tick five, which
     leaves out a shooter whose own sub comes after his free throws (0022400832 Allen,
     0021900505 Payton, WNBA 1021800054 Sanders). He keeps his place, and his own substitute
-    stays off, until his sub row, through the whole trip.
+    stays off, through his last free throw, rebounds between included. His side is the after-sub five with
+    him in his substitute's place, so the teammates' earlier entrants stay on (Dunn, Bullock).
     """
     got, _ = _actor_sub_lineups(game_id)
     _, rows, own_sub, substitute = _ACTOR_SUB_ROWS[game_id]
+    side = slice(0, 5) if substitute in got[own_sub][:5] else slice(5, 10)
+    after = set(got[own_sub][side])
     for an, shooter in rows.items():
         ten = [p for p in got[an] if p is not None]
-        assert shooter in ten, f"[{game_id}] action {an}"
-        assert substitute not in ten, f"[{game_id}] action {an}"
         assert len(ten) == len(set(ten)) == 10, f"[{game_id}] action {an}"
+        assert set(got[an][side]) == (after - {substitute}) | {shooter}, f"[{game_id}] action {an}"
     assert shooter not in got[own_sub], f"[{game_id}] his own sub row takes him off"
     assert substitute in got[own_sub], f"[{game_id}] his own sub row puts his substitute on"
 
