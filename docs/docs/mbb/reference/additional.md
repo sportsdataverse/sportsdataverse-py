@@ -140,6 +140,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [ncaa_mbb_team_stats](additional/stats-ncaa-org-3.md#ncaa_mbb_team_stats) | Aggregate bigballR-contract play-by-play into per-team game stats. |
 | [ncaa_pbp_canonical](additional/stats-ncaa-org-3.md#ncaa_pbp_canonical) | Add the canonical cross-league columns to `ncaa_{mbb,wbb}_pbp` rows. |
 | [ncaa_pbp_shot_locations](additional/stats-ncaa-org-4.md#ncaa_pbp_shot_locations) | Add the shot chart's location to each field goal of the stats.ncaa.org play-by-play release. |
+| [ncaa_possessions_canonical](additional/stats-ncaa-org-4.md#ncaa_possessions_canonical) | Add the NBA possessions release's columns to `ncaa_{mbb,wbb}_possessions` rows. |
 | [normalize_player_key](additional/stats-ncaa-org-4.md#normalize_player_key) | Normalize a player name-code so possessions and rosters agree. |
 | [observed_pairs](additional/stats-ncaa-org-4.md#observed_pairs) | Distinct `(team, player)` pairs across the ten on-floor slots. |
 | [phase1_shot_event_enrichment](additional/stats-ncaa-org-4.md#phase1_shot_event_enrichment) | The court-geometry enrichment pass: ascending time, coordinate |
@@ -158,15 +159,15 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [select_matching](additional/stats-ncaa-org-4.md#select_matching) | JSoup `root.select(sel + ":matches(regex)")`: candidates whose full |
 | [select_matching_own](additional/stats-ncaa-org-4.md#select_matching_own) | JSoup `root.select(sel + ":matchesOwn(regex)")`: candidates whose |
 | [shot_js_to_html](additional/stats-ncaa-org-4.md#shot_js_to_html) | Converts client-side `addShot(...)` JS calls into parseable |
-| [shot_value](additional/stats-ncaa-org-4.md#shot_value) | Classify a play-by-play event string as a 3, a 2, or an assist |
-| [sides_from_box](additional/stats-ncaa-org-4.md#sides_from_box) | Lets the play-by-play and shot parsers reuse the pairing `get_box_lineup` |
-| [solve_rapm_league](additional/stats-ncaa-org-4.md#solve_rapm_league) | Weighted sparse joint O/D ridge over matchup stints. |
-| [split_half_se_check](additional/stats-ncaa-org-4.md#split_half_se_check) | Odd-vs-even-game refit: are the standard errors on the right scale? |
-| [stack_seasons](additional/stats-ncaa-org-4.md#stack_seasons) | Pool several seasons' stints into ONE decayed-weight design for `target`. |
-| [start_time_from_period](additional/stats-ncaa-org-4.md#start_time_from_period) | The game-clock time (minutes elapsed) a period starts at. |
-| [stint_exposure](additional/stats-ncaa-org-4.md#stint_exposure) | PLAYED, never a count of possessions the fit chose to believe. Callers that |
-| [sum_event_stats](additional/stats-ncaa-org-4.md#sum_event_stats) | Field-wise add two :class:`~sportsdataverse.mbb.mbb_ncaa_models |
-| [sum_shot_infos](additional/stats-ncaa-org-4.md#sum_shot_infos) | Field-wise sum a list of :class:`~sportsdataverse.mbb.mbb_ncaa_models |
+| [shot_value](additional/stats-ncaa-org-5.md#shot_value) | Classify a play-by-play event string as a 3, a 2, or an assist |
+| [sides_from_box](additional/stats-ncaa-org-5.md#sides_from_box) | Lets the play-by-play and shot parsers reuse the pairing `get_box_lineup` |
+| [solve_rapm_league](additional/stats-ncaa-org-5.md#solve_rapm_league) | Weighted sparse joint O/D ridge over matchup stints. |
+| [split_half_se_check](additional/stats-ncaa-org-5.md#split_half_se_check) | Odd-vs-even-game refit: are the standard errors on the right scale? |
+| [stack_seasons](additional/stats-ncaa-org-5.md#stack_seasons) | Pool several seasons' stints into ONE decayed-weight design for `target`. |
+| [start_time_from_period](additional/stats-ncaa-org-5.md#start_time_from_period) | The game-clock time (minutes elapsed) a period starts at. |
+| [stint_exposure](additional/stats-ncaa-org-5.md#stint_exposure) | PLAYED, never a count of possessions the fit chose to believe. Callers that |
+| [sum_event_stats](additional/stats-ncaa-org-5.md#sum_event_stats) | Field-wise add two :class:`~sportsdataverse.mbb.mbb_ncaa_models |
+| [sum_shot_infos](additional/stats-ncaa-org-5.md#sum_shot_infos) | Field-wise sum a list of :class:`~sportsdataverse.mbb.mbb_ncaa_models |
 | [td_at](additional/stats-ncaa-org-5.md#td_at) | JSoup `row >?> element("td:eq(n)")`: the `n`-th `<td>` child. |
 | [team_aggregate](additional/stats-ncaa-org-5.md#team_aggregate) | Model-implied team ratings from player coefficients. |
 | [transform_shot_location](additional/stats-ncaa-org-5.md#transform_shot_location) | Transforms a raw SVG pixel location into feet from the basket, always |

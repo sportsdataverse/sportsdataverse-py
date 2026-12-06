@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–sum_shot"
-sidebar_label: "stats.ncaa.org: ncaa_pbp–sum_shot"
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–shot_js"
+sidebar_label: "stats.ncaa.org: ncaa_pbp–shot_js"
 sidebar_position: 6
-description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–sum_shot — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–shot_js — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–sum_shot
+# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–shot_js
 
 ### ncaa_pbp_shot_locations {#ncaa_pbp_shot_locations}
 
@@ -163,6 +163,168 @@ import polars as pl
 from sportsdataverse.mbb import load_ncaa_mbb_pbp, load_ncaa_mbb_shots, ncaa_pbp_shot_locations
 pbp = ncaa_pbp_shot_locations(load_ncaa_mbb_pbp(2027), load_ncaa_mbb_shots(2027))
 pbp.filter(pl.col("shot_match").is_not_null()).select("event_description", "shot_distance")
+```
+
+### ncaa_possessions_canonical {#ncaa_possessions_canonical}
+
+`ncaa_possessions_canonical(possessions: 'pl.DataFrame', pbp: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Add the NBA possessions release's columns to `ncaa_{mbb,wbb}_possessions` rows.
+
+The NBA release (`nba_stats_possessions`) carries each possession's offense and defense, its order range and
+clock, its box and Boolean flags; the NCAA one has the possession team by name, Int64 0/1 flags and no box.
+This gives the NCAA rows the NBA names, from the possessions release and its play-by-play.
+
+* `game_id` (`contest_id`), `possession_number` (`poss_num`) and `number_in_period`;
+* the team ids as Int64 ESPN ids (null for a non-Division I team, which has none) and `is_home_offense`;
+* the five players of each side by role, `off_player_{1..5}_id` / `def_player_{1..5}_id` (String
+  stats.ncaa.org ids, as in `{home,away}_{n}_player_id`);
+* from the play-by-play: `start_order_index` / `end_order_index` (`ncaa_pbp_canonical`'s
+  `order_index`), `start_seconds_remaining` / `end_seconds_remaining`, the offense's and defense's
+  score before the possession, and the offense's box, `fg2a`..`ftm`, `oreb`, `dreb` and `tov`;
+* `points`, the offense's own points (`2 * fg2m + 3 * fg3m + ftm`). The release's `pts` also counts
+  the few defense points its play-by-play files under the possession: they agree on 99.9% of 2026
+  possessions;
+* `is_second_chance`, the possession has an offensive rebound (`oreb > 0`). The NBA release's own flag also
+  requires the rebound to extend the possession, so it is False on a few NBA possessions with `oreb > 0`.
+  A team rebound the shooting team takes after its own missed shot is logged `Deadball Rebound`; it counts
+  in `oreb` (looking past a block, a foul, a steal, a substitution or a timeout in between), except at the
+  period's buzzer, where it is a placeholder. One after a missed free throw does not count: the NCAA logs most
+  of those as dead;
+* `duration_seconds` (`last_event_time`) and `seconds_to_first_shot` (`first_shot_time`, null with no
+  field-goal attempt), Float64, both from the change of possession. `start_seconds_remaining` is the clock at the
+  possession's first play-by-play row, which can be later, so the two clocks do not give the duration;
+* `is_transition`, `is_garbage_time` and `is_assisted` as Booleans (the release's `is_assisted`
+  counts the assisted shots, 0 to 2).
+
+The NCAA rules stay the NCAA's: `is_transition` is a first event within 10 seconds (8 for the NBA), and a
+possession ends at the next clock reading after the ball changes hands. A rebound the play-by-play files under
+the wrong side's possession counts in neither `oreb` nor `dreb` (`dreb` is 1.8% short of the 2026
+defensive rebounds) and so costs about 1,300 2026 possessions their `is_second_chance`; a field goal with no
+`shot_value` (247 in 2020) is outside the box and `points`; and a score the play-by-play corrects downward
+(2012) carries into the start scores.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `possessions` | `DataFrame` |  | `load_ncaa_mbb_possessions` / `load_ncaa_wbb_possessions` rows. |
+| `pbp` | `DataFrame` |  | `load_ncaa_mbb_pbp` / `load_ncaa_wbb_pbp` rows of the same contests and build, whole contests in the release's row order. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+`possessions` in its own row order with the canonical columns appended; a column of the same name is replaced. A possession with no play-by-play rows has null order, clock, score and box columns.
+
+| col_name | type | description |
+|---|---|---|
+| `game_date` | String | Game date as stats.ncaa.org prints it (MM/DD/YYYY). |
+| `home` | String | Home team's name as the stats.ncaa.org play-by-play page lists it. |
+| `away` | String | Away team's name as the stats.ncaa.org play-by-play page lists it. |
+| `period` | Int64 | Period number from the stats.ncaa.org page: 1-2 for halves (3+ = overtime), or 1-4 for quarters (5+ = overtime) on a quarters page (women's games from 2015-16). |
+| `poss_num` | Int64 | Sequential possession number within the game. |
+| `poss_team` | String | Name of the team in possession. |
+| `home_1` | String | Name of the home team's on-floor player in lineup slot 1 for the possession, from the substitution walk-forward. |
+| `home_2` | String | Name of the home team's on-floor player in lineup slot 2 for the possession, from the substitution walk-forward. |
+| `home_3` | String | Name of the home team's on-floor player in lineup slot 3 for the possession, from the substitution walk-forward. |
+| `home_4` | String | Name of the home team's on-floor player in lineup slot 4 for the possession, from the substitution walk-forward. |
+| `home_5` | String | Name of the home team's on-floor player in lineup slot 5 for the possession, from the substitution walk-forward. |
+| `away_1` | String | Name of the away team's on-floor player in lineup slot 1 for the possession, from the substitution walk-forward. |
+| `away_2` | String | Name of the away team's on-floor player in lineup slot 2 for the possession, from the substitution walk-forward. |
+| `away_3` | String | Name of the away team's on-floor player in lineup slot 3 for the possession, from the substitution walk-forward. |
+| `away_4` | String | Name of the away team's on-floor player in lineup slot 4 for the possession, from the substitution walk-forward. |
+| `away_5` | String | Name of the away team's on-floor player in lineup slot 5 for the possession, from the substitution walk-forward. |
+| `home_score` | Int64 | Home team's score on the possession's first event row (the page's running score after that event). |
+| `away_score` | Int64 | Away team's score on the possession's first event row (the page's running score after that event). |
+| `pts` | Int64 | Points scored on the possession, summing shot_value (3, 2, or 1 for a free throw) over its made shots. |
+| `start_event_type` | String | Event type of the play immediately before the possession's first event (what started it, e.g. a defensive rebound or a made basket), not the possession's own first event. |
+| `first_shot_time` | Int64 | Seconds into the possession (poss_length) at its first field-goal attempt; null when the possession had no shot. |
+| `first_shot_type` | String | stats.ncaa.org event name of the possession's first field-goal attempt ("Layup", "Three Point Jumper", "Two Point Jumper", "Hook", "Dunk", "Tip In"); null when the possession had no shot. |
+| `last_event_time` | Int64 | Seconds into the possession (poss_length) at its final event. |
+| `last_event_type` | String | Event type that ended the possession (e.g., a made shot, turnover, or defensive rebound). |
+| `contest_id` | String | stats.ncaa.org contest identifier. |
+| `home_ncaa_team_id` | String | stats.ncaa.org team identifier for the home team. |
+| `home_espn_team_id` | String | ESPN team identifier of the home team, via the NCAA-to-ESPN crosswalk; null for a non-Division I team. |
+| `away_ncaa_team_id` | String | stats.ncaa.org team identifier for the away team. |
+| `away_espn_team_id` | String | ESPN team identifier of the away team, via the NCAA-to-ESPN crosswalk; null for a non-Division I team. |
+| `poss_team_ncaa_team_id` | String | stats.ncaa.org team identifier of the team in possession. |
+| `poss_team_espn_team_id` | String | ESPN team identifier of the team in possession, via the NCAA-to-ESPN crosswalk. |
+| `home_1_player_id` | String | stats.ncaa.org player identifier for the home slot-1 on-floor player. |
+| `home_1_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-1 on-floor player. |
+| `home_2_player_id` | String | stats.ncaa.org player identifier for the home slot-2 on-floor player. |
+| `home_2_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-2 on-floor player. |
+| `home_3_player_id` | String | stats.ncaa.org player identifier for the home slot-3 on-floor player. |
+| `home_3_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-3 on-floor player. |
+| `home_4_player_id` | String | stats.ncaa.org player identifier for the home slot-4 on-floor player. |
+| `home_4_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-4 on-floor player. |
+| `home_5_player_id` | String | stats.ncaa.org player identifier for the home slot-5 on-floor player. |
+| `home_5_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-5 on-floor player. |
+| `away_1_player_id` | String | stats.ncaa.org player identifier for the away slot-1 on-floor player. |
+| `away_1_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-1 on-floor player. |
+| `away_2_player_id` | String | stats.ncaa.org player identifier for the away slot-2 on-floor player. |
+| `away_2_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-2 on-floor player. |
+| `away_3_player_id` | String | stats.ncaa.org player identifier for the away slot-3 on-floor player. |
+| `away_3_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-3 on-floor player. |
+| `away_4_player_id` | String | stats.ncaa.org player identifier for the away slot-4 on-floor player. |
+| `away_4_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-4 on-floor player. |
+| `away_5_player_id` | String | stats.ncaa.org player identifier for the away slot-5 on-floor player. |
+| `away_5_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-5 on-floor player. |
+| `espn_game_id` | String | ESPN game identifier of the contest, via the crosswalk; null when unmatched. |
+| `season` | Int64 | Season, the year in which it ends. |
+| `game_id` | String | The contest id (`contest_id`), under the NBA name. |
+| `possession_number` | Int64 | The possession's number in the contest (`poss_num`), under the NBA name. |
+| `number_in_period` | Int64 | The possession's place in its period, 1 for the first. |
+| `home_team_id` | Int64 | The home team's ESPN id, Int64; null for a non-Division I team, which has none. |
+| `away_team_id` | Int64 | The away team's ESPN id, Int64; null for a non-Division I team, which has none. |
+| `offense_team_id` | Int64 | The ESPN id of the team with the ball (`poss_team`), Int64; null for a non-Division I team. |
+| `defense_team_id` | Int64 | The ESPN id of the team without the ball, Int64; null for a non-Division I team. |
+| `is_home_offense` | Boolean | True when the home team has the ball (`poss_team` is `home`). |
+| `off_player_1_id` | String | The offense's on-floor player 1 of 5, a stats.ncaa.org player id (String, as in `{home,away}_1_player_id`); null where the release has none. |
+| `off_player_2_id` | String | The offense's on-floor player 2 of 5, a stats.ncaa.org player id (String, as in `{home,away}_2_player_id`); null where the release has none. |
+| `off_player_3_id` | String | The offense's on-floor player 3 of 5, a stats.ncaa.org player id (String, as in `{home,away}_3_player_id`); null where the release has none. |
+| `off_player_4_id` | String | The offense's on-floor player 4 of 5, a stats.ncaa.org player id (String, as in `{home,away}_4_player_id`); null where the release has none. |
+| `off_player_5_id` | String | The offense's on-floor player 5 of 5, a stats.ncaa.org player id (String, as in `{home,away}_5_player_id`); null where the release has none. |
+| `def_player_1_id` | String | The defense's on-floor player 1 of 5, a stats.ncaa.org player id (String, as in `{home,away}_1_player_id`); null where the release has none. |
+| `def_player_2_id` | String | The defense's on-floor player 2 of 5, a stats.ncaa.org player id (String, as in `{home,away}_2_player_id`); null where the release has none. |
+| `def_player_3_id` | String | The defense's on-floor player 3 of 5, a stats.ncaa.org player id (String, as in `{home,away}_3_player_id`); null where the release has none. |
+| `def_player_4_id` | String | The defense's on-floor player 4 of 5, a stats.ncaa.org player id (String, as in `{home,away}_4_player_id`); null where the release has none. |
+| `def_player_5_id` | String | The defense's on-floor player 5 of 5, a stats.ncaa.org player id (String, as in `{home,away}_5_player_id`); null where the release has none. |
+| `start_order_index` | Int64 | `order_index` (`ncaa_pbp_canonical`) of the possession's first play-by-play row. |
+| `end_order_index` | Int64 | `order_index` (`ncaa_pbp_canonical`) of the possession's last play-by-play row. |
+| `start_seconds_remaining` | Float64 | Seconds left in the period at the possession's first play-by-play row (which can come after the change of possession: use `duration_seconds` for the length). |
+| `end_seconds_remaining` | Float64 | Seconds left in the period at the possession's last play-by-play row. |
+| `duration_seconds` | Float64 | The possession's length in seconds from the change of possession (the release's `last_event_time`), Float64. |
+| `seconds_to_first_shot` | Float64 | Seconds from the possession's start to its first field-goal attempt (`first_shot_time`), Float64; null with no field-goal attempt. |
+| `start_score_off` | Int64 | The offense's score before the possession's first row. |
+| `start_score_def` | Int64 | The defense's score before the possession's first row. |
+| `points` | Int64 | The offense's own points in the possession: `2 * fg2m + 3 * fg3m + ftm`. The release's `pts` also counts the few defense points its play-by-play files under the possession. |
+| `fg2a` | Int64 | The offense's two-point attempts in the possession. |
+| `fg2m` | Int64 | The offense's made two-pointers in the possession. |
+| `fg3a` | Int64 | The offense's three-point attempts in the possession. |
+| `fg3m` | Int64 | The offense's made three-pointers in the possession. |
+| `fta` | Int64 | The offense's free-throw attempts in the possession. |
+| `ftm` | Int64 | The offense's made free throws in the possession. |
+| `oreb` | Int64 | The offense's offensive rebounds in the possession. A team rebound the shooting team takes after its own missed shot (logged Deadball Rebound) counts, looking past a block, foul, steal, substitution or timeout in between; not one at the period's buzzer or after a free throw. |
+| `dreb` | Int64 | The defense's defensive rebounds in the possession; a rebound the play-by-play files under the wrong side's possession is not counted (1.8% of 2026's). |
+| `tov` | Int64 | The offense's turnovers in the possession. |
+| `is_second_chance` | Boolean | True when the possession has an offensive rebound (`oreb > 0`). The NBA possessions release's own flag also requires the rebound to extend the possession. A rebound the play-by-play files under the wrong side's possession is missed (about 1,300 2026 possessions). |
+| `is_transition` | Boolean | The release's transition flag as a Boolean: the possession's first event comes within 10 seconds of the previous one, after a possession that ended on a terminal event (8 seconds and a field-goal attempt for the NBA). |
+| `is_garbage_time` | Boolean | The release's garbage-time flag as a Boolean. |
+| `is_assisted` | Boolean | True when an assisted shot falls in the possession (the release counts them, 0 to 2). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a column either function reads is missing, or the two `contest_id` dtypes differ. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.mbb import load_ncaa_mbb_pbp, load_ncaa_mbb_possessions, ncaa_possessions_canonical
+poss = ncaa_possessions_canonical(load_ncaa_mbb_possessions(2026), load_ncaa_mbb_pbp(2026))
+poss.group_by("offense_team_id").agg(pl.col("points").sum() / pl.len())
 ```
 
 ### normalize_player_key {#normalize_player_key}
@@ -882,337 +1044,4 @@ The `circle.shot` elements reconstructed from every matching line (non-matching 
 from sportsdataverse.mbb.mbb_ncaa_shot_parser import shot_js_to_html
 js = "addShot(27.0, 77.0, 392, false, 1, 'title text', 'class', false);"
 circles = shot_js_to_html(js)
-```
-
-### shot_value {#shot_value}
-
-`shot_value(event_str: 'str') -> 'int'`
-
-Classify a play-by-play event string as a 3, a 2, or an assist
-
-(`ShotEnrichmentUtils.shot_value`).
-
-Ported as an ordered first-match cascade, exactly mirroring the Scala
-`match` arm order (assist is tested first, so an assist string never
-falls through to a shot classifier).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `event_str` | `str` |  | The raw play-by-play event string. |
-
-**Returns**
-
-`0` for an assist, `3` for any 3-pointer (made or missed), `2` for any 2-pointer (made or missed), or `-1` for anything else (rebounds, turnovers, unparseable, ...).
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_pbp_glue import shot_value
-shot_value("18:28:00,0-0,Eric Ayala, 3pt jumpshot made")   # 3
-shot_value("18:28:00,0-0,Kyle Guy, assist")                # 0
-shot_value("04:28:0,52-59,Team, rebound deadballdeadball")  # -1
-```
-
-### sides_from_box {#sides_from_box}
-
-`sides_from_box(box_lineup: "'LineupEvent'") -> "'tuple[Optional[str], Optional[str]]'"`
-
-`(home_team, away_team)` implied by an already-resolved box lineup.
-
-Lets the play-by-play and shot parsers reuse the pairing `get_box_lineup`
-established, so a page that names only ONE team (a non-D-I opponent has no
-header on the box page) does not fail again further down the chain.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `box_lineup` | `LineupEvent` |  | A box lineup already resolved by `~sportsdataverse.mbb.mbb_ncaa_boxscore_parser.get_box_lineup`. |
-
-**Returns**
-
-`(home_team, away_team)`, or `(None, None)` for a NEUTRAL-site game: there `location_type` comes from the date rather than title order, so it carries no ordering information and guessing would pick the wrong roster table.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_boxscore_parser import get_box_lineup
-from sportsdataverse.mbb.mbb_ncaa_models import TeamId
-from sportsdataverse.mbb.mbb_ncaa_stints import sides_from_box
-
-box = get_box_lineup("individual_stats.html", stats_html, TeamId("Kansas"), format_version=1)
-home, away = sides_from_box(box)
-
-# Feeding the hints back into a later parse
-
-from sportsdataverse.mbb.mbb_ncaa_stints import parse_team_name
-parse_team_name(["Kansas"], TeamId("Kansas"), box.team.year, home, away)
-```
-
-### solve_rapm_league {#solve_rapm_league}
-
-`solve_rapm_league(stints: 'pl.DataFrame', *, ridge_lambda: 'float' = 1000.0, prior_mean: "'pl.DataFrame | None'" = None, compute_se: 'bool' = True, return_as_pandas: 'bool' = False) -> "'tuple[pl.DataFrame | pd.DataFrame, dict[str, float]]'"`
-
-Weighted sparse joint O/D ridge over matchup stints.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `stints` | `DataFrame` |  | Output of `aggregate_stints`. Two OPTIONAL columns are honoured when present, both no-ops when absent: `fit_weight` (Float64) multiplies the row's possession weight — the decay weight of a stacked multi-season design, where older seasons enter the same fit at `decay ** (t - s)`; and `y_offset` (Float64) is subtracted from the row's per-100 rate before centering, which is how a pooled design removes the season-to-season scoring-level drift that would otherwise credit a player for the era he played in. `off_poss` / `def_poss` always report real possessions, never weighted ones. |
-| `ridge_lambda` | `float` | `1000.0` | L2 penalty on the possession-weighted normal equations. Because rows are weighted by possessions, the same `lambda` is exactly equivalent to a per-possession ridge with that penalty. |
-| `prior_mean` | `DataFrame \| None` | `None` | Optional frame with `player_id` (Utf8), `orapm_prior` and `drapm_prior`: the ridge then shrinks each player toward THAT point instead of zero (`beta ~ N(b0, sigma^2 / lambda)`), which is the box-score-plus-minus-prior form of RAPM. Solved by re-centering — `delta = beta - b0` against the offset target `y - X b0` — so `lambda` keeps its meaning and the posterior covariance `sigma^2 (X'WX + lambda I)^-1` (hence every `*_se` column) is unchanged. Players absent from the frame keep a zero prior; a frame that overlaps NO rated player raises rather than silently degrading to the flat ridge. |
-| `compute_se` | `bool` | `True` | Also return the posterior standard errors (module docstring, "Uncertainty"). Costs one dense Cholesky inverse of the `(2P+1)`-square penalised Gram matrix. One such matrix is ~0.8 GB for a D-I season (P ~ 5,000, dim ~ 10,001); the symmetrise step holds two of them at once, so the peak is ~1.6 GB and a few seconds. Switch off for pooled designs past ~20k columns. |
-| `return_as_pandas` | `bool` | `False` | Return the players frame as pandas. |
-
-**Returns**
-
-`(players, info)`. `players` has one row per rated player: `player_id`, `orapm`, `drapm` (positive = good defense), `rapm_net = orapm + drapm` (all per 100 possessions), `off_poss`, `def_poss`, the posterior standard errors `orapm_se`, `drapm_se`, `rapm_net_se` and the sampling (sandwich) standard errors `*_se_sampling` (both net SEs include the O/D covariance; all six are null when `compute_se=False`; see the module docstring for which to publish). `info` carries `intercept` (possession-weighted league mean pts/100), `hca` (half the home-minus-away offensive gap), `ridge_lambda`, `n_stints`, `n_poss`, `prior_mean_mad` (mean |b0| over the player block — 0.0 without a prior, so a prior that silently failed to attach is visible in the output rather than only in the intent), the lsqr diagnostics and, with SEs, `sigma2` (weighted residual variance on the per-100 scale = `1e4 x` the per-possession points variance, ~1.3e4 in D-I), `df_eff` (trace of the ridge hat matrix), `hca_se` and `solve_max_abs_dev` (max |lsqr - exact| coefficient deviation -- the exact solve comes free with the factorisation and doubles as the solver-tolerance check).
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `RuntimeError` | Lsqr stopped without converging, or the penalised Gram matrix is not positive definite (`ridge_lambda` must be > 0 for the SEs). |
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_rapm_league import (
-    aggregate_stints, solve_rapm_league,
-)
-
-players, info = solve_rapm_league(aggregate_stints(resolved))
-players.sort("rapm_net", descending=True).head()
-
-# A 95% interval per player
-
-players.with_columns(
-    (pl.col("rapm_net") - 2 * pl.col("rapm_net_se")).alias("lo95"),
-    (pl.col("rapm_net") + 2 * pl.col("rapm_net_se")).alias("hi95"),
-)
-```
-
-### split_half_se_check {#split_half_se_check}
-
-`split_half_se_check(resolved: 'pl.DataFrame', *, ridge_lambda: 'float' = 1000.0, refit: "'Any | None'" = None) -> "'tuple[pl.DataFrame, dict[str, float]]'"`
-
-Odd-vs-even-game refit: are the standard errors on the right scale?
-
-Splits `resolved` by the parity of `contest_id` (deterministic and
-roster-neutral -- the halves differ by sampling noise, not by the
-mid-season development or transfer drift a date split would add), fits
-`solve_rapm_league` on each half, and asks per player rated in both
-whether the two estimates agree to within `2 * sqrt(se_A^2 + se_B^2)`.
-
-Two readings, both reported. Under the SAMPLING SE this is the textbook
-calibration test -- ~95% coverage means `sigma2` and the inverse are
-right. Under the POSTERIOR SE (the published one) coverage is expected
-ABOVE nominal (~100% on real seasons): a credible interval for the truth
-is wider than the estimator's repeatability, so its coverage here is a
-one-sided guard (a bug that shrinks the SEs drops it), not a two-sided
-calibration.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `resolved` | `DataFrame` |  | Output of `resolve_possessions` WITH its `contest_id` column (integer-like). |
-| `ridge_lambda` | `float` | `1000.0` | Passed to both half fits. |
-| `refit` | `Any \| None` | `None` | Optional `(half_resolved, half_index) -> (players, info)` replacing the default single-season flat-ridge half fit. Pass it when the PUBLISHED estimator is not that fit -- a pooled or prior-shrunk producer must check the standard errors it actually publishes, and it must split every pooled season by the same parity, or the two halves share possessions and the coverage is inflated by construction. |
-
-**Returns**
-
-`(per_player, summary)`. `per_player` has one row per player rated in both halves: `player_id`, `poss` (both halves' exposure) and, for each of `orapm` / `drapm` / `rapm_net`, `<c>_a`, `<c>_b`, `<c>_z` / `<c>_covered` (posterior SE units, |z| <= 2) and `<c>_z_sampling` / `<c>_covered_sampling` (sampling SE units). `summary` carries `n_players`, `n_games_a`, `n_games_b` and, per `<c>`, `coverage_<c>`, `coverage_sampling_<c>`, `z_sd_<c>` (a posterior/sampling ratio proxy) and `z_sd_sampling_<c>` (~1 when calibrated). Feed `per_player` to `possession_deciles` for the coverage by playing time.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | `contest_id` is missing or not integer-like. |
-
-**Example**
-
-```python
-per_player, summary = split_half_se_check(resolved)
-print(summary["coverage_sampling_rapm_net"])   # ~0.95
-possession_deciles(per_player)
-```
-
-### stack_seasons {#stack_seasons}
-
-`stack_seasons(per_season: "'dict[int, pl.DataFrame]'", target: 'int', decay: 'float') -> 'pl.DataFrame'`
-
-Pool several seasons' stints into ONE decayed-weight design for `target`.
-
-Each season `s` contributes its stints with `fit_weight = decay ** (target
-- s)` and `y_offset` equal to its own per-100 scoring level minus the
-target season's, so a pooled fit can neither credit a player for his era's
-pace nor weight a three-year-old possession like last night's. The stint
-frames must be keyed by a CROSS-SEASON person id (see
-`mbb_ncaa_rapm_input.build_person_keys`) or the pool rates the same human
-as several different players.
-
-**Leakage boundary.** A season strictly after `target` is refused, not
-down-weighted: the estimate published for season `t` must be computable
-from what was known at the end of season `t`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `per_season` | `dict[int, DataFrame]` |  | `{season: stints}`, each the output of `aggregate_stints`. Seasons `> target` raise. |
-| `target` | `int` |  | The season the pooled fit is FOR. |
-| `decay` | `float` |  | Per-season weight multiplier in `(0, 1]`. `1.0` pools unweighted; the producers use 0.5 (mbb) / 0.75 (wbb). |
-
-**Returns**
-
-One vertically concatenated stint frame carrying the extra `fit_weight` / `y_offset` columns `solve_rapm_league` reads.
-
-| col_name | type | description |
-|---|---|---|
-| `off_ids` | List | Sorted player ids of the five offensive players in the stint (a list), from the resolved slot ids. |
-| `def_ids` | List | Sorted player ids of the five defensive players in the stint (a list). |
-| `off_team` | String | Team on offense during the stint. |
-| `def_team` | String | Team on defense during the stint. |
-| `is_home_offense` | Boolean | True when the home team is on offense, the home-court term of the RAPM design matrix. |
-| `n_poss` | Int64 | Possessions the five-on-five unit played together in this offensive direction. |
-| `pts` | Int64 | Points scored. |
-| `fit_weight` | Float64 | Season weight in the pooled fit: decay ** (target - season). |
-| `y_offset` | Float64 | The row's season per-100 scoring level minus the target season's, so the pool does not credit era pace. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | A season is after `target`, a season's stints carry no possessions, `decay` is outside `(0, 1]`, or `target` itself is absent from `per_season`. |
-
-**Example**
-
-```python
-pooled = stack_seasons({2022: s22, 2023: s23, 2024: s24}, 2024, 0.5)
-players, info = solve_rapm_league(pooled)
-```
-
-### start_time_from_period {#start_time_from_period}
-
-`start_time_from_period(period: 'int', is_women_game: 'bool') -> 'float'`
-
-The game-clock time (minutes elapsed) a period starts at.
-
-Women's games play four 10-minute quarters then 5-minute overtimes; men's
-games play two 20-minute halves then 5-minute overtimes.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `period` | `int` |  | The 1-indexed period number (1/2 = halves for men, 1-4 = quarters for women, 5+ = overtimes for both). |
-| `is_women_game` | `bool` |  | Whether to use the women's (quarters) or men's (halves) period schedule. |
-
-**Returns**
-
-The game-clock minute the period begins at.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_stints import start_time_from_period
-start_time_from_period(2, is_women_game=False)  # 20.0 (men's 2nd half)
-start_time_from_period(1, is_women_game=True)  # 0.0 (women's 1st quarter)
-start_time_from_period(6, is_women_game=False)  # 45.0 (men's 2nd OT)
-```
-
-### stint_exposure {#stint_exposure}
-
-`stint_exposure(stints: 'pl.DataFrame') -> 'pl.DataFrame'`
-
-`player_id` -> `off_poss` / `def_poss` from a stint frame's REAL possessions.
-
-`fit_weight` is deliberately ignored: exposure is a count of possessions
-PLAYED, never a count of possessions the fit chose to believe. Callers that
-need a possession total (an SPM prior's exposure shrink, a possession bin)
-use this so the count means the same thing everywhere.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `stints` | `DataFrame` |  | `aggregate_stints` output (one season, or a pooled design). |
-
-**Returns**
-
-One row per player: `player_id`, `off_poss`, `def_poss` (Int64).
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | String | Unique player identifier. |
-| `off_poss` | Int64 | Offensive possessions the player was on court for; the regression weight behind orapm. |
-| `def_poss` | Int64 | Defensive possessions the player was on court for; the regression weight behind drapm. |
-
-**Example**
-
-```python
-stint_exposure(stints).sort("off_poss", descending=True).head()
-```
-
-### sum_event_stats {#sum_event_stats}
-
-`sum_event_stats(lhs: 'LineupEventStats', rhs: 'LineupEventStats') -> 'LineupEventStats'`
-
-Field-wise add two :class:`~sportsdataverse.mbb.mbb_ncaa_models
-
-.LineupEventStats` (`protected def sum_event_stats`, debug-only -- the Scala's own docstring says "just used for
-debug"). The Scala builds this via `shapeless.Generic` field-zipping;
-this port is an explicit field-by-field call since Python has no
-equivalent generic-programming machinery.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `lhs` | `LineupEventStats` |  | The left-hand stat tree. |
-| `rhs` | `LineupEventStats` |  | The right-hand stat tree. |
-
-**Returns**
-
-A new `~sportsdataverse.mbb.mbb_ncaa_models.LineupEventStats` with every field summed (see the module's private `_sum_*` helpers for the `Optional`/nested-field summing rules).
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_lineup_enrich import sum_event_stats
-from sportsdataverse.mbb.mbb_ncaa_models import LineupEventStats
-
-sum_event_stats(LineupEventStats.empty(), LineupEventStats.empty()).num_events
-```
-
-### sum_shot_infos {#sum_shot_infos}
-
-`sum_shot_infos(shot_infos: 'list[PlayerShotInfo]') -> 'Optional[PlayerShotInfo]'`
-
-Field-wise sum a list of :class:`~sportsdataverse.mbb.mbb_ncaa_models
-
-.PlayerShotInfo`\ s (`sum_shot_infos`,
-debug-only).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `shot_infos` | `list[PlayerShotInfo]` |  | The list to combine, in order. |
-
-**Returns**
-
-`None` if `shot_infos` is empty; the single element if there's exactly one; otherwise a left-fold of pairwise field-wise sums (`reduceOption`).
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_lineup_enrich import sum_shot_infos
-from sportsdataverse.mbb.mbb_ncaa_models import PlayerShotInfo
-
-sum_shot_infos([PlayerShotInfo(ast_3pm=(1, 0, 0, 0, 0)), PlayerShotInfo(ast_3pm=(0, 1, 0, 0, 0))])
 ```
