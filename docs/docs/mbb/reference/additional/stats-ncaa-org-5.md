@@ -1,10 +1,40 @@
 ---
-title: "Men's college basketball — additional Python functions — stats.ncaa.org: shot_value–validate_lineup"
-sidebar_label: "stats.ncaa.org: shot_value–validate_lineup"
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: shot_js–validate_lineup"
+sidebar_label: "stats.ncaa.org: shot_js–validate_lineup"
 sidebar_position: 7
-description: "Men's college basketball — additional Python functions — stats.ncaa.org: shot_value–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: shot_js–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — stats.ncaa.org: shot_value–validate_lineup
+# Men's college basketball — additional Python functions — stats.ncaa.org: shot_js–validate_lineup
+
+### shot_js_to_html {#shot_js_to_html}
+
+`shot_js_to_html(js: 'str') -> 'list[Tag]'`
+
+Converts client-side `addShot(...)` JS calls into parseable
+
+`circle.shot` HTML, for pages where the shot map is built on the fly
+rather than baked into the initial HTML (`ShotEventParser
+.shot_js_to_html`). See the module docstring's "Scala
+idiom decision" note -- the Scala's `builders`/`browser` parameters
+are dropped here since the Scala body never actually uses them.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `js` | `str` |  | The concatenated `<script>` text containing one or more `addShot(x, y, ..., 'title', ...)` calls, one per line. |
+
+**Returns**
+
+The `circle.shot` elements reconstructed from every matching line (non-matching lines, e.g. the `addShot` function definition line itself, are silently skipped).
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_shot_parser import shot_js_to_html
+js = "addShot(27.0, 77.0, 392, false, 1, 'title text', 'class', false);"
+circles = shot_js_to_html(js)
+```
 
 ### shot_value {#shot_value}
 

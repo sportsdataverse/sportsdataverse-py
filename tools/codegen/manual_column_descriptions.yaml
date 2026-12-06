@@ -86879,8 +86879,9 @@ ncaa_mbb_game_pbp:
     rebound), else 0; null on a V1 page.
   fast_break: 1 when the description carries the fastbreak qualifier, else 0; null on a V1 page. The vendor's own tag,
     independent of is_transition, which bigballR derives from the possession's timing.
-  in_penalty: Always null for stats.ncaa.org, which ships no penalty or bonus qualifier; kept so the column set matches
-    the NBA / WNBA CDN play-by-play.
+  in_penalty: On a foul row, 1 when the fouling team's team_fouls_period has reached the bonus (the 7th team foul of a
+    half, the one-and-one; the 5th of a quarter), else 0; null on other rows and on every row of an unsplit 2009-10 page.
+    stats.ncaa.org prints no penalty token, so this is counted, not read; an Int8 like the NBA / WNBA CDN qualifier.
   foul_subtype: The LiveStats foul type on a foul row, the lower-case token after "foul" (e.g., "personal", "offensive",
     "technical", "flagrant1"); null on every other row and on V1 pages.
   foul_descriptor: The LiveStats qualifiers after the foul type, lower-case and ';'-joined in vendor order (e.g., "shooting",
@@ -87008,6 +87009,16 @@ ncaa_mbb_game_pbp:
     field goals; null on an attempt in the last 4 seconds with no shot type (a V1 text page). Null on every row of an unsplit 2009-10 page.'
   is_clutch: 'True in the last 5:00 of regulation''s last period (the second half, or the fourth quarter for women''s
     quarters) or of an overtime, with the score within 5 points before the play. Null on every row of an unsplit 2009-10 page.'
+  team_fouls_period: On a foul row, the fouling team's team fouls in the half so far, this one included (the quarter
+    in a women's quarters game; an overtime continues the second half's or fourth quarter's count). Every foul counts
+    but a technical that is not a player's (Class A and contact dead-ball technicals count). Null on other rows and on
+    every row of an unsplit 2009-10 page.
+  is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking, clear path, inbound) that
+    leaves the fouling team short of the bonus, with 30 seconds (a shot clock) or less left in the period. Null on every
+    row of an unsplit 2009-10 page.
+  is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play,
+    in the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock; the officials'
+    intentional foul is foul_class 'intentional'). Null on every row of an unsplit 2009-10 page.
 partner_game_odds:
   current_odds_date: Date (YYYY-MM-DD) the NHL betting partner's odds board covers.
   last_updated_utc: UTC timestamp at which the betting partner last refreshed the odds board.
@@ -87343,7 +87354,9 @@ ncaa_pbp_canonical:
   home_ncaa_team_id: stats.ncaa.org team identifier for the home team.
   home_score: Home team score after the event.
   home_team_id: ESPN team identifier of the home team (home_espn_team_id as Int64); null for a non-Division I team.
-  in_penalty: 'Always null: stats.ncaa.org prints no penalty or bonus token. Kept for the NBA qualifiers schema.'
+  in_penalty: On a foul row, 1 when the fouling team's team_fouls_period has reached the bonus (the 7th team foul of a
+    half, the one-and-one; the 5th of a quarter), else 0; null on other rows and on every row of an unsplit 2009-10 page.
+    stats.ncaa.org prints no penalty token, so this is counted, not read; an Int8 like the NBA / WNBA CDN qualifier.
   is_fastbreak: Flag marking the shot as a fast-break attempt, from the stats.ncaa.org play text.
   is_field_goal: 'True for a field-goal attempt: a made or missed event that is not a free throw, untyped shots included.'
   is_flagrant: Flag marking the foul as flagrant.
@@ -87432,6 +87445,16 @@ ncaa_pbp_canonical:
     field goals; null on an attempt in the last 4 seconds with no shot type (a V1 text page). Null on every row of an unsplit 2009-10 page.'
   is_clutch: 'True in the last 5:00 of regulation''s last period (the second half, or the fourth quarter for women''s
     quarters) or of an overtime, with the score within 5 points before the play. Null on every row of an unsplit 2009-10 page.'
+  team_fouls_period: On a foul row, the fouling team's team fouls in the half so far, this one included (the quarter
+    in a women's quarters game; an overtime continues the second half's or fourth quarter's count). Every foul counts
+    but a technical that is not a player's (Class A and contact dead-ball technicals count). Null on other rows and on
+    every row of an unsplit 2009-10 page.
+  is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking, clear path, inbound) that
+    leaves the fouling team short of the bonus, with 30 seconds (a shot clock) or less left in the period. Null on every
+    row of an unsplit 2009-10 page.
+  is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play,
+    in the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock; the officials'
+    intentional foul is foul_class 'intentional'). Null on every row of an unsplit 2009-10 page.
 nba_pbp_canonical:
   action_id: Sequential id of the action in the feed's order (1-based); unlike action_number it has no gaps.
   action_number: Stats API action number of the event within the game; gaps mark actions the feed removed.
@@ -87583,7 +87606,9 @@ ncaa_pbp_shot_locations:
   home_espn_team_id: ESPN team identifier of the home team, via the NCAA-to-ESPN crosswalk; null for a non-Division I team.
   home_ncaa_team_id: stats.ncaa.org team identifier for the home team.
   home_score: Home team score after the event.
-  in_penalty: 'Always null: stats.ncaa.org prints no penalty or bonus token. Kept for the NBA qualifiers schema.'
+  in_penalty: On a foul row, 1 when the fouling team's team_fouls_period has reached the bonus (the 7th team foul of a
+    half, the one-and-one; the 5th of a quarter), else 0; null on other rows and on every row of an unsplit 2009-10 page.
+    stats.ncaa.org prints no penalty token, so this is counted, not read; an Int8 like the NBA / WNBA CDN qualifier.
   is_fastbreak: Flag marking the shot as a fast-break attempt, from the stats.ncaa.org play text.
   is_flagrant: Flag marking the foul as flagrant.
   is_from_turnover: Flag marking an attempt generated off an opponent turnover.
@@ -87649,6 +87674,16 @@ ncaa_pbp_shot_locations:
     field goals; null on an attempt in the last 4 seconds with no shot type (a V1 text page). Null on every row of an unsplit 2009-10 page.'
   is_clutch: 'True in the last 5:00 of regulation''s last period (the second half, or the fourth quarter for women''s
     quarters) or of an overtime, with the score within 5 points before the play. Null on every row of an unsplit 2009-10 page.'
+  team_fouls_period: On a foul row, the fouling team's team fouls in the half so far, this one included (the quarter
+    in a women's quarters game; an overtime continues the second half's or fourth quarter's count). Every foul counts
+    but a technical that is not a player's (Class A and contact dead-ball technicals count). Null on other rows and on
+    every row of an unsplit 2009-10 page.
+  is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking, clear path, inbound) that
+    leaves the fouling team short of the bonus, with 30 seconds (a shot clock) or less left in the period. Null on every
+    row of an unsplit 2009-10 page.
+  is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play,
+    in the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock; the officials'
+    intentional foul is foul_class 'intentional'). Null on every row of an unsplit 2009-10 page.
 nba_pbp_possession_flags:
   action_id: Sequential id of the action in the feed's order (1-based); unlike action_number it has no gaps.
   action_number: Stats API action number of the event within the game; gaps mark actions the feed removed.

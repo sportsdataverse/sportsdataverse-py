@@ -718,7 +718,7 @@ def parse_ncaa_bb_game_pbp(
         order_repairs: When True, apply the event-order policy's stats.ncaa.org rules
             (``mbb_ncaa_pbp_order``: carried sort score, repair ``oreb_after_missed_last_ft``)
             and append ``game_play_number`` (1..n) and ``order_repair`` (the repair that moved
-            the row, else null). Default False keeps bigballR's order and the 105 columns until
+            the row, else null). Default False keeps bigballR's order and the 108 columns until
             the released seasons are rebuilt together under the republish guard.
 
     Page format: the layout bigballR reads, i.e. 2019-era and current
@@ -727,8 +727,10 @@ def parse_ncaa_bb_game_pbp(
     first, headed ``1st Half`` ... ``Total``) is NOT read.
 
     Returns:
-        A 105-column polars frame (bigballR's 35, the 9 LiveStats qualifier columns, the 52 shared
-        descriptors of ``mbb_ncaa_descriptors``, then its 9 possession-context columns; 107 with ``order_repairs``), one row per event in bigballR's arranged order (the
+        A 108-column polars frame (bigballR's 35, the 9 LiveStats qualifier columns, the 52 shared
+        descriptors of ``mbb_ncaa_descriptors``, then its 12 possession-context and game-state columns,
+        with the ``in_penalty`` qualifier filled from the team-foul count; 110 with ``order_repairs``),
+        one row per event in bigballR's arranged order (the
         repaired order with ``order_repairs``); a zero-row frame with the documented schema when
         the page has no usable play-by-play.
 
@@ -1371,7 +1373,7 @@ def ncaa_mbb_game_pbp(
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
-        The 105-column play-by-play frame (zero rows when the game is not
+        The 108-column play-by-play frame (zero rows when the game is not
         found).
 
     Raises:
