@@ -212,12 +212,13 @@ def test_the_box_adds_up_to_each_teams_rows(frames: tuple[pl.DataFrame, pl.DataF
     assert (j["tov"] == j["tov_rows"]).all()
     assert (j["oreb"] >= j["or_rows"]).all() and (j["oreb"] - j["or_rows"]).sum() > 0  # plus the team rebounds
     assert out.select((pl.col("fg3m") <= pl.col("fg3a")).all()).item()
-    # every Defensive Rebound row (5 of them filed under the rebounder's own next possession, counted in the one
-    # before) plus the fixture's one team (deadball) rebound by the defense after the offense's missed field goal
+    # every Defensive Rebound row, plus the fixture's one team (deadball) rebound by the defense after the offense's
+    # missed field goal. 5 rows are filed under the rebounder's own next possession: 4 count in the one before; the
+    # fifth (514743, possession 88) does not, that possession having no miss to end
     boards = pbp.filter((pl.col("event_type") == "Defensive Rebound") & pl.col("event_team").is_not_null())
     filed_next = boards.filter(pl.col("event_team") == pl.col("poss_team")).height
     assert filed_next == 5
-    assert out["dreb"].sum() == boards.height + 1
+    assert out["dreb"].sum() == boards.height + 1 - 1
 
 
 def test_flags_and_first_shot_follow_the_release(frames: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
@@ -296,3 +297,50 @@ def test_an_empty_espn_id_is_null(frames: tuple[pl.DataFrame, pl.DataFrame, pl.D
     mine = pl.col("contest_id") == contest
     assert got.filter(mine)["home_team_id"].null_count() == got.filter(mine).height
     assert got.filter(mine == False)["home_team_id"].equals(out.filter(mine == False)["home_team_id"])
+
+
+def test_a_rebound_filed_next_counts_only_in_the_possession_just_before(
+    frames: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame],
+) -> None:
+    # 6388769: Buffalo's defensive rebound filed under its possession 111 counts in Southern Miss.'s 110; with 110's
+    # rows gone from the pbp, it counts nowhere (not in 109, Buffalo's own)
+    poss, pbp, out = frames
+    key = (pl.col("contest_id").cast(pl.Utf8) == "6388769") & pl.col("poss_num").is_in([109, 110])
+    base = out.filter(key).select("poss_num", "dreb").sort("poss_num")
+    gone = ncaa_possessions_canonical(
+        poss, pbp.filter((pl.col("contest_id").cast(pl.Utf8) != "6388769") | (pl.col("poss_num") != 110))
+    )
+    after = gone.filter(key).select("poss_num", "dreb").sort("poss_num")
+    assert (
+        after.filter(pl.col("poss_num") == 109)["dreb"].item() == base.filter(pl.col("poss_num") == 109)["dreb"].item()
+    )
+
+
+@pytest.mark.parametrize(
+    ("change", "credited"),
+    [
+        ({}, 1),  # A misses, B's rebound filed under B's next possession: back to A
+        ({"team": "A"}, 0),  # the next possession is A's own
+        ({"period": 2}, 0),  # the next possession is in another period
+        ({"poss_num": 3}, 0),  # a possession missing between them
+        ({"missed": False}, 0),  # A has no miss to end
+        ({"dreb": 1}, 0),  # A already ended on a defensive rebound
+    ],
+)
+def test_filed_next_credit_guards(change: dict[str, object], credited: int) -> None:
+    """The rule on a two-possession box: each guard alone stops the credit."""
+    from sportsdataverse.mbb.mbb_ncaa_pbp_canonical import _filed_next_credit
+
+    nxt = {"team": "B", "period": 1, "poss_num": 2, **change}
+    box = pl.DataFrame(
+        {
+            "contest_id": ["c", "c"],
+            "poss_num": [1, nxt["poss_num"]],
+            "__period": [1, nxt["period"]],
+            "__team": ["A", nxt["team"]],
+            "__missed": [change.get("missed", True), False],
+            "dreb": [change.get("dreb", 0), 0],
+            "__dreb_next": [0, 1],
+        }
+    )
+    assert box.with_columns(_filed_next_credit().alias("credit"))["credit"].to_list() == [credited, 0]
