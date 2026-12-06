@@ -134,6 +134,53 @@ def test_sub_before_last_ft_moves_subs_typed_between_the_free_throws() -> None:
     assert _enhanced("0022200001")["order_repair"].null_count() == 468  # no sub typed inside a trip
 
 
+#: A sub its outgoing player still acted after at the same clock: game -> (period, clock, sub's action_id, the
+#: player's own rows that must come first, by action_id, and the repair label the sub carries).
+_OWN_SUB_TICKS = {
+    "0029600750": (4, "PT11M25.00S", 321, [322], "own_sub_after_own_events"),  # Abdur-Rahim's FT 2 of 2
+    "0021000075": (4, "PT08M51.00S", 347, [349], "own_sub_after_own_events"),  # James's bad-pass turnover
+    "0030500001": (1, "PT03M38.00S", 92, [87, 89, 91], None),  # O'Neal's own FTs: sub_before_last_ft skips it
+}
+
+
+@pytest.mark.parametrize("game_id", sorted(_OWN_SUB_TICKS))
+def test_a_players_own_sub_comes_after_his_own_rows_at_that_clock(game_id: str) -> None:
+    """``SUB: X FOR Y`` sorts after Y's own shots, free throws, rebounds and turnovers at its clock.
+
+    ``action_id`` lists the sub first in 0029600750 and 0021000075 (``own_sub_after_own_events`` moves it), and
+    in 0030500001 ``sub_before_last_ft`` used to put O'Neal's own sub before his last free throw.
+    """
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    period, clock, sub_id, own_ids, label = _OWN_SUB_TICKS[game_id]
+    df = enhanced_pbp_from_payload(_gz_payload(game_id)).sort("order_index")
+    tick = df.filter((pl.col("period") == period) & (pl.col("clock") == clock))
+    at = {r["action_id"]: r for r in tick.to_dicts()}
+    sub = at[sub_id]
+    assert sub["is_substitution"]
+    assert all(at[a]["person_id"] == sub["person_id"] for a in own_ids)
+    assert all(at[a]["order_index"] < sub["order_index"] for a in own_ids), (
+        tick.select("action_id").to_series().to_list()
+    )
+    assert sub["order_repair"] == label
+
+
+def test_own_sub_after_own_events_leaves_a_player_who_comes_back_on() -> None:
+    """A tick where the outgoing player also re-enters (a later ``SUB: Y FOR ...``) keeps the listed order."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    payload = _gz_payload("0029600750")
+    acts = payload["game"]["actions"]
+    sub = next(a for a in acts if a["actionId"] == 321)
+    acts.append(
+        {**sub, "actionId": 323, "actionNumber": 9999, "personId": 1, "description": "SUB: Abdur-Rahim FOR Reeves"}
+    )
+    df = enhanced_pbp_from_payload(payload).sort("order_index")
+    row = {r["action_id"]: r for r in df.to_dicts()}
+    assert row[321]["order_index"] < row[322]["order_index"]
+    assert row[321]["order_repair"] is None
+
+
 def _game_payload(game_id: str) -> dict:
     import json
 
@@ -1062,6 +1109,9 @@ def _load_fixture_generator() -> Any:
         "exum_trip_before_a_period_row_its_score_places_first",
         "exum_trip_before_a_rebound_its_miss_follows",
         "clark_trip_with_its_make_first_in_the_payload",
+        "0029600750",
+        "0030500001",
+        "0021000075",
     ],
 )
 def test_fixture_generator_orders_the_typed_position_games_like_the_package(game_id: str) -> None:

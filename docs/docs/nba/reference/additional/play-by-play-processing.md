@@ -218,9 +218,10 @@ shift cannot trade players. Inside each tick (a run of equal
 action's position in the v3 event order, which is recomputed from `v3_pbp` with the package's rule
 (`action_id`, plus the named v3 repairs `sub_before_last_ft`, `putback_reb_before_make`,
 `reb_after_its_miss`, `replay_at_typed_position`, `period_row_at_typed_position`,
-`ft_in_typed_order` and `ft_in_trip_order`, the last only where the live ball backs attempt order; the last
-four need `score_home` and `score_away`, and `reb_after_its_miss` needs `team_id`, each read when
-`v3_pbp` carries it). An
+`ft_in_typed_order`, `ft_in_trip_order`, the last only where the live ball backs attempt order, and
+`own_sub_after_own_events`; `replay_at_typed_position` through `ft_in_trip_order` need `score_home`
+and `score_away`, `reb_after_its_miss` needs `team_id`, and `own_sub_after_own_events` needs
+`player_name` and `description`, each read when `v3_pbp` carries it). An
 unaligned row keeps the key of the aligned row before it in the tick, and a tick with no aligned row
 gets the named repairs R1 / R2. A game is placed only when at
 least 95% of its rows align in the first pass (so the second pass changes the order inside a placed

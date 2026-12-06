@@ -73,7 +73,8 @@ def _sub_before_last_ft(df: pl.DataFrame) -> dict[int, int]:
     moves to just before the trip's last FT; a sub the ``action_id`` order already puts there stays.
     A shooter's free throws in one tick split into trips where the attempt number starts again,
     and a sub two trips could claim goes before the earlier one. A payload without ``subType``
-    has no trips to repair.
+    has no trips to repair. The shooter's own sub never moves: he shoots the trip's last free throw
+    before he leaves (0030500001, 1st 3:38, O'Neal).
     """
     cols = ["payload_position", "period", "clock", "event_type", "sub_type", "action_number", "_order_id", "person_id"]
     if any(c not in df.columns for c in cols):
@@ -85,11 +86,49 @@ def _sub_before_last_ft(df: pl.DataFrame) -> dict[int, int]:
             for r in tick:
                 if (
                     r["event_type"] == "substitution"
+                    and r["person_id"] != last["person_id"]
                     and first["action_number"] < r["action_number"] < last["action_number"]
                     and r["_order_id"] > last["_order_id"]
                 ):
                     pos = r["payload_position"]
                     moves[pos] = min(moves.get(pos, last["_order_id"]), last["_order_id"])
+    return moves
+
+
+#: Rows that put their player on the floor: a sub can never come before one of its outgoing player's.
+_OWN_ACTIONS = ("made_shot", "missed_shot", "free_throw", "rebound", "turnover")
+
+
+def _own_sub_after_own_events(df: pl.DataFrame) -> dict[int, int]:
+    """Named repair ``own_sub_after_own_events``: ``{payload_position: anchor _order_id}`` for each moved sub.
+
+    A ``SUB: X FOR Y`` row whose outgoing player Y still shoots, rebounds or turns the ball over later
+    in the same (period, clock) tick sorts just after Y's last such row there: a player cannot act after
+    his own substitution. ``action_id`` puts the sub first in 0029600750 (4th 11:25, Abdur-Rahim's
+    second free throw) and 0021000075 (4th 8:51, James's turnover). Reads ``df`` in its final order
+    (``_order_id`` its rank); a sub row posts no score, so the move is score-neutral. A tick where Y
+    also comes back on (a later ``SUB: Y FOR ...``) is left alone.
+    """
+    cols = ["payload_position", "period", "clock", "event_type", "person_id", "player_name", "description", "_order_id"]
+    if any(c not in df.columns for c in cols):
+        return {}
+    moves: dict[int, int] = {}
+    for tick in _ticks(df, cols):
+        for s in tick:
+            if s["event_type"] != "substitution" or not s["person_id"]:
+                continue
+            back_in = re.compile(rf"(?i)SUB:\s*{re.escape(s['player_name'] or '')}\s+FOR\b")
+            if any(o["event_type"] == "substitution" and back_in.match(o["description"] or "") for o in tick):
+                continue
+            later = [
+                r["_order_id"]
+                for r in tick
+                if r["event_type"] in _OWN_ACTIONS
+                and r["person_id"] == s["person_id"]
+                and r["_order_id"] > s["_order_id"]
+            ]
+            if later:
+                moves[s["payload_position"]] = max(later)
     return moves
 
 
@@ -656,7 +695,7 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
     casts ID columns to their canonical dtypes, derives ``event_type``
     string slugs via ``ACTION_TYPE_EVENT``, adds boolean ``is_*`` event
     flag columns, and assigns a deterministic ``order_index`` via the event-order
-    policy: ``period asc → seconds_remaining desc → action_id asc``, plus seven named
+    policy: ``period asc → seconds_remaining desc → action_id asc``, plus eight named
     repairs, each named in the moved row's ``order_repair``: ``sub_before_last_ft`` (a
     substitution typed between a trip's free throws sorts just before its last one),
     ``putback_reb_before_make`` (a player's rebound typed before their own putback, which
@@ -671,7 +710,8 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
     ``ft_in_trip_order`` (one shooter's trip that ``action_id`` lists out of attempt order, typed in
     it, sorts as typed with the rows it spans when at most one attempt posts a score and the live ball backs
     attempt order: the last attempt as typed fits what follows it, a miss a rebound and a make none, and the
-    last attempt as listed does not).
+    last attempt as listed does not), and last ``own_sub_after_own_events`` (a substitution sorts after its
+    outgoing player's own shots, free throws, rebounds and turnovers at its clock).
 
     Args:
         payload: Raw ``playbyplayv3`` dict from stats.nba.com.
@@ -739,8 +779,8 @@ def _event_order(df: pl.DataFrame) -> pl.DataFrame:
     Event-order policy (O-A, 2026-12-03): period asc → seconds_remaining desc → action_id asc (the
     provider's placement; action_number is the typing order), plus the named repairs
     ``sub_before_last_ft``, ``putback_reb_before_make``, ``reb_after_its_miss``, ``replay_at_typed_position``,
-    ``period_row_at_typed_position``, ``ft_in_typed_order`` and ``ft_in_trip_order``, flagged in
-    ``order_repair``. A payload without action_id orders on action_number. An event-type priority
+    ``period_row_at_typed_position``, ``ft_in_typed_order``, ``ft_in_trip_order`` and, last,
+    ``own_sub_after_own_events``, flagged in ``order_repair``. A payload without action_id orders on action_number. An event-type priority
     tiebreak was empirically DISPROVEN (worse pbpstats agreement): never add one. Expects
     ``payload_position`` (a unique row key, the last tiebreak) and drops it. ``sportsdataverse.basketball.espn_v3_placement`` also orders
     one game's published v3 release rows with it, since a release's ``order_index`` can predate a repair. An
@@ -764,6 +804,12 @@ def _event_order(df: pl.DataFrame) -> pl.DataFrame:
         if not lost:
             break
         trip_moves = {p: a for p, a in trip_moves.items() if a not in lost}
+    # Last: a sub goes after its outgoing player's own rows in its tick, read in the final order.
+    placed = placed.with_columns(pl.int_range(pl.len(), dtype=pl.Int64).alias("_order_id"))
+    own = _own_sub_after_own_events(placed)
+    if own:
+        placed = _place(placed, {p: (a, _AFTER) for p, a in own.items()})
+        repairs |= dict.fromkeys(own, "own_sub_after_own_events")
     return (
         placed.with_columns(
             pl.col("payload_position")

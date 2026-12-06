@@ -430,7 +430,8 @@ def _sub_anchor(rows: list[dict]) -> dict[int, int]:
     slip, not a shared logic error): per (period, clock) tick, a
     shooter's "N of M" free throws (M >= 2) split into trips where N starts again; a sub whose
     actionNumber falls between a trip's first and last FT but whose actionId follows the last
-    FT is anchored to that FT (the earliest such FT when two trips claim it).
+    FT is anchored to that FT (the earliest such FT when two trips claim it). The shooter's own sub
+    never moves.
     """
     from collections import defaultdict as _dd
 
@@ -444,11 +445,45 @@ def _sub_anchor(rows: list[dict]) -> dict[int, int]:
             for s in tick:
                 if (
                     s["is_substitution"]
+                    and s["person_id"] != last["person_id"]
                     and first["action_number"] < s["action_number"] < last["action_number"]
                     and s["_action_id"] > last["_action_id"]
                 ):
                     p = s["_payload_pos"]
                     out[p] = min(out.get(p, last["_action_id"]), last["_action_id"])
+    return out
+
+
+def _own_sub_anchor(rows: list[dict]) -> dict[int, int]:
+    """``{_payload_pos: anchor _rank}`` for each sub its outgoing player still acts after in its tick.
+
+    A parity re-implementation of ``nba_enhanced_pbp._own_sub_after_own_events``, on rows in their final
+    order (``_rank``): a ``SUB: X FOR Y`` row before one of Y's shots, free throws, rebounds or turnovers
+    in its (period, clock) tick is anchored just after Y's last one, unless a later ``SUB: Y FOR ...`` in
+    the tick brings Y back.
+    """
+    import re as _re
+    from collections import defaultdict as _dd
+
+    own_types = ("Made Shot", "Missed Shot", "Free Throw", "Rebound", "Turnover")
+    ticks: dict = _dd(list)
+    for r in rows:
+        ticks[(r["period"], r["clock"])].append(r)
+    out: dict[int, int] = {}
+    for tick in ticks.values():
+        for s in tick:
+            if not (s["is_substitution"] and s["person_id"]):
+                continue
+            back_in = _re.compile(rf"(?i)SUB:\s*{_re.escape(s['player_name'])}\s+FOR\b")
+            if any(o["is_substitution"] and back_in.match(o["description"]) for o in tick):
+                continue
+            later = [
+                r["_rank"]
+                for r in tick
+                if r["action_type"] in own_types and r["person_id"] == s["person_id"] and r["_rank"] > s["_rank"]
+            ]
+            if later:
+                out[s["_payload_pos"]] = max(later)
     return out
 
 
@@ -853,8 +888,8 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict, *, with_repairs: bo
 
     Spec string: "order_index = dense rank over (period asc, seconds_remaining desc,
     action_id asc with sub_before_last_ft, putback_reb_before_make, reb_after_its_miss, replay_at_typed_position,
-    period_row_at_typed_position, ft_in_typed_order and ft_in_trip_order, action_number asc,
-    payload_position asc)". This generator derives it with its own walks below, a parity re-implementation of
+    period_row_at_typed_position, ft_in_typed_order and ft_in_trip_order, then own_sub_after_own_events,
+    action_number asc, payload_position asc)". This generator derives it with its own walks below, a parity re-implementation of
     ``nba_enhanced_pbp``. Like the package, it uses actionId only when every action carries one.
     """
     actions: list[dict] = pbp_raw["game"]["actions"]
@@ -887,6 +922,7 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict, *, with_repairs: bo
                 # payload position is a private tiebreak; dropped after ranking
                 "_payload_pos": pos,
                 "description": str(a.get("description", "") or ""),
+                "player_name": str(a.get("playerName", "") or ""),
                 "score_home": str(a.get("scoreHome", "") or ""),
                 "score_away": str(a.get("scoreAway", "") or ""),
             }
@@ -982,9 +1018,28 @@ def build_enhanced_pbp_expected(game_id: str, pbp_raw: dict, *, with_repairs: bo
             ["period", "clock_seconds", "_anchor", "_tie", "action_number", "_payload_pos"],
             descending=[False, True, False, False, False, False],
         )
+        .with_row_index("_rank")
+        .with_columns(pl.col("_rank").cast(pl.Int64))
+    )
+    # Last, as in the package: a sub goes after its outgoing player's own rows in its tick, in this order.
+    own = _own_sub_anchor(df.to_dicts())
+    if own:
+        df = df.with_columns(
+            pl.col("_payload_pos").replace_strict(own, default=pl.col("_rank")).alias("_anchor"),
+            pl.col("_payload_pos").replace_strict(dict.fromkeys(own, 2), default=1).alias("_tie"),
+            pl.when(pl.col("_payload_pos").is_in(list(own)))
+            .then(pl.lit("own_sub_after_own_events"))
+            .otherwise(pl.col("order_repair"))
+            .alias("order_repair"),
+        ).sort(
+            ["period", "clock_seconds", "_anchor", "_tie", "action_number", "_payload_pos"],
+            descending=[False, True, False, False, False, False],
+        )
+    df = (
+        df
         # dense 0-based contiguous rank == row position after the canonical sort
         .with_row_index("order_index")
-        .drop("_payload_pos", "_action_id", "_anchor", "_tie")
+        .drop("_payload_pos", "_action_id", "_anchor", "_tie", "_rank")
         .with_columns(pl.col("order_index").cast(pl.Int64))
         .select([*schema, *(["order_repair"] if with_repairs else [])])
     )
