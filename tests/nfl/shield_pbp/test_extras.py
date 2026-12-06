@@ -62,8 +62,17 @@ def test_a_no_plays_crew_stays_null():
     text = (
         "(Field Goal formation) PENALTY on KC, Delay of Game, 5 yards - No Play. Center-J.Winchester, Holder-M.Araiza."
     )
-    out = _frame(text, text, play_type=["no_play", "field_goal"])
-    assert out["holder_player_name"].to_list() == [None, "M.Araiza"]
+    out = _frame(text, text, text, play_type=["no_play", "field_goal", None])
+    assert out["holder_player_name"].to_list() == [None, "M.Araiza", "M.Araiza"]
+
+
+def test_an_accepted_foul_before_a_declined_one():
+    out = _frame(
+        "PENALTY on LA-R.Yeast, Unnecessary Roughness, 15 yards, enforced at LA 34. Penalty on LA-A.Witherspoon, "
+        "Defensive Pass Interference, declined."
+    )
+    row = out.select("penalty_declined", "penalty_declined_type", "penalty_declined_player").row(0)
+    assert row == (1, "Defensive Pass Interference", "A.Witherspoon")
 
 
 def test_declined_fouls_their_teams_and_not_a_declined_runoff():

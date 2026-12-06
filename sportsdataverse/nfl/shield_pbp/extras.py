@@ -9,7 +9,7 @@ Appended after the nflverse columns, which stay untouched. Each is read from ``d
   the one the same game's other ``*_player_name`` columns give that name, null when they give none or two
   (2026: 98% of holders, mostly punters, but 13% of long snappers, who seldom appear in another column). The
   match is within the game, not the team, so a namesake on the other side could lend his id (0-4 plays a season).
-  A no-play's crew is null, as the ESPN processor leaves it.
+  A no-play's crew is null (nflverse's ``play_type`` "no_play"), as the ESPN processor leaves it.
 - ``replay_assist`` (0/1) and ``replay_assist_kind`` ("ball spot", "penalty", "first down", ...): the 2026 rule's
   "The ball spot was assisted by replay".
 - ``injury_mention`` (0/1): "X was injured during the play" or an "Injury Update" ("... has returned").
@@ -148,7 +148,6 @@ def add_sdv_extras(df: pl.DataFrame) -> pl.DataFrame:
     df = df.drop(*_OUTPUTS, strict=False)
     text = pl.col("desc") if "desc" in df.columns else pl.lit(None, pl.String)
     declined = text.str.extract_groups(_DECLINED_RE)
-    # older text puts the jersey number first ("Holder-4-B.Barker", 2002)
     # older text puts a jersey number first or a space after the initial ("Holder-4-B.Barker", 2002; "Holder-S. Lechler",
     # 2001-03): both normalized to "Holder-S.Lechler" before the shared reader
     crew = crew_from_text(
