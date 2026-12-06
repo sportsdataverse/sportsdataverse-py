@@ -56,6 +56,9 @@ def test_zone_rim_paint_mid():
     from sportsdataverse.mbb.mbb_shots_adapter import classify_zone_geometry
 
     assert classify_zone_geometry(2.0, 0.0, 2.0, league="mens", season=2020) == "rim"
+    # the rim is under 4 ft (the shared rim): a shot at exactly 4 ft is in the paint
+    assert classify_zone_geometry(3.99, 0.0, 3.99, league="mens", season=2020) == "rim"
+    assert classify_zone_geometry(4.0, 0.0, 4.0, league="mens", season=2020) == "paint"
     assert classify_zone_geometry(10.0, 0.0, 10.0, league="mens", season=2020) == "paint"
     assert classify_zone_geometry(18.0, 0.0, 18.0, league="mens", season=2020) == "mid"
 

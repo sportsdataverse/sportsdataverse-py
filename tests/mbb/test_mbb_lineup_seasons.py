@@ -20,6 +20,7 @@ from sportsdataverse._common.lineup_seasons import lineup_seasons
 from sportsdataverse.mbb import mbb_loaders
 from sportsdataverse.mbb.mbb_game_impact import ncaa_impact_rows
 from sportsdataverse.mbb.mbb_lineup_seasons import mbb_lineup_seasons, ncaa_lineup_count_rows
+from sportsdataverse.mbb.mbb_ncaa_pbp_canonical import ncaa_pbp_shot_locations
 from sportsdataverse.wbb import wbb_loaders
 from sportsdataverse.wbb.wbb_lineup_seasons import wbb_lineup_seasons
 
@@ -28,7 +29,7 @@ LEAGUES = {"mbb": "mens", "wbb": "womens"}
 #: count -> its ncaa_*_team_box column.
 BOX = {
     "fga": "fga", "fgm": "fgm", "fg3a": "tpa", "fg3m": "tpm", "fta": "fta",
-    "oreb": "orb", "dreb": "drb", "tov": "to", "rima": "rima", "rimm": "rimm",
+    "oreb": "orb", "dreb": "drb", "tov": "to",
 }  # fmt: skip
 _SLOTS = [f"{s}_{i}" for s in ("home", "away") for i in range(1, 6)]
 #: The rank direction of every rate: True when the lowest value ranks 1 (written out, not imported).
@@ -46,6 +47,21 @@ def _read(lg: str, name: str) -> pl.DataFrame:
     return pl.read_parquet(FIX / f"ncaa_{lg}_{name}_2025.parquet")
 
 
+def hooks(lg: str) -> pl.DataFrame:
+    """Each team-game's two-point hooks: the team box's rim counts them, the shared rim only in the paint, and the
+    fixture has no ``is_paint`` (nor a shot chart), so none."""
+    pbp = _read(lg, "pbp")
+    team = pl.when(pl.col("event_team") == pl.col("home")).then("home_espn_team_id").otherwise("away_espn_team_id")
+    return (
+        pbp.filter((pl.col("event_type") == "Hook") & (pl.col("shot_value") == 2))
+        .group_by(pl.col("contest_id").cast(pl.Utf8).alias("game_id"), team.cast(pl.Int64).alias("team_id"))
+        .agg(
+            pl.len().cast(pl.Int64).alias("hooka"),
+            (pl.col("event_result") == "made").sum().cast(pl.Int64).alias("hookm"),
+        )
+    )
+
+
 @cache
 def _built(lg: str, level: str | None = None) -> pl.DataFrame:
     pbp = _read(lg, "pbp")
@@ -59,7 +75,7 @@ def test_counts_equal_the_team_box(lg: str) -> None:
     counts = ncaa_lineup_count_rows(_read(lg, "pbp"), league=LEAGUES[lg])
     per_side = [
         counts.group_by("game_id", pl.col(f"{s}_team_id").alias("team_id")).agg(
-            pl.col(f"{s}_{c}").sum().alias(c) for c in BOX
+            pl.col(f"{s}_{c}").sum().alias(c) for c in (*BOX, "rima", "rimm", "mida")
         )
         for s in ("home", "away")
     ]
@@ -74,6 +90,24 @@ def test_counts_equal_the_team_box(lg: str) -> None:
     assert both.height == ours.height == {"mbb": 25, "wbb": 24}[lg]  # every D1 team-game (25 men's: one non-D1 side)
     for c in BOX:
         assert (both[c] == both[f"box_{c}"]).all(), f"{lg} {c}"
+    # the zones: the team box's rim (bigballR's dunk, layup, hook or tip-in) less the hooks, which the shared rim
+    # takes only in the paint; every two is rim or mid either way
+    zones = (
+        ours.join(
+            _read(lg, "team_box").select(
+                pl.col("contest_id").cast(pl.Utf8).alias("game_id"),
+                pl.col("team_espn_team_id").cast(pl.Int64).alias("team_id"),
+                pl.col("rima", "rimm", "fga", "tpa").cast(pl.Int64).name.prefix("box_"),
+            ),
+            on=["game_id", "team_id"],
+        )
+        .join(hooks(lg), on=["game_id", "team_id"], how="left")
+        .with_columns(pl.col("hooka", "hookm").fill_null(0))
+    )
+    assert zones["hooka"].sum() > 0
+    assert (zones["rima"] == zones["box_rima"] - zones["hooka"]).all()
+    assert (zones["rimm"] == zones["box_rimm"] - zones["hookm"]).all()
+    assert (zones["rima"] + zones["mida"] == zones["box_fga"] - zones["box_tpa"]).all()
 
 
 @pytest.mark.parametrize("lg", list(LEAGUES))
@@ -166,11 +200,16 @@ def test_five_man_rows_hold_the_team_box(lg: str) -> None:
         for s in ("home", "away")
     ]
     games = pl.concat(sides).filter(pl.col("team_id").is_not_null())
-    box = _read(lg, "team_box").select(
-        pl.col("contest_id").cast(pl.Utf8).alias("game_id"),
-        pl.col("team_espn_team_id").cast(pl.Int64).alias("team_id"),
-        pl.col("fga").cast(pl.Int64),
-        pl.col("rima").cast(pl.Int64),
+    box = (
+        _read(lg, "team_box")
+        .select(
+            pl.col("contest_id").cast(pl.Utf8).alias("game_id"),
+            pl.col("team_espn_team_id").cast(pl.Int64).alias("team_id"),
+            pl.col("fga").cast(pl.Int64),
+            pl.col("rima").cast(pl.Int64),
+        )
+        .join(hooks(lg), on=["game_id", "team_id"], how="left")
+        .select("game_id", "team_id", "fga", pl.col("rima") - pl.col("hooka").fill_null(0))
     )
     # a team counts when every one of its fixture games kept five players on its side
     teams = (
@@ -188,9 +227,12 @@ def test_five_man_rows_hold_the_team_box(lg: str) -> None:
 
 
 def test_public_builders(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[object] = []
     for module, lg in ((mbb_loaders, "mbb"), (wbb_loaders, "wbb")):
         monkeypatch.setattr(module, f"load_ncaa_{lg}_pbp", lambda seasons, lg=lg: _read(lg, "pbp"))
         monkeypatch.setattr(module, f"load_ncaa_{lg}_possessions", lambda seasons, lg=lg: _read(lg, "possessions"))
+        # the fixture has no shot chart: an empty one leaves the shot types to decide
+        monkeypatch.setattr(module, f"load_ncaa_{lg}_shots", lambda seasons: asked.append(seasons) or pl.DataFrame())
     assert mbb_lineup_seasons(2025, min_poss=20).equals(_built("mbb", level="mbb"))
     assert wbb_lineup_seasons(2025, min_poss=20).equals(_built("wbb", level="wbb"))
     assert not _built("mbb", level="mbb").equals(_built("mbb"))  # the adapter's level gate changes ranks
@@ -200,6 +242,38 @@ def test_public_builders(monkeypatch: pytest.MonkeyPatch) -> None:
         default.filter(pl.col("n_players") == 5)["net_rtg_rank"].null_count()
         == default.filter(pl.col("n_players") == 5).height
     )
+    assert asked[:2] == [[2025], [2025]]  # the chart is read for the season, from 2019
+    asked.clear()
+    assert mbb_lineup_seasons(2018, min_poss=20).height > 0 and asked == []  # none before 2019
     with pytest.raises(ValueError, match="league"):
         mbb_lineup_seasons(2025, league="other")
     assert ncaa_lineup_count_rows(pl.DataFrame()).height == 0
+
+
+def test_a_charted_two_is_at_the_rim_by_its_distance() -> None:
+    # 2026 whole contests with their shot chart: a paired two is at the rim under 4 ft whatever its type, an unpaired
+    # one by its type, so the chart moves the rim count by exactly the paired twos whose distance and type disagree
+    fix = Path(__file__).resolve().parents[1] / "fixtures" / "bb_ncaa_pbp_canonical"
+    pbp, shots = (
+        pl.read_parquet(fix / "ncaa_mbb_pbp_2026.parquet"),
+        pl.read_parquet(fix / "ncaa_mbb_shots_2026.parquet"),
+    )
+    plain, charted = ncaa_lineup_count_rows(pbp), ncaa_lineup_count_rows(pbp, shots=shots)
+
+    def total(frame: pl.DataFrame, zone: str) -> int:
+        return int(frame[f"home_{zone}"].sum() + frame[f"away_{zone}"].sum())
+
+    located = ncaa_pbp_shot_locations(pbp, shots).filter(
+        (pl.col("shot_value") == 2)
+        & pl.col("shot_distance").is_not_null()
+        & ((pl.col("event_team") == pl.col("home")) | (pl.col("event_team") == pl.col("away")))
+    )
+    by_type = pl.col("event_type").is_in(["Dunk", "Layup", "Tip In"]) | (
+        (pl.col("event_type") == "Hook") & (pl.col("is_paint") == True)
+    )
+    moved = located.select(((pl.col("shot_distance") < 4).cast(pl.Int64) - by_type.cast(pl.Int64)).sum()).item()
+    assert located.height > 0 and moved != 0
+    assert total(charted, "rima") == total(plain, "rima") + moved
+    assert total(charted, "rima") + total(charted, "mida") == total(plain, "rima") + total(plain, "mida")
+    # a shot_distance already on the pbp is read as is
+    assert ncaa_lineup_count_rows(ncaa_pbp_shot_locations(pbp, shots)).equals(charted)

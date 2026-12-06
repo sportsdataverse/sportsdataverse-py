@@ -24,6 +24,7 @@ from sportsdataverse.mbb.mbb_game_stints import ncaa_box_events, ncaa_stint_rows
 from sportsdataverse.mbb.mbb_lineup_seasons import ncaa_lineup_count_rows
 from sportsdataverse.wbb import wbb_loaders
 from sportsdataverse.wbb.wbb_game_stints import wbb_game_on_off, wbb_game_stints, wbb_game_units
+from tests.mbb.test_mbb_lineup_seasons import hooks
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures"
 LEAGUE = {"mbb": "mens", "wbb": "womens"}
@@ -138,14 +139,17 @@ def test_units_roll_up_and_match_the_team_box_counts(lg: str) -> None:
         by_k["plus_minus"]
         == by_k["n_players"].map_elements(lambda k: comb(5, k), return_dtype=pl.Int64) * by_k["margin"]
     ).all()
-    # Summed over a team's five-man units, the shot counts are the NCAA team box's.
+    # Summed over a team's five-man units, the shot counts are the NCAA team box's (its rim less the hooks, which
+    # the shared rim takes only in the paint: the fixture has no is_paint)
     team = _clean(five, lg).group_by("game_id", "team_id").agg(pl.col("efg_pct_n", "fg3_pct_n", "rim_pct_n").sum())
     box = _team_box(lg, "bb_lineup_seasons").select("game_id", "team_id", "fga", "tpa", "rima")
-    team = team.join(box, on=["game_id", "team_id"], how="inner", validate="1:1")
+    team = team.join(box, on=["game_id", "team_id"], how="inner", validate="1:1").join(
+        hooks(lg).with_columns(pl.col("game_id").cast(box.schema["game_id"])), on=["game_id", "team_id"], how="left"
+    )
     assert team.height == TEAM_GAMES[lg][1]
     assert (team["efg_pct_n"] == team["fga"]).all()
     assert (team["fg3_pct_n"] == team["tpa"]).all()
-    assert (team["rim_pct_n"] == team["rima"]).all()
+    assert (team["rim_pct_n"] == team["rima"] - team["hooka"].fill_null(0)).all()
     shot = units.filter(pl.col("rim_rate").is_not_null())
     assert ((shot["rim_rate"] + shot["mid_rate"] + shot["fg3_rate"] - 1).abs() < 1e-9).all()
 
@@ -163,6 +167,7 @@ def test_on_off_splits_the_team_game(lg: str) -> None:
 def test_womens_public_builders(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(wbb_loaders, "load_ncaa_wbb_pbp", lambda seasons: _read("wbb", "pbp"))
     monkeypatch.setattr(wbb_loaders, "load_ncaa_wbb_possessions", lambda seasons: _read("wbb", "possessions"))
+    monkeypatch.setattr(wbb_loaders, "load_ncaa_wbb_shots", lambda seasons: pl.DataFrame())  # no chart in the fixture
     monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_pbp", lambda seasons: pytest.fail("read the men's pbp"))
     assert wbb_game_stints(2025).equals(_stints("wbb"))
     assert wbb_game_units(2025).equals(_units("wbb"))

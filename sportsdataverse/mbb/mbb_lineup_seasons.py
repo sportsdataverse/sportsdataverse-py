@@ -6,14 +6,17 @@ possessions, minutes and points are the season sum of ``mbb_game_lineups_used``,
 four-factor and shot-zone counts come from the ``ncaa_{mbb,wbb}_pbp`` events, each on the lineup
 on the floor at the event (a free throw on the lineup at its foul, as its points).
 
-The counts follow the bigballR ``get_lineups`` rules (:mod:`sportsdataverse.mbb.mbb_ncaa_lineups`),
-the rules behind ``ncaa_{mbb,wbb}_team_box``: a rim attempt is a dunk, layup, hook or tip-in
-(:data:`~sportsdataverse.mbb.mbb_ncaa_lineups.RIM_TYPES_FIXED`), a mid-range attempt any other two.
-Summed per team and game they equal that team box on every count (every 2024-25 D1 men's
-team-game). They are counted from the play-by-play rather than read from the
-``ncaa_{mbb,wbb}_lineups`` stints: those name players (no NCAA player id to join on), have no 2026
-rows, and come from the cbb-explorer port, whose rim excludes tip-in layups and hooks outside the
-paint.
+The four-factor counts follow the bigballR ``get_lineups`` rules (:mod:`sportsdataverse.mbb.mbb_ncaa_lineups`),
+the rules behind ``ncaa_{mbb,wbb}_team_box``: summed per team and game they equal that team box on every count
+(every 2024-25 D1 men's team-game). The shot zones use the rim every in-house metric shares
+(:func:`sportsdataverse._common.shot_rim.is_rim`), not bigballR's shot types: a two under 4 ft from the basket
+where the ``ncaa_{mbb,wbb}_shots`` chart places it (paired by
+:func:`~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_pbp_shot_locations`, from 2019), else a dunk, layup or
+tip-in, or a hook in the paint; a mid-range attempt is any other two. The chart puts a third of the 2026 men's
+layups and dunks 4 ft or more out, so the rim is about 46% of twos (2026), as in the NBA, not bigballR's 67%; a
+season the chart covers only in part (2019, a third of its twos) mixes the two rules. They are counted from the
+play-by-play rather than read from the ``ncaa_{mbb,wbb}_lineups`` stints: those name players (no NCAA player id to
+join on), have no 2026 rows, and come from the cbb-explorer port.
 
 ``team_id`` is the ESPN team id (Int64) and the player ids are stats.ncaa.org ids (String), as in
 the game impact box. A non-D1 opponent has no ESPN team id, so its units get no row.
@@ -25,6 +28,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._common.rate_gates import NCAA_LEVEL
+from sportsdataverse._common.shot_rim import is_rim
 from sportsdataverse._common.game_impact import credit_free_throws_to_foul_lineup
 from sportsdataverse._common.lineup_seasons import COUNTS, ZONE_COUNTS, lineup_count_schema, lineup_seasons
 from sportsdataverse.mbb.mbb_game_impact import (
@@ -35,7 +39,7 @@ from sportsdataverse.mbb.mbb_game_impact import (
     _teams,
     ncaa_impact_rows,
 )
-from sportsdataverse.mbb.mbb_ncaa_lineups import RIM_TYPES_FIXED
+from sportsdataverse.mbb.mbb_ncaa_pbp_canonical import ncaa_pbp_shot_locations
 
 __all__ = ["mbb_lineup_seasons", "ncaa_lineup_count_rows"]
 
@@ -46,11 +50,17 @@ _COUNT_ROWS = lineup_count_schema(_PLAYER, zones=True)
 MIN_POSS = 200
 
 
-def _event_counts() -> dict[str, pl.Expr]:
-    """Each count as a 0/1 expression on one pbp event (the bigballR ``get_lineups`` rules)."""
+#: The first season of the ``ncaa_{mbb,wbb}_shots`` chart.
+_FIRST_CHART = 2019
+
+
+def _event_counts(columns: list[str]) -> dict[str, pl.Expr]:
+    """Each count as a 0/1 expression on one pbp event (bigballR's rules; the shared rim for the zones)."""
     made = pl.col("event_result") == "made"
     shot = pl.col("shot_value")
-    rim = pl.col("event_type").is_in(list(RIM_TYPES_FIXED))
+    distance = pl.col("shot_distance") if "shot_distance" in columns else pl.lit(None, dtype=pl.Float64)
+    paint = pl.col("is_paint") if "is_paint" in columns else None
+    rim = (shot == 2) & is_rim(distance, pl.col("event_type"), paint)
     flags = {
         "fga": shot.is_in([2, 3]),
         "fgm": shot.is_in([2, 3]) & made,
@@ -68,7 +78,21 @@ def _event_counts() -> dict[str, pl.Expr]:
     return {c: flags[c].fill_null(False).cast(pl.Int64) for c in (*COUNTS, *ZONE_COUNTS)}
 
 
-def ncaa_lineup_count_rows(pbp: pl.DataFrame, *, league: str = "mens") -> pl.DataFrame:
+def _load_shots(seasons: int | list[int], league: str) -> pl.DataFrame | None:
+    """The ``ncaa_{mbb,wbb}_shots`` chart of ``seasons`` from 2019 on (``None`` before)."""
+    charted = [s for s in ([seasons] if isinstance(seasons, int) else list(seasons)) if s >= _FIRST_CHART]
+    if not charted:
+        return None
+    if league == "womens":
+        from sportsdataverse.wbb.wbb_loaders import load_ncaa_wbb_shots as load
+    else:
+        from sportsdataverse.mbb.mbb_loaders import load_ncaa_mbb_shots as load
+    return load(charted)
+
+
+def ncaa_lineup_count_rows(
+    pbp: pl.DataFrame, *, league: str = "mens", shots: pl.DataFrame | None = None
+) -> pl.DataFrame:
     """Map the stats.ncaa.org pbp onto the lineup-seasons count frame.
 
     Each shot, free throw, rebound and turnover counts for the side whose ``event_team`` it is,
@@ -81,6 +105,10 @@ def ncaa_lineup_count_rows(pbp: pl.DataFrame, *, league: str = "mens") -> pl.Dat
         pbp: ``load_ncaa_mbb_pbp`` / ``load_ncaa_wbb_pbp`` rows, in release (game) order.
         league: ``"mens"`` or ``"womens"``: halves, or the women's quarters from 2016, set where
             each period's clock starts.
+        shots: ``load_ncaa_mbb_shots`` / ``load_ncaa_wbb_shots`` rows of the same contests (from 2019): a two the
+            chart places under 4 ft is a rim attempt whatever its type. Without them (or for a shot they do not
+            pair) the rim is a dunk, layup or tip-in, or a hook in the paint. A ``shot_distance`` column already on
+            ``pbp`` (:func:`~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_pbp_shot_locations`) is read as is.
 
     Returns:
         One row per counted event in
@@ -97,7 +125,9 @@ def ncaa_lineup_count_rows(pbp: pl.DataFrame, *, league: str = "mens") -> pl.Dat
     _check_league(league)
     if pbp.height == 0:
         return pl.DataFrame(schema=_COUNT_ROWS)
-    counts = _event_counts()
+    if shots is not None and shots.height > 0:
+        pbp = ncaa_pbp_shot_locations(pbp, shots)
+    counts = _event_counts(pbp.columns)
     start, _ = _period_bounds(league)
     side = {s: pl.col("event_team") == pl.col(s) for s in ("home", "away")}
     # No sort: the release is in game order, and the foul fill runs ``over`` the game, which keeps
@@ -171,7 +201,7 @@ def mbb_lineup_seasons(
     """
     _check_league(league)
     pbp, possessions = _load_releases(seasons, league)
-    counts = ncaa_lineup_count_rows(pbp, league=league)
+    counts = ncaa_lineup_count_rows(pbp, league=league, shots=_load_shots(seasons, league))
     rows = ncaa_impact_rows(pbp, possessions, league=league)
     del pbp, possessions  # the pbp read is most of the peak memory; free it before the roll-up
     out = lineup_seasons(rows, counts, player_dtype=_PLAYER, min_poss=min_poss, zones=True, level=NCAA_LEVEL[league])

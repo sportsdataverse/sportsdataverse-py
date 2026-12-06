@@ -9,7 +9,7 @@ the college game impact box reads (:mod:`sportsdataverse.mbb.mbb_game_impact`):
   the first event of its ``poss_num``, whose lineup is the possession's on every fixture possession;
 * the **units** and **on/off** roll up the game impact rows, with the four-factor and shot-zone
   counts of each event (:func:`sportsdataverse.mbb.mbb_lineup_seasons.ncaa_lineup_count_rows`: a
-  rim attempt is a dunk, layup, hook or tip-in);
+  rim attempt is a two under 4 ft on the shot chart, else a dunk, layup or tip-in, or a hook in the paint);
 * the **player box** (:func:`ncaa_box_events`, on the stints and in :func:`mbb_game_player_box_splits`)
   reads each event's ``player_1_id`` (shots, free throws, ``Offensive`` / ``Defensive Rebound``,
   ``Steal``, ``Blocked Shot``, ``Turnover``, ``Commits Foul``) and a made field goal's
@@ -40,7 +40,7 @@ from sportsdataverse._common.game_stints import (
     stint_row_schema,
 )
 from sportsdataverse.mbb.mbb_game_impact import _check_league, _events, _load_releases, ncaa_impact_rows
-from sportsdataverse.mbb.mbb_lineup_seasons import ncaa_lineup_count_rows
+from sportsdataverse.mbb.mbb_lineup_seasons import _load_shots, ncaa_lineup_count_rows
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -347,7 +347,7 @@ def mbb_game_units(
             units = mbb_game_units(2025)
     """
     pbp, possessions = _load_releases(seasons, league)
-    counts = ncaa_lineup_count_rows(pbp, league=league)
+    counts = ncaa_lineup_count_rows(pbp, league=league, shots=_load_shots(seasons, league))
     rows = ncaa_impact_rows(pbp, possessions, league=league)
     del pbp, possessions  # the pbp read is most of the peak memory; free it before the roll-up
     out = game_units(rows, counts, player_dtype=_PLAYER)

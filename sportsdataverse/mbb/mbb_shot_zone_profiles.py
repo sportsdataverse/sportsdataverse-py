@@ -8,7 +8,7 @@ stats.ncaa.org shot charts (``ncaa_{mbb,wbb}_shots``) onto its shot rows, every 
 binds it.
 
 * **Zones** are the shot chart's own ``shot_zone``
-  (:func:`sportsdataverse.mbb.mbb_shots_adapter.classify_zone_geometry`): ``rim`` within 4 ft,
+  (:func:`sportsdataverse.mbb.mbb_shots_adapter.classify_zone_geometry`): ``rim`` under 4 ft,
   ``paint`` and ``mid`` both ``mid`` here, ``corner3`` a three with ``|x| >= 21`` ft and
   ``|y| <= 9`` ft (the baseline band), ``abovebreak3`` every other three.
 * **Ids.** ``team_id`` is the ESPN team id (Int64), ``player_id`` the stats.ncaa.org player id
