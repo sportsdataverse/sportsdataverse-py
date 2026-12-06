@@ -76,6 +76,30 @@ def _review_reversed_touchdown() -> pl.Expr:
     )
 
 
+#: A touchdown row's clock tail and everything after it. The 2025+ vendor template appends the try there, and a
+#: foul after the clock can be the try's even before its first clause ("TOUCHDOWN, clock 12:34 PENALTY OhioSt False
+#: Start ... from Illini03 to Illini08. NO PLAY #96 C.Hawkins kick attempt good", 401858465) or the touchdown's
+#: ("TOUCHDOWN, clock 10:36 PENALTY CIN Pass Interference declined #13 ...", 401756930): a foul there never undid
+#: the touchdown, which ESPN instead writes "TOUCHDOWN nullified by penalty, clock ...".
+_TRY_TAIL_RE = r"(?i)(touchdown, clock \d{1,2}:\d{2}).*$"
+
+
+def _ruling_head(scored: bool = True) -> pl.Expr:
+    """The text of the row's own play: the ruling (:func:`_ruling_text`, without a replay review's account of the call
+    it reversed), and on a row ESPN scored only up to the touchdown's clock tail (``_TRY_TAIL_RE``). ``scored=False`` (a frame without
+    ``scoringPlay``) reads the whole ruling."""
+    ruling = _ruling_text()
+    if not scored:
+        return ruling
+    head = ruling.str.replace(_TRY_TAIL_RE, "$1")
+    return pl.when(pl.col("scoringPlay") == True).then(head).otherwise(ruling)  # noqa: E712
+
+
+def _no_play_marker(scored: bool = True) -> pl.Expr:
+    """ESPN's no-play marker on the row's own play (:func:`_ruling_head`)."""
+    return _ruling_head(scored).str.contains(_PENALTY_NEGATED_TEXT)
+
+
 def _touchdown_negated() -> pl.Expr:
     """Whether ESPN's no-play marker, or a replay reversal, negates the touchdown a row names.
 
@@ -89,13 +113,7 @@ def _touchdown_negated() -> pl.Expr:
     touchdown named only in a review's reversed call did not stand either
     (``_review_reversed_touchdown``).
     """
-    text = pl.col("text")
-    head = text.str.replace(r"(?i)(touchdown, clock \d{1,2}:\d{2}).*$", "$1")
-    return (
-        pl.when(pl.col("scoringPlay") == True)  # noqa: E712
-        .then(head.str.contains(_PENALTY_NEGATED_TEXT))
-        .otherwise(text.str.contains(_PENALTY_NEGATED_TEXT))
-    ) | _review_reversed_touchdown()
+    return _no_play_marker() | _review_reversed_touchdown()
 
 
 def _opening_kicker(plays: pl.DataFrame, home_id: int, away_id: int) -> int | None:
@@ -3233,6 +3251,39 @@ _CATCH_END_RE = r"for -?\d+ yards? to the (\w+?\d+)"
 _ENFORCED_FROM_RE = r"yards? from (\w+?\d+) to "
 
 
+#: ESPN's whole-snap ruling ("... PENALTY BAY Holding ... 10 yards from BAY39 to BAY29. NO PLAY"); a play it marks
+#: "nullified by penalty" instead stands to the spot of the foul (:func:`_credit_rush_to_spot_of_foul`).
+_NO_PLAY_TEXT = r"(?i)\bno play\b"
+
+
+def _erase_no_play_snap(play_df: pl.DataFrame) -> pl.DataFrame:
+    """A snap ESPN ruled NO PLAY but typed as a play is no rush, completion or attempt, and gains nothing.
+
+    ESPN types almost every such snap ``Penalty`` (788 of 795 in the fixtures), and those carry none of these flags.
+    The rest keep their play type ("Pass Reception ... for 4 yards ... NO PLAY", 401756930; "Rush ... offsetting.
+    NO PLAY", 401756930; an incompletion, 401831583; a fumbled catch, 401752753; a sack, 401754372), so the box
+    counted a carry, a catch, a target or a sack that was erased. They take the ``Penalty``-typed convention: no
+    rush, pass, completion, attempt, target, sack, fumble or scrimmage play, and no yards. The ruling is
+    :func:`_ruling_head`: a review's account of a reversed call ("CALL OVERTURNED. (Original Play: ... NO PLAY",
+    401754372) and the try ESPN appends to a touchdown carry NO PLAY markers that are not this snap's. The play's
+    own gains stay in ``_yds_*_play`` for the penalty counterfactual.
+    """
+    if not {"text", "type.text"} <= set(play_df.columns):
+        return play_df
+    ruling = _ruling_head("scoringPlay" in play_df.columns)
+    erased = ((pl.col("type.text") != "Penalty") & ruling.str.contains(_NO_PLAY_TEXT)).fill_null(False)
+    flags = ("rush", "pass", "completion", "pass_attempt", "target", "sack", "sack_vec", "fumble_vec", "scrimmage_play")
+    yards = ("yds_rushed", "yds_receiving", "yds_sacked")
+    return play_df.with_columns(
+        *(pl.when(erased).then(False).otherwise(pl.col(c)).alias(c) for c in flags if c in play_df.columns),
+        *(
+            pl.when(erased).then(None).otherwise(pl.col(c)).cast(play_df.schema[c]).alias(c)
+            for c in yards
+            if c in play_df.columns
+        ),
+    )
+
+
 def _credit_to_spot_of_foul(play_df: pl.DataFrame) -> pl.DataFrame:
     """Official-scoring credit to the spot of a foul, as ESPN's box (and the NFL processor) credits it.
 
@@ -3251,6 +3302,7 @@ def _credit_to_spot_of_foul(play_df: pl.DataFrame) -> pl.DataFrame:
         _yds_rushed_play=pl.col("yds_rushed") if "yds_rushed" in have else pl.lit(None, dtype=pl.Int32),
         _yds_receiving_play=pl.col("yds_receiving") if "yds_receiving" in have else pl.lit(None, dtype=pl.Int32),
     )
+    play_df = _erase_no_play_snap(play_df)
     play_df = _credit_rush_to_spot_of_foul(play_df)
     if not {"text", "completion", "yds_receiving", "statYardage"} <= have:
         return play_df
@@ -6321,6 +6373,12 @@ class CFBPlayProcess(object):
             * Yds Penalty
         """
         ##-- 'Penalty' in play text ----
+        # What a foul did to THIS play (NO PLAY, a first down, the enforcement class) reads the play's own ruling
+        # (_ruling_head): a try's foul after a touchdown's clock tail, or a reversed call's in a review tail, did
+        # nothing to it. What the row's fouls were (penalty_flag / penalty_detail / declined / offsetting, the
+        # counts) keeps the whole text: those fouls happened, and the team penalty box counts them.
+        head = _ruling_head("scoringPlay" in play_df.columns)
+        on_play = (pl.col("type.text") == "Penalty") | head.str.contains("(?i)penalty")
         play_df = (
             play_df.with_columns(
                 # -- T/F flag conditions penalty_flag
@@ -6332,13 +6390,10 @@ class CFBPlayProcess(object):
                 # plays as "Penalty", but writes plenty of them onto a normally
                 # labelled play ("Pass Incompletion", "Rush"). Gating only on
                 # the play label missed 576 of 894 "declined" texts in 2025.
-                penalty_declined=pl.when(
-                    (pl.col("type.text") == "Penalty").and_(pl.col("text").str.contains("(?i)declined")),
-                )
-                .then(True)
-                .when((pl.col("text").str.contains("(?i)penalty")).and_(pl.col("text").str.contains("(?i)declined")))
-                .then(True)
-                .otherwise(False),
+                penalty_declined=(
+                    ((pl.col("type.text") == "Penalty") | pl.col("text").str.contains("(?i)penalty"))
+                    & pl.col("text").str.contains("(?i)declined")
+                ).fill_null(False),
                 # -- T/F flag conditions penalty_no_play
                 # "nullified by penalty" is ESPN's own verdict that the play did
                 # not count, and it is the RELIABLE signal. Deriving negation
@@ -6349,38 +6404,21 @@ class CFBPlayProcess(object):
                 # BOTH accepted. ESPN's marker already reflects the net
                 # enforcement outcome. 179 plays carry it in 2025; 26 of them
                 # say nothing about "no play".
-                penalty_no_play=pl.when(
-                    (pl.col("type.text") == "Penalty").and_(pl.col("text").str.contains(_PENALTY_NEGATED_TEXT)),
-                )
-                .then(True)
-                .when(
-                    (pl.col("text").str.contains("(?i)penalty")).and_(
-                        pl.col("text").str.contains(_PENALTY_NEGATED_TEXT)
-                    )
-                )
-                .then(True)
-                .otherwise(False),
+                # On a row ESPN scored, a marker after the touchdown's clock tail is the try's, not the
+                # touchdown's ("... TOUCHDOWN, clock 05:49 #10 T.Ti'a pass attempt failed PENALTY WSU
+                # Offside ... NO PLAY #34 J.Reichle rush attempt Successful", 401752946): see
+                # _touchdown_negated, which already reads td_play / rush_td / pass_td this way.
+                penalty_no_play=(on_play & head.str.contains(_PENALTY_NEGATED_TEXT)).fill_null(False),
                 # -- T/F flag conditions penalty_offset
                 # ESPN spells this BOTH ways and overwhelmingly without the
                 # hyphen: 44 "offsetting" vs 1 "off-setting" in 2025, of which
                 # the hyphen-only pattern matched exactly one.
-                penalty_offset=pl.when(
-                    (pl.col("type.text") == "Penalty").and_(pl.col("text").str.contains("(?i)off-?setting")),
-                )
-                .then(True)
-                .when(
-                    (pl.col("text").str.contains("(?i)penalty")).and_(pl.col("text").str.contains("(?i)off-?setting"))
-                )
-                .then(True)
-                .otherwise(False),
+                penalty_offset=(
+                    ((pl.col("type.text") == "Penalty") | pl.col("text").str.contains("(?i)penalty"))
+                    & pl.col("text").str.contains("(?i)off-?setting")
+                ).fill_null(False),
                 # -- T/F flag conditions penalty_1st_conv
-                penalty_1st_conv=pl.when(
-                    (pl.col("type.text") == "Penalty").and_(pl.col("text").str.contains("(?i)1st down")),
-                )
-                .then(True)
-                .when((pl.col("text").str.contains("(?i)penalty")).and_(pl.col("text").str.contains("(?i)1st down")))
-                .then(True)
-                .otherwise(False),
+                penalty_1st_conv=(on_play & head.str.contains("(?i)1st down")).fill_null(False),
                 # -- T/F flag for penalty text but not penalty play type --
                 penalty_in_text=pl.when(
                     (pl.col("text").str.contains("(?i)penalty")).and_(
@@ -6393,7 +6431,29 @@ class CFBPlayProcess(object):
                 .then(True)
                 .otherwise(False),
             )
+            # the enforcement class is this play's: read off its own ruling, while penalty_count /
+            # penalty_declined_count keep counting every foul the row's text carries
+            .with_columns(__full_text=pl.col("text"), text=head)
             .pipe(_add_penalty_enforcement_cols)
+            .with_columns(
+                text=pl.col("__full_text"),
+                penalty_count=pl.col("__full_text").str.count_matches("(?i)penalty"),
+                penalty_declined_count=pl.col("__full_text").str.count_matches("(?i)declined"),
+            )
+            .with_columns(
+                penalty_all_declined=(pl.col("penalty_count") > 0)
+                & (pl.col("penalty_count") == pl.col("penalty_declined_count"))
+            )
+            .drop("__full_text")
+            # a foul only outside the play's own ruling (the try's, a reversed call's) left this play standing
+            .with_columns(
+                penalty_enforcement=pl.when((pl.col("penalty_flag") == True) & ~on_play.fill_null(False))
+                .then(pl.lit("play_stands"))
+                .otherwise(pl.col("penalty_enforcement")),
+                penalty_negated_play=pl.when((pl.col("penalty_flag") == True) & ~on_play.fill_null(False))
+                .then(False)
+                .otherwise(pl.col("penalty_negated_play")),
+            )
             .with_columns(
                 # Foul-name branches FIRST: a declined/offset penalty keeps its
                 # foul name (the disposition already lives in penalty_declined /
