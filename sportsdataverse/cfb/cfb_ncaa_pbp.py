@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING, Union
 
 import polars as pl
 from bs4 import BeautifulSoup
+from sportsdataverse.cfb.cfb_ncaa_text_flags import add_ncaa_text_flags
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -298,10 +299,10 @@ _PENALTY_RE = re.compile(
 
 #: Defensive / special-teams actors the text names outside the tackler parentheses. All
 #: measured on the 2024 + 2025 sample bundles (``ncaa-mfb-football-raw``):
-#: "QB hurried by Walker,Jailin." (28 plays; "... by A and B" for two hurriers),
+#: "QB hurried by Walker,Jailin." (28 plays; "... by A and B" for two hurriers; "QB hurry by" in the older text),
 #: "broken up by Wright,Ceyair." (41), "forced by Walker,Jailin" (3) and the try's
 #: "(H: Evans,James, LS: Langston,Mark)" (54).
-_HURRY_RE = re.compile(rf"QB hurried by (?P<h1>{_NAME})(?: and (?P<h2>{_NAME}))?")
+_HURRY_RE = re.compile(rf"QB hurr(?:ied|y) by (?P<h1>{_NAME})(?: and (?P<h2>{_NAME}))?")
 _BROKEN_UP_RE = re.compile(rf"broken up by (?P<p>{_NAME})")
 _FORCED_BY_RE = re.compile(rf"forced by (?P<p>{_NAME})")
 _HOLDER_RE = re.compile(rf"\(H: (?P<p>{_NAME})")
@@ -582,7 +583,7 @@ def _decompose_play_text(text: str) -> "dict":
     return out
 
 
-# base structural columns, then decomposed fields, then raw play_text last.
+# base structural columns, then decomposed fields, then raw play_text, then the play-text flags.
 PBP_SCHEMA: "dict[str, pl.DataType]" = {
     "contest_id": pl.Utf8,
     "drive_number": pl.Int64,
@@ -642,6 +643,24 @@ PBP_SCHEMA: "dict[str, pl.DataType]" = {
     "penalty_yards": pl.Int64,
     "end_yard_line": pl.Utf8,
     "play_text": pl.Utf8,
+    # the play-text flags (cfb_ncaa_text_flags), after the raw text
+    "air_yards": pl.Int64,
+    "pass_breakup": pl.Int8,
+    "qb_hurry": pl.Int8,
+    "kickoff_onside": pl.Int8,
+    "touchback": pl.Int8,
+    "muffed": pl.Int8,
+    "muffed_player_name": pl.Utf8,
+    "kick_blocked": pl.Int8,
+    "kick_block_player_name": pl.Utf8,
+    "penalty_declined": pl.Int8,
+    "penalty_offset": pl.Int8,
+    "replay_or_challenge": pl.Int8,
+    "replay_or_challenge_result": pl.Utf8,
+    "timeout_team": pl.Utf8,
+    "qb_spike": pl.Int8,
+    "targeting": pl.Int8,
+    "lateral": pl.Int8,
 }
 
 
@@ -662,6 +681,11 @@ def parse_cfb_ncaa_pbp(
     ``qb_scramble`` is derived frame-wide: NCAA official text does not label
     scrambles, so a rush by a player who also passes in the same game is flagged as
     a QB run.
+
+    After ``play_text`` come 17 play-text flags (``cfb_ncaa_text_flags``): air yards, pass breakups, QB
+    hurries, kick events, declined / offsetting fouls, reviews, timeouts, spikes, targeting and
+    laterals. The older text (every game before 2020, most 2020 games and
+    some through 2024) writes no breakup, spike or review, so those three are null there, not 0.
 
     Args:
         html: Raw HTML of the ``/contests/{id}/play_by_play`` page (as returned by
@@ -750,7 +774,8 @@ def parse_cfb_ncaa_pbp(
     # "recovered by <code>" names the team (matched to the game's side codes); a code
     # the codes cannot place falls back to the drive structure (an own recovery keeps
     # the drive alive) -- except on a touchdown, where the scorer is settled downstream
-    team_of = {v: k for k, v in _own_side_codes(rows).items()}
+    own = _own_side_codes(rows)
+    team_of = {v: k for k, v in own.items()}
     for i, r in enumerate(rows):
         if r["turnover_type"] != "fumble":
             continue
@@ -765,7 +790,14 @@ def parse_cfb_ncaa_pbp(
             turnover = nxt is not None and nxt["drive_number"] != r["drive_number"] and nxt["offense"] != r["offense"]
         r["is_turnover"] = turnover
         r["turnover_type"] = "fumble" if turnover else None
-    df = pl.DataFrame(rows, schema=PBP_SCHEMA) if rows else pl.DataFrame(schema=PBP_SCHEMA)
+    df = _frame_columns(
+        pl.DataFrame(rows, schema=PBP_SCHEMA) if rows else pl.DataFrame(schema=PBP_SCHEMA), rows, codes, own
+    )
+    return df.to_pandas() if return_as_pandas else df
+
+
+def _frame_columns(df: pl.DataFrame, rows: list[dict], codes: list[str], own: dict[str, str]) -> pl.DataFrame:
+    """The columns read off the whole game: ``qb_scramble`` and the play-text flags (``cfb_ncaa_text_flags``)."""
     if df.height:
         # qb_scramble = a rush by a player who also passes in this game (QB run).
         # Frame-level derivation because NCAA text does not label scrambles.
@@ -776,7 +808,8 @@ def parse_cfb_ncaa_pbp(
             .otherwise(None)
             .alias("qb_scramble")
         )
-    return df.to_pandas() if return_as_pandas else df
+    # what the text says beyond the columns (PBU, hurries, air yards, review, kick crew, ...)
+    return add_ncaa_text_flags(df, rows=rows, codes=codes, own=own)
 
 
 # --- drive titles (running-score checkpoints) -----------------------------
