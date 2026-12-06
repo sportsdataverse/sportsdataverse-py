@@ -811,7 +811,8 @@ def _nfl_penalty_first_down() -> pl.Expr:
     first_team = text.str.extract(_NFL_PENALTY_ON_RE.pattern, 1)
 
     def by_defense(pattern: str) -> pl.Expr:
-        team = text.str.extract(pattern.replace("penalty on [^,]+,", "penalty on ([A-Z]{2,4})[^,]*,", 1), 1)
+        # the clause's team in penalized_team's own read (2-3 letters, ``_NFL_PENALTY_ON_RE``)
+        team = text.str.extract(pattern.replace("penalty on [^,]+,", "penalty on ([A-Z]{2,3})\\b[^,]*,", 1), 1)
         same_side = (team == first_team).fill_null(True)
         return (same_side == first_on_defense).fill_null(False)
 
