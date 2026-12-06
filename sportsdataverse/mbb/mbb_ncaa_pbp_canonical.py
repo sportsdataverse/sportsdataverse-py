@@ -395,11 +395,17 @@ def _possession_box(pbp: pl.DataFrame) -> pl.DataFrame:
     missed_by = pl.when(~aside).then(pl.when(pl.col("is_missed_shot")).then(pl.col("event_team")).otherwise(pl.lit("")))
     last_missed_by = missed_by.shift(1).forward_fill().over("contest_id", order_by="order_index")
     buzzer = (pl.col("seconds_remaining") == 0).fill_null(False)
-    deadball_oreb = (et == "Deadball Rebound") & (last_missed_by == pl.col("event_team")).fill_null(False) & ~buzzer
+    deadball = (et == "Deadball Rebound") & ~buzzer
+    deadball_oreb = deadball & (last_missed_by == pl.col("event_team")).fill_null(False)
+    # the other team's after that miss is a defensive rebound, as the NBA builder credits team rebounds to both sides
+    deadball_dreb = (
+        deadball & (last_missed_by != pl.col("event_team")).fill_null(False) & (last_missed_by != "").fill_null(False)
+    )
     rows = rows.with_columns(
         pl.when(home_ball).then(before[0]).when(away_ball).then(before[1]).alias("__off_before"),
         pl.when(home_ball).then(before[1]).when(away_ball).then(before[0]).alias("__def_before"),
         (((et == "Offensive Rebound") | deadball_oreb) & offense).alias("__oreb"),
+        (((et == "Defensive Rebound") | deadball_dreb) & defense).alias("__dreb"),
     )
     box = rows.group_by("contest_id", pl.col("possession_number").alias("poss_num")).agg(
         pl.col("period").first().alias("__period"),
@@ -416,7 +422,7 @@ def _possession_box(pbp: pl.DataFrame) -> pl.DataFrame:
         (pl.col("is_free_throw") & made & offense).sum().cast(pl.Int64).alias("ftm"),
         (pl.col("is_free_throw") & offense).sum().cast(pl.Int64).alias("fta"),
         pl.col("__oreb").sum().cast(pl.Int64).alias("oreb"),
-        ((et == "Defensive Rebound") & defense).sum().cast(pl.Int64).alias("dreb"),
+        pl.col("__dreb").sum().cast(pl.Int64).alias("dreb"),
         (pl.col("is_turnover") & offense).sum().cast(pl.Int64).alias("tov"),
     )
     # the possession's place in its period, from the whole contest's play-by-play (not the possessions given)
@@ -482,7 +488,8 @@ def ncaa_possessions_canonical(
       A team rebound the shooting team takes after its own missed shot is logged ``Deadball Rebound``; it counts
       in ``oreb`` (looking past a block, a foul, a steal, a substitution or a timeout in between), except at the
       period's buzzer, where it is a placeholder. One after a missed free throw does not count: the NCAA logs most
-      of those as dead;
+      of those as dead. The defense's team rebound after the offense's missed field goal counts in ``dreb`` the same
+      way;
     * ``duration_seconds`` (``last_event_time``) and ``seconds_to_first_shot`` (``first_shot_time``, null with no
       field-goal attempt), Float64, both from the change of possession. ``start_seconds_remaining`` is the clock at the
       possession's first play-by-play row, which can be later, so the two clocks do not give the duration;

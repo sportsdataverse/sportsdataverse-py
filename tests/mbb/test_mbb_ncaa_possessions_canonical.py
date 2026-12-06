@@ -212,13 +212,14 @@ def test_the_box_adds_up_to_each_teams_rows(frames: tuple[pl.DataFrame, pl.DataF
     assert (j["tov"] == j["tov_rows"]).all()
     assert (j["oreb"] >= j["or_rows"]).all() and (j["oreb"] - j["or_rows"]).sum() > 0  # plus the team rebounds
     assert out.select((pl.col("fg3m") <= pl.col("fg3a")).all()).item()
-    # every defensive rebound by the side without the ball, in this fixture
+    # every defensive rebound by the side without the ball, plus the team (deadball) rebounds it takes after the
+    # offense's missed field goal, as the offense's own deadball rebounds count in oreb
     boards = pbp.filter(
         (pl.col("event_type") == "Defensive Rebound")
         & (pl.col("event_team") != pl.col("poss_team"))
         & pl.col("event_team").is_not_null()
     )
-    assert out["dreb"].sum() == boards.height
+    assert out["dreb"].sum() > boards.height
 
 
 def test_flags_and_first_shot_follow_the_release(frames: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
