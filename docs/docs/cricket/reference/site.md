@@ -254,6 +254,7 @@ News.
 |---|---|:---:|:---:|:---:|---|
 | `league` | `league` |  | `Y` |  | ESPN league slug, e.g. `8048` (required; no default). ESPN names cricket leagues by number (`'8048'`, the IPL, is the one this family's Site v2 routes are verified on). No ESPN route lists them all; https://site.api.espn.com/apis/site/v2/sports/cricket/scorepanel lists those in play, each with its numeric `slug` (when that is empty, its `id`, which works the same). |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
+| `team` | `team` |  |  | `Y` | ESPN team id; only that team's articles. Omitted, the whole league's feed. |
 
 ### Returns {#espn_cricket_news-returns}
 
@@ -313,9 +314,9 @@ Injuries.
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 | ESPN numeric identifier for the athlete. |
-| `display_name` | String | Athlete's full display name as shown on ESPN. |
-| `injuries` | String | Injury entries for the athlete (list of dicts, stringified): status, type, details, dates. |
+| `id` | Int64 | ESPN numeric identifier for the team. |
+| `display_name` | String | Team's full display name as shown on ESPN (e.g., "Atlanta Hawks"); each row is one team. |
+| `injuries` | String | Injury entries for the team's athletes (list of dicts, stringified): each names the athlete and carries status, type, details, dates and ESPN's comments. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -867,9 +868,9 @@ Deprecated, removed in 0.4.0; use `espn_cricket_injuries` instead. ESPN answers 
 
 | col_name | type | description |
 |---|---|---|
-| `id` | Int64 | ESPN numeric identifier for the athlete. |
-| `display_name` | String | Athlete's full display name as shown on ESPN. |
-| `injuries` | String | Injury entries for the athlete (list of dicts, stringified): status, type, details, dates. |
+| `id` | Int64 | ESPN numeric identifier for the team. |
+| `display_name` | String | Team's full display name as shown on ESPN (e.g., "Atlanta Hawks"); each row is one team. |
+| `injuries` | String | Injury entries for the team's athletes (list of dicts, stringified): each names the athlete and carries status, type, details, dates and ESPN's comments. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -1133,7 +1134,7 @@ espn_cricket_player_bio(league='8048', athlete_id='4239')
 
 ## espn_cricket_player_news
 
-Athlete news.
+Deprecated, removed in 0.4.0; use `espn_cricket_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame has no news either: call the overview with `return_parsed=False` and read the payload's `news` list.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/cricket/8048/athletes/{athlete_id}/news`
 
@@ -1183,6 +1184,11 @@ Athlete news.
 ```python
 espn_cricket_player_news(league='8048', athlete_id='4239')
 ```
+
+### See Also {#espn_cricket_player_news-see-also}
+
+- [`espn_cricket_player_overview`](web.md#espn_cricket_player_overview) — its replacement; this wrapper is deprecated.
+
 
 ## espn_cricket_standings
 

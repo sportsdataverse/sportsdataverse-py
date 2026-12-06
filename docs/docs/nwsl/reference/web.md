@@ -267,4 +267,4 @@ espn_nwsl_leaders()
 
 ### See Also {#espn_nwsl_leaders-see-also}
 
-- [`espn_nwsl_season_type_leaders`](core/season.md#espn_nwsl_season_type_leaders) — Core v2 leaders by category, raw JSON only: pass `return_parsed=False` (the parsed frame is empty).
+- [`espn_nwsl_season_type_leaders`](core/season.md#espn_nwsl_season_type_leaders) — Core v2 leaders by category: one row per category and leader, with athlete and team ids but no names.

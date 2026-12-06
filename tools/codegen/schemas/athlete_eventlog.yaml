@@ -1,4 +1,33 @@
-columns: []
-kind: dataframe
 schema: athlete_eventlog
-unverified: 'no capture: 404 in nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb with the documented example arguments (2026-10-07)'
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: event_id
+  type: integer
+  description: ''
+- name: competition_id
+  type: integer
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: played
+  type: logical
+  description: ''
+- name: event_ref
+  type: character
+  description: ''
+- name: competition_ref
+  type: character
+  description: ''
+- name: statistics_ref
+  type: character
+  description: ''
+- name: count
+  type: integer
+  description: ''
+- name: page_count
+  type: integer
+  description: ''

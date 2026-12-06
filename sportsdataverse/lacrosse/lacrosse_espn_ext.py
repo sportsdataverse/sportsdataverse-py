@@ -183,6 +183,7 @@ def espn_lacrosse_summary(
 def espn_lacrosse_news(
     league: str,
     limit: Optional[int] = 50,
+    team: Optional[Union[int, str]] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -198,6 +199,7 @@ def espn_lacrosse_news(
     Args:
         league: ESPN league slug, e.g. 'pll' (required; no default). One of ``pll``, ``nll``, ``mens-college-lacrosse`` or ``womens-college-lacrosse``: the four https://sports.core.api.espn.com/v2/sports/lacrosse/leagues lists.
         limit: Maximum number of items to return.
+        team: ESPN team id; only that team's articles. Omitted, the whole league's feed.
         return_parsed: parse the payload through parse_news -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -219,6 +221,7 @@ def espn_lacrosse_news(
     _check_kwargs("espn_lacrosse_news", kwargs)
     _params = {
         "limit": limit,
+        "team": team,
     }
     _params.update(_caller_params)
     raw = _get(

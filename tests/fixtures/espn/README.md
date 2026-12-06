@@ -10,6 +10,7 @@
   - [MBB bare-year season captures (2026-10-13, task 2.9)](#mbb-bare-year-season-captures-2026-10-13-task-29)
   - [Leaders (byathlete) captures (2026-10-26)](#leaders-byathlete-captures-2026-10-26)
   - [Core v2 teams, standings and injuries captures (2026-12-03)](#core-v2-teams-standings-and-injuries-captures-2026-12-03)
+  - [Core v2 athlete and leaders parser captures (2026-12-05, #1520)](#core-v2-athlete-and-leaders-parser-captures-2026-12-05-1520)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -249,3 +250,19 @@ every league tried (nba, nfl, nhl, mlb, cfb), so the injuries captures use the s
 | `athlete_injuries_nfl.json` | espn_core_v2 `athlete_injuries` | nfl | <https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4698113/injuries>; an athlete on the injury report when captured |
 | `athlete_injuries_nhl.json` | espn_core_v2 `athlete_injuries` | nhl | <https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons/2027/athletes/5291946/injuries>; an athlete on the injury report when captured |
 | `athlete_injuries_mlb.json` | espn_core_v2 `athlete_injuries` | mlb | <https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2026/athletes/4837406/injuries>; an athlete on the injury report when captured |
+
+## Core v2 athlete and leaders parser captures (2026-12-05, #1520)
+
+Raw (`return_parsed=False` shape, NOT trimmed) captures of the three Core v2 routes `parse_items` read as
+0x0: their rows sit under `splits.categories[].stats[]`, `events.items[]` and `categories[].leaders[]`.
+Each now has its own parser (`parse_athlete_career_stats`, `parse_athlete_eventlog`, `parse_core_leaders`).
+
+| file | endpoint | league | URL |
+|---|---|---|---|
+| `athlete_career_stats_nba.json` | espn_core_v2 `athlete_career_stats` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/4239/statistics>; 114 stats in 3 categories |
+| `athlete_eventlog_nba.json` | espn_core_v2 `athlete_eventlog` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3945274/eventlog>; 20 games of the 2027 season, one page |
+| `season_type_leaders_nba.json` | espn_core_v2 `season_type_leaders` | nba | <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2024/types/2/leaders>; 16 categories of 25 leaders |
+| `athlete_eventlog_nhl_3895074_p1.json` | espn_core_v2 `athlete_eventlog` | nhl | <https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/3895074/eventlog>; page 1 of 2, 25 of 31 games |
+| `athlete_eventlog_nhl_3895074_p2.json` | espn_core_v2 `athlete_eventlog` | nhl | <https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/athletes/3895074/eventlog?page=2>; page 2 of 2, the other 6 of 31 games |
+| `season_type_leaders_mlb_2024_2.json` | espn_core_v2 `season_type_leaders` | mlb | <https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2024/types/2/leaders>; 20 categories, 500 rows, 11 leaders without a team link (`opponentAvg`) |
+| `season_type_leaders_eng1_2025_1.json` | espn_core_v2 `season_type_leaders` | soccer (eng.1) | <https://sports.core.api.espn.com/v2/sports/soccer/leagues/eng.1/seasons/2025/types/1/leaders>; 12 categories, 300 rows, with soccer's `shortDisplayValue` |

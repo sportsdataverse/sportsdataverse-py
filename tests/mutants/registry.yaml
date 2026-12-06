@@ -2035,7 +2035,7 @@
 - id: nfl-muffed-punt-opens-a-drive
   group: nfl-series
   finding: EX-1.1-a
-  file: sportsdataverse/nfl/nfl_pbp.py
+  file: sportsdataverse/football/fixed_drives.py
   snippet: 'muffed_punt = type_txt.is_in(["Punt Team Fumble Recovery", "Muffed Punt Recovery (Opponent)"])'
   mutant: 'muffed_punt = type_txt.is_in(["__none__"])'
   test: tests/nfl/test_nfl_whole_game_oracle.py::test_nflverse_series_fixed_drive[401671740]
@@ -2045,7 +2045,7 @@
 - id: nfl-timeout-row-has-no-posteam
   group: nfl-series
   finding: C-M3
-  file: sportsdataverse/nfl/nfl_pbp.py
+  file: sportsdataverse/football/fixed_drives.py
   snippet: 'pl.when(type_txt.str.contains(r"(?i)timeout"))'
   mutant: 'pl.when(pl.lit(False))'
   test: tests/nfl/test_nfl_whole_game_oracle.py::test_nflverse_series_fixed_drive[401030962]
@@ -2057,7 +2057,7 @@
 - id: nfl-kickoff-after-defensive-td-opens-a-drive
   group: nfl-series
   finding: C-M3
-  file: sportsdataverse/nfl/nfl_pbp.py
+  file: sportsdataverse/football/fixed_drives.py
   snippet: '((lag_td == 1) & (lag_pt != lag_tdteam))'
   mutant: '(pl.lit(False))'
   test: tests/nfl/test_nfl_whole_game_oracle.py::test_nflverse_series_fixed_drive[401326467]
@@ -2067,7 +2067,7 @@
 - id: nfl-defensive-score-td-team
   group: nfl-series
   finding: C-M3
-  file: sportsdataverse/nfl/nfl_pbp.py
+  file: sportsdataverse/football/fixed_drives.py
   snippet: '.when(pl.col("defense_score_play") == True)'
   mutant: '.when(pl.lit(False))'
   test: tests/nfl/test_nfl_whole_game_oracle.py::test_nflverse_series_fixed_drive[401326467]
