@@ -29,8 +29,10 @@ from sportsdataverse.cfb.cfb_ncaa_box import (
     parse_cfb_ncaa_scoring_summary,
 )
 from sportsdataverse.cfb.cfb_ncaa_cfbfastr import (
+    _FLAGS,
     CFBFASTR_SCHEMA,
     _first_last,
+    _native_extras,
     to_cfbfastr,
 )
 from sportsdataverse.cfb.cfb_ncaa_pbp import parse_cfb_ncaa_drive_titles, parse_cfb_ncaa_pbp
@@ -1050,3 +1052,24 @@ def test_the_bundle_frame_keeps_formation_out_of_bounds_and_the_try_unit() -> No
     assert tries["long_snapper_player_name"].null_count() == 0
     flagged = d.filter(text.str.contains(r"PENALTY \S+ [A-Za-z /'\-]+ \([A-Z][^()]*\) \d+ yards"))
     assert flagged.height > 0 and flagged["penalty_player_name"].null_count() == 0
+
+
+def test_the_parsers_extras_and_text_flags_reach_the_cfbfastr_frame():
+    pbp = parse_cfb_ncaa_pbp((FIX / "cfb_ncaa_pbp_5362535.html").read_text(encoding="utf-8"), contest_id=5362535)
+    cf = to_cfbfastr(pbp, season=2024)
+    for c in _FLAGS:
+        assert cf.schema[c] == pl.Boolean, c
+        assert cf[c].fill_null(False).sum() == pbp[c].fill_null(0).sum(), c
+    assert cf["air_yards"].is_not_null().sum() == pbp["air_yards"].is_not_null().sum() > 40
+    assert cf["pass_direction"].is_not_null().sum() == pbp["pass_direction"].is_not_null().sum() > 0
+    # the older grammar's unknown stays unknown, not False; a 0/1 becomes a boolean
+    extras = _native_extras({"pass_breakup": None, "qb_hurry": 1, "muffed_player_name": "Jones,Tremel"})
+    assert (extras["pass_breakup"], extras["qb_hurry"], extras["muffed_player_name"]) == (None, True, "Tremel Jones")
+    # declined fouls come from the parser's flag (which skips a reprinted original play), and a frame parsed before
+    # the flags existed falls back to the text
+    fouls = parse_cfb_ncaa_pbp((FIX / "mfb_play_by_play_6396796.html").read_text(encoding="utf-8"), contest_id=6396796)
+    assert to_cfbfastr(fouls, season=2025)["penalty_declined"].sum() > 0
+    zeroed = to_cfbfastr(fouls.with_columns(pl.lit(0, pl.Int8).alias("penalty_declined")), season=2025)
+    assert zeroed["penalty_declined"].sum() == 0
+    old = to_cfbfastr(fouls.drop("penalty_declined", "penalty_offset"), season=2025)
+    assert old["penalty_declined"].sum() > 0

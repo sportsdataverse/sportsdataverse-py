@@ -204,6 +204,26 @@ CFBFASTR_SCHEMA: "dict[str, pl.DataType]" = {
     "long_snapper_player_name": pl.Utf8,
     "formation": pl.Utf8,
     "out_of_bounds": pl.Boolean,
+    # the parser's native extras and play-text flags (cfb_ncaa_text_flags), as they are there
+    "qb_scramble": pl.Boolean,
+    "run_direction": pl.Utf8,
+    "pass_depth": pl.Utf8,
+    "pass_direction": pl.Utf8,
+    "air_yards": pl.Int64,
+    "pass_breakup": pl.Boolean,
+    "qb_hurry": pl.Boolean,
+    "kickoff_onside": pl.Boolean,
+    "touchback": pl.Boolean,
+    "muffed": pl.Boolean,
+    "muffed_player_name": pl.Utf8,
+    "kick_blocked": pl.Boolean,
+    "kick_block_player_name": pl.Utf8,
+    "replay_or_challenge": pl.Boolean,
+    "replay_or_challenge_result": pl.Utf8,
+    "timeout_team": pl.Utf8,
+    "qb_spike": pl.Boolean,
+    "targeting": pl.Boolean,
+    "lateral": pl.Boolean,
     "yds_rushed": pl.Int64,
     "yds_receiving": pl.Int64,
     "yds_sacked": pl.Int64,
@@ -341,6 +361,41 @@ def _actor_names(r: dict[str, Any], is_sack: bool, teams: list[str] | None = Non
         "formation": r.get("formation"),
         "out_of_bounds": r.get("out_of_bounds"),
     }
+
+
+#: The parser's native extras and play-text flags the cfbfastR frame carries as they are: 0/1 flags become booleans
+#: (null stays null: the older grammar cannot say, ``cfb_ncaa_text_flags``), names become "First Last".
+_PASSED_THROUGH = (
+    "qb_scramble",
+    "run_direction",
+    "pass_depth",
+    "pass_direction",
+    "air_yards",
+    "replay_or_challenge_result",
+    "timeout_team",
+)
+_FLAGS = (
+    "pass_breakup",
+    "qb_hurry",
+    "kickoff_onside",
+    "touchback",
+    "muffed",
+    "kick_blocked",
+    "replay_or_challenge",
+    "qb_spike",
+    "targeting",
+    "lateral",
+)
+
+
+def _native_extras(r: dict[str, Any], teams: list[str] | None = None) -> dict[str, Any]:
+    """The parser's native extras and play-text flags, cfbfastR-typed (see ``_PASSED_THROUGH`` / ``_FLAGS``)."""
+    out: dict[str, Any] = {k: r.get(k) for k in _PASSED_THROUGH}
+    out.update({k: None if r.get(k) is None else bool(r[k]) for k in _FLAGS})
+    for key in ("muffed_player_name", "kick_block_player_name"):
+        name = _first_last(r.get(key), teams=teams)
+        out[key] = None if name == "TEAM" else name  # a team in a player's place names no player
+    return out
 
 
 def _clock_secs(clock: "str | None") -> "int | None":
@@ -1130,8 +1185,14 @@ def to_cfbfastr(
                 # penalties
                 "penalty_flag": bool(r["penalty_flag"]),
                 "penalty_no_play": bool(r["no_play"]),
-                "penalty_declined": "declined" in text.lower(),
-                "penalty_offset": "off-setting" in text.lower() or "offsetting" in text.lower(),
+                # the parser's flags read the ruling only (a review's reprinted original play is not the play);
+                # a frame parsed before they existed falls back to the text
+                "penalty_declined": bool(r["penalty_declined"])
+                if r.get("penalty_declined") is not None
+                else "declined" in text.lower(),
+                "penalty_offset": bool(r["penalty_offset"])
+                if r.get("penalty_offset") is not None
+                else "off-setting" in text.lower() or "offsetting" in text.lower(),
                 "penalty_text": r["penalty_type"],
                 "yds_penalty": r["penalty_yards"],
                 # participants (cfbfastR "First Last")
@@ -1145,6 +1206,7 @@ def to_cfbfastr(
                 "kickoff_player_name": _first_last(r["kicker"]) if pt == "kickoff" else None,
                 "kickoff_returner_player_name": _first_last(r["returner"]) if pt == "kickoff" else None,
                 **_actor_names(r, is_sack, teams),
+                **_native_extras(r, teams),
                 "yds_rushed": r["yards_gained"] if is_rush else None,
                 "yds_receiving": r["yards_gained"] if completion else None,
                 "yds_sacked": -r["yards_gained"] if is_sack and r["yards_gained"] is not None else None,
