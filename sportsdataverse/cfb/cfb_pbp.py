@@ -2789,6 +2789,7 @@ from sportsdataverse.football.espn_box import parse_espn_player_box as _parse_es
 from sportsdataverse.cfb._season_type import CFB_SEASON_TYPE_LABELS as _CFB_SEASON_TYPE_LABELS
 from sportsdataverse.football.espn_box import parse_espn_team_box as _parse_espn_team_box  # noqa: E402
 from sportsdataverse.football import espn_text as _espn_text  # noqa: E402
+from sportsdataverse.football.possession_flags import add_possession_flags as _add_possession_flags
 from sportsdataverse.cfb.cfb_actor_details import ACTOR_ROLES as _ACTOR_ROLES
 from sportsdataverse.cfb.cfb_actor_details import add_actor_jersey_position as _add_actor_jersey_position
 from sportsdataverse.cfb.cfb_actor_details import game_athletes as _game_athletes
@@ -12095,6 +12096,7 @@ class CFBPlayProcess(object):
                     .pipe(self.__process_cpoe)
                     .pipe(self.__process_xpass)
                     .pipe(self.__add_drive_data)
+                    .pipe(_add_possession_flags, league="cfb")
                     .pipe(_add_fixed_drives_series, ot_drive_ids=True)
                     .pipe(self.__process_qbr)
                 )

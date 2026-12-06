@@ -599,6 +599,7 @@ files = [
     "sportsdataverse/nfl/model_vars.py",
     "sportsdataverse/nfl/nfl_participant_slots.py",
     "sportsdataverse/nfl/nfl_text_flags.py",
+    "sportsdataverse/football/possession_flags.py",
     "sportsdataverse/nfl/nfl_build.py",
     "sportsdataverse/nfl/nfl_availability.py",
     "sportsdataverse/nfl/nfl_draft_model.py",
