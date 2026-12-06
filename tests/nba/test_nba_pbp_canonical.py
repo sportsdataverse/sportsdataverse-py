@@ -267,3 +267,18 @@ def test_a_pbp_without_slots_gets_no_lineup_columns(pbp: pl.DataFrame) -> None:
     bare = pbp.drop(*_OFF, *_DEF)
     got = nba_pbp_canonical(bare)
     assert got.columns == bare.columns + list(_ADDED)
+
+
+def test_float_or_text_slots_give_the_same_lineups(pbp: pl.DataFrame, out: pl.DataFrame) -> None:
+    # a pandas round trip with nulls turns the slots Float64; a CSV read can leave them text
+    for dtype in (pl.Float64, pl.Utf8):
+        got = nba_pbp_canonical(pbp.with_columns(pl.col(c).cast(dtype) for c in (*_OFF, *_DEF)))
+        assert got.select(_LINEUP_ADDED).equals(out.select(_LINEUP_ADDED))
+
+
+def test_partial_slots_and_a_column_of_the_same_name_are_kept(pbp: pl.DataFrame) -> None:
+    # without all ten slots no lineup column is built, and an input column of a lineup name stays as it was
+    partial = pbp.drop("def_player_5").with_columns(pl.lit(7).alias("home_1_player_id"))
+    got = nba_pbp_canonical(partial)
+    assert got.columns == partial.columns + list(_ADDED)
+    assert (got["home_1_player_id"] == 7).all()
