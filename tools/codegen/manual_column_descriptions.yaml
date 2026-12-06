@@ -87949,6 +87949,7 @@ nba_possessions_canonical:
   start_score_def: "The defense's score before the possession's first row."
   duration_seconds: "Seconds from the change of possession (the previous possession's end, or the period's start for its first) to the possession's end, Float64, as the NCAA's ``last_event_time``."
   is_assisted: "True when the offense makes a basket with an assister (``(X n AST)`` in the description) in the possession."
+  first_shot_type: "The offense's first field-goal attempt of the possession, in the NCAA release's classes: ``Three Point Jumper``, ``Two Point Jumper``, ``Layup``, ``Dunk``, ``Hook`` or ``Tip In`` (from ``sub_type``; a tip dunk is a ``Dunk``); null when the offense attempts none."
   off_player_1_id: "The offense's on-floor player 1 of 5 (``off_player_1``) under the NCAA canonical name, Int64. Only when the possessions carry the release's ``off_player_n`` / ``def_player_n`` slots."
   off_player_2_id: "The offense's on-floor player 2 of 5 (``off_player_2``) under the NCAA canonical name, Int64. Only when the possessions carry the release's ``off_player_n`` / ``def_player_n`` slots."
   off_player_3_id: "The offense's on-floor player 3 of 5 (``off_player_3``) under the NCAA canonical name, Int64. Only when the possessions carry the release's ``off_player_n`` / ``def_player_n`` slots."

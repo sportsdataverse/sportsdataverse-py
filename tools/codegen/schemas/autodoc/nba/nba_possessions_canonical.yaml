@@ -136,6 +136,9 @@ columns:
 - name: is_assisted
   type: logical
   description: ''
+- name: first_shot_type
+  type: character
+  description: ''
 - name: off_player_1_id
   type: integer
   description: ''

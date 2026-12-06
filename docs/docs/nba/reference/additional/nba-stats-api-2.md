@@ -124,7 +124,9 @@ rest, so one consumer reads all four leagues under one set of names: `home_team_
 row (the release's running score, carried forward by `nba_pbp_canonical`); `duration_seconds`, the clock
 from the change of possession (the previous possession's end, or the period's start for its first) to its end,
 as the NCAA's `last_event_time` (`start_seconds_remaining` is the first row's clock, which can come later);
-`is_assisted`, a basket by the offense with an assister; and, when the possessions carry the release's
+`is_assisted`, a basket by the offense with an assister; `first_shot_type`, the offense's first field-goal
+attempt in the NCAA release's classes (`Three Point Jumper`, `Two Point Jumper`, `Layup`, `Dunk`, `Hook`,
+`Tip In`; null without one); and, when the possessions carry the release's
 `off_player_n` / `def_player_n` slots, `off_player_n_id` / `def_player_n_id` under the NCAA names. The
 WNBA release has no `seconds_to_first_shot`, `is_transition` or `is_garbage_time`: they come as typed nulls.
 
@@ -194,6 +196,7 @@ one) is below `2 * fg2m + 3 * fg3m + ftm` on about 7% of those possessions.
 | `start_score_def` | Int64 | The defense's score before the possession's first row. |
 | `duration_seconds` | Float64 | Seconds from the change of possession (the previous possession's end, or the period's start for its first) to the possession's end, Float64, as the NCAA's `last_event_time`. |
 | `is_assisted` | Boolean | True when the offense makes a basket with an assister (`(X n AST)` in the description) in the possession. |
+| `first_shot_type` | String | The offense's first field-goal attempt of the possession, in the NCAA release's classes: `Three Point Jumper`, `Two Point Jumper`, `Layup`, `Dunk`, `Hook` or `Tip In` (from `sub_type`; a tip dunk is a `Dunk`); null when the offense attempts none. |
 | `off_player_1_id` | Int64 | The offense's on-floor player 1 of 5 (`off_player_1`) under the NCAA canonical name, Int64. Only when the possessions carry the release's `off_player_n` / `def_player_n` slots. |
 | `off_player_2_id` | Int64 | The offense's on-floor player 2 of 5 (`off_player_2`) under the NCAA canonical name, Int64. Only when the possessions carry the release's `off_player_n` / `def_player_n` slots. |
 | `off_player_3_id` | Int64 | The offense's on-floor player 3 of 5 (`off_player_3`) under the NCAA canonical name, Int64. Only when the possessions carry the release's `off_player_n` / `def_player_n` slots. |

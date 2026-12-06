@@ -635,11 +635,35 @@ _PC_ADDED = (
     "start_score_def",
     "duration_seconds",
     "is_assisted",
+    "first_shot_type",
 )
 _PC_LINEUP = (
     *(f"off_player_{n}_id" for n in range(1, 6)),
     *(f"def_player_{n}_id" for n in range(1, 6)),
 )
+
+
+def _shot_class() -> pl.Expr:
+    """A field-goal attempt's ``sub_type`` in the NCAA release's six ``first_shot_type`` classes; null on other rows."""
+    kind = pl.col("sub_type").str.to_lowercase()
+    attempt = pl.col("action_type").str.strip_chars().is_in(["Made Shot", "Missed Shot"])
+    value = pl.col("shot_value").cast(pl.Float64, strict=False)
+    return (
+        pl.when(attempt == False)
+        .then(None)
+        .when(kind.str.contains("dunk"))
+        .then(pl.lit("Dunk"))
+        .when(kind.str.contains("tip"))
+        .then(pl.lit("Tip In"))
+        .when(kind.str.contains("hook"))
+        .then(pl.lit("Hook"))
+        .when(kind.str.contains("layup|finger roll"))
+        .then(pl.lit("Layup"))
+        .when(value == 3)
+        .then(pl.lit("Three Point Jumper"))
+        .when(value == 2)
+        .then(pl.lit("Two Point Jumper"))
+    )
 
 
 def _possession_context(
@@ -666,6 +690,7 @@ def _possession_context(
         ((pl.col("action_type").str.strip_chars() == "Made Shot") & pl.col("assist_player_name").is_not_null()).alias(
             "__assisted"
         ),
+        _shot_class().alias("__shot"),
     )
     start, end = pl.col("start_order_index").cast(pl.Int64), pl.col("end_order_index").cast(pl.Int64)
     cover = (
@@ -686,6 +711,13 @@ def _possession_context(
             pl.col("__home_score").sort_by("order_index").first().alias("__h0"),
             pl.col("__away_score").sort_by("order_index").first().alias("__a0"),
             (pl.col("__assisted") & (pl.col("team_id") == pl.col("__offense"))).any().alias("is_assisted"),
+            # the offense's first field-goal attempt, in the NCAA release's classes
+            pl.when(pl.col("team_id") == pl.col("__offense"))
+            .then(pl.col("__shot"))
+            .sort_by("order_index")
+            .drop_nulls()
+            .first()
+            .alias("first_shot_type"),
         ),
         rows.group_by("game_id").agg(pl.col("home_team_id", "away_team_id").drop_nulls().first()),
         (
@@ -749,7 +781,9 @@ def nba_possessions_canonical(
     row (the release's running score, carried forward by :func:`nba_pbp_canonical`); ``duration_seconds``, the clock
     from the change of possession (the previous possession's end, or the period's start for its first) to its end,
     as the NCAA's ``last_event_time`` (``start_seconds_remaining`` is the first row's clock, which can come later);
-    ``is_assisted``, a basket by the offense with an assister; and, when the possessions carry the release's
+    ``is_assisted``, a basket by the offense with an assister; ``first_shot_type``, the offense's first field-goal
+    attempt in the NCAA release's classes (``Three Point Jumper``, ``Two Point Jumper``, ``Layup``, ``Dunk``, ``Hook``,
+    ``Tip In``; null without one); and, when the possessions carry the release's
     ``off_player_n`` / ``def_player_n`` slots, ``off_player_n_id`` / ``def_player_n_id`` under the NCAA names. The
     WNBA release has no ``seconds_to_first_shot``, ``is_transition`` or ``is_garbage_time``: they come as typed nulls.
 
