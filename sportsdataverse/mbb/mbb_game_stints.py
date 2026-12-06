@@ -36,6 +36,7 @@ from sportsdataverse._common.game_stints import (
     game_player_box_splits,
     game_stints,
     game_units,
+    matchup_stints,
     stint_row_schema,
 )
 from sportsdataverse.mbb.mbb_game_impact import _check_league, _events, _load_releases, ncaa_impact_rows
@@ -49,6 +50,7 @@ __all__ = [
     "mbb_game_player_box_splits",
     "mbb_game_stints",
     "mbb_game_units",
+    "mbb_matchup_stints",
     "ncaa_box_events",
     "ncaa_stint_rows",
 ]
@@ -235,6 +237,46 @@ def mbb_game_stints(
     pbp, possessions = _load_releases(seasons, league)
     events = ncaa_box_events(pbp)
     out = game_stints(ncaa_stint_rows(pbp, possessions, league=league), player_dtype=_PLAYER, events=events)
+    return out.to_pandas() if return_as_pandas else out
+
+
+def mbb_matchup_stints(
+    seasons: int | list[int], *, league: str = "mens", return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
+    """College matchup stints: per game, each stretch with the same ten players on the floor.
+
+    The definitions are in :func:`sportsdataverse._common.game_stints.matchup_stints`: a stint's clock runs from
+    the end of the previous one, so a period's stints add up to its length. The ``ncaa_{mbb,wbb}_matchup_stints``
+    release instead times a stint from its first action to its last and loses the gaps (about a fifth of a game).
+
+    Args:
+        seasons: A season or list of seasons, named by the year it ends (``2025`` is 2024-25).
+        league: ``"mens"`` or ``"womens"``.
+        return_as_pandas: Return a pandas frame instead of polars.
+
+    Returns:
+        One row per ``(season, game_id, stint_number)``: ``home_team_id`` / ``away_team_id`` (ESPN ids, Int64),
+        ``stint_number`` (1 = the first in the game), ``period``, ``clock_in`` / ``clock_out`` (seconds left in the
+        period), ``seconds`` / ``minutes``, ``home_player_1..5`` / ``away_player_1..5`` (NCAA player ids, String,
+        sorted), ``home_pts`` / ``away_pts``, the possessions started in it (``home_poss`` / ``away_poss``) and ``n_actions``. Empty input returns
+        that schema with zero rows.
+
+    Raises:
+        ValueError: If ``league`` is not ``"mens"`` or ``"womens"``.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mbb.mbb_game_stints import mbb_matchup_stints
+            stints = mbb_matchup_stints(2025)
+
+        See Also:
+            * `hoopR`_ -- the R loaders for the league's releases
+
+        .. _hoopR: https://hoopR.sportsdataverse.org
+    """
+    pbp, possessions = _load_releases(seasons, league)
+    out = matchup_stints(ncaa_stint_rows(pbp, possessions, league=league), player_dtype=_PLAYER)
     return out.to_pandas() if return_as_pandas else out
 
 
