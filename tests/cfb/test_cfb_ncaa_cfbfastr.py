@@ -29,8 +29,11 @@ from sportsdataverse.cfb.cfb_ncaa_box import (
     parse_cfb_ncaa_scoring_summary,
 )
 from sportsdataverse.cfb.cfb_ncaa_cfbfastr import (
+    _FLAGS,
+    _MARKER_TYPES,
     CFBFASTR_SCHEMA,
     _first_last,
+    _native_extras,
     to_cfbfastr,
 )
 from sportsdataverse.cfb.cfb_ncaa_pbp import parse_cfb_ncaa_drive_titles, parse_cfb_ncaa_pbp
@@ -1050,3 +1053,86 @@ def test_the_bundle_frame_keeps_formation_out_of_bounds_and_the_try_unit() -> No
     assert tries["long_snapper_player_name"].null_count() == 0
     flagged = d.filter(text.str.contains(r"PENALTY \S+ [A-Za-z /'\-]+ \([A-Z][^()]*\) \d+ yards"))
     assert flagged.height > 0 and flagged["penalty_player_name"].null_count() == 0
+
+
+@pytest.mark.parametrize("contest", [6386335, 1735890])  # the newer LiveStats grammar; the older one (flags null)
+def test_the_parsers_extras_and_text_flags_reach_the_cfbfastr_frame_row_by_row(contest):
+    pbp = parse_cfb_ncaa_pbp((FIX / f"mfb_play_by_play_{contest}.html").read_text(encoding="utf-8"), contest_id=contest)
+    cf = to_cfbfastr(pbp, season=2025)
+    # one cfbfastR row per non-marker parse row, in order (synthesized OT rows aside)
+    src = pbp.filter(pl.col("play_type").is_in(list(_MARKER_TYPES)).not_())
+    body = cf.filter(pl.col("ot_synthesized") == False)
+    assert body["play_text"].equals(src["play_text"])
+    live = pl.col("penalty_no_play") == False
+    for c in _FLAGS:
+        assert body[c].equals(src[c].cast(pl.Boolean)), c
+    for c in ("run_direction", "pass_depth", "pass_direction", "air_yards", "timeout_team"):
+        assert body[c].equals(src[c]), c
+    assert body.filter(live)["qb_scramble"].equals(src.filter(body["penalty_no_play"] == False)["qb_scramble"])
+    assert body["replay_or_challenge"].equals(src["replay_or_challenge"].cast(pl.Int64))
+    if contest == 1735890:
+        assert body["pass_breakup"].null_count() == body.height  # unknown on the older grammar, never False
+    else:
+        assert body["replay_or_challenge"].sum() > 0 and body["air_yards"].is_not_null().sum() > 40
+    # a wiped-out run is no scramble (even one the parser read as a QB run), and ESPN's kick-only touchbacks never
+    # count an end-zone turnover
+    planted = to_cfbfastr(
+        pbp.with_columns(pl.when(pl.col("no_play") == True).then(True).alias("qb_scramble")), season=2025
+    )
+    wiped = planted.filter(pl.col("penalty_no_play") == True)
+    assert wiped.height > 0 and wiped["qb_scramble"].fill_null(False).sum() == 0
+    # nor is a touchback the penalty wiped out ("kickoff 65 yards to the UND00, Touchback PENALTY ... NO PLAY.")
+    wiped_tb = to_cfbfastr(
+        pbp.with_columns(
+            pl.when(pl.col("no_play") == True).then(1).otherwise(pl.col("touchback")).cast(pl.Int8).alias("touchback"),
+            pl.when(pl.col("no_play") == True)
+            .then(pl.lit("kickoff"))
+            .otherwise(pl.col("play_type"))
+            .alias("play_type"),
+        ),
+        season=2025,
+    )
+    assert (
+        wiped_tb.filter(pl.col("penalty_no_play") == True).select(pl.col("kickoff_tb").fill_null(False).sum()).item()
+        == 0
+    )
+    kicks = body.filter((pl.col("kickoff_tb") == True) | (pl.col("punt_tb") == True))
+    assert kicks.height > 0 and kicks["play_type"].str.contains("(?i)kickoff|punt").all()
+
+
+def test_native_extras_keep_unknown_and_type_like_espn():
+    extras = _native_extras(
+        {
+            "pass_breakup": None,
+            "qb_hurry": 1,
+            "touchback": 1,
+            "replay_or_challenge": 1,
+            "muffed_player_name": "Jones,Tremel",
+        },
+        "punt",
+        2024,
+    )
+    assert (extras["pass_breakup"], extras["qb_hurry"], extras["muffed_player_name"]) == (None, True, "Tremel Jones")
+    assert (extras["replay_or_challenge"], extras["punt_tb"], extras["kickoff_tb"]) == (1, True, False)
+
+
+def test_a_kickoff_fair_caught_at_or_inside_the_25_is_a_touchback_from_2018():
+    def kickoff_tb(text: str, season: int) -> bool:
+        row = {"touchback": 0, "fair_catch": True, "play_text": text}
+        return _native_extras(row, "kickoff", season)["kickoff_tb"]
+
+    at_9 = "Smith,A kickoff 56 yards to the IND09 fair catch by Vanhorse,Solomon at IND09."
+    at_30 = "Smith,A kickoff 35 yards to the IND30 fair catch by Vanhorse,Solomon at IND30."
+    assert (kickoff_tb(at_9, 2024), kickoff_tb(at_30, 2024), kickoff_tb(at_9, 2017)) == (True, False, False)
+    # a wiped-out pass was never a run: its scramble stays unknown, a wiped-out run's is False
+    assert _native_extras({"no_play": True, "qb_scramble": None}, "pass", 2024)["qb_scramble"] is None
+    assert _native_extras({"no_play": True, "qb_scramble": True}, "rush", 2024)["qb_scramble"] is False
+
+
+def test_declined_fouls_come_from_the_parsers_flag_and_fall_back_to_the_text():
+    fouls = parse_cfb_ncaa_pbp((FIX / "mfb_play_by_play_6396796.html").read_text(encoding="utf-8"), contest_id=6396796)
+    assert to_cfbfastr(fouls, season=2025)["penalty_declined"].sum() > 0
+    zeroed = to_cfbfastr(fouls.with_columns(pl.lit(0, pl.Int8).alias("penalty_declined")), season=2025)
+    assert zeroed["penalty_declined"].sum() == 0
+    old = to_cfbfastr(fouls.drop("penalty_declined", "penalty_offset"), season=2025)
+    assert old["penalty_declined"].sum() > 0

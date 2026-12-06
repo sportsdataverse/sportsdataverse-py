@@ -1,10 +1,78 @@
 ---
-title: "Men's college basketball — additional Python functions — stats.ncaa.org: shot_js–validate_lineup"
-sidebar_label: "stats.ncaa.org: shot_js–validate_lineup"
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: select_matching–validate_lineup"
+sidebar_label: "stats.ncaa.org: select_matching–validate_lineup"
 sidebar_position: 7
-description: "Men's college basketball — additional Python functions — stats.ncaa.org: shot_js–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: select_matching–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — stats.ncaa.org: shot_js–validate_lineup
+# Men's college basketball — additional Python functions — stats.ncaa.org: select_matching–validate_lineup
+
+### select_matching {#select_matching}
+
+`select_matching(root: 'Tag', selector: 'str', regex: 'str') -> 'list[Tag]'`
+
+JSoup `root.select(sel + ":matches(regex)")`: candidates whose full
+
+text (own + every descendant's) matches `regex`.
+
+Soupsieve has no `:matches()` pseudo-class equivalent, so this runs the
+plain structural `selector` first, then filters by `re.search`
+over each candidate's `jsoup_text` (own text plus descendants',
+matching JSoup's `:matches()` semantics -- as opposed to
+`select_matching_own`'s own-text-only `:matchesOwn()`).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `root` | `Tag` |  | The element to search within. |
+| `selector` | `str` |  | A plain (soupsieve-legal) CSS selector. |
+| `regex` | `str` |  | The pattern each candidate's collapsed text must `re.search`-match. |
+
+**Returns**
+
+Every `selector` match whose `jsoup_text` contains a `regex` match, in document order.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_html import parse_html, select_matching
+soup = parse_html("<div><p>Home Team</p><p>Away Team</p></div>")
+select_matching(soup, "p", r"^Home")  # [<p>Home Team</p>]
+```
+
+### select_matching_own {#select_matching_own}
+
+`select_matching_own(root: 'Tag', selector: 'str', regex: 'str') -> 'list[Tag]'`
+
+JSoup `root.select(sel + ":matchesOwn(regex)")`: candidates whose
+
+OWN text only (excluding descendant elements' text) matches `regex`.
+
+JSoup's `Element.ownText()` walks only the element's direct
+`TextNode` children, not text nested inside child elements -- the
+same distinction bs4 draws between a tag's direct
+`bs4.NavigableString` children and its full `.get_text()`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `root` | `Tag` |  | The element to search within. |
+| `selector` | `str` |  | A plain (soupsieve-legal) CSS selector. |
+| `regex` | `str` |  | The pattern each candidate's own (whitespace-collapsed) text must `re.search`-match. |
+
+**Returns**
+
+Every `selector` match whose own text contains a `regex` match, in document order.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_html import parse_html, select_matching_own
+soup = parse_html('<div class="card-header">Coach <b>Info</b></div>')
+select_matching_own(soup, "div.card-header", r"^Coach")
+# [<div class="card-header">Coach <b>Info</b></div>]
+```
 
 ### shot_js_to_html {#shot_js_to_html}
 
