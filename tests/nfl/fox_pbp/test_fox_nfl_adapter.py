@@ -451,3 +451,55 @@ def test_a_fox_spike_is_an_incompletion_flagged_as_a_spike_with_its_passer(row):
         "K.Murray",
     )
     assert spike["statYardage"].to_list() == [0]
+
+
+def test_a_fox_play_with_an_accepted_and_a_declined_foul_moves_the_accepted_yards(row):
+    # Fox writes "..., 10 yards, accepted." where ESPN writes "..., 10 yards, enforced" (2026 raw; no ESPN game does)
+    payload = copy.deepcopy(_load("fox_nfl_401671775.json"))
+    play = payload["pbp"]["sections"][0]["groups"][2]["plays"][4]
+    text = (
+        "K.Murray steps back to pass. Pass incomplete. PENALTY on ARI-K.Benson, Offensive Holding, 10 yards, "
+        "accepted. No Play. PENALTY on ARI-J.Moore, Offensive Holding, 10 yards, declined."
+    )
+    play["playDescription"] = text
+    play["modalPlay"]["play"]["events"] = [{"leftToRight": True, "text": "PEN", "yardEnd": 18, "yardStart": 28}]
+    served = _process_game(
+        "nfl",
+        int(row["espn_event_id"]),
+        source="fox",
+        fallthrough=False,
+        payloads={"fox": payload},
+        idmap_row=row,
+        odds_override={"gameSpread": 1.5, "overUnder": 46.5, "homeFavorite": True, "gameSpreadAvailable": True},
+    )
+    foul = served.plays_frame.filter(pl.col("text") == text)
+    assert [abs(v) for v in foul["yds_penalty"].to_list()] == [10]
+
+
+@pytest.mark.parametrize(
+    ("title", "foul", "yards"),
+    [
+        # an automatic first down, short of the line: only the foul list can give it
+        ("2nd & 8 · ARI 28", "Defensive Holding, 5 yards, accepted", 5),
+        # not an automatic one, past the line: only the line-to-gain arm can give it
+        ("2nd & 4 · ARI 28", "Defensive Offside, 5 yards, accepted", 5),
+    ],
+)
+def test_a_fox_defensive_foul_accepted_is_a_first_down_by_penalty(row, title, foul, yards):
+    # SEA's foul in Fox's words ("..., accepted" where ESPN writes "..., enforced") gives ARI a first down
+    payload = copy.deepcopy(_load("fox_nfl_401671775.json"))
+    play = payload["pbp"]["sections"][0]["groups"][2]["plays"][4]
+    text = f"K.Murray steps back to pass. PENALTY on SEA-D.Witherspoon, {foul}."
+    play["title"], play["playDescription"] = title, text
+    play["modalPlay"]["play"]["events"] = [{"leftToRight": True, "text": "PEN", "yardEnd": 28 + yards, "yardStart": 28}]
+    served = _process_game(
+        "nfl",
+        int(row["espn_event_id"]),
+        source="fox",
+        fallthrough=False,
+        payloads={"fox": payload},
+        idmap_row=row,
+        odds_override={"gameSpread": 1.5, "overUnder": 46.5, "homeFavorite": True, "gameSpreadAvailable": True},
+    )
+    played = served.plays_frame.filter(pl.col("text") == text)
+    assert played.select("start.distance", "first_down_penalty").row(0) == (int(title.split("& ")[1].split(" ")[0]), 1)
