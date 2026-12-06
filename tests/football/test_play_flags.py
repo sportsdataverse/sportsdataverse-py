@@ -104,3 +104,25 @@ def test_fakes_are_the_formation_text_or_the_punter_or_kicker_on_fourth_down():
     pairs = list(zip(out["fake_punt"], out["fake_fg"], strict=True))
     # the punt=True row is a kick by the punter, not a fake
     assert pairs == [(1, 0), (0, 1), (0, 0), (0, 0), (0, 0), (0, 1)]
+
+
+def test_the_cfb_processor_reads_fakes_after_the_actor_positions(monkeypatch):
+    # CFB's fake punt / field goal reads the passer's or rusher's position, which the processor adds late
+    import gzip
+    import json
+    from pathlib import Path
+
+    from sportsdataverse.cfb import cfb_pbp
+
+    seen: list[set[str]] = []
+
+    def spy(df: pl.DataFrame) -> pl.DataFrame:
+        seen.append(set(df.columns))
+        return add_play_flags(df)
+
+    monkeypatch.setattr(cfb_pbp, "_add_play_flags", spy)
+    raw = (Path(__file__).parents[1] / "cfb" / "fixtures" / "summary_400547673_trimmed.json.gz").read_bytes()
+    proc = cfb_pbp.CFBPlayProcess(gameId=400547673, join_participants=False)
+    proc.espn_cfb_pbp(summary=json.loads(gzip.decompress(raw)))
+    proc.run_processing_pipeline()
+    assert seen and {"passer_player_position", "rusher_player_position"} <= seen[0]

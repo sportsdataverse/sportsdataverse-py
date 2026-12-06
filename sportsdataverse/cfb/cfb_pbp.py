@@ -12098,7 +12098,6 @@ class CFBPlayProcess(object):
                     .pipe(self.__process_xpass)
                     .pipe(self.__add_drive_data)
                     .pipe(_add_possession_flags, league="cfb")
-                    .pipe(_add_play_flags)
                     .pipe(_add_fixed_drives_series, ot_drive_ids=True, series_from="_series_start")
                     .drop("_series_start")
                     .pipe(self.__process_qbr)
@@ -12107,6 +12106,8 @@ class CFBPlayProcess(object):
                 self.plays_json = self.plays_json.pipe(self.__attach_player_ids)
                 self.plays_json = self.plays_json.pipe(self.__add_player_slots)
                 self.plays_json = self.plays_json.pipe(self.__add_actor_jersey_position)
+                # after the actor positions: CFB's fake punt / field goal reads the passer's or rusher's position
+                self.plays_json = self.plays_json.pipe(_add_play_flags)
                 if fourth_down_probs:
                     self.plays_json = self.__add_fourth_down_probs(self.plays_json)
                 if two_pt_probs:

@@ -7,12 +7,14 @@
   2026: 12.4% of NFL run / pass plays, 14.5% of CFB ones.
 * ``fake_punt`` / ``fake_fg``: the kicking unit ran or passed instead of kicking. The NFL's text names the formation
   ("(Punt formation) M.Araiza right end ...", "(Field Goal formation) ..."); CFB's never does, so there the passer
-  or rusher is a punter (``fake_punt``) or a place-kicker (``fake_fg``) on 4th down, so a CFB fake run by the
-  holder or an up-back is missed. Both count a botched snap the unit had to run with, as nflverse's play would.
+  or rusher is a punter (``fake_punt``) or a place-kicker (``fake_fg``) on 4th down, so a CFB fake run by an
+  up-back is missed, and a fake field goal by a punter who holds counts as ``fake_punt``. Both count a botched
+  snap the unit had to run with, as nflverse's play would.
 
 Each is ``Int8`` 0/1 on a run or pass that counts, a sack counting as a pass (nflfastR's dropback), and null on any
 other play, a no-play, a kneel-down or a spike. The yards are the offense's own (``yds_rushed``, ``yds_sacked``,
-``yds_receiving``, 0 on an incompletion), never ``statYardage``, which carries penalty yards and a turnover's return.
+``yds_receiving``, 0 on an incompletion), never ``statYardage``, which carries penalty yards and a turnover's return;
+a run or sack whose yards the feed lost has null ``success_yards`` / ``explosive_yards``.
 An interception or lost fumble (``turnover_vec``) is never a success or explosive, its return touchdown included.
 """
 
@@ -43,7 +45,7 @@ def add_play_flags(df: pl.DataFrame) -> pl.DataFrame:
     Args:
         df: ``CFBPlayProcess`` / ``NFLPlayProcess`` play frame, with ``rush``, ``pass``, ``start.down``,
             ``start.distance`` and ``text``, and (read when present) ``yds_rushed``, ``yds_sacked``,
-            ``yds_receiving``, ``sack``, ``completion``, ``turnover_vec``, ``touchdown``, ``penalty_no_play``,
+            ``yds_receiving``, ``sack``, ``turnover_vec``, ``touchdown``, ``penalty_no_play``,
             ``kneel_down``, ``qb_spike``, ``punt``, ``fg_attempt``, ``passer_player_position`` /
             ``rusher_player_position``.
 
@@ -71,15 +73,14 @@ def add_play_flags(df: pl.DataFrame) -> pl.DataFrame:
         return (_col(df, name, pl.Boolean).cast(pl.Boolean) == True).fill_null(False)
 
     counts = (rush | passed) & ~flag("penalty_no_play") & ~flag("kneel_down") & ~flag("qb_spike")
-    # the offense's own yards: statYardage carries penalty yards and a turnover's return yards
+    # the offense's own yards: statYardage carries penalty yards and a turnover's return yards. A pass reads
+    # yds_receiving, null on an incompletion (0), since older NFL feeds leave `completion` False on completions.
     yards = (
         pl.when(rush)
         .then(_col(df, "yds_rushed", pl.Int64))
         .when(flag("sack"))
         .then(_col(df, "yds_sacked", pl.Int64))
-        .when(flag("completion"))
-        .then(_col(df, "yds_receiving", pl.Int64))
-        .otherwise(0)
+        .otherwise(_col(df, "yds_receiving", pl.Int64).fill_null(0))
     )
     down, distance = pl.col("start.down"), pl.col("start.distance")
     share = down.replace_strict(SUCCESS_SHARE, default=None, return_dtype=pl.Float64)
@@ -88,6 +89,7 @@ def add_play_flags(df: pl.DataFrame) -> pl.DataFrame:
     explosive = kept & (
         (rush & (yards >= EXPLOSIVE_RUSH_YARDS)) | (passed & (yards >= EXPLOSIVE_PASS_YARDS))
     ).fill_null(False)
+    measured = counts & yards.is_not_null()  # a run or sack whose yards the feed lost gets no yardage flag
     text = pl.col("text").fill_null("")
     position = pl.coalesce(_col(df, "passer_player_position", pl.String), _col(df, "rusher_player_position", pl.String))
     unit = ~(flag("punt") | flag("fg_attempt"))
@@ -95,8 +97,8 @@ def add_play_flags(df: pl.DataFrame) -> pl.DataFrame:
     fake_punt = text.str.contains("(Punt formation)", literal=True) | (fourth & (position == "P"))
     fake_fg = text.str.contains("(Field Goal formation)", literal=True) | (fourth & position.is_in(["PK", "K"]))
     return df.with_columns(
-        pl.when(counts).then(success.cast(pl.Int8)).alias("success_yards"),
-        pl.when(counts).then(explosive.cast(pl.Int8)).alias("explosive_yards"),
+        pl.when(measured).then(success.cast(pl.Int8)).alias("success_yards"),
+        pl.when(measured).then(explosive.cast(pl.Int8)).alias("explosive_yards"),
         pl.when(counts).then((unit & fake_punt).fill_null(False).cast(pl.Int8)).alias("fake_punt"),
         pl.when(counts).then((unit & fake_fg).fill_null(False).cast(pl.Int8)).alias("fake_fg"),
     )
