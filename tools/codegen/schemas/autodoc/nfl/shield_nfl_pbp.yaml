@@ -1013,7 +1013,7 @@ columns:
   type: double
   description: ''
 - name: penalty_declined
-  type: integer
+  type: Int8
   description: ''
 - name: penalty_declined_type
   type: character
@@ -1037,35 +1037,35 @@ columns:
   type: character
   description: ''
 - name: replay_assist
-  type: integer
+  type: Int8
   description: ''
 - name: replay_assist_kind
   type: character
   description: ''
 - name: injury_mention
-  type: integer
+  type: Int8
   description: ''
 - name: eligible_report
-  type: integer
+  type: Int8
   description: ''
 - name: fg_miss_direction
   type: character
   description: ''
 - name: direct_snap
-  type: integer
+  type: Int8
   description: ''
 - name: st_formation
   type: character
   description: ''
 - name: rz_play
-  type: integer
+  type: Int8
   description: ''
 - name: scoring_opp
-  type: integer
+  type: Int8
   description: ''
 - name: under_2
-  type: integer
+  type: Int8
   description: ''
 - name: middle_8
-  type: integer
+  type: Int8
   description: ''

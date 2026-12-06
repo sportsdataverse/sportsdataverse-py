@@ -47,6 +47,25 @@ def test_nflverse_backfill_text_puts_the_jersey_number_before_the_crew_name():
     assert out.select("holder_player_name", "long_snapper_player_name").row(0) == ("B.Barker", "E.Albright")
 
 
+def test_older_grammar_jersey_numbers_spaced_initials_and_unnamed_fouls():
+    out = _frame(
+        "T.Smith run for 4 yards. Penalty on GB-94-K.Gbaja-Biamila, Defensive 12 On-field, declined.",
+        "P.Kicker 40 yard field goal is GOOD, Center-A. Treu, Holder-S. Lechler.",
+        "A.Back run for 2 yards. Penalty on CLE, declined.",
+    )
+    assert out["penalty_declined_player"].to_list()[0] == "K.Gbaja-Biamila"
+    assert out.select("holder_player_name", "long_snapper_player_name").row(1) == ("S.Lechler", "A.Treu")
+    assert out.select("penalty_declined", "penalty_declined_team", "penalty_declined_type").row(2) == (1, "CLE", None)
+
+
+def test_a_no_plays_crew_stays_null():
+    text = (
+        "(Field Goal formation) PENALTY on KC, Delay of Game, 5 yards - No Play. Center-J.Winchester, Holder-M.Araiza."
+    )
+    out = _frame(text, text, play_type=["no_play", "field_goal"])
+    assert out["holder_player_name"].to_list() == [None, "M.Araiza"]
+
+
 def test_declined_fouls_their_teams_and_not_a_declined_runoff():
     out = _frame(
         "J.McCown pass incomplete short right to J.Kerley. Penalty on NYJ-B.Winters, Face Mask (15 Yards), declined.",

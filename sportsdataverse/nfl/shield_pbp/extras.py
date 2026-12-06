@@ -7,7 +7,9 @@ Appended after the nflverse columns, which stay untouched. Each is read from ``d
   nflverse leaves a play whose only foul was declined at ``penalty`` 0 with no ``penalty_type``.
 - ``holder_player_name`` / ``_id`` and ``long_snapper_player_name`` / ``_id`` ("Holder-X", "Center-X"); an id is
   the one the same game's other ``*_player_name`` columns give that name, null when they give none or two
-  (2026: 98% of holders, mostly punters, but 13% of long snappers, who seldom appear in another column).
+  (2026: 98% of holders, mostly punters, but 13% of long snappers, who seldom appear in another column). The
+  match is within the game, not the team, so a namesake on the other side could lend his id (0-4 plays a season).
+  A no-play's crew is null, as the ESPN processor leaves it.
 - ``replay_assist`` (0/1) and ``replay_assist_kind`` ("ball spot", "penalty", "first down", ...): the 2026 rule's
   "The ball spot was assisted by replay".
 - ``injury_mention`` (0/1): "X was injured during the play" or an "Injury Update" ("... has returned").
@@ -42,7 +44,7 @@ _DESC_TEAM = {
     "LARC": "LAC",  # a one-off 2026 Chargers code
 }
 #: "Penalty on KC-C.Humphrey, Offensive Holding, declined." / "Penalty on NYJ-B.Winters, Face Mask (15 Yards), declined."
-_DECLINED_RE = r"(?i)penalty on ([A-Z]{2,4})(?:-([^,]+))?, ([^,]+?)(?: \(\d+ yards?\))?, declined"
+_DECLINED_RE = r"(?i)penalty on ([A-Z]{2,4})(?:-(?:\d+-)?([^,]+))?(?:, ([^,]+?))?(?: \(\d+ yards?\))?, declined"
 _REPLAY_ASSIST_RE = r"(?i)the ([a-z ]+?) was assisted by replay"
 _FG_MISS_RE = r"(?i)(?:field goal|extra point) is no good, ([a-z ]+?)(?:,|\.|$)"
 _FG_MISS = {
@@ -132,11 +134,11 @@ def add_sdv_extras(df: pl.DataFrame) -> pl.DataFrame:
         ``df`` with the extension columns appended in their documented order and dtypes, rows unchanged.
 
     Example:
-        On one game's Shield payload::
+        On a season's published Shield pbp (``build_pbp`` already appends them to a fresh build)::
 
-            from sportsdataverse.nfl.shield_pbp.build import build_pbp
+            from sportsdataverse.nfl import load_nfl_model_pbp
             from sportsdataverse.nfl.shield_pbp.extras import add_sdv_extras
-            plays = add_sdv_extras(build_pbp(game))  # build_pbp already appends them
+            plays = add_sdv_extras(load_nfl_model_pbp([2026]))
 
     See Also:
         * `nflfastR`_ -- the nflverse columns these extend
@@ -147,15 +149,23 @@ def add_sdv_extras(df: pl.DataFrame) -> pl.DataFrame:
     text = pl.col("desc") if "desc" in df.columns else pl.lit(None, pl.String)
     declined = text.str.extract_groups(_DECLINED_RE)
     # older text puts the jersey number first ("Holder-4-B.Barker", 2002)
-    crew = crew_from_text(text.str.replace_all(r"\b(Holder|Center)-\d+-", "${1}-"))
+    # older text puts a jersey number first or a space after the initial ("Holder-4-B.Barker", 2002; "Holder-S. Lechler",
+    # 2001-03): both normalized to "Holder-S.Lechler" before the shared reader
+    crew = crew_from_text(
+        text.str.replace_all(r"\b(Holder|Center)-(?:\d+-)?([A-Z][\w']*)\. ", "${1}-${2}.").str.replace_all(
+            r"\b(Holder|Center)-\d+-", "${1}-"
+        )
+    )
+    # a no-play's crew stays null, as the ESPN processor leaves it (nfl_text_flags.fill_crew_from_text)
+    live = pl.col("play_type").fill_null("") != "no_play" if "play_type" in df.columns else pl.lit(True)
     miss = text.str.extract(_FG_MISS_RE, 1).str.to_lowercase()
     out = df.with_columns(
         penalty_declined=_flag(text, _DECLINED_RE),
         penalty_declined_type=declined.struct.field("3").str.strip_chars(),
         penalty_declined_team=declined.struct.field("1").str.to_uppercase().replace(_DESC_TEAM),
         penalty_declined_player=declined.struct.field("2").str.strip_chars(),
-        holder_player_name=crew["holder_player_name"],
-        long_snapper_player_name=crew["long_snapper_player_name"],
+        holder_player_name=pl.when(live).then(crew["holder_player_name"]),
+        long_snapper_player_name=pl.when(live).then(crew["long_snapper_player_name"]),
         replay_assist=_flag(text, _REPLAY_ASSIST_RE),
         replay_assist_kind=text.str.extract(_REPLAY_ASSIST_RE, 1).str.to_lowercase(),
         injury_mention=_flag(text, r"(?i)was injured during the play|injury update"),
