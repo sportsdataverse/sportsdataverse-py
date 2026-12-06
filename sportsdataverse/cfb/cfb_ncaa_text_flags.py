@@ -5,7 +5,8 @@ readers of ``cfb_text_features`` serve both (the kick crew, the review ruling, n
 Each flag reads the ruling: a review's reprinted "(Original Play: ...)" is never read as the play.
 
 - ``air_yards``: the catch / throw spot ("caught at HAN16", "thrown to SCSU45") against the line of scrimmage, in
-  the offense's direction (a catch behind the line is negative); the spots resolve through the game's side codes.
+  the offense's direction (a catch behind the line is negative); a spot resolves as the cfbfastR mapper resolves an
+  end spot, the text's own side codes included ("HURST28" where the header says "MU").
 - ``pass_breakup`` (0/1) / ``pass_breakup_player_name``: "broken up by X".
 - ``qb_hurry`` (0/1) / ``qb_hurry_player_name``: "QB hurried by X" (the first of "X and Y").
 - ``fumble_forced_player_name``: "forced by X" on a fumble.
@@ -25,7 +26,6 @@ Names keep the frame's "Last,First" form.
 from __future__ import annotations
 
 import re
-from itertools import pairwise
 
 import polars as pl
 
@@ -70,37 +70,17 @@ def _flag(pattern: str) -> pl.Expr:
     return _RULING.str.contains(pattern).cast(pl.Int8)
 
 
-_TOKEN_RE = re.compile(r"^\s*([A-Za-z&' .]+?)\s?(\d{1,2})\s*$")
+def _air_yards(df: pl.DataFrame, rows: list[dict], codes: list[str], own: dict[str, str]) -> list[int | None]:
+    """The catch / throw spot against the line of scrimmage, offense-relative, from the game's side codes.
 
+    A spot resolves as the cfbfastR mapper resolves an end spot (``_split_end_yard_line``): the game's codes, then
+    the codes the text spells its own way ("HURST28" where the header says "MU", ``_end_code_aliases``), then a
+    prefix match, which can be confidently wrong ("TULANE30" starts with Tulsa's "TUL").
+    """
+    # deferred: the mapper imports the parser, which imports this module
+    from sportsdataverse.cfb.cfb_ncaa_cfbfastr import _end_code_aliases, _split_end_yard_line
 
-def _code_aliases(rows: list[dict]) -> dict[str, str]:
-    """The text's side codes mapped to the down-and-distance header's: a play's end spot ("to the HURST28") is the
-    next play's line of scrimmage ("MU28") when the yard numbers agree, and the codes pair by vote."""
-    votes: dict[tuple[str, str], int] = {}
-    for a, b in pairwise(rows):
-        end, los = _TOKEN_RE.match(a.get("end_yard_line") or ""), _TOKEN_RE.match(b.get("yard_line") or "")
-        if end and los and end.group(2) == los.group(2) and end.group(2) not in ("50", "0", "00"):
-            key = (end.group(1).strip().upper(), los.group(1).strip())
-            votes[key] = votes.get(key, 0) + 1
-    best: dict[str, tuple[int, str]] = {}
-    for (text_code, header_code), n in votes.items():
-        if n > best.get(text_code, (0, ""))[0]:
-            best[text_code] = (n, header_code)
-    return {text_code: header_code for text_code, (_, header_code) in best.items()}
-
-
-def _air_yards(rows: list[dict], codes: list[str], own: dict[str, str]) -> list[int | None]:
-    """The catch / throw spot against the line of scrimmage, offense-relative, from the game's side codes."""
-    from sportsdataverse.cfb.cfb_ncaa_pbp import _split_yard_line  # deferred: that module imports this one
-
-    aliases = _code_aliases(rows)
-
-    def split(token: str) -> tuple[str | None, int] | None:
-        hit = _split_yard_line(token, codes)
-        if hit is None and (m := _TOKEN_RE.match(token)) and m.group(1).strip().upper() in aliases:
-            # the text spells the side its own way ("HURST28" where the header says "MU")
-            hit = aliases[m.group(1).strip().upper()], int(m.group(2))
-        return hit
+    aliases = _end_code_aliases(df, own) if own else {}
 
     def to_go(side: str | None, num: int, mine: str | None) -> int | None:
         if side is None:  # midfield
@@ -114,7 +94,7 @@ def _air_yards(rows: list[dict], codes: list[str], own: dict[str, str]) -> list[
         text = (r.get("play_text") or "").split("(Original Play:", 1)[0]
         m = _SPOT_RE.search(text)
         mine = own.get(r.get("offense") or "")
-        spot = split(m.group(1)) if m else None
+        spot = _split_end_yard_line(m.group(1), codes, aliases) if m else None
         los_side, los_num = r.get("yard_line_side"), r.get("yard_line_number")
         if spot is None or los_num is None:
             out.append(None)
@@ -158,7 +138,7 @@ def add_ncaa_text_flags(
     df = df.drop(*_OUTPUTS, strict=False)
     text = pl.col("play_text") if "play_text" in df.columns else pl.lit(None, pl.String)
     air = (
-        pl.Series("air_yards", _air_yards(rows, codes or [], own or {}), dtype=pl.Int64)
+        pl.Series("air_yards", _air_yards(df, rows, codes or [], own or {}), dtype=pl.Int64)
         if rows is not None and len(rows) == df.height
         else pl.Series("air_yards", [None] * df.height, dtype=pl.Int64)
     )

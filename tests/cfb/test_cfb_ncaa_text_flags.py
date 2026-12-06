@@ -7,7 +7,7 @@ from pathlib import Path
 import polars as pl
 
 from sportsdataverse.cfb.cfb_ncaa_pbp import parse_cfb_ncaa_pbp
-from sportsdataverse.cfb.cfb_ncaa_text_flags import _OUTPUTS, _code_aliases, add_ncaa_text_flags
+from sportsdataverse.cfb.cfb_ncaa_text_flags import _OUTPUTS, add_ncaa_text_flags
 
 GAME = Path(__file__).resolve().parents[1] / "fixtures" / "cfb_ncaa" / "cfb_ncaa_pbp_5362535.html"
 
@@ -64,36 +64,34 @@ def test_penalties_review_timeouts_and_the_original_play_is_not_read():
     assert out.select("replay_or_challenge", "replay_or_challenge_result", "pass_breakup").row(6) == (1, "reversed", 0)
 
 
-def test_the_texts_own_side_codes_pair_with_the_headers():
-    # Mercyhurst's text writes "HURST" where the down-and-distance header writes "MU"
-    rows = [
-        {"end_yard_line": "HURST28", "yard_line": "MU17"},
-        {"end_yard_line": "HURST40", "yard_line": "MU28"},
-        {"end_yard_line": "UNH30", "yard_line": "MU40"},
-        {"end_yard_line": None, "yard_line": "UNH30"},
-    ]
-    assert _code_aliases(rows) == {"HURST": "MU", "UNH": "UNH"}
-
-
 def test_air_yards_reads_a_spot_in_the_texts_own_code():
-    from sportsdataverse.cfb.cfb_ncaa_text_flags import _air_yards
-
+    # Mercyhurst's text writes "HURST" where the down-and-distance header writes "MU": a clean 8-yard run from the
+    # MU20 that ends "to the HURST28" teaches the alias, then a catch "at HURST26" resolves through it
     rows = [
         {
             "offense": "Mercyhurst",
-            "yard_line": "MU20",
             "yard_line_side": "MU",
             "yard_line_number": 20,
+            "play_type": "rush",
+            "yards_gained": 8,
             "end_yard_line": "HURST28",
-            "play_text": "Smith,A pass complete short to Jones,B caught at HURST26, for 8 yards to the HURST28.",
+            "penalty_flag": False,
+            "is_fumble": False,
+            "play_text": "Smith,A rush middle for 8 yards gain to the HURST28.",
         },
         {
             "offense": "Mercyhurst",
-            "yard_line": "MU28",
             "yard_line_side": "MU",
             "yard_line_number": 28,
-            "end_yard_line": None,
-            "play_text": "Smith,A rush middle for 2 yards gain to the HURST30.",
+            "play_type": "pass",
+            "yards_gained": 8,
+            "end_yard_line": "HURST36",
+            "penalty_flag": False,
+            "is_fumble": False,
+            "play_text": "Smith,A pass complete short to Jones,B caught at HURST31, for 8 yards to the HURST36.",
         },
     ]
-    assert _air_yards(rows, ["MU", "UNH"], {"Mercyhurst": "MU"}) == [6, None]
+    out = add_ncaa_text_flags(
+        pl.DataFrame(rows), rows=rows, codes=["MU", "UNH"], own={"Mercyhurst": "MU", "New Haven": "UNH"}
+    )
+    assert out["air_yards"].to_list() == [None, 3]
