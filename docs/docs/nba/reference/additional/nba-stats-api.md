@@ -455,7 +455,7 @@ Add the canonical cross-league columns to `nba_stats_pbp` / `wnba_stats_pbp` row
 The returns table describes each column; the module docstring
 (`sportsdataverse.nba.nba_pbp_canonical`) gives the rules and the mapping from `sub_type` to the
 NCAA values. Existing columns are kept and rows keep their order; a column of the same name is replaced,
-so the function can run twice.
+so the function can run twice (the nine shared event-detail columns are kept when all nine arrive, typed).
 
 **Parameters**
 
@@ -523,14 +523,14 @@ so the function can run twice.
 | `away_team_id` | Int64 | Away team id: the team the game's `location` `v` rows most often carry. |
 | `home_score` | Int64 | Home team's running score (Int64): the last posted `score_home` in `order_index` order, 0 before the first score. A `"0"`/`"0"` row (most non-scoring rows through 2017) is not read; a period row is read unless it lowers the score. |
 | `away_score` | Int64 | Away team's running score (Int64), carried forward like `home_score`. |
-| `ft_number` | Int64 | Which free throw of the trip this attempt is (the 1 of `Free Throw 1 of 2`; 1 on a one-shot free throw); null off free throws and on one with a blank `sub_type`. |
-| `ft_attempts` | Int64 | Free throws in the trip (the 2 of `Free Throw 1 of 2`; 1 on a one-shot free throw); null where `ft_number` is. |
-| `foul_class` | String | Foul class, the shared vocabulary of the v3 descriptors and the NCAA release: `personal`, `shooting`, `shooting_block`, `blocking`, `offensive`, `charge`, `loose_ball`, `take`, `transition_take`, `away_from_play`, `clear_path`, `inbound`, `double_personal`, `technical`, `double_technical`, `defensive_three_seconds`, `flagrant_1` or `flagrant_2`, from `sub_type`. A release that already carries it keeps its own. Null on non-foul rows and on a foul with a blank `sub_type`. |
+| `ft_number` | Int32 | Which free throw of the trip this attempt is (the 1 of `Free Throw 1 of 2`; 1 on the G League's one-shot `Free Throw 2PT`), Int32; null on technical and other free throws without an `n of m`, and off free throws. |
+| `ft_attempts` | Int32 | Free throws in the trip (the 2 of `Free Throw 1 of 2`; 1 on the G League's one-shot `Free Throw 2PT`), Int32; null where `ft_number` is. |
+| `foul_class` | String | Foul class, the shared vocabulary of the v3 descriptors and the NCAA release: `personal`, `shooting`, `shooting_block`, `blocking`, `offensive`, `charge`, `loose_ball`, `take`, `transition_take`, `away_from_play`, `clear_path`, `inbound`, `double_personal`, `technical`, `double_technical`, `defensive_three_seconds`, `flagrant_1` or `flagrant_2`, from `sub_type`. A release that already carries it keeps its own. Null on non-foul rows and on a foul whose `sub_type` is blank or names no class. |
 | `is_shooting_foul` | Boolean | True on a shooting foul (`foul_class` `shooting` or `shooting_block`). |
 | `is_looseball_foul` | Boolean | True on a `Loose Ball` foul. |
 | `is_flagrant` | Boolean | True on a flagrant foul (`Flagrant Type 1` / `Flagrant Type 2`). |
 | `turnover_type` | String | Turnover kind under the NCAA words (`badpass`, `lostball`, `travel`, `offensive`, `shotclock`, `outofbounds`, ...), from `sub_type` including the pre-2018 names; `other` for a kind the NCAA has no word for. Null on non-turnover rows and on a turnover with a blank `sub_type`. |
-| `is_team_turnover` | Boolean | True on a turnover charged to the team: no `player_name` and `team_id` 0 (the team's id is in `person_id`). |
+| `is_team_turnover` | Boolean | True on a turnover charged to the team: a `person_id` set and either equal to `team_id` or with `team_id` 0 (the team's id is in `person_id`). |
 | `timeout_type` | String | Timeout kind: `full` (`Regular`), `short`, `official` (`Official` and `Official TV`) or `challenge`. Null on other rows and on a kind not mapped (the WNBA's `Reset`, blank). |
 | `challenge_outcome` | String | Replay-review ruling, the v3 descriptors' vocabulary: `overturned` (`Overturn` / `Changed`), `stands` or `supported`, on every Instant Replay row with a ruling (a coach's challenge or the referees' own review, which `is_ref_review` on the v3 rows tells apart); null otherwise. |
 | `assist_player_name` | String | The assister as the description writes him (`Brunson` in `(Brunson 5 AST)`); null on unassisted rows. |

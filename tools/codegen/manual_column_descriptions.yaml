@@ -87508,9 +87508,9 @@ nba_pbp_canonical:
   def_player_5: NBA Stats player id of defensive on-court player 5 of 5 during the event.
   description: Text description of the action (e.g. "Curry 26' 3PT Jump Shot (3 PTS)").
   event_type: The release's event type (made_shot, missed_shot, rebound, foul, free_throw, turnover, ...).
-  foul_class: 'Foul class, the shared vocabulary of the v3 descriptors and the NCAA release: ``personal``, ``shooting``, ``shooting_block``, ``blocking``, ``offensive``, ``charge``, ``loose_ball``, ``take``, ``transition_take``, ``away_from_play``, ``clear_path``, ``inbound``, ``double_personal``, ``technical``, ``double_technical``, ``defensive_three_seconds``, ``flagrant_1`` or ``flagrant_2``, from ``sub_type``. A release that already carries it keeps its own. Null on non-foul rows and on a foul with a blank ``sub_type``.'
-  ft_attempts: Free throws in the trip (the 2 of ``Free Throw 1 of 2``; 1 on a one-shot free throw); null where ``ft_number`` is.
-  ft_number: Which free throw of the trip this attempt is (the 1 of ``Free Throw 1 of 2``; 1 on a one-shot free throw); null off free throws and on one with a blank ``sub_type``.
+  foul_class: 'Foul class, the shared vocabulary of the v3 descriptors and the NCAA release: ``personal``, ``shooting``, ``shooting_block``, ``blocking``, ``offensive``, ``charge``, ``loose_ball``, ``take``, ``transition_take``, ``away_from_play``, ``clear_path``, ``inbound``, ``double_personal``, ``technical``, ``double_technical``, ``defensive_three_seconds``, ``flagrant_1`` or ``flagrant_2``, from ``sub_type``. A release that already carries it keeps its own. Null on non-foul rows and on a foul whose ``sub_type`` is blank or names no class.'
+  ft_attempts: Free throws in the trip (the 2 of ``Free Throw 1 of 2``; 1 on the G League's one-shot ``Free Throw 2PT``), Int32; null where ``ft_number`` is.
+  ft_number: Which free throw of the trip this attempt is (the 1 of ``Free Throw 1 of 2``; 1 on the G League's one-shot ``Free Throw 2PT``), Int32; null on technical and other free throws without an ``n of m``, and off free throws.
   game_id: Ten-character stats API game id (e.g. "0022500100"), shared by every action in the game.
   home_score: 'Home team''s running score (Int64): the last posted ``score_home`` in ``order_index`` order, 0 before the first score. A ``"0"``/``"0"`` row (most non-scoring rows through 2017) is not read; a period row is read unless it lowers the score.'
   home_team_id: 'Home team id: the team the game''s ``location`` ``h`` rows most often carry.'
@@ -87526,7 +87526,7 @@ nba_pbp_canonical:
   is_rebound: Whether the event is a rebound.
   is_shooting_foul: True on a shooting foul (``foul_class`` ``shooting`` or ``shooting_block``).
   is_substitution: Whether the event is a substitution.
-  is_team_turnover: 'True on a turnover charged to the team: no ``player_name`` and ``team_id`` 0 (the team''s id is in ``person_id``).'
+  is_team_turnover: 'True on a turnover charged to the team: a ``person_id`` set and either equal to ``team_id`` or with ``team_id`` 0 (the team''s id is in ``person_id``).'
   is_timeout: Whether the event is a timeout.
   is_turnover: Whether the event is a turnover.
   location: 'Side of the action: ``h`` (home) or ``v`` (visitor); blank (``""`` or ``" "``) on period, Instant Replay and ejection rows and on some foul and timeout rows.'

@@ -2,8 +2,8 @@
 
 :func:`nba_pbp_canonical` adds the names the NCAA play-by-play release already uses
 (:func:`~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_pbp_canonical` goes the other way), so one consumer
-reads both leagues. It touches no other column; a name below that the input already carries is rebuilt, so the
-output always holds these values:
+reads both leagues. It touches no other column; a name below that the input already carries is rebuilt (except the
+nine shared event-detail columns, kept when all nine arrive, typed), so the output always holds these values:
 
 * the running score as Int64, ``home_score`` / ``away_score``: the release's ``score_home`` / ``score_away``
   are strings, blank on the rows that do not score (through 2017 most post ``"0"``/``"0"`` instead), so the
@@ -323,7 +323,7 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
     The returns table describes each column; the module docstring
     (:mod:`sportsdataverse.nba.nba_pbp_canonical`) gives the rules and the mapping from ``sub_type`` to the
     NCAA values. Existing columns are kept and rows keep their order; a column of the same name is replaced,
-    so the function can run twice.
+    so the function can run twice (the nine shared event-detail columns are kept when all nine arrive, typed).
 
     Args:
         pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows, whole games; ``order_index`` orders the score
@@ -362,7 +362,7 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
     # its sub_type ("Coach Challenge   "), and 2011/2013 turnovers carry a sub_type of " ".
     at, st = pl.col("action_type").str.strip_chars(), pl.col("sub_type").str.strip_chars()
     named = st.fill_null("") != ""  # a blank sub_type gives no class rather than the default
-    is_foul, is_to = at == "Foul", at == "Turnover"
+    is_to = at == "Turnover"
     ast_name = pbp.select(pl.col("description").str.extract(r"\(([^()]+?) \d+ AST\)", 1))["description"]
     home_of = _home_away(pbp)
 

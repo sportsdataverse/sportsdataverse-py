@@ -361,4 +361,23 @@ def test_a_release_with_the_shared_columns_keeps_them(pbp: pl.DataFrame, out: pl
     )
     again = nba_pbp_canonical(carried)
     assert set(again["foul_class"].drop_nulls()) == {"from_the_release"}
-    assert again.select(list(_SHARED)).schema == out.select(list(_SHARED)).schema
+
+
+def test_a_bench_foul_is_technical_and_an_unnamed_class_is_null(pbp: pl.DataFrame) -> None:
+    # real foul and free-throw rows relabelled: "Bench" (the old map's technical), a sub_type naming no class, and
+    # a one-shot technical free throw, which has no "n of m"
+    foul = pbp.with_row_index("r").filter(pl.col("action_type").str.strip_chars() == "Foul")["r"].head(2).to_list()
+    ft = pbp.with_row_index("r").filter(pl.col("action_type").str.strip_chars() == "Free Throw")["r"][0]
+    sub = {foul[0]: "Bench", foul[1]: "Unclassed Thing", ft: "Free Throw Technical"}
+    r = pl.int_range(pl.len(), dtype=pl.UInt32)
+    edited = pbp.with_columns(
+        pl.when(r.is_in(list(sub)))
+        .then(r.replace_strict(sub, default=None))
+        .otherwise(pl.col("sub_type"))
+        .alias("sub_type")
+    )
+    out = nba_pbp_canonical(edited)
+    assert out["foul_class"][foul[0]] == "technical"
+    assert out["foul_class"][foul[1]] is None
+    assert out["ft_number"][ft] is None and out["ft_attempts"][ft] is None
+    assert out.schema["ft_number"] == pl.Int32
