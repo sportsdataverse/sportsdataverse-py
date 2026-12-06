@@ -132,6 +132,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [wnba_game_units](additional/analytics-2.md#wnba_game_units) | WNBA in-game units (league_id='10'). See sportsdataverse.nba.nba_game_stints.nba_game_units. |
 | [wnba_lineup_seasons](additional/analytics-2.md#wnba_lineup_seasons) | WNBA lineup seasons (league_id='10'). See sportsdataverse.nba.nba_lineup_seasons.nba_lineup_seasons. |
 | [wnba_matchup_drapm](additional/analytics-2.md#wnba_matchup_drapm) | WNBA matchup defensive RAPM (`league_id="10"`). |
+| [wnba_matchup_stints](additional/analytics-2.md#wnba_matchup_stints) | WNBA matchup stints (league_id='10'). See sportsdataverse.nba.nba_game_stints.nba_matchup_stints. |
 | [wnba_official_seasons](additional/analytics-2.md#wnba_official_seasons) | WNBA official season profiles: games, fouls and FTA per game, pace and home splits. |
 | [wnba_player_factor_rapm](additional/analytics-2.md#wnba_player_factor_rapm) | WNBA four-factor RAPM split (league_id='10'). See sportsdataverse.nba.nba_player_factor_rapm.nba_player_factor_rapm. |
 | [wnba_player_game_expected_box](additional/analytics-2.md#wnba_player_game_expected_box) | WNBA points, rebounds and assists per player-game against his season, per minute and usage-adjusted. |

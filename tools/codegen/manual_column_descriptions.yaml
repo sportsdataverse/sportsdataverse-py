@@ -87513,3 +87513,107 @@ nba_pbp_possession_flags:
   video_available: 1 when the stats site has video of the action, else 0.
   x_legacy: Shot x coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
   y_legacy: Shot y coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
+mbb_matchup_stints:
+  away_player_1: Away on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_2: Away on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_3: Away on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_4: Away on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_5: Away on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  away_poss: Away possessions started in the stint.
+  away_pts: Points the away side scored in the stint.
+  away_team_id: Away team id (ESPN team id in college; null for a non-Division I side, which has none).
+  clock_in: 'Period clock (seconds left) when the stint began: where the previous stint of the period ended, or the period''s full length.'
+  clock_out: Period clock (seconds left) when the stint ended.
+  game_id: Game id (the NCAA contest id in college, the stats.nba.com game id in the pros).
+  home_player_1: Home on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_2: Home on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_3: Home on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_4: Home on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_5: Home on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  home_poss: Home possessions started in the stint.
+  home_pts: Points the home side scored in the stint.
+  home_team_id: Home team id (ESPN team id in college; null for a non-Division I side, which has none).
+  minutes: '``seconds`` / 60.'
+  n_actions: Stint rows (actions) in the stint.
+  period: Period of the stint.
+  season: Season, named by the year it ends.
+  seconds: Seconds the stint lasted, rounded to 6 places; a period's stints add up to its length, and a stint always has time on it (a substitution's 0-second half-made lineups fold into the next).
+  stint_number: 'The matchup stint''s place in the game, 1 for the first: a new stint starts when either side''s five or the period changes.'
+nba_matchup_stints:
+  away_player_1: Away on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_2: Away on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_3: Away on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_4: Away on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_5: Away on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  away_poss: Away possessions started in the stint.
+  away_pts: Points the away side scored in the stint.
+  away_team_id: Away team id (ESPN team id in college; null for a non-Division I side, which has none).
+  clock_in: 'Period clock (seconds left) when the stint began: where the previous stint of the period ended, or the period''s full length.'
+  clock_out: Period clock (seconds left) when the stint ended.
+  game_id: Game id (the NCAA contest id in college, the stats.nba.com game id in the pros).
+  home_player_1: Home on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_2: Home on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_3: Home on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_4: Home on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_5: Home on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  home_poss: Home possessions started in the stint.
+  home_pts: Points the home side scored in the stint.
+  home_team_id: Home team id (ESPN team id in college; null for a non-Division I side, which has none).
+  minutes: '``seconds`` / 60.'
+  n_actions: Stint rows (actions) in the stint.
+  period: Period of the stint.
+  season: Season, named by the year it ends.
+  seconds: Seconds the stint lasted, rounded to 6 places; a period's stints add up to its length, and a stint always has time on it (a substitution's 0-second half-made lineups fold into the next).
+  stint_number: 'The matchup stint''s place in the game, 1 for the first: a new stint starts when either side''s five or the period changes.'
+wbb_matchup_stints:
+  away_player_1: Away on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_2: Away on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_3: Away on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_4: Away on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_5: Away on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  away_poss: Away possessions started in the stint.
+  away_pts: Points the away side scored in the stint.
+  away_team_id: Away team id (ESPN team id in college; null for a non-Division I side, which has none).
+  clock_in: 'Period clock (seconds left) when the stint began: where the previous stint of the period ended, or the period''s full length.'
+  clock_out: Period clock (seconds left) when the stint ended.
+  game_id: Game id (the NCAA contest id in college, the stats.nba.com game id in the pros).
+  home_player_1: Home on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_2: Home on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_3: Home on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_4: Home on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_5: Home on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  home_poss: Home possessions started in the stint.
+  home_pts: Points the home side scored in the stint.
+  home_team_id: Home team id (ESPN team id in college; null for a non-Division I side, which has none).
+  minutes: '``seconds`` / 60.'
+  n_actions: Stint rows (actions) in the stint.
+  period: Period of the stint.
+  season: Season, named by the year it ends.
+  seconds: Seconds the stint lasted, rounded to 6 places; a period's stints add up to its length, and a stint always has time on it (a substitution's 0-second half-made lineups fold into the next).
+  stint_number: 'The matchup stint''s place in the game, 1 for the first: a new stint starts when either side''s five or the period changes.'
+wnba_matchup_stints:
+  away_player_1: Away on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_2: Away on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_3: Away on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_4: Away on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_5: Away on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  away_poss: Away possessions started in the stint.
+  away_pts: Points the away side scored in the stint.
+  away_team_id: Away team id (ESPN team id in college; null for a non-Division I side, which has none).
+  clock_in: 'Period clock (seconds left) when the stint began: where the previous stint of the period ended, or the period''s full length.'
+  clock_out: Period clock (seconds left) when the stint ended.
+  game_id: Game id (the NCAA contest id in college, the stats.nba.com game id in the pros).
+  home_player_1: Home on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_2: Home on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_3: Home on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_4: Home on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_5: Home on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  home_poss: Home possessions started in the stint.
+  home_pts: Points the home side scored in the stint.
+  home_team_id: Home team id (ESPN team id in college; null for a non-Division I side, which has none).
+  minutes: '``seconds`` / 60.'
+  n_actions: Stint rows (actions) in the stint.
+  period: Period of the stint.
+  season: Season, named by the year it ends.
+  seconds: Seconds the stint lasted, rounded to 6 places; a period's stints add up to its length, and a stint always has time on it (a substitution's 0-second half-made lineups fold into the next).
+  stint_number: 'The matchup stint''s place in the game, 1 for the first: a new stint starts when either side''s five or the period changes.'
