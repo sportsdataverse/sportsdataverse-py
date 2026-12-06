@@ -61,6 +61,9 @@ def test_every_overtime_period_opens_a_drive():
     assert first.filter((pl.col("new_period") == True) & (pl.col("period.number") > 4))["new_drive"].all()
 
 
+# 401628439's period steps back (an overtime touchdown ESPN labels period 2);
+# tests/cfb/test_cfb_whole_game_oracle.py::test_period_monotonic_or_the_step_back_warns asserts the warning.
+@pytest.mark.filterwarnings(r"ignore:CFB game 401628439. the period steps back:sportsdataverse.errors.PlayOrderWarning")
 def test_a_failed_two_point_try_is_no_first_down():
     """401628439 (2024, eight overtimes): "Two-Point Conversion failed" rows have no distance; none ends a series
     as a first down."""
