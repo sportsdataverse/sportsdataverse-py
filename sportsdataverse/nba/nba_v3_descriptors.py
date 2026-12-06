@@ -4,8 +4,9 @@ Applied by :func:`~sportsdataverse.nba.nba_enhanced_pbp.enhanced_pbp_from_payloa
 The names and dtypes are the ESPN ones
 (:data:`sportsdataverse._basketball_pbp_flags.DESCRIPTOR_SCHEMA`), and the shot, foul and turnover
 labels come from the same pattern tables, so one vocabulary spans every basketball pbp release. v3 adds
-values ESPN does not send: ``timeout_type`` ``challenge``, ``violation_type`` ``jump_ball``, and a coach's
-challenge leaves ``challenge_timeout_retained`` null (v3 does not say). The v3 frame already carries ten of those columns
+values ESPN does not send: ``timeout_type`` ``challenge``, ``violation_type`` ``jump_ball`` and
+``double_lane``, and a coach's challenge leaves ``challenge_timeout_retained`` null (v3 does not say).
+The v3 frame already carries ten of those columns
 (``is_made_shot`` ... ``is_timeout`` and ``is_field_goal``, which v3 ships as a 0/1 Int64), so only the
 others are appended, plus :data:`V3_EXTRA_SCHEMA`: the counters the v3 description carries.
 
@@ -75,6 +76,7 @@ _VIOLATIONS = {
     "delay of game": "delay_of_game",
     "defensive goaltending": "defensive_goaltending",
     "lane": "lane",
+    "double lane": "double_lane",
     "jump ball": "jump_ball",
 }
 #: matched by contains (``Official TV`` is official); the WNBA's ``Reset`` stays unclassed, as on ESPN
@@ -172,7 +174,7 @@ def _linked_flags(desc: pl.Expr) -> list[pl.Expr]:
     miss = pl.col("is_missed_shot") | missed_ft
     by_order = {"order_by": "order_index"}
     last_team = pl.when(miss).then(pl.col("_team")).forward_fill().over("game_id", **by_order)
-    # a free throw without "n of m" (a technical, or no sub_type) is a trip of one: never non-final
+    # no "n of m" (a technical, a bare "Free Throw Clear Path", no sub_type): treated as a trip of one
     nonfinal_ft = missed_ft & (pl.col("ft_number") < pl.col("ft_attempts")).fill_null(False)
     last_nonfinal = pl.when(miss).then(nonfinal_ft).forward_fill().over("game_id", **by_order)
     reb = pl.col("is_rebound")
