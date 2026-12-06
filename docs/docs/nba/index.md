@@ -18,7 +18,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 | [Basketball-Reference](#basketball-reference) | `www.basketball-reference.com` | 9 | none (slow, owner agreement) |
 | [RealGM](#realgm) | `basketball.realgm.com` | 18 | none |
 | [Public model datasets](#public-model-datasets) | `dunksandthrees.com` | 7 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 305 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 306 | — |
 
 ## ESPN {#espn}
 
@@ -229,13 +229,14 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`nba_l2m_games`](reference/additional/analytics-3#nba_l2m_games)
 - [`nba_lineup_count_rows`](reference/additional/analytics-3#nba_lineup_count_rows)
 - [`nba_lineup_seasons`](reference/additional/analytics-4#nba_lineup_seasons)
+- [`nba_matchup_stints`](reference/additional/analytics-4#nba_matchup_stints)
 - [`nba_neutral_site_games`](reference/additional/analytics-4#nba_neutral_site_games)
 - [`nba_official_seasons`](reference/additional/analytics-4#nba_official_seasons)
 - [`nba_play_context`](reference/additional/analytics-4#nba_play_context)
 - [`nba_play_style_features`](reference/additional/analytics-4#nba_play_style_features)
 - [`nba_player_ages`](reference/additional/analytics-4#nba_player_ages)
 - [`nba_player_factor_rapm`](reference/additional/analytics-4#nba_player_factor_rapm)
-- [`nba_player_game_expected_box`](reference/additional/analytics-4#nba_player_game_expected_box)
+- [`nba_player_game_expected_box`](reference/additional/analytics-5#nba_player_game_expected_box)
 - [`nba_player_identity`](reference/additional/analytics-5#nba_player_identity)
 - [`nba_player_on_off`](reference/additional/analytics-5#nba_player_on_off)
 - [`nba_player_play_styles`](reference/additional/analytics-5#nba_player_play_styles)
@@ -246,7 +247,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`nba_player_war`](reference/additional/analytics-5#nba_player_war)
 - [`nba_player_wowy`](reference/additional/analytics-5#nba_player_wowy)
 - [`nba_playoff_series`](reference/additional/analytics-5#nba_playoff_series)
-- [`nba_playoff_series_players`](reference/additional/analytics-5#nba_playoff_series_players)
+- [`nba_playoff_series_players`](reference/additional/analytics-6#nba_playoff_series_players)
 - [`nba_playoff_series_teams`](reference/additional/analytics-6#nba_playoff_series_teams)
 - [`nba_playtype_ratings`](reference/additional/analytics-6#nba_playtype_ratings)
 - [`nba_possession_rate_rows`](reference/additional/analytics-6#nba_possession_rate_rows)
@@ -263,7 +264,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`nba_situation_rows`](reference/additional/analytics-6#nba_situation_rows)
 - [`nba_situational_lineup`](reference/additional/analytics-6#nba_situational_lineup)
 - [`nba_situational_player`](reference/additional/analytics-6#nba_situational_player)
-- [`nba_situational_team`](reference/additional/analytics-6#nba_situational_team)
+- [`nba_situational_team`](reference/additional/analytics-7#nba_situational_team)
 - [`nba_situational_team_games`](reference/additional/analytics-7#nba_situational_team_games)
 - [`nba_stint_rows`](reference/additional/analytics-7#nba_stint_rows)
 - [`nba_team_clutch`](reference/additional/analytics-7#nba_team_clutch)

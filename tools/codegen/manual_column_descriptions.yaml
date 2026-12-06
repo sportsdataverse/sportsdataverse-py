@@ -6071,9 +6071,10 @@ infographicfanduelplayer:
   player_position: Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C').
   usg_pct: Percentage or rate for usage percentage in the requested NBA or WNBA Stats split.
 injuries:
-  display_name: Athlete's full display name as shown on ESPN.
-  id: ESPN numeric identifier for the athlete.
-  injuries: 'Injury entries for the athlete (list of dicts, stringified): status, type, details, dates.'
+  display_name: Team's full display name as shown on ESPN (e.g., "Atlanta Hawks"); each row is one team.
+  id: ESPN numeric identifier for the team.
+  injuries: "Injury entries for the team's athletes (list of dicts, stringified): each names the athlete and carries status,
+    type, details, dates and ESPN's comments."
 kicking_summary:
   attempts: Kickoffs by the player.
   attempts_with_hangtime: Kickoffs with a PFF-recorded hangtime.
@@ -76970,6 +76971,29 @@ elh_game_ids:
   key: Full S3 object key of the play-by-play file.
   last_modified: Time the file was last written, an ISO 8601 UTC timestamp string from the S3 listing.
   size: File size in bytes; a file of a few hundred bytes is written ahead of a game and holds no events.
+athlete_career_stats:
+  athlete_id: ESPN athlete id, read from the payload's athlete link; the same on every row.
+  split_name: Name of the stat split (Core v2 answers one, "All Splits").
+  category_name: ESPN stat category of the row (e.g., "defensive", "general", "offensive").
+  stat_name: ESPN stat key in camelCase (e.g., "blocks", "defensiveRebounds").
+  stat_abbreviation: Short label of the stat (e.g., "BLK").
+  stat_value: Numeric value of the athlete's stat; without a stat_type, a career total (or per-game rate, for the per-game
+    stats). Null where ESPN sends no number (NHL rpi comes as value null with displayValue "0"), and for any non-number value.
+  stat_display_value: The value as ESPN displays it (a string, e.g., "249").
+  stat_description: ESPN's one-sentence definition of the stat.
+athlete_eventlog:
+  season: Season of the log, read from the payload's $ref (/seasons/<year>/); ESPN serves the athlete's current season.
+  event_id: ESPN event (game) id, read from the item's event link.
+  competition_id: ESPN competition id, read from the item's competition link (the event id for a one-game event).
+  team_id: ESPN id of the team the athlete played for in that game.
+  played: True when the athlete appeared in the game.
+  event_ref: Core v2 URL of the event.
+  competition_ref: Core v2 URL of the competition.
+  statistics_ref: Core v2 URL of the athlete's statistics for that game (one more request reads them).
+  count: "Games in the athlete's log across every page (the events envelope's count), the same on every row; more than the
+    row count means this is one page of several (pass params={'page': n})."
+  page_count: Pages the log spans (the events envelope's pageCount, 25 games a page), the same on every row; above 1 means
+    rows are missing from this frame.
 athlete_contracts:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
@@ -77076,6 +77100,25 @@ season_recruits:
 season_type_corrections:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+season_type_leaders:
+  season: Season of the leaderboard, read from the payload's $ref (/seasons/<year>/).
+  season_type: Season type of the leaderboard (e.g., 2 regular season, 3 postseason; soccer uses 1), read from the payload's
+    $ref (/types/<type>/).
+  category_name: ESPN stat key of the leaderboard (e.g., "pointsPerGame", "passingYards", "goalsLeaders").
+  category_display_name: Full name of the leaderboard (e.g., "Points Per Game").
+  category_short_display_name: Short name of the leaderboard (e.g., "PPG").
+  category_abbreviation: Abbreviation of the leaderboard's stat (e.g., "PTS").
+  sort_order: Place of the leader in the category's list, from 1 (25 a category); a position, not a rank, so tied values
+    still count up.
+  athlete_id: ESPN athlete id, read from the leader's athlete link.
+  team_id: ESPN team id, read from the leader's team link; null where ESPN gives no team link, as on every row of an
+    individual sport such as PGA golf and for some MLB leaders.
+  value: The leader's value of the category's stat.
+  display_value: 'The value as ESPN displays it; soccer gives a summary here instead (e.g., "Matches: 35, Goals: 27").'
+  short_display_value: 'Short form of the soccer summary (e.g., "M: 35, G: 27: A: 8"); soccer only, null elsewhere.'
+  athlete_ref: Core v2 URL of the athlete for that season.
+  team_ref: Core v2 URL of the athlete's team for that season.
+  statistics_ref: Core v2 URL of the athlete's full statistics for that season and season type.
 season_types:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
@@ -87357,6 +87400,7 @@ nba_pbp_canonical:
   video_available: 1 when the stats site has video of the action, else 0.
   x_legacy: Shot x coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
   y_legacy: Shot y coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
+  is_paint: 'True on a two-point attempt in the lane: 16 ft wide (``|x_legacy| <= 80``) out to the free-throw line (``y_legacy <= 137``), what the NCAA scorer''s "points in the paint" tag marks. The release writes rim shots, and a few twos with no location, at (0, 0); those count.'
 ncaa_pbp_shot_locations:
   assist_player: Name of the player credited with the assist on a made shot, when present.
   away: Away team name as stats.ncaa.org prints it.
@@ -87513,3 +87557,109 @@ nba_pbp_possession_flags:
   video_available: 1 when the stats site has video of the action, else 0.
   x_legacy: Shot x coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
   y_legacy: Shot y coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
+  is_second_chance: 'True on the offense''s shot or free throw after a rebound by the offense earlier in the same possession (the NCAA event-level tag). A team rebound counts, on the side its ``location`` names; a rebound after a free throw that leaves the ball dead (not the last of its trip, or technical or flagrant) does not. The possessions release''s own ``is_second_chance`` is possession-level. Null when ``offense_team_id`` is null (no possession covers the row).'
+  is_from_turnover: 'True on the offense''s shot or free throw in a possession that follows the other side''s possession ending on a turnover, in the same period (the NCAA "points off turnovers" tag). Null when ``offense_team_id`` is null (no possession covers the row).'
+mbb_matchup_stints:
+  away_player_1: Away on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_2: Away on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_3: Away on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_4: Away on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_5: Away on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  away_poss: Away possessions started in the stint.
+  away_pts: Points the away side scored in the stint.
+  away_team_id: Away team id (ESPN team id in college; null for a non-Division I side, which has none).
+  clock_in: 'Period clock (seconds left) when the stint began: where the previous stint of the period ended, or the period''s full length.'
+  clock_out: Period clock (seconds left) when the stint ended.
+  game_id: Game id (the NCAA contest id in college, the stats.nba.com game id in the pros).
+  home_player_1: Home on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_2: Home on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_3: Home on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_4: Home on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_5: Home on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  home_poss: Home possessions started in the stint.
+  home_pts: Points the home side scored in the stint.
+  home_team_id: Home team id (ESPN team id in college; null for a non-Division I side, which has none).
+  minutes: '``seconds`` / 60.'
+  n_actions: Stint rows (actions) in the stint.
+  period: Period of the stint.
+  season: Season, named by the year it ends.
+  seconds: Seconds the stint lasted, rounded to 6 places; a period's stints add up to its length, and a stint always has time on it (a substitution's 0-second half-made lineups fold into the next).
+  stint_number: 'The matchup stint''s place in the game, 1 for the first: a new stint starts when either side''s five or the period changes.'
+nba_matchup_stints:
+  away_player_1: Away on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_2: Away on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_3: Away on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_4: Away on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_5: Away on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  away_poss: Away possessions started in the stint.
+  away_pts: Points the away side scored in the stint.
+  away_team_id: Away team id (ESPN team id in college; null for a non-Division I side, which has none).
+  clock_in: 'Period clock (seconds left) when the stint began: where the previous stint of the period ended, or the period''s full length.'
+  clock_out: Period clock (seconds left) when the stint ended.
+  game_id: Game id (the NCAA contest id in college, the stats.nba.com game id in the pros).
+  home_player_1: Home on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_2: Home on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_3: Home on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_4: Home on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_5: Home on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  home_poss: Home possessions started in the stint.
+  home_pts: Points the home side scored in the stint.
+  home_team_id: Home team id (ESPN team id in college; null for a non-Division I side, which has none).
+  minutes: '``seconds`` / 60.'
+  n_actions: Stint rows (actions) in the stint.
+  period: Period of the stint.
+  season: Season, named by the year it ends.
+  seconds: Seconds the stint lasted, rounded to 6 places; a period's stints add up to its length, and a stint always has time on it (a substitution's 0-second half-made lineups fold into the next).
+  stint_number: 'The matchup stint''s place in the game, 1 for the first: a new stint starts when either side''s five or the period changes.'
+wbb_matchup_stints:
+  away_player_1: Away on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_2: Away on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_3: Away on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_4: Away on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_5: Away on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  away_poss: Away possessions started in the stint.
+  away_pts: Points the away side scored in the stint.
+  away_team_id: Away team id (ESPN team id in college; null for a non-Division I side, which has none).
+  clock_in: 'Period clock (seconds left) when the stint began: where the previous stint of the period ended, or the period''s full length.'
+  clock_out: Period clock (seconds left) when the stint ended.
+  game_id: Game id (the NCAA contest id in college, the stats.nba.com game id in the pros).
+  home_player_1: Home on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_2: Home on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_3: Home on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_4: Home on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_5: Home on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  home_poss: Home possessions started in the stint.
+  home_pts: Points the home side scored in the stint.
+  home_team_id: Home team id (ESPN team id in college; null for a non-Division I side, which has none).
+  minutes: '``seconds`` / 60.'
+  n_actions: Stint rows (actions) in the stint.
+  period: Period of the stint.
+  season: Season, named by the year it ends.
+  seconds: Seconds the stint lasted, rounded to 6 places; a period's stints add up to its length, and a stint always has time on it (a substitution's 0-second half-made lineups fold into the next).
+  stint_number: 'The matchup stint''s place in the game, 1 for the first: a new stint starts when either side''s five or the period changes.'
+wnba_matchup_stints:
+  away_player_1: Away on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_2: Away on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_3: Away on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_4: Away on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_5: Away on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  away_poss: Away possessions started in the stint.
+  away_pts: Points the away side scored in the stint.
+  away_team_id: Away team id (ESPN team id in college; null for a non-Division I side, which has none).
+  clock_in: 'Period clock (seconds left) when the stint began: where the previous stint of the period ended, or the period''s full length.'
+  clock_out: Period clock (seconds left) when the stint ended.
+  game_id: Game id (the NCAA contest id in college, the stats.nba.com game id in the pros).
+  home_player_1: Home on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_2: Home on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_3: Home on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_4: Home on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_5: Home on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  home_poss: Home possessions started in the stint.
+  home_pts: Points the home side scored in the stint.
+  home_team_id: Home team id (ESPN team id in college; null for a non-Division I side, which has none).
+  minutes: '``seconds`` / 60.'
+  n_actions: Stint rows (actions) in the stint.
+  period: Period of the stint.
+  season: Season, named by the year it ends.
+  seconds: Seconds the stint lasted, rounded to 6 places; a period's stints add up to its length, and a stint always has time on it (a substitution's 0-second half-made lineups fold into the next).
+  stint_number: 'The matchup stint''s place in the game, 1 for the first: a new stint starts when either side''s five or the period changes.'

@@ -1,5 +1,48 @@
-columns: []
-kind: dataframe
 schema: season_type_leaders
-unverified: 'parser: parse_items returns no columns on the live payload (nba, nfl, mlb, nhl, wnba, cfb, mbb, wbb, 2026-10-07);
-  its rows sit under keys it does not read (top level: $ref, abbreviation, categories, id, name, type)'
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: season_type
+  type: integer
+  description: ''
+- name: category_name
+  type: character
+  description: ''
+- name: category_display_name
+  type: character
+  description: ''
+- name: category_short_display_name
+  type: character
+  description: ''
+- name: category_abbreviation
+  type: character
+  description: ''
+- name: sort_order
+  type: integer
+  description: ''
+- name: athlete_id
+  type: integer
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: value
+  type: double
+  description: ''
+- name: display_value
+  type: character
+  description: ''
+- name: short_display_value
+  type: character
+  description: ''
+- name: athlete_ref
+  type: character
+  description: ''
+- name: team_ref
+  type: character
+  description: ''
+- name: statistics_ref
+  type: character
+  description: ''

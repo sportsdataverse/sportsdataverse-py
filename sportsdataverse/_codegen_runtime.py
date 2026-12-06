@@ -328,9 +328,19 @@ def _espn_not_supported(url: str, text: str) -> bool:
     probabilities of a game not yet started, or of any NHL / soccer game ("Probabilities are not
     supported for sport: ..."), and for all-time leaders outside the four pro leagues
     ("getLeadersAllTime not supported for ..."). Checked 2026-11-17.
+
+    A query parameter ESPN does not take is a bad request, not an absent resource, even though
+    the message says "not supported": Core v2 ``/athletes?active=true`` answers
+    ``"'active' query param not supported for sport/league"`` for soccer, the CFL and most
+    basketball leagues (2026-12-05). That one stays a 400 (``ValueError``).
     """
     host = urlsplit(url).netloc.lower()
-    return (host == "espn.com" or host.endswith(".espn.com")) and "not supported" in (text or "").lower()
+    message = (text or "").lower()
+    return (
+        (host == "espn.com" or host.endswith(".espn.com"))
+        and "not supported" in message
+        and "query param" not in message
+    )
 
 
 def _check_status(url: str, status: Any, text: str = "", *, label: Optional[str] = None) -> None:
@@ -338,7 +348,8 @@ def _check_status(url: str, status: Any, text: str = "", *, label: Optional[str]
 
     * 404 -> :class:`~sportsdataverse.errors.NoDataError`: the host answered "nothing here".
       So does an ESPN 400 saying the resource is "not supported" (:func:`_espn_not_supported`).
-    * 400 / 422 -> :class:`ValueError`: the request itself is wrong; retrying cannot help.
+    * 400 / 422 -> :class:`ValueError`: the request itself is wrong; retrying cannot help. That
+      includes ESPN's "query param not supported" 400.
     * anything else (a 401/403/429/5xx that outlived the retries) ->
       :class:`~sportsdataverse.errors.AssetFetchError`: the answer is unknown.
 

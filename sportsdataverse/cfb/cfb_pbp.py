@@ -2809,6 +2809,7 @@ _RECOVERED_BY_NAME_RE = (
 from sportsdataverse.football.usage_box import SECTIONS as _USAGE_SECTIONS  # noqa: E402
 from sportsdataverse.football.usage_box import create_usage_box as _create_usage_box  # noqa: E402
 from sportsdataverse.football.series import add_series_data as _add_series_data  # noqa: E402
+from sportsdataverse.football.fixed_drives import add_fixed_drives_series as _add_fixed_drives_series
 
 
 #: A kick row whose field position is NOT one clean kick plus at most one return by
@@ -12096,6 +12097,7 @@ class CFBPlayProcess(object):
                     .pipe(self.__process_xpass)
                     .pipe(self.__add_drive_data)
                     .pipe(_add_possession_flags, league="cfb")
+                    .pipe(_add_fixed_drives_series, ot_drive_ids=True)
                     .pipe(self.__process_qbr)
                 )
                 self.plays_json = self.plays_json.pipe(self.__join_participants)

@@ -272,7 +272,7 @@ espn_soccer_teams_core(league='eng.1')
 
 ### See Also {#espn_soccer_teams_core-see-also}
 
-- [`espn_soccer_teams_site`](../site.md#espn_soccer_teams_site) — the team list itself, with names and ids (Site v2).
+- [`espn_soccer_teams_site`](../site/team.md#espn_soccer_teams_site) — the team list itself, with names and ids (Site v2).
 
 ## espn_soccer_team_core
 
@@ -352,7 +352,7 @@ espn_soccer_team_core(league='eng.1', team_id='4')
 
 ### See Also {#espn_soccer_team_core-see-also}
 
-- [`espn_soccer_team`](../site.md#espn_soccer_team) — the same team from Site v2.
+- [`espn_soccer_team`](../site/team.md#espn_soccer_team) — the same team from Site v2.
 
 ## espn_soccer_venues
 
@@ -899,7 +899,7 @@ espn_soccer_standings_core(league='eng.1')
 
 ### See Also {#espn_soccer_standings_core-see-also}
 
-- [`espn_soccer_standings`](../site.md#espn_soccer_standings) — the standings table itself (ESPN's `/apis/v2` Site host).
+- [`espn_soccer_standings`](../site/other.md#espn_soccer_standings) — the standings table itself (ESPN's `/apis/v2` Site host).
 
 ## espn_soccer_leaders_core
 

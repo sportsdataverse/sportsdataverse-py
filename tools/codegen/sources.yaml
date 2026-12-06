@@ -830,6 +830,7 @@ categories:
       - sportsdataverse.football.sources.*
       - sportsdataverse.football.play_participants
       - sportsdataverse.football.series
+      - sportsdataverse.football.fixed_drives
       - sportsdataverse.football.box
       - sportsdataverse.football.positions
       - sportsdataverse.football.attribution
