@@ -1,10 +1,83 @@
 ---
-title: "Men's college basketball — additional Python functions — stats.ncaa.org: transform_shot–validate_lineup"
-sidebar_label: "stats.ncaa.org: transform_shot–validate_lineup"
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: td_at–validate_lineup"
+sidebar_label: "stats.ncaa.org: td_at–validate_lineup"
 sidebar_position: 7
-description: "Men's college basketball — additional Python functions — stats.ncaa.org: transform_shot–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: td_at–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — stats.ncaa.org: transform_shot–validate_lineup
+# Men's college basketball — additional Python functions — stats.ncaa.org: td_at–validate_lineup
+
+### td_at {#td_at}
+
+`td_at(row: 'Tag', n: 'int') -> 'Optional[Tag]'`
+
+JSoup `row >?> element("td:eq(n)")`: the `n`-th `<td>` child.
+
+Soupsieve has no `:eq()` positional pseudo-class (unlike JSoup), so
+this is a plain 0-indexed lookup into `row.find_all("td")`, guarded
+against an out-of-range index (JSoup's `>?>` returns `None` rather
+than raising when the selector matches nothing).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `row` | `Tag` |  | The row (or other container) element to search. |
+| `n` | `int` |  | The 0-indexed `<td>` position. |
+
+**Returns**
+
+The `n`-th `<td>` descendant, or `None` if `row` has fewer than `n + 1` of them.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_html import parse_html, td_at
+soup = parse_html("<tr><td>A</td><td>B</td></tr>")
+row = soup.find("tr")
+td_at(row, 1).get_text()  # "B"
+td_at(row, 5)  # None
+```
+
+### team_aggregate {#team_aggregate}
+
+`team_aggregate(stints: 'pl.DataFrame', players: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+Model-implied team ratings from player coefficients.
+
+For each team: `team_orapm` is the possession-weighted mean over its
+offensive stints of the on-floor five's `orapm` sum; `team_drapm`
+likewise with `drapm` over its defensive stints; `team_net` is their
+sum. This is exactly what the fitted model predicts for the team's
+average possession (excluding opponent terms and home-court), so it is
+the faithful aggregate to hold against an external team rating (Torvik
+AdjEM) in the oracle gate.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `stints` | `DataFrame` |  | Output of `aggregate_stints`. |
+| `players` | `DataFrame` |  | Players frame from `solve_rapm_league` (needs `player_id`, `orapm`, `drapm`). A player absent from it contributes 0 -- the model's own convention for an unrated column. |
+
+**Returns**
+
+One row per team: `team`, `team_orapm`, `team_drapm`, `team_net`, `off_poss`, `def_poss`.
+
+| col_name | type | description |
+|---|---|---|
+| `team` | String | Team-side label or team identifier. |
+| `team_orapm` | Float64 | Possession-weighted mean, over the team's offensive stints, of the on-floor five's summed orapm (per 100). |
+| `team_drapm` | Float64 | Possession-weighted mean, over the team's defensive stints, of the on-floor five's summed drapm (per 100). |
+| `team_net` | Float64 | team_orapm plus team_drapm: the team's net rating implied by its players' RAPM. |
+| `off_poss` | Int64 | Team's total offensive possessions (n_poss summed over the stints it had the ball); the weight behind team_orapm. |
+| `def_poss` | Int64 | Team's total defensive possessions (n_poss summed over the stints it defended); the weight behind team_drapm. |
+
+**Example**
+
+```python
+teams = team_aggregate(stints, players)
+joined = teams.join(torvik, on="team", how="inner")
+```
 
 ### transform_shot_location {#transform_shot_location}
 

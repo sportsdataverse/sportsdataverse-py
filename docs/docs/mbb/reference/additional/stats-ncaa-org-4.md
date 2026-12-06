@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–team_aggregate"
-sidebar_label: "stats.ncaa.org: ncaa_pbp–team_aggregate"
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–sum_shot"
+sidebar_label: "stats.ncaa.org: ncaa_pbp–sum_shot"
 sidebar_position: 6
-description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–team_aggregate — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–sum_shot — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–team_aggregate
+# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–sum_shot
 
 ### ncaa_pbp_shot_locations {#ncaa_pbp_shot_locations}
 
@@ -120,15 +120,15 @@ seconds, so the time key is the chart's floor. Free throws, non-shots and unpair
 | `is_one_and_one` | Boolean | Flag marking a bonus one-and-one free-throw trip. |
 | `is_flagrant` | Boolean | Flag marking the foul as flagrant. |
 | `foul_tech_class` | String | Parsed technical-foul class for technical foul events, when present. |
-| `possession_start_type` | String |  |
-| `is_ato` | Boolean |  |
-| `seconds_into_possession` | Float64 |  |
-| `is_putback` | Boolean |  |
-| `is_and_one` | Boolean |  |
-| `ft_trip_id` | Int32 |  |
-| `ft_trip_kind` | String |  |
-| `is_end_period_heave` | Boolean |  |
-| `is_clutch` | Boolean |  |
+| `possession_start_type` | String | How the row's possession began: period_start, or the last hand-over before its first row (after_made_fg, after_made_ft, after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or after_def_rebound for a miss whose rebound won the ball; a technical or flagrant free throw hands nothing over, unless the other team's shooting or bonus foul shares its clock, since stats.ncaa.org labels by clock); after_other_dead_ball when none came since the previous possession began. Null on a row in no possession, and on every row of an unsplit 2009-10 page. |
+| `is_ato` | Boolean | True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over and the possession's first field-goal attempt, free throw or turnover. Null on every row of an unsplit 2009-10 page. |
+| `seconds_into_possession` | Float64 | Period-clock seconds since the possession began: since the hand-over (the period's start for period_start, from 20:00 for a half, 10:00 for a quarter, 5:00 for an overtime; the rebound when the possession's first row is a rebound that won a miss). stats.ncaa.org keeps the winning rebound on the old possession, so after a miss this counts from the miss. Null on every row of an unsplit 2009-10 page. |
+| `is_putback` | Boolean | True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came first). Null on every row of an unsplit 2009-10 page. |
+| `is_and_one` | Boolean | True on a made field goal with a foul by the other team at its clock whose team shoots the next free throw alone (1 of 1, regular) within 5 seconds; False when that free throw is a technical or flagrant; null where it names no n of m (a V1 text page). Null on every row of an unsplit 2009-10 page. |
+| `ft_trip_id` | Int32 | The free-throw trip, numbered 1, 2, ... in the game by its first row, on free-throw rows: one team's free throws each within 5 seconds of the last (the clock can run between them), the j-th 1 of m, 2 of m, ... of one kind and length making that trip j. Null off free throws. Null on every row of an unsplit 2009-10 page. |
+| `ft_trip_kind` | String | The trip's kind: technical or flagrant (the free throw says so), and_one, away_from_play, shooting (the other team's foul at that clock is a shooting foul) or bonus (a classed non-shooting foul); null when the foul's class is unknown. Null on every row of an unsplit 2009-10 page. |
+| `is_end_period_heave` | Boolean | Never True on stats.ncaa.org rows: the flag needs a shot typed a heave or a shot distance (ESPN), and stats.ncaa.org names no heave shot type and carries no distance. False on other attempts and off field goals; null on an attempt in the last 4 seconds with no shot type (a V1 text page). Null on every row of an unsplit 2009-10 page. |
+| `is_clutch` | Boolean | True in the last 5:00 of regulation's last period (the second half, or the fourth quarter for women's quarters) or of an overtime, with the score within 5 points before the play. Null on every row of an unsplit 2009-10 page. |
 | `ft_awarded` | Int64 | Number of free throws awarded by the foul. |
 | `turnover_type` | String | Turnover kind from the play text, as the page spells it (badpass, lostball, travel, ...); null otherwise. |
 | `is_team_turnover` | Boolean | Flag marking a turnover charged to the team rather than an individual player. |
@@ -1215,77 +1215,4 @@ from sportsdataverse.mbb.mbb_ncaa_lineup_enrich import sum_shot_infos
 from sportsdataverse.mbb.mbb_ncaa_models import PlayerShotInfo
 
 sum_shot_infos([PlayerShotInfo(ast_3pm=(1, 0, 0, 0, 0)), PlayerShotInfo(ast_3pm=(0, 1, 0, 0, 0))])
-```
-
-### td_at {#td_at}
-
-`td_at(row: 'Tag', n: 'int') -> 'Optional[Tag]'`
-
-JSoup `row >?> element("td:eq(n)")`: the `n`-th `<td>` child.
-
-Soupsieve has no `:eq()` positional pseudo-class (unlike JSoup), so
-this is a plain 0-indexed lookup into `row.find_all("td")`, guarded
-against an out-of-range index (JSoup's `>?>` returns `None` rather
-than raising when the selector matches nothing).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `row` | `Tag` |  | The row (or other container) element to search. |
-| `n` | `int` |  | The 0-indexed `<td>` position. |
-
-**Returns**
-
-The `n`-th `<td>` descendant, or `None` if `row` has fewer than `n + 1` of them.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_html import parse_html, td_at
-soup = parse_html("<tr><td>A</td><td>B</td></tr>")
-row = soup.find("tr")
-td_at(row, 1).get_text()  # "B"
-td_at(row, 5)  # None
-```
-
-### team_aggregate {#team_aggregate}
-
-`team_aggregate(stints: 'pl.DataFrame', players: 'pl.DataFrame') -> 'pl.DataFrame'`
-
-Model-implied team ratings from player coefficients.
-
-For each team: `team_orapm` is the possession-weighted mean over its
-offensive stints of the on-floor five's `orapm` sum; `team_drapm`
-likewise with `drapm` over its defensive stints; `team_net` is their
-sum. This is exactly what the fitted model predicts for the team's
-average possession (excluding opponent terms and home-court), so it is
-the faithful aggregate to hold against an external team rating (Torvik
-AdjEM) in the oracle gate.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `stints` | `DataFrame` |  | Output of `aggregate_stints`. |
-| `players` | `DataFrame` |  | Players frame from `solve_rapm_league` (needs `player_id`, `orapm`, `drapm`). A player absent from it contributes 0 -- the model's own convention for an unrated column. |
-
-**Returns**
-
-One row per team: `team`, `team_orapm`, `team_drapm`, `team_net`, `off_poss`, `def_poss`.
-
-| col_name | type | description |
-|---|---|---|
-| `team` | String | Team-side label or team identifier. |
-| `team_orapm` | Float64 | Possession-weighted mean, over the team's offensive stints, of the on-floor five's summed orapm (per 100). |
-| `team_drapm` | Float64 | Possession-weighted mean, over the team's defensive stints, of the on-floor five's summed drapm (per 100). |
-| `team_net` | Float64 | team_orapm plus team_drapm: the team's net rating implied by its players' RAPM. |
-| `off_poss` | Int64 | Team's total offensive possessions (n_poss summed over the stints it had the ball); the weight behind team_orapm. |
-| `def_poss` | Int64 | Team's total defensive possessions (n_poss summed over the stints it defended); the weight behind team_drapm. |
-
-**Example**
-
-```python
-teams = team_aggregate(stints, players)
-joined = teams.join(torvik, on="team", how="inner")
 ```
