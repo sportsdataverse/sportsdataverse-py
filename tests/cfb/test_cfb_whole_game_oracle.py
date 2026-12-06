@@ -758,7 +758,7 @@ def _off(column: str, expected: pl.Expr) -> pl.Expr:
 
 
 def _credited_to_spot_of_foul() -> pl.Expr:
-    """A carry #1545 credited to the spot of a foul: ``yds_rushed`` is the parenthetical, the text's gain is not.
+    """A carry #1545 credited to the spot of a foul: the parenthetical agrees with ``statYardage``, the gain does not.
 
     The rush metrics keep the text's gain by design (``_credit_rush_to_spot_of_foul`` runs after them), so the
     band tests below, which derive every metric from ``yds_rushed``, cannot hold there;
@@ -768,7 +768,8 @@ def _credited_to_spot_of_foul() -> pl.Expr:
     carry = pl.col("text").str.extract_groups(r"for (-?\d+) yards?( loss)?")
     n = carry.struct.field("1").cast(pl.Float64, strict=False)
     gain = pl.when(carry.struct.field("2").is_not_null()).then(-n.abs()).otherwise(n)
-    return ((credited == pl.col("yds_rushed")) & (gain != credited)).fill_null(False)
+    # the library's own test (`take`): the parenthetical agrees with ESPN's statYardage; then it moved the carry
+    return ((credited == pl.col("statYardage").cast(pl.Float64, strict=False)) & (gain != credited)).fill_null(False)
 
 
 def _rushes(game_id: int) -> pl.DataFrame:
