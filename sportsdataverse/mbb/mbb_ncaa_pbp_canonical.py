@@ -425,10 +425,13 @@ def _possession_box(pbp: pl.DataFrame) -> pl.DataFrame:
         live_miss = miss & ~(pl.col("is_free_throw") & (pl.col("ft_number") < pl.col("ft_attempts"))).fill_null(False)
     else:
         live_miss = miss
-    # the team of the last live miss before the row (an offensive rebound rebounds its own)
+    # the team of the last live miss before the row (an offensive rebound rebounds its own); a miss with no team,
+    # live or not, breaks the chain
     last_miss_team = (
-        pl.when(live_miss == True)
-        .then(pl.col("event_team").fill_null(""))
+        pl.when((miss == True) & pl.col("event_team").is_null())
+        .then(pl.lit(""))
+        .when(live_miss == True)
+        .then(pl.col("event_team"))
         .shift(1)
         .forward_fill()
         .over("contest_id", order_by="order_index")
@@ -475,6 +478,11 @@ def _possession_box(pbp: pl.DataFrame) -> pl.DataFrame:
         (miss & offense).any().alias("__missed"),
         (live_miss & offense).sum().cast(pl.Int64).alias("__nmiss"),
         (pl.col("is_turnover") & offense).sum().cast(pl.Int64).alias("tov"),
+        # the offense's own plays, a field goal with no shot_value included: the onward move needs none
+        ((pl.col("is_field_goal") | pl.col("is_free_throw") | pl.col("is_turnover")) & offense)
+        .sum()
+        .cast(pl.Int64)
+        .alias("__acts"),
     )
     # the possession's place in its period, from the whole contest's play-by-play (not the possessions given)
     box = box.with_columns(
@@ -509,9 +517,7 @@ def _credit_filed_next(box: pl.DataFrame) -> pl.DataFrame:
         & (period_2 == pl.col("__period"))
         & (gap == 2)
     ).fill_null(False)
-    box = box.with_columns(
-        (pl.col("fg2a") + pl.col("fg3a") + pl.col("fta") + pl.col("tov")).alias("__acts")
-    ).with_columns(pl.when(onward).then(pl.col("__oreb_credit")).otherwise(0).alias("__onward"))
+    box = box.with_columns(pl.when(onward).then(pl.col("__oreb_credit")).otherwise(0).alias("__onward"))
     passed = pl.col("__onward").shift(2).over("contest_id", order_by="poss_num").fill_null(0)
     return box.with_columns(
         (pl.col("dreb") + pl.col("__dreb_credit")).alias("dreb"),
@@ -600,9 +606,10 @@ def ncaa_possessions_canonical(
     is the other team's, in the same period, numbered just before, with a miss and no defensive rebound of its own;
     an offensive rebound filed under the other team's (next) possession counts in the ``oreb`` (and so the
     ``is_second_chance``) of the rebounder's possession before it, under the same conditions, when the last live miss
-    (not a free throw with another to come) before it was the rebounder's and that possession has a live miss left to
-    rebound. When the next possession has no shot, free throw or turnover of its own and the one after it is the
-    rebounder's (same period, numbered next), it goes on to that one, where the second chance is played. A wrong-side
+    (not a free throw with another to come; with no free-throw numbers every miss is live) before it was the
+    rebounder's and that possession has a live miss left to rebound. When the next possession has no shot, free throw
+    or turnover of its own (a foul or substitution does not count) and the one after it is the rebounder's (same
+    period, numbered next), it goes on to that one, where the second chance is played. A wrong-side
     row that meets none of
     this (one after a dead ball or the other team's miss) still counts nowhere; a field goal with no
     ``shot_value`` (247 in 2020) is outside the box and ``points``; and a score the play-by-play corrects downward

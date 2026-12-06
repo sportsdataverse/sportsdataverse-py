@@ -416,7 +416,8 @@ def test_an_offensive_rebound_credit_needs_its_own_live_miss_and_one_left(
     # a UCLA free throw 1 of 2 missed at 435 is a dead ball: the last live miss is still Pepperdine's
     dead = edit(435, event_team="UCLA", event_result="missed")
     assert _box(poss, dead, 108)["oreb"] == 1
-    # a miss with no team in between breaks the chain rather than being skipped
+    # a miss with no team in between breaks the chain rather than being skipped, a dead-ball one too
+    assert _box(poss, edit(435, event_result="missed", event_team=None), 108)["oreb"] == 0
     assert (
         _box(poss, edit(436, event_type="Two Point Jumper", event_result="missed", event_team=None, shot_value=2), 108)[
             "oreb"
@@ -466,7 +467,7 @@ def _oreb_box(pbp: pl.DataFrame, poss_num: int) -> int:
 
 @pytest.mark.parametrize(
     "guard",
-    ["period", "numbering", "team", "turnover"],
+    ["period", "numbering", "team", "turnover", "unvalued shot"],
 )
 def test_the_onward_move_needs_every_guard(frames: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame], guard: str) -> None:
     # 6388907 split as above (109 the rebound row alone): each broken guard keeps the rebound in 108
@@ -491,6 +492,10 @@ def test_the_onward_move_needs_every_guard(frames: tuple[pl.DataFrame, pl.DataFr
                 pl.when(_at(pbp, 440)).then(pl.lit(v, dtype=pbp.schema[c])).otherwise(pl.col(c)).alias(c)
                 for c, v in (("event_type", "Turnover"), ("event_result", None), ("shot_value", None))
             )
+        ).filter(_at(pbp, 441) == False),
+        # 109 with UCLA's jumper at 440 kept but its shot_value unknown (outside fg2a/fg3a, still a shot of its own)
+        "unvalued shot": pbp.with_columns(
+            pl.when(_at(pbp, 440)).then(None).otherwise(pl.col("shot_value")).alias("shot_value")
         ).filter(_at(pbp, 441) == False),
     }[guard]
     assert _oreb_box(broken, 108) == 1
