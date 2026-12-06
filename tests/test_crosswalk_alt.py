@@ -82,6 +82,11 @@ def test_parse_fox_keeps_the_box_row_for_a_listed_game():
     assert games["home_team_name"].item() == "Hawai'i Rainbow Warriors"  # the listing says "Hawaii ..."
 
 
+def test_parse_fox_skips_the_empty_box_of_a_cancelled_game():
+    # Fox stores an empty box for a postponed or cancelled game; game 221585 was cancelled (2020-11-25).
+    assert parse_season("fox", "mbb", 2021, RAW)["games"].height == 0
+
+
 def test_parse_fox_names_a_team_without_a_logo_from_its_stacked_name():
     game = parse_season("fox", "mbb", 2024, RAW)["games"].row(0, named=True)
     assert game["away_team_name"] == "St. Francis (IL) Fighting Saints"  # its alt text is "Default Logo"

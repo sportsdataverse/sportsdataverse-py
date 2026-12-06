@@ -12,6 +12,7 @@ tested. The spot tests run the processor on two fixtures, where the side codes m
 
 from __future__ import annotations
 
+import gzip
 import json
 from functools import cache
 from pathlib import Path
@@ -19,7 +20,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+from sportsdataverse.cfb.cfb_pbp import _PENALTY_ENFORCED_RE, CFBPlayProcess, _penalty_enforced
 from sportsdataverse.cfb.cfb_text_features import (
     _INT_SPOT_RE,
     _PENALTY_FROM_RE,
@@ -30,6 +31,7 @@ from sportsdataverse.cfb.cfb_text_features import (
     _penalty_player_col,
     _review_cols,
     _tackler_cols,
+    _try_cols,
 )
 
 # a fixture's pregame odds or play order are not what these tests read
@@ -120,6 +122,28 @@ REAL = {
         "Tennessee Penalty, Substitution Infraction (5 Yards) to the UGA 32",
     ),
     "plain_rush": (401752699101854301, "Caden Durham run for 6 yds to the LSU 27"),
+    "vendor_spike": (401856661867, "No Huddle #6 T.Chambliss pass incomplete, Spike"),
+    "vendor_xp_blocked": (
+        40185825251,
+        "No Huddle-Shotgun #12 A.Odom pass complete deep middle to #2 U.Hatcher caught at UConn00, for 40 yards to the UConn00 TOUCHDOWN, clock 11:45, 1ST DOWN #47 T.Woody kick attempt failed ( blocked by #9 Z.Saez) (H: #17 R.Belin, LS: #21 F.Brown Jr.) recovered by UConn #7 T.McKinstry at UConn02, out of bounds at UConn45",
+    ),
+    "summary_xp_blocked": (40185666992, "Denver Harper 24 Yd pass from Chris Parson (Nick Guagliano PAT blocked)"),
+    "plain_xp_blocked_2016": (
+        400869525102867401,
+        "D'Eriq King pass complete to Steven Dunbar for 15 yds for a TD, (Ty Cummings PAT BLOCKED)",
+    ),
+    "vendor_declined_then_enforced": (
+        401856663509,
+        "(07:00) No Huddle-Shotgun #24 X.Edwards rush right for 4 yards gain to the UAPB31 (#58 J.Blanks; #25 B.Boulden) PENALTY Mizzou Holding declined Mizzou Holding (#66 L.Reichert) 10 yards from UAPB35 to UAPB45. NO PLAY",
+    ),
+    "vendor_offsetting": (
+        40185668654,
+        "(10:38) Shotgun #14 G.Stockton rush right for 4 yards gain to the UGA42, End Of Play PENALTY ARK Holding offsetting UGA Holding offsetting. NO PLAY",
+    ),
+    "vendor_declined_on_sack": (
+        401752746460,
+        "(03:06) No Huddle-Shotgun #10 T.Green sacked for loss of 4 yards to the ARK39 (#17 X.Atkins) PENALTY ARK Holding declined",
+    ),
 }
 
 
@@ -259,3 +283,216 @@ def test_processor_spots_and_dtypes():
     # the Owls' own 44 and Charlotte's own 31, each the offense's side
     assert _play("summary_401645333.json", "last_first_penalty_from")["penalty_from_yardline"] == 56
     assert _play("summary_401645333.json", "digit_side_penalty_from")["penalty_from_yardline"] == 69
+
+
+def test_spike_and_blocked_try():
+    keys = ("vendor_spike", "vendor_xp_blocked", "summary_xp_blocked", "plain_xp_blocked_2016", "plain_rush")
+    keys += ("vendor_two_tacklers",)
+    got = [(r["qb_spike"], r["xp_blocked"], r["xp_block_player_name"]) for r in _read(*keys, cols=_try_cols())]
+    assert got == [
+        (True, False, None),
+        (False, True, "Z.Saez"),  # "kick attempt failed ( blocked by #9 Z.Saez)"
+        (False, True, None),  # the scoring-summary form names no blocker
+        (False, True, None),
+        (False, False, None),
+        (False, False, None),
+    ]
+    older = pl.DataFrame(
+        {
+            "text": [
+                "Extra point by Ben Jones (PU) is blocked.",  # 2004
+                "RIPPA, Garrison PAT kick attempt blocked, blocked by RILEY, Quincy.",  # 2021-24's form
+                # 2024, the whole text: the blocker was offside, the try replayed, so no blocked try
+                "RIPPA, Garrison PAT kick attempt blocked, blocked by RILEY, Quincy. PENALTY LOU Offsides on RILEY, "
+                "Quincy enforced half the distance from the goal, 2 yards from the LOU3 to the LOU1. NO PLAY (replay the "
+                "down).",
+                "Knahlij Harrell 0 Yd Return of Blocked Punt (John Love Kick)",  # a blocked punt, not the try
+            ]
+        }
+    ).select(*_try_cols())
+    assert older.select("xp_blocked", "xp_block_player_name").rows() == [
+        (True, None),
+        (True, "RILEY, Quincy"),
+        (False, None),
+        (False, None),
+    ]
+
+
+def test_a_declined_or_offsetting_foul_enforces_no_yards_unless_another_is_enforced():
+    after_last = pl.col("text").str.replace(r"(?is)^.*(?:declined|off-?setting)", "")
+    keys = ("vendor_declined_then_enforced", "vendor_offsetting", "vendor_declined_on_sack")
+    got = _read(*keys, cols=[after_last.str.contains(_PENALTY_ENFORCED_RE).alias("enforced")])
+    assert [r["enforced"] for r in got] == [True, False, False]
+    # through the processor (2007 / 2008 / 2010 fixtures): a declined foul on a sack moves no yards (it read the
+    # sack's 10 / 6 before), and an accepted foul listed before a declined one keeps its 13
+    got = {
+        name: _gz_processed(name).filter(pl.col("id") == pid)["yds_penalty"].item()
+        for name, pid in (
+            ("summary_272650152_trimmed.json.gz", 272650152152),  # "... Clemson penalty illegal procedure declined."
+            ("summary_282410024_trimmed.json.gz", 282410024182),  # "... Oregon St penalty holding declined."
+            ("summary_303102638_trimmed.json.gz", 303102638056),  # "SMU penalty 13 yard personal foul accepted, ..."
+        )
+    }
+    assert list(got.values()) == [0, 0, 13]
+    # an integer like the other yardages (a String through 2026: the regex extract was never cast)
+    assert _gz_processed("summary_303102638_trimmed.json.gz").schema["yds_penalty"] == pl.Int64
+
+
+@cache
+def _gz_processed(name: str) -> pl.DataFrame:
+    summary = json.loads(gzip.decompress((FIX / name).read_bytes()))
+    proc = CFBPlayProcess(gameId=int(name.split("_")[1]), join_participants=False)
+    proc.espn_cfb_pbp(summary=summary)
+    proc.run_processing_pipeline()
+    return proc.plays_frame
+
+
+# Real texts whose enforced foul a "text after the last marker" rule alone gets wrong (#1544 review), as
+# (text, enforced): 2014-24 lists the enforced foul first; a review note repeats a declined foul; an offsetting
+# foul states its own yardage; "10 yards after the change of possession".
+_ENFORCEMENT_FORMS = [
+    (
+        "Wolford, J pass incomplete to Dortch, G, PENALTY GT pass interference (Austin, Law.) 15 yards to the GT6, "
+        "1ST DOWN WF, NO PLAY, PENALTY GT roughing passer declined.",
+        True,
+    ),
+    (
+        "(08:20) No Huddle-Shotgun #2 D.Lipovski pass incomplete deep right to #8 M.Kuehner thrown to UC13 PENALTY UC "
+        "Pass Interference (#6 R.Dorilas) 15 yards from UC45 to UC30, 1ST DOWN. NO PLAY. The previous play is under "
+        'automatic review - "Pass completion". CALL OVERTURNED. (Original Play: (08:20) No Huddle-Shotgun #2 '
+        "D.Lipovski pass complete deep right to #8 M.Kuehner caught at UC13, for 32 yards to the UC13, End Of Play, "
+        "1ST DOWN, PENALTY UC Pass Interference declined)",
+        True,
+    ),
+    ("Taylor Lamb pass incomplete APPALACHIAN ST Penalty, holding off-setting (-13 Yards) to the AppSt 14", False),
+    (
+        "(05:00) CHITTENDEN, Caden kickoff 58 yards from the NLV35 to the HOU7, MASSEY, Bryan returned 27 yards to "
+        "the HOU34 (EGBASE, Ose), clock 04:51. PENALTY HOU Holding on YOUNG, Koby declined HOU Unnecessary Roughness "
+        "on WILLIAMS, Devan enforced half the distance from the goal, 10 yards after the change of possession from "
+        "the HOU20 to the HOU10. NO PLAY (replay the down).",
+        True,
+    ),
+]
+
+
+def test_penalty_enforcement_reads_each_penalty_clause_and_the_ruling():
+    frame = pl.DataFrame({"text": [t for t, _ in _ENFORCEMENT_FORMS]})
+    assert frame.select(_penalty_enforced())[:, 0].to_list() == [e for _, e in _ENFORCEMENT_FORMS]
+
+
+def test_load_cfb_pbp_hook_publishes_yds_penalty_int64(monkeypatch):
+    import sportsdataverse.cfb._season_type as season_type
+    from sportsdataverse.cfb.cfb_player_slots import _load_cfb_pbp_post_hook
+
+    monkeypatch.setattr(season_type, "_attach_season_type", lambda df: df)
+    # a load mixing a pre-#1544 season (integers as text) with a later one comes back String from diagonal_relaxed
+    out = _load_cfb_pbp_post_hook(pl.DataFrame({"yds_penalty": ["15", "-5", None]}))
+    assert out.schema["yds_penalty"] == pl.Int64
+    assert out["yds_penalty"].to_list() == [15, -5, None]
+    # a season built before the text flags has none of them: they come back null, in their documented dtypes
+    assert {c: out.schema[c] for c in ("qb_spike", "xp_blocked", "xp_block_player_name")} == {
+        "qb_spike": pl.Int64,
+        "xp_blocked": pl.Int64,
+        "xp_block_player_name": pl.String,
+    }
+    assert out["qb_spike"].null_count() == 3
+
+
+def test_out_of_bounds_is_the_ball_carriers_not_the_kicks():
+    """nflfastR's out_of_bounds: a returner pushed out counts, a kick that went out (punt_oob) does not."""
+    kick = _processed("summary_401752746.json").filter(pl.col("id") == 401752746402).to_dicts()[0]
+    # "#37 D.Bale punt 17 yards to the ARK43 blocked by #35 J.Jones, out of bounds at ARK..."
+    assert (kick["punt_oob"], kick["out_of_bounds"]) == (True, 0)
+    ret = _processed("summary_401752753.json").filter(pl.col("id") == 401752753549).to_dicts()[0]
+    # "#37 D.Bale kickoff 67 yards to the MSU23 #6 D.Booth return 17 yards to the MSU40 (#47 M.Lassiter), out of bounds"
+    assert (ret["kickoff_oob"], ret["out_of_bounds"]) == (False, 1)
+
+
+# Real review texts from ESPN's CFB feed (cfbfastR-cfb-raw), one per way the ruling is written, and the result read
+_REVIEWS = [
+    # 401411095 104925104
+    (
+        "No Huddle-Shotgun Brice,Chase pass incomplete short middle to Horn,Christan broken up by Duck,Storm, 1ST DOWN, "
+        "PENALTY UNC Pass Interference (Grimes,Tony), 1ST DOWN. NO PLAY. The previous play is under review. The ruling "
+        "on the field stands.",
+        "upheld",
+    ),
+    # 401308836 104977704: the ruling and the "(OVERTURNED PLAY: ...)" reprint of the call it reversed
+    (
+        "Mayer,AJ pass incomplete broken up by Rush,Turan QB hurried by Rush,Turan PENALTY MIA Holding 10 yards from "
+        "EMU47 to MIA43. NO PLAY. The previous play is under review. The ruling on the field has been overturned. The "
+        "pass was incomplete (OVERTURNED PLAY: (02:33) #10 A.Mayer sacked for loss of 13 yards to the MIA40 (#99 "
+        "T.Rush), fumble by #10 A.Mayer recovered by EMU #27 D.Carter at MIA40 #27 D.Carter return 3 yards to the "
+        "MIA37, End Of Play PENALTY MIA Holding declined).",
+        "reversed",
+    ),
+    # 401282617 104947801
+    (
+        "(05:24) Cooper,Zerrick pass intercepted by Brownlee,Jarvis at FSU29 QB hurried by DeLoach,Kalen, End Of Play "
+        "PENALTY FSU Targeting (DeLoach,Kalen) 15 yards from FSU38 to FSU23, 1ST DOWN. NO PLAY. The previous play is "
+        "under review. The ruling on the field is confirmed.",
+        "confirmed",
+    ),
+    # 401628427 103939301: a review with no ruling stated is nflfastR's "denied"
+    (
+        "(06:23) No Huddle-Shotgun Bullock,Evan pass intercepted by Johnson,Jayden at ARK00 Johnson,Jayden return 39 "
+        "yards to the ARK39 (Christman,Hayden) PENALTY ARK Targeting (Geffrard,Ian) 13 yards from ARK26 to ARK13, 1ST "
+        'DOWN. NO PLAY. The previous play is under automatic review - "".',
+        "denied",
+    ),
+]
+
+
+_REVIEWS += [
+    # 313370228 028: "overtuned" (sic)
+    (
+        "Logan Thomas pass incomplete to Jarrett Boykin.  Play reviewed and overtuned (originally ruled a 3-yard completion).",
+        "reversed",
+    ),
+]
+
+
+def test_offsetting_penalties_note_is_no_review():
+    """401643784 103946701: "result of the play stands" after offsetting penalties is no replay review."""
+    text = (
+        "Seth Henigan pass complete to Brendan Doyle for 4 yds for a TD PENALTY TRO Roughing the Passer on LEE, Phillip "
+        "MEM Unsportsmanlike Conduct , Offsetting deadball penalties, result of the play stands. (Caden Costa KICK)"
+    )
+    got = pl.DataFrame({"text": [text]}).with_columns(_review_cols()).row(0, named=True)
+    assert (got["replay_or_challenge"], got["replay_or_challenge_result"]) == (0, None)
+
+
+def test_text_after_an_original_play_reprint_is_still_read():
+    """401754571 333: the PAT after "(Original Play: ...)" keeps its kick crew; only the reprint is dropped."""
+    text = (
+        "(04:01) No Huddle-Shotgun #10 H.King pass complete short left to #17 J.Beetham caught at SU11, for 13 yards to "
+        'the SU00 TOUCHDOWN, clock 04:09, 1ST DOWN. The previous play is under automatic review - "Runner broke the '
+        'plane". CALL OVERTURNED. (Original Play: (04:01) No Huddle-Shotgun #10 H.King pass complete short left to #17 '
+        "J.Beetham caught at SU11, for 12 yards to the SU01 (#23 D.Grant), 1ST DOWN) #33 A.Birr kick attempt good (H: "
+        "#47 M.Nichols, LS: #49 R.Thomas)"
+    )
+    got = pl.DataFrame({"text": [text]}).with_columns(_kick_crew_cols()).row(0, named=True)
+    assert (got["holder_player_name"], got["long_snapper_player_name"]) == ("M.Nichols", "R.Thomas")
+
+
+@pytest.mark.parametrize(("text", "expected"), _REVIEWS)
+def test_review_ruling_in_every_written_form(text, expected):
+    got = pl.DataFrame({"text": [text]}).with_columns(_review_cols()).row(0, named=True)
+    assert (got["replay_or_challenge"], got["replay_or_challenge_result"]) == (1, expected)
+
+
+# Real texts and the out_of_bounds the ball carrier's rule reads (before the kick exclusion)
+_OOB = [
+    # 252440041 029: the hyphenated form
+    ("Matt Bonislawski rush for 4 yards to the CCQ 31 out-of-bounds for a 1ST DOWN.", 1),
+    # 292830153 155: a penalty named for the kick going out
+    ("NORTH CAROLINA penalty 5 yard Kickoff Out of Bounds accepted, no play.", 0),
+    # 401752746 435: the review's reason, not the ruling, says out of bounds
+    (REAL["vendor_sack_review"][1], 0),
+]
+
+
+@pytest.mark.parametrize(("text", "expected"), _OOB)
+def test_out_of_bounds_reads_the_carrier_not_a_penalty_or_review_reason(text, expected):
+    got = pl.DataFrame({"text": [text]}).with_columns(_formation_cols()).row(0, named=True)
+    assert got["out_of_bounds"] == expected

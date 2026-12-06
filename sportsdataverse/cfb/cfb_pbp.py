@@ -402,6 +402,51 @@ def _signed_yards(tail: pl.Expr, *, before_fumble: bool = False) -> pl.Expr:
     )
 
 
+#: An enforced foul's yardage: the vendor's "10 yards from TTU27 to TTU37", 2014-24's "15 yards to the GT6" /
+#: "(15 Yards) to the OKLAST31", "10 yards after the change of possession", 2005-13's "penalty 10 yard holding".
+_PENALTY_ENFORCED_RE = (
+    r"(?i)\b\d{1,3} (?:yards?|yds?) (?:from|to|after)\b|\(-?\d{1,3} yards?\)|\bpenalty \d{1,3} (?:yards?|yds?)\b"
+)
+#: 2005-13 can list the accepted foul first: "SMU penalty 13 yard personal foul accepted, SMU penalty ... declined."
+_PENALTY_ACCEPTED_CLAUSE_RE = r"(?i)\bpenalty [1-9]\d{0,2} (?:yards?|yds?)\b[^,]*\baccepted\b"
+_NOT_ENFORCED_RE = r"(?i)declined|off-?setting"
+
+
+def _penalty_enforced() -> pl.Expr:
+    """Whether a play with a declined / offsetting foul also enforces one (so its ``yds_penalty`` is not 0).
+
+    Read from the ruling, without a review's "(Original Play: ...)" / "(OVERTURNED PLAY: ...)" note. A foul is
+    enforced when some "PENALTY" clause states enforcement yardage and is not itself declined or offsetting
+    (2014-24 lists the enforced foul first: "PENALTY GT pass interference ... 15 yards to the GT6, ..., PENALTY GT
+    roughing passer declined."); when the text after the last "declined" / "offsetting" does (the vendor's one
+    clause for two fouls: "PENALTY COLO Holding declined COLO Holding (#20 C.Thomas) 10 yards from TTU27 to
+    TTU37"), less an offsetting foul's own "(-13 Yards)"; or, in 2005-13, when a comma clause says
+    "penalty N yard ... accepted" (an offsetting pair is "0 yard ... off-setting accepted", which does not count).
+    """
+    text = pl.col("text").fill_null("").str.replace(r"(?is)\s*\((?:Original|OVERTURNED) Play:.*$", "")
+    after_last = (
+        text.str.replace(r"(?is)^.*(?:declined|off-?setting)", "")
+        .str.replace(r"(?i)^\W*\(-?\d{1,3} yards?\)", "")
+        .str.contains(_PENALTY_ENFORCED_RE)
+    )
+    clause = pl.element()
+    penalty_clause = (
+        text.str.replace_all(r"(?i)\bpenalty\b", "\x1f")
+        .str.split("\x1f")
+        .list.slice(1)
+        .list.filter(clause.str.contains(_PENALTY_ENFORCED_RE) & ~clause.str.contains(_NOT_ENFORCED_RE))
+        .list.len()
+        > 0
+    )
+    accepted = (
+        text.str.split(",")
+        .list.filter(clause.str.contains(_PENALTY_ACCEPTED_CLAUSE_RE) & ~clause.str.contains(_NOT_ENFORCED_RE))
+        .list.len()
+        > 0
+    )
+    return after_last | penalty_clause | accepted
+
+
 def _strip_presentational_tokens(name_expr: pl.Expr) -> pl.Expr:
     """Remove formation tags and the jersey number from an extracted name.
 
@@ -3090,6 +3135,41 @@ def _overtime_period(columns: "list[str]") -> pl.Expr:
 
 #: A field goal the text says was blocked, whatever ESPN typed it ("... field goal BLOCKED.", "47 yd FG BLOCKED").
 _FG_BLOCKED_TEXT = r"(?i)\bfield goal\b[^.]*\bblocked\b|\bfg blocked\b"
+
+
+#: The 2025+ vendor text's credited rushing yards: "rush right for 14 yards gain (7)", "rush left for 0 yards (-1)".
+_CREDITED_RUSH_RE = r"for -?\d+ yards?(?: gain| loss)? \((-?\d+)\)"
+
+
+def _credit_rush_to_spot_of_foul(play_df: pl.DataFrame) -> pl.DataFrame:
+    """``yds_rushed`` credited to the spot of a foul, as ESPN's box (and the NFL processor) credits it.
+
+    The 2025+ vendor text writes the credited yards in parentheses on a penalty play: "#4 M.Washington rush right
+    for 14 yards gain (7) ... PENALTY ARK Holding ... 10 yards from ARK32 to ARK22" (ESPN's box: 7). The number is
+    taken only where ESPN's ``statYardage`` agrees: on a play typed as a rush ESPN's box follows ``statYardage``
+    (a carry the feed types as a penalty, ``rush`` False, is not reached here), and the parenthetical alone
+    can be wrong ("for 1 yard gain (-19)" on a fumble the defence returned, 401762869; "for 5 yards gain (10)" on a
+    defensive foul, 401862693). On 21 rusher-games the box matched 2 before and 17 after (the rest are QBs, whose
+    college box nets sack yards). Runs after EPA: the penalty counterfactual and the rush metrics keep the text's
+    gain, only ``yds_rushed`` (and so the box) is credited. A touchdown a penalty nullified keeps the run to the spot
+    ("rush left for 14 yards gain (3) to the UMD00 TOUCHDOWN nullified by penalty", ESPN's box: 3); a NO PLAY's
+    ``statYardage`` disagrees with the parenthetical, so it is left alone.
+    """
+    if not {"text", "rush", "yds_rushed", "statYardage"} <= set(play_df.columns):
+        return play_df
+    credited = pl.col("text").str.extract(_CREDITED_RUSH_RE, 1).cast(pl.Int32, strict=False)
+    take = (
+        (pl.col("rush") == True)
+        & credited.is_not_null()
+        & (credited == pl.col("statYardage").cast(pl.Int32, strict=False))
+    ).fill_null(False)
+    return play_df.with_columns(
+        pl.when(take)
+        .then(credited)
+        .otherwise(pl.col("yds_rushed"))
+        .cast(play_df.schema["yds_rushed"])
+        .alias("yds_rushed")
+    )
 
 
 class CFBPlayProcess(object):
@@ -6326,7 +6406,8 @@ class CFBPlayProcess(object):
                 # (".{0,3} yards") produced garbage on 40% of rows measured
                 # against 2004-2025 ('U (', 'k 8'); a numeric grab cannot.
                 yds_penalty=pl.when(pl.col("penalty_flag") == True)
-                .then(pl.col("penalty_text").str.extract(r"\(?(-?\d{1,3})\)?\s*(?i:yards?|yds?)\b", 1))
+                # Int64 like the other yardages (it was a String through 2026: the extract was never cast)
+                .then(pl.col("penalty_text").str.extract(r"\(?(-?\d{1,3})\)?\s*(?i:yards?|yds?)\b", 1).cast(pl.Int64))
                 .otherwise(None),
             )
             .with_columns(
@@ -6342,7 +6423,7 @@ class CFBPlayProcess(object):
                     # above records as producing garbage, and its alternation was
                     # mis-grouped besides -- group 1 exists only in the first branch, so
                     # the other three always returned null. Grab the number directly.
-                    pl.col("text").str.extract(r"\((-?\d{1,3})\s*(?i:yards?|yds?)\)", 1)
+                    pl.col("text").str.extract(r"\((-?\d{1,3})\s*(?i:yards?|yds?)\)", 1).cast(pl.Int64)
                 )
                 .otherwise(pl.col("yds_penalty")),
             )
@@ -7158,7 +7239,12 @@ class CFBPlayProcess(object):
             )
             .otherwise(None),
         ).with_columns(
-            yds_penalty=pl.when(pl.col("penalty_detail").is_in(["Penalty Declined", "Penalty Offset"]))
+            # a declined / offsetting foul moves no yards unless the text then enforces another
+            # ("PENALTY COLO Holding declined COLO Holding (#20 C.Thomas) 10 yards from TTU27 to TTU37"). The old
+            # test read penalty_detail labels ("Penalty Declined") it is never given: a named foul keeps its name.
+            yds_penalty=pl.when(
+                ((pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)) & ~_penalty_enforced()
+            )
             .then(0)
             .when(pl.col("yds_penalty").is_not_null())
             .then(pl.col("yds_penalty"))
@@ -12002,6 +12088,7 @@ class CFBPlayProcess(object):
                     .pipe(self.__add_series_data)
                     .pipe(self.__add_spread_time)
                     .pipe(self.__process_epa)
+                    .pipe(_credit_rush_to_spot_of_foul)
                     .pipe(self.__process_qb_epa)
                     .pipe(self.__process_wpa)
                     .pipe(self.__process_cpoe)

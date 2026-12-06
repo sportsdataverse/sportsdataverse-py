@@ -10587,6 +10587,9 @@ load_cfb_pbp:
   punt_return_player_name: Name of the player returning the punt, when the punt was returned.
   punt_return_player_position: 'ESPN position abbreviation of the punt returner ("QB", "WR", "CB", ...): the play
     participant''s position, else the game roster''s for punt_return_player_id.'
+  qb_spike: 'Binary indicator (1/0) that the play text says the ball was spiked: the vendor''s "pass incomplete, Spike"
+    (from 2023). No other text form marks a spike, so it reads 0 before 2023; null in a season whose release was built
+    before this column (load_cfb_pbp adds it as null until the season is rebuilt).'
   solo_tackle_1_player_jersey: 'Jersey number of the solo tackler, as text: the play text''s ("#12 K.Russell" ->
     "12"), else the game roster''s or box score''s for solo_tackle_1_player_id; null when neither has one.'
   solo_tackle_1_player_position: 'ESPN position abbreviation of the solo tackler ("QB", "WR", "CB", ...): the play
@@ -10642,6 +10645,14 @@ load_cfb_pbp:
     neither has one.'
   two_point_receiver_player_position: 'ESPN position abbreviation of the two-point conversion receiver ("QB", "WR",
     "CB", ...): the play participant''s position, else the game roster''s for two_point_receiver_player_id.'
+  xp_block_player_name: 'The player who blocked the kicked try, as a "blocked by" form names him, without the jersey
+    ("blocked by #9 Z.Saez" gives "Z.Saez"). Null when xp_blocked is 0, on a form that names no blocker ("PAT blocked"),
+    and on a surname alone ("blocked by Wichmann").'
+  xp_blocked: 'Binary indicator (1/0) that a kicked try was blocked, in any of ESPN''s wordings: "kick attempt failed (
+    blocked by #2 J.Mayo)", "PAT kick attempt blocked, blocked by RILEY, Quincy", "(Kason Mullis PAT blocked)", "Extra
+    point by Ben Jones (PU) is blocked", "Blocked PAT returned by ...". A blocked punt or field goal returned for the
+    touchdown is not one, nor a try a penalty wiped out (NO PLAY; the down is replayed). xp_block_player_name is null on
+    that row too.'
   xp_kicker_player_jersey: 'Jersey number of the extra-point kicker, as text: the play text''s ("#12 K.Russell" ->
     "12"), else the game roster''s or box score''s for xp_kicker_player_id; null when neither has one.'
   xp_kicker_player_position: 'ESPN position abbreviation of the extra-point kicker ("QB", "WR", "CB", ...): the play
@@ -10693,9 +10704,8 @@ load_cfb_pbp:
   no_huddle: '1 when the play text opens with a no-huddle formation ("No Huddle", "No Huddle-Shotgun", or the 2019-era
     "NH," / "NHSG,"), else 0 (44.9% of 2026 FBS plays). Same caveat as shotgun: a 0 in a text that never states the
     formation means unknown.'
-  out_of_bounds: '1 when the play text says the ball or its carrier went out of bounds (", out of bounds at ARK50"),
-    kicks included, else 0 (6.6% of 2026 FBS plays). The hyphenated "punt out-of-bounds" of ESPN-plain text is
-    punt_oob, not this.'
+  out_of_bounds: '1 when the play text says the ball carrier went out of bounds (", out of bounds at ARK50"), a returner
+    included, as nflfastR''s ran / pushed / sacked ob; a kick that went out is punt_oob / kickoff_oob, not this, else 0.'
   penalty_from_yardline: 'Spot the penalty was enforced from ("10 yards from UCF37 to UCF27" -> UCF37), as yards from
     the end zone the team with the ball at the snap (start.pos_team) is going toward, 0-100. The "to" spot is
     penalty_spot_yardsToEndzone, in the same convention. Vendor text only (7.0% of 2026 FBS plays): ESPN-plain text
@@ -10707,8 +10717,8 @@ load_cfb_pbp:
   replay_or_challenge: '1 when the play text carries a replay review ("under automatic review", "CALL UPHELD", "CALL
     OVERTURNED. (Original Play: ...)"), else 0 (0.8% of 2026 FBS plays).'
   replay_or_challenge_result: '"reversed" (CALL OVERTURNED), "upheld" (CALL UPHELD or STANDS) or "confirmed" (CALL
-    CONFIRMED) on a reviewed play; null on a play not reviewed or whose text states no ruling. There is no "denied",
-    the nflverse value for a lost challenge.'
+    CONFIRMED) on a reviewed play, and "denied" when the text states no ruling, as nflfastR does; null on a play not
+    reviewed.'
   holder_player_name: 'Holder on a field goal or extra point, as the text writes the name without its jersey ("(H:
     #39 A.Ruggles, LS: #59 M.Allen)" -> "A.Ruggles"; "McCann,Riley" in the Last,First form). Text only, as ESPN''s CFB
     participants have no holder: 5.0% of 2026 FBS plays, and null in ESPN-plain text, which omits the kick crew.'
@@ -83701,8 +83711,9 @@ build_nfl_season:
   yds_kickoff_return: Kickoff return yards (0 on a fair catch or no gain); on a touchback, the season's touchback yard
     line (the 30 in 2024); null on other plays.
   yds_lateral: After a completed pass, the yards gained by the player the ball was lateraled to; null otherwise.
-  yds_penalty: Penalty yards as a signed whole number in text form -- from the penalty clause ("5 yards") or ESPN's
-    penalty.yards, else ESPN's statYardage less the play's own gain; null when no penalty or an implausible number.
+  yds_penalty: Penalty yards as a signed whole number (Int64; a numeric string before 2026-12) -- from the penalty
+    clause ("5 yards") or ESPN's penalty.yards, else ESPN's statYardage less the play's own gain; null when no penalty
+    or an implausible number.
   yds_punt_gained: ESPN's statYardage on a punt play; null on other plays.
   yds_punt_return: Punt return yards (0 on a fair catch, touchback, downed or out-of-bounds punt); null on other
     plays.
@@ -87343,6 +87354,162 @@ nba_pbp_canonical:
   team_tricode: Three-letter code of the action's team (e.g. GSW); empty for neutral actions.
   timeout_type: 'Timeout kind: ``full``, ``short``, ``official`` (``Official`` and ``Official TV``) or ``challenge``. Null on other rows and on a kind not mapped (the WNBA''s ``Reset``, blank).'
   turnover_type: Turnover kind under the NCAA words (``badpass``, ``lostball``, ``travel``, ``offensive``, ``shotclock``, ``outofbounds``, ...), from ``sub_type`` including the pre-2018 names; ``other`` for a kind the NCAA has no word for. Null on non-turnover rows and on a turnover with a blank ``sub_type``.
+  video_available: 1 when the stats site has video of the action, else 0.
+  x_legacy: Shot x coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
+  y_legacy: Shot y coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
+ncaa_pbp_shot_locations:
+  assist_player: Name of the player credited with the assist on a made shot, when present.
+  away: Away team name as stats.ncaa.org prints it.
+  away_1: Name of the away team's on-floor player in lineup slot 1 for the event, from the substitution walk-forward.
+  away_1_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the away slot-1 on-floor player.
+  away_1_player_id: stats.ncaa.org player identifier for the away slot-1 on-floor player.
+  away_2: Name of the away team's on-floor player in lineup slot 2 for the event, from the substitution walk-forward.
+  away_2_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the away slot-2 on-floor player.
+  away_2_player_id: stats.ncaa.org player identifier for the away slot-2 on-floor player.
+  away_3: Name of the away team's on-floor player in lineup slot 3 for the event, from the substitution walk-forward.
+  away_3_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the away slot-3 on-floor player.
+  away_3_player_id: stats.ncaa.org player identifier for the away slot-3 on-floor player.
+  away_4: Name of the away team's on-floor player in lineup slot 4 for the event, from the substitution walk-forward.
+  away_4_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the away slot-4 on-floor player.
+  away_4_player_id: stats.ncaa.org player identifier for the away slot-4 on-floor player.
+  away_5: Name of the away team's on-floor player in lineup slot 5 for the event, from the substitution walk-forward.
+  away_5_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the away slot-5 on-floor player.
+  away_5_player_id: stats.ncaa.org player identifier for the away slot-5 on-floor player.
+  away_espn_team_id: ESPN team identifier of the away team, via the NCAA-to-ESPN crosswalk; null for a non-Division I team.
+  away_ncaa_team_id: stats.ncaa.org team identifier for the away team.
+  away_score: Away team score after the event.
+  challenge_outcome: Outcome of a coach's challenge or video-review event, when present.
+  clock: Clock remaining in the period, MM:SS.
+  contest_id: stats.ncaa.org contest identifier.
+  espn_game_id: ESPN game identifier of the contest, via the crosswalk; null when unmatched.
+  event_description: Play text as stats.ncaa.org prints it; the newer pages carry tags such as fastbreak or 2ndchance.
+  event_length: Seconds elapsed between this event and the previous event in the game.
+  event_result: Outcome of the event, e.g. made or missed for shot attempts.
+  event_team: Team name of the event's player or team (home or away).
+  event_team_espn_team_id: ESPN team identifier of the team credited with the event, via the NCAA-to-ESPN crosswalk.
+  event_team_ncaa_team_id: stats.ncaa.org team identifier of the team credited with the event.
+  event_type: Event type parsed from the play text (Two Point Jumper, Draw Foul, Commits Foul, Enters Game, ...); empty on the few shots the parse leaves untyped.
+  fast_break: 1 when the play text marks the shot a fast break (the token is_fastbreak reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then.
+  foul_class: Parsed category of the foul event (e.g. personal, offensive).
+  foul_descriptor: Foul detail (shooting, classa, flagrant1, oneandone, ...); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then.
+  foul_subtype: Foul kind (personal, offensive, technical, admin, coach, bench); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then.
+  foul_tech_class: Parsed technical-foul class for technical foul events, when present.
+  free_throws_awarded: Free throws the foul awards (the count ft_awarded reads); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then.
+  from_turnover: 1 when the play text marks the shot off a turnover (the token is_from_turnover reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then.
+  ft_attempts: Total free throws in the trip this attempt belongs to.
+  ft_awarded: Number of free throws awarded by the foul.
+  ft_number: Which free throw of the trip this attempt is (1 of 2, 2 of 2, etc.).
+  game_date: Game date as stats.ncaa.org prints it (MM/DD/YYYY).
+  game_seconds: Game seconds elapsed at the event, counted across periods (5-minute overtimes).
+  game_time: Game time elapsed at the event, MM:SS (past 40:00 in overtime).
+  home: Home team name as stats.ncaa.org prints it.
+  home_1: Name of the home team's on-floor player in lineup slot 1 for the event, from the substitution walk-forward.
+  home_1_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the home slot-1 on-floor player.
+  home_1_player_id: stats.ncaa.org player identifier for the home slot-1 on-floor player.
+  home_2: Name of the home team's on-floor player in lineup slot 2 for the event, from the substitution walk-forward.
+  home_2_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the home slot-2 on-floor player.
+  home_2_player_id: stats.ncaa.org player identifier for the home slot-2 on-floor player.
+  home_3: Name of the home team's on-floor player in lineup slot 3 for the event, from the substitution walk-forward.
+  home_3_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the home slot-3 on-floor player.
+  home_3_player_id: stats.ncaa.org player identifier for the home slot-3 on-floor player.
+  home_4: Name of the home team's on-floor player in lineup slot 4 for the event, from the substitution walk-forward.
+  home_4_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the home slot-4 on-floor player.
+  home_4_player_id: stats.ncaa.org player identifier for the home slot-4 on-floor player.
+  home_5: Name of the home team's on-floor player in lineup slot 5 for the event, from the substitution walk-forward.
+  home_5_clean_name: Normalized (diacritics- and punctuation-cleaned) name of the home slot-5 on-floor player.
+  home_5_player_id: stats.ncaa.org player identifier for the home slot-5 on-floor player.
+  home_espn_team_id: ESPN team identifier of the home team, via the NCAA-to-ESPN crosswalk; null for a non-Division I team.
+  home_ncaa_team_id: stats.ncaa.org team identifier for the home team.
+  home_score: Home team score after the event.
+  in_penalty: 'Always null: stats.ncaa.org prints no penalty or bonus token. Kept for the NBA qualifiers schema.'
+  is_fastbreak: Flag marking the shot as a fast-break attempt, from the stats.ncaa.org play text.
+  is_flagrant: Flag marking the foul as flagrant.
+  is_from_turnover: Flag marking an attempt generated off an opponent turnover.
+  is_garbage_time: Flag marking events in garbage time under the score-margin and clock rule of the pbp builder.
+  is_looseball_foul: Flag marking the foul as a loose-ball foul.
+  is_one_and_one: Flag marking a bonus one-and-one free-throw trip.
+  is_paint: Flag marking the shot as attempted in the paint.
+  is_second_chance: Flag marking a second-chance attempt following an offensive rebound.
+  is_shooting_foul: Flag marking the foul as a shooting foul.
+  is_team_turnover: Flag marking a turnover charged to the team rather than an individual player.
+  is_transition: Flag marking events that occurred in transition, within the opening seconds of the possession.
+  period: 'Period of the game: halves (1-2) in men''s games, quarters (1-4) in women''s since 2016; overtimes follow.'
+  player_1: Name of the primary player credited on the event (shooter, fouler, rebounder, etc.), as scraped from stats.ncaa.org.
+  player_1_clean_name: Normalized (diacritics- and punctuation-cleaned) name for player_1.
+  player_1_id: stats.ncaa.org player identifier for player_1, resolved through the roster name matcher.
+  player_2: Name of the secondary player on the event (e.g., the assister or the player subbed for), when present.
+  player_2_clean_name: Normalized (diacritics- and punctuation-cleaned) name for player_2.
+  player_2_id: stats.ncaa.org player identifier for player_2, resolved through the roster name matcher.
+  points_in_paint: 1 when the play text marks the shot in the paint (the token is_paint reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then.
+  poss_length: Duration of the enclosing possession in seconds.
+  poss_num: Sequential possession number within the game that the event belongs to.
+  poss_team: Name of the team in possession when the event occurred.
+  poss_team_espn_team_id: ESPN team identifier of the team in possession, via the NCAA-to-ESPN crosswalk.
+  poss_team_ncaa_team_id: stats.ncaa.org team identifier of the team in possession.
+  season: Season, the year in which it ends.
+  second_chance: 1 when the play text marks the shot a second chance (the token is_second_chance reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then.
+  shot_distance: Shot distance in feet (the shots release's ``dist_ft``, under the NBA release's name); null where ``shot_x`` is.
+  shot_match: 'How the field goal was paired with its charted shot: ``time`` (contest, period, whole seconds left, result and point value, shooter ids not disagreeing) or ``sequence`` (contest, shooter, result and point value, in the order the shots are given: game order in the release, the only order untimed shots have); null when unpaired or not a field goal.'
+  shot_value: Point value of a field goal (2 or 3); null for other events and for an untyped shot.
+  shot_x: Shot location across the court, in feet from the basket, in the shot chart's frame (``shot_x`` of the ``ncaa_{mbb,wbb}_shots`` release); null on a non-field-goal row and on a field goal not paired with a charted shot.
+  shot_y: Shot location along the court, in feet from the basket, in the shot chart's frame (``shot_y`` of the shots release); null where ``shot_x`` is.
+  shot_zone: 'Shot zone from the shots release, a distance band: ``rim``, ``paint``, ``mid``, ``corner3`` or ``abovebreak3`` (``paint`` is a distance, not the painted lane); null where ``shot_x`` is.'
+  status: 'Parse status of the contest (bigballR''s): CLEAN, SUB_MISTAKE when the substitutions do not pair up, NO_PLAYER when the page has no usable player names or substitutions (no lineups).'
+  sub_deviate: Per-game count of substitution-tracking deviations found while walking lineups forward; nonzero flags imperfect substitution data.
+  timeout_type: Timeout kind from the play text (short or full on the LiveStats pages); null otherwise.
+  turnover_subtype: Turnover kind, the same value as turnover_type where both are set (badpass, lostball, offensive, outofbounds, ...); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then.
+  turnover_type: Turnover kind from the play text, as the page spells it (badpass, lostball, travel, ...); null otherwise.
+nba_pbp_possession_flags:
+  action_id: Sequential id of the action in the feed's order (1-based); unlike action_number it has no gaps.
+  action_number: Stats API action number of the event within the game; gaps mark actions the feed removed.
+  action_type: Action family (e.g. Made Shot, Missed Shot, Free Throw, Rebound, Turnover, Foul, Substitution, period).
+  clock: Game clock remaining in the period as an ISO-8601 duration (e.g. PT11M42.00S).
+  def_player_1: NBA Stats player id of defensive on-court player 1 of 5 during the event.
+  def_player_2: NBA Stats player id of defensive on-court player 2 of 5 during the event.
+  def_player_3: NBA Stats player id of defensive on-court player 3 of 5 during the event.
+  def_player_4: NBA Stats player id of defensive on-court player 4 of 5 during the event.
+  def_player_5: NBA Stats player id of defensive on-court player 5 of 5 during the event.
+  defense_team_id: 'Team id of the possession''s defense (Int64), from the same possession; null where ``offense_team_id`` is.'
+  description: Text description of the action (e.g. "Curry 26' 3PT Jump Shot (3 PTS)").
+  event_type: The release's event type (made_shot, missed_shot, rebound, foul, free_throw, turnover, ...).
+  game_id: Ten-character stats API game id (e.g. "0022500100"), shared by every action in the game.
+  is_field_goal: 1 when the action is a field-goal attempt, else 0.
+  is_foul: Whether the event is a foul.
+  is_free_throw: Whether the event is a free throw attempt.
+  is_garbage_time: 'The possession''s garbage-time flag from the possessions release (bigballR''s margin-and-clock rule, the one behind the college flag); null where ``offense_team_id`` is.'
+  is_jump_ball: Whether the event is a jump ball.
+  is_made_shot: Whether the event is a made field goal.
+  is_missed_shot: Whether the event is a missed field goal.
+  is_period: Whether the event is a period start or end marker.
+  is_rebound: Whether the event is a rebound.
+  is_substitution: Whether the event is a substitution.
+  is_timeout: Whether the event is a timeout.
+  is_transition: 'The possession''s transition flag from the possessions release: it starts off a made shot, a missed shot or a live-ball turnover, is not its period''s first, and gets its first field-goal attempt within 8 seconds. The NCAA flag is a different rule: a first event within 10 seconds of the previous one, after a possession that ended on a terminal event. Null where ``offense_team_id`` is.'
+  is_turnover: Whether the event is a turnover.
+  location: 'Side of the action: ``h`` (home) or ``v`` (visitor); blank (``""`` or ``" "``) on period, Instant Replay and ejection rows and on some foul and timeout rows.'
+  off_player_1: NBA Stats player id of offensive on-court player 1 of 5 during the event.
+  off_player_2: NBA Stats player id of offensive on-court player 2 of 5 during the event.
+  off_player_3: NBA Stats player id of offensive on-court player 3 of 5 during the event.
+  off_player_4: NBA Stats player id of offensive on-court player 4 of 5 during the event.
+  off_player_5: NBA Stats player id of offensive on-court player 5 of 5 during the event.
+  offense_team_id: 'Team id of the possession''s offense (Int64), from ``{nba,wnba}_stats_possessions``: the possession whose ``start_order_index``..``end_order_index`` holds the row''s ``order_index``. Null on a row no possession covers.'
+  order_index: Stable within-game ordering index for events after pbpstats-style reordering of the raw feed.
+  period: 'Period number: quarters 1-4, then overtimes (the WNBA played two halves through 2005).'
+  person_id: 'Stats API id on the action: the player''s id on a player action, and the team''s id on a team rebound, turnover or timeout (where ``team_id`` is 0).'
+  player_name: Last name of the action's primary player; empty for team and neutral actions.
+  player_name_i: Initial-and-last-name form of the primary player (e.g. "S. Curry").
+  points_total: Combined home + visitor score after the action (running game total).
+  possession_number: The possession's number in the game (the possessions release's).
+  score_away: Visitor score after the action, as text. Blank on non-scoring rows; through 2017 most of them post ``"0"`` instead. ``away_score`` carries the running score.
+  score_home: Home score after the action, as text. Blank on non-scoring rows; through 2017 most of them post ``"0"`` instead. ``home_score`` carries the running score.
+  season: Season, named by the year it ends (the WNBA season is its calendar year).
+  seconds_remaining: 'State: seconds left in the period after the event.'
+  shot_distance: Shot distance in feet; 0 on non-shot actions.
+  shot_result: Made or Missed on a shot; empty otherwise.
+  shot_value: Points a field-goal attempt was worth (2 or 3); 0 on free throws and non-shot actions.
+  sub_type: Action subtype (e.g. Jump Shot, Driving Layup, Personal, Bad Pass, start, end).
+  team_id: Stats API team id of the action's team; 0 for neutral actions.
+  team_tricode: Three-letter code of the action's team (e.g. GSW); empty for neutral actions.
   video_available: 1 when the stats site has video of the action, else 0.
   x_legacy: Shot x coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
   y_legacy: Shot y coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.

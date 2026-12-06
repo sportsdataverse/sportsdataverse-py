@@ -53,7 +53,8 @@ if TYPE_CHECKING:
 #      tackles for loss and blocked kicks; a muffed punt names its muffer.
 # 8 -> nflfastR's text columns (qb_hit, qb_scramble, qb_spike, run_gap, touchback, penalty_type) and the
 #      holder / long snapper read from the text where ESPN's participants name none.
-PIPELINE_VERSION: int = 8
+# 9 -> yds_penalty is Int64 (it was a numeric String).
+PIPELINE_VERSION: int = 9
 
 logger = logging.getLogger("sdv.nfl_build")
 logger.addHandler(logging.NullHandler())

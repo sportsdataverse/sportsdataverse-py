@@ -8,7 +8,8 @@
 
 # crosswalk_alt fixtures
 
-Real payloads and real ESPN rows for `tests/test_crosswalk_alt.py`, copied 2026-10-12.
+Real payloads and real ESPN rows for `tests/test_crosswalk_alt.py` and `tests/test_crosswalk_history.py`, first
+copied 2026-10-12; the Fox listing and box entries were added 2026-12-05.
 
 - `raw/` mirrors the `*-alt-raw` layout written by `sportsdataverse._crosswalk_history`:
   - `yahoo/nba/playbook_boxscore/2024/nba.g.2023110619.json.gz`: Yahoo `playbookBoxscore`,
@@ -19,6 +20,9 @@ Real payloads and real ESPN rows for `tests/test_crosswalk_alt.py`, copied 2026-
     40294 (header whole, one player row per section) and the week-7 scores-segment page cut to that game, whose
     home side the box names "Hawai'i Rainbow Warriors" and the listing "Hawaii Rainbow Warriors"
     (cfbfastR-cfb-alt-raw "CFB Fox Raw Update (Start: 2024 End: 2024)").
+  - `fox/mbb/event_data/2021/221585.json.gz`: the Fox box of game 221585, Towson vs St. Bonaventure on
+    2020-11-25, uncut: status line `CANCELLED`, no players (hoopR-mbb-alt-raw "MBB Fox Raw Update (Start: 2021
+    End: 2021)").
   - `fox/mbb/event_data/2024/245543.json.gz`: the Fox box of game 245543, uncut; its away side, St. Francis (IL),
     has no logo, so its alt text is "Default Logo" (hoopR-mbb-alt-raw "MBB Fox Raw Update (Start: 2024 End: 2024)").
   - `fox/wbb/scores_segment/2021/20201207.json`: the WBB scores-segment page of 2020-12-07, cut to its
