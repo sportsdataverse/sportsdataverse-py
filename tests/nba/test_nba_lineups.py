@@ -578,6 +578,36 @@ def test_rotation_keeps_an_exact_name_over_a_stripped_suffix() -> None:
     assert kept == [1, 3, 4, 5, 6]
 
 
+_WHY_STINTS = [
+    {"PERSON_ID": 3, "PLAYER_FIRST": "Y", "PLAYER_LAST": "Why"},
+    {"PERSON_ID": 7, "PLAYER_FIRST": "A", "PLAYER_LAST": "Aa"},
+    {"PERSON_ID": 9, "PLAYER_FIRST": "B", "PLAYER_LAST": "Bee"},
+]
+
+
+def test_rotation_does_not_keep_a_player_for_a_row_after_his_own_sub() -> None:
+    """A row of his after his own sub (a technical, an ejection) does not keep a player for the rows before it: only
+    a row from the one being resolved up to his sub does."""
+    from sportsdataverse.nba.nba_lineups import _pending_subs, _stint_name_map
+
+    names = _stint_name_map(_WHY_STINTS)
+    subs = [(5, 1, "x"), (8, 3, "bee")]  # a teammate's sub, then SUB: Bee FOR Why
+    assert _pending_subs(subs, 6, {3: [9]}, names) == []
+    assert _pending_subs(subs, 6, {3: [7, 9]}, names) == [(8, 3, "bee")]
+
+
+def test_rotation_follows_a_player_out_and_back_in_at_one_tick() -> None:
+    """SUB: Aa FOR Why (10), SUB: Why FOR Aa (12), Why's free throw (13), SUB: Bee FOR Why (15): Why is off at his
+    own sub row and until he comes back, and on for his free throw."""
+    from sportsdataverse.nba.nba_lineups import _pending_subs, _stint_name_map
+
+    names = _stint_name_map(_WHY_STINTS)
+    subs = [(10, 3, "aa"), (12, 7, "why"), (15, 3, "bee")]
+    assert _pending_subs(subs, 10, {3: [13]}, names) == []
+    assert _pending_subs(subs, 11, {3: [13]}, names) == []
+    assert _pending_subs(subs, 13, {3: [13]}, names) == [(15, 3, "bee")]
+
+
 # ---------------------------------------------------------------------------
 # Offline tests for the public nba_on_court() fetcher (Task 6)
 # ---------------------------------------------------------------------------

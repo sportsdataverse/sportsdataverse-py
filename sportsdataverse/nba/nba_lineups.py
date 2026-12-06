@@ -708,31 +708,55 @@ def _keep_actor_lineup(
     return [*five, *[None] * (5 - len(five))]
 
 
-def _last_own_rows(
+def _own_rows(
     pbp_rows: list[dict], pbp_times: list[float], sub_map: dict[float, list[tuple[int, int | None, str | None]]]
-) -> dict[tuple[float, int], int]:
-    """``(tick, person id) -> order`` of that player's last non-sub row at each of the team's sub ticks."""
-    last_own: dict[tuple[float, int], int] = {}
+) -> dict[float, dict[int, list[int]]]:
+    """``tick -> person id -> orders`` of that player's non-sub rows at each of the team's sub ticks."""
+    own: dict[float, dict[int, list[int]]] = {}
     for row, elapsed in zip(pbp_rows, pbp_times, strict=True):
         pid = row.get("person_id")
         if pid and elapsed in sub_map and not row.get("is_substitution"):
-            key = (elapsed, int(pid))
-            last_own[key] = max(last_own.get(key, -1), int(row["_order"]))
-    return last_own
+            own.setdefault(elapsed, {}).setdefault(int(pid), []).append(int(row["_order"]))
+    return own
+
+
+def _brings_on(in_name: str | None, pid: int, names: tuple[dict[str, set[int]], dict[str, set[int]]]) -> bool:
+    """Whether a ``SUB:`` row's incoming *in_name* names *pid* alone (an exact name first, then without a suffix)."""
+    key = in_name or ""
+    return (names[0].get(key) or names[1].get(_NAME_SUFFIX.sub("", key), set())) == {pid}
 
 
 def _pending_subs(
-    subs: list[tuple[int, int | None, str | None]], an: int, elapsed: float, last_own: dict[tuple[float, int], int]
+    subs: list[tuple[int, int | None, str | None]],
+    an: int,
+    own: dict[int, list[int]],
+    names: tuple[dict[str, set[int]], dict[str, set[int]]],
 ) -> list[tuple[int, int | None, str | None]]:
     """The subs at this tick whose outgoing player is still on court for the row at order *an*.
 
-    His own sub comes after the row and he has a non-sub row of his own at or after it. A player
-    whose own sub at the tick already came before the row is off, even if another sub of his
-    follows: 0021600342 (4th 4:02) lists Payne out, back in and out again around Aldrich's free
-    throws, and keeping Payne there took Aldrich off for his own shots.
+    The sub is his next one after the row, he has a non-sub row of his own from the row up to it, and
+    he is on court at the row: his last sub at the tick up to and including the row, if any, brought
+    him on rather than took him off. 0021600342 (4th 4:02) lists Payne out before Aldrich's free
+    throws and again after them, with an ejection row of his own last; Payne is off for the free
+    throws. A row of his after his own sub (a technical, an ejection) does not keep him.
+
+    Args:
+        subs: The tick's ``(order, outgoing id, incoming folded name)`` subs, in order.
+        an: The order of the row being resolved.
+        own: ``person id -> orders`` of each player's non-sub rows at this tick.
+        names: ``(exact, loose)`` from :func:`_stint_name_map`.
     """
-    gone = {s[1] for s in subs if s[0] < an}
-    return [s for s in subs if s[0] > an and s[1] and s[1] not in gone and last_own.get((elapsed, s[1]), -1) >= an]
+    pending = []
+    for s in subs:
+        pid = s[1]
+        if s[0] <= an or not pid or any(t[1] == pid and an < t[0] < s[0] for t in subs):
+            continue  # not his next sub after the row
+        moves = [t for t in subs if t[0] <= an and (t[1] == pid or _brings_on(t[2], pid, names))]
+        if moves and max(moves)[1] == pid:
+            continue  # his last sub up to the row took him off
+        if any(an <= o < s[0] for o in own.get(pid, ())):
+            pending.append(s)
+    return pending
 
 
 def _keep_pending(
@@ -829,7 +853,7 @@ def _resolve_team_oncourt(
 
     # Build a fast boundary-membership set for O(1) lookup.
     boundary_set: set[float] = set(boundaries.tolist())
-    names, last_own = _stint_name_map(stints), _last_own_rows(pbp_rows, pbp_times, sub_map)
+    names, own_rows = _stint_name_map(stints), _own_rows(pbp_rows, pbp_times, sub_map)
 
     result: list[list[int | None]] = []
     for row, elapsed, is_ps in zip(pbp_rows, pbp_times, pbp_period_start):
@@ -856,7 +880,7 @@ def _resolve_team_oncourt(
                 # that a player whose own sub is still to come, and who has a non-sub row of
                 # his own still to come, stays on through his last such row.
                 idx = post_idx
-                pending = _pending_subs(subs, an, elapsed, last_own)
+                pending = _pending_subs(subs, an, own_rows.get(elapsed, {}), names)
                 if pending:
                     pre_idx = max(0, min(int(np.searchsorted(boundaries, elapsed, side="left") - 1), n_intervals))
                     result.append(_keep_pending(all_lineups[pre_idx], all_lineups[post_idx], pending, names))
