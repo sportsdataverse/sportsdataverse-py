@@ -687,6 +687,11 @@ def parse_cfb_ncaa_pbp(
     scrambles, so a rush by a player who also passes in the same game is flagged as
     a QB run.
 
+    After ``play_text`` come 22 play-text flags (``cfb_ncaa_text_flags``): air yards, pass breakups, QB
+    hurries, forced fumbles, kick events, declined / offsetting fouls, reviews, timeouts, spikes,
+    targeting, laterals and the kick crew. The older text (every game before 2020, most 2020 games and
+    some through 2024) writes no breakup, spike or review, so those three are null there, not 0.
+
     Args:
         html: Raw HTML of the ``/contests/{id}/play_by_play`` page (as returned by
             :meth:`sportsdataverse.mbb.mbb_ncaa_fetch.NcaaFetcher.fetch_game_pbp`).

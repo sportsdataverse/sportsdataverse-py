@@ -95,3 +95,67 @@ def test_air_yards_reads_a_spot_in_the_texts_own_code():
         pl.DataFrame(rows), rows=rows, codes=["MU", "UNH"], own={"Mercyhurst": "MU", "New Haven": "UNH"}
     )
     assert out["air_yards"].to_list() == [None, 3]
+
+
+def test_a_spot_written_in_the_wrong_teams_code_is_not_a_backwards_throw():
+    # Richmond at the DEL33, "caught at RIC23" for 10 yards to the DEL23: the spot is the DEL23, not 44 yards back
+    rows = [
+        {
+            "offense": "Richmond",
+            "yard_line_side": "DEL",
+            "yard_line_number": 33,
+            "play_type": "pass",
+            "yards_gained": 10,
+            "end_yard_line": "DEL23",
+            "penalty_flag": False,
+            "is_fumble": False,
+            "play_text": "Coleman,Camden pass complete short left to Griffin,Ja'Vion caught at RIC23, for 10 yards.",
+        }
+    ]
+    out = add_ncaa_text_flags(pl.DataFrame(rows), rows=rows, codes=["RIC", "DEL"], own={"Richmond": "RIC", "Delaware": "DEL"})
+    assert out["air_yards"].to_list() == [None]
+
+
+def test_a_reviewed_targeting_call_is_not_a_foul_and_a_ranked_team_times_out():
+    out = _flags(
+        'Smith rush to the CLE01, End Of Play. The previous play is under automatic review - "Targeting". '
+        "PLAY OVERTURNED.",
+        "Timeout #1 Indiana, clock 03:12.",
+        "PENALTY FSTargeting (Davis,Jayden) 4 yards from FS07 to FS03, 1ST DOWN. NO PLAY.",  # the vendor's missing space
+    )
+    assert out["targeting"].to_list() == [0, 0, 1]
+    assert out["timeout_team"].to_list()[1] == "Indiana"
+
+
+def test_the_older_grammar_reads_hurries_and_onside_kicks_and_leaves_the_rest_unknown():
+    # 2014-style text: no "End Of Play", "broken up by" or "(H: ...)" anywhere in the game
+    out = _flags(
+        "MCCOY, Brandon pass incomplete to SMITH, Jo, QB hurry by Davis Tull.",
+        "JONES, Al on-side kick 11 yards to the UTC46.",
+        "MCCOY, Brandon pass incomplete.",
+    )
+    assert out["qb_hurry"].to_list() == [1, 0, 0]
+    assert out["kickoff_onside"].to_list() == [0, 1, 0]
+    for col in ("pass_breakup", "qb_spike", "replay_or_challenge"):
+        assert out[col].null_count() == out.height, col
+
+
+def test_a_catch_at_a_goal_line_is_in_the_end_zone_attacked():
+    rows = [
+        {
+            "offense": "North Alabama",
+            "yard_line_side": "UWG",
+            "yard_line_number": 4,
+            "play_type": "pass",
+            "yards_gained": 4,
+            "end_yard_line": "UWG00",
+            "penalty_flag": False,
+            "is_fumble": False,
+            # real 2025 text spells the end zone in the offense's own code; yard 0 is still the goal line attacked
+            "play_text": "Smith,A pass complete to Jones,B caught at UNA00, for 4 yards to the UWG00 TOUCHDOWN.",
+        }
+    ]
+    out = add_ncaa_text_flags(
+        pl.DataFrame(rows), rows=rows, codes=["UWG", "UNA"], own={"West Georgia": "UWG", "North Alabama": "UNA"}
+    )
+    assert out["air_yards"].to_list() == [4]
