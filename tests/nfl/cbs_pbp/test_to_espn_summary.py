@@ -773,7 +773,10 @@ def test_a_cbs_foul_keeps_its_type_without_espns_commas(cle_jax_pair):
         "Penalty on JAX J.O'Shaughnessy False start 5 yards enforced at JAX 29. No Play.": "PENALTY on "
         "JAX-J.O'Shaughnessy, False Start, 5 yards, enforced at JAX 29. No Play.",
         "Penalty on NE E.Roberts Illegal block in the back 9 yards enforced at NE 19.": "PENALTY on NE-E.Roberts, "
-        "Illegal Block in the Back, 9 yards, enforced at NE 19.",
+        "Illegal Block Above the Waist, 9 yards, enforced at NE 19.",
+        # 2021: a spaced two-letter initial in the dashed form
+        "PENALTY on NE-Ca. Davis - Encroachment - 5 yards - enforced at NE 30.": "PENALTY on NE-Ca. Davis, "
+        "Encroachment, 5 yards, enforced at NE 30.",
         "PENALTY on KC-Tr. Smith Offensive Holding 10 yards enforced at KC 20.": "PENALTY on KC-Tr. Smith, Offensive "
         "Holding, 10 yards, enforced at KC 20.",
         "Penalty on DET-L.Toilolo Illegal Formation declined.": "Penalty on DET-L.Toilolo Illegal Formation declined.",
@@ -793,7 +796,7 @@ def test_a_cbs_foul_keeps_its_type_without_espns_commas(cle_jax_pair):
 
     assert [_foul_title(t) for t in ("Offensive 12 On-field", "Horse Collar")] == [
         "Offensive 12 On-field",
-        "Horse Collar",
+        "Horse Collar Tackle",
     ]
     # "LARC", the Chargers' 2020-22 GSIS code, becomes ESPN's LAC before the foul rules read the team
     from sportsdataverse.football.cbs_common import _norm_text

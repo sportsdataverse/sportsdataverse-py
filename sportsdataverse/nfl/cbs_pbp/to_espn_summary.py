@@ -129,8 +129,14 @@ _CBS_FOUL_RE = re.compile(
 _FOUL_SMALL_WORDS = frozenset({"a", "an", "and", "at", "by", "for", "in", "of", "on", "or", "the", "to", "with"})
 
 
-#: 2018-19 CBS labels that name one ESPN foul under another spelling ("Horse Collar" is nflverse's own type too).
-_CBS_FOUL_NAMES = {"Facemasking": "Face Mask", "Running Into Kicker": "Running Into the Kicker"}
+#: 2018-19 CBS labels that name one ESPN foul under another spelling (nflverse's 2018-19 names; the processor's
+#: penalty_detail reads "horse collar tackle").
+_CBS_FOUL_NAMES = {
+    "Facemasking": "Face Mask",
+    "Running Into Kicker": "Running Into the Kicker",
+    "Illegal Block in the Back": "Illegal Block Above the Waist",
+    "Horse Collar": "Horse Collar Tackle",
+}
 
 
 def _foul_title(foul: str) -> str:
