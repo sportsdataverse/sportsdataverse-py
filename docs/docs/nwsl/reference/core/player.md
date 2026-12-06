@@ -160,7 +160,7 @@ Athlete career stats.
 | `category_name` | String | ESPN stat category of the row (e.g., "defensive", "general", "offensive"). |
 | `stat_name` | String | ESPN stat key in camelCase (e.g., "blocks", "defensiveRebounds"). |
 | `stat_abbreviation` | String | Short label of the stat (e.g., "BLK"). |
-| `stat_value` | Float64 | Numeric value of the athlete's stat; without a stat_type, a career total (or per-game rate, for the per-game stats). |
+| `stat_value` | Float64 | Numeric value of the athlete's stat; without a stat_type, a career total (or per-game rate, for the per-game stats). Null where ESPN sends no number (NHL rpi comes as value null with displayValue "0"), and for any non-number value. |
 | `stat_display_value` | String | The value as ESPN displays it (a string, e.g., "249"). |
 | `stat_description` | String | ESPN's one-sentence definition of the stat. |
 

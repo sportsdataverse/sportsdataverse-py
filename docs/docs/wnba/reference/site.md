@@ -1300,7 +1300,7 @@ espn_wnba_player_bio(athlete_id='4239')
 
 ## espn_wnba_player_news
 
-Deprecated, removed in 0.4.0; use `espn_wnba_player_overview` instead. ESPN answers this athlete route with no news of the athlete.
+Deprecated, removed in 0.4.0; use `espn_wnba_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame has no news either: call the overview with `return_parsed=False` and read the payload's `news` list.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/athletes/{athlete_id}/news`
 

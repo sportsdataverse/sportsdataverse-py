@@ -499,7 +499,7 @@ endpoints:
     type: int
     default: 1
   # Core v2 answered HTTP 400 "'active' query param not supported for sport/league" for
-  # ``active=true`` in each league below, and 200 without it (one sequential probe per league,
+  # ``active=true`` in each of the 30 league prefixes below (29 ESPN leagues: soccer and epl are both eng.1), and 200 without it (one sequential probe per league,
   # 2026-12-05, #1526). nba, wbb, mbb, cfb, nfl, mlb, nhl, mch, wch and all ten golf slugs answered
   # 200 with it. ``null`` sends no ``active``.
   league_defaults:

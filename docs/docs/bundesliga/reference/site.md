@@ -1206,7 +1206,7 @@ espn_bundesliga_player_bio(athlete_id='4239')
 
 ## espn_bundesliga_player_news
 
-Deprecated, removed in 0.4.0; use `espn_bundesliga_player_overview` instead. ESPN answers this athlete route with no news of the athlete.
+Deprecated, removed in 0.4.0; use `espn_bundesliga_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame has no news either: call the overview with `return_parsed=False` and read the payload's `news` list.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/athletes/{athlete_id}/news`
 

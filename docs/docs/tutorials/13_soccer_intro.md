@@ -37,15 +37,15 @@ most commonly used entry points.
 
 | Function | What it gives you |
 |---|---|
-| [`espn_soccer_scoreboard`](../soccer/reference/site.md#espn_soccer_scoreboard) | ⭐ Match results / live scores for a date |
-| [`espn_soccer_standings`](../soccer/reference/site.md#espn_soccer_standings) | ⭐ League / conference / group standings |
-| [`espn_soccer_summary`](../soccer/reference/site.md#espn_soccer_summary) | ⭐ Full match summary — lineups, key events, team stats, commentary |
-| [`espn_soccer_teams_site`](../soccer/reference/site.md#espn_soccer_teams_site) | ⭐ Every team in the league (grab `team_id`s) |
-| [`espn_soccer_team_roster`](../soccer/reference/site.md#espn_soccer_team_roster) | One team's current squad |
-| [`espn_soccer_team_schedule`](../soccer/reference/site.md#espn_soccer_team_schedule) | A team's fixtures & results |
-| [`espn_soccer_news`](../soccer/reference/site.md#espn_soccer_news) | Latest news headlines for a league |
-| [`espn_soccer_injuries`](../soccer/reference/site.md#espn_soccer_injuries) | Current injury list |
-| [`espn_soccer_player_info`](../soccer/reference/site.md#espn_soccer_player_info) | Player bio & metadata |
+| [`espn_soccer_scoreboard`](../soccer/reference/site/other.md#espn_soccer_scoreboard) | ⭐ Match results / live scores for a date |
+| [`espn_soccer_standings`](../soccer/reference/site/other.md#espn_soccer_standings) | ⭐ League / conference / group standings |
+| [`espn_soccer_summary`](../soccer/reference/site/other.md#espn_soccer_summary) | ⭐ Full match summary — lineups, key events, team stats, commentary |
+| [`espn_soccer_teams_site`](../soccer/reference/site/team.md#espn_soccer_teams_site) | ⭐ Every team in the league (grab `team_id`s) |
+| [`espn_soccer_team_roster`](../soccer/reference/site/team.md#espn_soccer_team_roster) | One team's current squad |
+| [`espn_soccer_team_schedule`](../soccer/reference/site/team.md#espn_soccer_team_schedule) | A team's fixtures & results |
+| [`espn_soccer_news`](../soccer/reference/site/other.md#espn_soccer_news) | Latest news headlines for a league |
+| [`espn_soccer_injuries`](../soccer/reference/site/other.md#espn_soccer_injuries) | Current injury list |
+| [`espn_soccer_player_info`](../soccer/reference/site/other.md#espn_soccer_player_info) | Player bio & metadata |
 | [`espn_soccer_player_stats`](../soccer/reference/web.md#espn_soccer_player_stats) | Player season statistics |
 | [`espn_soccer_game_probabilities`](../soccer/reference/core/game.md#espn_soccer_game_probabilities) | In-game win probabilities |
 
@@ -127,7 +127,7 @@ def safe(label, thunk):
 
 ## 📅 Scoreboard — a day's results
 
-[`espn_soccer_scoreboard`](../soccer/reference/site.md#espn_soccer_scoreboard)
+[`espn_soccer_scoreboard`](../soccer/reference/site/other.md#espn_soccer_scoreboard)
 returns every match for a league on a given date. Pass `dates=YYYYMMDD`; omit
 it to get today's slate. The raw payload is a nested ESPN JSON dict — pass
 `` to flatten it into a tidy polars frame, or call
@@ -197,7 +197,7 @@ print('columns:', getattr(board, 'columns', []))
 
 ## 🏆 Standings
 
-[`espn_soccer_standings`](../soccer/reference/site.md#espn_soccer_standings)
+[`espn_soccer_standings`](../soccer/reference/site/other.md#espn_soccer_standings)
 flattens the league table into one row per team per group/conference. The
 `group` column is what makes this multi-competition friendly:
 
@@ -269,7 +269,7 @@ out
 
 ## 🎬 Match summary — the 11-section dispatcher
 
-[`espn_soccer_summary`](../soccer/reference/site.md#espn_soccer_summary) fetches
+[`espn_soccer_summary`](../soccer/reference/site/other.md#espn_soccer_summary) fetches
 the full ESPN Site v2 summary payload for a single match (~500 KB–1 MB of
 nested JSON). `parse_soccer_summary` turns that into a **dict of polars
 DataFrames**, one key per section:
@@ -475,7 +475,7 @@ out
 
 ## 🏟️ Teams — the master lookup
 
-[`espn_soccer_teams_site`](../soccer/reference/site.md#espn_soccer_teams_site)
+[`espn_soccer_teams_site`](../soccer/reference/site/team.md#espn_soccer_teams_site)
 lists every team in a league. The `team_id` column is the key you feed into
 every team-scoped call (roster, schedule, injuries …).
 
@@ -509,7 +509,7 @@ out
 
 ## 👥 Team roster
 
-[`espn_soccer_team_roster`](../soccer/reference/site.md#espn_soccer_team_roster)
+[`espn_soccer_team_roster`](../soccer/reference/site/team.md#espn_soccer_team_roster)
 pulls the current squad for a single team. Pass `team_id=` from the teams
 frame above. We'll use **Arsenal** (`team_id=359`).
 
@@ -545,7 +545,7 @@ out
 
 ## 📆 Team schedule
 
-[`espn_soccer_team_schedule`](../soccer/reference/site.md#espn_soccer_team_schedule)
+[`espn_soccer_team_schedule`](../soccer/reference/site/team.md#espn_soccer_team_schedule)
 returns the fixtures and results for a team in a given season. Pass `season=`
 as an integer year to scope to a specific campaign.
 
@@ -598,9 +598,9 @@ else:
 
 Two lightweight feeds round out the live suite:
 
-- [`espn_soccer_news`](../soccer/reference/site.md#espn_soccer_news) — latest
+- [`espn_soccer_news`](../soccer/reference/site/other.md#espn_soccer_news) — latest
   editorial headlines for a league, optionally limited by `limit=`.
-- [`espn_soccer_injuries`](../soccer/reference/site.md#espn_soccer_injuries) —
+- [`espn_soccer_injuries`](../soccer/reference/site/other.md#espn_soccer_injuries) —
   current injury list for a league (all teams).
 
 

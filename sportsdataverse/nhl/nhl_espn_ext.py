@@ -1319,7 +1319,7 @@ def espn_nhl_player_news(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Deprecated, removed in 0.4.0; use ``espn_nhl_player_overview`` instead. ESPN answers this athlete route with no news of the athlete.
+    """Deprecated, removed in 0.4.0; use ``espn_nhl_player_overview`` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame has no news either: call the overview with ``return_parsed=False`` and read the payload's ``news`` list.
 
     Bound to sport='hockey', league='nhl'.
 

@@ -1272,7 +1272,7 @@ espn_mbb_player_bio(athlete_id='4239')
 
 ## espn_mbb_player_news
 
-Deprecated, removed in 0.4.0; use `espn_mbb_player_overview` instead. ESPN answers this athlete route with no news of the athlete.
+Deprecated, removed in 0.4.0; use `espn_mbb_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame has no news either: call the overview with `return_parsed=False` and read the payload's `news` list.
 
 **Endpoint URL:** `GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/athletes/{athlete_id}/news`
 

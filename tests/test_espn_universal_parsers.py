@@ -288,7 +288,7 @@ def test_athlete_eventlog_warns_only_when_a_later_page_has_games():
 
 
 def test_athlete_career_stats_keeps_a_dash_value_as_null():
-    """ESPN writes "--" for a stat it has no value for; polars raised ComputeError appending it to Float64."""
+    """A non-number stat value: polars raised ComputeError appending "--" to Float64 and coerced "1.5" and true."""
     from sportsdataverse._common_espn_parsers import parse_athlete_career_stats
 
     payload = _load("athlete_career_stats_nba")

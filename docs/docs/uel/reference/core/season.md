@@ -430,7 +430,7 @@ Season type leaders.
 | `category_abbreviation` | String | Abbreviation of the leaderboard's stat (e.g., "PTS"). |
 | `sort_order` | Int64 | Place of the leader in the category's list, from 1 (25 a category); a position, not a rank, so tied values still count up. |
 | `athlete_id` | Int64 | ESPN athlete id, read from the leader's athlete link. |
-| `team_id` | Int64 | ESPN team id, read from the leader's team link; null where ESPN gives no team link (some MLB leaders). |
+| `team_id` | Int64 | ESPN team id, read from the leader's team link; null where ESPN gives no team link, as on every row of an individual sport such as PGA golf and for some MLB leaders. |
 | `value` | Float64 | The leader's value of the category's stat. |
 | `display_value` | String | The value as ESPN displays it; soccer gives a summary here instead (e.g., "Matches: 35, Goals: 27"). |
 | `short_display_value` | String | Short form of the soccer summary (e.g., "M: 35, G: 27: A: 8"); soccer only, null elsewhere. |

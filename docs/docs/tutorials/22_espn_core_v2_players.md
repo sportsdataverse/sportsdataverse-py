@@ -21,8 +21,8 @@ In this tutorial you will look an athlete up, read their career stats and event 
 | [`espn_nba_players_index`](../nba/reference/core/player.md#espn_nba_players_index) | A page of the league's athletes, as links |
 | [`espn_nba_player_core`](../nba/reference/core/player.md#espn_nba_player_core) | One athlete's record: bio, position, team, jersey |
 | [`espn_nba_player_statisticslog`](../nba/reference/core/player.md#espn_nba_player_statisticslog) | One link per season the athlete has statistics for |
-| [`espn_nba_player_career_stats`](../nba/reference/core/player.md#espn_nba_player_career_stats) | Career totals by stat category (the parsed frame may be empty, [#1520](https://github.com/sportsdataverse/sportsdataverse-py/issues/1520): the career-stats cell prints its shape and reads the raw body) |
-| [`espn_nba_player_eventlog`](../nba/reference/core/player.md#espn_nba_player_eventlog) | The games of a season, and whether the athlete played (the parsed frame may be empty, [#1520](https://github.com/sportsdataverse/sportsdataverse-py/issues/1520): read raw here) |
+| [`espn_nba_player_career_stats`](../nba/reference/core/player.md#espn_nba_player_career_stats) | Career totals by stat category, one row per stat |
+| [`espn_nba_player_eventlog`](../nba/reference/core/player.md#espn_nba_player_eventlog) | The games of a season, and whether the athlete played, one row per game |
 | [`espn_nba_player_injuries`](../nba/reference/core/player.md#espn_nba_player_injuries) | The injury reports ESPN lists for the athlete under one `season` |
 | [`espn_nba_injuries`](../nba/reference/site.md#espn_nba_injuries) | The league's whole injuries feed (Site v2), every team |
 
@@ -150,29 +150,17 @@ f"{statlog.height} seasons with statistics" if statlog is not None else None
 
 
 
-The parsed frames of `espn_nba_player_career_stats` and `espn_nba_player_eventlog` have been empty ([#1520](https://github.com/sportsdataverse/sportsdataverse-py/issues/1520)); the cell below prints their shapes now. If a parsed frame is empty, read the raw body (`return_parsed=False`) and flatten the part you need, as this tutorial does. Career stats are grouped by category; each stat has a name, a value and a display value:
+Both parse to tidy frames. [`espn_nba_player_career_stats`](../nba/reference/core/player.md#espn_nba_player_career_stats) gives one row per stat, grouped by category: each has a name, a value and a display value, and the frame carries `athlete_id` so frames for several athletes stack:
 
 
 ```python
-parsed_career = safe("NBA career stats (parsed)", lambda: nba.espn_nba_player_career_stats(athlete_id=ATHLETE))
-parsed_log = safe("NBA event log (parsed)", lambda: nba.espn_nba_player_eventlog(athlete_id=ATHLETE))
-print("parsed career stats:", parsed_career.shape if parsed_career is not None else None,
-      "| parsed event log:", parsed_log.shape if parsed_log is not None else None)
-
-career_raw = safe("NBA career stats", lambda: nba.espn_nba_player_career_stats(athlete_id=ATHLETE, return_parsed=False))
-career = None
-if career_raw is not None:
-    career = pl.DataFrame([
-        {"category": cat["name"], "stat": s["name"], "value": s["value"]}
-        for cat in career_raw["splits"]["categories"] for s in cat["stats"]
-    ])
-career.filter(pl.col("stat").is_in(["avgPoints", "avgRebounds", "avgAssists", "gamesPlayed"])) if career is not None else None
+career = safe("NBA career stats", lambda: nba.espn_nba_player_career_stats(athlete_id=ATHLETE))
+(
+    career.filter(pl.col("stat_name").is_in(["avgPoints", "avgRebounds", "avgAssists", "gamesPlayed"]))
+    .select("category_name", "stat_name", "stat_value", "stat_display_value")
+    if career is not None else None
+)
 ```
-
-    ✅ NBA career stats (parsed)
-    ✅ NBA event log (parsed)
-    parsed career stats: (0, 0) | parsed event log: (0, 0)
-
 
     ✅ NBA career stats
 
@@ -180,52 +168,47 @@ career.filter(pl.col("stat").is_in(["avgPoints", "avgRebounds", "avgAssists", "g
 
 
 
-    shape: (4, 3)
-    ┌───────────┬─────────────┬───────────┐
-    │ category  ┆ stat        ┆ value     │
-    │ ---       ┆ ---         ┆ ---       │
-    │ str       ┆ str         ┆ f64       │
-    ╞═══════════╪═════════════╪═══════════╡
-    │ general   ┆ avgRebounds ┆ 8.441948  │
-    │ general   ┆ gamesPlayed ┆ 534.0     │
-    │ offensive ┆ avgPoints   ┆ 29.488764 │
-    │ offensive ┆ avgAssists  ┆ 8.215356  │
-    └───────────┴─────────────┴───────────┘
+    shape: (4, 4)
+    ┌───────────────┬─────────────┬────────────┬────────────────────┐
+    │ category_name ┆ stat_name   ┆ stat_value ┆ stat_display_value │
+    │ ---           ┆ ---         ┆ ---        ┆ ---                │
+    │ str           ┆ str         ┆ f64        ┆ str                │
+    ╞═══════════════╪═════════════╪════════════╪════════════════════╡
+    │ general       ┆ avgRebounds ┆ 8.441948   ┆ 8.4                │
+    │ general       ┆ gamesPlayed ┆ 534.0      ┆ 534                │
+    │ offensive     ┆ avgPoints   ┆ 29.488764  ┆ 29.5               │
+    │ offensive     ┆ avgAssists  ┆ 8.215356   ┆ 8.2                │
+    └───────────────┴─────────────┴────────────┴────────────────────┘
 
 
 
-[`espn_nba_player_eventlog`](../nba/reference/core/player.md#espn_nba_player_eventlog) lists the current season's games for the athlete and whether they played; each item links the event and the athlete's stat line for it. A page holds 25 games: for a longer season, ask for the next page with `params={"page": 2}`, and read `events.pageCount` for how many there are:
+[`espn_nba_player_eventlog`](../nba/reference/core/player.md#espn_nba_player_eventlog) gives one row per game of the athlete's current season: the event and competition ids, the team, whether they played, and a link to their stat line for that game. A page holds 25 games: `count` is the season's total and `page_count` the number of pages, and the parser warns when a later page has more; ask for it with `params={"page": 2}`:
 
 
 ```python
-log_raw = safe("NBA event log", lambda: nba.espn_nba_player_eventlog(athlete_id=ATHLETE, return_parsed=False))
-if log_raw is not None:
-    items = log_raw["events"]["items"]
-    log = pl.DataFrame({
-        "event_id": [i["event"]["$ref"].split("/events/")[1].split("?")[0] for i in items],
-        "played": [i["played"] for i in items],
-    })
-    print(f"{log.height} of {log_raw['events']['count']} games listed, {log['played'].sum()} played")
-    display(log.tail(5))
+log = safe("NBA event log", lambda: nba.espn_nba_player_eventlog(athlete_id=ATHLETE))
+if log is not None and log.height:
+    print(f"season {log['season'][0]}: {log.height} of {log['count'][0]} games listed, {log['played'].sum()} played")
+    display(log.select("event_id", "team_id", "played").tail(5))
 ```
 
     ✅ NBA event log
-    20 of 20 games listed, 20 played
+    season 2027: 20 of 20 games listed, 20 played
 
 
 
-    shape: (5, 2)
-    ┌───────────┬────────┐
-    │ event_id  ┆ played │
-    │ ---       ┆ ---    │
-    │ str       ┆ bool   │
-    ╞═══════════╪════════╡
-    │ 401910044 ┆ true   │
-    │ 401909333 ┆ true   │
-    │ 401910051 ┆ true   │
-    │ 401910064 ┆ true   │
-    │ 401910081 ┆ true   │
-    └───────────┴────────┘
+    shape: (5, 3)
+    ┌───────────┬─────────┬────────┐
+    │ event_id  ┆ team_id ┆ played │
+    │ ---       ┆ ---     ┆ ---    │
+    │ i64       ┆ i64     ┆ bool   │
+    ╞═══════════╪═════════╪════════╡
+    │ 401910044 ┆ 13      ┆ true   │
+    │ 401909333 ┆ 13      ┆ true   │
+    │ 401910051 ┆ 13      ┆ true   │
+    │ 401910064 ┆ 13      ┆ true   │
+    │ 401910081 ┆ 13      ┆ true   │
+    └───────────┴─────────┴────────┘
 
 
 ## 🏥 Player injuries
@@ -243,7 +226,7 @@ print(f"{len(entries)} players on the NBA injuries feed, season {nba_season}")
 ```
 
     ✅ NBA injuries feed
-    96 players on the NBA injuries feed, season 2027
+    95 players on the NBA injuries feed, season 2027
 
 
 
@@ -370,7 +353,7 @@ with pl.Config(tbl_rows=len(rows)):
     │ nwsl             ┆ false           ┆ 0 entries                  │
     │ wc               ┆ false           ┆ 0 entries                  │
     │ wwc              ┆ false           ┆ 0 entries                  │
-    │ nba              ┆ true            ┆ 96 entries                 │
+    │ nba              ┆ true            ┆ 95 entries                 │
     └──────────────────┴─────────────────┴────────────────────────────┘
 
 

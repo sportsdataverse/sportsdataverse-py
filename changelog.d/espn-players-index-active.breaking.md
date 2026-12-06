@@ -1,2 +1,3 @@
-- **ESPN:** a Core v2 "query param not supported" HTTP 400 (`espn_<league>_players_index(active=True)` in those 30
-  leagues) raises `ValueError`, like any bad request; it was `NoDataError`. (#1526)
+- **ESPN:** any ESPN HTTP 400 whose message names a "query param" as not supported raises `ValueError`, like any bad
+  request; it was `NoDataError`. `espn_<league>_players_index(active=True)` in the 30 league prefixes that reject
+  `active` is one case. (#1526)

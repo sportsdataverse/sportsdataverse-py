@@ -1384,7 +1384,7 @@ def _ref_url(node: Any) -> Optional[str]:
 
 
 def _number(value: Any) -> Optional[float]:
-    """``value`` when it is a JSON number, else None: ESPN's ``"--"`` placeholder, a numeric string or a
+    """``value`` when it is a JSON number, else None: a placeholder such as ``"--"``, a numeric string or a
     boolean is not a stat value, and polars would raise on the first or silently coerce the others."""
     return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
@@ -1438,7 +1438,7 @@ def parse_athlete_career_stats(payload: Dict, return_as_pandas: bool = False) ->
         and ``stat_description``; zero rows with those columns when the payload has no stats.
     """
     athlete_id = _ref_id(payload.get("athlete"), "athletes")
-    # stat_value is a number or null: ESPN writes "--" for a stat it has no value for (_number).
+    # stat_value is a number or null: a non-number ("--", "1.5", true) would raise in or be coerced by polars (_number).
     rows = [
         {"athlete_id": athlete_id, **row, "stat_value": _number(row["stat_value"])} for row in _split_stat_rows(payload)
     ]
@@ -1551,8 +1551,8 @@ def parse_core_leaders(payload: Dict, return_as_pandas: bool = False) -> pl.Data
 
     ``sort_order`` is the leader's place in the category's list, from 1. It is a position, not a
     rank: tied values still count up. The athlete and team names are not inline; ``athlete_id``
-    and ``team_id`` come from the links (``team_id`` is null where ESPN gives no team link, as for
-    some MLB leaders).
+    and ``team_id`` come from the links (``team_id`` is null where ESPN gives no team link: every
+    row of an individual sport such as PGA golf, and some MLB leaders).
 
     Args:
         payload: Raw JSON dict from the Core v2 season-type leaders endpoint.
