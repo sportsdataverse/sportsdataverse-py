@@ -4,8 +4,9 @@ Applied by :func:`~sportsdataverse.nba.nba_enhanced_pbp.enhanced_pbp_from_payloa
 The names and dtypes are the ESPN ones
 (:data:`sportsdataverse._basketball_pbp_flags.DESCRIPTOR_SCHEMA`), and the shot, foul and turnover
 labels come from the same pattern tables, so one vocabulary spans every basketball pbp release. v3 adds
-values ESPN does not send: ``timeout_type`` ``challenge``, ``violation_type`` ``jump_ball``, and a coach's
-challenge leaves ``challenge_timeout_retained`` null (v3 does not say). The v3 frame already carries ten of those columns
+values ESPN does not send: ``timeout_type`` ``challenge``, ``violation_type`` ``jump_ball`` and
+``double_lane``, and a coach's challenge leaves ``challenge_timeout_retained`` null (v3 does not say).
+The v3 frame already carries ten of those columns
 (``is_made_shot`` ... ``is_timeout`` and ``is_field_goal``, which v3 ships as a 0/1 Int64), so only the
 others are appended, plus :data:`V3_EXTRA_SCHEMA`: the counters the v3 description carries.
 
@@ -75,6 +76,7 @@ _VIOLATIONS = {
     "delay of game": "delay_of_game",
     "defensive goaltending": "defensive_goaltending",
     "lane": "lane",
+    "double lane": "double_lane",
     "jump ball": "jump_ball",
 }
 #: matched by contains (``Official TV`` is official); the WNBA's ``Reset`` stays unclassed, as on ESPN
