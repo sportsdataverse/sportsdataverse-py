@@ -53,7 +53,7 @@ from typing import Final
 
 import polars as pl
 
-from sportsdataverse._basketball_game_state import GAME_STATE_SCHEMA, game_state, infer_foul_class
+from sportsdataverse._basketball_game_state import _NON_SHOOTING, GAME_STATE_SCHEMA, game_state, infer_foul_class
 
 __all__ = [
     "CONTEXT_SCHEMA",
@@ -116,7 +116,6 @@ _DESCRIPTORS = (
     "ft_kind",
     "foul_class",
 )
-_NON_SHOOTING = ("personal", "loose_ball", "take", "transition_take", "blocking", "clear_path", "inbound")
 _G = "game_id"
 
 
@@ -296,8 +295,17 @@ def _row_columns(ev: pl.DataFrame) -> pl.DataFrame:
     # regular free throw just before
     cols = ("_team", "_period", "_sec", "ft_attempts", "ft_kind", "_ord")
     prv = pl.when(_true("is_free_throw")).then(pl.struct(cols)).forward_fill().shift(1).over(**_over())
+    # with no shot, rebound or turnover between: a putback after a missed and-one free throw is not paired with it again
+    last_play = (
+        pl.when(fga | _true("is_rebound") | _true("is_turnover"))
+        .then(pl.col("_ord"))
+        .forward_fill()
+        .shift(1)
+        .over(**_over())
+    )
     before = (
         fouled_make
+        & (last_play.is_null() | (last_play < prv.struct.field("_ord")))
         & (prv.struct.field("_team") == pl.col("_team"))
         & (prv.struct.field("_period") == pl.col("_period"))
         & (prv.struct.field("_sec") == pl.col("_sec"))
@@ -358,7 +366,7 @@ def _ft_trips(ev: pl.DataFrame) -> pl.DataFrame:
         .when(lf_class.is_in(["flagrant_1", "flagrant_2"]))
         .then(pl.lit("flagrant"))
         .alias("_lf_tech"),
-        (lf_class == "shooting").fill_null(False).alias("_lf_shoot"),
+        lf_class.is_in(["shooting", "shooting_block"]).fill_null(False).alias("_lf_shoot"),
         lf_class.is_in(_NON_SHOOTING).fill_null(False).alias("_lf_bonus"),
     )
     ft = ev.filter(_true("is_free_throw")).with_columns(pl.col("ft_kind").fill_null("").alias("_kind"))
@@ -400,20 +408,24 @@ def _ft_trips(ev: pl.DataFrame) -> pl.DataFrame:
 
 
 def possession_context(ev: pl.DataFrame) -> pl.DataFrame:
-    """The :data:`CONTEXT_SCHEMA` columns for canonical play rows, as the module docstring defines them.
+    """The :data:`CONTEXT_SCHEMA` and game-state columns for canonical play rows, as the module docstrings define them.
 
     Args:
         ev: One or more games, any row order: ``game_id``, the canonical columns (:data:`CANONICAL`:
             ``_ord`` the play order, unique across the whole frame (the joins key on it alone); ``_period``;
             ``_sec`` the seconds left in the period; ``_team`` the row's team; ``_poss`` the possession within
-            the game, null off any; ``_home_score`` / ``_away_score`` after the play), optionally ``_made_ft`` and ``_dist``, and the shared descriptor columns.
+            the game, null off any; ``_offense`` the team with the ball; ``_home_score`` / ``_away_score``
+            after the play), optionally ``_made_ft``, ``_dist``, ``_pro`` (inferred from the period length when
+            absent) and ``_tech_class``, and the shared descriptor columns.
 
     Returns:
-        ``_ord`` and the :data:`CONTEXT_SCHEMA` columns, one row per input row. The possession columns are
-        null on a row with no possession. ``is_and_one`` is null where the next free throw names no "n of m"
-        (stats.ncaa.org's V1 text, and older ESPN college finals: "missed Free Throw."), and
-        ``is_end_period_heave`` where a late shot has neither a type nor a distance, or no clock; the other
-        Booleans are never null.
+        ``_ord`` and the :data:`CONTEXT_SCHEMA` and
+        :data:`~sportsdataverse._basketball_game_state.GAME_STATE_SCHEMA` columns, one row per input row. The
+        possession columns are null on a row with no possession. ``is_and_one`` is null where the next free
+        throw names no "n of m" (stats.ncaa.org's V1 text, and older ESPN college finals: "missed Free
+        Throw."), and ``is_end_period_heave`` where a late shot has neither a type nor a distance, or no clock;
+        the other context Booleans are never null. The game-state columns' nulls are in
+        :mod:`~sportsdataverse._basketball_game_state`.
 
     Raises:
         ValueError: When a column the rules read is missing.
@@ -612,7 +624,8 @@ def v3_possession_context(pbp: pl.DataFrame, possessions: pl.DataFrame) -> pl.Da
         opening jump ball) gets null possession columns. An empty ``pbp`` gets them typed and empty.
 
     Raises:
-        ValueError: When a column the rules read is missing, or the ``game_id`` dtypes differ.
+        ValueError: When a column the rules read is missing from either frame, the ``game_id`` dtypes differ, or
+            two possessions' order-index spans overlap.
     """
     pbp = pbp.drop(list(V3_CONTEXT_SCHEMA), strict=False)
     if pbp.is_empty():
@@ -626,6 +639,10 @@ def _v3_events(pbp: pl.DataFrame, possessions: pl.DataFrame) -> tuple[pl.DataFra
     missing = [c for c in (_G, *span, "possession_number", "offense_team_id") if c not in possessions.columns]
     if missing:
         raise ValueError(f"v3_possession_context: possessions is missing column(s) {missing}")
+    need = (_G, "order_index", "period", "seconds_remaining", "team_id", "score_home", "score_away", "shot_result")
+    missing = [c for c in (*need, "shot_distance", "is_free_throw") if c not in pbp.columns]
+    if missing:
+        raise ValueError(f"v3_possession_context: pbp is missing column(s) {missing}")
     if pbp.schema[_G] != possessions.schema[_G]:
         raise ValueError(f"v3_possession_context: game_id dtypes differ ({pbp.schema[_G]} vs {possessions.schema[_G]})")
     start, end = (pl.col(c).cast(pl.Int64) for c in span)
@@ -635,6 +652,8 @@ def _v3_events(pbp: pl.DataFrame, possessions: pl.DataFrame) -> tuple[pl.DataFra
         pl.col("possession_number").cast(pl.Int64).alias("_poss"),
         pl.col("offense_team_id").cast(pl.Int64).alias("_offense"),
     ).explode("_oi", empty_as_null=False)
+    if cover.select(_G, "_oi").is_duplicated().any():
+        raise ValueError("v3_possession_context: two possessions' order_index spans overlap")
     rows = pbp.with_row_index("_row")
     order = rows.select("_row", _G, "order_index").sort(_G, "order_index", "_row")
     indexed = rows.join(order.select("_row").with_row_index("_ord"), on="_row", maintain_order="left").drop("_row")

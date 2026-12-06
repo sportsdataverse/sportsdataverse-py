@@ -360,6 +360,27 @@ def test_an_and_one_free_throw_listed_before_its_make() -> None:
     assert out.filter(pl.col("r") == ft["r"])["ft_trip_kind"].item() == "and_one"
 
 
+def test_a_putback_after_a_missed_and_one_free_throw_takes_none_of_it() -> None:
+    # the reviewer's case: a real and-one, its free throw missed, an offensive rebound and a made putback all at
+    # the make's clock; the putback sees the same foul and free throw but is not a second and-one
+    _, df = _ncaa("qualifiers/pbp_6388769", *NCAA["qualifiers/pbp_6388769"])
+    rows = df.with_row_index("r").with_columns(pl.col("r").cast(pl.Int64))
+    make = rows.filter(pl.col("is_and_one")).row(0, named=True)
+    ft = rows.filter((pl.col("r") > make["r"]) & pl.col("is_free_throw")).row(0, named=True)
+    at = {c: pl.lit(make[c], dtype=rows.schema[c]) for c in ("period", "clock")}
+    reb = rows.filter(pl.col("is_rebound") & (pl.col("event_team") == make["event_team"])).head(1)
+    extra = pl.concat([reb.with_columns(**at), rows.filter(pl.col("r") == make["r"])])
+    extra = extra.with_columns(pl.Series("r", [-1, -2], pl.Int64))
+    rows = rows.with_columns(
+        pl.when(pl.col("r") == ft["r"]).then(pl.lit("missed")).otherwise(pl.col("event_result")).alias("event_result")
+    )
+    cut = rows["r"].to_list().index(ft["r"]) + 1
+    edited = pl.concat([rows.head(cut), extra, rows.slice(cut)])
+    out = ncaa_possession_context(edited.drop("r")).with_columns(edited["r"])
+    assert out.filter(pl.col("r") == make["r"])["is_and_one"].item() is True
+    assert out.filter(pl.col("r") == -2)["is_and_one"].item() is False
+
+
 def test_a_technical_free_throw_hands_nothing_over() -> None:
     # a real and-one whose made free throw ends the possession; read as a technical (its foul too), the ball
     # stays, so the next possession starts after the made field goal

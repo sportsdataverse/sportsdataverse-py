@@ -341,6 +341,7 @@ def test_columns_and_unknown_league() -> None:
     # without the league, 10-minute quarters are WNBA or women's college: the pro/college columns read null
     bare = espn_possession_context(df)
     assert bare.filter(pl.col("is_foul") == True)["in_penalty"].null_count() == bare["is_foul"].sum()
+    assert bare["team_fouls_period"].null_count() == bare.height  # not a college count in pro clothing
     assert bare["two_for_one"].null_count() == bare.height and bare["is_transition"].null_count() == bare.height
     college = pl.concat([_espn(p) for p in COLLEGE], how="diagonal_relaxed")
     assert college["two_for_one"].null_count() == college.height

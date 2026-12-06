@@ -22,6 +22,7 @@ and the hand-over clock), and adds :data:`GAME_STATE_SCHEMA`:
 * ``is_intentional_foul``: a non-shooting defensive foul by the trailing team, down by at most
   :data:`INTENTIONAL_MARGIN`, in the last :data:`INTENTIONAL_SECONDS` of regulation's last period or of an
   overtime: the foul to stop the clock. Not the officials' intentional foul, which ``foul_class`` carries.
+  Null when no made shot moves the home score, which tells the home team (a truncated frame).
 * ``two_for_one`` (pro quarters games only, on every row of the possession): the
   :func:`~sportsdataverse.nba.nba_possession_flags.add_two_for_one_flags` rule on this frame's possessions
   (it agrees on every possession of the v3 fixtures). The change clock is the previous possession's last row
@@ -39,7 +40,7 @@ and the hand-over clock), and adds :data:`GAME_STATE_SCHEMA`:
   on-floor players, so bigballR's starters clause is not applied: a superset of the NBA and NCAA flags.
 
 A game with 10-minute quarters and no ``_pro`` column (WNBA or women's college, which the clock cannot
-tell apart) reads null in the pro/college-dependent columns.
+tell apart) reads null in the pro/college-dependent columns, ``team_fouls_period`` included.
 """
 
 from __future__ import annotations
@@ -127,7 +128,7 @@ def _fouls() -> list[pl.Expr]:
     )
     penalty = (n >= limit) | (pro & (n_late >= 2))
     return [
-        pl.when(foul).then(n).alias("team_fouls_period"),
+        pl.when(foul & pro.is_not_null()).then(n).alias("team_fouls_period"),
         pl.when(foul & pro.is_not_null()).then(penalty).alias("in_penalty"),
     ]
 
@@ -149,7 +150,8 @@ def _late_fouls(ev: pl.DataFrame) -> pl.DataFrame:
     intentional = defensive & late & own.fill_null(0).is_between(-INTENTIONAL_MARGIN, -1)
     return ev.with_columns(
         pl.when(pro.is_not_null()).then(give.fill_null(False)).alias("is_foul_to_give"),
-        intentional.fill_null(False).alias("is_intentional_foul"),
+        # no scoring row to tell the home team (a truncated frame): the margin's sign is unknown
+        pl.when(pl.col("_home_team").is_not_null()).then(intentional.fill_null(False)).alias("is_intentional_foul"),
     )
 
 
@@ -215,8 +217,9 @@ def game_state(ev: pl.DataFrame) -> pl.DataFrame:
 
     Args:
         ev: :func:`~sportsdataverse._basketball_possession_context.possession_context`'s working frame:
-            the canonical columns with ``_offense``, ``_pro``, ``_reg_periods``, ``_start_sec`` and
-            ``possession_start_type``.
+            the canonical columns with ``_offense``, ``_pro``, ``_reg_periods``, ``possession_start_type`` and
+            ``is_ato``, the descriptors (``is_foul``, ``foul_class``, ``is_field_goal``, ``is_made_shot``), and
+            optionally ``_tech_class`` (stats.ncaa.org's technical class).
 
     Returns:
         ``ev`` with the columns added.
@@ -224,7 +227,9 @@ def game_state(ev: pl.DataFrame) -> pl.DataFrame:
     if "_tech_class" not in ev.columns:
         ev = ev.with_columns(pl.lit(None, dtype=pl.String).alias("_tech_class"))
     # the home team: the side whose score moves on its own made shots (the first scoring row tells)
-    pts = pl.col("_home_score").cast(pl.Int64) - pl.col("_home_score").cast(pl.Int64).shift(1).over(_G, order_by="_ord")
+    # v3 scores only the scoring rows, so fill forward first
+    home_score = pl.col("_home_score").cast(pl.Int64).forward_fill().over(_G, order_by="_ord").fill_null(0)
+    pts = home_score - home_score.shift(1).over(_G, order_by="_ord")
     home = pl.when((pts > 0) & _true("is_made_shot")).then(pl.col("_team")).drop_nulls().first().over(_G)
     ev = ev.with_columns(home.alias("_home_team")).with_columns(_fouls())
     return _possession_flags(_late_fouls(ev))
