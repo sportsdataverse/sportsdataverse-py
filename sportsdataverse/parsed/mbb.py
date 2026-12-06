@@ -581,6 +581,7 @@ from sportsdataverse.mbb import ncaa_mbb_team_stats as ncaa_mbb_team_stats  # no
 from sportsdataverse.mbb import ncaa_pbp_canonical as ncaa_pbp_canonical  # noqa: F401
 from sportsdataverse.mbb import ncaa_pbp_shot_locations as ncaa_pbp_shot_locations  # noqa: F401
 from sportsdataverse.mbb import ncaa_possession_rate_rows as ncaa_possession_rate_rows  # noqa: F401
+from sportsdataverse.mbb import ncaa_possessions_canonical as ncaa_possessions_canonical  # noqa: F401
 from sportsdataverse.mbb import ncaa_score_rows as ncaa_score_rows  # noqa: F401
 from sportsdataverse.mbb import ncaa_situation_rows as ncaa_situation_rows  # noqa: F401
 from sportsdataverse.mbb import ncaa_stint_rows as ncaa_stint_rows  # noqa: F401
@@ -1278,6 +1279,7 @@ __all__ = [
     "ncaa_pbp_canonical",
     "ncaa_pbp_shot_locations",
     "ncaa_possession_rate_rows",
+    "ncaa_possessions_canonical",
     "ncaa_score_rows",
     "ncaa_situation_rows",
     "ncaa_stint_rows",

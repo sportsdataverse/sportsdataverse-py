@@ -1,0 +1,62 @@
+---
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: validate_box–validate_lineup"
+sidebar_label: "stats.ncaa.org: validate_box–validate_lineup"
+sidebar_position: 7
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: validate_box–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
+---
+# Men's college basketball — additional Python functions — stats.ncaa.org: validate_box–validate_lineup
+
+### validate_box_score {#validate_box_score}
+
+`validate_box_score(team: 'TeamId', lineup: 'list[str]') -> 'Union[list[PlayerCodeId], ParseError]'`
+
+Checks there are no duplicates in the lineup (``BoxscoreParser
+
+.validate_box_score``).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `team` | `TeamId` |  | The team the lineup belongs to (feeds `~sportsdataverse.mbb.mbb_ncaa_stints.build_player_code`'s team-scoped misspelling corrections). |
+| `lineup` | `list[str]` |  | The raw player-name strings, in whatever order they were assembled by `inject_validated_players`. |
+
+**Returns**
+
+`lineup`, mapped to `~sportsdataverse.mbb.mbb_ncaa_models.PlayerCodeId` (same order, no sort -- see the module docstring's "not sorted" note). When two teammates collide on the `{first-two-letters}{Surname}` scheme -- siblings, in practice -- **only the colliding players** are re-coded to `{First}{Last}` by `_disambiguate_sibling_codes`; every other player keeps the Scala-faithful code. This is a DELIBERATE divergence from `ExtractorUtils.scala`, which rejects the game: since a team's roster is the same all season, one sibling pair cost the team its ENTIRE season of lineups. A `~sportsdataverse.mbb.mbb_ncaa_data_quality.ParseError` is returned only when widening cannot separate them, i.e. two players with the SAME full name -- genuinely ambiguous, so still an error. Callers must not re-derive a code from a name after this point: `build_player_code` would undo the widening and silently drop one twin. Use `~sportsdataverse.mbb.mbb_ncaa_names.code_from_box`, which resolves against this roster.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_boxscore_parser import validate_box_score
+from sportsdataverse.mbb.mbb_ncaa_models import TeamId
+validate_box_score(TeamId("Team"), ["Player One", "Player Two"])
+```
+
+### validate_lineup {#validate_lineup}
+
+`validate_lineup(lineup_event: 'LineupEvent', box_lineup: 'LineupEvent', valid_player_codes: 'set[str]') -> 'list[ValidationError]'`
+
+Flags a lineup stint as internally inconsistent, via 3 independent
+
+checks (`LineupErrorAnalysisUtils.validate_lineup`).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `lineup_event` | `LineupEvent` |  | The lineup stint to validate. |
+| `box_lineup` | `LineupEvent` |  | The team's box-score lineup event (`players` is the full roster) -- used both to build the name-resolution context (see `~sportsdataverse.mbb.mbb_ncaa_names.build_tidy_player_context`) and, indirectly, as the source of `players_out` for jersey-number resolution inside `~sportsdataverse.mbb .mbb_ncaa_names.tidy_player`. |
+| `valid_player_codes` | `set[str]` |  | Every player code that's actually on the box score / roster for this team-season. |
+
+**Returns**
+
+The failing `ValidationError`\ s, in declaration order (see the module docstring's "Return shape" note) -- empty if `lineup_event` is clean. * `ValidationError.WRONG_NUMBER_OF_PLAYERS` -- `lineup_event` doesn't have exactly 5 players on the floor. * `ValidationError.UNKNOWN_PLAYERS` -- some player on the floor isn't in `valid_player_codes`. * `ValidationError.INACTIVE_PLAYERS` -- some player mentioned in `lineup_event`'s own (team-side) raw game events resolves to a code not in `valid_player_codes` (i.e. isn't on the floor, per the lineup being validated).
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_stint_validation import validate_lineup
+errors = validate_lineup(lineup_event, box_lineup, {"MiMitchell", "BbBob"})
+assert not errors  # a clean lineup returns []
+```

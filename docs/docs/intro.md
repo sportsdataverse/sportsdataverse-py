@@ -76,7 +76,7 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | Basketball | [NBA](nba/) | `sportsdataverse.nba` | ESPN (126), sportsdataverse-data releases (60), NBA Stats API (132), NBA Official Injury Report (3), Fox Sports API (26), Basketball-Reference (9), RealGM (18), Public model datasets (7) |
 | Basketball | [WNBA](wnba/) | `sportsdataverse.wnba` | ESPN (127), sportsdataverse-data releases (43), WNBA Stats API (113), Fox Sports API (26) |
 | Basketball | [NBA G League](nbagl/) | `sportsdataverse.nbagl` | ESPN (112), G League Stats API (94) |
-| Basketball | [Men's college basketball](mbb/) | `sportsdataverse.mbb` | ESPN (132), sportsdataverse-data releases (36), stats.ncaa.org (138), KenPom (32), Bart Torvik T-Rank (5), Fox Sports API (27) |
+| Basketball | [Men's college basketball](mbb/) | `sportsdataverse.mbb` | ESPN (132), sportsdataverse-data releases (36), stats.ncaa.org (139), KenPom (32), Bart Torvik T-Rank (5), Fox Sports API (27) |
 | Basketball | [Women's college basketball](wbb/) | `sportsdataverse.wbb` | ESPN (132), sportsdataverse-data releases (36), stats.ncaa.org (114), Bart Torvik Women's T-Rank (1), Fox Sports API (27), Her Hoop Stats (5) |
 | Basketball (International (ESPN)) | [NBL](nbl/) | `sportsdataverse.basketball.nbl` | ESPN (112): site API (v2) 24, web API (v3) 5, core API (v2) 82, FPI API (fitt v3) 1 |
 | Basketball (International (ESPN)) | [FIBA](fiba/) | `sportsdataverse.basketball.fiba` | ESPN (112): site API (v2) 24, web API (v3) 5, core API (v2) 82, FPI API (fitt v3) 1 |

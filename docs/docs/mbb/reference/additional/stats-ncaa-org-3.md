@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–observed_pairs"
-sidebar_label: "stats.ncaa.org: ncaa_mbb–observed_pairs"
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–ncaa_pbp"
+sidebar_label: "stats.ncaa.org: ncaa_mbb–ncaa_pbp"
 sidebar_position: 5
-description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–observed_pairs — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–ncaa_pbp — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–observed_pairs
+# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–ncaa_pbp
 
 ### ncaa_mbb_join_pbp_shots {#ncaa_mbb_join_pbp_shots}
 
@@ -881,71 +881,4 @@ import polars as pl
 from sportsdataverse.mbb import load_ncaa_mbb_pbp, load_ncaa_mbb_shots, ncaa_pbp_shot_locations
 pbp = ncaa_pbp_shot_locations(load_ncaa_mbb_pbp(2027), load_ncaa_mbb_shots(2027))
 pbp.filter(pl.col("shot_match").is_not_null()).select("event_description", "shot_distance")
-```
-
-### normalize_player_key {#normalize_player_key}
-
-`normalize_player_key(expr: 'pl.Expr') -> 'pl.Expr'`
-
-Normalize a player name-code so possessions and rosters agree.
-
-Three normalizations, each fixing an observed divergence between the two
-sources:
-
-* **Trailing dots** -- `possessions` writes `ANTONIA.BATES.` where
-  `team_rosters` writes `ANTONIA.BATES`. Interior dots are the
-  `FIRST.LAST` separator and are load-bearing, so only trailing ones go.
-* **Diacritics** -- `ANAELLE.DUTAT` on the floor vs `ANAËLLE.DUTAT` on
-  the roster. NFKD-decompose and drop combining marks.
-* **Case** -- belt and braces; both sources are upper today.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `expr` | `Expr` |  | A `Utf8` expression holding the raw name-code. |
-
-**Returns**
-
-The normalized key expression.
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.mbb import normalize_player_key
-
-pl.DataFrame({"code": ["anaëlle.dutat."]}).select(normalize_player_key(pl.col("code")))
-# ANAELLE.DUTAT
-```
-
-### observed_pairs {#observed_pairs}
-
-`observed_pairs(possessions: 'pl.DataFrame') -> 'pl.DataFrame'`
-
-Distinct `(team, player)` pairs across the ten on-floor slots.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `possessions` | `DataFrame` |  | Published `ncaa_{lg}_possessions` frame. |
-
-**Returns**
-
-Unique `team`/`player` frame, the input `expand_xwalk_aliases` expects.
-
-| col_name | type | description |
-|---|---|---|
-| `team` | String | Team-side label or team identifier. |
-| `player` | String | Player name. |
-
-**Example**
-
-```python
-::
-
-from sportsdataverse.mbb.mbb_ncaa_rapm_input import observed_pairs
-
-pairs = observed_pairs(possessions)
 ```

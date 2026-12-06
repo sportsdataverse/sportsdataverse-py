@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — Analytics: mbb_team–ncaa_mbb"
 sidebar_label: "Analytics: mbb_team–ncaa_mbb"
-sidebar_position: 18
+sidebar_position: 19
 description: "Men's college basketball — additional Python functions — Analytics: mbb_team–ncaa_mbb — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — Analytics: mbb_team–ncaa_mbb

@@ -1,10 +1,229 @@
 ---
-title: "Men's college basketball — additional Python functions — stats.ncaa.org: phase1_shot–validate_lineup"
-sidebar_label: "stats.ncaa.org: phase1_shot–validate_lineup"
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_possessions–update_config"
+sidebar_label: "stats.ncaa.org: ncaa_possessions–update_config"
 sidebar_position: 6
-description: "Men's college basketball — additional Python functions — stats.ncaa.org: phase1_shot–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_possessions–update_config — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — stats.ncaa.org: phase1_shot–validate_lineup
+# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_possessions–update_config
+
+### ncaa_possessions_canonical {#ncaa_possessions_canonical}
+
+`ncaa_possessions_canonical(possessions: 'pl.DataFrame', pbp: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Add the NBA possessions release's columns to `ncaa_{mbb,wbb}_possessions` rows.
+
+The NBA release (`nba_stats_possessions`) carries each possession's offense and defense, its order range and
+clock, its box and Boolean flags; the NCAA one has the possession team by name, Int64 0/1 flags and no box.
+This gives the NCAA rows the NBA names, from the possessions release and its play-by-play.
+
+* `game_id` (`contest_id`), `possession_number` (`poss_num`) and `number_in_period`;
+* the team ids as Int64 ESPN ids (null for a non-Division I team, which has none) and `is_home_offense`;
+* the five players of each side by role, `off_player_{1..5}_id` / `def_player_{1..5}_id` (String
+  stats.ncaa.org ids, as in `{home,away}_{n}_player_id`);
+* from the play-by-play: `start_order_index` / `end_order_index` (`ncaa_pbp_canonical`'s
+  `order_index`), `start_seconds_remaining` / `end_seconds_remaining`, the offense's and defense's
+  score before the possession, and the offense's box, `fg2a`..`ftm`, `oreb`, `dreb` and `tov`;
+* `points`, the offense's own points (`2 * fg2m + 3 * fg3m + ftm`). The release's `pts` also counts
+  the few defense points its play-by-play files under the possession: they agree on 99.9% of 2026
+  possessions;
+* `is_second_chance`, the possession has an offensive rebound, as in the NBA release;
+* `duration_seconds` (`last_event_time`) and `seconds_to_first_shot` (`first_shot_time`, null with no
+  shot), Float64;
+* `is_transition`, `is_garbage_time` and `is_assisted` as Booleans (the release's `is_assisted`
+  counts the assisted shots, 0 to 2).
+
+The NCAA rules stay the NCAA's: `is_transition` is a first event within 10 seconds (8 for the NBA), and a
+possession ends at the next clock reading after the ball changes hands.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `possessions` | `DataFrame` |  | `load_ncaa_mbb_possessions` / `load_ncaa_wbb_possessions` rows. |
+| `pbp` | `DataFrame` |  | `load_ncaa_mbb_pbp` / `load_ncaa_wbb_pbp` rows of the same contests and build, whole contests in the release's row order. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+`possessions` in its own row order with the canonical columns appended; a column of the same name is replaced. A possession with no play-by-play rows has null order, clock, score and box columns.
+
+| col_name | type | description |
+|---|---|---|
+| `game_date` | String | Game date as stats.ncaa.org prints it (MM/DD/YYYY). |
+| `home` | String | Home team's name as the stats.ncaa.org play-by-play page lists it. |
+| `away` | String | Away team's name as the stats.ncaa.org play-by-play page lists it. |
+| `period` | Int64 | Period number from the stats.ncaa.org page: 1-2 for halves (3+ = overtime), or 1-4 for quarters (5+ = overtime) on a quarters page (women's games from 2015-16). |
+| `poss_num` | Int64 | Sequential possession number within the game. |
+| `poss_team` | String | Name of the team in possession. |
+| `home_1` | String | Name of the home team's on-floor player in lineup slot 1 for the possession, from the substitution walk-forward. |
+| `home_2` | String | Name of the home team's on-floor player in lineup slot 2 for the possession, from the substitution walk-forward. |
+| `home_3` | String | Name of the home team's on-floor player in lineup slot 3 for the possession, from the substitution walk-forward. |
+| `home_4` | String | Name of the home team's on-floor player in lineup slot 4 for the possession, from the substitution walk-forward. |
+| `home_5` | String | Name of the home team's on-floor player in lineup slot 5 for the possession, from the substitution walk-forward. |
+| `away_1` | String | Name of the away team's on-floor player in lineup slot 1 for the possession, from the substitution walk-forward. |
+| `away_2` | String | Name of the away team's on-floor player in lineup slot 2 for the possession, from the substitution walk-forward. |
+| `away_3` | String | Name of the away team's on-floor player in lineup slot 3 for the possession, from the substitution walk-forward. |
+| `away_4` | String | Name of the away team's on-floor player in lineup slot 4 for the possession, from the substitution walk-forward. |
+| `away_5` | String | Name of the away team's on-floor player in lineup slot 5 for the possession, from the substitution walk-forward. |
+| `home_score` | Int64 | Home team's score on the possession's first event row (the page's running score after that event). |
+| `away_score` | Int64 | Away team's score on the possession's first event row (the page's running score after that event). |
+| `pts` | Int64 | Points scored on the possession, summing shot_value (3, 2, or 1 for a free throw) over its made shots. |
+| `start_event_type` | String | Event type of the play immediately before the possession's first event (what started it, e.g. a defensive rebound or a made basket), not the possession's own first event. |
+| `first_shot_time` | Int64 | Seconds into the possession (poss_length) at its first field-goal attempt; null when the possession had no shot. |
+| `first_shot_type` | String | stats.ncaa.org event name of the possession's first field-goal attempt ("Layup", "Three Point Jumper", "Two Point Jumper", "Hook", "Dunk", "Tip In"); null when the possession had no shot. |
+| `last_event_time` | Int64 | Seconds into the possession (poss_length) at its final event. |
+| `last_event_type` | String | Event type that ended the possession (e.g., a made shot, turnover, or defensive rebound). |
+| `contest_id` | String | stats.ncaa.org contest identifier. |
+| `home_ncaa_team_id` | String | stats.ncaa.org team identifier for the home team. |
+| `home_espn_team_id` | String | ESPN team identifier of the home team, via the NCAA-to-ESPN crosswalk; null for a non-Division I team. |
+| `away_ncaa_team_id` | String | stats.ncaa.org team identifier for the away team. |
+| `away_espn_team_id` | String | ESPN team identifier of the away team, via the NCAA-to-ESPN crosswalk; null for a non-Division I team. |
+| `poss_team_ncaa_team_id` | String | stats.ncaa.org team identifier of the team in possession. |
+| `poss_team_espn_team_id` | String | ESPN team identifier of the team in possession, via the NCAA-to-ESPN crosswalk. |
+| `home_1_player_id` | String | stats.ncaa.org player identifier for the home slot-1 on-floor player. |
+| `home_1_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-1 on-floor player. |
+| `home_2_player_id` | String | stats.ncaa.org player identifier for the home slot-2 on-floor player. |
+| `home_2_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-2 on-floor player. |
+| `home_3_player_id` | String | stats.ncaa.org player identifier for the home slot-3 on-floor player. |
+| `home_3_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-3 on-floor player. |
+| `home_4_player_id` | String | stats.ncaa.org player identifier for the home slot-4 on-floor player. |
+| `home_4_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-4 on-floor player. |
+| `home_5_player_id` | String | stats.ncaa.org player identifier for the home slot-5 on-floor player. |
+| `home_5_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-5 on-floor player. |
+| `away_1_player_id` | String | stats.ncaa.org player identifier for the away slot-1 on-floor player. |
+| `away_1_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-1 on-floor player. |
+| `away_2_player_id` | String | stats.ncaa.org player identifier for the away slot-2 on-floor player. |
+| `away_2_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-2 on-floor player. |
+| `away_3_player_id` | String | stats.ncaa.org player identifier for the away slot-3 on-floor player. |
+| `away_3_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-3 on-floor player. |
+| `away_4_player_id` | String | stats.ncaa.org player identifier for the away slot-4 on-floor player. |
+| `away_4_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-4 on-floor player. |
+| `away_5_player_id` | String | stats.ncaa.org player identifier for the away slot-5 on-floor player. |
+| `away_5_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-5 on-floor player. |
+| `espn_game_id` | String | ESPN game identifier of the contest, via the crosswalk; null when unmatched. |
+| `season` | Int64 | Season, the year in which it ends. |
+| `game_id` | String | The contest id (`contest_id`), under the NBA name. |
+| `possession_number` | Int64 | The possession's number in the contest (`poss_num`), under the NBA name. |
+| `number_in_period` | Int64 | The possession's place in its period, 1 for the first. |
+| `home_team_id` | Int64 | The home team's ESPN id, Int64; null for a non-Division I team, which has none. |
+| `away_team_id` | Int64 | The away team's ESPN id, Int64; null for a non-Division I team, which has none. |
+| `offense_team_id` | Int64 | The ESPN id of the team with the ball (`poss_team`), Int64; null for a non-Division I team. |
+| `defense_team_id` | Int64 | The ESPN id of the team without the ball, Int64; null for a non-Division I team. |
+| `is_home_offense` | Boolean | True when the home team has the ball (`poss_team` is `home`). |
+| `off_player_1_id` | String | The offense's on-floor player 1 of 5, a stats.ncaa.org player id (String, as in `{home,away}_1_player_id`); null where the release has none. |
+| `off_player_2_id` | String | The offense's on-floor player 2 of 5, a stats.ncaa.org player id (String, as in `{home,away}_2_player_id`); null where the release has none. |
+| `off_player_3_id` | String | The offense's on-floor player 3 of 5, a stats.ncaa.org player id (String, as in `{home,away}_3_player_id`); null where the release has none. |
+| `off_player_4_id` | String | The offense's on-floor player 4 of 5, a stats.ncaa.org player id (String, as in `{home,away}_4_player_id`); null where the release has none. |
+| `off_player_5_id` | String | The offense's on-floor player 5 of 5, a stats.ncaa.org player id (String, as in `{home,away}_5_player_id`); null where the release has none. |
+| `def_player_1_id` | String | The defense's on-floor player 1 of 5, a stats.ncaa.org player id (String, as in `{home,away}_1_player_id`); null where the release has none. |
+| `def_player_2_id` | String | The defense's on-floor player 2 of 5, a stats.ncaa.org player id (String, as in `{home,away}_2_player_id`); null where the release has none. |
+| `def_player_3_id` | String | The defense's on-floor player 3 of 5, a stats.ncaa.org player id (String, as in `{home,away}_3_player_id`); null where the release has none. |
+| `def_player_4_id` | String | The defense's on-floor player 4 of 5, a stats.ncaa.org player id (String, as in `{home,away}_4_player_id`); null where the release has none. |
+| `def_player_5_id` | String | The defense's on-floor player 5 of 5, a stats.ncaa.org player id (String, as in `{home,away}_5_player_id`); null where the release has none. |
+| `start_order_index` | Int64 | `order_index` (`ncaa_pbp_canonical`) of the possession's first play-by-play row. |
+| `end_order_index` | Int64 | `order_index` (`ncaa_pbp_canonical`) of the possession's last play-by-play row. |
+| `start_seconds_remaining` | Float64 | Seconds left in the period at the possession's first play-by-play row. |
+| `end_seconds_remaining` | Float64 | Seconds left in the period at the possession's last play-by-play row. |
+| `duration_seconds` | Float64 | The possession's length in seconds (the release's `last_event_time`), Float64. |
+| `seconds_to_first_shot` | Float64 | Seconds from the possession's start to its first shot (`first_shot_time`), Float64; null with no shot. |
+| `start_score_off` | Int64 | The offense's score before the possession's first row. |
+| `start_score_def` | Int64 | The defense's score before the possession's first row. |
+| `points` | Int64 | The offense's own points in the possession: `2 * fg2m + 3 * fg3m + ftm`. The release's `pts` also counts the few defense points its play-by-play files under the possession. |
+| `fg2a` | Int64 | The offense's two-point attempts in the possession. |
+| `fg2m` | Int64 | The offense's made two-pointers in the possession. |
+| `fg3a` | Int64 | The offense's three-point attempts in the possession. |
+| `fg3m` | Int64 | The offense's made three-pointers in the possession. |
+| `fta` | Int64 | The offense's free-throw attempts in the possession. |
+| `ftm` | Int64 | The offense's made free throws in the possession. |
+| `oreb` | Int64 | The offense's offensive rebounds in the possession. |
+| `dreb` | Int64 | The defense's defensive rebounds in the possession (the one that ends it, as a rule). |
+| `tov` | Int64 | The offense's turnovers in the possession. |
+| `is_second_chance` | Boolean | True when the possession has an offensive rebound, as in the NBA possessions release. |
+| `is_transition` | Boolean | The release's transition flag as a Boolean: the possession's first event comes within 10 seconds of the previous one, after a possession that ended on a terminal event (8 seconds and a field-goal attempt for the NBA). |
+| `is_garbage_time` | Boolean | The release's garbage-time flag as a Boolean. |
+| `is_assisted` | Boolean | True when an assisted shot falls in the possession (the release counts them, 0 to 2). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a column either function reads is missing, or the two `contest_id` dtypes differ. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.mbb import load_ncaa_mbb_pbp, load_ncaa_mbb_possessions, ncaa_possessions_canonical
+poss = ncaa_possessions_canonical(load_ncaa_mbb_possessions(2026), load_ncaa_mbb_pbp(2026))
+poss.group_by("offense_team_id").agg(pl.col("points").sum() / pl.len())
+```
+
+### normalize_player_key {#normalize_player_key}
+
+`normalize_player_key(expr: 'pl.Expr') -> 'pl.Expr'`
+
+Normalize a player name-code so possessions and rosters agree.
+
+Three normalizations, each fixing an observed divergence between the two
+sources:
+
+* **Trailing dots** -- `possessions` writes `ANTONIA.BATES.` where
+  `team_rosters` writes `ANTONIA.BATES`. Interior dots are the
+  `FIRST.LAST` separator and are load-bearing, so only trailing ones go.
+* **Diacritics** -- `ANAELLE.DUTAT` on the floor vs `ANAËLLE.DUTAT` on
+  the roster. NFKD-decompose and drop combining marks.
+* **Case** -- belt and braces; both sources are upper today.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `expr` | `Expr` |  | A `Utf8` expression holding the raw name-code. |
+
+**Returns**
+
+The normalized key expression.
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.mbb import normalize_player_key
+
+pl.DataFrame({"code": ["anaëlle.dutat."]}).select(normalize_player_key(pl.col("code")))
+# ANAELLE.DUTAT
+```
+
+### observed_pairs {#observed_pairs}
+
+`observed_pairs(possessions: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+Distinct `(team, player)` pairs across the ten on-floor slots.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `possessions` | `DataFrame` |  | Published `ncaa_{lg}_possessions` frame. |
+
+**Returns**
+
+Unique `team`/`player` frame, the input `expand_xwalk_aliases` expects.
+
+| col_name | type | description |
+|---|---|---|
+| `team` | String | Team-side label or team identifier. |
+| `player` | String | Player name. |
+
+**Example**
+
+```python
+::
+
+from sportsdataverse.mbb.mbb_ncaa_rapm_input import observed_pairs
+
+pairs = observed_pairs(possessions)
+```
 
 ### phase1_shot_event_enrichment {#phase1_shot_event_enrichment}
 
@@ -1115,59 +1334,4 @@ The (mutated) global config object.
 ```python
 from sportsdataverse.mbb.mbb_ncaa_fetch import update_config
 update_config(proxy_url="http://user:pass@1.2.3.4:8080")
-```
-
-### validate_box_score {#validate_box_score}
-
-`validate_box_score(team: 'TeamId', lineup: 'list[str]') -> 'Union[list[PlayerCodeId], ParseError]'`
-
-Checks there are no duplicates in the lineup (``BoxscoreParser
-
-.validate_box_score``).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `team` | `TeamId` |  | The team the lineup belongs to (feeds `~sportsdataverse.mbb.mbb_ncaa_stints.build_player_code`'s team-scoped misspelling corrections). |
-| `lineup` | `list[str]` |  | The raw player-name strings, in whatever order they were assembled by `inject_validated_players`. |
-
-**Returns**
-
-`lineup`, mapped to `~sportsdataverse.mbb.mbb_ncaa_models.PlayerCodeId` (same order, no sort -- see the module docstring's "not sorted" note). When two teammates collide on the `{first-two-letters}{Surname}` scheme -- siblings, in practice -- **only the colliding players** are re-coded to `{First}{Last}` by `_disambiguate_sibling_codes`; every other player keeps the Scala-faithful code. This is a DELIBERATE divergence from `ExtractorUtils.scala`, which rejects the game: since a team's roster is the same all season, one sibling pair cost the team its ENTIRE season of lineups. A `~sportsdataverse.mbb.mbb_ncaa_data_quality.ParseError` is returned only when widening cannot separate them, i.e. two players with the SAME full name -- genuinely ambiguous, so still an error. Callers must not re-derive a code from a name after this point: `build_player_code` would undo the widening and silently drop one twin. Use `~sportsdataverse.mbb.mbb_ncaa_names.code_from_box`, which resolves against this roster.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_boxscore_parser import validate_box_score
-from sportsdataverse.mbb.mbb_ncaa_models import TeamId
-validate_box_score(TeamId("Team"), ["Player One", "Player Two"])
-```
-
-### validate_lineup {#validate_lineup}
-
-`validate_lineup(lineup_event: 'LineupEvent', box_lineup: 'LineupEvent', valid_player_codes: 'set[str]') -> 'list[ValidationError]'`
-
-Flags a lineup stint as internally inconsistent, via 3 independent
-
-checks (`LineupErrorAnalysisUtils.validate_lineup`).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `lineup_event` | `LineupEvent` |  | The lineup stint to validate. |
-| `box_lineup` | `LineupEvent` |  | The team's box-score lineup event (`players` is the full roster) -- used both to build the name-resolution context (see `~sportsdataverse.mbb.mbb_ncaa_names.build_tidy_player_context`) and, indirectly, as the source of `players_out` for jersey-number resolution inside `~sportsdataverse.mbb .mbb_ncaa_names.tidy_player`. |
-| `valid_player_codes` | `set[str]` |  | Every player code that's actually on the box score / roster for this team-season. |
-
-**Returns**
-
-The failing `ValidationError`\ s, in declaration order (see the module docstring's "Return shape" note) -- empty if `lineup_event` is clean. * `ValidationError.WRONG_NUMBER_OF_PLAYERS` -- `lineup_event` doesn't have exactly 5 players on the floor. * `ValidationError.UNKNOWN_PLAYERS` -- some player on the floor isn't in `valid_player_codes`. * `ValidationError.INACTIVE_PLAYERS` -- some player mentioned in `lineup_event`'s own (team-side) raw game events resolves to a code not in `valid_player_codes` (i.e. isn't on the floor, per the lineup being validated).
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_stint_validation import validate_lineup
-errors = validate_lineup(lineup_event, box_lineup, {"MiMitchell", "BbBob"})
-assert not errors  # a clean lineup returns []
 ```
