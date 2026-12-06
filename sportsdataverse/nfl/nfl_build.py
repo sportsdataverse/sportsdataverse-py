@@ -57,7 +57,9 @@ if TYPE_CHECKING:
 # 10 -> the shared possession flags (drive_start_transition, short_field, after_timeout, secs_since_prev_snap,
 #      two_minute_drill, hurry_up, garbage_time).
 # 11 -> the per-play flags success_yards, explosive_yards, fake_punt, fake_fg.
-PIPELINE_VERSION: int = 11
+# 12 -> fixed_drive / series / series_success are Int64 (they were Int32), and a declined or offsetting foul moves
+#      no yds_penalty unless another foul on the play is enforced.
+PIPELINE_VERSION: int = 12
 
 logger = logging.getLogger("sdv.nfl_build")
 logger.addHandler(logging.NullHandler())

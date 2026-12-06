@@ -4582,7 +4582,13 @@ class NFLPlayProcess(object):
             .otherwise(pl.col("yds_receiving")),
         )
         play_df = play_df.with_columns(
-            yds_penalty=pl.when(pl.col("penalty_detail").is_in(["Penalty Declined", "Penalty Offset"]))
+            # a declined / offsetting foul moves no yards unless another foul on the play is enforced ("Face Mask (15
+            # Yards), declined." is 0; "... declined. PENALTY on ARZ-K.Beachum, Offensive Holding, 10 yards, enforced
+            # at BUF 22 - No Play." is 10). The old test read penalty_detail labels it is never given (the foul's name).
+            yds_penalty=pl.when(
+                ((pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)).fill_null(False)
+                & ~pl.col("text").str.contains(r"(?i)\b\d+ yards?, enforced").fill_null(False)
+            )
             .then(0)
             .when(pl.col("yds_penalty").is_not_null())
             .then(pl.col("yds_penalty"))
