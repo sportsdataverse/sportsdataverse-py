@@ -12,7 +12,13 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.mbb.mbb_ncaa_descriptors import NCAA_DESCRIPTOR_SCHEMA, _tokens, add_ncaa_descriptors
+from sportsdataverse.mbb.mbb_ncaa_descriptors import (
+    NCAA_DESCRIPTOR_SCHEMA,
+    NCAA_PBP_ADDED_SCHEMA,
+    _tokens,
+    add_ncaa_descriptors,
+    add_ncaa_pbp_columns,
+)
 from sportsdataverse.mbb.mbb_ncaa_game_pbp import PBP_SCHEMA, parse_ncaa_bb_game_pbp
 from sportsdataverse.scrape.ncaa.parse import wbb_period_model
 
@@ -43,7 +49,7 @@ def _parse(name: str) -> tuple[str, pl.DataFrame]:
 @pytest.mark.parametrize("name", [*V2, *V1, *UNSPLIT])
 def test_columns_and_dtypes(name: str) -> None:
     _, df = _parse(name)
-    assert df.columns[-len(NCAA_DESCRIPTOR_SCHEMA) :] == list(NCAA_DESCRIPTOR_SCHEMA)
+    assert df.columns[-len(NCAA_PBP_ADDED_SCHEMA) :] == list(NCAA_PBP_ADDED_SCHEMA)  # descriptors, then context
     assert dict(df.schema) == PBP_SCHEMA
     if name in UNSPLIT:
         return
@@ -120,10 +126,10 @@ def test_v1_reads_events_and_leaves_tokens_null(name: str) -> None:
 def test_empty_second_call_and_game_boundary() -> None:
     _, a = _parse("qualifiers/pbp_6607173")
     _, b = _parse("qualifiers/pbp_514736")
-    empty = add_ncaa_descriptors(a.clear())
+    empty = add_ncaa_pbp_columns(a.clear())
     assert empty.height == 0 and dict(empty.schema) == PBP_SCHEMA
-    assert add_ncaa_descriptors(a).equals(a)  # a second call replaces the columns
-    assert add_ncaa_descriptors(pl.concat([a, b])).equals(pl.concat([a, b]))  # each game reads as alone
+    assert add_ncaa_pbp_columns(a).equals(a)  # a second call replaces the columns
+    assert add_ncaa_pbp_columns(pl.concat([a, b])).equals(pl.concat([a, b]))  # each game reads as alone
     # a V1 turnover, then the other team's steal a second later: linked in one game, never across two
     tov = b.filter(pl.col("is_turnover")).head(1).with_columns(pl.lit(100, dtype=pl.Int64).alias("game_seconds"))
     steal = b.filter(pl.col("is_steal") & (pl.col("event_team") != tov["event_team"][0])).head(1)

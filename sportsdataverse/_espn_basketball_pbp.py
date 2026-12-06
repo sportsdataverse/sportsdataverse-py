@@ -294,8 +294,9 @@ def enrich_release_pbp(pbp: pl.DataFrame, final: dict[str, Any]) -> pl.DataFrame
     """Every column the release adds to ``helper_<lg>_play_by_play`` output, for one game.
 
     Appends ``athlete_name_{1,2,3}`` (:func:`add_athlete_names`), the labeled actor roles and
-    ``shot_distance`` (:func:`~sportsdataverse._espn_basketball_roles.add_roles`), and the descriptor
-    flags (:func:`~sportsdataverse._basketball_pbp_flags.espn_descriptor_flags`). The season
+    ``shot_distance`` (:func:`~sportsdataverse._espn_basketball_roles.add_roles`), the descriptor
+    flags (:func:`~sportsdataverse._basketball_pbp_flags.espn_descriptor_flags`) and the possession context
+    (:func:`~sportsdataverse._basketball_possession_context.espn_possession_context`). The season
     producers (hoopR-mbb-data, hoopR-nba-data and their wehoop siblings) and :func:`release_frame`
     both call this, so the release and the online loader carry the same columns.
 
@@ -304,14 +305,16 @@ def enrich_release_pbp(pbp: pl.DataFrame, final: dict[str, Any]) -> pl.DataFrame
         final: The same game's dict (``espn_<lg>_pbp(..., return_parsed=False)``).
 
     Returns:
-        The enriched frame. An empty ``pbp`` gets the role and descriptor columns, typed and empty.
+        The enriched frame. An empty ``pbp`` gets the role, descriptor and context columns, typed and empty.
     """
     from sportsdataverse._basketball_pbp_flags import espn_descriptor_flags
+    from sportsdataverse._basketball_possession_context import espn_possession_context
     from sportsdataverse._espn_basketball_roles import add_roles
 
     if pbp.is_empty():
-        return espn_descriptor_flags(add_roles(pbp, {}))
-    return espn_descriptor_flags(add_roles(add_athlete_names(pbp, final), box_names(final), box_teams(final)))
+        return espn_possession_context(espn_descriptor_flags(add_roles(pbp, {})))
+    named = add_athlete_names(pbp, final)
+    return espn_possession_context(espn_descriptor_flags(add_roles(named, box_names(final), box_teams(final))))
 
 
 def release_frame(pbp: pl.DataFrame, final: dict[str, Any], loader: str) -> pl.DataFrame:

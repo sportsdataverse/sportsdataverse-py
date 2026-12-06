@@ -55,7 +55,7 @@ from typing import Any, Callable, Literal, Optional, overload, Protocol, Sequenc
 import polars as pl
 
 from sportsdataverse.mbb.mbb_ncaa_event_lineups import _event_walk
-from sportsdataverse.mbb.mbb_ncaa_descriptors import NCAA_DESCRIPTOR_SCHEMA, add_ncaa_descriptors
+from sportsdataverse.mbb.mbb_ncaa_descriptors import NCAA_PBP_ADDED_SCHEMA, add_ncaa_pbp_columns
 from sportsdataverse.mbb.mbb_ncaa_qualifiers import _QUALIFIER_SCHEMA, _add_qualifiers
 
 from sportsdataverse.errors import AssetFetchError, NoDataError, UnsupportedPageFormatWarning
@@ -114,7 +114,7 @@ _BIGBALLR_SCHEMA: "dict[str, type[pl.DataType]]" = {
 }
 
 #: Output contract: the bigballR columns, the LiveStats qualifier columns, then the shared descriptors.
-PBP_SCHEMA: "dict[str, pl.DataType]" = {**_BIGBALLR_SCHEMA, **_QUALIFIER_SCHEMA, **NCAA_DESCRIPTOR_SCHEMA}
+PBP_SCHEMA: "dict[str, pl.DataType]" = {**_BIGBALLR_SCHEMA, **_QUALIFIER_SCHEMA, **NCAA_PBP_ADDED_SCHEMA}
 
 _MBB_PERIOD_MODEL: "tuple[int, int, int]" = (2, 1200, 300)
 
@@ -646,7 +646,7 @@ def _assemble(
         data["status"] = [status] * n
         data["is_garbage_time"] = [r["is_garbage_time"] for r in rows]
     data["sub_deviate"] = [sub_deviate] * n
-    out = add_ncaa_descriptors(_add_qualifiers(pl.DataFrame(data, schema=_BIGBALLR_SCHEMA)))
+    out = add_ncaa_pbp_columns(_add_qualifiers(pl.DataFrame(data, schema=_BIGBALLR_SCHEMA)))
     return out.with_columns(*_order_series(rows)) if order_repairs else out
 
 

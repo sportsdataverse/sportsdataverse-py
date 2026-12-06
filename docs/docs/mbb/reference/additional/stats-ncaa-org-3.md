@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–observed_pairs"
-sidebar_label: "stats.ncaa.org: ncaa_mbb–observed_pairs"
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–ncaa_pbp"
+sidebar_label: "stats.ncaa.org: ncaa_mbb–ncaa_pbp"
 sidebar_position: 5
-description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–observed_pairs — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–ncaa_pbp — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–observed_pairs
+# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–ncaa_pbp
 
 ### ncaa_mbb_join_pbp_shots {#ncaa_mbb_join_pbp_shots}
 
@@ -134,6 +134,15 @@ The input pbp frame + `team`, `player`, `x`, `y`, `shot_dist` (null on non-FG ro
 | `is_team_play` | Boolean | True on a rebound, turnover, field goal or free throw credited to the team (player_1 TEAM, or the LiveStats team token). |
 | `is_one_and_one` | Boolean | True on a foul whose LiveStats token says oneandone (the bonus one-and-one); False on other fouls and off fouls; null on a V1 page's fouls. |
 | `foul_tech_class` | String | Class of a technical foul, lower-cased: the word after the technical token (classa, classb, administrative, contactdeadball, benchclassb, coachclassb; WBB also direct, coachindirect, delaycourt..., toomanyplayers); null otherwise. |
+| `possession_start_type` | String | How the row's possession began: period_start, or the last hand-over before its first row (after_made_fg, after_made_ft, after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or after_def_rebound for a miss whose rebound won the ball); after_other_dead_ball when none came since the previous possession began. Null on a row in no possession, and on every row of an unsplit 2009-10 page. |
+| `is_ato` | Boolean | True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over and the possession's first field-goal attempt, free throw or turnover. |
+| `seconds_into_possession` | Float64 | Period-clock seconds since the possession began: since the hand-over (the period's start for period_start; the rebound when the possession's first row is one). stats.ncaa.org keeps the winning rebound on the old possession, so after a miss this counts from the miss. |
+| `is_putback` | Boolean | True on an unassisted field-goal attempt whose previous attempt-or-rebound in the possession is a live offensive rebound by the shooter's team at most 3 seconds earlier. |
+| `is_and_one` | Boolean | True on a made field goal with a foul by the other team at its clock whose team shoots the next free throw alone (1 of 1, regular) within 5 seconds; null where that free throw names no n of m (a V1 text page). |
+| `ft_trip_id` | Int32 | The free-throw trip, numbered 1, 2, ... in the game by its first row, on free-throw rows: one team's free throws each within 5 seconds of the last (the clock can run between them), the j-th 1 of m, 2 of m, ... of one kind making that kind's trip j. Null off free throws. |
+| `ft_trip_kind` | String | The trip's kind: technical or flagrant (the free throw says so), and_one, away_from_play, shooting (the other team's foul at that clock is a shooting foul) or bonus (a classed non-shooting foul); null when the foul's class is unknown. |
+| `is_end_period_heave` | Boolean | True on a field-goal attempt with 4 seconds or less left in the period that is typed a heave (shot_family); stats.ncaa.org pbp carries no shot distance. Null on a late attempt with no shot type (a V1 text page). |
+| `is_clutch` | Boolean | True in the last 5:00 of regulation's last period (the second half, or the fourth quarter for women's quarters) or of an overtime, with the score within 5 points before the play. |
 | `team` | String | Team-side label or team identifier. |
 | `player` | String | Player name. |
 | `x` | Float64 | X. |
@@ -674,6 +683,15 @@ are kept; a column of the same name is replaced, so the function can run twice.
 | `is_one_and_one` | Boolean | Flag marking a bonus one-and-one free-throw trip. |
 | `is_flagrant` | Boolean | Flag marking the foul as flagrant. |
 | `foul_tech_class` | String | Parsed technical-foul class for technical foul events, when present. |
+| `possession_start_type` | String |  |
+| `is_ato` | Boolean |  |
+| `seconds_into_possession` | Float64 |  |
+| `is_putback` | Boolean |  |
+| `is_and_one` | Boolean |  |
+| `ft_trip_id` | Int32 |  |
+| `ft_trip_kind` | String |  |
+| `is_end_period_heave` | Boolean |  |
+| `is_clutch` | Boolean |  |
 | `ft_awarded` | Int64 | Number of free throws awarded by the foul. |
 | `turnover_type` | String | Turnover kind from the play text, as the page spells it (badpass, lostball, travel, ...); null otherwise. |
 | `is_team_turnover` | Boolean | Flag marking a turnover charged to the team rather than an individual player. |
@@ -847,6 +865,15 @@ seconds, so the time key is the chart's floor. Free throws, non-shots and unpair
 | `is_one_and_one` | Boolean | Flag marking a bonus one-and-one free-throw trip. |
 | `is_flagrant` | Boolean | Flag marking the foul as flagrant. |
 | `foul_tech_class` | String | Parsed technical-foul class for technical foul events, when present. |
+| `possession_start_type` | String |  |
+| `is_ato` | Boolean |  |
+| `seconds_into_possession` | Float64 |  |
+| `is_putback` | Boolean |  |
+| `is_and_one` | Boolean |  |
+| `ft_trip_id` | Int32 |  |
+| `ft_trip_kind` | String |  |
+| `is_end_period_heave` | Boolean |  |
+| `is_clutch` | Boolean |  |
 | `ft_awarded` | Int64 | Number of free throws awarded by the foul. |
 | `turnover_type` | String | Turnover kind from the play text, as the page spells it (badpass, lostball, travel, ...); null otherwise. |
 | `is_team_turnover` | Boolean | Flag marking a turnover charged to the team rather than an individual player. |
@@ -881,71 +908,4 @@ import polars as pl
 from sportsdataverse.mbb import load_ncaa_mbb_pbp, load_ncaa_mbb_shots, ncaa_pbp_shot_locations
 pbp = ncaa_pbp_shot_locations(load_ncaa_mbb_pbp(2027), load_ncaa_mbb_shots(2027))
 pbp.filter(pl.col("shot_match").is_not_null()).select("event_description", "shot_distance")
-```
-
-### normalize_player_key {#normalize_player_key}
-
-`normalize_player_key(expr: 'pl.Expr') -> 'pl.Expr'`
-
-Normalize a player name-code so possessions and rosters agree.
-
-Three normalizations, each fixing an observed divergence between the two
-sources:
-
-* **Trailing dots** -- `possessions` writes `ANTONIA.BATES.` where
-  `team_rosters` writes `ANTONIA.BATES`. Interior dots are the
-  `FIRST.LAST` separator and are load-bearing, so only trailing ones go.
-* **Diacritics** -- `ANAELLE.DUTAT` on the floor vs `ANAËLLE.DUTAT` on
-  the roster. NFKD-decompose and drop combining marks.
-* **Case** -- belt and braces; both sources are upper today.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `expr` | `Expr` |  | A `Utf8` expression holding the raw name-code. |
-
-**Returns**
-
-The normalized key expression.
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.mbb import normalize_player_key
-
-pl.DataFrame({"code": ["anaëlle.dutat."]}).select(normalize_player_key(pl.col("code")))
-# ANAELLE.DUTAT
-```
-
-### observed_pairs {#observed_pairs}
-
-`observed_pairs(possessions: 'pl.DataFrame') -> 'pl.DataFrame'`
-
-Distinct `(team, player)` pairs across the ten on-floor slots.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `possessions` | `DataFrame` |  | Published `ncaa_{lg}_possessions` frame. |
-
-**Returns**
-
-Unique `team`/`player` frame, the input `expand_xwalk_aliases` expects.
-
-| col_name | type | description |
-|---|---|---|
-| `team` | String | Team-side label or team identifier. |
-| `player` | String | Player name. |
-
-**Example**
-
-```python
-::
-
-from sportsdataverse.mbb.mbb_ncaa_rapm_input import observed_pairs
-
-pairs = observed_pairs(possessions)
 ```
