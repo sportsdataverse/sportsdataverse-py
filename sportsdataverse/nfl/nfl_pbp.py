@@ -4587,7 +4587,8 @@ class NFLPlayProcess(object):
             # at BUF 22 - No Play." is 10). The old test read penalty_detail labels it is never given (the foul's name).
             yds_penalty=pl.when(
                 ((pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)).fill_null(False)
-                & ~pl.col("text").str.contains(r"(?i)\b\d+ yards?, enforced").fill_null(False)
+                # a kickoff foul enforced by placement ("Kickoff Short of Landing Zone, placed at NYJ 40") counts too
+                & (pl.col("text").str.contains(r"(?i)\b\d+ yards?, enforced|, placed at\b").fill_null(False) == False)
             )
             .then(0)
             .when(pl.col("yds_penalty").is_not_null())
