@@ -763,8 +763,20 @@ def test_a_cbs_foul_keeps_its_type_without_espns_commas(cle_jax_pair):
         "Francois, Unnecessary Roughness, 15 yards, enforced at DET 30.",
         "PENALTY on DAL-L.Vander Esch Defensive Holding 5 yards enforced at DAL 20.": "PENALTY on DAL-L.Vander Esch, "
         "Defensive Holding, 5 yards, enforced at DAL 20.",
+        # 2021's "accepted" wording, and its "DAL-DAL" team foul
+        "PENALTY on TB-P.O'Connor Offensive Holding 10 yards accepted. No Play.": "PENALTY on TB-P.O'Connor, Offensive "
+        "Holding, 10 yards, enforced. No Play.",
+        "PENALTY on DAL-DAL Delay of Game 5 yards accepted.": "PENALTY on DAL, Delay of Game, 5 yards, enforced.",
+        "PENALTY on KC-J.Smith Personal Foul / Defense 15 yards accepted.": "PENALTY on KC-J.Smith, Personal Foul, 15 "
+        "yards, enforced.",
         # a declined foul has no type on ESPN either: left as it is
-        "PENALTY on DAL-DAL Offensive Holding 10 yards declined.": "PENALTY on DAL-DAL Offensive Holding 10 yards "
-        "declined.",
+        "PENALTY on DAL-L.Vander Esch Defensive Holding 5 yards declined.": "PENALTY on DAL-L.Vander Esch Defensive "
+        "Holding 5 yards declined.",
     }
     assert {raw: _gsis_penalty_commas(raw) for raw in rewrites} == rewrites
+    # "LARC", the Chargers' 2020-22 GSIS code, becomes ESPN's LAC before the foul rules read the team
+    from sportsdataverse.football.cbs_common import _norm_text
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _TEXT_ABBR_FIXES
+
+    larc = _norm_text("PENALTY on LARC-J.Smith False Start 5 yards enforced at LARC 30.", _TEXT_ABBR_FIXES)
+    assert _gsis_penalty_commas(larc) == "PENALTY on LAC-J.Smith, False Start, 5 yards, enforced at LAC 30."

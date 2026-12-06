@@ -41,7 +41,7 @@ _DESC_TEAM = {
     "HST": "HOU",
     "AZ": "ARI",
     "ARZ": "ARI",
-    "LARC": "LAC",  # a one-off 2026 Chargers code
+    "LARC": "LAC",  # the Chargers' GSIS code in 2020-22 text
 }
 #: "Penalty on KC-C.Humphrey, Offensive Holding, declined." / "Penalty on NYJ-B.Winters, Face Mask (15 Yards), declined."
 _DECLINED_RE = r"(?i)penalty on ([A-Z]{2,4})(?:-(?:\d+-)?([^,]+))?(?:, ([^,]+?))?(?: \(\d+ yards?\))?, declined"
