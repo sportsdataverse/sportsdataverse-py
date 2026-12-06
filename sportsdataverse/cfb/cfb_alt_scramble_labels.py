@@ -38,6 +38,30 @@ def _secs(clock: pl.Expr) -> pl.Expr:
     return clock.str.extract(r"(\d{1,2}):", 1).cast(pl.Int64) * 60 + clock.str.extract(r":(\d{2})", 1).cast(pl.Int64)
 
 
+def _espn_kind() -> pl.Expr:
+    """An ESPN play's kind from its text: a pass (sacks and spikes too), a run (a scramble is a rush), or other."""
+    return (
+        pl.when(pl.col("text").str.contains(r"(?i)\b(?:pass|sacked|spike)\b"))
+        .then(pl.lit("pass"))
+        .when(pl.col("text").str.contains(r"(?i)\b(?:rush|run|kneel|scramble)"))
+        .then(pl.lit("run"))
+        .otherwise(pl.lit("other"))
+    )
+
+
+def _alt_kind() -> pl.Expr:
+    """A Fox / CBS play's kind: a scramble is a run (ESPN books it as a rush), even after "steps back to pass"."""
+    return (
+        pl.when(pl.col("text").str.contains(r"(?i)\bscrambles\b"))
+        .then(pl.lit("run"))
+        .when(pl.col("text").str.contains(r"(?i)\b(?:pass|sacked|spikes)\b"))
+        .then(pl.lit("pass"))
+        .when(pl.col("text").str.contains(r"(?i)\b(?:rushed|rush|kneels)\b"))
+        .then(pl.lit("run"))
+        .otherwise(pl.lit("other"))
+    )
+
+
 def fox_alt_plays(fox: Mapping[str, Any]) -> pl.DataFrame:
     """A Fox ``event_data`` payload as the join's (``period``, ``clock``, ``text``) frame, in play order."""
     from sportsdataverse.football.fox_common import _flatten
@@ -97,29 +121,12 @@ def add_alt_scramble_labels(plays: pl.DataFrame, alt_plays: pl.DataFrame, source
         raise ValueError(f"source must be 'fox' or 'cbs', not {source!r}")
     plays = plays.drop(*_OUTPUTS, strict=False)
     clock = pl.col("text").str.extract(r"^\((\d{1,2}:\d{2})\)", 1)
-    espn_kind = (
-        pl.when(pl.col("text").str.contains(r"(?i)\b(?:pass|sacked|spike)\b"))
-        .then(pl.lit("pass"))
-        .when(pl.col("text").str.contains(r"(?i)\b(?:rush|run|kneel|scramble)"))
-        .then(pl.lit("run"))
-        .otherwise(pl.lit("other"))
-    )
-    # a scramble is a run (ESPN books it as a rush), even after "steps back to pass"
-    alt_kind = (
-        pl.when(pl.col("text").str.contains(r"(?i)\bscrambles\b"))
-        .then(pl.lit("run"))
-        .when(pl.col("text").str.contains(r"(?i)\b(?:pass|sacked|spikes)\b"))
-        .then(pl.lit("pass"))
-        .when(pl.col("text").str.contains(r"(?i)\b(?:rushed|rush|kneels)\b"))
-        .then(pl.lit("run"))
-        .otherwise(pl.lit("other"))
-    )
     espn = (
         plays.with_row_index("_row")
         .select(
             "_row",
             pl.min_horizontal(pl.col("period.number").cast(pl.Int64), pl.lit(5)).alias("_period"),
-            espn_kind.alias("_kind"),
+            _espn_kind().alias("_kind"),
             _secs(clock).alias("_t"),
             pl.coalesce(pl.col("text").str.extract(_ESPN_LEAD, 1), pl.col("text").str.extract(_ALT_LEAD, 1))
             .str.to_lowercase()
@@ -130,7 +137,7 @@ def add_alt_scramble_labels(plays: pl.DataFrame, alt_plays: pl.DataFrame, source
     alt = (
         alt_plays.select(
             pl.min_horizontal(pl.col("period"), pl.lit(5)).alias("_period"),
-            alt_kind.alias("_kind"),
+            _alt_kind().alias("_kind"),
             _secs(pl.col("clock")).alias("_t"),
             pl.col("text").str.extract(_ALT_LEAD, 1).str.to_lowercase().alias("_sn"),
             pl.col("text").str.contains(r"(?i)\bscrambles\b").cast(pl.Int8).alias("qb_scramble_alt"),
