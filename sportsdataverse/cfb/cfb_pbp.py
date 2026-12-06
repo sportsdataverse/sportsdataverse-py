@@ -8335,9 +8335,9 @@ class CFBPlayProcess(object):
         """Correct two play-type labels that need the post-attribution turnover signal."""
         return _refine_play_types_post_attribution(play_df, normalplay=normalplay, end_change_vec=end_change_vec)
 
-    def __add_series_data(self, play_df):
+    def __add_series_data(self, play_df, series_start=None):
         """cfbfastR's series / first-down decomposition (shared football series module)."""
-        return _add_series_data(play_df, penalty=penalty, normalplay=normalplay, series_start="_series_start")
+        return _add_series_data(play_df, penalty=penalty, normalplay=normalplay, series_start=series_start)
 
     def __after_cols(self, play_df):
         play_df = (
@@ -12087,7 +12087,7 @@ class CFBPlayProcess(object):
                     .pipe(self.__refine_play_types_post_attribution)
                     .pipe(self.__add_two_point_cols)
                     .pipe(self.__after_cols)
-                    .pipe(self.__add_series_data)
+                    .pipe(self.__add_series_data, series_start="_series_start")
                     .pipe(self.__add_spread_time)
                     .pipe(self.__process_epa)
                     .pipe(_credit_rush_to_spot_of_foul)

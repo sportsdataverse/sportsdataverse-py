@@ -24,6 +24,8 @@ pytestmark = [
 
 FIX = Path(__file__).parents[1] / "cfb" / "fixtures"
 CAPTURES = ("summary_243040130.json", "summary_400547673_trimmed.json.gz", "summary_401752746.json")
+# series per capture; numbering from raw new_series gives 10 more timeout-only series on the 2025 one
+SERIES = {"summary_243040130.json": 87, "summary_400547673_trimmed.json.gz": 76, "summary_401752746.json": 54}
 RESULTS = {
     "First down",
     "Touchdown",
@@ -52,13 +54,22 @@ def _plays(name: str) -> pl.DataFrame:
 @pytest.mark.parametrize("name", CAPTURES)
 def test_a_cfb_series_starts_where_new_series_does_and_never_on_a_timeout(name):
     plays = _plays(name)
+    assert plays.n_unique("series") == SERIES[name]
     skip = pl.col("type.text").is_in(["Timeout", "End Period"])
     starts = (pl.col("series") != pl.col("series").shift(1)).fill_null(True)
     by_timeout = skip | skip.shift(1).fill_null(False)
     # away from timeouts the series follows new_series row for row
     off = plays.with_columns(_start=starts, _by=by_timeout).filter(pl.col("_by") == False)
     assert off["_start"].to_list() == off["new_series"].fill_null(False).to_list()
-    assert not plays.group_by("series").agg(skip.all())["type.text"].any()
+    assert plays.filter(starts & skip).is_empty()
+
+
+@pytest.mark.parametrize("name", CAPTURES)
+def test_the_cleaning_pipeline_keeps_no_working_column(name):
+    raw = (FIX / name).read_bytes()
+    proc = CFBPlayProcess(gameId=int(name.split("_")[1].split(".")[0]), join_participants=False)
+    proc.espn_cfb_pbp(summary=json.loads(gzip.decompress(raw) if name.endswith(".gz") else raw))
+    assert "_series_start" not in proc.run_cleaning_pipeline()["plays"][0]
 
 
 @pytest.mark.parametrize("name", CAPTURES)

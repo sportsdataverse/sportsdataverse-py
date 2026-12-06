@@ -10614,7 +10614,8 @@ load_cfb_pbp:
     wallclock).
   series: 'Series number in the game, by cfbfastR''s new_series rule counted from the game''s first play: a new series
     on a half''s first play, an ESPN drive change or the play after a first down, read past Timeout / End Period rows,
-    which never start one (ESPN files many mid-drive timeouts under the previous drive''s id).'
+    which never start one (ESPN files many mid-drive timeouts under the previous drive''s id). ESPN''s older feeds
+    (2004 capture) file some kickoffs as their own drive: such a kickoff is a one-play series with a null result.'
   series_result: 'How the series ended, nflfastR''s ladder over its plays: First down, Touchdown, Opp touchdown, Field
     goal, Missed field goal, Safety, Punt, Turnover, Turnover on downs, QB kneel or End of half; null when no play of
     the series has an outcome.'
