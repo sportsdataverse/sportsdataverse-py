@@ -122,3 +122,29 @@ def test_only_the_offenses_assisted_basket_counts(case: tuple[pl.DataFrame, pl.D
         (pl.col("game_id") == quiet["game_id"]) & (pl.col("start_order_index") == quiet["start_order_index"])
     )
     assert got["is_assisted"].to_list() == [False]
+
+
+def test_an_unknown_side_gets_null_scores_and_bad_input_raises(
+    case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame],
+) -> None:
+    poss, pbp, out = case
+    game = out["game_id"][0]
+    blind = pbp.with_columns(
+        pl.when(pl.col("game_id") == game).then(None).otherwise(pl.col("location")).alias("location")
+    )
+    got = nba_possessions_canonical(poss, blind).filter(pl.col("game_id") == game)
+    assert got["is_home_offense"].null_count() == got.height
+    assert got["start_score_off"].null_count() == got.height  # never the other side's score
+    # an input column named like a helper column changes nothing
+    assert nba_possessions_canonical(poss.with_columns(pl.lit(99).alias("__h0")), pbp).drop("__h0").equals(out)
+    with pytest.raises(ValueError, match="pbp is missing"):
+        nba_possessions_canonical(poss, pbp.drop("game_id"))
+    first = poss.row(0, named=True)
+    overlap = poss.with_columns(
+        pl.when((pl.col("game_id") == first["game_id"]) & (pl.col("start_order_index") == first["start_order_index"]))
+        .then(pl.col("end_order_index") + 3)
+        .otherwise(pl.col("end_order_index"))
+        .alias("end_order_index")
+    )
+    with pytest.raises(ValueError, match="cover the same order_index"):
+        nba_possessions_canonical(overlap, pbp)

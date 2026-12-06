@@ -87785,8 +87785,8 @@ nba_possessions_canonical:
   game_id: Ten-character stats API game id (e.g. "0022500100"), shared by every action in the game.
   period: "Period number: quarters 1-4, then overtimes (the WNBA played two halves through 2005)."
   possession_number: "The possession's number in the game (the possessions release's)."
-  offense_team_id: "Team id of the possession's offense (Int64), from ``{nba,wnba}_stats_possessions``: the possession whose ``start_order_index``..``end_order_index`` holds the row's ``order_index``. Null on a row no possession covers."
-  defense_team_id: NBA Stats team id of the defending team for the possession.
+  offense_team_id: "The stats id of the team with the ball (the possessions release's own column)."
+  defense_team_id: "The stats id of the team without the ball (the possessions release's own column)."
   start_order_index: order_index of the play-by-play event that starts the possession.
   end_order_index: order_index of the play-by-play event that ends the possession.
   start_seconds_remaining: Seconds remaining in the period when the possession started.
@@ -87818,8 +87818,8 @@ nba_possessions_canonical:
   lineup_source: Provenance of the on-court lineup identification for the row (how the five-man units were resolved).
   season: Season, named by the year it ends (the WNBA season is its calendar year).
   seconds_to_first_shot: "Seconds from the possession's start to its first field-goal attempt, Float64; null with no attempt."
-  is_transition: "The possession's transition flag from the possessions release: it starts off a made shot, a missed shot or a live-ball turnover, is not its period's first, and gets its first field-goal attempt within 8 seconds. The NCAA flag is a different rule: a first event within 10 seconds of the previous one, after a possession that ended on a terminal event. Null where ``offense_team_id`` is."
-  is_garbage_time: "The possession's garbage-time flag from the possessions release (bigballR's margin-and-clock rule, the one behind the college flag); null where ``offense_team_id`` is."
+  is_transition: "The possessions release's transition flag: the possession starts off a made shot, a missed shot or a live-ball turnover, is not its period's first, and gets its first field-goal attempt within 8 seconds."
+  is_garbage_time: "The possessions release's garbage-time flag (margin-by-time bands, sticky to the game's end)."
   home_team_id: "The home team's stats id, Int64 (from the play-by-play's ``location``, as in ``nba_pbp_canonical``)."
   away_team_id: "The away team's stats id, Int64."
   is_home_offense: "True when the home team has the ball (``offense_team_id`` is ``home_team_id``)."

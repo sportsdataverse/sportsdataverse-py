@@ -122,7 +122,7 @@ defense ids, the order range and clock, the offense's box, `is_second_chance`, `
 rest, so one consumer reads all four leagues: `home_team_id` / `away_team_id` and `is_home_offense`;
 `start_score_off` / `start_score_def`, each side's score before the possession's first row (the release's
 running score, carried forward by `nba_pbp_canonical`); `duration_seconds`, the clock it ran
-(`start_seconds_remaining - end_seconds_remaining`); `is_assisted`, a made shot with an assister in it; and,
+(`start_seconds_remaining - end_seconds_remaining`); `is_assisted`, a basket by the offense with an assister; and,
 when the possessions carry the release's `off_player_n` / `def_player_n` slots, `off_player_n_id` /
 `def_player_n_id` (Int64) under the NCAA names.
 
@@ -136,15 +136,15 @@ when the possessions carry the release's `off_player_n` / `def_player_n` slots, 
 
 **Returns**
 
-`possessions` in its own row order with the columns appended; a column of the same name is replaced. A possession whose range holds no pbp row has null scores and `is_assisted`.
+`possessions` in its own row order with the columns appended; a column of the same name is replaced. A possession whose range holds no pbp row has null scores and `is_assisted`; one whose side the game's `location` cannot decide has null `is_home_offense` and scores.
 
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Ten-character stats API game id (e.g. "0022500100"), shared by every action in the game. |
 | `period` | Int64 | Period number: quarters 1-4, then overtimes (the WNBA played two halves through 2005). |
 | `possession_number` | Int64 | The possession's number in the game (the possessions release's). |
-| `offense_team_id` | Int64 | Team id of the possession's offense (Int64), from `{nba,wnba}_stats_possessions`: the possession whose `start_order_index`..`end_order_index` holds the row's `order_index`. Null on a row no possession covers. |
-| `defense_team_id` | Int64 | NBA Stats team id of the defending team for the possession. |
+| `offense_team_id` | Int64 | The stats id of the team with the ball (the possessions release's own column). |
+| `defense_team_id` | Int64 | The stats id of the team without the ball (the possessions release's own column). |
 | `start_order_index` | Int64 | order_index of the play-by-play event that starts the possession. |
 | `end_order_index` | Int64 | order_index of the play-by-play event that ends the possession. |
 | `start_seconds_remaining` | Float64 | Seconds remaining in the period when the possession started. |
@@ -176,8 +176,8 @@ when the possessions carry the release's `off_player_n` / `def_player_n` slots, 
 | `lineup_source` | String | Provenance of the on-court lineup identification for the row (how the five-man units were resolved). |
 | `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
 | `seconds_to_first_shot` | Float64 | Seconds from the possession's start to its first field-goal attempt, Float64; null with no attempt. |
-| `is_transition` | Boolean | The possession's transition flag from the possessions release: it starts off a made shot, a missed shot or a live-ball turnover, is not its period's first, and gets its first field-goal attempt within 8 seconds. The NCAA flag is a different rule: a first event within 10 seconds of the previous one, after a possession that ended on a terminal event. Null where `offense_team_id` is. |
-| `is_garbage_time` | Boolean | The possession's garbage-time flag from the possessions release (bigballR's margin-and-clock rule, the one behind the college flag); null where `offense_team_id` is. |
+| `is_transition` | Boolean | The possessions release's transition flag: the possession starts off a made shot, a missed shot or a live-ball turnover, is not its period's first, and gets its first field-goal attempt within 8 seconds. |
+| `is_garbage_time` | Boolean | The possessions release's garbage-time flag (margin-by-time bands, sticky to the game's end). |
 | `home_team_id` | Int64 | The home team's stats id, Int64 (from the play-by-play's `location`, as in `nba_pbp_canonical`). |
 | `away_team_id` | Int64 | The away team's stats id, Int64. |
 | `is_home_offense` | Boolean | True when the home team has the ball (`offense_team_id` is `home_team_id`). |
@@ -200,7 +200,7 @@ when the possessions carry the release's `off_player_n` / `def_player_n` slots, 
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If a column either function reads is missing, or the `game_id` dtypes differ. |
+| `ValueError` | If a column either function reads is missing, the `game_id` dtypes differ, or two possessions of a game cover the same pbp row. |
 
 **Example**
 

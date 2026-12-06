@@ -623,9 +623,10 @@ _PC_LINEUP = (
 )
 
 
-def _possession_context(possessions: pl.DataFrame, pbp: pl.DataFrame) -> pl.DataFrame:
-    """Per possession start: its game's team ids, the score before its first row and whether a basket was assisted."""
-    rows = nba_pbp_canonical(pbp).select(
+def _possession_context(possessions: pl.DataFrame, pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Per possession start, the score before its first row and whether a basket was assisted; per game, its teams."""
+    # only the columns nba_pbp_canonical reads: the lineup ids and the rest of the pbp are not needed here
+    rows = nba_pbp_canonical(pbp.select(_NEEDED)).select(
         "game_id",
         pl.col("order_index").cast(pl.Int64),
         "team_id",
@@ -651,17 +652,14 @@ def _possession_context(possessions: pl.DataFrame, pbp: pl.DataFrame) -> pl.Data
         pl.col("offense_team_id").cast(pl.Int64).alias("__offense"),
         pl.int_ranges(start, end + 1).alias("order_index"),
     ).explode("order_index", empty_as_null=False)
+    if not cover.select("game_id", "order_index").is_unique().all():
+        raise ValueError("nba_possessions_canonical: two possessions of a game cover the same order_index")
     joined = cover.join(rows, on=["game_id", "order_index"], how="inner")
-    teams = rows.group_by("game_id").agg(pl.col("home_team_id", "away_team_id").drop_nulls().first())
-    return (
-        joined.group_by("game_id", "__poss")
-        .agg(
-            pl.col("__home_score").sort_by("order_index").first().alias("__h0"),
-            pl.col("__away_score").sort_by("order_index").first().alias("__a0"),
-            (pl.col("__assisted") & (pl.col("team_id") == pl.col("__offense"))).any().alias("is_assisted"),
-        )
-        .join(teams, on="game_id", how="left")
-    )
+    return joined.group_by("game_id", "__poss").agg(
+        pl.col("__home_score").sort_by("order_index").first().alias("__h0"),
+        pl.col("__away_score").sort_by("order_index").first().alias("__a0"),
+        (pl.col("__assisted") & (pl.col("team_id") == pl.col("__offense"))).any().alias("is_assisted"),
+    ), rows.group_by("game_id").agg(pl.col("home_team_id", "away_team_id").drop_nulls().first())
 
 
 def nba_possessions_canonical(
@@ -675,7 +673,7 @@ def nba_possessions_canonical(
     rest, so one consumer reads all four leagues: ``home_team_id`` / ``away_team_id`` and ``is_home_offense``;
     ``start_score_off`` / ``start_score_def``, each side's score before the possession's first row (the release's
     running score, carried forward by :func:`nba_pbp_canonical`); ``duration_seconds``, the clock it ran
-    (``start_seconds_remaining - end_seconds_remaining``); ``is_assisted``, a made shot with an assister in it; and,
+    (``start_seconds_remaining - end_seconds_remaining``); ``is_assisted``, a basket by the offense with an assister; and,
     when the possessions carry the release's ``off_player_n`` / ``def_player_n`` slots, ``off_player_n_id`` /
     ``def_player_n_id`` (Int64) under the NCAA names.
 
@@ -687,10 +685,12 @@ def nba_possessions_canonical(
 
     Returns:
         ``possessions`` in its own row order with the columns appended; a column of the same name is replaced. A
-        possession whose range holds no pbp row has null scores and ``is_assisted``.
+        possession whose range holds no pbp row has null scores and ``is_assisted``; one whose side the game's
+        ``location`` cannot decide has null ``is_home_offense`` and scores.
 
     Raises:
-        ValueError: If a column either function reads is missing, or the ``game_id`` dtypes differ.
+        ValueError: If a column either function reads is missing, the ``game_id`` dtypes differ, or two possessions of
+            a game cover the same pbp row.
 
     Example:
         Quick start::
@@ -710,26 +710,41 @@ def nba_possessions_canonical(
     missing = [c for c in (*_PC_NEEDED, "offense_team_id") if c not in possessions.columns]
     if missing:
         raise ValueError(f"nba_possessions_canonical: possessions is missing column(s) {missing}")
-    if possessions.schema["game_id"] != pbp.schema.get("game_id"):
+    if "game_id" not in pbp.columns:
+        raise ValueError("nba_possessions_canonical: pbp is missing column(s) ['game_id']")
+    if possessions.schema["game_id"] != pbp.schema["game_id"]:
         raise ValueError(
             "nba_possessions_canonical: game_id dtypes differ, "
-            f"possessions {possessions.schema['game_id']} vs pbp {pbp.schema.get('game_id')}"
+            f"possessions {possessions.schema['game_id']} vs pbp {pbp.schema['game_id']}"
         )
     lineups = all(c in possessions.columns for c in (*_PC_OFF, *_PC_DEF))
     added = (*_PC_ADDED, *(_PC_LINEUP if lineups else ()))
-    ctx = _possession_context(possessions, pbp)
-    home_off = pl.col("offense_team_id").cast(pl.Int64) == pl.col("home_team_id")
+    ctx, teams = _possession_context(possessions, pbp)
+    home_off = pl.col("__in_offense_team_id").cast(pl.Int64) == pl.col("home_team_id")
     out = (
         possessions.drop([c for c in added if c in possessions.columns])
-        .with_columns(pl.col("start_order_index").cast(pl.Int64).alias("__poss"))
+        .select(pl.all().name.prefix("__in_"))  # an input column named like a helper one cannot collide
+        .with_columns(
+            pl.col("__in_start_order_index").cast(pl.Int64).alias("__poss"), pl.col("__in_game_id").alias("game_id")
+        )
         .join(ctx, on=["game_id", "__poss"], how="left", maintain_order="left")
+        .join(teams, on="game_id", how="left", maintain_order="left")
         .with_columns(
             home_off.alias("is_home_offense"),
-            pl.when(home_off).then(pl.col("__h0")).otherwise(pl.col("__a0")).alias("start_score_off"),
-            pl.when(home_off).then(pl.col("__a0")).otherwise(pl.col("__h0")).alias("start_score_def"),
-            (pl.col("start_seconds_remaining") - pl.col("end_seconds_remaining")).alias("duration_seconds"),
-            *([pl.col(c).cast(pl.Int64).alias(f"{c}_id") for c in (*_PC_OFF, *_PC_DEF)] if lineups else []),
+            # null where the side is unknown, never the other side's score
+            pl.when(home_off == True)
+            .then(pl.col("__h0"))
+            .when(home_off == False)
+            .then(pl.col("__a0"))
+            .alias("start_score_off"),
+            pl.when(home_off == True)
+            .then(pl.col("__a0"))
+            .when(home_off == False)
+            .then(pl.col("__h0"))
+            .alias("start_score_def"),
+            (pl.col("__in_start_seconds_remaining") - pl.col("__in_end_seconds_remaining")).alias("duration_seconds"),
+            *([pl.col(f"__in_{c}").cast(pl.Int64).alias(f"{c}_id") for c in (*_PC_OFF, *_PC_DEF)] if lineups else []),
         )
     )
-    out = out.select(*[c for c in possessions.columns if c not in added], *added)
+    out = out.select(*[pl.col(f"__in_{c}").alias(c) for c in possessions.columns if c not in added], *added)
     return _pandas_ids(out) if return_as_pandas else out
