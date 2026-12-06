@@ -356,7 +356,10 @@ def add_possession_flags(df: pl.DataFrame, *, league: Literal["cfb", "nfl"]) -> 
             pl.lit(None, pl.Float64).alias("secs_since_prev_snap"),
             pl.lit(None, pl.Int8).alias("garbage_time"),
         ).select(columns)
-    missing = [c for c in _OPTIONAL if c not in df.columns]
+    # absent, or present with no value in a dtype the flags cannot read (the CBS adapter's wallclock is all-null f64)
+    missing = [
+        c for c, t in _OPTIONAL.items() if c not in df.columns or (df[c].dtype != t and df[c].null_count() == df.height)
+    ]
     work = df.with_columns(pl.lit(None, _OPTIONAL[c]).alias(c) for c in missing)
     drives = _drive_table(work, league).select(_GAME, _DRIVE, *_DRIVE_COLS)
     return (
