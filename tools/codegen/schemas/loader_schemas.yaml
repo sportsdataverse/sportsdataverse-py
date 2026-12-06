@@ -4526,6 +4526,14 @@ load_cfb_pbp:
   type: Int64
 - name: garbage_time
   type: Int64
+- name: success_yards
+  type: Int64
+- name: explosive_yards
+  type: Int64
+- name: fake_punt
+  type: Int64
+- name: fake_fg
+  type: Int64
 - name: fixed_drive
   type: Int64
 - name: fixed_drive_result
