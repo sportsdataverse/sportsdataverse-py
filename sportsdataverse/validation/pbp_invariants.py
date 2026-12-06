@@ -957,6 +957,12 @@ def _ep_wp(df: pl.DataFrame, summary: dict[str, Any] | None) -> list[RuleResult 
 # ---------------------------------------------------------------------------
 
 
+#: The vendor text's credited rushing yards, as ``cfb_pbp._CREDITED_RUSH_RE`` (a test pins the two equal): a run a
+#: penalty wiped out still credits its yards to the spot of the foul ("rush right for 6 yards gain (2) to the HOW00
+#: TOUCHDOWN nullified by penalty ... Holding 10 yards from HOW04", 401858439).
+_CREDITED_RUSH_RE = r"for -?\d+ yards?(?: gain| loss)? \((-?\d+)\)"
+
+
 def _flags(df: pl.DataFrame) -> list[RuleResult | None]:
     typ = c("type.text").fill_null("")
     text = c("text").fill_null("")
@@ -1066,9 +1072,16 @@ def _flags(df: pl.DataFrame) -> list[RuleResult | None]:
             df,
             "flags.no_play_yardage_credited",
             7,
-            "a play wiped out by penalty credits no rushing/receiving yards",
+            "a play wiped out by penalty credits no rushing/receiving yards, beyond a run's credit to the spot of the foul",
             no_play,
-            (c("yds_rushed").fill_null(0) != 0) | (c("yds_receiving").fill_null(0) != 0),
+            (
+                (c("yds_rushed").fill_null(0) != 0)
+                & (
+                    c("yds_rushed").cast(pl.Int64, strict=False)
+                    != text.str.extract(_CREDITED_RUSH_RE, 1).cast(pl.Int64, strict=False)
+                ).fill_null(True)
+            )
+            | (c("yds_receiving").fill_null(0) != 0),
             ("penalty_no_play", "yds_rushed", "yds_receiving", "type.text"),
         ),
         _row_rule(

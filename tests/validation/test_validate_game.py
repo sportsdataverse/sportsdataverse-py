@@ -454,6 +454,22 @@ def test_a_planted_defect_in_a_real_game_goes_red(nfl_401872922, rule, where, pl
     print("VALIDATE_GAME_RED_OK", rule)
 
 
+def test_a_run_credited_to_the_spot_of_the_foul_is_the_only_no_play_yardage():
+    """401858439 #370, a TD run nullified by a holding enforced at the HOW04, credits the 2 yards to the spot (#1556);
+    the run's full 6 yards on the same NO PLAY is a defect."""
+    from sportsdataverse.cfb import cfb_pbp
+
+    assert inv._CREDITED_RUSH_RE == cfb_pbp._CREDITED_RUSH_RE
+    proc, game = _process("cfb", 401858439, "cfb/fixtures/summary_401858439.json")
+    kw = {"header": game["header"], "summary": game, "box": game.get("advBoxScore")}
+    play = pl.col("id") == 401858439370
+    assert proc.plays_frame.filter(play).select("penalty_no_play", "yds_rushed").row(0) == (True, 2)
+    assert "flags.no_play_yardage_credited" not in validate_game(proc.plays_frame, "cfb", **kw).counts_by_rule
+    full = proc.plays_frame.with_columns(yds_rushed=pl.when(play).then(6).otherwise(pl.col("yds_rushed")))
+    fired = [f for f in validate_game(full, "cfb", **kw).errors if f.rule_id == "flags.no_play_yardage_credited"]
+    assert len(fired) == 1 and fired[0].sample_row_ids == [401858439370], [f.to_dict() for f in fired]
+
+
 def test_float_scores_validate_like_int_scores():
     """C-M9: a pandas hop or float parquet makes the four score columns Float64; under polars 2.0 the
     ``score.delta_value`` rule's ``is_in([0, 1, ...])`` raised InvalidOperationError and the gate crashed.
