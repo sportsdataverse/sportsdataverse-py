@@ -160,3 +160,9 @@ columns:
 - name: is_garbage_time
   type: logical
   description: ''
+- name: is_second_chance
+  type: logical
+  description: ''
+- name: is_from_turnover
+  type: logical
+  description: ''

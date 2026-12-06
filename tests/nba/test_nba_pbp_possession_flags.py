@@ -32,17 +32,18 @@ def test_appends_columns_and_keeps_rows(pbp: pl.DataFrame, poss: pl.DataFrame, o
     assert out.columns == pbp.columns + list(_POSS_ADDED)
     assert out.select(pbp.columns).equals(pbp)
     assert nba_pbp_possession_flags(out, poss).equals(out)  # runs twice
-    assert [out.schema[c] for c in _POSS_ADDED] == [pl.Int64, pl.Int64, pl.Boolean, pl.Boolean]
+    assert [out.schema[c] for c in _POSS_ADDED] == [pl.Int64, pl.Int64] + [pl.Boolean] * 4
 
 
 def test_the_order_range_is_the_possession_number(pbp: pl.DataFrame, poss: pl.DataFrame, out: pl.DataFrame) -> None:
     by_number = pbp.join(
-        poss.select("game_id", "possession_number", *_POSS_ADDED),
+        poss.select("game_id", "possession_number", *_POSS_ADDED[:4]),
         on=["game_id", "possession_number"],
         how="left",
         maintain_order="left",
     )
-    assert out.equals(by_number)  # every row gets the possession its own possession_number names
+    # every row gets the possession its own possession_number names
+    assert out.select(by_number.columns).equals(by_number)
     assert out["offense_team_id"].null_count() == pbp["possession_number"].null_count() == 21
 
 
@@ -74,6 +75,43 @@ def test_flags_come_from_the_possessions(out: pl.DataFrame, poss: pl.DataFrame) 
     assert garbage == ["0029600021"]  # 1997 DAL 94 SAC 107: the only one of the nine with garbage time
 
 
+def test_scoring_tags(out: pl.DataFrame, poss: pl.DataFrame) -> None:
+    g = out.filter(pl.col("game_id") == "0022500597").sort("order_index")
+    # Holmgren misses (35) and rebounds (36): Jalen Williams' three (37) is a second-chance shot, the miss is not
+    assert g.filter(pl.col("order_index").is_between(35, 37))["is_second_chance"].to_list() == [False, False, True]
+    tagged = out.filter((pl.col("is_second_chance") == True) | (pl.col("is_from_turnover") == True))
+    at = pl.col("action_type").str.strip_chars()
+    assert set(tagged.select(at).to_series()) <= {"Made Shot", "Missed Shot", "Free Throw"}
+    assert (tagged["team_id"] == tagged["offense_team_id"]).all()  # the offense's attempts only
+    assert (out["is_second_chance"].null_count(), out["is_from_turnover"].null_count()) == (21, 21)
+    # Each second-chance row sits in a possession the release calls second-chance, except in 0020000376, the
+    # padded 2001 game whose 4 possessions (one per period) make every shot after any offensive rebound one.
+    j = out.filter(pl.col("is_second_chance") == True).join(
+        poss.select("game_id", "possession_number", pl.col("is_second_chance").alias("poss_sc")),
+        on=["game_id", "possession_number"],
+    )
+    assert j.filter(pl.col("poss_sc") == False)["game_id"].unique().to_list() == ["0020000376"]
+    # From turnover: the possession after one with a turnover, in the same period
+    ft = out.filter(pl.col("is_from_turnover") == True).select("game_id", "possession_number").unique()
+    prev = ft.join(
+        poss.select("game_id", pl.col("possession_number") + 1, "tov", "period"), on=["game_id", "possession_number"]
+    )
+    assert prev.height == ft.height and (prev["tov"] > 0).all()
+    assert dict(out.group_by("game_id").agg((pl.col("is_from_turnover") == True).sum()).rows())["0020000376"] == 0
+
+
+def test_a_turnover_ending_a_period_does_not_carry_over(pbp: pl.DataFrame, poss: pl.DataFrame) -> None:
+    # Give the 1st period's last possession of 0022500597 a turnover: the 2nd period's first possession must not
+    # count as one after a turnover, which is a new period's inbound, not points off a turnover.
+    g = poss.filter(pl.col("game_id") == "0022500597")
+    last1 = g.filter(pl.col("period") == 1)["possession_number"].max()
+    first2 = g.filter(pl.col("period") == 2)["possession_number"].min()
+    hit = (pl.col("game_id") == "0022500597") & (pl.col("possession_number") == last1)
+    out = nba_pbp_possession_flags(pbp, poss.with_columns(pl.when(hit).then(1).otherwise(pl.col("tov")).alias("tov")))
+    opening = out.filter((pl.col("game_id") == "0022500597") & (pl.col("possession_number") == first2))
+    assert opening.height > 0 and not opening["is_from_turnover"].any()
+
+
 def test_wnba_has_no_possession_number_and_still_joins() -> None:
     pbp = pl.read_parquet(FIX / "wnba_pbp_one_game.parquet")
     poss = pl.read_parquet(FIX / "wnba_possessions_one_game.parquet")
@@ -84,6 +122,7 @@ def test_wnba_has_no_possession_number_and_still_joins() -> None:
     assert made.height == 52 and (made["offense_team_id"] == made["team_id"]).all()
     assert out["offense_team_id"].null_count() == 3
     assert ((out["is_transition"] == True).sum(), (out["is_garbage_time"] == True).sum()) == (69, 91)
+    assert ((out["is_second_chance"] == True).sum(), (out["is_from_turnover"] == True).sum()) == (14, 38)
 
 
 def test_errors(pbp: pl.DataFrame, poss: pl.DataFrame) -> None:

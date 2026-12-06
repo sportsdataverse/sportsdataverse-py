@@ -196,3 +196,6 @@ columns:
 - name: assist_player_id
   type: integer
   description: ''
+- name: is_paint
+  type: logical
+  description: ''
