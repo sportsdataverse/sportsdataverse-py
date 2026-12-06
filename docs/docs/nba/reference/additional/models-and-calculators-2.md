@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Models and calculators: game_page–nba_multiseason"
 sidebar_label: "Models and calculators: game_page–nba_multiseason"
-sidebar_position: 12
+sidebar_position: 13
 description: "NBA — additional Python functions — Models and calculators: game_page–nba_multiseason — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Models and calculators: game_page–nba_multiseason

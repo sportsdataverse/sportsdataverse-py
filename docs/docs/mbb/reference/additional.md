@@ -139,9 +139,9 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [ncaa_mbb_shot_locations](additional/stats-ncaa-org-3.md#ncaa_mbb_shot_locations) | Scrape MBB shot locations for one or more games (bigballR |
 | [ncaa_mbb_team_stats](additional/stats-ncaa-org-3.md#ncaa_mbb_team_stats) | Aggregate bigballR-contract play-by-play into per-team game stats. |
 | [ncaa_pbp_canonical](additional/stats-ncaa-org-3.md#ncaa_pbp_canonical) | Add the canonical cross-league columns to `ncaa_{mbb,wbb}_pbp` rows. |
-| [ncaa_pbp_shot_locations](additional/stats-ncaa-org-3.md#ncaa_pbp_shot_locations) | Add the shot chart's location to each field goal of the stats.ncaa.org play-by-play release. |
-| [normalize_player_key](additional/stats-ncaa-org-3.md#normalize_player_key) | Normalize a player name-code so possessions and rosters agree. |
-| [observed_pairs](additional/stats-ncaa-org-3.md#observed_pairs) | Distinct `(team, player)` pairs across the ten on-floor slots. |
+| [ncaa_pbp_shot_locations](additional/stats-ncaa-org-4.md#ncaa_pbp_shot_locations) | Add the shot chart's location to each field goal of the stats.ncaa.org play-by-play release. |
+| [normalize_player_key](additional/stats-ncaa-org-4.md#normalize_player_key) | Normalize a player name-code so possessions and rosters agree. |
+| [observed_pairs](additional/stats-ncaa-org-4.md#observed_pairs) | Distinct `(team, player)` pairs across the ten on-floor slots. |
 | [phase1_shot_event_enrichment](additional/stats-ncaa-org-4.md#phase1_shot_event_enrichment) | The court-geometry enrichment pass: ascending time, coordinate |
 | [playwright_transport](additional/stats-ncaa-org-4.md#playwright_transport) | Build the **suggested** stats.ncaa.org game-detail scraping transport. |
 | [possession_deciles](additional/stats-ncaa-org-4.md#possession_deciles) | Equal-count possession bins: median of every SE column, mean of every coverage flag. |
@@ -167,12 +167,12 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [stint_exposure](additional/stats-ncaa-org-4.md#stint_exposure) | PLAYED, never a count of possessions the fit chose to believe. Callers that |
 | [sum_event_stats](additional/stats-ncaa-org-4.md#sum_event_stats) | Field-wise add two :class:`~sportsdataverse.mbb.mbb_ncaa_models |
 | [sum_shot_infos](additional/stats-ncaa-org-4.md#sum_shot_infos) | Field-wise sum a list of :class:`~sportsdataverse.mbb.mbb_ncaa_models |
-| [td_at](additional/stats-ncaa-org-4.md#td_at) | JSoup `row >?> element("td:eq(n)")`: the `n`-th `<td>` child. |
-| [team_aggregate](additional/stats-ncaa-org-4.md#team_aggregate) | Model-implied team ratings from player coefficients. |
-| [transform_shot_location](additional/stats-ncaa-org-4.md#transform_shot_location) | Transforms a raw SVG pixel location into feet from the basket, always |
-| [update_config](additional/stats-ncaa-org-4.md#update_config) | Update the active config in place. |
-| [validate_box_score](additional/stats-ncaa-org-4.md#validate_box_score) | Checks there are no duplicates in the lineup (``BoxscoreParser |
-| [validate_lineup](additional/stats-ncaa-org-4.md#validate_lineup) | Flags a lineup stint as internally inconsistent, via 3 independent |
+| [td_at](additional/stats-ncaa-org-5.md#td_at) | JSoup `row >?> element("td:eq(n)")`: the `n`-th `<td>` child. |
+| [team_aggregate](additional/stats-ncaa-org-5.md#team_aggregate) | Model-implied team ratings from player coefficients. |
+| [transform_shot_location](additional/stats-ncaa-org-5.md#transform_shot_location) | Transforms a raw SVG pixel location into feet from the basket, always |
+| [update_config](additional/stats-ncaa-org-5.md#update_config) | Update the active config in place. |
+| [validate_box_score](additional/stats-ncaa-org-5.md#validate_box_score) | Checks there are no duplicates in the lineup (``BoxscoreParser |
+| [validate_lineup](additional/stats-ncaa-org-5.md#validate_lineup) | Flags a lineup stint as internally inconsistent, via 3 independent |
 
 ## KenPom
 

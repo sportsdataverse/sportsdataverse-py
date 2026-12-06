@@ -72,6 +72,7 @@ from sportsdataverse.football.espn_text import returned_for_touchdown as _return
 from sportsdataverse.football.play_participants import coalesce_participants as _coalesce_participants
 from sportsdataverse.football.play_participants import _LATERAL_RE, _LATERAL_ROLES
 from sportsdataverse.nfl.nfl_participant_slots import add_participant_slots as _add_participant_slots
+from sportsdataverse.football.play_flags import add_play_flags as _add_play_flags
 from sportsdataverse.football.possession_flags import add_possession_flags as _add_possession_flags
 from sportsdataverse.nfl.nfl_text_flags import (
     add_qb_hit as _add_qb_hit,
@@ -8712,6 +8713,7 @@ class NFLPlayProcess(object):
                     .pipe(self.__process_xyac)
                     .pipe(self.__add_drive_data)
                     .pipe(_add_possession_flags, league="nfl")
+                    .pipe(_add_play_flags)
                     .pipe(self.__add_fixed_drives_series)
                     .pipe(self.__process_fourth_down)
                     .pipe(self.__add_two_pt_probs)

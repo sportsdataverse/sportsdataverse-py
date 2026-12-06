@@ -547,11 +547,11 @@ The input frame with the WPA derivation applied: `wp_before` rewritten by the ki
 | `prog_drive_WPA` | Float64 | Cumulative win-probability added by the drive up to and including this play. |
 | `drive_offense_yards` | Int64 | Offensive yards gained on the drive. |
 | `drive_total_yards` | Int64 | Total yards gained on the drive. |
-| `fixed_drive` | Int64 | Manually created drive number in a game. |
-| `fixed_drive_result` | String | Manually created drive result. |
-| `series` | Int64 | Starts at 1, each new first down increments, numbers shared across both teams NA: kickoffs, extra point/two point conversion attempts, non-plays, no posteam |
-| `series_result` | String | Possible values: First down, Touchdown, Opp touchdown, Field goal, Missed field goal, Safety, Turnover, Punt, Turnover on downs, QB kneel, End of half |
-| `series_success` | Int64 | 1: scored touchdown, gained enough yards for first down. |
+| `fixed_drive` | Int64 | nflfastR's drive number in the game (add_drive_results), shared by both teams: it increments on a real possession change, with nflfastR's PAT / onside / safety cases; in overtime each ESPN drive is its own. |
+| `fixed_drive_result` | String | How the fixed drive ended, nflfastR's ladder: Touchdown, Opp touchdown, Field goal, Missed field goal, Safety, Punt, Turnover, Turnover on downs or End of half; null when no play of the drive has an outcome, as on a two-point shootout possession (third overtime on, 2021+) unless it is the game's last (End of half). |
+| `series` | Int64 | Series number in the game, by cfbfastR's new_series rule counted from the game's first play: a new series on a half's first play, an ESPN drive change or the play after a first down, read past Timeout / End Period rows, which never start one (ESPN files many mid-drive timeouts under the previous drive's id). ESPN's older feeds (2004 capture) file some kickoffs as their own drive: such a kickoff is a one-play series with a null result. |
+| `series_result` | String | How the series ended, nflfastR's ladder over its plays: First down, Touchdown, Opp touchdown, Field goal, Missed field goal, Safety, Punt, Turnover, Turnover on downs, QB kneel or End of half; null when no play of the series has an outcome. |
+| `series_success` | Int64 | Binary indicator (1/0) that the series ended in a first down or a touchdown (nflfastR's add_series_data). |
 | `go_wp` | Float64 | Win probability from going for it on fourth down: conversion-probability-weighted mean of the success and failure states (cfb4th port). |
 | `first_down_prob` | Float64 | Modeled probability of converting the fourth down when going for it. |
 | `wp_succeed` | Float64 | Mean win probability across yardage outcomes given the fourth-down attempt converts. |
@@ -655,6 +655,10 @@ The input frame with the WPA derivation applied: `wp_before` rewritten by the ki
 | `two_minute_drill` | Int8 | Binary indicator (1/0) that the drive began with 2:00 or less left in the 2nd or 4th quarter, and in the 4th the offense was not ahead. Constant within a drive. |
 | `hurry_up` | Int8 | Binary indicator (1/0) that at least half of the drive's snaps were no-huddle. Constant within a drive; null where the feed records no no-huddle (a CFB game with none, partial before 2025; an NFL season with none, before 2008). |
 | `garbage_time` | Int8 | Binary indicator (1/0) that the margin says the result is settled (owner's rule, 2026-12-05): the margin is above 28 points in the 3rd quarter, above 21 in the 4th or overtime, or above 16 in the last 5:00. 4.5% of 2026 nflverse run / pass plays. |
+| `success_yards` | Int8 | Binary indicator (1/0) that a run or pass gained at least 50% of the distance on 1st down, 70% on 2nd, or all of it on 3rd / 4th (or the offense scored; 0 on an interception or lost fumble): the yards-based success rate, beside the EPA-based success flags. A sack counts as a pass. Null on a play that is not a run or pass, a no-play, a kneel-down or a spike, and when the feed lost the run's or sack's yards. |
+| `explosive_yards` | Int8 | Binary indicator (1/0) that a run gained 10 or more yards, or a pass 15 or more (the offense's own yards; 0 on an interception or lost fumble). Null on a play that is not a run or pass, a no-play, a kneel-down or a spike, and when the feed lost the run's or sack's yards. |
+| `fake_punt` | Int8 | Binary indicator (1/0) that the punt unit ran or passed instead of punting: the NFL's text names the formation ("(Punt formation)"); in CFB the passer or rusher is the punter on 4th down, so a fake field goal by a punter who holds counts here. A botched snap the unit had to run with counts. Null on a play that is not a run or pass, a no-play, a kneel-down or a spike. |
+| `fake_fg` | Int8 | Binary indicator (1/0) that the field-goal unit ran or passed instead of kicking: the NFL's text names the formation ("(Field Goal formation)"); in CFB the passer or rusher is the place-kicker on 4th down. A botched snap counts. Null on a play that is not a run or pass, a no-play, a kneel-down or a spike. |
 
 **Raises**
 

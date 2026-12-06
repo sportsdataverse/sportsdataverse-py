@@ -10388,6 +10388,16 @@ load_cfb_pbp:
   end.yardLine: ESPN's `yardLine` value for the play state at the end of the play.
   end.yardsToEndzone: ESPN's `yardsToEndzone` value for the play state at the end of the play.
   end_state_missing: Flag that ESPN's end-of-play state (end.team.id) was absent and the end state was imputed.
+  explosive_yards: 'Binary indicator (1/0) that a run gained 10 or more yards, or a pass 15 or more (the offense''s own
+    yards; 0 on an interception or lost fumble). Null on a play that is not a run or pass, a no-play, a kneel-down or a
+    spike, and when the feed lost the run''s or sack''s yards.'
+  fake_fg: 'Binary indicator (1/0) that the field-goal unit ran or passed instead of kicking: the NFL''s text names the
+    formation ("(Field Goal formation)"); in CFB the passer or rusher is the place-kicker on 4th down. A botched snap
+    counts. Null on a play that is not a run or pass, a no-play, a kneel-down or a spike.'
+  fake_punt: 'Binary indicator (1/0) that the punt unit ran or passed instead of punting: the NFL''s text names the
+    formation ("(Punt formation)"); in CFB the passer or rusher is the punter on 4th down, so a fake field goal by a
+    punter who holds counts here. A botched snap the unit had to run with counts. Null on a play that is not a run or
+    pass, a no-play, a kneel-down or a spike.'
   fg_attempt: True when the play was a field-goal attempt.
   fg_block_player_id: ESPN athlete id of the player who blocked the field goal.
   fg_kicker_player_id: ESPN athlete id of the field-goal kicker.
@@ -10404,6 +10414,11 @@ load_cfb_pbp:
   first_down_earned: Whether the play earned a first down by means other than yardage (e.g. by penalty).
   first_down_prob: Modeled probability of converting the fourth down when going for it.
   first_down_yards: Whether the play gained enough yardage to earn a first down.
+  fixed_drive: 'nflfastR''s drive number in the game (add_drive_results), shared by both teams: it increments on a real
+    possession change, with nflfastR''s PAT / onside / safety cases; in overtime each ESPN drive is its own.'
+  fixed_drive_result: 'How the fixed drive ended, nflfastR''s ladder: Touchdown, Opp touchdown, Field goal, Missed field
+    goal, Safety, Punt, Turnover, Turnover on downs or End of half; null when no play of the drive has an outcome,
+    as on a two-point shootout possession (third overtime on, 2021+) unless it is the game''s last (End of half).'
   forced_fumble: True when the defense forced a fumble on the play.
   forced_fumble_team: Team id credited with forcing the fumble -- the side opposite the fumbling player (the covering team
     on returns).
@@ -10607,12 +10622,25 @@ load_cfb_pbp:
     first snap, on a play that is not a snap, where the gap is 0 s, negative or over 15 minutes, right after a 0 s gap,
     in a game whose wallclock is mostly frozen (CFB 2014-24 often records an update time), and before 2014 (no
     wallclock).
+  series: 'Series number in the game, by cfbfastR''s new_series rule counted from the game''s first play: a new series
+    on a half''s first play, an ESPN drive change or the play after a first down, read past Timeout / End Period rows,
+    which never start one (ESPN files many mid-drive timeouts under the previous drive''s id). ESPN''s older feeds
+    (2004 capture) file some kickoffs as their own drive: such a kickoff is a one-play series with a null result.'
+  series_result: 'How the series ended, nflfastR''s ladder over its plays: First down, Touchdown, Opp touchdown, Field
+    goal, Missed field goal, Safety, Punt, Turnover, Turnover on downs, QB kneel or End of half; null when no play of
+    the series has an outcome.'
+  series_success: Binary indicator (1/0) that the series ended in a first down or a touchdown (nflfastR's
+    add_series_data).
   short_field: 'Binary indicator (1/0) that the drive began in the opponent''s territory after a turnover: an
     interception, fumble, turnover on downs, blocked kick or muffed punt. Constant within a drive.'
   solo_tackle_1_player_jersey: 'Jersey number of the solo tackler, as text: the play text''s ("#12 K.Russell" ->
     "12"), else the game roster''s or box score''s for solo_tackle_1_player_id; null when neither has one.'
   solo_tackle_1_player_position: 'ESPN position abbreviation of the solo tackler ("QB", "WR", "CB", ...): the play
     participant''s position, else the game roster''s for solo_tackle_1_player_id.'
+  success_yards: 'Binary indicator (1/0) that a run or pass gained at least 50% of the distance on 1st down, 70% on 2nd,
+    or all of it on 3rd / 4th (or the offense scored; 0 on an interception or lost fumble): the yards-based success
+    rate, beside the EPA-based success flags. A sack counts as a pass. Null on a play that is not a run or pass, a
+    no-play, a kneel-down or a spike, and when the feed lost the run''s or sack''s yards.'
   tackle_with_assist_1_player_jersey: 'Jersey number of the tackler credited with an assisted tackle, as text: the
     play text''s ("#12 K.Russell" -> "12"), else the game roster''s or box score''s for
     tackle_with_assist_1_player_id; null when neither has one.'
@@ -83529,6 +83557,16 @@ build_nfl_season:
     overtime possession.'
   end_of_half: True on the play that ends a half -- the first half's last play, regulation's last play before
     overtime, and a completed game's last play (clock stoppages excluded).
+  explosive_yards: 'Binary indicator (1/0) that a run gained 10 or more yards, or a pass 15 or more (the offense''s own
+    yards; 0 on an interception or lost fumble). Null on a play that is not a run or pass, a no-play, a kneel-down or a
+    spike, and when the feed lost the run''s or sack''s yards.'
+  fake_fg: 'Binary indicator (1/0) that the field-goal unit ran or passed instead of kicking: the NFL''s text names the
+    formation ("(Field Goal formation)"); in CFB the passer or rusher is the place-kicker on 4th down. A botched snap
+    counts. Null on a play that is not a run or pass, a no-play, a kneel-down or a spike.'
+  fake_punt: 'Binary indicator (1/0) that the punt unit ran or passed instead of punting: the NFL''s text names the
+    formation ("(Punt formation)"); in CFB the passer or rusher is the punter on 4th down, so a fake field goal by a
+    punter who holds counts here. A botched snap the unit had to run with counts. Null on a play that is not a run or
+    pass, a no-play, a kneel-down or a spike.'
   fg_block_player_name: Name of the player who blocked the field goal, parsed from the play text; null when none.
   fg_kicker_player_name: Name of the field-goal kicker -- ESPN's per-play participant name, else parsed from the
     play text; null on other plays.
@@ -83723,6 +83761,10 @@ build_nfl_season:
     fewer yards; a rushing touchdown of one or two yards counts.
   stuffed_run: True on a rush (any play type the processor counts as a rush, not a kneel) that gained zero or
     fewer yards; its mean over scrimmage rushes (rush and scrimmage_play) is the stuff rate.
+  success_yards: 'Binary indicator (1/0) that a run or pass gained at least 50% of the distance on 1st down, 70% on 2nd,
+    or all of it on 3rd / 4th (or the offense scored; 0 on an interception or lost fumble): the yards-based success
+    rate, beside the EPA-based success flags. A sack counts as a pass. Null on a play that is not a run or pass, a
+    no-play, a kneel-down or a spike, and when the feed lost the run''s or sack''s yards.'
   target: True on a pass attempt that targeted a receiver (any pass that is not a sack); False when a penalty wiped
     the play out.
   td_play: True when the play text or type names a touchdown that stood ("touchdown", "for a TD").
@@ -86938,6 +86980,34 @@ ncaa_mbb_game_pbp:
     fouls; null on a V1 page's fouls.
   foul_tech_class: 'Class of a technical foul, lower-cased: the word after the technical token (classa, classb, administrative,
     contactdeadball, benchclassb, coachclassb; WBB also direct, coachindirect, delaycourt..., toomanyplayers); null otherwise.'
+  possession_start_type: 'How the row''s possession began: period_start, or the last hand-over before its first row
+    (after_made_fg, after_made_ft, after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or
+    after_def_rebound for a miss whose rebound won the ball; a technical or flagrant free throw hands nothing over,
+    unless the other team''s shooting or bonus foul shares its clock, since stats.ncaa.org labels by clock); after_other_dead_ball when none came since the previous
+    possession began. Null on a row in no possession, and on every row of an unsplit 2009-10 page.'
+  is_ato: 'True on every row of a possession that begins after a team timeout (not an official one) called between the
+    hand-over and the possession''s first field-goal attempt, free throw or turnover. Null on every row of an unsplit 2009-10 page.'
+  seconds_into_possession: 'Period-clock seconds since the possession began: since the hand-over (the period''s start
+    for period_start, from 20:00 for a half, 10:00 for a quarter, 5:00 for an overtime; the rebound when the
+    possession''s first row is a rebound that won a miss). stats.ncaa.org keeps the winning rebound on the old
+    possession, so after a miss this counts from the miss. Null on every row of an unsplit 2009-10 page.'
+  is_putback: 'True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live
+    offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came
+    first). Null on every row of an unsplit 2009-10 page.'
+  is_and_one: 'True on a made field goal with a foul by the other team at its clock whose team shoots the next free
+    throw alone (1 of 1, regular) within 5 seconds; False when that free throw is a technical or flagrant; null where
+    it names no n of m (a V1 text page). Null on every row of an unsplit 2009-10 page.'
+  ft_trip_id: 'The free-throw trip, numbered 1, 2, ... in the game by its first row, on free-throw rows: one team''s
+    free throws each within 5 seconds of the last (the clock can run between them), the j-th 1 of m, 2 of m, ... of
+    one kind and length making that trip j. Null off free throws. Null on every row of an unsplit 2009-10 page.'
+  ft_trip_kind: 'The trip''s kind: technical or flagrant (the free throw says so), and_one, away_from_play, shooting
+    (the other team''s foul at that clock is a shooting foul) or bonus (a classed non-shooting foul); null when the
+    foul''s class is unknown. Null on every row of an unsplit 2009-10 page.'
+  is_end_period_heave: 'Never True on stats.ncaa.org rows: the flag needs a shot typed a heave or a shot distance
+    (ESPN), and stats.ncaa.org names no heave shot type and carries no distance. False on other attempts and off
+    field goals; null on an attempt in the last 4 seconds with no shot type (a V1 text page). Null on every row of an unsplit 2009-10 page.'
+  is_clutch: 'True in the last 5:00 of regulation''s last period (the second half, or the fourth quarter for women''s
+    quarters) or of an overtime, with the score within 5 points before the play. Null on every row of an unsplit 2009-10 page.'
 partner_game_odds:
   current_odds_date: Date (YYYY-MM-DD) the NHL betting partner's odds board covers.
   last_updated_utc: UTC timestamp at which the betting partner last refreshed the odds board.
@@ -87334,6 +87404,34 @@ ncaa_pbp_canonical:
     ...); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release
     built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then.
   turnover_type: Turnover kind from the play text, as the page spells it (badpass, lostball, travel, ...); null otherwise.
+  possession_start_type: 'How the row''s possession began: period_start, or the last hand-over before its first row
+    (after_made_fg, after_made_ft, after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or
+    after_def_rebound for a miss whose rebound won the ball; a technical or flagrant free throw hands nothing over,
+    unless the other team''s shooting or bonus foul shares its clock, since stats.ncaa.org labels by clock); after_other_dead_ball when none came since the previous
+    possession began. Null on a row in no possession, and on every row of an unsplit 2009-10 page.'
+  is_ato: 'True on every row of a possession that begins after a team timeout (not an official one) called between the
+    hand-over and the possession''s first field-goal attempt, free throw or turnover. Null on every row of an unsplit 2009-10 page.'
+  seconds_into_possession: 'Period-clock seconds since the possession began: since the hand-over (the period''s start
+    for period_start, from 20:00 for a half, 10:00 for a quarter, 5:00 for an overtime; the rebound when the
+    possession''s first row is a rebound that won a miss). stats.ncaa.org keeps the winning rebound on the old
+    possession, so after a miss this counts from the miss. Null on every row of an unsplit 2009-10 page.'
+  is_putback: 'True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live
+    offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came
+    first). Null on every row of an unsplit 2009-10 page.'
+  is_and_one: 'True on a made field goal with a foul by the other team at its clock whose team shoots the next free
+    throw alone (1 of 1, regular) within 5 seconds; False when that free throw is a technical or flagrant; null where
+    it names no n of m (a V1 text page). Null on every row of an unsplit 2009-10 page.'
+  ft_trip_id: 'The free-throw trip, numbered 1, 2, ... in the game by its first row, on free-throw rows: one team''s
+    free throws each within 5 seconds of the last (the clock can run between them), the j-th 1 of m, 2 of m, ... of
+    one kind and length making that trip j. Null off free throws. Null on every row of an unsplit 2009-10 page.'
+  ft_trip_kind: 'The trip''s kind: technical or flagrant (the free throw says so), and_one, away_from_play, shooting
+    (the other team''s foul at that clock is a shooting foul) or bonus (a classed non-shooting foul); null when the
+    foul''s class is unknown. Null on every row of an unsplit 2009-10 page.'
+  is_end_period_heave: 'Never True on stats.ncaa.org rows: the flag needs a shot typed a heave or a shot distance
+    (ESPN), and stats.ncaa.org names no heave shot type and carries no distance. False on other attempts and off
+    field goals; null on an attempt in the last 4 seconds with no shot type (a V1 text page). Null on every row of an unsplit 2009-10 page.'
+  is_clutch: 'True in the last 5:00 of regulation''s last period (the second half, or the fourth quarter for women''s
+    quarters) or of an overtime, with the score within 5 points before the play. Null on every row of an unsplit 2009-10 page.'
 nba_pbp_canonical:
   action_id: Sequential id of the action in the feed's order (1-based); unlike action_number it has no gaps.
   action_number: Stats API action number of the event within the game; gaps mark actions the feed removed.
@@ -87401,6 +87499,26 @@ nba_pbp_canonical:
   x_legacy: Shot x coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
   y_legacy: Shot y coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
   is_paint: 'True on a two-point attempt in the lane: 16 ft wide (``|x_legacy| <= 80``) out to the free-throw line (``y_legacy <= 137``), what the NCAA scorer''s "points in the paint" tag marks. The release writes rim shots, and a few twos with no location, at (0, 0); those count.'
+  off_player_1_id: 'Offense on-floor player 1 of 5: ``off_player_1`` under the NCAA canonical name (Int64; null where the release has no lineup). Only when the pbp has the NBA release''s ``off_player_n`` / ``def_player_n`` slots (the WNBA release has none).'
+  off_player_2_id: 'Offense on-floor player 2 of 5: ``off_player_2`` under the NCAA canonical name (Int64; null where the release has no lineup). Only when the pbp has the NBA release''s ``off_player_n`` / ``def_player_n`` slots (the WNBA release has none).'
+  off_player_3_id: 'Offense on-floor player 3 of 5: ``off_player_3`` under the NCAA canonical name (Int64; null where the release has no lineup). Only when the pbp has the NBA release''s ``off_player_n`` / ``def_player_n`` slots (the WNBA release has none).'
+  off_player_4_id: 'Offense on-floor player 4 of 5: ``off_player_4`` under the NCAA canonical name (Int64; null where the release has no lineup). Only when the pbp has the NBA release''s ``off_player_n`` / ``def_player_n`` slots (the WNBA release has none).'
+  off_player_5_id: 'Offense on-floor player 5 of 5: ``off_player_5`` under the NCAA canonical name (Int64; null where the release has no lineup). Only when the pbp has the NBA release''s ``off_player_n`` / ``def_player_n`` slots (the WNBA release has none).'
+  def_player_1_id: 'Defense on-floor player 1 of 5: ``def_player_1`` under the NCAA canonical name (Int64; null where the release has no lineup). Only when the pbp has the NBA release''s ``off_player_n`` / ``def_player_n`` slots (the WNBA release has none).'
+  def_player_2_id: 'Defense on-floor player 2 of 5: ``def_player_2`` under the NCAA canonical name (Int64; null where the release has no lineup). Only when the pbp has the NBA release''s ``off_player_n`` / ``def_player_n`` slots (the WNBA release has none).'
+  def_player_3_id: 'Defense on-floor player 3 of 5: ``def_player_3`` under the NCAA canonical name (Int64; null where the release has no lineup). Only when the pbp has the NBA release''s ``off_player_n`` / ``def_player_n`` slots (the WNBA release has none).'
+  def_player_4_id: 'Defense on-floor player 4 of 5: ``def_player_4`` under the NCAA canonical name (Int64; null where the release has no lineup). Only when the pbp has the NBA release''s ``off_player_n`` / ``def_player_n`` slots (the WNBA release has none).'
+  def_player_5_id: 'Defense on-floor player 5 of 5: ``def_player_5`` under the NCAA canonical name (Int64; null where the release has no lineup). Only when the pbp has the NBA release''s ``off_player_n`` / ``def_player_n`` slots (the WNBA release has none).'
+  home_1_player_id: 'Home on-floor player 1 of 5, the NCAA release''s name: the offense''s slot 1 when the home side has the ball, the defense''s otherwise; null where the offense''s team is unknown. The offense''s side is the team that the first of its five with rows of his own in the game acts for, or the side opposite the first such defender. Only when the pbp carries the NBA release''s ``off_player_n`` / ``def_player_n`` slots (the WNBA release has none).'
+  home_2_player_id: 'Home on-floor player 2 of 5, the NCAA release''s name: the offense''s slot 2 when the home side has the ball, the defense''s otherwise; null where the offense''s team is unknown. The offense''s side is the team that the first of its five with rows of his own in the game acts for, or the side opposite the first such defender. Only when the pbp carries the NBA release''s ``off_player_n`` / ``def_player_n`` slots (the WNBA release has none).'
+  home_3_player_id: 'Home on-floor player 3 of 5, the NCAA release''s name: the offense''s slot 3 when the home side has the ball, the defense''s otherwise; null where the offense''s team is unknown. The offense''s side is the team that the first of its five with rows of his own in the game acts for, or the side opposite the first such defender. Only when the pbp carries the NBA release''s ``off_player_n`` / ``def_player_n`` slots (the WNBA release has none).'
+  home_4_player_id: 'Home on-floor player 4 of 5, the NCAA release''s name: the offense''s slot 4 when the home side has the ball, the defense''s otherwise; null where the offense''s team is unknown. The offense''s side is the team that the first of its five with rows of his own in the game acts for, or the side opposite the first such defender. Only when the pbp carries the NBA release''s ``off_player_n`` / ``def_player_n`` slots (the WNBA release has none).'
+  home_5_player_id: 'Home on-floor player 5 of 5, the NCAA release''s name: the offense''s slot 5 when the home side has the ball, the defense''s otherwise; null where the offense''s team is unknown. The offense''s side is the team that the first of its five with rows of his own in the game acts for, or the side opposite the first such defender. Only when the pbp carries the NBA release''s ``off_player_n`` / ``def_player_n`` slots (the WNBA release has none).'
+  away_1_player_id: 'Away on-floor player 1 of 5, the NCAA release''s name: the offense''s slot 1 when the away side has the ball, the defense''s otherwise; null where the offense''s team is unknown. The offense''s side is the team that the first of its five with rows of his own in the game acts for, or the side opposite the first such defender. Only when the pbp carries the NBA release''s ``off_player_n`` / ``def_player_n`` slots (the WNBA release has none).'
+  away_2_player_id: 'Away on-floor player 2 of 5, the NCAA release''s name: the offense''s slot 2 when the away side has the ball, the defense''s otherwise; null where the offense''s team is unknown. The offense''s side is the team that the first of its five with rows of his own in the game acts for, or the side opposite the first such defender. Only when the pbp carries the NBA release''s ``off_player_n`` / ``def_player_n`` slots (the WNBA release has none).'
+  away_3_player_id: 'Away on-floor player 3 of 5, the NCAA release''s name: the offense''s slot 3 when the away side has the ball, the defense''s otherwise; null where the offense''s team is unknown. The offense''s side is the team that the first of its five with rows of his own in the game acts for, or the side opposite the first such defender. Only when the pbp carries the NBA release''s ``off_player_n`` / ``def_player_n`` slots (the WNBA release has none).'
+  away_4_player_id: 'Away on-floor player 4 of 5, the NCAA release''s name: the offense''s slot 4 when the away side has the ball, the defense''s otherwise; null where the offense''s team is unknown. The offense''s side is the team that the first of its five with rows of his own in the game acts for, or the side opposite the first such defender. Only when the pbp carries the NBA release''s ``off_player_n`` / ``def_player_n`` slots (the WNBA release has none).'
+  away_5_player_id: 'Away on-floor player 5 of 5, the NCAA release''s name: the offense''s slot 5 when the away side has the ball, the defense''s otherwise; null where the offense''s team is unknown. The offense''s side is the team that the first of its five with rows of his own in the game acts for, or the side opposite the first such defender. Only when the pbp carries the NBA release''s ``off_player_n`` / ``def_player_n`` slots (the WNBA release has none).'
 ncaa_pbp_shot_locations:
   assist_player: Name of the player credited with the assist on a made shot, when present.
   away: Away team name as stats.ncaa.org prints it.
@@ -87503,6 +87621,34 @@ ncaa_pbp_shot_locations:
   timeout_type: Timeout kind from the play text (short or full on the LiveStats pages); null otherwise.
   turnover_subtype: Turnover kind, the same value as turnover_type where both are set (badpass, lostball, offensive, outofbounds, ...); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then.
   turnover_type: Turnover kind from the play text, as the page spells it (badpass, lostball, travel, ...); null otherwise.
+  possession_start_type: 'How the row''s possession began: period_start, or the last hand-over before its first row
+    (after_made_fg, after_made_ft, after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or
+    after_def_rebound for a miss whose rebound won the ball; a technical or flagrant free throw hands nothing over,
+    unless the other team''s shooting or bonus foul shares its clock, since stats.ncaa.org labels by clock); after_other_dead_ball when none came since the previous
+    possession began. Null on a row in no possession, and on every row of an unsplit 2009-10 page.'
+  is_ato: 'True on every row of a possession that begins after a team timeout (not an official one) called between the
+    hand-over and the possession''s first field-goal attempt, free throw or turnover. Null on every row of an unsplit 2009-10 page.'
+  seconds_into_possession: 'Period-clock seconds since the possession began: since the hand-over (the period''s start
+    for period_start, from 20:00 for a half, 10:00 for a quarter, 5:00 for an overtime; the rebound when the
+    possession''s first row is a rebound that won a miss). stats.ncaa.org keeps the winning rebound on the old
+    possession, so after a miss this counts from the miss. Null on every row of an unsplit 2009-10 page.'
+  is_putback: 'True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live
+    offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came
+    first). Null on every row of an unsplit 2009-10 page.'
+  is_and_one: 'True on a made field goal with a foul by the other team at its clock whose team shoots the next free
+    throw alone (1 of 1, regular) within 5 seconds; False when that free throw is a technical or flagrant; null where
+    it names no n of m (a V1 text page). Null on every row of an unsplit 2009-10 page.'
+  ft_trip_id: 'The free-throw trip, numbered 1, 2, ... in the game by its first row, on free-throw rows: one team''s
+    free throws each within 5 seconds of the last (the clock can run between them), the j-th 1 of m, 2 of m, ... of
+    one kind and length making that trip j. Null off free throws. Null on every row of an unsplit 2009-10 page.'
+  ft_trip_kind: 'The trip''s kind: technical or flagrant (the free throw says so), and_one, away_from_play, shooting
+    (the other team''s foul at that clock is a shooting foul) or bonus (a classed non-shooting foul); null when the
+    foul''s class is unknown. Null on every row of an unsplit 2009-10 page.'
+  is_end_period_heave: 'Never True on stats.ncaa.org rows: the flag needs a shot typed a heave or a shot distance
+    (ESPN), and stats.ncaa.org names no heave shot type and carries no distance. False on other attempts and off
+    field goals; null on an attempt in the last 4 seconds with no shot type (a V1 text page). Null on every row of an unsplit 2009-10 page.'
+  is_clutch: 'True in the last 5:00 of regulation''s last period (the second half, or the fourth quarter for women''s
+    quarters) or of an overtime, with the score within 5 points before the play. Null on every row of an unsplit 2009-10 page.'
 nba_pbp_possession_flags:
   action_id: Sequential id of the action in the feed's order (1-based); unlike action_number it has no gaps.
   action_number: Stats API action number of the event within the game; gaps mark actions the feed removed.

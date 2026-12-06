@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–observed_pairs"
-sidebar_label: "stats.ncaa.org: ncaa_mbb–observed_pairs"
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–ncaa_pbp"
+sidebar_label: "stats.ncaa.org: ncaa_mbb–ncaa_pbp"
 sidebar_position: 5
-description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–observed_pairs — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–ncaa_pbp — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–observed_pairs
+# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–ncaa_pbp
 
 ### ncaa_mbb_join_pbp_shots {#ncaa_mbb_join_pbp_shots}
 
@@ -134,6 +134,15 @@ The input pbp frame + `team`, `player`, `x`, `y`, `shot_dist` (null on non-FG ro
 | `is_team_play` | Boolean | True on a rebound, turnover, field goal or free throw credited to the team (player_1 TEAM, or the LiveStats team token). |
 | `is_one_and_one` | Boolean | True on a foul whose LiveStats token says oneandone (the bonus one-and-one); False on other fouls and off fouls; null on a V1 page's fouls. |
 | `foul_tech_class` | String | Class of a technical foul, lower-cased: the word after the technical token (classa, classb, administrative, contactdeadball, benchclassb, coachclassb; WBB also direct, coachindirect, delaycourt..., toomanyplayers); null otherwise. |
+| `possession_start_type` | String | How the row's possession began: period_start, or the last hand-over before its first row (after_made_fg, after_made_ft, after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or after_def_rebound for a miss whose rebound won the ball; a technical or flagrant free throw hands nothing over, unless the other team's shooting or bonus foul shares its clock, since stats.ncaa.org labels by clock); after_other_dead_ball when none came since the previous possession began. Null on a row in no possession, and on every row of an unsplit 2009-10 page. |
+| `is_ato` | Boolean | True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over and the possession's first field-goal attempt, free throw or turnover. Null on every row of an unsplit 2009-10 page. |
+| `seconds_into_possession` | Float64 | Period-clock seconds since the possession began: since the hand-over (the period's start for period_start, from 20:00 for a half, 10:00 for a quarter, 5:00 for an overtime; the rebound when the possession's first row is a rebound that won a miss). stats.ncaa.org keeps the winning rebound on the old possession, so after a miss this counts from the miss. Null on every row of an unsplit 2009-10 page. |
+| `is_putback` | Boolean | True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came first). Null on every row of an unsplit 2009-10 page. |
+| `is_and_one` | Boolean | True on a made field goal with a foul by the other team at its clock whose team shoots the next free throw alone (1 of 1, regular) within 5 seconds; False when that free throw is a technical or flagrant; null where it names no n of m (a V1 text page). Null on every row of an unsplit 2009-10 page. |
+| `ft_trip_id` | Int32 | The free-throw trip, numbered 1, 2, ... in the game by its first row, on free-throw rows: one team's free throws each within 5 seconds of the last (the clock can run between them), the j-th 1 of m, 2 of m, ... of one kind and length making that trip j. Null off free throws. Null on every row of an unsplit 2009-10 page. |
+| `ft_trip_kind` | String | The trip's kind: technical or flagrant (the free throw says so), and_one, away_from_play, shooting (the other team's foul at that clock is a shooting foul) or bonus (a classed non-shooting foul); null when the foul's class is unknown. Null on every row of an unsplit 2009-10 page. |
+| `is_end_period_heave` | Boolean | Never True on stats.ncaa.org rows: the flag needs a shot typed a heave or a shot distance (ESPN), and stats.ncaa.org names no heave shot type and carries no distance. False on other attempts and off field goals; null on an attempt in the last 4 seconds with no shot type (a V1 text page). Null on every row of an unsplit 2009-10 page. |
+| `is_clutch` | Boolean | True in the last 5:00 of regulation's last period (the second half, or the fourth quarter for women's quarters) or of an overtime, with the score within 5 points before the play. Null on every row of an unsplit 2009-10 page. |
 | `team` | String | Team-side label or team identifier. |
 | `player` | String | Player name. |
 | `x` | Float64 | X. |
@@ -674,6 +683,15 @@ are kept; a column of the same name is replaced, so the function can run twice.
 | `is_one_and_one` | Boolean | Flag marking a bonus one-and-one free-throw trip. |
 | `is_flagrant` | Boolean | Flag marking the foul as flagrant. |
 | `foul_tech_class` | String | Parsed technical-foul class for technical foul events, when present. |
+| `possession_start_type` | String | How the row's possession began: period_start, or the last hand-over before its first row (after_made_fg, after_made_ft, after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or after_def_rebound for a miss whose rebound won the ball; a technical or flagrant free throw hands nothing over, unless the other team's shooting or bonus foul shares its clock, since stats.ncaa.org labels by clock); after_other_dead_ball when none came since the previous possession began. Null on a row in no possession, and on every row of an unsplit 2009-10 page. |
+| `is_ato` | Boolean | True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over and the possession's first field-goal attempt, free throw or turnover. Null on every row of an unsplit 2009-10 page. |
+| `seconds_into_possession` | Float64 | Period-clock seconds since the possession began: since the hand-over (the period's start for period_start, from 20:00 for a half, 10:00 for a quarter, 5:00 for an overtime; the rebound when the possession's first row is a rebound that won a miss). stats.ncaa.org keeps the winning rebound on the old possession, so after a miss this counts from the miss. Null on every row of an unsplit 2009-10 page. |
+| `is_putback` | Boolean | True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came first). Null on every row of an unsplit 2009-10 page. |
+| `is_and_one` | Boolean | True on a made field goal with a foul by the other team at its clock whose team shoots the next free throw alone (1 of 1, regular) within 5 seconds; False when that free throw is a technical or flagrant; null where it names no n of m (a V1 text page). Null on every row of an unsplit 2009-10 page. |
+| `ft_trip_id` | Int32 | The free-throw trip, numbered 1, 2, ... in the game by its first row, on free-throw rows: one team's free throws each within 5 seconds of the last (the clock can run between them), the j-th 1 of m, 2 of m, ... of one kind and length making that trip j. Null off free throws. Null on every row of an unsplit 2009-10 page. |
+| `ft_trip_kind` | String | The trip's kind: technical or flagrant (the free throw says so), and_one, away_from_play, shooting (the other team's foul at that clock is a shooting foul) or bonus (a classed non-shooting foul); null when the foul's class is unknown. Null on every row of an unsplit 2009-10 page. |
+| `is_end_period_heave` | Boolean | Never True on stats.ncaa.org rows: the flag needs a shot typed a heave or a shot distance (ESPN), and stats.ncaa.org names no heave shot type and carries no distance. False on other attempts and off field goals; null on an attempt in the last 4 seconds with no shot type (a V1 text page). Null on every row of an unsplit 2009-10 page. |
+| `is_clutch` | Boolean | True in the last 5:00 of regulation's last period (the second half, or the fourth quarter for women's quarters) or of an overtime, with the score within 5 points before the play. Null on every row of an unsplit 2009-10 page. |
 | `ft_awarded` | Int64 | Number of free throws awarded by the foul. |
 | `turnover_type` | String | Turnover kind from the play text, as the page spells it (badpass, lostball, travel, ...); null otherwise. |
 | `is_team_turnover` | Boolean | Flag marking a turnover charged to the team rather than an individual player. |
@@ -731,221 +749,4 @@ import polars as pl
 from sportsdataverse.mbb import load_ncaa_mbb_pbp, ncaa_pbp_canonical
 pbp = ncaa_pbp_canonical(load_ncaa_mbb_pbp(2025))
 pbp.filter(pl.col("is_field_goal") == True).group_by("offense_team_id").len()
-```
-
-### ncaa_pbp_shot_locations {#ncaa_pbp_shot_locations}
-
-`ncaa_pbp_shot_locations(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Add the shot chart's location to each field goal of the stats.ncaa.org play-by-play release.
-
-Each two- or three-point attempt (`shot_value` 2/3, `made` / `missed`) is paired with one shot of
-the `ncaa_{mbb,wbb}_shots` release, in two passes:
-
-1. **time**: the same contest, period, seconds left (the pbp's period `clock`), result and point value,
-   the n-th such attempt with the n-th such shot. A pair whose two shooter ids disagree is dropped.
-2. **sequence**, for what pass 1 left: the same contest, shooter, result and point value, in game order.
-   It is the only pass for the seasons whose shots carry no timing (2019-2026 as released).
-
-Of the field goals in contests the chart covers: 2027 (timed) pairs 99.9% for both leagues (99.8% by time);
-2019-2026, by sequence alone, 91.8-95.5%. Where both passes could pair a 2027 field goal they pick the same
-shot 99.8-99.9% of the time. Under a minute the chart keeps tenths of a second and the pbp clock whole
-seconds, so the time key is the chart's floor. Free throws, non-shots and unpaired field goals get nulls.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | `load_ncaa_mbb_pbp` / `load_ncaa_wbb_pbp` rows: whole contests, in the release's row order (game order). A contest missing some of its field goals shifts the n-th pairing onto the wrong attempts. |
-| `shots` | `DataFrame` |  | `load_ncaa_mbb_shots` / `load_ncaa_wbb_shots` rows: every charted shot of the same contests, since a missing one shifts the n-th pairing too. Timed shots are put in game order by period and seconds left; untimed ones (2019-2026) have nothing to sort by and are taken in the order given, which in the release is game order. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-`pbp` in its own row order with `shot_x` / `shot_y` (feet, the chart's frame, from the basket), `shot_distance` (feet, the NBA release's name), `shot_zone` and `shot_match` (`time` or `sequence`) appended. A column of the same name is replaced, so the function can run twice.
-
-| col_name | type | description |
-|---|---|---|
-| `game_date` | String | Game date as stats.ncaa.org prints it (MM/DD/YYYY). |
-| `home` | String | Home team name as stats.ncaa.org prints it. |
-| `away` | String | Away team name as stats.ncaa.org prints it. |
-| `period` | Int64 | Period of the game: halves (1-2) in men's games, quarters (1-4) in women's since 2016; overtimes follow. |
-| `clock` | String | Clock remaining in the period, MM:SS. |
-| `game_time` | String | Game time elapsed at the event, MM:SS (past 40:00 in overtime). |
-| `game_seconds` | Int64 | Game seconds elapsed at the event, counted across periods (5-minute overtimes). |
-| `home_score` | Int64 | Home team score after the event. |
-| `away_score` | Int64 | Away team score after the event. |
-| `event_team` | String | Team name of the event's player or team (home or away). |
-| `event_description` | String | Play text as stats.ncaa.org prints it; the newer pages carry tags such as fastbreak or 2ndchance. |
-| `player_1` | String | Name of the primary player credited on the event (shooter, fouler, rebounder, etc.), as scraped from stats.ncaa.org. |
-| `player_2` | String | Name of the secondary player on the event (e.g., the assister or the player subbed for), when present. |
-| `event_type` | String | Event type parsed from the play text (Two Point Jumper, Draw Foul, Commits Foul, Enters Game, ...); empty on the few shots the parse leaves untyped. |
-| `event_result` | String | Outcome of the event, e.g. made or missed for shot attempts. |
-| `shot_value` | Int64 | Point value of a field goal (2 or 3); null for other events and for an untyped shot. |
-| `event_length` | Int64 | Seconds elapsed between this event and the previous event in the game. |
-| `poss_num` | Int64 | Sequential possession number within the game that the event belongs to. |
-| `poss_team` | String | Name of the team in possession when the event occurred. |
-| `poss_length` | Int64 | Duration of the enclosing possession in seconds. |
-| `is_transition` | Boolean | Flag marking events that occurred in transition, within the opening seconds of the possession. |
-| `home_1` | String | Name of the home team's on-floor player in lineup slot 1 for the event, from the substitution walk-forward. |
-| `home_2` | String | Name of the home team's on-floor player in lineup slot 2 for the event, from the substitution walk-forward. |
-| `home_3` | String | Name of the home team's on-floor player in lineup slot 3 for the event, from the substitution walk-forward. |
-| `home_4` | String | Name of the home team's on-floor player in lineup slot 4 for the event, from the substitution walk-forward. |
-| `home_5` | String | Name of the home team's on-floor player in lineup slot 5 for the event, from the substitution walk-forward. |
-| `away_1` | String | Name of the away team's on-floor player in lineup slot 1 for the event, from the substitution walk-forward. |
-| `away_2` | String | Name of the away team's on-floor player in lineup slot 2 for the event, from the substitution walk-forward. |
-| `away_3` | String | Name of the away team's on-floor player in lineup slot 3 for the event, from the substitution walk-forward. |
-| `away_4` | String | Name of the away team's on-floor player in lineup slot 4 for the event, from the substitution walk-forward. |
-| `away_5` | String | Name of the away team's on-floor player in lineup slot 5 for the event, from the substitution walk-forward. |
-| `status` | String | Parse status of the contest (bigballR's): CLEAN, SUB_MISTAKE when the substitutions do not pair up, NO_PLAYER when the page has no usable player names or substitutions (no lineups). |
-| `is_garbage_time` | Boolean | Flag marking events in garbage time under the score-margin and clock rule of the pbp builder. |
-| `sub_deviate` | Int64 | Per-game count of substitution-tracking deviations found while walking lineups forward; nonzero flags imperfect substitution data. |
-| `contest_id` | String | stats.ncaa.org contest identifier. |
-| `home_ncaa_team_id` | String | stats.ncaa.org team identifier for the home team. |
-| `home_espn_team_id` | Int32 | ESPN team identifier of the home team, via the NCAA-to-ESPN crosswalk; null for a non-Division I team. |
-| `away_ncaa_team_id` | String | stats.ncaa.org team identifier for the away team. |
-| `away_espn_team_id` | Int32 | ESPN team identifier of the away team, via the NCAA-to-ESPN crosswalk; null for a non-Division I team. |
-| `event_team_ncaa_team_id` | String | stats.ncaa.org team identifier of the team credited with the event. |
-| `event_team_espn_team_id` | Int32 | ESPN team identifier of the team credited with the event, via the NCAA-to-ESPN crosswalk. |
-| `poss_team_ncaa_team_id` | String | stats.ncaa.org team identifier of the team in possession. |
-| `poss_team_espn_team_id` | Int32 | ESPN team identifier of the team in possession, via the NCAA-to-ESPN crosswalk. |
-| `player_1_id` | String | stats.ncaa.org player identifier for player_1, resolved through the roster name matcher. |
-| `player_1_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name for player_1. |
-| `player_2_id` | String | stats.ncaa.org player identifier for player_2, resolved through the roster name matcher. |
-| `player_2_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name for player_2. |
-| `home_1_player_id` | String | stats.ncaa.org player identifier for the home slot-1 on-floor player. |
-| `home_1_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-1 on-floor player. |
-| `home_2_player_id` | String | stats.ncaa.org player identifier for the home slot-2 on-floor player. |
-| `home_2_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-2 on-floor player. |
-| `home_3_player_id` | String | stats.ncaa.org player identifier for the home slot-3 on-floor player. |
-| `home_3_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-3 on-floor player. |
-| `home_4_player_id` | String | stats.ncaa.org player identifier for the home slot-4 on-floor player. |
-| `home_4_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-4 on-floor player. |
-| `home_5_player_id` | String | stats.ncaa.org player identifier for the home slot-5 on-floor player. |
-| `home_5_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the home slot-5 on-floor player. |
-| `away_1_player_id` | String | stats.ncaa.org player identifier for the away slot-1 on-floor player. |
-| `away_1_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-1 on-floor player. |
-| `away_2_player_id` | String | stats.ncaa.org player identifier for the away slot-2 on-floor player. |
-| `away_2_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-2 on-floor player. |
-| `away_3_player_id` | String | stats.ncaa.org player identifier for the away slot-3 on-floor player. |
-| `away_3_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-3 on-floor player. |
-| `away_4_player_id` | String | stats.ncaa.org player identifier for the away slot-4 on-floor player. |
-| `away_4_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-4 on-floor player. |
-| `away_5_player_id` | String | stats.ncaa.org player identifier for the away slot-5 on-floor player. |
-| `away_5_clean_name` | String | Normalized (diacritics- and punctuation-cleaned) name of the away slot-5 on-floor player. |
-| `espn_game_id` | Int32 | ESPN game identifier of the contest, via the crosswalk; null when unmatched. |
-| `is_fastbreak` | Boolean | Flag marking the shot as a fast-break attempt, from the stats.ncaa.org play text. |
-| `is_from_turnover` | Boolean | Flag marking an attempt generated off an opponent turnover. |
-| `is_paint` | Boolean | Flag marking the shot as attempted in the paint. |
-| `is_second_chance` | Boolean | Flag marking a second-chance attempt following an offensive rebound. |
-| `assist_player` | String | Name of the player credited with the assist on a made shot, when present. |
-| `ft_number` | Int64 | Which free throw of the trip this attempt is (1 of 2, 2 of 2, etc.). |
-| `ft_attempts` | Int64 | Total free throws in the trip this attempt belongs to. |
-| `foul_class` | String | Parsed category of the foul event (e.g. personal, offensive). |
-| `is_shooting_foul` | Boolean | Flag marking the foul as a shooting foul. |
-| `is_looseball_foul` | Boolean | Flag marking the foul as a loose-ball foul. |
-| `is_one_and_one` | Boolean | Flag marking a bonus one-and-one free-throw trip. |
-| `is_flagrant` | Boolean | Flag marking the foul as flagrant. |
-| `foul_tech_class` | String | Parsed technical-foul class for technical foul events, when present. |
-| `ft_awarded` | Int64 | Number of free throws awarded by the foul. |
-| `turnover_type` | String | Turnover kind from the play text, as the page spells it (badpass, lostball, travel, ...); null otherwise. |
-| `is_team_turnover` | Boolean | Flag marking a turnover charged to the team rather than an individual player. |
-| `timeout_type` | String | Timeout kind from the play text (short or full on the LiveStats pages); null otherwise. |
-| `challenge_outcome` | String | Outcome of a coach's challenge or video-review event, when present. |
-| `season` | Int64 | Season, the year in which it ends. |
-| `points_in_paint` | Int64 | 1 when the play text marks the shot in the paint (the token is_paint reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then. |
-| `from_turnover` | Int64 | 1 when the play text marks the shot off a turnover (the token is_from_turnover reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then. |
-| `second_chance` | Int64 | 1 when the play text marks the shot a second chance (the token is_second_chance reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then. |
-| `fast_break` | Int64 | 1 when the play text marks the shot a fast break (the token is_fastbreak reads), else 0; parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then. |
-| `in_penalty` | String | Always null: stats.ncaa.org prints no penalty or bonus token. Kept for the NBA qualifiers schema. |
-| `foul_subtype` | String | Foul kind (personal, offensive, technical, admin, coach, bench); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then. |
-| `foul_descriptor` | String | Foul detail (shooting, classa, flagrant1, oneandone, ...); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then. |
-| `turnover_subtype` | String | Turnover kind, the same value as turnover_type where both are set (badpass, lostball, offensive, outofbounds, ...); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then. |
-| `free_throws_awarded` | Int64 | Free throws the foul awards (the count ft_awarded reads); parsed from the LiveStats tokens in event_description (mbb_ncaa_qualifiers). Absent from the seasons the release built before 2026-11-30; null on an old-format (V1) row and on a 2027 contest built before then. |
-| `shot_x` | Float64 | Shot location across the court, in feet from the basket, in the shot chart's frame (`shot_x` of the `ncaa_{mbb,wbb}_shots` release); null on a non-field-goal row and on a field goal not paired with a charted shot. |
-| `shot_y` | Float64 | Shot location along the court, in feet from the basket, in the shot chart's frame (`shot_y` of the shots release); null where `shot_x` is. |
-| `shot_distance` | Float64 | Shot distance in feet (the shots release's `dist_ft`, under the NBA release's name); null where `shot_x` is. |
-| `shot_zone` | String | Shot zone from the shots release, a distance band: `rim`, `paint`, `mid`, `corner3` or `abovebreak3` (`paint` is a distance, not the painted lane); null where `shot_x` is. |
-| `shot_match` | String | How the field goal was paired with its charted shot: `time` (contest, period, whole seconds left, result and point value, shooter ids not disagreeing) or `sequence` (contest, shooter, result and point value, in the order the shots are given: game order in the release, the only order untimed shots have); null when unpaired or not a field goal. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If a column the function reads is missing from either frame. |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.mbb import load_ncaa_mbb_pbp, load_ncaa_mbb_shots, ncaa_pbp_shot_locations
-pbp = ncaa_pbp_shot_locations(load_ncaa_mbb_pbp(2027), load_ncaa_mbb_shots(2027))
-pbp.filter(pl.col("shot_match").is_not_null()).select("event_description", "shot_distance")
-```
-
-### normalize_player_key {#normalize_player_key}
-
-`normalize_player_key(expr: 'pl.Expr') -> 'pl.Expr'`
-
-Normalize a player name-code so possessions and rosters agree.
-
-Three normalizations, each fixing an observed divergence between the two
-sources:
-
-* **Trailing dots** -- `possessions` writes `ANTONIA.BATES.` where
-  `team_rosters` writes `ANTONIA.BATES`. Interior dots are the
-  `FIRST.LAST` separator and are load-bearing, so only trailing ones go.
-* **Diacritics** -- `ANAELLE.DUTAT` on the floor vs `ANAËLLE.DUTAT` on
-  the roster. NFKD-decompose and drop combining marks.
-* **Case** -- belt and braces; both sources are upper today.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `expr` | `Expr` |  | A `Utf8` expression holding the raw name-code. |
-
-**Returns**
-
-The normalized key expression.
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.mbb import normalize_player_key
-
-pl.DataFrame({"code": ["anaëlle.dutat."]}).select(normalize_player_key(pl.col("code")))
-# ANAELLE.DUTAT
-```
-
-### observed_pairs {#observed_pairs}
-
-`observed_pairs(possessions: 'pl.DataFrame') -> 'pl.DataFrame'`
-
-Distinct `(team, player)` pairs across the ten on-floor slots.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `possessions` | `DataFrame` |  | Published `ncaa_{lg}_possessions` frame. |
-
-**Returns**
-
-Unique `team`/`player` frame, the input `expand_xwalk_aliases` expects.
-
-| col_name | type | description |
-|---|---|---|
-| `team` | String | Team-side label or team identifier. |
-| `player` | String | Player name. |
-
-**Example**
-
-```python
-::
-
-from sportsdataverse.mbb.mbb_ncaa_rapm_input import observed_pairs
-
-pairs = observed_pairs(possessions)
 ```
