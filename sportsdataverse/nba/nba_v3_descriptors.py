@@ -1,9 +1,11 @@
 """The shared play descriptor columns, read from stats.nba.com ``playbyplayv3`` (NBA, WNBA, G League).
 
 Applied by :func:`~sportsdataverse.nba.nba_enhanced_pbp.enhanced_pbp_from_payload` after the event order.
-The names, dtypes and values are the ESPN ones
-(:data:`sportsdataverse._basketball_pbp_flags.DESCRIPTOR_SCHEMA`), read with the same pattern tables, so
-one vocabulary spans every basketball pbp release. The v3 frame already carries ten of those columns
+The names and dtypes are the ESPN ones
+(:data:`sportsdataverse._basketball_pbp_flags.DESCRIPTOR_SCHEMA`), and the shot, foul and turnover
+labels come from the same pattern tables, so one vocabulary spans every basketball pbp release. v3 adds
+values ESPN does not send: ``timeout_type`` ``challenge``, ``violation_type`` ``jump_ball``, and a coach's
+challenge leaves ``challenge_timeout_retained`` null (v3 does not say). The v3 frame already carries ten of those columns
 (``is_made_shot`` ... ``is_timeout`` and ``is_field_goal``, which v3 ships as a 0/1 Int64), so only the
 others are appended, plus :data:`V3_EXTRA_SCHEMA`: the counters the v3 description carries.
 
@@ -14,7 +16,9 @@ Regular (Reg.5 Short 0)``). A steal and a block are their own rows (an empty ``a
 (3 STL)``), each right after its turnover or missed shot in the event order. A rebound is offensive when
 it goes to the team of the last missed shot or free throw, and dead-ball when that miss is a free throw
 that is not the trip's last. The two are independent, as in the NCAA's ``offensivedeadball`` /
-``defensivedeadball``: the dead-ball board after a shooter's non-final miss is his team's, so offensive too.
+``defensivedeadball``: the dead-ball board after a shooter's non-final miss is his team's, so offensive too
+(ESPN's ``Deadball Team Rebound`` text never says offensive, so its flag is False there). A block of a heave
+is not linked: v3 types a heave ``Heave``, not a missed shot.
 """
 
 from __future__ import annotations
@@ -45,7 +49,8 @@ _IN_V3 = (
     "is_jump_ball",
     "is_timeout",
 )
-#: The counters a v3 description carries: a foul's ``(P4.T3)`` / ``(P2.PN)`` and its official, a make's
+#: The counters a v3 description carries: a foul's ``(P4.T3)`` / ``(P2.PN)``, a foul's or violation's
+#: official, a make's
 #: ``(Miller 3 AST)``, a timeout's ``(Full 6 Short 0)`` / ``(Reg.5 Short 0)``, a jump ball's ``Tip to X``.
 V3_EXTRA_SCHEMA: dict[str, pl.DataType] = {
     "player_fouls": pl.Int32(),
@@ -145,7 +150,7 @@ def _detail_flags(desc: pl.Expr) -> list[pl.Expr]:
 
 
 def _class_flags() -> list[pl.Expr]:
-    """The foul-class Booleans: False off fouls (every v3 foul names its class)."""
+    """The foul-class Booleans: False off fouls and on a foul with no class (no ``sub_type``)."""
     cls = pl.col("foul_class")
 
     def flag(*classes: str) -> pl.Expr:

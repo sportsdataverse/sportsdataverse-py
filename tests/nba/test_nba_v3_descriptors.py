@@ -248,3 +248,28 @@ def test_every_league_is_labelled(game_dir: Path) -> None:
     assert set(unspecified["sub_type"]) <= {""}
     no_ruling = df.filter((pl.col("action_type") == "Instant Replay") & pl.col("challenge_outcome").is_null())
     assert set(no_ruling["sub_type"]) <= {"Altercation Ruling", "Replay Center"}
+
+
+def test_the_widened_shared_spellings() -> None:
+    # v3 spells three classes its own way; the shared tables (ESPN too) read both spellings alike
+    from sportsdataverse._basketball_pbp_flags import _FOUL_CLASS, _TURNOVER_TYPE, _first_match
+
+    text = pl.Series(
+        ["defense 3 second", "defensive 3-seconds", "flagrant type 2", "flagrant foul type 2", "flagrant type 1"]
+    )
+    assert pl.select(_first_match(pl.lit(text), _FOUL_CLASS)).to_series().to_list() == [
+        "defensive_three_seconds",
+        "defensive_three_seconds",
+        "flagrant_2",
+        "flagrant_2",
+        "flagrant_1",
+    ]
+    tov = pl.Series(["discontinue dribble", "discontinued dribble"])
+    assert set(pl.select(_first_match(pl.lit(tov), _TURNOVER_TYPE)).to_series()) == {"discontinued_dribble"}
+    # and on the real rows: 0011700042's "Defense 3 Second", 0022400718's "Flagrant Type 2"
+    for game, sub_type, label in (
+        ("0011700042", "Defense 3 Second", "defensive_three_seconds"),
+        ("0022400718", "Flagrant Type 2", "flagrant_2"),
+    ):
+        rows = _parse(game)[1].filter(pl.col("sub_type") == sub_type)
+        assert rows.height and set(rows["foul_class"]) == {label}
