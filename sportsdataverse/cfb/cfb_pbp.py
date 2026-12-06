@@ -76,10 +76,13 @@ def _review_reversed_touchdown() -> pl.Expr:
     )
 
 
-def _no_play_marker() -> pl.Expr:
+def _no_play_marker(scored: bool = True) -> pl.Expr:
     """ESPN's no-play marker on the row's own play: on a row ESPN scored, only the text up to the touchdown's clock
-    tail (the try ESPN appends after it carries its own markers, ``_touchdown_negated``)."""
+    tail (the try ESPN appends after it carries its own markers, ``_touchdown_negated``). ``scored=False`` (a frame
+    without ``scoringPlay``) reads the whole text."""
     text = pl.col("text")
+    if not scored:
+        return text.str.contains(_PENALTY_NEGATED_TEXT)
     head = text.str.replace(r"(?i)(touchdown, clock \d{1,2}:\d{2}).*$", "$1")
     return (
         pl.when(pl.col("scoringPlay") == True)  # noqa: E712
@@ -6347,7 +6350,7 @@ class CFBPlayProcess(object):
                 # _touchdown_negated, which already reads td_play / rush_td / pass_td this way.
                 penalty_no_play=(
                     ((pl.col("type.text") == "Penalty") | pl.col("text").str.contains("(?i)penalty"))
-                    & _no_play_marker()
+                    & _no_play_marker("scoringPlay" in play_df.columns)
                 ).fill_null(False),
                 # -- T/F flag conditions penalty_offset
                 # ESPN spells this BOTH ways and overwhelmingly without the
