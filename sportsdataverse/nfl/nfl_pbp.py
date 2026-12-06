@@ -5655,6 +5655,12 @@ class NFLPlayProcess(object):
         or beyond the end of the play (dead-ball) leaves the yardage standing;
         "No Play" rows are already zeroed upstream.
         """
+        # the play's own gains, kept for the penalty counterfactual (__process_epa), which prices a flag as the play
+        # it took away: "22 yards plus the 10", not the gain to the spot (dropped there, and by the cleaning run)
+        play_df = play_df.with_columns(
+            _yds_rushed_play=pl.col("yds_rushed") if "yds_rushed" in play_df.columns else pl.lit(None),
+            _yds_receiving_play=pl.col("yds_receiving") if "yds_receiving" in play_df.columns else pl.lit(None),
+        )
         needed = {
             "penalty_flag",
             "penalty_side",
@@ -6370,13 +6376,17 @@ class NFLPlayProcess(object):
             .and_(pl.col("start.distance").is_not_null())
             .and_(pl.col("start.down").is_not_null())
         )
+
+        def _own(c: str) -> pl.Expr:
+            return pl.col(c) if c in play_df.columns else pl.lit(None, dtype=pl.Float64)
+
         _play_yards = (
             pl.when(pl.col("sack") == True)  # noqa: E712
             .then(pl.col("yds_sacked"))
             .when(pl.col("rush") == True)  # noqa: E712
-            .then(pl.col("yds_rushed"))
+            .then(pl.coalesce(_own("_yds_rushed_play"), pl.col("yds_rushed")))
             .when(pl.col("completion") == True)  # noqa: E712
-            .then(pl.col("yds_receiving"))
+            .then(pl.coalesce(_own("_yds_receiving_play"), pl.col("yds_receiving")))
             .when(pl.col("pass") == True)  # noqa: E712
             .then(pl.lit(0))
             .otherwise(None)
@@ -6446,7 +6456,10 @@ class NFLPlayProcess(object):
                 "_cf_d2",
                 "_cf_d3",
                 "_cf_d4",
-            ]
+                "_yds_rushed_play",
+                "_yds_receiving_play",
+            ],
+            strict=False,
         )
 
         # --- Derivation half delegated to the shared, model-free calculate_epa ---
@@ -8832,7 +8845,7 @@ class NFLPlayProcess(object):
                     .pipe(self.__add_spread_time)
                     .pipe(self.__add_description_features)
                     # __process_epa drops it in the full pipeline; the cleaning run never reaches it.
-                    .drop("_kick_spot", "_kicker_recovers", strict=False)
+                    .drop("_kick_spot", "_kicker_recovers", "_yds_rushed_play", "_yds_receiving_play", strict=False)
                 )
                 self.plays_json = self.plays_json.to_dicts()
                 pbp_json = {
