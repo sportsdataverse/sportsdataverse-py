@@ -27,6 +27,7 @@ __all__ = ["wbb_team_game_four_factors", "wbb_team_game_possessions", "wbb_team_
 def wbb_team_season_rates(
     seasons: int | list[int],
     *,
+    pbp_counts: bool = False,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """Women's college season team rates from possessions, with home/away/close/clutch splits.
@@ -39,6 +40,8 @@ def wbb_team_season_rates(
 
     Args:
         seasons: A season or list of seasons, named by the year it ends (``2025`` is 2024-25).
+        pbp_counts: Take the four factors from each possession's own box (the play-by-play release, read too)
+            instead of the game-level team box, so ``clutch`` has them too.
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
@@ -53,7 +56,7 @@ def wbb_team_season_rates(
             from sportsdataverse.wbb import wbb_team_season_rates
             wbb_team_season_rates(2025).filter(split="all").sort("net_rtg_rank").head()
     """
-    return mbb_team_season_rates(seasons, league="womens", return_as_pandas=return_as_pandas)
+    return mbb_team_season_rates(seasons, league="womens", pbp_counts=pbp_counts, return_as_pandas=return_as_pandas)
 
 
 def wbb_team_game_possessions(
