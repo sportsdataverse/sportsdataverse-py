@@ -221,3 +221,108 @@ def test_a_fumbled_catch_keeps_its_gain():
         schema_overrides={"yds_rushed": pl.Int32, "yds_receiving": pl.Int32},
     )
     assert _credit_to_spot_of_foul(frame)["yds_receiving"].to_list() == [20]
+
+
+_SNEAD = (
+    "Brian Snead run for 26 yds to the Gramb 8 for a 1ST down ARKANSAS ST Penalty, Offensive Holding (Jeff Foreman) "
+    "to the Gramb 24 for a 1ST down"
+)
+
+
+def test_a_2021_24_run_is_credited_to_the_spot_its_yard_lines_give():
+    """401425418 (2022): 26-yard run from 34 to go, holding enforced back to 24 to go: (34 - 24) + 10 = 20 yards.
+    ESPN's box gives Snead 57 on 12 carries, which the credited run reaches (63 with the full gain)."""
+    df = _processed("summary_401425418.json")
+    assert df.filter(pl.col("id").cast(pl.Int64) == 401425418101927901)["yds_rushed"].to_list() == [20]
+    snead = df.filter(
+        (pl.col("rush") == True)
+        & ((pl.col("scrimmage_play") == True) | (pl.col("type.text") == "Penalty"))
+        & pl.col("rusher_player_name").str.contains("Snead")
+    )
+    assert (snead.height, snead["yds_rushed"].sum()) == (12, 57)
+
+
+def test_a_foul_enforced_at_the_runs_end_keeps_the_gain():
+    """401309854 (2021): "Tyler Allgeier run for 4 yds to the BYU 30 BYU Penalty, Personal Foul ... to the BYU 15":
+    74 to go, 85 after the 15 yards, so the run reached its end (4)."""
+    df = _processed("summary_401309854.json")
+    assert df.filter(pl.col("id").cast(pl.Int64) == 401309854102897901)["yds_rushed"].to_list() == [4]
+
+
+@pytest.mark.parametrize(
+    ("season", "penalty", "text", "expected", "end_team"),
+    [
+        (2022, -10, _SNEAD, 20, 2032),
+        # before 2021 ESPN's box credits the full gain (2014-20 sample: the rule lost 1, won 0)
+        (2020, -10, _SNEAD, 26, 2032),
+        # a defensive foul is enforced at the run's end
+        (2022, 10, _SNEAD, 26, 2032),
+        # a fumble moves the ball, so the yard lines say nothing about the spot
+        (2022, -10, _SNEAD.replace("for a 1ST down ARK", "Brian Snead fumbled, recovered by ARK"), 26, 2032),
+        # the ball changed hands, so the end yard line is in the other team's frame (401520315: "turnover on downs")
+        (2022, -10, _SNEAD, 26, 2755),
+    ],
+)
+def test_the_yard_line_credit_is_gated(season, penalty, text, expected, end_team):
+    from sportsdataverse.cfb.cfb_pbp import _credit_rush_to_spot_of_foul
+
+    frame = pl.DataFrame(
+        {
+            "text": [text],
+            "type.text": ["Rush"],
+            "rush": [True],
+            "yds_rushed": [26],
+            "statYardage": [16],
+            "season": [season],
+            "start.yardsToEndzone": [34],
+            "end.yardsToEndzone": [24],
+            "yds_penalty": [penalty],
+            "penalty_declined": [False],
+            "penalty_offset": [False],
+            "penalty_no_play": [False],
+            "start.pos_team.id": [2032],
+            "end.pos_team.id": [end_team],
+        }
+    )
+    assert _credit_rush_to_spot_of_foul(frame)["yds_rushed"].to_list() == [expected]
+
+
+@pytest.mark.parametrize(
+    ("override", "expected"),
+    [
+        ({}, 20),
+        # the real frame types the end team Int32 and the start team Int64
+        ({"end.pos_team.id": pl.Series([2032], dtype=pl.Int32)}, 20),
+        # 2025+ text carries the parenthetical; without it the yard lines are not read
+        ({"season": [2025]}, 26),
+        ({"penalty_no_play": [True]}, 26),
+        ({"penalty_declined": [True]}, 26),
+        ({"penalty_offset": [True]}, 26),
+        # a spot 10 behind the line still counts; 11 behind is not a run's spot (401404045, a touchdown, read -12)
+        ({"end.yardsToEndzone": [54]}, -10),
+        ({"end.yardsToEndzone": [55]}, 26),
+        ({"text": [_SNEAD.replace("for a 1ST down ARK", "for a TD ARK")]}, 26),
+        ({"text": [_SNEAD.replace("Brian Snead run", "Brian Snead lateral run")]}, 26),
+    ],
+)
+def test_the_yard_line_credit_guards(override, expected):
+    from sportsdataverse.cfb.cfb_pbp import _credit_rush_to_spot_of_foul
+
+    base = {
+        "text": [_SNEAD],
+        "type.text": ["Rush"],
+        "rush": [True],
+        "yds_rushed": pl.Series([26], dtype=pl.Int32),
+        "statYardage": [16],
+        "season": [2022],
+        "start.yardsToEndzone": [34],
+        "end.yardsToEndzone": [24],
+        "yds_penalty": [-10],
+        "penalty_declined": [False],
+        "penalty_offset": [False],
+        "penalty_no_play": [False],
+        "start.pos_team.id": [2032],
+        "end.pos_team.id": [2032],
+    }
+    frame = pl.DataFrame({**base, **override})
+    assert _credit_rush_to_spot_of_foul(frame)["yds_rushed"].to_list() == [expected]
