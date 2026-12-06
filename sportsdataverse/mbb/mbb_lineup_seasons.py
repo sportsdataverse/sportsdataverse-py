@@ -20,7 +20,7 @@ A season the chart covers only in part mixes the two rules, and the type rule ca
 pairs 34% of the men's twos in 2019, 78% in 2020, 88% in 2021 and 91-99.7% after, so the men's rim share steps
 from 50-56% (to 2018, types only) to 53% (2019) and 42-46% (2020-2027). Within a season the uncharted games skew
 their teams: in 2020 a men's team whose games the chart mostly missed averages a 49.5% rim share against 39.7%
-for one it fully covers. Read ``rim_rate`` and its ranks in 2019-2021 with that in mind. The ESPN-side
+for one it covers for at least 95% of its twos. Read ``rim_rate`` and its ranks in 2019-2021 with that in mind. The ESPN-side
 :func:`~sportsdataverse.mbb.mbb_shots_adapter.espn_shots_to_canonical` (``mbb_shot_quality``, with its published
 zone baselines) keeps its own rim (a rim type or within 4 ft) for now. They are counted from the
 play-by-play rather than read from the ``ncaa_{mbb,wbb}_lineups`` stints: those name players (no NCAA player id to
@@ -116,8 +116,10 @@ def ncaa_lineup_count_rows(
             each period's clock starts.
         shots: ``load_ncaa_mbb_shots`` / ``load_ncaa_wbb_shots`` rows of the same contests (from 2019): a two the
             chart places under 4 ft is a rim attempt whatever its type. Without them (or for a shot they do not
-            pair) the rim is a dunk, layup or tip-in, or a hook in the paint. A ``shot_distance`` column already on
-            ``pbp`` (:func:`~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_pbp_shot_locations`) is read as is.
+            pair) the rim is a dunk, layup or tip-in, or a hook in the paint. Without ``shots`` (or with none), a
+            ``shot_distance`` column already on ``pbp``
+            (:func:`~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_pbp_shot_locations`) is read as is; with
+            them, the pairing replaces it.
 
     Returns:
         One row per counted event in
@@ -215,6 +217,7 @@ def mbb_lineup_seasons(
             units.filter(n_players=2).sort("net_rtg_rank").head()
     """
     _check_league(league)
+    seasons = _as_season_list(seasons)  # read once: a generator would be spent on the first loader
     pbp, possessions = _load_releases(seasons, league)
     counts = ncaa_lineup_count_rows(pbp, league=league, shots=_load_shots(seasons, league))
     rows = ncaa_impact_rows(pbp, possessions, league=league)

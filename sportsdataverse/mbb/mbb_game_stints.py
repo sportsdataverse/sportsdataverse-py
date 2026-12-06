@@ -40,6 +40,7 @@ from sportsdataverse._common.game_stints import (
     stint_row_schema,
 )
 from sportsdataverse.mbb.mbb_game_impact import _check_league, _events, _load_releases, ncaa_impact_rows
+from sportsdataverse._codegen_runtime import _as_season_list
 from sportsdataverse.mbb.mbb_lineup_seasons import _load_shots, ncaa_lineup_count_rows
 
 if TYPE_CHECKING:
@@ -346,6 +347,7 @@ def mbb_game_units(
             from sportsdataverse.mbb.mbb_game_stints import mbb_game_units
             units = mbb_game_units(2025)
     """
+    seasons = _as_season_list(seasons)  # read once: a generator would be spent on the first loader
     pbp, possessions = _load_releases(seasons, league)
     counts = ncaa_lineup_count_rows(pbp, league=league, shots=_load_shots(seasons, league))
     rows = ncaa_impact_rows(pbp, possessions, league=league)

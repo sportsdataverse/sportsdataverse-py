@@ -18,10 +18,10 @@ Everything rolls up the BB-D6 game impact box (:mod:`sportsdataverse._common.gam
   chances (own OREB plus the opponent's DREB) and ``FTA / FGA``.
 * **Shot zones** (``zones=True``): the rim, mid-range and three-point share of field-goal attempts
   and the make rate of each, for and against. The mid-range is every two that is not at the rim. The
-  rim differs by league: in college it is a dunk, layup, hook or tip-in (the classification of
-  ``ncaa_{mbb,wbb}_lineups``), in the NBA and WNBA a two from under 4 feet
-  (:func:`sportsdataverse._common.shot_rim.is_rim`: the coordinates' distance where the whole-foot ``shot_distance``
-  reads 4 or is missing, the whole-foot one otherwise, a dunk, layup or tip-in with neither).
+  rim is the one every league shares (:func:`sportsdataverse._common.shot_rim.is_rim`): a two under 4 feet, in
+  the NBA and WNBA by the whole-foot ``shot_distance`` where it settles the cut and the coordinates where it reads
+  4 or is missing, in college by the ``ncaa_{mbb,wbb}_shots`` chart (2019 on); with no distance, a dunk, layup,
+  tip-in or hook in the paint.
 
 **League context** (BB-D2, :mod:`sportsdataverse._common.league_context`): every rate gets
 ``<m>_rank`` (1 = best), the Weibull ``<m>_pct`` and ``<m>_n`` (the rate's own denominator). Ranks are

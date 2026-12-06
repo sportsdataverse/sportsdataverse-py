@@ -572,7 +572,7 @@ dropped.
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | `load_ncaa_mbb_pbp` / `load_ncaa_wbb_pbp` rows, in release (game) order. |
 | `league` | `str` | `'mens'` | `"mens"` or `"womens"`: halves, or the women's quarters from 2016, set where each period's clock starts. |
-| `shots` | `DataFrame \| None` | `None` | `load_ncaa_mbb_shots` / `load_ncaa_wbb_shots` rows of the same contests (from 2019): a two the chart places under 4 ft is a rim attempt whatever its type. Without them (or for a shot they do not pair) the rim is a dunk, layup or tip-in, or a hook in the paint. A `shot_distance` column already on `pbp` (`~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_pbp_shot_locations`) is read as is. |
+| `shots` | `DataFrame \| None` | `None` | `load_ncaa_mbb_shots` / `load_ncaa_wbb_shots` rows of the same contests (from 2019): a two the chart places under 4 ft is a rim attempt whatever its type. Without them (or for a shot they do not pair) the rim is a dunk, layup or tip-in, or a hook in the paint. Without `shots` (or with none), a `shot_distance` column already on `pbp` (`~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_pbp_shot_locations`) is read as is; with them, the pairing replaces it. |
 
 **Returns**
 

@@ -250,6 +250,9 @@ def test_public_builders(monkeypatch: pytest.MonkeyPatch) -> None:
     # a season from a polars or numpy column, or a string, is read as the loaders read it
     assert mbb_lineup_seasons(np.int64(2025), min_poss=20).height > 0 and asked == [[2025]]
     assert mbb_lineup_seasons("2025", min_poss=20).height > 0 and asked == [[2025], [2025]]
+    # a generator is read once, so the possessions and the chart see the season too
+    assert mbb_lineup_seasons((s for s in [2025]), min_poss=20).equals(_built("mbb", level="mbb"))
+    assert asked[-1] == [2025]
     with pytest.raises(ValueError, match="league"):
         mbb_lineup_seasons(2025, league="other")
     assert ncaa_lineup_count_rows(pl.DataFrame()).height == 0
@@ -278,5 +281,8 @@ def test_a_charted_two_is_at_the_rim_by_its_distance() -> None:
     assert located.height > 0 and moved != 0
     assert total(charted, "rima") == total(plain, "rima") + moved
     assert total(charted, "rima") + total(charted, "mida") == total(plain, "rima") + total(plain, "mida")
-    # a shot_distance already on the pbp is read as is
+    # a shot_distance already on the pbp is read as is, unless a chart is given: then the pairing replaces it
     assert ncaa_lineup_count_rows(ncaa_pbp_shot_locations(pbp, shots)).equals(charted)
+    stale = pbp.with_columns(pl.lit(99.0).alias("shot_distance"))
+    assert ncaa_lineup_count_rows(stale, shots=shots).equals(charted)
+    assert total(ncaa_lineup_count_rows(stale), "rima") == 0

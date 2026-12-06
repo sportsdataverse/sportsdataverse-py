@@ -40892,7 +40892,7 @@ mbb_lineup_seasons:
     units with at least min_poss possessions (poss + opp_poss; default 200); null for a non-qualifier or a null rate, and
     for every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share one
     value.
-  rim_rate: 'Share of the unit''s field-goal attempts at the rim (dunk, layup, hook, tip-in). Null with a zero denominator.
+  rim_rate: 'Share of the unit''s field-goal attempts at the rim (a two under 4 ft on the shot chart, 2019 on; else a dunk, layup, tip-in or hook in the paint). Null with a zero denominator.
     Each event counts for the lineup on the floor at it (a free throw: the lineup at the last foul).'
   rim_rate_n: 'Sample size of rim_rate: the unit''s field-goal attempts.'
   rim_rate_pct: 'Percentile of rim_rate among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number ranked;
@@ -41155,7 +41155,7 @@ wbb_lineup_seasons:
     units with at least min_poss possessions (poss + opp_poss; default 200); null for a non-qualifier or a null rate, and
     for every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share one
     value.
-  rim_rate: 'Share of the unit''s field-goal attempts at the rim (dunk, layup, hook, tip-in). Null with a zero denominator.
+  rim_rate: 'Share of the unit''s field-goal attempts at the rim (a two under 4 ft on the shot chart, 2019 on; else a dunk, layup, tip-in or hook in the paint). Null with a zero denominator.
     Each event counts for the lineup on the floor at it (a free throw: the lineup at the last foul).'
   rim_rate_n: 'Sample size of rim_rate: the unit''s field-goal attempts.'
   rim_rate_pct: 'Percentile of rim_rate among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number ranked;
@@ -82391,7 +82391,7 @@ mbb_game_units:
     to the lineup at the last foul).
   rim_pct: Field-goal percentage at the rim, as a fraction. Null with a zero denominator.
   rim_pct_n: 'Sample size of rim_pct: the unit''s rim attempts.'
-  rim_rate: Share of the unit's field-goal attempts at the rim (dunk, layup, hook, tip-in). Null with a zero denominator.
+  rim_rate: Share of the unit's field-goal attempts at the rim (a two under 4 ft on the shot chart, 2019 on; else a dunk, layup, tip-in or hook in the paint). Null with a zero denominator.
   rim_rate_n: 'Sample size of rim_rate: the unit''s field-goal attempts.'
   season: Season, named by the year it ends (2025 is 2024-25).
   seconds: Game-clock seconds the unit's players were all on the floor together.
@@ -82535,7 +82535,7 @@ wbb_game_units:
     to the lineup at the last foul).
   rim_pct: Field-goal percentage at the rim, as a fraction. Null with a zero denominator.
   rim_pct_n: 'Sample size of rim_pct: the unit''s rim attempts.'
-  rim_rate: Share of the unit's field-goal attempts at the rim (dunk, layup, hook, tip-in). Null with a zero denominator.
+  rim_rate: Share of the unit's field-goal attempts at the rim (a two under 4 ft on the shot chart, 2019 on; else a dunk, layup, tip-in or hook in the paint). Null with a zero denominator.
   rim_rate_n: 'Sample size of rim_rate: the unit''s field-goal attempts.'
   season: Season, named by the year it ends (2025 is 2024-25).
   seconds: Game-clock seconds the unit's players were all on the floor together.
