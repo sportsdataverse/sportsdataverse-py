@@ -98,7 +98,7 @@ def classify_zone_geometry(dist_ft: float, x: float, y: float, *, league: str, s
     c = get_constants(league)
     if classify_point_value(dist_ft, x, y, league=league, season=season) == 3:
         return "corner3" if (abs(x) >= c.corner_x_ft and abs(y) <= c.corner_y_ft) else "abovebreak3"
-    if dist_ft <= c.rim_radius_ft:
+    if dist_ft < c.rim_radius_ft:  # under 4 ft, the rim every in-house metric shares (_common.shot_rim)
         return "rim"
     if dist_ft <= c.paint_radius_ft:
         return "paint"

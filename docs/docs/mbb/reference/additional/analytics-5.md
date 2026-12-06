@@ -273,9 +273,9 @@ One row per `(season, team_id)` (the ESPN team id, Int64) with `games` and the c
 | `fga` | Int64 | Field-goal attempts by the team (games). |
 | `fgm` | Int64 | Field goals made by the team. |
 | `unlocated_fga` | Int64 | Attempts by the team with no real location (the WNBA's 1997-2010 hoop-centre placeholders; 0 elsewhere): counted in fga, in no zone. |
-| `rim_fga` | Int64 | Attempts by the team at the rim (within 4 ft, the shot chart's rim zone). |
-| `rim_fgm` | Int64 | Makes by the team at the rim (within 4 ft, the shot chart's rim zone). |
-| `rim_ast` | Int64 | Assisted makes by the team at the rim (within 4 ft, the shot chart's rim zone). |
+| `rim_fga` | Int64 | Attempts by the team at the rim (under 4 ft, the shot chart's rim zone). |
+| `rim_fgm` | Int64 | Makes by the team at the rim (under 4 ft, the shot chart's rim zone). |
+| `rim_ast` | Int64 | Assisted makes by the team at the rim (under 4 ft, the shot chart's rim zone). |
 | `mid_fga` | Int64 | Attempts by the team in the mid zone (every other two: the chart's paint and mid-range). |
 | `mid_fgm` | Int64 | Makes by the team in the mid zone (every other two: the chart's paint and mid-range). |
 | `mid_ast` | Int64 | Assisted makes by the team in the mid zone (every other two: the chart's paint and mid-range). |
@@ -288,9 +288,9 @@ One row per `(season, team_id)` (the ESPN team id, Int64) with `games` and the c
 | `opp_fga` | Int64 | Allowed: Field-goal attempts by the team's opponents (games). |
 | `opp_fgm` | Int64 | Allowed: Field goals made by the team's opponents. |
 | `opp_unlocated_fga` | Int64 | Allowed: Attempts by the team's opponents with no real location (the WNBA's 1997-2010 hoop-centre placeholders; 0 elsewhere): counted in opp_fga, in no zone. |
-| `opp_rim_fga` | Int64 | Allowed: Attempts by the team's opponents at the rim (within 4 ft, the shot chart's rim zone). |
-| `opp_rim_fgm` | Int64 | Allowed: Makes by the team's opponents at the rim (within 4 ft, the shot chart's rim zone). |
-| `opp_rim_ast` | Int64 | Allowed: Assisted makes by the team's opponents at the rim (within 4 ft, the shot chart's rim zone). |
+| `opp_rim_fga` | Int64 | Allowed: Attempts by the team's opponents at the rim (under 4 ft, the shot chart's rim zone). |
+| `opp_rim_fgm` | Int64 | Allowed: Makes by the team's opponents at the rim (under 4 ft, the shot chart's rim zone). |
+| `opp_rim_ast` | Int64 | Allowed: Assisted makes by the team's opponents at the rim (under 4 ft, the shot chart's rim zone). |
 | `opp_mid_fga` | Int64 | Allowed: Attempts by the team's opponents in the mid zone (every other two: the chart's paint and mid-range). |
 | `opp_mid_fgm` | Int64 | Allowed: Makes by the team's opponents in the mid zone (every other two: the chart's paint and mid-range). |
 | `opp_mid_ast` | Int64 | Allowed: Assisted makes by the team's opponents in the mid zone (every other two: the chart's paint and mid-range). |
