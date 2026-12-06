@@ -40,6 +40,6 @@ toc_max_heading_level: 2
 | [espn_cfb_draft](site/other.md#espn_cfb_draft) | Draft. |
 | [espn_cfb_player_info](site/other.md#espn_cfb_player_info) | Athlete info. |
 | [espn_cfb_player_bio](site/other.md#espn_cfb_player_bio) | Athlete bio. |
-| [espn_cfb_player_news](site/other.md#espn_cfb_player_news) | Athlete news. |
+| [espn_cfb_player_news](site/other.md#espn_cfb_player_news) | Deprecated, removed in 0.4.0; use `espn_cfb_player_overview` instead. ESPN answers this athlete route with no news of the athlete. The overview's parsed frame … |
 | [espn_cfb_standings](site/other.md#espn_cfb_standings) | Standings. |
 | [espn_cfb_rankings](site/other.md#espn_cfb_rankings) | Rankings. |

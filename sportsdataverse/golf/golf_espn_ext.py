@@ -14,6 +14,7 @@ import polars as pl  # noqa: F401
 from sportsdataverse._codegen_runtime import _check_kwargs, _get, _path_seg, bool_str
 from sportsdataverse._common_espn_parsers import (
     parse_athlete_overview,
+    parse_core_leaders,
     parse_event_competitor_linescores,
     parse_event_competitor_statistics,
     parse_groups,
@@ -195,6 +196,7 @@ def espn_golf_leaderboard(
 def espn_golf_news(
     league: str,
     limit: Optional[int] = 50,
+    team: Optional[Union[int, str]] = None,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -210,6 +212,7 @@ def espn_golf_news(
     Args:
         league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         limit: Maximum number of items to return.
+        team: ESPN team id; only that team's articles. Omitted, the whole league's feed.
         return_parsed: parse the payload through parse_news -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -231,6 +234,7 @@ def espn_golf_news(
     _check_kwargs("espn_golf_news", kwargs)
     _params = {
         "limit": limit,
+        "team": team,
     }
     _params.update(_caller_params)
     raw = _get(
@@ -648,7 +652,7 @@ def espn_golf_leaders(
             espn_golf_leaders(league='pga')
 
         See Also:
-            * :func:`espn_golf_season_type_leaders` - Core v2 leaders by category, raw JSON only: pass ``return_parsed=False`` (the parsed frame is empty).
+            * :func:`espn_golf_season_type_leaders` - Core v2 leaders by category: one row per category and leader, with athlete and team ids but no names.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _check_kwargs("espn_golf_leaders", kwargs)
@@ -1146,7 +1150,7 @@ def espn_golf_season_type_leaders(
         league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
         season: season path parameter.
         season_type: season_type path parameter.
-        return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_parsed: parse the payload through parse_core_leaders -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
@@ -1177,7 +1181,7 @@ def espn_golf_season_type_leaders(
         **kwargs,
     )
     if return_parsed:
-        return parse_items(raw, return_as_pandas=return_as_pandas)
+        return parse_core_leaders(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -1524,7 +1528,7 @@ def espn_golf_players_index(
 
     Args:
         league: ESPN league slug, e.g. 'pga' (required; no default). One of ``pga``, ``lpga``, ``liv``, ``eur``, ``champions-tour``, ``ntw`` (Korn Ferry), ``tgl``, ``wtgl``, ``mens-olympics-golf`` or ``womens-olympics-golf``: the ten https://sports.core.api.espn.com/v2/sports/golf/leagues lists.
-        active: active query parameter.
+        active: True for active athletes only, False for inactive ones, None to send no filter (every athlete). The NBA, NFL, MLB, NHL, men's and women's college basketball and hockey, college football and golf take it and default to True. Soccer, the CFL, UFL, XFL, the WNBA, the G League, the NBL, FIBA, Olympic and summer-league basketball, and college baseball and softball answer HTTP 400 for it, so they default to None. Core v2 serves no cricket at all (those wrappers are deprecated).
         limit: Maximum number of items to return.
         page: page query parameter.
         return_parsed: parse the payload through parse_items -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.

@@ -102,6 +102,12 @@ endpoints:
     query_key: limit
     type: int
     default: 50
+  # 2026-12-05: nba (teams 13 and 2), nfl (12) and eng.1 (359) each answered 6 articles, every one
+  # tagged with that team, against a different unfiltered feed.
+  - name: team
+    query_key: team
+    type: int|str
+    description: ESPN team id; only that team's articles. Omitted, the whole league's feed.
   parser: parse_news
   returns_schema: news
 - short: injuries
@@ -302,7 +308,7 @@ endpoints:
   deprecated:
     replacement: news
     note: >-
-      ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). The league feed takes ``params={'team': <team_id>}``.
+      ESPN answered HTTP 200 with an empty object for nba, nfl and college-football (2026-11-17). Pass ``team=<team_id>`` to the league news feed instead.
   scope: universal
   path: /{sport}/{league}/teams/{team_id}/news
   path_params:
@@ -358,6 +364,19 @@ endpoints:
   example_args:
     athlete_id: '4239'
 - short: athlete_news
+  summary: >-
+    ESPN answers this athlete route with no news of the athlete. The overview's parsed frame has no news
+    either: call the overview with ``return_parsed=False`` and read the payload's ``news`` list.
+  deprecated:
+    replacement: athlete_overview
+    note: >-
+      Probed 2026-12-05 for 12 athletes in nba, wnba, nfl, mlb, nhl, college-football,
+      mens-college-basketball and pga, ESPN answered HTTP 200 with no articles and the unfilled
+      header "{0} News". Every soccer athlete tried (eng.1, esp.1, usa.1, usa.nwsl) got the same 10
+      articles, with only the header naming the athlete. The Web v3 athlete overview's raw payload
+      (``return_parsed=False``) carried a ``news`` list of the athlete's articles where checked
+      (nba, wnba, nfl, mlb, nhl, college-football, mens-college-basketball, eng.1 and usa.1);
+      ``espn_fantasy_player_news`` has athlete news for the five fantasy games.
   scope: universal
   path: /{sport}/{league}/athletes/{athlete_id}/news
   path_params:

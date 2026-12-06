@@ -22,6 +22,15 @@ toc_max_heading_level: 2
 | [espn_golf_game_broadcasts](core/game.md#espn_golf_game_broadcasts) | Event broadcasts. |
 | [espn_golf_game_leaders](core/game.md#espn_golf_game_leaders) | Event leaders. |
 
+## Player
+
+| Function | Summary |
+|---|---|
+| [espn_golf_players_index](core/player.md#espn_golf_players_index) | Athletes index. |
+| [espn_golf_player_core](core/player.md#espn_golf_player_core) | Athlete core. |
+| [espn_golf_player_statisticslog](core/player.md#espn_golf_player_statisticslog) | Athlete statistics log. |
+| [espn_golf_player_seasons](core/player.md#espn_golf_player_seasons) | Athlete seasons. |
+
 ## Season
 
 | Function | Summary |
@@ -47,10 +56,6 @@ toc_max_heading_level: 2
 |---|---|
 | [espn_golf_league_root](core/other.md#espn_golf_league_root) | League root. |
 | [espn_golf_seasons](core/other.md#espn_golf_seasons) | Seasons. |
-| [espn_golf_players_index](core/other.md#espn_golf_players_index) | Athletes index. |
-| [espn_golf_player_core](core/other.md#espn_golf_player_core) | Athlete core. |
-| [espn_golf_player_statisticslog](core/other.md#espn_golf_player_statisticslog) | Athlete statistics log. |
-| [espn_golf_player_seasons](core/other.md#espn_golf_player_seasons) | Athlete seasons. |
 | [espn_golf_games](core/other.md#espn_golf_games) | Events. |
 | [espn_golf_game](core/other.md#espn_golf_game) | Event. |
 | [espn_golf_teams_core](core/other.md#espn_golf_teams_core) | Teams core. |

@@ -6071,9 +6071,10 @@ infographicfanduelplayer:
   player_position: Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C').
   usg_pct: Percentage or rate for usage percentage in the requested NBA or WNBA Stats split.
 injuries:
-  display_name: Athlete's full display name as shown on ESPN.
-  id: ESPN numeric identifier for the athlete.
-  injuries: 'Injury entries for the athlete (list of dicts, stringified): status, type, details, dates.'
+  display_name: Team's full display name as shown on ESPN (e.g., "Atlanta Hawks"); each row is one team.
+  id: ESPN numeric identifier for the team.
+  injuries: "Injury entries for the team's athletes (list of dicts, stringified): each names the athlete and carries status,
+    type, details, dates and ESPN's comments."
 kicking_summary:
   attempts: Kickoffs by the player.
   attempts_with_hangtime: Kickoffs with a PFF-recorded hangtime.
@@ -76949,6 +76950,29 @@ elh_game_ids:
   key: Full S3 object key of the play-by-play file.
   last_modified: Time the file was last written, an ISO 8601 UTC timestamp string from the S3 listing.
   size: File size in bytes; a file of a few hundred bytes is written ahead of a game and holds no events.
+athlete_career_stats:
+  athlete_id: ESPN athlete id, read from the payload's athlete link; the same on every row.
+  split_name: Name of the stat split (Core v2 answers one, "All Splits").
+  category_name: ESPN stat category of the row (e.g., "defensive", "general", "offensive").
+  stat_name: ESPN stat key in camelCase (e.g., "blocks", "defensiveRebounds").
+  stat_abbreviation: Short label of the stat (e.g., "BLK").
+  stat_value: Numeric value of the athlete's stat; without a stat_type, a career total (or per-game rate, for the per-game
+    stats). Null where ESPN sends no number (NHL rpi comes as value null with displayValue "0"), and for any non-number value.
+  stat_display_value: The value as ESPN displays it (a string, e.g., "249").
+  stat_description: ESPN's one-sentence definition of the stat.
+athlete_eventlog:
+  season: Season of the log, read from the payload's $ref (/seasons/<year>/); ESPN serves the athlete's current season.
+  event_id: ESPN event (game) id, read from the item's event link.
+  competition_id: ESPN competition id, read from the item's competition link (the event id for a one-game event).
+  team_id: ESPN id of the team the athlete played for in that game.
+  played: True when the athlete appeared in the game.
+  event_ref: Core v2 URL of the event.
+  competition_ref: Core v2 URL of the competition.
+  statistics_ref: Core v2 URL of the athlete's statistics for that game (one more request reads them).
+  count: "Games in the athlete's log across every page (the events envelope's count), the same on every row; more than the
+    row count means this is one page of several (pass params={'page': n})."
+  page_count: Pages the log spans (the events envelope's pageCount, 25 games a page), the same on every row; above 1 means
+    rows are missing from this frame.
 athlete_contracts:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
@@ -77055,6 +77079,25 @@ season_recruits:
 season_type_corrections:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+season_type_leaders:
+  season: Season of the leaderboard, read from the payload's $ref (/seasons/<year>/).
+  season_type: Season type of the leaderboard (e.g., 2 regular season, 3 postseason; soccer uses 1), read from the payload's
+    $ref (/types/<type>/).
+  category_name: ESPN stat key of the leaderboard (e.g., "pointsPerGame", "passingYards", "goalsLeaders").
+  category_display_name: Full name of the leaderboard (e.g., "Points Per Game").
+  category_short_display_name: Short name of the leaderboard (e.g., "PPG").
+  category_abbreviation: Abbreviation of the leaderboard's stat (e.g., "PTS").
+  sort_order: Place of the leader in the category's list, from 1 (25 a category); a position, not a rank, so tied values
+    still count up.
+  athlete_id: ESPN athlete id, read from the leader's athlete link.
+  team_id: ESPN team id, read from the leader's team link; null where ESPN gives no team link, as on every row of an
+    individual sport such as PGA golf and for some MLB leaders.
+  value: The leader's value of the category's stat.
+  display_value: 'The value as ESPN displays it; soccer gives a summary here instead (e.g., "Matches: 35, Goals: 27").'
+  short_display_value: 'Short form of the soccer summary (e.g., "M: 35, G: 27: A: 8"); soccer only, null elsewhere.'
+  athlete_ref: Core v2 URL of the athlete for that season.
+  team_ref: Core v2 URL of the athlete's team for that season.
+  statistics_ref: Core v2 URL of the athlete's full statistics for that season and season type.
 season_types:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
