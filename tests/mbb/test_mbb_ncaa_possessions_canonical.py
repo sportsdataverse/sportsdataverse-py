@@ -158,3 +158,104 @@ def test_a_team_rebound_after_its_own_miss_is_offensive(
         (pl.col("contest_id") == "6388769") & (pl.col("poss_num") == 91) & (pl.col("event_type") == "Offensive Rebound")
     )
     assert row("6388769", 91)["oreb"] == ft_only.height
+
+
+def _oreb_without(poss: pl.DataFrame, pbp: pl.DataFrame, contest: str, order: int, number: int) -> int:
+    """``oreb`` of a possession after the contest's ``order``-th row (1-based) is made a timeout."""
+    i = pbp.with_row_index("__i").filter(pl.col("contest_id") == contest)["__i"][order - 1]
+    edited = pbp.with_row_index("__i").with_columns(
+        pl.when(pl.col("__i") == i).then(pl.lit("Timeout")).otherwise(pl.col("event_type")).alias("event_type")
+    )
+    got = ncaa_possessions_canonical(poss, edited.drop("__i"))
+    return got.filter((pl.col("contest_id") == contest) & (pl.col("poss_num") == number))["oreb"][0]
+
+
+def test_team_rebounds_past_fouls_but_not_at_the_buzzer(
+    frames: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame],
+) -> None:
+    poss, pbp, out = frames
+
+    def oreb(contest: str, number: int) -> int:
+        return out.filter((pl.col("contest_id") == contest) & (pl.col("poss_num") == number))["oreb"][0]
+
+    # 6388907 #96-99: Pepperdine's missed two, a foul drawn and committed, then "Team, rebound offensivedeadball":
+    # an offensive rebound, the fouls looked past
+    assert _oreb_without(poss, pbp, "6388907", 99, 32) == oreb("6388907", 32) - 1
+    # 6388907 #244-245: a missed two at 0:00 and the team rebound at the buzzer is a placeholder
+    assert _oreb_without(poss, pbp, "6388907", 245, 63) == oreb("6388907", 63) == 0
+
+
+def test_the_box_adds_up_to_each_teams_rows(frames: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    _, pbp, out = frames
+    own = pbp.filter(pl.col("event_team") == pl.col("poss_team"))
+    by = ["contest_id", "poss_team"]
+    rows = own.group_by(by).agg(
+        (pl.col("event_type").is_in(["Free Throw"])).sum().alias("fta"),
+        (pl.col("event_result").is_in(["made", "missed"]) & pl.col("shot_value").is_in([2, 3])).sum().alias("fga"),
+        (pl.col("event_type") == "Turnover").sum().alias("tov"),
+        (pl.col("event_type") == "Offensive Rebound").sum().alias("or_rows"),
+    )
+    box = out.group_by(by).agg(
+        pl.col("fta").sum(),
+        (pl.col("fg2a") + pl.col("fg3a")).sum().alias("fga"),
+        pl.col("tov").sum(),
+        pl.col("oreb").sum(),
+    )
+    j = box.join(rows, on=by, suffix="_rows")
+    assert j.height == box.height
+    assert j.select((pl.col("fta") == pl.col("fta_rows")).all(), (pl.col("fga") == pl.col("fga_rows")).all()).row(
+        0
+    ) == (
+        True,
+        True,
+    )
+    assert (j["tov"] == j["tov_rows"]).all()
+    assert (j["oreb"] >= j["or_rows"]).all() and (j["oreb"] - j["or_rows"]).sum() > 0  # plus the team rebounds
+    assert out.select((pl.col("fg3m") <= pl.col("fg3a")).all()).item()
+    # every defensive rebound by the side without the ball, in this fixture
+    boards = pbp.filter(
+        (pl.col("event_type") == "Defensive Rebound")
+        & (pl.col("event_team") != pl.col("poss_team"))
+        & pl.col("event_team").is_not_null()
+    )
+    assert out["dreb"].sum() == boards.height
+
+
+def test_flags_and_first_shot_follow_the_release(frames: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    poss, _, out = frames
+    for c in FLAGS:
+        assert (out[c] == (poss[c] > 0)).all()
+    assert out["seconds_to_first_shot"].equals(poss["first_shot_time"].cast(pl.Float64).alias("seconds_to_first_shot"))
+    assert out["duration_seconds"].equals(poss["last_event_time"].cast(pl.Float64).alias("duration_seconds"))
+
+
+def test_the_defenses_rows_never_enter_the_offenses_box(
+    frames: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame],
+) -> None:
+    poss, pbp, out = frames
+    # two substitution rows of one possession become an offensive rebound and a turnover by the defense: the
+    # possession's oreb and tov do not change (the pbp files a few such rows under the other side's possession)
+    rows = pbp.with_row_index("__i")
+    subs = rows.filter(
+        (pl.col("event_type") == "Leaves Game")
+        & (pl.col("event_team") != pl.col("poss_team"))
+        & (pl.col("poss_num") > 5)
+    )
+    pick = (
+        subs.group_by("contest_id", "poss_num")
+        .agg(pl.col("__i"))
+        .filter(pl.col("__i").list.len() >= 2)
+        .row(0, named=True)
+    )
+    first, second = pick["__i"][:2]
+    edited = rows.with_columns(
+        pl.when(pl.col("__i") == first)
+        .then(pl.lit("Offensive Rebound"))
+        .when(pl.col("__i") == second)
+        .then(pl.lit("Turnover"))
+        .otherwise(pl.col("event_type"))
+        .alias("event_type")
+    ).drop("__i")
+    key = (pl.col("contest_id") == pick["contest_id"]) & (pl.col("poss_num") == pick["poss_num"])
+    got = ncaa_possessions_canonical(poss, edited).filter(key).select("oreb", "tov")
+    assert got.equals(out.filter(key).select("oreb", "tov"))

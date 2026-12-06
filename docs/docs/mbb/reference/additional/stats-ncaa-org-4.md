@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_possessions–update_config"
-sidebar_label: "stats.ncaa.org: ncaa_possessions–update_config"
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_possessions–transform_shot"
+sidebar_label: "stats.ncaa.org: ncaa_possessions–transform_shot"
 sidebar_position: 6
-description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_possessions–update_config — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_possessions–transform_shot — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_possessions–update_config
+# Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_possessions–transform_shot
 
 ### ncaa_possessions_canonical {#ncaa_possessions_canonical}
 
@@ -27,9 +27,11 @@ This gives the NCAA rows the NBA names, from the possessions release and its pla
   the few defense points its play-by-play files under the possession: they agree on 99.9% of 2026
   possessions;
 * `is_second_chance`, the possession has an offensive rebound, as in the NBA release. A team rebound the
-  shooting team takes right after its own missed shot is logged `Deadball Rebound`; it counts in `oreb`;
+  shooting team takes after its own missed shot is logged `Deadball Rebound`; it counts in `oreb` (looking
+  past a block, a foul, a steal, a substitution or a timeout in between), except at the period's buzzer, where
+  it is a placeholder. One after a missed free throw does not count: the NCAA logs most of those as dead;
 * `duration_seconds` (`last_event_time`) and `seconds_to_first_shot` (`first_shot_time`, null with no
-  shot), Float64, both from the change of possession. `start_seconds_remaining` is the clock at the
+  field-goal attempt), Float64, both from the change of possession. `start_seconds_remaining` is the clock at the
   possession's first play-by-play row, which can be later, so the two clocks do not give the duration;
 * `is_transition`, `is_garbage_time` and `is_assisted` as Booleans (the release's `is_assisted`
   counts the assisted shots, 0 to 2).
@@ -37,7 +39,9 @@ This gives the NCAA rows the NBA names, from the possessions release and its pla
 The NCAA rules stay the NCAA's: `is_transition` is a first event within 10 seconds (8 for the NBA), and a
 possession ends at the next clock reading after the ball changes hands. A rebound the play-by-play files under
 the wrong side's possession counts in neither `oreb` nor `dreb` (`dreb` is 1.8% short of the 2026
-defensive rebounds), and a score the play-by-play corrects downward (2012) carries into the start scores.
+defensive rebounds) and so costs about 1,300 2026 possessions their `is_second_chance`; a field goal with no
+`shot_value` (247 in 2020) is outside the box and `points`; and a score the play-by-play corrects downward
+(2012) carries into the start scores.
 
 **Parameters**
 
@@ -129,7 +133,7 @@ defensive rebounds), and a score the play-by-play corrects downward (2012) carri
 | `start_seconds_remaining` | Float64 | Seconds left in the period at the possession's first play-by-play row (which can come after the change of possession: use `duration_seconds` for the length). |
 | `end_seconds_remaining` | Float64 | Seconds left in the period at the possession's last play-by-play row. |
 | `duration_seconds` | Float64 | The possession's length in seconds from the change of possession (the release's `last_event_time`), Float64. |
-| `seconds_to_first_shot` | Float64 | Seconds from the possession's start to its first shot (`first_shot_time`), Float64; null with no shot. |
+| `seconds_to_first_shot` | Float64 | Seconds from the possession's start to its first field-goal attempt (`first_shot_time`), Float64; null with no field-goal attempt. |
 | `start_score_off` | Int64 | The offense's score before the possession's first row. |
 | `start_score_def` | Int64 | The defense's score before the possession's first row. |
 | `points` | Int64 | The offense's own points in the possession: `2 * fg2m + 3 * fg3m + ftm`. The release's `pts` also counts the few defense points its play-by-play files under the possession. |
@@ -139,10 +143,10 @@ defensive rebounds), and a score the play-by-play corrects downward (2012) carri
 | `fg3m` | Int64 | The offense's made three-pointers in the possession. |
 | `fta` | Int64 | The offense's free-throw attempts in the possession. |
 | `ftm` | Int64 | The offense's made free throws in the possession. |
-| `oreb` | Int64 | The offense's offensive rebounds in the possession, counting a team rebound logged `Deadball Rebound` right after its own missed shot. |
+| `oreb` | Int64 | The offense's offensive rebounds in the possession. A team rebound the shooting team takes after its own missed shot (logged Deadball Rebound) counts, looking past a block, foul, steal, substitution or timeout in between; not one at the period's buzzer or after a free throw. |
 | `dreb` | Int64 | The defense's defensive rebounds in the possession; a rebound the play-by-play files under the wrong side's possession is not counted (1.8% of 2026's). |
 | `tov` | Int64 | The offense's turnovers in the possession. |
-| `is_second_chance` | Boolean | True when the possession has an offensive rebound (`oreb > 0`), as in the NBA possessions release. |
+| `is_second_chance` | Boolean | True when the possession has an offensive rebound (`oreb > 0`), as in the NBA possessions release. A rebound the play-by-play files under the wrong side's possession is missed (about 1,300 2026 possessions). |
 | `is_transition` | Boolean | The release's transition flag as a Boolean: the possession's first event comes within 10 seconds of the previous one, after a possession that ended on a terminal event (8 seconds and a field-goal attempt for the NBA). |
 | `is_garbage_time` | Boolean | The release's garbage-time flag as a Boolean. |
 | `is_assisted` | Boolean | True when an assisted shot falls in the possession (the release counts them, 0 to 2). |
@@ -1315,27 +1319,4 @@ oriented as if shooting towards the left goal (`ShotEventParser
 ```python
 from sportsdataverse.mbb.mbb_ncaa_shot_parser import transform_shot_location
 transform_shot_location(310.2, 235, False, False, True)
-```
-
-### update_config {#update_config}
-
-`update_config(**kwargs: 'object') -> 'NcaaFetchConfig'`
-
-Update the active config in place.
-
-**Returns**
-
-The (mutated) global config object.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If a passed key does not correspond to a field. |
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_fetch import update_config
-update_config(proxy_url="http://user:pass@1.2.3.4:8080")
 ```

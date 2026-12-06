@@ -368,15 +368,24 @@ def _possession_box(pbp: pl.DataFrame) -> pl.DataFrame:
     ]
     home_off = pl.col("poss_team") == pl.col("home")
     home_ball, away_ball = home_off == True, home_off == False
-    # a team rebound after the team's own missed shot is logged "Deadball Rebound" by the shooting team: an
-    # offensive rebound, as the NBA builder counts the team's rebounds (not one after a free throw, which is dead)
-    missed_own = (pl.col("is_missed_shot") & offense).shift(1).over("contest_id", order_by="order_index")
+    # a team rebound the shooting team takes after its own missed shot is logged "Deadball Rebound": an offensive
+    # rebound, as the NBA builder's live team rebounds are. "After" is the last row that is not a substitution,
+    # timeout, block, steal or foul (a shot blocked out of bounds, a loose-ball foul); one after a free throw is
+    # not counted (the NCAA logs most as dead), nor one at the period's buzzer (a placeholder, as pbpstats drops)
+    aside = (
+        pl.col("is_substitution")
+        | pl.col("is_timeout")
+        | pl.col("is_foul")
+        | et.is_in(["Blocked Shot", "Steal", "Draw Foul"])
+    ).fill_null(False)
+    missed_by = pl.when(~aside).then(pl.when(pl.col("is_missed_shot")).then(pl.col("event_team")).otherwise(pl.lit("")))
+    last_missed_by = missed_by.shift(1).forward_fill().over("contest_id", order_by="order_index")
+    buzzer = (pl.col("seconds_remaining") == 0).fill_null(False)
+    deadball_oreb = (et == "Deadball Rebound") & (last_missed_by == pl.col("event_team")).fill_null(False) & ~buzzer
     rows = rows.with_columns(
         pl.when(home_ball).then(before[0]).when(away_ball).then(before[1]).alias("__off_before"),
         pl.when(home_ball).then(before[1]).when(away_ball).then(before[0]).alias("__def_before"),
-        (((et == "Offensive Rebound") | ((et == "Deadball Rebound") & missed_own.fill_null(False))) & offense).alias(
-            "__oreb"
-        ),
+        (((et == "Offensive Rebound") | deadball_oreb) & offense).alias("__oreb"),
     )
     return rows.group_by("contest_id", pl.col("possession_number").alias("poss_num")).agg(
         pl.col("order_index").min().alias("start_order_index"),
@@ -452,9 +461,11 @@ def ncaa_possessions_canonical(
       the few defense points its play-by-play files under the possession: they agree on 99.9% of 2026
       possessions;
     * ``is_second_chance``, the possession has an offensive rebound, as in the NBA release. A team rebound the
-      shooting team takes right after its own missed shot is logged ``Deadball Rebound``; it counts in ``oreb``;
+      shooting team takes after its own missed shot is logged ``Deadball Rebound``; it counts in ``oreb`` (looking
+      past a block, a foul, a steal, a substitution or a timeout in between), except at the period's buzzer, where
+      it is a placeholder. One after a missed free throw does not count: the NCAA logs most of those as dead;
     * ``duration_seconds`` (``last_event_time``) and ``seconds_to_first_shot`` (``first_shot_time``, null with no
-      shot), Float64, both from the change of possession. ``start_seconds_remaining`` is the clock at the
+      field-goal attempt), Float64, both from the change of possession. ``start_seconds_remaining`` is the clock at the
       possession's first play-by-play row, which can be later, so the two clocks do not give the duration;
     * ``is_transition``, ``is_garbage_time`` and ``is_assisted`` as Booleans (the release's ``is_assisted``
       counts the assisted shots, 0 to 2).
@@ -462,7 +473,9 @@ def ncaa_possessions_canonical(
     The NCAA rules stay the NCAA's: ``is_transition`` is a first event within 10 seconds (8 for the NBA), and a
     possession ends at the next clock reading after the ball changes hands. A rebound the play-by-play files under
     the wrong side's possession counts in neither ``oreb`` nor ``dreb`` (``dreb`` is 1.8% short of the 2026
-    defensive rebounds), and a score the play-by-play corrects downward (2012) carries into the start scores.
+    defensive rebounds) and so costs about 1,300 2026 possessions their ``is_second_chance``; a field goal with no
+    ``shot_value`` (247 in 2020) is outside the box and ``points``; and a score the play-by-play corrects downward
+    (2012) carries into the start scores.
 
     Args:
         possessions: ``load_ncaa_mbb_possessions`` / ``load_ncaa_wbb_possessions`` rows.

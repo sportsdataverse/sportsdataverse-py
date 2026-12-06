@@ -1,10 +1,33 @@
 ---
-title: "Men's college basketball — additional Python functions — stats.ncaa.org: validate_box–validate_lineup"
-sidebar_label: "stats.ncaa.org: validate_box–validate_lineup"
+title: "Men's college basketball — additional Python functions — stats.ncaa.org: update_config–validate_lineup"
+sidebar_label: "stats.ncaa.org: update_config–validate_lineup"
 sidebar_position: 7
-description: "Men's college basketball — additional Python functions — stats.ncaa.org: validate_box–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — stats.ncaa.org: update_config–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — stats.ncaa.org: validate_box–validate_lineup
+# Men's college basketball — additional Python functions — stats.ncaa.org: update_config–validate_lineup
+
+### update_config {#update_config}
+
+`update_config(**kwargs: 'object') -> 'NcaaFetchConfig'`
+
+Update the active config in place.
+
+**Returns**
+
+The (mutated) global config object.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a passed key does not correspond to a field. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_fetch import update_config
+update_config(proxy_url="http://user:pass@1.2.3.4:8080")
+```
 
 ### validate_box_score {#validate_box_score}
 
