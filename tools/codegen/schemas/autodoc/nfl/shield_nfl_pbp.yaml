@@ -70,6 +70,9 @@ columns:
 - name: desc
   type: character
   description: ''
+- name: desc_with_jersey_numbers
+  type: character
+  description: ''
 - name: shield_play_type
   type: character
   description: ''
