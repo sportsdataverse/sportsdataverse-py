@@ -80,6 +80,11 @@ def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay, series_start:
     Known divergence from R (documented, benign): R leaves ``firstD_by_yards``
     ``NA`` on rows 1-2 of a half (unfilled lag2/lag3); we emit ``False``.
     """
+    stands = (
+        (pl.col("penalty_enforcement") != "play_stands").fill_null(True)
+        if "penalty_enforcement" in play_df.columns
+        else pl.lit(True)
+    )
     to_ep = ["Timeout", "End Period"]
     end_rows = ["End Period", "End of Half", "End of Game"]
     # the Fox cleaning pipeline reaches this stage without the attribution
@@ -238,7 +243,10 @@ def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay, series_start:
                     .and_(pl.col("penalized_team").is_not_null())
                     .and_(pl.col("penalized_team") != pl.col("pos_team"))
                     .and_(pl.col("change_of_pos_team") == False)
-                    .and_(pl.col("type.text").is_in([*end_rows, "Timeout"]) == False),
+                    .and_(pl.col("type.text").is_in([*end_rows, "Timeout"]) == False)
+                    # a foul outside the play's own ruling (CFB: a touchdown's try, a review's reversed call) left
+                    # the play standing ("play_stands"), so it awarded no first down
+                    .and_(stands),
                 )
             )
             .and_(pl.col("first_down_yards") == False)

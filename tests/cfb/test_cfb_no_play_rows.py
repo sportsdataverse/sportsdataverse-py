@@ -54,10 +54,10 @@ def test_a_tries_no_play_is_not_the_touchdowns(play_id, td):
     row = _row(play_id)
     assert row["penalty_no_play"] is False and row[td] is True
     # the try's foul happened (penalty_flag) but did nothing to the touchdown: it stands, with no penalty first down
-    # (a foul written before the try's first clause is the touchdown play's own: 401756930 #467's declined PI)
     assert row["penalty_flag"] is True and row["penalty_negated_play"] is False
-    assert row["penalty_enforcement"] == ("declined" if play_id == 401756930467 else "play_stands")
-    assert row["first_down_penalty"] is False
+    assert row["penalty_enforcement"] == "play_stands" and row["first_down_penalty"] is False
+    # what the row's fouls were stays on the whole text: the team penalty box counts the same fouls as before
+    assert row["penalty_all_declined"] == (row["penalty_count"] == row["penalty_declined_count"] > 0)
 
 
 @pytest.mark.parametrize(
@@ -87,6 +87,23 @@ def test_a_no_play_in_a_reversed_call_does_not_erase_the_ruling():
     # ... PENALTY VT Targeting ... NO PLAY": the incompletion stood, and is J.Sagapolutele's attempt (ESPN 24/39)
     row = _row(401754372930)
     assert row["penalty_no_play"] is False and row["pass_attempt"] is True and row["pass"] is True
+    assert row["penalty_enforcement"] == "play_stands" and row["first_down_penalty"] is False
+
+
+_SETUP = CFBPlayProcess._CFBPlayProcess__setup_penalty_data
+
+
+def test_a_tries_pre_snap_foul_before_its_first_clause_is_not_the_touchdowns():
+    # 2026 release rows (401858465 #412, 401871093 #443 and 11 more): the try's false start is written after the
+    # touchdown's clock tail but before the try's first clause; ESPN scored the touchdown
+    text = (
+        "#3 X rush middle for 2 yards gain to the Illini00 TOUCHDOWN, clock 12:34 PENALTY OhioSt False Start (#76 Y)"
+        " 5 yards from Illini03 to Illini08. NO PLAY #96 C.Hawkins kick attempt good"
+    )
+    frame = pl.DataFrame({"type.text": ["Rushing Touchdown"], "text": [text], "scoringPlay": [True]})
+    row = _SETUP(CFBPlayProcess.__new__(CFBPlayProcess), frame).row(0, named=True)
+    assert row["penalty_flag"] is True and row["penalty_no_play"] is False
+    assert row["penalty_enforcement"] == "play_stands" and row["penalty_negated_play"] is False
 
 
 def test_a_play_nullified_by_penalty_still_stands_to_the_spot():
