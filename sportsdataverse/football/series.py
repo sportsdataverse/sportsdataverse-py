@@ -8,7 +8,29 @@ import polars as pl
 __all__ = ["add_series_data"]
 
 
-def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay) -> pl.DataFrame:
+def _series_start(skip: list[str]) -> pl.Expr:
+    """cfbfastR's ``new_series`` rule read past ``skip`` rows (Timeout / End Period), which never start a series.
+
+    ESPN files about a fifth of mid-drive timeouts under the previous drive's id, so on ``new_series`` the
+    timeout and the snap after it both read as a drive change: one set of downs became three series. Here the
+    drive change and the first-down lag are taken from the last non-skip row of the half.
+    """
+    real = pl.col("type.text").is_in(skip).fill_null(False) == False
+
+    def last_real(col: str) -> pl.Expr:
+        return pl.when(real).then(pl.col(col)).shift(1).forward_fill().over("half")
+
+    return (pl.col("half_row") == 0) | (
+        real
+        & (
+            (pl.col("drive.id") != last_real("drive.id")).fill_null(False)
+            | (last_real("first_by_yards") == True).fill_null(False)
+            | (last_real("first_by_penalty") == True).fill_null(False)
+        )
+    )
+
+
+def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay, series_start: str | None = None) -> pl.DataFrame:
     """Port of cfbfastR's series / first-down decomposition.
 
     Provenance (verbatim port, bug-for-bug):
@@ -42,6 +64,9 @@ def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay) -> pl.DataFra
       (TDs, end-of-half) and can double-fire across a Timeout row (the
       Timeout row takes the lag1 branch, the next play the lag2 branch) --
       both faithful to R.
+
+    ``series_start`` names an extra Boolean column to emit: ``new_series``'s rule with Timeout / End Period
+    rows skipped (see :func:`_series_start`), for numbering series; ``new_series`` itself stays R's.
 
     Known divergence from R (documented, benign): R leaves ``firstD_by_yards``
     ``NA`` on rows 1-2 of a half (unfilled lag2/lag3); we emit ``False``.
@@ -367,6 +392,7 @@ def add_series_data(play_df: pl.DataFrame, *, penalty, normalplay) -> pl.DataFra
             .then(True)
             .otherwise(False),
         )
+        .with_columns(**({series_start: _series_start(to_ep)} if series_start else {}))
         .drop(
             "first_by_penalty",
             "first_by_yards",

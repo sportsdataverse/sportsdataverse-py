@@ -8337,7 +8337,7 @@ class CFBPlayProcess(object):
 
     def __add_series_data(self, play_df):
         """cfbfastR's series / first-down decomposition (shared football series module)."""
-        return _add_series_data(play_df, penalty=penalty, normalplay=normalplay)
+        return _add_series_data(play_df, penalty=penalty, normalplay=normalplay, series_start="_series_start")
 
     def __after_cols(self, play_df):
         play_df = (
@@ -12097,7 +12097,8 @@ class CFBPlayProcess(object):
                     .pipe(self.__process_xpass)
                     .pipe(self.__add_drive_data)
                     .pipe(_add_possession_flags, league="cfb")
-                    .pipe(_add_fixed_drives_series, ot_drive_ids=True, series_from="new_series")
+                    .pipe(_add_fixed_drives_series, ot_drive_ids=True, series_from="_series_start")
+                    .drop("_series_start")
                     .pipe(self.__process_qbr)
                 )
                 self.plays_json = self.plays_json.pipe(self.__join_participants)

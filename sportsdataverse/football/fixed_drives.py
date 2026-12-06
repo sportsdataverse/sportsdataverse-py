@@ -20,24 +20,24 @@ def add_fixed_drives_series(
     under period 5 in about a third of multi-overtime games (252600228). A two-point shootout possession (third
     overtime on, 2021+) has no nflfastR result: ``fixed_drive_result`` is null, or "End of half" on the game's last.
 
-    ``series_from`` (CFB: ``"new_series"``): a Boolean column whose True rows start a series, numbered instead of by
-    nflfastR's rule. cfbfastR's ``new_series`` (a half's first play, an ESPN drive change, or the play after a first
-    down) then numbers the series exactly, and ``series_result`` / ``series_success`` take nflfastR's ladder over
-    them. The two rules split 98.8% of 2026 CFB snaps the same way; they differ where they read a first down
-    differently.
+    ``series_from``: a Boolean column whose True rows start a series, numbered instead of by nflfastR's rule;
+    ``series_result`` / ``series_success`` take nflfastR's ladder over those series. CFB passes cfbfastR's
+    ``new_series`` rule read past Timeout / End Period rows (``football.series._series_start``): a half's first
+    play, an ESPN drive change, or the play after a first down, never a timeout. The two rules differ where they
+    read a first down differently.
 
     Reconstructs nflverse/nflfastR's drive- and series-numbering scheme on
     top of the ESPN ``NFLPlayProcess`` frame so the ESPN-constructed output
     reaches parity with ``load_nfl_pbp`` on these columns. Ported faithfully
     from nflfastR ``R/helper_add_fixed_drives.R`` (``add_drive_results``)
     and ``R/helper_add_series_data.R`` (``add_series_data``); dplyr/
-    ``data.table`` idioms are translated to polars 1.x.
+    ``data.table`` idioms are translated to polars.
 
     Adds five columns -- ``fixed_drive`` (int, shared across both teams,
     increments on a real possession change with nflfastR's PAT / onside /
     safety special cases), ``fixed_drive_result`` (str), ``series`` (int,
     increments on a new set of downs / first down / possession change),
-    ``series_success`` (int 0/1), and ``series_result`` (str). The method is
+    ``series_success`` (int 0/1), and ``series_result`` (str); ``series_from`` replaces the series rule. The method is
     strictly additive -- every pre-existing column is left untouched and the
     ``_ff_*`` working columns are dropped before returning.
 
@@ -53,6 +53,8 @@ def add_fixed_drives_series(
         play_df (pl.DataFrame): The plays frame after ``__add_drive_data``,
             where ``pos_team`` / ``def_pos_team`` / down / yardage / scoring
             flags / ``end_of_half`` are all populated.
+        ot_drive_ids (bool): In overtime, open a fixed drive at each ESPN drive (CFB).
+        series_from (str | None): A Boolean column whose True rows start a series, in place of nflfastR's rule.
 
     Returns:
         pl.DataFrame: The same frame plus the five drive/series columns.

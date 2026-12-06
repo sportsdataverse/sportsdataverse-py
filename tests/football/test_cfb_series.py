@@ -1,7 +1,8 @@
 """CFB ``series`` / ``series_success`` / ``series_result``: the shared nflfastR port numbered by cfbfastR's ``new_series``.
 
-``add_fixed_drives_series(series_from="new_series")`` starts a CFB series exactly where ``new_series`` is TRUE;
-checked on one capture per era (2004, 2014 and 2025 summaries in ``tests/cfb/fixtures``).
+A CFB series starts where cfbfastR's ``new_series`` does, read past Timeout / End Period rows, which never start
+one (ESPN files many mid-drive timeouts under the previous drive's id; on raw ``new_series`` the 2025 capture had 10
+timeout-only series). Checked on one capture per era (2004, 2014 and 2025 summaries in ``tests/cfb/fixtures``).
 """
 
 from __future__ import annotations
@@ -49,10 +50,15 @@ def _plays(name: str) -> pl.DataFrame:
 
 
 @pytest.mark.parametrize("name", CAPTURES)
-def test_a_cfb_series_starts_exactly_where_new_series_does(name):
+def test_a_cfb_series_starts_where_new_series_does_and_never_on_a_timeout(name):
     plays = _plays(name)
-    starts = plays.select((pl.col("series") != pl.col("series").shift(1)).fill_null(True))[:, 0]
-    assert starts.to_list() == plays["new_series"].fill_null(False).to_list()
+    skip = pl.col("type.text").is_in(["Timeout", "End Period"])
+    starts = (pl.col("series") != pl.col("series").shift(1)).fill_null(True)
+    by_timeout = skip | skip.shift(1).fill_null(False)
+    # away from timeouts the series follows new_series row for row
+    off = plays.with_columns(_start=starts, _by=by_timeout).filter(pl.col("_by") == False)
+    assert off["_start"].to_list() == off["new_series"].fill_null(False).to_list()
+    assert not plays.group_by("series").agg(skip.all())["type.text"].any()
 
 
 @pytest.mark.parametrize("name", CAPTURES)
