@@ -30,7 +30,7 @@ _OUTPUTS = ("qb_scramble_alt", "qb_dropback_alt", "alt_label_source")
 _TOLERANCE = 12
 #: ESPN's 2026 LiveStats text names the lead player after a jersey ("(11:42) Shotgun #12 J.Smith pass ..."); older and
 #: other text leads with the name ("J.Smith pass ...").
-_ESPN_LEAD = r"#\d+ [A-Z][\w'\-]*\.\s?([\w'\-]+)"
+_ESPN_LEAD = r"^#\d+ [A-Z][\w'\-]*\.\s?([\w'\-]+)"
 #: Older ESPN text spells the whole name ("Keelon Russell run for 23 yds").
 _ESPN_FULL_LEAD = r"^[A-Z][a-z][\w'\-]* ([A-Z][\w'\-]+) (?:run|rush|pass|sacked|scrambles?)\b"
 _ALT_LEAD = r"^[A-Z][\w'\-]*\.\s?([\w'\-]+)"
@@ -64,6 +64,28 @@ def _alt_kind() -> pl.Expr:
         .when(pl.col("text").str.contains(r"\b(?:rushed|kneels)\b"))
         .then(pl.lit("run"))
         .otherwise(pl.lit("other"))
+    )
+
+
+def _match(espn: pl.DataFrame, alt: pl.DataFrame) -> pl.DataFrame:
+    """Each ESPN play's nearest alternate play (same period, surname and kind, within the tolerance), one to one."""
+    return (
+        espn.sort("_t")
+        # both sides sorted on the clock, so sorted within every (period, surname, kind) group the join reads by
+        .join_asof(
+            alt.sort("_t"),
+            on="_t",
+            by=["_period", "_sn", "_kind"],
+            strategy="nearest",
+            tolerance=_TOLERANCE,
+            check_sortedness=False,
+        )
+        .filter(pl.col("_arow").is_not_null())
+        # one to one: an alternate play labels only the ESPN play nearest it
+        .with_columns(_dt=(pl.col("_t") - pl.col("_t_alt")).abs())
+        .sort("_dt", "_row")
+        .unique("_arow", keep="first")
+        .select("_row", "_arow", "_kind", "qb_scramble_alt")
     )
 
 
@@ -138,6 +160,10 @@ def add_alt_scramble_labels(plays: pl.DataFrame, alt_plays: pl.DataFrame, source
         pl.col("text").str.extract(r"^\((\d{1,2}:\d{2})\)", 1),
         pl.col("clock.displayValue") if "clock.displayValue" in plays.columns else pl.lit(None, pl.String),
     )
+    # the lead player opens the play, after its clock and formation words: a later "#94 S.Hamilton" is a tackler
+    lead = pl.col("text").str.replace(
+        r"^(?:\(\d{1,2}:\d{2}\)\s*)?(?:(?:No Huddle-Shotgun|No Huddle|Shotgun|Wildcat|Pistol)\s+)?", ""
+    )
     espn = (
         plays.with_row_index("_row")
         .select(
@@ -146,9 +172,9 @@ def add_alt_scramble_labels(plays: pl.DataFrame, alt_plays: pl.DataFrame, source
             _espn_kind().alias("_kind"),
             _secs(clock).alias("_t"),
             pl.coalesce(
-                pl.col("text").str.extract(_ESPN_LEAD, 1),
-                pl.col("text").str.extract(_ALT_LEAD, 1),
-                pl.col("text").str.extract(_ESPN_FULL_LEAD, 1),
+                lead.str.extract(_ESPN_LEAD, 1),
+                lead.str.extract(_ALT_LEAD, 1),
+                lead.str.extract(_ESPN_FULL_LEAD, 1),
             )
             .str.to_lowercase()
             .alias("_sn"),
@@ -167,33 +193,25 @@ def add_alt_scramble_labels(plays: pl.DataFrame, alt_plays: pl.DataFrame, source
         .with_columns(_t=_overtime_order())
         .drop_nulls(["_period", "_t", "_sn"])
         .with_columns(_t_alt=pl.col("_t"))
+        .with_row_index("_arow")
     )
-    matched = (
-        espn.sort("_t")
-        # both sides sorted on the clock, so sorted within every (period, surname) group the join reads by
-        .join_asof(
-            alt.sort("_t"),
-            on="_t",
-            by=["_period", "_sn", "_kind"],
-            strategy="nearest",
-            tolerance=_TOLERANCE,
-            check_sortedness=False,
-        )
-        .filter(pl.col("_t_alt").is_not_null())
-        # one to one: an alternate play labels only the ESPN play nearest it
-        .with_columns(_dt=(pl.col("_t") - pl.col("_t_alt")).abs())
-        .sort("_dt", "_row")
-        .unique(["_period", "_sn", "_kind", "_t_alt"], keep="first")
-        .select("_row", "qb_scramble_alt", pl.lit(source).alias("alt_label_source"))
+    # a second pass gives an ESPN play that lost its nearest alternate play to a closer one the next-nearest unused one
+    first = _match(espn, alt)
+    second = _match(
+        espn.join(first.select("_row"), on="_row", how="anti"), alt.join(first.select("_arow"), on="_arow", how="anti")
     )
-    snap = pl.lit(False)
-    for col in ("pass", "sack"):
-        if col in plays.columns:
-            snap = snap | (pl.col(col) == True).fill_null(False)
+    matched = pl.concat([first, second]).select(
+        "_row", "_kind", "qb_scramble_alt", pl.lit(source).alias("alt_label_source")
+    )
+    # a dropback: ESPN's pass or sack (from its columns when the frame has them, else the play's kind), or a scramble
+    flags = [c for c in ("pass", "sack") if c in plays.columns]
+    snap = (
+        pl.any_horizontal([(pl.col(c) == True).fill_null(False) for c in flags]) if flags else pl.col("_kind") == "pass"
+    )
     out = plays.with_row_index("_row").join(matched, on="_row", how="left").sort("_row").drop("_row")
     return out.with_columns(
         pl.col("qb_scramble_alt").cast(pl.Int8),
         pl.when(pl.col("alt_label_source").is_not_null())
         .then((snap | (pl.col("qb_scramble_alt") == 1)).cast(pl.Int8))
         .alias("qb_dropback_alt"),
-    ).select(*[c for c in out.columns if c not in _OUTPUTS], *_OUTPUTS)
+    ).select(*[c for c in out.columns if c not in (*_OUTPUTS, "_kind")], *_OUTPUTS)

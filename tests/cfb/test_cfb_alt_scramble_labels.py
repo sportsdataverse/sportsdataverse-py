@@ -168,3 +168,29 @@ def test_a_different_players_play_at_the_same_clock_is_no_match():
         [FOX, pl.DataFrame({"period": [3], "clock": ["2:41"], "text": ["J.Haynes scrambles for 4 yards."]})]
     )
     assert add_alt_scramble_labels(ESPN, other, "fox")["qb_scramble_alt"].to_list()[3] is None
+
+
+def test_a_lead_name_behind_the_clock_and_a_second_pass_and_no_flag_columns():
+    # no jersey: "(06:20) T.Reynolds rush ..." still names its lead player
+    bare = ESPN.head(1).with_columns(pl.col("text").str.replace(r"#2 ", ""))
+    assert add_alt_scramble_labels(bare, FOX, "fox")["qb_scramble_alt"].to_list() == [1]
+    # both ESPN runs want Fox's 10:00 play; the one that loses it takes the 10:09 play instead
+    espn = pl.DataFrame(
+        {
+            "id": ["a", "b"],
+            "period.number": [1, 1],
+            "text": ["(10:01) #3 A.Back rush left for 2 yards", "(10:04) #3 A.Back rush right for 3 yards"],
+        }
+    )
+    fox = pl.DataFrame(
+        {
+            "period": [1, 1],
+            "clock": ["10:00", "10:09"],
+            "text": ["A.Back rushed for 2 yards.", "A.Back scrambles for 3."],
+        }
+    )
+    out = add_alt_scramble_labels(espn, fox, "fox")
+    assert out["qb_scramble_alt"].to_list() == [0, 1]
+    # with no pass / sack columns, a dropback reads the play's kind: ESPN's pass row is one
+    no_flags = add_alt_scramble_labels(ESPN.drop("rush", "pass", "sack"), FOX, "fox")
+    assert no_flags["qb_dropback_alt"].to_list()[:3] == [1, 1, 0]
