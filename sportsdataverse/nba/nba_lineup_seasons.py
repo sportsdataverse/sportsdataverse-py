@@ -26,7 +26,7 @@ import polars as pl
 from sportsdataverse._common.rate_gates import NBA_LEVEL
 from sportsdataverse._common.game_impact import AWAY_SLOTS, HOME_SLOTS
 from sportsdataverse._common.lineup_seasons import COUNTS, ZONE_COUNTS, lineup_count_schema, lineup_seasons
-from sportsdataverse._common.shot_rim import is_rim, shot_distance_ft
+from sportsdataverse._common.shot_rim import is_rim, rim_distance_ft
 from sportsdataverse.nba.nba_game_impact import _check_league, _load_releases, _possession_rows, nba_impact_rows
 
 __all__ = ["nba_lineup_count_rows", "nba_lineup_seasons"]
@@ -45,10 +45,10 @@ def _zone_counts(possessions: pl.DataFrame, pbp: pl.DataFrame) -> pl.DataFrame:
 
     A shot belongs to the possession whose ``start_order_index`` is the last at or before its
     ``order_index``; only the offense's twos count. A rim attempt is a two at the rim
-    (:func:`sportsdataverse._common.shot_rim.is_rim`: under 4 ft from ``x_legacy`` / ``y_legacy``, else from the
-    whole-foot ``shot_distance``; with neither, a dunk, layup or tip-in ``sub_type``).
+    (:func:`sportsdataverse._common.shot_rim.is_rim`: under 4 ft by the whole-foot ``shot_distance`` where it reads 3
+    or under or 5 or over, else from ``x_legacy`` / ``y_legacy``; with neither, a dunk, layup or tip-in ``sub_type``).
     """
-    distance = shot_distance_ft(pbp.columns)
+    distance = rim_distance_ft(pbp.columns)
     shot_type = pl.col("sub_type") if "sub_type" in pbp.columns else None
     shots = (
         pbp.filter((pl.col("is_field_goal") == True) & (pl.col("shot_value") == 2))  # noqa: E712

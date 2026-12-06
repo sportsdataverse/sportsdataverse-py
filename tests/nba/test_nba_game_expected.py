@@ -179,8 +179,9 @@ def test_expected_columns_with_cells(monkeypatch: pytest.MonkeyPatch, history: p
     cells = ge.shot_cells(history, dt.date(2025, 7, 10))
     f = _frames(monkeypatch, "wnba", EXP / "wnba_401736239.json.gz", cells)
     e = f["team_game_expected"]
-    # paint possessions: the possessions holding an attempt in the restricted area (under 4 ft from the
-    # coordinates, the shared rim) or the rest of the paint (the play text's distance, else the coordinates')
+    # paint possessions: the possessions holding an attempt in the restricted area (the shared rim) or the rest of
+    # the paint (the play text's distance, else the coordinates'). Rim and paint stay one set: a shot the text puts
+    # at 3 ft and the grid at 4.0 ft moves between them, not out
     fga = f["pbp"].filter(
         pl.col("shooting_play")
         & ~pl.col("type_text").str.contains("(?i)free ?throw")

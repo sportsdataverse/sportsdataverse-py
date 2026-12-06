@@ -7,7 +7,7 @@ from typing import Union
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._common.shot_rim import is_rim, shot_distance_ft
+from sportsdataverse._common.shot_rim import is_rim, rim_distance_ft
 
 SHOT_ZONES: list[str] = [
     "restricted_area",
@@ -24,9 +24,10 @@ def add_shot_zones(enhanced_pbp: pl.DataFrame, *, corner_min_abs_x: float = 220)
     Classifies field-goal attempts into NBA zones per pbpstats-core rules:
     - 3PT shots: ``corner_3`` if ``|x_legacy| >= 220`` **and**
       ``y_legacy <= 87.5``; else ``above_the_break_3``.
-    - 2PT shots: ``restricted_area`` if at the rim (:func:`sportsdataverse._common.shot_rim.is_rim`: under 4 ft
-      from ``x_legacy`` / ``y_legacy``, which the whole-foot ``shot_distance`` rounds 3.5-3.9 ft past, else from
-      ``shot_distance``; with neither, a dunk, layup, tip-in or finger-roll ``sub_type``); else
+    - 2PT shots: ``restricted_area`` if at the rim (:func:`sportsdataverse._common.shot_rim.is_rim` on
+      :func:`~sportsdataverse._common.shot_rim.rim_distance_ft`: under 4 ft by the whole-foot ``shot_distance``
+      where it reads 3 or under or 5 or over, else from ``x_legacy`` / ``y_legacy``; with neither, a dunk, layup,
+      tip-in or finger-roll ``sub_type``); else
       ``in_the_paint_non_ra`` if ``shot_distance < 8``
       **and** ``|x_legacy| <= 80``; else ``mid_range``.
     - All other event types: ``null``.
@@ -62,7 +63,7 @@ def add_shot_zones(enhanced_pbp: pl.DataFrame, *, corner_min_abs_x: float = 220)
     x = pl.col("x_legacy").abs()
     dist = pl.col("shot_distance")
     shot_type = pl.col("sub_type") if "sub_type" in enhanced_pbp.columns else None
-    rim = is_rim(shot_distance_ft(enhanced_pbp.columns), shot_type)
+    rim = is_rim(rim_distance_ft(enhanced_pbp.columns), shot_type)
     is_fg = pl.col("is_field_goal") == 1
     is_three = pl.col("shot_value") == 3
 

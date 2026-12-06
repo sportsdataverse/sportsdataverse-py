@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import polars as pl
 
-from sportsdataverse._common.shot_rim import RIM_FT, is_rim, legacy_distance_ft, shot_distance_ft
+from sportsdataverse._common.shot_rim import RIM_FT, is_rim, legacy_distance_ft, rim_distance_ft, shot_distance_ft
 
 
 def test_a_located_shot_is_at_the_rim_under_4_ft_whatever_its_type() -> None:
@@ -50,3 +50,26 @@ def test_a_type_column_of_nulls_or_finger_rolls() -> None:
         {"d": [None, None], "t": ["Driving Finger Roll Shot", "Fingerroll"]}, schema_overrides={"d": pl.Float64}
     )
     assert rolls.select(is_rim(pl.col("d"), pl.col("t")))["d"].to_list() == [True, True]
+
+
+def test_the_rim_reads_the_whole_foot_distance_where_it_settles_the_cut() -> None:
+    shots = pl.DataFrame(
+        {
+            # a bad coordinate (8 ft behind) at a whole-foot 0; a 4 decided by the coordinates either way; a 5 at an
+            # ESPN grid point 3.6 ft out; a 3 at a grid point 4.1 ft out; no whole-foot value
+            "x_legacy": [0, 36, 41, 30, 20, 39],
+            "y_legacy": [-80, 0, 0, 20, 40, 0],
+            "shot_distance": [0, 4, 4, 5, 3, None],
+        }
+    )
+    got = shots.select(is_rim(rim_distance_ft(shots.columns)).alias("rim"))["rim"].to_list()
+    assert got == [True, True, False, False, True, True]
+    no_coords = shots.select("shot_distance")
+    assert no_coords.select(is_rim(rim_distance_ft(no_coords.columns)).alias("rim"))["rim"].to_list() == [
+        True, False, False, False, True, False
+    ]  # fmt: skip
+
+
+def test_a_nan_coordinate_is_no_location() -> None:
+    shots = pl.DataFrame({"x_legacy": [float("nan")], "y_legacy": [10.0], "shot_distance": [2]})
+    assert shots.select(shot_distance_ft(shots.columns))["x_legacy"].to_list() == [2.0]
