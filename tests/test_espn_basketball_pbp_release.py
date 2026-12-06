@@ -5,7 +5,8 @@ Payloads are the committed ESPN summary captures in ``tests/fixtures/espn/basket
 ``load_<lg>_pbp`` returns table (``_returns_schemas.SCHEMAS``, captured from the published
 parquets): every column the function emits must be a release column with the release dtype, except
 the processor columns the releases predate (``_espn_basketball_roles.ROLE_COLUMNS``: the labeled actor
-roles and ``shot_distance``, then ``_basketball_pbp_flags.DESCRIPTOR_SCHEMA``), which come last, after the
+roles and ``shot_distance``, then ``_basketball_pbp_flags.DESCRIPTOR_SCHEMA``, then
+``_basketball_possession_context.ESPN_CONTEXT_SCHEMA``), which come last, after the
 release columns, with their own dtypes. A release reprocess carries them into the captured schema; until
 then they are the one allowed extra.
 """
@@ -22,6 +23,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse._basketball_pbp_flags import DESCRIPTOR_SCHEMA
+from sportsdataverse._basketball_possession_context import ESPN_CONTEXT_SCHEMA
 from sportsdataverse._espn_basketball_roles import ROLE_COLUMNS
 from sportsdataverse._returns_schemas import SCHEMAS
 from sportsdataverse.mbb import mbb_pbp
@@ -30,7 +32,7 @@ from sportsdataverse.wbb import wbb_pbp
 from sportsdataverse.wnba import wnba_pbp
 
 #: The processor columns the releases predate, in the order they are appended.
-EXTRA = {**ROLE_COLUMNS, **DESCRIPTOR_SCHEMA}
+EXTRA = {**ROLE_COLUMNS, **DESCRIPTOR_SCHEMA, **ESPN_CONTEXT_SCHEMA}
 
 BB = Path(__file__).parent / "fixtures" / "espn" / "basketball_pbp"
 MODULES = {"nba": nba_pbp, "mbb": mbb_pbp, "wbb": wbb_pbp, "wnba": wnba_pbp}

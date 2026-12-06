@@ -2088,7 +2088,7 @@
                         .pipe(self.__add_spread_time)
                         .pipe(self.__add_description_features)
                         # __process_epa drops it in the full pipeline; the cleaning run never reaches it.
-                        .drop("_kick_spot", "_kicker_recovers", strict=False)
+                        .drop("_kick_spot", "_kicker_recovers", "_yds_rushed_play", "_yds_receiving_play", strict=False)
                     )
   mutant: |-
     .pipe(self.__refine_play_types_post_attribution)
@@ -2099,7 +2099,7 @@
                         .pipe(self.__add_spread_time)
                         .pipe(self.__add_description_features)
                         # __process_epa drops it in the full pipeline; the cleaning run never reaches it.
-                        .drop("_kick_spot", "_kicker_recovers", strict=False)
+                        .drop("_kick_spot", "_kicker_recovers", "_yds_rushed_play", "_yds_receiving_play", strict=False)
                     )
   test: tests/nfl/test_nfl_whole_game_oracle.py::test_nflverse_series_first_down_penalty_cleaning_pipeline[401547449]
   expected: kill
@@ -6932,7 +6932,7 @@
   group: nfl-end-state
   finding: EX-2.3-a
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: '.drop("_kick_spot", "_kicker_recovers", strict=False)'
+  snippet: '.drop("_kick_spot", "_kicker_recovers", "_yds_rushed_play", "_yds_receiving_play", strict=False)'
   mutant: '.drop("_no_such_column", strict=False)'
   test: tests/nfl/test_nfl_whole_game_oracle.py::test_kickoff_touchback_cleaning_pipeline_has_no_kick_spot_column
   expected: kill

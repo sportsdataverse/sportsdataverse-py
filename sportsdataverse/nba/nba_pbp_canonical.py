@@ -23,7 +23,13 @@ output always holds these values (the v3 play descriptors of
 * the assister, ``assist_player_name`` (as the description writes it, ``"(Brunson 5 AST)"``) and
   ``assist_player_id``;
 * ``is_paint``, a two-point attempt in the lane, the NCAA scorer's "points in the paint": 45-49% of NBA
-  field-goal attempts in 2005-2026 against 49% for 2027 NCAA men.
+  field-goal attempts in 2005-2026 against 49% for 2027 NCAA men;
+* when the pbp has the NBA release's ``off_player_n`` / ``def_player_n`` slots (the WNBA release has none), the
+  on-floor ten in both orientations under the NCAA names: ``off_player_n_id`` / ``def_player_n_id`` and
+  ``home_n_player_id`` / ``away_n_player_id``. The offense's side is the team that the first of its five with rows
+  of his own in the game acts for there, or the side opposite the first such defender. In 1997, 2001, 2010, 2020,
+  2023 and 2026 every row with a lineup gets its sides, and none of the 37.6 million slots whose player has rows in
+  the game holds the other team's player.
 
 The assister id is the shooter's teammate in the same game whose name, accents, commas and case folded
 (``Jovic`` for ``Jović``), the description's assist name is: his ``player_name``, his ``player_name_i``, or the
@@ -49,7 +55,7 @@ from sportsdataverse._codegen_runtime import _pandas_ids
 if TYPE_CHECKING:
     import pandas as pd
 
-__all__ = ["nba_pbp_canonical", "nba_pbp_possession_flags"]
+__all__ = ["nba_pbp_canonical", "nba_pbp_possession_flags", "nba_possessions_canonical"]
 
 #: The release columns the function reads.
 _NEEDED = (
@@ -133,6 +139,60 @@ _ADDED = (
     "assist_player_id",
     "is_paint",
 )
+_OFF = tuple(f"off_player_{n}" for n in range(1, 6))
+_DEF = tuple(f"def_player_{n}" for n in range(1, 6))
+#: The on-floor columns :func:`nba_pbp_canonical` adds when the pbp has the NBA release's ``off_player_n`` /
+#: ``def_player_n`` slots, in order, under the NCAA names (the canonical ``off_player_n_id`` and the release's
+#: ``home_n_player_id``).
+_LINEUP_ADDED = (
+    *(f"off_player_{n}_id" for n in range(1, 6)),
+    *(f"def_player_{n}_id" for n in range(1, 6)),
+    *(f"home_{n}_player_id" for n in range(1, 6)),
+    *(f"away_{n}_player_id" for n in range(1, 6)),
+)
+
+
+def _lineup_ids(out: pl.DataFrame) -> pl.DataFrame:
+    """Both orientations of the on-floor ten.
+
+    The offense's side is the team that the first of its five with rows of his own in the game acts for there;
+    when none of the five has rows, it is the side opposite the first such defender.
+    """
+    # the slots as Int64 ids, read through Float64 so a pandas round trip ("203501.0", 203501.0) still joins; the
+    # input's own slot columns stay as they are
+    ids = [pl.col(c).cast(pl.Float64, strict=False).cast(pl.Int64).alias(c) for c in (*_OFF, *_DEF)]
+    team_of = (
+        out.filter((pl.col("team_id") != 0) & pl.col("person_id").is_not_null())
+        .group_by("game_id", pl.col("person_id").cast(pl.Int64))
+        .agg(pl.col("team_id").mode().min().alias("__team"))
+    )
+    narrow = out.select("game_id", "home_team_id", "away_team_id", *ids)
+    for c in (*_OFF, *_DEF):
+        narrow = narrow.join(
+            team_of.rename({"person_id": c, "__team": f"__t_{c}"}), on=["game_id", c], how="left", maintain_order="left"
+        )
+    off_team = pl.coalesce(f"__t_{c}" for c in _OFF)
+    def_team = pl.coalesce(f"__t_{c}" for c in _DEF)
+    home, away = pl.col("home_team_id"), pl.col("away_team_id")
+    # null where neither five acts for a known team, or the team is neither side
+    home_ball = pl.when(off_team.is_not_null()).then(off_team == home).otherwise(def_team == away)
+    away_ball = pl.when(off_team.is_not_null()).then(off_team == away).otherwise(def_team == home)
+    slots = narrow.select(
+        *(pl.col(o).alias(f"off_player_{n}_id") for n, o in enumerate(_OFF, 1)),
+        *(pl.col(d).alias(f"def_player_{n}_id") for n, d in enumerate(_DEF, 1)),
+        *(
+            pl.when(home_ball == True)
+            .then(pl.col(own))
+            .when(away_ball == True)
+            .then(pl.col(other))
+            .alias(f"{side}_{n}_player_id")
+            for side, mine, theirs in (("home", _OFF, _DEF), ("away", _DEF, _OFF))
+            for n, (own, other) in enumerate(zip(mine, theirs, strict=True), 1)
+        ),
+    )
+    return out.with_columns(slots.get_columns())
+
+
 _TIMEOUT_TYPE = {
     "Regular": "full",
     "Short": "short",
@@ -278,7 +338,9 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
-        ``pbp`` with the canonical columns appended. Empty input gives zero rows with them.
+        ``pbp`` with the canonical columns appended. Empty input gives zero rows with them. When ``pbp`` has the NBA
+        release's ``off_player_n`` / ``def_player_n`` slots, the on-floor ten follow in both orientations under the NCAA
+        names: ``off_player_n_id`` / ``def_player_n_id`` and ``home_n_player_id`` / ``away_n_player_id``.
 
     Raises:
         ValueError: If a column the function reads is missing, or ``team_id`` is not an integer column.
@@ -312,9 +374,10 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
     home_of = _home_away(pbp)
 
     home_score, away_score = _running_score(at)
+    lineups = all(c in pbp.columns for c in (*_OFF, *_DEF))
 
     out = (
-        pbp.drop([c for c in _ADDED if c in pbp.columns])
+        pbp.drop([c for c in (*_ADDED, *(_LINEUP_ADDED if lineups else ())) if c in pbp.columns])
         .with_row_index("__row")
         .join(home_of, on="game_id", how="left")
         .sort("__row")
@@ -341,7 +404,10 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
             _paint().alias("is_paint"),
         )
     )
-    out = out.select(*[c for c in pbp.columns if c not in _ADDED], *_ADDED)
+    if lineups:
+        out = _lineup_ids(out)
+    added = (*_ADDED, *(_LINEUP_ADDED if lineups else ()))
+    out = out.select(*[c for c in pbp.columns if c not in added], *added)
     return _pandas_ids(out) if return_as_pandas else out
 
 
@@ -533,4 +599,203 @@ def nba_pbp_possession_flags(
     out = _scoring_tags(out).drop(
         "__order", "__number", "__poss", "__after_tov", "__home", "__away", "__oreb", strict=False
     )
+    return _pandas_ids(out) if return_as_pandas else out
+
+
+#: The possessions columns :func:`nba_possessions_canonical` reads.
+_PC_NEEDED = (
+    "game_id",
+    "period",
+    "start_order_index",
+    "end_order_index",
+    "start_seconds_remaining",
+    "end_seconds_remaining",
+)
+#: Columns the NBA possessions release has and the WNBA one lacks: added as typed nulls where missing.
+_PC_FILL = {"seconds_to_first_shot": pl.Float64(), "is_transition": pl.Boolean(), "is_garbage_time": pl.Boolean()}
+_PC_OFF = tuple(f"off_player_{n}" for n in range(1, 6))
+_PC_DEF = tuple(f"def_player_{n}" for n in range(1, 6))
+#: The columns it adds, in order, under the names :func:`~sportsdataverse.mbb.ncaa_possessions_canonical` gives the
+#: NCAA release (the off/def ids only when the possessions carry the release's slots).
+_PC_ADDED = (
+    "home_team_id",
+    "away_team_id",
+    "is_home_offense",
+    "start_score_off",
+    "start_score_def",
+    "duration_seconds",
+    "is_assisted",
+)
+_PC_LINEUP = (
+    *(f"off_player_{n}_id" for n in range(1, 6)),
+    *(f"def_player_{n}_id" for n in range(1, 6)),
+)
+
+
+def _possession_context(
+    possessions: pl.DataFrame, pbp: pl.DataFrame
+) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
+    """Per possession start, the score before its first row and whether a basket was assisted; per game, its teams;
+    per period, its opening clock."""
+    # only the columns nba_pbp_canonical reads: the lineup ids and the rest of the pbp are not needed here
+    rows = nba_pbp_canonical(pbp.select(_NEEDED)).select(
+        "game_id",
+        pl.col("order_index").cast(pl.Int64),
+        "team_id",
+        "home_team_id",
+        "away_team_id",
+        # the score after the row before: the score before this one
+        *(
+            pl.col(c)
+            .shift(1)
+            .over("game_id", order_by=pl.col("order_index").cast(pl.Int64))
+            .fill_null(0)
+            .alias(f"__{c}")
+            for c in ("home_score", "away_score")
+        ),
+        ((pl.col("action_type").str.strip_chars() == "Made Shot") & pl.col("assist_player_name").is_not_null()).alias(
+            "__assisted"
+        ),
+    )
+    start, end = pl.col("start_order_index").cast(pl.Int64), pl.col("end_order_index").cast(pl.Int64)
+    cover = possessions.select(
+        "game_id",
+        start.alias("__poss"),
+        pl.col("offense_team_id").cast(pl.Int64).alias("__offense"),
+        pl.int_ranges(start, end + 1).alias("order_index"),
+    ).explode("order_index", empty_as_null=False)
+    if not cover.select("game_id", "order_index").is_unique().all():
+        raise ValueError("nba_possessions_canonical: two possessions of a game cover the same order_index")
+    joined = cover.join(rows, on=["game_id", "order_index"], how="inner")
+    return (
+        joined.group_by("game_id", "__poss").agg(
+            pl.col("__home_score").sort_by("order_index").first().alias("__h0"),
+            pl.col("__away_score").sort_by("order_index").first().alias("__a0"),
+            (pl.col("__assisted") & (pl.col("team_id") == pl.col("__offense"))).any().alias("is_assisted"),
+        ),
+        rows.group_by("game_id").agg(pl.col("home_team_id", "away_team_id").drop_nulls().first()),
+        (
+            # each period's opening clock, from its rows (12:00 on the period row): a period's first possession runs
+            # from it, though its first row can come later
+            pbp.group_by("game_id", pl.col("period").cast(pl.Int64).alias("__period")).agg(
+                pl.col("seconds_remaining").cast(pl.Float64).max().alias("__open")
+            )
+        ),
+    )
+
+
+def _possession_view(lineups: bool) -> list[pl.Expr]:
+    """The canonical columns read from a (prefixed) possessions row joined to its pbp context."""
+    offense = pl.col("__in_offense_team_id").cast(pl.Int64)
+    # the side either team id decides; null only when neither does
+    home_off = pl.when(offense == pl.col("home_team_id")).then(True).when(offense == pl.col("away_team_id")).then(False)
+    period = [pl.col("__in_game_id"), pl.col("__in_period").cast(pl.Int64)]
+    return [
+        home_off.alias("is_home_offense"),
+        # null where the side is unknown, never the other side's score
+        pl.when(home_off == True)
+        .then(pl.col("__h0"))
+        .when(home_off == False)
+        .then(pl.col("__a0"))
+        .alias("start_score_off"),
+        pl.when(home_off == True)
+        .then(pl.col("__a0"))
+        .when(home_off == False)
+        .then(pl.col("__h0"))
+        .alias("start_score_def"),
+        # from the change of possession, the previous possession's end (the period's start for its first), as
+        # the NCAA's last_event_time: start_seconds_remaining is the first row's clock, which can come later
+        (
+            pl.coalesce(
+                pl.col("__in_end_seconds_remaining").shift(1).over(period, order_by="__poss"),
+                pl.col("__open"),
+            )
+            - pl.col("__in_end_seconds_remaining")
+        ).alias("duration_seconds"),
+        *([pl.col(f"__in_{c}").cast(pl.Int64).alias(f"{c}_id") for c in (*_PC_OFF, *_PC_DEF)] if lineups else []),
+    ]
+
+
+def nba_possessions_canonical(
+    possessions: pl.DataFrame, pbp: pl.DataFrame, *, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
+    """Add the NCAA possessions view's remaining columns to ``{nba,wnba}_stats_possessions`` rows.
+
+    The NBA and WNBA possessions releases already carry most of the canonical possession columns (offense and
+    defense ids, the order range and clock, the offense's box, ``is_second_chance``, ``number_in_period``).
+    :func:`~sportsdataverse.mbb.ncaa_possessions_canonical` gives the NCAA release the same names; this adds the
+    rest, so one consumer reads all four leagues under one set of names: ``home_team_id`` / ``away_team_id`` and
+    ``is_home_offense``; ``start_score_off`` / ``start_score_def``, each side's score before the possession's first
+    row (the release's running score, carried forward by :func:`nba_pbp_canonical`); ``duration_seconds``, the clock
+    from the change of possession (the previous possession's end, or the period's start for its first) to its end,
+    as the NCAA's ``last_event_time`` (``start_seconds_remaining`` is the first row's clock, which can come later);
+    ``is_assisted``, a basket by the offense with an assister; and, when the possessions carry the release's
+    ``off_player_n`` / ``def_player_n`` slots, ``off_player_n_id`` / ``def_player_n_id`` under the NCAA names. The
+    WNBA release has no ``seconds_to_first_shot``, ``is_transition`` or ``is_garbage_time``: they come as typed nulls.
+
+    What differs between the leagues: the player ids keep each league's dtype (Int64 stats ids here, String
+    stats.ncaa.org ids in the NCAA view), so a cross-league concat casts them first. ``is_second_chance`` is the
+    release's own flag, which also requires the offensive rebound to extend the possession: it is False on a few
+    possessions with ``oreb > 0`` (777 in NBA 2026, 4% in WNBA 1997), where the NCAA view's ``oreb > 0`` is True.
+    The WNBA 1997-2002 releases count some missed free throws in ``ftm``, so ``points`` (the release's, the right
+    one) is below ``2 * fg2m + 3 * fg3m + ftm`` on about 7% of those possessions.
+
+    Args:
+        possessions: ``load_nba_stats_possessions`` / ``load_wnba_stats_possessions`` rows.
+        pbp: ``load_nba_stats_pbp`` / ``load_wnba_stats_pbp`` rows of the same games and build, every row of each
+            game: the order range joins the two, as in :func:`nba_pbp_possession_flags`.
+        return_as_pandas: Return a pandas frame instead of polars.
+
+    Returns:
+        ``possessions`` in its own row order with the columns appended; a column of the same name is replaced. A
+        possession whose range holds no pbp row has null scores and ``is_assisted``; one whose side the game's
+        ``location`` cannot decide has null ``is_home_offense`` and scores.
+
+    Raises:
+        ValueError: If a column either function reads is missing, the ``game_id`` dtypes differ, or two possessions of
+            a game cover the same pbp row.
+
+    Example:
+        Quick start::
+
+            import polars as pl
+            from sportsdataverse.nba import load_nba_stats_pbp, load_nba_stats_possessions, nba_possessions_canonical
+            poss = nba_possessions_canonical(load_nba_stats_possessions(2025), load_nba_stats_pbp(2025))
+            poss.group_by("is_home_offense").agg(pl.col("points").mean())
+
+    See Also:
+        * `hoopR`_ -- the R loaders for the NBA release
+        * `wehoop`_ -- the R loaders for the WNBA release
+
+    .. _hoopR: https://hoopR.sportsdataverse.org
+    .. _wehoop: https://wehoop.sportsdataverse.org
+    """
+    missing = [c for c in (*_PC_NEEDED, "offense_team_id") if c not in possessions.columns]
+    if missing:
+        raise ValueError(f"nba_possessions_canonical: possessions is missing column(s) {missing}")
+    pbp_missing = [c for c in (*_NEEDED, "period", "seconds_remaining") if c not in pbp.columns]
+    if pbp_missing:
+        raise ValueError(f"nba_possessions_canonical: pbp is missing column(s) {pbp_missing}")
+    if possessions.schema["game_id"] != pbp.schema["game_id"]:
+        raise ValueError(
+            "nba_possessions_canonical: game_id dtypes differ, "
+            f"possessions {possessions.schema['game_id']} vs pbp {pbp.schema['game_id']}"
+        )
+    lineups = all(c in possessions.columns for c in (*_PC_OFF, *_PC_DEF))
+    added = (*_PC_ADDED, *(_PC_LINEUP if lineups else ()))
+    ctx, teams, opens = _possession_context(possessions, pbp)
+    out = (
+        possessions.drop([c for c in added if c in possessions.columns])
+        .select(pl.all().name.prefix("__in_"))  # an input column named like a helper one cannot collide
+        .with_columns(
+            pl.col("__in_start_order_index").cast(pl.Int64).alias("__poss"), pl.col("__in_game_id").alias("game_id")
+        )
+        .join(ctx, on=["game_id", "__poss"], how="left", maintain_order="left")
+        .join(teams, on="game_id", how="left", maintain_order="left")
+        .with_columns(pl.col("__in_period").cast(pl.Int64).alias("__period"))
+        .join(opens, on=["game_id", "__period"], how="left", maintain_order="left")
+        .with_columns(_possession_view(lineups))
+    )
+    fill = [pl.lit(None, dtype).alias(c) for c, dtype in _PC_FILL.items() if c not in possessions.columns]
+    out = out.select(*[pl.col(f"__in_{c}").alias(c) for c in possessions.columns if c not in added], *fill, *added)
     return _pandas_ids(out) if return_as_pandas else out

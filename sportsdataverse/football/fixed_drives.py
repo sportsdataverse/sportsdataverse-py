@@ -8,8 +8,17 @@ import polars as pl
 __all__ = ["add_fixed_drives_series"]
 
 
-def add_fixed_drives_series(play_df: pl.DataFrame, *, ot_drive_ids: bool = False) -> pl.DataFrame:
+def add_fixed_drives_series(
+    play_df: pl.DataFrame,
+    *,
+    ot_drive_ids: bool = False,
+    ot_own_half: bool = False,
+    series_from: str | None = None,
+) -> pl.DataFrame:
     """Add nflfastR-parity ``fixed_drive`` and ``series`` columns (used by the NFL and CFB play processors).
+
+    ``ot_own_half`` (NFL): overtime (``period.number`` > 4) is its own half, nflfastR's ``game_half`` "Overtime", so
+    its first play opens a drive even when the team with the last regulation snap receives the kickoff.
 
     ``ot_drive_ids`` (CFB): in overtime (``period.number`` > 4) each of ESPN's drives (``drive.id``, read across
     the non-timeout rows) is its own half, so it opens a fixed drive. College overtime has no kickoff, and the team
@@ -18,18 +27,24 @@ def add_fixed_drives_series(play_df: pl.DataFrame, *, ot_drive_ids: bool = False
     under period 5 in about a third of multi-overtime games (252600228). A two-point shootout possession (third
     overtime on, 2021+) has no nflfastR result: ``fixed_drive_result`` is null, or "End of half" on the game's last.
 
+    ``series_from``: a Boolean column whose True rows start a series, numbered instead of by nflfastR's rule;
+    ``series_result`` / ``series_success`` take nflfastR's ladder over those series. CFB passes cfbfastR's
+    ``new_series`` rule read past Timeout / End Period rows (``football.series._series_start``): a half's first
+    play, an ESPN drive change, or the play after a first down, never a timeout. The two rules differ where they
+    read a first down differently.
+
     Reconstructs nflverse/nflfastR's drive- and series-numbering scheme on
     top of the ESPN ``NFLPlayProcess`` frame so the ESPN-constructed output
     reaches parity with ``load_nfl_pbp`` on these columns. Ported faithfully
     from nflfastR ``R/helper_add_fixed_drives.R`` (``add_drive_results``)
     and ``R/helper_add_series_data.R`` (``add_series_data``); dplyr/
-    ``data.table`` idioms are translated to polars 1.x.
+    ``data.table`` idioms are translated to polars.
 
     Adds five columns -- ``fixed_drive`` (int, shared across both teams,
     increments on a real possession change with nflfastR's PAT / onside /
     safety special cases), ``fixed_drive_result`` (str), ``series`` (int,
     increments on a new set of downs / first down / possession change),
-    ``series_success`` (int 0/1), and ``series_result`` (str). The method is
+    ``series_success`` (int 0/1), and ``series_result`` (str); ``series_from`` replaces the series rule. The method is
     strictly additive -- every pre-existing column is left untouched and the
     ``_ff_*`` working columns are dropped before returning.
 
@@ -45,6 +60,9 @@ def add_fixed_drives_series(play_df: pl.DataFrame, *, ot_drive_ids: bool = False
         play_df (pl.DataFrame): The plays frame after ``__add_drive_data``,
             where ``pos_team`` / ``def_pos_team`` / down / yardage / scoring
             flags / ``end_of_half`` are all populated.
+        ot_drive_ids (bool): In overtime, open a fixed drive at each ESPN drive (CFB).
+        ot_own_half (bool): Overtime is its own half, as nflfastR's ``game_half`` "Overtime" (NFL).
+        series_from (str | None): A Boolean column whose True rows start a series, in place of nflfastR's rule.
 
     Returns:
         pl.DataFrame: The same frame plus the five drive/series columns.
@@ -75,6 +93,9 @@ def add_fixed_drives_series(play_df: pl.DataFrame, *, ot_drive_ids: bool = False
             (
                 pl.when(pl.col("period.number") > 4).then(1000 + _ot_drive_runs).otherwise(pl.col("half"))
                 if ot_drive_ids and {"period.number", "drive.id"} <= set(play_df.columns)
+                # NFL: overtime is its own half, as nflfastR's game_half "Overtime"
+                else pl.when(pl.col("period.number") > 4).then(3).otherwise(pl.col("half"))
+                if ot_own_half and "period.number" in play_df.columns
                 else pl.col("half")
             ).alias("_ff_half"),
             pl.col("down").alias("_ff_down"),
@@ -393,7 +414,13 @@ def add_fixed_drives_series(play_df: pl.DataFrame, *, ot_drive_ids: bool = False
             pl.col("_ff_ns").fill_null(0).alias("_ff_ns"),
         )
         .with_columns(
-            series=pl.col("_ff_ns").cum_sum().over("game_id"),
+            series=(
+                pl.col("_ff_ns")
+                if series_from is None
+                else (pl.col(series_from) == True).fill_null(False).cast(pl.Int32)
+            )
+            .cum_sum()
+            .over("game_id"),
         )
     )
     play_df = play_df.with_columns(

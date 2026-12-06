@@ -78,11 +78,146 @@ _CASES = [
 ]
 
 
+# Runs ESPN typed "Penalty" (its statYardage carries the penalty): ESPN's box credits the parenthetical, unless it
+# is no yardage at all
+_PENALTY_TYPED = [
+    # 401762442 758: statYardage 20; ESPN's box credits 10
+    (
+        "(01:21) Shotgun #20 A.Gray rush left for 59 yards gain (10) to the TEM00 TOUCHDOWN nullified by penalty, clock 01:12 PENALTY UNT Holding (#80 B.Tipton) 10 yards from TEM49 to UNT41",
+        20,
+        59,
+        10,
+    ),
+    # 401871066 130: "(-94)" is not a run's yardage (ESPN's box keeps the 0)
+    (
+        "(01:52) Shotgun #11 Z.Marker rush middle for 0 yards (-94) to the NMSU03 (#13 K.Roberts-Day) PENALTY NMSU Face Mask (#13 K.Roberts-Day) 2 yards from NMSU03 to NMSU01, 1ST DOWN",
+        2,
+        0,
+        0,
+    ),
+]
+
+
+@pytest.mark.parametrize(("text", "stat", "gain", "expected"), _PENALTY_TYPED)
+def test_a_run_espn_typed_penalty_takes_the_parenthetical(text, stat, gain, expected):
+    from sportsdataverse.cfb.cfb_pbp import _credit_rush_to_spot_of_foul
+
+    frame = pl.DataFrame(
+        {"text": [text], "type.text": ["Penalty"], "rush": [True], "yds_rushed": [gain], "statYardage": [stat]}
+    )
+    assert _credit_rush_to_spot_of_foul(frame)["yds_rushed"].to_list() == [expected]
+
+
 @pytest.mark.parametrize(("text", "stat", "gain", "expected"), _CASES)
 def test_credit_is_taken_only_where_espns_stat_yardage_agrees(text, stat, gain, expected):
     from sportsdataverse.cfb.cfb_pbp import _credit_rush_to_spot_of_foul
 
     frame = pl.DataFrame(
-        {"text": [text], "rush": [True], "yds_rushed": [gain], "statYardage": [stat], "penalty_no_play": [True]}
+        {
+            "text": [text],
+            "type.text": ["Rush"],
+            "rush": [True],
+            "yds_rushed": [gain],
+            "statYardage": [stat],
+            "penalty_no_play": [True],
+        }
     )
     assert _credit_rush_to_spot_of_foul(frame)["yds_rushed"].to_list() == [expected]
+
+
+def test_the_credited_run_keeps_its_metrics_and_its_counterfactual():
+    """401752753 727 "rush right for 14 yards gain (7)": credited 7, the rush metrics describe the 7, and the penalty
+    counterfactual prices the flag at the end of the 14-yard run (75 - 14 = 61)."""
+    row = _plays().filter(pl.col("id").cast(pl.Int64) == 401752753727).row(0, named=True)
+    assert (row["yds_rushed"], row["penalty_cf_yardsToEndzone"]) == (7, 61)
+    assert row["line_yards"] + row["second_level_yards"] + row["open_field_yards"] == row["yds_rushed"]
+    assert "_yds_rushed_play" not in _plays().columns
+
+
+# Real 2025 catches (cfbfastR-cfb-raw): (text, ESPN statYardage, the catch's gain, yds_receiving after the step)
+_CATCHES = [
+    # 401752946 760: enforced from OSU42, not the catch's end (OSU00): ESPN's box credits statYardage
+    (
+        "(05:41) Shotgun #4 Z.Eckhaus pass complete short left to #12 L.Neal Jr. caught at OSU43, for 44 yards to the "
+        "OSU00 TOUCHDOWN nullified by penalty, clock 05:40 PENALTY WSU Holding (#23 T.Leckner) 10 yards from OSU42 to "
+        "WSU48",
+        2,
+        44,
+        2,
+    ),
+    # 401752747 178: enforced from the catch's end: the catch stands
+    (
+        "(02:56) No Huddle-Shotgun #6 J.Aguilar pass complete short right to #17 C.Brazzell II caught at UK15, for 6 "
+        "yards to the UK08 (#25 J.Lovett), out of bounds PENALTY UT Holding (#3 J.Van Dorselaer) 10 yards from UK08 to "
+        "UK18",
+        6,
+        6,
+        6,
+    ),
+]
+
+
+@pytest.mark.parametrize(("text", "stat", "gain", "expected"), _CATCHES)
+def test_a_catch_enforced_short_of_its_end_takes_espns_stat_yardage(text, stat, gain, expected):
+    from sportsdataverse.cfb.cfb_pbp import _credit_to_spot_of_foul
+
+    frame = pl.DataFrame(
+        {
+            "text": [text],
+            "type.text": ["Pass Reception"],
+            "rush": [False],
+            "completion": [True],
+            "yds_rushed": [None],
+            "yds_receiving": [gain],
+            "statYardage": [stat],
+        },
+        schema_overrides={"yds_rushed": pl.Int32, "yds_receiving": pl.Int32},
+    )
+    assert _credit_to_spot_of_foul(frame)["yds_receiving"].to_list() == [expected]
+
+
+@pytest.mark.parametrize(
+    ("fixture", "play_id", "credited"),
+    [
+        # "#29 L.Beebe Jr. rush right for 6 yards gain (2) to the HOW00 TOUCHDOWN nullified by penalty ... IND Holding"
+        ("summary_401858439.json", 401858439370, 2),
+        # "#3 T.Davis rush right for 12 yards gain (1) to the UB02 ... PENALTY CMU Holding"
+        ("summary_401762858.json", 401762858478, 1),
+    ],
+)
+def test_a_run_espn_typed_penalty_is_a_credited_rush_without_a_touchdown(fixture, play_id, credited):
+    # the carry reaches the rusher box (its filter takes penalty-typed rushes), but the play stays out of
+    # scrimmage_play: the team's plays, yards, first downs and series keep main's rule
+    row = _processed(fixture).filter(pl.col("id").cast(pl.Int64) == play_id).row(0, named=True)
+    assert (row["type.text"], row["rush"], row["scrimmage_play"], row["yds_rushed"]) == (
+        "Penalty",
+        True,
+        False,
+        credited,
+    )
+    assert row["rush_td"] is False
+
+
+def test_a_fumbled_catch_keeps_its_gain():
+    """401864550 718: "pass complete ... for 20 yards to the NIU47 fumbled ... recovered by UTEP ... return for loss of 3
+    yards ... PENALTY UTEP Personal Foul ... from NIU50": statYardage (-12) carries the return, not a credit."""
+    from sportsdataverse.cfb.cfb_pbp import _credit_to_spot_of_foul
+
+    text = (
+        "pass complete short right to #1 X caught at NIU35, for 20 yards to the NIU47 fumbled by #1 X recovered by UTEP "
+        "#2 Y return for loss of 3 yards PENALTY UTEP Personal Foul 15 yards from NIU50 to UTEP35"
+    )
+    frame = pl.DataFrame(
+        {
+            "text": [text],
+            "type.text": ["Fumble Recovery (Opponent)"],
+            "rush": [False],
+            "completion": [True],
+            "fumble_vec": [True],
+            "yds_rushed": [None],
+            "yds_receiving": [20],
+            "statYardage": [-12],
+        },
+        schema_overrides={"yds_rushed": pl.Int32, "yds_receiving": pl.Int32},
+    )
+    assert _credit_to_spot_of_foul(frame)["yds_receiving"].to_list() == [20]

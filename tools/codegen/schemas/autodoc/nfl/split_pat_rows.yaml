@@ -1741,3 +1741,15 @@ columns:
 - name: garbage_time
   type: Int8
   description: ''
+- name: success_yards
+  type: Int8
+  description: ''
+- name: explosive_yards
+  type: Int8
+  description: ''
+- name: fake_punt
+  type: Int8
+  description: ''
+- name: fake_fg
+  type: Int8
+  description: ''

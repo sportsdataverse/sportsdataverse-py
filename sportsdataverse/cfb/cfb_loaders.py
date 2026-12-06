@@ -425,6 +425,15 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |two_minute_drill                        |Int64   |
         |hurry_up                                |Int64   |
         |garbage_time                            |Int64   |
+        |success_yards                           |Int64   |
+        |explosive_yards                         |Int64   |
+        |fake_punt                               |Int64   |
+        |fake_fg                                 |Int64   |
+        |fixed_drive                             |Int64   |
+        |fixed_drive_result                      |String  |
+        |series                                  |Int64   |
+        |series_success                          |Int64   |
+        |series_result                           |String  |
         |passer_player_jersey                    |String  |
         |passer_player_position                  |String  |
         |rusher_player_jersey                    |String  |
