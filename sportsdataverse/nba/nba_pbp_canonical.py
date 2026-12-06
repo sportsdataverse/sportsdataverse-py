@@ -269,7 +269,7 @@ def _assister_ids(pbp: pl.DataFrame, name: pl.Series) -> pl.Series:
 
 
 def _home_away(pbp: pl.DataFrame) -> pl.DataFrame:
-    """(game_id, home_team_id, away_team_id): the team each ``location`` most often marks."""
+    """(game_id, home_team_id, away_team_id): the team each ``location`` most often marks, the smaller id on a tie."""
     home_of = (
         pbp.filter(pl.col("location").is_in(["h", "v"]) & pl.col("team_id").is_not_null() & (pl.col("team_id") != 0))
         .group_by("game_id", "location")

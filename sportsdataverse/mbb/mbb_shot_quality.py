@@ -95,7 +95,8 @@ def mbb_shot_quality_model(
     cells = shots.group_by("shot_zone", "shot_type").agg(
         pl.len().cast(pl.Int64).alias("n"),
         pl.col("made").cast(pl.Float64).mean().alias("make_rate_raw"),
-        pl.col("point_value").cast(pl.Float64).mode().first().alias("point_value"),
+        # mode() returns tied modes in no fixed order: the smaller value keeps an even 2/3 split the same
+        pl.col("point_value").cast(pl.Float64).mode().min().alias("point_value"),
     )
     zones = shots.group_by("shot_zone").agg(pl.col("made").cast(pl.Float64).mean().alias("_zone_mean"))
     out = (
