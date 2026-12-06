@@ -174,7 +174,7 @@ def _linked_flags(desc: pl.Expr) -> list[pl.Expr]:
     miss = pl.col("is_missed_shot") | missed_ft
     by_order = {"order_by": "order_index"}
     last_team = pl.when(miss).then(pl.col("_team")).forward_fill().over("game_id", **by_order)
-    # a free throw without "n of m" (a technical, or no sub_type) is a trip of one: never non-final
+    # a free throw without "n of m" (a technical, a bare "Free Throw Clear Path", or no sub_type) is a trip of one
     nonfinal_ft = missed_ft & (pl.col("ft_number") < pl.col("ft_attempts")).fill_null(False)
     last_nonfinal = pl.when(miss).then(nonfinal_ft).forward_fill().over("game_id", **by_order)
     reb = pl.col("is_rebound")

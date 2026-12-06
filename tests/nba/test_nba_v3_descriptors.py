@@ -243,7 +243,7 @@ def test_every_league_is_labelled(game_dir: Path) -> None:
     unclassed = df.filter(pl.col("is_timeout") & pl.col("timeout_type").is_null())
     assert set(unclassed["sub_type"]) <= {"Reset"}  # the WNBA's, unclassed on ESPN too
     unnumbered = df.filter(pl.col("is_free_throw") & pl.col("ft_number").is_null())
-    # G League "Free Throw 2PT" is 1 of 1; a technical or a clear-path free throw names no "n of m"
+    # G League "Free Throw 2PT" is 1 of 1; a technical or a bare (older) "Free Throw Clear Path" names no "n of m"
     assert set(unnumbered["sub_type"]) <= {"Free Throw Technical", "Free Throw Clear Path"}
     unspecified = df.filter(pl.col("is_turnover") & (pl.col("turnover_type_std") == "unspecified"))
     assert set(unspecified["sub_type"]) <= {""}
@@ -277,7 +277,7 @@ def test_the_widened_shared_spellings() -> None:
 
 
 def test_a_double_lane_violation_is_labelled() -> None:
-    # 0029600750 (2nd 11:51) "Edwards Violation:Double Lane"; WNBA v3 spells it the same
+    # 0029600750 (2nd 11:51) "Edwards Violation:Double Lane"; published WNBA v3 pbp spells it the same (495 rows)
     rows = _parse("0029600750")[1].filter(
         (pl.col("action_type") == "Violation") & (pl.col("sub_type") == "Double Lane")
     )
