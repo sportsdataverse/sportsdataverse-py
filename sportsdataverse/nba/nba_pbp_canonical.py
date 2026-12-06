@@ -1,8 +1,11 @@
 """Canonical columns for the stats.nba.com play-by-play release (``nba_stats_pbp`` / ``wnba_stats_pbp``).
 
-:func:`nba_pbp_canonical` adds, without touching an existing column, the names the NCAA play-by-play
-already uses (:func:`~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_pbp_canonical` goes the other way),
-so one consumer reads both leagues:
+:func:`nba_pbp_canonical` adds the names the NCAA play-by-play release already uses
+(:func:`~sportsdataverse.mbb.mbb_ncaa_pbp_canonical.ncaa_pbp_canonical` goes the other way), so one consumer
+reads both leagues. It touches no other column; a name below that the input already carries is rebuilt, so the
+output always holds these values (the v3 play descriptors of
+:func:`~sportsdataverse.nba.nba_v3_descriptors.add_v3_descriptors` name ``ft_number``, ``foul_class``,
+``timeout_type`` and seven more under the shared, finer vocabulary):
 
 * the running score as Int64, ``home_score`` / ``away_score``: the release's ``score_home`` / ``score_away``
   are strings, blank on the rows that do not score (through 2017 most post ``"0"``/``"0"`` instead), so the

@@ -63,11 +63,14 @@ df  = parse_team_roster(raw, return_as_pandas=True)
 | `parse_draft` | `*_season_draft` | One row per pick |
 | `parse_event_competitor_roster` | `*_event_competitor_roster` | One row per athlete |
 | `parse_event_competitor_statistics` | `*_event_competitor_statistics` | One row per stat |
+| `parse_athlete_career_stats` | `*_player_career_stats` (Core v2) | One row per stat |
+| `parse_athlete_eventlog` | `*_player_eventlog` (Core v2) | One row per game |
+| `parse_core_leaders` | `*_season_type_leaders` (Core v2) | One row per (category × leader) |
 | `parse_event_competitor_linescores` | `*_event_competitor_linescores` | One row per period |
 | `parse_event_plays` | `*_event_plays` | One row per play |
 | `parse_team_schedule` | `*_team_schedule` | One row per event |
 | `parse_team_roster` | `*_team_roster` | One row per athlete |
-| `parse_news` | `*_news`, `*_team_news`, `*_athlete_news` | One row per article |
+| `parse_news` | `*_news` (and the deprecated `*_team_news`, `*_player_news`) | One row per article |
 | `parse_injuries` | `*_injuries`, `*_team_injuries` | One row per team with injuries |
 | `parse_items` | Generic — Core v2 paginated `{items: [...]}` + Core v2 `{entries: [...]}` (athlete_statisticslog, `*_teams_core`, `*_player_injuries`, etc.) | One row per item |
 | `parse_summary` | Site v2 `summary` (dispatcher) | Dict of 21 sub-frames |

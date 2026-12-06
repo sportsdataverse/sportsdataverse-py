@@ -6071,9 +6071,10 @@ infographicfanduelplayer:
   player_position: Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C').
   usg_pct: Percentage or rate for usage percentage in the requested NBA or WNBA Stats split.
 injuries:
-  display_name: Athlete's full display name as shown on ESPN.
-  id: ESPN numeric identifier for the athlete.
-  injuries: 'Injury entries for the athlete (list of dicts, stringified): status, type, details, dates.'
+  display_name: Team's full display name as shown on ESPN (e.g., "Atlanta Hawks"); each row is one team.
+  id: ESPN numeric identifier for the team.
+  injuries: "Injury entries for the team's athletes (list of dicts, stringified): each names the athlete and carries status,
+    type, details, dates and ESPN's comments."
 kicking_summary:
   attempts: Kickoffs by the player.
   attempts_with_hangtime: Kickoffs with a PFF-recorded hangtime.
@@ -10586,6 +10587,9 @@ load_cfb_pbp:
   punt_return_player_name: Name of the player returning the punt, when the punt was returned.
   punt_return_player_position: 'ESPN position abbreviation of the punt returner ("QB", "WR", "CB", ...): the play
     participant''s position, else the game roster''s for punt_return_player_id.'
+  qb_spike: 'Binary indicator (1/0) that the play text says the ball was spiked: the vendor''s "pass incomplete, Spike"
+    (from 2023). No other text form marks a spike, so it reads 0 before 2023; null in a season whose release was built
+    before this column (load_cfb_pbp adds it as null until the season is rebuilt).'
   solo_tackle_1_player_jersey: 'Jersey number of the solo tackler, as text: the play text''s ("#12 K.Russell" ->
     "12"), else the game roster''s or box score''s for solo_tackle_1_player_id; null when neither has one.'
   solo_tackle_1_player_position: 'ESPN position abbreviation of the solo tackler ("QB", "WR", "CB", ...): the play
@@ -10641,6 +10645,14 @@ load_cfb_pbp:
     neither has one.'
   two_point_receiver_player_position: 'ESPN position abbreviation of the two-point conversion receiver ("QB", "WR",
     "CB", ...): the play participant''s position, else the game roster''s for two_point_receiver_player_id.'
+  xp_block_player_name: 'The player who blocked the kicked try, as a "blocked by" form names him, without the jersey
+    ("blocked by #9 Z.Saez" gives "Z.Saez"). Null when xp_blocked is 0, on a form that names no blocker ("PAT blocked"),
+    and on a surname alone ("blocked by Wichmann").'
+  xp_blocked: 'Binary indicator (1/0) that a kicked try was blocked, in any of ESPN''s wordings: "kick attempt failed (
+    blocked by #2 J.Mayo)", "PAT kick attempt blocked, blocked by RILEY, Quincy", "(Kason Mullis PAT blocked)", "Extra
+    point by Ben Jones (PU) is blocked", "Blocked PAT returned by ...". A blocked punt or field goal returned for the
+    touchdown is not one, nor a try a penalty wiped out (NO PLAY; the down is replayed). xp_block_player_name is null on
+    that row too.'
   xp_kicker_player_jersey: 'Jersey number of the extra-point kicker, as text: the play text''s ("#12 K.Russell" ->
     "12"), else the game roster''s or box score''s for xp_kicker_player_id; null when neither has one.'
   xp_kicker_player_position: 'ESPN position abbreviation of the extra-point kicker ("QB", "WR", "CB", ...): the play
@@ -76938,6 +76950,29 @@ elh_game_ids:
   key: Full S3 object key of the play-by-play file.
   last_modified: Time the file was last written, an ISO 8601 UTC timestamp string from the S3 listing.
   size: File size in bytes; a file of a few hundred bytes is written ahead of a game and holds no events.
+athlete_career_stats:
+  athlete_id: ESPN athlete id, read from the payload's athlete link; the same on every row.
+  split_name: Name of the stat split (Core v2 answers one, "All Splits").
+  category_name: ESPN stat category of the row (e.g., "defensive", "general", "offensive").
+  stat_name: ESPN stat key in camelCase (e.g., "blocks", "defensiveRebounds").
+  stat_abbreviation: Short label of the stat (e.g., "BLK").
+  stat_value: Numeric value of the athlete's stat; without a stat_type, a career total (or per-game rate, for the per-game
+    stats). Null where ESPN sends no number (NHL rpi comes as value null with displayValue "0"), and for any non-number value.
+  stat_display_value: The value as ESPN displays it (a string, e.g., "249").
+  stat_description: ESPN's one-sentence definition of the stat.
+athlete_eventlog:
+  season: Season of the log, read from the payload's $ref (/seasons/<year>/); ESPN serves the athlete's current season.
+  event_id: ESPN event (game) id, read from the item's event link.
+  competition_id: ESPN competition id, read from the item's competition link (the event id for a one-game event).
+  team_id: ESPN id of the team the athlete played for in that game.
+  played: True when the athlete appeared in the game.
+  event_ref: Core v2 URL of the event.
+  competition_ref: Core v2 URL of the competition.
+  statistics_ref: Core v2 URL of the athlete's statistics for that game (one more request reads them).
+  count: "Games in the athlete's log across every page (the events envelope's count), the same on every row; more than the
+    row count means this is one page of several (pass params={'page': n})."
+  page_count: Pages the log spans (the events envelope's pageCount, 25 games a page), the same on every row; above 1 means
+    rows are missing from this frame.
 athlete_contracts:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
@@ -77044,6 +77079,25 @@ season_recruits:
 season_type_corrections:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
+season_type_leaders:
+  season: Season of the leaderboard, read from the payload's $ref (/seasons/<year>/).
+  season_type: Season type of the leaderboard (e.g., 2 regular season, 3 postseason; soccer uses 1), read from the payload's
+    $ref (/types/<type>/).
+  category_name: ESPN stat key of the leaderboard (e.g., "pointsPerGame", "passingYards", "goalsLeaders").
+  category_display_name: Full name of the leaderboard (e.g., "Points Per Game").
+  category_short_display_name: Short name of the leaderboard (e.g., "PPG").
+  category_abbreviation: Abbreviation of the leaderboard's stat (e.g., "PTS").
+  sort_order: Place of the leader in the category's list, from 1 (25 a category); a position, not a rank, so tied values
+    still count up.
+  athlete_id: ESPN athlete id, read from the leader's athlete link.
+  team_id: ESPN team id, read from the leader's team link; null where ESPN gives no team link, as on every row of an
+    individual sport such as PGA golf and for some MLB leaders.
+  value: The leader's value of the category's stat.
+  display_value: 'The value as ESPN displays it; soccer gives a summary here instead (e.g., "Matches: 35, Goals: 27").'
+  short_display_value: 'Short form of the soccer summary (e.g., "M: 35, G: 27: A: 8"); soccer only, null elsewhere.'
+  athlete_ref: Core v2 URL of the athlete for that season.
+  team_ref: Core v2 URL of the athlete's team for that season.
+  statistics_ref: Core v2 URL of the athlete's full statistics for that season and season type.
 season_types:
   count: Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=).
   page_count: Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame.
@@ -83657,8 +83711,9 @@ build_nfl_season:
   yds_kickoff_return: Kickoff return yards (0 on a fair catch or no gain); on a touchback, the season's touchback yard
     line (the 30 in 2024); null on other plays.
   yds_lateral: After a completed pass, the yards gained by the player the ball was lateraled to; null otherwise.
-  yds_penalty: Penalty yards as a signed whole number in text form -- from the penalty clause ("5 yards") or ESPN's
-    penalty.yards, else ESPN's statYardage less the play's own gain; null when no penalty or an implausible number.
+  yds_penalty: Penalty yards as a signed whole number (Int64; a numeric string before 2026-12) -- from the penalty
+    clause ("5 yards") or ESPN's penalty.yards, else ESPN's statYardage less the play's own gain; null when no penalty
+    or an implausible number.
   yds_punt_gained: ESPN's statYardage on a punt play; null on other plays.
   yds_punt_return: Punt return yards (0 on a fair catch, touchback, downed or out-of-bounds punt); null on other
     plays.

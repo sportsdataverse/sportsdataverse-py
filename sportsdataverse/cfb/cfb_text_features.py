@@ -20,6 +20,13 @@ that parser's ``_FORMATION_RE`` / ``_tacklers`` / ``_PENALTY_RE`` and of the NFL
   penalized player and the sacker, who have their own columns).
 * ``text_penalty_player_name``: the first penalized player ("PENALTY UCF Holding (#73 H.Tabansi)",
   "LSU Penalty, Personal Foul (Whit Weeks)").
+* ``qb_spike``: the vendor's "pass incomplete, Spike" (from 2023; no other form marks a spike).
+* ``xp_blocked`` / ``xp_block_player_name``: a blocked kicked try in any of its wordings: "kick attempt failed (
+  blocked by #2 J.Mayo)", "kick attempt failed (blocked) (blocked by Wichmann)", "PAT kick attempt blocked,
+  blocked by RILEY, Quincy", "(Kason Mullis PAT blocked)", "Extra point by Ben Jones (PU) is blocked", "Blocked
+  PAT returned by ..."; never a blocked punt or field goal returned for the touchdown, nor a try a penalty wiped
+  out (NO PLAY). The blocker is named only in the "blocked by" forms, and kept when it reads as a name (a bare
+  "Wichmann" does not).
 
 The spots are yards from the possession team's target end zone (0-100), the convention of
 ``penalty_spot_yardsToEndzone``, with the side code resolved by the same team-token scorer. Every name
@@ -31,7 +38,7 @@ from __future__ import annotations
 
 import polars as pl
 
-from sportsdataverse.cfb.cfb_pbp import _resolve_team_side, _squash_team, _team_candidates
+from sportsdataverse.cfb.cfb_pbp import _PENALTY_NEGATED_TEXT, _resolve_team_side, _squash_team, _team_candidates
 
 #: The text the features read: the ruling, not the original call a reversed review reprints after it.
 _RULING = (
@@ -70,6 +77,17 @@ _PENALTY_FROM_RE = r"\d+ yards? from (\d*[A-Za-z][A-Za-z.'&\-]*)\s?(\d{1,2}) to 
 #: "intercepted by <name> at [the ]<SIDE><NN>"; the name may hold a comma ("Marshall,Andrew").
 _INT_SPOT_RE = r"(?i:intercepted by)\s.{0,40}?\bat\s+(?:the\s+)?(\d*[A-Za-z][A-Za-z.'&\-]*)\s?(\d{1,2})\b"
 
+#: A blocked kicked try, in the vendor's and the older ESPN wordings.
+_XP_BLOCKED_RE = (
+    r"(?i)kick attempt failed \(\s*blocked\b|\bPAT (?:kick attempt )?blocked|\bblocked PAT\b"
+    r"|extra point\b[^.,;]{0,40}?\b(?:is |was )?blocked"
+)
+#: The bare "Kick Blocked" of 2012's "Alejandro Maldonado Kick Blocked, ... 1-Point Safety": a try only when the
+#: ruling names no field goal (no lookaround in polars' regex, so it is a second condition).
+_KICK_BLOCKED_RE = r"(?i)\bkick (?:attempt |is |was )?blocked"
+#: The blocker of a blocked try: "( blocked by #9 Z.Saez)", "(blocked) (blocked by X)"; "blocked, blocked by L, F."
+_XP_BLOCKER_PAREN_RE = r"(?i)kick attempt failed \(\s*(?:blocked\)\s*\()?blocked by ([^()]+?)\s*\)"
+_XP_BLOCKER_PAT_RE = r"(?i)PAT kick attempt blocked,\s*blocked by ([^.(),]+,\s?[^.(),]+?)(?:[.,]|$)"
 #: A review note, and its ruling.
 _REVIEW_RE = (
     r"(?i)under (?:automatic )?review|after (?:official |replay )?review|replay review|reversed by replay"
@@ -102,6 +120,9 @@ TEXT_FEATURE_SCHEMA: dict[str, type[pl.DataType]] = {
     "text_tackler_1_player_name": pl.String,
     "text_tackler_2_player_name": pl.String,
     "text_penalty_player_name": pl.String,
+    "qb_spike": pl.Int8,
+    "xp_blocked": pl.Int8,
+    "xp_block_player_name": pl.String,
 }
 
 #: The team fields the side-code scorer reads.
@@ -225,6 +246,27 @@ def _spot_col(pattern: str, name: str) -> pl.Expr:
     )
 
 
+def _try_cols() -> list[pl.Expr]:
+    """``qb_spike``, ``xp_blocked`` and ``xp_block_player_name`` (the blocker a "blocked by" form names).
+
+    A try a penalty wiped out ("... blocked by RILEY, Quincy. PENALTY LOU Offsides on RILEY, Quincy ... NO PLAY")
+    is not a blocked try: the down is replayed, so neither column is set on that row.
+    """
+    no_play = _RULING.str.contains(r"(?i)\bpenalty\b") & _RULING.str.contains(_PENALTY_NEGATED_TEXT)
+    blocker = pl.coalesce(_RULING.str.extract(_XP_BLOCKER_PAREN_RE, 1), _RULING.str.extract(_XP_BLOCKER_PAT_RE, 1))
+    return [
+        _RULING.str.contains(r", Spike\b").alias("qb_spike"),
+        (
+            (
+                _RULING.str.contains(_XP_BLOCKED_RE)
+                | (_RULING.str.contains(_KICK_BLOCKED_RE) & ~_RULING.str.contains(r"(?i)field goal|\bFG\b"))
+            )
+            & ~no_play
+        ).alias("xp_blocked"),
+        pl.when(~no_play).then(_name(blocker)).alias("xp_block_player_name"),
+    ]
+
+
 def _add_text_features(play_df: pl.DataFrame) -> pl.DataFrame:
     """Add the :data:`TEXT_FEATURE_SCHEMA` columns, read from ``text``, to a processed CFB plays frame."""
     kick_out = [pl.col(c) == True for c in ("punt_oob", "kickoff_oob") if c in play_df.columns]
@@ -235,6 +277,7 @@ def _add_text_features(play_df: pl.DataFrame) -> pl.DataFrame:
             *_kick_crew_cols(),
             *_tackler_cols(),
             _penalty_player_col(),
+            *_try_cols(),
             _spot_col(_PENALTY_FROM_RE, "penalty_from_yardline"),
             _spot_col(_INT_SPOT_RE, "int_spot_yardline"),
         )

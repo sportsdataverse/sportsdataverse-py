@@ -1,5 +1,27 @@
-columns: []
-kind: dataframe
 schema: athlete_career_stats
-unverified: 'parser: parse_items returns no columns on the live payload (nba, mlb, mbb, 2026-10-07); its rows sit under keys
-  it does not read (top level: $ref, athlete, splits)'
+kind: dataframe
+columns:
+- name: athlete_id
+  type: integer
+  description: ''
+- name: split_name
+  type: character
+  description: ''
+- name: category_name
+  type: character
+  description: ''
+- name: stat_name
+  type: character
+  description: ''
+- name: stat_abbreviation
+  type: character
+  description: ''
+- name: stat_value
+  type: double
+  description: ''
+- name: stat_display_value
+  type: character
+  description: ''
+- name: stat_description
+  type: character
+  description: ''

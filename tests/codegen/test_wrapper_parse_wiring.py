@@ -55,11 +55,14 @@ _PER_LEAGUE = {
 }
 # One recorded capture per parser, for every league without its own recording.
 _DEFAULT = {
+    "parse_athlete_career_stats": "athlete_career_stats_nba",
+    "parse_athlete_eventlog": "athlete_eventlog_nba",
     "parse_athlete_gamelog": "athlete_gamelog_nba",
     "parse_athlete_overview": "athlete_overview_nba",
     "parse_athlete_splits": "athlete_splits_nba",
     "parse_athlete_stats": "athlete_stats_nba",
     "parse_coaches": "season_coaches_nba",
+    "parse_core_leaders": "season_type_leaders_nba",
     "parse_draft": "season_draft_nba",
     "parse_event_competitor_linescores": "event_competitor_linescores_nba",
     "parse_event_competitor_roster": "event_competitor_roster_nba",

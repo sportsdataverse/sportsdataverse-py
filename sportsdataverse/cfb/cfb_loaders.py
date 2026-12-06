@@ -134,7 +134,7 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |def_wp_before                           |Float64 |
         |def_wp_after                            |Float64 |
         |penalty_detail                          |String  |
-        |yds_penalty                             |String  |
+        |yds_penalty                             |Int64   |
         |penalty_1st_conv                        |Boolean |
         |new_series                              |Boolean |
         |firstD_by_kickoff                       |Boolean |
@@ -415,6 +415,9 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |text_tackler_1_player_name              |String  |
         |text_tackler_2_player_name              |String  |
         |text_penalty_player_name                |String  |
+        |qb_spike                                |Int64   |
+        |xp_blocked                              |Int64   |
+        |xp_block_player_name                    |String  |
         |passer_player_jersey                    |String  |
         |passer_player_position                  |String  |
         |rusher_player_jersey                    |String  |

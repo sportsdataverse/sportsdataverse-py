@@ -3945,7 +3945,7 @@ load_cfb_pbp:
 - name: penalty_detail
   type: String
 - name: yds_penalty
-  type: String
+  type: Int64
 - name: penalty_1st_conv
   type: Boolean
 - name: new_series
@@ -4505,6 +4505,12 @@ load_cfb_pbp:
 - name: text_tackler_2_player_name
   type: String
 - name: text_penalty_player_name
+  type: String
+- name: qb_spike
+  type: Int64
+- name: xp_blocked
+  type: Int64
+- name: xp_block_player_name
   type: String
 - name: passer_player_jersey
   type: String
