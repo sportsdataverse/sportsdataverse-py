@@ -318,7 +318,7 @@ _POSS_NEEDED = (
     *(f"{side}_{n}_player_id" for side in ("home", "away") for n in _SLOTS),
 )
 #: The pbp release columns it reads, besides those :func:`ncaa_pbp_canonical` reads.
-_POSS_PBP_NEEDED = ("event_team", "shot_value", "home_score", "away_score")
+_POSS_PBP_NEEDED = ("event_team", "shot_value", "home_score", "away_score", "period")
 #: The canonical columns :func:`ncaa_possessions_canonical` adds, in order.
 _POSS_ADDED = (
     "game_id",
@@ -364,7 +364,9 @@ def _possession_box(pbp: pl.DataFrame) -> pl.DataFrame:
     defense = ((pl.col("event_team") != pl.col("poss_team")) & pl.col("event_team").is_not_null()).fill_null(False)
     v, et, made = pl.col("shot_value"), pl.col("event_type"), pl.col("event_result") == "made"
     before = [
-        pl.col(c).shift(1).over("contest_id", order_by="order_index").fill_null(0) for c in ("home_score", "away_score")
+        # the score after the row before, carried past any scoreless row
+        pl.col(c).forward_fill().shift(1).over("contest_id", order_by="order_index").fill_null(0)
+        for c in ("home_score", "away_score")
     ]
     home_off = pl.col("poss_team") == pl.col("home")
     home_ball, away_ball = home_off == True, home_off == False
@@ -387,7 +389,8 @@ def _possession_box(pbp: pl.DataFrame) -> pl.DataFrame:
         pl.when(home_ball).then(before[1]).when(away_ball).then(before[0]).alias("__def_before"),
         (((et == "Offensive Rebound") | deadball_oreb) & offense).alias("__oreb"),
     )
-    return rows.group_by("contest_id", pl.col("possession_number").alias("poss_num")).agg(
+    box = rows.group_by("contest_id", pl.col("possession_number").alias("poss_num")).agg(
+        pl.col("period").first().alias("__period"),
         pl.col("order_index").min().alias("start_order_index"),
         pl.col("order_index").max().alias("end_order_index"),
         pl.col("seconds_remaining").sort_by("order_index").first().alias("start_seconds_remaining"),
@@ -404,6 +407,10 @@ def _possession_box(pbp: pl.DataFrame) -> pl.DataFrame:
         ((et == "Defensive Rebound") & defense).sum().cast(pl.Int64).alias("dreb"),
         (pl.col("is_turnover") & offense).sum().cast(pl.Int64).alias("tov"),
     )
+    # the possession's place in its period, from the whole contest's play-by-play (not the possessions given)
+    return box.with_columns(
+        pl.col("poss_num").rank("dense").over("contest_id", "__period").cast(pl.Int64).alias("number_in_period")
+    )
 
 
 def _possession_columns() -> list[pl.Expr]:
@@ -415,7 +422,6 @@ def _possession_columns() -> list[pl.Expr]:
     return [
         pl.col("contest_id").cast(pl.Utf8).alias("game_id"),
         pl.col("poss_num").cast(pl.Int64).alias("possession_number"),
-        pl.col("poss_num").rank("dense").over("contest_id", "period").cast(pl.Int64).alias("number_in_period"),
         home_id.alias("home_team_id"),
         away_id.alias("away_team_id"),
         pl.when(home_ball).then(home_id).when(away_ball).then(away_id).alias("offense_team_id"),
@@ -464,7 +470,8 @@ def ncaa_possessions_canonical(
       requires the rebound to extend the possession, so it is False on a few NBA possessions with ``oreb > 0``.
       A team rebound the shooting team takes after its own missed shot is logged ``Deadball Rebound``; it counts
       in ``oreb`` (looking past a block, a foul, a steal, a substitution or a timeout in between), except at the
-      period's buzzer, where it is a placeholder. One after a missed free throw does not count: the NCAA logs most of those as dead;
+      period's buzzer, where it is a placeholder. One after a missed free throw does not count: the NCAA logs most
+      of those as dead;
     * ``duration_seconds`` (``last_event_time``) and ``seconds_to_first_shot`` (``first_shot_time``, null with no
       field-goal attempt), Float64, both from the change of possession. ``start_seconds_remaining`` is the clock at the
       possession's first play-by-play row, which can be later, so the two clocks do not give the duration;

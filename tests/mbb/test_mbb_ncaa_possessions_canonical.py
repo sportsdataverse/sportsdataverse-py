@@ -259,3 +259,28 @@ def test_the_defenses_rows_never_enter_the_offenses_box(
     key = (pl.col("contest_id") == pick["contest_id"]) & (pl.col("poss_num") == pick["poss_num"])
     got = ncaa_possessions_canonical(poss, edited).filter(key).select("oreb", "tov")
     assert got.equals(out.filter(key).select("oreb", "tov"))
+
+
+def test_number_in_period_and_scores_come_from_the_whole_pbp(
+    frames: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame],
+) -> None:
+    poss, pbp, out = frames
+    # one possession asked for alone keeps its place in the period, which the whole contest's pbp gives
+    some = poss.filter((pl.col("contest_id") == "6388769") & (pl.col("poss_num") == 60))
+    got = ncaa_possessions_canonical(some, pbp)
+    want = out.filter((pl.col("contest_id") == "6388769") & (pl.col("poss_num") == 60))
+    assert got["number_in_period"].to_list() == want["number_in_period"].to_list() and want["number_in_period"][0] > 1
+    # a scoreless row with null scores before a possession does not reset its start score
+    one = out.filter(pl.col("start_score_off") > 0).row(0, named=True)
+    rows = pbp.with_row_index("__i")
+    before = rows.filter((pl.col("contest_id") == one["contest_id"]))["__i"][one["start_order_index"] - 2]
+    blanked = rows.with_columns(
+        *(
+            pl.when(pl.col("__i") == before).then(None).otherwise(pl.col(c)).alias(c)
+            for c in ("home_score", "away_score")
+        )
+    ).drop("__i")
+    again = ncaa_possessions_canonical(poss, blanked).filter(
+        (pl.col("contest_id") == one["contest_id"]) & (pl.col("poss_num") == one["poss_num"])
+    )
+    assert again.select("start_score_off", "start_score_def").row(0) == (one["start_score_off"], one["start_score_def"])
