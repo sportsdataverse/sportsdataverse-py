@@ -45,3 +45,17 @@ def test_overtime_possessions_are_separate_drives():
     assert ot["drive.id"].n_unique() == 1
     assert ot["fixed_drive"].n_unique() == 2
     assert set(_COLS) <= set(_plays(252600087).columns)
+
+
+def test_every_overtime_period_opens_a_drive():
+    """401677180 (Pitt-Toledo, six overtimes): college overtime has no kickoff, and the team with the ball last in a
+    period is usually first in the next. Each overtime period opens a drive; none runs on from regulation."""
+    plays = _plays(401677180).filter(pl.col("type.text") != "Timeout")
+    # a drive may run across a quarter break in regulation; one that reaches overtime spans no other period
+    periods = plays.group_by("fixed_drive").agg(pl.col("period.number").unique())
+    reaching_ot = periods.filter(pl.col("period.number").list.max() > 4)
+    assert reaching_ot.filter(pl.col("period.number").list.len() > 1).is_empty()
+    assert plays["fixed_drive"].n_unique() == plays["drive.id"].n_unique()  # 37 and 37
+    first = plays.with_columns(new_period=pl.col("period.number") != pl.col("period.number").shift(1))
+    first = first.with_columns(new_drive=pl.col("fixed_drive") != pl.col("fixed_drive").shift(1))
+    assert first.filter((pl.col("new_period") == True) & (pl.col("period.number") > 4))["new_drive"].all()

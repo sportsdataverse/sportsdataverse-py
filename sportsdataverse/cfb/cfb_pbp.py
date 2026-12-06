@@ -12044,7 +12044,7 @@ class CFBPlayProcess(object):
                     .pipe(self.__process_cpoe)
                     .pipe(self.__process_xpass)
                     .pipe(self.__add_drive_data)
-                    .pipe(_add_fixed_drives_series)
+                    .pipe(_add_fixed_drives_series, ot_period_drives=True)
                     .pipe(self.__process_qbr)
                 )
                 self.plays_json = self.plays_json.pipe(self.__join_participants)

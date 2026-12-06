@@ -8,8 +8,13 @@ import polars as pl
 __all__ = ["add_fixed_drives_series"]
 
 
-def add_fixed_drives_series(play_df: pl.DataFrame) -> pl.DataFrame:
-    """Add nflfastR-parity ``fixed_drive`` and ``series`` columns.
+def add_fixed_drives_series(play_df: pl.DataFrame, *, ot_period_drives: bool = False) -> pl.DataFrame:
+    """Add nflfastR-parity ``fixed_drive`` and ``series`` columns (used by the NFL and CFB play processors).
+
+    ``ot_period_drives`` (CFB): every overtime period (``period.number`` > 4) is its own half, so its first play
+    opens a drive. College overtime has no kickoff, and the team with the ball last in a period is usually first
+    in the next (Toledo's last regulation drive and its overtime touchdown were one drive in 401677180). A
+    two-point shootout possession (third overtime on, 2021+) has no nflfastR result: ``fixed_drive_result`` is null.
 
     Reconstructs nflverse/nflfastR's drive- and series-numbering scheme on
     top of the ESPN ``NFLPlayProcess`` frame so the ESPN-constructed output
@@ -56,7 +61,11 @@ def add_fixed_drives_series(play_df: pl.DataFrame) -> pl.DataFrame:
         play_df.with_columns(
             pl.col("pos_team").alias("_ff_posteam"),
             pl.col("def_pos_team").alias("_ff_defteam"),
-            pl.col("half").alias("_ff_half"),
+            (
+                pl.when(pl.col("period.number") > 4).then(pl.col("period.number")).otherwise(pl.col("half"))
+                if ot_period_drives and "period.number" in play_df.columns
+                else pl.col("half")
+            ).alias("_ff_half"),
             pl.col("down").alias("_ff_down"),
             pl.col("start.distance").alias("_ff_ydstogo"),
             pl.col("statYardage").alias("_ff_ygained"),
