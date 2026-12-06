@@ -8,8 +8,8 @@ does not ask for it pays nothing.
 
 The join matches each alternate play to the ESPN play with the same period, the same lead player's surname and the
 same kind (a run or a pass; ESPN writes a scramble as a rush), nearest on the game clock and within 12 seconds, one to
-one. The clock is the play text's own "(MM:SS)" (ESPN's ``clock.displayValue`` repeats across a stretch of rows, so a
-play without the prefix stays unmatched), and every overtime is one period, as Fox files it. Unmatched ESPN plays keep
+one. The clock is the play text's own "(MM:SS)", else ESPN's ``clock.displayValue``. Every overtime is one period, as
+Fox files it, and with no game clock there a player's overtime plays of one kind pair in order. Unmatched ESPN plays keep
 null labels; a game with no Fox / CBS coverage gets the columns, all null, from an empty alternate frame
 (``fox_alt_plays({})``).
 
@@ -31,6 +31,8 @@ _TOLERANCE = 12
 #: ESPN's 2026 LiveStats text names the lead player after a jersey ("(11:42) Shotgun #12 J.Smith pass ..."); older and
 #: other text leads with the name ("J.Smith pass ...").
 _ESPN_LEAD = r"#\d+ [A-Z][\w'\-]*\.\s?([\w'\-]+)"
+#: Older ESPN text spells the whole name ("Keelon Russell run for 23 yds").
+_ESPN_FULL_LEAD = r"^[A-Z][a-z][\w'\-]* ([A-Z][\w'\-]+) (?:run|rush|pass|sacked|scrambles?)\b"
 _ALT_LEAD = r"^[A-Z][\w'\-]*\.\s?([\w'\-]+)"
 
 
@@ -40,10 +42,12 @@ def _secs(clock: pl.Expr) -> pl.Expr:
 
 def _espn_kind() -> pl.Expr:
     """An ESPN play's kind from its text: a pass (sacks and spikes too), a run (a scramble is a rush), or other."""
+    # the play itself: not a two-point "pass attempt" after its TOUCHDOWN, nor a "Pass Interference" foul
+    play = pl.col("text").str.replace(r"(?s)\b(?:TOUCHDOWN|PENALTY)\b.*$", "")
     return (
-        pl.when(pl.col("text").str.contains(r"(?i)\b(?:pass|sacked|spike)\b"))
+        pl.when(play.str.contains(r"\b(?:pass|sacked|spike|Spike)\b"))
         .then(pl.lit("pass"))
-        .when(pl.col("text").str.contains(r"(?i)\b(?:rush|run|kneel|scramble)"))
+        .when(play.str.contains(r"\b(?:rush|runs?|kneels?|scrambles?)\b"))
         .then(pl.lit("run"))
         .otherwise(pl.lit("other"))
     )
@@ -56,10 +60,18 @@ def _alt_kind() -> pl.Expr:
         .then(pl.lit("run"))
         .when(pl.col("text").str.contains(r"(?i)\b(?:pass|sacked|spikes)\b"))
         .then(pl.lit("pass"))
-        .when(pl.col("text").str.contains(r"(?i)\b(?:rushed|rush|kneels)\b"))
+        # lowercase verbs only: "G.Rush punts" is a punt
+        .when(pl.col("text").str.contains(r"\b(?:rushed|kneels)\b"))
         .then(pl.lit("run"))
         .otherwise(pl.lit("other"))
     )
+
+
+def _overtime_order() -> pl.Expr:
+    """The join's time: the clock, but in overtime (no game clock: every play is "0:00") the play's order among the same
+    player's plays of the same kind, so his first overtime run pairs with his first."""
+    order = pl.int_range(pl.len()).over(["_period", "_sn", "_kind"])
+    return pl.when(pl.col("_period") == 5).then(order).otherwise(pl.col("_t"))
 
 
 def fox_alt_plays(fox: Mapping[str, Any]) -> pl.DataFrame:
@@ -93,7 +105,7 @@ def add_alt_scramble_labels(plays: pl.DataFrame, alt_plays: pl.DataFrame, source
 
     Args:
         plays (pl.DataFrame): One game's processed ESPN plays, with ``id``, ``text`` and ``period.number`` (the clock
-            is read from the text's "(MM:SS)", else ``clock.displayValue``).
+            is read from the text's "(MM:SS)", else ``clock.displayValue``; overtime pairs by play order).
         alt_plays (pl.DataFrame): The same game's alternate plays, as :func:`fox_alt_plays` / :func:`cbs_alt_plays`
             build them (``period``, ``clock``, ``text``).
         source (str): ``"fox"`` or ``"cbs"``, written to ``alt_label_source``.
@@ -120,7 +132,12 @@ def add_alt_scramble_labels(plays: pl.DataFrame, alt_plays: pl.DataFrame, source
     if source not in ("fox", "cbs"):
         raise ValueError(f"source must be 'fox' or 'cbs', not {source!r}")
     plays = plays.drop(*_OUTPUTS, strict=False)
-    clock = pl.col("text").str.extract(r"^\((\d{1,2}:\d{2})\)", 1)
+    # the text's own "(MM:SS)", else ESPN's display clock (a stale repeat across a stretch of rows, but the surname and
+    # kind keys keep it honest: recovering those rows lands no scramble on a pass or sack)
+    clock = pl.coalesce(
+        pl.col("text").str.extract(r"^\((\d{1,2}:\d{2})\)", 1),
+        pl.col("clock.displayValue") if "clock.displayValue" in plays.columns else pl.lit(None, pl.String),
+    )
     espn = (
         plays.with_row_index("_row")
         .select(
@@ -128,10 +145,15 @@ def add_alt_scramble_labels(plays: pl.DataFrame, alt_plays: pl.DataFrame, source
             pl.min_horizontal(pl.col("period.number").cast(pl.Int64), pl.lit(5)).alias("_period"),
             _espn_kind().alias("_kind"),
             _secs(clock).alias("_t"),
-            pl.coalesce(pl.col("text").str.extract(_ESPN_LEAD, 1), pl.col("text").str.extract(_ALT_LEAD, 1))
+            pl.coalesce(
+                pl.col("text").str.extract(_ESPN_LEAD, 1),
+                pl.col("text").str.extract(_ALT_LEAD, 1),
+                pl.col("text").str.extract(_ESPN_FULL_LEAD, 1),
+            )
             .str.to_lowercase()
             .alias("_sn"),
         )
+        .with_columns(_t=_overtime_order())
         .drop_nulls()
     )
     alt = (
@@ -142,6 +164,7 @@ def add_alt_scramble_labels(plays: pl.DataFrame, alt_plays: pl.DataFrame, source
             pl.col("text").str.extract(_ALT_LEAD, 1).str.to_lowercase().alias("_sn"),
             pl.col("text").str.contains(r"(?i)\bscrambles\b").cast(pl.Int8).alias("qb_scramble_alt"),
         )
+        .with_columns(_t=_overtime_order())
         .drop_nulls(["_period", "_t", "_sn"])
         .with_columns(_t_alt=pl.col("_t"))
     )

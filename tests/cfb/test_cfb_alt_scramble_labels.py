@@ -83,12 +83,60 @@ def test_the_same_passers_spike_and_run_seconds_apart_keep_their_own_labels():
     assert add_alt_scramble_labels(espn, fox, "fox")["qb_scramble_alt"].to_list() == [0, 1]
 
 
-def test_no_clock_prefix_is_no_match_and_every_overtime_is_one_period():
-    espn = ESPN.head(1).with_columns(pl.col("text").str.replace(r"^\(06:20\) ", ""))  # its clock is a stale repeat
-    assert add_alt_scramble_labels(espn, FOX, "fox")["qb_scramble_alt"].to_list() == [None]
-    ot = ESPN.head(1).with_columns(pl.lit(7).alias("period.number"))  # ESPN's third overtime; Fox files it as 5
-    fox_ot = FOX.head(1).with_columns(pl.lit(5, pl.Int64).alias("period"))
-    assert add_alt_scramble_labels(ot, fox_ot, "fox")["qb_scramble_alt"].to_list() == [1]
+def test_a_row_without_a_clock_prefix_falls_back_to_the_display_clock_within_12_seconds():
+    bare = ESPN.head(1).with_columns(pl.col("text").str.replace(r"^\(06:20\) ", ""))
+    near = bare.with_columns(pl.lit("6:18").alias("clock.displayValue"))
+    stale = bare.with_columns(pl.lit("9:47").alias("clock.displayValue"))  # a repeat from minutes earlier
+    assert add_alt_scramble_labels(near, FOX, "fox")["qb_scramble_alt"].to_list() == [1]
+    assert add_alt_scramble_labels(stale, FOX, "fox")["qb_scramble_alt"].to_list() == [None]
+
+
+def test_overtime_pairs_a_players_plays_in_order():
+    # no game clock in overtime (every play "0:00" or none); Fox files every overtime as period 5, ESPN 5, 6, 7
+    espn = pl.DataFrame(
+        {
+            "id": ["a", "b"],
+            "period.number": [6, 6],
+            "text": [
+                "(00:00) #3 M.Burch rush left for 4 yards gain",
+                "(00:00) #3 M.Burch rush middle for 9 yards gain",
+            ],
+            "rush": [True, True],
+            "pass": [False, False],
+            "sack": [False, False],
+        }
+    )
+    fox = pl.DataFrame(
+        {
+            "period": [5, 5],
+            "clock": ["0:00", "0:00"],
+            "text": ["M.Burch rushed for 4 yards.", "M.Burch steps back to pass. M.Burch scrambles for 9 yards."],
+        }
+    )
+    assert add_alt_scramble_labels(espn, fox, "fox")["qb_scramble_alt"].to_list() == [0, 1]
+
+
+def test_a_plays_kind_reads_the_play_not_its_try_or_foul():
+    espn = pl.DataFrame(
+        {
+            "id": ["td"],
+            "period.number": [1],
+            # a scramble for a touchdown, then a two-point pass: the play is the run
+            "text": [
+                "(12:12) #1 C.Brown rush left for 7 yards gain to the KU00 for a TOUCHDOWN, 2 point pass attempt failed"
+            ],
+            "rush": [True],
+            "pass": [False],
+            "sack": [False],
+        }
+    )
+    fox = pl.DataFrame({"period": [1], "clock": ["12:12"], "text": ["C.Brown scrambles for 7 yards. TOUCHDOWN."]})
+    assert add_alt_scramble_labels(espn, fox, "fox")["qb_scramble_alt"].to_list() == [1]
+    # "G.Rush punts" names a punter, not a run
+    punt = pl.DataFrame({"period": [1], "clock": ["12:12"], "text": ["G.Rush punts 40 yards."]})
+    from sportsdataverse.cfb.cfb_alt_scramble_labels import _alt_kind
+
+    assert punt.select(_alt_kind())["literal"].to_list() == ["other"]
 
 
 def test_an_uncovered_game_gets_the_columns_all_null_and_fox_payloads_flatten():
