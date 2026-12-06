@@ -682,8 +682,8 @@ def _keep_actor_lineup(
     cand = names.get(in_name or "", set()) & (q - p)
     if actor not in p - q or len(cand) != 1:
         return None
-    five: list[int | None] = sorted((q - cand) | {actor})
-    return five + [None] * (5 - len(five))
+    five = sorted((q - cand) | {actor})
+    return [*five, *[None] * (5 - len(five))]
 
 
 def _resolve_team_oncourt(
@@ -793,7 +793,7 @@ def _resolve_team_oncourt(
                 idx = post_idx
                 actor = row.get("person_id")
                 own = [s for s in subs if s[0] > an and actor and s[1] == int(actor)]
-                if own:
+                if own and actor:
                     pre_idx = max(0, min(int(np.searchsorted(boundaries, elapsed, side="left") - 1), n_intervals))
                     if names is None:
                         names = _stint_name_map(stints)
