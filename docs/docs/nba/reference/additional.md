@@ -56,8 +56,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 |---|---|
 | [nba_live_boxscore](additional/nba-stats-api.md#nba_live_boxscore) | Fetch and parse NBA cdn.nba.com liveData boxscore for a game. |
 | [nba_live_pbp](additional/nba-stats-api.md#nba_live_pbp) | Fetch and parse NBA cdn.nba.com liveData play-by-play for a game. |
-| [nba_pbp_canonical](additional/nba-stats-api.md#nba_pbp_canonical) | Add the canonical cross-league columns to `nba_stats_pbp` / `wnba_stats_pbp` rows. |
-| [nba_pbp_possession_flags](additional/nba-stats-api.md#nba_pbp_possession_flags) | Add each row's possession offense, defense and flags from the stats.nba.com possessions release. |
+| [nba_pbp_canonical](additional/nba-stats-api-2.md#nba_pbp_canonical) | Add the canonical cross-league columns to `nba_stats_pbp` / `wnba_stats_pbp` rows. |
+| [nba_pbp_possession_flags](additional/nba-stats-api-2.md#nba_pbp_possession_flags) | Add each row's possession offense, defense and flags from the stats.nba.com possessions release. |
 
 ## NBA Official Injury Report
 

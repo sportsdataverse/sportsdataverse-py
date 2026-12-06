@@ -29,8 +29,15 @@ from __future__ import annotations
 import polars as pl
 
 from sportsdataverse._basketball_pbp_flags import DESCRIPTOR_SCHEMA
+from sportsdataverse._basketball_possession_context import CONTEXT_SCHEMA, ncaa_possession_context
 
-__all__ = ["NCAA_DESCRIPTOR_SCHEMA", "NCAA_EXTRA_SCHEMA", "add_ncaa_descriptors"]
+__all__ = [
+    "NCAA_DESCRIPTOR_SCHEMA",
+    "NCAA_EXTRA_SCHEMA",
+    "NCAA_PBP_ADDED_SCHEMA",
+    "add_ncaa_descriptors",
+    "add_ncaa_pbp_columns",
+]
 
 #: NCAA-only: a one-and-one foul, and the technical's class, lower-cased: the word after the technical
 #: (``classa``, ``classb``, ``administrative``, ``contactdeadball``, ``benchclassb``, ``coachclassb``, and in
@@ -38,6 +45,8 @@ __all__ = ["NCAA_DESCRIPTOR_SCHEMA", "NCAA_EXTRA_SCHEMA", "add_ncaa_descriptors"
 NCAA_EXTRA_SCHEMA: dict[str, pl.DataType] = {"is_one_and_one": pl.Boolean(), "foul_tech_class": pl.String()}
 #: Every column :func:`add_ncaa_descriptors` appends, in order.
 NCAA_DESCRIPTOR_SCHEMA: dict[str, pl.DataType] = {**DESCRIPTOR_SCHEMA, **NCAA_EXTRA_SCHEMA}
+#: every column ``parse_ncaa_bb_game_pbp`` adds after the qualifiers: the descriptors, then the possession context
+NCAA_PBP_ADDED_SCHEMA: dict[str, pl.DataType] = {**NCAA_DESCRIPTOR_SCHEMA, **CONTEXT_SCHEMA}
 
 _FG_TYPES = ("Two Point Jumper", "Three Point Jumper", "Layup", "Dunk", "Hook", "Tip In")
 _FAMILY = {"Layup": "layup", "Dunk": "dunk", "Hook": "hook", "Tip In": "tip"}
@@ -333,3 +342,41 @@ def add_ncaa_descriptors(pbp: pl.DataFrame) -> pl.DataFrame:
     return out.with_columns(pl.when(split).then(pl.col(c)).cast(t) for c, t in NCAA_DESCRIPTOR_SCHEMA.items()).select(
         [*pbp_in, *NCAA_DESCRIPTOR_SCHEMA]
     )
+
+
+def add_ncaa_pbp_columns(pbp: pl.DataFrame) -> pl.DataFrame:
+    """:data:`NCAA_PBP_ADDED_SCHEMA` on ``parse_ncaa_bb_game_pbp`` rows: the descriptors, then the context.
+
+    :func:`add_ncaa_descriptors`, then
+    :func:`~sportsdataverse._basketball_possession_context.ncaa_possession_context` (possession start type,
+    ATO, seconds into the possession, putback, and-one, free-throw trips, end-of-period heave, clutch).
+
+    Args:
+        pbp: One or more games of ``parse_ncaa_bb_game_pbp`` rows, in play order.
+
+    Returns:
+        ``pbp`` with the columns appended (replaced when already there).
+
+    Raises:
+        ValueError: When ``pbp`` lacks a column the context rules read.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mbb.mbb_ncaa_game_pbp import parse_ncaa_bb_game_pbp
+            from sportsdataverse.mbb.mbb_ncaa_descriptors import add_ncaa_pbp_columns
+            pbp = add_ncaa_pbp_columns(parse_ncaa_bb_game_pbp(html, "6616256"))
+            print(pbp["possession_start_type"].value_counts())
+
+        Free-throw trips::
+
+            pbp.filter(pl.col("ft_trip_id").is_not_null()).group_by("ft_trip_kind").len()
+
+        See Also:
+            * `hoopR`_ -- men's basketball in R
+            * `wehoop`_ -- women's basketball in R
+
+        .. _hoopR: https://hoopR.sportsdataverse.org
+        .. _wehoop: https://wehoop.sportsdataverse.org
+    """
+    return ncaa_possession_context(add_ncaa_descriptors(pbp))
