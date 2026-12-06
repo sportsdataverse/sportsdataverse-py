@@ -476,14 +476,21 @@ def _possession_box(pbp: pl.DataFrame) -> pl.DataFrame:
         (live_miss & offense).sum().cast(pl.Int64).alias("__nmiss"),
         (pl.col("is_turnover") & offense).sum().cast(pl.Int64).alias("tov"),
     )
-    # the possession's place in its period, from the whole contest's play-by-play (not the possessions given). The
-    # defensive rebounds filed under the next possession go back to this one when that is the other team's, in the
+    # the possession's place in its period, from the whole contest's play-by-play (not the possessions given)
+    box = box.with_columns(
+        pl.col("poss_num").rank("dense").over("contest_id", "__period").cast(pl.Int64).alias("number_in_period")
+    )
+    return _credit_filed_next(box)
+
+
+def _credit_filed_next(box: pl.DataFrame) -> pl.DataFrame:
+    """Add the rebounds the play-by-play files under the next possession to the possession they belong to."""
+    # The defensive rebounds filed under the next possession go back to this one when that is the other team's, in the
     # same period and numbered next, and this one has a miss to end and no defensive rebound of its own (a defensive
     # rebound ends a possession); otherwise they are dropped as before. The offensive ones the same way, up to this
     # one's misses left to rebound (live ones: a rebound needs a miss to take). Both credits read the uncredited box
     # (26 possessions of MBB 2026 take both)
     box = box.with_columns(
-        pl.col("poss_num").rank("dense").over("contest_id", "__period").cast(pl.Int64).alias("number_in_period"),
         _filed_next_credit("__dreb_next").alias("__dreb_credit"),
         pl.min_horizontal(
             _filed_next_credit("__oreb_next"), (pl.col("__nmiss") - pl.col("oreb")).clip(lower_bound=0)
