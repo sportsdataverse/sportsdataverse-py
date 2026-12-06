@@ -7468,7 +7468,7 @@ class NFLPlayProcess(object):
 
     def __add_fixed_drives_series(self, play_df: pl.DataFrame) -> pl.DataFrame:
         """nflfastR's ``fixed_drive`` / ``series`` columns: :func:`sportsdataverse.football.fixed_drives.add_fixed_drives_series`."""
-        return _add_fixed_drives_series(play_df)
+        return _add_fixed_drives_series(play_df, ot_own_half=True)
 
     def __cast_box_score_column(self, play_df, column, target_type):
         if column in play_df.columns:
