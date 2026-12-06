@@ -326,7 +326,8 @@ def nba_matchup_stints(
     :func:`sportsdataverse.mbb.mbb_game_stints.mbb_matchup_stints`, on the same core.
 
     Args:
-        seasons: A season or list of seasons, named by the year it ends (``2026`` is 2025-26).
+        seasons: A season or list of seasons, named by the year it ends (``2026`` is 2025-26); a WNBA season
+            is its calendar year (``2026`` with ``league_id="10"`` is the 2026 WNBA season).
         league_id: ``"00"`` (NBA) or ``"10"`` (WNBA).
         return_as_pandas: Return a pandas frame instead of polars.
 

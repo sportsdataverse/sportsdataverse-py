@@ -190,7 +190,7 @@ The definitions are in `sportsdataverse._common.game_stints.matchup_stints`; the
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26). |
+| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26); a WNBA season is its calendar year (`2026` with `league_id="10"` is the 2026 WNBA season). |
 | `league_id` | `str` | `'00'` | `"00"` (NBA) or `"10"` (WNBA). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
 

@@ -696,6 +696,14 @@ def matchup_stints(rows: pl.DataFrame, *, player_dtype: pl.DataType) -> pl.DataF
         )
         .with_columns(pl.col("__stint").rank("dense").over(game).cast(pl.Int64).alias("stint_number"))
     )
+    # Clocks from the period's start and the seconds before: the stints tile the period even if a builder gave a
+    # period's last row a clock above 0 with the rest of the period in its seconds.
+    period = [*game, "period"]
+    before = pl.col("seconds").cum_sum().over(period, order_by="stint_number") - pl.col("seconds")
+    start = pl.col("clock_in").first().over(period, order_by="stint_number")
+    stints = stints.with_columns((start - before).alias("clock_in")).with_columns(
+        (pl.col("clock_in") - pl.col("seconds")).alias("clock_out")
+    )
     return (
         stints.with_columns(
             pl.col("clock_in").round(6),

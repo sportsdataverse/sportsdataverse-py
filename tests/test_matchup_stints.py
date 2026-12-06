@@ -155,3 +155,16 @@ def test_a_player_listed_twice_counts_once_and_nulls_trail() -> None:
         known = [x for x in h if x is not None]
         assert len(set(known)) == len(known)  # nobody twice
         assert h[: len(known)] == known  # nulls only at the end
+
+
+def test_stints_end_the_period_at_zero_even_if_the_last_row_does_not(
+    case: tuple[str, pl.DataFrame, pl.DataFrame, pl.DataFrame],
+) -> None:
+    # a row builder that leaves a period's last row at a clock above 0 (CodeRabbit): the stints still tile it
+    _, rows, _, out = case
+    last = pl.col("order").rank("ordinal", descending=True).over("game_id", "period") == 1
+    shifted = rows.with_columns(pl.when(last).then(pl.col("clock") + 20).otherwise(pl.col("clock")).alias("clock"))
+    got = matchup_stints(shifted, player_dtype=out.schema["home_player_1"])
+    ends = got.group_by("game_id", "period").agg(pl.col("clock_out").sort_by("stint_number").last())
+    assert (ends["clock_out"] == 0).all()
+    assert got.select("clock_in", "clock_out", "seconds").equals(out.select("clock_in", "clock_out", "seconds"))
