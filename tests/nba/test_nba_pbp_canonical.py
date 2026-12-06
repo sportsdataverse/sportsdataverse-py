@@ -282,3 +282,47 @@ def test_partial_slots_and_a_column_of_the_same_name_are_kept(pbp: pl.DataFrame)
     got = nba_pbp_canonical(partial)
     assert got.columns == partial.columns + list(_ADDED)
     assert (got["home_1_player_id"] == 7).all()
+
+
+def _unknown(pbp: pl.DataFrame, row: dict, slots: tuple[str, ...]) -> pl.DataFrame:
+    """``pbp`` with the given slots of one row set to ids no row of the game carries."""
+    hit = (pl.col("game_id") == row["game_id"]) & (pl.col("order_index") == row["order_index"])
+    return pbp.with_columns(
+        pl.when(hit).then(pl.lit(990 + i)).otherwise(pl.col(c)).alias(c) for i, c in enumerate(slots)
+    )
+
+
+def test_the_side_falls_back_through_the_five_and_then_the_defense(pbp: pl.DataFrame, out: pl.DataFrame) -> None:
+    row = out.filter(pl.col("off_player_1").is_not_null()).row(100, named=True)
+    want = (row["home_1_player_id"] == row["off_player_1"], row["away_1_player_id"] == row["off_player_1"])
+
+    def sides(frame: pl.DataFrame) -> tuple[object, object]:
+        got = nba_pbp_canonical(frame).filter(
+            (pl.col("game_id") == row["game_id"]) & (pl.col("order_index") == row["order_index"])
+        )
+        return got["home_1_player_id"][0], got["away_1_player_id"][0]
+
+    # the first offense player has no rows of his own: the next one decides (the defense unknown too, so it is
+    # the offense's own fallback that does)
+    h, a = sides(_unknown(pbp, row, (*_OFF[:1], *_DEF)))
+    assert (h == 990, a == 990) == want
+    # none of the five has rows (a 2023 playoff shot-clock turnover): the defense's team decides, opposite it
+    h, a = sides(_unknown(pbp, row, _OFF))
+    assert (h == 990, a == 990) == want
+    # nobody on the floor has rows: no side
+    assert sides(_unknown(pbp, row, (*_OFF, *_DEF))) == (None, None)
+    # the offense acts for a team that is neither side (its first player's rows relabelled): no side either
+    first = pl.col("person_id") == row["off_player_1"]
+    third = _unknown(pbp, row, _DEF).with_columns(
+        pl.when((pl.col("game_id") == row["game_id"]) & first).then(1).otherwise(pl.col("team_id")).alias("team_id")
+    )
+    assert sides(third) == (None, None)
+
+
+def test_the_input_slots_keep_their_dtype(pbp: pl.DataFrame) -> None:
+    floats = pbp.with_columns(pl.col(c).cast(pl.Float64) for c in (*_OFF, *_DEF))
+    got = nba_pbp_canonical(floats)
+    assert {c: got.schema[c] for c in (*_OFF, *_DEF)} == dict.fromkeys((*_OFF, *_DEF), pl.Float64())
+    assert got.select(*_OFF, *_DEF).equals(floats.select(*_OFF, *_DEF))  # only the new columns are Int64
+    text = pbp.with_columns(pl.col(c).cast(pl.Float64).cast(pl.Utf8) for c in (*_OFF, *_DEF))  # "203501.0"
+    assert nba_pbp_canonical(text).select(_LINEUP_ADDED).equals(nba_pbp_canonical(pbp).select(_LINEUP_ADDED))

@@ -27,7 +27,9 @@ output always holds these values (the v3 play descriptors of
 * when the pbp has the NBA release's ``off_player_n`` / ``def_player_n`` slots (the WNBA release has none), the
   on-floor ten in both orientations under the NCAA names: ``off_player_n_id`` / ``def_player_n_id`` and
   ``home_n_player_id`` / ``away_n_player_id``. The offense's side is the team that the first of its five with rows
-  of his own in the game acts for there; 0 of 25 million slots land on the wrong team in 1997, 2001, 2010 and 2026.
+  of his own in the game acts for there, or the side opposite the first such defender. In 1997, 2001, 2010, 2020,
+  2023 and 2026 every row with a lineup gets its sides, and none of the 37.6 million slots whose player has rows in
+  the game holds the other team's player.
 
 The assister id is the shooter's teammate in the same game whose name, accents, commas and case folded
 (``Jovic`` for ``Jović``), the description's assist name is: his ``player_name``, his ``player_name_i``, or the
@@ -153,40 +155,42 @@ _LINEUP_ADDED = (
 def _lineup_ids(out: pl.DataFrame) -> pl.DataFrame:
     """Both orientations of the on-floor ten.
 
-    The offense's side is the team that the first of its five with rows of his own in the game acts for there.
+    The offense's side is the team that the first of its five with rows of his own in the game acts for there;
+    when none of the five has rows, it is the side opposite the first such defender.
     """
-    # one id dtype on both sides of the join (a pandas round trip with nulls turns the slots Float64)
-    out = out.with_columns(pl.col(c).cast(pl.Int64) for c in (*_OFF, *_DEF))
+    # the slots as Int64 ids, read through Float64 so a pandas round trip ("203501.0", 203501.0) still joins; the
+    # input's own slot columns stay as they are
+    ids = [pl.col(c).cast(pl.Float64, strict=False).cast(pl.Int64).alias(c) for c in (*_OFF, *_DEF)]
     team_of = (
         out.filter((pl.col("team_id") != 0) & pl.col("person_id").is_not_null())
         .group_by("game_id", pl.col("person_id").cast(pl.Int64))
         .agg(pl.col("team_id").mode().min().alias("__team"))
     )
-    for c in _OFF:
-        out = out.join(
-            team_of.rename({"person_id": c, "__team": f"__t_{c}"}),
-            on=["game_id", c],
-            how="left",
-            maintain_order="left",
+    narrow = out.select("game_id", "home_team_id", "away_team_id", *ids)
+    for c in (*_OFF, *_DEF):
+        narrow = narrow.join(
+            team_of.rename({"person_id": c, "__team": f"__t_{c}"}), on=["game_id", c], how="left", maintain_order="left"
         )
     off_team = pl.coalesce(f"__t_{c}" for c in _OFF)
-    # null where the five act for no known team, or for neither side
-    home_ball, away_ball = off_team == pl.col("home_team_id"), off_team == pl.col("away_team_id")
-    slots = [
-        *(pl.col(o).cast(pl.Int64).alias(f"off_player_{n}_id") for n, o in enumerate(_OFF, 1)),
-        *(pl.col(d).cast(pl.Int64).alias(f"def_player_{n}_id") for n, d in enumerate(_DEF, 1)),
+    def_team = pl.coalesce(f"__t_{c}" for c in _DEF)
+    home, away = pl.col("home_team_id"), pl.col("away_team_id")
+    # null where neither five acts for a known team, or the team is neither side
+    home_ball = pl.when(off_team.is_not_null()).then(off_team == home).otherwise(def_team == away)
+    away_ball = pl.when(off_team.is_not_null()).then(off_team == away).otherwise(def_team == home)
+    slots = narrow.select(
+        *(pl.col(o).alias(f"off_player_{n}_id") for n, o in enumerate(_OFF, 1)),
+        *(pl.col(d).alias(f"def_player_{n}_id") for n, d in enumerate(_DEF, 1)),
         *(
             pl.when(home_ball == True)
             .then(pl.col(own))
             .when(away_ball == True)
             .then(pl.col(other))
-            .cast(pl.Int64)
             .alias(f"{side}_{n}_player_id")
             for side, mine, theirs in (("home", _OFF, _DEF), ("away", _DEF, _OFF))
             for n, (own, other) in enumerate(zip(mine, theirs, strict=True), 1)
         ),
-    ]
-    return out.with_columns(*slots).drop(f"__t_{c}" for c in _OFF)
+    )
+    return out.with_columns(slots.get_columns())
 
 
 _TIMEOUT_TYPE = {
