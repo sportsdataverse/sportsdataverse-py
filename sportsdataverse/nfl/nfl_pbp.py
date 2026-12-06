@@ -807,7 +807,8 @@ def _nfl_penalty_first_down() -> pl.Expr:
     """
     text = pl.col("text").fill_null("")
     first_on_defense = pl.col("penalized_team") == pl.col("def_pos_team")
-    first_team = text.str.extract(r"(?i)penalty on ([A-Z]{2,4})\b", 1)
+    # the same read as penalized_team's (``_NFL_PENALTY_ON_RE``), so the two always name one clause
+    first_team = text.str.extract(_NFL_PENALTY_ON_RE.pattern, 1)
 
     def by_defense(pattern: str) -> pl.Expr:
         team = text.str.extract(pattern.replace("penalty on [^,]+,", "penalty on ([A-Z]{2,4})[^,]*,", 1), 1)

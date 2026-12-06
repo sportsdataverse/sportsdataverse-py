@@ -543,28 +543,44 @@ def test_a_declined_defensive_foul_then_an_accepted_offensive_one_is_no_first_do
 
 
 @pytest.mark.parametrize(
-    ("fouls", "first_down"),
+    ("fouls", "first_down", "title"),
     [
         # the defense's foul declined, then the offense's own "Unnecessary Roughness": no first down
         (
             "PENALTY on SEA-J.Sweat, Defensive Offside, 5 yards, declined. "
             "PENALTY on ARI-J.Sundell, Unnecessary Roughness, 15 yards, accepted.",
             0,
+            "2nd & 18 · ARI 28",
         ),
         # the offense's foul declined, then the defense's roughing the passer: the offense's first down
         (
             "PENALTY on ARI-J.Sundell, False Start, 5 yards, declined. "
             "PENALTY on SEA-J.Sweat, Roughing the Passer, 15 yards, accepted.",
             1,
+            "2nd & 18 · ARI 28",
+        ),
+        # ESPN's mixed-case form (2010 DEN-SF): "Penalty on DEN..., declined. PENALTY on SF..., enforced"
+        (
+            "Penalty on ARI-J.Sundell, Illegal Use of Hands, declined. "
+            "PENALTY on SEA-J.Sweat, Roughing the Passer, 15 yards, enforced at ARI 28.",
+            1,
+            "2nd & 18 · ARI 28",
+        ),
+        # the line-to-gain arm: the defense's offside (not an automatic first down) reaches the line
+        (
+            "PENALTY on ARI-J.Sundell, False Start, 5 yards, declined. "
+            "PENALTY on SEA-J.Sweat, Defensive Offside, 15 yards, accepted. No Play.",
+            1,
+            "2nd & 10 · ARI 28",
         ),
     ],
 )
-def test_a_first_down_by_penalty_reads_the_side_of_the_foul_that_gives_it(row, fouls, first_down):
+def test_a_first_down_by_penalty_reads_the_side_of_the_foul_that_gives_it(row, fouls, first_down, title):
     # penalized_team names the first foul; the foul behind the first down may be a later one, on the other side
     payload = copy.deepcopy(_load("fox_nfl_401671775.json"))
     play = payload["pbp"]["sections"][0]["groups"][2]["plays"][4]
     text = f"K.Murray pass short right complete. {fouls}"
-    play["title"], play["playDescription"] = "2nd & 18 · ARI 28", text
+    play["title"], play["playDescription"] = title, text
     play["modalPlay"]["play"]["events"] = [{"leftToRight": True, "text": "PEN", "yardEnd": 43, "yardStart": 28}]
     served = _process_game(
         "nfl",
