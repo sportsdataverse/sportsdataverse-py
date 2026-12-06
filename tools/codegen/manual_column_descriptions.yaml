@@ -40892,7 +40892,7 @@ mbb_lineup_seasons:
     units with at least min_poss possessions (poss + opp_poss; default 200); null for a non-qualifier or a null rate, and
     for every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share one
     value.
-  rim_rate: 'Share of the unit''s field-goal attempts at the rim (dunk, layup, hook, tip-in). Null with a zero denominator.
+  rim_rate: 'Share of the unit''s field-goal attempts at the rim (a two under 4 ft on the shot chart, 2019 on; else a dunk, layup, tip-in or hook in the paint). Null with a zero denominator.
     Each event counts for the lineup on the floor at it (a free throw: the lineup at the last foul).'
   rim_rate_n: 'Sample size of rim_rate: the unit''s field-goal attempts.'
   rim_rate_pct: 'Percentile of rim_rate among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number ranked;
@@ -41155,7 +41155,7 @@ wbb_lineup_seasons:
     units with at least min_poss possessions (poss + opp_poss; default 200); null for a non-qualifier or a null rate, and
     for every unit of the group when fewer than ten qualifying units have a finite value of this rate or they all share one
     value.
-  rim_rate: 'Share of the unit''s field-goal attempts at the rim (dunk, layup, hook, tip-in). Null with a zero denominator.
+  rim_rate: 'Share of the unit''s field-goal attempts at the rim (a two under 4 ft on the shot chart, 2019 on; else a dunk, layup, tip-in or hook in the paint). Null with a zero denominator.
     Each event counts for the lineup on the floor at it (a free throw: the lineup at the last foul).'
   rim_rate_n: 'Sample size of rim_rate: the unit''s field-goal attempts.'
   rim_rate_pct: 'Percentile of rim_rate among the same qualified units: 100 * (n + 1 - rank) / (n + 1), n the number ranked;
@@ -52355,7 +52355,7 @@ team_game_expected:
   paint_pts: 'Points scored on possessions with a field-goal attempt at the rim or in the short midrange.'
   paint_ppp: 'Points per possession on possessions with a field-goal attempt at the rim or in the short midrange.'
   paint_poe: 'Field-goal points over expected on possessions with a field-goal attempt at the rim or in the short midrange.'
-  rim_fga: 'Field-goal attempts at the rim (pros: the restricted area, under 4 ft; college: within 4 ft).'
+  rim_fga: 'Field-goal attempts at the rim (pros: the restricted area, under 4 ft; college: under 4 ft).'
   rim_fgm: 'Field goals made at the rim.'
   rim_efg_pct: 'Effective field-goal percentage at the rim: points / (2 * attempts).'
   rim_xppp: 'Expected points per attempt at the rim.'
@@ -80735,7 +80735,7 @@ mbb_player_shot_zones:
     than ten players ranked.
   player_id: stats.ncaa.org player id (text).
   player_name: Player name as the shots release spells it.
-  rim_ast: Assisted makes by the player at the rim (within 4 ft, the shot chart's rim zone).
+  rim_ast: Assisted makes by the player at the rim (under 4 ft, the shot chart's rim zone).
   rim_ast_pct: Share of rim_fgm that were assisted, over the makes linked to a play-by-play row (whose assist is known); null
     with none.
   rim_ast_pct_n: 'Sample size of rim_ast_pct: makes linked to a play-by-play row in the zone.'
@@ -80751,8 +80751,8 @@ mbb_player_shot_zones:
   rim_fg_pct_rank: Rank of rim_fg_pct within the season (the highest ranks 1; ties average), among players whose rim_fg_pct_n
     reaches the rate's split-half gate (PLAYER_MIN_N); null under the gate, for a rate with no gate (never half signal), or
     with fewer than ten players ranked.
-  rim_fga: Attempts by the player at the rim (within 4 ft, the shot chart's rim zone).
-  rim_fgm: Makes by the player at the rim (within 4 ft, the shot chart's rim zone).
+  rim_fga: Attempts by the player at the rim (under 4 ft, the shot chart's rim zone).
+  rim_fgm: Makes by the player at the rim (under 4 ft, the shot chart's rim zone).
   rim_freq: 'rim_fga / (fga - unlocated_fga): the zone''s share of the located attempts (the four zones add up to 1); null
     with none.'
   rim_freq_n: 'Sample size of rim_freq: located attempts (fga - unlocated_fga).'
@@ -80931,7 +80931,7 @@ mbb_team_shot_zones:
   opp_mid_freq_rank: Rank of opp_mid_freq within the season (the highest ranks 1; ties average), among teams whose opp_mid_freq_n
     reaches the rate's split-half gate (TEAM_MIN_N); null under the gate, for a rate with no gate (never half signal), or
     with fewer than five teams ranked.
-  opp_rim_ast: 'Allowed: Assisted makes by the team''s opponents at the rim (within 4 ft, the shot chart''s rim zone).'
+  opp_rim_ast: 'Allowed: Assisted makes by the team''s opponents at the rim (under 4 ft, the shot chart''s rim zone).'
   opp_rim_ast_pct: 'Allowed: Share of opp_rim_fgm that were assisted, over the makes linked to a play-by-play row (whose assist
     is known); null with none.'
   opp_rim_ast_pct_n: 'Sample size of opp_rim_ast_pct: makes linked to a play-by-play row in the zone.'
@@ -80947,8 +80947,8 @@ mbb_team_shot_zones:
   opp_rim_fg_pct_rank: Rank of opp_rim_fg_pct within the season (the lowest ranks 1, the stingiest defense; ties average),
     among teams whose opp_rim_fg_pct_n reaches the rate's split-half gate (TEAM_MIN_N); null under the gate, for a rate with
     no gate (never half signal), or with fewer than five teams ranked.
-  opp_rim_fga: 'Allowed: Attempts by the team''s opponents at the rim (within 4 ft, the shot chart''s rim zone).'
-  opp_rim_fgm: 'Allowed: Makes by the team''s opponents at the rim (within 4 ft, the shot chart''s rim zone).'
+  opp_rim_fga: 'Allowed: Attempts by the team''s opponents at the rim (under 4 ft, the shot chart''s rim zone).'
+  opp_rim_fgm: 'Allowed: Makes by the team''s opponents at the rim (under 4 ft, the shot chart''s rim zone).'
   opp_rim_freq: 'Allowed: opp_rim_fga / (opp_fga - opp_unlocated_fga): the zone''s share of the located attempts (the four
     zones add up to 1); null with none.'
   opp_rim_freq_n: 'Sample size of opp_rim_freq: located attempts (opp_fga - opp_unlocated_fga).'
@@ -80959,7 +80959,7 @@ mbb_team_shot_zones:
     with fewer than five teams ranked.
   opp_unlocated_fga: 'Allowed: Attempts by the team''s opponents with no real location (the WNBA''s 1997-2010 hoop-centre
     placeholders; 0 elsewhere): counted in opp_fga, in no zone.'
-  rim_ast: Assisted makes by the team at the rim (within 4 ft, the shot chart's rim zone).
+  rim_ast: Assisted makes by the team at the rim (under 4 ft, the shot chart's rim zone).
   rim_ast_pct: Share of rim_fgm that were assisted, over the makes linked to a play-by-play row (whose assist is known); null
     with none.
   rim_ast_pct_n: 'Sample size of rim_ast_pct: makes linked to a play-by-play row in the zone.'
@@ -80975,8 +80975,8 @@ mbb_team_shot_zones:
   rim_fg_pct_rank: Rank of rim_fg_pct within the season (the highest ranks 1; ties average), among teams whose rim_fg_pct_n
     reaches the rate's split-half gate (TEAM_MIN_N); null under the gate, for a rate with no gate (never half signal), or
     with fewer than five teams ranked.
-  rim_fga: Attempts by the team at the rim (within 4 ft, the shot chart's rim zone).
-  rim_fgm: Makes by the team at the rim (within 4 ft, the shot chart's rim zone).
+  rim_fga: Attempts by the team at the rim (under 4 ft, the shot chart's rim zone).
+  rim_fgm: Makes by the team at the rim (under 4 ft, the shot chart's rim zone).
   rim_freq: 'rim_fga / (fga - unlocated_fga): the zone''s share of the located attempts (the four zones add up to 1); null
     with none.'
   rim_freq_n: 'Sample size of rim_freq: located attempts (fga - unlocated_fga).'
@@ -81414,7 +81414,7 @@ wbb_player_shot_zones:
     than ten players ranked.
   player_id: stats.ncaa.org player id (text).
   player_name: Player name as the shots release spells it.
-  rim_ast: Assisted makes by the player at the rim (within 4 ft, the shot chart's rim zone).
+  rim_ast: Assisted makes by the player at the rim (under 4 ft, the shot chart's rim zone).
   rim_ast_pct: Share of rim_fgm that were assisted, over the makes linked to a play-by-play row (whose assist is known); null
     with none.
   rim_ast_pct_n: 'Sample size of rim_ast_pct: makes linked to a play-by-play row in the zone.'
@@ -81430,8 +81430,8 @@ wbb_player_shot_zones:
   rim_fg_pct_rank: Rank of rim_fg_pct within the season (the highest ranks 1; ties average), among players whose rim_fg_pct_n
     reaches the rate's split-half gate (PLAYER_MIN_N); null under the gate, for a rate with no gate (never half signal), or
     with fewer than ten players ranked.
-  rim_fga: Attempts by the player at the rim (within 4 ft, the shot chart's rim zone).
-  rim_fgm: Makes by the player at the rim (within 4 ft, the shot chart's rim zone).
+  rim_fga: Attempts by the player at the rim (under 4 ft, the shot chart's rim zone).
+  rim_fgm: Makes by the player at the rim (under 4 ft, the shot chart's rim zone).
   rim_freq: 'rim_fga / (fga - unlocated_fga): the zone''s share of the located attempts (the four zones add up to 1); null
     with none.'
   rim_freq_n: 'Sample size of rim_freq: located attempts (fga - unlocated_fga).'
@@ -81610,7 +81610,7 @@ wbb_team_shot_zones:
   opp_mid_freq_rank: Rank of opp_mid_freq within the season (the highest ranks 1; ties average), among teams whose opp_mid_freq_n
     reaches the rate's split-half gate (TEAM_MIN_N); null under the gate, for a rate with no gate (never half signal), or
     with fewer than five teams ranked.
-  opp_rim_ast: 'Allowed: Assisted makes by the team''s opponents at the rim (within 4 ft, the shot chart''s rim zone).'
+  opp_rim_ast: 'Allowed: Assisted makes by the team''s opponents at the rim (under 4 ft, the shot chart''s rim zone).'
   opp_rim_ast_pct: 'Allowed: Share of opp_rim_fgm that were assisted, over the makes linked to a play-by-play row (whose assist
     is known); null with none.'
   opp_rim_ast_pct_n: 'Sample size of opp_rim_ast_pct: makes linked to a play-by-play row in the zone.'
@@ -81626,8 +81626,8 @@ wbb_team_shot_zones:
   opp_rim_fg_pct_rank: Rank of opp_rim_fg_pct within the season (the lowest ranks 1, the stingiest defense; ties average),
     among teams whose opp_rim_fg_pct_n reaches the rate's split-half gate (TEAM_MIN_N); null under the gate, for a rate with
     no gate (never half signal), or with fewer than five teams ranked.
-  opp_rim_fga: 'Allowed: Attempts by the team''s opponents at the rim (within 4 ft, the shot chart''s rim zone).'
-  opp_rim_fgm: 'Allowed: Makes by the team''s opponents at the rim (within 4 ft, the shot chart''s rim zone).'
+  opp_rim_fga: 'Allowed: Attempts by the team''s opponents at the rim (under 4 ft, the shot chart''s rim zone).'
+  opp_rim_fgm: 'Allowed: Makes by the team''s opponents at the rim (under 4 ft, the shot chart''s rim zone).'
   opp_rim_freq: 'Allowed: opp_rim_fga / (opp_fga - opp_unlocated_fga): the zone''s share of the located attempts (the four
     zones add up to 1); null with none.'
   opp_rim_freq_n: 'Sample size of opp_rim_freq: located attempts (opp_fga - opp_unlocated_fga).'
@@ -81638,7 +81638,7 @@ wbb_team_shot_zones:
     with fewer than five teams ranked.
   opp_unlocated_fga: 'Allowed: Attempts by the team''s opponents with no real location (the WNBA''s 1997-2010 hoop-centre
     placeholders; 0 elsewhere): counted in opp_fga, in no zone.'
-  rim_ast: Assisted makes by the team at the rim (within 4 ft, the shot chart's rim zone).
+  rim_ast: Assisted makes by the team at the rim (under 4 ft, the shot chart's rim zone).
   rim_ast_pct: Share of rim_fgm that were assisted, over the makes linked to a play-by-play row (whose assist is known); null
     with none.
   rim_ast_pct_n: 'Sample size of rim_ast_pct: makes linked to a play-by-play row in the zone.'
@@ -81654,8 +81654,8 @@ wbb_team_shot_zones:
   rim_fg_pct_rank: Rank of rim_fg_pct within the season (the highest ranks 1; ties average), among teams whose rim_fg_pct_n
     reaches the rate's split-half gate (TEAM_MIN_N); null under the gate, for a rate with no gate (never half signal), or
     with fewer than five teams ranked.
-  rim_fga: Attempts by the team at the rim (within 4 ft, the shot chart's rim zone).
-  rim_fgm: Makes by the team at the rim (within 4 ft, the shot chart's rim zone).
+  rim_fga: Attempts by the team at the rim (under 4 ft, the shot chart's rim zone).
+  rim_fgm: Makes by the team at the rim (under 4 ft, the shot chart's rim zone).
   rim_freq: 'rim_fga / (fga - unlocated_fga): the zone''s share of the located attempts (the four zones add up to 1); null
     with none.'
   rim_freq_n: 'Sample size of rim_freq: located attempts (fga - unlocated_fga).'
@@ -82391,7 +82391,7 @@ mbb_game_units:
     to the lineup at the last foul).
   rim_pct: Field-goal percentage at the rim, as a fraction. Null with a zero denominator.
   rim_pct_n: 'Sample size of rim_pct: the unit''s rim attempts.'
-  rim_rate: Share of the unit's field-goal attempts at the rim (dunk, layup, hook, tip-in). Null with a zero denominator.
+  rim_rate: Share of the unit's field-goal attempts at the rim (a two under 4 ft on the shot chart, 2019 on; else a dunk, layup, tip-in or hook in the paint). Null with a zero denominator.
   rim_rate_n: 'Sample size of rim_rate: the unit''s field-goal attempts.'
   season: Season, named by the year it ends (2025 is 2024-25).
   seconds: Game-clock seconds the unit's players were all on the floor together.
@@ -82535,7 +82535,7 @@ wbb_game_units:
     to the lineup at the last foul).
   rim_pct: Field-goal percentage at the rim, as a fraction. Null with a zero denominator.
   rim_pct_n: 'Sample size of rim_pct: the unit''s rim attempts.'
-  rim_rate: Share of the unit's field-goal attempts at the rim (dunk, layup, hook, tip-in). Null with a zero denominator.
+  rim_rate: Share of the unit's field-goal attempts at the rim (a two under 4 ft on the shot chart, 2019 on; else a dunk, layup, tip-in or hook in the paint). Null with a zero denominator.
   rim_rate_n: 'Sample size of rim_rate: the unit''s field-goal attempts.'
   season: Season, named by the year it ends (2025 is 2024-25).
   seconds: Game-clock seconds the unit's players were all on the floor together.

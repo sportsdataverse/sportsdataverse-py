@@ -234,3 +234,12 @@ def test_empty_before_tip_off() -> None:
 def test_unknown_league_raises() -> None:
     with pytest.raises(ValueError, match="league must be one of"):
         ge.shot_xfg(pl.DataFrame(), pl.DataFrame(schema=ge.CELLS_SCHEMA), league="g-league")
+
+
+def test_a_college_two_at_4_ft_is_short_mid() -> None:
+    # ESPN's whole-foot grid puts college shots at exactly 4.0 ft ((0, 40), (40, 0)): under 4 ft is the rim
+    shots = pl.DataFrame({"x_legacy": [0, 40, 30], "y_legacy": [40, 0, 20], "shot_value": [2, 2, 2]}).with_columns(
+        ((pl.col("x_legacy") ** 2 + pl.col("y_legacy") ** 2).sqrt() / 10).alias("_dist_ft")
+    )
+    got = shots.select(ge._zone(shots, "mbb", pl.lit(True)))["zone"].to_list()
+    assert got == ["short_mid", "short_mid", "rim"]
