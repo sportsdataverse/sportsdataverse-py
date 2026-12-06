@@ -472,6 +472,83 @@ def test_trip_free_throws_on_a_sub_tick_match_the_oracle(game_id: str) -> None:
         assert sides(got[a]) == sides(oracle[a]), f"[{game_id}] action {a}"
 
 
+_ACTOR_SUB_ROOT = _FIXTURES_ROOT / "rotation_actor_sub"
+
+#: Free throws whose shooter's own sub comes later at the same clock, after a teammate's sub:
+#: game -> (league_id, {action_number: shooter}, the shooter's own sub row).
+_ACTOR_SUB_ROWS = {
+    "0022400832": ("00", {697: 1628960}, 704),
+    "0021900505": ("00", {420: 203901, 427: 203901}, 431),
+    "1021800054": ("10", {55: 201506, 61: 201506}, 62),
+}
+
+
+def _actor_sub_lineups(game_id: str, mangle_own_sub: bool = False) -> tuple[dict[int, tuple], pl.DataFrame]:
+    import gzip
+
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+    from sportsdataverse.nba.nba_lineups import parse_rotation_resultsets, players_on_court_from_rotation
+
+    def load(name: str) -> dict:
+        return json.loads(gzip.decompress((_ACTOR_SUB_ROOT / game_id / name).read_bytes()))
+
+    league, rows, _ = _ACTOR_SUB_ROWS[game_id]
+    enh = enhanced_pbp_from_payload(load("playbyplayv3.json.gz"), league_id=league)
+    rotation = parse_rotation_resultsets(load("gamerotation.json.gz"))
+    if mangle_own_sub:  # the shooter's own sub names a player the rotation does not have
+        own = pl.col("is_substitution") & pl.col("person_id").is_in(list(set(rows.values())))
+        enh = enh.with_columns(
+            pl.when(own).then(pl.lit("SUB: Nobody FOR Someone")).otherwise(pl.col("description")).alias("description")
+        )
+    out = players_on_court_from_rotation(
+        enh,
+        rotation,
+        home_team_id=int(rotation["HomeTeam"][0]["TEAM_ID"]),
+        away_team_id=int(rotation["AwayTeam"][0]["TEAM_ID"]),
+        league_id=league,
+    )
+    cols = [f"home_player_{i}" for i in range(1, 6)] + [f"away_player_{i}" for i in range(1, 6)]
+    return {r["action_number"]: tuple(r[c] for c in cols) for r in out.to_dicts()}, enh
+
+
+@pytest.mark.parametrize("game_id", sorted(_ACTOR_SUB_ROWS))
+def test_rotation_keeps_the_shooter_on_court_until_his_own_sub(game_id: str) -> None:
+    """A shooter stays on court for his free throws when a teammate's sub at that clock comes first.
+
+    The team's first sub at a boundary tick switches the team to the after-tick five, which
+    leaves out a shooter whose own sub comes after his free throws (0022400832 Allen,
+    0021900505 Payton, WNBA 1021800054 Sanders). He keeps his place, and his own substitute
+    stays off, until his sub row.
+    """
+    got, _ = _actor_sub_lineups(game_id)
+    _, rows, own_sub = _ACTOR_SUB_ROWS[game_id]
+    for an, shooter in rows.items():
+        ten = [p for p in got[an] if p is not None]
+        assert shooter in ten, f"[{game_id}] action {an}"
+        assert len(ten) == len(set(ten)) == 10, f"[{game_id}] action {an}"
+        assert shooter not in got[own_sub], f"[{game_id}] his own sub row takes him off"
+
+
+@pytest.mark.parametrize("game_id", ["0022400832"])
+def test_rotation_keeps_the_team_rule_when_the_substitute_is_unmatched(game_id: str) -> None:
+    """When the shooter's substitute cannot be named from the rotation, the team-wide rule stands."""
+    got, _ = _actor_sub_lineups(game_id, mangle_own_sub=True)
+    for an, shooter in _ACTOR_SUB_ROWS[game_id][1].items():
+        assert shooter not in got[an]
+
+
+def test_rotation_name_map_keys_a_suffixed_last_name_both_ways() -> None:
+    """The rotation writes ``Bullock Jr.``; a ``SUB:`` description may write ``Bullock`` (0021900505)."""
+    import gzip
+
+    from sportsdataverse.nba.nba_lineups import _stint_name_map, parse_rotation_resultsets
+
+    raw = json.loads(gzip.decompress((_ACTOR_SUB_ROOT / "0021900505" / "gamerotation.json.gz").read_bytes()))
+    rotation = parse_rotation_resultsets(raw)
+    names = _stint_name_map(rotation["HomeTeam"] + rotation["AwayTeam"])
+    assert names["bullock jr."] == names["bullock"] == names["r. bullock"] == {203493}
+
+
 # ---------------------------------------------------------------------------
 # Offline tests for the public nba_on_court() fetcher (Task 6)
 # ---------------------------------------------------------------------------

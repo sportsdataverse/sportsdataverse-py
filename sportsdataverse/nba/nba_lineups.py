@@ -101,6 +101,14 @@ rotation change.  Two heuristics resolve this:
   Home and away sub maps are kept *separate* so that a substitution by the
   away team at time T does not influence the boundary resolution for a home
   team event at the same T.
+
+- **The actor's own sub**: one exception to POST-sub. When the event's actor is
+  leaving at T and his own sub row at T comes after the event, he stays on court
+  in place of his substitute (named in his ``SUB: X FOR Y`` row and matched to the
+  rotation by last name). A shooter is never replaced before his last free throw,
+  even when a teammate's sub at the same clock comes first. Everyone else still
+  follows the team's first sub, as a substitute at a free-throw tick enters before
+  the trip's last shot.
 """
 
 from __future__ import annotations
@@ -604,21 +612,78 @@ def _build_sub_map(
     pbp_rows: list[dict],
     pbp_times: list[float],
     team_id: int,
-) -> dict[float, int]:
-    """Return a map of ``elapsed -> earliest order key`` for *team_id* substitutions.
+) -> dict[float, list[tuple[int, Optional[int], Optional[str]]]]:
+    """Return ``elapsed -> [(order key, outgoing id, incoming name), ...]`` for *team_id* substitutions.
 
     Only rows where ``is_substitution is True`` and ``team_id`` matches are
-    considered.  The smallest ``_order`` key (the row's place in the frame's
-    event order) across all substitutions at a given elapsed time gives the
-    earliest boundary-creating event for that team at that time.
+    considered. Each list is sorted by the ``_order`` key (the row's place in the
+    frame's event order), so its first entry is the earliest boundary-creating
+    event for that team at that time. The outgoing id is the sub row's
+    ``person_id`` and the incoming name comes from its ``SUB: X FOR Y`` description
+    (:func:`_parse_sub_in_name`); either is ``None`` when the row lacks it.
     """
-    sub_map: dict[float, int] = {}
+    sub_map: dict[float, list[tuple[int, Optional[int], Optional[str]]]] = {}
     for row, elapsed in zip(pbp_rows, pbp_times):
         if row.get("is_substitution") and row.get("team_id") == team_id:
-            an = int(row["_order"])
-            if elapsed not in sub_map or an < sub_map[elapsed]:
-                sub_map[elapsed] = an
+            out_id = row.get("person_id")
+            sub_map.setdefault(elapsed, []).append(
+                (
+                    int(row["_order"]),
+                    int(out_id) if out_id else None,
+                    _parse_sub_in_name(row.get("description") or ""),
+                )
+            )
+    for subs in sub_map.values():
+        subs.sort(key=lambda s: s[0])
     return sub_map
+
+
+def _stint_name_map(stints: list[dict]) -> Dict[str, set[int]]:
+    """Map folded ``PLAYER_LAST`` and ``"f. last"`` keys to the stints' person ids.
+
+    A suffixed last name is keyed with and without it: the rotation writes ``"Bullock Jr."``
+    where the ``SUB:`` description may write ``"Bullock"`` (0021900505, 0022200410).
+    """
+    names: Dict[str, set[int]] = {}
+    for s in stints:
+        full = _fold_name(s.get("PLAYER_LAST"))
+        if not full:
+            continue
+        pid = int(s["PERSON_ID"])
+        first = _fold_name(s.get("PLAYER_FIRST"))
+        for last in {full, _NAME_SUFFIX.sub("", full)}:
+            names.setdefault(last, set()).add(pid)
+            if first:
+                names.setdefault(f"{first[0]}. {last}", set()).add(pid)
+    return names
+
+
+_NAME_SUFFIX = re.compile(r"\s+(?:jr|sr|ii|iii|iv|v)\.?$")
+
+
+def _keep_actor_lineup(
+    pre: list[int | None],
+    post: list[int | None],
+    actor: int,
+    in_name: Optional[str],
+    names: Dict[str, set[int]],
+) -> Optional[list[int | None]]:
+    """The post-boundary lineup with *actor* kept on court in place of his own substitute.
+
+    A player whose own sub at a tick comes after his event there was on court for it: a
+    shooter is never replaced before his last free throw, even when a teammate's sub at the
+    same clock comes first (0022400832, 1021800054). His substitute is the one entrant (in
+    *post* but not *pre*) that his sub's incoming *in_name* matches. Everyone else follows
+    the team-wide rule, which matches the rule that a substitute at a free-throw tick enters
+    before the trip's last shot. Returns ``None`` when *actor* is not leaving at this
+    boundary or his substitute cannot be matched to exactly one entrant.
+    """
+    p, q = {x for x in pre if x is not None}, {x for x in post if x is not None}
+    cand = names.get(in_name or "", set()) & (q - p)
+    if actor not in p - q or len(cand) != 1:
+        return None
+    five: list[int | None] = sorted((q - cand) | {actor})
+    return five + [None] * (5 - len(five))
 
 
 def _resolve_team_oncourt(
@@ -626,7 +691,7 @@ def _resolve_team_oncourt(
     pbp_rows: list[dict],
     pbp_times: list[float],
     pbp_period_start: list[bool],
-    sub_map: dict[float, int],
+    sub_map: dict[float, list[tuple[int, Optional[int], Optional[str]]]],
 ) -> list[list[int | None]]:
     """Map PBP elapsed times to sorted 5-player lineups using rotation stints.
 
@@ -643,8 +708,12 @@ def _resolve_team_oncourt(
             ``IN_TIME_REAL``/``OUT_TIME_REAL``).
         pbp_period_start: Per-row boolean — True if the event is at the very
             start of its period (``seconds_remaining >= period_length``).
-        sub_map: ``{elapsed: earliest _order}`` for substitutions belonging
-            to *this* team only (see :func:`_build_sub_map`).
+        sub_map: ``{elapsed: [(_order, outgoing id, incoming name), ...]}`` for
+            substitutions belonging to *this* team only, in event order (see
+            :func:`_build_sub_map`). A row on a boundary before all of them sees the
+            pre-boundary lineup; after any of them, the post-boundary one, except
+            that a row's actor whose own sub at that tick comes later stays on
+            court in place of his substitute (:func:`_keep_actor_lineup`).
 
     Returns:
         List of length ``len(pbp_times)``, each element a list of up to 5
@@ -696,6 +765,7 @@ def _resolve_team_oncourt(
 
     # Build a fast boundary-membership set for O(1) lookup.
     boundary_set: set[float] = set(boundaries.tolist())
+    names: Optional[Dict[str, set[int]]] = None  # built on first mid-tick row
 
     result: list[list[int | None]] = []
     for row, elapsed, is_ps in zip(pbp_rows, pbp_times, pbp_period_start):
@@ -712,13 +782,25 @@ def _resolve_team_oncourt(
         else:
             # Exactly on a boundary; use same-team substitution ordering to
             # decide whether this event sees the pre- or post-rotation lineup.
-            min_sub_an = sub_map.get(elapsed)
-            if min_sub_an is not None and min_sub_an < an:
-                # A same-team sub at this time preceded this event → POST-sub.
-                idx = int(np.searchsorted(boundaries, elapsed, side="right") - 1)
-            else:
+            subs = sub_map.get(elapsed, [])
+            post_idx = max(0, min(int(np.searchsorted(boundaries, elapsed, side="right") - 1), n_intervals))
+            if not subs or subs[0][0] >= an:
                 # No same-team sub preceded this event → PRE-boundary lineup.
                 idx = int(np.searchsorted(boundaries, elapsed, side="left") - 1)
+            else:
+                # A same-team sub at this time preceded this event → POST-sub, except
+                # an actor whose own sub at this tick is still to come.
+                idx = post_idx
+                actor = row.get("person_id")
+                own = [s for s in subs if s[0] > an and actor and s[1] == int(actor)]
+                if own:
+                    pre_idx = max(0, min(int(np.searchsorted(boundaries, elapsed, side="left") - 1), n_intervals))
+                    if names is None:
+                        names = _stint_name_map(stints)
+                    kept = _keep_actor_lineup(all_lineups[pre_idx], all_lineups[post_idx], int(actor), own[0][2], names)
+                    if kept is not None:
+                        result.append(kept)
+                        continue
 
         idx = max(0, min(idx, n_intervals))
         result.append(all_lineups[idx])
@@ -891,6 +973,8 @@ def players_on_court_from_rotation(
 
     # Fetch per-row elapsed times, period-start flags, and team-separated sub maps.
     need_cols = ["game_id", "action_number", "period", "seconds_remaining", "is_substitution", "team_id"]
+    # person_id (the outgoing player) and description (the incoming name) place each sub per player.
+    need_cols += [c for c in ("person_id", "description") if c in enhanced_pbp.columns]
     pbp_rows = enhanced_pbp.select(need_cols).to_dicts()
     # A same-clock tie resolves in the frame's event order: ``order_index`` when the frame
     # carries a complete, unique integer one, else row position. Never ``action_number``
