@@ -418,6 +418,13 @@ def load_cfb_pbp(seasons, return_as_pandas: bool = False):
         |qb_spike                                |Int64   |
         |xp_blocked                              |Int64   |
         |xp_block_player_name                    |String  |
+        |drive_start_transition                  |String  |
+        |short_field                             |Int64   |
+        |after_timeout                           |Int64   |
+        |secs_since_prev_snap                    |Float64 |
+        |two_minute_drill                        |Int64   |
+        |hurry_up                                |Int64   |
+        |garbage_time                            |Int64   |
         |passer_player_jersey                    |String  |
         |passer_player_position                  |String  |
         |rusher_player_jersey                    |String  |

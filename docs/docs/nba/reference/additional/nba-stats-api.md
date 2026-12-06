@@ -535,6 +535,7 @@ so the function can run twice.
 | `challenge_outcome` | String | Coach's challenge result, `accepted` (overturned) or `rejected`, on the Instant Replay row; null otherwise. |
 | `assist_player_name` | String | The assister as the description writes him (`Brunson` in `(Brunson 5 AST)`); null on unassisted rows. |
 | `assist_player_id` | Int64 | The assister's `person_id` (Int64): the shooter's teammate in the game whose name, accents, commas and case folded, is the assist name. Null when no teammate or two teammates carry it. |
+| `is_paint` | Boolean | True on a two-point attempt in the lane: 16 ft wide (`\|x_legacy\| <= 80`) out to the free-throw line (`y_legacy <= 137`), what the NCAA scorer's "points in the paint" tag marks. The release writes rim shots, and a few twos with no location, at (0, 0); those count. |
 
 **Raises**
 
@@ -574,13 +575,13 @@ nulls.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | `load_nba_stats_pbp` / `load_wnba_stats_pbp` rows. |
+| `pbp` | `DataFrame` |  | `load_nba_stats_pbp` / `load_wnba_stats_pbp` rows, every row of each game: the scoring tags read the rebounds and free throws before each shot, so a frame of shots alone tags nothing second-chance. |
 | `possessions` | `DataFrame` |  | `load_nba_stats_possessions` / `load_wnba_stats_possessions` rows of the same games, from the same build: a pbp from one rebuild and possessions from another assign rows to the wrong possessions (the NBA's `possession_number` catches it; the WNBA has none to check). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
 
 **Returns**
 
-`pbp` in its own row order with `offense_team_id` / `defense_team_id` (Int64) and `is_transition` / `is_garbage_time` (Boolean) appended. A column of the same name is replaced, so the function can run twice.
+`pbp` in its own row order with `offense_team_id` / `defense_team_id` (Int64), `is_transition` / `is_garbage_time` (Boolean) and the NCAA's event-level scoring tags appended: `is_second_chance` (an offense shot or free throw after a rebound by the offense earlier in the possession) and `is_from_turnover` (one in a possession that follows the other side's turnover in the same period). The possessions release's own `is_second_chance` is possession-level and is not the one added. A column of the same name is replaced, so the function can run twice.
 
 | col_name | type | description |
 |---|---|---|
@@ -637,6 +638,8 @@ nulls.
 | `defense_team_id` | Int64 | Team id of the possession's defense (Int64), from the same possession; null where `offense_team_id` is. |
 | `is_transition` | Boolean | The possession's transition flag from the possessions release: it starts off a made shot, a missed shot or a live-ball turnover, is not its period's first, and gets its first field-goal attempt within 8 seconds. The NCAA flag is a different rule: a first event within 10 seconds of the previous one, after a possession that ended on a terminal event. Null where `offense_team_id` is. |
 | `is_garbage_time` | Boolean | The possession's garbage-time flag from the possessions release (bigballR's margin-and-clock rule, the one behind the college flag); null where `offense_team_id` is. |
+| `is_second_chance` | Boolean | True on the offense's shot or free throw after a rebound by the offense earlier in the same possession (the NCAA event-level tag). A team rebound counts, on the side its `location` names; a rebound after a free throw that leaves the ball dead (not the last of its trip, or technical or flagrant) does not. The possessions release's own `is_second_chance` is possession-level. Null when `offense_team_id` is null (no possession covers the row). |
+| `is_from_turnover` | Boolean | True on the offense's shot or free throw in a possession that follows the other side's possession ending on a turnover, in the same period (the NCAA "points off turnovers" tag). Null when `offense_team_id` is null (no possession covers the row). |
 
 **Raises**
 

@@ -10272,6 +10272,8 @@ load_cfb_pbp:
     rows.
   adj_rush_yardage: Rushing yards capped at 10, the input to the line-yards decomposition. Assets published before the
     2026-10 line-yards fix cap at 8.
+  after_timeout: Binary indicator (1/0) that this is the first snap after a team timeout, with no down or kick between
+    (an official timeout, the two-minute warning and college's two-minute timeout are not one).
   air_yardsToEndzone: Yards to the endzone at the catch spot, parsed from the 2025+ vendor catch-spot text; null before 2025
     or when unresolvable.
   assist_tackle_1_player_id: ESPN athlete id of the first assisting tackler (ESPN `assistedBy`), or the first sacker on a
@@ -10343,6 +10345,12 @@ load_cfb_pbp:
   drive_offense_yards: Offensive yards gained on the drive.
   drive_play_index: Sequence number of the play within its drive.
   drive_start: Yard line at which the drive began.
+  drive_start_transition: 'How the possession began, in nflverse''s vocabulary (KICKOFF, PUNT, INTERCEPTION, FUMBLE,
+    DOWNS, MISSED_FG, BLOCKED_FG, BLOCKED_PUNT, MUFFED_PUNT, ONSIDE_KICK), read from the previous ESPN drive''s result
+    (older spellings mapped): a score, the end of a half or a defensive / return touchdown is followed by a KICKOFF;
+    ONSIDE_KICK, MUFFED_PUNT and a return FUMBLE are read from the plays and need the same team to keep the ball.
+    Constant within a drive; null where ESPN states no previous result, outside the vocabulary, and on a college
+    overtime possession.'
   drive_stopped: True when the play ended the drive.
   drive_total_yards: Total yards gained on the drive.
   early_down: True when the play is a scrimmage play on first or second down.
@@ -10419,6 +10427,8 @@ load_cfb_pbp:
   fumbling_team: Team id of the side that fumbled or muffed the ball, parsed from the play text.
   gameSpread: Point spread used as an input to the win-probability model.
   gameSpreadAvailable: True when a spread was available for the game.
+  garbage_time: 'Binary indicator (1/0) that the margin says the result is settled, Bill Connelly''s rule: the margin is
+    above 43 / 37 / 27 / 21 points in the 1st / 2nd / 3rd / 4th quarter (and overtime).'
   go_boost: 'cfb4th''s headline number: 100 * (go_wp - max(fg_wp, punt_wp)), in percentage points.'
   go_wp: 'Win probability from going for it on fourth down: conversion-probability-weighted mean of the success and failure
     states (cfb4th port).'
@@ -10438,6 +10448,9 @@ load_cfb_pbp:
   homeTimeoutCalled: True when the home team called a timeout on the play.
   home_wp_after_naive: End-of-play naive win probability mapped to the home team.
   home_wp_before_naive: Pre-snap naive win probability mapped to the home team.
+  hurry_up: Binary indicator (1/0) that at least half of the drive's snaps were no-huddle. Constant within a drive; null
+    where the feed records no no-huddle (a CFB game with none, partial before 2025; an NFL season with none, before
+    2008).
   int_turnover: Whether the play is an interception giveaway.
   interception_player_jersey: 'Jersey number of the interceptor, as text: the play text''s ("#12 K.Russell" -> "12"),
     else the game roster''s or box score''s for interception_player_id; null when neither has one.'
@@ -10590,6 +10603,12 @@ load_cfb_pbp:
   qb_spike: 'Binary indicator (1/0) that the play text says the ball was spiked: the vendor''s "pass incomplete, Spike"
     (from 2023). No other text form marks a spike, so it reads 0 before 2023; null in a season whose release was built
     before this column (load_cfb_pbp adds it as null until the season is rebuilt).'
+  secs_since_prev_snap: Wall-clock seconds since the drive's previous snap, from ESPN's wallclock. Null on a drive's
+    first snap, on a play that is not a snap, where the gap is 0 s, negative or over 15 minutes, right after a 0 s gap,
+    in a game whose wallclock is mostly frozen (CFB 2014-24 often records an update time), and before 2014 (no
+    wallclock).
+  short_field: 'Binary indicator (1/0) that the drive began in the opponent''s territory after a turnover: an
+    interception, fumble, turnover on downs, blocked kick or muffed punt. Constant within a drive.'
   solo_tackle_1_player_jersey: 'Jersey number of the solo tackler, as text: the play text''s ("#12 K.Russell" ->
     "12"), else the game roster''s or box score''s for solo_tackle_1_player_id; null when neither has one.'
   solo_tackle_1_player_position: 'ESPN position abbreviation of the solo tackler ("QB", "WR", "CB", ...): the play
@@ -10630,6 +10649,8 @@ load_cfb_pbp:
     the game roster''s or box score''s for td_player_id; null when neither has one.'
   td_player_position: 'ESPN position abbreviation of the touchdown scorer ("QB", "WR", "CB", ...): the play
     participant''s position, else the game roster''s for td_player_id.'
+  two_minute_drill: Binary indicator (1/0) that the drive began with 2:00 or less left in the 2nd or 4th quarter, and in
+    the 4th the offense was not ahead. Constant within a drive.
   two_point_passer_player_jersey: 'Jersey number of the two-point conversion passer, as text: the play text''s ("#12
     K.Russell" -> "12"), else the game roster''s or box score''s for two_point_passer_player_id; null when neither has
     one.'
@@ -83479,6 +83500,8 @@ build_nfl_season:
     is neither a kickoff nor typed "Penalty".
   aborted_play: Binary indicator (1/0) that the play text contains "Aborted" (a botched snap or exchange), nflfastR's
     clean_pbp rule.
+  after_timeout: Binary indicator (1/0) that this is the first snap after a team timeout, with no down or kick between
+    (an official timeout, the two-minute warning and college's two-minute timeout are not one).
   athlete_name: The play's passer, else its rusher (passer_player_name, then rusher_player_name); null when neither.
   awayScore: Away team's running score after the play -- ESPN's awayScore with feed errors repaired (a score rises
     only on or right after a scoring play).
@@ -83498,6 +83521,12 @@ build_nfl_season:
   distance: Yards to go for a first down at the start of the play (10 on a kickoff).
   downs_turnover: True on a 4th-down rush, pass or sack whose ESPN statYardage fell short of the distance and drew no
     penalty first down.
+  drive_start_transition: 'How the possession began, in nflverse''s vocabulary (KICKOFF, PUNT, INTERCEPTION, FUMBLE,
+    DOWNS, MISSED_FG, BLOCKED_FG, BLOCKED_PUNT, MUFFED_PUNT, ONSIDE_KICK), read from the previous ESPN drive''s result
+    (older spellings mapped): a score, the end of a half or a defensive / return touchdown is followed by a KICKOFF;
+    ONSIDE_KICK, MUFFED_PUNT and a return FUMBLE are read from the plays and need the same team to keep the ball.
+    Constant within a drive; null where ESPN states no previous result, outside the vocabulary, and on a college
+    overtime possession.'
   end_of_half: True on the play that ends a half -- the first half's last play, regulation's last play before
     overtime, and a completed game's last play (clock stoppages excluded).
   fg_block_player_name: Name of the player who blocked the field goal, parsed from the play text; null when none.
@@ -83532,11 +83561,17 @@ build_nfl_season:
     play was REVERSED.") is none. A muff is not one.
   game_play_number: 1-based order of the row in the game, numbered after duplicate plays are dropped (it skips the
     coin-toss and end-of-period / half / game rows removed later).
+  garbage_time: 'Binary indicator (1/0) that the margin says the result is settled (owner''s rule, 2026-12-05): the
+    margin is above 28 points in the 3rd quarter, above 21 in the 4th or overtime, or above 16 in the last 5:00. 4.5% of
+    2026 nflverse run / pass plays.'
   half: Half of the game -- 1 for periods 1-2, 2 for period 3 onward (overtime included).
   homeScore: Home team's running score after the play -- ESPN's homeScore with feed errors repaired (a score rises
     only on or right after a scoring play).
   home_wp_after: Home team's win probability after the play (0-1).
   home_wp_before: Home team's win probability before the play (0-1).
+  hurry_up: Binary indicator (1/0) that at least half of the drive's snaps were no-huddle. Constant within a drive; null
+    where the feed records no no-huddle (a CFB game with none, partial before 2025; an NFL season with none, before
+    2008).
   int: True when ESPN types the play "Interception Return" or "Interception Return Touchdown".
   int_td: True when ESPN types the play "Interception Return Touchdown".
   is_home: True when the possession team (pos_team) is the home team.
@@ -83676,7 +83711,13 @@ build_nfl_season:
   scoring_opp: True when the play starts 40 or fewer yards from the end zone.
   scoring_play: True when ESPN's play type is in the processor's scoring list (touchdowns other than kickoff
     returns, a made field goal, safeties, a defensive two-point return); a try is not one.
+  secs_since_prev_snap: Wall-clock seconds since the drive's previous snap, from ESPN's wallclock. Null on a drive's
+    first snap, on a play that is not a snap, where the gap is 0 s, negative or over 15 minutes, right after a 0 s gap,
+    in a game whose wallclock is mostly frozen (CFB 2014-24 often records an update time), and before 2014 (no
+    wallclock).
   sequenceNumber: ESPN's sequenceNumber, the feed's ordering number for the play within the game.
+  short_field: 'Binary indicator (1/0) that the drive began in the opponent''s territory after a turnover: an
+    interception, fumble, turnover on downs, blocked kick or muffed punt. Constant within a drive.'
   status_type_completed: True when ESPN's game header marks the game completed (one value per game).
   stopped_run: True on a rush (any play type the processor counts as a rush, not a kneel) that gained two or
     fewer yards; a rushing touchdown of one or two yards counts.
@@ -83692,6 +83733,8 @@ build_nfl_season:
     on most plays.
   turnover_vec: True when ESPN's play type is a turnover type (interception, opponent fumble recovery, blocked or
     missed field goal, blocked punt, punt-return touchdown, ...).
+  two_minute_drill: Binary indicator (1/0) that the drive began with 2:00 or less left in the 2nd or 4th quarter, and in
+    the 4th the offense was not ahead. Constant within a drive.
   two_point_pass: True on a two-point try whose text describes a pass.
   two_point_rush: True on a two-point try whose text describes no pass.
   wallclock: ESPN's wallclock -- the real-world time of the play (ISO 8601, UTC).
@@ -87385,6 +87428,7 @@ nba_pbp_canonical:
   video_available: 1 when the stats site has video of the action, else 0.
   x_legacy: Shot x coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
   y_legacy: Shot y coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
+  is_paint: 'True on a two-point attempt in the lane: 16 ft wide (``|x_legacy| <= 80``) out to the free-throw line (``y_legacy <= 137``), what the NCAA scorer''s "points in the paint" tag marks. The release writes rim shots, and a few twos with no location, at (0, 0); those count.'
 ncaa_pbp_shot_locations:
   assist_player: Name of the player credited with the assist on a made shot, when present.
   away: Away team name as stats.ncaa.org prints it.
@@ -87541,3 +87585,109 @@ nba_pbp_possession_flags:
   video_available: 1 when the stats site has video of the action, else 0.
   x_legacy: Shot x coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
   y_legacy: Shot y coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots.
+  is_second_chance: 'True on the offense''s shot or free throw after a rebound by the offense earlier in the same possession (the NCAA event-level tag). A team rebound counts, on the side its ``location`` names; a rebound after a free throw that leaves the ball dead (not the last of its trip, or technical or flagrant) does not. The possessions release''s own ``is_second_chance`` is possession-level. Null when ``offense_team_id`` is null (no possession covers the row).'
+  is_from_turnover: 'True on the offense''s shot or free throw in a possession that follows the other side''s possession ending on a turnover, in the same period (the NCAA "points off turnovers" tag). Null when ``offense_team_id`` is null (no possession covers the row).'
+mbb_matchup_stints:
+  away_player_1: Away on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_2: Away on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_3: Away on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_4: Away on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_5: Away on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  away_poss: Away possessions started in the stint.
+  away_pts: Points the away side scored in the stint.
+  away_team_id: Away team id (ESPN team id in college; null for a non-Division I side, which has none).
+  clock_in: 'Period clock (seconds left) when the stint began: where the previous stint of the period ended, or the period''s full length.'
+  clock_out: Period clock (seconds left) when the stint ended.
+  game_id: Game id (the NCAA contest id in college, the stats.nba.com game id in the pros).
+  home_player_1: Home on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_2: Home on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_3: Home on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_4: Home on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_5: Home on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  home_poss: Home possessions started in the stint.
+  home_pts: Points the home side scored in the stint.
+  home_team_id: Home team id (ESPN team id in college; null for a non-Division I side, which has none).
+  minutes: '``seconds`` / 60.'
+  n_actions: Stint rows (actions) in the stint.
+  period: Period of the stint.
+  season: Season, named by the year it ends.
+  seconds: Seconds the stint lasted, rounded to 6 places; a period's stints add up to its length, and a stint always has time on it (a substitution's 0-second half-made lineups fold into the next).
+  stint_number: 'The matchup stint''s place in the game, 1 for the first: a new stint starts when either side''s five or the period changes.'
+nba_matchup_stints:
+  away_player_1: Away on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_2: Away on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_3: Away on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_4: Away on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_5: Away on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  away_poss: Away possessions started in the stint.
+  away_pts: Points the away side scored in the stint.
+  away_team_id: Away team id (ESPN team id in college; null for a non-Division I side, which has none).
+  clock_in: 'Period clock (seconds left) when the stint began: where the previous stint of the period ended, or the period''s full length.'
+  clock_out: Period clock (seconds left) when the stint ended.
+  game_id: Game id (the NCAA contest id in college, the stats.nba.com game id in the pros).
+  home_player_1: Home on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_2: Home on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_3: Home on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_4: Home on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_5: Home on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  home_poss: Home possessions started in the stint.
+  home_pts: Points the home side scored in the stint.
+  home_team_id: Home team id (ESPN team id in college; null for a non-Division I side, which has none).
+  minutes: '``seconds`` / 60.'
+  n_actions: Stint rows (actions) in the stint.
+  period: Period of the stint.
+  season: Season, named by the year it ends.
+  seconds: Seconds the stint lasted, rounded to 6 places; a period's stints add up to its length, and a stint always has time on it (a substitution's 0-second half-made lineups fold into the next).
+  stint_number: 'The matchup stint''s place in the game, 1 for the first: a new stint starts when either side''s five or the period changes.'
+wbb_matchup_stints:
+  away_player_1: Away on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_2: Away on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_3: Away on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_4: Away on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_5: Away on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  away_poss: Away possessions started in the stint.
+  away_pts: Points the away side scored in the stint.
+  away_team_id: Away team id (ESPN team id in college; null for a non-Division I side, which has none).
+  clock_in: 'Period clock (seconds left) when the stint began: where the previous stint of the period ended, or the period''s full length.'
+  clock_out: Period clock (seconds left) when the stint ended.
+  game_id: Game id (the NCAA contest id in college, the stats.nba.com game id in the pros).
+  home_player_1: Home on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_2: Home on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_3: Home on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_4: Home on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_5: Home on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  home_poss: Home possessions started in the stint.
+  home_pts: Points the home side scored in the stint.
+  home_team_id: Home team id (ESPN team id in college; null for a non-Division I side, which has none).
+  minutes: '``seconds`` / 60.'
+  n_actions: Stint rows (actions) in the stint.
+  period: Period of the stint.
+  season: Season, named by the year it ends.
+  seconds: Seconds the stint lasted, rounded to 6 places; a period's stints add up to its length, and a stint always has time on it (a substitution's 0-second half-made lineups fold into the next).
+  stint_number: 'The matchup stint''s place in the game, 1 for the first: a new stint starts when either side''s five or the period changes.'
+wnba_matchup_stints:
+  away_player_1: Away on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_2: Away on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_3: Away on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_4: Away on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  away_player_5: Away on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  away_poss: Away possessions started in the stint.
+  away_pts: Points the away side scored in the stint.
+  away_team_id: Away team id (ESPN team id in college; null for a non-Division I side, which has none).
+  clock_in: 'Period clock (seconds left) when the stint began: where the previous stint of the period ended, or the period''s full length.'
+  clock_out: Period clock (seconds left) when the stint ended.
+  game_id: Game id (the NCAA contest id in college, the stats.nba.com game id in the pros).
+  home_player_1: Home on-floor player 1 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_2: Home on-floor player 2 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_3: Home on-floor player 3 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_4: Home on-floor player 4 of 5 (player ids sorted; null where fewer than five are known).
+  home_player_5: Home on-floor player 5 of 5 (player ids sorted; null where fewer than five are known).
+  home_poss: Home possessions started in the stint.
+  home_pts: Points the home side scored in the stint.
+  home_team_id: Home team id (ESPN team id in college; null for a non-Division I side, which has none).
+  minutes: '``seconds`` / 60.'
+  n_actions: Stint rows (actions) in the stint.
+  period: Period of the stint.
+  season: Season, named by the year it ends.
+  seconds: Seconds the stint lasted, rounded to 6 places; a period's stints add up to its length, and a stint always has time on it (a substitution's 0-second half-made lineups fold into the next).
+  stint_number: 'The matchup stint''s place in the game, 1 for the first: a new stint starts when either side''s five or the period changes.'
