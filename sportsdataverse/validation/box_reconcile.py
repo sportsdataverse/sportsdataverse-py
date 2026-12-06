@@ -122,7 +122,8 @@ _FILTERS: dict[str, tuple[Callable[[], pl.Expr] | None, tuple[str, ...]]] = {
         ("rush", "scrimmage_play", "sack_vec", "sack", "type.text", "kneel_down"),
     ),
 }
-#: CFB's rusher and team rush boxes also take a run ESPN typed "Penalty" (its carry stands, credited to the spot)
+#: CFB's team rush box also takes a run ESPN typed "Penalty" (its carry stands, credited to the spot); its rusher box
+#: (``rush_count_cfb``) does too, above, being CFB's own filter
 _LEAGUE_FILTERS: dict[str, dict[str, tuple[Callable[[], pl.Expr], tuple[str, ...]]]] = {
     "cfb": {"rush_team": (lambda: _cfb_ran(), ("rush", "scrimmage_play", "type.text"))},
 }
@@ -481,7 +482,7 @@ class _Tally:
 
 def _filtered(plays: pl.DataFrame, name: str, league: str = "nfl") -> pl.DataFrame | None:
     """``plays`` narrowed by one of ``create_box_score``'s filters; None when a column is missing."""
-    predicate, needs = _LEAGUE_FILTERS.get(league, {}).get(name, _FILTERS[name])
+    predicate, needs = _LEAGUE_FILTERS.get(league, {}).get(name) or _FILTERS[name]
     if any(col not in plays.columns for col in needs):
         return None
     return plays if predicate is None else plays.filter(predicate())

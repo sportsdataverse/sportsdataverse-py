@@ -1307,13 +1307,19 @@ def _box(
     )
     if not espn or not _has(df, *need):
         return []
-    live = df.filter(~_t("penalty_no_play")) if "penalty_no_play" in df.columns else df
+    # CFB's box also counts a run ESPN typed "Penalty" (credited to the spot of the foul, even when ESPN nullified
+    # its touchdown and the row reads penalty_no_play)
+    penalty_run = pl.lit(False)
+    if league == "cfb" and "type.text" in df.columns:
+        penalty_run = _t("rush") & (c("type.text") == "Penalty").fill_null(False)
+    ran = (_t("rush") & _t("scrimmage_play")) | penalty_run
+    live = df.filter(~_t("penalty_no_play") | penalty_run) if "penalty_no_play" in df.columns else df
     agg = live.group_by(c("pos_team").cast(pl.Int64)).agg(
         comp=(_t("completion") & ~_t("sack")).sum(),
         att=(_t("pass_attempt") & ~_t("sack")).sum(),
         sacks=_t("sack").sum(),
-        rush_att=(_t("rush") & _t("scrimmage_play")).sum(),
-        rush_yds=pl.when(_t("rush") & _t("scrimmage_play")).then(c("yds_rushed").fill_null(0)).otherwise(0).sum(),
+        rush_att=ran.sum(),
+        rush_yds=pl.when(ran).then(c("yds_rushed").fill_null(0)).otherwise(0).sum(),
         pass_yds=pl.when(_t("pass") & _t("scrimmage_play")).then(c("yds_receiving").fill_null(0)).otherwise(0).sum(),
     )
     adv = {}
