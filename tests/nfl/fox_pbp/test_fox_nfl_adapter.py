@@ -453,14 +453,26 @@ def test_a_fox_spike_is_an_incompletion_flagged_as_a_spike_with_its_passer(row):
     assert spike["statYardage"].to_list() == [0]
 
 
-def test_a_fox_play_with_an_accepted_and_a_declined_foul_moves_the_accepted_yards(row):
+@pytest.mark.parametrize(
+    ("text", "yards"),
+    [
+        (
+            "K.Murray steps back to pass. Pass incomplete. PENALTY on ARI-K.Benson, Offensive Holding, 10 yards, "
+            "accepted. No Play. PENALTY on ARI-J.Moore, Offensive Holding, 10 yards, declined.",
+            10,
+        ),
+        # Fox states yards on the declined foul too; listed first with other yards, it is not the one enforced
+        (
+            "K.Murray steps back to pass. Pass incomplete. PENALTY on ARI-K.Benson, Offensive Holding, 10 yards, "
+            "declined. PENALTY on ARI-J.Moore, Offensive Holding, 9 yards, accepted. No Play.",
+            9,
+        ),
+    ],
+)
+def test_a_fox_play_with_an_accepted_and_a_declined_foul_moves_the_accepted_yards(row, text, yards):
     # Fox writes "..., 10 yards, accepted." where ESPN writes "..., 10 yards, enforced" (2026 raw; no ESPN game does)
     payload = copy.deepcopy(_load("fox_nfl_401671775.json"))
     play = payload["pbp"]["sections"][0]["groups"][2]["plays"][4]
-    text = (
-        "K.Murray steps back to pass. Pass incomplete. PENALTY on ARI-K.Benson, Offensive Holding, 10 yards, "
-        "accepted. No Play. PENALTY on ARI-J.Moore, Offensive Holding, 10 yards, declined."
-    )
     play["playDescription"] = text
     play["modalPlay"]["play"]["events"] = [{"leftToRight": True, "text": "PEN", "yardEnd": 18, "yardStart": 28}]
     served = _process_game(
@@ -473,7 +485,7 @@ def test_a_fox_play_with_an_accepted_and_a_declined_foul_moves_the_accepted_yard
         odds_override={"gameSpread": 1.5, "overUnder": 46.5, "homeFavorite": True, "gameSpreadAvailable": True},
     )
     foul = served.plays_frame.filter(pl.col("text") == text)
-    assert [abs(v) for v in foul["yds_penalty"].to_list()] == [10]
+    assert [abs(v) for v in foul["yds_penalty"].to_list()] == [yards]
 
 
 @pytest.mark.parametrize(

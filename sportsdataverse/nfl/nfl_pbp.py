@@ -3797,6 +3797,8 @@ class NFLPlayProcess(object):
                 yds_penalty=pl.when(pl.col("penalty_flag") == True)
                 .then(
                     pl.coalesce(
+                        # Fox states yards on a declined foul too: its accepted one ("..., 15 yards, accepted") first
+                        pl.col("text").str.extract(r"(?i)penalty on [^,]+, [^,]+, (\d+) yards?, accepted", 1),
                         pl.col("text").str.extract(r"(?i)penalty on [^,]+, [^,]+, (\d+) yards?", 1),
                         pl.col("yds_penalty").str.extract(r"(\d+)", 1),
                         *(

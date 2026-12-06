@@ -6604,13 +6604,14 @@ class CFBPlayProcess(object):
                 # against 2004-2025 ('U (', 'k 8'); a numeric grab cannot.
                 yds_penalty=pl.when(pl.col("penalty_flag") == True)
                 # Int64 like the other yardages (it was a String through 2026: the extract was never cast)
-                # Fox's half-distance face mask states the nominal "(15 Yards)" before the enforced "4 yards" (no
-                # ESPN season writes the pair): the enforced number is the one read
+                # Fox states yards on every foul, declined ones too, and the nominal "(15 Yards)" before a
+                # half-distance face mask's "4 yards, accepted": its accepted foul's yards first (no ESPN season writes
+                # ", accepted")
                 .then(
-                    pl.col("penalty_text")
-                    .str.replace(r"\(\d{1,3} Yards\)(,\s*\d{1,3} yards?)", "$1")
-                    .str.extract(r"\(?(-?\d{1,3})\)?\s*(?i:yards?|yds?)\b", 1)
-                    .cast(pl.Int64)
+                    pl.coalesce(
+                        pl.col("penalty_text").str.extract(r"(?i)\b(\d{1,3}) yards?, accepted\b", 1),
+                        pl.col("penalty_text").str.extract(r"\(?(-?\d{1,3})\)?\s*(?i:yards?|yds?)\b", 1),
+                    ).cast(pl.Int64)
                 )
                 .otherwise(None),
             )
