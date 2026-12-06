@@ -418,6 +418,7 @@ from sportsdataverse.nba import nba_playoff_series_players as nba_playoff_series
 from sportsdataverse.nba import nba_playoff_series_teams as nba_playoff_series_teams  # noqa: F401
 from sportsdataverse.nba import nba_playtype_ratings as nba_playtype_ratings  # noqa: F401
 from sportsdataverse.nba import nba_possession_rate_rows as nba_possession_rate_rows  # noqa: F401
+from sportsdataverse.nba import nba_possessions_canonical as nba_possessions_canonical  # noqa: F401
 from sportsdataverse.nba import nba_predict_games as nba_predict_games  # noqa: F401
 from sportsdataverse.nba import nba_pregame_projections as nba_pregame_projections  # noqa: F401
 from sportsdataverse.nba import nba_rated_priors as nba_rated_priors  # noqa: F401
@@ -930,6 +931,7 @@ __all__ = [
     "nba_playoff_series_teams",
     "nba_playtype_ratings",
     "nba_possession_rate_rows",
+    "nba_possessions_canonical",
     "nba_predict_games",
     "nba_pregame_projections",
     "nba_rated_priors",

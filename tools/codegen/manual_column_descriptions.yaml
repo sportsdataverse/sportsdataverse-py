@@ -87809,3 +87809,59 @@ wnba_matchup_stints:
   season: Season, named by the year it ends.
   seconds: Seconds the stint lasted, rounded to 6 places; a period's stints add up to its length, and a stint always has time on it (a substitution's 0-second half-made lineups fold into the next).
   stint_number: 'The matchup stint''s place in the game, 1 for the first: a new stint starts when either side''s five or the period changes.'
+nba_possessions_canonical:
+  game_id: Ten-character stats API game id (e.g. "0022500100"), shared by every action in the game.
+  period: "Period number: quarters 1-4, then overtimes (the WNBA played two halves through 2005)."
+  possession_number: "The possession's number in the game (the possessions release's)."
+  offense_team_id: "The stats id of the team with the ball (the possessions release's own column)."
+  defense_team_id: "The stats id of the team without the ball (the possessions release's own column)."
+  start_order_index: order_index of the play-by-play event that starts the possession.
+  end_order_index: order_index of the play-by-play event that ends the possession.
+  start_seconds_remaining: Seconds remaining in the period when the possession started.
+  end_seconds_remaining: Seconds remaining in the period when the possession ended.
+  points: Points the offense scored in the possession (its score step), plus any score it made while on defense since its previous possession (a technical free throw, say), credited here with its shots.
+  is_second_chance: Whether the row is a second-chance continuation following an offensive rebound.
+  number_in_period: "The possession's place in its period, both teams' possessions counted together (the release's own column)."
+  possession_start_type: How the possession began (e.g. off a made shot, defensive rebound, turnover, or period start).
+  count_as_possession: Whether the row counts as a true possession for per-possession rate stats.
+  fg2a: Two-point field goal attempts during the possession.
+  fg2m: Two-point field goals made during the possession.
+  fg3a: "The offense's three-point attempts in the possession."
+  fg3m: "The offense's made three-pointers in the possession."
+  fta: "The offense's free-throw attempts in the possession."
+  ftm: "The offense's made free throws in the possession. The WNBA 1997-2002 releases count some missed free throws here, so ``points`` (the release's own) can be below the box there."
+  oreb: "The offense's offensive rebounds in the possession."
+  dreb: "The defense's defensive rebounds in the possession."
+  tov: "The offense's turnovers in the possession."
+  off_player_1: NBA Stats player id of offensive on-court player 1 of 5 for the possession.
+  off_player_2: NBA Stats player id of offensive on-court player 2 of 5 for the possession.
+  off_player_3: NBA Stats player id of offensive on-court player 3 of 5 for the possession.
+  off_player_4: NBA Stats player id of offensive on-court player 4 of 5 for the possession.
+  off_player_5: NBA Stats player id of offensive on-court player 5 of 5 for the possession.
+  def_player_1: NBA Stats player id of defensive on-court player 1 of 5 for the possession.
+  def_player_2: NBA Stats player id of defensive on-court player 2 of 5 for the possession.
+  def_player_3: NBA Stats player id of defensive on-court player 3 of 5 for the possession.
+  def_player_4: NBA Stats player id of defensive on-court player 4 of 5 for the possession.
+  def_player_5: NBA Stats player id of defensive on-court player 5 of 5 for the possession.
+  lineup_source: Provenance of the on-court lineup identification for the row (how the five-man units were resolved).
+  season: Season, named by the year it ends (the WNBA season is its calendar year).
+  seconds_to_first_shot: "Seconds from the change of possession (the previous possession's end, or the period's start) to the first field-goal attempt, Float64; null with none. The WNBA release has no such column: null."
+  is_transition: "The possessions release's transition flag: the possession starts off a made shot, a missed shot or a live-ball turnover, is not its period's first, and gets its first field-goal attempt within 8 seconds."
+  is_garbage_time: "The possessions release's garbage-time flag (margin-by-time bands, sticky to the game's end)."
+  home_team_id: "The home team's stats id, Int64 (from the play-by-play's ``location``, as in ``nba_pbp_canonical``)."
+  away_team_id: "The away team's stats id, Int64."
+  is_home_offense: "True when the home team has the ball (``offense_team_id`` is ``home_team_id``)."
+  start_score_off: "The offense's score before the possession's first row (the release's running score, carried forward)."
+  start_score_def: "The defense's score before the possession's first row."
+  duration_seconds: "Seconds from the change of possession (the previous possession's end, or the period's start for its first) to the possession's end, Float64, as the NCAA's ``last_event_time``."
+  is_assisted: "True when the offense makes a basket with an assister (``(X n AST)`` in the description) in the possession."
+  off_player_1_id: "The offense's on-floor player 1 of 5 (``off_player_1``) under the NCAA canonical name, Int64. Only when the possessions carry the release's ``off_player_n`` / ``def_player_n`` slots."
+  off_player_2_id: "The offense's on-floor player 2 of 5 (``off_player_2``) under the NCAA canonical name, Int64. Only when the possessions carry the release's ``off_player_n`` / ``def_player_n`` slots."
+  off_player_3_id: "The offense's on-floor player 3 of 5 (``off_player_3``) under the NCAA canonical name, Int64. Only when the possessions carry the release's ``off_player_n`` / ``def_player_n`` slots."
+  off_player_4_id: "The offense's on-floor player 4 of 5 (``off_player_4``) under the NCAA canonical name, Int64. Only when the possessions carry the release's ``off_player_n`` / ``def_player_n`` slots."
+  off_player_5_id: "The offense's on-floor player 5 of 5 (``off_player_5``) under the NCAA canonical name, Int64. Only when the possessions carry the release's ``off_player_n`` / ``def_player_n`` slots."
+  def_player_1_id: "The defense's on-floor player 1 of 5 (``def_player_1``) under the NCAA canonical name, Int64. Only when the possessions carry the release's ``off_player_n`` / ``def_player_n`` slots."
+  def_player_2_id: "The defense's on-floor player 2 of 5 (``def_player_2``) under the NCAA canonical name, Int64. Only when the possessions carry the release's ``off_player_n`` / ``def_player_n`` slots."
+  def_player_3_id: "The defense's on-floor player 3 of 5 (``def_player_3``) under the NCAA canonical name, Int64. Only when the possessions carry the release's ``off_player_n`` / ``def_player_n`` slots."
+  def_player_4_id: "The defense's on-floor player 4 of 5 (``def_player_4``) under the NCAA canonical name, Int64. Only when the possessions carry the release's ``off_player_n`` / ``def_player_n`` slots."
+  def_player_5_id: "The defense's on-floor player 5 of 5 (``def_player_5``) under the NCAA canonical name, Int64. Only when the possessions carry the release's ``off_player_n`` / ``def_player_n`` slots."
