@@ -58,7 +58,7 @@ A polars DataFrame, one row per play (plus, while `summary.phase` is `INGAME`, o
 | `play_type` | String | String indicating the type of play: pass (includes sacks), run (includes scrambles), punt, field_goal, kickoff, extra_point, qb_kneel, qb_spike, no_play (timeouts and penalties), and missing for rows indicating end of play. |
 | `yards_gained` | Int64 | Numeric yards gained (or lost) by the possessing team, excluding yards gained via fumble recoveries and laterals. |
 | `desc` | String | Detailed string description for the given play. |
-| `desc_with_jersey_numbers` | String | The play description with each player's jersey number (Shield's playDescriptionWithJerseyNumbers: "31-Da.Johnson right guard ..."), on every season's plays from 1999; a 2026 preseason number can carry a letter ("12S-B.Gillikin"). nflfastR's name-to-id rules read it (2020 HOU's two "D.Johnson" rushers, #25 and #31). SDV extension. |
+| `desc_with_jersey_numbers` | String | The play description with each player's jersey number (Shield's playDescriptionWithJerseyNumbers: "31-Da.Johnson right guard ..."), on 96-100% of plays in 1999 and from 2003, mostly null in the 2000-02 thin-feed years; a 2026 preseason number can carry a letter ("12S-B.Gillikin"). nflfastR's name-to-id rules read it (2020 HOU's two "D.Johnson" rushers, #25 and #31). SDV extension. |
 | `shield_play_type` | String |  |
 | `special_teams_play_type` | String |  |
 | `sp` | Int64 | Binary indicator for whether or not a score occurred on the play. |

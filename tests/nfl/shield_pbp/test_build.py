@@ -271,4 +271,5 @@ def test_the_jersey_number_description_rides_along():
     df = _df()
     assert df.schema["desc_with_jersey_numbers"] == pl.String
     passes = df.filter(pl.col("desc").str.contains("L.Jackson pass"))
-    assert passes.height > 10 and passes["desc_with_jersey_numbers"].str.contains("8-L.Jackson").all()
+    assert passes.height > 10 and passes["desc_with_jersey_numbers"].null_count() == 0
+    assert passes["desc_with_jersey_numbers"].str.contains("8-L.Jackson").all()

@@ -706,8 +706,9 @@ def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFr
             "play_type": _play_type(stat_row, p.get("playType"), p.get("playDescription")),
             "yards_gained": yards_gained,
             "desc": p.get("playDescription"),
-            # SDV extension: the same text with each player's jersey number ("31-Da.Johnson"; every season from 1999), which
-            # nflfastR's name-to-id rules read (2020 HOU's two "D.Johnson" rushers, #25 and #31)
+            # SDV extension: the same text with each player's jersey number ("31-Da.Johnson"), which nflfastR's
+            # name-to-id rules read (2020 HOU's two "D.Johnson" rushers, #25 and #31). On 96-100% of plays in 1999
+            # and from 2003; mostly null in the 2000-02 thin-feed years.
             "desc_with_jersey_numbers": p.get("playDescriptionWithJerseyNumbers"),
             "shield_play_type": p.get("playType"),
             "play_type_nfl": _play_type_nfl(p.get("playType"), stat_row),
