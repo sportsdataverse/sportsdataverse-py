@@ -626,10 +626,13 @@ def matchup_stints(rows: pl.DataFrame, *, player_dtype: pl.DataType) -> pl.DataF
     ``clock + seconds`` down to ``clock``, so the stints of a period cover its clock exactly: their ``seconds``
     sum to the period's length. A run with no time on it, the half-made lineups of a substitution logged one
     player at a time at one clock (a fifth of NBA stints before folding), folds into the next run of its period
-    with time on it, or the previous one when it ends the period.
+    with time on it, or the previous one when it ends the period. Two timed runs of the same ten players that
+    meet once a 0-second run between them folds (a lineup changed and changed back at one clock) are one stint.
+    A period whose rows all have 0 seconds keeps its 0-second runs as stints.
 
     Args:
-        rows: Stint rows (:func:`stint_row_schema`).
+        rows: Stint rows (:func:`stint_row_schema`), ``order`` unique within a game (with ties the result depends
+            on the input's row order) and ``seconds`` never null.
         player_dtype: The league's player id dtype.
 
     Returns:
@@ -669,9 +672,24 @@ def matchup_stints(rows: pl.DataFrame, *, player_dtype: pl.DataType) -> pl.DataF
     # is a run of 0 seconds: it folds into the next run of the period with time on it (the previous one when it
     # ends the period), points and possessions with it.
     timed = runs.group_by([*game, "__run"]).agg(
-        pl.col("period").first(), (pl.col("seconds").sum().round(6) > 0).alias("__t")
+        pl.col("period", "__home", "__away").first(), (pl.col("seconds").sum().round(6) > 0).alias("__t")
     )
-    target = pl.when(pl.col("__t")).then(pl.col("__run"))
+    # Once the 0-second runs fold away, a lineup that changed and changed back at one clock (L, L' at 0 s, L) leaves
+    # two timed runs of the same ten players side by side: they are one stint, named by the first.
+    lead = (
+        timed.filter(pl.col("__t"))
+        .with_columns(
+            pl.any_horizontal(
+                pl.col(c).ne_missing(pl.col(c).shift(1).over(game, order_by="__run"))
+                for c in ("period", "__home", "__away")
+            ).alias("__new")
+        )
+        .with_columns(
+            pl.when(pl.col("__new")).then(pl.col("__run")).forward_fill().over(game, order_by="__run").alias("__lead")
+        )
+    )
+    timed = timed.join(lead.select(*game, "__run", "__lead"), on=[*game, "__run"], how="left")
+    target = pl.when(pl.col("__t")).then(pl.col("__lead"))
     timed = timed.with_columns(
         pl.coalesce(
             target.backward_fill().over([*game, "period"], order_by="__run"),
@@ -680,7 +698,7 @@ def matchup_stints(rows: pl.DataFrame, *, player_dtype: pl.DataType) -> pl.DataF
         ).alias("__stint")
     )
     runs = runs.join(timed.select(*game, "__run", "__stint"), on=[*game, "__run"])
-    own = pl.col("__run") == pl.col("__stint")  # the timed run whose ten players name the stint
+    own = pl.col("__run") == pl.col("__stint")  # the first timed run of the stint, whose ten players name it
     stints = (
         runs.sort([*game, "order"])
         .group_by([*game, "__stint"], maintain_order=True)

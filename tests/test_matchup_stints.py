@@ -168,3 +168,41 @@ def test_stints_end_the_period_at_zero_even_if_the_last_row_does_not(
     ends = got.group_by("game_id", "period").agg(pl.col("clock_out").sort_by("stint_number").last())
     assert (ends["clock_out"] == 0).all()
     assert got.select("clock_in", "clock_out", "seconds").equals(out.select("clock_in", "clock_out", "seconds"))
+
+
+def _synthetic(spec: list[tuple[float, list[int], int]]) -> pl.DataFrame:
+    """One NBA period of stint rows: (seconds, home five, home points); the away five never changes."""
+    rows, clock = [], 720.0
+    for order, (seconds, home, pts) in enumerate(spec):
+        clock -= seconds
+        row = {"season": 2025, "game_id": "g", "home_team_id": 1, "away_team_id": 2, "period": 1, "order": order}
+        row |= {"clock": clock, "seconds": seconds, "home_pts": pts, "away_pts": 0}
+        row |= {"home_poss": int(seconds > 0), "away_poss": 0}
+        row |= {f"home_{i + 1}": p for i, p in enumerate(home)} | {f"away_{i + 1}": 11 + i for i in range(5)}
+        rows.append(row)
+    return pl.DataFrame(rows, schema_overrides={"seconds": pl.Float64, "clock": pl.Float64})
+
+
+L1, L0, L2 = [1, 2, 3, 4, 5], [1, 2, 3, 4, 9], [1, 2, 3, 4, 6]
+
+
+def test_a_lineup_that_changes_and_changes_back_at_one_clock_stays_one_stint() -> None:
+    # round 2: L1, L0 for 0 seconds, L1 again (76 such pairs in MBB 2025) is one stint, not two of the same ten
+    out = matchup_stints(_synthetic([(100.0, L1, 2), (0.0, L0, 0), (620.0, L1, 3)]), player_dtype=pl.Int64())
+    assert out.select("stint_number", "seconds", "home_pts", "home_poss", "n_actions").rows() == [(1, 720.0, 5, 2, 3)]
+    assert out["home_player_5"].to_list() == [5]
+
+
+def test_a_zero_second_run_folds_into_the_next_stint() -> None:
+    # the free throw logged with a half-made lineup belongs to the lineup that plays next
+    out = matchup_stints(_synthetic([(300.0, L1, 0), (0.0, L0, 1), (420.0, L2, 0)]), player_dtype=pl.Int64())
+    assert out.select("home_player_5", "home_pts", "n_actions", "minutes").rows() == [(5, 0, 1, 5.0), (6, 1, 2, 7.0)]
+
+
+def test_possessions_minutes_and_teams_add_up(case: tuple[str, pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    _, rows, _, out = case
+    sums = ["home_poss", "away_poss"]
+    want = rows.group_by("game_id").agg(pl.col(sums).sum(), pl.col("home_team_id", "away_team_id").first())
+    got = out.group_by("game_id").agg(pl.col(sums).sum(), pl.col("home_team_id", "away_team_id").first())
+    assert got.sort("game_id").equals(want.sort("game_id").select(got.columns))
+    assert out.select(((pl.col("minutes") - pl.col("seconds") / 60).abs() < 1e-6).all()).item()
