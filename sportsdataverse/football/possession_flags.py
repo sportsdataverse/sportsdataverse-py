@@ -118,9 +118,10 @@ _OPTIONAL: dict[str, type[pl.DataType]] = {
 
 
 def _retypable(df: pl.DataFrame, col: str) -> bool:
-    """Whether ``col`` reads as its ``_OPTIONAL`` dtype without loss: all null, or a number / boolean as another."""
+    """Whether ``col`` reads as its ``_OPTIONAL`` dtype without loss: all null, or an integer / boolean as another."""
     have, want = df.schema[col], _OPTIONAL[col]
-    numeric = (have.is_numeric() or have == pl.Boolean) and (want.is_numeric() or want == pl.Boolean)
+    # an integer or boolean source only: a cast truncates a float
+    numeric = (have.is_integer() or have == pl.Boolean) and (want.is_numeric() or want == pl.Boolean)
     return df.get_column(col).null_count() == df.height or numeric
 
 
@@ -365,7 +366,7 @@ def add_possession_flags(df: pl.DataFrame, *, league: Literal["cfb", "nfl"]) -> 
         ).select(columns)
     missing = [c for c in _OPTIONAL if c not in df.columns]
     # an adapter may send an input with another dtype (CBS: an all-null Float64 wallclock); read it as the expected
-    # one here when that loses nothing (all null, or a number / boolean as another), and hand the caller's own column
+    # one here when that loses nothing (all null, or an integer / boolean as another), and hand the caller's own column
     # back unchanged. Any other mismatch (a parsed Datetime wallclock) still raises rather than reading as null.
     retyped = [c for c in _OPTIONAL if c in df.columns and df.schema[c] != _OPTIONAL[c] and _retypable(df, c)]
     work = df.with_columns(

@@ -92,6 +92,10 @@ def test_an_input_in_another_dtype_is_read_as_the_expected_one_and_handed_back()
     assert out["secs_since_prev_snap"].null_count() == out.height
     same = add_possession_flags(plays.with_columns(pl.col("season").cast(pl.Int16)), league="cfb")
     assert same.drop("season").equals(add_possession_flags(plays, league="cfb").drop("season"))
+    # an integer / boolean input reads as another: a Boolean no_huddle is the Int64 one
+    flags = ["hurry_up", "secs_since_prev_snap", "two_minute_drill"]
+    as_bool = add_possession_flags(plays.with_columns(pl.col("no_huddle").cast(pl.Boolean)), league="cfb")
+    assert as_bool.select(flags).equals(add_possession_flags(plays, league="cfb").select(flags))
     # a parsed wallclock would read as all null through a cast, so it raises instead
     parsed = plays.with_columns(pl.col("wallclock").str.to_datetime("%Y-%m-%dT%H:%M:%SZ", strict=False))
     with pytest.raises(pl.exceptions.PolarsError):

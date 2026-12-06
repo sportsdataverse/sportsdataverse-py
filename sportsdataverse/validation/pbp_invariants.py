@@ -962,6 +962,12 @@ def _flags(df: pl.DataFrame) -> list[RuleResult | None]:
     text = c("text").fill_null("")
     orig = c("orig_play_type").fill_null("") if "orig_play_type" in df.columns else typ
     no_play = _t("penalty_no_play")
+    # a run ESPN typed "Penalty" whose touchdown a foul nullified (read only where the frame has the columns)
+    stands_to_spot = (
+        _t("rush") & (typ == "Penalty") & text.str.contains(r"(?i)touchdown nullified by penalty")
+        if {"rush", "text"} <= set(df.columns)
+        else pl.lit(False)
+    )
     return [
         _row_rule(
             df,
@@ -1070,9 +1076,9 @@ def _flags(df: pl.DataFrame) -> list[RuleResult | None]:
             # a run ESPN typed "Penalty" whose touchdown a foul nullified still stands to the spot of the foul
             # (CFB credits it there and its rusher box counts it: "rush right for 6 yards gain (2) to the HOW00
             # TOUCHDOWN nullified by penalty", 401858439)
-            no_play & ~(_t("rush") & (typ == "Penalty") & text.str.contains(r"(?i)touchdown nullified by penalty")),
+            no_play & ~stands_to_spot,
             (c("yds_rushed").fill_null(0) != 0) | (c("yds_receiving").fill_null(0) != 0),
-            ("penalty_no_play", "yds_rushed", "yds_receiving", "type.text", "rush", "text"),
+            ("penalty_no_play", "yds_rushed", "yds_receiving", "type.text"),
         ),
         _row_rule(
             df,

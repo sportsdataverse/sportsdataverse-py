@@ -360,6 +360,29 @@ def test_box_score_nfl_conventions():
     assert "box.plays_rush_yards_vs_espn" not in cfb
 
 
+def test_a_penalty_typed_run_stands_to_the_spot_of_the_foul():
+    """CFB credits a run ESPN typed "Penalty" to the spot of the foul (#1556), even when its touchdown was nullified."""
+    nullified = "A.Back run for 6 yards gain (5) to the HOM00 TOUCHDOWN nullified by penalty, PENALTY HOM Holding"
+    run = {"type__text": (0, "Penalty"), "penalty_no_play": (0, True), "text": (0, nullified)}
+    assert _by_rule(_game(**run))["flags.no_play_yardage_credited"].n_violations == 0
+    assert (
+        _fires(
+            _game(**{**run, "text": (0, "A.Back run for 5 yards, PENALTY HOM Holding")}),
+            "flags.no_play_yardage_credited",
+        )
+        == 1
+    )
+    # its carry is in CFB's box, never NFL's
+    summary = _summary()
+    summary["boxscore"] = {
+        "teams": [{"team": {"id": str(HOME)}, "statistics": [{"name": "rushingAttempts", "displayValue": "3"}]}]
+    }
+    box = {"team": [{"pos_team": HOME, "rush_yards": 28.0}]}
+    cfb = _by_rule(_game(**run), summary=summary, box=box, league="cfb")["box.adv_rush_yards_vs_live_plays"]
+    nfl = _by_rule(_game(**run), summary=summary, box=box, league="nfl")["box.adv_rush_yards_vs_live_plays"]
+    assert (cfb.n_checked, cfb.n_violations, nfl.n_violations) == (1, 0, 1)
+
+
 # 10 -------------------------------------------------------------------------
 
 
