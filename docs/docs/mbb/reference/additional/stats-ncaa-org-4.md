@@ -193,7 +193,8 @@ This gives the NCAA rows the NBA names, from the possessions release and its pla
   A team rebound the shooting team takes after its own missed shot is logged `Deadball Rebound`; it counts
   in `oreb` (looking past a block, a foul, a steal, a substitution or a timeout in between), except at the
   period's buzzer, where it is a placeholder. One after a missed free throw does not count: the NCAA logs most
-  of those as dead;
+  of those as dead. The defense's team rebound after the offense's missed field goal counts in `dreb` the same
+  way;
 * `duration_seconds` (`last_event_time`) and `seconds_to_first_shot` (`first_shot_time`, null with no
   field-goal attempt), Float64, both from the change of possession. `start_seconds_remaining` is the clock at the
   possession's first play-by-play row, which can be later, so the two clocks do not give the duration;
@@ -201,11 +202,12 @@ This gives the NCAA rows the NBA names, from the possessions release and its pla
   counts the assisted shots, 0 to 2).
 
 The NCAA rules stay the NCAA's: `is_transition` is a first event within 10 seconds (8 for the NBA), and a
-possession ends at the next clock reading after the ball changes hands. A rebound the play-by-play files under
-the wrong side's possession counts in neither `oreb` nor `dreb` (`dreb` is 1.8% short of the 2026
-defensive rebounds) and so costs about 1,300 2026 possessions their `is_second_chance`; a field goal with no
-`shot_value` (247 in 2020) is outside the box and `points`; and a score the play-by-play corrects downward
-(2012) carries into the start scores.
+possession ends at the next clock reading after the ball changes hands. A defensive rebound the play-by-play
+files under the rebounder's own (next) possession counts in the `dreb` of the possession before, when that one
+is the other team's, in the same period, numbered just before, with a miss and no defensive rebound of its own;
+an offensive rebound filed under the wrong side's possession counts nowhere, which costs some possessions their
+`is_second_chance`; a field goal with no `shot_value` (247 in 2020) is outside the box and `points`; and a
+score the play-by-play corrects downward (2012) carries into the start scores.
 
 **Parameters**
 
@@ -308,9 +310,9 @@ defensive rebounds) and so costs about 1,300 2026 possessions their `is_second_c
 | `fta` | Int64 | The offense's free-throw attempts in the possession. |
 | `ftm` | Int64 | The offense's made free throws in the possession. |
 | `oreb` | Int64 | The offense's offensive rebounds in the possession. A team rebound the shooting team takes after its own missed shot (logged Deadball Rebound) counts, looking past a block, foul, steal, substitution or timeout in between; not one at the period's buzzer or after a free throw. |
-| `dreb` | Int64 | The defense's defensive rebounds in the possession; a rebound the play-by-play files under the wrong side's possession is not counted (1.8% of 2026's). |
+| `dreb` | Int64 | The defense's defensive rebounds in the possession, with its team rebounds (`Deadball Rebound`) after the offense's missed field goal, as the offense's own count in `oreb`; a defensive rebound the play-by-play files under the rebounder's own next possession counts here when this possession is the other team's, just before it in the same period, with a miss and no defensive rebound of its own. |
 | `tov` | Int64 | The offense's turnovers in the possession. |
-| `is_second_chance` | Boolean | True when the possession has an offensive rebound (`oreb > 0`). The NBA possessions release's own flag also requires the rebound to extend the possession. A rebound the play-by-play files under the wrong side's possession is missed (about 1,300 2026 possessions). |
+| `is_second_chance` | Boolean | True when the possession has an offensive rebound (`oreb > 0`). The NBA possessions release's own flag also requires the rebound to extend the possession. An offensive rebound the play-by-play files under the other team's possession is missed (about 2,000 2026 possessions). |
 | `is_transition` | Boolean | The release's transition flag as a Boolean: the possession's first event comes within 10 seconds of the previous one, after a possession that ended on a terminal event (8 seconds and a field-goal attempt for the NBA). |
 | `is_garbage_time` | Boolean | The release's garbage-time flag as a Boolean. |
 | `is_assisted` | Boolean | True when an assisted shot falls in the possession (the release counts them, 0 to 2). |
