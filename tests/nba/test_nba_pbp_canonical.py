@@ -8,6 +8,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.nba.nba_pbp_canonical import (
+    _SHARED,
     _ADDED,
     _DEF,
     _LINEUP_ADDED,
@@ -91,8 +92,9 @@ def test_fouls(out: pl.DataFrame) -> None:
     assert fouls["foul_class"].null_count() == 0  # the 28 padded 2001 fouls included
     assert out.filter(AT != "Foul")["foul_class"].null_count() == out.height - fouls.height
     by_sub = dict(fouls.select(ST, "foul_class").unique().rows())
-    assert by_sub["Shooting"] == "personal"
-    assert by_sub["Offensive Charge"] == "offensive"
+    assert by_sub["Shooting"] == "shooting"  # the shared vocabulary of the v3 descriptors
+    assert by_sub["Offensive Charge"] == "charge"
+    assert by_sub["Personal Take"] == "take"
     assert by_sub["Technical"] == "technical"
     assert fouls.filter(pl.col("is_shooting_foul") == True).select(ST).unique().to_series().to_list() == ["Shooting"]
     assert fouls.filter(pl.col("is_looseball_foul") == True).select(ST).unique().to_series().to_list() == ["Loose Ball"]
@@ -127,14 +129,13 @@ def test_timeouts_and_challenges(out: pl.DataFrame) -> None:
         "challenge": 1,
     }
     ch = out.filter(pl.col("challenge_outcome").is_not_null()).select("sub_type", "challenge_outcome").unique()
-    # the referees' own "Support Ruling" / "Replay Center" rows are not a coach's challenge
-    assert set(ch["sub_type"]) == {
-        "Coach Challenge Overturn Ruling",
-        "Coach Challenge Ruling Stands",
-        "Coach Challenge Support Ruling",
+    # every replay ruling, a coach's challenge or the referees' own review (``is_ref_review`` on the v3 rows)
+    assert dict(ch.rows()) == {
+        "Coach Challenge Overturn Ruling": "overturned",
+        "Coach Challenge Ruling Stands": "stands",
+        "Coach Challenge Support Ruling": "supported",
+        "Support Ruling": "supported",
     }
-    assert {r[1] for r in ch.rows() if "Overturn" in r[0]} == {"accepted"}
-    assert {r[1] for r in ch.rows() if "Overturn" not in r[0]} == {"rejected"}
 
 
 def test_assisters(out: pl.DataFrame) -> None:
@@ -351,3 +352,13 @@ def test_home_away_tie_takes_the_smaller_id(pbp: pl.DataFrame) -> None:
     )
     picks = {_home_away(tied).row(0, named=True)["home_team_id"] for _ in range(20)}
     assert picks == {min(home, away)}
+
+
+def test_a_release_with_the_shared_columns_keeps_them(pbp: pl.DataFrame, out: pl.DataFrame) -> None:
+    # a release built with the v3 descriptors carries all nine; they are read, not rebuilt from sub_type
+    carried = pbp.with_columns(out.select(list(_SHARED)).get_columns()).with_columns(
+        pl.when(pl.col("foul_class").is_not_null()).then(pl.lit("from_the_release")).alias("foul_class")
+    )
+    again = nba_pbp_canonical(carried)
+    assert set(again["foul_class"].drop_nulls()) == {"from_the_release"}
+    assert again.select(list(_SHARED)).schema == out.select(list(_SHARED)).schema

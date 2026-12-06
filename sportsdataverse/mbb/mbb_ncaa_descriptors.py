@@ -30,6 +30,7 @@ import polars as pl
 
 from sportsdataverse._basketball_pbp_flags import DESCRIPTOR_SCHEMA
 from sportsdataverse._basketball_possession_context import CONTEXT_SCHEMA, ncaa_possession_context
+from sportsdataverse.mbb.mbb_ncaa_qualifiers import _QUALIFIER_SCHEMA, _add_qualifiers
 
 __all__ = [
     "NCAA_DESCRIPTOR_SCHEMA",
@@ -352,7 +353,9 @@ def add_ncaa_pbp_columns(pbp: pl.DataFrame) -> pl.DataFrame:
     ATO, seconds into the possession, putback, and-one, free-throw trips, end-of-period heave, clutch).
 
     Args:
-        pbp: One or more games of ``parse_ncaa_bb_game_pbp`` rows, in play order.
+        pbp: One or more games of ``parse_ncaa_bb_game_pbp`` rows, in play order. Rows parsed before the
+            LiveStats qualifier columns existed (no ``points_in_paint``, ``foul_subtype``, ...) get those
+            first, read from ``event_description``, so a data build can run this on any season's parsed rows.
 
     Returns:
         ``pbp`` with the columns appended (replaced when already there).
@@ -379,4 +382,7 @@ def add_ncaa_pbp_columns(pbp: pl.DataFrame) -> pl.DataFrame:
         .. _hoopR: https://hoopR.sportsdataverse.org
         .. _wehoop: https://wehoop.sportsdataverse.org
     """
+    # rows parsed before the qualifier columns existed (a data build's older parsed JSON) get them first
+    if any(c not in pbp.columns for c in _QUALIFIER_SCHEMA):
+        pbp = _add_qualifiers(pbp)
     return ncaa_possession_context(add_ncaa_descriptors(pbp))
