@@ -474,12 +474,13 @@ def test_trip_free_throws_on_a_sub_tick_match_the_oracle(game_id: str) -> None:
 
 _ACTOR_SUB_ROOT = _FIXTURES_ROOT / "rotation_actor_sub"
 
-#: Free throws whose shooter's own sub comes later at the same clock, after a teammate's sub:
-#: game -> (league_id, {action_number: shooter}, the shooter's own sub row).
+#: Free-throw trips whose shooter's own sub comes later at the same clock, after a teammate's
+#: sub: game -> (league_id, {action_number: shooter}, the shooter's own sub row, his substitute).
+#: The rows include the team rebound between the shots (421, 56).
 _ACTOR_SUB_ROWS = {
-    "0022400832": ("00", {697: 1628960}, 704),
-    "0021900505": ("00", {420: 203901, 427: 203901}, 431),
-    "1021800054": ("10", {55: 201506, 61: 201506}, 62),
+    "0022400832": ("00", {697: 1628960}, 704, 203486),
+    "0021900505": ("00", {420: 203901, 421: 203901, 427: 203901}, 431, 1628373),
+    "1021800054": ("10", {55: 201506, 56: 201506, 61: 201506}, 62, 1628899),
 }
 
 
@@ -492,11 +493,11 @@ def _actor_sub_lineups(game_id: str, mangle_own_sub: bool = False) -> tuple[dict
     def load(name: str) -> dict:
         return json.loads(gzip.decompress((_ACTOR_SUB_ROOT / game_id / name).read_bytes()))
 
-    league, rows, _ = _ACTOR_SUB_ROWS[game_id]
+    league, rows, _, _ = _ACTOR_SUB_ROWS[game_id]
     enh = enhanced_pbp_from_payload(load("playbyplayv3.json.gz"), league_id=league)
     rotation = parse_rotation_resultsets(load("gamerotation.json.gz"))
     if mangle_own_sub:  # the shooter's own sub names a player the rotation does not have
-        own = pl.col("is_substitution") & pl.col("person_id").is_in(list(set(rows.values())))
+        own = (pl.col("is_substitution") == True) & pl.col("person_id").is_in(list(set(rows.values())))
         enh = enh.with_columns(
             pl.when(own).then(pl.lit("SUB: Nobody FOR Someone")).otherwise(pl.col("description")).alias("description")
         )
@@ -518,15 +519,17 @@ def test_rotation_keeps_the_shooter_on_court_until_his_own_sub(game_id: str) -> 
     The team's first sub at a boundary tick switches the team to the after-tick five, which
     leaves out a shooter whose own sub comes after his free throws (0022400832 Allen,
     0021900505 Payton, WNBA 1021800054 Sanders). He keeps his place, and his own substitute
-    stays off, until his sub row.
+    stays off, until his sub row, through the whole trip.
     """
     got, _ = _actor_sub_lineups(game_id)
-    _, rows, own_sub = _ACTOR_SUB_ROWS[game_id]
+    _, rows, own_sub, substitute = _ACTOR_SUB_ROWS[game_id]
     for an, shooter in rows.items():
         ten = [p for p in got[an] if p is not None]
         assert shooter in ten, f"[{game_id}] action {an}"
+        assert substitute not in ten, f"[{game_id}] action {an}"
         assert len(ten) == len(set(ten)) == 10, f"[{game_id}] action {an}"
-        assert shooter not in got[own_sub], f"[{game_id}] his own sub row takes him off"
+    assert shooter not in got[own_sub], f"[{game_id}] his own sub row takes him off"
+    assert substitute in got[own_sub], f"[{game_id}] his own sub row puts his substitute on"
 
 
 @pytest.mark.parametrize("game_id", ["0022400832"])
@@ -545,8 +548,22 @@ def test_rotation_name_map_keys_a_suffixed_last_name_both_ways() -> None:
 
     raw = json.loads(gzip.decompress((_ACTOR_SUB_ROOT / "0021900505" / "gamerotation.json.gz").read_bytes()))
     rotation = parse_rotation_resultsets(raw)
-    names = _stint_name_map(rotation["HomeTeam"] + rotation["AwayTeam"])
-    assert names["bullock jr."] == names["bullock"] == names["r. bullock"] == {203493}
+    exact, loose = _stint_name_map(rotation["HomeTeam"] + rotation["AwayTeam"])
+    assert exact["bullock jr."] == loose["bullock"] == loose["r. bullock"] == {203493}
+    assert "bullock" not in exact
+
+
+def test_rotation_keeps_an_exact_name_over_a_stripped_suffix() -> None:
+    """``Jackson`` names GG Jackson, not Jaren Jackson Jr., when both enter at the tick."""
+    from sportsdataverse.nba.nba_lineups import _keep_actor_lineup, _stint_name_map
+
+    stints = [
+        {"PERSON_ID": 1, "PLAYER_FIRST": "Jaren", "PLAYER_LAST": "Jackson Jr."},
+        {"PERSON_ID": 2, "PLAYER_FIRST": "GG", "PLAYER_LAST": "Jackson"},
+    ]
+    names = _stint_name_map(stints)
+    kept = _keep_actor_lineup([3, 4, 5, 6, 7], [1, 2, 4, 5, 6], 3, "jackson", names)
+    assert kept == [1, 3, 4, 5, 6]
 
 
 # ---------------------------------------------------------------------------
