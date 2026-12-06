@@ -86,7 +86,11 @@ def test_corner_three_geometry_nba() -> None:
     assert threes.filter(pl.col("zone") == "above_break_3")["y_legacy"].min() > 87.5
     twos = r.filter(pl.col("shot_value") == 2)
     assert twos["zone"].is_in(["rim", "mid"]).all()
-    assert twos.filter(pl.col("zone") == "rim")["shot_distance"].max() < 4
+    # a two is at the rim exactly when it is under 4 ft from the basket (the whole-foot shot_distance rounds
+    # 3.5-3.9 ft up to 4, so those are rim shots too)
+    exact = ((pl.col("x_legacy") ** 2 + pl.col("y_legacy") ** 2).sqrt() / 10) < 4.0
+    assert (twos.select(exact)["x_legacy"] == (twos["zone"] == "rim")).all()
+    assert twos.filter(pl.col("zone") == "rim")["shot_distance"].max() == 4
 
 
 @pytest.mark.parametrize(("name", "line"), [("wnba_stats_shots_2010", 205), ("wnba_stats_shots_2025", 220)])

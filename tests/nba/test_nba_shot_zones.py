@@ -107,3 +107,19 @@ def test_nba_shot_zones_live() -> None:
     assert (df["is_field_goal"] == 1).all(), "Non-FG rows in live nba_shot_zones() output"
     assert df["shot_zone"].null_count() == 0
     assert set(df["shot_zone"].unique().to_list()).issubset(set(SHOT_ZONES))
+
+
+def test_an_unlocated_two_reads_the_whole_foot_distance_then_the_type() -> None:
+    # no coordinates: a 2-foot jumper is at the rim by its whole-foot distance; with no distance, a dunk is by its type
+    shots = pl.DataFrame(
+        {
+            "is_field_goal": [1, 1, 1],
+            "shot_value": [2, 2, 2],
+            "shot_distance": [2, None, 12],
+            "x_legacy": [None, None, None],
+            "y_legacy": [None, None, None],
+            "sub_type": ["Jump Shot", "Dunk Shot", "Jump Shot"],
+        },
+        schema_overrides={"x_legacy": pl.Int64, "y_legacy": pl.Int64},
+    )
+    assert add_shot_zones(shots)["shot_zone"].to_list() == ["restricted_area", "restricted_area", "mid_range"]

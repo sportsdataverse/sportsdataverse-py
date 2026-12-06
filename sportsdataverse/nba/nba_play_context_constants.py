@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from typing import Final
 
+from sportsdataverse._common.shot_rim import RIM_FT
+
 # ---------------------------------------------------------------------------
 # Shot zones (CTG / pbpstats taxonomy)
 # ---------------------------------------------------------------------------
@@ -24,8 +26,9 @@ from typing import Final
 #: rim <=4 ft, short mid 4-13.75 ft, long mid >13.75 ft (CTG's methodology guide).
 CTG_SHOT_ZONES: Final[list[str]] = ["at_rim", "short_mid", "long_mid", "corner_3", "arc_3"]
 
-#: Rim boundary in feet -- CTG: "Shots within 4 feet of the basket".
-RIM_DISTANCE_FT: Final[float] = 4.0
+#: Rim boundary in feet -- CTG: "Shots within 4 feet of the basket"; the one every in-house metric shares
+#: (:data:`sportsdataverse._common.shot_rim.RIM_FT`).
+RIM_DISTANCE_FT: Final[float] = RIM_FT
 
 #: Short/long midrange boundary in feet -- CTG: "outside of 4 feet, but inside of
 #: ~14 feet (the free throw line distance)".
