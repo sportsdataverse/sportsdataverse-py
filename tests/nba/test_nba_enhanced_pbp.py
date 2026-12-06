@@ -134,6 +134,151 @@ def test_sub_before_last_ft_moves_subs_typed_between_the_free_throws() -> None:
     assert _enhanced("0022200001")["order_repair"].null_count() == 468  # no sub typed inside a trip
 
 
+def _sub_with_unknown_ids() -> dict[str, Any]:
+    """0022100001 1st 5:13 with ``personId`` null on both free throws (70, 71) and on ``SUB: Hill FOR Allen`` (72)."""
+    payload = _game_payload("0022100001")
+    for a in payload["game"]["actions"]:
+        if a["actionId"] in (70, 71, 72):
+            a["personId"] = None
+    return payload
+
+
+def test_sub_before_last_ft_does_not_take_an_unknown_id_for_the_shooter() -> None:
+    """A sub and a shooter that both lack a ``person_id`` are not one player: the sub still moves before FT 2 of 2."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    row = {r["action_id"]: r for r in enhanced_pbp_from_payload(_sub_with_unknown_ids()).to_dicts()}
+    assert row[72]["order_repair"] == "sub_before_last_ft"
+    assert row[72]["order_index"] < row[71]["order_index"]
+
+
+#: A sub its outgoing player still acted after at the same clock: game -> (period, clock, sub's action_id, the
+#: player's own rows that must come first, by action_id, and the repair label the sub carries).
+_OWN_SUB_TICKS = {
+    "0029600750": (4, "PT11M25.00S", 321, [322], "own_sub_after_own_events"),  # Abdur-Rahim's FT 2 of 2
+    "0021000075": (4, "PT08M51.00S", 347, [349], "own_sub_after_own_events"),  # James's bad-pass turnover
+    "0030500001": (1, "PT03M38.00S", 92, [87, 89, 91], None),  # O'Neal's own FTs: sub_before_last_ft skips it
+}
+
+
+@pytest.mark.parametrize("game_id", sorted(_OWN_SUB_TICKS))
+def test_a_players_own_sub_comes_after_his_own_rows_at_that_clock(game_id: str) -> None:
+    """``SUB: X FOR Y`` sorts after Y's own shots, free throws, rebounds and turnovers at its clock.
+
+    ``action_id`` lists the sub first in 0029600750 and 0021000075 (``own_sub_after_own_events`` moves it), and
+    in 0030500001 ``sub_before_last_ft`` used to put O'Neal's own sub before his last free throw.
+    """
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    period, clock, sub_id, own_ids, label = _OWN_SUB_TICKS[game_id]
+    df = enhanced_pbp_from_payload(_gz_payload(game_id)).sort("order_index")
+    tick = df.filter((pl.col("period") == period) & (pl.col("clock") == clock))
+    at = {r["action_id"]: r for r in tick.to_dicts()}
+    sub = at[sub_id]
+    assert sub["is_substitution"]
+    assert all(at[a]["person_id"] == sub["person_id"] for a in own_ids)
+    assert all(at[a]["order_index"] < sub["order_index"] for a in own_ids), (
+        tick.select("action_id").to_series().to_list()
+    )
+    assert sub["order_repair"] == label
+
+
+def _mourning_back_on(back_in: str = "Mourning", out_name: str | None = None) -> dict[str, Any]:
+    """0029900528 2nd 5:14 as played: ``SUB: Brown FOR Mourning`` (152), then ``SUB: Mourning FOR Thorpe`` (154)
+    puts him back on before his own free throws (155, 156). *back_in* respells him on the re-entry and
+    *out_name* on his own sub row."""
+    payload = _gz_payload("0029900528")
+    acts = {a["actionId"]: a for a in payload["game"]["actions"]}
+    acts[154]["description"] = f"SUB: {back_in} FOR Thorpe"
+    if out_name is not None:
+        acts[152]["playerName"] = out_name
+    return payload
+
+
+_BACK_ON = {
+    "mourning_back_on": {},
+    "mourning_back_on_by_initial": {"back_in": "A. Mourning"},
+    "mourning_back_on_in_ascii": {"out_name": "Mourníng"},
+    "mourning_unnamed": {"out_name": ""},  # no name to match: the sub stays too
+}
+
+
+@pytest.mark.parametrize("case", sorted(_BACK_ON))
+def test_own_sub_after_own_events_leaves_a_player_who_comes_back_on(case: str) -> None:
+    """A tick where the outgoing player also re-enters (another ``SUB: Y FOR ...``) keeps his sub before his own
+    free throws, whether the re-entry names him by family name, by initial, or in ASCII for an accented name."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    df = enhanced_pbp_from_payload(_mourning_back_on(**_BACK_ON[case])).sort("order_index")
+    row = {r["action_id"]: r for r in df.to_dicts()}
+    assert row[152]["order_index"] < row[155]["order_index"]
+    assert row[152]["order_repair"] is None
+
+
+def _hart_ejection(drop: tuple[int, ...] = (), blank: tuple[int, ...] = ()) -> dict[str, Any]:
+    """0012500008 2nd 10:29: Hart's technical (154) and ejection (155), ``SUB: Kolek FOR Hart`` (157), Kolek's jump
+    ball (159), then a Hart turnover (160) and Chandler's steal (161), both ``actionNumber`` 220; *drop* removes
+    rows and *blank* empties their ``description``, by ``actionId``."""
+    payload = _gz_payload("0012500008")
+    payload["game"]["actions"] = [a for a in payload["game"]["actions"] if a["actionId"] not in drop]
+    for a in payload["game"]["actions"]:
+        if a["actionId"] in blank:
+            a["description"] = ""
+    return payload
+
+
+def _abdur_rahim_edited(edit: str) -> dict[str, Any]:
+    """0029600750 4th 11:25 (``SUB: Reeves FOR Abdur-Rahim`` 321 before his FT 2 of 2, 322) with ``clock`` null on
+    both rows (``"null_clock"``) or ``description`` dropped from every action (``"no_descriptions"``)."""
+    payload = _gz_payload("0029600750")
+    for a in payload["game"]["actions"]:
+        if edit == "no_descriptions":
+            a.pop("description", None)
+
+        elif a["actionId"] in (321, 322):
+            a["clock"] = None
+    return payload
+
+
+_ABDUR_RAHIM_EDITS = ("null_clock", "no_descriptions")
+
+
+@pytest.mark.parametrize("edit", _ABDUR_RAHIM_EDITS)
+def test_own_sub_after_own_events_needs_a_known_clock_and_descriptions(edit: str) -> None:
+    """The own-sub move needs a known (period, clock) tick and the payload's descriptions; without them it leaves
+    the sub where ``action_id`` lists it."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    df = enhanced_pbp_from_payload(_abdur_rahim_edited(edit))
+    assert "own_sub_after_own_events" not in df["order_repair"].drop_nulls().to_list()
+
+
+_HART: dict[str, tuple[Any, ...]] = {
+    "hart_ejected": ((), None),  # his turnover after the ejection is a scorer's error: the sub stays
+    "hart_ejected_kolek_silent": ((159,), None),  # the ejection alone keeps it
+    "hart_not_ejected": ((155,), None),  # Kolek's jump ball already puts Kolek on court: the sub stays
+    "hart_not_ejected_kolek_silent": ((155, 159), 161),  # moves past the turnover and its steal
+    "hart_not_ejected_sub_unread": ((155,), None, (157,)),  # no incoming name to check Kolek's jump ball against
+}
+
+
+@pytest.mark.parametrize("case", sorted(_HART))
+def test_own_sub_after_own_events_skips_an_ejection_and_an_incoming_players_row(case: str) -> None:
+    """The own-sub move skips a tick where the outgoing player is ejected or the incoming player already has a row
+    before the anchor, and otherwise lands after every row sharing the anchor's ``action_number``."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    drop, after, *blank = _HART[case]
+    df = enhanced_pbp_from_payload(_hart_ejection(drop, *blank)).sort("order_index")
+    row = {r["action_id"]: r for r in df.to_dicts()}
+    if after is None:
+        assert row[157]["order_repair"] is None
+        assert row[157]["order_index"] < row[160]["order_index"]
+    else:
+        assert row[157]["order_repair"] == "own_sub_after_own_events"
+        assert row[after]["order_index"] < row[157]["order_index"]
+
+
 def _game_payload(game_id: str) -> dict:
     import json
 
@@ -1062,6 +1207,13 @@ def _load_fixture_generator() -> Any:
         "exum_trip_before_a_period_row_its_score_places_first",
         "exum_trip_before_a_rebound_its_miss_follows",
         "clark_trip_with_its_make_first_in_the_payload",
+        "0029600750",
+        "0030500001",
+        "0021000075",
+        *sorted(_BACK_ON),
+        *sorted(_HART),
+        "no_descriptions",  # not null_clock: the two copies already place a mid-period null clock differently
+        "sub_with_unknown_ids",
     ],
 )
 def test_fixture_generator_orders_the_typed_position_games_like_the_package(game_id: str) -> None:
@@ -1072,6 +1224,14 @@ def test_fixture_generator_orders_the_typed_position_games_like_the_package(game
 
     if game_id == "0022500584":
         payload = _game_payload(game_id)
+    elif game_id in _BACK_ON:
+        payload = _mourning_back_on(**_BACK_ON[game_id])
+    elif game_id in _HART:
+        payload = _hart_ejection(_HART[game_id][0], *_HART[game_id][2:])
+    elif game_id in _ABDUR_RAHIM_EDITS:
+        payload = _abdur_rahim_edited(game_id)
+    elif game_id == "sub_with_unknown_ids":
+        payload = _sub_with_unknown_ids()
     elif game_id[0].isdigit():
         payload = _gz_payload(game_id)
     else:
