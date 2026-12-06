@@ -603,6 +603,7 @@ files = [
     "sportsdataverse/nfl/nfl_text_flags.py",
     "sportsdataverse/football/possession_flags.py",
     "sportsdataverse/football/play_flags.py",
+    "sportsdataverse/cfb/cfb_alt_scramble_labels.py",
     "sportsdataverse/cfb/cfb_ncaa_text_flags.py",
     "sportsdataverse/nfl/shield_pbp/extras.py",
     "sportsdataverse/nfl/shield_pbp/possession.py",
