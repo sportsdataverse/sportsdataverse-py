@@ -100,19 +100,66 @@ def _sub_before_last_ft(df: pl.DataFrame) -> dict[int, int]:
 _OWN_ACTIONS = ("made_shot", "missed_shot", "free_throw", "rebound", "turnover")
 
 
+def _sub_family(row: dict) -> str:
+    """Folded family name of the player a ``SUB: X FOR Y`` row brings on (``""`` when unparsed)."""
+    return (_parse_sub_in_name(row["description"] or "") or "").split(". ")[-1]
+
+
+def _own_sub_blocked(s: dict, tick: list[dict], anchor: int) -> bool:
+    """Whether the own-sub move of sub row ``s`` to just after ``anchor`` must be skipped.
+
+    Skipped when the outgoing player has no name, comes back on in the tick, or is ejected there (his
+    later rows are then the scorer's error, not play), or when the incoming player (same team) already
+    has a row between the sub and the anchor: moving the sub past it would put him on court late.
+    """
+    fam = _fold_name(s["player_name"])
+    if not fam:
+        return True
+    incoming = _sub_family(s)
+    for o in tick:
+        if o is s:
+            continue
+        if o["event_type"] == "substitution" and o["team_id"] == s["team_id"] and _sub_family(o) == fam:
+            return True
+        if o["person_id"] == s["person_id"] and "ejection" in (o["description"] or "").lower():
+            return True
+        if (
+            incoming
+            and o["team_id"] == s["team_id"]
+            and s["_order_id"] < o["_order_id"] <= anchor
+            and _fold_name(o["player_name"]) == incoming
+        ):
+            return True
+    return False
+
+
 def _own_sub_after_own_events(df: pl.DataFrame) -> dict[int, int]:
     """Named repair ``own_sub_after_own_events``: ``{payload_position: anchor _order_id}`` for each moved sub.
 
     A ``SUB: X FOR Y`` row whose outgoing player Y still shoots, rebounds or turns the ball over later
-    in the same (period, clock) tick sorts just after Y's last such row there: a player cannot act after
+    in the same (period, clock) tick sorts just after Y's last such row there, and after any row that
+    shares that row's ``action_number`` (a steal logged with the turnover): a player cannot act after
     his own substitution. ``action_id`` puts the sub first in 0029600750 (4th 11:25, Abdur-Rahim's
     second free throw) and 0021000075 (4th 8:51, James's turnover). Reads ``df`` in its final order
-    (``_order_id`` its rank); a sub row posts no score, so the move is score-neutral. A tick where Y
-    also comes back on (another ``SUB: Y FOR ...`` there, matched on the folded family name, so
-    ``"S. Abdur-Rahim"`` and an ASCII spelling of an accented name count) is left alone, and so is a
-    sub whose outgoing player has no name to match.
+    (``_order_id`` its rank); a sub row posts no score, so the move is score-neutral. The sub stays
+    where it is when Y has no name to match, when Y also comes back on in the tick (another
+    ``SUB: Y FOR ...`` for his team, matched on the folded family name, so ``"S. Abdur-Rahim"`` and an
+    ASCII spelling of an accented name count), when Y is ejected in the tick (0012500008, 2nd 10:29:
+    Hart's turnover after his ejection is a scorer's error), or when X already has a row between the
+    sub and the anchor (there Kolek's jump ball).
     """
-    cols = ["payload_position", "period", "clock", "event_type", "person_id", "player_name", "description", "_order_id"]
+    cols = [
+        "payload_position",
+        "period",
+        "clock",
+        "event_type",
+        "person_id",
+        "team_id",
+        "player_name",
+        "description",
+        "action_number",
+        "_order_id",
+    ]
     if any(c not in df.columns for c in cols):
         return {}
     moves: dict[int, int] = {}
@@ -120,22 +167,19 @@ def _own_sub_after_own_events(df: pl.DataFrame) -> dict[int, int]:
         for s in tick:
             if s["event_type"] != "substitution" or not s["person_id"]:
                 continue
-            fam = _fold_name(s["player_name"])
-            if not fam or any(
-                o["event_type"] == "substitution"
-                and (_parse_sub_in_name(o["description"] or "") or "").split(". ")[-1] == fam
-                for o in tick
-            ):
-                continue
             later = [
-                r["_order_id"]
+                r
                 for r in tick
                 if r["event_type"] in _OWN_ACTIONS
                 and r["person_id"] == s["person_id"]
                 and r["_order_id"] > s["_order_id"]
             ]
-            if later:
-                moves[s["payload_position"]] = max(later)
+            if not later:
+                continue
+            last = max(later, key=lambda r: r["_order_id"])
+            anchor = max(r["_order_id"] for r in tick if r["action_number"] == last["action_number"])
+            if not _own_sub_blocked(s, tick, anchor):
+                moves[s["payload_position"]] = anchor
     return moves
 
 

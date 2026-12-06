@@ -458,13 +458,18 @@ def _own_sub_anchor(rows: list[dict]) -> dict[int, int]:
     """``{_payload_pos: anchor _rank}`` for each sub its outgoing player still acts after in its tick.
 
     A parity re-implementation of ``nba_enhanced_pbp._own_sub_after_own_events``, on rows in their final
-    order (``_rank``): a ``SUB: X FOR Y`` row before one of Y's shots, free throws, rebounds or turnovers
-    in its (period, clock) tick is anchored just after Y's last one, unless another ``SUB: Y FOR ...`` in
-    the tick brings Y back (matched on the folded family name, as the package does).
+    order (``_rank``); only the name helpers (``_fold_name``, ``_parse_sub_in_name``) are shared with the
+    package. A ``SUB: X FOR Y`` row before one of Y's shots, free throws, rebounds or turnovers in its
+    (period, clock) tick is anchored just after Y's last one and any row sharing its actionNumber,
+    unless Y is unnamed, another ``SUB: Y FOR ...`` for his team brings him back (folded family name),
+    Y has an ejection row in the tick, or X (same team) has a row between the sub and the anchor.
     """
     from collections import defaultdict as _dd
 
     from sportsdataverse.nba.nba_lineups import _fold_name, _parse_sub_in_name
+
+    def incoming(r: dict) -> str:
+        return (_parse_sub_in_name(r["description"] or "") or "").split(". ")[-1]
 
     own_types = ("Made Shot", "Missed Shot", "Free Throw", "Rebound", "Turnover")
     ticks: dict = _dd(list)
@@ -475,19 +480,25 @@ def _own_sub_anchor(rows: list[dict]) -> dict[int, int]:
         for s in tick:
             if not (s["is_substitution"] and s["person_id"]):
                 continue
-            fam = _fold_name(s["player_name"])
-            if not fam or any(
-                o["is_substitution"] and (_parse_sub_in_name(o["description"] or "") or "").split(". ")[-1] == fam
-                for o in tick
-            ):
-                continue
             later = [
-                r["_rank"]
+                r
                 for r in tick
                 if r["action_type"] in own_types and r["person_id"] == s["person_id"] and r["_rank"] > s["_rank"]
             ]
-            if later:
-                out[s["_payload_pos"]] = max(later)
+            fam, x = _fold_name(s["player_name"]), incoming(s)
+            if not later or not fam:
+                continue
+            last = max(later, key=lambda r: r["_rank"])
+            anchor = max(r["_rank"] for r in tick if r["action_number"] == last["action_number"])
+            others = [o for o in tick if o is not s]
+            back_on = any(o["is_substitution"] and o["team_id"] == s["team_id"] and incoming(o) == fam for o in others)
+            ejected = any(o["person_id"] == s["person_id"] and "ejection" in o["description"].lower() for o in others)
+            x_acts = bool(x) and any(
+                o["team_id"] == s["team_id"] and s["_rank"] < o["_rank"] <= anchor and _fold_name(o["player_name"]) == x
+                for o in others
+            )
+            if not (back_on or ejected or x_acts):
+                out[s["_payload_pos"]] = anchor
     return out
 
 

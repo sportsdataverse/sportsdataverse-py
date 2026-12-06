@@ -165,37 +165,69 @@ def test_a_players_own_sub_comes_after_his_own_rows_at_that_clock(game_id: str) 
     assert sub["order_repair"] == label
 
 
-def _abdur_rahim_back_on(back_in: str = "Abdur-Rahim", out_name: str | None = None) -> dict[str, Any]:
-    """0029600750 4th 11:25 with a second sub, ``SUB: <back_in> FOR Reeves``, putting Abdur-Rahim back on;
-    *out_name* respells his name on his own sub row (321)."""
-    payload = _gz_payload("0029600750")
-    acts = payload["game"]["actions"]
-    sub = next(a for a in acts if a["actionId"] == 321)
+def _mourning_back_on(back_in: str = "Mourning", out_name: str | None = None) -> dict[str, Any]:
+    """0029900528 2nd 5:14 as played: ``SUB: Brown FOR Mourning`` (152), then ``SUB: Mourning FOR Thorpe`` (154)
+    puts him back on before his own free throws (155, 156). *back_in* respells him on the re-entry and
+    *out_name* on his own sub row."""
+    payload = _gz_payload("0029900528")
+    acts = {a["actionId"]: a for a in payload["game"]["actions"]}
+    acts[154]["description"] = f"SUB: {back_in} FOR Thorpe"
     if out_name:
-        sub["playerName"] = out_name
-    acts.append(
-        {**sub, "actionId": 99999, "actionNumber": 9999, "personId": 1, "description": f"SUB: {back_in} FOR Reeves"}
-    )
+        acts[152]["playerName"] = out_name
     return payload
 
 
 _BACK_ON = {
-    "abdur_rahim_back_on": {},
-    "abdur_rahim_back_on_by_initial": {"back_in": "S. Abdur-Rahim"},
-    "abdur_rahim_back_on_in_ascii": {"out_name": "Abdur-Rahím"},
+    "mourning_back_on": {},
+    "mourning_back_on_by_initial": {"back_in": "A. Mourning"},
+    "mourning_back_on_in_ascii": {"out_name": "Mourníng"},
 }
 
 
 @pytest.mark.parametrize("case", sorted(_BACK_ON))
 def test_own_sub_after_own_events_leaves_a_player_who_comes_back_on(case: str) -> None:
-    """A tick where the outgoing player also re-enters (another ``SUB: Y FOR ...``) keeps the listed order, whether
-    the re-entry names him by family name, by initial, or in ASCII for an accented name."""
+    """A tick where the outgoing player also re-enters (another ``SUB: Y FOR ...``) keeps his sub before his own
+    free throws, whether the re-entry names him by family name, by initial, or in ASCII for an accented name."""
     from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
 
-    df = enhanced_pbp_from_payload(_abdur_rahim_back_on(**_BACK_ON[case])).sort("order_index")
+    df = enhanced_pbp_from_payload(_mourning_back_on(**_BACK_ON[case])).sort("order_index")
     row = {r["action_id"]: r for r in df.to_dicts()}
-    assert row[321]["order_index"] < row[322]["order_index"]
-    assert row[321]["order_repair"] is None
+    assert row[152]["order_index"] < row[155]["order_index"]
+    assert row[152]["order_repair"] is None
+
+
+def _hart_ejection(drop: tuple[int, ...] = ()) -> dict[str, Any]:
+    """0012500008 2nd 10:29: Hart's technical (154) and ejection (155), ``SUB: Kolek FOR Hart`` (157), Kolek's jump
+    ball (159), then a Hart turnover (160) and Chandler's steal (161), both ``actionNumber`` 220; *drop* removes
+    rows by ``actionId``."""
+    payload = _gz_payload("0012500008")
+    payload["game"]["actions"] = [a for a in payload["game"]["actions"] if a["actionId"] not in drop]
+    return payload
+
+
+_HART = {
+    "hart_ejected": ((), None),  # his turnover after the ejection is a scorer's error: the sub stays
+    "hart_ejected_kolek_silent": ((159,), None),  # the ejection alone keeps it
+    "hart_not_ejected": ((155,), None),  # Kolek's jump ball already puts Kolek on court: the sub stays
+    "hart_not_ejected_kolek_silent": ((155, 159), 161),  # moves past the turnover and its steal
+}
+
+
+@pytest.mark.parametrize("case", sorted(_HART))
+def test_own_sub_after_own_events_skips_an_ejection_and_an_incoming_players_row(case: str) -> None:
+    """The own-sub move skips a tick where the outgoing player is ejected or the incoming player already has a row
+    before the anchor, and otherwise lands after every row sharing the anchor's ``action_number``."""
+    from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+
+    drop, after = _HART[case]
+    df = enhanced_pbp_from_payload(_hart_ejection(drop)).sort("order_index")
+    row = {r["action_id"]: r for r in df.to_dicts()}
+    if after is None:
+        assert row[157]["order_repair"] is None
+        assert row[157]["order_index"] < row[160]["order_index"]
+    else:
+        assert row[157]["order_repair"] == "own_sub_after_own_events"
+        assert row[after]["order_index"] < row[157]["order_index"]
 
 
 def _game_payload(game_id: str) -> dict:
@@ -1130,6 +1162,7 @@ def _load_fixture_generator() -> Any:
         "0030500001",
         "0021000075",
         *sorted(_BACK_ON),
+        *sorted(_HART),
     ],
 )
 def test_fixture_generator_orders_the_typed_position_games_like_the_package(game_id: str) -> None:
@@ -1141,7 +1174,9 @@ def test_fixture_generator_orders_the_typed_position_games_like_the_package(game
     if game_id == "0022500584":
         payload = _game_payload(game_id)
     elif game_id in _BACK_ON:
-        payload = _abdur_rahim_back_on(**_BACK_ON[game_id])
+        payload = _mourning_back_on(**_BACK_ON[game_id])
+    elif game_id in _HART:
+        payload = _hart_ejection(_HART[game_id][0])
     elif game_id[0].isdigit():
         payload = _gz_payload(game_id)
     else:

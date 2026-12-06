@@ -132,8 +132,9 @@ _V3_READ = (
     "description",
 )
 #: v3 release columns read when present: the posted score the score-confirmed ``_event_order`` repairs need, and
-#: ``team_id`` (0 on a team row), which ``reb_after_its_miss`` needs to tell a player's rebound from a team's, and
-#: ``player_name``, which ``own_sub_after_own_events`` needs to see a player come back on in the same tick.
+#: ``team_id`` (0 on a team row), which ``reb_after_its_miss`` needs to tell a player's rebound from a team's and
+#: ``own_sub_after_own_events`` to match teammates, and ``player_name``, which ``own_sub_after_own_events`` needs to
+#: see a player come back on or the entering player act in the same tick.
 _V3_OPTIONAL = ("score_home", "score_away", "team_id", "player_name")
 _V3_LOADERS = {
     "nba": ("sportsdataverse.nba.nba_loaders", "load_nba_stats_pbp", "load_nba_schedule_crosswalk", 1),
@@ -267,8 +268,8 @@ def _v3_ranked(v3_pbp: pl.DataFrame) -> pl.DataFrame:
     if missing:
         raise ValueError(f"v3_pbp needs the columns {missing}")
     # The posted score, team_id and player_name are optional: without the score the four score-reading repairs,
-    # without team_id reb_after_its_miss, and without player_name own_sub_after_own_events leave the order as
-    # action_id lists it.
+    # without team_id reb_after_its_miss and own_sub_after_own_events, and without player_name
+    # own_sub_after_own_events leave the order as action_id lists it.
     read = [*_V3_READ, *(c for c in _V3_OPTIONAL if c in v3_pbp.columns)]
     v3 = v3_pbp.select(read).with_columns(
         _v3_ids(v3_pbp["game_id"], "v3_pbp game_id").alias("__v3gid"),
@@ -504,10 +505,10 @@ def place_espn_by_v3(
     action's position in the v3 event order, which is recomputed from ``v3_pbp`` with the package's rule
     (``action_id``, plus the named v3 repairs ``sub_before_last_ft``, ``putback_reb_before_make``,
     ``reb_after_its_miss``, ``replay_at_typed_position``, ``period_row_at_typed_position``,
-    ``ft_in_typed_order``, ``ft_in_trip_order``, the last only where the live ball backs attempt order, and
+    ``ft_in_typed_order``, ``ft_in_trip_order`` (only where the live ball backs attempt order) and
     ``own_sub_after_own_events``; ``replay_at_typed_position`` through ``ft_in_trip_order`` need ``score_home``
-    and ``score_away``, ``reb_after_its_miss`` needs ``team_id``, and ``own_sub_after_own_events`` needs
-    ``player_name`` and ``description``, each read when ``v3_pbp`` carries it). An
+    and ``score_away``, and ``reb_after_its_miss`` and ``own_sub_after_own_events`` need ``team_id``, the
+    latter also ``player_name``, each read when ``v3_pbp`` carries it). An
     unaligned row keeps the key of the aligned row before it in the tick, and a tick with no aligned row
     gets the named repairs R1 / R2. A game is placed only when at
     least 95% of its rows align in the first pass (so the second pass changes the order inside a placed
