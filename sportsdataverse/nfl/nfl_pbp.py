@@ -798,15 +798,31 @@ _NFL_AUTO_FIRST_DOWN_FOUL = (
 
 
 def _nfl_penalty_first_down() -> pl.Expr:
-    """True where an accepted foul by the defense gave the offense a first down (needs ``penalized_team``)."""
+    """True where an accepted foul by the defense gave the offense a first down (needs ``penalized_team``).
+
+    ``penalized_team`` names the play's first foul. The foul that gives the first down may be a later one, so its
+    side is read from its own clause: a clause naming the first foul's team shares its side, one naming the other team
+    is on the other side ("PENALTY on SEA-..., Defensive Offside, declined. PENALTY on ARI-..., Unnecessary
+    Roughness, 15 yards, accepted" is the offense's foul, no first down).
+    """
     text = pl.col("text").fill_null("")
+    first_on_defense = pl.col("penalized_team") == pl.col("def_pos_team")
+    first_team = text.str.extract(r"(?i)penalty on ([A-Z]{2,4})\b", 1)
+
+    def by_defense(pattern: str) -> pl.Expr:
+        team = text.str.extract(pattern.replace("penalty on [^,]+,", "penalty on ([A-Z]{2,4})[^,]*,", 1), 1)
+        same_side = (team == first_team).fill_null(True)
+        return (same_side == first_on_defense).fill_null(False)
+
     gains_line = (
         text.str.contains(_NFL_ACCEPTED_FOUL)
         & (pl.col("statYardage") >= pl.col("start.distance")).fill_null(False)
         & (pl.col("penalty_no_play").fill_null(False) | (pl.col("type.text") == "Penalty").fill_null(False))
+        & by_defense(_NFL_ACCEPTED_FOUL)
     )
+    auto = text.str.contains(_NFL_AUTO_FIRST_DOWN_FOUL) & by_defense(_NFL_AUTO_FIRST_DOWN_FOUL)
     return (
-        (pl.col("penalized_team") == pl.col("def_pos_team")).fill_null(False)
+        pl.col("penalized_team").is_not_null()
         & ~pl.col("penalty_offset").fill_null(False)
         & ~pl.col("kickoff_play").fill_null(False)
         & ~pl.col("touchdown").fill_null(False)
@@ -816,7 +832,7 @@ def _nfl_penalty_first_down() -> pl.Expr:
         & ~text.str.contains(r"(?i)enforced between downs")
         # on a punt only a foul on the kicker or snapper is the kicking team's first down
         & (~pl.col("punt").fill_null(False) | text.str.contains(r"(?i)roughing the (?:kicker|snapper)|running into"))
-        & (text.str.contains(_NFL_AUTO_FIRST_DOWN_FOUL) | gains_line)
+        & (auto | gains_line)
     )
 
 
