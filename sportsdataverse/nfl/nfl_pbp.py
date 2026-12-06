@@ -4022,7 +4022,10 @@ class NFLPlayProcess(object):
                 )
                 .then(True)
                 .otherwise(False),
-                fg_made=pl.col("type.text") == "Field Goal Good",
+                # ESPN types some blocks "Field Goal Good" ("Joshua Shene 45 yard field goal BLOCKED, returned by
+                # Patrick Peterson for 52 yards ... TOUCHDOWN", CFB 293250145): the ruling's block wins
+                fg_made=(pl.col("type.text") == "Field Goal Good")
+                & (_standing_ruling(pl.col("text")).str.contains(_FG_BLOCKED_TEXT).fill_null(False) == False),
                 yds_fg=pl.col("text")
                 .str.extract(
                     r"(?i)(\d+)\s?Yd Field|(?i)(\d+)\s?YD FG|(?i)(\d+)\s?Yard FG|(?i)(\d+)\s?Field|(?i)(\d+)\s?Yard Field",
@@ -4189,18 +4192,17 @@ class NFLPlayProcess(object):
         # two_point_conv_result require pointAfterAttempt.* from the ESPN API
         # (present on TD plays in modern data; absent for very old seasons).
         scoring_exprs: list = [
-            pl.when(pl.col("fg_attempt") == True)
+            # a kick a penalty wiped out (NO PLAY) has no result, as in nflverse
+            pl.when((pl.col("fg_attempt") == True) & (pl.col("penalty_no_play") == False).fill_null(True))
             .then(
                 pl.when(pl.col("fg_made") == True)
                 .then(pl.lit("made"))
                 .when(
                     pl.col("type.text").str.contains(r"(?i)blocked")
-                    # ESPN types some blocks "Field Goal Missed" (ESPN NFL): "J.Feely 28 yard field goal is BLOCKED (S.Brown)." Not a kick a penalty
-                    # wiped out ("... BLOCKED ... PENALTY ... No Play"): it has no result
+                    # ESPN types some blocks "Field Goal Missed" ("... field goal BLOCKED.")
                     | (
                         # the ruling that stood: a reversed review reprints the call it overturned
                         _standing_ruling(pl.col("text")).str.contains(_FG_BLOCKED_TEXT).fill_null(False)
-                        & (pl.col("penalty_no_play") == False).fill_null(True)
                     )
                 )
                 .then(pl.lit("blocked"))

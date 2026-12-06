@@ -3193,6 +3193,15 @@ def _kick_went_out(kick: pl.Expr) -> pl.Expr:
     ).fill_null(False)
 
 
+def _fg_made() -> pl.Expr:
+    """``fg_made``: ESPN typed the kick "Field Goal Good" and the ruling does not say it was blocked. ESPN types some
+    blocks "Field Goal Good": "Will Oliver 29 yard field goal BLOCKED, Max Bergen for 75 yards, to the ..." (312810024).
+    """
+    return (pl.col("type.text") == "Field Goal Good") & (
+        _ruling_text().str.contains(_FG_BLOCKED_TEXT).fill_null(False) == False
+    )
+
+
 class CFBPlayProcess(object):
     """Process ESPN college-football play-by-play feeds into a tidy game-level dictionary.
 
@@ -6646,7 +6655,7 @@ class CFBPlayProcess(object):
                 )
                 .then(True)
                 .otherwise(False),
-                fg_made=pl.col("type.text") == "Field Goal Good",
+                fg_made=_fg_made(),
                 # "47 Yd Field Goal Good" (through 2024) or the jersey style's "field goal
                 # attempt from 26 yards GOOD" / "NO GOOD" / "BLOCKED" (2025).
                 yds_fg=pl.coalesce(
@@ -6863,18 +6872,17 @@ class CFBPlayProcess(object):
         # two_point_conv_result require pointAfterAttempt.* from the ESPN API
         # (present on TD plays in modern data; absent for very old seasons).
         scoring_exprs: list = [
-            pl.when(pl.col("fg_attempt") == True)
+            # a kick a penalty wiped out (NO PLAY) has no result, as in nflverse
+            pl.when((pl.col("fg_attempt") == True) & (pl.col("penalty_no_play") == False).fill_null(True))
             .then(
                 pl.when(pl.col("fg_made") == True)
                 .then(pl.lit("made"))
                 .when(
                     pl.col("type.text").str.contains(r"(?i)blocked")
-                    # ESPN types some blocks "Field Goal Missed" (2004-13 CFB): "Jared McLaughlin 47 yard field goal BLOCKED." Not a kick a penalty
-                    # wiped out ("... BLOCKED ... PENALTY ... No Play"): it has no result
+                    # ESPN types some blocks "Field Goal Missed" ("... field goal BLOCKED.")
                     | (
                         # the ruling that stood: a reversed review reprints the call it overturned
                         _ruling_text().str.contains(_FG_BLOCKED_TEXT).fill_null(False)
-                        & (pl.col("penalty_no_play") == False).fill_null(True)
                     )
                 )
                 .then(pl.lit("blocked"))

@@ -44,3 +44,20 @@ def test_blocked_field_goal_counts_for_both_teams(game_id):
     assert (team[blocking]["fgs_blocked"], team[blocking]["fg_blocks_by"]) == (0, 1)
     # a player row only where the text names him
     assert len(_box(game_id)["st_blocks"]) == int(named)
+
+
+@pytest.mark.parametrize(
+    ("text", "made"),
+    [
+        # 312810024 013 (2011), typed "Field Goal Good"
+        ("Will Oliver 29 yard field goal BLOCKED, Max Bergen for 75 yards, to the Colo 0 for a TOUCHDOWN.", False),
+        # 400547866: a made kick
+        ("Josh Lambert 47 yd FG GOOD", True),
+    ],
+)
+def test_a_block_espn_types_good_is_not_made(text, made):
+    from sportsdataverse.cfb.cfb_pbp import _fg_made
+    import polars as pl
+
+    frame = pl.DataFrame({"type.text": ["Field Goal Good"], "text": [text]})
+    assert frame.select(_fg_made())[0, 0] is made
