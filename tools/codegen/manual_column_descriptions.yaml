@@ -39284,7 +39284,7 @@ mbb_team_season_rates:
     null otherwise or with fewer than five qualifiers. Per game is not per possession, so pace reorders it against def_rtg.'
   opp_tov_pct: Opponents' turnovers per possession (turnovers forced), as a fraction. Game-level, from the NCAA team box;
     null in the clutch split unless pbp_counts=True, which rates every split from the box of each possession.
-  opp_tov_pct_n: 'Sample size of opp_tov_pct: the opponents'' NCAA team-box possessions in the split, 0 when the rate is null.'
+  opp_tov_pct_n: 'Sample size of opp_tov_pct: the opponents'' NCAA team-box possessions in the split, or with pbp_counts=True the opponents'' possessions of the split that have play-by-play counts, 0 when the rate is null.'
   opp_tov_pct_pct: 'Percentile of opp_tov_pct within the season and split among the same qualified teams: 100 * (n + 1 - rank)
     / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
   opp_tov_pct_rank: Rank of opp_tov_pct within the season and split (the highest value ranks 1; ties average), among teams
@@ -39341,7 +39341,7 @@ mbb_team_season_rates:
     in the 2nd half (the 4th quarter for league=''womens'' from 2016) or an overtime, the score within 5 as it starts).'
   team_id: ESPN team id. Non-D1 opponents have none and get no row.
   tov_pct: Turnovers per offensive possession, as a fraction. Game-level, from the NCAA team box; null in the clutch split unless pbp_counts=True, which rates every split from the box of each possession.
-  tov_pct_n: 'Sample size of tov_pct: the NCAA team box''s possessions (o_poss) in the split, or with pbp_counts=True the possessions of the split, 0 when the rate is null.'
+  tov_pct_n: 'Sample size of tov_pct: the NCAA team box''s possessions (o_poss) in the split, or with pbp_counts=True the possessions of the split that have play-by-play counts, 0 when the rate is null.'
   tov_pct_pct: 'Percentile of tov_pct within the season and split among the same qualified teams: 100 * (n + 1 - rank) / (n
     + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
   tov_pct_rank: Rank of tov_pct within the season and split (the lowest value ranks 1; ties average), among teams that played
@@ -39738,7 +39738,7 @@ wbb_team_season_rates:
     null otherwise or with fewer than five qualifiers. Per game is not per possession, so pace reorders it against def_rtg.'
   opp_tov_pct: Opponents' turnovers per possession (turnovers forced), as a fraction. Game-level, from the NCAA team box;
     null in the clutch split unless pbp_counts=True, which rates every split from the box of each possession.
-  opp_tov_pct_n: 'Sample size of opp_tov_pct: the opponents'' NCAA team-box possessions in the split, 0 when the rate is null.'
+  opp_tov_pct_n: 'Sample size of opp_tov_pct: the opponents'' NCAA team-box possessions in the split, or with pbp_counts=True the opponents'' possessions of the split that have play-by-play counts, 0 when the rate is null.'
   opp_tov_pct_pct: 'Percentile of opp_tov_pct within the season and split among the same qualified teams: 100 * (n + 1 - rank)
     / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
   opp_tov_pct_rank: Rank of opp_tov_pct within the season and split (the highest value ranks 1; ties average), among teams
@@ -39795,7 +39795,7 @@ wbb_team_season_rates:
     in the 4th quarter (the 2nd half before 2016) or an overtime, the score within 5 as it starts).'
   team_id: ESPN team id. Non-D1 opponents have none and get no row.
   tov_pct: Turnovers per offensive possession, as a fraction. Game-level, from the NCAA team box; null in the clutch split unless pbp_counts=True, which rates every split from the box of each possession.
-  tov_pct_n: 'Sample size of tov_pct: the NCAA team box''s possessions (o_poss) in the split, or with pbp_counts=True the possessions of the split, 0 when the rate is null.'
+  tov_pct_n: 'Sample size of tov_pct: the NCAA team box''s possessions (o_poss) in the split, or with pbp_counts=True the possessions of the split that have play-by-play counts, 0 when the rate is null.'
   tov_pct_pct: 'Percentile of tov_pct within the season and split among the same qualified teams: 100 * (n + 1 - rank) / (n
     + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
   tov_pct_rank: Rank of tov_pct within the season and split (the lowest value ranks 1; ties average), among teams that played
