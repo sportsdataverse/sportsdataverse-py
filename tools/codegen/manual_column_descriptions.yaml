@@ -10413,6 +10413,11 @@ load_cfb_pbp:
   first_down_earned: Whether the play earned a first down by means other than yardage (e.g. by penalty).
   first_down_prob: Modeled probability of converting the fourth down when going for it.
   first_down_yards: Whether the play gained enough yardage to earn a first down.
+  fixed_drive: 'nflfastR''s drive number in the game (add_drive_results), shared by both teams: it increments on a real
+    possession change, with nflfastR''s PAT / onside / safety cases; in overtime each ESPN drive is its own.'
+  fixed_drive_result: 'How the fixed drive ended, nflfastR''s ladder: Touchdown, Opp touchdown, Field goal, Missed field
+    goal, Safety, Punt, Turnover, Turnover on downs or End of half; null when no play of the drive has an outcome,
+    as on a two-point shootout possession (third overtime on, 2021+) unless it is the game''s last (End of half).'
   forced_fumble: True when the defense forced a fumble on the play.
   forced_fumble_team: Team id credited with forcing the fumble -- the side opposite the fumbling player (the covering team
     on returns).
@@ -10616,6 +10621,15 @@ load_cfb_pbp:
     first snap, on a play that is not a snap, where the gap is 0 s, negative or over 15 minutes, right after a 0 s gap,
     in a game whose wallclock is mostly frozen (CFB 2014-24 often records an update time), and before 2014 (no
     wallclock).
+  series: 'Series number in the game, by cfbfastR''s new_series rule counted from the game''s first play: a new series
+    on a half''s first play, an ESPN drive change or the play after a first down, read past Timeout / End Period rows,
+    which never start one (ESPN files many mid-drive timeouts under the previous drive''s id). ESPN''s older feeds
+    (2004 capture) file some kickoffs as their own drive: such a kickoff is a one-play series with a null result.'
+  series_result: 'How the series ended, nflfastR''s ladder over its plays: First down, Touchdown, Opp touchdown, Field
+    goal, Missed field goal, Safety, Punt, Turnover, Turnover on downs, QB kneel or End of half; null when no play of
+    the series has an outcome.'
+  series_success: Binary indicator (1/0) that the series ended in a first down or a touchdown (nflfastR's
+    add_series_data).
   short_field: 'Binary indicator (1/0) that the drive began in the opponent''s territory after a turnover: an
     interception, fumble, turnover on downs, blocked kick or muffed punt. Constant within a drive.'
   solo_tackle_1_player_jersey: 'Jersey number of the solo tackler, as text: the play text''s ("#12 K.Russell" ->

@@ -522,11 +522,11 @@ The input frame with the EPA derivation applied. `EP_start` is rewritten to `0.9
 | `prog_drive_WPA` | Float64 | Cumulative win-probability added by the drive up to and including this play. |
 | `drive_offense_yards` | Int64 | Offensive yards gained on the drive. |
 | `drive_total_yards` | Int64 | Total yards gained on the drive. |
-| `fixed_drive` | Int64 | Manually created drive number in a game. |
-| `fixed_drive_result` | String | Manually created drive result. |
-| `series` | Int64 | Starts at 1, each new first down increments, numbers shared across both teams NA: kickoffs, extra point/two point conversion attempts, non-plays, no posteam |
-| `series_result` | String | Possible values: First down, Touchdown, Opp touchdown, Field goal, Missed field goal, Safety, Turnover, Punt, Turnover on downs, QB kneel, End of half |
-| `series_success` | Int64 | 1: scored touchdown, gained enough yards for first down. |
+| `fixed_drive` | Int64 | nflfastR's drive number in the game (add_drive_results), shared by both teams: it increments on a real possession change, with nflfastR's PAT / onside / safety cases; in overtime each ESPN drive is its own. |
+| `fixed_drive_result` | String | How the fixed drive ended, nflfastR's ladder: Touchdown, Opp touchdown, Field goal, Missed field goal, Safety, Punt, Turnover, Turnover on downs or End of half; null when no play of the drive has an outcome, as on a two-point shootout possession (third overtime on, 2021+) unless it is the game's last (End of half). |
+| `series` | Int64 | Series number in the game, by cfbfastR's new_series rule counted from the game's first play: a new series on a half's first play, an ESPN drive change or the play after a first down, read past Timeout / End Period rows, which never start one (ESPN files many mid-drive timeouts under the previous drive's id). ESPN's older feeds (2004 capture) file some kickoffs as their own drive: such a kickoff is a one-play series with a null result. |
+| `series_result` | String | How the series ended, nflfastR's ladder over its plays: First down, Touchdown, Opp touchdown, Field goal, Missed field goal, Safety, Punt, Turnover, Turnover on downs, QB kneel or End of half; null when no play of the series has an outcome. |
+| `series_success` | Int64 | Binary indicator (1/0) that the series ended in a first down or a touchdown (nflfastR's add_series_data). |
 | `go_wp` | Float64 | Win probability from going for it on fourth down: conversion-probability-weighted mean of the success and failure states (cfb4th port). |
 | `first_down_prob` | Float64 | Modeled probability of converting the fourth down when going for it. |
 | `wp_succeed` | Float64 | Mean win probability across yardage outcomes given the fourth-down attempt converts. |

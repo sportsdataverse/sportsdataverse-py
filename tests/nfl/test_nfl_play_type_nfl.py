@@ -97,6 +97,7 @@ def _espn_rows(**cols) -> pl.DataFrame:
     base = {
         "text": ["x"] * n,
         "penalty_no_play": [False] * n,
+        "penalty_flag": [False] * n,
         "sack": [False] * n,
         "pass": [False] * n,
         "rush": [False] * n,
