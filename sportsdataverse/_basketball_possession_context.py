@@ -17,11 +17,12 @@ and that possession's offense (the source's own: ESPN through
   first-row rebound) and before the possession's first field-goal attempt, free throw or turnover.
 * ``seconds_into_possession``: the period clock run since that event (since the period began for
   ``period_start``, since the rebound when the possession's first row is one).
-* ``is_putback``: an unassisted field-goal attempt whose previous attempt-or-rebound in the possession is
-  a live offensive rebound by the shooter's team, at most :data:`PUTBACK_SECONDS` earlier.
+* ``is_putback``: an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout
+  (a dead ball means an inbound came first) is a live offensive rebound in the same possession, at most
+  :data:`PUTBACK_SECONDS` earlier.
 * ``is_and_one``: a made field goal with, at its clock, a foul by the other team, whose team shoots the next
   free throw, alone and regular, within :data:`FT_TRIP_GAP` seconds (no foul class needed, so ESPN MBB has
-  it too). Its trip's kind is ``and_one``.
+  it too); False when that free throw is a technical or flagrant one. Its trip's kind is ``and_one``.
 * ``ft_trip_id`` / ``ft_trip_kind`` on free-throw rows: a run is one team's free throws, each within
   :data:`FT_TRIP_GAP` seconds of the last (stats.ncaa.org's clock runs between them); in a run the j-th
   ``1 of m``, ``2 of m``, ... of one kind and length make that trip j, so a source listing them out of order,
@@ -114,16 +115,33 @@ def _true(col: str) -> pl.Expr:
     return pl.col(col).cast(pl.Boolean).fill_null(False)
 
 
-def _next_ft(col: str) -> pl.Expr:
-    """``col`` on the next free-throw row at or after this one, in the game's play order."""
-    return pl.when(_true("is_free_throw")).then(pl.col(col)).backward_fill().over(**_over())
+def _next_ft(cols: tuple[str, ...]) -> dict[str, pl.Expr]:
+    """``cols`` of the next free-throw row at or after this one, in the game's play order, all from that one row."""
+    row = pl.when(_true("is_free_throw")).then(pl.struct(cols)).backward_fill().over(**_over())
+    return {c: row.struct.field(c) for c in cols}
+
+
+def _period_lengths() -> tuple[pl.Expr, pl.Expr]:
+    """Each row's period length in seconds and the game's regulation period count.
+
+    Regulation comes from the game's first period: 20-minute halves (a clock above 12:00), 12-minute quarters
+    (above 10:00) or 10-minute quarters; every period past regulation is a 5-minute overtime. Never the
+    period's own first clock reading, which a source can start late.
+    """
+    first = pl.col("_sec").filter(pl.col("_period") == 1).max().over(_G)
+    reg_len = pl.when(first > 720).then(1200.0).when(first > 600).then(720.0).otherwise(600.0)
+    reg_n = pl.when(reg_len == 1200.0).then(2).otherwise(4)
+    return pl.when(pl.col("_period") > reg_n).then(300.0).otherwise(reg_len), reg_n
 
 
 def _codes() -> pl.Expr:
     """The event that hands the ball over, on its own row (null elsewhere)."""
     made_fg = _true("is_field_goal") & _true("is_made_shot")
-    # a technical or flagrant free throw leaves the ball where it was: it hands nothing over
-    ft = _true("is_free_throw") & (pl.col("ft_kind").is_in(["technical", "flagrant"]).fill_null(False) == False)
+    # a technical or flagrant free throw leaves the ball where it was: it hands nothing over. stats.ncaa.org
+    # labels by clock, so at a clock that also has the other team's shooting or bonus foul it may be that trip's
+    tech = pl.col("ft_kind").is_in(["technical", "flagrant"]).fill_null(False)
+    trip_foul = pl.col("_shoot_by_other") | pl.col("_bonus_by_other")
+    ft = _true("is_free_throw") & ((tech & ~trip_foul) == False)
     return (
         pl.when(made_fg)
         .then(pl.lit("after_made_fg"))
@@ -147,7 +165,6 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
     ev = ev.with_columns(
         _codes().alias("_code"),
         team_to.cast(pl.Int32).cum_sum().over(**_over()).alias("_to_cum"),
-        (pl.col("_sec").max().over(_G, "_period") / 60).ceil().mul(60).alias("_period_len"),
     ).with_columns(
         # the last hand-over strictly before this row, with where and when it happened
         *(
@@ -169,8 +186,12 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
         prev_start.alias("_prev_start"), pl.col("_period").shift(1).over(_G, order_by="_ord").alias("_prev_period")
     )
     new_period = pl.col("_prev_period").is_null() | (pl.col("_prev_period") != pl.col("_period"))
-    seen = (pl.col("_last_ord") >= pl.col("_prev_start")) & (pl.col("_last_period") == pl.col("_period"))
+    seen = ((pl.col("_last_ord") >= pl.col("_prev_start")) & (pl.col("_last_period") == pl.col("_period"))).fill_null(
+        False
+    )
     rebound = _true("is_rebound")
+    # a first-row rebound starts the clock only when it won a miss (not, e.g., a team rebound of a technical)
+    won_miss = rebound & (~seen | (pl.col("_last_code") == "after_def_rebound"))
     kind = (
         pl.when(new_period)
         .then(pl.lit("period_start"))
@@ -184,13 +205,13 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
     start_sec = (
         pl.when(new_period)
         .then(pl.col("_period_len"))
-        .when(rebound)
+        .when(won_miss)
         .then(pl.col("_sec"))
         .when(seen)
         .then(pl.col("_last_sec"))
         .otherwise(pl.col("_sec"))
     )
-    base = pl.when(rebound).then(pl.col("_to_cum")).when(seen & ~new_period).then(pl.col("_last_to_cum"))
+    base = pl.when(won_miss).then(pl.col("_to_cum")).when(seen & ~new_period).then(pl.col("_last_to_cum"))
     return first.select(
         _G,
         "_poss",
@@ -223,7 +244,9 @@ def _row_columns(ev: pl.DataFrame) -> pl.DataFrame:
     """``is_putback``, ``is_and_one``, ``is_end_period_heave`` and ``is_clutch``."""
     fga = _true("is_field_goal")
     live_oreb = _true("is_offensive_rebound") & ~_true("is_deadball_rebound")
-    kind = pl.when(live_oreb).then(pl.lit("oreb")).when(fga).then(pl.lit("fga"))
+    # a dead ball since the rebound (another rebound, a free throw, a timeout) means an inbound came first
+    dead = _true("is_rebound") | _true("is_free_throw") | _true("is_timeout")
+    kind = pl.when(live_oreb).then(pl.lit("oreb")).when(fga | dead).then(pl.lit("other"))
     prior = {
         c: pl.when(kind.is_not_null()).then(pl.col(c)).forward_fill().shift(1).over(**_over())
         for c in ("_sec", "_poss")
@@ -242,13 +265,15 @@ def _row_columns(ev: pl.DataFrame) -> pl.DataFrame:
     fouled_make = fga & _true("is_made_shot") & (fouls_at_clock > own_fouls)
     # the next free throw after the make: the and-one's, when the shooter's team shoots it alone, regular,
     # within FT_TRIP_GAP seconds (stats.ncaa.org's clock can run a second or two between foul and shot)
-    nxt = {c: _next_ft(c) for c in ("_team", "_period", "_sec", "ft_attempts", "ft_kind", "_ord")}
+    nxt = _next_ft(("_team", "_period", "_sec", "ft_attempts", "ft_kind", "_ord"))
     near = (nxt["_team"] == pl.col("_team")) & (nxt["_period"] == pl.col("_period"))
     near = near & ((pl.col("_sec") - nxt["_sec"]) <= FT_TRIP_GAP)
     one_shot = (nxt["ft_attempts"] == 1) & (nxt["ft_kind"] == "regular")
     # a free throw naming no "n of m" (stats.ncaa.org's V1 text) cannot say it was one shot
     and_one = (
         pl.when(~(fouled_make & near.fill_null(False)))
+        .then(False)
+        .when(nxt["ft_kind"].is_in(["technical", "flagrant"]).fill_null(False))
         .then(False)
         .when(nxt["ft_attempts"].is_null())
         .then(None)
@@ -258,12 +283,13 @@ def _row_columns(ev: pl.DataFrame) -> pl.DataFrame:
     far = (pl.col("shot_family") == "heave").fill_null(False) | (pl.col("_dist") >= HEAVE_FEET).fill_null(False)
     unknown = pl.col("shot_family").is_null() & pl.col("_dist").is_null()
     heave = pl.when(~late).then(False).when(late.is_null() | unknown).then(None).otherwise(far)
-    reg = pl.when(pl.col("_period_len").max().over(_G) > 900).then(2).otherwise(4)
     margin = (pl.col("_home_score") - pl.col("_away_score")).forward_fill().shift(1).over(**_over()).fill_null(0)
-    clutch = (pl.col("_period") >= reg) & (pl.col("_sec") <= CLUTCH_SECONDS) & (margin.abs() <= CLUTCH_MARGIN)
+    clutch = (
+        (pl.col("_period") >= pl.col("_reg_periods"))
+        & (pl.col("_sec") <= CLUTCH_SECONDS)
+        & (margin.abs() <= CLUTCH_MARGIN)
+    )
     return ev.with_columns(
-        (pl.col("_sec").max().over(_G, "_period") / 60).ceil().mul(60).alias("_period_len")
-    ).with_columns(
         putback.fill_null(False).alias("is_putback"),
         and_one.alias("is_and_one"),
         pl.when(and_one).then(nxt["_ord"]).alias("_and_one_ft"),
@@ -272,20 +298,23 @@ def _row_columns(ev: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def _ft_trips(ev: pl.DataFrame) -> pl.DataFrame:
-    """``ft_trip_id`` / ``ft_trip_kind`` on free-throw rows."""
-    clock = ("_period", "_sec")
+def _fouls_at_clock() -> list[pl.Expr]:
+    """Whether the other team committed a shooting, away-from-play or classed non-shooting foul at the row's clock."""
 
-    def other(flag: pl.Expr) -> pl.Expr:  # the other team did it at this clock reading
+    def other(flag: pl.Expr) -> pl.Expr:
         n = flag.cast(pl.Int32)
-        return (n.sum().over(_G, *clock) - n.sum().over(_G, *clock, "_team")) > 0
+        return (n.sum().over(_G, "_period", "_sec") - n.sum().over(_G, "_period", "_sec", "_team")) > 0
 
     foul = _true("is_foul")
-    ev = ev.with_columns(
+    return [
         other(foul & _true("is_shooting_foul")).alias("_shoot_by_other"),
         other(foul & (pl.col("foul_class") == "away_from_play").fill_null(False)).alias("_afp_by_other"),
         other(foul & pl.col("foul_class").is_in(_NON_SHOOTING).fill_null(False)).alias("_bonus_by_other"),
-    )
+    ]
+
+
+def _ft_trips(ev: pl.DataFrame) -> pl.DataFrame:
+    """``ft_trip_id`` / ``ft_trip_kind`` on free-throw rows."""
     and_one_fts = ev["_and_one_ft"].drop_nulls().implode()
     ft = ev.filter(_true("is_free_throw")).with_columns(pl.col("ft_kind").fill_null("").alias("_kind"))
     # a run: one team's free throws, each within FT_TRIP_GAP seconds of the last; in a run the j-th "n of m"
@@ -330,9 +359,10 @@ def possession_context(ev: pl.DataFrame) -> pl.DataFrame:
 
     Returns:
         ``_ord`` and the :data:`CONTEXT_SCHEMA` columns, one row per input row. The possession columns are
-        null on a row with no possession. ``is_and_one`` is null where the trip's free throws name no "n of m"
-        and ``is_end_period_heave`` where a late shot has neither a type nor a distance (stats.ncaa.org's V1
-        text); the other Booleans are never null.
+        null on a row with no possession. ``is_and_one`` is null where the next free throw names no "n of m"
+        (stats.ncaa.org's V1 text, and older ESPN college finals: "missed Free Throw."), and
+        ``is_end_period_heave`` where a late shot has neither a type nor a distance, or no clock; the other
+        Booleans are never null.
 
     Raises:
         ValueError: When a column the rules read is missing.
@@ -340,11 +370,15 @@ def possession_context(ev: pl.DataFrame) -> pl.DataFrame:
     missing = [c for c in (_G, *CANONICAL, *_DESCRIPTORS) if c not in ev.columns]
     if missing:
         raise ValueError(f"possession_context: missing column(s) {missing}")
+    if not ev["_ord"].is_unique().all():
+        raise ValueError("possession_context: _ord must be unique across the frame")
     ev = ev.with_columns(
         pl.lit(None, dtype=pl.Boolean).alias("_made_ft") if "_made_ft" not in ev.columns else pl.col("_made_ft"),
         pl.lit(None, dtype=pl.Float64).alias("_dist") if "_dist" not in ev.columns else pl.col("_dist"),
         pl.col("_sec").cast(pl.Float64),
     ).sort(_G, "_ord")
+    period_len, reg_n = _period_lengths()
+    ev = ev.with_columns(period_len.alias("_period_len"), reg_n.alias("_reg_periods"), *_fouls_at_clock())
     if ev.is_empty():
         return ev.select("_ord", *(pl.lit(None, dtype=t).alias(c) for c, t in CONTEXT_SCHEMA.items()))
     out = _ft_trips(_row_columns(_possession_columns(ev)))
@@ -377,8 +411,8 @@ def espn_possession_context(pbp: pl.DataFrame) -> pl.DataFrame:
     a turnover or a rebound names the offense). Context columns already on ``pbp`` are replaced.
 
     Args:
-        pbp: One or more games of ``helper_<lg>_play_by_play`` output, each in play order (the release's row
-            order, which ``order_repairs`` sets; ``game_play_number`` stays ESPN's array position), with the
+        pbp: One or more games of ``helper_<lg>_play_by_play`` output (any row order: plays are read in
+            ``order_index`` order where the game's is complete, else ``game_play_number``'s), with the
             :func:`~sportsdataverse._basketball_pbp_flags.espn_descriptor_flags` columns (and
             ``shot_distance``, when present, for the heave).
 
@@ -389,6 +423,7 @@ def espn_possession_context(pbp: pl.DataFrame) -> pl.DataFrame:
     Raises:
         ValueError: When ``pbp`` has no period clock, or lacks a column the rules read.
     """
+    from sportsdataverse._basketball_pbp_flags import _row_order
     from sportsdataverse.nba.nba_game_page import _CLOCK_COLUMNS
     from sportsdataverse.nba.nba_second_chance import second_chance_plays
 
@@ -400,9 +435,12 @@ def espn_possession_context(pbp: pl.DataFrame) -> pl.DataFrame:
     if not clocks:
         raise ValueError(f"espn_possession_context: pbp lacks a period clock (one of {list(_CLOCK_COLUMNS)})")
     clock = pl.coalesce(*clocks)
-    indexed = pbp.with_row_index("_ord")
-    # second_chance_plays orders a game by game_play_number; hand it the row order, which the rules read too
-    sc = second_chance_plays(indexed.with_columns(pl.col("_ord").cast(pl.Int64).alias("game_play_number")))
+    # the play order is the descriptors' and second_chance_plays' (order_index where usable, then
+    # game_play_number): _ord numbers the rows in it, frame-wide
+    rows = pbp.with_row_index("_row")
+    order = rows.select("_row", _G, *(_row_order(pbp) or [])).sort(_G, *(_row_order(pbp) or []), "_row")
+    indexed = rows.join(order.select("_row").with_row_index("_ord"), on="_row", maintain_order="left").drop("_row")
+    sc = second_chance_plays(indexed)
     ev = sc.with_columns(
         pl.col("period_number").alias("_period"),
         clock.alias("_sec"),

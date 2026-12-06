@@ -154,36 +154,70 @@ def test_and_ones_pair_with_their_trip(case: Path | str) -> None:
         assert rows[i]["_sec"] - nxt["_sec"] <= 5
 
 
-def _hand_over(r: dict[str, Any]) -> bool:
-    """The rows that hand the ball over: a make, a miss, a turnover or a jump ball."""
-    return bool(r["is_field_goal"] or r["is_free_throw"] or r["is_turnover"] or r["is_jump_ball"])
+def _code(r: dict[str, Any], trip_fouls: set[tuple[Any, float, Any]]) -> str | None:
+    """The hand-over a row makes, read row by row: a make, a miss, a turnover or a jump ball.
+
+    A technical or flagrant free throw keeps the ball, unless another team's shooting or classed non-shooting
+    foul shares its clock (stats.ncaa.org labels by clock, so it may be that trip's).
+    """
+    made_ft = r["scoring_play"] if "scoring_play" in r else r["event_result"] == "made"
+    kept = r["ft_kind"] in ("technical", "flagrant") and not any(
+        (r["_period"], r["_sec"]) == (p, sec) and team != r["_team"] for p, sec, team in trip_fouls
+    )
+    ft = r["is_free_throw"] and not kept
+    if r["is_field_goal"] and r["is_made_shot"]:
+        return "after_made_fg"
+    if ft and made_ft:
+        return "after_made_ft"
+    if r["is_live_ball_turnover"]:
+        return "after_live_ball_turnover"
+    if r["is_turnover"]:
+        return "after_dead_ball_turnover"
+    if r["is_jump_ball"]:
+        return "after_jump_ball"
+    if (r["is_field_goal"] and r["is_missed_shot"]) or ft:
+        return "after_def_rebound"
+    return None
 
 
 @pytest.mark.parametrize("case", ALL)
-def test_ato_and_steal_starts(case: Path | str) -> None:
+def test_starts_clock_and_ato(case: Path | str) -> None:
+    from sportsdataverse._basketball_possession_context import _NON_SHOOTING
+
     _, _, rows = _load(case)
-    starts = {}
+    trip_fouls = {
+        (r["_period"], r["_sec"], r["_team"])
+        for r in rows
+        if r["is_foul"] and (r["is_shooting_foul"] or r["foul_class"] in _NON_SHOOTING)
+    }
+    starts: dict[Any, int] = {}
     for k, r in enumerate(rows):
         if r["_poss"] is not None:
             starts.setdefault(r["_poss"], k)
     prev_start = None
     for poss, s0 in starts.items():
-        # the possession's clock starts at the last hand-over since the previous possession began, or at
-        # its own first-row rebound
-        if rows[s0]["is_rebound"] or prev_start is None:
-            h = s0
-        else:
-            h = max((k for k in range(prev_start, s0) if _hand_over(rows[k])), default=None)
-        j = next((k for k in range(s0, len(rows)) if rows[k]["_poss"] == poss and _action(rows[k])), None)
-        end = j if j is not None else max(k for k in range(s0, len(rows)) if rows[k]["_poss"] == poss) + 1
-        if h is None:  # nothing handed the ball over (a source that splits one team's possession in two)
+        first = rows[s0]
+        if first["possession_start_type"] == "period_start" or prev_start is None:
             prev_start = s0
             continue
-        team_to = any(x["is_timeout"] and x["timeout_type"] != "official" for x in rows[h + 1 : end])
-        if rows[s0]["possession_start_type"] != "period_start":
-            assert rows[s0]["is_ato"] == team_to, (poss, rows[s0].get("text") or rows[s0].get("event_description"))
-            if rows[h]["is_live_ball_turnover"] and not rows[s0]["is_rebound"]:
-                assert rows[s0]["possession_start_type"] == "after_live_ball_turnover"
+        # the last hand-over since the previous possession began, in this period
+        h = max(
+            (k for k in range(prev_start, s0) if rows[k]["_period"] == first["_period"] and _code(rows[k], trip_fouls)),
+            default=None,
+        )
+        code = _code(rows[h], trip_fouls) if h is not None else None
+        want = code or ("after_def_rebound" if first["is_rebound"] else "after_other_dead_ball")
+        assert first["possession_start_type"] == want, (poss, first.get("text") or first.get("event_description"))
+        # the clock runs from the hand-over, or from a first-row rebound that won a miss
+        won_miss = bool(first["is_rebound"]) and code in (None, "after_def_rebound")
+        start = first["_sec"] if won_miss or h is None else rows[h]["_sec"]
+        assert first["seconds_into_possession"] == max(start - first["_sec"], 0.0)
+        # ATO: a team timeout after that point and before the possession's first action
+        base = s0 if won_miss else (h if h is not None else s0 - 1)
+        j = next((k for k in range(s0, len(rows)) if rows[k]["_poss"] == poss and _action(rows[k])), None)
+        end = j if j is not None else max(k for k in range(s0, len(rows)) if rows[k]["_poss"] == poss) + 1
+        team_to = any(x["is_timeout"] and x["timeout_type"] != "official" for x in rows[base + 1 : end])
+        assert first["is_ato"] == team_to, (poss, first.get("text") or first.get("event_description"))
         prev_start = s0
 
 
@@ -191,7 +225,7 @@ def test_ato_and_steal_starts(case: Path | str) -> None:
 def test_putback_and_clutch(case: Path | str) -> None:
     _, _, rows = _load(case)
     reg = 2 if max(r["_sec"] for r in rows if r["_period"] == 1) > 900 else 4
-    last: dict[str, Any] | None = None  # the last live offensive rebound or field-goal attempt
+    last: dict[str, Any] | None = None  # the last live offensive rebound, attempt or dead ball
     home = "home_score"
     margin = 0
     for r in rows:
@@ -205,9 +239,11 @@ def test_putback_and_clutch(case: Path | str) -> None:
                 and not r["is_assisted"]
             )
             assert r["is_putback"] == want
-        if (r["is_offensive_rebound"] and not r["is_deadball_rebound"]) or r["is_field_goal"]:
+        live_oreb = r["is_offensive_rebound"] and not r["is_deadball_rebound"]
+        # any other rebound, a free throw or a timeout kills the ball: an inbound comes before the next shot
+        if live_oreb or r["is_field_goal"] or r["is_rebound"] or r["is_free_throw"] or r["is_timeout"]:
             last = {
-                "kind": "fga" if r["is_field_goal"] else "oreb",
+                "kind": "oreb" if live_oreb else "other",
                 "team": r["_team"],
                 "poss": r["_poss"],
                 "sec": r["_sec"],
@@ -257,6 +293,18 @@ def test_game_boundary_empty_and_second_call() -> None:
     assert empty.height == 0 and dict(empty.select(list(ESPN_CONTEXT_SCHEMA)).schema) == ESPN_CONTEXT_SCHEMA
     with pytest.raises(ValueError, match="_poss"):
         possession_context(a.with_row_index("_ord"))
+    with pytest.raises(ValueError, match="unique"):  # per-game row numbers would cross games in the joins
+        possession_context(
+            a.with_columns(
+                pl.lit(0).alias("_ord"),
+                pl.col("period_number").alias("_period"),
+                pl.lit(0.0).alias("_sec"),
+                pl.col("team_id").alias("_team"),
+                pl.col("possession_number").alias("_poss"),
+                pl.col("home_score").alias("_home_score"),
+                pl.col("away_score").alias("_away_score"),
+            )
+        )
 
 
 def test_a_late_lone_free_throw_is_no_and_one() -> None:
@@ -275,8 +323,8 @@ def test_a_late_lone_free_throw_is_no_and_one() -> None:
 
 
 def test_a_technical_free_throw_hands_nothing_over() -> None:
-    # a real and-one whose made free throw ends the possession; read as a technical, the ball stays, so the
-    # next possession starts after the made field goal
+    # a real and-one whose made free throw ends the possession; read as a technical (its foul too), the ball
+    # stays, so the next possession starts after the made field goal
     _, df = _ncaa("descriptors/pbp_6616256", *NCAA["descriptors/pbp_6616256"])
     rows = df.with_row_index("r")
     nxt = rows.filter(pl.col("poss_num") != pl.col("poss_num").shift(1)).filter(
@@ -293,8 +341,12 @@ def test_a_technical_free_throw_hands_nothing_over() -> None:
         == 0
     )
     start = nxt.filter(pl.col("r") > ft["r"])["r"].min()
+    at_clock = (pl.col("period") == ft["period"]) & (pl.col("clock") == ft["clock"]) & pl.col("is_foul")
     tech = rows.with_columns(
-        pl.when(pl.col("r") == ft["r"]).then(pl.lit("technical")).otherwise(pl.col("ft_kind")).alias("ft_kind")
+        pl.when(pl.col("r") == ft["r"]).then(pl.lit("technical")).otherwise(pl.col("ft_kind")).alias("ft_kind"),
+        # the foul at its clock becomes a technical too, so no shooting trip shares the clock
+        pl.when(at_clock).then(False).otherwise(pl.col("is_shooting_foul")).alias("is_shooting_foul"),
+        pl.when(at_clock).then(None).otherwise(pl.col("foul_class")).alias("foul_class"),
     ).drop("r")
     assert ncaa_possession_context(tech)["possession_start_type"][start] == "after_made_fg"
 
@@ -326,7 +378,7 @@ def test_an_and_one_then_a_quick_two_shot_trip() -> None:
         pytest.param((256, 257), (280, 281), "18:22", id="other-team-same-clock"),
     ],
 )
-def test_a_trip_missing_its_second_shot_leaves_the_next_whole(
+def test_a_new_run_starts_after_a_trip_missing_its_second_shot(
     first: tuple[int, int], second: tuple[int, int], moved: str | None
 ) -> None:
     # two real 1 of 2 / 2 of 2 trips (rows in shot order; the page lists 200 before 199); the first loses its
@@ -379,14 +431,123 @@ def test_a_long_shot_before_the_last_seconds_is_no_heave() -> None:
     assert espn_possession_context(blind)["is_end_period_heave"][heave["r"]] is None
 
 
-def test_espn_play_order_is_the_row_order() -> None:
-    # order_repairs moves rows but leaves game_play_number at ESPN's array position: reversing the numbers
-    # must change nothing, since possessions and rules both follow the rows
-    _, df = _final(FINALS[0])
-    flipped = df.with_columns(
-        (pl.col("game_play_number").cast(pl.Int64).max() - pl.col("game_play_number").cast(pl.Int64)).cast(
-            df.schema["game_play_number"]
-        )
+def test_espn_possessions_are_the_second_chance_counts_on_a_repaired_game() -> None:
+    # an order-repaired final (rows keep ESPN's game_play_number, order_index holds the repaired order): the
+    # published possession and offense are second_chance_plays' own on that frame, in the repaired order
+    from sportsdataverse.nba.nba_second_chance import second_chance_plays
+
+    path = FX / "espn" / "basketball_pbp" / "final" / "wbb_final_401582323.json.gz"
+    final = json.loads(gzip.decompress(path.read_bytes()))
+    df = enrich_release_pbp(helper_wbb_play_by_play(final, order_repairs=True), final)
+    order = df["order_index"].cast(pl.Int64)
+    assert not order.equals(df["game_play_number"].cast(pl.Int64).rank("ordinal").cast(pl.Int64) - 1)
+    sc = second_chance_plays(df.drop(list(ESPN_CONTEXT_SCHEMA)))
+    for c in ("possession_number", "offense_team_id"):
+        assert df[c].cast(pl.Int64).equals(sc[c].cast(pl.Int64)), c
+    # and both number the possessions along the repaired order
+    poss = sc.with_columns(order.alias("_o")).sort("_o")["possession_number"].drop_nulls()
+    assert (poss.diff().drop_nulls() >= 0).all()
+
+
+def test_a_half_starting_late_on_the_clock_is_still_20_minutes() -> None:
+    # a real men's game with every first-half row before 18:45 dropped (a page starting late): the half is still
+    # 20 minutes, so the first possession counts from 20:00, not from a 19:00 inferred from its first clock
+    _, df = _ncaa("qualifiers/pbp_6388769", *NCAA["qualifiers/pbp_6388769"])
+    late = df.filter((pl.col("period") != 1) | (pl.col("clock") <= "18:45"))
+    assert late.filter(pl.col("period") == 1)["clock"].max() < "19:00"
+    out = ncaa_possession_context(late).filter(pl.col("possession_start_type") == "period_start")
+    first = out.filter(pl.col("period") == 1).row(0, named=True)
+    m, sec = first["clock"].split(":")
+    assert first["seconds_into_possession"] == 1200 - (int(m) * 60 + float(sec))
+
+
+def test_an_and_one_reads_its_own_next_free_throw() -> None:
+    # a real and-one whose free throw loses its "n of m" (as on a V1 page): unknown, not the next numbered one's
+    _, df = _ncaa("qualifiers/pbp_6388769", *NCAA["qualifiers/pbp_6388769"])
+    rows = df.with_row_index("r")
+    make = rows.filter(pl.col("is_and_one")).row(0, named=True)
+    ft = rows.filter((pl.col("r") > make["r"]) & pl.col("is_free_throw")).row(0, named=True)
+    blank = rows.with_columns(
+        pl.when(pl.col("r") == ft["r"]).then(None).otherwise(pl.col(c)).alias(c) for c in ("ft_attempts", "ft_number")
     )
-    got = espn_possession_context(flipped).select(list(ESPN_CONTEXT_SCHEMA))
-    assert got.equals(df.select(list(ESPN_CONTEXT_SCHEMA)))
+    assert ncaa_possession_context(blank)["is_and_one"][make["r"]] is None
+
+
+def test_a_dead_ball_after_the_rebound_is_no_putback() -> None:
+    # a real putback with a dead-ball rebound (the ball knocked out off the defense) keyed between its live
+    # offensive rebound and the shot: the shot follows an inbound, so it is no putback
+    _, df = _ncaa("qualifiers/pbp_6388769", *NCAA["qualifiers/pbp_6388769"])
+    rows = df.with_row_index("r")
+    shot = rows.filter(pl.col("is_putback")).row(0, named=True)
+    oreb = rows.filter((pl.col("r") < shot["r"]) & pl.col("is_offensive_rebound")).row(-1, named=True)
+    dead = rows.filter(pl.col("r") == oreb["r"]).with_columns(pl.lit(True).alias("is_deadball_rebound"))
+    edited = pl.concat([rows.filter(pl.col("r") <= oreb["r"]), dead, rows.filter(pl.col("r") > oreb["r"])])
+    out = ncaa_possession_context(edited.drop("r"))
+    assert out["is_putback"][shot["r"] + 1] is False and rows["is_putback"][shot["r"]] is True
+
+
+def test_a_shooting_trip_at_a_technicals_clock_still_hands_over() -> None:
+    # 6616256, 05:57 of the second half: a shooting foul and a coach technical at one clock, and stats.ncaa.org
+    # labels all four free throws technical. The trip still ends the possession: 05:45 starts after_made_ft
+    _, df = _ncaa("descriptors/pbp_6616256", *NCAA["descriptors/pbp_6616256"])
+    fts = df.filter((pl.col("period") == 2) & (pl.col("clock") == "05:57") & pl.col("is_free_throw"))
+    assert fts.height == 4 and set(fts["ft_kind"]) == {"technical"}
+    row = df.row(445, named=True)
+    assert (row["clock"], row["possession_start_type"], row["seconds_into_possession"]) == (
+        "05:45",
+        "after_made_ft",
+        12.0,
+    )
+
+
+def test_espn_rows_without_a_game_id_and_without_a_clock() -> None:
+    from sportsdataverse.nba.nba_game_page import _CLOCK_COLUMNS
+
+    _, df = _final(FINALS[0])
+    orphan = df.with_columns(
+        pl.when(pl.int_range(pl.len()) == 5).then(None).otherwise(pl.col("game_id")).alias("game_id")
+    )
+    with pytest.warns(UserWarning, match="dropped"):  # second_chance_plays names the dropped row
+        out = espn_possession_context(orphan)
+    assert out.height == df.height and out.row(5, named=True)["possession_number"] is None
+    with pytest.raises(ValueError, match="period clock"):
+        espn_possession_context(df.drop([c for c in _CLOCK_COLUMNS if c in df.columns]))
+
+
+def test_a_timeout_before_a_team_rebound_of_a_technical_is_an_ato() -> None:
+    # 400579399, 3:33 a made field goal, 3:21 a defensive 3-seconds technical, its free throw missed and the
+    # shooting team's rebound opening the next possession. A team timeout keyed before that rebound comes after the
+    # hand-over (the make), so the possession is after a timeout
+    _, df = _final(FX / "espn" / "basketball_pbp" / "final" / "nba_final_400579399.json.gz")
+    rows = df.with_row_index("r")
+    reb = rows.row(158, named=True)
+    assert (reb["clock_display_value"], reb["type_text"], reb["possession_start_type"]) == (
+        "3:21",
+        "Offensive Rebound",
+        "after_made_fg",
+    )
+    assert reb["seconds_into_possession"] == 12.0 and reb["is_ato"] is False
+    clock = [c for c in df.columns if c in ("clock_display_value", "start_quarter_seconds_remaining", "period_number")]
+    timeout = rows.filter(pl.col("is_timeout") & (pl.col("team_id") == reb["team_id"])).head(1)
+    timeout = timeout.with_columns(pl.lit(reb[c], dtype=df.schema[c]).alias(c) for c in clock)
+    edited = pl.concat([rows.head(158), timeout, rows.slice(158)]).drop("r")
+    edited = edited.with_columns(
+        (pl.int_range(pl.len()) + 1).cast(df.schema["game_play_number"]).alias("game_play_number")
+    )
+    out = espn_possession_context(edited).row(159, named=True)
+    assert out["type_text"] == "Offensive Rebound" and out["possession_number"] == reb["possession_number"]
+    assert out["is_ato"] is True
+
+
+def test_an_and_one_before_a_technical_free_throw_is_no_and_one() -> None:
+    # a real and-one whose free throw is read as a technical one (ESPN names no "n of m" on those): a known no
+    _, df = _ncaa("qualifiers/pbp_6388769", *NCAA["qualifiers/pbp_6388769"])
+    rows = df.with_row_index("r")
+    make = rows.filter(pl.col("is_and_one")).row(0, named=True)
+    ft = rows.filter((pl.col("r") > make["r"]) & pl.col("is_free_throw")).row(0, named=True)
+    at = pl.col("r") == ft["r"]
+    tech = rows.with_columns(
+        pl.when(at).then(pl.lit("technical")).otherwise(pl.col("ft_kind")).alias("ft_kind"),
+        *(pl.when(at).then(None).otherwise(pl.col(c)).alias(c) for c in ("ft_attempts", "ft_number")),
+    )
+    assert ncaa_possession_context(tech)["is_and_one"][make["r"]] is False
