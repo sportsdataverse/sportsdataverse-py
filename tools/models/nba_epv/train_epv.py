@@ -667,9 +667,9 @@ def write_fixture(
         )
 
 
-def write_college_fixture(league_id: str, season: int, pbp: pl.DataFrame) -> None:
+def write_college_fixture(league_id: str, season: int, pbp: pl.DataFrame, shots: pl.DataFrame | None) -> None:
     """The first ``fixture_games`` holdout games (by ``contest_id``) of the college release, the columns
-    ``ncaa_epv_inputs`` reads."""
+    ``ncaa_epv_inputs`` reads, and the same games' shot chart (which zones the shots it places)."""
     from sportsdataverse.mbb.mbb_epv import _PBP_COLS
 
     n = LEAGUES[league_id]["fixture_games"]
@@ -680,6 +680,10 @@ def write_college_fixture(league_id: str, season: int, pbp: pl.DataFrame) -> Non
     out.select(_PBP_COLS).write_parquet(
         FIXTURE_DIR / f"{league_id}_pbp_{season}.parquet", compression="zstd", compression_level=19
     )
+    if shots is not None:
+        shots.with_columns(pl.col("contest_id").cast(pl.Utf8)).filter(
+            pl.col("contest_id").is_in(games["contest_id"].implode())
+        ).write_parquet(FIXTURE_DIR / f"{league_id}_shots_{season}.parquet", compression="zstd", compression_level=19)
 
 
 def _splits(cfg: dict[str, Any]) -> dict[int, str]:
@@ -869,7 +873,10 @@ def train(league_id: str, data_root: Path | None, *, fixtures: bool = True) -> d
     if not fixtures:
         pass
     elif league_id in _COLLEGE:
-        write_college_fixture(league_id, cfg["holdout"], raw[cfg["holdout"]][4])  # the release the gates scored
+        # the release the gates scored, and its chart
+        write_college_fixture(
+            league_id, cfg["holdout"], raw[cfg["holdout"]][4], _college_shots(league_id, cfg["holdout"], data_root)
+        )
     else:
         pbp, poss, _, hold_order, _ = raw[cfg["holdout"]]
         tens = load_lineups(league_id, cfg["holdout"], data_root)

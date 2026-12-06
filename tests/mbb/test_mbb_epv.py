@@ -43,8 +43,15 @@ def _release(name: str) -> pl.DataFrame:
 
 
 @lru_cache(maxsize=3)
+def _chart(name: str) -> pl.DataFrame:
+    """The fixture games' shot chart (the trainer writes it beside the pbp; empty if absent)."""
+    path = D / f"{name.replace('_pbp_', '_shots_')}.parquet"
+    return pl.read_parquet(path) if path.exists() else pl.DataFrame()
+
+
+@lru_cache(maxsize=3)
 def _inputs(name: str) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame, pl.DataFrame]:
-    return ncaa_epv_inputs(_release(name))
+    return ncaa_epv_inputs(_release(name), _chart(name))
 
 
 @lru_cache(maxsize=3)
@@ -347,6 +354,7 @@ def test_inputs_are_checked() -> None:
 def test_public_tables_carry_espn_teams_and_ncaa_players(lg: str, monkeypatch: pytest.MonkeyPatch) -> None:
     """The loaders read the season asked; teams are ESPN ids, players NCAA ids (String); non-D1 teams get no row."""
     seen: list[list[int]] = []
+    charts: list[object] = []  # the shot chart is read for the season
 
     def fake(seasons: list[int]) -> pl.DataFrame:
         seen.append(list(seasons))
@@ -356,6 +364,9 @@ def test_public_tables_carry_espn_teams_and_ncaa_players(lg: str, monkeypatch: p
         from sportsdataverse.wbb import wbb_epv, wbb_loaders
 
         monkeypatch.setattr(wbb_loaders, "load_ncaa_wbb_pbp", fake)
+        monkeypatch.setattr(
+            wbb_loaders, "load_ncaa_wbb_shots", lambda seasons: charts.append(seasons) or _chart(_fixture(lg))
+        )
         team, player, plays = (
             wbb_epv.wbb_epv_team_games(HOLDOUT),
             wbb_epv.wbb_epv_player_games(HOLDOUT),
@@ -366,13 +377,16 @@ def test_public_tables_carry_espn_teams_and_ncaa_players(lg: str, monkeypatch: p
         from sportsdataverse.mbb import mbb_loaders
 
         monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_pbp", fake)
+        monkeypatch.setattr(
+            mbb_loaders, "load_ncaa_mbb_shots", lambda seasons: charts.append(seasons) or _chart(_fixture(lg))
+        )
         team, player, plays = (
             mbb_epv.mbb_epv_team_games(HOLDOUT),
             mbb_epv.mbb_epv_player_games(HOLDOUT),
             mbb_epv.mbb_epv_plays(HOLDOUT),
         )
         units = mbb_epv.mbb_epv_lineup_games(HOLDOUT, return_as_pandas=True)
-    assert all(s == [HOLDOUT] for s in seen)
+    assert all(s == [HOLDOUT] for s in seen) and charts and all(c == [HOLDOUT] for c in charts)
     games = _inputs(_fixture(lg))[3]
     espn = set(games["home_espn_team_id"].drop_nulls()) | set(games["away_espn_team_id"].drop_nulls())
     for t in (team, player):
