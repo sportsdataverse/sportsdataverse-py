@@ -28,7 +28,8 @@ FOX = pl.DataFrame(
         "period": [3, 3, 3],
         "clock": ["6:22", "7:33", "9:43"],
         "text": [
-            "T.Reynolds scrambles for 9 yards. Tackled by S.Hamilton, T.Snipe at CHSO 35.",
+            # Fox writes a dropback that turned into a scramble this way; it is ESPN's rush
+            "T.Reynolds steps back to pass. T.Reynolds scrambles for 9 yards. Tackled by S.Hamilton, T.Snipe at CHSO 35.",
             "J.Echols steps back to pass. Pass incomplete intended for T.Smith.",
             "H.Watters rushed for 13 yards. Tackled by C.Kubah-Taylor at CHSO 21.",
         ],
@@ -53,12 +54,61 @@ def test_the_clock_must_agree_within_12_seconds_and_a_recompute_replaces():
     late = FOX.with_columns(pl.Series("clock", ["6:40", "7:33", "9:43"]))  # 20 s from ESPN's 06:20
     out = add_alt_scramble_labels(ESPN, late, "fox")
     assert out["qb_scramble_alt"].to_list()[0] is None
-    again = add_alt_scramble_labels(add_alt_scramble_labels(ESPN, FOX, "fox"), FOX, "fox")
-    assert again.columns == add_alt_scramble_labels(ESPN, FOX, "fox").columns
+    once = add_alt_scramble_labels(ESPN, FOX, "fox")
+    assert add_alt_scramble_labels(once, FOX, "fox").equals(once)
+
+
+def test_the_same_passers_spike_and_run_seconds_apart_keep_their_own_labels():
+    # 2026: Fox's 0:25 "Alejado scrambles" is the (00:24) rush, not the (00:25) spike before it
+    espn = pl.DataFrame(
+        {
+            "id": ["s", "r"],
+            "period.number": [2, 2],
+            "text": [
+                "(00:25) Shotgun #3 C.Alejado pass incomplete, Spike",
+                "(00:24) Shotgun #3 C.Alejado rush middle for 5 yards gain to the ARK40",
+            ],
+            "rush": [False, True],
+            "pass": [True, False],
+            "sack": [False, False],
+        }
+    )
+    fox = pl.DataFrame(
+        {
+            "period": [2, 2],
+            "clock": ["0:25", "0:25"],
+            "text": ["C.Alejado spikes the ball.", "C.Alejado scrambles for 5 yards."],
+        }
+    )
+    assert add_alt_scramble_labels(espn, fox, "fox")["qb_scramble_alt"].to_list() == [0, 1]
+
+
+def test_no_clock_prefix_is_no_match_and_every_overtime_is_one_period():
+    espn = ESPN.head(1).with_columns(pl.col("text").str.replace(r"^\(06:20\) ", ""))  # its clock is a stale repeat
+    assert add_alt_scramble_labels(espn, FOX, "fox")["qb_scramble_alt"].to_list() == [None]
+    ot = ESPN.head(1).with_columns(pl.lit(7).alias("period.number"))  # ESPN's third overtime; Fox files it as 5
+    fox_ot = FOX.head(1).with_columns(pl.lit(5, pl.Int64).alias("period"))
+    assert add_alt_scramble_labels(ot, fox_ot, "fox")["qb_scramble_alt"].to_list() == [1]
+
+
+def test_an_uncovered_game_gets_the_columns_all_null_and_fox_payloads_flatten():
+    from pathlib import Path
+    import json
+
+    from sportsdataverse.cfb.cfb_alt_scramble_labels import fox_alt_plays
+
+    out = add_alt_scramble_labels(ESPN, fox_alt_plays({}), "fox")
+    assert out.columns[-3:] == ["qb_scramble_alt", "qb_dropback_alt", "alt_label_source"]
+    assert out["alt_label_source"].null_count() == out.height
+    fixture = Path(__file__).resolve().parent / "fixtures" / "fox" / "fox_cfb_401856679.json"
+    flat = fox_alt_plays(json.loads(fixture.read_text(encoding="utf-8")))
+    assert flat.height > 150 and flat["clock"].str.contains(r"^\d{1,2}:\d{2}$").mean() > 0.9
+    assert set(flat["period"].drop_nulls().unique().to_list()) <= {1, 2, 3, 4, 5}
 
 
 def test_cbs_plays_and_the_source_check():
-    cbs = {"plays": {"plays": [{"quarter": "3", "time_remaining": "6:22", "description": FOX["text"][0]}]}}
+    # a CBS game_scoring_plays payload's "plays" is the list of plays (2026 raw)
+    cbs = {"plays": [{"quarter": "3", "time_remaining": "6:22", "description": FOX["text"][0]}]}
     assert add_alt_scramble_labels(ESPN, cbs_alt_plays(cbs), "cbs")["alt_label_source"].to_list()[0] == "cbs"
     with pytest.raises(ValueError, match="fox' or 'cbs"):
         add_alt_scramble_labels(ESPN, FOX, "yahoo")

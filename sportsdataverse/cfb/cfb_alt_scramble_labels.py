@@ -6,8 +6,12 @@ scrambles ..." and "J.Smith steps back to pass ...". Where either covers a game 
 games), this module joins those labels onto the processed ESPN plays. It runs only when called, so a pipeline that
 does not ask for it pays nothing.
 
-The join matches each alternate play to the ESPN play with the same period and the same lead player's surname, nearest
-on the game clock and within 12 seconds, one to one. Unmatched ESPN plays keep null labels.
+The join matches each alternate play to the ESPN play with the same period, the same lead player's surname and the
+same kind (a run or a pass; ESPN writes a scramble as a rush), nearest on the game clock and within 12 seconds, one to
+one. The clock is the play text's own "(MM:SS)" (ESPN's ``clock.displayValue`` repeats across a stretch of rows, so a
+play without the prefix stays unmatched), and every overtime is one period, as Fox files it. Unmatched ESPN plays keep
+null labels; a game with no Fox / CBS coverage gets the columns, all null, from an empty alternate frame
+(``fox_alt_plays({})``).
 
 - ``qb_scramble_alt`` (0/1): the alternate feed says the passer scrambled.
 - ``qb_dropback_alt`` (0/1): a dropback as nflverse counts one -- ESPN's pass or sack, or the alternate feed's
@@ -47,7 +51,7 @@ def fox_alt_plays(fox: Mapping[str, Any]) -> pl.DataFrame:
 
 def cbs_alt_plays(cbs: Mapping[str, Any]) -> pl.DataFrame:
     """A CBS ``game_scoring_plays`` payload as the join's (``period``, ``clock``, ``text``) frame."""
-    plays = ((cbs.get("plays") or {}).get("plays")) or []
+    plays = cbs.get("plays") or []
     rows = [
         {
             "period": int(p["quarter"]) if str(p.get("quarter") or "").isdigit() else None,
@@ -92,15 +96,30 @@ def add_alt_scramble_labels(plays: pl.DataFrame, alt_plays: pl.DataFrame, source
     if source not in ("fox", "cbs"):
         raise ValueError(f"source must be 'fox' or 'cbs', not {source!r}")
     plays = plays.drop(*_OUTPUTS, strict=False)
-    clock = pl.coalesce(
-        pl.col("text").str.extract(r"^\((\d{1,2}:\d{2})\)", 1),
-        pl.col("clock.displayValue") if "clock.displayValue" in plays.columns else pl.lit(None, pl.String),
+    clock = pl.col("text").str.extract(r"^\((\d{1,2}:\d{2})\)", 1)
+    espn_kind = (
+        pl.when(pl.col("text").str.contains(r"(?i)\b(?:pass|sacked|spike)\b"))
+        .then(pl.lit("pass"))
+        .when(pl.col("text").str.contains(r"(?i)\b(?:rush|run|kneel|scramble)"))
+        .then(pl.lit("run"))
+        .otherwise(pl.lit("other"))
+    )
+    # a scramble is a run (ESPN books it as a rush), even after "steps back to pass"
+    alt_kind = (
+        pl.when(pl.col("text").str.contains(r"(?i)\bscrambles\b"))
+        .then(pl.lit("run"))
+        .when(pl.col("text").str.contains(r"(?i)\b(?:pass|sacked|spikes)\b"))
+        .then(pl.lit("pass"))
+        .when(pl.col("text").str.contains(r"(?i)\b(?:rushed|rush|kneels)\b"))
+        .then(pl.lit("run"))
+        .otherwise(pl.lit("other"))
     )
     espn = (
         plays.with_row_index("_row")
         .select(
             "_row",
-            pl.col("period.number").cast(pl.Int64).alias("_period"),
+            pl.min_horizontal(pl.col("period.number").cast(pl.Int64), pl.lit(5)).alias("_period"),
+            espn_kind.alias("_kind"),
             _secs(clock).alias("_t"),
             pl.coalesce(pl.col("text").str.extract(_ESPN_LEAD, 1), pl.col("text").str.extract(_ALT_LEAD, 1))
             .str.to_lowercase()
@@ -110,7 +129,8 @@ def add_alt_scramble_labels(plays: pl.DataFrame, alt_plays: pl.DataFrame, source
     )
     alt = (
         alt_plays.select(
-            pl.col("period").alias("_period"),
+            pl.min_horizontal(pl.col("period"), pl.lit(5)).alias("_period"),
+            alt_kind.alias("_kind"),
             _secs(pl.col("clock")).alias("_t"),
             pl.col("text").str.extract(_ALT_LEAD, 1).str.to_lowercase().alias("_sn"),
             pl.col("text").str.contains(r"(?i)\bscrambles\b").cast(pl.Int8).alias("qb_scramble_alt"),
@@ -124,7 +144,7 @@ def add_alt_scramble_labels(plays: pl.DataFrame, alt_plays: pl.DataFrame, source
         .join_asof(
             alt.sort("_t"),
             on="_t",
-            by=["_period", "_sn"],
+            by=["_period", "_sn", "_kind"],
             strategy="nearest",
             tolerance=_TOLERANCE,
             check_sortedness=False,
@@ -132,8 +152,8 @@ def add_alt_scramble_labels(plays: pl.DataFrame, alt_plays: pl.DataFrame, source
         .filter(pl.col("_t_alt").is_not_null())
         # one to one: an alternate play labels only the ESPN play nearest it
         .with_columns(_dt=(pl.col("_t") - pl.col("_t_alt")).abs())
-        .sort("_dt")
-        .unique(["_period", "_sn", "_t_alt"], keep="first")
+        .sort("_dt", "_row")
+        .unique(["_period", "_sn", "_kind", "_t_alt"], keep="first")
         .select("_row", "qb_scramble_alt", pl.lit(source).alias("alt_label_source"))
     )
     snap = pl.lit(False)
