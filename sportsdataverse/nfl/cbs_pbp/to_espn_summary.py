@@ -108,16 +108,21 @@ CBS_TEAMS: Dict[str, Tuple[str, str, str, str]] = {
 #: folds; these two it does not, and ``JAC`` does not prefix-match ``JAX`` either, so a
 #: Jacksonville game lost ``penalty_spot_side``, ``recovery_team`` and every timeout charge.
 _TEXT_ABBR_FIXES = {"JAC": "JAX", "WAS": "WSH"}
-#: A GSIS name ("S.Williams", "E.McNeil-Warren", "A.St. Brown", "R.Van Demark": 6 of 892 2026 names hold a space,
-#: every one after a particle).
-_GSIS_NAME = r"[A-Z][\w']*\.(?:(?:Van|St\.|De|Le|La|Du|Da|Di|Del|Mac|Mc) )?[A-Z][\w'\-]*"
+#: A GSIS name: "S.Williams", "E.McNeil-Warren", a particle surname ("A.St. Brown", "R.Van Demark", "R.Jean Francois",
+#: "L.Vander Esch")
+#: and a suffix ("C.Leno Jr", "W.Jackson III", 2018-21).
+_GSIS_NAME = (
+    r"[A-Z][\w']*\.(?:(?:Van|St\.|De|Le|La|Du|Da|Di|Del|Mac|Mc|Jean|Vander) )?[A-Z][\w'\-]*"
+    r"(?: (?:Jr|Sr|II|III|IV|V)\.?)?"
+)
 #: CBS prints ESPN's "PENALTY on CLE-E.Name, Offensive Holding, 10 yards, enforced at ..." without its commas, either
-#: bare ("... CLE-E.Name Offensive Holding 10 yards enforced at ...", 1,870 of 2,208 2026 fouls) or with dashes
-#: ("... BUF-B.Chubb - Roughing the Passer - 15 yards - enforced at ...", 338); the processor reads the foul's type
-#: between the commas.
+#: bare ("... CLE-E.Name Offensive Holding 10 yards enforced at ...") or with dashes ("... BUF-B.Chubb - Roughing
+#: the Passer - 15 yards - enforced at ..."): 2,472 of 2,526 2026 clauses; the processor reads the foul's type,
+#: and its first-down / enforcement rules read the foul, between the commas. Only an enforced foul is rewritten: a
+#: declined or offsetting one has no type on ESPN either.
 _CBS_FOUL_RE = re.compile(
-    rf"PENALTY on (?P<who>[A-Z]{{2,3}}(?:-{_GSIS_NAME})?)(?: - | )(?P<type>[A-Z][^,.]*?)(?: - | )"
-    r"(?P<yards>\d{1,2} yards?)(?:(?: - | )(?P<enforced>enforced))?"
+    rf"PENALTY on (?P<who>[A-Z]{{2,4}}(?:-{_GSIS_NAME})?)(?: - | )(?P<type>[A-Z][^,.]*?)(?: - | )"
+    r"(?P<yards>\d{1,2} yards?)(?: - | )enforced"
 )
 
 
@@ -125,8 +130,7 @@ def _gsis_penalty_commas(text: str) -> str:
     """CBS's comma-less foul clause in ESPN's punctuation (see ``_CBS_FOUL_RE``)."""
 
     def fix(m: re.Match) -> str:
-        tail = ", enforced" if m.group("enforced") else ""
-        return f"PENALTY on {m.group('who')}, {m.group('type')}, {m.group('yards')}{tail}"
+        return f"PENALTY on {m.group('who')}, {m.group('type')}, {m.group('yards')}, enforced"
 
     return _CBS_FOUL_RE.sub(fix, text)
 
