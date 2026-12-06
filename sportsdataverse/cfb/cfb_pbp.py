@@ -72,7 +72,7 @@ def _review_reversed_touchdown() -> pl.Expr:
     return (
         (pl.col("text") != ruling).fill_null(False)
         & ~ruling.str.contains(r"(?i)touchdown|for a TD").fill_null(False)
-        & ((pl.col("scoringPlay") == True).fill_null(False) == False)  # noqa: E712
+        & ((pl.col("scoringPlay") == True).fill_null(False) == False)
     )
 
 
@@ -92,7 +92,7 @@ def _touchdown_negated() -> pl.Expr:
     text = pl.col("text")
     head = text.str.replace(r"(?i)(touchdown, clock \d{1,2}:\d{2}).*$", "$1")
     return (
-        pl.when(pl.col("scoringPlay") == True)  # noqa: E712
+        pl.when(pl.col("scoringPlay") == True)
         .then(head.str.contains(_PENALTY_NEGATED_TEXT))
         .otherwise(text.str.contains(_PENALTY_NEGATED_TEXT))
     ) | _review_reversed_touchdown()
@@ -259,15 +259,15 @@ def _fumbler_name(text: pl.Expr, legacy: pl.Expr) -> pl.Expr:
         .then(pl.coalesce(ruling.str.extract(after_whole, 1), ruling.str.extract(after_whole, 2)))
         .otherwise(
             pl.coalesce(
-                pl.when(named.str.contains(r"^(?:Yds?|Yards?|SAFETY|TD)$") == False).then(named),  # noqa: E712
+                pl.when(named.str.contains(r"^(?:Yds?|Yards?|SAFETY|TD)$") == False).then(named),
                 ruling.str.extract(after, 1),
                 # the legacy chain reads the whole text's first "fumble" window: not on a summary line, a
                 # replay (ESPN's own lead-in can carry the overturned fumble: "pass complete to for 7 yds
                 # fumbled, ..." ahead of "The previous play is under review"), or behind a score tag or
                 # unit ("for a SAFETY fumbled")
                 pl.when(
-                    (ruling.str.contains(summary) == False)  # noqa: E712
-                    & (text.str.contains(review) == False)  # noqa: E712
+                    (ruling.str.contains(summary) == False)
+                    & (text.str.contains(review) == False)
                     & named.is_null()
                 ).then(legacy),
             )
@@ -904,7 +904,7 @@ def _ot_end_state_wp(play_df, naive: bool):
     """
     kept = (pl.col("start.pos_team.id") == pl.col("end.pos_team.id")).fill_null(False)
     live = pl.col("end.down").is_between(1, 4) & pl.col("end.yardsToEndzone").is_between(1, 99)
-    touchdown = pl.col("type.text").str.contains("(?i)touchdown") | (pl.col("td_play") == True)  # noqa: E712
+    touchdown = pl.col("type.text").str.contains("(?i)touchdown") | (pl.col("td_play") == True)
     try_on_row = (pl.col("end.pos_score_diff") - pl.col("pos_score_diff_start")) >= 7
     if "pointAfterAttempt.text" in play_df.columns:
         attempt = pl.col("pointAfterAttempt.text").cast(pl.Utf8).str.strip_chars()
@@ -966,7 +966,7 @@ def _type_espn_scored_rows(play_df: pl.DataFrame) -> pl.DataFrame:
     ty = pl.col("type.text").fill_null("")
     tx = pl.col("text").fill_null("")
     delta = pl.col("end.pos_score_diff") - pl.col("start.pos_score_diff")
-    scored = (pl.col("scoringPlay") == True) & ~ty.is_in(  # noqa: E712
+    scored = (pl.col("scoringPlay") == True) & ~ty.is_in(
         [*scores_vec, *offense_score_vec, *defense_score_vec, *_TRY_TYPES, "Kickoff Return Touchdown"]
     )
     espn_td = (
@@ -1120,7 +1120,7 @@ def _ot_no_touchdown_before(columns) -> pl.Expr:
 
     last_td = last("type.text").str.contains("(?i)touchdown").fill_null(False)
     if "td_play" in columns:
-        last_td = last_td | (last("td_play") == True).fill_null(False)  # noqa: E712
+        last_td = last_td | (last("td_play") == True).fill_null(False)
     shootout_from = pl.lit(None, dtype=pl.Int64)
     for first_season, first_period in OT_SHOOTOUT_FROM_PERIOD:
         shootout_from = pl.when(pl.col("season") >= first_season).then(first_period).otherwise(shootout_from)
@@ -1264,7 +1264,7 @@ def _apply_wp_derivation(play_df, wp_before_raw, wp_touchback_raw, wp_after_raw,
     td_kept_frame = td_start == td_end
     td_flipped_score = (
         (td_start != td_end)
-        & (_last_play("scoringPlay") == True)  # noqa: E712
+        & (_last_play("scoringPlay") == True)
         # a two-point try of an overtime shootout is a scoring play whose end team is the
         # next team to try; it is not a touchdown to hand over from
         & ~_last_play("type.text").is_in(_TRY_TYPES)
@@ -1848,8 +1848,8 @@ def _repair_amp0_distance(plays: pl.DataFrame) -> pl.DataFrame:
         & text.str.contains(_AMP0_RE)
         & pl.col("start.down").is_between(1, 4)
         & pl.col("start.yardsToEndzone").is_between(1, 99)
-        & (pl.col("type.text").str.contains(r"(?i)kickoff|extra point|two[- ]point|2pt") == False)  # noqa: E712
-        & (pl.col("type.text").is_in(_TRY_TYPES) == False)  # noqa: E712
+        & (pl.col("type.text").str.contains(r"(?i)kickoff|extra point|two[- ]point|2pt") == False)
+        & (pl.col("type.text").is_in(_TRY_TYPES) == False)
     )
     amp0 = (
         base
@@ -1870,7 +1870,7 @@ def _repair_amp0_distance(plays: pl.DataFrame) -> pl.DataFrame:
         # possessions under one drive, so a team opening OT2 after closing OT1 would
         # otherwise inherit its own goal line ("1st & 0 at OHIO 25" -> 25, 400869264).
         & (prev("period.number") == pl.col("period.number"))
-        & (prev("type.text").cast(pl.String).str.contains(_POSSESSION_END_RE) == False)  # noqa: E712
+        & (prev("type.text").cast(pl.String).str.contains(_POSSESSION_END_RE) == False)
         & (pl.col("start.down") >= prev("start.down"))
         if {"start.team.id", "period.number"} <= set(plays.columns)
         else pl.lit(False)
@@ -2766,33 +2766,34 @@ def _sort_plays_ot_aware(plays_df: pl.DataFrame) -> pl.DataFrame:
 
 # The ESPN team-box helpers are shared with the NFL processor; the private
 # names stay importable here for existing callers.
-from sportsdataverse.football.attribution import (  # noqa: E402
+from sportsdataverse.football.attribution import (
     _RUNNING_MARGIN_MOVE,
     _SCORED_OR_TWO_POINT_RUSH,
     _abbr_compat,
-    _parse_recovery_abbrev,  # noqa: F401  (re-exported for tests)
+    _parse_recovery_abbrev,
     _parse_recovery_abbrevs,
-    _strip_overturned_text,  # noqa: F401  (re-exported for tests)
+    _strip_overturned_text,
     add_attribution_cols as _add_attribution_cols,
     add_penalty_enforcement_cols as _add_penalty_enforcement_cols,
     refine_play_types_post_attribution as _refine_play_types_post_attribution,
 )
-from sportsdataverse.football.box import air_yards_box as _air_yards_box  # noqa: E402
-from sportsdataverse.football.box import _home_first, _ordered_rows  # noqa: E402
-from sportsdataverse.football.box import _avg_start_ep  # noqa: E402
-from sportsdataverse.football.box import _one_name_per_player  # noqa: E402
-from sportsdataverse.football.box import build_defensive_players_box as _build_defensive_players_box  # noqa: E402
-from sportsdataverse.football.box import build_specialists_box as _build_specialists_box  # noqa: E402
-from sportsdataverse.football.box import fill_missing as _fill_missing  # noqa: E402
-from sportsdataverse.football.espn_box import espn_passes_defended as _espn_passes_defended  # noqa: E402
-from sportsdataverse.football.espn_box import parse_espn_player_box as _parse_espn_player_box  # noqa: E402
+from sportsdataverse.football.box import air_yards_box as _air_yards_box
+from sportsdataverse.football.box import _home_first, _ordered_rows
+from sportsdataverse.football.box import _avg_start_ep
+from sportsdataverse.football.box import _one_name_per_player
+from sportsdataverse.football.box import build_defensive_players_box as _build_defensive_players_box
+from sportsdataverse.football.box import build_specialists_box as _build_specialists_box
+from sportsdataverse.football.box import fill_missing as _fill_missing
+from sportsdataverse.football.espn_box import espn_passes_defended as _espn_passes_defended
+from sportsdataverse.football.espn_box import parse_espn_player_box as _parse_espn_player_box
 from sportsdataverse.cfb._season_type import CFB_SEASON_TYPE_LABELS as _CFB_SEASON_TYPE_LABELS
-from sportsdataverse.football.espn_box import parse_espn_team_box as _parse_espn_team_box  # noqa: E402
-from sportsdataverse.football import espn_text as _espn_text  # noqa: E402
+from sportsdataverse.football.espn_box import parse_espn_team_box as _parse_espn_team_box
+from sportsdataverse.football import espn_text as _espn_text
+from sportsdataverse.football.possession_flags import add_possession_flags as _add_possession_flags
 from sportsdataverse.cfb.cfb_actor_details import ACTOR_ROLES as _ACTOR_ROLES
 from sportsdataverse.cfb.cfb_actor_details import add_actor_jersey_position as _add_actor_jersey_position
 from sportsdataverse.cfb.cfb_actor_details import game_athletes as _game_athletes
-from sportsdataverse.football.play_participants import coalesce_participants as _coalesce_participants  # noqa: E402
+from sportsdataverse.football.play_participants import coalesce_participants as _coalesce_participants
 from sportsdataverse.cfb.cfb_player_slots import (
     _RECOVERED_BY_JERSEY_RE,
     _add_cfb_fumbler,
@@ -2805,9 +2806,9 @@ from sportsdataverse.cfb.cfb_player_slots import (
 _RECOVERED_BY_NAME_RE = (
     r"(?i)recovered by\s+(?:(?-i:[A-Z]{2,6})\s+)?(?:#\d+\s+)?((?-i:[A-Z][\w'.\-]*(?:\s[A-Z][\w'.\-]*){1,2}))"
 )
-from sportsdataverse.football.usage_box import SECTIONS as _USAGE_SECTIONS  # noqa: E402
-from sportsdataverse.football.usage_box import create_usage_box as _create_usage_box  # noqa: E402
-from sportsdataverse.football.series import add_series_data as _add_series_data  # noqa: E402
+from sportsdataverse.football.usage_box import SECTIONS as _USAGE_SECTIONS
+from sportsdataverse.football.usage_box import create_usage_box as _create_usage_box
+from sportsdataverse.football.series import add_series_data as _add_series_data
 
 
 #: A kick row whose field position is NOT one clean kick plus at most one return by
@@ -3796,7 +3797,7 @@ class CFBPlayProcess(object):
                 # touchdown's seven points and the drive's EPA land on the team that gave them
                 # up. The snap is the scorer's.
                 pl.when(
-                    (pl.col("scoringPlay") == True)  # noqa: E712
+                    (pl.col("scoringPlay") == True)
                     & (pl.col("start.team.id").cast(pl.Int64) != pl.col("end.team.id").cast(pl.Int64))
                     & pl.col("text").str.contains(r"(?i)touchdown|\btd\b")
                     & pl.col("text").str.contains(r"(?i)\brush|\bran\b|\brun\b|pass complete|\bpass\b.*\bto\b")
@@ -3936,7 +3937,7 @@ class CFBPlayProcess(object):
         # a half is over when the next play is in the next half; the game, when the feed says it
         # finished and no play follows (a live game's latest play has no next play YET)
         _period_over = (pl.col("half").shift(-1) != pl.col("half")).fill_null(False) | (
-            pl.col("half").shift(-1).is_null() & (pl.col("status_type_completed") == True)  # noqa: E712
+            pl.col("half").shift(-1).is_null() & (pl.col("status_type_completed") == True)
         ).fill_null(False)
         opening_kicker = _opening_kicker(pbp_txt["plays"], init["homeTeamId"], init["awayTeamId"])
         pbp_txt["plays"] = (
@@ -4183,7 +4184,7 @@ class CFBPlayProcess(object):
             .with_columns(_fumble_return_ends_at_next_snap().alias("_fum_ret"))
             .with_columns(
                 *[
-                    pl.when(pl.col("_fum_ret") == True)  # noqa: E712
+                    pl.when(pl.col("_fum_ret") == True)
                     .then(_next_real_play(f"start.{c}"))
                     .otherwise(pl.col(f"end.{c}"))
                     .alias(f"end.{c}")
@@ -4605,7 +4606,7 @@ class CFBPlayProcess(object):
                 .when(
                     (pl.col("type.text") == "Unknown")
                     & (pl.col("period.number") <= 4)
-                    & (pl.col("scoringPlay") != True)  # noqa: E712
+                    & (pl.col("scoringPlay") != True)
                     & pl.col("text").str.contains(r"(?i)two-point conversion").fill_null(False)
                     & (_last_td("period.number") == pl.col("period.number"))
                     & (_last_td("clock.displayValue") == pl.col("clock.displayValue"))
@@ -5640,7 +5641,7 @@ class CFBPlayProcess(object):
         # Who scored a touchdown the text names: ESPN scored the row and the start team's
         # margin (__add_team_score_variables) rose or fell by six or more.
         _margin_change = pl.col("end.pos_score_diff") - pl.col("start.pos_score_diff")
-        _scored_td = (pl.col("td_play") == True) & (pl.col("scoringPlay") == True)  # noqa: E712
+        _scored_td = (pl.col("td_play") == True) & (pl.col("scoringPlay") == True)
         offence_scored_td = _scored_td & (_margin_change >= 6)
         defence_scored_td = _scored_td & (_margin_change <= -6)
         # --------------------------------------------------
@@ -5991,7 +5992,7 @@ class CFBPlayProcess(object):
                 .when(
                     defence_scored_td
                     & (pl.col("type.text") == "Kickoff Return Touchdown")
-                    & (pl.col("fumble_vec") == True)  # noqa: E712
+                    & (pl.col("fumble_vec") == True)
                 )
                 .then(pl.lit("Kickoff Team Fumble Recovery Touchdown"))
                 # The offence's own fumble recovered for the score: "Keenan Reynolds rush for no
@@ -6001,7 +6002,7 @@ class CFBPlayProcess(object):
                 # scrimmage type and realised the model's end state instead of the touchdown.
                 .when(
                     offence_scored_td
-                    & (pl.col("fumble_vec") == True)  # noqa: E712
+                    & (pl.col("fumble_vec") == True)
                     & pl.col("type.text").is_in(
                         ["Rush", "Pass Completion", "Pass Reception", "Pass", "Sack", "Fumble Recovery (Own)"]
                     )
@@ -6170,7 +6171,7 @@ class CFBPlayProcess(object):
         _td_type = pl.col("type.text").str.contains("(?i)touchdown") & ~_touchdown_negated()
         play_df = play_df.with_columns(
             touchdown=_td_type,
-            td_play=(pl.col("td_play") == True) | _td_type,  # noqa: E712
+            td_play=(pl.col("td_play") == True) | _td_type,
         )
         return play_df
 
@@ -6927,7 +6928,7 @@ class CFBPlayProcess(object):
         _def_two = (
             (pl.col("type.text") == "Defensive 2pt Conversion")
             | (
-                (pl.col("td_play") == True)  # noqa: E712
+                (pl.col("td_play") == True)
                 & ~pl.col("type.text").is_in(_TRY_TYPES)
                 & pl.col("text").str.contains(_DEFENSIVE_TRY_RETURN)
                 & _next_play_type.ne_missing("Defensive 2pt Conversion")
@@ -7297,10 +7298,10 @@ class CFBPlayProcess(object):
             yds_receiving=pl.coalesce(
                 pl.col("yds_receiving"),
                 pl.when(
-                    (pl.col("pass") == True)  # noqa: E712
-                    & (pl.col("completion") == True)  # noqa: E712
+                    (pl.col("pass") == True)
+                    & (pl.col("completion") == True)
                     & pl.col("penalty_detail").is_null()
-                    & (pl.col("fumble_vec").fill_null(False) == False)  # noqa: E712
+                    & (pl.col("fumble_vec").fill_null(False) == False)
                 ).then(pl.col("statYardage").cast(pl.Int32)),
             )
         )
@@ -8127,7 +8128,7 @@ class CFBPlayProcess(object):
         xp_ncaa_re = r"(?i)(?:#\d+\s+)?([A-Z][\w'\.\-]*(?:\s[A-Z][\w'\.\-]+)*)\s+kick attempt\s+(good|failed)"
         xp_old_re = r"(?i)[.,]\s+([A-Z][\w'\.\-]*(?:\s[A-Z][\w'\.\-]+)*)\s+extra point\s+(good|missed|blocked|no good)"
 
-        is_td_row = (pl.col("td_play") == True) | pl.col("type.text").str.contains("(?i)touchdown")  # noqa: E712
+        is_td_row = (pl.col("td_play") == True) | pl.col("type.text").str.contains("(?i)touchdown")
         # 2007-13: the pass and rush touchdowns ESPN typed as their own kick (retyped in
         # __helper_cfb_pbp_features) have no separate try row; their kick is read here too,
         # including the old wording "... for a TOUCHDOWN. Jordan Kay extra point GOOD.". So
@@ -8228,10 +8229,10 @@ class CFBPlayProcess(object):
             # recovers his own fumble a loss and misses a muffed punt the kicking team recovers. The
             # recovering team read from the text matches ESPN's box: 2014-20 team fumbles lost
             # 79.5% -> 97.9% exact.
-            lost = (pl.col("pos_fumble_lost") == True) | (pl.col("def_fumble_lost") == True)  # noqa: E712
+            lost = (pl.col("pos_fumble_lost") == True) | (pl.col("def_fumble_lost") == True)
             play_df = play_df.with_columns(
                 fumble_lost=lost,
-                fumble_recovered=(pl.col("fumble_vec") == True) & ~lost,  # noqa: E712
+                fumble_recovered=(pl.col("fumble_vec") == True) & ~lost,
             )
         return play_df
 
@@ -9204,7 +9205,7 @@ class CFBPlayProcess(object):
                 # Offense TD + a try the defence returned for two, folded into the row
                 # (defensive_two_point_conv above): 6 - 2
                 .when(
-                    (pl.col("type.text").is_in(offense_score_vec)).and_(pl.col("defensive_two_point_conv") == True)  # noqa: E712
+                    (pl.col("type.text").is_in(offense_score_vec)).and_(pl.col("defensive_two_point_conv") == True)
                 )
                 .then(4)
                 # Offense TD + Failed Two-Point Conversion
@@ -9256,7 +9257,7 @@ class CFBPlayProcess(object):
                 # with no text is read from ESPN's scoringPlay.
                 .when(
                     (pl.col("type.text").is_in(["Two Point Pass", "Two Point Rush"])).and_(
-                        pl.col("text").str.contains(r"(?i)no good|failed").fill_null(pl.col("scoringPlay") != True),  # noqa: E712
+                        pl.col("text").str.contains(r"(?i)no good|failed").fill_null(pl.col("scoringPlay") != True),
                     ),
                 )
                 .then(0)
@@ -9320,7 +9321,7 @@ class CFBPlayProcess(object):
                             # a touchdown by its text, or by ESPN's type where the text
                             # never says so ("Dee Wiggins 7 Yd pass from Ryan Montgomery
                             # (Two-Point Run Conversion Failed)", 401525903)
-                            ((_prev_play("td_play") == True) | _prev_play("type.text").str.contains("(?i)touchdown"))  # noqa: E712
+                            ((_prev_play("td_play") == True) | _prev_play("type.text").str.contains("(?i)touchdown"))
                             & _prev_play("EP_end").abs().is_in([6.0, 7.0, 8.0])
                         )
                         | (pl.col("text").str.strip_chars().str.len_chars() == 0).fill_null(True)
@@ -9763,7 +9764,7 @@ class CFBPlayProcess(object):
                 .otherwise(None)
                 .alias("cpoe"),
             )
-        except Exception as err:  # noqa: BLE001 — degrade to null columns, never raise
+        except Exception as err:
             logger.warning("%s: __process_cpoe failed (%s); emitting null cp/cpoe", self.gameId, err)
             play_df = play_df.with_columns(
                 pl.lit(None, dtype=pl.Float64).alias("cp"),
@@ -9831,7 +9832,7 @@ class CFBPlayProcess(object):
                 .otherwise(None)
                 .alias("pass_oe"),
             )
-        except Exception as err:  # noqa: BLE001 — degrade to null columns, never raise
+        except Exception as err:
             logger.warning("%s: __process_xpass failed (%s); emitting null xpass/pass_oe", self.gameId, err)
             play_df = play_df.with_columns(
                 pl.lit(None, dtype=pl.Float64).alias("xpass"),
@@ -11309,7 +11310,7 @@ class CFBPlayProcess(object):
                     rosters=getattr(self, "game_roster", None),
                 )
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             logger.warning(f"{self.gameId}: usage box failed, its sections are empty -- {exc}")
             box.update({k: [] for k in _USAGE_SECTIONS})
         return box
@@ -12094,6 +12095,7 @@ class CFBPlayProcess(object):
                     .pipe(self.__process_cpoe)
                     .pipe(self.__process_xpass)
                     .pipe(self.__add_drive_data)
+                    .pipe(_add_possession_flags, league="cfb")
                     .pipe(self.__process_qbr)
                 )
                 self.plays_json = self.plays_json.pipe(self.__join_participants)

@@ -1729,3 +1729,24 @@ columns:
 - name: qb_hit_1_player_name
   type: character
   description: ''
+- name: drive_start_transition
+  type: character
+  description: ''
+- name: short_field
+  type: Int8
+  description: ''
+- name: after_timeout
+  type: Int8
+  description: ''
+- name: secs_since_prev_snap
+  type: double
+  description: ''
+- name: two_minute_drill
+  type: Int8
+  description: ''
+- name: hurry_up
+  type: Int8
+  description: ''
+- name: garbage_time
+  type: Int8
+  description: ''

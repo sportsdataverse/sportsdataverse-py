@@ -4512,6 +4512,20 @@ load_cfb_pbp:
   type: Int64
 - name: xp_block_player_name
   type: String
+- name: drive_start_transition
+  type: String
+- name: short_field
+  type: Int64
+- name: after_timeout
+  type: Int64
+- name: secs_since_prev_snap
+  type: Float64
+- name: two_minute_drill
+  type: Int64
+- name: hurry_up
+  type: Int64
+- name: garbage_time
+  type: Int64
 - name: passer_player_jersey
   type: String
 - name: passer_player_position

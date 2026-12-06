@@ -381,11 +381,20 @@ def _add_cfb_fumbler(
     ).drop("_fum_id", "_fum_name", "_fum_eq_rec")
 
 
-_PR1544_COLUMNS: dict[str, type[pl.DataType]] = {
+#: Columns added to the processed pbp after some seasons were built (#1544's text flags, the possession flags):
+#: each comes back in its documented dtype, null in a season built before it.
+_LATE_COLUMNS: dict[str, type[pl.DataType]] = {
     "yds_penalty": pl.Int64,
     "qb_spike": pl.Int64,
     "xp_blocked": pl.Int64,
     "xp_block_player_name": pl.String,
+    "drive_start_transition": pl.String,
+    "short_field": pl.Int64,
+    "after_timeout": pl.Int64,
+    "secs_since_prev_snap": pl.Float64,
+    "two_minute_drill": pl.Int64,
+    "hurry_up": pl.Int64,
+    "garbage_time": pl.Int64,
 }
 
 
@@ -406,6 +415,6 @@ def _load_cfb_pbp_post_hook(df: pl.DataFrame) -> pl.DataFrame:
     # before it (all 2004-26 values cast cleanly), and a season that predates the text flags has none of them
     df = df.with_columns(
         pl.col(c).cast(t, strict=False) if c in df.columns else pl.lit(None, t).alias(c)
-        for c, t in _PR1544_COLUMNS.items()
+        for c, t in _LATE_COLUMNS.items()
     )
     return _attach_season_type(df)
