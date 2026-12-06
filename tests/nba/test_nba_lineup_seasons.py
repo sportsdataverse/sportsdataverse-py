@@ -348,3 +348,23 @@ def test_null_counts_raise_only_in_the_built_games() -> None:
     # the same null in a game the build leaves out (another season type, say) is never read
     others = schedule.filter(pl.col("game_id") != game)
     assert nba_lineup_count_rows(gapped, others).equals(nba_lineup_count_rows(poss, others))
+
+
+def test_a_rim_attempt_is_a_two_under_4_ft_from_the_coordinates() -> None:
+    # the fixture pbp has no x_legacy / y_legacy (the release has): placed at their whole-foot shot_distance the
+    # counts stay those of shot_distance; the 4 ft twos moved to 3.7 ft (which the whole-foot distance rounds to 4)
+    # join the rim, and the twos split the same way overall
+    poss, schedule, pbp = _read("nba", "possessions"), _read("nba", "schedule"), _read("nba", "pbp")
+    plain = nba_lineup_count_rows(poss, schedule, pbp=pbp)
+    placed = pbp.with_columns((pl.col("shot_distance") * 10).alias("x_legacy"), pl.lit(0).alias("y_legacy"))
+    assert nba_lineup_count_rows(poss, schedule, pbp=placed).equals(plain)
+    near = placed.with_columns(
+        pl.when(pl.col("shot_distance") == 4).then(37).otherwise(pl.col("x_legacy")).alias("x_legacy")
+    )
+    moved = nba_lineup_count_rows(poss, schedule, pbp=near)
+
+    def total(frame: pl.DataFrame, zone: str) -> int:
+        return int(frame[f"home_{zone}"].sum() + frame[f"away_{zone}"].sum())
+
+    assert total(moved, "rima") > total(plain, "rima")
+    assert total(moved, "rima") + total(moved, "mida") == total(plain, "rima") + total(plain, "mida")
