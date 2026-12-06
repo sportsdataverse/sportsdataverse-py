@@ -786,12 +786,14 @@ def _nfl_turnover_in_text(row: dict) -> bool:
 # nflverse ``first_down_penalty`` (GSIS stat 5) on 199 nfl-raw games of 2010/2013/2017/2023: 674 of
 # 682 found, 3 false positives (the CFB phrase found 226). The 2002-2008 feed writes no accepted-foul
 # clause ("5 yard penalty on Giants.", "Face Mask (15 Yards)"), so those seasons find none (2007: 0 of 63).
-_NFL_ACCEPTED_FOUL = r"(?i)penalty on [^,]+, [^,]+, \d+ yards?, enforced"
+#: ESPN's "..., 10 yards, enforced"; Fox writes "..., 10 yards, accepted" (no ESPN game does: 0 of 7,622).
+_NFL_ACCEPTED_FOUL = r"(?i)penalty on [^,]+, [^,]+, \d+ yards?, (?:enforced|accepted)"
 _NFL_AUTO_FIRST_DOWN_FOUL = (
     r"(?i)penalty on [^,]+, (?:defensive pass interference|defensive holding|illegal contact|illegal use of hands"
     r"|roughing the (?:passer|kicker|snapper)|unnecessary roughness|face ?mask[^,]*|horse collar[^,]*"
     r"|lowering the head[^,]*|leaping|personal foul[^,]*|disqualification|low block|taunting|tripping"
-    r"|unsportsmanlike conduct), \d+ yards?, enforced"
+    # Fox names the side after the foul ("Unnecessary Roughness / Defense, 15 yards, accepted")
+    r"|unsportsmanlike conduct)(?: / defense)?, \d+ yards?, (?:enforced|accepted)"
 )
 
 
@@ -3796,6 +3798,8 @@ class NFLPlayProcess(object):
                 yds_penalty=pl.when(pl.col("penalty_flag") == True)
                 .then(
                     pl.coalesce(
+                        # Fox states yards on a declined foul too: its accepted one ("..., 15 yards, accepted") first
+                        pl.col("text").str.extract(r"(?i)penalty on [^,]+, [^,]+, (\d+) yards?, accepted", 1),
                         pl.col("text").str.extract(r"(?i)penalty on [^,]+, [^,]+, (\d+) yards?", 1),
                         pl.col("yds_penalty").str.extract(r"(\d+)", 1),
                         *(
@@ -4589,7 +4593,7 @@ class NFLPlayProcess(object):
             # at BUF 22 - No Play." is 10). The old test read penalty_detail labels it is never given (the foul's name).
             yds_penalty=pl.when(
                 ((pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)).fill_null(False)
-                & (pl.col("text").str.contains(r"(?i)\b\d+ yards?, enforced").fill_null(False) == False)
+                & (pl.col("text").str.contains(r"(?i)\b\d+ yards?, (?:enforced|accepted)").fill_null(False) == False)
             )
             .then(0)
             .when(pl.col("yds_penalty").is_not_null())

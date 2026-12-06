@@ -425,9 +425,11 @@ def _signed_yards(tail: pl.Expr, *, before_fumble: bool = False) -> pl.Expr:
 
 
 #: An enforced foul's yardage: the vendor's "10 yards from TTU27 to TTU37", 2014-24's "15 yards to the GT6" /
-#: "(15 Yards) to the OKLAST31", "10 yards after the change of possession", 2005-13's "penalty 10 yard holding".
+#: "(15 Yards) to the OKLAST31", "10 yards after the change of possession", 2005-13's "penalty 10 yard holding", and
+#: the Fox adapter's "10 yards, accepted" (no ESPN season writes it).
 _PENALTY_ENFORCED_RE = (
     r"(?i)\b\d{1,3} (?:yards?|yds?) (?:from|to|after)\b|\(-?\d{1,3} yards?\)|\bpenalty \d{1,3} (?:yards?|yds?)\b"
+    r"|\b\d{1,3} yards?, accepted\b"
 )
 #: 2005-13 can list the accepted foul first: "SMU penalty 13 yard personal foul accepted, SMU penalty ... declined."
 _PENALTY_ACCEPTED_CLAUSE_RE = r"(?i)\bpenalty [1-9]\d{0,2} (?:yards?|yds?)\b[^,]*\baccepted\b"
@@ -6602,7 +6604,15 @@ class CFBPlayProcess(object):
                 # against 2004-2025 ('U (', 'k 8'); a numeric grab cannot.
                 yds_penalty=pl.when(pl.col("penalty_flag") == True)
                 # Int64 like the other yardages (it was a String through 2026: the extract was never cast)
-                .then(pl.col("penalty_text").str.extract(r"\(?(-?\d{1,3})\)?\s*(?i:yards?|yds?)\b", 1).cast(pl.Int64))
+                # Fox states yards on every foul, declined ones too, and the nominal "(15 Yards)" before a
+                # half-distance face mask's "4 yards, accepted": its accepted foul's yards first (no ESPN season writes
+                # ", accepted")
+                .then(
+                    pl.coalesce(
+                        pl.col("penalty_text").str.extract(r"(?i)\b(\d{1,3}) yards?, accepted\b", 1),
+                        pl.col("penalty_text").str.extract(r"\(?(-?\d{1,3})\)?\s*(?i:yards?|yds?)\b", 1),
+                    ).cast(pl.Int64)
+                )
                 .otherwise(None),
             )
             .with_columns(

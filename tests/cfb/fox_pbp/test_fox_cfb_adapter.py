@@ -222,3 +222,35 @@ def test_an_event_less_spike_is_still_an_incompletion():
 
     play = {"title": "1st & 10 · GT 40", "playDescription": "GT spikes the ball."}
     assert _classify(play, [], "home", {"GT": "home"}, 2)[0] == "3"  # not "2", the End Period type
+
+
+def test_fox_foul_yards_read_the_enforced_distance(final):
+    # Fox's half-distance face mask ("(15 Yards), 4 yards, accepted") and a play with an accepted and a declined
+    # foul: the processor reads the enforced yards (2026 raw forms; no ESPN season writes either)
+    payload = copy.deepcopy(final)
+    plays = payload["pbp"]["sections"][0]["groups"][0]["plays"]
+    face_mask = "J.Mateer rushed for 2 yards. Tackled by F.Boucard at MICH 7. PENALTY on MICH-F.Boucard, Face Mask (15 Yards), 4 yards, accepted."
+    two_fouls = (
+        "J.Mateer rushed for 3 yards. PENALTY on OKLA-L.Reichert, Offensive Holding, 10 yards, accepted. PENALTY on "
+        "OKLA-Z.Owens, Offensive Holding, 10 yards, declined. No Play."
+    )
+    # Fox states yards on the declined foul too; listed first with other yards, it is not the one enforced
+    declined_first = (
+        "J.Mateer steps back to pass. Pass incomplete. PENALTY on MICH-A.Back, Illegal Contact, 5 yards, declined. "
+        "PENALTY on MICH-B.Back, Roughing the Passer, 15 yards, accepted."
+    )
+    plays[1]["playDescription"], plays[2]["playDescription"] = face_mask, two_fouls
+    plays[3]["playDescription"] = declined_first
+    served = _process_game(
+        "cfb",
+        int(ROW["espn_event_id"]),
+        source="fox",
+        fallthrough=False,
+        payloads={"fox": payload},
+        idmap_row=ROW,
+        odds_override={"gameSpread": 5.5, "overUnder": 43.5, "homeFavorite": False, "gameSpreadAvailable": True},
+    )
+    frame = served.plays_frame
+    texts = (face_mask, two_fouls, declined_first)
+    yards = {t: frame.filter(pl.col("text") == t)["yds_penalty"].to_list() for t in texts}
+    assert [abs(v[0]) for v in yards.values()] == [4, 10, 15]
