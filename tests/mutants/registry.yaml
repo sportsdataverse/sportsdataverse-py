@@ -8835,8 +8835,8 @@
   group: nfl-shield
   finding: SHIELD-PARITY
   file: sportsdataverse/nfl/shield_pbp/build.py
-  snippet: '    return _fold_relocations(df.drop("_points_home", "_points_away"))'
-  mutant: '    return df.drop("_points_home", "_points_away")'
+  snippet: '    return add_sdv_extras(_fold_relocations(df.drop("_points_home", "_points_away")))'
+  mutant: '    return add_sdv_extras(df.drop("_points_home", "_points_away"))'
   test: tests/nfl/shield_pbp/test_build.py -k "relocated_club"
   expected: kill
   note: nflverse names SD / OAK / STL by LAC / LV / LA in its team columns (2005 / 2015 agreement ~0.91 without it).
