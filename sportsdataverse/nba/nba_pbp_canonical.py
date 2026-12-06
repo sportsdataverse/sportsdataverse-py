@@ -647,8 +647,9 @@ def _shot_class() -> pl.Expr:
     """A field-goal attempt's ``sub_type`` in the classes the current NCAA release gives ``first_shot_type``.
 
     As its page format does from 2025 (``_V2_EVENT_MAP`` in :mod:`~sportsdataverse.mbb.mbb_ncaa_game_pbp`): every
-    alley-oop and tip dunk is a ``Dunk``, a tip layup a ``Layup``, so its older ``Tip In`` class never occurs. Null on
-    other rows.
+    alley-oop and tip dunk is a ``Dunk``, a tip layup (``Tip Shot`` to 2016) a ``Layup``, so its older ``Tip In``
+    class never occurs. Null on other rows, a ``Heave`` (the team attempt from 2025-26, outside the release's
+    ``fg3a``) among them.
     """
     kind = pl.col("sub_type").str.to_lowercase()
     attempt = pl.col("action_type").str.strip_chars().is_in(["Made Shot", "Missed Shot"]).fill_null(False)
@@ -660,7 +661,7 @@ def _shot_class() -> pl.Expr:
         .then(pl.lit("Dunk"))
         .when(kind.str.contains("hook"))
         .then(pl.lit("Hook"))
-        .when(kind.str.contains("layup|finger roll"))
+        .when(kind.str.contains("layup|finger roll|tip"))  # a "Tip Shot" (to 2016) is the NCAA's tip-in layup
         .then(pl.lit("Layup"))
         .when(value == 3)
         .then(pl.lit("Three Point Jumper"))
@@ -788,7 +789,8 @@ def nba_possessions_canonical(
     as the NCAA's ``last_event_time`` (``start_seconds_remaining`` is the first row's clock, which can come later);
     ``is_assisted``, a basket by the offense with an assister; ``first_shot_type``, the offense's first field-goal
     attempt in the classes the current NCAA release uses (``Three Point Jumper``, ``Two Point Jumper``, ``Layup``,
-    ``Dunk``, ``Hook``: an alley-oop is a ``Dunk``, a tip layup a ``Layup``; null without one); and, when the
+    ``Dunk``, ``Hook``: an alley-oop is a ``Dunk``, a tip-in a ``Layup``, a ``Heave`` not counted, as in the
+    release's ``fg3a``; null without one); and, when the
     possessions carry the release's ``off_player_n`` / ``def_player_n`` slots, ``off_player_n_id`` /
     ``def_player_n_id`` under the NCAA names. The WNBA release has no ``seconds_to_first_shot``, ``is_transition`` or
     ``is_garbage_time``: they come as typed nulls.

@@ -224,6 +224,80 @@ def test_a_possession_without_an_order_range(case: tuple[pl.DataFrame, pl.DataFr
     )
 
 
+_EXPECTED_CLASS = {
+    **dict.fromkeys(
+        (
+            "alley oop dunk shot",
+            "alley oop layup shot",
+            "cutting dunk shot",
+            "driving dunk shot",
+            "dunk shot",
+            "putback dunk shot",
+            "reverse dunk shot",
+            "running alley oop dunk shot",
+            "running dunk shot",
+            "slam dunk shot",
+            "tip dunk shot",
+        ),
+        "Dunk",
+    ),
+    **dict.fromkeys(
+        (
+            "cutting finger roll layup shot",
+            "cutting layup shot",
+            "driving finger roll layup shot",
+            "driving finger roll shot",
+            "driving layup shot",
+            "driving reverse layup shot",
+            "finger roll layup shot",
+            "finger roll shot",
+            "layup shot",
+            "putback layup shot",
+            "reverse layup shot",
+            "running finger roll layup shot",
+            "running finger roll shot",
+            "running layup shot",
+            "running reverse layup shot",
+            "tip layup shot",
+            "tip shot",
+        ),
+        "Layup",
+    ),
+    **dict.fromkeys(
+        (
+            "driving bank hook shot",
+            "driving hook shot",
+            "hook shot",
+            "jump bank hook shot",
+            "jump hook shot",
+            "running hook shot",
+            "turnaround hook shot",
+        ),
+        "Hook",
+    ),
+    **dict.fromkeys(
+        (
+            "driving bank shot",
+            "driving floating bank jump shot",
+            "driving floating jump shot",
+            "fadeaway jump shot",
+            "floating jump shot",
+            "jump bank shot",
+            "jump shot",
+            "pullup jump shot",
+            "running jump shot",
+            "running pull-up jump shot",
+            "step back jump shot",
+            "turnaround bank shot",
+            "turnaround fadeaway bank jump shot",
+            "turnaround fadeaway shot",
+            "turnaround jump shot",
+        ),
+        "jumper",
+    ),
+}
+
+
 def test_first_shot_type(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
     poss, pbp, out = case
     classes = {"Three Point Jumper", "Two Point Jumper", "Layup", "Dunk", "Hook"}  # the current NCAA format's
@@ -250,13 +324,17 @@ def test_first_shot_type(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) 
         .group_by("game_id", "start_order_index", maintain_order=True)
         .first()
     )
-    kind = first["sub_type"].str.to_lowercase()
-    assert (first.filter(kind.str.contains("dunk|alley oop"))["first_shot_type"] == "Dunk").all()
-    layup = kind.str.contains("layup|finger roll") & (kind.str.contains("alley oop") == False)
-    assert (first.filter(layup)["first_shot_type"] == "Layup").all()
-    jumpers = first.filter(kind.str.contains("dunk|alley oop|hook|layup|finger roll") == False)
-    assert jumpers.filter(pl.col("shot_value").cast(pl.Float64) == 3)["first_shot_type"].eq("Three Point Jumper").all()
-    assert jumpers.filter(pl.col("shot_value").cast(pl.Float64) == 2)["first_shot_type"].eq("Two Point Jumper").all()
+    # every sub_type of the fixtures, written out (not the code's own rules): "jumper" goes by shot_value
+    kind = first["sub_type"].str.strip_chars().str.to_lowercase()
+    unknown = set(kind.to_list()) - set(_EXPECTED_CLASS)
+    assert not unknown, unknown
+    want = [
+        ("Three Point Jumper" if v == 3 else "Two Point Jumper")
+        if _EXPECTED_CLASS[k] == "jumper"
+        else _EXPECTED_CLASS[k]
+        for k, v in zip(kind.to_list(), first["shot_value"].cast(pl.Float64).to_list())
+    ]
+    assert first["first_shot_type"].to_list() == want
 
 
 def test_only_the_offenses_attempt_is_the_first_shot(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
@@ -287,6 +365,9 @@ def test_only_the_offenses_attempt_is_the_first_shot(case: tuple[pl.DataFrame, p
         ("Alley Oop Layup shot", "Dunk"),  # the NCAA's alleyoop is a dunk
         ("Tip Layup Shot", "Layup"),  # its tip-in layup a layup
         ("Putback Layup Shot", "Layup"),
+        ("Tip Shot", "Layup"),  # the tip-in before 2016
+        ("Driving Finger Roll Layup Shot", "Layup"),
+        ("Running Finger Roll Shot", "Layup"),  # a finger roll without "layup" in its name
         ("Driving Bank Hook Shot", "Hook"),
         ("Driving Floating Jump Shot", "Two Point Jumper"),
     ],
@@ -316,6 +397,7 @@ def test_first_shot_classes(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame
 
 
 def test_a_null_action_type_is_no_attempt(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    # every attempt of one possession with a null action_type: it has no first shot any more
     poss, pbp, out = case
     row = out.filter(pl.col("first_shot_type").is_not_null() & (pl.col("game_id") != "0020000376")).row(0, named=True)
     hit = (
@@ -323,10 +405,8 @@ def test_a_null_action_type_is_no_attempt(case: tuple[pl.DataFrame, pl.DataFrame
         & pl.col("order_index").cast(pl.Int64).is_between(row["start_order_index"], row["end_order_index"])
         & pl.col("action_type").str.strip_chars().is_in(["Made Shot", "Missed Shot"])
     )
-    as_null = nba_possessions_canonical(
+    got = nba_possessions_canonical(
         poss, pbp.with_columns(pl.when(hit).then(None).otherwise("action_type").alias("action_type"))
     )
-    as_foul = nba_possessions_canonical(
-        poss, pbp.with_columns(pl.when(hit).then(pl.lit("Foul")).otherwise("action_type").alias("action_type"))
-    )
-    assert as_null["first_shot_type"].equals(as_foul["first_shot_type"])
+    mine = (pl.col("game_id") == row["game_id"]) & (pl.col("start_order_index") == row["start_order_index"])
+    assert got.filter(mine)["first_shot_type"].item() is None
