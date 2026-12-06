@@ -769,6 +769,14 @@ def test_a_cbs_foul_keeps_its_type_without_espns_commas(cle_jax_pair):
         "PENALTY on DAL-DAL Delay of Game 5 yards accepted.": "PENALTY on DAL, Delay of Game, 5 yards, enforced.",
         "PENALTY on KC-J.Smith Personal Foul / Defense 15 yards accepted.": "PENALTY on KC-J.Smith, Personal Foul, 15 "
         "yards, enforced.",
+        # 2018-19: "Penalty on" with a space before the name, a "Tr." initial and a sentence-case foul
+        "Penalty on JAX J.O'Shaughnessy False start 5 yards enforced at JAX 29. No Play.": "PENALTY on "
+        "JAX-J.O'Shaughnessy, False Start, 5 yards, enforced at JAX 29. No Play.",
+        "Penalty on NE E.Roberts Illegal block in the back 9 yards enforced at NE 19.": "PENALTY on NE-E.Roberts, "
+        "Illegal Block in the Back, 9 yards, enforced at NE 19.",
+        "PENALTY on KC-Tr. Smith Offensive Holding 10 yards enforced at KC 20.": "PENALTY on KC-Tr. Smith, Offensive "
+        "Holding, 10 yards, enforced at KC 20.",
+        "Penalty on DET-L.Toilolo Illegal Formation declined.": "Penalty on DET-L.Toilolo Illegal Formation declined.",
         # a declined foul has no type on ESPN either: left as it is
         "PENALTY on DAL-L.Vander Esch Defensive Holding 5 yards declined.": "PENALTY on DAL-L.Vander Esch Defensive "
         "Holding 5 yards declined.",
