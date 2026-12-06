@@ -493,6 +493,8 @@ def test_a_fox_play_with_an_accepted_and_a_declined_foul_moves_the_accepted_yard
     [
         # an automatic first down, short of the line: only the foul list can give it
         ("2nd & 8 · ARI 28", "Defensive Holding, 5 yards, accepted", 5),
+        # Fox's side suffix: still an automatic first down, short of the line
+        ("2nd & 18 · ARI 28", "Unnecessary Roughness / Defense, 15 yards, accepted", 15),
         # not an automatic one, past the line: only the line-to-gain arm can give it
         ("2nd & 4 · ARI 28", "Defensive Offside, 5 yards, accepted", 5),
     ],

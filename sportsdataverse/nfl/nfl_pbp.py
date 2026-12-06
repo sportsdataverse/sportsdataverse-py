@@ -792,7 +792,8 @@ _NFL_AUTO_FIRST_DOWN_FOUL = (
     r"(?i)penalty on [^,]+, (?:defensive pass interference|defensive holding|illegal contact|illegal use of hands"
     r"|roughing the (?:passer|kicker|snapper)|unnecessary roughness|face ?mask[^,]*|horse collar[^,]*"
     r"|lowering the head[^,]*|leaping|personal foul[^,]*|disqualification|low block|taunting|tripping"
-    r"|unsportsmanlike conduct), \d+ yards?, (?:enforced|accepted)"
+    # Fox names the side after the foul ("Unnecessary Roughness / Defense, 15 yards, accepted")
+    r"|unsportsmanlike conduct)(?: / (?:defense|offense))?, \d+ yards?, (?:enforced|accepted)"
 )
 
 
