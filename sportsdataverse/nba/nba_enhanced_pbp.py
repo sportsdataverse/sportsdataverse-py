@@ -624,6 +624,30 @@ def nba_enhanced_pbp(
     return df
 
 
+def _classify_events(df: pl.DataFrame) -> pl.DataFrame:
+    """``event_type`` (the ``ACTION_TYPE_EVENT`` slug of ``action_type``) and its boolean ``is_*`` flags."""
+    # 1. event_type string slug via ACTION_TYPE_EVENT mapping
+    df = df.with_columns(
+        pl.col("action_type").cast(pl.Utf8).replace_strict(C.ACTION_TYPE_EVENT, default="other").alias("event_type"),
+    )
+
+    # 2. Boolean event-flag columns
+    et = pl.col("event_type")
+    df = df.with_columns(
+        (et == "made_shot").alias("is_made_shot"),
+        (et == "missed_shot").alias("is_missed_shot"),
+        (et == "free_throw").alias("is_free_throw"),
+        (et == "rebound").alias("is_rebound"),
+        (et == "turnover").alias("is_turnover"),
+        (et == "foul").alias("is_foul"),
+        (et == "substitution").alias("is_substitution"),
+        (et == "jump_ball").alias("is_jump_ball"),
+        (et == "timeout").alias("is_timeout"),
+        (et == "period").alias("is_period"),
+    )
+    return df
+
+
 def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00") -> pl.DataFrame:
     """Ingest, normalize, classify, and order v3 play-by-play actions.
 
@@ -706,29 +730,7 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
         C.iso_clock_to_seconds(pl.col("clock")).alias("seconds_remaining"),
     )
 
-    # --- Task 3: event classification, flags, and total order ---
-
-    # 1. event_type string slug via ACTION_TYPE_EVENT mapping
-    df = df.with_columns(
-        pl.col("action_type").cast(pl.Utf8).replace_strict(C.ACTION_TYPE_EVENT, default="other").alias("event_type"),
-    )
-
-    # 2. Boolean event-flag columns
-    et = pl.col("event_type")
-    df = df.with_columns(
-        (et == "made_shot").alias("is_made_shot"),
-        (et == "missed_shot").alias("is_missed_shot"),
-        (et == "free_throw").alias("is_free_throw"),
-        (et == "rebound").alias("is_rebound"),
-        (et == "turnover").alias("is_turnover"),
-        (et == "foul").alias("is_foul"),
-        (et == "substitution").alias("is_substitution"),
-        (et == "jump_ball").alias("is_jump_ball"),
-        (et == "timeout").alias("is_timeout"),
-        (et == "period").alias("is_period"),
-    )
-
-    return add_v3_descriptors(_event_order(df))
+    return add_v3_descriptors(_event_order(_classify_events(df)))
 
 
 def _event_order(df: pl.DataFrame) -> pl.DataFrame:
