@@ -7,10 +7,19 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.nba.nba_pbp_canonical import _ADDED, _fold, _name_keys, _own_name, nba_pbp_canonical
+from sportsdataverse.nba.nba_pbp_canonical import (
+    _ADDED,
+    _DEF,
+    _LINEUP_ADDED,
+    _OFF,
+    _fold,
+    _name_keys,
+    _own_name,
+    nba_pbp_canonical,
+)
 
 FIXTURE = Path(__file__).parents[1] / "fixtures" / "nba_pbp_canonical" / "nba_pbp_canonical.parquet"
-NEW = list(_ADDED)
+NEW = [*_ADDED, *_LINEUP_ADDED]  # the fixture is NBA release rows, with the off/def slots
 AT, ST = pl.col("action_type").str.strip_chars(), pl.col("sub_type")  # 2001 pads action_type
 
 
@@ -220,3 +229,41 @@ def test_missing_column_and_empty_input(pbp: pl.DataFrame) -> None:
 def test_pandas_keeps_nullable_ids(pbp: pl.DataFrame) -> None:
     pdf = nba_pbp_canonical(pbp, return_as_pandas=True)
     assert str(pdf["assist_player_id"].dtype) in {"Int64", "int64[pyarrow]"}
+
+
+def _team_of(pbp: pl.DataFrame) -> pl.DataFrame:
+    return (
+        pbp.filter(pl.col("team_id") != 0)
+        .group_by("game_id", "person_id")
+        .agg(pl.col("team_id").mode().min().alias("team"))
+    )
+
+
+def test_both_lineup_orientations(pbp: pl.DataFrame, out: pl.DataFrame) -> None:
+    for side in ("home", "away"):
+        slots = [f"{side}_{n}_player_id" for n in range(1, 6)]
+        placed = (
+            out.select("game_id", f"{side}_team_id", *slots)
+            .unpivot(index=["game_id", f"{side}_team_id"], value_name="pid")
+            .drop_nulls("pid")
+            .join(_team_of(pbp), left_on=["game_id", "pid"], right_on=["game_id", "person_id"])
+        )
+        assert placed.height > 20_000 and (placed["team"] == placed[f"{side}_team_id"]).all()  # each side's own players
+    ten = [*[f"home_{n}_player_id" for n in range(1, 6)], *[f"away_{n}_player_id" for n in range(1, 6)]]
+    both = [*[f"{r}_player_{n}_id" for r in ("off", "def") for n in range(1, 6)]]
+    same = out.select(pl.concat_list(ten).list.sort() == pl.concat_list(both).list.sort())
+    assert same.to_series().all()  # the same ten players in either orientation
+    assert out.select(pl.col("off_player_1_id") == pl.col("off_player_1")).to_series().all()
+    assert out.select(pl.col("def_player_5_id") == pl.col("def_player_5")).to_series().all()
+    # home slot n is off slot n when the home side has the ball, def slot n when it defends: both happen
+    slotted = out.filter(pl.col("off_player_1").is_not_null())
+    on_offense = (slotted["home_1_player_id"] == slotted["off_player_1"]).sum()
+    on_defense = (slotted["home_1_player_id"] == slotted["def_player_1"]).sum()
+    assert on_offense > 1000 and on_defense > 1000 and on_offense + on_defense == slotted.height
+
+
+def test_a_pbp_without_slots_gets_no_lineup_columns(pbp: pl.DataFrame) -> None:
+    # the WNBA release has no off/def slots on its pbp
+    bare = pbp.drop(*_OFF, *_DEF)
+    got = nba_pbp_canonical(bare)
+    assert got.columns == bare.columns + list(_ADDED)

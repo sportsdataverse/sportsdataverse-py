@@ -133,6 +133,53 @@ _ADDED = (
     "assist_player_id",
     "is_paint",
 )
+_OFF = tuple(f"off_player_{n}" for n in range(1, 6))
+_DEF = tuple(f"def_player_{n}" for n in range(1, 6))
+#: The on-floor columns :func:`nba_pbp_canonical` adds when the pbp has the NBA release's ``off_player_n`` /
+#: ``def_player_n`` slots, in order, under the NCAA names (the canonical ``off_player_n_id`` and the release's
+#: ``home_n_player_id``).
+_LINEUP_ADDED = (
+    *(f"off_player_{n}_id" for n in range(1, 6)),
+    *(f"def_player_{n}_id" for n in range(1, 6)),
+    *(f"home_{n}_player_id" for n in range(1, 6)),
+    *(f"away_{n}_player_id" for n in range(1, 6)),
+)
+
+
+def _lineup_ids(out: pl.DataFrame) -> pl.DataFrame:
+    """Both orientations of the on-floor ten: the offense's side is the team its players act for in the game."""
+    team_of = (
+        out.filter((pl.col("team_id") != 0) & pl.col("person_id").is_not_null())
+        .group_by("game_id", "person_id")
+        .agg(pl.col("team_id").mode().min().alias("__team"))
+    )
+    for c in _OFF:
+        out = out.join(
+            team_of.rename({"person_id": c, "__team": f"__t_{c}"}),
+            on=["game_id", c],
+            how="left",
+            maintain_order="left",
+        )
+    home_off = pl.coalesce(f"__t_{c}" for c in _OFF) == pl.col("home_team_id")
+    # null-safe branches: a row whose five act for no known team gets null home and away slots
+    home_ball, away_ball = home_off == True, home_off == False
+    slots = [
+        *(pl.col(o).cast(pl.Int64).alias(f"off_player_{n}_id") for n, o in enumerate(_OFF, 1)),
+        *(pl.col(d).cast(pl.Int64).alias(f"def_player_{n}_id") for n, d in enumerate(_DEF, 1)),
+        *(
+            pl.when(home_ball)
+            .then(pl.col(own))
+            .when(away_ball)
+            .then(pl.col(other))
+            .cast(pl.Int64)
+            .alias(f"{side}_{n}_player_id")
+            for side, mine, theirs in (("home", _OFF, _DEF), ("away", _DEF, _OFF))
+            for n, (own, other) in enumerate(zip(mine, theirs, strict=True), 1)
+        ),
+    ]
+    return out.with_columns(*slots).drop(f"__t_{c}" for c in _OFF)
+
+
 _TIMEOUT_TYPE = {
     "Regular": "full",
     "Short": "short",
@@ -278,7 +325,9 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
-        ``pbp`` with the canonical columns appended. Empty input gives zero rows with them.
+        ``pbp`` with the canonical columns appended. Empty input gives zero rows with them. When ``pbp`` has the NBA
+        release's ``off_player_n`` / ``def_player_n`` slots, the on-floor ten follow in both orientations under the NCAA
+        names: ``off_player_n_id`` / ``def_player_n_id`` and ``home_n_player_id`` / ``away_n_player_id``.
 
     Raises:
         ValueError: If a column the function reads is missing, or ``team_id`` is not an integer column.
@@ -314,7 +363,7 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
     home_score, away_score = _running_score(at)
 
     out = (
-        pbp.drop([c for c in _ADDED if c in pbp.columns])
+        pbp.drop([c for c in (*_ADDED, *_LINEUP_ADDED) if c in pbp.columns])
         .with_row_index("__row")
         .join(home_of, on="game_id", how="left")
         .sort("__row")
@@ -341,7 +390,11 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
             _paint().alias("is_paint"),
         )
     )
-    out = out.select(*[c for c in pbp.columns if c not in _ADDED], *_ADDED)
+    lineups = all(c in pbp.columns for c in (*_OFF, *_DEF))
+    if lineups:
+        out = _lineup_ids(out)
+    added = (*_ADDED, *(_LINEUP_ADDED if lineups else ()))
+    out = out.select(*[c for c in pbp.columns if c not in added], *added)
     return _pandas_ids(out) if return_as_pandas else out
 
 
