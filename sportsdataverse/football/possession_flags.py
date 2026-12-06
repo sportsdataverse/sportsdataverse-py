@@ -27,9 +27,9 @@ differ (garbage time, college overtime, the hurry-up feed) the league picks the 
 * ``two_minute_drill``: the drive began with 2:00 or less left in the 2nd or 4th quarter, and in the 4th the
   offense was not ahead.
 * ``hurry_up``: at least half of the drive's snaps were no-huddle (2026: 2.8% of NFL snaps, 60% of CFB ones). Null
-  where the feed records no no-huddle: a CFB game with none (the feed is partial game by game before 2025), an NFL
-  season before the feed records it (``no_huddle_from``: ESPN 2008, Shield 2003); after it, an NFL game without
-  one simply had none (0).
+  where the feed records no no-huddle in the game: CFB's is partial game by game before 2025, and the NFL feeds tag
+  it stadium by stadium (ESPN 2010: seven home teams with no tag all season; Shield 2003: 21 of 32), so a game with
+  none is unknown, not 0. A few NFL games that truly had none read null too (ESPN 2022: 2).
 * ``garbage_time``: the margin says the result is settled. CFB: Bill Connelly's rule, the margin above 43 / 37 /
   27 / 21 points in the 1st / 2nd / 3rd / 4th quarter (and overtime). NFL (owner's choice, 2026-12-05): above 28
   in the 3rd quarter, above 21 in the 4th or overtime, or above 16 in the last 5:00; 4.5% of 2026 nflverse
@@ -118,7 +118,7 @@ _OPTIONAL: dict[str, type[pl.DataType]] = {
 }
 
 
-def _drive_table(df: pl.DataFrame, league: Literal["cfb", "nfl"], no_huddle_from: int | None = None) -> pl.DataFrame:
+def _drive_table(df: pl.DataFrame, league: Literal["cfb", "nfl"]) -> pl.DataFrame:
     """One row per ESPN drive, in game order: its first snap's state, its result and the previous drive's.
 
     ESPN also makes drives without a snap: a kickoff alone (CFB credits it to the kicking team) or a fumbled
@@ -184,12 +184,10 @@ def _drive_table(df: pl.DataFrame, league: Literal["cfb", "nfl"], no_huddle_from
             ),
             # the previous real drive's period: entering overtime is a kickoff, as a new half is
             _prev_period=pl.col("_period").shift(1).forward_fill().over(_GAME),
-            # a feed that records no no-huddle snap cannot say hurry-up: CFB's is partial game by game before 2025;
-            # an NFL feed records it from a known season (no_huddle_from), so a game without one simply had none.
-            # Without that season the frame decides (by season), which a one-game frame cannot.
-            _no_huddle_known=(pl.col("_season") >= no_huddle_from).fill_null(False)
-            if no_huddle_from is not None
-            else pl.col("_no_huddle").sum().over(_GAME if league == "cfb" else "_season") > 0,
+            # a feed that records no no-huddle snap in a game cannot say hurry-up there: CFB's is partial game by
+            # game before 2025, and the NFL feeds tag it stadium by stadium (ESPN 2008-14 and Shield 2003-15 have
+            # home teams with no tag all season). Judged by game, so a one-game frame (the processors) works too.
+            _no_huddle_known=pl.col("_no_huddle").sum().over(_GAME) > 0,
         )
     )
     prev, same = pl.col("_prev_result"), pl.col("_prev_team") == pl.col("_team")
@@ -311,9 +309,7 @@ def _snap_cols(league: Literal["cfb", "nfl"]) -> list[pl.Expr]:
     ]
 
 
-def add_possession_flags(
-    df: pl.DataFrame, *, league: Literal["cfb", "nfl"], no_huddle_from: int | None = None
-) -> pl.DataFrame:
+def add_possession_flags(df: pl.DataFrame, *, league: Literal["cfb", "nfl"]) -> pl.DataFrame:
     """Add the possession-level flags to an ESPN football play frame (one game or many).
 
     A frame that already has the flags has them replaced, so calling this on a processed game is safe.
@@ -325,9 +321,6 @@ def add_possession_flags(
             (read when present) ``no_huddle``, ``kickoff_onside``, ``kickoff_play``, ``punt``, ``fg_attempt``,
             ``type.text``, ``text``, ``homeTimeoutCalled`` / ``awayTimeoutCalled`` and ``wallclock``.
         league: ``"cfb"`` or ``"nfl"``: which garbage-time rule applies, and whether overtime is college's.
-        no_huddle_from: The first season the feed records no-huddle snaps (ESPN NFL 2008, Shield 2003): from it
-            ``hurry_up`` is 0 on a game without one, before it null. ``None`` judges it from the frame (a season
-            with any no-huddle snap; CFB, a game), which a one-game NFL frame cannot do.
 
     Returns:
         ``df`` in its own row order, with ``drive_start_transition``, ``short_field``, ``two_minute_drill``,
@@ -371,7 +364,7 @@ def add_possession_flags(
         c for c, t in _OPTIONAL.items() if c not in df.columns or (df[c].dtype != t and df[c].null_count() == df.height)
     ]
     work = df.with_columns(pl.lit(None, _OPTIONAL[c]).alias(c) for c in missing)
-    drives = _drive_table(work, league, no_huddle_from).select(_GAME, _DRIVE, *_DRIVE_COLS)
+    drives = _drive_table(work, league).select(_GAME, _DRIVE, *_DRIVE_COLS)
     return (
         work.with_row_index(_ROW)
         .sort([_GAME, _ORDER])

@@ -57,11 +57,35 @@ def test_a_recompute_replaces_the_columns_and_an_empty_frame_keeps_the_schema():
     assert empty.columns == df.columns and empty.height == 0
 
 
-def test_hurry_up_is_0_on_a_game_without_no_huddle_from_2003_and_null_before():
-    # Shield's text records no-huddle from 2003; a one-game build cannot judge the season, so the year decides
+def test_hurry_up_is_null_on_a_game_whose_text_tags_no_no_huddle():
+    # Shield tags no-huddle stadium by stadium (SD's 2015 home games mostly have none), so such a game is unknown
     snaps = pl.col("play_type").is_in(["run", "pass"])
-    assert _df("2015_01_DET_SD").filter(snaps)["hurry_up"].unique().to_list() == [0]
-    assert _df("2002_16_STL_SEA").filter(snaps)["hurry_up"].null_count() == _df("2002_16_STL_SEA").filter(snaps).height
+    untagged = _df("2015_01_DET_SD").filter(snaps)
+    assert untagged["hurry_up"].null_count() == untagged.height
+    assert set(_df().filter(snaps)["hurry_up"].to_list()) <= {0, 1}  # BAL-KC tags 9 snaps
+
+
+def test_a_kneel_down_is_not_a_snap():
+    assert _play(r"\(:03\) P.Mahomes kneels")["secs_since_prev_snap"] is None
+
+
+def test_a_run_two_point_try_is_not_scored():
+    try_run = pl.DataFrame(
+        {
+            "game_id": ["g", "g"],
+            "play_type": ["run", "run"],
+            "desc": ["TWO-POINT CONVERSION ATTEMPT. A.Back rushes up the middle. ATTEMPT SUCCEEDS.", "A.Back run"],
+            "two_point_attempt": [1, 0],
+            "rush_attempt": [1, 1],
+            "pass_attempt": [0, 0],
+            "rushing_yards": [2, 12],
+            "down": [None, 1],
+            "ydstogo": [None, 10],
+            "fixed_drive": [1, 2],
+            "season": [2025, 2025],
+        }
+    )
+    assert add_shield_possession_flags(try_run)["success_yards"].to_list() == [None, 1]
 
 
 def test_a_two_point_try_is_neither_a_snap_nor_a_scored_play():

@@ -59,8 +59,7 @@ if TYPE_CHECKING:
 # 11 -> the per-play flags success_yards, explosive_yards, fake_punt, fake_fg.
 # 12 -> fixed_drive / series / series_success are Int64 (they were Int32), and a declined or offsetting foul moves
 #      no yds_penalty unless another foul on the play is enforced.
-# 13 -> hurry_up is 0, not null, on a 2008+ game with no no-huddle snap (the game, not the season, was judged).
-PIPELINE_VERSION: int = 13
+PIPELINE_VERSION: int = 12
 
 logger = logging.getLogger("sdv.nfl_build")
 logger.addHandler(logging.NullHandler())
