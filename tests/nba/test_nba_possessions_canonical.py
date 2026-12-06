@@ -222,3 +222,191 @@ def test_a_possession_without_an_order_range(case: tuple[pl.DataFrame, pl.DataFr
         .drop("start_order_index", "end_order_index")
         .equals(out.filter(was == False).drop("start_order_index", "end_order_index"))
     )
+
+
+_EXPECTED_CLASS = {
+    **dict.fromkeys(
+        (
+            "alley oop dunk shot",
+            "alley oop layup shot",
+            "cutting dunk shot",
+            "driving dunk shot",
+            "dunk shot",
+            "putback dunk shot",
+            "reverse dunk shot",
+            "running alley oop dunk shot",
+            "running dunk shot",
+            "slam dunk shot",
+            "tip dunk shot",
+        ),
+        "Dunk",
+    ),
+    **dict.fromkeys(
+        (
+            "cutting finger roll layup shot",
+            "cutting layup shot",
+            "driving finger roll layup shot",
+            "driving finger roll shot",
+            "driving layup shot",
+            "driving reverse layup shot",
+            "finger roll layup shot",
+            "finger roll shot",
+            "layup shot",
+            "putback layup shot",
+            "reverse layup shot",
+            "running finger roll layup shot",
+            "running finger roll shot",
+            "running layup shot",
+            "running reverse layup shot",
+            "tip layup shot",
+            "tip shot",
+        ),
+        "Layup",
+    ),
+    **dict.fromkeys(
+        (
+            "driving bank hook shot",
+            "driving hook shot",
+            "hook shot",
+            "jump bank hook shot",
+            "jump hook shot",
+            "running hook shot",
+            "turnaround hook shot",
+        ),
+        "Hook",
+    ),
+    **dict.fromkeys(
+        (
+            "driving bank shot",
+            "driving floating bank jump shot",
+            "driving floating jump shot",
+            "fadeaway jump shot",
+            "floating jump shot",
+            "jump bank shot",
+            "jump shot",
+            "pullup jump shot",
+            "running jump shot",
+            "running pull-up jump shot",
+            "step back jump shot",
+            "turnaround bank shot",
+            "turnaround fadeaway bank jump shot",
+            "turnaround fadeaway shot",
+            "turnaround jump shot",
+        ),
+        "jumper",
+    ),
+}
+
+
+def test_first_shot_type(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    poss, pbp, out = case
+    classes = {"Three Point Jumper", "Two Point Jumper", "Layup", "Dunk", "Hook"}  # the current NCAA format's
+    assert set(out["first_shot_type"].drop_nulls().unique()) <= classes
+    if "seconds_to_first_shot" in poss.columns:  # the NBA release's own timing of the first shot agrees
+        # (0020000376 is the padded 2001 game of an older build: whole-period possessions with an empty box)
+        disagree = out.filter(
+            (pl.col("game_id") != "0020000376")
+            & (pl.col("first_shot_type").is_null() != pl.col("seconds_to_first_shot").is_null())
+        )
+        assert disagree.height == 0
+    # each possession's first offense attempt, read back from the pbp
+    shots = pbp.filter(pl.col("action_type").str.strip_chars().is_in(["Made Shot", "Missed Shot"])).select(
+        "game_id", pl.col("order_index").cast(pl.Int64), pl.col("team_id").cast(pl.Int64), "sub_type", "shot_value"
+    )
+    first = (
+        out.select("game_id", "start_order_index", "end_order_index", "offense_team_id", "first_shot_type")
+        .join(shots, on="game_id")
+        .filter(
+            pl.col("order_index").is_between("start_order_index", "end_order_index")
+            & (pl.col("team_id") == pl.col("offense_team_id"))
+        )
+        .sort("order_index")
+        .group_by("game_id", "start_order_index", maintain_order=True)
+        .first()
+    )
+    # every sub_type of the fixtures, written out (not the code's own rules): "jumper" goes by shot_value
+    kind = first["sub_type"].str.strip_chars().str.to_lowercase()
+    unknown = set(kind.to_list()) - set(_EXPECTED_CLASS)
+    assert not unknown, unknown
+    want = [
+        ("Three Point Jumper" if v == 3 else "Two Point Jumper")
+        if _EXPECTED_CLASS[k] == "jumper"
+        else _EXPECTED_CLASS[k]
+        for k, v in zip(kind.to_list(), first["shot_value"].cast(pl.Float64).to_list())
+    ]
+    assert first["first_shot_type"].to_list() == want
+
+
+def test_only_the_offenses_attempt_is_the_first_shot(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    # every attempt of one possession credited to the defense: it has no first shot of its own any more
+    poss, pbp, out = case
+    row = out.filter(pl.col("first_shot_type").is_not_null() & (pl.col("game_id") != "0020000376")).row(0, named=True)
+    inside = (
+        (pl.col("game_id") == row["game_id"])
+        & pl.col("order_index").cast(pl.Int64).is_between(row["start_order_index"], row["end_order_index"])
+        & pl.col("action_type").str.strip_chars().is_in(["Made Shot", "Missed Shot"])
+    )
+    moved = pbp.with_columns(
+        pl.when(inside)
+        .then(pl.lit(row["defense_team_id"]))
+        .otherwise(pl.col("team_id"))
+        .cast(pbp.schema["team_id"])
+        .alias("team_id")
+    )
+    got = nba_possessions_canonical(poss, moved)
+    hit = (pl.col("game_id") == row["game_id"]) & (pl.col("start_order_index") == row["start_order_index"])
+    assert got.filter(hit)["first_shot_type"].item() is None
+
+
+@pytest.mark.parametrize(
+    ("sub_type", "want"),
+    [
+        ("Tip Dunk Shot", "Dunk"),  # dunk before tip
+        ("Alley Oop Layup shot", "Dunk"),  # the NCAA's alleyoop is a dunk
+        ("Tip Layup Shot", "Layup"),  # its tip-in layup a layup
+        ("Putback Layup Shot", "Layup"),
+        ("Tip Shot", "Layup"),  # the tip-in before 2016
+        ("Driving Finger Roll Layup Shot", "Layup"),
+        ("Running Finger Roll Shot", "Layup"),  # a finger roll without "layup" in its name
+        ("Driving Bank Hook Shot", "Hook"),
+        ("Driving Floating Jump Shot", "Two Point Jumper"),
+    ],
+)
+def test_first_shot_classes(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame], sub_type: str, want: str) -> None:
+    # one possession's first offense attempt relabelled: its class follows
+    poss, pbp, out = case
+    row = out.filter(pl.col("first_shot_type").is_not_null() & (pl.col("game_id") != "0020000376")).row(0, named=True)
+    first = (
+        pbp.filter(
+            (pl.col("game_id") == row["game_id"])
+            & pl.col("order_index").cast(pl.Int64).is_between(row["start_order_index"], row["end_order_index"])
+            & pl.col("action_type").str.strip_chars().is_in(["Made Shot", "Missed Shot"])
+            & (pl.col("team_id").cast(pl.Int64) == row["offense_team_id"])
+        )
+        .sort("order_index")["order_index"]
+        .first()
+    )
+    hit = (pl.col("game_id") == row["game_id"]) & (pl.col("order_index") == first)
+    relabelled = pbp.with_columns(
+        pl.when(hit).then(pl.lit(sub_type)).otherwise("sub_type").alias("sub_type"),
+        pl.when(hit).then(pl.lit(2)).otherwise(pl.col("shot_value")).cast(pbp.schema["shot_value"]).alias("shot_value"),
+    )
+    got = nba_possessions_canonical(poss, relabelled)
+    mine = (pl.col("game_id") == row["game_id"]) & (pl.col("start_order_index") == row["start_order_index"])
+    assert got.filter(mine)["first_shot_type"].item() == want
+
+
+def test_a_null_action_type_is_no_attempt(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
+    # every attempt of one possession with a null action_type: it has no first shot any more
+    poss, pbp, out = case
+    row = out.filter(pl.col("first_shot_type").is_not_null() & (pl.col("game_id") != "0020000376")).row(0, named=True)
+    hit = (
+        (pl.col("game_id") == row["game_id"])
+        & pl.col("order_index").cast(pl.Int64).is_between(row["start_order_index"], row["end_order_index"])
+        & pl.col("action_type").str.strip_chars().is_in(["Made Shot", "Missed Shot"])
+    )
+    got = nba_possessions_canonical(
+        poss, pbp.with_columns(pl.when(hit).then(None).otherwise("action_type").alias("action_type"))
+    )
+    mine = (pl.col("game_id") == row["game_id"]) & (pl.col("start_order_index") == row["start_order_index"])
+    assert got.filter(mine)["first_shot_type"].item() is None
