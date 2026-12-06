@@ -276,4 +276,31 @@ def test_a_possession_without_an_order_range_covers_nothing(
         (pl.col("game_id") == g) & pl.col("order_index").is_between(s, e) for g, s, e in ranges.iter_rows()
     )
     assert got.filter(inside)["offense_team_id"].null_count() == got.filter(inside).height > 0
-    assert got.filter(~inside).equals(out.filter(~inside))
+    assert got.filter(inside == False).equals(out.filter(inside == False))
+
+
+def test_a_possession_without_an_end_keeps_its_place(pbp: pl.DataFrame, poss: pl.DataFrame, out: pl.DataFrame) -> None:
+    # a turnover possession with no end covers no row, but the next possession still follows a turnover
+    nxt = poss.sort("game_id", "period", "start_order_index").with_columns(
+        pl.col(c).shift(-1).over("game_id", "period").alias(f"__next_{c}")
+        for c in ("offense_team_id", "start_order_index", "end_order_index")
+    )
+    scored = out.filter(pl.col("is_from_turnover") == True).select("game_id", "order_index")
+    turn = next(
+        t
+        for t in nxt.filter(
+            (pl.col("tov") > 0) & (pl.col("__next_offense_team_id") != pl.col("offense_team_id"))
+        ).iter_rows(named=True)
+        if scored.filter(
+            (pl.col("game_id") == t["game_id"])
+            & pl.col("order_index").is_between(t["__next_start_order_index"], t["__next_end_order_index"])
+        ).height
+    )
+    hit = (pl.col("game_id") == turn["game_id"]) & (pl.col("start_order_index") == turn["start_order_index"])
+    no_end = poss.with_columns(pl.when(hit).then(None).otherwise("end_order_index").alias("end_order_index"))
+    got = nba_pbp_possession_flags(pbp, no_end)
+    inside = (pl.col("game_id") == turn["game_id"]) & pl.col("order_index").is_between(
+        turn["start_order_index"], turn["end_order_index"]
+    )
+    assert got.filter(inside)["offense_team_id"].null_count() == got.filter(inside).height
+    assert got.filter(inside == False).equals(out.filter(inside == False))

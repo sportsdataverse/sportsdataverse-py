@@ -218,7 +218,7 @@ def test_a_possession_without_an_order_range(case: tuple[pl.DataFrame, pl.DataFr
     assert got.filter(was)["duration_seconds"].null_count() == 2
     assert got.filter(was)["is_assisted"].null_count() == 2
     assert (
-        got.filter(~was)
+        got.filter(was == False)
         .drop("start_order_index", "end_order_index")
-        .equals(out.filter(~was).drop("start_order_index", "end_order_index"))
+        .equals(out.filter(was == False).drop("start_order_index", "end_order_index"))
     )

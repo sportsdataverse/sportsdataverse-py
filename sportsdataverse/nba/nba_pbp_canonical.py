@@ -433,9 +433,10 @@ def _possession_cover(possessions: pl.DataFrame, number: bool) -> pl.DataFrame:
     # ponytail: real possessions cover at most 141 rows (2001); a corrupt range would expand to millions of rows
     if width[0] is not None and (width[0] < 0 or width[1] > 2000):
         raise ValueError(f"nba_pbp_possession_flags: a possession's order range is invalid (widths {width})")
-    # a possession without an order range covers no row; dropped first, so it is no other possession's previous one
+    # a possession without a start has no place in its period: dropped first, so it is no other possession's previous
+    # one (polars sorts a null first); one without an end keeps its place and covers no row (its null order_index)
     cover = (
-        possessions.filter(start.is_not_null() & end.is_not_null())
+        possessions.filter(start.is_not_null())
         .select(
             "game_id",
             pl.int_ranges(start, end + 1).alias("order_index"),
@@ -455,6 +456,7 @@ def _possession_cover(possessions: pl.DataFrame, number: bool) -> pl.DataFrame:
             *([pl.col("possession_number").cast(pl.Int64).alias("__number")] if number else []),
         )
         .explode("order_index", empty_as_null=False)
+        .filter(pl.col("order_index").is_not_null())
     )
     if not cover.select("game_id", "order_index").is_unique().all():
         raise ValueError("nba_pbp_possession_flags: two possessions of a game cover the same order_index")

@@ -133,3 +133,22 @@ def test_flags_match_the_play_text_tokens(lg: str) -> None:
         said = pl.col("event_description").str.contains(token).fill_null(False)
         assert out.select((pl.col(flag) == said).all(ignore_nulls=False)).item(), flag
         assert out[flag].sum() > 0, flag
+
+
+def test_an_empty_or_padded_espn_id() -> None:
+    # a non-Division I team as an empty string is a null id; a padded id is still read; any other text raises
+    pbp = pl.read_parquet(FIX / "ncaa_mbb_pbp_2026.parquet")
+    contest = pbp["contest_id"][0]
+    mine = pl.col("contest_id") == contest
+    want = ncaa_pbp_canonical(pbp)
+    blank = ncaa_pbp_canonical(
+        pbp.with_columns(pl.when(mine).then(pl.lit("")).otherwise("home_espn_team_id").alias("home_espn_team_id"))
+    )
+    assert blank.filter(mine)["home_team_id"].null_count() == blank.filter(mine).height
+    assert blank.filter(mine == False)["home_team_id"].equals(want.filter(mine == False)["home_team_id"])
+    padded = ncaa_pbp_canonical(
+        pbp.with_columns((pl.lit(" ") + pl.col("home_espn_team_id") + pl.lit(" ")).alias("home_espn_team_id"))
+    )
+    assert padded["home_team_id"].equals(want["home_team_id"])
+    with pytest.raises(pl.exceptions.InvalidOperationError):
+        ncaa_pbp_canonical(pbp.with_columns(pl.lit("abc").alias("home_espn_team_id")))

@@ -296,4 +296,4 @@ def test_an_empty_espn_id_is_null(frames: tuple[pl.DataFrame, pl.DataFrame, pl.D
     got = ncaa_possessions_canonical(poss.with_columns(blank.alias("home_espn_team_id")), pbp)
     mine = pl.col("contest_id") == contest
     assert got.filter(mine)["home_team_id"].null_count() == got.filter(mine).height
-    assert got.filter(~mine)["home_team_id"].equals(out.filter(~mine)["home_team_id"])
+    assert got.filter(mine == False)["home_team_id"].equals(out.filter(mine == False)["home_team_id"])
