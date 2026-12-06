@@ -10272,7 +10272,7 @@ load_cfb_pbp:
   adj_rush_yardage: Rushing yards capped at 10, the input to the line-yards decomposition. Assets published before the
     2026-10 line-yards fix cap at 8.
   after_timeout: Binary indicator (1/0) that this is the first snap after a team timeout, with no down or kick between
-    (an official timeout is not one).
+    (an official timeout, the two-minute warning and college's two-minute timeout are not one).
   air_yardsToEndzone: Yards to the endzone at the catch spot, parsed from the 2025+ vendor catch-spot text; null before 2025
     or when unresolvable.
   assist_tackle_1_player_id: ESPN athlete id of the first assisting tackler (ESPN `assistedBy`), or the first sacker on a
@@ -10448,7 +10448,8 @@ load_cfb_pbp:
   home_wp_after_naive: End-of-play naive win probability mapped to the home team.
   home_wp_before_naive: Pre-snap naive win probability mapped to the home team.
   hurry_up: Binary indicator (1/0) that at least half of the drive's snaps were no-huddle. Constant within a drive; null
-    in a game whose feed records no no-huddle snap (CFB before 2025, NFL before 2010).
+    where the feed records no no-huddle (a CFB game with none, partial before 2025; an NFL season with none, before
+    2008).
   int_turnover: Whether the play is an interception giveaway.
   interception_player_jersey: 'Jersey number of the interceptor, as text: the play text''s ("#12 K.Russell" -> "12"),
     else the game roster''s or box score''s for interception_player_id; null when neither has one.'
@@ -10602,8 +10603,9 @@ load_cfb_pbp:
     (from 2023). No other text form marks a spike, so it reads 0 before 2023; null in a season whose release was built
     before this column (load_cfb_pbp adds it as null until the season is rebuilt).'
   secs_since_prev_snap: Wall-clock seconds since the drive's previous snap, from ESPN's wallclock. Null on a drive's
-    first snap, on a play that is not a snap, where the gap is 0 s, negative or over 15 minutes, and in a game whose
-    wallclock is mostly frozen (CFB 2014-24 often records an update time).
+    first snap, on a play that is not a snap, where the gap is 0 s, negative or over 15 minutes, right after a 0 s gap,
+    in a game whose wallclock is mostly frozen (CFB 2014-24 often records an update time), and before 2014 (no
+    wallclock).
   short_field: 'Binary indicator (1/0) that the drive began in the opponent''s territory after a turnover: an
     interception, fumble, turnover on downs, blocked kick or muffed punt. Constant within a drive.'
   solo_tackle_1_player_jersey: 'Jersey number of the solo tackler, as text: the play text''s ("#12 K.Russell" ->
@@ -83456,7 +83458,7 @@ build_nfl_season:
   aborted_play: Binary indicator (1/0) that the play text contains "Aborted" (a botched snap or exchange), nflfastR's
     clean_pbp rule.
   after_timeout: Binary indicator (1/0) that this is the first snap after a team timeout, with no down or kick between
-    (an official timeout is not one).
+    (an official timeout, the two-minute warning and college's two-minute timeout are not one).
   athlete_name: The play's passer, else its rusher (passer_player_name, then rusher_player_name); null when neither.
   awayScore: Away team's running score after the play -- ESPN's awayScore with feed errors repaired (a score rises
     only on or right after a scoring play).
@@ -83525,7 +83527,8 @@ build_nfl_season:
   home_wp_after: Home team's win probability after the play (0-1).
   home_wp_before: Home team's win probability before the play (0-1).
   hurry_up: Binary indicator (1/0) that at least half of the drive's snaps were no-huddle. Constant within a drive; null
-    in a game whose feed records no no-huddle snap (CFB before 2025, NFL before 2010).
+    where the feed records no no-huddle (a CFB game with none, partial before 2025; an NFL season with none, before
+    2008).
   int: True when ESPN types the play "Interception Return" or "Interception Return Touchdown".
   int_td: True when ESPN types the play "Interception Return Touchdown".
   is_home: True when the possession team (pos_team) is the home team.
@@ -83666,8 +83669,9 @@ build_nfl_season:
   scoring_play: True when ESPN's play type is in the processor's scoring list (touchdowns other than kickoff
     returns, a made field goal, safeties, a defensive two-point return); a try is not one.
   secs_since_prev_snap: Wall-clock seconds since the drive's previous snap, from ESPN's wallclock. Null on a drive's
-    first snap, on a play that is not a snap, where the gap is 0 s, negative or over 15 minutes, and in a game whose
-    wallclock is mostly frozen (CFB 2014-24 often records an update time).
+    first snap, on a play that is not a snap, where the gap is 0 s, negative or over 15 minutes, right after a 0 s gap,
+    in a game whose wallclock is mostly frozen (CFB 2014-24 often records an update time), and before 2014 (no
+    wallclock).
   sequenceNumber: ESPN's sequenceNumber, the feed's ordering number for the play within the game.
   short_field: 'Binary indicator (1/0) that the drive began in the opponent''s territory after a turnover: an
     interception, fumble, turnover on downs, blocked kick or muffed punt. Constant within a drive.'
