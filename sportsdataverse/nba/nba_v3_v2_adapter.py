@@ -798,8 +798,9 @@ def nba_v3_to_v2_pbp(
         pl.col("shot_value").cast(pl.Int64),
         pl.col("action_id").cast(pl.Int64),
         pl.col("video_available").cast(pl.Int64, strict=False),
-        pl.col("action_type").cast(pl.Utf8).fill_null(""),
-        pl.col("sub_type").cast(pl.Utf8).fill_null(""),
+        # 11 games of 2000-01 pad actionType to 40 characters, a few seasons write subType as " "
+        pl.col("action_type").cast(pl.Utf8).fill_null("").str.strip_chars(),
+        pl.col("sub_type").cast(pl.Utf8).fill_null("").str.strip_chars(),
         pl.col("location").cast(pl.Utf8).fill_null(""),
         pl.col("description").cast(pl.Utf8).fill_null(""),
         pl.col("team_tricode").cast(pl.Utf8).fill_null(""),
@@ -825,7 +826,8 @@ def nba_v3_to_v2_pbp(
     # event_action_type (R 678-702) -- per-row family+subType lookup, mirroring
     # hoopR's own per-row `vapply` (not a vectorizable dplyr expression).
     event_action_types: List[str] = [
-        _event_action_type(action.get("actionType") or "", action.get("subType") or "") for action in kept
+        _event_action_type((action.get("actionType") or "").strip(), (action.get("subType") or "").strip())
+        for action in kept
     ]
     df = df.with_columns(pl.Series("event_action_type", event_action_types, dtype=pl.Utf8))
 

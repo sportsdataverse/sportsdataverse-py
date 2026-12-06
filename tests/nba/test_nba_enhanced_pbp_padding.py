@@ -24,3 +24,12 @@ def test_padded_action_types_classify_and_build_possessions() -> None:
     # only the empty-actionType companion rows (steals, blocks) stay "other", as in an unpadded game
     assert set(pbp.filter(pl.col("event_type") == "other")["action_type"]) == {""}
     assert build_possessions(pbp).height == 177  # 4 (one per period) before the strip
+
+
+def test_the_v3_to_v2_adapter_classifies_the_padded_game() -> None:
+    from sportsdataverse.nba.nba_v3_v2_adapter import nba_v3_to_v2_pbp
+
+    v2 = nba_v3_to_v2_pbp(json.loads(PAYLOAD.read_text()), {})
+    counts = dict(v2["event_type"].value_counts().rows())
+    assert "0" not in counts  # 397 of its 405 rows were "0" before the strip
+    assert (counts["1"], counts["2"], counts["6"], counts["5"]) == (65, 109, 28, 26)
