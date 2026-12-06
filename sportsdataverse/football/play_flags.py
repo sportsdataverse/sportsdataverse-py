@@ -1,17 +1,19 @@
 """Per-play outcome flags for the ESPN football play frames, shared by ``CFBPlayProcess`` and ``NFLPlayProcess``.
 
 * ``success_yards``: a run or pass gained at least 50% of the distance on 1st down, 70% on 2nd, all of it on 3rd or
-  4th (or scored): the yards-based success rate, beside the frames' EPA-based ``EPA_success``. 2026: 41.6% of NFL
-  run / pass plays, 42.4% of CFB ones.
+  4th (or the offense scored): the yards-based success rate, beside the frames' EPA-based ``EPA_success``. 2026:
+  41.7% of NFL run / pass plays, 42.3% of CFB ones.
 * ``explosive_yards``: a run of 10 or more yards, or a pass of 15 or more (owner's thresholds, 2026-12-05).
-  2026: 12.7% of NFL run / pass plays, 14.7% of CFB ones.
+  2026: 12.4% of NFL run / pass plays, 14.5% of CFB ones.
 * ``fake_punt`` / ``fake_fg``: the kicking unit ran or passed instead of kicking. The NFL's text names the formation
   ("(Punt formation) M.Araiza right end ...", "(Field Goal formation) ..."); CFB's never does, so there the passer
-  or rusher is a punter (``fake_punt``) or a place-kicker (``fake_fg``) on 4th down. Both count a botched snap the
-  unit had to run with, as nflverse's play would.
+  or rusher is a punter (``fake_punt``) or a place-kicker (``fake_fg``) on 4th down, so a CFB fake run by the
+  holder or an up-back is missed. Both count a botched snap the unit had to run with, as nflverse's play would.
 
-Each is ``Int8`` 0/1 on a run or pass that counts (null on any other play and on a no-play), with the yards read from
-ESPN's ``statYardage``.
+Each is ``Int8`` 0/1 on a run or pass that counts, a sack counting as a pass (nflfastR's dropback), and null on any
+other play, a no-play, a kneel-down or a spike. The yards are the offense's own (``yds_rushed``, ``yds_sacked``,
+``yds_receiving``, 0 on an incompletion), never ``statYardage``, which carries penalty yards and a turnover's return.
+An interception or lost fumble (``turnover_vec``) is never a success or explosive, its return touchdown included.
 """
 
 from __future__ import annotations
@@ -39,9 +41,11 @@ def add_play_flags(df: pl.DataFrame) -> pl.DataFrame:
     A frame that already has them has them replaced.
 
     Args:
-        df: ``CFBPlayProcess`` / ``NFLPlayProcess`` play frame, with ``rush``, ``pass``, ``statYardage``,
-            ``start.down``, ``start.distance`` and ``text``, and (read when present) ``penalty_no_play``,
-            ``punt``, ``fg_attempt``, ``touchdown``, ``passer_player_position`` / ``rusher_player_position``.
+        df: ``CFBPlayProcess`` / ``NFLPlayProcess`` play frame, with ``rush``, ``pass``, ``start.down``,
+            ``start.distance`` and ``text``, and (read when present) ``yds_rushed``, ``yds_sacked``,
+            ``yds_receiving``, ``sack``, ``completion``, ``turnover_vec``, ``touchdown``, ``penalty_no_play``,
+            ``kneel_down``, ``qb_spike``, ``punt``, ``fg_attempt``, ``passer_player_position`` /
+            ``rusher_player_position``.
 
     Returns:
         ``df`` with the four columns appended (see the module docstring).
@@ -62,22 +66,37 @@ def add_play_flags(df: pl.DataFrame) -> pl.DataFrame:
     df = df.drop(*_OUTPUTS, strict=False)
     rush = (pl.col("rush") == True).fill_null(False)
     passed = (pl.col("pass") == True).fill_null(False)
-    no_play = (_col(df, "penalty_no_play", pl.Boolean) == True).fill_null(False)
-    counts = (rush | passed) & ~no_play
-    yards, down, distance = pl.col("statYardage"), pl.col("start.down"), pl.col("start.distance")
+
+    def flag(name: str) -> pl.Expr:
+        return (_col(df, name, pl.Boolean).cast(pl.Boolean) == True).fill_null(False)
+
+    counts = (rush | passed) & ~flag("penalty_no_play") & ~flag("kneel_down") & ~flag("qb_spike")
+    # the offense's own yards: statYardage carries penalty yards and a turnover's return yards
+    yards = (
+        pl.when(rush)
+        .then(_col(df, "yds_rushed", pl.Int64))
+        .when(flag("sack"))
+        .then(_col(df, "yds_sacked", pl.Int64))
+        .when(flag("completion"))
+        .then(_col(df, "yds_receiving", pl.Int64))
+        .otherwise(0)
+    )
+    down, distance = pl.col("start.down"), pl.col("start.distance")
     share = down.replace_strict(SUCCESS_SHARE, default=None, return_dtype=pl.Float64)
-    success = (yards >= share * distance) | (_col(df, "touchdown", pl.Boolean) == True)
-    explosive = (rush & (yards >= EXPLOSIVE_RUSH_YARDS)) | (passed & (yards >= EXPLOSIVE_PASS_YARDS))
+    kept = ~flag("turnover_vec")  # an interception or lost fumble never succeeds, nor does its return touchdown
+    success = kept & ((yards >= share * distance).fill_null(False) | flag("touchdown"))
+    explosive = kept & (
+        (rush & (yards >= EXPLOSIVE_RUSH_YARDS)) | (passed & (yards >= EXPLOSIVE_PASS_YARDS))
+    ).fill_null(False)
     text = pl.col("text").fill_null("")
     position = pl.coalesce(_col(df, "passer_player_position", pl.String), _col(df, "rusher_player_position", pl.String))
-    kicked = (_col(df, "punt", pl.Boolean) == True) | (_col(df, "fg_attempt", pl.Boolean) == True)
-    unit = counts & (kicked == False).fill_null(True)
+    unit = ~(flag("punt") | flag("fg_attempt"))
     fourth = down == 4
     fake_punt = text.str.contains("(Punt formation)", literal=True) | (fourth & (position == "P"))
     fake_fg = text.str.contains("(Field Goal formation)", literal=True) | (fourth & position.is_in(["PK", "K"]))
     return df.with_columns(
-        pl.when(counts).then(success.fill_null(False).cast(pl.Int8)).alias("success_yards"),
-        pl.when(counts).then(explosive.fill_null(False).cast(pl.Int8)).alias("explosive_yards"),
+        pl.when(counts).then(success.cast(pl.Int8)).alias("success_yards"),
+        pl.when(counts).then(explosive.cast(pl.Int8)).alias("explosive_yards"),
         pl.when(counts).then((unit & fake_punt).fill_null(False).cast(pl.Int8)).alias("fake_punt"),
         pl.when(counts).then((unit & fake_fg).fill_null(False).cast(pl.Int8)).alias("fake_fg"),
     )

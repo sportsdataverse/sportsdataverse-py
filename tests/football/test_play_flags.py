@@ -37,6 +37,7 @@ def _frame(**cols) -> pl.DataFrame:
     base = {
         "rush": [True] * n,
         "pass": [False] * n,
+        "yds_rushed": [0] * n,
         "statYardage": [0] * n,
         "start.down": [1] * n,
         "start.distance": [10] * n,
@@ -46,7 +47,7 @@ def _frame(**cols) -> pl.DataFrame:
 
 
 def test_success_is_50_70_100_percent_of_the_distance_by_down():
-    frame = _frame(**{"statYardage": [5, 4, 7, 6, 10, 9, 9], "start.down": [1, 1, 2, 2, 3, 4, 4]})
+    frame = _frame(yds_rushed=[5, 4, 7, 6, 10, 9, 9], **{"start.down": [1, 1, 2, 2, 3, 3, 4]})
     assert add_play_flags(frame)["success_yards"].to_list() == [1, 0, 1, 0, 1, 0, 0]
     # a touchdown short of the distance still succeeds
     scored = frame.with_columns(touchdown=pl.Series([False] * 6 + [True]))
@@ -54,21 +55,52 @@ def test_success_is_50_70_100_percent_of_the_distance_by_down():
 
 
 def test_explosive_is_10_on_the_ground_15_through_the_air():
-    frame = _frame(rush=[True, True, False, False], **{"pass": [False, False, True, True]}, statYardage=[10, 9, 15, 14])
+    frame = _frame(
+        rush=[True, True, False, False],
+        **{"pass": [False, False, True, True]},
+        yds_rushed=[10, 9, None, None],
+        completion=[False, False, True, True],
+        yds_receiving=[None, None, 15, 14],
+    )
     assert add_play_flags(frame)["explosive_yards"].to_list() == [1, 0, 1, 0]
 
 
-def test_a_no_play_or_a_kick_has_no_flags_and_a_recompute_replaces_them():
-    frame = _frame(statYardage=[20, 20], penalty_no_play=[True, False], punt=[False, True])
+def test_the_offense_yards_not_statyardage_and_a_turnover_never_succeeds():
+    frame = _frame(
+        rush=[False, False, True],
+        **{"pass": [True, True, False]},
+        completion=[False, False, False],
+        # grounding's penalty yards and an interception's return land in statYardage
+        statYardage=[12, 30, 40],
+        yds_rushed=[None, None, 40],
+        turnover_vec=[False, True, True],
+        touchdown=[False, True, True],
+    )
     out = add_play_flags(frame)
-    assert out.select(*FLAGS).rows() == [(None,) * 4, (1, 1, 0, 0)]
+    assert out.select("success_yards", "explosive_yards").rows() == [(0, 0), (0, 0), (0, 0)]
+
+
+def test_a_no_play_kneel_spike_or_kick_has_no_flags_and_a_recompute_replaces_them():
+    frame = _frame(
+        yds_rushed=[20, 20, 20, 20, 20],
+        penalty_no_play=[True, False, False, False, False],
+        kneel_down=[False, True, False, False, False],
+        qb_spike=pl.Series([0, 0, 1, 0, 0], dtype=pl.Int8),
+        punt=[False, False, False, True, False],
+    )
+    out = add_play_flags(frame)
+    assert out.select(*FLAGS).rows() == [(None,) * 4] * 3 + [(1, 1, 0, 0), (1, 1, 0, 0)]
     assert add_play_flags(out).columns == out.columns
 
 
-def test_college_fakes_are_the_punter_or_kicker_running_on_fourth_down():
+def test_fakes_are_the_formation_text_or_the_punter_or_kicker_on_fourth_down():
     frame = _frame(
-        **{"start.down": [4, 4, 3, 4]},
-        rusher_player_position=["P", "PK", "P", "QB"],
+        **{"start.down": [4, 4, 3, 4, 4, 2]},
+        rusher_player_position=["P", "PK", "P", "QB", "P", None],
+        punt=[False, False, False, False, True, False],
+        text=["run", "run", "run", "run", "run", "(Field Goal formation) H.Holder left end for 9 yards"],
     )
     out = add_play_flags(frame)
-    assert list(zip(out["fake_punt"], out["fake_fg"], strict=True)) == [(1, 0), (0, 1), (0, 0), (0, 0)]
+    pairs = list(zip(out["fake_punt"], out["fake_fg"], strict=True))
+    # the punt=True row is a kick by the punter, not a fake
+    assert pairs == [(1, 0), (0, 1), (0, 0), (0, 0), (0, 0), (0, 1)]
