@@ -83,6 +83,17 @@ def test_a_feed_without_wallclock_has_no_snap_gaps():
     assert plays["secs_since_prev_snap"].null_count() == plays.height
 
 
+def test_an_input_in_another_dtype_is_read_as_the_expected_one_and_handed_back():
+    # the CBS adapter sends wallclock as an all-null Float64; a caller's season may be any integer width
+    plays = _cfb("summary_401752746.json")
+    odd = plays.with_columns(pl.lit(None, pl.Float64).alias("wallclock"), pl.col("season").cast(pl.Int16))
+    out = add_possession_flags(odd, league="cfb")
+    assert out.schema["wallclock"] == pl.Float64 and out.schema["season"] == pl.Int16
+    assert out["secs_since_prev_snap"].null_count() == out.height
+    same = add_possession_flags(plays.with_columns(pl.col("season").cast(pl.Int16)), league="cfb")
+    assert same.drop("season").equals(add_possession_flags(plays, league="cfb").drop("season"))
+
+
 def test_after_timeout_marks_the_first_snap_after_a_team_timeout():
     plays = run(401772726).plays.sort("game_play_number")
     timeout = (pl.col("homeTimeoutCalled") == True) | (pl.col("awayTimeoutCalled") == True)

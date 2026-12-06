@@ -102,7 +102,8 @@ _FILTERS: dict[str, tuple[Callable[[], pl.Expr] | None, tuple[str, ...]]] = {
     "scrimmage": (lambda: _t("scrimmage_play"), ("scrimmage_play",)),  # team_scrimmage_box
     "sp": (lambda: _t("sp"), ("sp",)),  # team_sp_box
     "pass": (lambda: _t("pass") & _t("scrimmage_play"), ("pass", "scrimmage_play")),  # team_scrimmage_box_pass
-    "rush": (lambda: _t("rush") & _t("scrimmage_play"), ("rush", "scrimmage_play")),  # team_scrimmage_box_rush
+    "rush": (lambda: _t("rush") & _t("scrimmage_play"), ("rush", "scrimmage_play")),  # situation_box_rush
+    "rush_team": (lambda: _t("rush") & _t("scrimmage_play"), ("rush", "scrimmage_play")),  # team_scrimmage_box_rush
     "penalty": (lambda: _t("penalty_flag"), ("penalty_flag",)),  # team_pen_box
     "rz": (lambda: _t("rz_play") & _t("scrimmage_play"), ("rz_play", "scrimmage_play")),  # situation_box_rz
     "early": (lambda: _t("early_down") & _t("scrimmage_play"), ("early_down", "scrimmage_play")),
@@ -117,9 +118,13 @@ _FILTERS: dict[str, tuple[Callable[[], pl.Expr] | None, tuple[str, ...]]] = {
     ),
     # CFB rush_count_box: designed rushes, sacks and kneel-downs (the NCAA box convention)
     "rush_count_cfb": (
-        lambda: (_t("rush") & _t("scrimmage_play")) | (_cfb_box_sack() & _t("scrimmage_play")) | _t("kneel_down"),
+        lambda: _cfb_ran() | (_cfb_box_sack() & _t("scrimmage_play")) | _t("kneel_down"),
         ("rush", "scrimmage_play", "sack_vec", "sack", "type.text", "kneel_down"),
     ),
+}
+#: CFB's rusher and team rush boxes also take a run ESPN typed "Penalty" (its carry stands, credited to the spot)
+_LEAGUE_FILTERS: dict[str, dict[str, tuple[Callable[[], pl.Expr], tuple[str, ...]]]] = {
+    "cfb": {"rush_team": (lambda: _cfb_ran(), ("rush", "scrimmage_play", "type.text"))},
 }
 
 
@@ -151,6 +156,11 @@ def _rows() -> Callable[[], pl.Expr]:
 def _cfb_box_sack() -> pl.Expr:
     """CFB ``box_sack``: ``sack_vec``, or a sack for a safety (``sack`` on a ``Safety`` row)."""
     return _t("sack_vec") | (_t("sack") & (c("type.text") == "Safety").fill_null(False))
+
+
+def _cfb_ran() -> pl.Expr:
+    """CFB ``_ran``: a rush on a scrimmage play, or a run ESPN typed ``Penalty`` (credited to the spot of the foul)."""
+    return _t("rush") & (_t("scrimmage_play") | (c("type.text") == "Penalty").fill_null(False))
 
 
 def _cfb_box_rush_yds() -> pl.Expr:
@@ -208,14 +218,14 @@ _TEAM_CHECKS: tuple[_Check, ...] = (
         "first_down_created",
     ),
     # team_scrimmage_box_rush
-    _ck("team", "pos_team", "rushes", "rush", _sum("rush"), "rush"),
-    _ck("team", "pos_team", "rush_yards", "rush", _sum("yds_rushed"), "yds_rushed"),
-    _ck("team", "pos_team", "EPA_rushing_overall", "rush", _sum("EPA"), "EPA"),
+    _ck("team", "pos_team", "rushes", "rush_team", _sum("rush"), "rush"),
+    _ck("team", "pos_team", "rush_yards", "rush_team", _sum("yds_rushed"), "yds_rushed"),
+    _ck("team", "pos_team", "EPA_rushing_overall", "rush_team", _sum("EPA"), "EPA"),
     _ck(
         "team",
         "pos_team",
         "rushing_first_downs_created",
-        "rush",
+        "rush_team",
         _sum("first_down_created"),
         "first_down_created",
     ),
@@ -469,9 +479,9 @@ class _Tally:
         return RuleResult(rule, 12, description, self.checked, len(self.bad), self.bad[:_SAMPLE_N], severity)
 
 
-def _filtered(plays: pl.DataFrame, name: str) -> pl.DataFrame | None:
+def _filtered(plays: pl.DataFrame, name: str, league: str = "nfl") -> pl.DataFrame | None:
     """``plays`` narrowed by one of ``create_box_score``'s filters; None when a column is missing."""
-    predicate, needs = _FILTERS[name]
+    predicate, needs = _LEAGUE_FILTERS.get(league, {}).get(name, _FILTERS[name])
     if any(col not in plays.columns for col in needs):
         return None
     return plays if predicate is None else plays.filter(predicate())
@@ -493,7 +503,7 @@ def _team_totals(
         if any(col not in plays.columns for col in check.needs):
             continue
         if check.filter not in cache:
-            cache[check.filter] = _filtered(plays, check.filter)
+            cache[check.filter] = _filtered(plays, check.filter, league)
         df = cache[check.filter]
         if df is None:
             continue
@@ -551,7 +561,7 @@ def _player_sums(plays: pl.DataFrame, box: dict[str, Any] | None, league: str = 
         if any(col not in plays.columns for col in needs):
             continue
         if flt not in cache:
-            cache[flt] = _filtered(plays, flt)
+            cache[flt] = _filtered(plays, flt, league)
         df = cache[flt]
         if df is None:
             continue

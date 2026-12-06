@@ -357,7 +357,13 @@ def add_possession_flags(df: pl.DataFrame, *, league: Literal["cfb", "nfl"]) -> 
             pl.lit(None, pl.Int8).alias("garbage_time"),
         ).select(columns)
     missing = [c for c in _OPTIONAL if c not in df.columns]
-    work = df.with_columns(pl.lit(None, _OPTIONAL[c]).alias(c) for c in missing)
+    # an adapter may send an input with another dtype (CBS: an all-null Float64 wallclock); read it as the expected
+    # one here, and hand the caller's own column back unchanged
+    retyped = [c for c in _OPTIONAL if c in df.columns and df.schema[c] != _OPTIONAL[c]]
+    work = df.with_columns(
+        *(pl.lit(None, _OPTIONAL[c]).alias(c) for c in missing),
+        *(pl.col(c).cast(_OPTIONAL[c], strict=False) for c in retyped),
+    )
     drives = _drive_table(work, league).select(_GAME, _DRIVE, *_DRIVE_COLS)
     return (
         work.with_row_index(_ROW)
@@ -366,4 +372,5 @@ def add_possession_flags(df: pl.DataFrame, *, league: Literal["cfb", "nfl"]) -> 
         .join(drives, on=[_GAME, _DRIVE], how="left")
         .sort(_ROW)
         .select(columns)
+        .with_columns(df.get_column(c) for c in retyped)
     )

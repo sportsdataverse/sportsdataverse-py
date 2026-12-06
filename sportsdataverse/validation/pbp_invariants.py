@@ -1067,9 +1067,12 @@ def _flags(df: pl.DataFrame) -> list[RuleResult | None]:
             "flags.no_play_yardage_credited",
             7,
             "a play wiped out by penalty credits no rushing/receiving yards",
-            no_play,
+            # a run ESPN typed "Penalty" whose touchdown a foul nullified still stands to the spot of the foul
+            # (CFB credits it there and its rusher box counts it: "rush right for 6 yards gain (2) to the HOW00
+            # TOUCHDOWN nullified by penalty", 401858439)
+            no_play & ~(_t("rush") & (typ == "Penalty") & text.str.contains(r"(?i)touchdown nullified by penalty")),
             (c("yds_rushed").fill_null(0) != 0) | (c("yds_receiving").fill_null(0) != 0),
-            ("penalty_no_play", "yds_rushed", "yds_receiving", "type.text"),
+            ("penalty_no_play", "yds_rushed", "yds_receiving", "type.text", "rush", "text"),
         ),
         _row_rule(
             df,
