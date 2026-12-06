@@ -122,19 +122,25 @@ _GSIS_NAME = (
 #: enforcement rules read the foul, between the commas. Only an enforced foul is rewritten: a declined or offsetting
 #: one has no type on ESPN either.
 _CBS_FOUL_RE = re.compile(
-    rf"(?:PENALTY|Penalty) on (?P<team>[A-Z]{{2,4}})(?:-(?P=team)|[- ](?P<name>{_GSIS_NAME}))?(?: - | )"
-    r"(?P<type>[A-Z][^,.]*?)(?: - | )(?P<yards>\d{1,2} yards?)(?: - | )(?:enforced|accepted)"
+    rf"(?:PENALTY|Penalty|Team penalty) on (?P<team>[A-Z]{{2,4}})(?:-(?P=team)|[- ](?P<name>{_GSIS_NAME}))?(?: - | )"
+    r"(?P<type>[A-Z0-9][^,.]*?)(?: - | )(?P<yards>\d{1,2} yards?)(?: - | )(?:enforced|accepted)"
 )
 #: The words nflverse leaves lowercase inside a foul's name ("Illegal Use of Hands", "Illegal Block in the Back").
 _FOUL_SMALL_WORDS = frozenset({"a", "an", "and", "at", "by", "for", "in", "of", "on", "or", "the", "to", "with"})
 
 
+#: 2018-19 CBS labels that name one ESPN foul under another spelling ("Horse Collar" is nflverse's own type too).
+_CBS_FOUL_NAMES = {"Facemasking": "Face Mask", "Running Into Kicker": "Running Into the Kicker"}
+
+
 def _foul_title(foul: str) -> str:
-    """2018-19's sentence-case foul ("Illegal use of hands") in ESPN's title case ("Illegal Use of Hands")."""
+    """2018-19's sentence-case foul ("Illegal use of hands") in ESPN's title case ("Illegal Use of Hands").
+
+    Only a word's first letter is raised, so a type already in title case is left as it is ("Offensive 12 On-field").
+    """
     words = foul.split(" ")
-    return " ".join(
-        w if i == 0 or w.lower() in _FOUL_SMALL_WORDS else w[:1].upper() + w[1:] for i, w in enumerate(words)
-    )
+    title = " ".join(w if i and w in _FOUL_SMALL_WORDS else w[:1].upper() + w[1:] for i, w in enumerate(words))
+    return _CBS_FOUL_NAMES.get(title, title)
 
 
 def _gsis_penalty_commas(text: str) -> str:

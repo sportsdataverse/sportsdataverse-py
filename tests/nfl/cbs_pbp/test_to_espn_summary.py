@@ -777,11 +777,24 @@ def test_a_cbs_foul_keeps_its_type_without_espns_commas(cle_jax_pair):
         "PENALTY on KC-Tr. Smith Offensive Holding 10 yards enforced at KC 20.": "PENALTY on KC-Tr. Smith, Offensive "
         "Holding, 10 yards, enforced at KC 20.",
         "Penalty on DET-L.Toilolo Illegal Formation declined.": "Penalty on DET-L.Toilolo Illegal Formation declined.",
+        "Team penalty on NYJ Delay of game 5 yards enforced at NYJ 29. No Play.": "PENALTY on NYJ, Delay of Game, 5 "
+        "yards, enforced at NYJ 29. No Play.",
+        "Penalty on ARI A.Name Facemasking 15 yards enforced at ARI 20.": "PENALTY on ARI-A.Name, Face Mask, 15 yards, "
+        "enforced at ARI 20.",
+        "Team penalty on DEN 12 men in the huddle 5 yards enforced at DEN 29.": "PENALTY on DEN, 12 Men in the Huddle, "
+        "5 yards, enforced at DEN 29.",
         # a declined foul has no type on ESPN either: left as it is
         "PENALTY on DAL-L.Vander Esch Defensive Holding 5 yards declined.": "PENALTY on DAL-L.Vander Esch Defensive "
         "Holding 5 yards declined.",
     }
     assert {raw: _gsis_penalty_commas(raw) for raw in rewrites} == rewrites
+    # a type already in nflverse's title case is never re-cased or renamed
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _foul_title
+
+    assert [_foul_title(t) for t in ("Offensive 12 On-field", "Horse Collar")] == [
+        "Offensive 12 On-field",
+        "Horse Collar",
+    ]
     # "LARC", the Chargers' 2020-22 GSIS code, becomes ESPN's LAC before the foul rules read the team
     from sportsdataverse.football.cbs_common import _norm_text
     from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _TEXT_ABBR_FIXES
