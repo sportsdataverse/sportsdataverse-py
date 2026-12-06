@@ -222,6 +222,7 @@ _FIXTURE_PBP = [
     "season", "game_id", "order_index", "action_number", "period", "seconds_remaining", "event_type", "sub_type",
     "description",
     "shot_distance", "shot_value", "team_id", "person_id", "location", "score_home", "score_away",
+    "x_legacy", "y_legacy",
     *[f"{s}_player_{i}" for s in ("off", "def") for i in range(1, 6)],
 ]  # fmt: skip
 _FIXTURE_SCHEDULE = ["game_id", "season", "season_type", "game_date"]
@@ -251,6 +252,18 @@ def _college_pbp(league_id: str, season: int, data_root: Path | None) -> pl.Data
     from sportsdataverse.mbb.mbb_loaders import load_ncaa_mbb_pbp
 
     return load_ncaa_mbb_pbp([season])
+
+
+def _college_shots(league_id: str, season: int, data_root: Path | None) -> pl.DataFrame | None:
+    """The season's ``ncaa_{mbb,wbb}_shots`` chart (from 2019; ``None`` before), which zones the shots it places."""
+    if season < 2019:
+        return None
+    if data_root is not None:
+        path = data_root / league_id / "shots" / "parquet" / f"ncaa_{league_id}_shots_{season}.parquet"
+        return pl.read_parquet(path) if path.exists() else None
+    from sportsdataverse.mbb.mbb_lineup_seasons import _load_shots
+
+    return _load_shots(season, "womens" if league_id == "wbb" else "mens")
 
 
 def season_ppp(league_id: str, season: int, data_root: Path | None) -> tuple[float, float]:
@@ -352,7 +365,7 @@ def load_inputs(
     """
     if league_id in _COLLEGE:
         release = _college_pbp(league_id, season, data_root)
-        poss, pbp, tens, games = ncaa_epv_inputs(release)
+        poss, pbp, tens, games = ncaa_epv_inputs(release, _college_shots(league_id, season, data_root))
         return pbp, poss, tens, games.select("game_id", "game_order"), release
     pbp, poss = load_season(league_id, season, data_root)
     return pbp, poss, None, (_wnba_order(season, data_root) if league_id == "10" else None), None
