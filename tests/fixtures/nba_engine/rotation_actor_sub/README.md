@@ -19,6 +19,7 @@ companions in `tests/nba/test_nba_lineups.py`.
 | `0022400832` | NBA (`00`) | Allen, 4th 0:05.4, free throw 2 of 2 (action 697); own sub at action 704 | `hoopR-nba-stats-raw`, season 2025 |
 | `0021900505` | NBA (`00`) | Payton, 3rd 3:59, free throws (420, 427); own sub at 431. The rotation writes `Bullock Jr.` | `hoopR-nba-stats-raw`, season 2020 |
 | `1021800054` | WNBA (`10`) | Sanders, 1st 5:16, free throws (55, 61); own sub at 62 | `wehoop-wnba-stats-raw`, season 2018 |
+| `0021600342` | NBA (`00`) | Aldrich, 4th 4:02, free throws (445, 447) after `SUB: Aldrich FOR Payne` (444); Payne back in and out again (492, 493) with an ejection row (495). Used by `test_rotation_does_not_keep_a_player_whose_own_sub_already_came` | `hoopR-nba-stats-raw`, season 2017 |
 
 Copied from the SportsDataverse raw stores (`nba_stats/json/<endpoint>/<season>/<game_id>.json`,
 `wnba_stats/json/<endpoint>/<season>/<game_id>.json`) on 2026-12-06 and compressed with `gzip -9 -n`.

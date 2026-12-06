@@ -493,7 +493,7 @@ def _actor_sub_lineups(game_id: str, mangle_own_sub: bool = False) -> tuple[dict
     def load(name: str) -> dict:
         return json.loads(gzip.decompress((_ACTOR_SUB_ROOT / game_id / name).read_bytes()))
 
-    league, rows, _, _ = _ACTOR_SUB_ROWS[game_id]
+    league, rows = _ACTOR_SUB_ROWS.get(game_id, ("00", {}, 0, 0))[:2]
     enh = enhanced_pbp_from_payload(load("playbyplayv3.json.gz"), league_id=league)
     rotation = parse_rotation_resultsets(load("gamerotation.json.gz"))
     if mangle_own_sub:  # the shooter's own sub names a player the rotation does not have
@@ -532,6 +532,16 @@ def test_rotation_keeps_the_shooter_on_court_until_his_own_sub(game_id: str) -> 
         assert set(got[an][side]) == (after - {substitute}) | {shooter}, f"[{game_id}] action {an}"
     assert shooter not in got[own_sub], f"[{game_id}] his own sub row takes him off"
     assert substitute in got[own_sub], f"[{game_id}] his own sub row puts his substitute on"
+
+
+def test_rotation_does_not_keep_a_player_whose_own_sub_already_came() -> None:
+    """0021600342 4th 4:02 lists ``SUB: Aldrich FOR Payne`` (444), Aldrich's free throws (445, 447), then Payne
+    back in and out again (492, 493) with an ejection row of his own (495). Payne's first sub already took him
+    off, so he is not kept on court for Aldrich's free throws, and Aldrich is on for them."""
+    got, _ = _actor_sub_lineups("0021600342")
+    for an in (445, 447):
+        assert 202332 in got[an], f"action {an}"
+        assert 203940 not in got[an], f"action {an}"
 
 
 @pytest.mark.parametrize("game_id", ["0022400832"])

@@ -721,6 +721,20 @@ def _last_own_rows(
     return last_own
 
 
+def _pending_subs(
+    subs: list[tuple[int, int | None, str | None]], an: int, elapsed: float, last_own: dict[tuple[float, int], int]
+) -> list[tuple[int, int | None, str | None]]:
+    """The subs at this tick whose outgoing player is still on court for the row at order *an*.
+
+    His own sub comes after the row and he has a non-sub row of his own at or after it. A player
+    whose own sub at the tick already came before the row is off, even if another sub of his
+    follows: 0021600342 (4th 4:02) lists Payne out, back in and out again around Aldrich's free
+    throws, and keeping Payne there took Aldrich off for his own shots.
+    """
+    gone = {s[1] for s in subs if s[0] < an}
+    return [s for s in subs if s[0] > an and s[1] and s[1] not in gone and last_own.get((elapsed, s[1]), -1) >= an]
+
+
 def _keep_pending(
     pre: list[int | None],
     post: list[int | None],
@@ -842,7 +856,7 @@ def _resolve_team_oncourt(
                 # that a player whose own sub is still to come, and who has a non-sub row of
                 # his own still to come, stays on through his last such row.
                 idx = post_idx
-                pending = [s for s in subs if s[0] > an and s[1] and last_own.get((elapsed, s[1]), -1) >= an]
+                pending = _pending_subs(subs, an, elapsed, last_own)
                 if pending:
                     pre_idx = max(0, min(int(np.searchsorted(boundaries, elapsed, side="left") - 1), n_intervals))
                     result.append(_keep_pending(all_lineups[pre_idx], all_lineups[post_idx], pending, names))
