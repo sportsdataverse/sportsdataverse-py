@@ -8,7 +8,8 @@ and that possession's offense (the source's own: ESPN through
 
 * ``possession_start_type``: how the ball changed hands. ``period_start`` for a period's first possession;
   otherwise the last of these before the possession's first row, back to the previous possession's first
-  row: ``after_made_fg``, ``after_made_ft``, ``after_live_ball_turnover``, ``after_dead_ball_turnover``,
+  row: ``after_made_fg``, ``after_made_ft`` (not a technical or flagrant one, after which the ball stays),
+  ``after_live_ball_turnover``, ``after_dead_ball_turnover``,
   ``after_jump_ball``, or a missed shot or free throw, ``after_def_rebound`` (the rebound that wins the
   ball may sit on either possession: ESPN keys it on the new one, stats.ncaa.org on the old); else
   ``after_def_rebound`` when the first row is a rebound, ``after_other_dead_ball`` otherwise.
@@ -23,7 +24,7 @@ and that possession's offense (the source's own: ESPN through
   it too). Its trip's kind is ``and_one``.
 * ``ft_trip_id`` / ``ft_trip_kind`` on free-throw rows: a run is one team's free throws, each within
   :data:`FT_TRIP_GAP` seconds of the last (stats.ncaa.org's clock runs between them); in a run the j-th
-  ``1 of m``, ``2 of m``, ... of one kind make that kind's trip j, so a source listing them out of order,
+  ``1 of m``, ``2 of m``, ... of one kind and length make that trip j, so a source listing them out of order,
   running two trips together or keying a technical inside a trip reads right. Trips are numbered 1, 2, ...
   in each game by their first row. The kind is
   ``technical`` / ``flagrant`` (the free throw says so), ``and_one``, ``away_from_play``, ``shooting``
@@ -77,11 +78,12 @@ CONTEXT_SCHEMA: dict[str, pl.DataType] = {
 }
 
 #: the canonical columns an adapter adds beside the descriptors (read here, dropped after)
-CANONICAL = ("_ord", "_period", "_sec", "_team", "_offense", "_poss", "_home", "_home_score", "_away_score")
+CANONICAL = ("_ord", "_period", "_sec", "_team", "_poss", "_home_score", "_away_score")
 #: ... optional: ``_made_ft`` (default: never) and ``_dist`` (shot distance in feet; default: unknown)
 _DESCRIPTORS = (
     "is_field_goal",
     "is_made_shot",
+    "is_missed_shot",
     "is_free_throw",
     "is_rebound",
     "is_offensive_rebound",
@@ -120,10 +122,12 @@ def _next_ft(col: str) -> pl.Expr:
 def _codes() -> pl.Expr:
     """The event that hands the ball over, on its own row (null elsewhere)."""
     made_fg = _true("is_field_goal") & _true("is_made_shot")
+    # a technical or flagrant free throw leaves the ball where it was: it hands nothing over
+    ft = _true("is_free_throw") & (pl.col("ft_kind").is_in(["technical", "flagrant"]).fill_null(False) == False)
     return (
         pl.when(made_fg)
         .then(pl.lit("after_made_fg"))
-        .when(_true("_made_ft"))
+        .when(ft & _true("_made_ft"))
         .then(pl.lit("after_made_ft"))
         .when(_true("is_live_ball_turnover"))
         .then(pl.lit("after_live_ball_turnover"))
@@ -132,7 +136,7 @@ def _codes() -> pl.Expr:
         .when(_true("is_jump_ball"))
         .then(pl.lit("after_jump_ball"))
         # a miss: the ball changes hands on its rebound, which a source may key on either possession
-        .when((_true("is_field_goal") & _true("is_missed_shot")) | (_true("is_free_throw") & ~_true("_made_ft")))
+        .when((_true("is_field_goal") & _true("is_missed_shot")) | (ft & ~_true("_made_ft")))
         .then(pl.lit("after_def_rebound"))
     )
 
@@ -157,7 +161,9 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
         ),
         pl.col("_to_cum").shift(1).over(**_over()).fill_null(0).alias("_to_before"),
     )
-    first = ev.filter(pl.col("_poss").is_not_null()).group_by(_G, "_poss").agg(pl.all().sort_by("_ord").first())
+    need = [_G, "_poss", "_ord", "_period", "_sec", "_period_len", "_to_cum", "_to_before", "is_rebound"]
+    need += [f"_last{c}" for c in ("_code", "_ord", "_sec", "_period", "_to_cum")]
+    first = ev.filter(pl.col("_poss").is_not_null()).group_by(_G, "_poss").agg(pl.col(need[2:]).sort_by("_ord").first())
     prev_start = pl.col("_ord").shift(1).over(_G, order_by="_ord")
     first = first.with_columns(
         prev_start.alias("_prev_start"), pl.col("_period").shift(1).over(_G, order_by="_ord").alias("_prev_period")
@@ -220,14 +226,13 @@ def _row_columns(ev: pl.DataFrame) -> pl.DataFrame:
     kind = pl.when(live_oreb).then(pl.lit("oreb")).when(fga).then(pl.lit("fga"))
     prior = {
         c: pl.when(kind.is_not_null()).then(pl.col(c)).forward_fill().shift(1).over(**_over())
-        for c in ("_sec", "_team", "_poss")
+        for c in ("_sec", "_poss")
     }
     prior_kind = kind.forward_fill().shift(1).over(**_over())
     putback = (
         fga
         & ~_true("is_assisted")
         & (prior_kind == "oreb")
-        & (prior["_team"] == pl.col("_team"))
         & (prior["_poss"] == pl.col("_poss"))
         & ((prior["_sec"] - pl.col("_sec")) <= PUTBACK_SECONDS)
     )
@@ -252,7 +257,7 @@ def _row_columns(ev: pl.DataFrame) -> pl.DataFrame:
     late = fga & (pl.col("_sec") <= HEAVE_SECONDS)
     far = (pl.col("shot_family") == "heave").fill_null(False) | (pl.col("_dist") >= HEAVE_FEET).fill_null(False)
     unknown = pl.col("shot_family").is_null() & pl.col("_dist").is_null()
-    heave = pl.when(~late).then(False).when(unknown).then(None).otherwise(far)
+    heave = pl.when(~late).then(False).when(late.is_null() | unknown).then(None).otherwise(far)
     reg = pl.when(pl.col("_period_len").max().over(_G) > 900).then(2).otherwise(4)
     margin = (pl.col("_home_score") - pl.col("_away_score")).forward_fill().shift(1).over(**_over()).fill_null(0)
     clutch = (pl.col("_period") >= reg) & (pl.col("_sec") <= CLUTCH_SECONDS) & (margin.abs() <= CLUTCH_MARGIN)
@@ -293,9 +298,9 @@ def _ft_trips(ev: pl.DataFrame) -> pl.DataFrame:
         | ((prev["_sec"] - pl.col("_sec")) > FT_TRIP_GAP)
     ).fill_null(True)
     ft = ft.with_columns(new_run.cast(pl.Int32).cum_sum().over(**_over()).alias("_run"))
-    nth = pl.int_range(pl.len()).over(_G, "_run", "ft_number", order_by="_ord")
+    nth = pl.int_range(pl.len()).over(_G, "_run", "_kind", "ft_attempts", "ft_number", order_by="_ord")
     ft = ft.with_columns(pl.when(pl.col("ft_number").is_null()).then(0).otherwise(nth).alias("_nth"))
-    first = pl.col("_ord").min().over(_G, "_run", "_kind", "_nth")
+    first = pl.col("_ord").min().over(_G, "_run", "_kind", "ft_attempts", "_nth")
     ft = ft.with_columns(first.rank("dense").over(_G).cast(pl.Int32).alias("ft_trip_id"))
     trip = (_G, "ft_trip_id")
     kind = (
@@ -319,10 +324,9 @@ def possession_context(ev: pl.DataFrame) -> pl.DataFrame:
 
     Args:
         ev: One or more games, any row order: ``game_id``, the canonical columns (:data:`CANONICAL`:
-            ``_ord`` the play order, unique; ``_period``; ``_sec`` the seconds left in the period;
-            ``_team`` the row's team and ``_offense`` its possession's, of one dtype; ``_poss`` the
-            possession within the game, null off any; ``_home``; ``_home_score`` / ``_away_score`` after
-            the play), optionally ``_made_ft`` and ``_dist``, and the shared descriptor columns.
+            ``_ord`` the play order, unique across the whole frame (the joins key on it alone); ``_period``;
+            ``_sec`` the seconds left in the period; ``_team`` the row's team; ``_poss`` the possession within
+            the game, null off any; ``_home_score`` / ``_away_score`` after the play), optionally ``_made_ft`` and ``_dist``, and the shared descriptor columns.
 
     Returns:
         ``_ord`` and the :data:`CONTEXT_SCHEMA` columns, one row per input row. The possession columns are
@@ -373,12 +377,17 @@ def espn_possession_context(pbp: pl.DataFrame) -> pl.DataFrame:
     a turnover or a rebound names the offense). Context columns already on ``pbp`` are replaced.
 
     Args:
-        pbp: One or more games of ``helper_<lg>_play_by_play`` output with the
+        pbp: One or more games of ``helper_<lg>_play_by_play`` output, each in play order (the release's row
+            order, which ``order_repairs`` sets; ``game_play_number`` stays ESPN's array position), with the
             :func:`~sportsdataverse._basketball_pbp_flags.espn_descriptor_flags` columns (and
             ``shot_distance``, when present, for the heave).
 
     Returns:
-        ``pbp`` with the columns appended; an empty ``pbp`` gets them typed and empty.
+        ``pbp`` with the columns appended (null on a row without a ``game_id``); an empty ``pbp`` gets them
+        typed and empty.
+
+    Raises:
+        ValueError: When ``pbp`` has no period clock, or lacks a column the rules read.
     """
     from sportsdataverse.nba.nba_game_page import _CLOCK_COLUMNS
     from sportsdataverse.nba.nba_second_chance import second_chance_plays
@@ -387,21 +396,26 @@ def espn_possession_context(pbp: pl.DataFrame) -> pl.DataFrame:
     if pbp.is_empty():
         return pbp.with_columns(pl.lit(None, dtype=t).alias(c) for c, t in ESPN_CONTEXT_SCHEMA.items())
     # a frame of several leagues carries both period clocks (quarters and halves), each null on the other's rows
-    clock = pl.coalesce(*(pl.col(c) for c in _CLOCK_COLUMNS if c in pbp.columns))
-    sc = second_chance_plays(pbp.with_row_index("_ord"))
+    clocks = [pl.col(c) for c in _CLOCK_COLUMNS if c in pbp.columns]
+    if not clocks:
+        raise ValueError(f"espn_possession_context: pbp lacks a period clock (one of {list(_CLOCK_COLUMNS)})")
+    clock = pl.coalesce(*clocks)
+    indexed = pbp.with_row_index("_ord")
+    # second_chance_plays orders a game by game_play_number; hand it the row order, which the rules read too
+    sc = second_chance_plays(indexed.with_columns(pl.col("_ord").cast(pl.Int64).alias("game_play_number")))
     ev = sc.with_columns(
         pl.col("period_number").alias("_period"),
         clock.alias("_sec"),
         pl.col("team_id").cast(pl.Int64).alias("_team"),
-        pl.col("offense_team_id").cast(pl.Int64).alias("_offense"),
         pl.col("possession_number").alias("_poss"),
-        pl.col("home_team_id").cast(pl.Int64).alias("_home"),
         pl.col("home_score").alias("_home_score"),
         pl.col("away_score").alias("_away_score"),
         (_true("is_free_throw") & _true("scoring_play")).alias("_made_ft"),
         (pl.col("shot_distance") if "shot_distance" in pbp.columns else pl.lit(None, dtype=pl.Float64)).alias("_dist"),
     )
-    base = sc.select("_ord", *pbp.columns, "possession_number", "offense_team_id")
+    base = indexed.join(
+        sc.select("_ord", "possession_number", "offense_team_id"), on="_ord", how="left", maintain_order="left"
+    )
     return _attach(base, ev, ESPN_CONTEXT_SCHEMA)
 
 
@@ -417,6 +431,9 @@ def ncaa_possession_context(pbp: pl.DataFrame) -> pl.DataFrame:
 
     Returns:
         ``pbp`` with the columns appended; an empty ``pbp`` gets them typed and empty.
+
+    Raises:
+        ValueError: When ``pbp`` lacks a column the rules read.
     """
     pbp = pbp.drop(list(CONTEXT_SCHEMA), strict=False)
     if pbp.is_empty():
@@ -427,9 +444,7 @@ def ncaa_possession_context(pbp: pl.DataFrame) -> pl.DataFrame:
         pl.col("period").alias("_period"),
         (mm_ss.struct.field("1").cast(pl.Float64) * 60 + mm_ss.struct.field("2").cast(pl.Float64)).alias("_sec"),
         pl.col("event_team").alias("_team"),
-        pl.col("poss_team").alias("_offense"),
         pl.col("poss_num").alias("_poss"),
-        pl.col("home").alias("_home"),
         pl.col("home_score").alias("_home_score"),
         pl.col("away_score").alias("_away_score"),
         (_true("is_free_throw") & (pl.col("event_result") == "made")).alias("_made_ft"),

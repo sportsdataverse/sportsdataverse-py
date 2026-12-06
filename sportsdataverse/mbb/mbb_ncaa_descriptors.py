@@ -356,5 +356,27 @@ def add_ncaa_pbp_columns(pbp: pl.DataFrame) -> pl.DataFrame:
 
     Returns:
         ``pbp`` with the columns appended (replaced when already there).
+
+    Raises:
+        ValueError: When ``pbp`` lacks a column the context rules read.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mbb.mbb_ncaa_game_pbp import parse_ncaa_bb_game_pbp
+            from sportsdataverse.mbb.mbb_ncaa_descriptors import add_ncaa_pbp_columns
+            pbp = add_ncaa_pbp_columns(parse_ncaa_bb_game_pbp(html, "6616256"))
+            print(pbp["possession_start_type"].value_counts())
+
+        Free-throw trips::
+
+            pbp.filter(pl.col("ft_trip_id").is_not_null()).group_by("ft_trip_kind").len()
+
+        See Also:
+            * `hoopR`_ -- men's basketball in R
+            * `wehoop`_ -- women's basketball in R
+
+        .. _hoopR: https://hoopR.sportsdataverse.org
+        .. _wehoop: https://wehoop.sportsdataverse.org
     """
     return ncaa_possession_context(add_ncaa_descriptors(pbp))
