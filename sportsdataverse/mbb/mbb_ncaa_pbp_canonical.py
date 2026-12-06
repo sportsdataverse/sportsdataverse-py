@@ -418,11 +418,17 @@ def _possession_box(pbp: pl.DataFrame) -> pl.DataFrame:
     ).fill_null(False)
     missed_by = pl.when(~aside).then(pl.when(pl.col("is_missed_shot")).then(pl.col("event_team")).otherwise(pl.lit("")))
     last_missed_by = missed_by.shift(1).forward_fill().over("contest_id", order_by="order_index")
-    # the team of the last missed field goal or free throw before the row (an offensive rebound rebounds its own)
+    # a missed field goal or free throw; a live one is one a rebound can take: not a free throw with another to come
+    # (a dead ball). With no free-throw numbers (the releases before 2016) every miss is live
     miss = pl.col("is_missed_shot") | (pl.col("is_free_throw") & (made == False))
+    if {"ft_number", "ft_attempts"} <= set(rows.columns):
+        live_miss = miss & ~(pl.col("is_free_throw") & (pl.col("ft_number") < pl.col("ft_attempts"))).fill_null(False)
+    else:
+        live_miss = miss
+    # the team of the last live miss before the row (an offensive rebound rebounds its own)
     last_miss_team = (
-        pl.when(miss == True)
-        .then(pl.col("event_team"))
+        pl.when(live_miss == True)
+        .then(pl.col("event_team").fill_null(""))
         .shift(1)
         .forward_fill()
         .over("contest_id", order_by="order_index")
@@ -467,25 +473,53 @@ def _possession_box(pbp: pl.DataFrame) -> pl.DataFrame:
         pl.col("poss_team").first().alias("__team"),
         # a missed field goal or free throw by the offense: a rebound has a miss to end
         (miss & offense).any().alias("__missed"),
-        (miss & offense).sum().cast(pl.Int64).alias("__nmiss"),
+        (live_miss & offense).sum().cast(pl.Int64).alias("__nmiss"),
         (pl.col("is_turnover") & offense).sum().cast(pl.Int64).alias("tov"),
     )
     # the possession's place in its period, from the whole contest's play-by-play (not the possessions given). The
     # defensive rebounds filed under the next possession go back to this one when that is the other team's, in the
     # same period and numbered next, and this one has a miss to end and no defensive rebound of its own (a defensive
-    # rebound ends a possession); otherwise they are dropped as before
-    return box.with_columns(
+    # rebound ends a possession); otherwise they are dropped as before. The offensive ones the same way, up to this
+    # one's misses left to rebound (live ones: a rebound needs a miss to take). Both credits read the uncredited box
+    # (26 possessions of MBB 2026 take both)
+    box = box.with_columns(
         pl.col("poss_num").rank("dense").over("contest_id", "__period").cast(pl.Int64).alias("number_in_period"),
-        (pl.col("dreb") + _filed_next_credit("__dreb_next")).alias("dreb"),
-        # an offensive rebound needs a miss of this possession left to rebound: at most its unrebounded misses. Both
-        # credits read the uncredited dreb (side by side), and no possession takes both in the releases
-        (
-            pl.col("oreb")
-            + pl.min_horizontal(
-                _filed_next_credit("__oreb_next"), (pl.col("__nmiss") - pl.col("oreb")).clip(lower_bound=0)
-            )
-        ).alias("oreb"),
-    ).drop("__dreb_next", "__oreb_next", "__team", "__missed", "__nmiss")
+        _filed_next_credit("__dreb_next").alias("__dreb_credit"),
+        pl.min_horizontal(
+            _filed_next_credit("__oreb_next"), (pl.col("__nmiss") - pl.col("oreb")).clip(lower_bound=0)
+        ).alias("__oreb_credit"),
+    )
+    # when the next possession holds nothing of its offense's own (the rebound row alone, the release splitting the
+    # rebounder's possession in three), the offensive rebound goes on to the rebounder's possession after it, where
+    # its second chance is played
+    after = [pl.col(c).shift(-k).over("contest_id", order_by="poss_num") for k, c in ((1, "__acts"), (2, "__team"))]
+    gap = pl.col("poss_num").shift(-2).over("contest_id", order_by="poss_num") - pl.col("poss_num")
+    period_2 = pl.col("__period").shift(-2).over("contest_id", order_by="poss_num")
+    onward = (
+        (pl.col("__oreb_credit") > 0)
+        & (after[0] == 0)
+        & (after[1] == pl.col("__team"))
+        & (period_2 == pl.col("__period"))
+        & (gap == 2)
+    ).fill_null(False)
+    box = box.with_columns(
+        (pl.col("fg2a") + pl.col("fg3a") + pl.col("fta") + pl.col("tov")).alias("__acts")
+    ).with_columns(pl.when(onward).then(pl.col("__oreb_credit")).otherwise(0).alias("__onward"))
+    passed = pl.col("__onward").shift(2).over("contest_id", order_by="poss_num").fill_null(0)
+    return box.with_columns(
+        (pl.col("dreb") + pl.col("__dreb_credit")).alias("dreb"),
+        (pl.col("oreb") + pl.col("__oreb_credit") - pl.col("__onward") + passed).alias("oreb"),
+    ).drop(
+        "__dreb_next",
+        "__oreb_next",
+        "__team",
+        "__missed",
+        "__nmiss",
+        "__dreb_credit",
+        "__oreb_credit",
+        "__acts",
+        "__onward",
+    )
 
 
 def _possession_columns() -> list[pl.Expr]:
@@ -558,7 +592,11 @@ def ncaa_possessions_canonical(
     files under the rebounder's own (next) possession counts in the ``dreb`` of the possession before, when that one
     is the other team's, in the same period, numbered just before, with a miss and no defensive rebound of its own;
     an offensive rebound filed under the other team's (next) possession counts in the ``oreb`` (and so the
-    ``is_second_chance``) of the rebounder's possession before it, under the same conditions; a field goal with no
+    ``is_second_chance``) of the rebounder's possession before it, under the same conditions, when the last live miss
+    (not a free throw with another to come) before it was the rebounder's and that possession has a live miss left to
+    rebound. When the next possession holds nothing of its offense's own (the rebound row alone), it goes on to the
+    rebounder's possession after that one, where the second chance is played. A wrong-side row that meets none of
+    this (one after a dead ball or the other team's miss) still counts nowhere; a field goal with no
     ``shot_value`` (247 in 2020) is outside the box and ``points``; and a score the play-by-play corrects downward
     (2012) carries into the start scores.
 

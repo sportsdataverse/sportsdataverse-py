@@ -347,11 +347,31 @@ def test_filed_next_credit_guards(change: dict[str, object], credited: int, col:
     assert box.with_columns(_filed_next_credit(col).alias("credit"))["credit"].to_list() == [credited, 0]
 
 
+def _at(pbp: pl.DataFrame, order: int) -> pl.Expr:
+    """Row ``order`` of contest 6388907, its place in the contest as the function numbers it (``__o``)."""
+    return (pl.col("contest_id").cast(pl.Utf8) == "6388907") & (pl.col("__o") == order)
+
+
+def _numbered(pbp: pl.DataFrame) -> pl.DataFrame:
+    return pbp.with_columns(pl.int_range(1, pl.len() + 1).over("contest_id").alias("__o"))
+
+
+def _box(poss: pl.DataFrame, pbp: pl.DataFrame, poss_num: int) -> dict:
+    out = ncaa_possessions_canonical(poss, pbp.drop("__o", strict=False))
+    return (
+        out.filter((pl.col("contest_id").cast(pl.Utf8) == "6388907") & (pl.col("poss_num") == poss_num))
+        .select("oreb", "dreb", "is_second_chance")
+        .row(0, named=True)
+    )
+
+
 def test_an_offensive_rebound_filed_under_the_other_team_counts_in_the_rebounders_possession(
     frames: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame],
 ) -> None:
-    # 6388907: UCLA's offensive rebound filed under Pepperdine's possession 74 extends UCLA's 73, and Pepperdine's
-    # filed under UCLA's 109 extends Pepperdine's 108. Without those two rows, exactly those two lose one each
+    # 6388907: Pepperdine's offensive rebound filed under UCLA's 109 (order 439, logged after the free throws its
+    # "2ndchance" tag says it led to) extends Pepperdine's 108. UCLA's filed under Pepperdine's 74 (order 291) follows
+    # only a dead ball (free throw 1 of 2 at 283; 73's live misses are rebounded), so it counts nowhere. Without the
+    # two rows exactly 108 loses one
     poss, pbp, out = frames
     wrong = (
         (pl.col("contest_id").cast(pl.Utf8) == "6388907")
@@ -359,43 +379,79 @@ def test_an_offensive_rebound_filed_under_the_other_team_counts_in_the_rebounder
         & (pl.col("event_team") != pl.col("poss_team"))
     )
     assert pbp.filter(wrong).height == 2
-    less = ncaa_possessions_canonical(poss, pbp.filter(wrong.not_()))
+    less = ncaa_possessions_canonical(poss, pbp.filter(wrong == False))
     lost = (
         out.select("contest_id", "poss_num", "oreb")
         .join(less.select("contest_id", "poss_num", pl.col("oreb").alias("oreb_less")), on=["contest_id", "poss_num"])
         .filter(pl.col("oreb") != pl.col("oreb_less"))
     )
-    assert sorted(lost["poss_num"].to_list()) == [73, 108]
-    assert (lost["oreb"] - lost["oreb_less"]).to_list() == [1, 1]
+    assert lost["poss_num"].to_list() == [108]
+    assert (lost["oreb"] - lost["oreb_less"]).to_list() == [1]
 
 
-def test_an_offensive_rebound_credit_needs_its_own_miss_and_one_left(
+def test_an_offensive_rebound_credit_needs_its_own_live_miss_and_one_left(
     frames: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame],
 ) -> None:
-    # 6388907: UCLA's offensive rebound at order 291, filed under Pepperdine's 74, follows UCLA's missed free throw
-    # and extends UCLA's 73; order is the row's place in its contest, as the function numbers it
-    poss, pbp, out = frames
-    in_73 = (pl.col("contest_id").cast(pl.Utf8) == "6388907") & (pl.col("poss_num") == 73)
-    base = out.filter(in_73)["oreb"].item()
-    pbp = pbp.with_columns(pl.int_range(1, pl.len() + 1).over("contest_id").alias("__o"))
+    poss, pbp, _ = frames
+    pbp = _numbered(pbp)
+    base = _box(poss, pbp, 108)
+    assert pbp.filter(_at(pbp, 439))["event_type"].item() == "Offensive Rebound"
+    assert base["oreb"] == 1
+    # the same rebound logged twice: 108 has one live miss (430) to rebound, so it gains one, not two
+    twice = pl.concat([pbp, pbp.filter(_at(pbp, 439))]).sort("contest_id", "__o", maintain_order=True)
+    assert _box(poss, twice, 108)["oreb"] == 1
 
-    def at(order: int) -> pl.Expr:
-        return (pl.col("contest_id").cast(pl.Utf8) == "6388907") & (pl.col("__o") == order)
-
-    assert pbp.filter(at(291))["event_type"].item() == "Offensive Rebound"
-    # the same rebound logged twice: 73 has one miss left to rebound, so it gains one, not two
-    twice = pl.concat([pbp, pbp.filter(at(291))]).sort("contest_id", "__o", maintain_order=True).drop("__o")
-    assert ncaa_possessions_canonical(poss, twice).filter(in_73)["oreb"].item() == base
-    # the last miss before it Pepperdine's (its made free throw at 290 a missed jumper): not UCLA's to extend
-    other = pbp.with_columns(
-        *(
-            pl.when(at(290)).then(pl.lit(v, dtype=pbp.schema[c])).otherwise(pl.col(c)).alias(c)
-            for c, v in (
-                ("event_type", "Two Point Jumper"),
-                ("event_result", "missed"),
-                ("event_team", "Pepperdine"),
-                ("shot_value", 2),
+    def edit(order: int, **values: object) -> pl.DataFrame:
+        return pbp.with_columns(
+            *(
+                pl.when(_at(pbp, order)).then(pl.lit(v, dtype=pbp.schema[c])).otherwise(pl.col(c)).alias(c)
+                for c, v in values.items()
             )
         )
-    ).drop("__o")
-    assert ncaa_possessions_canonical(poss, other).filter(in_73)["oreb"].item() == base - 1
+
+    # the last live miss before it UCLA's (Pepperdine's made free throw at 436 a UCLA missed jumper): not
+    # Pepperdine's to extend
+    other = edit(436, event_type="Two Point Jumper", event_result="missed", event_team="UCLA", shot_value=2)
+    assert _box(poss, other, 108)["oreb"] == 0
+    # a UCLA free throw 1 of 2 missed at 435 is a dead ball: the last live miss is still Pepperdine's
+    dead = edit(435, event_team="UCLA", event_result="missed")
+    assert _box(poss, dead, 108)["oreb"] == 1
+    # a miss with no team in between breaks the chain rather than being skipped
+    assert (
+        _box(poss, edit(436, event_type="Two Point Jumper", event_result="missed", event_team=None, shot_value=2), 108)[
+            "oreb"
+        ]
+        == 0
+    )
+    # 73's free throw 1 of 2 at 283 a live 1 of 1: UCLA's rebound at 291 has a live miss left in 73 to take
+    assert _box(poss, pbp, 73)["oreb"] == 2
+    assert _box(poss, edit(283, ft_attempts=1), 73)["oreb"] == 3
+
+
+def test_an_offensive_rebound_alone_in_the_next_possession_goes_on_to_the_rebounders_after_it(
+    frames: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame],
+) -> None:
+    # 6388907 without UCLA's rows 440-441: 109 is Pepperdine's rebound row alone (the release splitting Pepperdine's
+    # possession in three), so the rebound and the second chance go to Pepperdine's 110, not 108
+    poss, pbp, _ = frames
+    pbp = _numbered(pbp)
+    split = pbp.filter((_at(pbp, 440) | _at(pbp, 441)) == False)
+    assert (_box(poss, pbp, 108)["oreb"], _box(poss, pbp, 110)["oreb"]) == (1, 0)
+    assert _box(poss, split, 108) == {"oreb": 0, "dreb": 0, "is_second_chance": False}
+    assert _box(poss, split, 110)["oreb"] == 1
+    assert _box(poss, split, 110)["is_second_chance"] is True
+
+
+def test_a_possession_takes_both_filed_next_rebounds(
+    frames: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame],
+) -> None:
+    # 6388907: a UCLA defensive rebound filed in 109 just after Pepperdine's offensive rebound at 439 ends 108 too;
+    # both credits read 108's box before either is added
+    poss, pbp, _ = frames
+    pbp = _numbered(pbp)
+    board = pbp.filter(_at(pbp, 439)).with_columns(
+        pl.lit("Defensive Rebound").alias("event_type"), pl.lit("UCLA").alias("event_team")
+    )
+    both = pl.concat([pbp, board]).sort("contest_id", "__o", maintain_order=True)
+    base = _box(poss, pbp, 108)
+    assert _box(poss, both, 108) == {**base, "dreb": base["dreb"] + 1}
