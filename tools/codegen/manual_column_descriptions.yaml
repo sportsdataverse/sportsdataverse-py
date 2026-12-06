@@ -87983,10 +87983,10 @@ ncaa_possessions_canonical:
   fg3m: "The offense's made three-pointers in the possession."
   fta: "The offense's free-throw attempts in the possession."
   ftm: "The offense's made free throws in the possession."
-  oreb: "The offense's offensive rebounds in the possession. A team rebound the shooting team takes after its own missed shot (logged Deadball Rebound) counts, looking past a block, foul, steal, substitution or timeout in between; not one at the period's buzzer or after a free throw."
+  oreb: "The offense's offensive rebounds in the possession. A team rebound the shooting team takes after its own missed shot (logged Deadball Rebound) counts, looking past a block, foul, steal, substitution or timeout in between; not one at the period's buzzer or after a free throw. An offensive rebound filed under the other team's next possession counts here, in the rebounder's possession just before it, with a miss."
   dreb: "The defense's defensive rebounds in the possession, with its team rebounds (``Deadball Rebound``) after the offense's missed field goal, as the offense's own count in ``oreb``; a defensive rebound the play-by-play files under the rebounder's own next possession counts here when this possession is the other team's, just before it in the same period, with a miss and no defensive rebound of its own."
   tov: "The offense's turnovers in the possession."
-  is_second_chance: "True when the possession has an offensive rebound (``oreb > 0``). The NBA possessions release's own flag also requires the rebound to extend the possession. An offensive rebound the play-by-play files under the other team's possession is missed (about 2,000 2026 possessions)."
+  is_second_chance: "True when the possession has an offensive rebound (``oreb > 0``). The NBA possessions release's own flag also requires the rebound to extend the possession. An offensive rebound the play-by-play files under the other team's (next) possession counts in the rebounder's possession before it, when that is just before in the same period with a miss."
   is_transition: "The release's transition flag as a Boolean: the possession's first event comes within 10 seconds of the previous one, after a possession that ended on a terminal event (8 seconds and a field-goal attempt for the NBA)."
   is_garbage_time: "The release's garbage-time flag as a Boolean."
   is_assisted: True when an assisted shot falls in the possession (the release counts them, 0 to 2).

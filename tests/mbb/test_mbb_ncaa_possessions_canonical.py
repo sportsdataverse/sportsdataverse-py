@@ -327,8 +327,9 @@ def test_a_rebound_filed_next_counts_only_in_the_possession_just_before(
         ({"dreb": 1}, 0),  # A already ended on a defensive rebound
     ],
 )
-def test_filed_next_credit_guards(change: dict[str, object], credited: int) -> None:
-    """The rule on a two-possession box: each guard alone stops the credit."""
+@pytest.mark.parametrize("col", ["__dreb_next", "__oreb_next"])
+def test_filed_next_credit_guards(change: dict[str, object], credited: int, col: str) -> None:
+    """The rule on a two-possession box (both rebound kinds): each guard alone stops the credit."""
     from sportsdataverse.mbb.mbb_ncaa_pbp_canonical import _filed_next_credit
 
     nxt = {"team": "B", "period": 1, "poss_num": 2, **change}
@@ -340,7 +341,29 @@ def test_filed_next_credit_guards(change: dict[str, object], credited: int) -> N
             "__team": ["A", nxt["team"]],
             "__missed": [change.get("missed", True), False],
             "dreb": [change.get("dreb", 0), 0],
-            "__dreb_next": [0, 1],
+            col: [0, 1],
         }
     )
-    assert box.with_columns(_filed_next_credit().alias("credit"))["credit"].to_list() == [credited, 0]
+    assert box.with_columns(_filed_next_credit(col).alias("credit"))["credit"].to_list() == [credited, 0]
+
+
+def test_an_offensive_rebound_filed_under_the_other_team_counts_in_the_rebounders_possession(
+    frames: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame],
+) -> None:
+    # 6388907: UCLA's offensive rebound filed under Pepperdine's possession 74 extends UCLA's 73, and Pepperdine's
+    # filed under UCLA's 109 extends Pepperdine's 108. Without those two rows, exactly those two lose one each
+    poss, pbp, out = frames
+    wrong = (
+        (pl.col("contest_id").cast(pl.Utf8) == "6388907")
+        & (pl.col("event_type") == "Offensive Rebound")
+        & (pl.col("event_team") != pl.col("poss_team"))
+    )
+    assert pbp.filter(wrong).height == 2
+    less = ncaa_possessions_canonical(poss, pbp.filter(wrong.not_()))
+    lost = (
+        out.select("contest_id", "poss_num", "oreb")
+        .join(less.select("contest_id", "poss_num", pl.col("oreb").alias("oreb_less")), on=["contest_id", "poss_num"])
+        .filter(pl.col("oreb") != pl.col("oreb_less"))
+    )
+    assert sorted(lost["poss_num"].to_list()) == [73, 108]
+    assert (lost["oreb"] - lost["oreb_less"]).to_list() == [1, 1]

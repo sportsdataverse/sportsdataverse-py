@@ -368,14 +368,14 @@ _POSS_ADDED = (
 _BOX = ("fg2a", "fg2m", "fg3a", "fg3m", "fta", "ftm", "oreb", "dreb", "tov")
 
 
-def _filed_next_credit() -> pl.Expr:
-    """The defensive rebounds the next possession's rows hold that end this possession (0 otherwise).
+def _filed_next_credit(col: str) -> pl.Expr:
+    """The rebounds of ``col`` the next possession's rows hold that belong to this possession (0 otherwise).
 
     Over the per-possession box (``contest_id``, ``poss_num``, ``__period``, ``__team``, ``__missed``, ``dreb``,
-    ``__dreb_next``): the next possession must be the other team's, in the same period and numbered next, and this
-    one must have a miss to end and no defensive rebound of its own.
+    ``col``): the next possession must be the other team's, in the same period and numbered next, and this one must
+    have a miss to end or extend and no defensive rebound of its own.
     """
-    nxt = [pl.col(c).shift(-1).over("contest_id", order_by="poss_num") for c in ("__dreb_next", "__team", "__period")]
+    nxt = [pl.col(c).shift(-1).over("contest_id", order_by="poss_num") for c in (col, "__team", "__period")]
     step = pl.col("poss_num").shift(-1).over("contest_id", order_by="poss_num") - pl.col("poss_num")
     credit = (
         pl.when(
@@ -432,6 +432,8 @@ def _possession_box(pbp: pl.DataFrame) -> pl.DataFrame:
         (((et == "Defensive Rebound") | deadball_dreb) & defense).alias("__dreb"),
         # a defensive rebound filed under the rebounder's own (new) possession ended the one before it
         ((et == "Defensive Rebound") & offense).alias("__dreb_next"),
+        # an offensive rebound filed under the other team's (next) possession extended the one before it
+        ((et == "Offensive Rebound") & defense).alias("__oreb_next"),
     )
     box = rows.group_by("contest_id", pl.col("possession_number").alias("poss_num")).agg(
         pl.col("period").first().alias("__period"),
@@ -450,6 +452,7 @@ def _possession_box(pbp: pl.DataFrame) -> pl.DataFrame:
         pl.col("__oreb").sum().cast(pl.Int64).alias("oreb"),
         pl.col("__dreb").sum().cast(pl.Int64).alias("dreb"),
         pl.col("__dreb_next").sum().cast(pl.Int64).alias("__dreb_next"),
+        pl.col("__oreb_next").sum().cast(pl.Int64).alias("__oreb_next"),
         pl.col("poss_team").first().alias("__team"),
         # a missed field goal or free throw by the offense: a rebound has a miss to end
         ((pl.col("is_missed_shot") | (pl.col("is_free_throw") & (made == False))) & offense).any().alias("__missed"),
@@ -461,8 +464,9 @@ def _possession_box(pbp: pl.DataFrame) -> pl.DataFrame:
     # rebound ends a possession); otherwise they are dropped as before
     return box.with_columns(
         pl.col("poss_num").rank("dense").over("contest_id", "__period").cast(pl.Int64).alias("number_in_period"),
-        (pl.col("dreb") + _filed_next_credit()).alias("dreb"),
-    ).drop("__dreb_next", "__team", "__missed")
+        (pl.col("dreb") + _filed_next_credit("__dreb_next")).alias("dreb"),
+        (pl.col("oreb") + _filed_next_credit("__oreb_next")).alias("oreb"),
+    ).drop("__dreb_next", "__oreb_next", "__team", "__missed")
 
 
 def _possession_columns() -> list[pl.Expr]:
@@ -534,9 +538,10 @@ def ncaa_possessions_canonical(
     possession ends at the next clock reading after the ball changes hands. A defensive rebound the play-by-play
     files under the rebounder's own (next) possession counts in the ``dreb`` of the possession before, when that one
     is the other team's, in the same period, numbered just before, with a miss and no defensive rebound of its own;
-    an offensive rebound filed under the wrong side's possession counts nowhere, which costs some possessions their
-    ``is_second_chance``; a field goal with no ``shot_value`` (247 in 2020) is outside the box and ``points``; and a
-    score the play-by-play corrects downward (2012) carries into the start scores.
+    an offensive rebound filed under the other team's (next) possession counts in the ``oreb`` (and so the
+    ``is_second_chance``) of the rebounder's possession before it, under the same conditions; a field goal with no
+    ``shot_value`` (247 in 2020) is outside the box and ``points``; and a score the play-by-play corrects downward
+    (2012) carries into the start scores.
 
     Args:
         possessions: ``load_ncaa_mbb_possessions`` / ``load_ncaa_wbb_possessions`` rows.
