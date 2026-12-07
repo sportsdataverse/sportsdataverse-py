@@ -104,7 +104,8 @@ _HALF_BOUNDARY = frozenset({"End of Half", "End of Game"})
 _KEEPS_THE_BALL = frozenset({"3", "5", "7", "24"})
 
 #: ESPN types whose end state is the goal line the **scoring** team was attacking.
-_TOUCHDOWN_TYPES = frozenset({"32", "34", "36", "37", "38", "39", "67", "68"})
+#: ``80`` is the NFL's "Sack Opp Fumble Recovery", returned for a score.
+_TOUCHDOWN_TYPES = frozenset({"32", "34", "36", "37", "38", "39", "67", "68", "80"})
 
 #: Types that hand the ball to the other club *inside their own drive group*. Fox occasionally
 #: files the receiving team's first row (a pre-snap penalty, a replay review) under the drive
@@ -687,7 +688,22 @@ def _trailing_end(play: Dict[str, Any], team_ids: Mapping[str, str], home_side: 
     # distance 0 is goal-to-go, where the sticks are the goal line: a row that kept the ball
     # (so it is not a touchdown type) came up short by definition.
     short = gained < int(distance) if distance else True
-    if keeps and int(start.get("down") or 0) == 4 and short:
+    # A lost fumble hands the ball to the recovering side; keeping the offence's frame would make the processor
+    # fold a type 80 back to "Fumble Recovery (Own)" on the newest row of a live poll (#1601 review). A No Play or a
+    # safety hands nothing over. The ball is where the play's last event ends: on the 2026 lost fumbles that do have
+    # a next snap that spot matches it on 39 of 43 strip-sacks and 102 of 110 others, the snap spot on 0 and 5.
+    recovered = play.get("_recovered_by")
+    lost = (
+        play["type"]["id"] in ("29", "80")
+        and recovered is not None
+        and recovered != side
+        and not play.get("_no_handover")
+    )
+    if lost and play.get("_end_pos") is not None:
+        end_pos = int(play["_end_pos"])
+        side, down, distance = recovered, 1, 10
+        to_endzone = (100 - end_pos) if recovered == "away" else end_pos
+    elif lost or (keeps and int(start.get("down") or 0) == 4 and short):
         side = "home" if side == "away" else "away"
         down, distance = 1, 10
         if to_endzone is not None:
@@ -1044,10 +1060,24 @@ def _fox_to_espn_summary(
             score = score_after[gid]
         else:
             score = score_after[order[order.index(gid) - 1]] if order.index(gid) else {"away": 0, "home": 0}
+        shown = type_id
+        told = ruling.lower()
+        if (
+            type_id in ("29", "39")
+            and "80" in play_types
+            and "sacked at" in told
+            and "no play" not in told
+            and "safety" not in told
+        ):
+            # ESPN's NFL feed books a sack whose fumble the defence recovers, or returns for a score, as "Sack Opp
+            # Fumble Recovery" (2025-26: all 133); the processor folds it back by possession, like the Shield adapter.
+            # A No Play or a safety is not a recovery the processor can fold by possession, so it keeps its 29.
+            shown = "80"
+            label, abbreviation = play_types[shown]
         espn_play: Dict[str, Any] = {
             "id": f"{event_id}{row['order']:04d}",
             "sequenceNumber": str(row["order"]),
-            "type": {"id": type_id, "text": label, "abbreviation": abbreviation},
+            "type": {"id": shown, "text": label, "abbreviation": abbreviation},
             "text": description,
             "awayScore": score["away"],
             "homeScore": score["home"],
@@ -1069,6 +1099,7 @@ def _fox_to_espn_summary(
             "end": {},
             "_scoring_side": scoring_side,
             "_end_pos": _pos(events[-1].get("yardEnd")) if events else None,
+            "_no_handover": "no play" in told or "safety" in told,
             "_recovered_by": side_of.get(_RECOVERED_RE.findall(ruling)[-1].upper())
             if _RECOVERED_RE.search(ruling)
             else None,
@@ -1122,6 +1153,7 @@ def _fox_to_espn_summary(
         play["start"]["team"].pop("side", None)
         play.pop("_scoring_side", None)
         play.pop("_end_pos", None)
+        play.pop("_no_handover", None)
         play.pop("_recovered_by", None)
 
     colours = {
