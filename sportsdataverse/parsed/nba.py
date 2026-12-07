@@ -372,6 +372,9 @@ from sportsdataverse.nba import nba_game_lineups_used as nba_game_lineups_used  
 from sportsdataverse.nba import nba_game_on_off as nba_game_on_off  # noqa: F401
 from sportsdataverse.nba import nba_game_player_box_splits as nba_game_player_box_splits  # noqa: F401
 from sportsdataverse.nba import nba_game_player_impact as nba_game_player_impact  # noqa: F401
+from sportsdataverse.nba import nba_game_report as nba_game_report  # noqa: F401
+from sportsdataverse.nba import nba_game_report_game_ids as nba_game_report_game_ids  # noqa: F401
+from sportsdataverse.nba import nba_game_reports as nba_game_reports  # noqa: F401
 from sportsdataverse.nba import nba_game_stints as nba_game_stints  # noqa: F401
 from sportsdataverse.nba import nba_game_story as nba_game_story  # noqa: F401
 from sportsdataverse.nba import nba_game_units as nba_game_units  # noqa: F401
@@ -463,6 +466,7 @@ from sportsdataverse.nba import nbadraft_mock_draft as nbadraft_mock_draft  # no
 from sportsdataverse.nba import normalize_player_name as normalize_player_name  # noqa: F401
 from sportsdataverse.nba import normalize_team_roster_columns as normalize_team_roster_columns  # noqa: F401
 from sportsdataverse.nba import ot_adjusted_seconds as ot_adjusted_seconds  # noqa: F401
+from sportsdataverse.nba import parse_nba_game_report as parse_nba_game_report  # noqa: F401
 from sportsdataverse.nba import parse_nba_injury_report as parse_nba_injury_report  # noqa: F401
 from sportsdataverse.nba import parse_nba_l2m as parse_nba_l2m  # noqa: F401
 from sportsdataverse.nba import parse_nba_l2m_games as parse_nba_l2m_games  # noqa: F401
@@ -885,6 +889,9 @@ __all__ = [
     "nba_game_on_off",
     "nba_game_player_box_splits",
     "nba_game_player_impact",
+    "nba_game_report",
+    "nba_game_report_game_ids",
+    "nba_game_reports",
     "nba_game_stints",
     "nba_game_story",
     "nba_game_units",
@@ -977,6 +984,7 @@ __all__ = [
     "normalize_player_name",
     "normalize_team_roster_columns",
     "ot_adjusted_seconds",
+    "parse_nba_game_report",
     "parse_nba_injury_report",
     "parse_nba_l2m",
     "parse_nba_l2m_games",

@@ -1,0 +1,206 @@
+{
+ "props": {
+  "pageProps": {
+   "layout": {},
+   "region": "united-states",
+   "page": {},
+   "banner": {
+    "desktop": "https://cdn.nba.com/manage/2025/09/header-inside-the-game-desktop.png",
+    "mobile": "https://cdn.nba.com/manage/2025/09/header-inside-the-gamemobile-scaled.png"
+   },
+   "modules": {
+    "topPerformers": {
+     "name": "top-shooting-performances",
+     "id": 4,
+     "data": [
+      {
+       "gameId": "0012600057",
+       "gameDate": "10/16/2026",
+       "matchup": "MIL @ IND",
+       "playerId": 1627783,
+       "playerName": "Pascal Siakam",
+       "teamId": 1610612754,
+       "teamCity": "Indiana",
+       "teamName": "Pacers",
+       "teamAbbreviation": "IND",
+       "shots": 10,
+       "avgShotQuality": 0.408,
+       "fgPct": 0.8,
+       "fgPctAboveExpected": 0.392,
+       "thumbnail": "https://videos.nba.com/nba/pbp/media/2026/10/16/0012600057/74/f16b390e-5201-e8c0-17d0-d4271f9d2d2e_320x180.jpg",
+       "totalDuration": 103098
+      }
+     ]
+    },
+    "leaderboards": {
+     "name": "mini-leader-boards",
+     "id": 5,
+     "data": [
+      {
+       "title": "MOST DIFFICULT SHOTS",
+       "subtitle": "Defensive contest, shot angle, etc. these are hardest shots over 10ft from the last seven days.",
+       "id": 0,
+       "ctaLink": "",
+       "ctaTitle": "",
+       "headers": [
+        "PLAYER",
+        "GAME",
+        "xFG%"
+       ],
+       "rows": [
+        {
+         "columns": [
+          "Bones Hyland",
+          "LAC @ MIN",
+          "17.0%"
+         ],
+         "video": {
+          "playerId": 0,
+          "gameId": null,
+          "eventNum": 0
+         }
+        },
+        {
+         "columns": [
+          "Coby White",
+          "CHA @ BOS",
+          "19.8%"
+         ],
+         "video": {
+          "playerId": 0,
+          "gameId": null,
+          "eventNum": 0
+         }
+        },
+        {
+         "columns": [
+          "OG Anunoby",
+          "NYK @ CHI",
+          "20.6%"
+         ],
+         "video": {
+          "playerId": 0,
+          "gameId": null,
+          "eventNum": 0
+         }
+        },
+        {
+         "columns": [
+          "Grayson Allen",
+          "CHA @ BOS",
+          "20.7%"
+         ],
+         "video": {
+          "playerId": 0,
+          "gameId": null,
+          "eventNum": 0
+         }
+        },
+        {
+         "columns": [
+          "Braden Smith",
+          "IND @ ATL",
+          "20.9%"
+         ],
+         "video": {
+          "playerId": 0,
+          "gameId": null,
+          "eventNum": 0
+         }
+        }
+       ],
+       "meta": {
+        "leaderboardTitle": "MOST DIFFICULT SHOTS",
+        "leaderboardSubTitle": "Defensive contest, shot angle, etc. these are hardest shots over 10ft from the last seven days.",
+        "leaderboardStat": "Shot Difficulty",
+        "leaderboardStatShort": "SD%",
+        "linksToVideo": false
+       }
+      }
+     ]
+    },
+    "playercards": {
+     "name": "playercards",
+     "id": 6,
+     "blockTitle": "Season Shot Difficulty Leaders",
+     "blockCta": "More",
+     "blockLink": "/inside-the-game/player/shot-difficulty",
+     "data": [
+      {
+       "playerId": "1642285",
+       "firstName": "Cam",
+       "lastName": "Spencer",
+       "teamId": 1610612763,
+       "teamName": "Memphis Grizzlies",
+       "statValue": "11.4%",
+       "statLabel": "FG% ABOVE EXPECTED"
+      }
+     ]
+    },
+    "blueprintPost": {
+     "name": "blueprint-post",
+     "id": 6,
+     "data": {
+      "hasGames": true,
+      "games": [
+       {
+        "gameID": "0022601205",
+        "gameDate": "2026-12-06",
+        "awayTeamID": 1610612756,
+        "homeTeamID": 1610612745,
+        "awayTeamName": "Suns",
+        "homeTeamName": "Rockets",
+        "awayTeamAbbreviation": "PHX",
+        "homeTeamAbbreviation": "HOU",
+        "pregameBlueprintAvailable": true,
+        "postgameBlueprintAvailable": true
+       }
+      ],
+      "reportType": "Postgame",
+      "reportStatus": 3
+     }
+    },
+    "blueprintPre": {
+     "name": "blueprint-pre",
+     "id": 7,
+     "data": {
+      "hasGames": true,
+      "games": [
+       {
+        "gameID": "0022601212",
+        "gameDate": "2026-12-07",
+        "awayTeamID": 1610612748,
+        "homeTeamID": 1610612754,
+        "awayTeamName": "Heat",
+        "homeTeamName": "Pacers",
+        "awayTeamAbbreviation": "MIA",
+        "homeTeamAbbreviation": "IND",
+        "pregameBlueprintAvailable": true,
+        "postgameBlueprintAvailable": false
+       }
+      ],
+      "reportType": "Pregame",
+      "reportStatus": 1
+     }
+    }
+   }
+  }
+ },
+ "page": "/inside-the-game",
+ "query": {},
+ "buildId": "jLTrvBxL1rkIJTZrtScHN",
+ "isFallback": false,
+ "isExperimentalCompile": false,
+ "gssp": true,
+ "appGip": true,
+ "locale": "en",
+ "locales": [
+  "en",
+  "es",
+  "fr",
+  "ja",
+  "pt"
+ ],
+ "defaultLocale": "en",
+ "scriptLoader": []
+}

@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Models and calculators: nba_player–nba_team"
 sidebar_label: "Models and calculators: nba_player–nba_team"
-sidebar_position: 14
+sidebar_position: 15
 description: "NBA — additional Python functions — Models and calculators: nba_player–nba_team — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Models and calculators: nba_player–nba_team

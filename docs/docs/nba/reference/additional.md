@@ -60,6 +60,14 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_pbp_possession_flags](additional/nba-stats-api-2.md#nba_pbp_possession_flags) | Add each row's possession offense, defense and flags from the stats.nba.com possessions release. |
 | [nba_possessions_canonical](additional/nba-stats-api-2.md#nba_possessions_canonical) | Add the NCAA possessions view's remaining columns to `{nba,wnba}_stats_possessions` rows. |
 
+## NBA.com Inside the Game
+
+| Function | Summary |
+|---|---|
+| [nba_game_report](additional/nba-com-inside-the-game.md#nba_game_report) | Fetch and parse an NBA.com Inside the Game blueprint report for one game (2026-27 onward). |
+| [nba_game_report_game_ids](additional/nba-com-inside-the-game.md#nba_game_report_game_ids) | The season's game ids worth a blueprint request, from stats.nba.com's schedule. |
+| [nba_game_reports](additional/nba-com-inside-the-game.md#nba_game_reports) | Fetch blueprint reports for many games and stack each frame (2026-27 onward). |
+
 ## NBA Official Injury Report
 
 | Function | Summary |

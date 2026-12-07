@@ -184,6 +184,27 @@ df = parse_nba_injury_report("Injury-Report_2026-01-15_05_30PM.pdf")  # path
 df = parse_nba_injury_report(pdf_bytes)                                # bytes
 ```
 
+### `parse_nba_game_report` {#parse_nba_game_report}
+
+`sportsdataverse.nba.parse_nba_game_report(payload, *, pregame=False, return_as_pandas=False)`
+parses one NBA.com Inside the Game blueprint report, the page
+[`nba_game_report`](../nba/reference/additional/nba-com-inside-the-game.md#nba_game_report)
+fetches.
+
+- `payload` is either the page's `__NEXT_DATA__` JSON document (the report sits at
+  `props.pageProps.report`) or the bare report dict `nba_game_report(..., raw=True)` returns.
+- It returns a dict of frames: the postgame tables, or the pregame ones with `pregame=True`.
+- It never raises on a page without a report (a game before 2026-27, a WNBA or unknown id, a
+  pregame page after tip-off) or without a module: those frames have zero rows and the full schema.
+
+```python
+import json
+from sportsdataverse.nba import parse_nba_game_report
+
+frames = parse_nba_game_report(json.load(open("0022600300.json")))
+frames["shots"].select("shooter_last_name", "exp_fg_pct", "shot_made")
+```
+
 ## Adding a new parser
 
 1. Write the parser in `sportsdataverse/_common_espn_parsers.py`

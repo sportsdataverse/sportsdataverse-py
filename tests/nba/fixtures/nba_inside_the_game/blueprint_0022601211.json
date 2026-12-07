@@ -1,0 +1,1165 @@
+{
+ "props": {
+  "pageProps": {
+   "layout": {},
+   "region": "united-states",
+   "seo": [
+    {
+     "name": "og:locale",
+     "content": "en_US"
+    },
+    {
+     "name": "og:site_name",
+     "content": "NBA.com"
+    },
+    {
+     "name": "og:type",
+     "content": "website"
+    },
+    {
+     "name": "twitter:site",
+     "content": "@NBA"
+    },
+    {
+     "name": "twitter:card",
+     "content": "summary_large_image"
+    },
+    {
+     "name": "schemaType",
+     "content": "article"
+    }
+   ],
+   "banner": {
+    "desktop": "https://cdn.nba.com/manage/2025/09/header-inside-the-game-desktop.png",
+    "mobile": "https://cdn.nba.com/manage/2025/09/header-inside-the-gamemobile-scaled.png"
+   },
+   "gameId": "0022601211",
+   "report": {
+    "game_header": {
+     "gameId": "0022601211",
+     "gameCode": "20261206/SACDEN",
+     "gameStatus": 3,
+     "gameStatusText": "Final",
+     "gameBreakStatus": "Final",
+     "period": 4,
+     "gameClock": "PT00M00.00S",
+     "gameTimeUTC": "2026-12-07T02:00:00Z",
+     "gameEt": "2026-12-06T21:00:00",
+     "seasonYear": "2026-27",
+     "seasonType": "Regular Season",
+     "regulationPeriods": 4,
+     "seriesGameNumber": "",
+     "seriesText": "",
+     "ifNecessary": false,
+     "targetScoreEnding": false,
+     "targetScorePeriod": 0,
+     "targetScore": 0,
+     "actualStartTimeUTC": "2026-12-07T02:10:37Z",
+     "actualEndTimeUTC": "2026-12-07T04:17:15Z",
+     "gameDurationSeconds": 7598,
+     "poRound": 0,
+     "poRoundDesc": "",
+     "gameSubtype": "",
+     "seriesConference": "",
+     "seriesSubText": "",
+     "gameLabel": "",
+     "gameSubLabel": "",
+     "scoreStripSpoilerHeader": "",
+     "scoreStripNonSpoilerHeader": "",
+     "isNeutral": false,
+     "homeTeam": {
+      "teamId": 1610612743,
+      "teamName": "Nuggets",
+      "teamCity": "Denver",
+      "teamTricode": "DEN",
+      "teamSlug": "nuggets",
+      "wins": 12,
+      "losses": 9,
+      "score": 115,
+      "seed": 0,
+      "inBonus": null,
+      "timeoutsRemaining": 1,
+      "groupWins": 3,
+      "groupLosses": 1,
+      "periods": [
+       {
+        "period": 1,
+        "periodType": "REGULAR",
+        "score": 34
+       },
+       {
+        "period": 2,
+        "periodType": "REGULAR",
+        "score": 24
+       },
+       {
+        "period": 3,
+        "periodType": "REGULAR",
+        "score": 27
+       },
+       {
+        "period": 4,
+        "periodType": "REGULAR",
+        "score": 30
+       }
+      ],
+      "starters": [
+       {
+        "personId": 203932,
+        "position": "PF",
+        "lastName": "Gordon",
+        "firstName": "Aaron",
+        "status": "Confirmed"
+       },
+       {
+        "personId": 203999,
+        "position": "C",
+        "lastName": "Jokić",
+        "firstName": "Nikola",
+        "status": "Confirmed"
+       },
+       {
+        "personId": 1627750,
+        "position": "PG",
+        "lastName": "Murray",
+        "firstName": "Jamal",
+        "status": "Confirmed"
+       },
+       {
+        "personId": 1629661,
+        "position": "SF",
+        "lastName": "Johnson",
+        "firstName": "Cameron",
+        "status": "Confirmed"
+       },
+       {
+        "personId": 1631128,
+        "position": "SG",
+        "lastName": "Braun",
+        "firstName": "Christian",
+        "status": "Confirmed"
+       }
+      ]
+     },
+     "awayTeam": {
+      "teamId": 1610612758,
+      "teamName": "Kings",
+      "teamCity": "Sacramento",
+      "teamTricode": "SAC",
+      "teamSlug": "kings",
+      "wins": 2,
+      "losses": 20,
+      "score": 102,
+      "seed": 0,
+      "inBonus": null,
+      "timeoutsRemaining": 1,
+      "groupWins": 0,
+      "groupLosses": 4,
+      "periods": [
+       {
+        "period": 1,
+        "periodType": "REGULAR",
+        "score": 21
+       },
+       {
+        "period": 2,
+        "periodType": "REGULAR",
+        "score": 17
+       },
+       {
+        "period": 3,
+        "periodType": "REGULAR",
+        "score": 35
+       },
+       {
+        "period": 4,
+        "periodType": "REGULAR",
+        "score": 29
+       }
+      ],
+      "starters": [
+       {
+        "personId": 1627734,
+        "position": "C",
+        "lastName": "Sabonis",
+        "firstName": "Domantas",
+        "status": "Confirmed"
+       },
+       {
+        "personId": 1629631,
+        "position": "SF",
+        "lastName": "Hunter",
+        "firstName": "De'Andre",
+        "status": "Confirmed"
+       },
+       {
+        "personId": 1630173,
+        "position": "PF",
+        "lastName": "Achiuwa",
+        "firstName": "Precious",
+        "status": "Confirmed"
+       },
+       {
+        "personId": 1631099,
+        "position": "SG",
+        "lastName": "Murray",
+        "firstName": "Keegan",
+        "status": "Confirmed"
+       },
+       {
+        "personId": 1643411,
+        "position": "PG",
+        "lastName": "Acuff Jr.",
+        "firstName": "Darius",
+        "status": "Confirmed"
+       }
+      ]
+     },
+     "reportModules": [
+      {
+       "moduleType": "game_header",
+       "order": 0
+      },
+      {
+       "moduleType": "defining_moments",
+       "order": 1
+      },
+      {
+       "moduleType": "top_performers",
+       "order": 2
+      },
+      {
+       "moduleType": "shot_difficulty",
+       "order": 3
+      },
+      {
+       "moduleType": "gravity_spotlight",
+       "order": 4
+      },
+      {
+       "moduleType": "team_top_sets",
+       "order": 5
+      },
+      {
+       "moduleType": "defensive_spotlight",
+       "order": 6
+      },
+      {
+       "moduleType": "leverage_spotlight",
+       "order": 7
+      }
+     ],
+     "gameOverview": {
+      "title": "The Denver Nuggets Earn the Win",
+      "body": "The Denver Nuggets defeated the Sacramento Kings 115-102. Nikola Jokić led the Nuggets with 30 points, 13 rebounds and 10 assists on 12-for-23 shooting, while DeMar DeRozan added 19 points on 7-for-11 accuracy. For Sacramento, De'Andre Hunter scored 26 points with 10 rebounds, and Darius Acuff Jr. contributed 22 points with 5 assists.\n\nDenver controlled the contest through two scoring runs that proved decisive. The Nuggets went on a 22–8 run spanning the first and second quarters, establishing early momentum. Later, in the fourth quarter, Denver extended its lead with a 13–5 run that sealed the outcome. The Denver Nuggets paired a substantial advantage in bench scoring with an edge in paint scoring over the Sacramento Kings.\n\nJokić's efficiency stood out in the closing stretch. With the score at 108–93 in favor of the Nuggets with 3:28 remaining in the fourth, Jokić knocked down a jumper that reflected his command of the game. His shooting finished 7.5 percentage points above expectation, demonstrating his ability to convert at a rate higher than an average NBA player would be expected to achieve against the same tracked shot opportunities. Jokić's Total Leverage of 2.4 underscored his overall impact, while Darius Acuff Jr. drew above-expected defensive pressure with an Average Gravity of 13.7, indicating the offensive attention Sacramento's playmaker commanded from Denver's defense."
+     }
+    },
+    "defining_moments": {
+     "gameId": "0022601211",
+     "moduleType": "defining_moments",
+     "definingMoments": [
+      {
+       "guid": "04a93f40-26b6-8a5c-f0a1-ee0d443acf04",
+       "rank": 1,
+       "title": "Nikola Jokić Connects on the Jumper",
+       "summary": "Ryan Nembhard found Nikola Jokić, who delivered the turnaround jumper, making it 108–93 in favor of the Nuggets with 3:28 remaining in the fourth.",
+       "category": "Scoring",
+       "eventNum": 610,
+       "largeHls": "https://videos.nba.com/nba/pbp/media/2026/12/06/0022601211/610/04a93f40-26b6-8a5c-f0a1-ee0d443acf04_hls_3500kbps_1280x720.m3u8",
+       "largeUrl": "https://videos.nba.com/nba/pbp/media/2026/12/06/0022601211/610/04a93f40-26b6-8a5c-f0a1-ee0d443acf04_1280x720.mp4",
+       "playerId": 203999,
+       "smallHls": "",
+       "smallUrl": "https://videos.nba.com/nba/pbp/media/2026/12/06/0022601211/610/04a93f40-26b6-8a5c-f0a1-ee0d443acf04_320x180.mp4",
+       "mediumHls": "",
+       "mediumUrl": "https://videos.nba.com/nba/pbp/media/2026/12/06/0022601211/610/04a93f40-26b6-8a5c-f0a1-ee0d443acf04_960x540.mp4",
+       "playListUrl": "https://videos.nba.com/nba/pbp/media/2026/12/06/0022601211/610/04a93f40-26b6-8a5c-f0a1-ee0d443acf04.m3u8",
+       "largeDuration": 10033,
+       "smallDuration": 10033,
+       "largeThumbnail": "https://videos.nba.com/nba/pbp/media/2026/12/06/0022601211/610/04a93f40-26b6-8a5c-f0a1-ee0d443acf04_1280x720.jpg",
+       "mediumDuration": 10033,
+       "smallThumbnail": "https://videos.nba.com/nba/pbp/media/2026/12/06/0022601211/610/04a93f40-26b6-8a5c-f0a1-ee0d443acf04_320x180.jpg",
+       "mediumThumbnail": "https://videos.nba.com/nba/pbp/media/2026/12/06/0022601211/610/04a93f40-26b6-8a5c-f0a1-ee0d443acf04_960x540.jpg"
+      },
+      {
+       "guid": "58adaddc-9626-b3c3-3f4d-25ec9d112a8e",
+       "rank": 2,
+       "title": "Trevon Brazile Throws It Down",
+       "summary": "With 1.8 seconds left in the second, Nikola Jokić set up Trevon Brazile for the dunk, and the Nuggets led 58–38.",
+       "category": "Scoring",
+       "eventNum": 315,
+       "largeHls": "https://videos.nba.com/nba/pbp/media/2026/12/06/0022601211/315/58adaddc-9626-b3c3-3f4d-25ec9d112a8e_hls_3500kbps_1280x720.m3u8",
+       "largeUrl": "https://videos.nba.com/nba/pbp/media/2026/12/06/0022601211/315/58adaddc-9626-b3c3-3f4d-25ec9d112a8e_1280x720.mp4",
+       "playerId": 1642350,
+       "smallHls": "",
+       "smallUrl": "https://videos.nba.com/nba/pbp/media/2026/12/06/0022601211/315/58adaddc-9626-b3c3-3f4d-25ec9d112a8e_320x180.mp4",
+       "mediumHls": "",
+       "mediumUrl": "https://videos.nba.com/nba/pbp/media/2026/12/06/0022601211/315/58adaddc-9626-b3c3-3f4d-25ec9d112a8e_960x540.mp4",
+       "playListUrl": "https://videos.nba.com/nba/pbp/media/2026/12/06/0022601211/315/58adaddc-9626-b3c3-3f4d-25ec9d112a8e.m3u8",
+       "largeDuration": 8500,
+       "smallDuration": 8500,
+       "largeThumbnail": "https://videos.nba.com/nba/pbp/media/2026/12/06/0022601211/315/58adaddc-9626-b3c3-3f4d-25ec9d112a8e_1280x720.jpg",
+       "mediumDuration": 8500,
+       "smallThumbnail": "https://videos.nba.com/nba/pbp/media/2026/12/06/0022601211/315/58adaddc-9626-b3c3-3f4d-25ec9d112a8e_320x180.jpg",
+       "mediumThumbnail": "https://videos.nba.com/nba/pbp/media/2026/12/06/0022601211/315/58adaddc-9626-b3c3-3f4d-25ec9d112a8e_960x540.jpg"
+      }
+     ]
+    },
+    "top_performers": {
+     "gameId": "0022601211",
+     "moduleType": "top_performers",
+     "topPerformers": [
+      {
+       "teamId": 1610612743,
+       "summary": "Nikola Jokić led the Denver Nuggets with 30 points, anchoring the offensive attack with consistent scoring production.",
+       "lastName": "Jokić",
+       "playerId": 203999,
+       "teamCity": "Denver",
+       "teamName": "Nuggets",
+       "unitType": "int",
+       "firstName": "Nikola",
+       "statValue": 30,
+       "statCategory": "Points",
+       "teamAbbreviation": "DEN"
+      },
+      {
+       "teamId": 1610612758,
+       "summary": "Domantas Sabonis secured 13 rebounds for the Sacramento Kings, controlling the glass and providing multiple second-chance opportunities.",
+       "lastName": "Sabonis",
+       "playerId": 1627734,
+       "teamCity": "Sacramento",
+       "teamName": "Kings",
+       "unitType": "int",
+       "firstName": "Domantas",
+       "statValue": 13,
+       "statCategory": "Rebounds",
+       "teamAbbreviation": "SAC"
+      },
+      {
+       "teamId": 1610612743,
+       "summary": "Jamal Murray distributed 6 assists for the Denver Nuggets, facilitating ball movement and creating scoring chances for teammates.",
+       "lastName": "Murray",
+       "playerId": 1627750,
+       "teamCity": "Denver",
+       "teamName": "Nuggets",
+       "unitType": "int",
+       "firstName": "Jamal",
+       "statValue": 6,
+       "statCategory": "Assists",
+       "teamAbbreviation": "DEN"
+      },
+      {
+       "teamId": 1610612758,
+       "summary": "Keegan Murray connected on 5 three-pointers for the Sacramento Kings, providing efficient perimeter scoring throughout the game.",
+       "lastName": "Murray",
+       "playerId": 1631099,
+       "teamCity": "Sacramento",
+       "teamName": "Kings",
+       "unitType": "int",
+       "firstName": "Keegan",
+       "statValue": 5,
+       "statCategory": "3PM",
+       "teamAbbreviation": "SAC"
+      }
+     ]
+    },
+    "shot_difficulty": {
+     "gameId": "0022601211",
+     "moduleType": "shot_difficulty",
+     "shotDifficulty": [
+      {
+       "period": 1,
+       "gameClockTime": "11:10",
+       "shotClockTime": 16,
+       "shotType": "3pt",
+       "homeTeamScore": 3,
+       "awayTeamScore": 0,
+       "success": false,
+       "featured": true,
+       "shooter": {
+        "playerId": 203932,
+        "firstName": "Aaron",
+        "lastName": "Gordon",
+        "nameI": "A. Gordon",
+        "teamId": 1610612743,
+        "teamCity": "Denver",
+        "teamName": "Nuggets",
+        "teamAbbreviation": "DEN"
+       },
+       "defender": {
+        "playerId": 1631099,
+        "firstName": "Keegan",
+        "lastName": "Murray",
+        "nameI": "K. Murray",
+        "teamId": 1610612758,
+        "teamCity": "Sacramento",
+        "teamName": "Kings",
+        "teamAbbreviation": "SAC"
+       },
+       "attributes": {
+        "contestDistance": 20,
+        "contestHeight": 104.5,
+        "shotVertical": 13.2,
+        "shooterSpeed": 1.1,
+        "shotDistance": 22.7,
+        "releaseTime": 0.8,
+        "result": "MISS"
+       },
+       "expFieldGoalPct": 0.364,
+       "ngssEventId": 15,
+       "x": -229,
+       "y": 12
+      },
+      {
+       "period": 1,
+       "gameClockTime": "10:44",
+       "shotClockTime": 18,
+       "shotType": "3pt",
+       "homeTeamScore": 3,
+       "awayTeamScore": 0,
+       "success": false,
+       "featured": true,
+       "shooter": {
+        "playerId": 203999,
+        "firstName": "Nikola",
+        "lastName": "Jokić",
+        "nameI": "N. Jokić",
+        "teamId": 1610612743,
+        "teamCity": "Denver",
+        "teamName": "Nuggets",
+        "teamAbbreviation": "DEN"
+       },
+       "defender": {
+        "playerId": 1627734,
+        "firstName": "Domantas",
+        "lastName": "Sabonis",
+        "nameI": "D. Sabonis",
+        "teamId": 1610612758,
+        "teamCity": "Sacramento",
+        "teamName": "Kings",
+        "teamAbbreviation": "SAC"
+       },
+       "attributes": {
+        "contestDistance": 28.5,
+        "contestHeight": 102.2,
+        "shotVertical": 5.9,
+        "shooterSpeed": 2.6,
+        "shotDistance": 27.6,
+        "releaseTime": 0.8,
+        "result": "MISS"
+       },
+       "expFieldGoalPct": 0.29,
+       "ngssEventId": 19,
+       "x": 5,
+       "y": 261
+      },
+      {
+       "period": 1,
+       "gameClockTime": "10:27",
+       "shotClockTime": 11,
+       "shotType": "2pt",
+       "homeTeamScore": 3,
+       "awayTeamScore": 0,
+       "success": false,
+       "featured": true,
+       "shooter": {
+        "playerId": 1630173,
+        "firstName": "Precious",
+        "lastName": "Achiuwa",
+        "nameI": "P. Achiuwa",
+        "teamId": 1610612758,
+        "teamCity": "Sacramento",
+        "teamName": "Kings",
+        "teamAbbreviation": "SAC"
+       },
+       "defender": {
+        "playerId": 203932,
+        "firstName": "Aaron",
+        "lastName": "Gordon",
+        "nameI": "A. Gordon",
+        "teamId": 1610612743,
+        "teamCity": "Denver",
+        "teamName": "Nuggets",
+        "teamAbbreviation": "DEN"
+       },
+       "attributes": {
+        "contestDistance": 22.2,
+        "contestHeight": 100,
+        "shotVertical": 10.4,
+        "shooterSpeed": 7.1,
+        "shotDistance": 7.8,
+        "releaseTime": 0,
+        "result": "MISS"
+       },
+       "expFieldGoalPct": 0.381,
+       "ngssEventId": 21,
+       "x": -32,
+       "y": 38
+      },
+      {
+       "period": 1,
+       "gameClockTime": "10:08",
+       "shotClockTime": 7,
+       "shotType": "2pt",
+       "homeTeamScore": 5,
+       "awayTeamScore": 0,
+       "success": true,
+       "featured": true,
+       "shooter": {
+        "playerId": 1631128,
+        "firstName": "Christian",
+        "lastName": "Braun",
+        "nameI": "C. Braun",
+        "teamId": 1610612743,
+        "teamCity": "Denver",
+        "teamName": "Nuggets",
+        "teamAbbreviation": "DEN"
+       },
+       "defender": {
+        "playerId": 1630173,
+        "firstName": "Precious",
+        "lastName": "Achiuwa",
+        "nameI": "P. Achiuwa",
+        "teamId": 1610612758,
+        "teamCity": "Sacramento",
+        "teamName": "Kings",
+        "teamAbbreviation": "SAC"
+       },
+       "attributes": {
+        "contestDistance": 30.2,
+        "contestHeight": 91.4,
+        "shotVertical": 16.5,
+        "shooterSpeed": 1,
+        "shotDistance": 1.8,
+        "releaseTime": 0,
+        "result": "MADE"
+       },
+       "expFieldGoalPct": 0.801,
+       "ngssEventId": 23,
+       "x": -2,
+       "y": 12
+      },
+      {
+       "period": 1,
+       "gameClockTime": "9:44",
+       "shotClockTime": 3.7,
+       "shotType": "2pt",
+       "homeTeamScore": 5,
+       "awayTeamScore": 0,
+       "success": false,
+       "featured": true,
+       "shooter": {
+        "playerId": 1643411,
+        "firstName": "Darius",
+        "lastName": "Acuff Jr.",
+        "nameI": "D. Acuff Jr.",
+        "teamId": 1610612758,
+        "teamCity": "Sacramento",
+        "teamName": "Kings",
+        "teamAbbreviation": "SAC"
+       },
+       "defender": {
+        "playerId": 1631128,
+        "firstName": "Christian",
+        "lastName": "Braun",
+        "nameI": "C. Braun",
+        "teamId": 1610612743,
+        "teamCity": "Denver",
+        "teamName": "Nuggets",
+        "teamAbbreviation": "DEN"
+       },
+       "attributes": {
+        "contestDistance": 15.5,
+        "contestHeight": 101.3,
+        "shotVertical": 10.7,
+        "shooterSpeed": 15.4,
+        "shotDistance": 3,
+        "releaseTime": 0,
+        "result": "MISS"
+       },
+       "expFieldGoalPct": 0.477,
+       "ngssEventId": 25,
+       "x": -24,
+       "y": 8
+      },
+      {
+       "period": 1,
+       "gameClockTime": "9:40",
+       "shotClockTime": 13,
+       "shotType": "2pt",
+       "homeTeamScore": 5,
+       "awayTeamScore": 0,
+       "success": false,
+       "featured": true,
+       "shooter": {
+        "playerId": 1630173,
+        "firstName": "Precious",
+        "lastName": "Achiuwa",
+        "nameI": "P. Achiuwa",
+        "teamId": 1610612758,
+        "teamCity": "Sacramento",
+        "teamName": "Kings",
+        "teamAbbreviation": "SAC"
+       },
+       "defender": {
+        "playerId": 203999,
+        "firstName": "Nikola",
+        "lastName": "Jokić",
+        "nameI": "N. Jokić",
+        "teamId": 1610612743,
+        "teamCity": "Denver",
+        "teamName": "Nuggets",
+        "teamAbbreviation": "DEN"
+       },
+       "attributes": {
+        "contestDistance": 29.1,
+        "contestHeight": 94.2,
+        "shotVertical": 11,
+        "shooterSpeed": 1.5,
+        "shotDistance": 2.8,
+        "releaseTime": 0,
+        "result": "MISS"
+       },
+       "expFieldGoalPct": 0.549,
+       "ngssEventId": 27,
+       "x": -39,
+       "y": 5
+      }
+     ],
+     "homeTeamSummary": "Nikola Jokić made 12 of 23 shots for 52.2% from the field, converting 2 of 7 three-pointers. He shot 7.5 percentage points above the expected 44.7% difficulty level for his attempts, demonstrating efficient shot selection and execution.",
+     "awayTeamSummary": "De'Andre Hunter connected on 9 of 17 shots at 52.9% from the field, including 3 of 9 from three-point range. He finished 2.1 percentage points above the expected 50.8% shot difficulty, maintaining consistency across his looks."
+    },
+    "gravity_spotlight": {
+     "gameId": "0022601211",
+     "moduleType": "gravity_spotlight",
+     "homePlayerId": 1627750,
+     "awayPlayerId": 1643411,
+     "homeOverallGravity": 9.357,
+     "homeOffBallPerimeter": 14.188,
+     "homeOnBallPerimeter": 0.467,
+     "homeOffBallInterior": 9.308,
+     "homeOnBallInterior": 20.118,
+     "awayOverallGravity": 13.652,
+     "awayOffBallPerimeter": 18.305,
+     "awayOnBallPerimeter": 12.385,
+     "awayOffBallInterior": 12.417,
+     "awayOnBallInterior": -3.064,
+     "homePlayerFirstName": "Jamal",
+     "homePlayerLastName": "Murray",
+     "homePlayerJersey": "27",
+     "homePlayerPosition": "PG",
+     "awayPlayerFirstName": "Darius",
+     "awayPlayerLastName": "Acuff Jr.",
+     "awayPlayerJersey": "5",
+     "awayPlayerPosition": "PG",
+     "homeSummary": "Jamal Murray of the Denver Nuggets drew above-expected defensive pressure overall, posting an Average Gravity of 9.4 and leading the team in that measure. His 14.2 off-ball perimeter Gravity—pressure drawn without the ball more than 20 feet from the basket—was the primary driver of his attention.",
+     "awaySummary": "Darius Acuff Jr. of the Sacramento Kings drew above-expected defensive pressure across tracked situations, recording an Average Gravity of 13.7. His off-ball perimeter Gravity reached 18.3, with an additional 12.4 on-ball perimeter Gravity showing sustained attention both with and without possession on the perimeter.",
+     "homeGravityHeatMap": {
+      "playerId": 1627750,
+      "playerName": "Jamal Murray",
+      "gameId": "0022601211",
+      "frames": {
+       "total": 1406,
+       "onBall": 541
+      },
+      "heatmaps": {
+       "overall": {
+        "grid": [
+         [
+          0,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          0
+         ]
+        ],
+        "shape": [
+         47,
+         50
+        ],
+        "extent": {
+         "x": [
+          -25,
+          25
+         ],
+         "y": [
+          -47,
+          0
+         ]
+        },
+        "vmax": 141.66,
+        "dtype": "int8",
+        "encoding": "raw"
+       },
+       "onBall": {
+        "grid": [
+         [
+          0,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          0
+         ]
+        ],
+        "shape": [
+         47,
+         50
+        ],
+        "extent": {
+         "x": [
+          -25,
+          25
+         ],
+         "y": [
+          -47,
+          0
+         ]
+        },
+        "vmax": 45.06,
+        "dtype": "int8",
+        "encoding": "raw"
+       },
+       "offBall": {
+        "grid": [
+         [
+          0,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          0
+         ]
+        ],
+        "shape": [
+         47,
+         50
+        ],
+        "extent": {
+         "x": [
+          -25,
+          25
+         ],
+         "y": [
+          -47,
+          0
+         ]
+        },
+        "vmax": 141.66,
+        "dtype": "int8",
+        "encoding": "raw"
+       }
+      }
+     },
+     "awayGravityHeatMap": {
+      "playerId": 1643411,
+      "playerName": "Darius Acuff Jr.",
+      "gameId": "0022601211",
+      "frames": {
+       "total": 1661,
+       "onBall": 868
+      },
+      "heatmaps": {
+       "overall": {
+        "grid": [
+         [
+          2,
+          2,
+          2
+         ],
+         [
+          7,
+          8,
+          9
+         ]
+        ],
+        "shape": [
+         47,
+         50
+        ],
+        "extent": {
+         "x": [
+          -25,
+          25
+         ],
+         "y": [
+          -47,
+          0
+         ]
+        },
+        "vmax": 122.27,
+        "dtype": "int8",
+        "encoding": "raw"
+       },
+       "onBall": {
+        "grid": [
+         [
+          0,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          0
+         ]
+        ],
+        "shape": [
+         47,
+         50
+        ],
+        "extent": {
+         "x": [
+          -25,
+          25
+         ],
+         "y": [
+          -47,
+          0
+         ]
+        },
+        "vmax": 65.35,
+        "dtype": "int8",
+        "encoding": "raw"
+       },
+       "offBall": {
+        "grid": [
+         [
+          2,
+          2,
+          2
+         ],
+         [
+          7,
+          8,
+          9
+         ]
+        ],
+        "shape": [
+         47,
+         50
+        ],
+        "extent": {
+         "x": [
+          -25,
+          25
+         ],
+         "y": [
+          -47,
+          0
+         ]
+        },
+        "vmax": 122.27,
+        "dtype": "int8",
+        "encoding": "raw"
+       }
+      }
+     }
+    },
+    "team_top_sets": {
+     "gameId": "0022601211",
+     "homeTeam": {
+      "teamId": 1610612743,
+      "teamName": "Denver Nuggets",
+      "clusters": [
+       {
+        "teamClusterId": 62,
+        "overallClusterSize": 40,
+        "overallScoringEfficiency": 0.35,
+        "overallShotEfficiency": 0.75,
+        "overallShotScoringEfficiency": 0.4666666666666667,
+        "overall2FGM": 9,
+        "overall2FGA": 12,
+        "overall3FGM": 5,
+        "overall3FGA": 4,
+        "overallNoShot": 10,
+        "gameClusterSize": 1,
+        "gameScoringEfficiency": 0,
+        "gameShotEfficiency": 1,
+        "gameShotScoringEfficiency": 0,
+        "game2FGM": 0,
+        "game2FGA": 0,
+        "game3FGM": 0,
+        "game3FGA": 1,
+        "gameNoShot": 0,
+        "plays": [
+         {
+          "seqId": "01a24e8b-ba13-89f1-8f67-002260121143",
+          "gameId": "0022601211",
+          "vtmName": "Sacramento Kings",
+          "vtmId": 1610612758,
+          "htmName": "Denver Nuggets",
+          "htmId": 1610612743,
+          "gameDate": "2026-12-06",
+          "otmId": 1610612743,
+          "dtmId": 1610612758,
+          "period": 3,
+          "gameClockStart": "5:59",
+          "gameClockEnd": "5:54",
+          "utcStart": "2026-12-07T03:28:29.715Z",
+          "utcEnd": "2026-12-07T03:28:34.848Z",
+          "endEventId": 394,
+          "endEventType": "3FGA",
+          "globalClusterId": null,
+          "teamClusterId": 62,
+          "simToGlobalCluster": null,
+          "simToTeamCluster": 0.9478213985529232,
+          "video": {
+           "mp4": [
+            {
+             "video": "https://videos.nba.com/nba/play-finder/0022601211/01a24e8b-ba13-89f1-8f67-002260121143/01a24e8b-ba13-89f1-8f67-002260121143_320x180.mp4",
+             "width": 320,
+             "height": 180,
+             "duration": 10143,
+             "thumbnail": "https://videos.nba.com/nba/play-finder/0022601211/01a24e8b-ba13-89f1-8f67-002260121143/01a24e8b-ba13-89f1-8f67-002260121143_320x180.0000000.jpg"
+            }
+           ],
+           "hls": [
+            {
+             "video": "https://videos.nba.com/nba/play-finder/0022601211/01a24e8b-ba13-89f1-8f67-002260121143/01a24e8b-ba13-89f1-8f67-002260121143_hls_480x270.m3u8",
+             "width": 480,
+             "height": 270,
+             "duration": 10143
+            }
+           ],
+           "cc": {
+            "scc": null,
+            "srt": "https://videos.nba.com/nba/play-finder/0022601211/01a24e8b-ba13-89f1-8f67-002260121143/01a24e8b-ba13-89f1-8f67-002260121143.srt",
+            "vtt": "https://videos.nba.com/nba/play-finder/0022601211/01a24e8b-ba13-89f1-8f67-002260121143/01a24e8b-ba13-89f1-8f67-002260121143.vtt"
+           }
+          },
+          "details": {}
+         }
+        ]
+       }
+      ]
+     },
+     "awayTeam": {
+      "teamId": 1610612758,
+      "teamName": "Sacramento Kings",
+      "clusters": [
+       {
+        "teamClusterId": 526,
+        "overallClusterSize": 10,
+        "overallScoringEfficiency": 0.4,
+        "overallShotEfficiency": 0.7,
+        "overallShotScoringEfficiency": 0.5714285714285714,
+        "overall2FGM": 4,
+        "overall2FGA": 3,
+        "overall3FGM": 0,
+        "overall3FGA": 0,
+        "overallNoShot": 3,
+        "gameClusterSize": 3,
+        "gameScoringEfficiency": 1,
+        "gameShotEfficiency": 1,
+        "gameShotScoringEfficiency": 1,
+        "game2FGM": 3,
+        "game2FGA": 0,
+        "game3FGM": 0,
+        "game3FGA": 0,
+        "gameNoShot": 0,
+        "plays": [
+         {
+          "seqId": "01a24e56-0f52-8f2d-89a0-0022601211bc",
+          "gameId": "0022601211",
+          "vtmName": "Sacramento Kings",
+          "vtmId": 1610612758,
+          "htmName": "Denver Nuggets",
+          "htmId": 1610612743,
+          "gameDate": "2026-12-06",
+          "otmId": 1610612758,
+          "dtmId": 1610612743,
+          "period": 1,
+          "gameClockStart": "2:10",
+          "gameClockEnd": "2:03",
+          "utcStart": "2026-12-07T02:29:52.594Z",
+          "utcEnd": "2026-12-07T02:29:59.193Z",
+          "endEventId": 119,
+          "endEventType": "2FGM",
+          "globalClusterId": null,
+          "teamClusterId": 526,
+          "simToGlobalCluster": null,
+          "simToTeamCluster": 0.9713684510682788,
+          "video": {
+           "mp4": [
+            {
+             "video": "https://videos.nba.com/nba/play-finder/0022601211/01a24e56-0f52-8f2d-89a0-0022601211bc/01a24e56-0f52-8f2d-89a0-0022601211bc_320x180.mp4",
+             "width": 320,
+             "height": 180,
+             "duration": 11511,
+             "thumbnail": "https://videos.nba.com/nba/play-finder/0022601211/01a24e56-0f52-8f2d-89a0-0022601211bc/01a24e56-0f52-8f2d-89a0-0022601211bc_320x180.0000000.jpg"
+            }
+           ],
+           "hls": [
+            {
+             "video": "https://videos.nba.com/nba/play-finder/0022601211/01a24e56-0f52-8f2d-89a0-0022601211bc/01a24e56-0f52-8f2d-89a0-0022601211bc_hls_480x270.m3u8",
+             "width": 480,
+             "height": 270,
+             "duration": 11511
+            }
+           ],
+           "cc": {
+            "scc": null,
+            "srt": "https://videos.nba.com/nba/play-finder/0022601211/01a24e56-0f52-8f2d-89a0-0022601211bc/01a24e56-0f52-8f2d-89a0-0022601211bc.srt",
+            "vtt": "https://videos.nba.com/nba/play-finder/0022601211/01a24e56-0f52-8f2d-89a0-0022601211bc/01a24e56-0f52-8f2d-89a0-0022601211bc.vtt"
+           }
+          },
+          "details": {}
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "defensive_spotlight": {
+     "gameId": "0022601211",
+     "moduleType": "defensive_spotlight",
+     "homeDefensiveSpotlight": {
+      "defTeamId": 1610612743,
+      "defTeamCity": "Denver",
+      "defTeamName": "Nuggets",
+      "defTeamAbbreviation": "DEN",
+      "offTeamId": 1610612758,
+      "offTeamCity": "Sacramento",
+      "offTeamName": "Kings",
+      "offTeamAbbreviation": "SAC",
+      "defPlayerId": 203999,
+      "defPlayerName": "Nikola Jokić",
+      "defPlayerFirstName": "Nikola",
+      "defPlayerLastName": "Jokić",
+      "defPlayerFIName": "N. Jokić",
+      "offPlayerId": 1627734,
+      "offPlayerName": "Domantas Sabonis",
+      "offPlayerFirstName": "Domantas",
+      "offPlayerLastName": "Sabonis",
+      "offPlayerFIName": "D. Sabonis",
+      "matchupTime": "7:38",
+      "playerPointsOffFieldGoals": 2,
+      "teamPointsOffFieldGoals": 41,
+      "fieldGoalMakes": 1,
+      "fieldGoalAttempts": 5,
+      "fieldGoalPercentage": 0.2,
+      "threePointMakes": 0,
+      "threePointAttempts": 0,
+      "threePointPercentage": 0,
+      "assists": 3,
+      "summary": "Nikola Jokić held Domantas Sabonis to 1-for-5 shooting from the field across 7:38 of tracked matchup time. Domantas Sabonis's field-goal percentage in that matchup was 20.0%, reflecting solid individual defensive responsibility from Nikola Jokić in this assignment.",
+      "totalDefenseTime": "11:20"
+     },
+     "awayDefensiveSpotlight": {
+      "defTeamId": 1610612758,
+      "defTeamCity": "Sacramento",
+      "defTeamName": "Kings",
+      "defTeamAbbreviation": "SAC",
+      "offTeamId": 1610612743,
+      "offTeamCity": "Denver",
+      "offTeamName": "Nuggets",
+      "offTeamAbbreviation": "DEN",
+      "defPlayerId": 1627734,
+      "defPlayerName": "Domantas Sabonis",
+      "defPlayerFirstName": "Domantas",
+      "defPlayerLastName": "Sabonis",
+      "defPlayerFIName": "D. Sabonis",
+      "offPlayerId": 203999,
+      "offPlayerName": "Nikola Jokić",
+      "offPlayerFirstName": "Nikola",
+      "offPlayerLastName": "Jokić",
+      "offPlayerFIName": "N. Jokić",
+      "matchupTime": "6:53",
+      "playerPointsOffFieldGoals": 14,
+      "teamPointsOffFieldGoals": 30,
+      "fieldGoalMakes": 7,
+      "fieldGoalAttempts": 13,
+      "fieldGoalPercentage": 0.538,
+      "threePointMakes": 0,
+      "threePointAttempts": 3,
+      "threePointPercentage": 0,
+      "assists": 5,
+      "summary": "When guarded by Domantas Sabonis, Nikola Jokić went 7-for-13 from the field across 6:53 of tracked matchup time. Nikola Jokić went 0-for-3 from beyond the arc, though an efficient shooting performance in this matchup from Nikola Jokić overall.",
+      "totalDefenseTime": "10:38"
+     }
+    },
+    "leverage_spotlight": {
+     "gameId": "0022601211",
+     "moduleType": "leverage_spotlight",
+     "homeLeverageSpotlight": {
+      "playerId": 203999,
+      "firstName": "Nikola",
+      "lastName": "Jokić",
+      "teamId": 1610612743,
+      "teamCity": "Denver",
+      "teamName": "Nuggets",
+      "teamAbbreviation": "DEN",
+      "jerseyNumber": "15",
+      "position": "C",
+      "leverage": {
+       "overall": 0.23958,
+       "shooting": 0.03598,
+       "creation": 0.12992,
+       "onBallDefense": 0.05299,
+       "rebounding": 0.06943,
+       "turnovers": -0.05633
+      },
+      "summary": "Nikola Jokić led the Denver Nuggets with 2.4 Total Leverage, reflecting a positive net contribution across the measured areas. His 1.3 Creation Leverage captured credited value from self-created shots, assists and potential assists, while 0.7 Rebound Leverage added to his overall impact."
+     },
+     "awayLeverageSpotlight": {
+      "playerId": 1631099,
+      "firstName": "Keegan",
+      "lastName": "Murray",
+      "teamId": 1610612758,
+      "teamCity": "Sacramento",
+      "teamName": "Kings",
+      "teamAbbreviation": "SAC",
+      "jerseyNumber": "13",
+      "position": "F",
+      "leverage": {
+       "overall": 0.10628,
+       "shooting": 0.04879,
+       "creation": 0.02693,
+       "onBallDefense": 0.06755,
+       "rebounding": 0.03666,
+       "turnovers": -0.03812
+      },
+      "summary": "Keegan Murray posted 1.1 Total Leverage for the Sacramento Kings, leading the team in that measure. His contributions spanned shooting and on-ball defense, with 0.5 Shooting Leverage and 0.7 On-Ball Defensive Leverage combining to form his positive net credited contribution."
+     }
+    },
+    "missingModules": []
+   }
+  }
+ },
+ "page": "/inside-the-game/blueprint/[gameId]",
+ "query": {
+  "gameId": "0022601211"
+ },
+ "buildId": "jLTrvBxL1rkIJTZrtScHN",
+ "isFallback": false,
+ "isExperimentalCompile": false,
+ "dynamicIds": [
+  56498,
+  59325,
+  24818,
+  97661,
+  1818,
+  84856,
+  87244,
+  23358
+ ],
+ "gssp": true,
+ "appGip": true,
+ "locale": "en",
+ "locales": [
+  "en",
+  "es",
+  "fr",
+  "ja",
+  "pt"
+ ],
+ "defaultLocale": "en",
+ "scriptLoader": []
+}

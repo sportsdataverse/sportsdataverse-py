@@ -1,5 +1,5 @@
 {
-  "total": 86,
+  "total": 87,
   "sports": [
     {
       "label": "Football",
@@ -232,6 +232,11 @@
           "key": "nbagl_stats",
           "label": "G League Stats API",
           "href": "https://stats.nba.com"
+        },
+        {
+          "key": "nba_inside_the_game",
+          "label": "NBA.com Inside the Game",
+          "href": "https://www.nba.com/inside-the-game"
         },
         {
           "key": "nba_official",

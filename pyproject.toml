@@ -1057,6 +1057,7 @@ files = [
     "sportsdataverse/hockey/wch/wch_ratings.py",
     "sportsdataverse/nba/nba_game_officials.py",
     "sportsdataverse/nba/nba_live.py",
+    "sportsdataverse/nba/nba_inside_the_game.py",
     "sportsdataverse/nba/nba_officiating.py",
     "sportsdataverse/nba/nba_season_producers.py",
     "sportsdataverse/wnba/wnba_live.py",
