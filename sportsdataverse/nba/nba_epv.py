@@ -492,9 +492,10 @@ def epv_states(
         College, on its own 10-second window::
 
             from sportsdataverse.mbb.mbb_epv import ncaa_epv_inputs
-            from sportsdataverse.mbb.mbb_loaders import load_ncaa_mbb_pbp
+            from sportsdataverse.mbb.mbb_loaders import load_ncaa_mbb_pbp, load_ncaa_mbb_shots
             from sportsdataverse.nba.nba_epv import COLLEGE_EPV_TRANSITION_SECONDS
-            poss, pbp, _, _ = ncaa_epv_inputs(load_ncaa_mbb_pbp(2025))
+            # the shot chart zones the shots it places, as the booster was fitted (from 2019)
+            poss, pbp, _, _ = ncaa_epv_inputs(load_ncaa_mbb_pbp(2025), load_ncaa_mbb_shots(2025))
             states = epv_states(poss, pbp, transition_seconds=COLLEGE_EPV_TRANSITION_SECONDS)
 
     Raises:

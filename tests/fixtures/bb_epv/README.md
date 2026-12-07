@@ -27,9 +27,13 @@ final score. The EPV start label (`remaining_points` at `step` 0) now does the s
 here carry one (`0022400002` 210, `0022400019` 209, `0022400022` 133, `0022400030` 93) and 3 of the
 3,191 WNBA ones (`1022500002` 115, `1022500013` 71 and 129); the tests pin them.
 
+**Recaptured 2026-12-07, for the shared rim** (`_common/shot_rim.py`), from that day's releases, with the same games
+and row counts. The NBA and WNBA pbp now keep `x_legacy` / `y_legacy` (the shot coordinates, tenths of a foot), which
+the rim reads where the whole-foot `shot_distance` reads 4. The college files gained the shot chart beside them.
+
 | File | Rows | Release asset | Kept |
 |---|---:|---|---|
-| `nba_pbp_2025.parquet` | 20,056 | `nba_stats_pbp/nba_play_by_play_2025` | The first 40 regular-season games of 2024-25 by `game_id` (`0022400001`-`0022400040`). Cols: what `epv_states` reads (`season, game_id, order_index, action_number, period, seconds_remaining, event_type, sub_type, description, shot_distance, shot_value, team_id, person_id, location, score_home, score_away`) plus the release's `off_player_1..5` / `def_player_1..5` (which `epv_states` ignores: each event takes its possession's starting ten). |
+| `nba_pbp_2025.parquet` | 20,056 | `nba_stats_pbp/nba_play_by_play_2025` | The first 40 regular-season games of 2024-25 by `game_id` (`0022400001`-`0022400040`). Cols: what `epv_states` reads (`season, game_id, order_index, action_number, period, seconds_remaining, event_type, sub_type, description, shot_distance, shot_value, team_id, person_id, location, score_home, score_away, x_legacy, y_legacy`) plus the release's `off_player_1..5` / `def_player_1..5` (which `epv_states` ignores: each event takes its possession's starting ten). |
 | `nba_possessions_2025.parquet` | 8,012 | `nba_stats_possessions/nba_possessions_2025` | The same games. Cols: `game_id, period, possession_number, number_in_period, start_order_index, end_order_index, start_seconds_remaining, end_seconds_remaining, possession_start_type, offense_team_id, defense_team_id, points, count_as_possession, off_player_1..5, def_player_1..5`. |
 | `nba_game_lineups_2025.parquet` | 20,056 | `nba_stats_game_lineups/nba_lineups_2025` | The same games. Cols: `game_id, action_number, home_player_1..5, away_player_1..5`. |
 
@@ -59,7 +63,7 @@ on 8 dates), the holdout season of the bundled WNBA booster.
 
 | File | Rows | Release asset | Kept |
 |---|---:|---|---|
-| `wnba_pbp_2025.parquet` | 8,529 | `wnba_stats_pbp/wnba_play_by_play_2025` | The columns `epv_states` reads (the WNBA pbp has no player slots). |
+| `wnba_pbp_2025.parquet` | 8,529 | `wnba_stats_pbp/wnba_play_by_play_2025` | The columns `epv_states` reads, `x_legacy` / `y_legacy` among them (the WNBA pbp has no player slots). |
 | `wnba_possessions_2025.parquet` | 3,191 | `wnba_stats_possessions/wnba_possessions_2025` | The NBA fixture's columns. |
 | `wnba_game_lineups_2025.parquet` | 8,529 | `wnba_stats_game_lineups/wnba_lineups_2025` | `game_id, action_number, home_player_1..5, away_player_1..5`. |
 | `wnba_schedule_2025.parquet` | 20 | `wnba_stats_schedules/wnba_schedule_2025` (one row per game) | `game_id, season, season_type, game_date` as released; the test parses `game_date` with `wnba_epv._game_order`. |
@@ -70,6 +74,8 @@ on 8 dates), the holdout season of the bundled WNBA booster.
 |---|---:|---|---|
 | `mbb_pbp_2025.parquet` | 9,972 | `ncaa_mbb_pbp/ncaa_mbb_pbp_2025` | The first 20 games of 2024-25 by `contest_id`, written by `train_epv.py --league-id mbb` (`write_college_fixture`) on 2026-11-05 from the ncaa-mbb-hoops-data checkout. Cols: what `ncaa_epv_inputs` reads (`mbb_epv._PBP_COLS`). Two games have a non-D1 opponent (no ESPN team id). |
 | `wbb_pbp_2025.parquet` | 10,082 | `ncaa_wbb_pbp/ncaa_wbb_pbp_2025` | The same for the women (ncaa-wbb-hoops-data), `--league-id wbb`. |
+| `mbb_shots_2025.parquet` | 2,380 | `ncaa_mbb_shots/ncaa_mbb_shots_2025` | The shot chart rows of the same 20 contests (all 20 charted), written beside the pbp by `write_college_fixture` on 2026-12-07 from the release; every column as released (`contest_id`, `shooter_id` Utf8; `espn_game_id`, `espn_team_id` Int32; `period` and `sec_left` all null in 2025, so the shots pair by sequence). `ncaa_epv_inputs(pbp, shots)` zones the twos it pairs by `dist_ft`. |
+| `wbb_shots_2025.parquet` | 2,243 | `ncaa_wbb_shots/ncaa_wbb_shots_2025` | The same for the women. Known gap: the chart has no rows for contest `5722029`, whose 51 twos take the stand-in zones. |
 | `mbb_pbp_2025_quirks.parquet` | 916 | `ncaa_mbb_pbp/ncaa_mbb_pbp_2025` | Cut by hand on 2026-11-05: game `5722807` (Ole Miss v Colorado St.), whose `home_score` is the away team's and which has a wrong-basket two, and `5722014`, where the free throws after a foul on a turnover are stamped on the fouled-out side's possession. |
 
 2025 is the holdout season of both college boosters (trained on 2022-2024). Nothing is synthetic or edited.

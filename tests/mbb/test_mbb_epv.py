@@ -340,6 +340,36 @@ def test_the_booster_is_out_of_sample_and_calibrated(lg: str) -> None:
     assert abs(bias) < 3 * se
 
 
+#: The two-point stand-ins a shot the chart does not place takes (``mbb_epv._RIM_FEET`` and so on).
+STAND_INS = (0.0, 8.0, 15.0)
+
+
+@pytest.mark.parametrize("lg", list(LEAGUES))
+def test_the_chart_places_the_shots_it_pairs(lg: str) -> None:
+    """A two the shot chart pairs is zoned by its distance; a two it does not, by the stand-ins.
+
+    Observed: 1,489 MBB / 1,514 WBB twos. With the chart, the short zone (4-14 ft) holds 547 / 629 shots, and 448 /
+    481 field goals change zone against the stand-ins alone. The WBB chart has no rows for contest 5722029.
+    """
+    name = _fixture(lg)
+
+    def shots(chart: pl.DataFrame | None) -> tuple[pl.DataFrame, pl.DataFrame]:
+        poss, pbp, _, _ = ncaa_epv_inputs(_release(name), chart)
+        fg = pl.col("event_type").is_in(["made_shot", "missed_shot"])
+        st = epv_states(poss, pbp, transition_seconds=COLLEGE_EPV_TRANSITION_SECONDS).filter(fg)
+        return pbp.filter(fg & (pl.col("shot_value") == 2)), st
+
+    twos, zoned = shots(_chart(name))
+    bare_twos, bare = shots(None)
+    assert bare_twos["shot_distance"].is_in(STAND_INS).all()  # no chart: every two is a stand-in
+    assert (~twos["shot_distance"].is_in(STAND_INS)).sum() > 1_000  # most twos take the chart's distance
+    assert (zoned["shot_zone"] == 2).sum() > 400 and (zoned["shot_zone"] != bare["shot_zone"]).sum() > 300
+    uncharted = set(_release(name)["contest_id"].cast(pl.Utf8)) - set(_chart(name)["contest_id"].cast(pl.Utf8))
+    assert uncharted == ({"5722029"} if lg == "wbb" else set())
+    rest = twos.filter(pl.col("game_id").is_in(list(uncharted)))
+    assert rest["shot_distance"].is_in(STAND_INS).all() and rest.height == (51 if lg == "wbb" else 0)
+
+
 def test_inputs_are_checked() -> None:
     with pytest.raises(ValueError, match="missing columns"):
         ncaa_epv_inputs(_release(_fixture("mbb")).drop("poss_num"))

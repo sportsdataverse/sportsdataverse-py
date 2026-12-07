@@ -10671,6 +10671,26 @@
   expected: kill
   note: The pro boosters were refit on BB-D7's 8 s window (2026-11-17); the old 10 s would feed them a transition state they were not fitted on.
 
+- id: bb-epv-zone-shared-rim
+  group: bb-epv
+  finding: G-rim
+  file: sportsdataverse/nba/nba_epv.py
+  snippet: 'is_rim(rim_distance_ft(ev.columns), pl.col("sub_type"))'
+  mutant: '(pl.col("shot_distance").fill_null(0) < 4)'
+  test: tests/nba/test_nba_epv.py::test_shot_zones_are_coded_and_matter
+  expected: kill
+  note: The boosters were refit on the shared rim (2026-12-07); the old whole-foot cut keeps 178 fixture twos the coordinates put under 4 ft out of the rim zone.
+
+- id: bb-epv-college-chart
+  group: bb-epv
+  finding: G-rim
+  file: sportsdataverse/mbb/mbb_epv.py
+  snippet: 'charted = pl.col("_chart_ft") if "_chart_ft" in pbp.columns else pl.lit(None, dtype=pl.Float64)'
+  mutant: 'charted = pl.lit(None, dtype=pl.Float64)'
+  test: tests/mbb/test_mbb_epv.py::test_the_chart_places_the_shots_it_pairs
+  expected: kill
+  note: The college boosters were fitted on the chart's distances (2026-12-07); without them every two takes a stand-in zone.
+
 - id: bb-ctg-alias-never-overwrites
   group: bb-ctg-aliases
   finding: BB-D7
