@@ -17,8 +17,8 @@ Retrieves `https://www.nba.com/inside-the-game/blueprint/{game_id}` (`.../pregam
 `__NEXT_DATA__` with `parse_nba_game_report`. The postgame report's `shots` frame is every
 shot in the game with its closest defender, contest distance and height, shooter speed, release
 time and expected FG%, with no qualifier; the spotlights carry one gravity, leverage and defensive
-player per team. Reports exist for 2026-27 games (preseason included); any other game id returns
-the empty frames. A pregame report is only served before tip-off.
+player per team. Reports exist for 2026-27 games (preseason included); any other well-formed game
+id whose page has no report returns the empty frames. A pregame report is only served before tip-off.
 
 Retries follow `SDV_PY_NBA_STATS_RETRIES` (attempts beyond the first, default 0) and
 `SDV_PY_NBA_STATS_BACKOFF` (seconds, times the attempt number, default 1.5), as the other
@@ -112,7 +112,7 @@ The report dict when `raw=True`; otherwise the dict of DataFrames described in `
 | `defender_team_city` | String | Team city of the closest defender at the release. |
 | `defender_team_name` | String | Team nickname of the closest defender at the release. |
 | `defender_team_abbreviation` | String | Team tricode of the closest defender at the release. |
-| `contest_distance` | Float64 | Distance from the closest defender to the shooter at the release, as NBA tracking reports it (unit not stated on the page; tens, e.g. 20-70). |
+| `contest_distance` | Float64 | Distance from the closest defender to the shooter at the release, as NBA tracking reports it (unit not stated on the page; tens, e.g. 15-70). |
 | `contest_height` | Float64 | Height of the closest defender's contest at the release, as NBA tracking reports it (unit not stated on the page). |
 | `shot_vertical` | Float64 | Shooter's vertical rise on the shot, as NBA tracking reports it (unit not stated on the page). |
 | `shooter_speed` | Float64 | Shooter's speed going into the shot, as NBA tracking reports it (unit not stated on the page). |
@@ -229,17 +229,17 @@ The report dict when `raw=True`; otherwise the dict of DataFrames described in `
 | `overall_3fgm` | Int64 | Season to date: possessions ending in a made three. |
 | `overall_3fga` | Int64 | Season to date: possessions ending in a missed three (misses only, like 2FGA). |
 | `overall_no_shot` | Int64 | Season to date: possessions ending without a shot. |
-| `game_cluster_size` | Int64 | This game: possessions that ran the set. |
-| `game_scoring_efficiency` | Float64 | This game: share of the set's possessions that ended in a made field goal. |
-| `game_shot_efficiency` | Float64 | This game: share of the set's possessions that ended in a shot. |
-| `game_shot_scoring_efficiency` | Float64 | This game: made field goals per shot out of the set. |
-| `game_2fgm` | Int64 | This game: possessions ending in a made two. |
-| `game_2fga` | Int64 | This game: possessions ending in a missed two (the feed's 2FGA counts misses only). |
-| `game_3fgm` | Int64 | This game: possessions ending in a made three. |
-| `game_3fga` | Int64 | This game: possessions ending in a missed three (misses only, like 2FGA). |
-| `game_no_shot` | Int64 | This game: possessions ending without a shot. |
+| `game_cluster_size` | Int64 | This game: possessions that ran the set. Postgame only: on pregame rows it and `game_scoring_efficiency` repeat the season-to-date values and the other `game_*` columns are null. |
+| `game_scoring_efficiency` | Float64 | This game (postgame; see `game_cluster_size`): share of the set's possessions that ended in a made field goal. |
+| `game_shot_efficiency` | Float64 | This game (postgame; see `game_cluster_size`): share of the set's possessions that ended in a shot. |
+| `game_shot_scoring_efficiency` | Float64 | This game (postgame; see `game_cluster_size`): made field goals per shot out of the set. |
+| `game_2fgm` | Int64 | This game (postgame; see `game_cluster_size`): possessions ending in a made two. |
+| `game_2fga` | Int64 | This game (postgame; see `game_cluster_size`): possessions ending in a missed two (the feed's 2FGA counts misses only). |
+| `game_3fgm` | Int64 | This game (postgame; see `game_cluster_size`): possessions ending in a made three. |
+| `game_3fga` | Int64 | This game (postgame; see `game_cluster_size`): possessions ending in a missed three (misses only, like 2FGA). |
+| `game_no_shot` | Int64 | This game (postgame; see `game_cluster_size`): possessions ending without a shot. |
 | `n_plays` | Int64 | Number of sample plays in plays. |
-| `plays` | String | JSON list of sample plays in the cluster: ids, clock, end event and video renditions, as the page ships them. |
+| `plays` | String | JSON list of sample plays in the cluster: ids, clock, end event and video renditions, as the page ships them. Postgame: plays from this game; pregame: season-to-date sample plays from earlier games (each play's `gameId` says which). |
 
 `starters`:
 
@@ -296,7 +296,7 @@ The report dict when `raw=True`; otherwise the dict of DataFrames described in `
 | `summary` | String | Generated preview paragraph. |
 | `fg_plus` | Float64 | Season FG% above expected (0-1 scale, e.g. 0.022 = 2.2 points). |
 | `gravity` | Float64 | Season average Gravity. |
-| `leverage` | Float64 | Season average Leverage (as the page writes it). |
+| `leverage` | Float64 | Season average Leverage on the page's x10 scale (the scale of `spotlights.leverage_overall` times 10). |
 
 `team_matchup`:
 
@@ -347,7 +347,7 @@ The report dict when `raw=True`; otherwise the dict of DataFrames described in `
 |---|---|
 | `ValueError` | `game_id` is not one non-negative integer id of at most 10 digits (checked before any request), or the host answered HTTP 400 / 422. |
 | `NoDataError` | The host answered HTTP 404. |
-| `AssetFetchError` | The fetch failed after the retries: a transport error, a 403 / 429 / 5xx (an Akamai block reads as 403), or a 200 without a readable `__NEXT_DATA__` script. |
+| `AssetFetchError` | The fetch failed: a 403 at once (an Akamai block reads as 403 and is never retried), or after the retries a transport error, a 429 / 5xx, or a 200 without a readable `__NEXT_DATA__` script. |
 | `ImportError` | Curl_cffi is not installed (`pip install curl_cffi`). |
 
 **Example**
@@ -373,7 +373,8 @@ The season's game ids worth a blueprint request, from stats.nba.com's schedule.
 
 Reads `sportsdataverse.nba.nba_stats.nba_stats_scheduleleaguev2` (preseason, regular season
 and NBA Cup games; stats.nba.com needs a residential connection) and keeps the finished games
-(`game_status` 3) for postgame reports, or the scheduled ones (`game_status` 1) for pregame.
+(`game_status` 3) for postgame reports, or the scheduled ones (`game_status` 1) for pregame. A
+pregame page is only served shortly before tip-off, so pick the next day's games from the pregame list.
 
 **Parameters**
 
@@ -391,6 +392,8 @@ The 10-character game ids, in schedule order.
 | Exception | Description |
 |---|---|
 | `ValueError` | `season` is before 2027; no earlier season has blueprint reports. |
+| `AssetFetchError` | The schedule fetch failed (see `sportsdataverse.nba.nba_stats.nba_stats_scheduleleaguev2`). |
+| `NoDataError` | The schedule request answered HTTP 404. |
 
 **Example**
 
@@ -417,7 +420,7 @@ instead, so one failure does not cost the season.
 |---|---|---|---|
 | `season` | `int \| None` | `None` | Season END year (2027 = 2026-27 or later). Used when `game_ids` is not given: the ids come from `nba_game_report_game_ids`. |
 | `game_ids` | `list[str \| int] \| None` | `None` | The games to fetch; overrides `season`. |
-| `pregame` | `bool` | `False` | Fetch pregame reports (and, from `season`, the games not yet played). |
+| `pregame` | `bool` | `False` | Fetch pregame reports; needs `game_ids`, since a pregame page is only served shortly before tip-off and a season's unplayed games would be mostly empty requests. |
 | `return_as_pandas` | `bool` | `False` | Return pandas DataFrames instead of polars. |
 | `proxy` | `dict[str, str] \| None` | `None` | Optional proxy dict, as in `nba_game_report`. |
 
@@ -429,8 +432,10 @@ The same keys as `nba_game_report`, each frame stacked across the games.
 
 | Exception | Description |
 |---|---|
-| `ValueError` | Neither `season` nor `game_ids` was given, `season` is before 2027, or a game id is malformed. |
+| `ValueError` | Neither `season` nor `game_ids` was given, `pregame=True` without `game_ids`, `season` is before 2027, or a game id is malformed. |
+| `NoDataError` | A game page answered HTTP 404. |
 | `AssetFetchError` | A fetch failed after the retries (see `nba_game_report`). |
+| `ImportError` | Curl_cffi is not installed (`pip install curl_cffi`). |
 
 **Example**
 

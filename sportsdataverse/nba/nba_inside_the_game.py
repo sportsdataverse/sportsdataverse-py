@@ -28,7 +28,6 @@ return the documented empty frames for them, not an error.
 from __future__ import annotations
 
 import json as _json
-import os
 import re
 import time
 from typing import Any
@@ -38,7 +37,7 @@ import polars as pl
 from sportsdataverse._codegen_runtime import _check_status, _pandas_ids
 from sportsdataverse.errors import AssetFetchError
 from sportsdataverse.nba.nba_officiating import _as_dict, _gid, _records
-from sportsdataverse.nba.nba_stats_runtime import _curl_transport
+from sportsdataverse.nba.nba_stats_runtime import _curl_transport, _env_number
 
 __all__ = [
     "NBA_GAME_REPORT_FIRST_SEASON",
@@ -369,8 +368,12 @@ def _pluck(record: Any, spec: dict[str, tuple], **fill: Any) -> dict[str, Any]:
 
 
 def _frame(rows: list[dict[str, Any]], spec: dict[str, tuple]) -> pl.DataFrame:
-    """Rows as a frame at exactly the spec's columns and dtypes (ints widen to floats, missing keys are null)."""
-    return pl.from_dicts(rows, schema={col: dtype for col, (dtype, _) in spec.items()}, strict=False)
+    """Rows as a frame at exactly the spec's columns and dtypes (ints widen to floats; missing keys and values
+    that do not cast, such as a ``"-"`` placeholder in a number column, are null)."""
+    # per-column Series: pl.from_dicts(strict=False) still raises on an uncastable value and would sink the report
+    return pl.DataFrame(
+        [pl.Series(col, [r.get(col) for r in rows], dtype=dtype, strict=False) for col, (dtype, _) in spec.items()]
+    )
 
 
 def _report_of(payload: Any) -> dict[str, Any]:
@@ -562,8 +565,8 @@ def _fetch_report(game_id: str | int, *, pregame: bool, proxy: dict[str, str] | 
     """The page's report dict (``{}`` when the page has none), retried on the nba_stats env budget."""
     url = _URL.format(gid=_gid(game_id), suffix="/pregame" if pregame else "")
     proxy_url = (proxy or {}).get("https") or (proxy or {}).get("http")
-    retries = int(os.environ.get("SDV_PY_NBA_STATS_RETRIES", "0"))
-    backoff = float(os.environ.get("SDV_PY_NBA_STATS_BACKOFF", "1.5"))
+    retries = _env_number("SDV_PY_NBA_STATS_RETRIES", "0", int)
+    backoff = _env_number("SDV_PY_NBA_STATS_BACKOFF", "1.5", float)
     status = None
     for attempt in range(retries + 1):
         is_last = attempt == retries
@@ -604,8 +607,8 @@ def nba_game_report(
     ``__NEXT_DATA__`` with :func:`parse_nba_game_report`. The postgame report's ``shots`` frame is every
     shot in the game with its closest defender, contest distance and height, shooter speed, release
     time and expected FG%, with no qualifier; the spotlights carry one gravity, leverage and defensive
-    player per team. Reports exist for 2026-27 games (preseason included); any other game id returns
-    the empty frames. A pregame report is only served before tip-off.
+    player per team. Reports exist for 2026-27 games (preseason included); any other well-formed game
+    id whose page has no report returns the empty frames. A pregame report is only served before tip-off.
 
     Retries follow ``SDV_PY_NBA_STATS_RETRIES`` (attempts beyond the first, default 0) and
     ``SDV_PY_NBA_STATS_BACKOFF`` (seconds, times the attempt number, default 1.5), as the other
@@ -630,8 +633,9 @@ def nba_game_report(
         ValueError: ``game_id`` is not one non-negative integer id of at most 10 digits (checked
             before any request), or the host answered HTTP 400 / 422.
         NoDataError: The host answered HTTP 404.
-        AssetFetchError: The fetch failed after the retries: a transport error, a 403 / 429 / 5xx
-            (an Akamai block reads as 403), or a 200 without a readable ``__NEXT_DATA__`` script.
+        AssetFetchError: The fetch failed: a 403 at once (an Akamai block reads as 403 and is never
+            retried), or after the retries a transport error, a 429 / 5xx, or a 200 without a readable
+            ``__NEXT_DATA__`` script.
         ImportError: curl_cffi is not installed (``pip install curl_cffi``).
 
     Example:
@@ -664,7 +668,8 @@ def nba_game_report_game_ids(season: int, *, pregame: bool = False) -> list[str]
 
     Reads :func:`sportsdataverse.nba.nba_stats.nba_stats_scheduleleaguev2` (preseason, regular season
     and NBA Cup games; stats.nba.com needs a residential connection) and keeps the finished games
-    (``game_status`` 3) for postgame reports, or the scheduled ones (``game_status`` 1) for pregame.
+    (``game_status`` 3) for postgame reports, or the scheduled ones (``game_status`` 1) for pregame. A
+    pregame page is only served shortly before tip-off, so pick the next day's games from the pregame list.
 
     Args:
         season: Season END year, 2027 (= 2026-27) or later.
@@ -675,6 +680,9 @@ def nba_game_report_game_ids(season: int, *, pregame: bool = False) -> list[str]
 
     Raises:
         ValueError: ``season`` is before 2027; no earlier season has blueprint reports.
+        AssetFetchError: The schedule fetch failed (see
+            :func:`sportsdataverse.nba.nba_stats.nba_stats_scheduleleaguev2`).
+        NoDataError: The schedule request answered HTTP 404.
 
     Example:
         Finished 2026-27 games::
@@ -682,6 +690,10 @@ def nba_game_report_game_ids(season: int, *, pregame: bool = False) -> list[str]
             from sportsdataverse.nba.nba_inside_the_game import nba_game_report_game_ids
 
             ids = nba_game_report_game_ids(2027)
+
+        See Also:
+            * :func:`sportsdataverse.nba.nba_inside_the_game.nba_game_report` -- one game's report.
+            * :func:`sportsdataverse.nba.nba_inside_the_game.nba_game_reports` -- many games stacked.
     """
     from sportsdataverse.nba.nba_stats import nba_stats_scheduleleaguev2
 
@@ -711,7 +723,8 @@ def nba_game_reports(
         season: Season END year (2027 = 2026-27 or later). Used when ``game_ids`` is not given: the
             ids come from :func:`nba_game_report_game_ids`.
         game_ids: The games to fetch; overrides ``season``.
-        pregame: Fetch pregame reports (and, from ``season``, the games not yet played).
+        pregame: Fetch pregame reports; needs ``game_ids``, since a pregame page is only served shortly
+            before tip-off and a season's unplayed games would be mostly empty requests.
         return_as_pandas: Return pandas DataFrames instead of polars.
         proxy: Optional proxy dict, as in :func:`nba_game_report`.
 
@@ -719,9 +732,11 @@ def nba_game_reports(
         The same keys as :func:`nba_game_report`, each frame stacked across the games.
 
     Raises:
-        ValueError: Neither ``season`` nor ``game_ids`` was given, ``season`` is before 2027, or a
-            game id is malformed.
+        ValueError: Neither ``season`` nor ``game_ids`` was given, ``pregame=True`` without
+            ``game_ids``, ``season`` is before 2027, or a game id is malformed.
+        NoDataError: A game page answered HTTP 404.
         AssetFetchError: A fetch failed after the retries (see :func:`nba_game_report`).
+        ImportError: curl_cffi is not installed (``pip install curl_cffi``).
 
     Example:
         Two games' shots::
@@ -734,8 +749,14 @@ def nba_game_reports(
         A season so far (about 1,300 requests at the end of the season)::
 
             frames = nba_game_reports(2027)
+
+        See Also:
+            * :func:`sportsdataverse.nba.nba_inside_the_game.nba_game_report` -- one game, or its raw report.
+            * :func:`sportsdataverse.nba.nba_inside_the_game.nba_game_report_game_ids` -- the season's ids.
     """
     if game_ids is None:
+        if pregame:
+            raise ValueError("pregame reports need game_ids: a pregame page is only served shortly before tip-off")
         if season is None:
             raise ValueError("pass a season (END year, 2027 on) or game_ids")
         game_ids = list(nba_game_report_game_ids(season, pregame=pregame))

@@ -88885,7 +88885,7 @@ nba_game_report:
   shots.defender_team_name: Team nickname of the closest defender at the release.
   shots.defender_team_abbreviation: Team tricode of the closest defender at the release.
   shots.contest_distance: Distance from the closest defender to the shooter at the release, as NBA tracking reports it (unit
-    not stated on the page; tens, e.g. 20-70).
+    not stated on the page; tens, e.g. 15-70).
   shots.contest_height: Height of the closest defender's contest at the release, as NBA tracking reports it (unit not stated
     on the page).
   shots.shot_vertical: Shooter's vertical rise on the shot, as NBA tracking reports it (unit not stated on the page).
@@ -88985,18 +88985,20 @@ nba_game_report:
   top_sets.overall_3fgm: 'Season to date: possessions ending in a made three.'
   top_sets.overall_3fga: 'Season to date: possessions ending in a missed three (misses only, like 2FGA).'
   top_sets.overall_no_shot: 'Season to date: possessions ending without a shot.'
-  top_sets.game_cluster_size: 'This game: possessions that ran the set.'
-  top_sets.game_scoring_efficiency: 'This game: share of the set''s possessions that ended in a made field goal.'
-  top_sets.game_shot_efficiency: 'This game: share of the set''s possessions that ended in a shot.'
-  top_sets.game_shot_scoring_efficiency: 'This game: made field goals per shot out of the set.'
-  top_sets.game_2fgm: 'This game: possessions ending in a made two.'
-  top_sets.game_2fga: 'This game: possessions ending in a missed two (the feed''s 2FGA counts misses only).'
-  top_sets.game_3fgm: 'This game: possessions ending in a made three.'
-  top_sets.game_3fga: 'This game: possessions ending in a missed three (misses only, like 2FGA).'
-  top_sets.game_no_shot: 'This game: possessions ending without a shot.'
+  top_sets.game_cluster_size: 'This game: possessions that ran the set. Postgame only: on pregame rows it and
+    ``game_scoring_efficiency`` repeat the season-to-date values and the other ``game_*`` columns are null.'
+  top_sets.game_scoring_efficiency: 'This game (postgame; see ``game_cluster_size``): share of the set''s possessions that ended in a made field goal.'
+  top_sets.game_shot_efficiency: 'This game (postgame; see ``game_cluster_size``): share of the set''s possessions that ended in a shot.'
+  top_sets.game_shot_scoring_efficiency: 'This game (postgame; see ``game_cluster_size``): made field goals per shot out of the set.'
+  top_sets.game_2fgm: 'This game (postgame; see ``game_cluster_size``): possessions ending in a made two.'
+  top_sets.game_2fga: 'This game (postgame; see ``game_cluster_size``): possessions ending in a missed two (the feed''s 2FGA counts misses only).'
+  top_sets.game_3fgm: 'This game (postgame; see ``game_cluster_size``): possessions ending in a made three.'
+  top_sets.game_3fga: 'This game (postgame; see ``game_cluster_size``): possessions ending in a missed three (misses only, like 2FGA).'
+  top_sets.game_no_shot: 'This game (postgame; see ``game_cluster_size``): possessions ending without a shot.'
   top_sets.n_plays: Number of sample plays in plays.
   top_sets.plays: 'JSON list of sample plays in the cluster: ids, clock, end event and video renditions, as the page ships
-    them.'
+    them. Postgame: plays from this game; pregame: season-to-date sample plays from earlier games (each play''s ``gameId``
+    says which).'
   starters.game_id: 10-character NBA game id.
   starters.side: home or away.
   starters.team_id: NBA team id.
@@ -89038,7 +89040,7 @@ nba_game_report:
   players_to_watch.summary: Generated preview paragraph.
   players_to_watch.fg_plus: Season FG% above expected (0-1 scale, e.g. 0.022 = 2.2 points).
   players_to_watch.gravity: Season average Gravity.
-  players_to_watch.leverage: Season average Leverage (as the page writes it).
+  players_to_watch.leverage: Season average Leverage on the page's x10 scale (the scale of ``spotlights.leverage_overall`` times 10).
   team_matchup.game_id: 10-character NBA game id.
   team_matchup.side: home or away.
   team_matchup.team_id: NBA team id.

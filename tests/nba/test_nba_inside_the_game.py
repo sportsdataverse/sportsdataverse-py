@@ -303,3 +303,17 @@ def test_live_postgame_report():
         pytest.skip(f"www.nba.com blocked from this IP: {exc}")
     assert f["shots"].height > 100
     assert f["spotlights"]["module"].unique().sort().to_list() == ["defensive", "gravity", "leverage"]
+
+
+def test_uncastable_value_is_null_not_an_error():
+    from sportsdataverse.nba.nba_inside_the_game import _frame
+
+    spec = {"n": (pl.Float64, None), "k": (pl.Int64, None), "s": (pl.Utf8, None)}
+    df = _frame([{"n": "-", "k": [1, 2], "s": "a"}, {"n": 1.5, "k": 3}], spec)
+    assert df.schema == pl.Schema({"n": pl.Float64, "k": pl.Int64, "s": pl.Utf8})
+    assert df["n"].to_list() == [None, 1.5] and df["k"].to_list() == [None, 3] and df["s"].to_list() == ["a", None]
+
+
+def test_pregame_reports_need_game_ids():
+    with pytest.raises(ValueError, match="game_ids"):
+        nba_game_reports(2027, pregame=True)
