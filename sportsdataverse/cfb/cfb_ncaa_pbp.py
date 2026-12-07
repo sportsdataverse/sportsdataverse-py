@@ -244,15 +244,14 @@ _PASS_RE = re.compile(
     rf"(?:.*?\bto\s+(?P<receiver>{_NAME}))?",
     re.I,
 )
-# The kicker is optional ("kickoff 64 yards to the SCSU01 ..." names none) and an onside kick reads
-# "<kicker> onside kickoff"; a returner may carry a quoted nickname ('Scott,Jayden "Duke" return').
-_NICKNAME = r'(?: "[^"]+")?'
+# The kicker is optional ("kickoff 64 yards to the SCSU01 ..." names none), an onside kick reads
+# "<kicker> onside kickoff", and a kick can travel "1 yard" or a negative distance.
 _KICKOFF_RE = re.compile(
-    rf"(?:(?P<kicker>{_NAME}) )?(?:onside )?kickoff \d+ yards(?:.*?(?P<returner>{_NAME}){_NICKNAME} return)?", re.I
+    rf"(?:(?P<kicker>{_NAME}) )?(?:onside )?kickoff -?\d+ yards?(?:.*?(?P<returner>{_NAME}) return)?", re.I
 )
 _PUNT_RE = re.compile(
-    rf"(?:(?P<punter>{_NAME}) )?punt \d+ yards"
-    rf"(?:.*?(?:fair catch by (?P<fc>{_NAME})|(?P<returner>{_NAME}){_NICKNAME} return))?",
+    rf"(?:(?P<punter>{_NAME}) )?punt -?\d+ yards?"
+    rf"(?:.*?(?:fair catch by (?P<fc>{_NAME})|(?P<returner>{_NAME}) return))?",
     re.I,
 )
 _SACK_RE = re.compile(rf"(?P<passer>{_NAME}) sacked", re.I)
@@ -290,8 +289,11 @@ _TWOPT_RE = re.compile(
     rf"(?P<player>{_NAME}) (?P<kind>pass|run|rush) attempt (?P<result>Successful|failed)",
     re.I,
 )
-_KICK_YDS_RE = re.compile(r"kickoff (\d+) yards", re.I)
-_PUNT_YDS_RE = re.compile(r"punt (\d+) yards", re.I)
+_KICK_YDS_RE = re.compile(r"kickoff (-?\d+) yards?", re.I)
+_PUNT_YDS_RE = re.compile(r"punt (-?\d+) yards?", re.I)
+#: a quoted nickname after a name ('Scott,Jayden "Duke" return', 'Lacey Jr.,Karle "KJ" pass'): no actor regex reads one
+#: (only a quote right after a name: a challenge's quoted subject, '- "Fumble"', is not a nickname)
+_NICKNAME_RE = re.compile(r'(?<=[A-Za-z.\u2019\']) "[^"]*"')
 _RET_YDS_RE = re.compile(r"return (\d+) yards", re.I)
 # "from 24 yards GOOD" (2025) / "from 24 GOOD" (2019-era)
 #: 2013-2023 pages print "attempt from 45 GOOD | MISSED | BLOCKED"; 2020 on, "attempt from 34 yards
@@ -459,7 +461,7 @@ def _decompose_play_text(text: str) -> "dict":
     # a replay review appends its note and, when overturned, reprints the ORIGINAL call
     # ("... PLAY OVERTURNED. (Original Play: ... TOUCHDOWN ...)"); only the ruling before
     # the note is the play (play_text keeps the whole string)
-    text = _REVIEW_RE.split(text, 1)[0]
+    text = _NICKNAME_RE.sub("", _REVIEW_RE.split(text, 1)[0])
     tl = text.lower()
 
     # non-play markers -- classify + return early (no per-play fields apply)

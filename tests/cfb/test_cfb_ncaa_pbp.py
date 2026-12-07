@@ -568,45 +568,83 @@ def test_field_goal_outcome_in_both_text_eras(text: str, distance: int, made: bo
 
 
 @pytest.mark.parametrize(
-    ("text", "kicker", "returner"),
+    ("text", "kind", "kicker", "returner"),
     [
-        # an onside kick: "<kicker> onside kickoff" (2025: 1,999 kickers and their returners went unread)
+        # an onside kick: "<kicker> onside kickoff" (347 in 2025; the kicker and returner went unread)
         (
             "(01:30) Kobzeff,Ryan onside kickoff 14 yards to the FS49 Watson,Kaina return 0 yards to the FS49.",
+            "kicker",
             "Kobzeff,Ryan",
             "Watson,Kaina",
         ),
         # no kicker named
         (
             "kickoff 64 yards to the SCSU01 Jones,Johnny return 6 yards to the SCSU07 (Wynn,Jeremiah).",
+            "kicker",
             None,
             "Jones,Johnny",
         ),
         # a quoted nickname between the returner and "return"
         (
             '(12:42) Junko,Caleb kickoff 61 yards to the NC ST04 Scott,Jayden "Duke" return 38 yards to the NC ST42.',
+            "kicker",
             "Junko,Caleb",
             "Scott,Jayden",
         ),
         # a curly apostrophe inside a name: it used to cut the name short ("Malau")
         (
             "(00:11) Winsor,AJ punt 53 yards to the FRES45 Malau\u2019ulu,Jordan return 11 yards to the OST44.",
+            "punter",
             "Winsor,AJ",
             "Malau\u2019ulu,Jordan",
         ),
         # no punter named
         (
             "punt 37 yards to the ASU20 Matthews,Ja'Coby return for loss of 1 yard to the ASU19.",
+            "punter",
             None,
             "Matthews,Ja'Coby",
         ),
+        # a kick of "1 yard" or a negative distance
+        (
+            "Daffer,Owen onside kickoff 1 yard to the SUBR36 Lee,Frank return 0 yards to the SUBR36.",
+            "kicker",
+            "Daffer,Owen",
+            "Lee,Frank",
+        ),
+        (
+            "Nick Carden punt -6 yards to the AAMUFB30, OJ ONeal return 4 yards to the AAMUFB26.",
+            "punter",
+            "Nick Carden",
+            "OJ ONeal",
+        ),
     ],
 )
-def test_a_kick_returner_is_read_whatever_precedes_the_kick(text: str, kicker: "str | None", returner: str) -> None:
+def test_a_kick_returner_is_read_whatever_precedes_the_kick(
+    text: str, kind: str, kicker: "str | None", returner: str
+) -> None:
     """The kick regexes needed "<kicker> kickoff|punt"; an onside kick, an unnamed kicker, a nickname or a curly
     apostrophe lost the returner, and the validation's returner rules flagged those 45 2025 rows."""
     out = _decompose_play_text(text)
-    assert (out.get("kicker") or out.get("punter"), out["returner"]) == (kicker, returner)
+    assert (out[kind], out["returner"]) == (kicker, returner)
+
+
+def test_a_nickname_after_any_actor_is_skipped() -> None:
+    """A quoted nickname stopped every actor regex, not only the returner's (2013-2026: 241 rushes, 16 passes)."""
+    rush = _decompose_play_text(
+        'No Huddle-Shotgun Scott,Jayden "Duke" rush right for 1 yard gain to the UM46 (Kelly,Nick).'
+    )
+    assert (rush["rusher"], rush["run_direction"], rush["tackler_1"]) == ("Scott,Jayden", "right", "Kelly,Nick")
+    pas = _decompose_play_text(
+        'No Huddle-Shotgun Lacey Jr.,Karle "KJ" pass complete short left to Bishop Jr.,Jermaine.'
+    )
+    assert (pas["passer"], pas["receiver"]) == ("Lacey Jr.,Karle", "Bishop Jr.,Jermaine")
+    # a challenge's quoted subject is not a nickname and keeps its flag
+    review = _decompose_play_text(
+        "Hackett,Mason rush left for 2 yards gain to the BU08 (Hubbard,Dawson). "
+        'BU is challenging the ruling on the field - "Fumble". PLAY STANDS.'
+    )
+    assert review["is_fumble"] is True
 
 
 # --- named defenders and the try unit (PR E, NCAA leg) -------------------------------------------
