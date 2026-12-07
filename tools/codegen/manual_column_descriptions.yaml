@@ -86969,11 +86969,11 @@ espn_mbb_pbp:
     when a team rebound won the miss (out of bounds, an inbound) or no hand-over came, unless a held ball opens the possession
     at the team rebound''s clock (a tie-up on the rebound) or after no hand-over (after_jump_ball). Null on a row in no possession.'
   is_ato: True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over
-    (or the possession's first-row rebound or held ball) and its first field-goal attempt, free throw or turnover; False otherwise; null
+    (or the possession's first-row rebound, or a held ball that opens it as after_jump_ball) and its first field-goal attempt, free throw or turnover; False otherwise; null
     on a row in no possession.
   seconds_into_possession: 'Period-clock seconds since the possession began, Float64: since the hand-over, the period''s start
     for period_start (12:00 for an NBA quarter, 10:00 for a WNBA or women''s college quarter, 20:00 for a half, 5:00 for an
-    overtime), or the rebound or held ball when the possession''s first row is a rebound that won a miss or a held ball;
+    overtime), the rebound when the possession''s first row is a rebound that won a miss, or the held ball that opens an after_jump_ball possession;
     never negative. Null on a row
     in no possession.'
   is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live (not
@@ -87004,7 +87004,7 @@ espn_mbb_pbp:
     per half, with no fourth-foul rule in overtime. Null off fouls and on a foul with no clock.'
   is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking or inbound; never a transition
     take or clear-path foul, which give free throws and the ball at any count) that leaves the fouling team short of the penalty,
-    with a shot clock (24 seconds pro, 30 college and the WNBA's halves era through 2005; 30 for every college season, though men's college used 35 through 2014-15) or less left in the period; False
+    with a shot clock (24 seconds pro; 30 for the WNBA's halves era through 2005 and for every college season, though men's college used 35 through 2014-15) or less left in the period; False
     otherwise. Null on a row with no clock.
   is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play, in
     the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock, not the officials' intentional-foul
@@ -87160,11 +87160,11 @@ espn_nba_pbp:
     when a team rebound won the miss (out of bounds, an inbound) or no hand-over came, unless a held ball opens the possession
     at the team rebound''s clock (a tie-up on the rebound) or after no hand-over (after_jump_ball). Null on a row in no possession.'
   is_ato: True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over
-    (or the possession's first-row rebound or held ball) and its first field-goal attempt, free throw or turnover; False otherwise; null
+    (or the possession's first-row rebound, or a held ball that opens it as after_jump_ball) and its first field-goal attempt, free throw or turnover; False otherwise; null
     on a row in no possession.
   seconds_into_possession: 'Period-clock seconds since the possession began, Float64: since the hand-over, the period''s start
     for period_start (12:00 for an NBA quarter, 10:00 for a WNBA or women''s college quarter, 20:00 for a half, 5:00 for an
-    overtime), or the rebound or held ball when the possession''s first row is a rebound that won a miss or a held ball;
+    overtime), the rebound when the possession''s first row is a rebound that won a miss, or the held ball that opens an after_jump_ball possession;
     never negative. Null on a row
     in no possession.'
   is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live (not
@@ -87195,7 +87195,7 @@ espn_nba_pbp:
     per half, with no fourth-foul rule in overtime. Null off fouls and on a foul with no clock.'
   is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking or inbound; never a transition
     take or clear-path foul, which give free throws and the ball at any count) that leaves the fouling team short of the penalty,
-    with a shot clock (24 seconds pro, 30 college and the WNBA's halves era through 2005; 30 for every college season, though men's college used 35 through 2014-15) or less left in the period; False
+    with a shot clock (24 seconds pro; 30 for the WNBA's halves era through 2005 and for every college season, though men's college used 35 through 2014-15) or less left in the period; False
     otherwise. Null on a row with no clock.
   is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play, in
     the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock, not the officials' intentional-foul
@@ -87351,11 +87351,11 @@ espn_wbb_pbp:
     when a team rebound won the miss (out of bounds, an inbound) or no hand-over came, unless a held ball opens the possession
     at the team rebound''s clock (a tie-up on the rebound) or after no hand-over (after_jump_ball). Null on a row in no possession.'
   is_ato: True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over
-    (or the possession's first-row rebound or held ball) and its first field-goal attempt, free throw or turnover; False otherwise; null
+    (or the possession's first-row rebound, or a held ball that opens it as after_jump_ball) and its first field-goal attempt, free throw or turnover; False otherwise; null
     on a row in no possession.
   seconds_into_possession: 'Period-clock seconds since the possession began, Float64: since the hand-over, the period''s start
     for period_start (12:00 for an NBA quarter, 10:00 for a WNBA or women''s college quarter, 20:00 for a half, 5:00 for an
-    overtime), or the rebound or held ball when the possession''s first row is a rebound that won a miss or a held ball;
+    overtime), the rebound when the possession''s first row is a rebound that won a miss, or the held ball that opens an after_jump_ball possession;
     never negative. Null on a row
     in no possession.'
   is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live (not
@@ -87386,7 +87386,7 @@ espn_wbb_pbp:
     per half, with no fourth-foul rule in overtime. Null off fouls and on a foul with no clock.'
   is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking or inbound; never a transition
     take or clear-path foul, which give free throws and the ball at any count) that leaves the fouling team short of the penalty,
-    with a shot clock (24 seconds pro, 30 college and the WNBA's halves era through 2005; 30 for every college season, though men's college used 35 through 2014-15) or less left in the period; False
+    with a shot clock (24 seconds pro; 30 for the WNBA's halves era through 2005 and for every college season, though men's college used 35 through 2014-15) or less left in the period; False
     otherwise. Null on a row with no clock.
   is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play, in
     the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock, not the officials' intentional-foul
@@ -87542,11 +87542,11 @@ espn_wnba_pbp:
     when a team rebound won the miss (out of bounds, an inbound) or no hand-over came, unless a held ball opens the possession
     at the team rebound''s clock (a tie-up on the rebound) or after no hand-over (after_jump_ball). Null on a row in no possession.'
   is_ato: True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over
-    (or the possession's first-row rebound or held ball) and its first field-goal attempt, free throw or turnover; False otherwise; null
+    (or the possession's first-row rebound, or a held ball that opens it as after_jump_ball) and its first field-goal attempt, free throw or turnover; False otherwise; null
     on a row in no possession.
   seconds_into_possession: 'Period-clock seconds since the possession began, Float64: since the hand-over, the period''s start
     for period_start (12:00 for an NBA quarter, 10:00 for a WNBA or women''s college quarter, 20:00 for a half, 5:00 for an
-    overtime), or the rebound or held ball when the possession''s first row is a rebound that won a miss or a held ball;
+    overtime), the rebound when the possession''s first row is a rebound that won a miss, or the held ball that opens an after_jump_ball possession;
     never negative. Null on a row
     in no possession.'
   is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live (not
@@ -87577,7 +87577,7 @@ espn_wnba_pbp:
     per half, with no fourth-foul rule in overtime. Null off fouls and on a foul with no clock.'
   is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking or inbound; never a transition
     take or clear-path foul, which give free throws and the ball at any count) that leaves the fouling team short of the penalty,
-    with a shot clock (24 seconds pro, 30 college and the WNBA's halves era through 2005; 30 for every college season, though men's college used 35 through 2014-15) or less left in the period; False
+    with a shot clock (24 seconds pro; 30 for the WNBA's halves era through 2005 and for every college season, though men's college used 35 through 2014-15) or less left in the period; False
     otherwise. Null on a row with no clock.
   is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play, in
     the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock, not the officials' intentional-foul
