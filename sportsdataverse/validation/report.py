@@ -274,14 +274,9 @@ SOURCE_COLUMNS: dict[str, dict[str, pl.Expr]] = {
         "fg_attempt": pl.col("fg_inds"),
         "kickoff_return_player_name": pl.col("kickoff_returner_player_name"),
         "punt_return_player_name": pl.col("punt_returner_player_name"),
-        # The mapper has no flag for these kicks, so they are unknown here, not False. The returner rules still
-        # scope them out by text: a kick needs "return" in its text and no "fair catch" / "out of bounds" /
-        # "downed". Measured on 2025 with the flags unknown: 6,353 kickoffs and 3,538 punts in scope, and every
-        # row with no returner is a real return: 45 the parser misread (#1603), then 4 -- three the page names no
-        # returner for and one lowercase first name.
-        "kickoff_fair_catch": pl.lit(None, pl.Boolean),
-        "kickoff_oob": pl.lit(None, pl.Boolean),
-        "punt_oob": pl.lit(None, pl.Boolean),
+        # The mapper emits kickoff_fair_catch / kickoff_oob / punt_oob, but no punt_downed: NCAA text never says
+        # "downed" (an unreturned punt reads "punt 38 yards to the YALE31.", downed or dead), so it is unknown here,
+        # not False. The returner rules still scope those punts out by text: a punt needs "return" in its text.
         "punt_downed": pl.lit(None, pl.Boolean),
         # cfbfastR carries ONE possession per row; the ESPN frame carries a
         # start and an end. The end alias is the same value, which is why

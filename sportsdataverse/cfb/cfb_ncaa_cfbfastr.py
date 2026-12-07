@@ -32,6 +32,7 @@ from typing import TYPE_CHECKING, Any, Optional, Union
 
 import polars as pl
 
+from sportsdataverse.cfb.cfb_pbp import _KICK_OOB_PENALTY_NAMES_RE, _RETURNER_STEPPED_OUT_RE
 from sportsdataverse.cfb.model_vars import CFB_KICKOFF_FAIR_CATCH_TOUCHBACK_FROM
 from sportsdataverse.cfb.cfb_ncaa_pbp import (
     _NAME,
@@ -217,6 +218,9 @@ CFBFASTR_SCHEMA: "dict[str, pl.DataType]" = {
     "touchback": pl.Boolean,
     "kickoff_tb": pl.Boolean,
     "punt_tb": pl.Boolean,
+    "kickoff_fair_catch": pl.Boolean,
+    "kickoff_oob": pl.Boolean,
+    "punt_oob": pl.Boolean,
     "muffed": pl.Boolean,
     "muffed_player_name": pl.Utf8,
     "kick_blocked": pl.Boolean,
@@ -392,6 +396,19 @@ _FLAGS = (
 )
 
 
+def _kick_went_out(text: str) -> bool:
+    """The kick itself went out of bounds, by the ESPN processor's rule (``cfb_pbp._kick_went_out``).
+
+    "out of bounds" after a return clause is the returner stepping out ("Brown,Barion return 23 yards to the LSU23
+    (McKneely,Richard), out of bounds."), and "Blocking Out Of Bounds" / "Return From Out Of Bounds" are penalty
+    names. A recovery counts as a return: on "punt BLOCKED, recovered by PSU Artuz Manning at SJ28 ..., Artuz Manning
+    for 25 yards to the SJ3, out-of-bounds." the recoverer ran out. The parser's ``out_of_bounds`` is any of these.
+    """
+    text = re.sub(_KICK_OOB_PENALTY_NAMES_RE, "", text)
+    carried_out = re.search(_RETURNER_STEPPED_OUT_RE, text) or re.search(r"(?i)recovered by.*out[- ]of[- ]bounds", text)
+    return re.search(r"(?i)out[- ]of[- ]bounds", text) is not None and carried_out is None
+
+
 def _native_extras(
     r: dict[str, Any], pt: str | None, season: int | None, teams: list[str] | None = None
 ) -> dict[str, Any]:
@@ -400,7 +417,9 @@ def _native_extras(
     ``replay_or_challenge`` stays a 0/1 integer, as the ESPN CFB release has it. The text's ``touchback`` also
     counts an end-zone interception or fumble; ``kickoff_tb`` / ``punt_tb`` are the ESPN processor's kick-only
     flags, with its 2018 rule that a kickoff fair-caught at or inside the 25 (or at no stated spot) is a
-    touchback. A wiped-out run is no scramble (the no-play rule clears the touchbacks); ``qb_scramble`` stays null
+    touchback. ``kickoff_fair_catch`` / ``kickoff_oob`` / ``punt_oob`` are the kick's own (``_kick_went_out``); there
+    is no ``punt_downed``, as the text never says "downed" (an unreturned punt is "punt 38 yards to the YALE31.",
+    downed or dead). A wiped-out run is no scramble (the no-play rule clears the touchbacks); ``qb_scramble`` stays null
     on a play that was never a run.
     """
     out: dict[str, Any] = {k: r.get(k) for k in _PASSED_THROUGH}
@@ -420,6 +439,10 @@ def _native_extras(
     )
     out["kickoff_tb"] = None if out["touchback"] is None else (out["touchback"] and pt == "kickoff") or fair_catch_tb
     out["punt_tb"] = None if out["touchback"] is None else out["touchback"] and pt == "punt"
+    out["kickoff_fair_catch"] = pt == "kickoff" and bool(r.get("fair_catch"))
+    kick_out = _kick_went_out(_REVIEW_RE.split(text, 1)[0])
+    out["kickoff_oob"] = pt == "kickoff" and kick_out
+    out["punt_oob"] = pt == "punt" and kick_out
     for key in ("muffed_player_name", "kick_block_player_name"):
         name = _first_last(r.get(key), teams=teams)
         out[key] = None if name == "TEAM" else name  # a team in a player's place names no player
@@ -584,6 +607,10 @@ _NO_PLAY_FALSE = (
     "fg_inds",
     "kickoff_tb",
     "punt_tb",
+    "punt_fair_catch",
+    "kickoff_fair_catch",
+    "kickoff_oob",
+    "punt_oob",
 )
 _NO_PLAY_NULL = (
     # not a flag here: this mapper leaves ``fg_made`` null on every row that is not a

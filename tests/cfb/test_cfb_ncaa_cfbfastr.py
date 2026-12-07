@@ -1129,6 +1129,62 @@ def test_a_kickoff_fair_caught_at_or_inside_the_25_is_a_touchback_from_2018():
     assert _native_extras({"no_play": True, "qb_scramble": True}, "rush", 2024)["qb_scramble"] is False
 
 
+@pytest.mark.parametrize(
+    "kind,text,fair_catch,want",
+    [
+        ("kickoff", "Barnes,Luke kickoff 60 yards to the W&M05, out of bounds at W&M05.", False, (False, True, False)),
+        # the returner stepped out, not the kick
+        (
+            "kickoff",
+            "Mahler,Alec kickoff 65 yards to the LSU00 Brown,Barion return 23 yards to the LSU23 (McKneely,Richard), "
+            "out of bounds.",
+            False,
+            (False, False, False),
+        ),
+        (
+            "kickoff",
+            "Mata,Zeke kickoff 65 yards to the MSU00 fair catch by Richmond,Jalen at MSU00.",
+            True,
+            (True, False, False),
+        ),
+        ("punt", "Logan,Ashton punt 25 yards to the MTSU50, out of bounds at MTSU50.", False, (False, False, True)),
+        # a penalty named for out of bounds says nothing about the kick
+        (
+            "punt",
+            "Greaves,Damon punt 41 yards to the ISU08 fair catch by Flora,Aiden at ISU08 PENALTY ISU Blocking Out Of "
+            "Bounds (Ngoyi,Beni) 4 yards from ISU08 to ISU04.",
+            True,
+            (False, False, False),
+        ),
+        # the recoverer of a blocked punt ran out, not the kick (2016)
+        (
+            "punt",
+            "TEAM punt BLOCKED, recovered by PSU Artuz Manning at SJ28 (blocked by Trent Riley), Artuz Manning for 25 "
+            "yards to the SJ3, out-of-bounds.",
+            False,
+            (False, False, False),
+        ),
+        (
+            "punt",
+            "Fragale,Joseph punt 5 yards to the NHV30 blocked by Latham,Matthias, out of bounds at NHV30.",
+            False,
+            (False, False, True),
+        ),
+        # a review's reprinted original play is not the play
+        (
+            "punt",
+            "Smith,A punt 40 yards to the ABC20 Jones,B return 5 yards to the ABC25 (Lee,C). The previous play is "
+            "under automatic review. (Original Play: Smith,A punt 40 yards to the ABC20, out of bounds at ABC20.)",
+            False,
+            (False, False, False),
+        ),
+    ],
+)
+def test_kick_fair_catch_and_out_of_bounds_are_the_kicks_own(kind, text, fair_catch, want):
+    extras = _native_extras({"fair_catch": fair_catch, "play_text": text}, kind, 2025)
+    assert (extras["kickoff_fair_catch"], extras["kickoff_oob"], extras["punt_oob"]) == want
+
+
 def test_declined_fouls_come_from_the_parsers_flag_and_fall_back_to_the_text():
     fouls = parse_cfb_ncaa_pbp((FIX / "mfb_play_by_play_6396796.html").read_text(encoding="utf-8"), contest_id=6396796)
     assert to_cfbfastr(fouls, season=2025)["penalty_declined"].sum() > 0
