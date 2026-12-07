@@ -3411,9 +3411,9 @@ def load_cfb_model_pbp(seasons, return_as_pandas: bool = False):
         |col_name             |type    |
         |:--------------------|:-------|
         |game_id              |Int64   |
-        |id                   |String  |
+        |id                   |Int64   |
         |play_id              |Int64   |
-        |sequenceNumber       |String  |
+        |sequenceNumber       |Int64   |
         |game_play_number     |Int64   |
         |drive.id             |String  |
         |season               |Int64   |
@@ -3441,6 +3441,11 @@ def load_cfb_model_pbp(seasons, return_as_pandas: bool = False):
         |scoring_play         |Boolean |
         |statYardage          |Int64   |
         |passer_player_name   |String  |
+        |passer_player_id     |Int64   |
+        |rusher_player_name   |String  |
+        |rusher_player_id     |Int64   |
+        |receiver_player_name |String  |
+        |receiver_player_id   |Int64   |
         |ep_before            |Float64 |
         |ep_after             |Float64 |
         |epa                  |Float64 |
@@ -4774,6 +4779,7 @@ def load_cfb_team_summaries(seasons, return_as_pandas: bool = False):
         |luck_z_rank                              |Float64 |
         |paper_index_games_n                      |Int64   |
         |paper_index_span                         |String  |
+        |paper_index_wins                         |Int64   |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.

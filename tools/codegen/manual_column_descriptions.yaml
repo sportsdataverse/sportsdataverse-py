@@ -10011,11 +10011,16 @@ load_cfb_model_pbp:
     both 2024 and 2025). Conference title games are False. For a game the schedule lacks it follows season_type_id (null when that is null). Before 2019 ESPN''s notes
     leave some FCS rounds unnamed (every round in 2016-2018), so those read False.'
   model_pbp_version: Version of the model-scored play-by-play build.
+  passer_player_id: ESPN athlete id of the passer -- the FIRST participant in that role on the play.
   passer_player_name: Display name of the passer -- the FIRST participant in that role on the play.
   passing_down: True on second and eight or longer, third and five or longer, or fourth and five or longer, the standard obvious-passing-situation
     flag.
   play_id: ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use;
     sdv-py adds it at load when the release does not ship it.
+  receiver_player_id: ESPN athlete id of the targeted receiver -- the FIRST participant in that role on the play.
+  receiver_player_name: Display name of the targeted receiver -- the FIRST participant in that role on the play.
+  rusher_player_id: ESPN athlete id of the ball carrier on a rush -- the FIRST participant in that role on the play.
+  rusher_player_name: Display name of the ball carrier on a rush -- the FIRST participant in that role on the play.
   scored_date: Date on which the play was scored by the models.
   season_type: 'The game''s season-type label from load_cfb_schedule, joined on game_id at load: "regular", "postseason",
     "offseason" (all-star games), and 2020''s "spring_regular" / "spring_postseason". A game the schedule lacks keeps a pair the release already ships, else takes the play-by-play seasonType where the frame has one, else is null.
@@ -12207,6 +12212,7 @@ load_cfb_team_summaries:
     team on offense. Null when the team has no rows in that split; read it as 0.'
   EPAplay_off_rush_rank: 'National rank of the team''s EPA per play on rush plays with the team on offense, where 1 is best.
     Null when the metric is null or the column holds fewer than two distinct values: unranked, not last.'
+  paper_index_wins: Games the team actually won among the paper_index_games_n the Paper Index scored, the result deserved_wins is set against.
   TEPA_def: Total EPA summed over every play, with the team on defense (i.e. allowed to opponents).
   TEPA_def_conf_pct: Percentile (0-100) of total EPA summed over every play with the team on defense (i.e. allowed to opponents)
     among teams in the same conference, where 100 is best. Direction is already encoded in the matching rank, so a lower-is-better
