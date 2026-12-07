@@ -499,3 +499,17 @@ _OOB = [
 def test_out_of_bounds_reads_the_carrier_not_a_penalty_or_review_reason(text, expected):
     got = pl.DataFrame({"text": [text]}).with_columns(_formation_cols()).row(0, named=True)
     assert got["out_of_bounds"] == expected
+
+
+def test_load_cfb_pbp_hook_publishes_play_ids_int64(monkeypatch):
+    import sportsdataverse.cfb._season_type as season_type
+    from sportsdataverse.cfb.cfb_player_slots import _load_cfb_pbp_post_hook
+
+    monkeypatch.setattr(season_type, "_attach_season_type", lambda df: df)
+    # 2006-09, 2011, 2012, 2014 and 2016 publish id / sequenceNumber as integer strings; a multi-season load
+    # comes back String from diagonal_relaxed
+    out = _load_cfb_pbp_post_hook(
+        pl.DataFrame({"id": ["262420194101849901", None], "sequenceNumber": ["101849901", "7"]})
+    )
+    assert (out.schema["id"], out.schema["sequenceNumber"]) == (pl.Int64, pl.Int64)
+    assert out["id"].to_list() == [262420194101849901, None]
