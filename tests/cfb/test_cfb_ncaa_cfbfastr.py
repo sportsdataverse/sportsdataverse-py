@@ -1203,6 +1203,8 @@ def test_kick_fair_catch_and_out_of_bounds_are_the_kicks_own(kind, text, fair_ca
         ),
         # from 2022 a downed punt reads like one that rolled dead: unknown
         ("punt", "Moss,Ethan punt 33 yards to the YALE31.", None),
+        # a penalty's words are not the kick's outcome
+        ("punt", "Moss,Ethan punt 33 yards to the YALE31 PENALTY YALE illegal fair catch signal 5 yards.", None),
         ("punt", "Logan,Ashton punt 25 yards to the MTSU50, out of bounds at MTSU50.", False),
         (
             "punt",
