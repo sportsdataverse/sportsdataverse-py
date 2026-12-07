@@ -32,7 +32,8 @@ from sportsdataverse.wbb.wbb_play_by_play import helper_wbb_play_by_play
 from sportsdataverse.wnba.wnba_play_by_play import helper_wnba_play_by_play
 
 FX = Path(__file__).resolve().parent / "fixtures"
-FINALS = sorted((FX / "espn" / "basketball_pbp" / "final").glob("*.json.gz"))
+FINALS_DIR = FX / "espn" / "basketball_pbp" / "final"
+FINALS = sorted(FINALS_DIR.glob("*.json.gz"))
 HELPERS = {
     "mbb": helper_mbb_play_by_play,
     "nba": helper_nba_play_by_play,
@@ -120,6 +121,23 @@ def test_columns_and_period_starts(case: Path | str) -> None:
             firsts[r["_poss"]] = r
     starts = [r["_period"] for r in firsts.values() if r["possession_start_type"] == "period_start"]
     assert sorted(starts) == sorted({r["_period"] for r in firsts.values()})
+
+
+@pytest.mark.parametrize(
+    ("case", "poss", "want"),
+    [
+        # a player's defensive board on the old possession wins the miss; the new one opens on a dead-ball team row
+        ("qualifiers/pbp_6607173", 33, "after_def_rebound"),
+        # the dead-ball team rebound of free throw 1 of 2 is logged after 2 of 2, whose miss a player rebounds
+        (FINALS_DIR / "wnba_final_400421428.json.gz", 66, "after_def_rebound"),
+        # a defensive team rebound (the ball out off the shooter): an inbound
+        (FINALS_DIR / "nba_final_400578320.json.gz", 41, "after_other_dead_ball"),
+    ],
+    ids=["ncaa-player-board-first", "wnba-ft-deadball-out-of-order", "espn-team-rebound"],
+)
+def test_team_rebound_starts_by_hand(case: Path | str, poss: int, want: str) -> None:
+    _, _, rows = _load(case)
+    assert next(r for r in rows if r["_poss"] == poss)["possession_start_type"] == want
 
 
 @pytest.mark.parametrize("case", ALL)
@@ -224,12 +242,11 @@ def test_starts_clock_and_ato(case: Path | str) -> None:
         want = code or ("after_def_rebound" if first["is_rebound"] else "after_other_dead_ball")
         # the clock runs from the hand-over, or from a first-row rebound that won a miss
         won_miss = bool(first["is_rebound"]) and code in (None, "after_def_rebound")
-        # the rebound that won a miss: this row, or the last one between the miss and this row
-        reb = s0 if won_miss else None
-        if not first["is_rebound"] and code == "after_def_rebound":
-            reb = max((k for k in range(h + 1, s0) if rows[k]["is_rebound"]), default=None)
-        if reb is not None and rows[reb]["is_team_play"]:
-            want = "after_other_dead_ball"  # a team rebound: out of bounds, an inbound
+        # a miss won by a team alone (out of bounds, an inbound): only team rebounds between the miss and this row
+        window = range(h + 1, s0 + 1) if code == "after_def_rebound" else ([s0] if won_miss else [])
+        rebs = [rows[k] for k in window if rows[k]["is_rebound"]]
+        if rebs and all(x["is_team_play"] for x in rebs):
+            want = "after_other_dead_ball"
         assert first["possession_start_type"] == want, (poss, first.get("text") or first.get("event_description"))
         start = first["_sec"] if won_miss or h is None else rows[h]["_sec"]
         assert first["seconds_into_possession"] == max(start - first["_sec"], 0.0)

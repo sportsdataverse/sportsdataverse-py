@@ -215,12 +215,15 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
     won_miss = rebound & (~seen | (pl.col("_last_code") == "after_def_rebound"))
     # a team rebound of a miss (the ball out of bounds) restarts from an inbound: a dead-ball start, as pbpstats
     # and the v3 engine type it, whether the rebound closes the last possession or opens this one
-    team_reb = (won_miss & _true("is_team_play")) | (
-        ~rebound
-        & seen
+    # ... unless a player's rebound already won it on the old possession (stats.ncaa.org logs the defensive board
+    # there, then may open the new one with a dead-ball team rebound credited to the offense)
+    reb_after_miss = (
+        seen
         & (pl.col("_last_code") == "after_def_rebound")
         & (pl.col("_lastreb_ord") > pl.col("_last_ord")).fill_null(False)
-        & _true("_lastreb_team")
+    )
+    team_reb = (won_miss & _true("is_team_play") & ~(reb_after_miss & ~_true("_lastreb_team"))) | (
+        ~rebound & reb_after_miss & _true("_lastreb_team")
     )
     kind = (
         pl.when(new_period)

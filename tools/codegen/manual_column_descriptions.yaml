@@ -87047,7 +87047,8 @@ ncaa_mbb_game_pbp:
     contactdeadball, benchclassb, coachclassb; WBB also direct, coachindirect, delaycourt..., toomanyplayers); null otherwise.'
   possession_start_type: 'How the row''s possession began: period_start, or the last hand-over before its first row
     (after_made_fg, after_made_ft, after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or
-    after_def_rebound for a miss whose rebound won the ball; a technical or flagrant free throw hands nothing over,
+    after_def_rebound for a miss a player''s rebound won, after_other_dead_ball when only a team rebound won it (out of
+    bounds, an inbound); a technical or flagrant free throw hands nothing over,
     unless the other team''s shooting or bonus foul shares its clock, since stats.ncaa.org labels by clock); after_other_dead_ball when none came since the previous
     possession began. Null on a row in no possession, and on every row of an unsplit 2009-10 page.'
   is_ato: 'True on every row of a possession that begins after a team timeout (not an official one) called between the
@@ -87483,7 +87484,8 @@ ncaa_pbp_canonical:
   turnover_type: Turnover kind from the play text, as the page spells it (badpass, lostball, travel, ...); null otherwise.
   possession_start_type: 'How the row''s possession began: period_start, or the last hand-over before its first row
     (after_made_fg, after_made_ft, after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or
-    after_def_rebound for a miss whose rebound won the ball; a technical or flagrant free throw hands nothing over,
+    after_def_rebound for a miss a player''s rebound won, after_other_dead_ball when only a team rebound won it (out of
+    bounds, an inbound); a technical or flagrant free throw hands nothing over,
     unless the other team''s shooting or bonus foul shares its clock, since stats.ncaa.org labels by clock); after_other_dead_ball when none came since the previous
     possession began. Null on a row in no possession, and on every row of an unsplit 2009-10 page.'
   is_ato: 'True on every row of a possession that begins after a team timeout (not an official one) called between the
@@ -87712,7 +87714,8 @@ ncaa_pbp_shot_locations:
   turnover_type: Turnover kind from the play text, as the page spells it (badpass, lostball, travel, ...); null otherwise.
   possession_start_type: 'How the row''s possession began: period_start, or the last hand-over before its first row
     (after_made_fg, after_made_ft, after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or
-    after_def_rebound for a miss whose rebound won the ball; a technical or flagrant free throw hands nothing over,
+    after_def_rebound for a miss a player''s rebound won, after_other_dead_ball when only a team rebound won it (out of
+    bounds, an inbound); a technical or flagrant free throw hands nothing over,
     unless the other team''s shooting or bonus foul shares its clock, since stats.ncaa.org labels by clock); after_other_dead_ball when none came since the previous
     possession began. Null on a row in no possession, and on every row of an unsplit 2009-10 page.'
   is_ato: 'True on every row of a possession that begins after a team timeout (not an official one) called between the

@@ -166,7 +166,7 @@ def test_v3_two_for_one_and_transition_match_the_nba_rules(path: Path) -> None:
 
 
 @pytest.mark.parametrize("path", V3, ids=V3_IDS)
-def test_v3_made_starts_match_the_engine(path: Path) -> None:
+def test_v3_start_types_match_the_engine(path: Path) -> None:
     # v3 leaves a free throw's shot_result empty: a make is read from the score it stamps, as the engine does
     pbp, poss, full = _v3(path)
     if full.is_empty():
@@ -187,6 +187,12 @@ def test_v3_made_starts_match_the_engine(path: Path) -> None:
     assert j.filter(
         pl.col("possession_start_type").is_in(["OffMissedShot", "OffLiveBallTurnover", "OffDeadball"]) & made
     ).is_empty()
+    # a miss won by a player's rebound vs by a team rebound (out of bounds): the engine's OffMissedShot / OffDeadball
+    assert (j.filter(pl.col("possession_start_type") == "OffMissedShot")["ours"] == "after_def_rebound").all()
+    team = j.filter((pl.col("possession_start_type") == "OffDeadball") & (pl.col("event_type") == "rebound"))
+    # 0011700010 #168: a team rebound then a player rebound of one blocked miss; the engine keys on the team row
+    off = team.filter(~pl.col("ours").is_in(["after_other_dead_ball", "period_start"]))["possession_number"]
+    assert {(path.parent.name, n) for n in off} <= {("0011700010", 168)}
 
 
 @pytest.mark.parametrize("path", V3, ids=V3_IDS)
