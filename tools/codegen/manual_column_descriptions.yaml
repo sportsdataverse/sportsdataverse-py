@@ -88817,3 +88817,291 @@ add_ctg_shot_zones:
     0), Int32; null elsewhere and when the description carries no counter.
   jump_ball_recoverer_name: On a jump-ball row, the player who gained the tip, from the description's ``Tip to X``; null elsewhere
     and when none is named.
+shotqualityleaders:
+  player_name: Player's full name.
+  position: Listed position (e.g. ``G-F``).
+  jersey_num: Player's jersey number.
+  avgshotquality: 'Average shot quality of the player''s field-goal attempts: nba.com''s modeled make probability of each
+    shot, 0-1.'
+  avgmadeshotquality: Average shot quality (modeled make probability, 0-1) of the player's made field goals.
+  avgmissedshotquality: Average shot quality (modeled make probability, 0-1) of the player's missed field goals.
+  minshotqualityonmake: 'Lowest shot quality (modeled make probability, 0-1) of any field goal the player made: their hardest
+    make.'
+  avgshotquality2_pt: Average shot quality (modeled make probability, 0-1) of the player's two-point attempts.
+  avgmadeshotquality2_pt: Average shot quality (modeled make probability, 0-1) of the player's made two-pointers.
+  avgmissedshotquality2_pt: Average shot quality (modeled make probability, 0-1) of the player's missed two-pointers.
+  avgshotquality3_pt: Average shot quality (modeled make probability, 0-1) of the player's three-point attempts.
+  avgmadeshotquality3_pt: Average shot quality (modeled make probability, 0-1) of the player's made three-pointers.
+  avgmissedshotquality3_pt: Average shot quality (modeled make probability, 0-1) of the player's missed three-pointers.
+  fg2_m: Two-point field goals made.
+  fg2_a: Two-point field goals attempted.
+  fg3_m: Three-point field goals made.
+  fg3_a: Three-point field goals attempted.
+  fgm: Field goals made.
+  fga: Field goals attempted.
+  fgpct: Field-goal percentage (FGM / FGA), as a decimal.
+  fgpctaboveexpected: Field-goal percentage minus the percentage the player's shot quality predicts, as a decimal (positive
+    = made more than expected).
+  fg3_pct: Three-point percentage (FG3M / FG3A), as a decimal.
+  fg3_pctaboveexpected: Three-point percentage minus the percentage the shot quality of those threes predicts, as a decimal.
+  avgdefensivehandheight: 'Average height of the closest defender''s hand at the shot; nba.com does not publish the unit and
+    it differs by league: NBA rows run about 75 to 95 (inches, by the size), WNBA rows about 6.5 (feet).'
+  avgdefenderballdistance: 'Average distance from the closest defender to the ball at the shot; nba.com does not publish the
+    unit and it differs by league: NBA rows run about 27 to 50, WNBA rows about 3.'
+  avgshooterspeed: Average speed of the shooter at the shot (nba.com does not publish the unit); 2025-26 NBA rows run about
+    3 to 9.
+  avgrotationdegrees: Average body rotation of the shooter at the shot, in degrees. Every 2025-26 NBA row reads 0.0; WNBA
+    rows carry values.
+  avgdefenderpressurescore: Average defender pressure score on the player's shots, nba.com's own composite (unpublished formula);
+    2025-26 NBA rows run about 0.77 to 0.88.
+  fg2_m_rank: Player's rank among the returned players on ``fg2_m`` (1 = the highest value), as nba.com ranks it.
+  fg2_a_rank: Player's rank among the returned players on ``fg2_a`` (1 = the highest value), as nba.com ranks it.
+  fg3_m_rank: Player's rank among the returned players on ``fg3_m`` (1 = the highest value), as nba.com ranks it.
+  fg3_a_rank: Player's rank among the returned players on ``fg3_a`` (1 = the highest value), as nba.com ranks it.
+  fgm_rank: Player's rank among the returned players on ``fgm`` (1 = the highest value), as nba.com ranks it.
+  fga_rank: Player's rank among the returned players on ``fga`` (1 = the highest value), as nba.com ranks it.
+  avgshotquality_rank: Player's rank among the returned players on ``avgshotquality`` (1 = the highest value), as nba.com
+    ranks it.
+  avgmadeshotquality_rank: Player's rank among the returned players on ``avgmadeshotquality`` (1 = the highest value), as
+    nba.com ranks it.
+  avgmissedshotquality_rank: Player's rank among the returned players on ``avgmissedshotquality`` (1 = the highest value),
+    as nba.com ranks it.
+  minshotqualityonmake_rank: Player's rank among the returned players on ``minshotqualityonmake`` (1 = the lowest value),
+    as nba.com ranks it.
+  avgshotquality2_pt_rank: Player's rank among the returned players on ``avgshotquality2_pt`` (1 = the highest value), as
+    nba.com ranks it.
+  avgmadeshotquality2_pt_rank: Player's rank among the returned players on ``avgmadeshotquality2_pt`` (1 = the highest value),
+    as nba.com ranks it.
+  avgmissedshotquality2_pt_rank: Player's rank among the returned players on ``avgmissedshotquality2_pt`` (1 = the highest
+    value), as nba.com ranks it.
+  avgshotquality3_pt_rank: Player's rank among the returned players on ``avgshotquality3_pt`` (1 = the highest value), as
+    nba.com ranks it.
+  avgmadeshotquality3_pt_rank: Player's rank among the returned players on ``avgmadeshotquality3_pt`` (1 = the highest value),
+    as nba.com ranks it.
+  avgmissedshotquality3_pt_rank: Player's rank among the returned players on ``avgmissedshotquality3_pt`` (1 = the highest
+    value), as nba.com ranks it.
+  fgpct_rank: Player's rank among the returned players on ``fgpct`` (1 = the highest value), as nba.com ranks it.
+  fgpctaboveexpected_rank: Player's rank among the returned players on ``fgpctaboveexpected`` (1 = the highest value), as
+    nba.com ranks it.
+  fg3_pct_rank: Player's rank among the returned players on ``fg3_pct`` (1 = the highest value), as nba.com ranks it.
+  fg3_pctaboveexpected_rank: Player's rank among the returned players on ``fg3_pctaboveexpected`` (1 = the highest value),
+    as nba.com ranks it.
+  avgdefensivehandheight_rank: Player's rank among the returned players on ``avgdefensivehandheight`` (1 = the highest value),
+    as nba.com ranks it.
+  avgdefenderballdistance_rank: Player's rank among the returned players on ``avgdefenderballdistance`` (1 = the highest value),
+    as nba.com ranks it.
+  avgshooterspeed_rank: Player's rank among the returned players on ``avgshooterspeed`` (1 = the highest value), as nba.com
+    ranks it.
+  avgrotationdegrees_rank: Player's rank among the returned players on ``avgrotationdegrees`` (1 = the highest value), as
+    nba.com ranks it.
+  avgdefenderpressurescore_rank: Player's rank among the returned players on ``avgdefenderpressurescore`` (1 = the highest
+    value), as nba.com ranks it.
+  player_id: Unique player identifier (nba.com / wnba.com ``PERSON_ID``).
+  first_name: Player's first name.
+  last_name: Player's last name.
+  team_id: Unique team identifier of the player's team.
+  team_abbreviation: Short team abbreviation (e.g. ``OKC``; ``LVA`` in the WNBA).
+  team_name: Team nickname (e.g. ``Thunder``; ``Aces`` in the WNBA); the city is ``team_city``.
+  team_city: Team city or region (e.g. ``Oklahoma City``; ``Las Vegas`` in the WNBA).
+gravityleaders:
+  player_id: Unique player identifier (nba.com / wnba.com ``PERSON_ID``).
+  first_name: Player's first name.
+  last_name: Player's last name.
+  jersey_num: Player's jersey number.
+  team_id: Unique team identifier of the player's team.
+  team_abbreviation: Short team abbreviation (e.g. ``OKC``; ``LVA`` in the WNBA).
+  team_name: Team nickname (e.g. ``Thunder``; ``Aces`` in the WNBA); the city is ``team_city``.
+  team_city: Team city or region (e.g. ``Oklahoma City``; ``Las Vegas`` in the WNBA).
+  frames: Tracking frames counted for the player; the four ``*frames`` columns below sum to it.
+  gravityscore: 'Gravity score: nba.com''s model of how much defensive attention the player draws (higher = pulls defenders
+    toward him or her; can be negative). Unpublished formula.'
+  avggravityscore: nba.com's averaged gravity score, a second aggregation of the same measure (its weighting is unpublished;
+    in the NBA 2025-26 it differs from ``gravityscore`` by up to about 3).
+  onballperimeterframes: Tracking frames with the player with the ball on the perimeter.
+  onballperimetergravityscore: Gravity score on the frames with the player with the ball on the perimeter.
+  avgonballperimetergravityscore: Averaged gravity score on the frames with the player with the ball on the perimeter (as
+    ``avggravityscore``).
+  offballperimeterframes: Tracking frames with the player off the ball on the perimeter.
+  offballperimetergravityscore: Gravity score on the frames with the player off the ball on the perimeter.
+  avgoffballperimetergravityscore: Averaged gravity score on the frames with the player off the ball on the perimeter (as
+    ``avggravityscore``).
+  onballinteriorframes: Tracking frames with the player with the ball in the interior.
+  onballinteriorgravityscore: Gravity score on the frames with the player with the ball in the interior.
+  avgonballinteriorgravityscore: Averaged gravity score on the frames with the player with the ball in the interior (as ``avggravityscore``).
+  offballinteriorframes: Tracking frames with the player off the ball in the interior.
+  offballinteriorgravityscore: Gravity score on the frames with the player off the ball in the interior.
+  avgoffballinteriorgravityscore: Averaged gravity score on the frames with the player off the ball in the interior (as ``avggravityscore``).
+  gamesplayed: Games played in the season and season type asked for.
+  minutes: Minutes per game, as decimal minutes (e.g. ``33.3``), not MM:SS.
+  pts: Points per game.
+  reb: Rebounds per game.
+  ast: Assists per game.
+leverageleaders:
+  player_id: Unique player identifier (nba.com / wnba.com ``PERSON_ID``).
+  first_name: Player's first name.
+  last_name: Player's last name.
+  team_id: Unique team identifier of the player's team.
+  team_abbreviation: Short team abbreviation (e.g. ``OKC``; ``LVA`` in the WNBA).
+  team_name: Team nickname (e.g. ``Thunder``; ``Aces`` in the WNBA); the city is ``team_city``.
+  team_city: Team city or region (e.g. ``Oklahoma City``; ``Las Vegas`` in the WNBA).
+  offense: 'Offensive leverage: nba.com''s modeled offensive impact (unpublished formula). Not the sum of the four offensive
+    components.'
+  defense: 'Defensive leverage: nba.com''s modeled defensive impact (unpublished formula).'
+  full: 'Full leverage: ``offense`` + ``defense`` (to rounding, within 0.0001).'
+  shooting: Shooting component of offensive leverage.
+  turnovers: Turnover component of offensive leverage; negative (turnovers cost value), about -0.21 to -0.01 in 2025-26.
+  rebounds: Rebounding component of leverage; positive.
+  creation: Shot-creation component of offensive leverage.
+  onballdef: On-ball defense component of defensive leverage.
+  gamesplayed: Games played in the season and season type asked for.
+  minutes: Minutes per game, as decimal minutes (e.g. ``33.3``), not MM:SS.
+  pts: Points per game.
+  reb: Rebounds per game.
+  ast: Assists per game.
+zonedefenseteamleaders:
+  team_name: Team nickname (e.g. ``Hawks``); the city is ``team_city``.
+  team_city: Team city or region (e.g. ``Atlanta``).
+  team_abbreviation: Short team abbreviation (e.g. ``ATL``).
+  poss_zone: Possessions with a zone defense on the floor (the team's own defense with ``type_grouping='defense'``, its opponents'
+    with ``'offense'``).
+  pct_poss_zone: Share of the team's possessions against or in a zone, as a decimal.
+  poss_zone_pts: Points scored on the zone possessions.
+  pts_per_poss_zone: Points per zone possession.
+  pct_fga_2_pt_zone: 'Two-point field-goal attempts as a share of zone possessions, as a decimal (with the three-point share
+    it sums to less than 1: possessions without a field-goal attempt).'
+  pct_fga_3_pt_zone: Three-point field-goal attempts as a share of zone possessions, as a decimal.
+  pct_tov_zone: Turnovers per zone possession, as a decimal.
+  dreb_pct_zone: Defensive rebound percentage on zone possessions, as a decimal (``1 - oreb_pct_zone``, to rounding).
+  oreb_pct_zone: Offensive rebound percentage on zone possessions, as a decimal.
+  fg_pct_zone: Field-goal percentage on zone possessions, as a decimal.
+  fg3_pct_zone: Three-point percentage on zone possessions, as a decimal.
+  pct_poss_no_zone: Share of the team's possessions with no zone (man-to-man or other), as a decimal.
+  pts_per_poss_no_zone: Points per no-zone possession.
+  pct_fga_2_pt_no_zone: Two-point field-goal attempts as a share of no-zone possessions, as a decimal.
+  pct_fga_3_pt_no_zone: Three-point field-goal attempts as a share of no-zone possessions, as a decimal.
+  pct_tov_no_zone: Turnovers per no-zone possession, as a decimal.
+  dreb_pct_no_zone: Defensive rebound percentage on no-zone possessions, as a decimal.
+  oreb_pct_no_zone: Offensive rebound percentage on no-zone possessions, as a decimal.
+  fg_pct_no_zone: Field-goal percentage on no-zone possessions, as a decimal.
+  fg3_pct_no_zone: Three-point percentage on no-zone possessions, as a decimal.
+  gp_rank: Team's rank among the returned teams on ``gp`` (1 = the highest value), as nba.com ranks it.
+  pct_poss_zone_rank: Team's rank among the returned teams on ``pct_poss_zone`` (1 = the highest value), as nba.com ranks
+    it.
+  pts_per_poss_zone_rank: Team's rank among the returned teams on ``pts_per_poss_zone`` (1 = the highest value), as nba.com
+    ranks it.
+  pct_fga_2_pt_zone_rank: Team's rank among the returned teams on ``pct_fga_2_pt_zone`` (1 = the highest value), as nba.com
+    ranks it.
+  pct_fga_3_pt_zone_rank: Team's rank among the returned teams on ``pct_fga_3_pt_zone`` (1 = the highest value), as nba.com
+    ranks it.
+  pct_tov_zone_rank: Team's rank among the returned teams on ``pct_tov_zone`` (1 = the highest value), as nba.com ranks it.
+  dreb_pct_zone_rank: Team's rank among the returned teams on ``dreb_pct_zone`` (1 = the highest value), as nba.com ranks
+    it.
+  oreb_pct_zone_rank: Team's rank among the returned teams on ``oreb_pct_zone`` (1 = the highest value), as nba.com ranks
+    it.
+  fg_pct_zone_rank: Team's rank among the returned teams on ``fg_pct_zone`` (1 = the highest value), as nba.com ranks it.
+  fg3_pct_zone_rank: Team's rank among the returned teams on ``fg3_pct_zone`` (1 = the highest value), as nba.com ranks it.
+  pct_poss_no_zone_rank: Team's rank among the returned teams on ``pct_poss_no_zone`` (1 = the highest value), as nba.com
+    ranks it.
+  pts_per_poss_no_zone_rank: Team's rank among the returned teams on ``pts_per_poss_no_zone`` (1 = the highest value), as
+    nba.com ranks it.
+  pct_fga_2_pt_no_zone_rank: Team's rank among the returned teams on ``pct_fga_2_pt_no_zone`` (1 = the highest value), as
+    nba.com ranks it.
+  pct_fga_3_pt_no_zone_rank: Team's rank among the returned teams on ``pct_fga_3_pt_no_zone`` (1 = the highest value), as
+    nba.com ranks it.
+  pct_tov_no_zone_rank: Team's rank among the returned teams on ``pct_tov_no_zone`` (1 = the highest value), as nba.com ranks
+    it.
+  dreb_pct_no_zone_rank: Team's rank among the returned teams on ``dreb_pct_no_zone`` (1 = the highest value), as nba.com
+    ranks it.
+  oreb_pct_no_zone_rank: Team's rank among the returned teams on ``oreb_pct_no_zone`` (1 = the highest value), as nba.com
+    ranks it.
+  fg_pct_no_zone_rank: Team's rank among the returned teams on ``fg_pct_no_zone`` (1 = the highest value), as nba.com ranks
+    it.
+  fg3_pct_no_zone_rank: Team's rank among the returned teams on ``fg3_pct_no_zone`` (1 = the highest value), as nba.com ranks
+    it.
+  poss: Total possessions in the sample (the team's on defense with ``type_grouping='defense'``, on offense with ``'offense'``).
+handlescore:
+  team_city: Ball handler's team city or region (e.g. ``Oklahoma City``).
+  team_abbreviation: Ball handler's team abbreviation (e.g. ``OKC``).
+  home_team_city: Home team's city or region.
+  away_team_city: Away team's city or region.
+  home_team_abbreviation: Home team's abbreviation.
+  away_team_abbreviation: Away team's abbreviation.
+  possession: 'nba.com''s possession identifier within the game (an id, not a count: it runs into the hundreds and past 1,000).'
+  start_game_clock: Game clock (M:SS) when the handle began.
+  end_game_clock: Game clock (M:SS) when the handle ended.
+  handle_score: nba.com's handle score for the handle, its rating of the ball handling (unpublished formula); only handles
+    scoring 60 or more are returned.
+  dribbles: Dribbles in the handle.
+  through_legs_count: Between-the-legs dribbles in the handle.
+  behind_back_count: Behind-the-back dribbles in the handle.
+  hand_switch_count: Times the ball switched hands.
+  total_maneuvers: Dribble moves nba.com counts as maneuvers in the handle (its own count; not always the sum of the through-the-legs,
+    behind-the-back and spin counts).
+  spin_count: Spin moves in the handle.
+  total_distance: Distance the ball handler travelled during the handle, in feet.
+  max_speed: Ball handler's top speed during the handle (nba.com does not publish the unit; 2025-26 rows run about 8 to 25).
+  start_distance_to_basket: Ball handler's distance from the basket when the handle began, in feet.
+  end_distance_to_basket: Ball handler's distance from the basket when the handle ended, in feet.
+  net_distance_change: End minus start distance to the basket, in feet (negative = moved toward the basket).
+  avg_primary_defender_distance: Average distance to the primary defender during the handle, in feet.
+  defender_on_ground: Whether a defender ended up on the floor during the handle (61 of 2,456 in the 2025-26 regular season).
+  video_data: Clip metadata for the handle (GUID, video URLs, duration, thumbnails, captions) as a JSON string.
+  game_date: Game date as nba.com sends it, ``M/D/YYYY`` (a string, e.g. ``10/21/2025``).
+  home_team_name: Home team's nickname (e.g. ``Thunder``).
+  away_team_name: Away team's nickname (e.g. ``Rockets``).
+  team_name: Ball handler's team nickname (e.g. ``Thunder``).
+  player_name: Ball handler's name.
+dunkscoreleaders:
+  team_city: Dunker's team city or region (e.g. ``Toronto``).
+  team_abbreviation: Dunker's team abbreviation (e.g. ``TOR``).
+  game_date: Game date as nba.com sends it, ``M/D/YYYY 12:00:00 AM`` (a string; the time is always midnight).
+  matchup: Away team @ home team (e.g. ``TOR @ BOS``).
+  game_clock_time: Game clock (M:SS) at the dunk.
+  event_num: Play-by-play event number of the dunk within the game.
+  player_name: Dunker's full name.
+  team_name: Dunker's team nickname (e.g. ``Raptors``).
+  dunk_score: nba.com's dunk score (unpublished formula); 2025-26 regular-season dunks run about 12 to 128.
+  jump_subscore: Jump part of the dunk score, 0-100.
+  power_subscore: Power part of the dunk score, 0-100.
+  style_subscore: Style part of the dunk score, 0-100.
+  defensive_contest_subscore: Defensive-contest part of the dunk score, 0-100.
+  max_ball_height: Highest point the ball reached on the dunk, in feet (about 10.3 to 12.0).
+  ball_speed_through_rim: Speed of the ball through the rim (nba.com does not publish the unit).
+  player_vertical: Dunker's vertical leap, in inches by the size (about 9.5 to 42).
+  hang_time: Seconds the dunker was in the air (about 0.2 to 0.8).
+  takeoff_distance: Dunker's distance from the basket at takeoff, in feet by the size (about 0.3 to 11).
+  reverse_dunk: Whether the dunk was a reverse.
+  dunk360: Whether the dunker spun 360 degrees.
+  through_the_legs: Whether the ball went between the dunker's legs.
+  alley_oop: Whether the dunk finished an alley-oop pass (``passer_id`` is set exactly on these and self-oops).
+  tip_in: Whether the dunk tipped in a missed shot (``shooter_id`` is set exactly on these).
+  self_oop: Whether the dunker threw the lob to himself or herself (``passer_id`` is the dunker).
+  player_rotation: Dunker's body rotation in the air, in degrees.
+  player_lateral_speed: Dunker's sideways speed at takeoff (nba.com does not publish the unit).
+  ball_distance_traveled: Distance the ball moved during the dunk motion (nba.com does not publish the unit).
+  ball_reach_back: How far the dunker drew the ball back before the dunk (nba.com does not publish the unit); 0 for most dunks.
+  total_ball_acceleration: Ball's acceleration through the dunk (nba.com does not publish the unit).
+  dunking_hand: 'Hand that dunked: ``left``, ``right`` or ``both``.'
+  jumping_foot: 'Takeoff foot: ``left``, ``right`` or ``both``.'
+  pass_length: Length of the alley-oop pass, in feet by the size; 0 when ``passer_id`` is 0.
+  catching_hand: 'Hand that caught the ball (the pass, or the tip): ``left``, ``right`` or ``both``; empty unless ``alley_oop``,
+    ``self_oop`` or ``tip_in``.'
+  catch_distance: Dunker's distance from the basket at the catch (pass or tip), in feet by the size; 0 unless ``alley_oop``,
+    ``self_oop`` or ``tip_in``.
+  lateral_catch_distance: Sideways part of ``catch_distance``; 0 when it is.
+  passer_id: Player id of the alley-oop passer; 0 when the dunk was not an alley-oop (82% of 2025-26 dunks).
+  passer_name: Alley-oop passer's full name; empty when ``passer_id`` is 0.
+  passer_first_name: Alley-oop passer's first name; empty when ``passer_id`` is 0.
+  passer_last_name: Alley-oop passer's last name; empty when ``passer_id`` is 0.
+  pass_release_point: Where the pass left the passer's hand, ``x,y,z`` as one string (nba.com does not publish the unit);
+    empty when ``passer_id`` is 0.
+  shooter_id: Player id of the player whose miss was tipped in; 0 unless ``tip_in`` (95% of 2025-26 dunks).
+  shooter_name: Tipped shot's shooter, full name; empty when ``shooter_id`` is 0.
+  shooter_first_name: Tipped shot's shooter, first name; empty when ``shooter_id`` is 0.
+  shooter_last_name: Tipped shot's shooter, last name; empty when ``shooter_id`` is 0.
+  shot_release_point: Where the tipped shot left the shooter's hand, ``x,y,z`` as one string (nba.com does not publish the
+    unit); empty unless ``tip_in``.
+  shot_length: Distance of the tipped shot, in feet by the size; 0 unless ``tip_in``.
+  defensive_contest_level: How hard the dunk was contested, 0-100 as nba.com reports it.
+  possible_attempted_charge: Whether a defender may have tried to draw a charge on the dunk.
+  video_available: Whether nba.com has a video clip of the dunk.

@@ -5,6 +5,7 @@
 - [stats.nba.com / stats.wnba.com capture fixtures](#statsnbacom--statswnbacom-capture-fixtures)
   - [2026-08-23 stats-surface expansion captures](#2026-08-23-stats-surface-expansion-captures)
   - [2026-08-26 video-endpoint re-probe captures](#2026-08-26-video-endpoint-re-probe-captures)
+  - [2026-12-07 "Inside the Game" captures](#2026-12-07-inside-the-game-captures)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -39,3 +40,23 @@ misread that as dead. `cap_videodetailsasset_nba.json` is truncated to the first
 | cap_videodetailsasset_nba.json | stats.nba.com/stats/videodetailsasset | ContextMeasure=FGM, PlayerID=2544, TeamID=1610612747, Season=2022-23, SeasonType=Regular Season, LastNGames=0, Month=0, OpponentTeamID=0, Period=0 |
 | cap_videoevents_nba.json | stats.nba.com/stats/videoevents | GameID=0022201086, GameEventID=7 |
 | cap_videoeventsasset_nba.json | stats.nba.com/stats/videoeventsasset | GameID=0022201086, GameEventID=7 |
+
+## 2026-12-07 "Inside the Game" captures
+
+Captured live from a residential IP with curl_cffi `impersonate="chrome"`. None of these
+endpoints uses `resultSets`: each answers `{params (or leagueId/seasonYear/...), <key>: [{row}, ...]}`,
+which `parse_nba_stats_result_sets` reads as one result set named after the key. Each body is
+trimmed with `tools/codegen/vendor_captures.trim` (first 2 rows plus any row adding a new
+field/type pair), which keeps the parsed columns and dtypes of the full body; the full row
+counts are in the last column.
+
+| fixture | endpoint / host | request | full rows |
+|---|---|---|---|
+| cap_shotqualityleaders_nba.json | stats.nba.com/stats/shotqualityleaders | LeagueID=00, Season=2025-26, SeasonType=Regular Season, TeamID=0 | 125 |
+| cap_gravityleaders_nba.json | stats.nba.com/stats/gravityleaders | LeagueID=00, Season=2025-26, SeasonType=Regular Season, TeamID=0 | 234 |
+| cap_leverageleaders_nba.json | stats.nba.com/stats/leverageleaders | LeagueID=00, Season=2025-26, SeasonType=Regular Season, TeamID=0 | 234 |
+| cap_zonedefenseteamleaders_nba.json | stats.nba.com/stats/zonedefenseteamleaders | LeagueID=00, Season=2025-26, SeasonType=Regular Season, type=defense | 30 |
+| cap_handlescore_nba.json | stats.nba.com/stats/handlescore | LeagueID=00, Season=2025-26, SeasonType=Regular Season | 2,456 |
+| cap_dunkscoreleaders_nba.json | stats.nba.com/stats/dunkscoreleaders | LeagueID=00, Season=2025-26, SeasonType=Regular Season, TeamID=0 | 11,533 |
+| cap_shotqualityleaders_wnba.json | stats.wnba.com/stats/shotqualityleaders | LeagueID=10, Season=2025, SeasonType=Regular Season, TeamID=0 | 61 |
+| cap_gravityleaders_wnba.json | stats.wnba.com/stats/gravityleaders | LeagueID=10, Season=2025, SeasonType=Regular Season, TeamID=0 | 62 |

@@ -46,12 +46,15 @@ __all__ = [
     "nba_stats_draftcombinespotshooting",
     "nba_stats_draftcombinestats",
     "nba_stats_drafthistory",
+    "nba_stats_dunkscoreleaders",
     "nba_stats_fantasywidget",
     "nba_stats_franchisehistory",
     "nba_stats_franchiseleaders",
     "nba_stats_franchiseleaderswrank",
     "nba_stats_franchiseplayers",
     "nba_stats_gamerotation",
+    "nba_stats_gravityleaders",
+    "nba_stats_handlescore",
     "nba_stats_homepageleaders",
     "nba_stats_homepagev2",
     "nba_stats_hustlestatsboxscore",
@@ -81,6 +84,7 @@ __all__ = [
     "nba_stats_leagueseasonmatchups",
     "nba_stats_leaguestandings",
     "nba_stats_leaguestandingsv3",
+    "nba_stats_leverageleaders",
     "nba_stats_matchupsrollup",
     "nba_stats_playbyplayv3",
     "nba_stats_playerawards",
@@ -116,6 +120,7 @@ __all__ = [
     "nba_stats_shotchartdetail",
     "nba_stats_shotchartleaguewide",
     "nba_stats_shotchartlineupdetail",
+    "nba_stats_shotqualityleaders",
     "nba_stats_synergyplaytypes",
     "nba_stats_teamdashboardbyclutch",
     "nba_stats_teamdashboardbygamesplits",
@@ -143,6 +148,7 @@ __all__ = [
     "nba_stats_videoevents",
     "nba_stats_videoeventsasset",
     "nba_stats_videostatus",
+    "nba_stats_zonedefenseteamleaders",
 ]
 
 
@@ -1940,6 +1946,75 @@ def nba_stats_drafthistory(
     return raw
 
 
+def nba_stats_dunkscoreleaders(
+    league_id: Optional[str] = "00",
+    season: Optional[str] = None,
+    season_type: Optional[str] = "Regular Season",
+    team_id_nullable: Optional[str] = "0",
+    player_id_nullable: Optional[str] = None,
+    game_id_nullable: Optional[str] = None,
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Dunk scores, one row per dunk; 2024-25 onward.
+
+    Endpoint: ``GET https://stats.nba.com/stats/dunkscoreleaders``
+    Example URL: https://stats.nba.com/stats/dunkscoreleaders?LeagueID=00&Season=2025-26&SeasonType=Regular+Season&TeamID=0
+
+    Args:
+        league_id: LeagueID query parameter.
+        season: Season label, e.g. ``2025-26``. Defaults by a calendar cutoff, not by rows: the new season from November (through late October the previous one); with ``Playoffs`` or ``PlayIn``, from May of the season's second year. Seasons before the first one in the summary answer HTTP 500.
+        season_type: Season type label: ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup).
+        team_id_nullable: Team filter; ``0`` (the default) for every team.
+        player_id_nullable: Player filter; leave it ``None`` for every player (an empty string is HTTP 400).
+        game_id_nullable: Game filter, a 10-digit game id; leave it ``None`` for every game.
+        return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+        ImportError: ``curl_cffi`` is not installed -- stats.nba.com / stats.wnba.com block plain ``requests``, so the transport needs it (``pip install curl_cffi`` or ``sportsdataverse[all]``).
+
+    Example:
+        Quick start::
+
+            nba_stats_dunkscoreleaders(league_id='00', season='2025-26')
+
+    Notes:
+        * Rows come from the payload's ``dunks`` list (result set ``Dunks``): the dunk's score, its jump, power, style and defensive-contest parts, passer and shooter, and the play's game and clock.
+        * No qualifier: every dunk (11,533 in the 2025-26 regular season).
+        * stats.nba.com answers 2023-24 and earlier seasons, and the G League (``league_id='20'``), with an empty HTTP 500, raised as ``AssetFetchError``. The WNBA (``league_id='10'``) answers HTTP 500 too.
+        * ``team_id_nullable``, ``player_id_nullable`` and ``game_id_nullable`` filter the season's dunks.
+        * Season types ``Regular Season``, ``Playoffs``, ``PlayIn`` and ``IST`` (the NBA Cup) all answer (2025-26).
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {
+        "LeagueID": league_id,
+        "Season": season_latest_with_data(season),
+        "SeasonType": season_type,
+        "TeamID": team_id_nullable,
+        "PlayerID": player_id_nullable,
+        "GameID": game_id_nullable,
+    }
+    _params.update(_caller_params)
+    raw = _get(
+        "https://stats.nba.com/stats/dunkscoreleaders",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
 def nba_stats_fantasywidget(
     active_players: Optional[str] = "N",
     date_from_nullable: Optional[str] = "",
@@ -2288,6 +2363,128 @@ def nba_stats_gamerotation(
     _params.update(_caller_params)
     raw = _get(
         "https://stats.nba.com/stats/gamerotation",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def nba_stats_gravityleaders(
+    league_id: Optional[str] = "00",
+    season: Optional[str] = None,
+    season_type: Optional[str] = "Regular Season",
+    team_id_nullable: Optional[str] = "0",
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Gravity leaders, one row per qualified player; 2025-26 onward.
+
+    Endpoint: ``GET https://stats.nba.com/stats/gravityleaders``
+    Example URL: https://stats.nba.com/stats/gravityleaders?LeagueID=00&Season=2025-26&SeasonType=Regular+Season&TeamID=0
+
+    Args:
+        league_id: LeagueID query parameter.
+        season: Season label, e.g. ``2025-26``. Defaults by a calendar cutoff, not by rows: the new season from November (through late October the previous one); with ``Playoffs`` or ``PlayIn``, from May of the season's second year. Seasons before the first one in the summary answer HTTP 500.
+        season_type: Season type label: ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup).
+        team_id_nullable: Team filter; ``0`` (the default) for every team.
+        return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+        ImportError: ``curl_cffi`` is not installed -- stats.nba.com / stats.wnba.com block plain ``requests``, so the transport needs it (``pip install curl_cffi`` or ``sportsdataverse[all]``).
+
+    Example:
+        Quick start::
+
+            nba_stats_gravityleaders(league_id='00', season='2025-26')
+
+    Notes:
+        * Rows come from the payload's ``leaders`` list (result set ``Leaders``): gravity score on and off the ball, perimeter and interior, with games, minutes, points, rebounds and assists.
+        * Qualified rows only: stats.nba.com applies a minimum server-side and no query parameter lifts it (a team filter keeps the same cut). Read off the returned minima on 2026-12-07: GP >= 55 and 8.4 minutes a game for the full 2025-26 season (234 players), GP >= 14 early in 2026-27.
+        * stats.nba.com answers 2024-25 and earlier seasons, and the G League (``league_id='20'``), with an empty HTTP 500, raised as ``AssetFetchError``.
+        * WNBA rows (2025 and 2026, regular season and playoffs): ``wnba_stats_gravityleaders``.
+        * Season types ``Regular Season``, ``Playoffs``, ``PlayIn`` and ``IST`` (the NBA Cup) all answer (2025-26).
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {
+        "LeagueID": league_id,
+        "Season": season_latest_with_data(season),
+        "SeasonType": season_type,
+        "TeamID": team_id_nullable,
+    }
+    _params.update(_caller_params)
+    raw = _get(
+        "https://stats.nba.com/stats/gravityleaders",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def nba_stats_handlescore(
+    league_id: Optional[str] = "00",
+    season: Optional[str] = None,
+    season_type: Optional[str] = "Regular Season",
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Handle scores, one row per handle (a ball-handling possession segment) scoring 60 or more; 2025-26 onward.
+
+    Endpoint: ``GET https://stats.nba.com/stats/handlescore``
+    Example URL: https://stats.nba.com/stats/handlescore?LeagueID=00&Season=2025-26&SeasonType=Regular+Season
+
+    Args:
+        league_id: LeagueID query parameter.
+        season: Season label, e.g. ``2025-26``. Defaults by a calendar cutoff, not by rows: the new season from November (through late October the previous one); with ``Playoffs`` or ``PlayIn``, from May of the season's second year. Seasons before the first one in the summary answer HTTP 500.
+        season_type: Season type label: ``Regular Season`` (the default) or ``Playoffs``; ``PlayIn`` and ``IST`` answer HTTP 500.
+        return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+        ImportError: ``curl_cffi`` is not installed -- stats.nba.com / stats.wnba.com block plain ``requests``, so the transport needs it (``pip install curl_cffi`` or ``sportsdataverse[all]``).
+
+    Example:
+        Quick start::
+
+            nba_stats_handlescore(league_id='00', season='2025-26')
+
+    Notes:
+        * Rows come from the payload's ``handleScores`` list (result set ``HandleScores``). The endpoint ignores team, player and game filters, so one call returns the whole season (2,456 rows, about 6.7 MB, for the 2025-26 regular season). ``video_data`` is the clip metadata object as a JSON string.
+        * Only handles with ``handle_score`` >= 60 are returned (a server-side cut no parameter lifts): 1 to 7 per game.
+        * stats.nba.com answers 2024-25 and earlier seasons, and the G League (``league_id='20'``), with an empty HTTP 500, raised as ``AssetFetchError``. The WNBA (``league_id='10'``) answers HTTP 500 too.
+        * Season types ``Regular Season`` and ``Playoffs`` answer (2025-26); ``PlayIn`` and ``IST`` are HTTP 500.
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {
+        "LeagueID": league_id,
+        "Season": season_latest_with_data(season),
+        "SeasonType": season_type,
+    }
+    _params.update(_caller_params)
+    raw = _get(
+        "https://stats.nba.com/stats/handlescore",
         params=_params,
         **kwargs,
     )
@@ -5554,6 +5751,68 @@ def nba_stats_leaguestandingsv3(
     return raw
 
 
+def nba_stats_leverageleaders(
+    league_id: Optional[str] = "00",
+    season: Optional[str] = None,
+    season_type: Optional[str] = "Regular Season",
+    team_id_nullable: Optional[str] = "0",
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Leverage leaders, one row per qualified player; 2025-26 onward.
+
+    Endpoint: ``GET https://stats.nba.com/stats/leverageleaders``
+    Example URL: https://stats.nba.com/stats/leverageleaders?LeagueID=00&Season=2025-26&SeasonType=Regular+Season&TeamID=0
+
+    Args:
+        league_id: LeagueID query parameter.
+        season: Season label, e.g. ``2025-26``. Defaults by a calendar cutoff, not by rows: the new season from November (through late October the previous one); with ``Playoffs`` or ``PlayIn``, from May of the season's second year. Seasons before the first one in the summary answer HTTP 500.
+        season_type: Season type label: ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup).
+        team_id_nullable: Team filter; ``0`` (the default) for every team.
+        return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+        ImportError: ``curl_cffi`` is not installed -- stats.nba.com / stats.wnba.com block plain ``requests``, so the transport needs it (``pip install curl_cffi`` or ``sportsdataverse[all]``).
+
+    Example:
+        Quick start::
+
+            nba_stats_leverageleaders(league_id='00', season='2025-26')
+
+    Notes:
+        * Rows come from the payload's ``leaders`` list (result set ``Leaders``): offense, defense and full leverage with its shooting, turnover, rebound, creation and on-ball defense components.
+        * Qualified rows only: stats.nba.com applies a minimum server-side and no query parameter lifts it (a team filter keeps the same cut). Read off the returned minima on 2026-12-07: GP >= 57 and 8.5 minutes a game for the full 2025-26 season (234 players), GP >= 15 early in 2026-27.
+        * stats.nba.com answers 2024-25 and earlier seasons, and the G League (``league_id='20'``), with an empty HTTP 500, raised as ``AssetFetchError``. The WNBA (``league_id='10'``) answers HTTP 500 too.
+        * Season types ``Regular Season``, ``Playoffs``, ``PlayIn`` and ``IST`` (the NBA Cup) all answer (2025-26).
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {
+        "LeagueID": league_id,
+        "Season": season_latest_with_data(season),
+        "SeasonType": season_type,
+        "TeamID": team_id_nullable,
+    }
+    _params.update(_caller_params)
+    raw = _get(
+        "https://stats.nba.com/stats/leverageleaders",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
 def nba_stats_matchupsrollup(
     def_player_id_nullable: Optional[str] = "",
     def_team_id_nullable: Optional[str] = "0",
@@ -8677,6 +8936,69 @@ def nba_stats_shotchartlineupdetail(
     return raw
 
 
+def nba_stats_shotqualityleaders(
+    league_id: Optional[str] = "00",
+    season: Optional[str] = None,
+    season_type: Optional[str] = "Regular Season",
+    team_id_nullable: Optional[str] = "0",
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Shot quality (shot difficulty) leaders, one row per qualified shooter; 2025-26 onward.
+
+    Endpoint: ``GET https://stats.nba.com/stats/shotqualityleaders``
+    Example URL: https://stats.nba.com/stats/shotqualityleaders?LeagueID=00&Season=2025-26&SeasonType=Regular+Season&TeamID=0
+
+    Args:
+        league_id: LeagueID query parameter.
+        season: Season label, e.g. ``2025-26``. Defaults by a calendar cutoff, not by rows: the new season from November (through late October the previous one); with ``Playoffs`` or ``PlayIn``, from May of the season's second year. Seasons before the first one in the summary answer HTTP 500.
+        season_type: Season type label: ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup).
+        team_id_nullable: Team filter; ``0`` (the default) for every team.
+        return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+        ImportError: ``curl_cffi`` is not installed -- stats.nba.com / stats.wnba.com block plain ``requests``, so the transport needs it (``pip install curl_cffi`` or ``sportsdataverse[all]``).
+
+    Example:
+        Quick start::
+
+            nba_stats_shotqualityleaders(league_id='00', season='2025-26')
+
+    Notes:
+        * Rows come from the payload's ``shots`` list (result set ``Shots``): average shot quality, FG% above expected, defender distance, hand height and pressure, each with a ``_rank``.
+        * Qualified rows only: stats.nba.com applies a minimum server-side and no query parameter lifts it (a team filter keeps the same cut). Read off the returned minima on 2026-12-07: FGA >= 455 for the full 2025-26 season (125 players), FGA >= 124 about 24 games into 2026-27.
+        * stats.nba.com answers 2024-25 and earlier seasons, and the G League (``league_id='20'``), with an empty HTTP 500, raised as ``AssetFetchError``.
+        * WNBA rows (2025 and 2026, regular season and playoffs): ``wnba_stats_shotqualityleaders``.
+        * Season types ``Regular Season``, ``Playoffs``, ``PlayIn`` and ``IST`` (the NBA Cup) all answer (2025-26).
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {
+        "LeagueID": league_id,
+        "Season": season_latest_with_data(season),
+        "SeasonType": season_type,
+        "TeamID": team_id_nullable,
+    }
+    _params.update(_caller_params)
+    raw = _get(
+        "https://stats.nba.com/stats/shotqualityleaders",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
 def nba_stats_synergyplaytypes(
     league_id: Optional[str] = "00",
     per_mode_simple: Optional[str] = "PerGame",
@@ -11135,6 +11457,68 @@ def nba_stats_videostatus(
     _params.update(_caller_params)
     raw = _get(
         "https://stats.nba.com/stats/videostatus",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_nba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def nba_stats_zonedefenseteamleaders(
+    league_id: Optional[str] = "00",
+    season: Optional[str] = None,
+    season_type: Optional[str] = "Regular Season",
+    type_grouping: Optional[str] = "defense",
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Team zone defense, one row per team; 2025-26 onward.
+
+    Endpoint: ``GET https://stats.nba.com/stats/zonedefenseteamleaders``
+    Example URL: https://stats.nba.com/stats/zonedefenseteamleaders?LeagueID=00&Season=2025-26&SeasonType=Regular+Season&type=defense
+
+    Args:
+        league_id: LeagueID query parameter.
+        season: Season label, e.g. ``2025-26``. Defaults by a calendar cutoff, not by rows: the new season from November (through late October the previous one); with ``Playoffs`` or ``PlayIn``, from May of the season's second year. Seasons before the first one in the summary answer HTTP 500.
+        season_type: Season type label: ``Regular Season`` (the default), ``Playoffs`` or ``PlayIn``; ``IST`` answers HTTP 500.
+        type_grouping: ``defense`` (the default) or ``offense``: the team's zone possessions on defense or on offense. The API's ``type`` parameter, echoed back as ``typeGrouping``.
+        return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+        ImportError: ``curl_cffi`` is not installed -- stats.nba.com / stats.wnba.com block plain ``requests``, so the transport needs it (``pip install curl_cffi`` or ``sportsdataverse[all]``).
+
+    Example:
+        Quick start::
+
+            nba_stats_zonedefenseteamleaders(league_id='00', season='2025-26')
+
+    Notes:
+        * Rows come from the payload's ``teamZoneDefense`` list (result set ``TeamZoneDefense``): zone possessions, points per zone possession, and zone vs no-zone shot mix, turnovers, rebounds and FG%.
+        * No qualifier: every team that played (30 in the 2025-26 regular season, 16 in its playoffs).
+        * stats.nba.com answers 2024-25 and earlier seasons, and the G League (``league_id='20'``), with an empty HTTP 500, raised as ``AssetFetchError``. The WNBA (``league_id='10'``) answers HTTP 500 too.
+        * Season types ``Regular Season``, ``Playoffs`` and ``PlayIn`` answer (2025-26); ``IST`` is HTTP 500.
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {
+        "LeagueID": league_id,
+        "Season": season_latest_with_data(season),
+        "SeasonType": season_type,
+        "type": type_grouping,
+    }
+    _params.update(_caller_params)
+    raw = _get(
+        "https://stats.nba.com/stats/zonedefenseteamleaders",
         params=_params,
         **kwargs,
     )

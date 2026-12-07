@@ -17,7 +17,7 @@ from typing import Any, Dict, List
 
 import polars as pl
 
-from sportsdataverse.nba.nba_stats_parsers import _result_sets, _to_frame
+from sportsdataverse.nba.nba_stats_parsers import _ROW_LIST_SETS, _result_sets, _to_frame
 
 try:  # imported as tools.codegen.<gen> (the tests)
     from tools.codegen.gen_soccer_common import rewrite_schema_dir, write_yaml
@@ -58,6 +58,22 @@ CAPTURE_OVERRIDES = {
     ("nba_stats", "videoevents"): "tests/nba/fixtures/cap_videoevents_nba.json",
     ("nba_stats", "videoeventsasset"): "tests/nba/fixtures/cap_videoeventsasset_nba.json",
     ("wnba_stats", "homepagev2"): "tests/nba/fixtures/cap_homepagev2_wnba.json",
+    # nba.com's "Inside the Game" endpoints, probed after the sweep (2026-12-07), so the sweep has no sample
+    **{
+        ("nba_stats", slug): f"tests/nba/fixtures/cap_{slug}_nba.json"
+        for slug in (
+            "dunkscoreleaders",
+            "gravityleaders",
+            "handlescore",
+            "leverageleaders",
+            "shotqualityleaders",
+            "zonedefenseteamleaders",
+        )
+    },
+    **{
+        ("wnba_stats", slug): f"tests/nba/fixtures/cap_{slug}_wnba.json"
+        for slug in ("gravityleaders", "shotqualityleaders")
+    },
 }
 _POLARS_TO_R = {"Int64": "integer", "Float64": "numeric", "Boolean": "logical"}
 
@@ -103,6 +119,132 @@ _PARSED_DOC_ENDPOINTS = {
     "videodetailsasset": _VIDEO_PARSED_DOC,
     "videoevents": _VIDEO_PARSED_DOC,
     "videoeventsasset": _VIDEO_PARSED_DOC,
+}
+# nba.com "Inside the Game" endpoints (probed live 2026-12-07 from a residential IP): a summary naming the history
+# boundary, and docstring notes. None uses resultSets: each answers {params, <key>: [{row}, ...]}, which
+# parse_nba_stats_result_sets reads as one result set named after the key (nba_stats_parsers._ROW_LIST_SETS).
+_NO_HISTORY = (
+    "stats.nba.com answers {before} and earlier seasons, and the G League (``league_id='20'``), with an empty "
+    "HTTP 500, raised as ``AssetFetchError``."
+)
+_ALL_TYPES = "Season types ``Regular Season``, ``Playoffs``, ``PlayIn`` and ``IST`` (the NBA Cup) all answer (2025-26)."
+_ITG_DOCS: Dict[str, Dict[str, tuple]] = {
+    "nba_stats": {
+        "shotqualityleaders": (
+            "Shot quality (shot difficulty) leaders, one row per qualified shooter; 2025-26 onward.",
+            [
+                "Rows come from the payload's ``shots`` list (result set ``Shots``): average shot quality, FG% above "
+                "expected, defender distance, hand height and pressure, each with a ``_rank``.",
+                "Qualified rows only: stats.nba.com applies a minimum server-side and no query parameter lifts it (a team filter keeps the same cut). Read off the returned minima on 2026-12-07: FGA >= 455 for the full 2025-26 season (125 players), FGA >= 124 about 24 games into 2026-27.",
+                _NO_HISTORY.format(before="2024-25"),
+                "WNBA rows (2025 and 2026, regular season and playoffs): ``wnba_stats_shotqualityleaders``.",
+                _ALL_TYPES,
+            ],
+        ),
+        "gravityleaders": (
+            "Gravity leaders, one row per qualified player; 2025-26 onward.",
+            [
+                "Rows come from the payload's ``leaders`` list (result set ``Leaders``): gravity score on and off "
+                "the ball, perimeter and interior, with games, minutes, points, rebounds and assists.",
+                "Qualified rows only: stats.nba.com applies a minimum server-side and no query parameter lifts it (a team filter keeps the same cut). Read off the returned minima on 2026-12-07: GP >= 55 and 8.4 minutes a game for the full 2025-26 season (234 players), GP >= 14 early in 2026-27.",
+                _NO_HISTORY.format(before="2024-25"),
+                "WNBA rows (2025 and 2026, regular season and playoffs): ``wnba_stats_gravityleaders``.",
+                _ALL_TYPES,
+            ],
+        ),
+        "leverageleaders": (
+            "Leverage leaders, one row per qualified player; 2025-26 onward.",
+            [
+                "Rows come from the payload's ``leaders`` list (result set ``Leaders``): offense, defense and full "
+                "leverage with its shooting, turnover, rebound, creation and on-ball defense components.",
+                "Qualified rows only: stats.nba.com applies a minimum server-side and no query parameter lifts it (a team filter keeps the same cut). Read off the returned minima on 2026-12-07: GP >= 57 and 8.5 minutes a game for the full 2025-26 season (234 players), GP >= 15 early in 2026-27.",
+                _NO_HISTORY.format(before="2024-25") + " The WNBA (``league_id='10'``) answers HTTP 500 too.",
+                _ALL_TYPES,
+            ],
+        ),
+        "zonedefenseteamleaders": (
+            "Team zone defense, one row per team; 2025-26 onward.",
+            [
+                "Rows come from the payload's ``teamZoneDefense`` list (result set ``TeamZoneDefense``): zone "
+                "possessions, points per zone possession, and zone vs no-zone shot mix, turnovers, rebounds and FG%.",
+                "No qualifier: every team that played (30 in the 2025-26 regular season, 16 in its playoffs).",
+                _NO_HISTORY.format(before="2024-25") + " The WNBA (``league_id='10'``) answers HTTP 500 too.",
+                "Season types ``Regular Season``, ``Playoffs`` and ``PlayIn`` answer (2025-26); ``IST`` is HTTP 500.",
+            ],
+        ),
+        "handlescore": (
+            "Handle scores, one row per handle (a ball-handling possession segment) scoring 60 or more; 2025-26 onward.",
+            [
+                "Rows come from the payload's ``handleScores`` list (result set ``HandleScores``). The endpoint "
+                "ignores team, player and game filters, so one call returns the whole season (2,456 rows, about "
+                "6.7 MB, for the 2025-26 regular season). ``video_data`` is the clip metadata object as a JSON string.",
+                "Only handles with ``handle_score`` >= 60 are returned (a server-side cut no parameter lifts): 1 to 7 per game.",
+                _NO_HISTORY.format(before="2024-25") + " The WNBA (``league_id='10'``) answers HTTP 500 too.",
+                "Season types ``Regular Season`` and ``Playoffs`` answer (2025-26); ``PlayIn`` and ``IST`` are HTTP 500.",
+            ],
+        ),
+        "dunkscoreleaders": (
+            "Dunk scores, one row per dunk; 2024-25 onward.",
+            [
+                "Rows come from the payload's ``dunks`` list (result set ``Dunks``): the dunk's score, its jump, "
+                "power, style and defensive-contest parts, passer and shooter, and the play's game and clock.",
+                "No qualifier: every dunk (11,533 in the 2025-26 regular season).",
+                _NO_HISTORY.format(before="2023-24") + " The WNBA (``league_id='10'``) answers HTTP 500 too.",
+                "``team_id_nullable``, ``player_id_nullable`` and ``game_id_nullable`` filter the season's dunks.",
+                _ALL_TYPES,
+            ],
+        ),
+    },
+    "wnba_stats": {
+        slug: (
+            f"{title}, one row per {grain}; 2025 onward.",
+            [
+                f"Rows come from the payload's ``{key}`` list (result set ``{_ROW_LIST_SETS[key]}``), the columns of "
+                f"``nba_stats_{slug}``.",
+                "stats.wnba.com answers 2024 and earlier seasons with an empty HTTP 500, raised as ``AssetFetchError``. "
+                "Measured 2026-12-07: 2025 and 2026 answer, regular season and playoffs.",
+                f"Qualified players only: a server-side minimum, as on the NBA wrapper, that no query parameter lifts ({rows} players for the full 2025 regular season).",
+            ],
+        )
+        for slug, title, grain, key, rows in (
+            ("shotqualityleaders", "Shot quality (shot difficulty) leaders", "qualified shooter", "shots", 61),
+            ("gravityleaders", "Gravity leaders", "qualified player", "leaders", 62),
+        )
+    },
+}
+# the family's _SEASON_EXAMPLE (2024-25 / 2024) is an HTTP 500 here
+_ITG_SEASON_EXAMPLE = {"nba_stats": "2025-26", "wnba_stats": "2025"}
+_ITG_SEASON_DOCS = {
+    "nba_stats": (
+        "Season label, e.g. ``2025-26``. Defaults by a calendar cutoff, not by rows: the new season from November "
+        "(through late October the previous one); with ``Playoffs`` or ``PlayIn``, from May of the season's second "
+        "year. Seasons before the first one in the summary answer HTTP 500.",
+        "Season type label: ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup).",
+    ),
+    "wnba_stats": (
+        "Season, a year, e.g. ``2025``. Defaults by a calendar cutoff, not by rows: the current year from June "
+        "(before June the previous year); with ``Playoffs``, from October (so in September, the previous year). "
+        "2024 and earlier answer HTTP 500.",
+        "Season type label, ``Regular Season`` (the default) or ``Playoffs``.",
+    ),
+}
+# season types an endpoint answers HTTP 500 to, said on the parameter (the reference renders no Notes)
+_ITG_SEASON_TYPE_DOCS = {
+    ("nba_stats", "zonedefenseteamleaders"): (
+        "Season type label: ``Regular Season`` (the default), ``Playoffs`` or ``PlayIn``; ``IST`` answers HTTP 500."
+    ),
+    ("nba_stats", "handlescore"): (
+        "Season type label: ``Regular Season`` (the default) or ``Playoffs``; ``PlayIn`` and ``IST`` answer HTTP 500."
+    ),
+}
+_ITG_PARAM_DOCS = {
+    "TeamID": "Team filter; ``0`` (the default) for every team.",
+    "PlayerID": "Player filter; leave it ``None`` for every player (an empty string is HTTP 400).",
+    "GameID": "Game filter, a 10-digit game id; leave it ``None`` for every game.",
+    "type": (
+        "``defense`` (the default) or ``offense``: the team's zone possessions on defense or on offense. "
+        "The API's ``type`` parameter, echoed back as ``typeGrouping``."
+    ),
 }
 
 
@@ -177,6 +319,8 @@ def _docstring_extras(slug: str, stem: str, sets: Dict[str, pl.DataFrame]) -> Di
     """Per-endpoint ``docstring:`` extras consumed by ``generate._build_docstring``."""
     if slug in _PARSED_DOC_ENDPOINTS:
         return {"parsed_doc": _PARSED_DOC_ENDPOINTS[slug]}
+    if slug in _ITG_DOCS.get(stem, {}):
+        return {"notes": list(_ITG_DOCS[stem][slug][1])}
     if len(sets) > 1:  # the parser returns {result-set name: frame}, not one frame
         names = ", ".join(f"``{n}``" for n in sets)
         return {"parsed_doc": f"A dict of DataFrames keyed by result-set name ({names})"}
@@ -265,6 +409,9 @@ _DEFAULT_OVERRIDES = {
         for stem in ("nba_stats", "wnba_stats")
         for key in ("DefTeamID", "OffTeamID")
     },
+    # dunkscoreleaders answers PlayerID="" with HTTP 400 {"playerId":["The value '' is invalid."]} (2026-12-07);
+    # sent no PlayerID it answers every dunk of the season
+    ("nba_stats", "dunkscoreleaders", "PlayerID"): None,
 }
 _SEASON_DOC = {
     # Never name the date helpers here: generate.py treats a whole-word mention on a reference
@@ -441,6 +588,14 @@ def _endpoint_entry(
                 default = None  # an R call has no literal; the transform (if any) resolves it per call
             if p["query_key"] == "SeasonType":
                 param["description"] = _SEASON_TYPE_DOC[stem]
+            if ep["slug"] in _ITG_DOCS.get(stem, {}):
+                if p["query_key"] in _ITG_PARAM_DOCS:
+                    param["description"] = _ITG_PARAM_DOCS[p["query_key"]]
+                elif p["query_key"] in ("Season", "SeasonType"):
+                    param["description"] = _ITG_SEASON_TYPE_DOCS.get(
+                        (stem, ep["slug"]) if p["query_key"] == "SeasonType" else (),
+                        _ITG_SEASON_DOCS[stem][p["query_key"] == "SeasonType"],
+                    )
             param["default"] = _DEFAULT_OVERRIDES.get(
                 (stem, ep["slug"], p["query_key"]), _clean_default(p["name"], p["query_key"], default)
             )
@@ -455,9 +610,13 @@ def _endpoint_entry(
         {p["name"]: _SEASON_EXAMPLE[stem] for p in extra if p.get("transform") == "season_latest_with_data"}
     )
     example_args.update(_EXAMPLE_ARGS.get(ep["slug"], {}))
+    if ep["slug"] in _ITG_DOCS.get(stem, {}):
+        example_args["season"] = _ITG_SEASON_EXAMPLE[stem]
     entry: Dict[str, Any] = {
         "short": ep["slug"],
-        "summary": f"GET /stats/{ep['slug']}",
+        "summary": _ITG_DOCS[stem][ep["slug"]][0]
+        if ep["slug"] in _ITG_DOCS.get(stem, {})
+        else f"GET /stats/{ep['slug']}",
         "path": f"/stats/{ep['slug']}",
         "extra_params": extra,
         "parser": parser_name,
