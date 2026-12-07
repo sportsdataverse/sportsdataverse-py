@@ -418,12 +418,14 @@ def test_a_womens_college_quarter_is_the_bonus_on_the_fifth_foul() -> None:
     for path in (p for p in COLLEGE if p.name.startswith("wbb")):
         df = _espn(path)
         assert df["period_number"].max() >= 4
-        counted = (pl.col("is_foul") == True) & ~pl.col("foul_class").is_in(["technical", "double_technical"])
+        tech = pl.col("foul_class").is_in(["technical", "double_technical"]).fill_null(False)
+        counted = (pl.col("is_foul") == True) & (tech == False)
         rows = (
             df.with_row_index("r")
             .filter(counted & (pl.col("period_number") <= 4))
             .with_columns(pl.int_range(1, pl.len() + 1).over("team_id", "period_number", order_by="r").alias("n"))
         )
+        assert rows["team_fouls_period"].null_count() == 0 and rows["in_penalty"].null_count() == 0
         assert (rows["team_fouls_period"] == rows["n"]).all()
         assert (rows["in_penalty"] == (rows["n"] >= 5)).all()
         seen |= set(rows["in_penalty"].to_list())

@@ -36,14 +36,16 @@ and the hand-over clock), and adds :data:`GAME_STATE_SCHEMA`:
 * ``is_transition`` (every row of the possession): it starts after a made field goal, a defensive rebound
   or a live-ball turnover, has no team timeout before its first shot (``is_ato``), and gets that first
   field-goal attempt within :data:`TRANSITION_SECONDS` of the change clock (8 for the pros, as on the NBA
-  possessions release; 10 for college, hoop-math's and bigballR's).
+  possessions release; 10 for college, hoop-math's and bigballR's). A pro game in halves keeps the 8: the window
+  times the push up the floor, not the shot clock.
 * ``is_garbage_time`` (every row of the possession): some row of it meets bigballR's margin x time-left
   bands (:data:`~sportsdataverse.nba.nba_possession_flags.GARBAGE_TIME_BANDS`). ESPN's play-by-play has no
   on-floor players, so bigballR's starters clause is not applied: a superset of the NBA and NCAA flags.
 
 A game with 10-minute quarters and no ``_pro`` column (WNBA or women's college, which the clock cannot
 tell apart) reads null in the pro/college-dependent columns, ``team_fouls_period`` included; so does a game with no
-clock in its first period, whose regulation (halves or quarters) is unknown.
+clock in its first period, whose regulation (halves or quarters) is unknown. Without ``_pro``, a game in halves
+is read as college, so a WNBA game from before 2006 needs the league passed.
 """
 
 from __future__ import annotations
