@@ -118,14 +118,14 @@ class ProcessedGame:
         |---|---|---|
         | game | dict | the processor's ``run_processing_pipeline()`` dict, plus a ``source`` provenance key |
         | processor | NFLPlayProcess or CFBPlayProcess | the instance (GOP needs ``plays_frame`` / ``create_box_score`` for spans) |
-        | plays_frame | polars.DataFrame | ``processor.plays_frame`` |
+        | plays_frame | polars.DataFrame or None | ``processor.plays_frame``: None when the processor skipped the models |
         | provenance | dict | ``game["source"]``: requested vs served source, attempts, contract report, odds, lossy columns |
         | health | dict[str, str] | per-source outcome this call: ``"ok"``, ``"not implemented"``, or the error |
     """
 
     game: dict
     processor: Any
-    plays_frame: pl.DataFrame
+    plays_frame: pl.DataFrame | None
     provenance: dict
     health: dict[str, str]
 

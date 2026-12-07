@@ -68,6 +68,42 @@ def test_cfb_offline_dispatch(cfb_summary, no_network):
     assert set(out.game["advBoxScore"]) >= {"pass", "rush", "receiver", "team"}
 
 
+def test_a_final_the_processor_will_not_model_dispatches_without_a_frame(no_network):
+    """A final with too few plays (``corrupt_pbp_check``) comes back unmodelled, and dispatch returns it.
+
+    ``partial_final_322450006.json.gz`` is ESPN's summary of 322450006 (2012, final, 26 plays), captured
+    2026-12-07 for Game on Paper's GAMEONPAPER-3 fix. Dispatch read ``proc.plays_frame``, which
+    ``CFBPlayProcess`` set only on the modelled path, and raised AttributeError.
+    """
+    import gzip
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).parents[2] / "cfb" / "fixtures" / "partial_final_322450006.json.gz"
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        summary = json.load(fh)
+    out = _process_game("cfb", 322450006, payloads={"espn": summary})
+    assert out.plays_frame is None and out.processor.plays_frame is None
+    assert len(out.game["plays"]) == 26
+    assert out.provenance["validation"] == {}
+
+
+def test_cfb_header_without_a_week(cfb_summary, no_network):
+    """ESPN leaves ``week`` out of some headers (the NFL's 1999 playoffs, sportsdataverse-py#1605): CFB
+    raised KeyError('week') in the payload both pipelines return. The game carries None and the plays
+    frame keeps ``week`` Int32 rather than dtype Null. The processor directly: dispatch's contract
+    requires ``header.week`` and hands such a game to the next source."""
+    from sportsdataverse.cfb import CFBPlayProcess
+
+    summary = copy.deepcopy(cfb_summary)
+    del summary["header"]["week"]
+    proc = CFBPlayProcess(gameId=CFB_GAME_ID, join_participants=False)
+    proc.espn_cfb_pbp(summary=summary)
+    game = proc.run_processing_pipeline()
+    assert game["week"] is None and len(game["plays"]) > 100
+    assert proc.plays_frame.schema["week"] == pl.Int32 and proc.plays_frame["week"].is_null().all()
+
+
 @pytest.mark.parametrize(
     ("league", "source", "expected"),
     [

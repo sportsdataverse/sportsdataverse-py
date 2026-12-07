@@ -83,7 +83,7 @@ Example:
         proc = NFLPlayProcess(gameId=401772510)
         proc.espn_nfl_pbp()
         out = proc.run_processing_pipeline()
-        box = create_usage_box(proc.plays_frame(), proc.participants, league="nfl")
+        box = create_usage_box(proc.plays_frame, proc.participants, league="nfl")
         box["team_usage"][0]["third_down_over_expected"]
 """
 
