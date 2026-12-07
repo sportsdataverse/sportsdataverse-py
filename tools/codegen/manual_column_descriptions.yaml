@@ -87736,7 +87736,7 @@ ncaa_mbb_game_pbp:
     every row of an unsplit 2009-10 page.
   is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking, inbound; not a transition
     take or a clear path, which give free throws and the ball at any count) that
-    leaves the fouling team short of the bonus, with a shot clock (30 seconds, or 35 on a men's season through 2014-15 when the build passes ``shot_clock``; the page names no season) or less left in the period. Null on every
+    leaves the fouling team short of the bonus, with a shot clock (30 seconds; 35 in a men's game through 2014-15, by the page's game_date) or less left in the period. Null on every
     row of an unsplit 2009-10 page.
   is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play,
     in the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock; the officials'
@@ -88174,7 +88174,7 @@ ncaa_pbp_canonical:
     every row of an unsplit 2009-10 page.
   is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking, inbound; not a transition
     take or a clear path, which give free throws and the ball at any count) that
-    leaves the fouling team short of the bonus, with a shot clock (30 seconds, or 35 on a men's season through 2014-15 when the build passes ``shot_clock``; the page names no season) or less left in the period. Null on every
+    leaves the fouling team short of the bonus, with a shot clock (30 seconds; 35 in a men's game through 2014-15, by the page's game_date) or less left in the period. Null on every
     row of an unsplit 2009-10 page.
   is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play,
     in the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock; the officials'
@@ -88405,7 +88405,7 @@ ncaa_pbp_shot_locations:
     every row of an unsplit 2009-10 page.
   is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking, inbound; not a transition
     take or a clear path, which give free throws and the ball at any count) that
-    leaves the fouling team short of the bonus, with a shot clock (30 seconds, or 35 on a men's season through 2014-15 when the build passes ``shot_clock``; the page names no season) or less left in the period. Null on every
+    leaves the fouling team short of the bonus, with a shot clock (30 seconds; 35 in a men's game through 2014-15, by the page's game_date) or less left in the period. Null on every
     row of an unsplit 2009-10 page.
   is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play,
     in the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock; the officials'
