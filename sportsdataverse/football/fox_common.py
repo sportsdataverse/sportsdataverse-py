@@ -390,6 +390,10 @@ def _overturned(description: str, league: str) -> Tuple[str, str, str]:
         return description, description, ""
     ruling, call = match.group("ruling").strip(), match.group("call").strip()
     restated = any(f.group(4).lower() == "accepted" and f.group(0) in call for f in _PENALTY_RE.finditer(ruling))
+    kick_foul = _KICK_CALL_RE.search(call) and ruling.upper().startswith("PENALTY") and "accepted" in ruling.lower()
+    if kick_foul and "no play" not in ruling.lower():
+        # a kick reversed to the kicking team's foul is kicked again (2026 games 43898, 42957: ESPN writes NO PLAY)
+        ruling = f"{ruling} No Play."
     if restated and "no play" in call.lower():
         # the ruling restates the call's accepted foul but drops its "No Play." (2026 game 43898: an interception
         # wiped by Roughing the Passer; the offence kept the ball), so the play stays wiped
@@ -410,16 +414,21 @@ def _ruled_play(ruling: str, type_id: str, stat_yardage: int) -> Tuple[str, int]
     Fox's event on a reversed play is sometimes the CALL's (2026 game 43663: an ``INC`` event on a
     ruling of "Catch made by G.Kontosis for 6 yards"; 43808: ``INC`` on a ruling of "Sacked ... for -4
     yards"; 43557: a ``TD`` event on a ruling of "rushed for 6 yards ... at SAC 1"), so between the four
-    plain scrimmage types, and for an offensive touchdown the ruling does not state, the ruling's own words
-    decide, and its "for N yards" is the gain. Fumbles, interceptions and other scores keep the events' type.
+    plain scrimmage types, and from an offensive touchdown the ruling does not state or a punt it states as a
+    run, the ruling's own words decide and its "for N yards" is the gain; a touchdown the ruling states takes
+    its yards too. Fumbles, interceptions and other scores keep the events' type and yards.
     """
     action = _action_from_text(ruling.lower())
-    lost_touchdown = type_id in ("67", "68") and "touchdown" not in ruling.lower()
-    if (type_id not in _RULED_SCRIMMAGE and not lost_touchdown) or action not in _RULED_SCRIMMAGE or action == type_id:
+    yards = _RULED_YARDS_RE.search(ruling)
+    if type_id in ("67", "68") and "touchdown" in ruling.lower():
+        # a touchdown the ruling gave keeps its type; its gain is the ruling's, not the call's incompletion (43109)
+        return type_id, int(yards.group(1)) if yards else stat_yardage
+    # a fake punt the ruling states as a run (43591: "J.Gregg rushed for -14 yards") is the run
+    movable = type_id in _RULED_SCRIMMAGE or type_id in ("67", "68", "52")
+    if not movable or action not in _RULED_SCRIMMAGE or action == type_id:
         return type_id, stat_yardage
     if action == "3":
         return "3", 0
-    yards = _RULED_YARDS_RE.search(ruling)
     return action, int(yards.group(1)) if yards else stat_yardage
 
 

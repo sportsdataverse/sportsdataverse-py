@@ -333,4 +333,13 @@ def test_a_coach_challenge_and_a_touchdown_the_ruling_took_away():
     assert (call, written.startswith(ruling)) == ("A.Back rushed for 3 yards.", True)
     # 43557: the call's TD event, on a ruling of "rushed for 6 yards ... at SAC 1", is a 6-yard rush, not a score
     assert _ruled_play("A.Dendy rushed for 6 yards. Tackled by SAC at SAC 1.", "68", 7) == ("5", 6)
-    assert _ruled_play("A.Dendy rushed for 7 yards. TOUCHDOWN.", "68", 7) == ("68", 7)
+    # 43109: an incompletion the ruling made a touchdown takes the ruling's yards, not the call's 0
+    assert _ruled_play("J.Curtis pass complete. Catch made by W.Taylor for 19 yards. TOUCHDOWN.", "67", 0) == ("67", 19)
+    # 43591: a punt the ruling states as a run is the run
+    assert _ruled_play("J.Gregg rushed for -14 yards. Tackled by MICH at OKLA 30.", "52", 0) == ("5", -14)
+    # 43898: a kick reversed to the kicking team's foul is kicked again
+    onside = (
+        "T.Sandell kicks onside from OKLA 35 to OKLA 45. RECOVERED by J.Jordan. The Replay Official reviewed the kick "
+        "touched and the play was overturned. PENALTY on OKLA-J.Nesta, Illegal Crackback, 5 yards, accepted."
+    )
+    assert _overturned(onside, "cfb")[0].endswith("accepted. No Play.")
