@@ -401,6 +401,35 @@ def test_a_pro_foul_to_give_needs_a_shot_clock_left() -> None:
     assert out["is_foul_to_give"] is None and out["in_penalty"] is None and out["is_intentional_foul"] is None
 
 
+def test_a_pro_game_in_halves_has_no_penalty_rule() -> None:
+    # the WNBA played halves through 2005 with a rule not sourced here: a real halves game read as pro counts its
+    # fouls but leaves the penalty and the foul to give unknown
+    halves = next(p for p in COLLEGE if _espn(p)["period_number"].max() == 2)
+    out = espn_possession_context(_espn(halves), pro=True)
+    fouls = out.filter(pl.col("is_foul") == True)
+    assert fouls.height > 0 and fouls["team_fouls_period"].null_count() == 0
+    assert fouls["in_penalty"].null_count() == fouls.height and out["is_foul_to_give"].null_count() == out.height
+
+
+def test_a_womens_college_quarter_is_the_bonus_on_the_fifth_foul() -> None:
+    # every regulation foul of the women's college quarters finals, against a count of its own: a team foul is any
+    # but a technical (ESPN names no technical class), and the fifth of a quarter is the bonus
+    seen = set()
+    for path in (p for p in COLLEGE if p.name.startswith("wbb")):
+        df = _espn(path)
+        assert df["period_number"].max() >= 4
+        counted = (pl.col("is_foul") == True) & ~pl.col("foul_class").is_in(["technical", "double_technical"])
+        rows = (
+            df.with_row_index("r")
+            .filter(counted & (pl.col("period_number") <= 4))
+            .with_columns(pl.int_range(1, pl.len() + 1).over("team_id", "period_number", order_by="r").alias("n"))
+        )
+        assert (rows["team_fouls_period"] == rows["n"]).all()
+        assert (rows["in_penalty"] == (rows["n"] >= 5)).all()
+        seen |= set(rows["in_penalty"].to_list())
+    assert seen == {True, False}
+
+
 def test_a_game_without_its_first_period_has_no_foul_count() -> None:
     # a real college game cut to its second half: halves or quarters is unknown, so the counts are too
     name = "descriptors/pbp_6616256"

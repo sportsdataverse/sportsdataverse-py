@@ -614,7 +614,7 @@ _PC_NEEDED = (
     "start_seconds_remaining",
     "end_seconds_remaining",
 )
-#: Columns the NBA possessions release has and the WNBA one lacks: added as typed nulls where missing.
+#: Columns the NBA possessions release has and an older WNBA one lacks: added as typed nulls where missing.
 _PC_FILL = {"seconds_to_first_shot": pl.Float64(), "is_transition": pl.Boolean(), "is_garbage_time": pl.Boolean()}
 _PC_OFF = tuple(f"off_player_{n}" for n in range(1, 6))
 _PC_DEF = tuple(f"def_player_{n}" for n in range(1, 6))
@@ -785,8 +785,8 @@ def nba_possessions_canonical(
     ``Dunk``, ``Hook``: an alley-oop is a ``Dunk``, a tip-in a ``Layup``; a ``Heave``, as in the release's ``fg3a``,
     and a jumper without a ``shot_value`` are not counted; null without one); and, when the
     possessions carry the release's ``off_player_n`` / ``def_player_n`` slots, ``off_player_n_id`` /
-    ``def_player_n_id`` under the NCAA names. The WNBA release has no ``seconds_to_first_shot``, ``is_transition`` or
-    ``is_garbage_time``: they come as typed nulls.
+    ``def_player_n_id`` under the NCAA names. Possessions without ``seconds_to_first_shot``, ``is_transition`` or
+    ``is_garbage_time`` (a WNBA release before its pace flags) get them as typed nulls.
 
     What differs between the leagues: the player ids keep each league's dtype (Int64 stats ids here, String
     stats.ncaa.org ids in the NCAA view), so a cross-league concat casts them first. ``is_second_chance`` is the
