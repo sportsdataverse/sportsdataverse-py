@@ -373,6 +373,19 @@ def test_the_chart_places_the_shots_it_pairs(lg: str) -> None:
     assert rest["shot_distance"].is_in(STAND_INS).all() and rest.height == (51 if lg == "wbb" else 0)
 
 
+@pytest.mark.parametrize("lg", list(LEAGUES))
+def test_rim_source_names_each_games_rule(lg: str) -> None:
+    """Owner 2026-12-07 (NM-0155): a game the chart places any shot of is "chart", any other "stand-in"."""
+    name = _fixture(lg)
+    games = _inputs(name)[3]
+    got = dict(games.select("game_id", "rim_source").iter_rows())
+    assert len(got) == games.height and set(got.values()) <= {"chart", "stand-in"}
+    # the WBB chart has no rows for contest 5722029 (test_the_chart_places_the_shots_it_pairs)
+    assert {g for g, s in got.items() if s == "stand-in"} == ({"5722029"} if lg == "wbb" else set())
+    for chart in (None, _chart(name).head(0)):  # no chart, or an empty one: every game is a stand-in
+        assert (ncaa_epv_inputs(_release(name), chart)[3]["rim_source"] == "stand-in").all()
+
+
 def test_inputs_are_checked() -> None:
     with pytest.raises(ValueError, match="missing columns"):
         ncaa_epv_inputs(_release(_fixture("mbb")).drop("poss_num"))
@@ -435,6 +448,10 @@ def test_public_tables_carry_espn_teams_and_ncaa_players(lg: str, monkeypatch: p
     assert non_d1.height > 0  # the fixture has non-D1 opponents: one team row each, not two
     assert team.height == 2 * games.height - non_d1.height
     assert plays.schema["person_id"] == pl.Utf8 and plays.height == _plays(_fixture(lg)).height
+    source = dict(games.select("game_id", "rim_source").iter_rows())  # every table carries its game's rim_source
+    for t in (team, player, plays, pl.from_pandas(units)):
+        assert t["rim_source"].null_count() == 0
+        assert dict(t.select("game_id", "rim_source").unique().iter_rows()).items() <= source.items()
     # the league routes to its own booster: the women's plays are not the men's booster's
     plays = plays.sort("game_id", "order_index")
     assert np.allclose(plays["epv"].to_numpy(), _plays(_fixture(lg)).sort("game_id", "order_index")["epv"].to_numpy())

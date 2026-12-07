@@ -146,7 +146,7 @@ Per college five-man unit and game: the EPV added with the unit on the floor.
 
 **Returns**
 
-`sportsdataverse.nba.nba_epv.epv_lineup_games` of the seasons' plays: one row per `(season, game_id, team_id, lineup_id)` with `off_epv`, `def_epv`, `net_epv` and `plays`. `lineup_id` joins the five stats.ncaa.org player ids with `-`; a non-D1 team's units get no row.
+`sportsdataverse.nba.nba_epv.epv_lineup_games` of the seasons' plays: one row per `(season, game_id, team_id, lineup_id)` with `off_epv`, `def_epv`, `net_epv` and `plays`. `lineup_id` joins the five stats.ncaa.org player ids with `-`; a non-D1 team's units get no row. Every row carries the game's `rim_source` (`sportsdataverse.mbb.mbb_lineup_seasons`: `"chart"` or `"stand-in"`).
 
 | col_name | type | description |
 |---|---|---|
@@ -158,6 +158,7 @@ Per college five-man unit and game: the EPV added with the unit on the floor.
 | `def_epv` | Float64 | EPV added by the opponent with the ball while the unit was on. |
 | `net_epv` | Float64 | off_epv - def_epv. |
 | `plays` | Int64 | Play-by-play events with the unit on the floor (the ten on the event's row; the possession's starting ten where the row's is incomplete). |
+| `rim_source` | String | Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019). |
 
 **Raises**
 
@@ -189,7 +190,7 @@ Per college player and game: EPV added on the player's own actions and on-court 
 
 **Returns**
 
-`sportsdataverse.nba.nba_epv.epv_player_games` of the seasons' plays, on-court from the ten the release puts on each row: one row per `(season, game_id, team_id, player_id)` with `epv_own`, `own_actions`, `off_epv_on`, `def_epv_on` and `epv_on`. `team_id` is the ESPN id (Int64), `player_id` the stats.ncaa.org id (String); a non-D1 team's players get no row.
+`sportsdataverse.nba.nba_epv.epv_player_games` of the seasons' plays, on-court from the ten the release puts on each row: one row per `(season, game_id, team_id, player_id)` with `epv_own`, `own_actions`, `off_epv_on`, `def_epv_on` and `epv_on`. `team_id` is the ESPN id (Int64), `player_id` the stats.ncaa.org id (String); a non-D1 team's players get no row. Every row carries the game's `rim_source` (`sportsdataverse.mbb.mbb_lineup_seasons`: `"chart"` or `"stand-in"`).
 
 | col_name | type | description |
 |---|---|---|
@@ -202,6 +203,7 @@ Per college player and game: EPV added on the player's own actions and on-court 
 | `off_epv_on` | Float64 | EPV added by the player's team with the ball while the player was on the floor (the ten on each event's row; the possession's starting ten where the row's is incomplete). |
 | `def_epv_on` | Float64 | EPV added by the opponent with the ball while the player was on the floor. |
 | `epv_on` | Float64 | On-court EPV +/-: off_epv_on - def_epv_on. |
+| `rim_source` | String | Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019). |
 
 **Raises**
 
@@ -233,7 +235,7 @@ EPV and EPV added on every college play-by-play event inside a possession.
 
 **Returns**
 
-The columns of `sportsdataverse.nba.nba_epv.nba_epv_plays`, one row per event in game order. `game_id` is the NCAA contest id; the team ids are ESPN ids (Int64, null for a non-D1 team); `person_id` is the stats.ncaa.org player id on the event (String, null on a team event) and the slots the possession's starting ten (String, null only where the release has no player); `event_type` is the NBA engine's vocabulary.
+The columns of `sportsdataverse.nba.nba_epv.nba_epv_plays`, one row per event in game order. `game_id` is the NCAA contest id; the team ids are ESPN ids (Int64, null for a non-D1 team); `person_id` is the stats.ncaa.org player id on the event (String, null on a team event) and the slots the possession's starting ten (String, null only where the release has no player); `event_type` is the NBA engine's vocabulary. Every row carries the game's `rim_source` (`sportsdataverse.mbb.mbb_lineup_seasons`: `"chart"` or `"stand-in"`).
 
 | col_name | type | description |
 |---|---|---|
@@ -278,6 +280,7 @@ The columns of `sportsdataverse.nba.nba_epv.nba_epv_plays`, one row per event in
 | `epv_before` | Float64 | EPV before the event (the previous event's, or the start's). |
 | `epv_after` | Float64 | EPV after the event; when it ends the possession, minus the opponent's next start over an average start (0 at a period's end). |
 | `epv_added` | Float64 | EPV added: points + epv_after - epv_before, the offense's (the defense's is its negative). |
+| `rim_source` | String | Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019). |
 
 **Raises**
 
@@ -309,7 +312,7 @@ Per college team and game: EPV added on offense and allowed on defense.
 
 **Returns**
 
-`sportsdataverse.nba.nba_epv.epv_team_games` of the seasons' plays: one row per `(season, game_id, team_id)` with `opp_team_id`, `off_epv`, `def_epv`, `net_epv`, `poss`, `opp_poss`, `off_epv_per_poss` and `def_epv_per_poss`. ESPN team ids; a non-D1 team gets no row (`opp_team_id` is null against one).
+`sportsdataverse.nba.nba_epv.epv_team_games` of the seasons' plays: one row per `(season, game_id, team_id)` with `opp_team_id`, `off_epv`, `def_epv`, `net_epv`, `poss`, `opp_poss`, `off_epv_per_poss` and `def_epv_per_poss`. ESPN team ids; a non-D1 team gets no row (`opp_team_id` is null against one). Every row carries the game's `rim_source` (`sportsdataverse.mbb.mbb_lineup_seasons`: `"chart"` or `"stand-in"`).
 
 | col_name | type | description |
 |---|---|---|
@@ -324,6 +327,7 @@ Per college team and game: EPV added on offense and allowed on defense.
 | `net_epv` | Float64 | off_epv - def_epv. |
 | `off_epv_per_poss` | Float64 | off_epv per possession. |
 | `def_epv_per_poss` | Float64 | def_epv per possession. |
+| `rim_source` | String | Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019). |
 
 **Raises**
 
@@ -733,7 +737,7 @@ The definitions are in `sportsdataverse._common.game_stints`.
 
 **Returns**
 
-One row per `(season, game_id, team_id, n_players, lineup_id)`: `opp_team_id`, `n_players` (1 to 5), `lineup_id` (the NCAA player ids sorted and joined with `-`), `player_1..5`, `minutes` / `seconds`, `poss` / `opp_poss`, `pts` / `opp_pts`, `plus_minus`, `off_rtg` / `def_rtg` / `net_rtg`, the four factors and the shot zones for and against (as in `sportsdataverse.nba.nba_game_stints.nba_game_units`) and every rate's `<m>_n`. Empty input returns that schema with zero rows.
+One row per `(season, game_id, team_id, n_players, lineup_id)`: `opp_team_id`, `n_players` (1 to 5), `lineup_id` (the NCAA player ids sorted and joined with `-`), `player_1..5`, `minutes` / `seconds`, `poss` / `opp_poss`, `pts` / `opp_pts`, `plus_minus`, `off_rtg` / `def_rtg` / `net_rtg`, the four factors and the shot zones for and against (as in `sportsdataverse.nba.nba_game_stints.nba_game_units`), every rate's `<m>_n`, and `rim_source`: `"chart"` when the shot chart places any of the game's field goals (a placed two's rim is under 4 ft; an unplaced two still takes the stand-in), else `"stand-in"` (the rim by shot type and paint tag; every game before 2019). Empty input returns that schema with zero rows.
 
 | col_name | type | description |
 |---|---|---|
@@ -801,6 +805,7 @@ One row per `(season, game_id, team_id, n_players, lineup_id)`: `opp_team_id`, `
 | `opp_rim_pct_n` | Int64 | Sample size of opp_rim_pct: the opponent's rim attempts. |
 | `opp_mid_pct_n` | Int64 | Sample size of opp_mid_pct: the opponent's mid-range attempts. |
 | `opp_fg3_pct_n` | Int64 | Sample size of opp_fg3_pct: the opponent's three-point attempts. |
+| `rim_source` | String | Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019). |
 
 **Raises**
 

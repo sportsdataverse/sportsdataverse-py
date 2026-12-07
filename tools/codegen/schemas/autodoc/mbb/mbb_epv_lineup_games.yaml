@@ -25,3 +25,6 @@ columns:
 - name: plays
   type: integer
   description: ''
+- name: rim_source
+  type: character
+  description: ''
