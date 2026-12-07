@@ -660,6 +660,13 @@ def v3_possession_context(pbp: pl.DataFrame, possessions: pl.DataFrame) -> pl.Da
     return _attach(*_v3_events(pbp, possessions), V3_CONTEXT_SCHEMA)
 
 
+def _v3_score(col: str) -> pl.Expr:
+    """A v3 score string as Int64, null on a row that stamps no score (both sides ``""`` or ``"0"``)."""
+    home, away = (pl.col(c).cast(pl.Utf8).str.strip_chars().fill_null("") for c in ("score_home", "score_away"))
+    stamped = ~(home.is_in(["", "0"]) & away.is_in(["", "0"]))
+    return pl.when(stamped).then(pl.col(col).cast(pl.Utf8).str.strip_chars().cast(pl.Int64, strict=False))
+
+
 def _v3_events(pbp: pl.DataFrame, possessions: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """``pbp`` with its ``_ord`` and the canonical v3 rows for :func:`possession_context`."""
     span = ("start_order_index", "end_order_index")
@@ -694,9 +701,11 @@ def _v3_events(pbp: pl.DataFrame, possessions: pl.DataFrame) -> tuple[pl.DataFra
         pl.col("period").alias("_period"),
         pl.col("seconds_remaining").alias("_sec"),
         pl.col("team_id").cast(pl.Int64).alias("_team"),
-        pl.col("score_home").cast(pl.Int64, strict=False).alias("_home_score"),
-        pl.col("score_away").cast(pl.Int64, strict=False).alias("_away_score"),
-        (_true("is_free_throw") & (pl.col("shot_result") == "Made")).alias("_made_ft"),
+        # v3 stamps the running score only on a scoring row: "" elsewhere, or "0" on both sides in pre-2017-18
+        # payloads, which is never a real score (a make leaves one side at 1 or more). A free throw's shot_result
+        # is always empty, so a make is a free throw that stamps a score (nba_possession_rules.is_made_ft_row).
+        *(_v3_score(c).alias(a) for c, a in (("score_home", "_home_score"), ("score_away", "_away_score"))),
+        (_true("is_free_throw") & _v3_score("score_home").is_not_null()).alias("_made_ft"),
         pl.col("shot_distance").cast(pl.Float64).alias("_dist"),
         pl.lit(True).alias("_pro"),
     )
