@@ -636,3 +636,36 @@ def test_an_nfl_reversal_reaches_the_processor_as_the_ruling(row):
     assert caught.height == 1
     assert caught.select("completion", "statYardage", "receiver_player_name").row(0) == (True, 13, "M.Harrison")
     assert "and the play was REVERSED. K.Murray pass" in caught["text"][0]
+
+
+def test_a_sack_the_defence_recovers_is_espns_sack_opp_fumble_recovery(row):
+    # ESPN's NFL feed books it type 80 (2025-26: all 133); the processor folds 80 back by possession, so the
+    # processed row is the same lost fumble on a sack the 29 gave before
+    payload = copy.deepcopy(_load("fox_nfl_401671775.json"))
+    play = payload["pbp"]["sections"][0]["groups"][2]["plays"][4]
+    text = (
+        "K.Murray steps back to pass. Sacked at ARI 20 for -8 yards (J.Sweat). K.Murray FUMBLES, forced by J.Sweat. "
+        "Fumble RECOVERED by SEA-B.Mafe at ARI 20. Tackled by ARI at ARI 18."
+    )
+    play["playDescription"] = text
+    play["modalPlay"]["play"]["events"] = [
+        {"leftToRight": True, "text": "SACK", "yardStart": 28, "yardEnd": 20},
+        {"leftToRight": True, "text": "RET", "yardStart": 20, "yardEnd": 18},
+    ]
+    from sportsdataverse.nfl.fox_pbp.to_espn_summary import _fox_nfl_to_espn_summary
+
+    summary, _ = _fox_nfl_to_espn_summary(payload, row)
+    plays = [p for d in summary["drives"]["previous"] for p in d["plays"]]
+    assert [p["type"]["id"] for p in plays if p["text"] == text] == ["80"]
+    served = _process_game(
+        "nfl",
+        int(row["espn_event_id"]),
+        source="fox",
+        fallthrough=False,
+        payloads={"fox": payload},
+        idmap_row=row,
+        odds_override={"gameSpread": 1.5, "overUnder": 46.5, "homeFavorite": True, "gameSpreadAvailable": True},
+    )
+    lost = served.plays_frame.filter(pl.col("text") == text).row(0, named=True)
+    assert (lost["type.text"], lost["orig_play_type"]) == ("Fumble Recovery (Opponent)", "Sack Opp Fumble Recovery")
+    assert (lost["sack"], lost["fumble_lost"]) == (True, True)

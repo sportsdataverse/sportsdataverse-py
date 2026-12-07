@@ -61,7 +61,9 @@ if TYPE_CHECKING:
 #      no yds_penalty unless another foul on the play is enforced.
 # 13 -> a first down by penalty reads the side of the foul that gives it, not the play's first foul ("PENALTY on SEA,
 #      False Start ... PENALTY on DAL, Unnecessary Roughness, 15 yards, enforced" is SEA's first down).
-PIPELINE_VERSION: int = 13
+# 14 -> a sack read in any case ("Sacked in End Zone", Fox's "Sacked at") is a pass play on the fumble and safety rows
+#      (2015_16_IND_MIA: the only ESPN row 2002-2026 that changes; nflverse has pass 1).
+PIPELINE_VERSION: int = 14
 
 logger = logging.getLogger("sdv.nfl_build")
 logger.addHandler(logging.NullHandler())

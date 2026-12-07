@@ -104,7 +104,8 @@ _HALF_BOUNDARY = frozenset({"End of Half", "End of Game"})
 _KEEPS_THE_BALL = frozenset({"3", "5", "7", "24"})
 
 #: ESPN types whose end state is the goal line the **scoring** team was attacking.
-_TOUCHDOWN_TYPES = frozenset({"32", "34", "36", "37", "38", "39", "67", "68"})
+#: ``80`` is the NFL's "Sack Opp Fumble Recovery", returned for a score.
+_TOUCHDOWN_TYPES = frozenset({"32", "34", "36", "37", "38", "39", "67", "68", "80"})
 
 #: Types that hand the ball to the other club *inside their own drive group*. Fox occasionally
 #: files the receiving team's first row (a pre-snap penalty, a replay review) under the drive
@@ -1044,10 +1045,16 @@ def _fox_to_espn_summary(
             score = score_after[gid]
         else:
             score = score_after[order[order.index(gid) - 1]] if order.index(gid) else {"away": 0, "home": 0}
+        shown = type_id
+        if type_id in ("29", "39") and "80" in play_types and "sacked at" in ruling.lower():
+            # ESPN's NFL feed books a sack whose fumble the defence recovers, or returns for a score, as "Sack Opp
+            # Fumble Recovery" (2025-26: all 133); the processor folds it back by possession, like the Shield adapter
+            shown = "80"
+            label, abbreviation = play_types[shown]
         espn_play: Dict[str, Any] = {
             "id": f"{event_id}{row['order']:04d}",
             "sequenceNumber": str(row["order"]),
-            "type": {"id": type_id, "text": label, "abbreviation": abbreviation},
+            "type": {"id": shown, "text": label, "abbreviation": abbreviation},
             "text": description,
             "awayScore": score["away"],
             "homeScore": score["home"],
