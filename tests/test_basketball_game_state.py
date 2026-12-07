@@ -448,6 +448,65 @@ def test_a_pro_foul_to_give_needs_a_shot_clock_left() -> None:
     assert out["is_foul_to_give"] is None and out["in_penalty"] is None and out["is_intentional_foul"] is None
 
 
+def test_a_pro_game_in_halves_has_a_30_second_clock() -> None:
+    # the WNBA played halves with a 30-second clock through 2005: a real halves game read as pro, one defensive foul
+    # short of the penalty moved to 0:27 and to 0:31 of its half, is a foul to give only at 0:27 (24 s would say no)
+    clock = "start_period_seconds_remaining"  # a halves game's period clock
+    halves = next(p for p in COLLEGE if _espn(p)["period_number"].max() == 2)
+    df = espn_possession_context(_espn(halves), pro=True).with_row_index("r")
+    foul = df.filter(
+        (pl.col("is_foul") == True)
+        & (pl.col("foul_class") == "personal")
+        & (pl.col("in_penalty") == False)
+        & (pl.col("team_id") != pl.col("offense_team_id"))
+    ).row(0, named=True)
+    for sec, want in ((27, True), (31, False)):
+        edited = df.with_columns(
+            pl.when(pl.col("r") == foul["r"]).then(sec).otherwise(pl.col(clock)).cast(df.schema[clock]).alias(clock)
+        ).drop("r")
+        assert espn_possession_context(edited, pro=True)["is_foul_to_give"][foul["r"]] is want
+
+
+def test_a_pro_game_in_halves_has_no_fourth_foul_overtime_rule() -> None:
+    # the 2002 WNBA release marks no overtime's 4th foul PN: a halves game read as pro, its second half relabelled an
+    # overtime, is in the penalty on the fifth foul or the second in the last two minutes, never on the fourth
+    clock = "start_period_seconds_remaining"
+    halves = next(p for p in COLLEGE if _espn(p)["period_number"].max() == 2)
+    raw = _espn(halves).with_columns(pl.col("period_number").replace(2, 3))
+    rows = espn_possession_context(raw, pro=True).filter(
+        (pl.col("period_number") == 3) & pl.col("team_fouls_period").is_not_null()
+    )
+    # a counted foul is one that moves team_fouls_period; count the late ones
+    counted = pl.col("team_fouls_period") != pl.col("team_fouls_period").shift(1, fill_value=0).over("team_id")
+    late = rows.with_columns(
+        ((pl.col(clock) <= 120) & counted).cast(pl.Int32).cum_sum().over("team_id").alias("n_late")
+    )
+    want = (pl.col("team_fouls_period") >= 5) | (pl.col("n_late") >= 2)
+    assert late.filter((pl.col("team_fouls_period") == 4) & (pl.col("n_late") < 2)).height > 0
+    assert (late["in_penalty"] == late.select(want).to_series()).all()
+
+
+def test_a_womens_college_quarter_is_the_bonus_on_the_fifth_foul() -> None:
+    # every regulation foul of the women's college quarters finals, against a count of its own: a team foul is any
+    # but a technical (ESPN names no technical class), and the fifth of a quarter is the bonus
+    seen = set()
+    for path in (p for p in COLLEGE if p.name.startswith("wbb")):
+        df = _espn(path)
+        assert df["period_number"].max() >= 4
+        tech = pl.col("foul_class").is_in(["technical", "double_technical"]).fill_null(False)
+        counted = (pl.col("is_foul") == True) & (tech == False)
+        rows = (
+            df.with_row_index("r")
+            .filter(counted & (pl.col("period_number") <= 4))
+            .with_columns(pl.int_range(1, pl.len() + 1).over("team_id", "period_number", order_by="r").alias("n"))
+        )
+        assert rows["team_fouls_period"].null_count() == 0 and rows["in_penalty"].null_count() == 0
+        assert (rows["team_fouls_period"] == rows["n"]).all()
+        assert (rows["in_penalty"] == (rows["n"] >= 5)).all()
+        seen |= set(rows["in_penalty"].to_list())
+    assert seen == {True, False}
+
+
 def test_a_game_without_its_first_period_has_no_foul_count() -> None:
     # a real college game cut to its second half: halves or quarters is unknown, so the counts are too
     name = "descriptors/pbp_6616256"
