@@ -211,7 +211,10 @@ test = [
     # Executes examples/notebooks/*.ipynb as pytest items (`pytest --nbmake`).
     # Opt-in via the flag, so the normal suite is unaffected; the live-tests-cron
     # workflow runs it against the real APIs.
-    "nbmake>=1.5",
+    # Notebook and hook tooling is 3.11+ only: the patched tornado (via ipykernel /
+    # jupyter-client) and filelock (via pre-commit / virtualenv) dropped 3.10, and the
+    # 3.10 floor job never runs notebooks or hooks.
+    "nbmake>=1.5; python_version >= '3.11'",
 ]
 lint = [
     "mypy>=2.1.0",
@@ -225,22 +228,23 @@ lint = [
     "ruff==0.15.12",
 ]
 dev = [
+    # The python_version >= '3.11' markers below: see the note on nbmake in `test`.
     {include-group = "test"},
     {include-group = "lint"},
     "build>=1.5",
     # Parses function docstrings (Google/NumPy/Sphinx) so the codegen autodoc pages
     # can render Args/Returns/Examples tables. Build-time only; never ships to users.
     "docstring_parser>=0.16",
-    "ipykernel>=7.3",  # for executing examples/notebooks/*.ipynb locally
+    "ipykernel>=7.3; python_version >= '3.11'",  # for executing examples/notebooks/*.ipynb locally
     "jinja2>=3.1",
     # tools/codegen/render_notebooks.py executes the example notebooks and renders
     # them to docs/docs/tutorials/ (run weekly in tutorials-refresh). nbclient runs
     # them; nbconvert turns them into markdown. Build/CI-time only.
     "json5>=0.15.0",
-    "nbclient>=0.10",
-    "nbconvert>=7.0",
+    "nbclient>=0.10; python_version >= '3.11'",
+    "nbconvert>=7.0; python_version >= '3.11'",
     "nbformat>=5.10",
-    "pre-commit>=4.6",
+    "pre-commit>=4.6; python_version >= '3.11'",
     "pyyaml>=6.0",
     "twine>=6.2",
 ]
