@@ -2982,7 +2982,9 @@ class NFLPlayProcess(object):
                             pl.col("text").str.contains(r"pass complete|pass incomplete|pass intercepted"),
                         ),
                     )
-                    .or_((pl.col("type.text") == "Fumble Recovery (Own)").and_(pl.col("text").str.contains("(?i)sacked")))
+                    .or_(
+                        (pl.col("type.text") == "Fumble Recovery (Own)").and_(pl.col("text").str.contains("(?i)sacked"))
+                    )
                     .or_(
                         (pl.col("type.text") == "Fumble Recovery (Own) Touchdown").and_(
                             pl.col("text").str.contains(r"pass complete|pass incomplete|pass intercepted"),
@@ -3026,7 +3028,9 @@ class NFLPlayProcess(object):
                         ),
                     )
                     .or_(
-                        (pl.col("type.text") == "Fumble Return Touchdown").and_(pl.col("text").str.contains("(?i)sacked")),
+                        (pl.col("type.text") == "Fumble Return Touchdown").and_(
+                            pl.col("text").str.contains("(?i)sacked")
+                        ),
                     ),
                 )
                 .then(True)
