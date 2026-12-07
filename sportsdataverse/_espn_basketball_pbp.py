@@ -318,9 +318,10 @@ def enrich_release_pbp(pbp: pl.DataFrame, final: dict[str, Any]) -> pl.DataFrame
     slug = ((final.get("header") or {}).get("league") or {}).get("slug")
     pro = None if slug is None else slug in ("nba", "wnba", "nba-development")
     season = ((final.get("header") or {}).get("season") or {}).get("year")
-    mens = slug == "mens-college-basketball" and season is not None
+    mens = slug == "mens-college-basketball"
+    shot_clock = mens_college_shot_clock(int(season)) if mens and season is not None else None
     flagged = espn_descriptor_flags(add_roles(named, box_names(final), box_teams(final)))
-    return espn_possession_context(flagged, pro=pro, shot_clock=mens_college_shot_clock(int(season)) if mens else None)
+    return espn_possession_context(flagged, pro=pro, shot_clock=shot_clock)
 
 
 def release_frame(pbp: pl.DataFrame, final: dict[str, Any], loader: str) -> pl.DataFrame:
