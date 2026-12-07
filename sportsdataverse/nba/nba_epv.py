@@ -926,9 +926,10 @@ def _load(seasons: int | list[int], *, lineups: bool = False) -> tuple[pl.DataFr
 
     start = [x - 1 for x in _check_seasons(seasons)]  # the NBA loaders take the start year
     # preseason (``001...``) is neither fitted nor served (owner, 2026-12-07)
-    keep = pl.col("game_id").cast(pl.Utf8).str.slice(2, 1) != "1"
+    # the type digit read off the 10-char id, zero-padded so an Int-origin id cannot slip through
+    keep = pl.col("game_id").cast(pl.Utf8).str.zfill(10).str.slice(2, 1).ne_missing("1")
     pbp, poss = N.load_nba_stats_pbp(start).filter(keep), N.load_nba_stats_possessions(start).filter(keep)
-    tens = N.load_nba_stats_game_lineups(start).filter(keep) if lineups else None
+    tens = N.load_nba_stats_game_lineups(start).filter(keep) if lineups else None  # defensive: plays already drop it
     return add_epv(epv_states(poss, pbp)), tens
 
 

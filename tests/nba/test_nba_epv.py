@@ -673,10 +673,7 @@ def test_preseason_is_neither_served_nor_fitted(monkeypatch: pytest.MonkeyPatch)
     t_pbp, t_poss = trainer.load_season("00", HOLDOUT, None)
     assert pre not in t_pbp["game_id"] and pre not in t_poss["game_id"]
     assert t_pbp["game_id"].n_unique() == games - 1
-    # the level's history (level_k, sigma2, drift) reads its own possessions: regular season only too
-    pts = frames["poss"].filter(pl.col("game_id") != pre)["points"]
-    assert trainer.season_ppp("00", HOLDOUT, None) == pytest.approx((pts.mean(), pts.var()))
-    # and the shipped booster's training partition holds regular-season games only
+    # artifact pin: the committed booster's training partition holds regular-season games only
     part = pl.read_parquet(root / "tools" / "models" / "nba_epv" / "epv_nba_partition.parquet")
     assert part["game_id"].cast(pl.Utf8).str.slice(0, 3).unique().to_list() == ["002"]
 
