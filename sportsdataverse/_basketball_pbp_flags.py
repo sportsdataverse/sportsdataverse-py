@@ -284,7 +284,7 @@ def _other_flags(tt: pl.Expr, tx: pl.Expr, s: pl.Expr) -> list[pl.Expr]:
         pl.when(tov).then(pl.coalesce(from_text, from_type, pl.lit("unspecified"))).alias("turnover_type_std"),
         (tov & team).alias("is_team_turnover"),
         tt.replace_strict(_VIOLATIONS, default=None, return_dtype=pl.String).alias("violation_type"),
-        pl.when(pl.col("is_timeout"))
+        pl.when(pl.col("is_timeout") == True)
         .then(_first_match(s, ((r"official|tv ?time", "official"), (r"short", "short"), (r"full|regular", "full"))))
         .alias("timeout_type"),
         pl.when(chall)

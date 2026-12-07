@@ -33,8 +33,9 @@ and the hand-over clock), and adds :data:`GAME_STATE_SCHEMA`:
   attempt leaves at least :data:`~sportsdataverse.nba.nba_possession_flags.TWO_FOR_ONE_GO_FLOOR` seconds,
   ``held`` when not and the possession ends with a shot clock or less left, ``other`` otherwise. College (a
   30-second shot clock, for which the window was never calibrated) reads null.
-* ``is_transition`` (every row of the possession): it starts after a made field goal, a defensive rebound
-  or a live-ball turnover, has no team timeout before its first shot (``is_ato``), and gets that first
+* ``is_transition`` (every row of the possession): it starts after a made field goal or free throw, a
+  defensive rebound or a live-ball turnover (the possession engine's and pbpstats' ``OffMadeShot`` /
+  ``OffMissedShot`` / ``OffLiveBallTurnover``), has no team timeout before its first shot (``is_ato``), and gets that first
   field-goal attempt within :data:`TRANSITION_SECONDS` of the change clock (8 for the pros, as on the NBA
   possessions release; 10 for college, hoop-math's and bigballR's). A pro game in halves keeps the 8: the window
   times the push up the floor, not the shot clock.
@@ -96,7 +97,7 @@ _NON_SHOOTING = ("personal", "take", "transition_take", "loose_ball", "blocking"
 #: the non-shooting fouls a defense can spend: not a transition take or a clear path, which give free throws and
 #: the ball whatever the count (a plain take, the usual label for a deliberate late foul, stays)
 _GIVE = tuple(c for c in _NON_SHOOTING if c not in ("transition_take", "clear_path"))
-_TRANSITION_STARTS = ("after_made_fg", "after_def_rebound", "after_live_ball_turnover")
+_TRANSITION_STARTS = ("after_made_fg", "after_made_ft", "after_def_rebound", "after_live_ball_turnover")
 _G = "game_id"
 
 

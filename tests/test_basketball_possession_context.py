@@ -19,6 +19,7 @@ import pytest
 from sportsdataverse._basketball_possession_context import (
     NCAA_CONTEXT_SCHEMA,
     ESPN_CONTEXT_SCHEMA,
+    _starts,
     espn_possession_context,
     ncaa_possession_context,
     possession_context,
@@ -32,7 +33,8 @@ from sportsdataverse.wbb.wbb_play_by_play import helper_wbb_play_by_play
 from sportsdataverse.wnba.wnba_play_by_play import helper_wnba_play_by_play
 
 FX = Path(__file__).resolve().parent / "fixtures"
-FINALS = sorted((FX / "espn" / "basketball_pbp" / "final").glob("*.json.gz"))
+FINALS_DIR = FX / "espn" / "basketball_pbp" / "final"
+FINALS = sorted(FINALS_DIR.glob("*.json.gz"))
 HELPERS = {
     "mbb": helper_mbb_play_by_play,
     "nba": helper_nba_play_by_play,
@@ -120,6 +122,61 @@ def test_columns_and_period_starts(case: Path | str) -> None:
             firsts[r["_poss"]] = r
     starts = [r["_period"] for r in firsts.values() if r["possession_start_type"] == "period_start"]
     assert sorted(starts) == sorted({r["_period"] for r in firsts.values()})
+
+
+@pytest.mark.parametrize(
+    ("case", "poss", "want"),
+    [
+        # a player's defensive board on the old possession wins the miss; the new one opens on a dead-ball team row
+        ("qualifiers/pbp_6607173", 33, "after_def_rebound"),
+        # the dead-ball team rebound of free throw 1 of 2 is logged after 2 of 2, whose miss a player rebounds
+        (FINALS_DIR / "wnba_final_400421428.json.gz", 66, "after_def_rebound"),
+        # a defensive team rebound (the ball out off the shooter): an inbound
+        (FINALS_DIR / "nba_final_400578320.json.gz", 41, "after_other_dead_ball"),
+    ],
+    ids=["ncaa-player-board-first", "wnba-ft-deadball-out-of-order", "espn-team-rebound"],
+)
+def test_team_rebound_starts_by_hand(case: Path | str, poss: int, want: str) -> None:
+    _, _, rows = _load(case)
+    assert next(r for r in rows if r["_poss"] == poss)["possession_start_type"] == want
+
+
+_MISS = {"is_field_goal": True, "is_missed_shot": True}
+_FT_MISS = {"is_free_throw": True, "ft_kind": "regular"}
+_PLAYER_REB = {"is_rebound": True}
+_TEAM_REB = {"is_rebound": True, "is_team_play": True}
+_DEADBALL_REB = {"is_rebound": True, "is_team_play": True, "is_deadball_rebound": True}
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "want"),
+    [
+        ([_MISS, _TEAM_REB], [], "after_other_dead_ball"),
+        ([_MISS], [_TEAM_REB], "after_other_dead_ball"),
+        ([_MISS, _PLAYER_REB, _TEAM_REB], [], "after_def_rebound"),
+        ([_FT_MISS, _FT_MISS, _PLAYER_REB, _DEADBALL_REB], [], "after_def_rebound"),
+        ([_FT_MISS, _FT_MISS, _PLAYER_REB], [_DEADBALL_REB], "after_def_rebound"),
+    ],
+    ids=["team-old", "team-new", "player-then-team-old", "ft-deadball-old", "ft-deadball-new"],
+)
+def test_a_team_rebound_after_a_players_board_does_not_win_the_miss(
+    old: list[dict[str, object]], new: list[dict[str, object]], want: str
+) -> None:
+    # rows after a jump ball: the old possession's, then the new one's, which closes on a made field goal
+    rows = [(0, {"is_jump_ball": True}), *((0, r) for r in old), *((1, r) for r in new)]
+    rows.append((1, {"is_field_goal": True, "is_made_shot": True}))
+    flags = ("is_rebound", "is_team_play", "is_timeout", "is_field_goal", "is_made_shot", "is_missed_shot")
+    flags += ("_shoot_by_other", "_bonus_by_other", "is_free_throw", "_made_ft", "is_live_ball_turnover")
+    flags += ("is_turnover", "is_jump_ball", "is_deadball_rebound")
+    base = {"game_id": "g", "_period": 1, "_period_len": 720.0, "timeout_type": None, "ft_kind": None}
+    ev = pl.DataFrame(
+        [
+            {**base, **dict.fromkeys(flags, False), **r, "_poss": poss, "_ord": i, "_sec": 600.0 - i}
+            for i, (poss, r) in enumerate(rows)
+        ]
+    )
+    out = _starts(ev).filter(pl.col("_poss") == 1)
+    assert out["possession_start_type"].to_list() == [want]
 
 
 @pytest.mark.parametrize("case", ALL)
@@ -222,9 +279,14 @@ def test_starts_clock_and_ato(case: Path | str) -> None:
         )
         code = _code(rows[h], trip_fouls) if h is not None else None
         want = code or ("after_def_rebound" if first["is_rebound"] else "after_other_dead_ball")
-        assert first["possession_start_type"] == want, (poss, first.get("text") or first.get("event_description"))
         # the clock runs from the hand-over, or from a first-row rebound that won a miss
         won_miss = bool(first["is_rebound"]) and code in (None, "after_def_rebound")
+        # a miss won by a team alone (out of bounds, an inbound): only team rebounds between the miss and this row
+        window = range(h + 1, s0 + 1) if code == "after_def_rebound" else ([s0] if won_miss else [])
+        rebs = [rows[k] for k in window if rows[k]["is_rebound"]]
+        if rebs and all(x["is_team_play"] for x in rebs):
+            want = "after_other_dead_ball"
+        assert first["possession_start_type"] == want, (poss, first.get("text") or first.get("event_description"))
         start = first["_sec"] if won_miss or h is None else rows[h]["_sec"]
         assert first["seconds_into_possession"] == max(start - first["_sec"], 0.0)
         # ATO: a team timeout after that point and before the possession's first action
