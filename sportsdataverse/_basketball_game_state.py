@@ -17,7 +17,9 @@ and the hand-over clock), and adds :data:`GAME_STATE_SCHEMA`:
   college team's seventh of a half (:data:`COLLEGE_BONUS_FOULS`, the one-and-one; the tenth is the double
   bonus) or fifth of a quarter. stats.nba.com's ``PN`` marks the same fouls. A pro game in halves (the WNBA
   through 2005) has the same rule per half: the 2002 release's ``PN`` starts on the fifth foul of a half (1,009 of
-  the 1,015 team-halves that reach it), the rest on the second or third in the half's last two minutes.
+  the 1,015 team-halves that reach it), the rest on the second or third in the half's last two minutes. Its
+  overtimes have no fourth-foul rule: every overtime ``PN`` there is the second foul in the last two minutes
+  (no team reaches a fifth foul earlier, so the fifth is assumed).
 * ``is_foul_to_give``: a non-shooting defensive foul that leaves the fouling team short of the penalty,
   with a shot clock or less left in the period (:data:`SHOT_CLOCK`): the foul a defense spends to restart
   the offense's clock without free throws (never a transition take or a clear-path foul, which give free throws
@@ -126,8 +128,9 @@ def _fouls() -> list[pl.Expr]:
     late = (pl.col("_sec") <= PRO_LAST_TWO_SECONDS).fill_null(False)
     n_late = (counted * late.cast(pl.Int32)).cum_sum().over(_G, "_period", "_team", order_by="_ord")
     overtime = pl.col("_period") > pl.col("_reg_periods")
+    # a pro game in halves: the 2002 release never marks an overtime's 4th foul PN (only the last-two-minute rule)
     limit = (
-        pl.when(pro & overtime)
+        pl.when(pro & overtime & (pl.col("_reg_periods") != 2))
         .then(PRO_PENALTY_FOULS - 1)
         .when(pro)
         .then(PRO_PENALTY_FOULS)

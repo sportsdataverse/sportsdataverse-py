@@ -467,6 +467,25 @@ def test_a_pro_game_in_halves_has_a_30_second_clock() -> None:
         assert espn_possession_context(edited, pro=True)["is_foul_to_give"][foul["r"]] is want
 
 
+def test_a_pro_game_in_halves_has_no_fourth_foul_overtime_rule() -> None:
+    # the 2002 WNBA release marks no overtime's 4th foul PN: a halves game read as pro, its second half relabelled an
+    # overtime, is in the penalty on the fifth foul or the second in the last two minutes, never on the fourth
+    clock = "start_period_seconds_remaining"
+    halves = next(p for p in COLLEGE if _espn(p)["period_number"].max() == 2)
+    raw = _espn(halves).with_columns(pl.col("period_number").replace(2, 3))
+    rows = espn_possession_context(raw, pro=True).filter(
+        (pl.col("period_number") == 3) & pl.col("team_fouls_period").is_not_null()
+    )
+    # a counted foul is one that moves team_fouls_period; count the late ones
+    counted = pl.col("team_fouls_period") != pl.col("team_fouls_period").shift(1, fill_value=0).over("team_id")
+    late = rows.with_columns(
+        ((pl.col(clock) <= 120) & counted).cast(pl.Int32).cum_sum().over("team_id").alias("n_late")
+    )
+    want = (pl.col("team_fouls_period") >= 5) | (pl.col("n_late") >= 2)
+    assert late.filter((pl.col("team_fouls_period") == 4) & (pl.col("n_late") < 2)).height > 0
+    assert (late["in_penalty"] == late.select(want).to_series()).all()
+
+
 def test_a_womens_college_quarter_is_the_bonus_on_the_fifth_foul() -> None:
     # every regulation foul of the women's college quarters finals, against a count of its own: a team foul is any
     # but a technical (ESPN names no technical class), and the fifth of a quarter is the bonus
