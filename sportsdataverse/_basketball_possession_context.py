@@ -13,11 +13,14 @@ and that possession's offense (the source's own: ESPN through
   ``after_jump_ball``, or a missed shot or free throw, ``after_def_rebound`` (the rebound that wins the
   ball may sit on either possession: ESPN keys it on the new one, stats.ncaa.org on the old), unless that
   rebound is a team rebound (``is_team_play``: out of bounds, an inbound), which is ``after_other_dead_ball``;
-  else ``after_def_rebound`` when the first row is a player rebound, ``after_other_dead_ball`` otherwise.
+  else ``after_def_rebound`` when the first row is a player rebound, ``after_other_dead_ball`` otherwise. A
+  held ball on the first row, at a team rebound's clock (a tie-up on the rebound) or with no hand-over, makes it
+  ``after_jump_ball``; after a make, a turnover or a player's rebound it is a held ball within the possession
+  that hand-over began.
 * ``is_ato``: a team timeout (not an official one) comes after that event (or after the possession's
-  first-row rebound) and before the possession's first field-goal attempt, free throw or turnover.
+  first-row rebound or held ball) and before the possession's first field-goal attempt, free throw or turnover.
 * ``seconds_into_possession``: the period clock run since that event (since the period began for
-  ``period_start``, since the rebound when the possession's first row is one).
+  ``period_start``, since the rebound or held ball when the possession's first row is one).
 * ``is_putback``: an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout
   (a dead ball means an inbound came first) is a live offensive rebound in the same possession, at most
   :data:`PUTBACK_SECONDS` earlier.
@@ -192,6 +195,7 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
             for c in ("_code", "_ord", "_sec", "_period", "_to_cum")
         ),
         pl.col("_to_cum").shift(1).over(**_over()).fill_null(0).alias("_to_before"),
+        pl.when(_true("is_rebound")).then(pl.col("_sec")).forward_fill().shift(1).over(**_over()).alias("_lastreb_sec"),
         # the last rebound, and the last player (not team) rebound, strictly before this row
         *(
             pl.when(reb).then(pl.col("_ord")).forward_fill().shift(1).over(**_over()).alias(name)
@@ -202,7 +206,7 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
         ),
     )
     need = [_G, "_poss", "_ord", "_period", "_sec", "_period_len", "_to_cum", "_to_before", "is_rebound"]
-    need += ["is_team_play", "_lastreb_ord", "_lastpreb_ord"]
+    need += ["is_team_play", "is_jump_ball", "_lastreb_ord", "_lastreb_sec", "_lastpreb_ord"]
     need += [f"_last{c}" for c in ("_code", "_ord", "_sec", "_period", "_to_cum")]
     first = ev.filter(pl.col("_poss").is_not_null()).group_by(_G, "_poss").agg(pl.col(need[2:]).sort_by("_ord").first())
     prev_start = pl.col("_ord").shift(1).over(_G, order_by="_ord")
@@ -224,9 +228,17 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
     reb_after_miss = after_miss & (pl.col("_lastreb_ord") > pl.col("_last_ord")).fill_null(False)
     player_won = after_miss & (pl.col("_lastpreb_ord") > pl.col("_last_ord")).fill_null(False)
     team_reb = ~player_won & ((won_miss & _true("is_team_play")) | (~rebound & reb_after_miss))
+    # a held ball that opens the possession is its hand-over when nothing else is: after a team rebound or no
+    # hand-over (a dead-ball start otherwise). After a make or a player's rebound it is a held ball within the
+    # possession that hand-over began (the v3 engine's OffMadeShot / OffMissedShot). After a team rebound only at
+    # its clock: a tie-up on the rebound, which the team rebound records; later, it is a held ball after the inbound
+    tie_up = team_reb & (pl.col("_sec") == pl.col("_lastreb_sec")).fill_null(False)
+    jump = _true("is_jump_ball") & ~new_period & (tie_up | ~seen)
     kind = (
         pl.when(new_period)
         .then(pl.lit("period_start"))
+        .when(jump)
+        .then(pl.lit("after_jump_ball"))
         .when(team_reb)
         .then(pl.lit("after_other_dead_ball"))
         .when(seen)
@@ -239,13 +251,20 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
     start_sec = (
         pl.when(new_period)
         .then(pl.col("_period_len"))
-        .when(won_miss)
+        .when(won_miss | jump)
         .then(pl.col("_sec"))
         .when(seen)
         .then(pl.col("_last_sec"))
         .otherwise(pl.col("_sec"))
     )
-    base = pl.when(won_miss).then(pl.col("_to_cum")).when(seen & ~new_period).then(pl.col("_last_to_cum"))
+    base = (
+        pl.when(won_miss)
+        .then(pl.col("_to_cum"))
+        .when(jump)
+        .then(pl.col("_to_before"))
+        .when(seen & ~new_period)
+        .then(pl.col("_last_to_cum"))
+    )
     return first.select(
         _G,
         "_poss",

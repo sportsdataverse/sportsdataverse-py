@@ -31,7 +31,7 @@ def case(request: pytest.FixtureRequest) -> tuple[pl.DataFrame, pl.DataFrame, pl
 
 def test_appends_columns_keeps_rows_and_runs_twice(case: tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]) -> None:
     poss, pbp, out = case
-    fill = [c for c in _PC_FILL if c not in poss.columns]  # the WNBA release lacks these: typed nulls
+    fill = [c for c in _PC_FILL if c not in poss.columns]  # an older WNBA release lacks these: typed nulls
     assert out.columns == poss.columns + fill + list(_PC_ADDED) + list(_PC_LINEUP)
     assert all(out[c].null_count() == out.height and out.schema[c] == _PC_FILL[c] for c in fill)
     assert out.select(poss.columns).equals(poss)
