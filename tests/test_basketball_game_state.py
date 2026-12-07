@@ -40,6 +40,7 @@ from sportsdataverse.nba.nba_game_page import _CLOCK_COLUMNS
 from sportsdataverse.nba.nba_possession_flags import GARBAGE_TIME_BANDS, add_possession_flags, add_two_for_one_flags
 from sportsdataverse.nba.nba_possessions import build_possessions
 
+from sportsdataverse.scrape.ncaa.parse import parse_bundle
 from sportsdataverse.wbb.wbb_ncaa_game_pbp import ncaa_wbb_game_pbp
 
 from tests.test_basketball_possession_context import FINALS, HELPERS, NCAA, _final, _ncaa
@@ -544,6 +545,10 @@ def test_the_ncaa_context_takes_the_shot_clock() -> None:
     assert got == {None: False, 35.0: True}
 
 
+def _bundle(page: "_Page", season: str) -> dict[str, Any]:
+    return {"contest_id": "521336", "season": season, "pages": {"play_by_play": page.html}}
+
+
 class _Page:
     def __init__(self, html: str) -> None:
         self.html = html
@@ -559,6 +564,8 @@ class _Page:
         ("pbp_6616256", lambda f: ncaa_mbb_game_pbp("6616256", fetcher=f), 30.0),  # MBB, 12/03/2026
         ("pbp_521336", lambda f: ncaa_mbb_play_by_play(["521336"], fetcher=f), 35.0),
         ("pbp_521336", lambda f: ncaa_wbb_game_pbp("521336", fetcher=f, season=2015), None),  # a women's scrape
+        ("pbp_521336", lambda f: parse_bundle(_bundle(f, "2015"), league="mbb"), 35.0),  # the nightly raw parse
+        ("pbp_521336", lambda f: parse_bundle(_bundle(f, "2015"), league="wbb"), None),
     ],
 )
 def test_the_ncaa_scrapers_pass_the_mens_clock(monkeypatch, page: str, scrape: Any, want: float | None) -> None:
