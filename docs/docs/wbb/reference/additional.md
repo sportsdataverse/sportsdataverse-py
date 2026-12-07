@@ -116,7 +116,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [misspellings](additional/stats-ncaa-org-2.md#misspellings) | Team-scoped misspelling map, falling back to the generic map |
 | [ncaa_wbb_box_scores](additional/stats-ncaa-org-2.md#ncaa_wbb_box_scores) | Scrape WBB per-player box scores (wbigballR `get_box_scores`/`scrape_box`). |
 | [ncaa_wbb_date_games](additional/stats-ncaa-org-2.md#ncaa_wbb_date_games) | Discover every NCAA WBB game played on a date (wbigballR `get_date_games`). |
-| [ncaa_wbb_join_pbp_shots](additional/stats-ncaa-org-2.md#ncaa_wbb_join_pbp_shots) | Attach WBB chart shots onto the pbp frame (pure delegation). |
+| [ncaa_wbb_join_pbp_shots](additional/stats-ncaa-org-3.md#ncaa_wbb_join_pbp_shots) | Attach WBB chart shots onto the pbp frame (pure delegation). |
 | [ncaa_wbb_player_stats](additional/stats-ncaa-org-3.md#ncaa_wbb_player_stats) | Aggregate WBB play-by-play into per-player box stats (wbigballR `get_player_stats`). |
 | [ncaa_wbb_possessions](additional/stats-ncaa-org-3.md#ncaa_wbb_possessions) | Aggregate WBB play-by-play into one row per possession (wbigballR `get_possessions`). |
 | [ncaa_wbb_shot_locations](additional/stats-ncaa-org-3.md#ncaa_wbb_shot_locations) | Scrape WBB shot locations for one or more games. |

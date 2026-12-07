@@ -296,7 +296,8 @@ def enrich_release_pbp(pbp: pl.DataFrame, final: dict[str, Any]) -> pl.DataFrame
     Appends ``athlete_name_{1,2,3}`` (:func:`add_athlete_names`), the labeled actor roles and
     ``shot_distance`` (:func:`~sportsdataverse._espn_basketball_roles.add_roles`), the descriptor
     flags (:func:`~sportsdataverse._basketball_pbp_flags.espn_descriptor_flags`) and the possession context
-    (:func:`~sportsdataverse._basketball_possession_context.espn_possession_context`). The season
+    (:func:`~sportsdataverse._basketball_possession_context.espn_possession_context`), with the league from the
+    summary header's ``league.slug`` and, for men's college, the shot clock for its ``season.year``. The season
     producers (hoopR-mbb-data, hoopR-nba-data and their wehoop siblings) and :func:`release_frame`
     both call this, so the release and the online loader carry the same columns.
 
@@ -308,6 +309,7 @@ def enrich_release_pbp(pbp: pl.DataFrame, final: dict[str, Any]) -> pl.DataFrame
         The enriched frame. An empty ``pbp`` gets the role, descriptor and context columns, typed and empty.
     """
     from sportsdataverse._basketball_pbp_flags import espn_descriptor_flags
+    from sportsdataverse._basketball_game_state import mens_college_shot_clock
     from sportsdataverse._basketball_possession_context import espn_possession_context
     from sportsdataverse._espn_basketball_roles import add_roles
 
@@ -316,8 +318,11 @@ def enrich_release_pbp(pbp: pl.DataFrame, final: dict[str, Any]) -> pl.DataFrame
     named = add_athlete_names(pbp, final)
     slug = ((final.get("header") or {}).get("league") or {}).get("slug")
     pro = None if slug is None else slug in ("nba", "wnba", "nba-development")
+    season = ((final.get("header") or {}).get("season") or {}).get("year")
+    mens = slug == "mens-college-basketball"
+    shot_clock = mens_college_shot_clock(int(season)) if mens and season is not None else None
     flagged = espn_descriptor_flags(add_roles(named, box_names(final), box_teams(final)))
-    return espn_possession_context(flagged, pro=pro)
+    return espn_possession_context(flagged, pro=pro, shot_clock=shot_clock)
 
 
 def release_frame(pbp: pl.DataFrame, final: dict[str, Any], loader: str) -> pl.DataFrame:

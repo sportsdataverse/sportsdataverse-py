@@ -23,7 +23,9 @@ and the hand-over clock), and adds :data:`GAME_STATE_SCHEMA`:
 * ``is_foul_to_give``: a non-shooting defensive foul that leaves the fouling team short of the penalty,
   with a shot clock or less left in the period (:data:`SHOT_CLOCK`): the foul a defense spends to restart
   the offense's clock without free throws (never a transition take or a clear-path foul, which give free throws
-  and the ball at any count). A pro game in halves had a 30-second clock. Null without a clock on the foul.
+  and the ball at any count). A pro game in halves had a 30-second clock. Men's college had 35 seconds
+  through 2014-15 (:func:`mens_college_shot_clock`), which the caller passes as ``_shot_clock``: without it a
+  college game reads 30. Null without a clock on the foul.
 * ``is_intentional_foul``: a non-shooting defensive foul by the trailing team, down by at most
   :data:`INTENTIONAL_MARGIN`, in the last :data:`INTENTIONAL_SECONDS` of regulation's last period or of an
   overtime: the foul to stop the clock. Not the officials' intentional foul, which ``foul_class`` carries.
@@ -64,7 +66,7 @@ from sportsdataverse.nba.nba_possession_flags import (
     TWO_FOR_ONE_WINDOW,
 )
 
-__all__ = ["GAME_STATE_SCHEMA", "game_state", "infer_foul_class"]
+__all__ = ["GAME_STATE_SCHEMA", "game_state", "infer_foul_class", "mens_college_shot_clock"]
 
 #: a pro team's fifth foul of a quarter puts it in the penalty (its fourth of an overtime)
 PRO_PENALTY_FOULS: Final[int] = 5
@@ -75,6 +77,8 @@ COLLEGE_BONUS_FOULS: Final[int] = 7
 COLLEGE_QUARTER_FOULS: Final[int] = 5
 #: the shot clock: pros 24, college 30 (and the WNBA's while it played halves, through 2005)
 SHOT_CLOCK: Final[dict[bool, float]] = {True: 24.0, False: 30.0}
+#: the men's college clock by the last season (its ending year) it ran: 45 through 1992-93, 35 through 2014-15
+MENS_COLLEGE_SHOT_CLOCKS: Final[tuple[tuple[int, float], ...]] = ((1993, 45.0), (2015, 35.0))
 #: transition: the first field-goal attempt within this many seconds of the hand-over
 TRANSITION_SECONDS: Final[dict[bool, float]] = {True: 8.0, False: 10.0}
 INTENTIONAL_SECONDS: Final[float] = 60.0
@@ -101,6 +105,36 @@ _NON_SHOOTING = ("personal", "take", "transition_take", "loose_ball", "blocking"
 _GIVE = tuple(c for c in _NON_SHOOTING if c not in ("transition_take", "clear_path"))
 _TRANSITION_STARTS = ("after_made_fg", "after_made_ft", "after_def_rebound", "after_live_ball_turnover")
 _G = "game_id"
+
+
+def mens_college_shot_clock(season: int) -> float:
+    """The men's college shot clock in ``season`` (the year it ends: 2015 is 2014-15), in seconds.
+
+    Args:
+        season: The season's ending year.
+
+    Returns:
+        45 through 1992-93 (from 1985-86; no source here reaches earlier), 35 from 1993-94 through 2014-15,
+        30 since 2015-16. The 2015 NIT, CBI and CIT tried 30 seconds; this gives their season's 35.
+    """
+    return next((sec for last, sec in MENS_COLLEGE_SHOT_CLOCKS if season <= last), SHOT_CLOCK[False])
+
+
+def _mens_clock_on(game_date: pl.Expr, dtype: pl.DataType) -> pl.Expr:
+    """:func:`mens_college_shot_clock` per row of a date column of ``dtype`` (a Date or Datetime, or ``MM/DD/YYYY``
+    or ``YYYY-MM-DD`` text; the season turns over July 1); null where none parses, a two-digit year included.
+    Unnamed: the caller aliases it."""
+    if dtype in (pl.Date, pl.Datetime):
+        day = game_date.cast(pl.Date)
+    else:
+        text = game_date.cast(pl.String).str.strip_chars()
+        day = pl.coalesce(text.str.strptime(pl.Date, fmt, strict=False) for fmt in ("%m/%d/%Y", "%Y-%m-%d"))
+    day = pl.when(day.dt.year() >= 1000).then(day)  # polars reads "01/03/15" as the year 15
+    season = day.dt.year() + (day.dt.month() >= 7).cast(pl.Int32)
+    clock = pl.lit(SHOT_CLOCK[False])
+    for last, sec in reversed(MENS_COLLEGE_SHOT_CLOCKS):
+        clock = pl.when(season <= last).then(pl.lit(sec)).otherwise(clock)
+    return pl.when(day.is_not_null()).then(clock).cast(pl.Float64)
 
 
 def _true(col: str) -> pl.Expr:
@@ -156,7 +190,10 @@ def _late_fouls(ev: pl.DataFrame) -> pl.DataFrame:
         & (pl.col("_team") != pl.col("_offense")).fill_null(False)
     )
     # a pro game in halves (the WNBA through 2005) had the college clock
-    shot_clock = pl.when(pro & (pl.col("_reg_periods") != 2)).then(SHOT_CLOCK[True]).otherwise(SHOT_CLOCK[False])
+    shot_clock = pl.coalesce(
+        pl.col("_shot_clock"),
+        pl.when(pro & (pl.col("_reg_periods") != 2)).then(SHOT_CLOCK[True]).otherwise(SHOT_CLOCK[False]),
+    )
     spendable = pl.col("foul_class").is_in(_GIVE).fill_null(False)
     give = defensive & spendable & (pl.col("in_penalty") == False) & (pl.col("_sec") <= shot_clock)
     # the fouling team's margin before the play
@@ -237,13 +274,16 @@ def game_state(ev: pl.DataFrame) -> pl.DataFrame:
         ev: :func:`~sportsdataverse._basketball_possession_context.possession_context`'s working frame:
             the canonical columns with ``_offense``, ``_pro``, ``_reg_periods``, ``possession_start_type`` and
             ``is_ato``, the descriptors (``is_foul``, ``foul_class``, ``is_field_goal``, ``is_made_shot``), and
-            optionally ``_tech_class`` (stats.ncaa.org's technical class).
+            optionally ``_tech_class`` (stats.ncaa.org's technical class) and ``_shot_clock`` (seconds, when the
+            league and season set it apart from :data:`SHOT_CLOCK`).
 
     Returns:
         ``ev`` with the columns added.
     """
     if "_tech_class" not in ev.columns:
         ev = ev.with_columns(pl.lit(None, dtype=pl.String).alias("_tech_class"))
+    if "_shot_clock" not in ev.columns:
+        ev = ev.with_columns(pl.lit(None, dtype=pl.Float64).alias("_shot_clock"))
     # the home team: the side whose score moves on its own made shots (the first scoring row tells)
     # v3 scores only the scoring rows, so fill forward first
     home_score = pl.col("_home_score").cast(pl.Int64).forward_fill().over(_G, order_by="_ord").fill_null(0)

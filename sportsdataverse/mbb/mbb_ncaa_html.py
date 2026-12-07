@@ -399,3 +399,15 @@ def current_ncaa_team_alts(doc: Tag) -> list[str]:
         if alt and alt not in out:
             out.append(alt)
     return out
+
+
+def _unsupported_layout(tables: "list[list[list[str]]]", n_reg: int) -> Optional[str]:
+    """The page's format when the guard rejects it (tables, but no line score in the second), else None."""
+    if len(tables) < 3 + n_reg or tables[1]:
+        return None
+    top_row = tables[0][0] if tables[0] else []
+    return (
+        "a 2018-format stats.ncaa.org play-by-play page (line score first, headed 'Total')"
+        if top_row and top_row[-1] == "Total"
+        else "an unrecognised stats.ncaa.org play-by-play layout (no line score in the second table)"
+    )

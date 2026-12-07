@@ -57,7 +57,13 @@ from typing import Final
 
 import polars as pl
 
-from sportsdataverse._basketball_game_state import _NON_SHOOTING, GAME_STATE_SCHEMA, game_state, infer_foul_class
+from sportsdataverse._basketball_game_state import (
+    _NON_SHOOTING,
+    GAME_STATE_SCHEMA,
+    _mens_clock_on,
+    game_state,
+    infer_foul_class,
+)
 
 __all__ = [
     "CONTEXT_SCHEMA",
@@ -546,7 +552,9 @@ def _attach(
     )
 
 
-def espn_possession_context(pbp: pl.DataFrame, *, pro: bool | None = None) -> pl.DataFrame:
+def espn_possession_context(
+    pbp: pl.DataFrame, *, pro: bool | None = None, shot_clock: float | None = None
+) -> pl.DataFrame:
     """:data:`ESPN_CONTEXT_SCHEMA` appended to ESPN basketball pbp that carries the descriptor flags.
 
     The possession and its offense are
@@ -560,6 +568,9 @@ def espn_possession_context(pbp: pl.DataFrame, *, pro: bool | None = None) -> pl
             ``shot_distance``, when present, for the heave).
         pro: A pro game (NBA, WNBA): the penalty, shot clock and 2-for-1 rules. ``None`` reads it from the
             clock (12-minute quarters pro, halves college), which leaves a 10-minute-quarters game unknown.
+        shot_clock: The shot clock in seconds, for ``is_foul_to_give``, when the league's rule does not give it
+            (:func:`~sportsdataverse._basketball_game_state.mens_college_shot_clock`). ``None``: 24 pro, 30
+            college.
 
     Returns:
         ``pbp`` with the columns appended (null on a row without a ``game_id``), and a foul row with no
@@ -599,6 +610,7 @@ def espn_possession_context(pbp: pl.DataFrame, *, pro: bool | None = None) -> pl
         (_true("is_free_throw") & _true("scoring_play")).alias("_made_ft"),
         (pl.col("shot_distance") if "shot_distance" in pbp.columns else pl.lit(None, dtype=pl.Float64)).alias("_dist"),
         *([pl.lit(pro).alias("_pro")] if pro is not None else []),
+        *([pl.lit(shot_clock, dtype=pl.Float64).alias("_shot_clock")] if shot_clock is not None else []),
         *([pl.col("athlete_id_1").alias("_player")] if "athlete_id_1" in pbp.columns else []),
     )
     ev = infer_foul_class(ev)
@@ -611,7 +623,7 @@ def espn_possession_context(pbp: pl.DataFrame, *, pro: bool | None = None) -> pl
     return _attach(base.select(*indexed.columns, "possession_number", "offense_team_id"), ev, ESPN_CONTEXT_SCHEMA)
 
 
-def ncaa_possession_context(pbp: pl.DataFrame) -> pl.DataFrame:
+def ncaa_possession_context(pbp: pl.DataFrame, *, mens: bool = False) -> pl.DataFrame:
     """:data:`NCAA_CONTEXT_SCHEMA` appended to ``parse_ncaa_bb_game_pbp`` rows (with their descriptor columns).
 
     The possession and its offense are the page's ``poss_num`` / ``poss_team``. A game whose descriptors are
@@ -620,13 +632,18 @@ def ncaa_possession_context(pbp: pl.DataFrame) -> pl.DataFrame:
 
     Args:
         pbp: One or more games of ``parse_ncaa_bb_game_pbp`` rows, in play order.
+        mens: Men's games: ``is_foul_to_give`` reads each row's ``game_date`` for the men's shot clock (35
+            seconds through 2014-15, :func:`~sportsdataverse._basketball_game_state.mens_college_shot_clock`).
+            Default False, and a date that does not parse, read 30. True needs a ``game_date`` column.
 
     Returns:
         ``pbp`` with the columns appended; an empty ``pbp`` gets them typed and empty.
 
     Raises:
-        ValueError: When ``pbp`` lacks a column the rules read.
+        ValueError: When ``pbp`` lacks a column the rules read (``game_date`` when ``mens`` is True).
     """
+    if mens and "game_date" not in pbp.columns:
+        raise ValueError("ncaa_possession_context(mens=True) needs a game_date column")
     pbp = pbp.drop(list(NCAA_CONTEXT_SCHEMA), strict=False)
     if pbp.is_empty():
         return pbp.with_columns(pl.lit(None, dtype=t).alias(c) for c, t in NCAA_CONTEXT_SCHEMA.items())
@@ -642,6 +659,9 @@ def ncaa_possession_context(pbp: pl.DataFrame) -> pl.DataFrame:
         pl.col("away_score").alias("_away_score"),
         (_true("is_free_throw") & (pl.col("event_result") == "made")).alias("_made_ft"),
         pl.lit(False).alias("_pro"),
+        (
+            _mens_clock_on(pl.col("game_date"), pbp.schema["game_date"]) if mens else pl.lit(None, dtype=pl.Float64)
+        ).alias("_shot_clock"),
         pl.col("foul_tech_class").alias("_tech_class"),
     )
     out = _attach(indexed, ev, {**NCAA_CONTEXT_SCHEMA, "_penalty": pl.Boolean()}, {"_penalty": "in_penalty"})

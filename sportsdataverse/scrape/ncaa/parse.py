@@ -435,7 +435,7 @@ def parse_bundle(
         if league == "wbb":
             pbp_df = parse_ncaa_bb_game_pbp(pbp_html, contest_id, period_model=wbb_period_model(season))
         else:
-            pbp_df = parse_ncaa_bb_game_pbp(pbp_html, contest_id)
+            pbp_df = parse_ncaa_bb_game_pbp(pbp_html, contest_id, mens=True)
         result["pbp"] = pbp_df.to_dicts()
     except Exception as exc:  # noqa: BLE001 -- one family's failure must not abort the others
         _family_failed(parse_errors, "pbp", contest_id, exc)
