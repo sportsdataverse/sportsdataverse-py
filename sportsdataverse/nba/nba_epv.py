@@ -925,8 +925,11 @@ def _load(seasons: int | list[int], *, lineups: bool = False) -> tuple[pl.DataFr
     from sportsdataverse.nba import nba_loaders as N
 
     start = [x - 1 for x in _check_seasons(seasons)]  # the NBA loaders take the start year
-    pbp, poss = N.load_nba_stats_pbp(start), N.load_nba_stats_possessions(start)
-    tens = N.load_nba_stats_game_lineups(start) if lineups else None
+    # preseason (``001...``) is neither fitted nor served (owner, 2026-12-07)
+    # the type digit read off the 10-char id, zero-padded so an Int-origin id cannot slip through
+    keep = pl.col("game_id").cast(pl.Utf8).str.zfill(10).str.slice(2, 1).ne_missing("1")
+    pbp, poss = N.load_nba_stats_pbp(start).filter(keep), N.load_nba_stats_possessions(start).filter(keep)
+    tens = N.load_nba_stats_game_lineups(start).filter(keep) if lineups else None  # defensive: plays already drop it
     return add_epv(epv_states(poss, pbp)), tens
 
 
@@ -949,7 +952,7 @@ def nba_epv_plays(seasons: int | list[int], *, return_as_pandas: bool = False) -
         ``event_type`` / ``sub_type`` / ``description``, the possession's starting ten, the state
         (:data:`EPV_FEATURES`), ``points``, ``remaining_points``, ``is_last``,
         ``next_in_period``, ``epv``, ``epv_start``, ``epv_before``, ``epv_after`` and
-        ``epv_added``. Every game of every season type is scored.
+        ``epv_added``. Every game but the preseason (``game_id`` ``001...``) is scored.
 
     Raises:
         ValueError: If a season is before the first one served.
@@ -973,7 +976,7 @@ def nba_epv_player_games(seasons: int | list[int], *, return_as_pandas: bool = F
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
-        :func:`epv_player_games` of the seasons' plays, on-court from the
+        :func:`epv_player_games` of the seasons' plays (preseason excluded), on-court from the
         ``nba_stats_game_lineups`` release: one row per ``(season, game_id, team_id,
         player_id)`` with ``epv_own``, ``own_actions``, ``off_epv_on``, ``def_epv_on`` and
         ``epv_on``. Ids are the stats.nba.com ids (Int64; ``game_id`` a String).
@@ -1000,7 +1003,7 @@ def nba_epv_lineup_games(seasons: int | list[int], *, return_as_pandas: bool = F
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
-        :func:`epv_lineup_games` of the seasons' plays, on-court from the
+        :func:`epv_lineup_games` of the seasons' plays (preseason excluded), on-court from the
         ``nba_stats_game_lineups`` release: one row per ``(season, game_id, team_id,
         lineup_id)`` with ``off_epv``, ``def_epv``, ``net_epv`` and ``plays``.
 
@@ -1026,7 +1029,7 @@ def nba_epv_team_games(seasons: int | list[int], *, return_as_pandas: bool = Fal
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
-        :func:`epv_team_games` of the seasons' plays: one row per ``(season, game_id, team_id)``
+        :func:`epv_team_games` of the seasons' plays (preseason excluded): one row per ``(season, game_id, team_id)``
         with ``opp_team_id``, ``off_epv``, ``def_epv``, ``net_epv``, ``poss``, ``opp_poss``,
         ``off_epv_per_poss`` and ``def_epv_per_poss``.
 

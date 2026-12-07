@@ -1,0 +1,53 @@
+{
+ "params": {
+  "leagueId": "00",
+  "seasonType": "Regular Season",
+  "seasonYear": "2025-26"
+ },
+ "leaders": [
+  {
+   "PLAYERID": 1628983,
+   "FIRSTNAME": "Shai",
+   "LASTNAME": "Gilgeous-Alexander",
+   "TEAMID": 1610612760,
+   "TEAMABBREVIATION": "OKC",
+   "TEAMNAME": "Thunder",
+   "TEAMCITY": "Oklahoma City",
+   "OFFENSE": 0.3228602941,
+   "DEFENSE": 0.1463147058,
+   "FULL": 0.4691764705,
+   "SHOOTING": 0.156242647,
+   "TURNOVERS": -0.1149088235,
+   "REBOUNDS": 0.0420441176,
+   "CREATION": 0.2915455882,
+   "ONBALLDEF": 0.0883191176,
+   "GAMESPLAYED": 68,
+   "MINUTES": 33.3,
+   "PTS": 31.1,
+   "REB": 4.3,
+   "AST": 6.6
+  },
+  {
+   "PLAYERID": 203999,
+   "FIRSTNAME": "Nikola",
+   "LASTNAME": "Jokić",
+   "TEAMID": 1610612743,
+   "TEAMABBREVIATION": "DEN",
+   "TEAMNAME": "Nuggets",
+   "TEAMCITY": "Denver",
+   "OFFENSE": 0.2446355384,
+   "DEFENSE": 0.2026656923,
+   "FULL": 0.447308923,
+   "SHOOTING": 0.1504324615,
+   "TURNOVERS": -0.2021663076,
+   "REBOUNDS": 0.1310004615,
+   "CREATION": 0.2745955384,
+   "ONBALLDEF": 0.093650923,
+   "GAMESPLAYED": 65,
+   "MINUTES": 34.8,
+   "PTS": 27.7,
+   "REB": 12.9,
+   "AST": 10.7
+  }
+ ]
+}
