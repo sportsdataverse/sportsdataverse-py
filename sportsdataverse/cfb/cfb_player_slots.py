@@ -427,7 +427,9 @@ def _load_cfb_pbp_post_hook(df: pl.DataFrame) -> pl.DataFrame:
         pl.col(c).cast(t, strict=False) if c in df.columns else pl.lit(None, t).alias(c)
         for c, t in _LATE_COLUMNS.items()
     )
-    # id / sequenceNumber are Int64 as documented: the 2006-09, 2011, 2012, 2014 and 2016 assets publish them as
-    # integer strings (every value numeric), and diagonal_relaxed would turn a multi-season load String
-    df = df.with_columns(pl.col(c).cast(pl.Int64) for c in ("id", "sequenceNumber") if c in df.columns)
+    # the play and team ids are Int64 as documented: the 2006-09, 2011, 2012, 2014 and 2016 assets publish id,
+    # sequenceNumber, start.team.id and end.team.id as integer strings (every value numeric), and diagonal_relaxed
+    # would turn a multi-season load String
+    ids = ("id", "sequenceNumber", "start.team.id", "end.team.id")
+    df = df.with_columns(pl.col(c).cast(pl.Int64) for c in ids if c in df.columns)
     return _attach_season_type(df)

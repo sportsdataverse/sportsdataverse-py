@@ -10011,16 +10011,16 @@ load_cfb_model_pbp:
     both 2024 and 2025). Conference title games are False. For a game the schedule lacks it follows season_type_id (null when that is null). Before 2019 ESPN''s notes
     leave some FCS rounds unnamed (every round in 2016-2018), so those read False.'
   model_pbp_version: Version of the model-scored play-by-play build.
-  passer_player_id: ESPN athlete id of the passer -- the FIRST participant in that role on the play. From 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched).
-  passer_player_name: Display name of the passer -- the FIRST participant in that role on the play.
+  passer_player_id: ESPN athlete id of the passer -- the FIRST participant in that role on the play. The participant source holds from 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched).
+  passer_player_name: Display name of the passer -- the FIRST participant in that role on the play. The participant source holds from 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched).
   passing_down: True on second and eight or longer, third and five or longer, or fourth and five or longer, the standard obvious-passing-situation
     flag.
   play_id: ESPN play id, the same value as id as an Int64, under the name the game-story and win-probability frames use;
     sdv-py adds it at load when the release does not ship it.
-  receiver_player_id: ESPN athlete id of the targeted receiver -- the FIRST participant in that role on the play. From 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched).
-  receiver_player_name: Display name of the targeted receiver -- the FIRST participant in that role on the play. From 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched).
-  rusher_player_id: ESPN athlete id of the ball carrier on a rush -- the FIRST participant in that role on the play. From 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched).
-  rusher_player_name: Display name of the ball carrier on a rush -- the FIRST participant in that role on the play. From 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched).
+  receiver_player_id: ESPN athlete id of the targeted receiver -- the FIRST participant in that role on the play. The participant source holds from 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched).
+  receiver_player_name: Display name of the targeted receiver -- the FIRST participant in that role on the play. The participant source holds from 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched).
+  rusher_player_id: ESPN athlete id of the ball carrier on a rush -- the FIRST participant in that role on the play. The participant source holds from 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched).
+  rusher_player_name: Display name of the ball carrier on a rush -- the FIRST participant in that role on the play. The participant source holds from 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched).
   scored_date: Date on which the play was scored by the models.
   season_type: 'The game''s season-type label from load_cfb_schedule, joined on game_id at load: "regular", "postseason",
     "offseason" (all-star games), and 2020''s "spring_regular" / "spring_postseason". A game the schedule lacks keeps a pair the release already ships, else takes the play-by-play seasonType where the frame has one, else is null.

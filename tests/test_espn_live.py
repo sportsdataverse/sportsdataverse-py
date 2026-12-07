@@ -1112,6 +1112,7 @@ def test_espn_lacrosse_college_rankings_and_teams(league):
     # until ESPN posts the next season's teams; the latest season-scoped list still carries every team
     # (2026: 77 men's, 133 women's).
     count = espn_lacrosse_teams_core(league=league, return_parsed=False)["count"]
+    assert count == 0 or count >= 50  # in season the core list carries every team; between seasons it is empty
     year = datetime.date.today().year
     for season in (year, year - 1):
         count = count or espn_lacrosse_season_teams(league=league, season=season, return_parsed=False)["count"]
