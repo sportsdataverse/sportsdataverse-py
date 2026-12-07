@@ -310,6 +310,9 @@ def test_a_reversal_keeps_the_calls_no_play_when_the_ruling_restates_its_foul():
         f"play was overturned. J.Mateer pass INTERCEPTED at OKLA 22. {foul}"
     )
     assert _overturned(text, "cfb")[0].endswith("accepted. No Play.")
+    # every foul is read: a declined one listed before the restated accepted foul does not hide it
+    declined = "PENALTY on SCAR-A.Back, Illegal Contact, 5 yards, declined."
+    assert _overturned(text.replace(f"22. {foul}", f"22. {declined} {foul}"), "cfb")[0].endswith("accepted. No Play.")
     # a ruling that removed the call's foul stands as ruled (2026 game 43992: the call keeps the foul, the ruling drops it)
     removed = text.rsplit(f" {foul}", 1)[0]
     assert _overturned(removed, "cfb")[0] == "J.Mateer pass INTERCEPTED at OKLA 22."

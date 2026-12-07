@@ -389,8 +389,8 @@ def _overturned(description: str, league: str) -> Tuple[str, str, str]:
     if match is None:
         return description, description, ""
     ruling, call = match.group("ruling").strip(), match.group("call").strip()
-    foul = _PENALTY_RE.search(ruling)
-    if foul and foul.group(4).lower() == "accepted" and foul.group(0) in call and "no play" in call.lower():
+    restated = any(f.group(4).lower() == "accepted" and f.group(0) in call for f in _PENALTY_RE.finditer(ruling))
+    if restated and "no play" in call.lower():
         # the ruling restates the call's accepted foul but drops its "No Play." (2026 game 43898: an interception
         # wiped by Roughing the Passer; the offence kept the ball), so the play stays wiped
         ruling = f"{ruling} No Play." if "no play" not in ruling.lower() else ruling
