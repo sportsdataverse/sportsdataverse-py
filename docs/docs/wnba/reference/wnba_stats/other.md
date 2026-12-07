@@ -637,7 +637,7 @@ wnba_stats_gamerotation(league_id='10')
 
 ## wnba_stats_gravityleaders
 
-Gravity leaders, one row per player; 2025 onward.
+Gravity leaders, one row per qualified player; 2025 onward.
 
 **Endpoint URL:** `GET https://stats.wnba.com/stats/gravityleaders`
 
@@ -656,14 +656,14 @@ Gravity leaders, one row per player; 2025 onward.
 
 | col_name | type | description |
 |---|---|---|
-| `playerid` | Int64 | Unique player identifier (nba.com / wnba.com `PERSON_ID`). |
-| `firstname` | String | Player's first name. |
-| `lastname` | String | Player's last name. |
-| `jerseynum` | String | Player's jersey number. |
-| `teamid` | Int64 | Unique team identifier of the player's team. |
-| `teamabbreviation` | String | Short team abbreviation (e.g. `OKC`). |
-| `teamname` | String | Team nickname (e.g. `Thunder`); the city is `teamcity`. |
-| `teamcity` | String | Team city or region (e.g. `Oklahoma City`). |
+| `player_id` | Int64 | Unique player identifier (nba.com / wnba.com `PERSON_ID`). |
+| `first_name` | String | Player's first name. |
+| `last_name` | String | Player's last name. |
+| `jersey_num` | String | Player's jersey number. |
+| `team_id` | Int64 | Unique team identifier of the player's team. |
+| `team_abbreviation` | String | Short team abbreviation (e.g. `OKC`; `LVA` in the WNBA). |
+| `team_name` | String | Team nickname (e.g. `Thunder`; `Aces` in the WNBA); the city is `team_city`. |
+| `team_city` | String | Team city or region (e.g. `Oklahoma City`; `Las Vegas` in the WNBA). |
 | `frames` | Int64 | Tracking frames counted for the player; the four `*frames` columns below sum to it. |
 | `gravityscore` | Float64 | Gravity score: nba.com's model of how much defensive attention the player draws (higher = pulls defenders toward him or her; can be negative). Unpublished formula. |
 | `avggravityscore` | Float64 | nba.com's averaged gravity score, a second aggregation of the same measure (its weighting is unpublished; in 2025-26 it differs from `gravityscore` by up to about 3). |
@@ -680,7 +680,7 @@ Gravity leaders, one row per player; 2025 onward.
 | `offballinteriorgravityscore` | Float64 | Gravity score on the frames with the player off the ball in the interior. |
 | `avgoffballinteriorgravityscore` | Float64 | Averaged gravity score on the frames with the player off the ball in the interior (as `avggravityscore`). |
 | `gamesplayed` | Int64 | Games played in the season and season type asked for. |
-| `minutes` | Float64 | Minutes per game. |
+| `minutes` | Float64 | Minutes per game, as decimal minutes (e.g. `33.3`), not MM:SS. |
 | `pts` | Float64 | Points per game. |
 | `reb` | Float64 | Rebounds per game. |
 | `ast` | Float64 | Assists per game. |

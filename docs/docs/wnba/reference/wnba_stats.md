@@ -186,7 +186,7 @@ toc_max_heading_level: 2
 | [wnba_stats_drafthistory](wnba_stats/other.md#wnba_stats_drafthistory) | Draft history. |
 | [wnba_stats_fantasywidget](wnba_stats/other.md#wnba_stats_fantasywidget) | Fantasy widget. |
 | [wnba_stats_gamerotation](wnba_stats/other.md#wnba_stats_gamerotation) | Game rotation. |
-| [wnba_stats_gravityleaders](wnba_stats/other.md#wnba_stats_gravityleaders) | Gravity leaders, one row per player; 2025 onward. |
+| [wnba_stats_gravityleaders](wnba_stats/other.md#wnba_stats_gravityleaders) | Gravity leaders, one row per qualified player; 2025 onward. |
 | [wnba_stats_homepageleaders](wnba_stats/other.md#wnba_stats_homepageleaders) | Homepage leaders. |
 | [wnba_stats_homepagev2](wnba_stats/other.md#wnba_stats_homepagev2) | Homepage v2. |
 | [wnba_stats_hustlestatsboxscore](wnba_stats/other.md#wnba_stats_hustlestatsboxscore) | Hustle stats box score. |

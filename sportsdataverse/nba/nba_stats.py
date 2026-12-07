@@ -2381,7 +2381,7 @@ def nba_stats_gravityleaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Gravity leaders, one row per player; 2025-26 onward.
+    """Gravity leaders, one row per qualified player; 2025-26 onward.
 
     Endpoint: ``GET https://stats.nba.com/stats/gravityleaders``
     Example URL: https://stats.nba.com/stats/gravityleaders?LeagueID=00&Season=2025-26&SeasonType=Regular+Season&TeamID=0
@@ -2443,7 +2443,7 @@ def nba_stats_handlescore(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Handle scores, one row per handle (a ball-handling possession segment); 2025-26 onward.
+    """Handle scores, one row per handle (a ball-handling possession segment) scoring 60 or more; 2025-26 onward.
 
     Endpoint: ``GET https://stats.nba.com/stats/handlescore``
     Example URL: https://stats.nba.com/stats/handlescore?LeagueID=00&Season=2025-26&SeasonType=Regular+Season
@@ -5761,7 +5761,7 @@ def nba_stats_leverageleaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Leverage leaders, one row per player; 2025-26 onward.
+    """Leverage leaders, one row per qualified player; 2025-26 onward.
 
     Endpoint: ``GET https://stats.nba.com/stats/leverageleaders``
     Example URL: https://stats.nba.com/stats/leverageleaders?LeagueID=00&Season=2025-26&SeasonType=Regular+Season&TeamID=0

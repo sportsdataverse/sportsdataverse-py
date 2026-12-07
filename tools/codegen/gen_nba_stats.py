@@ -142,7 +142,7 @@ _ITG_DOCS: Dict[str, Dict[str, tuple]] = {
             ],
         ),
         "gravityleaders": (
-            "Gravity leaders, one row per player; 2025-26 onward.",
+            "Gravity leaders, one row per qualified player; 2025-26 onward.",
             [
                 "Rows come from the payload's ``leaders`` list (result set ``Leaders``): gravity score on and off "
                 "the ball, perimeter and interior, with games, minutes, points, rebounds and assists.",
@@ -153,7 +153,7 @@ _ITG_DOCS: Dict[str, Dict[str, tuple]] = {
             ],
         ),
         "leverageleaders": (
-            "Leverage leaders, one row per player; 2025-26 onward.",
+            "Leverage leaders, one row per qualified player; 2025-26 onward.",
             [
                 "Rows come from the payload's ``leaders`` list (result set ``Leaders``): offense, defense and full "
                 "leverage with its shooting, turnover, rebound, creation and on-ball defense components.",
@@ -173,7 +173,7 @@ _ITG_DOCS: Dict[str, Dict[str, tuple]] = {
             ],
         ),
         "handlescore": (
-            "Handle scores, one row per handle (a ball-handling possession segment); 2025-26 onward.",
+            "Handle scores, one row per handle (a ball-handling possession segment) scoring 60 or more; 2025-26 onward.",
             [
                 "Rows come from the payload's ``handleScores`` list (result set ``HandleScores``). The endpoint "
                 "ignores team, player and game filters, so one call returns the whole season (2,456 rows, about "
@@ -203,12 +203,12 @@ _ITG_DOCS: Dict[str, Dict[str, tuple]] = {
                 f"``nba_stats_{slug}``.",
                 "stats.wnba.com answers 2024 and earlier seasons with an empty HTTP 500, raised as ``AssetFetchError``. "
                 "Measured 2026-12-07: 2025 and 2026 answer, regular season and playoffs.",
-                "Qualified players only: a server-side minimum, as on the NBA wrapper, that no query parameter lifts.",
+                f"Qualified players only: a server-side minimum, as on the NBA wrapper, that no query parameter lifts ({rows} players for the full 2025 regular season).",
             ],
         )
-        for slug, title, grain, key in (
-            ("shotqualityleaders", "Shot quality (shot difficulty) leaders", "qualified shooter", "shots"),
-            ("gravityleaders", "Gravity leaders", "player", "leaders"),
+        for slug, title, grain, key, rows in (
+            ("shotqualityleaders", "Shot quality (shot difficulty) leaders", "qualified shooter", "shots", 61),
+            ("gravityleaders", "Gravity leaders", "qualified player", "leaders", 62),
         )
     },
 }

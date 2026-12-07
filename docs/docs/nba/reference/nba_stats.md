@@ -213,14 +213,14 @@ toc_max_heading_level: 2
 | [nba_stats_dunkscoreleaders](nba_stats/other.md#nba_stats_dunkscoreleaders) | Dunk scores, one row per dunk; 2024-25 onward. |
 | [nba_stats_fantasywidget](nba_stats/other.md#nba_stats_fantasywidget) | Fantasy widget. |
 | [nba_stats_gamerotation](nba_stats/other.md#nba_stats_gamerotation) | Game rotation. |
-| [nba_stats_gravityleaders](nba_stats/other.md#nba_stats_gravityleaders) | Gravity leaders, one row per player; 2025-26 onward. |
-| [nba_stats_handlescore](nba_stats/other.md#nba_stats_handlescore) | Handle scores, one row per handle (a ball-handling possession segment); 2025-26 onward. |
+| [nba_stats_gravityleaders](nba_stats/other.md#nba_stats_gravityleaders) | Gravity leaders, one row per qualified player; 2025-26 onward. |
+| [nba_stats_handlescore](nba_stats/other.md#nba_stats_handlescore) | Handle scores, one row per handle (a ball-handling possession segment) scoring 60 or more; 2025-26 onward. |
 | [nba_stats_homepageleaders](nba_stats/other.md#nba_stats_homepageleaders) | Homepage leaders. |
 | [nba_stats_homepagev2](nba_stats/other.md#nba_stats_homepagev2) | Homepage v2. |
 | [nba_stats_hustlestatsboxscore](nba_stats/other.md#nba_stats_hustlestatsboxscore) | Hustle stats box score. |
 | [nba_stats_infographicfanduelplayer](nba_stats/other-2.md#nba_stats_infographicfanduelplayer) | Infographic fanduel player. |
 | [nba_stats_leaderstiles](nba_stats/other-2.md#nba_stats_leaderstiles) | Leaders tiles. |
-| [nba_stats_leverageleaders](nba_stats/other-2.md#nba_stats_leverageleaders) | Leverage leaders, one row per player; 2025-26 onward. |
+| [nba_stats_leverageleaders](nba_stats/other-2.md#nba_stats_leverageleaders) | Leverage leaders, one row per qualified player; 2025-26 onward. |
 | [nba_stats_matchupsrollup](nba_stats/other-2.md#nba_stats_matchupsrollup) | Matchups rollup. |
 | [nba_stats_playbyplayv3](nba_stats/other-2.md#nba_stats_playbyplayv3) | Play by play v3. |
 | [nba_stats_playoffpicture](nba_stats/other-2.md#nba_stats_playoffpicture) | Playoff picture. |

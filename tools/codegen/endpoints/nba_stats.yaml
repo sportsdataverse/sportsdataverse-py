@@ -1426,7 +1426,7 @@ endpoints:
   path: /stats/gravityleaders
   returns_schema: native/nba_stats/gravityleaders
   short: gravityleaders
-  summary: Gravity leaders, one row per player; 2025-26 onward.
+  summary: Gravity leaders, one row per qualified player; 2025-26 onward.
 - docstring:
     notes:
     - Rows come from the payload's ``handleScores`` list (result set ``HandleScores``).
@@ -1465,8 +1465,8 @@ endpoints:
   path: /stats/handlescore
   returns_schema: native/nba_stats/handlescore
   short: handlescore
-  summary: Handle scores, one row per handle (a ball-handling possession segment);
-    2025-26 onward.
+  summary: Handle scores, one row per handle (a ball-handling possession segment)
+    scoring 60 or more; 2025-26 onward.
 - docstring:
     parsed_doc: A dict of DataFrames keyed by result-set name (``HomePageLeaders``,
       ``LeagueAverage``, ``LeagueMax``)
@@ -4943,7 +4943,7 @@ endpoints:
   path: /stats/leverageleaders
   returns_schema: native/nba_stats/leverageleaders
   short: leverageleaders
-  summary: Leverage leaders, one row per player; 2025-26 onward.
+  summary: Leverage leaders, one row per qualified player; 2025-26 onward.
 - example_args:
     league_id: '00'
     season: 2024-25

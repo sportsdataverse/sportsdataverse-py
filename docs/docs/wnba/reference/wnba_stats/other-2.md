@@ -170,16 +170,16 @@ Shot quality (shot difficulty) leaders, one row per qualified shooter; 2025 onwa
 
 | col_name | type | description |
 |---|---|---|
-| `playerid` | Int64 | Unique player identifier (nba.com / wnba.com `PERSON_ID`). |
-| `firstname` | String | Player's first name. |
-| `lastname` | String | Player's last name. |
-| `playername` | String | Player's full name. |
-| `jerseynum` | String | Player's jersey number. |
+| `player_id` | Int64 | Unique player identifier (nba.com / wnba.com `PERSON_ID`). |
+| `first_name` | String | Player's first name. |
+| `last_name` | String | Player's last name. |
+| `player_name` | String | Player name. |
+| `jersey_num` | String | Player's jersey number. |
 | `position` | String | Listed roster position (G, F, C, etc.). |
-| `teamid` | Int64 | Unique team identifier of the player's team. |
-| `teamcity` | String | Team city or region (e.g. `Oklahoma City`). |
-| `teamname` | String | Team nickname (e.g. `Thunder`); the city is `teamcity`. |
-| `teamabbreviation` | String | Short team abbreviation (e.g. `OKC`). |
+| `team_id` | Int64 | Unique team identifier of the player's team. |
+| `team_city` | String | Team city or region (e.g. `Oklahoma City`; `Las Vegas` in the WNBA). |
+| `team_name` | String | Team nickname (e.g. `Thunder`; `Aces` in the WNBA); the city is `team_city`. |
+| `team_abbreviation` | String | Short team abbreviation (e.g. `OKC`; `LVA` in the WNBA). |
 | `avgshotquality` | Float64 | Average shot quality of the player's field-goal attempts: nba.com's modeled make probability of each shot, 0-1. |
 | `avgmadeshotquality` | Float64 | Average shot quality (modeled make probability, 0-1) of the player's made field goals. |
 | `avgmissedshotquality` | Float64 | Average shot quality (modeled make probability, 0-1) of the player's missed field goals. |

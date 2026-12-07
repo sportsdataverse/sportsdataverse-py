@@ -1303,7 +1303,7 @@ endpoints:
       as ``AssetFetchError``. Measured 2026-12-07: 2025 and 2026 answer, regular season
       and playoffs.'
     - 'Qualified players only: a server-side minimum, as on the NBA wrapper, that
-      no query parameter lifts.'
+      no query parameter lifts (62 players for the full 2025 regular season).'
   example_args:
     league_id: '10'
     season: '2025'
@@ -1333,7 +1333,7 @@ endpoints:
   path: /stats/gravityleaders
   returns_schema: native/wnba_stats/gravityleaders
   short: gravityleaders
-  summary: Gravity leaders, one row per player; 2025 onward.
+  summary: Gravity leaders, one row per qualified player; 2025 onward.
 - docstring:
     parsed_doc: A dict of DataFrames keyed by result-set name (``HomePageLeaders``,
       ``LeagueAverage``, ``LeagueMax``)
@@ -6312,7 +6312,7 @@ endpoints:
       as ``AssetFetchError``. Measured 2026-12-07: 2025 and 2026 answer, regular season
       and playoffs.'
     - 'Qualified players only: a server-side minimum, as on the NBA wrapper, that
-      no query parameter lifts.'
+      no query parameter lifts (61 players for the full 2025 regular season).'
   example_args:
     league_id: '10'
     season: '2025'

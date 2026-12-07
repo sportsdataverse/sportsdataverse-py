@@ -1,24 +1,24 @@
 columns:
 - description: ''
-  name: playerid
+  name: player_id
   type: integer
 - description: ''
-  name: firstname
+  name: first_name
   type: character
 - description: ''
-  name: lastname
+  name: last_name
   type: character
 - description: ''
-  name: teamid
+  name: team_id
   type: integer
 - description: ''
-  name: teamabbreviation
+  name: team_abbreviation
   type: character
 - description: ''
-  name: teamname
+  name: team_name
   type: character
 - description: ''
-  name: teamcity
+  name: team_city
   type: character
 - description: ''
   name: offense

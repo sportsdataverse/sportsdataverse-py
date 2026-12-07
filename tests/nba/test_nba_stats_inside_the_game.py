@@ -14,7 +14,7 @@ import pytest
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import SchemaDriftWarning
 from sportsdataverse.nba import nba_stats
-from sportsdataverse.nba.nba_stats_parsers import parse_nba_stats_result_sets
+from sportsdataverse.nba.nba_stats_parsers import _ROW_LIST_ID_KEYS, parse_nba_stats_result_sets
 from sportsdataverse.scrape.stats.endpoints import discover, season_variants
 from sportsdataverse.wnba import wnba_stats
 from tests.conftest import skip_if_no_nba_stats_live
@@ -60,15 +60,17 @@ def test_wrapper_parses_the_row_list(fn, fixture, key, extra):
     assert {"LeagueID", "Season", "SeasonType"} <= set(sent["params"])
     assert isinstance(df, pl.DataFrame)
     assert df.height == len(raw[key]) > 0
-    # headers are the union of the rows' keys in first-seen order, snake_cased
-    assert df.columns[0] == underscore(next(iter(raw[key][0])))
+    # headers are the union of the rows' keys in first-seen order, run-together ids split, snake_cased
+    first = next(iter(raw[key][0]))
+    assert df.columns[0] == underscore(_ROW_LIST_ID_KEYS.get(first, first))
 
 
 @pytest.mark.parametrize(("fn", "fixture", "key", "extra"), CASES, ids=[c[1] for c in CASES])
 def test_ids_keep_the_sibling_dtypes(fn, fixture, key, extra):
     df, _, _ = _run(fn, fixture)
     for col in df.columns:
-        if col in ("player_id", "playerid", "team_id", "teamid", "home_team_id", "away_team_id"):
+        assert col not in ("playerid", "teamid"), col  # one join-key spelling across nba_stats
+        if col in ("player_id", "team_id", "home_team_id", "away_team_id"):
             assert df.schema[col] == pl.Int64, col
         if col == "game_id":  # zero-padded string, as in leaguegamelog
             assert df.schema[col] == pl.Utf8 and df[col].str.len_chars().eq(10).all()
@@ -122,7 +124,7 @@ def test_a_row_key_beside_other_lists_reads_nothing_and_warns():
 
 def test_pandas_output():
     df, _, raw = _run(nba_stats.nba_stats_gravityleaders, "cap_gravityleaders_nba.json", return_as_pandas=True)
-    assert len(df) == len(raw["leaders"]) and df.columns[0] == "playerid"
+    assert len(df) == len(raw["leaders"]) and df.columns[0] == "player_id"
 
 
 def test_the_raw_sweep_discovers_them_as_season_endpoints():

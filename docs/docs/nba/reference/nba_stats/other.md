@@ -444,8 +444,8 @@ Dunk scores, one row per dunk; 2024-25 onward.
 | `last_name` | String | Player's last name. |
 | `team_id` | Int64 | Unique team identifier. |
 | `team_name` | String | Dunker's team nickname (e.g. `Raptors`). |
-| `team_city` | String | Team city or region (e.g. 'Las Vegas'). |
-| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
+| `team_city` | String | Dunker's team city or region (e.g. `Toronto`). |
+| `team_abbreviation` | String | Dunker's team abbreviation (e.g. `TOR`). |
 | `dunk_score` | Float64 | nba.com's dunk score (unpublished formula); 2025-26 regular-season dunks run about 12 to 128. |
 | `jump_subscore` | Float64 | Jump part of the dunk score, 0-100. |
 | `power_subscore` | Float64 | Power part of the dunk score, 0-100. |
@@ -649,7 +649,7 @@ nba_stats_gamerotation(league_id='00')
 
 ## nba_stats_gravityleaders
 
-Gravity leaders, one row per player; 2025-26 onward.
+Gravity leaders, one row per qualified player; 2025-26 onward.
 
 **Endpoint URL:** `GET https://stats.nba.com/stats/gravityleaders`
 
@@ -668,14 +668,14 @@ Gravity leaders, one row per player; 2025-26 onward.
 
 | col_name | type | description |
 |---|---|---|
-| `playerid` | Int64 | Unique player identifier (nba.com / wnba.com `PERSON_ID`). |
-| `firstname` | String | Player's first name. |
-| `lastname` | String | Player's last name. |
-| `jerseynum` | String | Player's jersey number. |
-| `teamid` | Int64 | Unique team identifier of the player's team. |
-| `teamabbreviation` | String | Short team abbreviation (e.g. `OKC`). |
-| `teamname` | String | Team nickname (e.g. `Thunder`); the city is `teamcity`. |
-| `teamcity` | String | Team city or region (e.g. `Oklahoma City`). |
+| `player_id` | Int64 | Unique player identifier (nba.com / wnba.com `PERSON_ID`). |
+| `first_name` | String | Player's first name. |
+| `last_name` | String | Player's last name. |
+| `jersey_num` | String | Player's jersey number. |
+| `team_id` | Int64 | Unique team identifier of the player's team. |
+| `team_abbreviation` | String | Short team abbreviation (e.g. `OKC`; `LVA` in the WNBA). |
+| `team_name` | String | Team nickname (e.g. `Thunder`; `Aces` in the WNBA); the city is `team_city`. |
+| `team_city` | String | Team city or region (e.g. `Oklahoma City`; `Las Vegas` in the WNBA). |
 | `frames` | Int64 | Tracking frames counted for the player; the four `*frames` columns below sum to it. |
 | `gravityscore` | Float64 | Gravity score: nba.com's model of how much defensive attention the player draws (higher = pulls defenders toward him or her; can be negative). Unpublished formula. |
 | `avggravityscore` | Float64 | nba.com's averaged gravity score, a second aggregation of the same measure (its weighting is unpublished; in 2025-26 it differs from `gravityscore` by up to about 3). |
@@ -692,7 +692,7 @@ Gravity leaders, one row per player; 2025-26 onward.
 | `offballinteriorgravityscore` | Float64 | Gravity score on the frames with the player off the ball in the interior. |
 | `avgoffballinteriorgravityscore` | Float64 | Averaged gravity score on the frames with the player off the ball in the interior (as `avggravityscore`). |
 | `gamesplayed` | Int64 | Games played in the season and season type asked for. |
-| `minutes` | Float64 | Minutes per game. |
+| `minutes` | Float64 | Minutes per game, as decimal minutes (e.g. `33.3`), not MM:SS. |
 | `pts` | Float64 | Points per game. |
 | `reb` | Float64 | Rebounds per game. |
 | `ast` | Float64 | Assists per game. |
@@ -716,7 +716,7 @@ nba_stats_gravityleaders(league_id='00', season='2025-26')
 
 ## nba_stats_handlescore
 
-Handle scores, one row per handle (a ball-handling possession segment); 2025-26 onward.
+Handle scores, one row per handle (a ball-handling possession segment) scoring 60 or more; 2025-26 onward.
 
 **Endpoint URL:** `GET https://stats.nba.com/stats/handlescore`
 
@@ -737,11 +737,11 @@ Handle scores, one row per handle (a ball-handling possession segment); 2025-26 
 | `game_id` | String | Unique game identifier. |
 | `game_date` | String | Game date as nba.com sends it, `M/D/YYYY` (a string, e.g. `10/21/2025`). |
 | `home_team_id` | Int64 | Unique identifier for the home team. |
-| `home_team_city` | String | Home team city / location. |
+| `home_team_city` | String | Home team's city or region. |
 | `home_team_name` | String | Home team's nickname (e.g. `Thunder`). |
 | `home_team_abbreviation` | String | Home team's abbreviation. |
 | `away_team_id` | Int64 | Unique identifier for the away team. |
-| `away_team_city` | String | Away team city / location. |
+| `away_team_city` | String | Away team's city or region. |
 | `away_team_name` | String | Away team's nickname (e.g. `Rockets`). |
 | `away_team_abbreviation` | String | Away team's abbreviation. |
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
@@ -749,11 +749,11 @@ Handle scores, one row per handle (a ball-handling possession segment); 2025-26 
 | `start_game_clock` | String | Game clock (M:SS) when the handle began. |
 | `end_game_clock` | String | Game clock (M:SS) when the handle ended. |
 | `player_id` | Int64 | Unique player identifier. |
-| `player_name` | String | Ball handler's name (nba.com truncates long ones, e.g. `Shai Gilgeous-`). |
+| `player_name` | String | Ball handler's name. |
 | `team_id` | Int64 | Unique team identifier. |
-| `team_city` | String | Team city or region (e.g. 'Las Vegas'). |
+| `team_city` | String | Ball handler's team city or region (e.g. `Oklahoma City`). |
 | `team_name` | String | Ball handler's team nickname (e.g. `Thunder`). |
-| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
+| `team_abbreviation` | String | Ball handler's team abbreviation (e.g. `OKC`). |
 | `handle_score` | Float64 | nba.com's handle score for the handle, its rating of the ball handling (unpublished formula); only handles scoring 60 or more are returned. |
 | `dribbles` | Int64 | Dribbles in the handle. |
 | `through_legs_count` | Int64 | Between-the-legs dribbles in the handle. |

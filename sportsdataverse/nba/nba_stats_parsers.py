@@ -110,6 +110,20 @@ _ROW_LIST_SETS = {
     "handleScores": "HandleScores",  # handlescore
     "dunks": "Dunks",  # dunkscoreleaders
 }
+# Run-together id/name keys (gravity, leverage and shot quality send ``PLAYERID``, ``TEAMID``...), split so the
+# family joins on the same ``player_id`` / ``team_id`` as the rest of nba_stats. Row lists only: teamdetails keeps
+# its ``playerid``.
+_ROW_LIST_ID_KEYS = {
+    "PLAYERID": "PLAYER_ID",
+    "PLAYERNAME": "PLAYER_NAME",
+    "FIRSTNAME": "FIRST_NAME",
+    "LASTNAME": "LAST_NAME",
+    "JERSEYNUM": "JERSEY_NUM",
+    "TEAMID": "TEAM_ID",
+    "TEAMABBREVIATION": "TEAM_ABBREVIATION",
+    "TEAMNAME": "TEAM_NAME",
+    "TEAMCITY": "TEAM_CITY",
+}
 
 
 def _row_list_result_set(name: str, records: list) -> dict:
@@ -138,7 +152,11 @@ def _row_list_result_set(name: str, records: list) -> dict:
             stacklevel=4,
         )
     headers = list(dict.fromkeys(k for r in rows for k in r))
-    return {"name": name, "headers": headers, "rowSet": [[r.get(h) for h in headers] for r in rows]}
+    return {
+        "name": name,
+        "headers": [_ROW_LIST_ID_KEYS.get(h, h) for h in headers],
+        "rowSet": [[r.get(h) for h in headers] for r in rows],
+    }
 
 
 def _play_by_play_v3_result_set(game: dict) -> dict:

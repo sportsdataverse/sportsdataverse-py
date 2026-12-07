@@ -88825,7 +88825,7 @@ add_ctg_shot_zones:
     and when none is named.
 shotqualityleaders:
   playername: Player's full name.
-  jerseynum: Player's jersey number.
+  jersey_num: Player's jersey number.
   avgshotquality: 'Average shot quality of the player''s field-goal attempts: nba.com''s modeled make probability of each
     shot, 0-1.'
   avgmadeshotquality: Average shot quality (modeled make probability, 0-1) of the player's made field goals.
@@ -88901,22 +88901,22 @@ shotqualityleaders:
     nba.com ranks it.
   avgdefenderpressurescore_rank: Player's rank among the returned players on ``avgdefenderpressurescore`` (1 = the highest
     value), as nba.com ranks it.
-  playerid: Unique player identifier (nba.com / wnba.com ``PERSON_ID``).
-  firstname: Player's first name.
-  lastname: Player's last name.
-  teamid: Unique team identifier of the player's team.
-  teamabbreviation: Short team abbreviation (e.g. ``OKC``).
-  teamname: Team nickname (e.g. ``Thunder``); the city is ``teamcity``.
-  teamcity: Team city or region (e.g. ``Oklahoma City``).
+  player_id: Unique player identifier (nba.com / wnba.com ``PERSON_ID``).
+  first_name: Player's first name.
+  last_name: Player's last name.
+  team_id: Unique team identifier of the player's team.
+  team_abbreviation: Short team abbreviation (e.g. ``OKC``; ``LVA`` in the WNBA).
+  team_name: Team nickname (e.g. ``Thunder``; ``Aces`` in the WNBA); the city is ``team_city``.
+  team_city: Team city or region (e.g. ``Oklahoma City``; ``Las Vegas`` in the WNBA).
 gravityleaders:
-  playerid: Unique player identifier (nba.com / wnba.com ``PERSON_ID``).
-  firstname: Player's first name.
-  lastname: Player's last name.
-  jerseynum: Player's jersey number.
-  teamid: Unique team identifier of the player's team.
-  teamabbreviation: Short team abbreviation (e.g. ``OKC``).
-  teamname: Team nickname (e.g. ``Thunder``); the city is ``teamcity``.
-  teamcity: Team city or region (e.g. ``Oklahoma City``).
+  player_id: Unique player identifier (nba.com / wnba.com ``PERSON_ID``).
+  first_name: Player's first name.
+  last_name: Player's last name.
+  jersey_num: Player's jersey number.
+  team_id: Unique team identifier of the player's team.
+  team_abbreviation: Short team abbreviation (e.g. ``OKC``; ``LVA`` in the WNBA).
+  team_name: Team nickname (e.g. ``Thunder``; ``Aces`` in the WNBA); the city is ``team_city``.
+  team_city: Team city or region (e.g. ``Oklahoma City``; ``Las Vegas`` in the WNBA).
   frames: Tracking frames counted for the player; the four ``*frames`` columns below sum to it.
   gravityscore: 'Gravity score: nba.com''s model of how much defensive attention the player draws (higher = pulls defenders
     toward him or her; can be negative). Unpublished formula.'
@@ -88937,18 +88937,18 @@ gravityleaders:
   offballinteriorgravityscore: Gravity score on the frames with the player off the ball in the interior.
   avgoffballinteriorgravityscore: Averaged gravity score on the frames with the player off the ball in the interior (as ``avggravityscore``).
   gamesplayed: Games played in the season and season type asked for.
-  minutes: Minutes per game.
+  minutes: Minutes per game, as decimal minutes (e.g. ``33.3``), not MM:SS.
   pts: Points per game.
   reb: Rebounds per game.
   ast: Assists per game.
 leverageleaders:
-  playerid: Unique player identifier (nba.com / wnba.com ``PERSON_ID``).
-  firstname: Player's first name.
-  lastname: Player's last name.
-  teamid: Unique team identifier of the player's team.
-  teamabbreviation: Short team abbreviation (e.g. ``OKC``).
-  teamname: Team nickname (e.g. ``Thunder``); the city is ``teamcity``.
-  teamcity: Team city or region (e.g. ``Oklahoma City``).
+  player_id: Unique player identifier (nba.com / wnba.com ``PERSON_ID``).
+  first_name: Player's first name.
+  last_name: Player's last name.
+  team_id: Unique team identifier of the player's team.
+  team_abbreviation: Short team abbreviation (e.g. ``OKC``; ``LVA`` in the WNBA).
+  team_name: Team nickname (e.g. ``Thunder``; ``Aces`` in the WNBA); the city is ``team_city``.
+  team_city: Team city or region (e.g. ``Oklahoma City``; ``Las Vegas`` in the WNBA).
   offense: 'Offensive leverage: nba.com''s modeled offensive impact (unpublished formula). Not the sum of the four offensive
     components.'
   defense: 'Defensive leverage: nba.com''s modeled defensive impact (unpublished formula).'
@@ -88959,11 +88959,14 @@ leverageleaders:
   creation: Shot-creation component of offensive leverage.
   onballdef: On-ball defense component of defensive leverage.
   gamesplayed: Games played in the season and season type asked for.
-  minutes: Minutes per game.
+  minutes: Minutes per game, as decimal minutes (e.g. ``33.3``), not MM:SS.
   pts: Points per game.
   reb: Rebounds per game.
   ast: Assists per game.
 zonedefenseteamleaders:
+  team_name: Team nickname (e.g. ``Hawks``); the city is ``team_city``.
+  team_city: Team city or region (e.g. ``Atlanta``).
+  team_abbreviation: Short team abbreviation (e.g. ``ATL``).
   poss_zone: Possessions with a zone defense on the floor (the team's own defense with ``type_grouping='defense'``, its opponents'
     with ``'offense'``).
   pct_poss_zone: Share of the team's possessions against or in a zone, as a decimal.
@@ -89022,6 +89025,10 @@ zonedefenseteamleaders:
     it.
   poss: Total possessions in the sample (the team's on defense with ``type_grouping='defense'``, on offense with ``'offense'``).
 handlescore:
+  team_city: Ball handler's team city or region (e.g. ``Oklahoma City``).
+  team_abbreviation: Ball handler's team abbreviation (e.g. ``OKC``).
+  home_team_city: Home team's city or region.
+  away_team_city: Away team's city or region.
   home_team_abbreviation: Home team's abbreviation.
   away_team_abbreviation: Away team's abbreviation.
   possession: 'nba.com''s possession identifier within the game (an id, not a count: it runs into the hundreds and past 1,000).'
@@ -89048,8 +89055,10 @@ handlescore:
   home_team_name: Home team's nickname (e.g. ``Thunder``).
   away_team_name: Away team's nickname (e.g. ``Rockets``).
   team_name: Ball handler's team nickname (e.g. ``Thunder``).
-  player_name: Ball handler's name (nba.com truncates long ones, e.g. ``Shai Gilgeous-``).
+  player_name: Ball handler's name.
 dunkscoreleaders:
+  team_city: Dunker's team city or region (e.g. ``Toronto``).
+  team_abbreviation: Dunker's team abbreviation (e.g. ``TOR``).
   game_date: Game date as nba.com sends it, ``M/D/YYYY 12:00:00 AM`` (a string; the time is always midnight).
   matchup: Away team @ home team (e.g. ``TOR @ BOS``).
   game_clock_time: Game clock (M:SS) at the dunk.

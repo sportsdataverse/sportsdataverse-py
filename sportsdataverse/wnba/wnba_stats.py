@@ -2405,7 +2405,7 @@ def wnba_stats_gravityleaders(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Gravity leaders, one row per player; 2025 onward.
+    """Gravity leaders, one row per qualified player; 2025 onward.
 
     Endpoint: ``GET https://stats.wnba.com/stats/gravityleaders``
     Example URL: https://stats.wnba.com/stats/gravityleaders?LeagueID=10&Season=2025&SeasonType=Regular+Season&TeamID=0
@@ -2436,7 +2436,7 @@ def wnba_stats_gravityleaders(
     Notes:
         * Rows come from the payload's ``leaders`` list (result set ``Leaders``), the columns of ``nba_stats_gravityleaders``.
         * stats.wnba.com answers 2024 and earlier seasons with an empty HTTP 500, raised as ``AssetFetchError``. Measured 2026-12-07: 2025 and 2026 answer, regular season and playoffs.
-        * Qualified players only: a server-side minimum, as on the NBA wrapper, that no query parameter lifts.
+        * Qualified players only: a server-side minimum, as on the NBA wrapper, that no query parameter lifts (62 players for the full 2025 regular season).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -7664,7 +7664,7 @@ def wnba_stats_shotqualityleaders(
     Notes:
         * Rows come from the payload's ``shots`` list (result set ``Shots``), the columns of ``nba_stats_shotqualityleaders``.
         * stats.wnba.com answers 2024 and earlier seasons with an empty HTTP 500, raised as ``AssetFetchError``. Measured 2026-12-07: 2025 and 2026 answer, regular season and playoffs.
-        * Qualified players only: a server-side minimum, as on the NBA wrapper, that no query parameter lifts.
+        * Qualified players only: a server-side minimum, as on the NBA wrapper, that no query parameter lifts (61 players for the full 2025 regular season).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
