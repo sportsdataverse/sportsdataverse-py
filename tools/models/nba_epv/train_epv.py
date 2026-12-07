@@ -29,6 +29,16 @@ credits to the scoring team's next possession (``nba_epv._carried_points``; abou
 1,050 NBA and 1 in 1,150 WNBA in 2025). Every gate still passes with the thresholds unchanged; the
 WNBA bucket above is +0.081 (allowed 0.117). The fixtures were recaptured from that day's releases.
 
+**The shared rim.** All four boosters were refit on 2026-12-07 after their ``shot_zone`` moved to the rim
+every in-house metric shares (``sportsdataverse._common.shot_rim``, #1588): under 4 ft, by the whole-foot
+distance where it settles it, else the coordinates, else the shot type. College reads the ``ncaa_{mbb,wbb}_shots``
+chart's distance where it places a shot (from 2019) and counts tip-ins as shots. Every gate passes with the
+thresholds unchanged; the WNBA bucket above is +0.084 (allowed 0.117). The NBA and WNBA boosters were fitted
+on Linux with 8 threads and the college ones on Windows with 24; xgboost is not bit-reproducible across the
+two (a Windows refit of the NBA booster on the same inputs stops at 65 rounds, not 78). A college season is
+converted :data:`_COLLEGE_CHUNK_GAMES` games at a time from the columns it reads (:func:`_college_pbp`),
+so a fit peaks near 15 GB (22 GB before); the chunked fit's booster is byte-identical to a whole-season one.
+
 The WNBA and college boosters carry an as-of scoring level (``nba_epv.epv_level``): a season's
 points per possession move (men's college rose from 1.011 in 2022 to 1.075 in 2026), and a booster
 alone predicts its training seasons' level. Its weight ``level_k`` is fitted on seasons before the
@@ -86,6 +96,7 @@ Outputs beside this script: ``epv_<lg>_holdout.json`` (metrics, decile reliabili
 from __future__ import annotations
 
 import argparse
+import io
 import json
 from pathlib import Path
 from typing import Any
@@ -94,6 +105,8 @@ import numpy as np
 import polars as pl
 import xgboost as xgb
 
+from sportsdataverse._codegen_runtime import _cast_ids_int32, _release_bytes
+from sportsdataverse.mbb.mbb_epv import _PBP_COLS as _COLLEGE_PBP_COLS
 from sportsdataverse.mbb.mbb_epv import ncaa_epv_inputs
 from sportsdataverse.nba.nba_epv import (
     COLLEGE_EPV_TRANSITION_SECONDS,
@@ -176,6 +189,14 @@ LEAGUES: dict[str, dict[str, Any]] = {
     },
 }
 _COLLEGE = ("mbb", "wbb")
+#: The ESPN ids the college pbp loaders pin to Int32.
+_ESPN_IDS = (
+    "espn_game_id",
+    "home_espn_team_id",
+    "away_espn_team_id",
+    "event_team_espn_team_id",
+    "poss_team_espn_team_id",
+)
 #: The level's trailing window: a season's level is compared with the mean of this many before it.
 _LEVEL_TRAIL = 3
 #: Gate 2: |mean(epv) - mean(label)| over a whole season, in points. The rule: an allowance for the
@@ -242,16 +263,25 @@ def _local(data_root: Path, lg: str, kind: str, stem: str, season: int) -> pl.Da
 
 
 def _college_pbp(league_id: str, season: int, data_root: Path | None) -> pl.DataFrame:
-    """The season's ``ncaa_{mbb,wbb}_pbp`` release (every game: college has no season-type code in its ids)."""
-    if data_root is not None:
-        return pl.read_parquet(data_root / league_id / "pbp" / "parquet" / f"ncaa_{league_id}_pbp_{season}.parquet")
-    if league_id == "wbb":
-        from sportsdataverse.wbb.wbb_loaders import load_ncaa_wbb_pbp
+    """The season's ``ncaa_{mbb,wbb}_pbp`` release (every game: college has no season-type code in its ids).
 
-        return load_ncaa_wbb_pbp([season])
-    from sportsdataverse.mbb.mbb_loaders import load_ncaa_mbb_pbp
-
-    return load_ncaa_mbb_pbp([season])
+    Only the columns ``ncaa_epv_inputs`` reads, with the loader's ``Int32`` ESPN ids: the whole frame cost 7.3 GB to
+    load against about 2 GB for these.
+    """
+    src: Path | io.BytesIO = (
+        data_root / league_id / "pbp" / "parquet" / f"ncaa_{league_id}_pbp_{season}.parquet"
+        if data_root is not None
+        else _release_bytes(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/"
+            f"ncaa_{league_id}_pbp/ncaa_{league_id}_pbp_{season}.parquet"
+        )
+    )
+    keep = {*_COLLEGE_PBP_COLS, "points_in_paint"}
+    cols = [c for c in pl.read_parquet_schema(src) if c in keep]
+    if isinstance(src, io.BytesIO):
+        src.seek(0)
+    # the loaders' id dtype (load_ncaa_{mbb,wbb}_pbp)
+    return _cast_ids_int32(pl.read_parquet(src, columns=cols), list(_ESPN_IDS))
 
 
 def _college_shots(league_id: str, season: int, data_root: Path | None) -> pl.DataFrame | None:
@@ -260,7 +290,9 @@ def _college_shots(league_id: str, season: int, data_root: Path | None) -> pl.Da
         return None
     if data_root is not None:
         path = data_root / league_id / "shots" / "parquet" / f"ncaa_{league_id}_shots_{season}.parquet"
-        return pl.read_parquet(path) if path.exists() else None
+        if not path.exists():  # a charted season fitted without its chart would zone every two by the stand-ins
+            raise FileNotFoundError(f"{path}: the {season} shot chart (the zones read it from 2019)")
+        return pl.read_parquet(path)
     from sportsdataverse.mbb.mbb_lineup_seasons import _load_shots
 
     return _load_shots(season, "womens" if league_id == "wbb" else "mens")
@@ -354,21 +386,41 @@ def _wnba_order(season: int, data_root: Path | None) -> pl.DataFrame:
     return _game_order(_wnba_schedule(season, data_root))
 
 
-def load_inputs(
-    league_id: str, season: int, data_root: Path | None
-) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame | None, pl.DataFrame | None, pl.DataFrame | None]:
-    """The season's (pbp, possessions, game lineups, game order, college release) in the engine's shape.
+#: Games a college season is converted in at a time. Every step of ``ncaa_epv_inputs`` and ``epv_states`` is per
+#: game, so the chunks' states are the season's, and a season's peak memory is a chunk's: a whole MBB season peaked
+#: near 22 GB, which ran the five-season fit out of memory on a 32 GB box.
+_COLLEGE_CHUNK_GAMES = 1500
 
-    The NBA and WNBA read their releases (regular season only; the lineups only for the
-    fixture, so ``None`` here); the WNBA's games are ordered by their schedule date. College
-    converts its release with ``ncaa_epv_inputs`` and orders games by date.
+
+def season_states(
+    league_id: str, season: int, data_root: Path | None, window: float
+) -> tuple[pl.DataFrame, pl.DataFrame | None, tuple[pl.DataFrame, ...]]:
+    """The season's EPV states, its game order (``None``: ``game_id`` order) and what its fixture is written from.
+
+    The NBA and WNBA read their releases (regular season only); the WNBA's games are ordered by
+    their schedule date; the fixture takes the (pbp, possessions). College converts its release
+    with ``ncaa_epv_inputs`` :data:`_COLLEGE_CHUNK_GAMES` games at a time and orders games by
+    date; the fixture takes the release (the columns the converter reads).
     """
-    if league_id in _COLLEGE:
-        release = _college_pbp(league_id, season, data_root)
-        poss, pbp, tens, games = ncaa_epv_inputs(release, _college_shots(league_id, season, data_root))
-        return pbp, poss, tens, games.select("game_id", "game_order"), release
-    pbp, poss = load_season(league_id, season, data_root)
-    return pbp, poss, None, (_wnba_order(season, data_root) if league_id == "10" else None), None
+    if league_id not in _COLLEGE:
+        pbp, poss = load_season(league_id, season, data_root)
+        order = _wnba_order(season, data_root) if league_id == "10" else None
+        return epv_states(poss, pbp, transition_seconds=window), order, (pbp, poss)
+    release = _college_pbp(league_id, season, data_root)
+    shots = _college_shots(league_id, season, data_root)
+    ids = release.get_column("contest_id").cast(pl.Utf8).unique().sort()
+    states, games = [], []
+    for i in range(0, ids.len(), _COLLEGE_CHUNK_GAMES):
+        chunk = pl.col("contest_id").cast(pl.Utf8).is_in(ids.slice(i, _COLLEGE_CHUNK_GAMES).implode())
+        poss, pbp, _, g = ncaa_epv_inputs(release.filter(chunk), None if shots is None else shots.filter(chunk))
+        states.append(epv_states(poss, pbp, transition_seconds=window))
+        games.append(g.select("game_id", "game_order"))
+    order = pl.concat(games)
+    # every contest with a possession is converted once: a chunk dropped or doubled would shrink or skew the season
+    played = release.filter(pl.col("poss_num").is_not_null())["contest_id"].cast(pl.Utf8).n_unique()
+    if order["game_id"].n_unique() != order.height or order.height != played:
+        raise RuntimeError(f"{league_id} {season}: {order.height} games converted, {played} with possessions")
+    return pl.concat(states), order, (release,)
 
 
 def load_season(league_id: str, season: int, data_root: Path | None) -> tuple[pl.DataFrame, pl.DataFrame]:
@@ -711,7 +763,9 @@ def write_lineage(cfg: dict[str, Any], states: dict[int, pl.DataFrame], booster:
             strict=True,
         )
     )
-    (HERE / f"epv_{cfg['lg']}_importance.json").write_text(json.dumps(imp, indent=2) + "\n", encoding="utf-8")
+    (HERE / f"epv_{cfg['lg']}_importance.json").write_text(
+        json.dumps(imp, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
 
 
 def epv_card(cfg: dict[str, Any], report: dict[str, Any], booster_path: Path) -> dict[str, Any]:
@@ -809,10 +863,15 @@ def train(league_id: str, data_root: Path | None, *, fixtures: bool = True) -> d
     split = _splits(cfg)
     if len(split) != len(cfg["train"]) + 2 + len(cfg["monitor"]):
         raise ValueError(f"train, holdout, confirmation and monitor seasons must be disjoint: {cfg}")
-    raw = {s: load_inputs(league_id, s, data_root) for s in split}
     window = COLLEGE_EPV_TRANSITION_SECONDS if league_id in _COLLEGE else EPV_TRANSITION_SECONDS
-    states = {s: epv_states(poss, pbp, transition_seconds=window) for s, (pbp, poss, *_) in raw.items()}
-    order = {s: r[3] for s, r in raw.items()}
+    # a season at a time, keeping its states and game order (and the holdout's inputs, for the fixture)
+    states: dict[int, pl.DataFrame] = {}
+    order: dict[int, pl.DataFrame | None] = {}
+    for s in split:
+        states[s], order[s], inputs = season_states(league_id, s, data_root, window)
+        if s == cfg["holdout"]:
+            hold = inputs
+        del inputs
     tr = {s: states[s] for s in cfg["train"]}
     level = level_k(cfg, league_id, data_root) if cfg["level"] else None
     gate2 = max_large_bias(cfg, league_id, data_root)
@@ -859,7 +918,9 @@ def train(league_id: str, data_root: Path | None, *, fixtures: bool = True) -> d
         if _excused(b, s, (e,))
     ]
     report["failed_gates"] = failed
-    (HERE / f"epv_{cfg['lg']}_holdout.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    (HERE / f"epv_{cfg['lg']}_holdout.json").write_text(
+        json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
     brief = {
         s: {k: m[k] for k in ("mse", "mse_cell_mean", "large_bias", "calibration_slope")} for s, m in scored.items()
     }
@@ -874,13 +935,11 @@ def train(league_id: str, data_root: Path | None, *, fixtures: bool = True) -> d
         pass
     elif league_id in _COLLEGE:
         # the release the gates scored, and its chart
-        write_college_fixture(
-            league_id, cfg["holdout"], raw[cfg["holdout"]][4], _college_shots(league_id, cfg["holdout"], data_root)
-        )
+        write_college_fixture(league_id, cfg["holdout"], hold[0], _college_shots(league_id, cfg["holdout"], data_root))
     else:
-        pbp, poss, _, hold_order, _ = raw[cfg["holdout"]]
+        pbp, poss = hold
         tens = load_lineups(league_id, cfg["holdout"], data_root)
-        schedule = _wnba_schedule(cfg["holdout"], data_root) if hold_order is not None else None
+        schedule = _wnba_schedule(cfg["holdout"], data_root) if order[cfg["holdout"]] is not None else None
         write_fixture(league_id, cfg["holdout"], pbp, poss, tens, schedule)
     return report
 
