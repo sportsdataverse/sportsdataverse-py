@@ -1313,8 +1313,9 @@ endpoints:
     query_key: LeagueID
     type: str
   - default: null
-    description: Season, a year, e.g. ``2025``; the default is the latest season with
-      rows. 2024 and earlier answer HTTP 500.
+    description: 'Season, a year, e.g. ``2025``. Defaults by a calendar cutoff: the
+      current year from June (before June the previous year, even once the new season
+      has rows). 2024 and earlier answer HTTP 500.'
     name: season
     query_key: Season
     transform: season_latest_with_data
@@ -6322,8 +6323,9 @@ endpoints:
     query_key: LeagueID
     type: str
   - default: null
-    description: Season, a year, e.g. ``2025``; the default is the latest season with
-      rows. 2024 and earlier answer HTTP 500.
+    description: 'Season, a year, e.g. ``2025``. Defaults by a calendar cutoff: the
+      current year from June (before June the previous year, even once the new season
+      has rows). 2024 and earlier answer HTTP 500.'
     name: season
     query_key: Season
     transform: season_latest_with_data

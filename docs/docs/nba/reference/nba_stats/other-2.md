@@ -174,8 +174,8 @@ Leverage leaders, one row per qualified player; 2025-26 onward.
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `LeagueID` | `league_id` |  |  | `Y` |  |
-| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2025-26``; the default is the latest season with rows. Seasons before the endpoint's first (see Notes) answer HTTP 500. |
-| `SeasonType` | `season_type` |  |  | `Y` | Season type label, ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup); see Notes for the ones this endpoint answers. |
+| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the new season from November (through late October the previous one, even once the new season has rows). Seasons before the first one in the summary answer HTTP 500. |
+| `SeasonType` | `season_type` |  |  | `Y` | Season type label: ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup). |
 | `TeamID` | `team_id_nullable` |  |  | `Y` | Team filter; ``0`` (the default) for every team. |
 
 ### Returns {#nba_stats_leverageleaders-returns}
@@ -508,8 +508,8 @@ Shot quality (shot difficulty) leaders, one row per qualified shooter; 2025-26 o
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `LeagueID` | `league_id` |  |  | `Y` |  |
-| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2025-26``; the default is the latest season with rows. Seasons before the endpoint's first (see Notes) answer HTTP 500. |
-| `SeasonType` | `season_type` |  |  | `Y` | Season type label, ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup); see Notes for the ones this endpoint answers. |
+| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the new season from November (through late October the previous one, even once the new season has rows). Seasons before the first one in the summary answer HTTP 500. |
+| `SeasonType` | `season_type` |  |  | `Y` | Season type label: ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup). |
 | `TeamID` | `team_id_nullable` |  |  | `Y` | Team filter; ``0`` (the default) for every team. |
 
 ### Returns {#nba_stats_shotqualityleaders-returns}
@@ -673,8 +673,8 @@ Team zone defense, one row per team; 2025-26 onward.
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `LeagueID` | `league_id` |  |  | `Y` |  |
-| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2025-26``; the default is the latest season with rows. Seasons before the endpoint's first (see Notes) answer HTTP 500. |
-| `SeasonType` | `season_type` |  |  | `Y` | Season type label, ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup); see Notes for the ones this endpoint answers. |
+| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the new season from November (through late October the previous one, even once the new season has rows). Seasons before the first one in the summary answer HTTP 500. |
+| `SeasonType` | `season_type` |  |  | `Y` | Season type label: ``Regular Season`` (the default), ``Playoffs`` or ``PlayIn``; ``IST`` answers HTTP 500. |
 | `type` | `type_grouping` |  |  | `Y` | ``defense`` (the default) or ``offense``: the team's zone possessions on defense or on offense. The API's ``type`` parameter, echoed back as ``typeGrouping``. |
 
 ### Returns {#nba_stats_zonedefenseteamleaders-returns}

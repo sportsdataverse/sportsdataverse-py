@@ -1141,15 +1141,17 @@ endpoints:
     query_key: LeagueID
     type: str
   - default: null
-    description: Season label, e.g. ``2025-26``; the default is the latest season
-      with rows. Seasons before the endpoint's first (see Notes) answer HTTP 500.
+    description: 'Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the
+      new season from November (through late October the previous one, even once the
+      new season has rows). Seasons before the first one in the summary answer HTTP
+      500.'
     name: season
     query_key: Season
     transform: season_latest_with_data
     type: str
   - default: Regular Season
-    description: Season type label, ``Regular Season`` (the default), ``Playoffs``,
-      ``PlayIn`` or ``IST`` (the NBA Cup); see Notes for the ones this endpoint answers.
+    description: 'Season type label: ``Regular Season`` (the default), ``Playoffs``,
+      ``PlayIn`` or ``IST`` (the NBA Cup).'
     name: season_type
     query_key: SeasonType
     type: str
@@ -1405,15 +1407,17 @@ endpoints:
     query_key: LeagueID
     type: str
   - default: null
-    description: Season label, e.g. ``2025-26``; the default is the latest season
-      with rows. Seasons before the endpoint's first (see Notes) answer HTTP 500.
+    description: 'Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the
+      new season from November (through late October the previous one, even once the
+      new season has rows). Seasons before the first one in the summary answer HTTP
+      500.'
     name: season
     query_key: Season
     transform: season_latest_with_data
     type: str
   - default: Regular Season
-    description: Season type label, ``Regular Season`` (the default), ``Playoffs``,
-      ``PlayIn`` or ``IST`` (the NBA Cup); see Notes for the ones this endpoint answers.
+    description: 'Season type label: ``Regular Season`` (the default), ``Playoffs``,
+      ``PlayIn`` or ``IST`` (the NBA Cup).'
     name: season_type
     query_key: SeasonType
     type: str
@@ -1449,15 +1453,17 @@ endpoints:
     query_key: LeagueID
     type: str
   - default: null
-    description: Season label, e.g. ``2025-26``; the default is the latest season
-      with rows. Seasons before the endpoint's first (see Notes) answer HTTP 500.
+    description: 'Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the
+      new season from November (through late October the previous one, even once the
+      new season has rows). Seasons before the first one in the summary answer HTTP
+      500.'
     name: season
     query_key: Season
     transform: season_latest_with_data
     type: str
   - default: Regular Season
-    description: Season type label, ``Regular Season`` (the default), ``Playoffs``,
-      ``PlayIn`` or ``IST`` (the NBA Cup); see Notes for the ones this endpoint answers.
+    description: 'Season type label: ``Regular Season`` (the default) or ``Playoffs``;
+      ``PlayIn`` and ``IST`` answer HTTP 500.'
     name: season_type
     query_key: SeasonType
     type: str
@@ -4922,15 +4928,17 @@ endpoints:
     query_key: LeagueID
     type: str
   - default: null
-    description: Season label, e.g. ``2025-26``; the default is the latest season
-      with rows. Seasons before the endpoint's first (see Notes) answer HTTP 500.
+    description: 'Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the
+      new season from November (through late October the previous one, even once the
+      new season has rows). Seasons before the first one in the summary answer HTTP
+      500.'
     name: season
     query_key: Season
     transform: season_latest_with_data
     type: str
   - default: Regular Season
-    description: Season type label, ``Regular Season`` (the default), ``Playoffs``,
-      ``PlayIn`` or ``IST`` (the NBA Cup); see Notes for the ones this endpoint answers.
+    description: 'Season type label: ``Regular Season`` (the default), ``Playoffs``,
+      ``PlayIn`` or ``IST`` (the NBA Cup).'
     name: season_type
     query_key: SeasonType
     type: str
@@ -7960,15 +7968,17 @@ endpoints:
     query_key: LeagueID
     type: str
   - default: null
-    description: Season label, e.g. ``2025-26``; the default is the latest season
-      with rows. Seasons before the endpoint's first (see Notes) answer HTTP 500.
+    description: 'Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the
+      new season from November (through late October the previous one, even once the
+      new season has rows). Seasons before the first one in the summary answer HTTP
+      500.'
     name: season
     query_key: Season
     transform: season_latest_with_data
     type: str
   - default: Regular Season
-    description: Season type label, ``Regular Season`` (the default), ``Playoffs``,
-      ``PlayIn`` or ``IST`` (the NBA Cup); see Notes for the ones this endpoint answers.
+    description: 'Season type label: ``Regular Season`` (the default), ``Playoffs``,
+      ``PlayIn`` or ``IST`` (the NBA Cup).'
     name: season_type
     query_key: SeasonType
     type: str
@@ -10422,15 +10432,17 @@ endpoints:
     query_key: LeagueID
     type: str
   - default: null
-    description: Season label, e.g. ``2025-26``; the default is the latest season
-      with rows. Seasons before the endpoint's first (see Notes) answer HTTP 500.
+    description: 'Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the
+      new season from November (through late October the previous one, even once the
+      new season has rows). Seasons before the first one in the summary answer HTTP
+      500.'
     name: season
     query_key: Season
     transform: season_latest_with_data
     type: str
   - default: Regular Season
-    description: Season type label, ``Regular Season`` (the default), ``Playoffs``,
-      ``PlayIn`` or ``IST`` (the NBA Cup); see Notes for the ones this endpoint answers.
+    description: 'Season type label: ``Regular Season`` (the default), ``Playoffs``
+      or ``PlayIn``; ``IST`` answers HTTP 500.'
     name: season_type
     query_key: SeasonType
     type: str

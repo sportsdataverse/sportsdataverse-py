@@ -216,14 +216,24 @@ _ITG_DOCS: Dict[str, Dict[str, tuple]] = {
 _ITG_SEASON_EXAMPLE = {"nba_stats": "2025-26", "wnba_stats": "2025"}
 _ITG_SEASON_DOCS = {
     "nba_stats": (
-        "Season label, e.g. ``2025-26``; the default is the latest season with rows. Seasons before the endpoint's "
-        "first (see Notes) answer HTTP 500.",
-        "Season type label, ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup); "
-        "see Notes for the ones this endpoint answers.",
+        "Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the new season from November (through "
+        "late October the previous one, even once the new season has rows). Seasons before the first one in the "
+        "summary answer HTTP 500.",
+        "Season type label: ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup).",
     ),
     "wnba_stats": (
-        "Season, a year, e.g. ``2025``; the default is the latest season with rows. 2024 and earlier answer HTTP 500.",
+        "Season, a year, e.g. ``2025``. Defaults by a calendar cutoff: the current year from June (before June the "
+        "previous year, even once the new season has rows). 2024 and earlier answer HTTP 500.",
         "Season type label, ``Regular Season`` (the default) or ``Playoffs``.",
+    ),
+}
+# season types an endpoint answers HTTP 500 to, said on the parameter (the reference renders no Notes)
+_ITG_SEASON_TYPE_DOCS = {
+    ("nba_stats", "zonedefenseteamleaders"): (
+        "Season type label: ``Regular Season`` (the default), ``Playoffs`` or ``PlayIn``; ``IST`` answers HTTP 500."
+    ),
+    ("nba_stats", "handlescore"): (
+        "Season type label: ``Regular Season`` (the default) or ``Playoffs``; ``PlayIn`` and ``IST`` answer HTTP 500."
     ),
 }
 _ITG_PARAM_DOCS = {
@@ -581,7 +591,10 @@ def _endpoint_entry(
                 if p["query_key"] in _ITG_PARAM_DOCS:
                     param["description"] = _ITG_PARAM_DOCS[p["query_key"]]
                 elif p["query_key"] in ("Season", "SeasonType"):
-                    param["description"] = _ITG_SEASON_DOCS[stem][p["query_key"] == "SeasonType"]
+                    param["description"] = _ITG_SEASON_TYPE_DOCS.get(
+                        (stem, ep["slug"]) if p["query_key"] == "SeasonType" else (),
+                        _ITG_SEASON_DOCS[stem][p["query_key"] == "SeasonType"],
+                    )
             param["default"] = _DEFAULT_OVERRIDES.get(
                 (stem, ep["slug"], p["query_key"]), _clean_default(p["name"], p["query_key"], default)
             )
