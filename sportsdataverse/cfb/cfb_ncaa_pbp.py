@@ -289,11 +289,15 @@ _TWOPT_RE = re.compile(
     rf"(?P<player>{_NAME}) (?P<kind>pass|run|rush) attempt (?P<result>Successful|failed)",
     re.I,
 )
-_KICK_YDS_RE = re.compile(r"kickoff (-?\d+) yards?", re.I)
-_PUNT_YDS_RE = re.compile(r"punt (-?\d+) yards?", re.I)
+# A negative distance is the page's own error (57 of 129 negative kickoffs say "touchback", "kickoff -50 yards to the
+# PVAM0"), so it stays unknown: the kick regexes above read its names, these read only a non-negative distance.
+_KICK_YDS_RE = re.compile(r"kickoff (\d+) yards?", re.I)
+_PUNT_YDS_RE = re.compile(r"punt (\d+) yards?", re.I)
 #: a quoted nickname after a name ('Scott,Jayden "Duke" return', 'Lacey Jr.,Karle "KJ" pass'): no actor regex reads one
 #: (only a quote right after a name: a challenge's quoted subject, '- "Fumble"', is not a nickname)
-_NICKNAME_RE = re.compile(r'(?<=[A-Za-z.\u2019\']) "[^"]*"')
+#: (capped and without punctuation, so an unbalanced quote such as 'Drummer,Ja"Mez' cannot swallow a span up to a
+#: later quote)
+_NICKNAME_RE = re.compile(r'(?<=[A-Za-z.\u2019\']) "[^".()]{1,20}"')
 _RET_YDS_RE = re.compile(r"return (\d+) yards", re.I)
 # "from 24 yards GOOD" (2025) / "from 24 GOOD" (2019-era)
 #: 2013-2023 pages print "attempt from 45 GOOD | MISSED | BLOCKED"; 2020 on, "attempt from 34 yards

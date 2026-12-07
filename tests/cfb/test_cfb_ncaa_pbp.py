@@ -629,6 +629,20 @@ def test_a_kick_returner_is_read_whatever_precedes_the_kick(
     assert (out[kind], out["returner"]) == (kicker, returner)
 
 
+@pytest.mark.parametrize(
+    ("text", "field", "yards"),
+    [
+        ("Daffer,Owen onside kickoff 1 yard to the SUBR36 Lee,Frank return 0 yards to the SUBR36.", "kick_yards", 1),
+        # the page's sign error on a touchback: the distance stays unknown rather than -50
+        ("Cottingham, M. kickoff -50 yards to the PVAM0, touchback.", "kick_yards", None),
+        ("Nick Carden punt -6 yards to the AAMUFB30, OJ ONeal return 4 yards to the AAMUFB26.", "punt_yards", None),
+        ("Smith,Joe punt 1 yard to the ABC30, out of bounds.", "punt_yards", 1),
+    ],
+)
+def test_a_kick_distance_is_read_only_when_it_is_not_negative(text: str, field: str, yards: "int | None") -> None:
+    assert _decompose_play_text(text)[field] == yards
+
+
 def test_a_nickname_after_any_actor_is_skipped() -> None:
     """A quoted nickname stopped every actor regex, not only the returner's (2013-2026: 241 rushes, 16 passes)."""
     rush = _decompose_play_text(
