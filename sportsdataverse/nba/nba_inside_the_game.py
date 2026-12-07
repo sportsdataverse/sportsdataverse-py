@@ -504,7 +504,8 @@ def _postgame(report: dict[str, Any], game_id: Any) -> dict[str, list[dict[str, 
 
 
 def _pregame(report: dict[str, Any], game_id: Any) -> dict[str, list[dict[str, Any]]]:
-    matchup, leaders = [], []
+    matchup: list[dict[str, Any]] = []
+    leaders: list[dict[str, Any]] = []
     for _, team, fill in _sides(report.get("team_matchup")):
         stats, ranks = _as_dict(team.get("stats")), _as_dict(team.get("ranks"))
         for stat_id, value in stats.items():
