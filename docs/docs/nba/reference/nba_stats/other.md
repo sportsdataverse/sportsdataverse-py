@@ -1,11 +1,11 @@
 ---
-title: "NBA — NBA Stats API (stats.nba.com) — Other: alltimeleadersgrids–infographicfanduelplayer"
-sidebar_label: "Other: alltimeleadersgrids–infographicfanduelplayer"
+title: "NBA — NBA Stats API (stats.nba.com) — Other: alltimeleadersgrids–hustlestatsboxscore"
+sidebar_label: "Other: alltimeleadersgrids–hustlestatsboxscore"
 sidebar_position: 30
-description: "NBA — NBA Stats API (stats.nba.com) — Other: alltimeleadersgrids–infographicfanduelplayer — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — NBA Stats API (stats.nba.com) — Other: alltimeleadersgrids–hustlestatsboxscore — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NBA — NBA Stats API (stats.nba.com) — Other: alltimeleadersgrids–infographicfanduelplayer
+# NBA — NBA Stats API (stats.nba.com) — Other: alltimeleadersgrids–hustlestatsboxscore
 
 ## nba_stats_alltimeleadersgrids
 
@@ -420,8 +420,8 @@ Dunk scores, one row per dunk; 2024-25 onward.
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `LeagueID` | `league_id` |  |  | `Y` |  |
-| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2024-25``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. An NBA season tips off in late October and becomes the default in November (``2025-26`` through October 2026, ``2026-27`` from November 2026); a G League season (regular season from late December) in January; a Summer League (played in July, which stats.nba.com labels ``2026-27`` in 2026) in August; a draft combine (May) in June; a draft (``drafthistory``, a year; late June) in July. With season type ``Playoffs`` / ``PlayIn`` (or ``commonplayoffseries``) the NBA and the G League roll over in May, after their playoffs start; with ``All Star`` the NBA rolls over in March, after the February game (the G League has no All-Star rows and keeps its own rule). A month table cannot follow a lockout or pandemic calendar (1998-99, 2011-12, 2020-21): pass a season then. Without one stats.nba.com answers an empty HTTP 500 or every season summed. |
-| `SeasonType` | `season_type` |  |  | `Y` | Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs``, ``PlayIn`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` / ``PlayIn`` roll over in May (NBA, G League), ``All Star`` in March (NBA). |
+| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2025-26``; the default is the latest season with rows. Seasons before the endpoint's first (see Notes) answer HTTP 500. |
+| `SeasonType` | `season_type` |  |  | `Y` | Season type label, ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup); see Notes for the ones this endpoint answers. |
 | `TeamID` | `team_id_nullable` |  |  | `Y` | Team filter; ``0`` (the default) for every team. |
 | `PlayerID` | `player_id_nullable` |  |  | `Y` | Player filter; leave it ``None`` for every player (an empty string is HTTP 400). |
 | `GameID` | `game_id_nullable` |  |  | `Y` | Game filter, a 10-digit game id; leave it ``None`` for every game. |
@@ -433,60 +433,60 @@ Dunk scores, one row per dunk; 2024-25 onward.
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
-| `game_date` | String | Game date (YYYY-MM-DD). |
-| `matchup` | String | Matchup. |
+| `game_date` | String | Game date as nba.com sends it, `M/D/YYYY 12:00:00 AM` (a string; the time is always midnight). |
+| `matchup` | String | Away team @ home team (e.g. `TOR @ BOS`). |
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
-| `game_clock_time` | String | Time / clock value. |
-| `event_num` | Int64 | Sequential event number within the game (V2 PBP). |
+| `game_clock_time` | String | Game clock (M:SS) at the dunk. |
+| `event_num` | Int64 | Play-by-play event number of the dunk within the game. |
 | `player_id` | Int64 | Unique player identifier. |
-| `player_name` | String | Player name. |
+| `player_name` | String | Dunker's full name. |
 | `first_name` | String | Player's first name. |
 | `last_name` | String | Player's last name. |
 | `team_id` | Int64 | Unique team identifier. |
-| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
+| `team_name` | String | Dunker's team nickname (e.g. `Raptors`). |
 | `team_city` | String | Team city or region (e.g. 'Las Vegas'). |
 | `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
-| `dunk_score` | Float64 | Dunk score. |
-| `jump_subscore` | Float64 | Jump subscore. |
-| `power_subscore` | Float64 | Power subscore. |
-| `style_subscore` | Float64 | Style subscore. |
-| `defensive_contest_subscore` | Float64 | Defensive contest subscore. |
-| `max_ball_height` | Float64 | Max ball height. |
-| `ball_speed_through_rim` | Float64 | Ball speed through rim. |
-| `player_vertical` | Float64 | Player vertical. |
-| `hang_time` | Float64 | Time / clock value. |
-| `takeoff_distance` | Float64 | Takeoff distance. |
-| `reverse_dunk` | Boolean | Reverse dunk. |
-| `dunk360` | Boolean | Dunk360. |
-| `through_the_legs` | Boolean | Through the legs. |
-| `alley_oop` | Boolean | Alley oop. |
-| `tip_in` | Boolean | Tip in. |
-| `self_oop` | Boolean | Self oop. |
-| `player_rotation` | Float64 | Player rotation. |
-| `player_lateral_speed` | Float64 | Player lateral speed. |
-| `ball_distance_traveled` | Float64 | Ball distance traveled. |
-| `ball_reach_back` | Float64 | Ball reach back. |
-| `total_ball_acceleration` | Float64 | Total ball acceleration. |
-| `dunking_hand` | String | Dunking hand. |
-| `jumping_foot` | String | Jumping foot. |
-| `pass_length` | Float64 | Pass length. |
-| `catching_hand` | String | Catching hand. |
-| `catch_distance` | Float64 | Catch distance. |
-| `lateral_catch_distance` | Float64 | Lateral catch distance. |
-| `passer_id` | Int64 | Unique identifier for passer. |
-| `passer_name` | String | Passer name. |
-| `passer_first_name` | String | Passer first name. |
-| `passer_last_name` | String | Passer last name. |
-| `pass_release_point` | String | Pass release point. |
-| `shooter_id` | Int64 | Unique identifier for shooter. |
-| `shooter_name` | String | Shooter name (for shot events). |
-| `shooter_first_name` | String | Shooter first name. |
-| `shooter_last_name` | String | Shooter last name. |
-| `shot_release_point` | String | Shot release point. |
-| `shot_length` | Float64 | Shot length. |
-| `defensive_contest_level` | Float64 | Defensive contest level. |
-| `possible_attempted_charge` | Boolean | Possible attempted charge. |
-| `video_available` | Boolean | Video available. |
+| `dunk_score` | Float64 | nba.com's dunk score (unpublished formula); 2025-26 regular-season dunks run about 12 to 128. |
+| `jump_subscore` | Float64 | Jump part of the dunk score, 0-100. |
+| `power_subscore` | Float64 | Power part of the dunk score, 0-100. |
+| `style_subscore` | Float64 | Style part of the dunk score, 0-100. |
+| `defensive_contest_subscore` | Float64 | Defensive-contest part of the dunk score, 0-100. |
+| `max_ball_height` | Float64 | Highest point the ball reached on the dunk, in feet (about 10.3 to 12.0). |
+| `ball_speed_through_rim` | Float64 | Speed of the ball through the rim (nba.com does not publish the unit). |
+| `player_vertical` | Float64 | Dunker's vertical leap, in inches by the size (about 9.5 to 42). |
+| `hang_time` | Float64 | Seconds the dunker was in the air (about 0.2 to 0.8). |
+| `takeoff_distance` | Float64 | Dunker's distance from the basket at takeoff, in feet by the size (about 0.3 to 11). |
+| `reverse_dunk` | Boolean | Whether the dunk was a reverse. |
+| `dunk360` | Boolean | Whether the dunker spun 360 degrees. |
+| `through_the_legs` | Boolean | Whether the ball went between the dunker's legs. |
+| `alley_oop` | Boolean | Whether the dunk finished an alley-oop pass (`passer_id` is set exactly on these and self-oops). |
+| `tip_in` | Boolean | Whether the dunk tipped in a missed shot (`shooter_id` is set exactly on these). |
+| `self_oop` | Boolean | Whether the dunker threw the lob to himself or herself (`passer_id` is the dunker). |
+| `player_rotation` | Float64 | Dunker's body rotation in the air, in degrees. |
+| `player_lateral_speed` | Float64 | Dunker's sideways speed at takeoff (nba.com does not publish the unit). |
+| `ball_distance_traveled` | Float64 | Distance the ball moved during the dunk motion (nba.com does not publish the unit). |
+| `ball_reach_back` | Float64 | How far the dunker drew the ball back before the dunk (nba.com does not publish the unit); 0 for most dunks. |
+| `total_ball_acceleration` | Float64 | Ball's acceleration through the dunk (nba.com does not publish the unit). |
+| `dunking_hand` | String | Hand that dunked: `left`, `right` or `both`. |
+| `jumping_foot` | String | Takeoff foot: `left`, `right` or `both`. |
+| `pass_length` | Float64 | Length of the alley-oop pass, in feet by the size; 0 when `passer_id` is 0. |
+| `catching_hand` | String | Hand that caught the ball (the pass, or the tip): `left`, `right` or `both`; empty unless `alley_oop`, `self_oop` or `tip_in`. |
+| `catch_distance` | Float64 | Dunker's distance from the basket at the catch (pass or tip), in feet by the size; 0 unless `alley_oop`, `self_oop` or `tip_in`. |
+| `lateral_catch_distance` | Float64 | Sideways part of `catch_distance`; 0 when it is. |
+| `passer_id` | Int64 | Player id of the alley-oop passer; 0 when the dunk was not an alley-oop (82% of 2025-26 dunks). |
+| `passer_name` | String | Alley-oop passer's full name; empty when `passer_id` is 0. |
+| `passer_first_name` | String | Alley-oop passer's first name; empty when `passer_id` is 0. |
+| `passer_last_name` | String | Alley-oop passer's last name; empty when `passer_id` is 0. |
+| `pass_release_point` | String | Where the pass left the passer's hand, `x,y,z` as one string (nba.com does not publish the unit); empty when `passer_id` is 0. |
+| `shooter_id` | Int64 | Player id of the player whose miss was tipped in; 0 unless `tip_in` (95% of 2025-26 dunks). |
+| `shooter_name` | String | Tipped shot's shooter, full name; empty when `shooter_id` is 0. |
+| `shooter_first_name` | String | Tipped shot's shooter, first name; empty when `shooter_id` is 0. |
+| `shooter_last_name` | String | Tipped shot's shooter, last name; empty when `shooter_id` is 0. |
+| `shot_release_point` | String | Where the tipped shot left the shooter's hand, `x,y,z` as one string (nba.com does not publish the unit); empty unless `tip_in`. |
+| `shot_length` | Float64 | Distance of the tipped shot, in feet by the size; 0 unless `tip_in`. |
+| `defensive_contest_level` | Float64 | How hard the dunk was contested, 0-100 as nba.com reports it. |
+| `possible_attempted_charge` | Boolean | Whether a defender may have tried to draw a charge on the dunk. |
+| `video_available` | Boolean | Whether nba.com has a video clip of the dunk. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -658,8 +658,8 @@ Gravity leaders, one row per player; 2025-26 onward.
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `LeagueID` | `league_id` |  |  | `Y` |  |
-| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2024-25``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. An NBA season tips off in late October and becomes the default in November (``2025-26`` through October 2026, ``2026-27`` from November 2026); a G League season (regular season from late December) in January; a Summer League (played in July, which stats.nba.com labels ``2026-27`` in 2026) in August; a draft combine (May) in June; a draft (``drafthistory``, a year; late June) in July. With season type ``Playoffs`` / ``PlayIn`` (or ``commonplayoffseries``) the NBA and the G League roll over in May, after their playoffs start; with ``All Star`` the NBA rolls over in March, after the February game (the G League has no All-Star rows and keeps its own rule). A month table cannot follow a lockout or pandemic calendar (1998-99, 2011-12, 2020-21): pass a season then. Without one stats.nba.com answers an empty HTTP 500 or every season summed. |
-| `SeasonType` | `season_type` |  |  | `Y` | Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs``, ``PlayIn`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` / ``PlayIn`` roll over in May (NBA, G League), ``All Star`` in March (NBA). |
+| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2025-26``; the default is the latest season with rows. Seasons before the endpoint's first (see Notes) answer HTTP 500. |
+| `SeasonType` | `season_type` |  |  | `Y` | Season type label, ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup); see Notes for the ones this endpoint answers. |
 | `TeamID` | `team_id_nullable` |  |  | `Y` | Team filter; ``0`` (the default) for every team. |
 
 ### Returns {#nba_stats_gravityleaders-returns}
@@ -668,34 +668,34 @@ Gravity leaders, one row per player; 2025-26 onward.
 
 | col_name | type | description |
 |---|---|---|
-| `playerid` | Int64 | Playerid. |
-| `firstname` | String | Firstname. |
-| `lastname` | String | Lastname. |
+| `playerid` | Int64 | Unique player identifier (nba.com / wnba.com `PERSON_ID`). |
+| `firstname` | String | Player's first name. |
+| `lastname` | String | Player's last name. |
 | `jerseynum` | String | Player's jersey number. |
-| `teamid` | Int64 | Teamid. |
-| `teamabbreviation` | String | Teamabbreviation. |
-| `teamname` | String | Teamname. |
-| `teamcity` | String | Teamcity. |
-| `frames` | Int64 | Frames. |
-| `gravityscore` | Float64 | Gravityscore. |
-| `avggravityscore` | Float64 | Avggravityscore. |
-| `onballperimeterframes` | Int64 | Onballperimeterframes. |
-| `onballperimetergravityscore` | Float64 | Onballperimetergravityscore. |
-| `avgonballperimetergravityscore` | Float64 | Avgonballperimetergravityscore. |
-| `offballperimeterframes` | Int64 | Offballperimeterframes. |
-| `offballperimetergravityscore` | Float64 | Offballperimetergravityscore. |
-| `avgoffballperimetergravityscore` | Float64 | Avgoffballperimetergravityscore. |
-| `onballinteriorframes` | Int64 | Onballinteriorframes. |
-| `onballinteriorgravityscore` | Float64 | Onballinteriorgravityscore. |
-| `avgonballinteriorgravityscore` | Float64 | Avgonballinteriorgravityscore. |
-| `offballinteriorframes` | Int64 | Offballinteriorframes. |
-| `offballinteriorgravityscore` | Float64 | Offballinteriorgravityscore. |
-| `avgoffballinteriorgravityscore` | Float64 | Avgoffballinteriorgravityscore. |
-| `gamesplayed` | Int64 | Gamesplayed. |
-| `minutes` | Float64 | Minutes played, formatted MM:SS (V3 PT-duration parsed) or decimal minutes (V2). |
-| `pts` | Float64 | Points scored. |
+| `teamid` | Int64 | Unique team identifier of the player's team. |
+| `teamabbreviation` | String | Short team abbreviation (e.g. `OKC`). |
+| `teamname` | String | Team nickname (e.g. `Thunder`); the city is `teamcity`. |
+| `teamcity` | String | Team city or region (e.g. `Oklahoma City`). |
+| `frames` | Int64 | Tracking frames counted for the player; the four `*frames` columns below sum to it. |
+| `gravityscore` | Float64 | Gravity score: nba.com's model of how much defensive attention the player draws (higher = pulls defenders toward him or her; can be negative). Unpublished formula. |
+| `avggravityscore` | Float64 | nba.com's averaged gravity score, a second aggregation of the same measure (its weighting is unpublished; in 2025-26 it differs from `gravityscore` by up to about 3). |
+| `onballperimeterframes` | Int64 | Tracking frames with the player with the ball on the perimeter. |
+| `onballperimetergravityscore` | Float64 | Gravity score on the frames with the player with the ball on the perimeter. |
+| `avgonballperimetergravityscore` | Float64 | Averaged gravity score on the frames with the player with the ball on the perimeter (as `avggravityscore`). |
+| `offballperimeterframes` | Int64 | Tracking frames with the player off the ball on the perimeter. |
+| `offballperimetergravityscore` | Float64 | Gravity score on the frames with the player off the ball on the perimeter. |
+| `avgoffballperimetergravityscore` | Float64 | Averaged gravity score on the frames with the player off the ball on the perimeter (as `avggravityscore`). |
+| `onballinteriorframes` | Int64 | Tracking frames with the player with the ball in the interior. |
+| `onballinteriorgravityscore` | Float64 | Gravity score on the frames with the player with the ball in the interior. |
+| `avgonballinteriorgravityscore` | Float64 | Averaged gravity score on the frames with the player with the ball in the interior (as `avggravityscore`). |
+| `offballinteriorframes` | Int64 | Tracking frames with the player off the ball in the interior. |
+| `offballinteriorgravityscore` | Float64 | Gravity score on the frames with the player off the ball in the interior. |
+| `avgoffballinteriorgravityscore` | Float64 | Averaged gravity score on the frames with the player off the ball in the interior (as `avggravityscore`). |
+| `gamesplayed` | Int64 | Games played in the season and season type asked for. |
+| `minutes` | Float64 | Minutes per game. |
+| `pts` | Float64 | Points per game. |
 | `reb` | Float64 | Rebounds per game. |
-| `ast` | Float64 | Assists. |
+| `ast` | Float64 | Assists per game. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -725,8 +725,8 @@ Handle scores, one row per handle (a ball-handling possession segment); 2025-26 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `LeagueID` | `league_id` |  |  | `Y` |  |
-| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2024-25``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. An NBA season tips off in late October and becomes the default in November (``2025-26`` through October 2026, ``2026-27`` from November 2026); a G League season (regular season from late December) in January; a Summer League (played in July, which stats.nba.com labels ``2026-27`` in 2026) in August; a draft combine (May) in June; a draft (``drafthistory``, a year; late June) in July. With season type ``Playoffs`` / ``PlayIn`` (or ``commonplayoffseries``) the NBA and the G League roll over in May, after their playoffs start; with ``All Star`` the NBA rolls over in March, after the February game (the G League has no All-Star rows and keeps its own rule). A month table cannot follow a lockout or pandemic calendar (1998-99, 2011-12, 2020-21): pass a season then. Without one stats.nba.com answers an empty HTTP 500 or every season summed. |
-| `SeasonType` | `season_type` |  |  | `Y` | Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs``, ``PlayIn`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` / ``PlayIn`` roll over in May (NBA, G League), ``All Star`` in March (NBA). |
+| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2025-26``; the default is the latest season with rows. Seasons before the endpoint's first (see Notes) answer HTTP 500. |
+| `SeasonType` | `season_type` |  |  | `Y` | Season type label, ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup); see Notes for the ones this endpoint answers. |
 
 ### Returns {#nba_stats_handlescore-returns}
 
@@ -735,39 +735,39 @@ Handle scores, one row per handle (a ball-handling possession segment); 2025-26 
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
-| `game_date` | String | Game date (YYYY-MM-DD). |
+| `game_date` | String | Game date as nba.com sends it, `M/D/YYYY` (a string, e.g. `10/21/2025`). |
 | `home_team_id` | Int64 | Unique identifier for the home team. |
 | `home_team_city` | String | Home team city / location. |
-| `home_team_name` | String | Home team name. |
+| `home_team_name` | String | Home team's nickname (e.g. `Thunder`). |
 | `home_team_abbreviation` | String | Home team's abbreviation. |
 | `away_team_id` | Int64 | Unique identifier for the away team. |
 | `away_team_city` | String | Away team city / location. |
-| `away_team_name` | String | Away team name. |
+| `away_team_name` | String | Away team's nickname (e.g. `Rockets`). |
 | `away_team_abbreviation` | String | Away team's abbreviation. |
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
-| `possession` | Int64 | Possession number within the game. |
+| `possession` | Int64 | nba.com's possession identifier within the game (an id, not a count: it runs into the hundreds and past 1,000). |
 | `start_game_clock` | String | Game clock (M:SS) when the handle began. |
 | `end_game_clock` | String | Game clock (M:SS) when the handle ended. |
 | `player_id` | Int64 | Unique player identifier. |
-| `player_name` | String | Player name. |
+| `player_name` | String | Ball handler's name (nba.com truncates long ones, e.g. `Shai Gilgeous-`). |
 | `team_id` | Int64 | Unique team identifier. |
 | `team_city` | String | Team city or region (e.g. 'Las Vegas'). |
-| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
+| `team_name` | String | Ball handler's team nickname (e.g. `Thunder`). |
 | `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
-| `handle_score` | Float64 | nba.com's handle score for the handle (its rating of the ball handling). |
+| `handle_score` | Float64 | nba.com's handle score for the handle, its rating of the ball handling (unpublished formula); only handles scoring 60 or more are returned. |
 | `dribbles` | Int64 | Dribbles in the handle. |
 | `through_legs_count` | Int64 | Between-the-legs dribbles in the handle. |
 | `behind_back_count` | Int64 | Behind-the-back dribbles in the handle. |
 | `hand_switch_count` | Int64 | Times the ball switched hands. |
-| `total_maneuvers` | Int64 | Dribble moves counted as maneuvers in the handle. |
+| `total_maneuvers` | Int64 | Dribble moves nba.com counts as maneuvers in the handle (its own count; not always the sum of the through-the-legs, behind-the-back and spin counts). |
 | `spin_count` | Int64 | Spin moves in the handle. |
 | `total_distance` | Float64 | Distance the ball handler travelled during the handle, in feet. |
-| `max_speed` | Float64 | Ball handler's top speed during the handle, as nba.com's tracking reports it. |
+| `max_speed` | Float64 | Ball handler's top speed during the handle (nba.com does not publish the unit; 2025-26 rows run about 8 to 25). |
 | `start_distance_to_basket` | Float64 | Ball handler's distance from the basket when the handle began, in feet. |
 | `end_distance_to_basket` | Float64 | Ball handler's distance from the basket when the handle ended, in feet. |
 | `net_distance_change` | Float64 | End minus start distance to the basket, in feet (negative = moved toward the basket). |
 | `avg_primary_defender_distance` | Float64 | Average distance to the primary defender during the handle, in feet. |
-| `defender_on_ground` | Boolean | Whether a defender ended up on the floor during the handle. |
+| `defender_on_ground` | Boolean | Whether a defender ended up on the floor during the handle (61 of 2,456 in the 2025-26 regular season). |
 | `video_data` | String | Clip metadata for the handle (GUID, video URLs, duration, thumbnails, captions) as a JSON string. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -1112,73 +1112,4 @@ Hustle stats box score.
 
 ```python
 nba_stats_hustlestatsboxscore()
-```
-
-## nba_stats_infographicfanduelplayer
-
-Infographic fanduel player.
-
-**Endpoint URL:** `GET https://stats.nba.com/stats/infographicfanduelplayer`
-
-**Valid URL:** [https://stats.nba.com/stats/infographicfanduelplayer?GameID=0022201086](https://stats.nba.com/stats/infographicfanduelplayer?GameID=0022201086)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `GameID` | `game_id` |  |  | `Y` |  |
-
-### Returns {#nba_stats_infographicfanduelplayer-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | Int64 | Unique player identifier. |
-| `player_name` | String | Player name. |
-| `team_id` | Int64 | Unique team identifier. |
-| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
-| `jersey_num` | String | Jersey number worn by the player. |
-| `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
-| `location` | String | Location. |
-| `fan_duel_pts` | Float64 | Scoring or score-margin metric for fan duel points in the requested NBA or WNBA Stats split. |
-| `nba_fantasy_pts` | Float64 | Nba fantasy points for the requested NBA or WNBA Stats split. |
-| `usg_pct` | Float64 | Percentage or rate for usage percentage in the requested NBA or WNBA Stats split. |
-| `min` | Float64 | Minutes played. |
-| `fgm` | Int64 | Field goals made. |
-| `fga` | Int64 | Field goal attempts. |
-| `fg_pct` | Float64 | Field goal percentage (0-1). |
-| `fg3_m` | Int64 | Three-point field goals made. |
-| `fg3_a` | Int64 | Three-point field goal attempts. |
-| `fg3_pct` | Float64 | Three-point field goal percentage (0-1). |
-| `ftm` | Int64 | Free throws made. |
-| `fta` | Int64 | Free throw attempts. |
-| `ft_pct` | Float64 | Free throw percentage (0-1). |
-| `oreb` | Int64 | Offensive rebounds. |
-| `dreb` | Int64 | Defensive rebounds. |
-| `reb` | Int64 | Rebounds per game. |
-| `ast` | Int64 | Assists. |
-| `tov` | Int64 | Turnovers. |
-| `stl` | Int64 | Steals. |
-| `blk` | Int64 | Blocks. |
-| `blka` | Int64 | Blocked field-goal attempts against for the requested NBA or WNBA Stats split. |
-| `pf` | Int64 | Personal fouls. |
-| `pfd` | Int64 | Personal fouls drawn for the requested NBA or WNBA Stats split. |
-| `pts` | Int64 | Points scored. |
-| `plus_minus` | Int64 | Plus/minus point differential while on court. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#nba_stats_infographicfanduelplayer-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-| `ImportError` | `curl_cffi` is not installed -- stats.nba.com / stats.wnba.com block plain `requests`, so the transport needs it (`pip install curl_cffi` or `sportsdataverse[all]`). |
-
-### Example {#nba_stats_infographicfanduelplayer-example}
-
-```python
-nba_stats_infographicfanduelplayer()
 ```

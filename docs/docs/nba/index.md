@@ -531,7 +531,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ho
 | [`nba_stats_homepageleaders`](reference/nba_stats/other#nba_stats_homepageleaders) | [`nba_homepageleaders`](https://hoopR.sportsdataverse.org/reference/nba_homepageleaders.html) |
 | [`nba_stats_homepagev2`](reference/nba_stats/other#nba_stats_homepagev2) | [`nba_homepagev2`](https://hoopR.sportsdataverse.org/reference/nba_homepagev2.html) |
 | [`nba_stats_hustlestatsboxscore`](reference/nba_stats/other#nba_stats_hustlestatsboxscore) | [`nba_hustlestatsboxscore`](https://hoopR.sportsdataverse.org/reference/nba_hustlestatsboxscore.html) |
-| [`nba_stats_infographicfanduelplayer`](reference/nba_stats/other#nba_stats_infographicfanduelplayer) | [`nba_infographicfanduelplayer`](https://hoopR.sportsdataverse.org/reference/nba_infographicfanduelplayer.html) |
+| [`nba_stats_infographicfanduelplayer`](reference/nba_stats/other-2#nba_stats_infographicfanduelplayer) | [`nba_infographicfanduelplayer`](https://hoopR.sportsdataverse.org/reference/nba_infographicfanduelplayer.html) |
 | [`nba_stats_leaderstiles`](reference/nba_stats/other-2#nba_stats_leaderstiles) | [`nba_leaderstiles`](https://hoopR.sportsdataverse.org/reference/nba_leaderstiles.html) |
 | [`nba_stats_leaguedashlineups`](reference/nba_stats/leaguedash#nba_stats_leaguedashlineups) | [`nba_leaguedashlineups`](https://hoopR.sportsdataverse.org/reference/nba_leaguedashlineups.html) |
 | [`nba_stats_leaguedashoppptshot`](reference/nba_stats/leaguedash#nba_stats_leaguedashoppptshot) | [`nba_leaguedashoppptshot`](https://hoopR.sportsdataverse.org/reference/nba_leaguedashoppptshot.html) |

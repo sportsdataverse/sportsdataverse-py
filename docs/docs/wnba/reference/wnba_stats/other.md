@@ -1,11 +1,11 @@
 ---
-title: "WNBA — WNBA Stats API (stats.wnba.com) — Other: alltimeleadersgrids–playbyplayv2"
-sidebar_label: "Other: alltimeleadersgrids–playbyplayv2"
+title: "WNBA — WNBA Stats API (stats.wnba.com) — Other: alltimeleadersgrids–leaderstiles"
+sidebar_label: "Other: alltimeleadersgrids–leaderstiles"
 sidebar_position: 27
-description: "WNBA — WNBA Stats API (stats.wnba.com) — Other: alltimeleadersgrids–playbyplayv2 — function reference in sdv-py, the SportsDataverse Python package."
+description: "WNBA — WNBA Stats API (stats.wnba.com) — Other: alltimeleadersgrids–leaderstiles — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# WNBA — WNBA Stats API (stats.wnba.com) — Other: alltimeleadersgrids–playbyplayv2
+# WNBA — WNBA Stats API (stats.wnba.com) — Other: alltimeleadersgrids–leaderstiles
 
 ## wnba_stats_alltimeleadersgrids
 
@@ -646,8 +646,8 @@ Gravity leaders, one row per player; 2025 onward.
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `LeagueID` | `league_id` |  |  | `Y` |  |
-| `Season` | `season` |  |  | `Y` | Season year, e.g. ``2024``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. A WNBA season tips off in mid-May and becomes the default in June (``2025`` through May 2026, ``2026`` from June 2026); a draft (``drafthistory``, mid-April) in May. With season type ``Playoffs`` (or ``commonplayoffseries``) the WNBA rolls over in October, after its mid-September playoffs start; with ``All Star`` in August, after the July game. A month table cannot follow a lockout or pandemic calendar: pass a season then. Without one stats.wnba.com answers an empty HTTP 500 or every season summed. |
-| `SeasonType` | `season_type` |  |  | `Y` | Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` rolls over in October, ``All Star`` in August. |
+| `Season` | `season` |  |  | `Y` | Season, a year, e.g. ``2025``; the default is the latest season with rows. 2024 and earlier answer HTTP 500. |
+| `SeasonType` | `season_type` |  |  | `Y` | Season type label, ``Regular Season`` (the default) or ``Playoffs``. |
 | `TeamID` | `team_id_nullable` |  |  | `Y` | Team filter; ``0`` (the default) for every team. |
 
 ### Returns {#wnba_stats_gravityleaders-returns}
@@ -656,34 +656,34 @@ Gravity leaders, one row per player; 2025 onward.
 
 | col_name | type | description |
 |---|---|---|
-| `playerid` | Int64 | Playerid. |
-| `firstname` | String | Firstname. |
-| `lastname` | String | Lastname. |
+| `playerid` | Int64 | Unique player identifier (nba.com / wnba.com `PERSON_ID`). |
+| `firstname` | String | Player's first name. |
+| `lastname` | String | Player's last name. |
 | `jerseynum` | String | Player's jersey number. |
-| `teamid` | Int64 | Teamid. |
-| `teamabbreviation` | String | Teamabbreviation. |
-| `teamname` | String | Teamname. |
-| `teamcity` | String | Teamcity. |
-| `frames` | Int64 | Frames. |
-| `gravityscore` | Float64 | Gravityscore. |
-| `avggravityscore` | Float64 | Avggravityscore. |
-| `onballperimeterframes` | Int64 | Onballperimeterframes. |
-| `onballperimetergravityscore` | Float64 | Onballperimetergravityscore. |
-| `avgonballperimetergravityscore` | Float64 | Avgonballperimetergravityscore. |
-| `offballperimeterframes` | Int64 | Offballperimeterframes. |
-| `offballperimetergravityscore` | Float64 | Offballperimetergravityscore. |
-| `avgoffballperimetergravityscore` | Float64 | Avgoffballperimetergravityscore. |
-| `onballinteriorframes` | Int64 | Onballinteriorframes. |
-| `onballinteriorgravityscore` | Float64 | Onballinteriorgravityscore. |
-| `avgonballinteriorgravityscore` | Float64 | Avgonballinteriorgravityscore. |
-| `offballinteriorframes` | Int64 | Offballinteriorframes. |
-| `offballinteriorgravityscore` | Float64 | Offballinteriorgravityscore. |
-| `avgoffballinteriorgravityscore` | Float64 | Avgoffballinteriorgravityscore. |
-| `gamesplayed` | Int64 | Gamesplayed. |
-| `minutes` | Float64 | Minutes played, formatted MM:SS (V3 PT-duration parsed) or decimal minutes (V2). |
-| `pts` | Float64 | Points scored. |
-| `reb` | Float64 | Total rebounds. |
-| `ast` | Float64 | Assists. |
+| `teamid` | Int64 | Unique team identifier of the player's team. |
+| `teamabbreviation` | String | Short team abbreviation (e.g. `OKC`). |
+| `teamname` | String | Team nickname (e.g. `Thunder`); the city is `teamcity`. |
+| `teamcity` | String | Team city or region (e.g. `Oklahoma City`). |
+| `frames` | Int64 | Tracking frames counted for the player; the four `*frames` columns below sum to it. |
+| `gravityscore` | Float64 | Gravity score: nba.com's model of how much defensive attention the player draws (higher = pulls defenders toward him or her; can be negative). Unpublished formula. |
+| `avggravityscore` | Float64 | nba.com's averaged gravity score, a second aggregation of the same measure (its weighting is unpublished; in 2025-26 it differs from `gravityscore` by up to about 3). |
+| `onballperimeterframes` | Int64 | Tracking frames with the player with the ball on the perimeter. |
+| `onballperimetergravityscore` | Float64 | Gravity score on the frames with the player with the ball on the perimeter. |
+| `avgonballperimetergravityscore` | Float64 | Averaged gravity score on the frames with the player with the ball on the perimeter (as `avggravityscore`). |
+| `offballperimeterframes` | Int64 | Tracking frames with the player off the ball on the perimeter. |
+| `offballperimetergravityscore` | Float64 | Gravity score on the frames with the player off the ball on the perimeter. |
+| `avgoffballperimetergravityscore` | Float64 | Averaged gravity score on the frames with the player off the ball on the perimeter (as `avggravityscore`). |
+| `onballinteriorframes` | Int64 | Tracking frames with the player with the ball in the interior. |
+| `onballinteriorgravityscore` | Float64 | Gravity score on the frames with the player with the ball in the interior. |
+| `avgonballinteriorgravityscore` | Float64 | Averaged gravity score on the frames with the player with the ball in the interior (as `avggravityscore`). |
+| `offballinteriorframes` | Int64 | Tracking frames with the player off the ball in the interior. |
+| `offballinteriorgravityscore` | Float64 | Gravity score on the frames with the player off the ball in the interior. |
+| `avgoffballinteriorgravityscore` | Float64 | Averaged gravity score on the frames with the player off the ball in the interior (as `avggravityscore`). |
+| `gamesplayed` | Int64 | Games played in the season and season type asked for. |
+| `minutes` | Float64 | Minutes per game. |
+| `pts` | Float64 | Points per game. |
+| `reb` | Float64 | Rebounds per game. |
+| `ast` | Float64 | Assists per game. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -1151,84 +1151,4 @@ Leaders tiles.
 
 ```python
 wnba_stats_leaderstiles(league_id='10', season='2024')
-```
-
-## wnba_stats_playbyplayv2
-
-Play by play v2.
-
-**Endpoint URL:** `GET https://stats.wnba.com/stats/playbyplayv2`
-
-**Valid URL:** [https://stats.wnba.com/stats/playbyplayv2?EndPeriod=0&GameID=1022200034&StartPeriod=0](https://stats.wnba.com/stats/playbyplayv2?EndPeriod=0&GameID=1022200034&StartPeriod=0)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `EndPeriod` | `end_period` |  |  | `Y` |  |
-| `GameID` | `game_id` |  |  | `Y` |  |
-| `StartPeriod` | `start_period` |  |  | `Y` |  |
-
-### Returns {#wnba_stats_playbyplayv2-returns}
-
-**`return_parsed=True`** (default) — A dict of DataFrames keyed by result-set name (`PlayByPlay`, `AvailableVideo`) (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
-
-**PlayByPlay**
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | String | Unique game identifier. |
-| `eventnum` | Int64 | Sequential event number within the game's play-by-play feed. |
-| `eventmsgtype` | Int64 | Numeric event type code (1 = made shot, 2 = missed shot, 3 = free throw, 4 = rebound, 5 = turnover, 6 = foul, ...). |
-| `eventmsgactiontype` | Int64 | Numeric sub-type code refining eventmsgtype (e.g. the specific shot, foul, or turnover variety). |
-| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
-| `wctimestring` | String | Wall-clock time of day when the event occurred. |
-| `pctimestring` | String | Game clock remaining in the period when the event occurred (MM:SS). |
-| `homedescription` | String | Text description of the event from the home team's perspective; empty when not a home-team action. |
-| `neutraldescription` | String | Neutral text description of the event (e.g. period start/end); empty for team actions. |
-| `visitordescription` | String | Text description of the event from the visiting team's perspective; empty when not a visitor action. |
-| `score` | String | Final score. |
-| `scoremargin` | String | Score margin after the event ('TIE' when tied); empty on non-scoring events. |
-| `person1_type` | Int64 |  |
-| `player1_id` | Int64 | V2 PBP primary player ID (e.g. shooter / fouler). |
-| `player1_name` | String | V2 PBP primary player name. |
-| `player1_team_id` | Int64 | Team ID of player1. |
-| `player1_team_city` | String | Player1 team city. |
-| `player1_team_nickname` | String | Player1 team nickname. |
-| `player1_team_abbreviation` | String | Player1 team abbreviation. |
-| `person2_type` | Int64 |  |
-| `player2_id` | Int64 | V2 PBP secondary player ID (e.g. assister / fouled-by). |
-| `player2_name` | String | V2 PBP secondary player name. |
-| `player2_team_id` | Int64 | Team ID of player2. |
-| `player2_team_city` | String | Player2 team city. |
-| `player2_team_nickname` | String | Player2 team nickname. |
-| `player2_team_abbreviation` | String | Player2 team abbreviation. |
-| `person3_type` | Int64 |  |
-| `player3_id` | Int64 | V2 PBP tertiary player ID (e.g. blocker). |
-| `player3_name` | String | V2 PBP tertiary player name. |
-| `player3_team_id` | Int64 | Team ID of player3. |
-| `player3_team_city` | String | Player3 team city. |
-| `player3_team_nickname` | String | Player3 team nickname. |
-| `player3_team_abbreviation` | String | Player3 team abbreviation. |
-| `video_available_flag` | Int64 | Video available flag. |
-
-**AvailableVideo**
-
-| col_name | type | description |
-|---|---|---|
-| `video_available_flag` | Int64 | Video available flag. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#wnba_stats_playbyplayv2-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-| `ImportError` | `curl_cffi` is not installed -- stats.nba.com / stats.wnba.com block plain `requests`, so the transport needs it (`pip install curl_cffi` or `sportsdataverse[all]`). |
-
-### Example {#wnba_stats_playbyplayv2-example}
-
-```python
-wnba_stats_playbyplayv2()
 ```

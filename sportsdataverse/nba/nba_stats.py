@@ -1965,8 +1965,8 @@ def nba_stats_dunkscoreleaders(
 
     Args:
         league_id: LeagueID query parameter.
-        season: Season label, e.g. ``2024-25``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. An NBA season tips off in late October and becomes the default in November (``2025-26`` through October 2026, ``2026-27`` from November 2026); a G League season (regular season from late December) in January; a Summer League (played in July, which stats.nba.com labels ``2026-27`` in 2026) in August; a draft combine (May) in June; a draft (``drafthistory``, a year; late June) in July. With season type ``Playoffs`` / ``PlayIn`` (or ``commonplayoffseries``) the NBA and the G League roll over in May, after their playoffs start; with ``All Star`` the NBA rolls over in March, after the February game (the G League has no All-Star rows and keeps its own rule). A month table cannot follow a lockout or pandemic calendar (1998-99, 2011-12, 2020-21): pass a season then. Without one stats.nba.com answers an empty HTTP 500 or every season summed.
-        season_type: Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs``, ``PlayIn`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` / ``PlayIn`` roll over in May (NBA, G League), ``All Star`` in March (NBA).
+        season: Season label, e.g. ``2025-26``; the default is the latest season with rows. Seasons before the endpoint's first (see Notes) answer HTTP 500.
+        season_type: Season type label, ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup); see Notes for the ones this endpoint answers.
         team_id_nullable: Team filter; ``0`` (the default) for every team.
         player_id_nullable: Player filter; leave it ``None`` for every player (an empty string is HTTP 400).
         game_id_nullable: Game filter, a 10-digit game id; leave it ``None`` for every game.
@@ -1993,6 +1993,7 @@ def nba_stats_dunkscoreleaders(
         * No qualifier: every dunk (11,533 in the 2025-26 regular season).
         * stats.nba.com answers 2023-24 and earlier seasons, and the G League (``league_id='20'``), with an empty HTTP 500, raised as ``AssetFetchError``. The WNBA (``league_id='10'``) answers HTTP 500 too.
         * ``team_id_nullable``, ``player_id_nullable`` and ``game_id_nullable`` filter the season's dunks.
+        * Season types ``Regular Season``, ``Playoffs``, ``PlayIn`` and ``IST`` (the NBA Cup) all answer (2025-26).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -2387,8 +2388,8 @@ def nba_stats_gravityleaders(
 
     Args:
         league_id: LeagueID query parameter.
-        season: Season label, e.g. ``2024-25``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. An NBA season tips off in late October and becomes the default in November (``2025-26`` through October 2026, ``2026-27`` from November 2026); a G League season (regular season from late December) in January; a Summer League (played in July, which stats.nba.com labels ``2026-27`` in 2026) in August; a draft combine (May) in June; a draft (``drafthistory``, a year; late June) in July. With season type ``Playoffs`` / ``PlayIn`` (or ``commonplayoffseries``) the NBA and the G League roll over in May, after their playoffs start; with ``All Star`` the NBA rolls over in March, after the February game (the G League has no All-Star rows and keeps its own rule). A month table cannot follow a lockout or pandemic calendar (1998-99, 2011-12, 2020-21): pass a season then. Without one stats.nba.com answers an empty HTTP 500 or every season summed.
-        season_type: Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs``, ``PlayIn`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` / ``PlayIn`` roll over in May (NBA, G League), ``All Star`` in March (NBA).
+        season: Season label, e.g. ``2025-26``; the default is the latest season with rows. Seasons before the endpoint's first (see Notes) answer HTTP 500.
+        season_type: Season type label, ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup); see Notes for the ones this endpoint answers.
         team_id_nullable: Team filter; ``0`` (the default) for every team.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -2413,7 +2414,7 @@ def nba_stats_gravityleaders(
         * Qualified rows only: stats.nba.com applies a minimum server-side and no query parameter lifts it (a team filter keeps the same cut). Read off the returned minima on 2026-12-07: GP >= 55 and 8.4 minutes a game for the full 2025-26 season (234 players), GP >= 14 early in 2026-27.
         * stats.nba.com answers 2024-25 and earlier seasons, and the G League (``league_id='20'``), with an empty HTTP 500, raised as ``AssetFetchError``.
         * WNBA rows (2025 and 2026, regular season and playoffs): ``wnba_stats_gravityleaders``.
-        * Season types ``Regular Season``, ``Playoffs``, ``PlayIn`` and ``IST`` (the NBA Cup) all answer.
+        * Season types ``Regular Season``, ``Playoffs``, ``PlayIn`` and ``IST`` (the NBA Cup) all answer (2025-26).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -2449,8 +2450,8 @@ def nba_stats_handlescore(
 
     Args:
         league_id: LeagueID query parameter.
-        season: Season label, e.g. ``2024-25``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. An NBA season tips off in late October and becomes the default in November (``2025-26`` through October 2026, ``2026-27`` from November 2026); a G League season (regular season from late December) in January; a Summer League (played in July, which stats.nba.com labels ``2026-27`` in 2026) in August; a draft combine (May) in June; a draft (``drafthistory``, a year; late June) in July. With season type ``Playoffs`` / ``PlayIn`` (or ``commonplayoffseries``) the NBA and the G League roll over in May, after their playoffs start; with ``All Star`` the NBA rolls over in March, after the February game (the G League has no All-Star rows and keeps its own rule). A month table cannot follow a lockout or pandemic calendar (1998-99, 2011-12, 2020-21): pass a season then. Without one stats.nba.com answers an empty HTTP 500 or every season summed.
-        season_type: Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs``, ``PlayIn`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` / ``PlayIn`` roll over in May (NBA, G League), ``All Star`` in March (NBA).
+        season: Season label, e.g. ``2025-26``; the default is the latest season with rows. Seasons before the endpoint's first (see Notes) answer HTTP 500.
+        season_type: Season type label, ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup); see Notes for the ones this endpoint answers.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -2473,7 +2474,7 @@ def nba_stats_handlescore(
         * Rows come from the payload's ``handleScores`` list (result set ``HandleScores``). The endpoint ignores team, player and game filters, so one call returns the whole season (2,456 rows, about 6.7 MB, for the 2025-26 regular season). ``video_data`` is the clip metadata object as a JSON string.
         * Only handles with ``handle_score`` >= 60 are returned (a server-side cut no parameter lifts): 1 to 7 per game.
         * stats.nba.com answers 2024-25 and earlier seasons, and the G League (``league_id='20'``), with an empty HTTP 500, raised as ``AssetFetchError``. The WNBA (``league_id='10'``) answers HTTP 500 too.
-        * Season types ``Regular Season``, ``Playoffs``, ``PlayIn`` and ``IST`` (the NBA Cup) all answer.
+        * Season types ``Regular Season`` and ``Playoffs`` answer (2025-26); ``PlayIn`` and ``IST`` are HTTP 500.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -5767,8 +5768,8 @@ def nba_stats_leverageleaders(
 
     Args:
         league_id: LeagueID query parameter.
-        season: Season label, e.g. ``2024-25``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. An NBA season tips off in late October and becomes the default in November (``2025-26`` through October 2026, ``2026-27`` from November 2026); a G League season (regular season from late December) in January; a Summer League (played in July, which stats.nba.com labels ``2026-27`` in 2026) in August; a draft combine (May) in June; a draft (``drafthistory``, a year; late June) in July. With season type ``Playoffs`` / ``PlayIn`` (or ``commonplayoffseries``) the NBA and the G League roll over in May, after their playoffs start; with ``All Star`` the NBA rolls over in March, after the February game (the G League has no All-Star rows and keeps its own rule). A month table cannot follow a lockout or pandemic calendar (1998-99, 2011-12, 2020-21): pass a season then. Without one stats.nba.com answers an empty HTTP 500 or every season summed.
-        season_type: Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs``, ``PlayIn`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` / ``PlayIn`` roll over in May (NBA, G League), ``All Star`` in March (NBA).
+        season: Season label, e.g. ``2025-26``; the default is the latest season with rows. Seasons before the endpoint's first (see Notes) answer HTTP 500.
+        season_type: Season type label, ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup); see Notes for the ones this endpoint answers.
         team_id_nullable: Team filter; ``0`` (the default) for every team.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -5789,10 +5790,10 @@ def nba_stats_leverageleaders(
             nba_stats_leverageleaders(league_id='00', season='2025-26')
 
     Notes:
-        * Rows come from the payload's ``leaders`` list (result set ``Leaders``): offense, defense and full leverage with the shooting, turnover, rebound, creation and on-ball defense parts.
+        * Rows come from the payload's ``leaders`` list (result set ``Leaders``): offense, defense and full leverage with its shooting, turnover, rebound, creation and on-ball defense components.
         * Qualified rows only: stats.nba.com applies a minimum server-side and no query parameter lifts it (a team filter keeps the same cut). Read off the returned minima on 2026-12-07: GP >= 57 and 8.5 minutes a game for the full 2025-26 season (234 players), GP >= 15 early in 2026-27.
         * stats.nba.com answers 2024-25 and earlier seasons, and the G League (``league_id='20'``), with an empty HTTP 500, raised as ``AssetFetchError``. The WNBA (``league_id='10'``) answers HTTP 500 too.
-        * Season types ``Regular Season``, ``Playoffs``, ``PlayIn`` and ``IST`` (the NBA Cup) all answer.
+        * Season types ``Regular Season``, ``Playoffs``, ``PlayIn`` and ``IST`` (the NBA Cup) all answer (2025-26).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -8952,8 +8953,8 @@ def nba_stats_shotqualityleaders(
 
     Args:
         league_id: LeagueID query parameter.
-        season: Season label, e.g. ``2024-25``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. An NBA season tips off in late October and becomes the default in November (``2025-26`` through October 2026, ``2026-27`` from November 2026); a G League season (regular season from late December) in January; a Summer League (played in July, which stats.nba.com labels ``2026-27`` in 2026) in August; a draft combine (May) in June; a draft (``drafthistory``, a year; late June) in July. With season type ``Playoffs`` / ``PlayIn`` (or ``commonplayoffseries``) the NBA and the G League roll over in May, after their playoffs start; with ``All Star`` the NBA rolls over in March, after the February game (the G League has no All-Star rows and keeps its own rule). A month table cannot follow a lockout or pandemic calendar (1998-99, 2011-12, 2020-21): pass a season then. Without one stats.nba.com answers an empty HTTP 500 or every season summed.
-        season_type: Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs``, ``PlayIn`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` / ``PlayIn`` roll over in May (NBA, G League), ``All Star`` in March (NBA).
+        season: Season label, e.g. ``2025-26``; the default is the latest season with rows. Seasons before the endpoint's first (see Notes) answer HTTP 500.
+        season_type: Season type label, ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup); see Notes for the ones this endpoint answers.
         team_id_nullable: Team filter; ``0`` (the default) for every team.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -8978,7 +8979,7 @@ def nba_stats_shotqualityleaders(
         * Qualified rows only: stats.nba.com applies a minimum server-side and no query parameter lifts it (a team filter keeps the same cut). Read off the returned minima on 2026-12-07: FGA >= 455 for the full 2025-26 season (125 players), FGA >= 124 about 24 games into 2026-27.
         * stats.nba.com answers 2024-25 and earlier seasons, and the G League (``league_id='20'``), with an empty HTTP 500, raised as ``AssetFetchError``.
         * WNBA rows (2025 and 2026, regular season and playoffs): ``wnba_stats_shotqualityleaders``.
-        * Season types ``Regular Season``, ``Playoffs``, ``PlayIn`` and ``IST`` (the NBA Cup) all answer.
+        * Season types ``Regular Season``, ``Playoffs``, ``PlayIn`` and ``IST`` (the NBA Cup) all answer (2025-26).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -11481,8 +11482,8 @@ def nba_stats_zonedefenseteamleaders(
 
     Args:
         league_id: LeagueID query parameter.
-        season: Season label, e.g. ``2024-25``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. An NBA season tips off in late October and becomes the default in November (``2025-26`` through October 2026, ``2026-27`` from November 2026); a G League season (regular season from late December) in January; a Summer League (played in July, which stats.nba.com labels ``2026-27`` in 2026) in August; a draft combine (May) in June; a draft (``drafthistory``, a year; late June) in July. With season type ``Playoffs`` / ``PlayIn`` (or ``commonplayoffseries``) the NBA and the G League roll over in May, after their playoffs start; with ``All Star`` the NBA rolls over in March, after the February game (the G League has no All-Star rows and keeps its own rule). A month table cannot follow a lockout or pandemic calendar (1998-99, 2011-12, 2020-21): pass a season then. Without one stats.nba.com answers an empty HTTP 500 or every season summed.
-        season_type: Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs``, ``PlayIn`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` / ``PlayIn`` roll over in May (NBA, G League), ``All Star`` in March (NBA).
+        season: Season label, e.g. ``2025-26``; the default is the latest season with rows. Seasons before the endpoint's first (see Notes) answer HTTP 500.
+        season_type: Season type label, ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup); see Notes for the ones this endpoint answers.
         type_grouping: ``defense`` (the default) or ``offense``: the team's zone possessions on defense or on offense. The API's ``type`` parameter, echoed back as ``typeGrouping``.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -11504,9 +11505,9 @@ def nba_stats_zonedefenseteamleaders(
 
     Notes:
         * Rows come from the payload's ``teamZoneDefense`` list (result set ``TeamZoneDefense``): zone possessions, points per zone possession, and zone vs no-zone shot mix, turnovers, rebounds and FG%.
-        * No qualifier: all 30 teams.
+        * No qualifier: every team that played (30 in the 2025-26 regular season, 16 in its playoffs).
         * stats.nba.com answers 2024-25 and earlier seasons, and the G League (``league_id='20'``), with an empty HTTP 500, raised as ``AssetFetchError``. The WNBA (``league_id='10'``) answers HTTP 500 too.
-        * Season types ``Regular Season``, ``Playoffs``, ``PlayIn`` and ``IST`` (the NBA Cup) all answer.
+        * Season types ``Regular Season``, ``Playoffs`` and ``PlayIn`` answer (2025-26); ``IST`` is HTTP 500.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {

@@ -192,7 +192,7 @@ toc_max_heading_level: 2
 | [wnba_stats_hustlestatsboxscore](wnba_stats/other.md#wnba_stats_hustlestatsboxscore) | Hustle stats box score. |
 | [wnba_stats_infographicfanduelplayer](wnba_stats/other.md#wnba_stats_infographicfanduelplayer) | Infographic fanduel player. |
 | [wnba_stats_leaderstiles](wnba_stats/other.md#wnba_stats_leaderstiles) | Leaders tiles. |
-| [wnba_stats_playbyplayv2](wnba_stats/other.md#wnba_stats_playbyplayv2) | Play by play v2. |
+| [wnba_stats_playbyplayv2](wnba_stats/other-2.md#wnba_stats_playbyplayv2) | Play by play v2. |
 | [wnba_stats_playbyplayv3](wnba_stats/other-2.md#wnba_stats_playbyplayv3) | Play by play v3. |
 | [wnba_stats_shotqualityleaders](wnba_stats/other-2.md#wnba_stats_shotqualityleaders) | Shot quality (shot difficulty) leaders, one row per qualified shooter; 2025 onward. |
 | [wnba_stats_videostatus](wnba_stats/other-2.md#wnba_stats_videostatus) | Video status. |

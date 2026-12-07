@@ -1,11 +1,80 @@
 ---
-title: "NBA — NBA Stats API (stats.nba.com) — Other: leaderstiles–zonedefenseteamleaders"
-sidebar_label: "Other: leaderstiles–zonedefenseteamleaders"
+title: "NBA — NBA Stats API (stats.nba.com) — Other: infographicfanduelplayer–zonedefenseteamleaders"
+sidebar_label: "Other: infographicfanduelplayer–zonedefenseteamleaders"
 sidebar_position: 31
-description: "NBA — NBA Stats API (stats.nba.com) — Other: leaderstiles–zonedefenseteamleaders — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — NBA Stats API (stats.nba.com) — Other: infographicfanduelplayer–zonedefenseteamleaders — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NBA — NBA Stats API (stats.nba.com) — Other: leaderstiles–zonedefenseteamleaders
+# NBA — NBA Stats API (stats.nba.com) — Other: infographicfanduelplayer–zonedefenseteamleaders
+
+## nba_stats_infographicfanduelplayer
+
+Infographic fanduel player.
+
+**Endpoint URL:** `GET https://stats.nba.com/stats/infographicfanduelplayer`
+
+**Valid URL:** [https://stats.nba.com/stats/infographicfanduelplayer?GameID=0022201086](https://stats.nba.com/stats/infographicfanduelplayer?GameID=0022201086)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `GameID` | `game_id` |  |  | `Y` |  |
+
+### Returns {#nba_stats_infographicfanduelplayer-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | Unique player identifier. |
+| `player_name` | String | Player name. |
+| `team_id` | Int64 | Unique team identifier. |
+| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
+| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
+| `jersey_num` | String | Jersey number worn by the player. |
+| `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
+| `location` | String | Location. |
+| `fan_duel_pts` | Float64 | Scoring or score-margin metric for fan duel points in the requested NBA or WNBA Stats split. |
+| `nba_fantasy_pts` | Float64 | Nba fantasy points for the requested NBA or WNBA Stats split. |
+| `usg_pct` | Float64 | Percentage or rate for usage percentage in the requested NBA or WNBA Stats split. |
+| `min` | Float64 | Minutes played. |
+| `fgm` | Int64 | Field goals made. |
+| `fga` | Int64 | Field goal attempts. |
+| `fg_pct` | Float64 | Field goal percentage (0-1). |
+| `fg3_m` | Int64 | Three-point field goals made. |
+| `fg3_a` | Int64 | Three-point field goal attempts. |
+| `fg3_pct` | Float64 | Three-point field goal percentage (0-1). |
+| `ftm` | Int64 | Free throws made. |
+| `fta` | Int64 | Free throw attempts. |
+| `ft_pct` | Float64 | Free throw percentage (0-1). |
+| `oreb` | Int64 | Offensive rebounds. |
+| `dreb` | Int64 | Defensive rebounds. |
+| `reb` | Int64 | Rebounds per game. |
+| `ast` | Int64 | Assists. |
+| `tov` | Int64 | Turnovers. |
+| `stl` | Int64 | Steals. |
+| `blk` | Int64 | Blocks. |
+| `blka` | Int64 | Blocked field-goal attempts against for the requested NBA or WNBA Stats split. |
+| `pf` | Int64 | Personal fouls. |
+| `pfd` | Int64 | Personal fouls drawn for the requested NBA or WNBA Stats split. |
+| `pts` | Int64 | Points scored. |
+| `plus_minus` | Int64 | Plus/minus point differential while on court. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#nba_stats_infographicfanduelplayer-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+| `ImportError` | `curl_cffi` is not installed -- stats.nba.com / stats.wnba.com block plain `requests`, so the transport needs it (`pip install curl_cffi` or `sportsdataverse[all]`). |
+
+### Example {#nba_stats_infographicfanduelplayer-example}
+
+```python
+nba_stats_infographicfanduelplayer()
+```
 
 ## nba_stats_leaderstiles
 
@@ -105,8 +174,8 @@ Leverage leaders, one row per player; 2025-26 onward.
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `LeagueID` | `league_id` |  |  | `Y` |  |
-| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2024-25``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. An NBA season tips off in late October and becomes the default in November (``2025-26`` through October 2026, ``2026-27`` from November 2026); a G League season (regular season from late December) in January; a Summer League (played in July, which stats.nba.com labels ``2026-27`` in 2026) in August; a draft combine (May) in June; a draft (``drafthistory``, a year; late June) in July. With season type ``Playoffs`` / ``PlayIn`` (or ``commonplayoffseries``) the NBA and the G League roll over in May, after their playoffs start; with ``All Star`` the NBA rolls over in March, after the February game (the G League has no All-Star rows and keeps its own rule). A month table cannot follow a lockout or pandemic calendar (1998-99, 2011-12, 2020-21): pass a season then. Without one stats.nba.com answers an empty HTTP 500 or every season summed. |
-| `SeasonType` | `season_type` |  |  | `Y` | Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs``, ``PlayIn`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` / ``PlayIn`` roll over in May (NBA, G League), ``All Star`` in March (NBA). |
+| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2025-26``; the default is the latest season with rows. Seasons before the endpoint's first (see Notes) answer HTTP 500. |
+| `SeasonType` | `season_type` |  |  | `Y` | Season type label, ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup); see Notes for the ones this endpoint answers. |
 | `TeamID` | `team_id_nullable` |  |  | `Y` | Team filter; ``0`` (the default) for every team. |
 
 ### Returns {#nba_stats_leverageleaders-returns}
@@ -115,26 +184,26 @@ Leverage leaders, one row per player; 2025-26 onward.
 
 | col_name | type | description |
 |---|---|---|
-| `playerid` | Int64 | Playerid. |
-| `firstname` | String | Firstname. |
-| `lastname` | String | Lastname. |
-| `teamid` | Int64 | Teamid. |
-| `teamabbreviation` | String | Teamabbreviation. |
-| `teamname` | String | Teamname. |
-| `teamcity` | String | Teamcity. |
-| `offense` | Float64 | Offensive leverage: the player's modeled offensive impact, as nba.com publishes it. |
-| `defense` | Float64 | Defensive leverage: the player's modeled defensive impact, as nba.com publishes it. |
-| `full` | Float64 | Full leverage: offense plus defense. |
-| `shooting` | Float64 | Shooting part of offensive leverage. |
-| `turnovers` | Float64 | Total turnovers. |
-| `rebounds` | Float64 | Total rebounds. |
-| `creation` | Float64 | Shot-creation part of offensive leverage. |
-| `onballdef` | Float64 | On-ball defense part of defensive leverage. |
-| `gamesplayed` | Int64 | Gamesplayed. |
-| `minutes` | Float64 | Minutes played, formatted MM:SS (V3 PT-duration parsed) or decimal minutes (V2). |
-| `pts` | Float64 | Points scored. |
+| `playerid` | Int64 | Unique player identifier (nba.com / wnba.com `PERSON_ID`). |
+| `firstname` | String | Player's first name. |
+| `lastname` | String | Player's last name. |
+| `teamid` | Int64 | Unique team identifier of the player's team. |
+| `teamabbreviation` | String | Short team abbreviation (e.g. `OKC`). |
+| `teamname` | String | Team nickname (e.g. `Thunder`); the city is `teamcity`. |
+| `teamcity` | String | Team city or region (e.g. `Oklahoma City`). |
+| `offense` | Float64 | Offensive leverage: nba.com's modeled offensive impact (unpublished formula). Not the sum of the four offensive components. |
+| `defense` | Float64 | Defensive leverage: nba.com's modeled defensive impact (unpublished formula). |
+| `full` | Float64 | Full leverage: `offense` + `defense` (to rounding, within 0.0001). |
+| `shooting` | Float64 | Shooting component of offensive leverage. |
+| `turnovers` | Float64 | Turnover component of offensive leverage; negative (turnovers cost value), about -0.21 to -0.01 in 2025-26. |
+| `rebounds` | Float64 | Rebounding component of leverage; positive. |
+| `creation` | Float64 | Shot-creation component of offensive leverage. |
+| `onballdef` | Float64 | On-ball defense component of defensive leverage. |
+| `gamesplayed` | Int64 | Games played in the season and season type asked for. |
+| `minutes` | Float64 | Minutes per game. |
+| `pts` | Float64 | Points per game. |
 | `reb` | Float64 | Rebounds per game. |
-| `ast` | Float64 | Assists. |
+| `ast` | Float64 | Assists per game. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -439,8 +508,8 @@ Shot quality (shot difficulty) leaders, one row per qualified shooter; 2025-26 o
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `LeagueID` | `league_id` |  |  | `Y` |  |
-| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2024-25``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. An NBA season tips off in late October and becomes the default in November (``2025-26`` through October 2026, ``2026-27`` from November 2026); a G League season (regular season from late December) in January; a Summer League (played in July, which stats.nba.com labels ``2026-27`` in 2026) in August; a draft combine (May) in June; a draft (``drafthistory``, a year; late June) in July. With season type ``Playoffs`` / ``PlayIn`` (or ``commonplayoffseries``) the NBA and the G League roll over in May, after their playoffs start; with ``All Star`` the NBA rolls over in March, after the February game (the G League has no All-Star rows and keeps its own rule). A month table cannot follow a lockout or pandemic calendar (1998-99, 2011-12, 2020-21): pass a season then. Without one stats.nba.com answers an empty HTTP 500 or every season summed. |
-| `SeasonType` | `season_type` |  |  | `Y` | Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs``, ``PlayIn`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` / ``PlayIn`` roll over in May (NBA, G League), ``All Star`` in March (NBA). |
+| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2025-26``; the default is the latest season with rows. Seasons before the endpoint's first (see Notes) answer HTTP 500. |
+| `SeasonType` | `season_type` |  |  | `Y` | Season type label, ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup); see Notes for the ones this endpoint answers. |
 | `TeamID` | `team_id_nullable` |  |  | `Y` | Team filter; ``0`` (the default) for every team. |
 
 ### Returns {#nba_stats_shotqualityleaders-returns}
@@ -449,16 +518,16 @@ Shot quality (shot difficulty) leaders, one row per qualified shooter; 2025-26 o
 
 | col_name | type | description |
 |---|---|---|
-| `playerid` | Int64 | Playerid. |
-| `firstname` | String | Firstname. |
-| `lastname` | String | Lastname. |
+| `playerid` | Int64 | Unique player identifier (nba.com / wnba.com `PERSON_ID`). |
+| `firstname` | String | Player's first name. |
+| `lastname` | String | Player's last name. |
 | `playername` | String | Player's full name. |
 | `jerseynum` | String | Player's jersey number. |
 | `position` | String | Listed roster position (G, F, C, etc.). |
-| `teamid` | Int64 | Teamid. |
-| `teamcity` | String | Teamcity. |
-| `teamname` | String | Teamname. |
-| `teamabbreviation` | String | Teamabbreviation. |
+| `teamid` | Int64 | Unique team identifier of the player's team. |
+| `teamcity` | String | Team city or region (e.g. `Oklahoma City`). |
+| `teamname` | String | Team nickname (e.g. `Thunder`); the city is `teamcity`. |
+| `teamabbreviation` | String | Short team abbreviation (e.g. `OKC`). |
 | `avgshotquality` | Float64 | Average shot quality of the player's field-goal attempts: nba.com's modeled make probability of each shot, 0-1. |
 | `avgmadeshotquality` | Float64 | Average shot quality (modeled make probability, 0-1) of the player's made field goals. |
 | `avgmissedshotquality` | Float64 | Average shot quality (modeled make probability, 0-1) of the player's missed field goals. |
@@ -470,45 +539,45 @@ Shot quality (shot difficulty) leaders, one row per qualified shooter; 2025-26 o
 | `avgmadeshotquality3_pt` | Float64 | Average shot quality (modeled make probability, 0-1) of the player's made three-pointers. |
 | `avgmissedshotquality3_pt` | Float64 | Average shot quality (modeled make probability, 0-1) of the player's missed three-pointers. |
 | `fg2_m` | Int64 | Two-point field goals made. |
-| `fg2_m_rank` | Int64 | Player's rank among the returned players on `fg2_m`, as nba.com ranks it. |
+| `fg2_m_rank` | Int64 | Player's rank among the returned players on `fg2_m` (1 = the highest value), as nba.com ranks it. |
 | `fg2_a` | Int64 | Two-point field goals attempted. |
-| `fg2_a_rank` | Int64 | Player's rank among the returned players on `fg2_a`, as nba.com ranks it. |
+| `fg2_a_rank` | Int64 | Player's rank among the returned players on `fg2_a` (1 = the highest value), as nba.com ranks it. |
 | `fg3_m` | Int64 | Three-point field goals made. |
-| `fg3_m_rank` | Int64 | Player's rank among the returned players on `fg3_m`, as nba.com ranks it. |
+| `fg3_m_rank` | Int64 | Player's rank among the returned players on `fg3_m` (1 = the highest value), as nba.com ranks it. |
 | `fg3_a` | Int64 | Three-point field goals attempted. |
-| `fg3_a_rank` | Int64 | Player's rank among the returned players on `fg3_a`, as nba.com ranks it. |
+| `fg3_a_rank` | Int64 | Player's rank among the returned players on `fg3_a` (1 = the highest value), as nba.com ranks it. |
 | `fgm` | Int64 | Field goals made. |
-| `fgm_rank` | Int64 | Player's rank among the returned players on `fgm`, as nba.com ranks it. |
+| `fgm_rank` | Int64 | Player's rank among the returned players on `fgm` (1 = the highest value), as nba.com ranks it. |
 | `fga` | Int64 | Field goals attempted. |
-| `fga_rank` | Int64 | Player's rank among the returned players on `fga`, as nba.com ranks it. |
+| `fga_rank` | Int64 | Player's rank among the returned players on `fga` (1 = the highest value), as nba.com ranks it. |
 | `fgpct` | Float64 | Field-goal percentage (FGM / FGA), as a decimal. |
 | `fgpctaboveexpected` | Float64 | Field-goal percentage minus the percentage the player's shot quality predicts, as a decimal (positive = made more than expected). |
 | `fg3_pct` | Float64 | Three-point percentage (FG3M / FG3A), as a decimal. |
 | `fg3_pctaboveexpected` | Float64 | Three-point percentage minus the percentage the shot quality of those threes predicts, as a decimal. |
-| `avgdefensivehandheight` | Float64 | Average height of the closest defender's hand at the shot, as nba.com's tracking reports it. |
-| `avgdefenderballdistance` | Float64 | Average distance from the closest defender to the ball at the shot, as nba.com's tracking reports it. |
-| `avgshooterspeed` | Float64 | Average speed of the shooter at the shot, as nba.com's tracking reports it. |
-| `avgrotationdegrees` | Float64 | Average body rotation of the shooter at the shot, in degrees. |
-| `avgdefenderpressurescore` | Float64 | Average defender pressure score on the player's shots (nba.com's composite of defender proximity and contest). |
-| `avgshotquality_rank` | Int64 | Player's rank among the returned players on `avgshotquality`, as nba.com ranks it. |
-| `avgmadeshotquality_rank` | Int64 | Player's rank among the returned players on `avgmadeshotquality`, as nba.com ranks it. |
-| `avgmissedshotquality_rank` | Int64 | Player's rank among the returned players on `avgmissedshotquality`, as nba.com ranks it. |
-| `minshotqualityonmake_rank` | Int64 | Player's rank among the returned players on `minshotqualityonmake`, as nba.com ranks it. |
-| `avgshotquality2_pt_rank` | Int64 | Player's rank among the returned players on `avgshotquality2_pt`, as nba.com ranks it. |
-| `avgmadeshotquality2_pt_rank` | Int64 | Player's rank among the returned players on `avgmadeshotquality2_pt`, as nba.com ranks it. |
-| `avgmissedshotquality2_pt_rank` | Int64 | Player's rank among the returned players on `avgmissedshotquality2_pt`, as nba.com ranks it. |
-| `avgshotquality3_pt_rank` | Int64 | Player's rank among the returned players on `avgshotquality3_pt`, as nba.com ranks it. |
-| `avgmadeshotquality3_pt_rank` | Int64 | Player's rank among the returned players on `avgmadeshotquality3_pt`, as nba.com ranks it. |
-| `avgmissedshotquality3_pt_rank` | Int64 | Player's rank among the returned players on `avgmissedshotquality3_pt`, as nba.com ranks it. |
-| `fgpct_rank` | Int64 | Player's rank among the returned players on `fgpct`, as nba.com ranks it. |
-| `fgpctaboveexpected_rank` | Int64 | Player's rank among the returned players on `fgpctaboveexpected`, as nba.com ranks it. |
-| `fg3_pct_rank` | Int64 | Player's rank among the returned players on `fg3_pct`, as nba.com ranks it. |
-| `fg3_pctaboveexpected_rank` | Int64 | Player's rank among the returned players on `fg3_pctaboveexpected`, as nba.com ranks it. |
-| `avgdefensivehandheight_rank` | Int64 | Player's rank among the returned players on `avgdefensivehandheight`, as nba.com ranks it. |
-| `avgdefenderballdistance_rank` | Int64 | Player's rank among the returned players on `avgdefenderballdistance`, as nba.com ranks it. |
-| `avgshooterspeed_rank` | Int64 | Player's rank among the returned players on `avgshooterspeed`, as nba.com ranks it. |
-| `avgrotationdegrees_rank` | Int64 | Player's rank among the returned players on `avgrotationdegrees`, as nba.com ranks it. |
-| `avgdefenderpressurescore_rank` | Int64 | Player's rank among the returned players on `avgdefenderpressurescore`, as nba.com ranks it. |
+| `avgdefensivehandheight` | Float64 | Average height of the closest defender's hand at the shot; nba.com does not publish the unit and it differs by league: NBA rows run about 75 to 95 (inches, by the size), WNBA rows about 6.5 (feet). |
+| `avgdefenderballdistance` | Float64 | Average distance from the closest defender to the ball at the shot; nba.com does not publish the unit and it differs by league: NBA rows run about 27 to 50, WNBA rows about 3. |
+| `avgshooterspeed` | Float64 | Average speed of the shooter at the shot (nba.com does not publish the unit); 2025-26 NBA rows run about 3 to 9. |
+| `avgrotationdegrees` | Float64 | Average body rotation of the shooter at the shot, in degrees. Every 2025-26 NBA row reads 0.0; WNBA rows carry values. |
+| `avgdefenderpressurescore` | Float64 | Average defender pressure score on the player's shots, nba.com's own composite (unpublished formula); 2025-26 NBA rows run about 0.77 to 0.88. |
+| `avgshotquality_rank` | Int64 | Player's rank among the returned players on `avgshotquality` (1 = the highest value), as nba.com ranks it. |
+| `avgmadeshotquality_rank` | Int64 | Player's rank among the returned players on `avgmadeshotquality` (1 = the highest value), as nba.com ranks it. |
+| `avgmissedshotquality_rank` | Int64 | Player's rank among the returned players on `avgmissedshotquality` (1 = the highest value), as nba.com ranks it. |
+| `minshotqualityonmake_rank` | Int64 | Player's rank among the returned players on `minshotqualityonmake` (1 = the lowest value), as nba.com ranks it. |
+| `avgshotquality2_pt_rank` | Int64 | Player's rank among the returned players on `avgshotquality2_pt` (1 = the highest value), as nba.com ranks it. |
+| `avgmadeshotquality2_pt_rank` | Int64 | Player's rank among the returned players on `avgmadeshotquality2_pt` (1 = the highest value), as nba.com ranks it. |
+| `avgmissedshotquality2_pt_rank` | Int64 | Player's rank among the returned players on `avgmissedshotquality2_pt` (1 = the highest value), as nba.com ranks it. |
+| `avgshotquality3_pt_rank` | Int64 | Player's rank among the returned players on `avgshotquality3_pt` (1 = the highest value), as nba.com ranks it. |
+| `avgmadeshotquality3_pt_rank` | Int64 | Player's rank among the returned players on `avgmadeshotquality3_pt` (1 = the highest value), as nba.com ranks it. |
+| `avgmissedshotquality3_pt_rank` | Int64 | Player's rank among the returned players on `avgmissedshotquality3_pt` (1 = the highest value), as nba.com ranks it. |
+| `fgpct_rank` | Int64 | Player's rank among the returned players on `fgpct` (1 = the highest value), as nba.com ranks it. |
+| `fgpctaboveexpected_rank` | Int64 | Player's rank among the returned players on `fgpctaboveexpected` (1 = the highest value), as nba.com ranks it. |
+| `fg3_pct_rank` | Int64 | Player's rank among the returned players on `fg3_pct` (1 = the highest value), as nba.com ranks it. |
+| `fg3_pctaboveexpected_rank` | Int64 | Player's rank among the returned players on `fg3_pctaboveexpected` (1 = the highest value), as nba.com ranks it. |
+| `avgdefensivehandheight_rank` | Int64 | Player's rank among the returned players on `avgdefensivehandheight` (1 = the highest value), as nba.com ranks it. |
+| `avgdefenderballdistance_rank` | Int64 | Player's rank among the returned players on `avgdefenderballdistance` (1 = the highest value), as nba.com ranks it. |
+| `avgshooterspeed_rank` | Int64 | Player's rank among the returned players on `avgshooterspeed` (1 = the highest value), as nba.com ranks it. |
+| `avgrotationdegrees_rank` | Int64 | Player's rank among the returned players on `avgrotationdegrees` (1 = the highest value), as nba.com ranks it. |
+| `avgdefenderpressurescore_rank` | Int64 | Player's rank among the returned players on `avgdefenderpressurescore` (1 = the highest value), as nba.com ranks it. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -604,8 +673,8 @@ Team zone defense, one row per team; 2025-26 onward.
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `LeagueID` | `league_id` |  |  | `Y` |  |
-| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2024-25``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. An NBA season tips off in late October and becomes the default in November (``2025-26`` through October 2026, ``2026-27`` from November 2026); a G League season (regular season from late December) in January; a Summer League (played in July, which stats.nba.com labels ``2026-27`` in 2026) in August; a draft combine (May) in June; a draft (``drafthistory``, a year; late June) in July. With season type ``Playoffs`` / ``PlayIn`` (or ``commonplayoffseries``) the NBA and the G League roll over in May, after their playoffs start; with ``All Star`` the NBA rolls over in March, after the February game (the G League has no All-Star rows and keeps its own rule). A month table cannot follow a lockout or pandemic calendar (1998-99, 2011-12, 2020-21): pass a season then. Without one stats.nba.com answers an empty HTTP 500 or every season summed. |
-| `SeasonType` | `season_type` |  |  | `Y` | Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs``, ``PlayIn`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` / ``PlayIn`` roll over in May (NBA, G League), ``All Star`` in March (NBA). |
+| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2025-26``; the default is the latest season with rows. Seasons before the endpoint's first (see Notes) answer HTTP 500. |
+| `SeasonType` | `season_type` |  |  | `Y` | Season type label, ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup); see Notes for the ones this endpoint answers. |
 | `type` | `type_grouping` |  |  | `Y` | ``defense`` (the default) or ``offense``: the team's zone possessions on defense or on offense. The API's ``type`` parameter, echoed back as ``typeGrouping``. |
 
 ### Returns {#nba_stats_zonedefenseteamleaders-returns}
@@ -619,46 +688,46 @@ Team zone defense, one row per team; 2025-26 onward.
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
 | `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
 | `gp` | Int64 | Games played. |
-| `poss` | Int64 | Poss. |
+| `poss` | Int64 | Total possessions in the sample (the team's on defense with `type_grouping='defense'`, on offense with `'offense'`). |
 | `poss_zone` | Int64 | Possessions with a zone defense on the floor (the team's own defense with `type_grouping='defense'`, its opponents' with `'offense'`). |
 | `pct_poss_zone` | Float64 | Share of the team's possessions against or in a zone, as a decimal. |
 | `poss_zone_pts` | Int64 | Points scored on the zone possessions. |
 | `pts_per_poss_zone` | Float64 | Points per zone possession. |
-| `pct_fga_2_pt_zone` | Float64 | Share of field-goal attempts on zone possessions that were two-pointers, as a decimal. |
-| `pct_fga_3_pt_zone` | Float64 | Share of field-goal attempts on zone possessions that were three-pointers, as a decimal. |
+| `pct_fga_2_pt_zone` | Float64 | Two-point field-goal attempts as a share of zone possessions, as a decimal (with the three-point share it sums to less than 1: possessions without a field-goal attempt). |
+| `pct_fga_3_pt_zone` | Float64 | Three-point field-goal attempts as a share of zone possessions, as a decimal. |
 | `pct_tov_zone` | Float64 | Turnovers per zone possession, as a decimal. |
-| `dreb_pct_zone` | Float64 | Defensive rebound percentage on zone possessions, as a decimal. |
+| `dreb_pct_zone` | Float64 | Defensive rebound percentage on zone possessions, as a decimal (`1 - oreb_pct_zone`, to rounding). |
 | `oreb_pct_zone` | Float64 | Offensive rebound percentage on zone possessions, as a decimal. |
 | `fg_pct_zone` | Float64 | Field-goal percentage on zone possessions, as a decimal. |
 | `fg3_pct_zone` | Float64 | Three-point percentage on zone possessions, as a decimal. |
 | `pct_poss_no_zone` | Float64 | Share of the team's possessions with no zone (man-to-man or other), as a decimal. |
 | `pts_per_poss_no_zone` | Float64 | Points per no-zone possession. |
-| `pct_fga_2_pt_no_zone` | Float64 | Share of field-goal attempts on no-zone possessions that were two-pointers, as a decimal. |
-| `pct_fga_3_pt_no_zone` | Float64 | Share of field-goal attempts on no-zone possessions that were three-pointers, as a decimal. |
+| `pct_fga_2_pt_no_zone` | Float64 | Two-point field-goal attempts as a share of no-zone possessions, as a decimal. |
+| `pct_fga_3_pt_no_zone` | Float64 | Three-point field-goal attempts as a share of no-zone possessions, as a decimal. |
 | `pct_tov_no_zone` | Float64 | Turnovers per no-zone possession, as a decimal. |
 | `dreb_pct_no_zone` | Float64 | Defensive rebound percentage on no-zone possessions, as a decimal. |
 | `oreb_pct_no_zone` | Float64 | Offensive rebound percentage on no-zone possessions, as a decimal. |
 | `fg_pct_no_zone` | Float64 | Field-goal percentage on no-zone possessions, as a decimal. |
 | `fg3_pct_no_zone` | Float64 | Three-point percentage on no-zone possessions, as a decimal. |
-| `gp_rank` | Int64 | Team's rank among the 30 teams on `gp`, as nba.com ranks it. |
-| `pct_poss_zone_rank` | Int64 | Team's rank among the 30 teams on `pct_poss_zone`, as nba.com ranks it. |
-| `pts_per_poss_zone_rank` | Int64 | Team's rank among the 30 teams on `pts_per_poss_zone`, as nba.com ranks it. |
-| `pct_fga_2_pt_zone_rank` | Int64 | Team's rank among the 30 teams on `pct_fga_2_pt_zone`, as nba.com ranks it. |
-| `pct_fga_3_pt_zone_rank` | Int64 | Team's rank among the 30 teams on `pct_fga_3_pt_zone`, as nba.com ranks it. |
-| `pct_tov_zone_rank` | Int64 | Team's rank among the 30 teams on `pct_tov_zone`, as nba.com ranks it. |
-| `dreb_pct_zone_rank` | Int64 | Team's rank among the 30 teams on `dreb_pct_zone`, as nba.com ranks it. |
-| `oreb_pct_zone_rank` | Int64 | Team's rank among the 30 teams on `oreb_pct_zone`, as nba.com ranks it. |
-| `fg_pct_zone_rank` | Int64 | Team's rank among the 30 teams on `fg_pct_zone`, as nba.com ranks it. |
-| `fg3_pct_zone_rank` | Int64 | Team's rank among the 30 teams on `fg3_pct_zone`, as nba.com ranks it. |
-| `pct_poss_no_zone_rank` | Int64 | Team's rank among the 30 teams on `pct_poss_no_zone`, as nba.com ranks it. |
-| `pts_per_poss_no_zone_rank` | Int64 | Team's rank among the 30 teams on `pts_per_poss_no_zone`, as nba.com ranks it. |
-| `pct_fga_2_pt_no_zone_rank` | Int64 | Team's rank among the 30 teams on `pct_fga_2_pt_no_zone`, as nba.com ranks it. |
-| `pct_fga_3_pt_no_zone_rank` | Int64 | Team's rank among the 30 teams on `pct_fga_3_pt_no_zone`, as nba.com ranks it. |
-| `pct_tov_no_zone_rank` | Int64 | Team's rank among the 30 teams on `pct_tov_no_zone`, as nba.com ranks it. |
-| `dreb_pct_no_zone_rank` | Int64 | Team's rank among the 30 teams on `dreb_pct_no_zone`, as nba.com ranks it. |
-| `oreb_pct_no_zone_rank` | Int64 | Team's rank among the 30 teams on `oreb_pct_no_zone`, as nba.com ranks it. |
-| `fg_pct_no_zone_rank` | Int64 | Team's rank among the 30 teams on `fg_pct_no_zone`, as nba.com ranks it. |
-| `fg3_pct_no_zone_rank` | Int64 | Team's rank among the 30 teams on `fg3_pct_no_zone`, as nba.com ranks it. |
+| `gp_rank` | Int64 | Team's rank among the returned teams on `gp` (1 = the highest value), as nba.com ranks it. |
+| `pct_poss_zone_rank` | Int64 | Team's rank among the returned teams on `pct_poss_zone` (1 = the highest value), as nba.com ranks it. |
+| `pts_per_poss_zone_rank` | Int64 | Team's rank among the returned teams on `pts_per_poss_zone` (1 = the highest value), as nba.com ranks it. |
+| `pct_fga_2_pt_zone_rank` | Int64 | Team's rank among the returned teams on `pct_fga_2_pt_zone` (1 = the highest value), as nba.com ranks it. |
+| `pct_fga_3_pt_zone_rank` | Int64 | Team's rank among the returned teams on `pct_fga_3_pt_zone` (1 = the highest value), as nba.com ranks it. |
+| `pct_tov_zone_rank` | Int64 | Team's rank among the returned teams on `pct_tov_zone` (1 = the highest value), as nba.com ranks it. |
+| `dreb_pct_zone_rank` | Int64 | Team's rank among the returned teams on `dreb_pct_zone` (1 = the highest value), as nba.com ranks it. |
+| `oreb_pct_zone_rank` | Int64 | Team's rank among the returned teams on `oreb_pct_zone` (1 = the highest value), as nba.com ranks it. |
+| `fg_pct_zone_rank` | Int64 | Team's rank among the returned teams on `fg_pct_zone` (1 = the highest value), as nba.com ranks it. |
+| `fg3_pct_zone_rank` | Int64 | Team's rank among the returned teams on `fg3_pct_zone` (1 = the highest value), as nba.com ranks it. |
+| `pct_poss_no_zone_rank` | Int64 | Team's rank among the returned teams on `pct_poss_no_zone` (1 = the highest value), as nba.com ranks it. |
+| `pts_per_poss_no_zone_rank` | Int64 | Team's rank among the returned teams on `pts_per_poss_no_zone` (1 = the highest value), as nba.com ranks it. |
+| `pct_fga_2_pt_no_zone_rank` | Int64 | Team's rank among the returned teams on `pct_fga_2_pt_no_zone` (1 = the highest value), as nba.com ranks it. |
+| `pct_fga_3_pt_no_zone_rank` | Int64 | Team's rank among the returned teams on `pct_fga_3_pt_no_zone` (1 = the highest value), as nba.com ranks it. |
+| `pct_tov_no_zone_rank` | Int64 | Team's rank among the returned teams on `pct_tov_no_zone` (1 = the highest value), as nba.com ranks it. |
+| `dreb_pct_no_zone_rank` | Int64 | Team's rank among the returned teams on `dreb_pct_no_zone` (1 = the highest value), as nba.com ranks it. |
+| `oreb_pct_no_zone_rank` | Int64 | Team's rank among the returned teams on `oreb_pct_no_zone` (1 = the highest value), as nba.com ranks it. |
+| `fg_pct_no_zone_rank` | Int64 | Team's rank among the returned teams on `fg_pct_no_zone` (1 = the highest value), as nba.com ranks it. |
+| `fg3_pct_no_zone_rank` | Int64 | Team's rank among the returned teams on `fg3_pct_no_zone` (1 = the highest value), as nba.com ranks it. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

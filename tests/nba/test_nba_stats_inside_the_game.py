@@ -1,6 +1,7 @@
 """nba.com "Inside the Game" wrappers (shot quality, gravity, leverage, zone defense, handle score, dunk score).
 
-None of the six answers with ``resultSets``: each body is ``{params, <key>: [{row}, ...]}``. Offline tests run the
+None of the six answers with ``resultSets``: each body holds one row list, ``<key>: [{row}, ...]``, beside request
+echoes (a ``params`` object, or top-level ``leagueId``/``seasonYear`` keys for handle score and zone defense). Offline tests run the
 generated wrappers on the real captures in ``fixtures/`` (see its README) through the injectable transport.
 """
 
@@ -11,6 +12,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.dl_utils import underscore
+from sportsdataverse.errors import SchemaDriftWarning
 from sportsdataverse.nba import nba_stats
 from sportsdataverse.nba.nba_stats_parsers import parse_nba_stats_result_sets
 from sportsdataverse.scrape.stats.endpoints import discover, season_variants
@@ -98,7 +100,8 @@ def test_result_set_is_named_after_the_key():
 
 
 def test_union_of_row_keys_fills_missing_with_null():
-    out = parse_nba_stats_result_sets({"params": {}, "dunks": [{"A": 1}, {"A": 2, "B": "x"}, "not a row"]})
+    with pytest.warns(SchemaDriftWarning, match="1 non-object rows skipped"):
+        out = parse_nba_stats_result_sets({"params": {}, "dunks": [{"A": 1}, {"A": 2, "B": "x"}, "not a row"]})
     assert out.columns == ["a", "b"]
     assert out["b"].to_list() == [None, "x"]
 
@@ -107,17 +110,19 @@ def test_empty_row_list_is_an_empty_frame():
     assert parse_nba_stats_result_sets({"params": {}, "shots": []}).height == 0
 
 
-@pytest.mark.parametrize(
-    "raw",
-    [
-        # an ESPN summary also has ``leaders`` but next to other lists: not this family
-        {"leaders": [{"a": 1}], "plays": [{"b": 2}]},
-        # a list key this family does not use
-        {"params": {}, "items": [{"a": 1}]},
-    ],
-)
-def test_other_list_payloads_are_not_swallowed(raw):
-    assert parse_nba_stats_result_sets(raw).height == 0
+def test_a_list_key_this_family_does_not_use_is_not_swallowed():
+    assert parse_nba_stats_result_sets({"params": {}, "items": [{"a": 1}]}).height == 0
+
+
+def test_a_row_key_beside_other_lists_reads_nothing_and_warns():
+    # an ESPN summary has ``leaders`` next to other lists: not this family, and a reshaped body says so
+    with pytest.warns(SchemaDriftWarning, match="leaders"):
+        assert parse_nba_stats_result_sets({"leaders": [{"a": 1}], "plays": [{"b": 2}]}).height == 0
+
+
+def test_pandas_output():
+    df, _, raw = _run(nba_stats.nba_stats_gravityleaders, "cap_gravityleaders_nba.json", return_as_pandas=True)
+    assert len(df) == len(raw["leaders"]) and df.columns[0] == "playerid"
 
 
 def test_the_raw_sweep_discovers_them_as_season_endpoints():

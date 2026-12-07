@@ -363,8 +363,8 @@ _README_STALE = [
 
 _README_CURRENT = [
     "about 9,300 public functions",
-    "128 NBA",
-    "111 WNBA wrappers",
+    "134 NBA",
+    "113 WNBA wrappers",
     "sportsdataverse[nflpro]",
     "sportsdataverse[pff]",
     "sportsdataverse[mcp]",

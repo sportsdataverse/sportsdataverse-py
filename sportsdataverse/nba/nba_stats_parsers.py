@@ -20,12 +20,13 @@ polars cannot build a frame from (an upstream schema change) is a zero-row frame
 from __future__ import annotations
 
 import json
+import warnings
 from typing import TYPE_CHECKING, Optional, Union
 
 import polars as pl
 
 from sportsdataverse.dl_utils import underscore
-from sportsdataverse.errors import _warn_schema_drift
+from sportsdataverse.errors import SchemaDriftWarning, _warn_schema_drift
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -91,6 +92,12 @@ def _result_sets(raw: dict) -> list:
         # the Inside the Game family is {params (or leagueId/seasonYear/...), <key>: [{row}, ...]}; requiring
         # the key to be the payload's only list keeps a multi-list body (an ESPN summary's ``leaders``) out
         return [_row_list_result_set(_ROW_LIST_SETS[lists[0]], raw[lists[0]])]
+    known = [k for k in lists if k in _ROW_LIST_SETS]
+    if known:
+        # a row key next to other lists: a reshaped Inside the Game body (or not one at all), so read nothing but say so
+        _warn_schema_drift(
+            f"parse_nba_stats_result_sets: {known[0]}", ValueError(f"row list beside other lists {sorted(lists)}")
+        )
     return []
 
 
@@ -113,7 +120,8 @@ def _row_list_result_set(name: str, records: list) -> dict:
 
     Args:
         name: The result-set name (``_ROW_LIST_SETS``).
-        records: The list under the payload's row key; items that are not dicts are skipped.
+        records: The list under the payload's row key; items that are not dicts are skipped with a
+            ``SchemaDriftWarning``.
 
     Returns:
         A result-set dict (``name``/``headers``/``rowSet``).
@@ -123,6 +131,12 @@ def _row_list_result_set(name: str, records: list) -> dict:
         for r in records
         if isinstance(r, dict)
     ]
+    if len(rows) < len(records):
+        warnings.warn(
+            f"parse_nba_stats_result_sets: {name}: {len(records) - len(rows)} non-object rows skipped",
+            SchemaDriftWarning,
+            stacklevel=4,
+        )
     headers = list(dict.fromkeys(k for r in rows for k in r))
     return {"name": name, "headers": headers, "rowSet": [[r.get(h) for h in headers] for r in rows]}
 
