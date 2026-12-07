@@ -21,6 +21,7 @@ from sportsdataverse._basketball_game_state import (
     GAME_STATE_SCHEMA,
     INTENTIONAL_MARGIN,
     INTENTIONAL_SECONDS,
+    mens_college_shot_clock,
 )
 from sportsdataverse._basketball_pbp_flags import _row_order
 from sportsdataverse._basketball_possession_context import (
@@ -31,6 +32,8 @@ from sportsdataverse._basketball_possession_context import (
     possession_context,
     v3_possession_context,
 )
+from sportsdataverse._espn_basketball_pbp import enrich_release_pbp
+from sportsdataverse.mbb.mbb_play_by_play import helper_mbb_play_by_play
 from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
 from sportsdataverse.nba.nba_possession_flags import GARBAGE_TIME_BANDS, add_possession_flags, add_two_for_one_flags
 from sportsdataverse.nba.nba_possessions import build_possessions
@@ -479,6 +482,50 @@ def test_a_pro_game_in_halves_has_a_30_second_clock() -> None:
             pl.when(pl.col("r") == foul["r"]).then(sec).otherwise(pl.col(clock)).cast(df.schema[clock]).alias(clock)
         ).drop("r")
         assert espn_possession_context(edited, pro=True)["is_foul_to_give"][foul["r"]] is want
+
+
+def test_mens_college_shot_clock_by_season() -> None:
+    assert [mens_college_shot_clock(s) for s in (1993, 1994, 2015, 2016)] == [45.0, 35.0, 35.0, 30.0]
+
+
+def _giveable(team: str, offense: str) -> pl.Expr:
+    """A non-penalty defensive personal foul."""
+    return (
+        (pl.col("is_foul") == True)
+        & (pl.col("foul_class") == "personal")
+        & (pl.col("in_penalty") == False)
+        & (pl.col(team) != pl.col(offense))
+    )
+
+
+@pytest.mark.parametrize(("season", "sec", "want"), [(2015, 33, True), (2015, 37, False), (2016, 33, False)])
+def test_a_mens_college_game_through_2014_15_has_a_35_second_clock(season: int, sec: int, want: bool) -> None:
+    # a real ESPN MBB game with its header season set: one defensive foul short of the bonus, moved to 0:33 of its
+    # half, is a foul to give with 2014-15's 35-second clock and not with 2015-16's 30 (nor at 0:37 with 35)
+    path = next(p for p in FINALS if p.name.startswith("mbb_"))
+    final = json.loads(gzip.decompress(path.read_bytes()))
+    final["header"]["season"]["year"] = season
+    pbp = helper_mbb_play_by_play(final).with_row_index("r")
+    r = enrich_release_pbp(pbp.drop("r"), final).with_row_index("r")
+    foul = r.filter(_giveable("team_id", "offense_team_id")).row(0, named=True)["r"]
+    clock = "start_period_seconds_remaining"
+    edited = pbp.with_columns(
+        pl.when(pl.col("r") == foul).then(sec).otherwise(pl.col(clock)).cast(pbp.schema[clock]).alias(clock)
+    ).drop("r")
+    assert enrich_release_pbp(edited, final)["is_foul_to_give"][foul] is want
+
+
+def test_the_ncaa_context_takes_the_shot_clock() -> None:
+    # a real stats.ncaa.org game: a defensive foul short of the bonus at 0:33 is a foul to give only on a 35 s clock
+    name = "descriptors/pbp_6616256"
+    _, df = _ncaa(name, *NCAA[name])
+    df = df.with_row_index("r")
+    foul = ncaa_possession_context(df).filter(_giveable("event_team", "poss_team")).row(0, named=True)["r"]
+    edited = df.with_columns(
+        pl.when(pl.col("r") == foul).then(pl.lit("00:33")).otherwise(pl.col("clock")).alias("clock")
+    )
+    got = {s: ncaa_possession_context(edited, shot_clock=s)["is_foul_to_give"][foul] for s in (None, 35.0)}
+    assert got == {None: False, 35.0: True}
 
 
 def test_a_pro_game_in_halves_has_no_fourth_foul_overtime_rule() -> None:

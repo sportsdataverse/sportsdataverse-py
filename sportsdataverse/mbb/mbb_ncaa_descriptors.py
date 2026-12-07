@@ -345,7 +345,7 @@ def add_ncaa_descriptors(pbp: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def add_ncaa_pbp_columns(pbp: pl.DataFrame) -> pl.DataFrame:
+def add_ncaa_pbp_columns(pbp: pl.DataFrame, *, shot_clock: float | None = None) -> pl.DataFrame:
     """:data:`NCAA_PBP_ADDED_SCHEMA` on ``parse_ncaa_bb_game_pbp`` rows: the descriptors, then the context.
 
     :func:`add_ncaa_descriptors`, then
@@ -357,6 +357,9 @@ def add_ncaa_pbp_columns(pbp: pl.DataFrame) -> pl.DataFrame:
         pbp: One or more games of ``parse_ncaa_bb_game_pbp`` rows, in play order. Rows parsed before the
             LiveStats qualifier columns existed (no ``points_in_paint``, ``foul_subtype``, ...) get those
             first, read from ``event_description``, so a data build can run this on any season's parsed rows.
+        shot_clock: The shot clock in seconds, for ``is_foul_to_give``. A men's build passes
+            ``mens_college_shot_clock(season)`` (35 through 2014-15), from
+            :mod:`~sportsdataverse._basketball_game_state`; ``None`` reads 30.
 
     Returns:
         ``pbp`` with the columns appended (replaced when already there).
@@ -386,4 +389,4 @@ def add_ncaa_pbp_columns(pbp: pl.DataFrame) -> pl.DataFrame:
     # rows parsed before the qualifier columns existed (a data build's older parsed JSON) get them first
     if any(c not in pbp.columns for c in _QUALIFIER_SCHEMA):
         pbp = _add_qualifiers(pbp)
-    return ncaa_possession_context(add_ncaa_descriptors(pbp))
+    return ncaa_possession_context(add_ncaa_descriptors(pbp), shot_clock=shot_clock)
