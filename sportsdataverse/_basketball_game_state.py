@@ -114,7 +114,8 @@ def mens_college_shot_clock(season: int) -> float:
         season: The season's ending year.
 
     Returns:
-        45 through 1992-93, 35 from 1993-94 through 2014-15, 30 since 2015-16.
+        45 through 1992-93 (from 1985-86; no source here reaches earlier), 35 from 1993-94 through 2014-15,
+        30 since 2015-16. The 2015 NIT, CBI and CIT tried 30 seconds; this gives their season's 35.
     """
     return next((sec for last, sec in MENS_COLLEGE_SHOT_CLOCKS if season <= last), SHOT_CLOCK[False])
 

@@ -296,7 +296,8 @@ def enrich_release_pbp(pbp: pl.DataFrame, final: dict[str, Any]) -> pl.DataFrame
     Appends ``athlete_name_{1,2,3}`` (:func:`add_athlete_names`), the labeled actor roles and
     ``shot_distance`` (:func:`~sportsdataverse._espn_basketball_roles.add_roles`), the descriptor
     flags (:func:`~sportsdataverse._basketball_pbp_flags.espn_descriptor_flags`) and the possession context
-    (:func:`~sportsdataverse._basketball_possession_context.espn_possession_context`). The season
+    (:func:`~sportsdataverse._basketball_possession_context.espn_possession_context`), with the league from the
+    summary header's ``league.slug`` and, for men's college, the shot clock for its ``season.year``. The season
     producers (hoopR-mbb-data, hoopR-nba-data and their wehoop siblings) and :func:`release_frame`
     both call this, so the release and the online loader carry the same columns.
 
