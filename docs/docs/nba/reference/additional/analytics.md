@@ -88,7 +88,7 @@ The input frame with a `ctg_shot_zone` Utf8 column appended (null on non-field-g
 | `is_cutting` | Boolean | True when the field-goal attempt's `sub_type` says cutting (`Cutting Dunk Shot`); False otherwise, and off field goals. |
 | `is_alley_oop` | Boolean | True when the field-goal attempt's `sub_type` says alley-oop (`Alley Oop Dunk Shot`); False otherwise, and off field goals. |
 | `is_putback_type` | Boolean | True when the field-goal attempt's `sub_type` says putback (`Putback Layup Shot`; the shot's type, not is_putback's timing); False otherwise, and off field goals. |
-| `is_tip` | Boolean | True when the field-goal attempt's `sub_type` says tip (tip, tip-in, tipped) (`Tip Dunk Shot`, college `TipShot`); False otherwise, and off field goals. |
+| `is_tip` | Boolean | True when the field-goal attempt's `sub_type` says tip (tip, tip-in, tipped) (`Tip Dunk Shot`); False otherwise, and off field goals. |
 | `is_bank` | Boolean | True when the field-goal attempt's `sub_type` says bank (`Driving Floating Bank Jump Shot`); False otherwise, and off field goals. |
 | `is_reverse` | Boolean | True when the field-goal attempt's `sub_type` says reverse (`Reverse Layup Shot`); False otherwise, and off field goals. |
 | `is_finger_roll` | Boolean | True when the field-goal attempt's `sub_type` says finger roll (`Finger Roll Layup Shot`); False otherwise, and off field goals. |

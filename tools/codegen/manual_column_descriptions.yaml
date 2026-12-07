@@ -86969,7 +86969,7 @@ espn_mbb_pbp:
     when a team rebound won the miss (out of bounds, an inbound) or no hand-over came, unless a held ball opens the possession
     at the team rebound''s clock (a tie-up on the rebound) or after no hand-over (after_jump_ball). Null on a row in no possession.'
   is_ato: True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over
-    (or the possession's first-row rebound) and its first field-goal attempt, free throw or turnover; False otherwise; null
+    (or the possession's first-row rebound or held ball) and its first field-goal attempt, free throw or turnover; False otherwise; null
     on a row in no possession.
   seconds_into_possession: 'Period-clock seconds since the possession began, Float64: since the hand-over, the period''s start
     for period_start (12:00 for an NBA quarter, 10:00 for a WNBA or women''s college quarter, 20:00 for a half, 5:00 for an
@@ -86986,7 +86986,7 @@ espn_mbb_pbp:
   ft_trip_id: 'On free-throw rows, the trip, numbered 1, 2, ... in the game by its first row, Int32: a run of one team''s
     free throws, each within 5 seconds of the last, in which the j-th 1 of m, 2 of m, ... of one kind and length make trip
     j (so rows out of order, two trips run together or a technical keyed inside a trip read right). Null off free throws.'
-  ft_trip_kind: 'The trip''s kind, on its free-throw rows: technical or flagrant (the free throw says so), and_one, away_from_play,
+  ft_trip_kind: 'The trip''s kind, on its free-throw rows: technical or flagrant (the free throw, or the last foul within 5 seconds, says so), and_one, away_from_play,
     shooting (the other team''s foul at that clock, or the last one within 5 seconds, is a shooting foul) or bonus (a classed
     non-shooting foul); null off free throws and when no foul tells the kind.'
   is_end_period_heave: True on a field-goal attempt with 4 seconds or less left in the period that is typed a heave or comes
@@ -87004,7 +87004,7 @@ espn_mbb_pbp:
     per half, with no fourth-foul rule in overtime. Null off fouls and on a foul with no clock.'
   is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking or inbound; never a transition
     take or clear-path foul, which give free throws and the ball at any count) that leaves the fouling team short of the penalty,
-    with a shot clock (24 seconds pro, 30 college and the WNBA's halves era through 2005) or less left in the period; False
+    with a shot clock (24 seconds pro, 30 college and the WNBA's halves era through 2005; 30 for every college season, though men's college used 35 through 2014-15) or less left in the period; False
     otherwise. Null on a row with no clock.
   is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play, in
     the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock, not the officials' intentional-foul
@@ -87013,7 +87013,7 @@ espn_mbb_pbp:
   two_for_one: 'Pro quarters games only, on every row of the possession: the 2-for-1 choice when the change clock (the previous
     possession''s last row in the period; a period''s first possession, its own first row) falls in (33, 46] seconds: went
     when the first field-goal attempt leaves at least 27 seconds, held when not and the possession ends with 24 or fewer left,
-    other otherwise. Null outside the window, on a row in no possession, and in college and halves games.'
+    other otherwise. Null outside the window, on a row in no possession, and in college and halves games (so always null on MBB and WBB).'
   is_transition: 'On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound
     or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within
     8 seconds (pro) or 10 (college) of the change clock; False otherwise; null on a row in no possession.'
@@ -87160,7 +87160,7 @@ espn_nba_pbp:
     when a team rebound won the miss (out of bounds, an inbound) or no hand-over came, unless a held ball opens the possession
     at the team rebound''s clock (a tie-up on the rebound) or after no hand-over (after_jump_ball). Null on a row in no possession.'
   is_ato: True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over
-    (or the possession's first-row rebound) and its first field-goal attempt, free throw or turnover; False otherwise; null
+    (or the possession's first-row rebound or held ball) and its first field-goal attempt, free throw or turnover; False otherwise; null
     on a row in no possession.
   seconds_into_possession: 'Period-clock seconds since the possession began, Float64: since the hand-over, the period''s start
     for period_start (12:00 for an NBA quarter, 10:00 for a WNBA or women''s college quarter, 20:00 for a half, 5:00 for an
@@ -87177,7 +87177,7 @@ espn_nba_pbp:
   ft_trip_id: 'On free-throw rows, the trip, numbered 1, 2, ... in the game by its first row, Int32: a run of one team''s
     free throws, each within 5 seconds of the last, in which the j-th 1 of m, 2 of m, ... of one kind and length make trip
     j (so rows out of order, two trips run together or a technical keyed inside a trip read right). Null off free throws.'
-  ft_trip_kind: 'The trip''s kind, on its free-throw rows: technical or flagrant (the free throw says so), and_one, away_from_play,
+  ft_trip_kind: 'The trip''s kind, on its free-throw rows: technical or flagrant (the free throw, or the last foul within 5 seconds, says so), and_one, away_from_play,
     shooting (the other team''s foul at that clock, or the last one within 5 seconds, is a shooting foul) or bonus (a classed
     non-shooting foul); null off free throws and when no foul tells the kind.'
   is_end_period_heave: True on a field-goal attempt with 4 seconds or less left in the period that is typed a heave or comes
@@ -87195,7 +87195,7 @@ espn_nba_pbp:
     per half, with no fourth-foul rule in overtime. Null off fouls and on a foul with no clock.'
   is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking or inbound; never a transition
     take or clear-path foul, which give free throws and the ball at any count) that leaves the fouling team short of the penalty,
-    with a shot clock (24 seconds pro, 30 college and the WNBA's halves era through 2005) or less left in the period; False
+    with a shot clock (24 seconds pro, 30 college and the WNBA's halves era through 2005; 30 for every college season, though men's college used 35 through 2014-15) or less left in the period; False
     otherwise. Null on a row with no clock.
   is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play, in
     the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock, not the officials' intentional-foul
@@ -87204,7 +87204,7 @@ espn_nba_pbp:
   two_for_one: 'Pro quarters games only, on every row of the possession: the 2-for-1 choice when the change clock (the previous
     possession''s last row in the period; a period''s first possession, its own first row) falls in (33, 46] seconds: went
     when the first field-goal attempt leaves at least 27 seconds, held when not and the possession ends with 24 or fewer left,
-    other otherwise. Null outside the window, on a row in no possession, and in college and halves games.'
+    other otherwise. Null outside the window, on a row in no possession, and in college and halves games (so always null on MBB and WBB).'
   is_transition: 'On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound
     or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within
     8 seconds (pro) or 10 (college) of the change clock; False otherwise; null on a row in no possession.'
@@ -87351,7 +87351,7 @@ espn_wbb_pbp:
     when a team rebound won the miss (out of bounds, an inbound) or no hand-over came, unless a held ball opens the possession
     at the team rebound''s clock (a tie-up on the rebound) or after no hand-over (after_jump_ball). Null on a row in no possession.'
   is_ato: True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over
-    (or the possession's first-row rebound) and its first field-goal attempt, free throw or turnover; False otherwise; null
+    (or the possession's first-row rebound or held ball) and its first field-goal attempt, free throw or turnover; False otherwise; null
     on a row in no possession.
   seconds_into_possession: 'Period-clock seconds since the possession began, Float64: since the hand-over, the period''s start
     for period_start (12:00 for an NBA quarter, 10:00 for a WNBA or women''s college quarter, 20:00 for a half, 5:00 for an
@@ -87368,7 +87368,7 @@ espn_wbb_pbp:
   ft_trip_id: 'On free-throw rows, the trip, numbered 1, 2, ... in the game by its first row, Int32: a run of one team''s
     free throws, each within 5 seconds of the last, in which the j-th 1 of m, 2 of m, ... of one kind and length make trip
     j (so rows out of order, two trips run together or a technical keyed inside a trip read right). Null off free throws.'
-  ft_trip_kind: 'The trip''s kind, on its free-throw rows: technical or flagrant (the free throw says so), and_one, away_from_play,
+  ft_trip_kind: 'The trip''s kind, on its free-throw rows: technical or flagrant (the free throw, or the last foul within 5 seconds, says so), and_one, away_from_play,
     shooting (the other team''s foul at that clock, or the last one within 5 seconds, is a shooting foul) or bonus (a classed
     non-shooting foul); null off free throws and when no foul tells the kind.'
   is_end_period_heave: True on a field-goal attempt with 4 seconds or less left in the period that is typed a heave or comes
@@ -87386,7 +87386,7 @@ espn_wbb_pbp:
     per half, with no fourth-foul rule in overtime. Null off fouls and on a foul with no clock.'
   is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking or inbound; never a transition
     take or clear-path foul, which give free throws and the ball at any count) that leaves the fouling team short of the penalty,
-    with a shot clock (24 seconds pro, 30 college and the WNBA's halves era through 2005) or less left in the period; False
+    with a shot clock (24 seconds pro, 30 college and the WNBA's halves era through 2005; 30 for every college season, though men's college used 35 through 2014-15) or less left in the period; False
     otherwise. Null on a row with no clock.
   is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play, in
     the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock, not the officials' intentional-foul
@@ -87395,7 +87395,7 @@ espn_wbb_pbp:
   two_for_one: 'Pro quarters games only, on every row of the possession: the 2-for-1 choice when the change clock (the previous
     possession''s last row in the period; a period''s first possession, its own first row) falls in (33, 46] seconds: went
     when the first field-goal attempt leaves at least 27 seconds, held when not and the possession ends with 24 or fewer left,
-    other otherwise. Null outside the window, on a row in no possession, and in college and halves games.'
+    other otherwise. Null outside the window, on a row in no possession, and in college and halves games (so always null on MBB and WBB).'
   is_transition: 'On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound
     or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within
     8 seconds (pro) or 10 (college) of the change clock; False otherwise; null on a row in no possession.'
@@ -87542,7 +87542,7 @@ espn_wnba_pbp:
     when a team rebound won the miss (out of bounds, an inbound) or no hand-over came, unless a held ball opens the possession
     at the team rebound''s clock (a tie-up on the rebound) or after no hand-over (after_jump_ball). Null on a row in no possession.'
   is_ato: True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over
-    (or the possession's first-row rebound) and its first field-goal attempt, free throw or turnover; False otherwise; null
+    (or the possession's first-row rebound or held ball) and its first field-goal attempt, free throw or turnover; False otherwise; null
     on a row in no possession.
   seconds_into_possession: 'Period-clock seconds since the possession began, Float64: since the hand-over, the period''s start
     for period_start (12:00 for an NBA quarter, 10:00 for a WNBA or women''s college quarter, 20:00 for a half, 5:00 for an
@@ -87559,7 +87559,7 @@ espn_wnba_pbp:
   ft_trip_id: 'On free-throw rows, the trip, numbered 1, 2, ... in the game by its first row, Int32: a run of one team''s
     free throws, each within 5 seconds of the last, in which the j-th 1 of m, 2 of m, ... of one kind and length make trip
     j (so rows out of order, two trips run together or a technical keyed inside a trip read right). Null off free throws.'
-  ft_trip_kind: 'The trip''s kind, on its free-throw rows: technical or flagrant (the free throw says so), and_one, away_from_play,
+  ft_trip_kind: 'The trip''s kind, on its free-throw rows: technical or flagrant (the free throw, or the last foul within 5 seconds, says so), and_one, away_from_play,
     shooting (the other team''s foul at that clock, or the last one within 5 seconds, is a shooting foul) or bonus (a classed
     non-shooting foul); null off free throws and when no foul tells the kind.'
   is_end_period_heave: True on a field-goal attempt with 4 seconds or less left in the period that is typed a heave or comes
@@ -87577,7 +87577,7 @@ espn_wnba_pbp:
     per half, with no fourth-foul rule in overtime. Null off fouls and on a foul with no clock.'
   is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking or inbound; never a transition
     take or clear-path foul, which give free throws and the ball at any count) that leaves the fouling team short of the penalty,
-    with a shot clock (24 seconds pro, 30 college and the WNBA's halves era through 2005) or less left in the period; False
+    with a shot clock (24 seconds pro, 30 college and the WNBA's halves era through 2005; 30 for every college season, though men's college used 35 through 2014-15) or less left in the period; False
     otherwise. Null on a row with no clock.
   is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play, in
     the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock, not the officials' intentional-foul
@@ -87586,7 +87586,7 @@ espn_wnba_pbp:
   two_for_one: 'Pro quarters games only, on every row of the possession: the 2-for-1 choice when the change clock (the previous
     possession''s last row in the period; a period''s first possession, its own first row) falls in (33, 46] seconds: went
     when the first field-goal attempt leaves at least 27 seconds, held when not and the possession ends with 24 or fewer left,
-    other otherwise. Null outside the window, on a row in no possession, and in college and halves games.'
+    other otherwise. Null outside the window, on a row in no possession, and in college and halves games (so always null on MBB and WBB).'
   is_transition: 'On every row of the possession: True when it starts after a made field goal or free throw, a defensive rebound
     or a live-ball turnover, has no team timeout before its first shot (is_ato), and gets that first field-goal attempt within
     8 seconds (pro) or 10 (college) of the change clock; False otherwise; null on a row in no possession.'
@@ -87726,7 +87726,7 @@ ncaa_mbb_game_pbp:
   ft_trip_id: 'The free-throw trip, numbered 1, 2, ... in the game by its first row, on free-throw rows: one team''s
     free throws each within 5 seconds of the last (the clock can run between them), the j-th 1 of m, 2 of m, ... of
     one kind and length making that trip j. Null off free throws. Null on every row of an unsplit 2009-10 page.'
-  ft_trip_kind: 'The trip''s kind: technical or flagrant (the free throw says so), and_one, away_from_play, shooting
+  ft_trip_kind: 'The trip''s kind: technical or flagrant (the free throw, or the last foul within 5 seconds, says so), and_one, away_from_play, shooting
     (the other team''s foul at that clock is a shooting foul) or bonus (a classed non-shooting foul); null when the
     foul''s class is unknown. Null on every row of an unsplit 2009-10 page.'
   is_end_period_heave: 'Never True on stats.ncaa.org rows: the flag needs a shot typed a heave or a shot distance
@@ -87740,7 +87740,7 @@ ncaa_mbb_game_pbp:
     every row of an unsplit 2009-10 page.
   is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking, inbound; not a transition
     take or a clear path, which give free throws and the ball at any count) that
-    leaves the fouling team short of the bonus, with 30 seconds (a shot clock) or less left in the period. Null on every
+    leaves the fouling team short of the bonus, with 30 seconds (a shot clock; men''s college used 35 through 2014-15, not modelled) or less left in the period. Null on every
     row of an unsplit 2009-10 page.
   is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play,
     in the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock; the officials'
@@ -88164,7 +88164,7 @@ ncaa_pbp_canonical:
   ft_trip_id: 'The free-throw trip, numbered 1, 2, ... in the game by its first row, on free-throw rows: one team''s
     free throws each within 5 seconds of the last (the clock can run between them), the j-th 1 of m, 2 of m, ... of
     one kind and length making that trip j. Null off free throws. Null on every row of an unsplit 2009-10 page.'
-  ft_trip_kind: 'The trip''s kind: technical or flagrant (the free throw says so), and_one, away_from_play, shooting
+  ft_trip_kind: 'The trip''s kind: technical or flagrant (the free throw, or the last foul within 5 seconds, says so), and_one, away_from_play, shooting
     (the other team''s foul at that clock is a shooting foul) or bonus (a classed non-shooting foul); null when the
     foul''s class is unknown. Null on every row of an unsplit 2009-10 page.'
   is_end_period_heave: 'Never True on stats.ncaa.org rows: the flag needs a shot typed a heave or a shot distance
@@ -88178,7 +88178,7 @@ ncaa_pbp_canonical:
     every row of an unsplit 2009-10 page.
   is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking, inbound; not a transition
     take or a clear path, which give free throws and the ball at any count) that
-    leaves the fouling team short of the bonus, with 30 seconds (a shot clock) or less left in the period. Null on every
+    leaves the fouling team short of the bonus, with 30 seconds (a shot clock; men''s college used 35 through 2014-15, not modelled) or less left in the period. Null on every
     row of an unsplit 2009-10 page.
   is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play,
     in the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock; the officials'
@@ -88395,7 +88395,7 @@ ncaa_pbp_shot_locations:
   ft_trip_id: 'The free-throw trip, numbered 1, 2, ... in the game by its first row, on free-throw rows: one team''s
     free throws each within 5 seconds of the last (the clock can run between them), the j-th 1 of m, 2 of m, ... of
     one kind and length making that trip j. Null off free throws. Null on every row of an unsplit 2009-10 page.'
-  ft_trip_kind: 'The trip''s kind: technical or flagrant (the free throw says so), and_one, away_from_play, shooting
+  ft_trip_kind: 'The trip''s kind: technical or flagrant (the free throw, or the last foul within 5 seconds, says so), and_one, away_from_play, shooting
     (the other team''s foul at that clock is a shooting foul) or bonus (a classed non-shooting foul); null when the
     foul''s class is unknown. Null on every row of an unsplit 2009-10 page.'
   is_end_period_heave: 'Never True on stats.ncaa.org rows: the flag needs a shot typed a heave or a shot distance
@@ -88409,7 +88409,7 @@ ncaa_pbp_shot_locations:
     every row of an unsplit 2009-10 page.
   is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking, inbound; not a transition
     take or a clear path, which give free throws and the ball at any count) that
-    leaves the fouling team short of the bonus, with 30 seconds (a shot clock) or less left in the period. Null on every
+    leaves the fouling team short of the bonus, with 30 seconds (a shot clock; men''s college used 35 through 2014-15, not modelled) or less left in the period. Null on every
     row of an unsplit 2009-10 page.
   is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play,
     in the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock; the officials'
@@ -88755,7 +88755,7 @@ add_ctg_shot_zones:
     and off field goals.
   is_putback_type: True when the field-goal attempt's ``sub_type`` says putback (``Putback Layup Shot``; the shot's type,
     not is_putback's timing); False otherwise, and off field goals.
-  is_tip: True when the field-goal attempt's ``sub_type`` says tip (tip, tip-in, tipped) (``Tip Dunk Shot``, college ``TipShot``);
+  is_tip: True when the field-goal attempt's ``sub_type`` says tip (tip, tip-in, tipped) (``Tip Dunk Shot``);
     False otherwise, and off field goals.
   is_bank: True when the field-goal attempt's ``sub_type`` says bank (``Driving Floating Bank Jump Shot``); False otherwise,
     and off field goals.
