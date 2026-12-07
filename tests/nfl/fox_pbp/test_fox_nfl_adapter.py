@@ -592,3 +592,47 @@ def test_a_first_down_by_penalty_reads_the_side_of_the_foul_that_gives_it(row, f
         odds_override={"gameSpread": 1.5, "overUnder": 46.5, "homeFavorite": True, "gameSpreadAvailable": True},
     )
     assert served.plays_frame.filter(pl.col("text") == text)["first_down_penalty"].to_list() == [first_down]
+
+
+def test_an_nfl_reversal_is_written_as_espns_reversed_ruling():
+    from sportsdataverse.football.fox_common import _overturned, _ruled_play
+
+    # ESPN's NFL text reads "... and the play was REVERSED. <ruling>", and the processor reads only the ruling
+    text = (
+        "J.Winston steps back to pass. Pass incomplete intended for D.Slayton. The Replay Official reviewed the "
+        "runner was down by contact and the play was overturned. J.Winston steps back to pass. Sacked at NYG 44 for "
+        "0 yards (G.Stewart; C.Allen)."
+    )
+    ruling, written, _ = _overturned(text, "nfl")
+    assert written.endswith("and the play was REVERSED. " + ruling)
+    assert ruling.startswith("J.Winston steps back to pass. Sacked")
+    # 2026 game 11287: Fox's INC event was the call's; the ruling is a sack
+    assert _ruled_play(ruling, "3", 0) == ("7", 0)
+    # fumbles, interceptions and scores keep the events' type
+    assert _ruled_play(ruling, "29", 3) == ("29", 3)
+
+
+def test_an_nfl_reversal_reaches_the_processor_as_the_ruling(row):
+    # one fixture incompletion rewritten into Fox's reversal form, through the adapter and nfl_pbp: the catch the
+    # replay gave stands (completion, its yards), and the review reads as reversed
+    payload = copy.deepcopy(_load("fox_nfl_401671775.json"))
+    play = payload["pbp"]["sections"][0]["groups"][2]["plays"][4]
+    play["playDescription"] = (
+        "K.Murray steps back to pass. Pass incomplete intended for M.Harrison. ARI challenged the pass completion and "
+        "the play was overturned. K.Murray pass short right complete. Catch made by M.Harrison for 13 yards. Tackled "
+        "by D.Bush at ARI 41."
+    )
+    play["modalPlay"]["play"]["events"] = [{"leftToRight": True, "text": "INC", "yardStart": 28}]
+    served = _process_game(
+        "nfl",
+        int(row["espn_event_id"]),
+        source="fox",
+        fallthrough=False,
+        payloads={"fox": payload},
+        idmap_row=row,
+        odds_override={"gameSpread": 1.5, "overUnder": 46.5, "homeFavorite": True, "gameSpreadAvailable": True},
+    )
+    caught = served.plays_frame.filter(pl.col("text").str.contains("ARI challenged the pass completion"))
+    assert caught.height == 1
+    assert caught.select("completion", "statYardage", "receiver_player_name").row(0) == (True, 13, "M.Harrison")
+    assert "and the play was REVERSED. K.Murray pass" in caught["text"][0]

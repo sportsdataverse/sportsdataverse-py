@@ -254,3 +254,96 @@ def test_fox_foul_yards_read_the_enforced_distance(final):
     texts = (face_mask, two_fouls, declined_first)
     yards = {t: frame.filter(pl.col("text") == t)["yds_penalty"].to_list() for t in texts}
     assert [abs(v[0]) for v in yards.values()] == [4, 10, 15]
+
+
+def test_a_call_the_replay_overturned_is_read_from_the_ruling(final):
+    # Fox writes "<call>. The Replay Official reviewed X and the play was overturned. <ruling>" (2026 raw: 636 CFB
+    # rows). The ruling is the play, and Fox's event can be the call's: 43685's spike that stood as a lost fumble
+    # (PASS + RET events), 43663's incompletion that stood as a catch (an INC event)
+    payload = copy.deepcopy(final)
+    plays = payload["pbp"]["sections"][0]["groups"][0]["plays"]
+    spike = (
+        "J.Mateer spikes the ball. The Replay Official reviewed the fumble and the play was overturned. J.Mateer "
+        "rushed for -1 yards. J.Mateer FUMBLES. Fumble RECOVERED by MICH-J.Williams at OKLA 46."
+    )
+    catch = (
+        "J.Mateer steps back to pass. Pass incomplete intended for I.Sategna. The Replay Official reviewed the pass "
+        "completion and the play was overturned. J.Mateer pass complete. Catch made by I.Sategna for 6 yards. "
+        "Tackled by MICH at OKLA 41."
+    )
+    plays[4]["playDescription"] = spike
+    plays[4]["modalPlay"]["play"]["events"] = [
+        {"leftToRight": True, "text": "PASS", "yardStart": 47, "yardEnd": 46},
+        {"leftToRight": True, "text": "RET", "yardStart": 46, "yardEnd": 46},
+    ]
+    plays[1]["playDescription"] = catch
+    plays[1]["modalPlay"]["play"]["events"] = [{"leftToRight": True, "text": "INC", "yardStart": 35}]
+    summary, _ = _fox_cfb_to_espn_summary(payload, ROW)
+    by_call = {p["text"].split("(Original Play: ")[-1]: p for p in _plays(summary) if "CALL OVERTURNED" in p["text"]}
+    lost = by_call["J.Mateer spikes the ball.)"]
+    assert lost["text"].startswith("J.Mateer rushed for -1 yards.")  # ESPN's form: the ruling, then the call
+    assert lost["type"]["id"] == "29"  # Fumble Recovery (Opponent), not the spike's incompletion
+    caught = by_call["J.Mateer steps back to pass. Pass incomplete intended for I.Sategna.)"]
+    assert (caught["type"]["id"], caught["statYardage"]) == ("24", 6)
+    served = _process_game(
+        "cfb",
+        int(ROW["espn_event_id"]),
+        source="fox",
+        fallthrough=False,
+        payloads={"fox": payload},
+        idmap_row=ROW,
+        odds_override={"gameSpread": 5.5, "overUnder": 43.5, "homeFavorite": False, "gameSpreadAvailable": True},
+    )
+    row = served.plays_frame.filter(pl.col("text") == lost["text"]).row(0, named=True)
+    # the processor reads the ruling too: no spike, a lost fumble
+    assert (row["qb_spike"], row["fumble_vec"], row["pass_attempt"]) == (False, True, False)
+
+
+def test_a_reversal_keeps_the_calls_no_play_when_the_ruling_restates_its_foul():
+    from sportsdataverse.football.fox_common import _overturned
+
+    # 2026 game 43898: the ruling restates the accepted Roughing the Passer but drops "No Play." -- the
+    # interception stays wiped and the offence keeps the ball
+    foul = "PENALTY on SCAR-T.Pikes, Roughing the Passer, 15 yards, accepted."
+    text = (
+        f"J.Mateer pass INTERCEPTED at OKLA 22. {foul} No Play. The Replay Official reviewed the targeting and the "
+        f"play was overturned. J.Mateer pass INTERCEPTED at OKLA 22. {foul}"
+    )
+    assert _overturned(text, "cfb")[0].endswith("accepted. No Play.")
+    # the restatement is compared without case
+    assert _overturned(text[::-1].replace("accepted"[::-1], "ACCEPTED"[::-1], 1)[::-1], "cfb")[0].endswith("No Play.")
+    # every foul is read: a declined one listed before the restated accepted foul does not hide it
+    declined = "PENALTY on SCAR-A.Back, Illegal Contact, 5 yards, declined."
+    assert _overturned(text.replace(f"22. {foul}", f"22. {declined} {foul}"), "cfb")[0].endswith("accepted. No Play.")
+    # a ruling that removed the call's foul stands as ruled (2026 game 43992: the call keeps the foul, the ruling drops it)
+    removed = text.rsplit(f" {foul}", 1)[0]
+    assert _overturned(removed, "cfb")[0] == "J.Mateer pass INTERCEPTED at OKLA 22."
+    # an upheld review is left as Fox wrote it
+    upheld = "A.Back rushed for 2 yards. The Replay Official reviewed the spot and the play was upheld."
+    assert _overturned(upheld, "cfb") == (upheld, upheld, "")
+
+
+def test_a_coach_challenge_and_a_touchdown_the_ruling_took_away():
+    from sportsdataverse.football.fox_common import _overturned, _ruled_play
+
+    # a coach's challenge reads the same way (2026: 4 CFB and 56 NFL rows)
+    challenged = (
+        "A.Back rushed for 3 yards. MICH challenged the fumble and the play was overturned. A.Back rushed for 3 "
+        "yards. A.Back FUMBLES. Fumble RECOVERED by MICH-B.Back at OKLA 40."
+    )
+    ruling, written, call = _overturned(challenged, "cfb")
+    assert (call, written.startswith(ruling)) == ("A.Back rushed for 3 yards.", True)
+    # 43557: the call's TD event, on a ruling of "rushed for 6 yards ... at SAC 1", is a 6-yard rush, not a score
+    assert _ruled_play("A.Dendy rushed for 6 yards. Tackled by SAC at SAC 1.", "68", 7) == ("5", 6)
+    # 43109: an incompletion the ruling made a touchdown takes the ruling's yards, not the call's 0
+    assert _ruled_play("J.Curtis pass complete. Catch made by W.Taylor for 19 yards. TOUCHDOWN.", "67", 0) == ("67", 19)
+    # a run the ruling keeps a run takes the ruling's gain, not the call's event
+    assert _ruled_play("R.Robinson rushed for 4 yards. Tackled by CHAR at UAB 48.", "5", 6) == ("5", 4)
+    # 43591: a punt the ruling states as a run is the run
+    assert _ruled_play("J.Gregg rushed for -14 yards. Tackled by MICH at OKLA 30.", "52", 0) == ("5", -14)
+    # 43898: a kick reversed to the kicking team's foul is kicked again
+    onside = (
+        "T.Sandell kicks onside from OKLA 35 to OKLA 45. RECOVERED by J.Jordan. The Replay Official reviewed the kick "
+        "touched and the play was overturned. PENALTY on OKLA-J.Nesta, Illegal Crackback, 5 yards, accepted."
+    )
+    assert _overturned(onside, "cfb")[0].endswith("accepted. No Play.")
