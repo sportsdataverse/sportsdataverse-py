@@ -427,7 +427,7 @@ def _ruled_play(ruling: str, type_id: str, stat_yardage: int) -> Tuple[str, int]
         return type_id, int(yards.group(1)) if yards else stat_yardage
     # a fake punt the ruling states as a run (43591: "J.Gregg rushed for -14 yards") is the run
     movable = type_id in _RULED_SCRIMMAGE or type_id in ("67", "68", "52")
-    if not movable or action not in _RULED_SCRIMMAGE or action == type_id:
+    if not movable or action not in _RULED_SCRIMMAGE:
         return type_id, stat_yardage
     if action == "3":
         return "3", 0

@@ -337,6 +337,8 @@ def test_a_coach_challenge_and_a_touchdown_the_ruling_took_away():
     assert _ruled_play("A.Dendy rushed for 6 yards. Tackled by SAC at SAC 1.", "68", 7) == ("5", 6)
     # 43109: an incompletion the ruling made a touchdown takes the ruling's yards, not the call's 0
     assert _ruled_play("J.Curtis pass complete. Catch made by W.Taylor for 19 yards. TOUCHDOWN.", "67", 0) == ("67", 19)
+    # a run the ruling keeps a run takes the ruling's gain, not the call's event
+    assert _ruled_play("R.Robinson rushed for 4 yards. Tackled by CHAR at UAB 48.", "5", 6) == ("5", 4)
     # 43591: a punt the ruling states as a run is the run
     assert _ruled_play("J.Gregg rushed for -14 yards. Tackled by MICH at OKLA 30.", "52", 0) == ("5", -14)
     # 43898: a kick reversed to the kicking team's foul is kicked again
