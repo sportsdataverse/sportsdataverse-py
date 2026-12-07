@@ -975,7 +975,7 @@ def nba_epv_player_games(seasons: int | list[int], *, return_as_pandas: bool = F
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
-        :func:`epv_player_games` of the seasons' plays, on-court from the
+        :func:`epv_player_games` of the seasons' plays (preseason excluded), on-court from the
         ``nba_stats_game_lineups`` release: one row per ``(season, game_id, team_id,
         player_id)`` with ``epv_own``, ``own_actions``, ``off_epv_on``, ``def_epv_on`` and
         ``epv_on``. Ids are the stats.nba.com ids (Int64; ``game_id`` a String).
@@ -1002,7 +1002,7 @@ def nba_epv_lineup_games(seasons: int | list[int], *, return_as_pandas: bool = F
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
-        :func:`epv_lineup_games` of the seasons' plays, on-court from the
+        :func:`epv_lineup_games` of the seasons' plays (preseason excluded), on-court from the
         ``nba_stats_game_lineups`` release: one row per ``(season, game_id, team_id,
         lineup_id)`` with ``off_epv``, ``def_epv``, ``net_epv`` and ``plays``.
 
@@ -1028,7 +1028,7 @@ def nba_epv_team_games(seasons: int | list[int], *, return_as_pandas: bool = Fal
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
-        :func:`epv_team_games` of the seasons' plays: one row per ``(season, game_id, team_id)``
+        :func:`epv_team_games` of the seasons' plays (preseason excluded): one row per ``(season, game_id, team_id)``
         with ``opp_team_id``, ``off_epv``, ``def_epv``, ``net_epv``, ``poss``, ``opp_poss``,
         ``off_epv_per_poss`` and ``def_epv_per_poss``.
 

@@ -662,7 +662,8 @@ def test_preseason_is_neither_served_nor_fitted(monkeypatch: pytest.MonkeyPatch)
     for served in (nba_epv.nba_epv_plays, nba_epv.nba_epv_player_games, nba_epv.nba_epv_lineup_games):
         ids = served(HOLDOUT)["game_id"]
         assert pre not in ids and ids.n_unique() == games - 1, served.__name__
-    assert nba_epv.nba_epv_team_games(HOLDOUT).height == 2 * (games - 1)
+    team = nba_epv.nba_epv_team_games(HOLDOUT)
+    assert pre not in team["game_id"] and team.height == 2 * (games - 1)
 
     root = pathlib.Path(__file__).resolve().parents[2]
     spec = importlib.util.spec_from_file_location("train_epv", root / "tools" / "models" / "nba_epv" / "train_epv.py")
@@ -672,6 +673,12 @@ def test_preseason_is_neither_served_nor_fitted(monkeypatch: pytest.MonkeyPatch)
     t_pbp, t_poss = trainer.load_season("00", HOLDOUT, None)
     assert pre not in t_pbp["game_id"] and pre not in t_poss["game_id"]
     assert t_pbp["game_id"].n_unique() == games - 1
+    # the level's history (level_k, sigma2, drift) reads its own possessions: regular season only too
+    pts = frames["poss"].filter(pl.col("game_id") != pre)["points"]
+    assert trainer.season_ppp("00", HOLDOUT, None) == pytest.approx((pts.mean(), pts.var()))
+    # and the shipped booster's training partition holds regular-season games only
+    part = pl.read_parquet(root / "tools" / "models" / "nba_epv" / "epv_nba_partition.parquet")
+    assert part["game_id"].cast(pl.Utf8).str.slice(0, 3).unique().to_list() == ["002"]
 
 
 def test_a_booster_on_another_window_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
