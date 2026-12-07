@@ -78,6 +78,7 @@ from typing import TYPE_CHECKING, Final
 import polars as pl
 
 from sportsdataverse._common.game_impact import credit_free_throws_to_foul_lineup
+from sportsdataverse._common.shot_rim import is_rim, rim_distance_ft, shot_distance_ft
 from sportsdataverse.nba.nba_possession_flags import TRANSITION_START_TYPES, add_possession_flags
 from sportsdataverse.nba.nba_possession_rules import _pick_home_away, credit_defense_scoring
 
@@ -119,7 +120,10 @@ LAST_EVENTS: Final[tuple[str, ...]] = (
     "off_team_rebound", "violation", "timeout", "other_foul", "start", "off_rebound", "shooting_foul",
 )  # fmt: skip
 _START_EVENT: Final[int] = LAST_EVENTS.index("start")
-#: ``shot_zone`` codes: 0 no shot yet, then by ``shot_distance`` in feet (a three is zone 4).
+#: ``shot_zone`` codes: 0 no shot yet, then by the shot's distance (a three is zone 4). The rim is the one every
+#: in-house metric shares (:func:`sportsdataverse._common.shot_rim.is_rim`: under 4 ft, the whole-foot
+#: ``shot_distance`` where it settles it and the ``x_legacy`` / ``y_legacy`` coordinates where it reads 4 or is
+#: missing, by the shot type with no distance); a two that is not at the rim is short under 14 ft.
 SHOT_ZONES: Final[dict[int, str]] = {
     0: "none",
     1: "rim (<4 ft)",
@@ -142,9 +146,10 @@ _LEAGUES: Final[dict[str, tuple[str, str]]] = {
     "mbb": ("sportsdataverse.mbb.models", "mbb_epv.ubj"),
     "wbb": ("sportsdataverse.mbb.models", "wbb_epv.ubj"),
 }
-#: ``shot_zone`` cut points, in feet: under the first a rim shot, under the second a short one.
-_RIM_FEET: Final[int] = 4
+#: ``shot_zone``'s short cut, in feet: a two not at the rim and under it is a short one.
 _SHORT_FEET: Final[int] = 14
+#: The shot coordinates the rim reads when the pbp carries them (the stats.nba.com feed does).
+_COORDS: Final[list[str]] = ["x_legacy", "y_legacy"]
 _SHOTS: Final[tuple[str, ...]] = ("made_shot", "missed_shot")
 #: The NBA / WNBA ``transition`` state's window: 8 seconds, the one their bundled boosters were fitted
 #: on (refit from 10 s on 2026-11-17 to match BB-D7's published
@@ -184,7 +189,7 @@ def _running(col: str) -> pl.Expr:
 def _scored_events(pbp: pl.DataFrame) -> pl.DataFrame:
     """The pbp in game order with each side's points on the event, the margin before it and the home team."""
     ev = (
-        pbp.select(_PBP_COLS)
+        pbp.select(*_PBP_COLS, *(c for c in _COORDS if c in pbp.columns))
         .with_columns(
             pl.col("game_id").cast(pl.Utf8),
             # team events (a team rebound, a team timeout) carry team_id 0 and the team in person_id
@@ -295,9 +300,9 @@ def _event_states(ev: pl.DataFrame, poss: pl.DataFrame, window: float) -> pl.Dat
     zone = (
         pl.when(et.is_in(_SHOTS) & (pl.col("shot_value") == 3))
         .then(4)
-        .when(et.is_in(_SHOTS) & (pl.col("shot_distance").fill_null(0) < _RIM_FEET))
+        .when(et.is_in(_SHOTS) & is_rim(rim_distance_ft(ev.columns), pl.col("sub_type")))
         .then(1)
-        .when(et.is_in(_SHOTS) & (pl.col("shot_distance").fill_null(0) < _SHORT_FEET))
+        .when(et.is_in(_SHOTS) & (shot_distance_ft(ev.columns) < _SHORT_FEET).fill_null(False))
         .then(2)
         .when(et.is_in(_SHOTS))
         .then(3)
@@ -487,9 +492,10 @@ def epv_states(
         College, on its own 10-second window::
 
             from sportsdataverse.mbb.mbb_epv import ncaa_epv_inputs
-            from sportsdataverse.mbb.mbb_loaders import load_ncaa_mbb_pbp
+            from sportsdataverse.mbb.mbb_loaders import load_ncaa_mbb_pbp, load_ncaa_mbb_shots
             from sportsdataverse.nba.nba_epv import COLLEGE_EPV_TRANSITION_SECONDS
-            poss, pbp, _, _ = ncaa_epv_inputs(load_ncaa_mbb_pbp(2025))
+            # the shot chart zones the shots it places, as the booster was fitted (from 2019)
+            poss, pbp, _, _ = ncaa_epv_inputs(load_ncaa_mbb_pbp(2025), load_ncaa_mbb_shots(2025))
             states = epv_states(poss, pbp, transition_seconds=COLLEGE_EPV_TRANSITION_SECONDS)
 
     Raises:

@@ -489,3 +489,20 @@ def test_cfb_qbr_row_names_its_2026_holdout() -> None:
     gate = json.loads((ROOT / "sportsdataverse/cfb/models/qbr_model.gate.json").read_text(encoding="utf-8"))
     assert row["holdout_seasons"] == [gate["holdout"]["season"]] * 2
     assert min(row["holdout_seasons"]) > max(row["trained_seasons"])
+
+
+@pytest.mark.parametrize("league", ["nba", "wnba", "mbb", "wbb"])
+def test_the_epv_rows_read_their_holdout_report(league: str) -> None:
+    """An EPV row's margin is its holdout's paired skill, and its note points at that block of the report."""
+    rows = json.loads((ROOT / "tools/models/model_ledger.json").read_text(encoding="utf-8"))
+    rows = rows if isinstance(rows, list) else next(v for v in rows.values() if isinstance(v, list))
+    row = next(r for r in rows if r["league"] == league and r["model"] == "epv")
+    path, span = row["lifecycle_note"].split(":")
+    text = (ROOT / path).read_text(encoding="utf-8")
+    report = json.loads(text)
+    holdout = next(s for s, split in report["splits"].items() if split == "holdout")
+    paired = report["seasons"][holdout]["paired_vs_cell_mean"]
+    assert row["adoption_margin"] == paired["mean"] and row["n_training_rows"] == report["n_train_states"]
+    first, last = map(int, span.split("-"))
+    cited = text.splitlines()[first - 1 : last]
+    assert any(json.dumps(paired["mean"]) in line for line in cited), cited

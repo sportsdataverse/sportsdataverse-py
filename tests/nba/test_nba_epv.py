@@ -515,8 +515,9 @@ def test_shot_zones_are_coded_and_matter() -> None:
     counts = dict(
         s.filter(pl.col("event_type").is_in(["made_shot", "missed_shot"])).group_by("shot_zone").len().iter_rows()
     )
-    # observed on the 40 games: rim 1,829, short 1,684, mid 582, three 3,063 field-goal attempts
-    assert all(counts.get(z, 0) > 300 for z in (1, 2, 3, 4)) and 0 not in counts
+    # the shared rim on the 40 games (2026-12-07). The old whole-foot cuts gave rim 1,829, short 1,684, mid 582: 178
+    # whole-foot 4s the coordinates put under 4 ft are rim now, and 46 whole-foot 14s under 14 ft by them are short
+    assert counts == {1: 2_007, 2: 1_552, 3: 536, 4: 3_063}
     miss = s.filter(pl.col("event_type") == "missed_shot").group_by("shot_zone").agg(pl.col("epv").mean())
     by = dict(miss.iter_rows())
     assert by[1] > by[4] + 0.1  # observed a 0.20 gap
