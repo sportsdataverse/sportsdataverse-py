@@ -36,7 +36,7 @@ from sportsdataverse.cfb.cfb_ncaa_cfbfastr import (
     _native_extras,
     to_cfbfastr,
 )
-from sportsdataverse.cfb.cfb_ncaa_pbp import parse_cfb_ncaa_drive_titles, parse_cfb_ncaa_pbp
+from sportsdataverse.cfb.cfb_ncaa_pbp import _decompose_play_text, parse_cfb_ncaa_drive_titles, parse_cfb_ncaa_pbp
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "cfb_ncaa"
 
@@ -1183,6 +1183,57 @@ def test_a_kickoff_fair_caught_at_or_inside_the_25_is_a_touchback_from_2018():
 def test_kick_fair_catch_and_out_of_bounds_are_the_kicks_own(kind, text, fair_catch, want):
     extras = _native_extras({"fair_catch": fair_catch, "play_text": text}, kind, 2025)
     assert (extras["kickoff_fair_catch"], extras["kickoff_oob"], extras["punt_oob"]) == want
+
+
+@pytest.mark.parametrize(
+    "kind,text,want",
+    [
+        # through 2021 the text says "downed"; the penalty after it is a separate clause
+        (
+            "punt",
+            "Grace, Cody punt 33 yards to the A-ST41, downed, PENALTY A-ST illegal fair catch signal 9 yards to the "
+            "A-ST32, 1st and 10, UAPB ball on A-ST32.",
+            True,
+        ),
+        (
+            "kickoff",
+            "Spencer Corey kickoff 50 yards to the MVSU15, downed, PENALTY MVSU illegal fair catch signal (Jared "
+            "Emanuele) 0 yards to the MVSU15, 1st and 10, MVSU ball on MVSU15.",
+            True,
+        ),
+        # from 2022 a downed punt reads like one that rolled dead: unknown
+        ("punt", "Moss,Ethan punt 33 yards to the YALE31.", None),
+        ("punt", "Logan,Ashton punt 25 yards to the MTSU50, out of bounds at MTSU50.", False),
+        (
+            "punt",
+            "Weston,Tom punt 54 yards to the ORE21 Benson,Malik return 9 yards to the ORE30 (Stendel,Ethan), out of "
+            "bounds.",
+            False,
+        ),
+    ],
+)
+def test_a_kick_is_downed_only_when_its_text_says_so(kind, text, want):
+    extras = _native_extras({"fair_catch": False, "play_text": text}, kind, 2025)
+    other = "punt_downed" if kind == "kickoff" else "kickoff_downed"
+    assert (extras[f"{kind}_downed"], extras[other]) == (want, False)
+
+
+def test_an_illegal_fair_catch_signal_is_not_a_fair_catch():
+    signal = (
+        "NEIHEISER,Dylan punt 42 yards to the ALST34, Thomas, Khalid return -3 yards to the ALST31 (WOODARD,Jentrel:"
+        "NOEL,Kyle), PENALTY ALST illegal fair catch signal (Thomas, Khalid) 0 yards to the ALST31, 1st and 10."
+    )
+    caught = "Mata,Zeke kickoff 65 yards to the MSU00 fair catch by Richmond,Jalen at MSU00."
+    assert (_decompose_play_text(signal)["fair_catch"], _decompose_play_text(caught)["fair_catch"]) == (False, True)
+
+
+def test_a_wiped_out_kick_carries_no_kick_outcome():
+    pbp = parse_cfb_ncaa_pbp((FIX / "mfb_play_by_play_6386300.html").read_text(encoding="utf-8"), contest_id=6386300)
+    out = to_cfbfastr(pbp, season=2025)
+    wiped = out.filter(pl.col("play_text").str.contains("fair catch by Hill,Braden at SVSU02"))
+    flags = ["punt_fair_catch", "punt_oob", "punt_downed", "kickoff_fair_catch", "kickoff_oob", "kickoff_downed"]
+    assert wiped.height == 1 and wiped["penalty_no_play"].item() is True
+    assert wiped.select(flags).row(0) == (False,) * len(flags)
 
 
 def test_declined_fouls_come_from_the_parsers_flag_and_fall_back_to_the_text():

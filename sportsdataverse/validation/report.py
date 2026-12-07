@@ -274,10 +274,6 @@ SOURCE_COLUMNS: dict[str, dict[str, pl.Expr]] = {
         "fg_attempt": pl.col("fg_inds"),
         "kickoff_return_player_name": pl.col("kickoff_returner_player_name"),
         "punt_return_player_name": pl.col("punt_returner_player_name"),
-        # The mapper emits kickoff_fair_catch / kickoff_oob / punt_oob, but no punt_downed: NCAA text never says
-        # "downed" (an unreturned punt reads "punt 38 yards to the YALE31.", downed or dead), so it is unknown here,
-        # not False. The returner rules still scope those punts out by text: a punt needs "return" in its text.
-        "punt_downed": pl.lit(None, pl.Boolean),
         # cfbfastR carries ONE possession per row; the ESPN frame carries a
         # start and an end. The end alias is the same value, which is why
         # ``poss.end_team_flips_without_change`` is not applicable below.

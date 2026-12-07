@@ -1,3 +1,3 @@
-- **CFB:** `to_cfbfastr` emits `kickoff_fair_catch`, `kickoff_oob` and `punt_oob` by the ESPN kick rule (a return's
-  or recovery's run-out and out-of-bounds penalty names are not the kick); a wiped-out play clears them and
-  `punt_fair_catch`. `punt_downed` stays unknown: NCAA text never says "downed". (#1608)
+- **CFB:** `to_cfbfastr` emits `kickoff_fair_catch` / `kickoff_oob` / `kickoff_downed` and the punt three, by the ESPN
+  kick rule; a run-out after a return or recovery is not the kick's. A downed flag is null when the text states no
+  outcome (a bare 2022+ punt). A wiped-out play clears all six. (#1608)

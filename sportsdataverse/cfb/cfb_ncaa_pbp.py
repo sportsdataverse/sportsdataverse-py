@@ -490,7 +490,8 @@ def _decompose_play_text(text: str) -> "dict":
     out["is_fumble"] = "FUMBLE" in text.upper()
     out["out_of_bounds"] = "out of bounds" in tl
     out["no_play"] = "NO PLAY" in text
-    out["fair_catch"] = "fair catch" in tl
+    # "illegal fair catch signal" names a foul on a returned kick, not a catch (10 kicks, 2013-26)
+    out["fair_catch"] = "fair catch" in tl.replace("fair catch signal", "")
     if "TURNOVER ON DOWNS" in text:
         out["is_turnover"], out["turnover_type"] = True, "downs"
     elif "INTERCEPT" in text.upper():
