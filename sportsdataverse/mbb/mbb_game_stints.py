@@ -41,7 +41,7 @@ from sportsdataverse._common.game_stints import (
 )
 from sportsdataverse.mbb.mbb_game_impact import _check_league, _events, _load_releases, ncaa_impact_rows
 from sportsdataverse._codegen_runtime import _as_season_list
-from sportsdataverse.mbb.mbb_lineup_seasons import _load_shots, ncaa_lineup_count_rows
+from sportsdataverse.mbb.mbb_lineup_seasons import _chart_feet, _load_shots, _rim_sources, ncaa_lineup_count_rows
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -335,8 +335,10 @@ def mbb_game_units(
         ``n_players`` (1 to 5), ``lineup_id`` (the NCAA player ids sorted and joined with ``-``),
         ``player_1..5``, ``minutes`` / ``seconds``, ``poss`` / ``opp_poss``, ``pts`` / ``opp_pts``,
         ``plus_minus``, ``off_rtg`` / ``def_rtg`` / ``net_rtg``, the four factors and the shot
-        zones for and against (as in :func:`sportsdataverse.nba.nba_game_stints.nba_game_units`)
-        and every rate's ``<m>_n``. Empty input returns that schema with zero rows.
+        zones for and against (as in :func:`sportsdataverse.nba.nba_game_stints.nba_game_units`),
+        every rate's ``<m>_n``, and ``rim_source``: ``"chart"`` when the shot chart places any of
+        the game's shots (its rim is under 4 ft where placed), else ``"stand-in"`` (the rim by shot
+        type; every game before 2019). Empty input returns that schema with zero rows.
 
     Raises:
         ValueError: If ``league`` is not ``"mens"`` or ``"womens"``.
@@ -349,10 +351,13 @@ def mbb_game_units(
     """
     seasons = _as_season_list(seasons)  # read once: a generator would be spent on the first loader
     pbp, possessions = _load_releases(seasons, league)
-    counts = ncaa_lineup_count_rows(pbp, league=league, shots=_load_shots(seasons, league))
+    feet = _chart_feet(pbp, _load_shots(seasons, league))
+    rim = _rim_sources(pbp, feet)
+    # the counts read the chart's distance off the pbp (the pairing ran once, above)
+    counts = ncaa_lineup_count_rows(pbp if feet is None else pbp.with_columns(feet), league=league)
     rows = ncaa_impact_rows(pbp, possessions, league=league)
-    del pbp, possessions  # the pbp read is most of the peak memory; free it before the roll-up
-    out = game_units(rows, counts, player_dtype=_PLAYER)
+    del pbp, possessions, feet  # the pbp read is most of the peak memory; free it before the roll-up
+    out = game_units(rows, counts, player_dtype=_PLAYER).join(rim, on="game_id", how="left")
     return out.to_pandas() if return_as_pandas else out
 
 

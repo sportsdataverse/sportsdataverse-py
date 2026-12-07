@@ -20,7 +20,8 @@ then scores them with the college booster (``league_id`` ``"mbb"`` / ``"wbb"``).
 * Shot zones: the shared rim (:func:`sportsdataverse._common.shot_rim.is_rim`). A two the ``ncaa_{mbb,wbb}_shots``
   chart places (from 2019) is zoned by its distance: the rim (1) under 4 ft, short (2) under 14, the long two (3)
   beyond. A two the chart does not place: a dunk, layup, tip-in or hook in the paint is the rim, another two in the
-  paint short, the rest the long two.
+  paint short, the rest the long two. Each game's ``rim_source`` says which: ``"chart"`` when the chart places any of
+  its shots, else ``"stand-in"`` (coverage by season: :mod:`sportsdataverse.mbb.mbb_lineup_seasons`).
 * Free throws pending come from ``ft_number`` of ``ft_attempts``. The free throws after a
   technical carry no marker, so they count as an ordinary trip.
 * Ids: ``game_id`` is the stats.ncaa.org ``contest_id``, ``team_id`` the ESPN team id (Int64)
@@ -39,8 +40,7 @@ from typing import TYPE_CHECKING, Final
 import polars as pl
 
 from sportsdataverse._common.shot_rim import is_rim
-from sportsdataverse.mbb.mbb_lineup_seasons import _load_shots
-from sportsdataverse.mbb.mbb_ncaa_pbp_canonical import _SHOT_PBP, ncaa_pbp_shot_locations
+from sportsdataverse.mbb.mbb_lineup_seasons import _chart_feet, _load_shots, _rim_sources
 from sportsdataverse.nba import nba_epv as E
 
 if TYPE_CHECKING:
@@ -348,8 +348,9 @@ def ncaa_epv_inputs(
         :func:`sportsdataverse.nba.nba_epv.epv_states` reads (team ids are the side, 1 home and
         2 away; player ids the stats.ncaa.org ids as Int64), the ten on the floor at each row
         (``game_id``, ``action_number``, ``home_player_1..5``, ``away_player_1..5``), and one row
-        per game with ``game_order`` (its date) and the sides' ESPN team ids (``home_espn_team_id``,
-        ``away_espn_team_id``). Build their states with
+        per game with ``game_order`` (its date), the sides' ESPN team ids (``home_espn_team_id``,
+        ``away_espn_team_id``) and ``rim_source`` (``"chart"`` when ``shots`` places any of the game's
+        shots, else ``"stand-in"``). Build their states with
         ``epv_states(possessions, pbp, transition_seconds=COLLEGE_EPV_TRANSITION_SECONDS)``: the
         college boosters were fitted on 10 seconds, not the pros' default 8.
 
@@ -358,10 +359,10 @@ def ncaa_epv_inputs(
     """
     if "is_paint" not in pbp.columns and "points_in_paint" in pbp.columns:
         pbp = pbp.with_columns((pl.col("points_in_paint") == 1).alias("is_paint"))
-    if shots is not None and shots.height > 0:
-        # the chart's distance for each shot it pairs, on the columns the pairing reads (not a copy of the pbp)
-        located = ncaa_pbp_shot_locations(pbp.select(*(c for c in _SHOT_PBP if c in pbp.columns)), shots)
-        pbp = pbp.with_columns(located["shot_distance"].alias("_chart_ft"))
+    feet = _chart_feet(pbp, shots)
+    rim = _rim_sources(pbp, feet)
+    if feet is not None:
+        pbp = pbp.with_columns(feet.alias("_chart_ft"))
     missing = [c for c in _PBP_COLS if c not in pbp.columns]
     if missing:
         raise ValueError(f"missing columns {missing}")
@@ -392,12 +393,12 @@ def ncaa_epv_inputs(
         pl.col("home_espn_team_id").drop_nulls().first().cast(pl.Int64),
         pl.col("away_espn_team_id").drop_nulls().first().cast(pl.Int64),
     )
-    return poss, out, tens, games
+    return poss, out, tens, games.join(rim, on="game_id", how="left")
 
 
 def _espn(frame: pl.DataFrame, games: pl.DataFrame, cols: list[str]) -> pl.DataFrame:
-    """Each side column (1 home, 2 away) as the side's ESPN team id."""
-    g = games.select("game_id", "home_espn_team_id", "away_espn_team_id")
+    """Each side column (1 home, 2 away) as the side's ESPN team id, and the game's ``rim_source``."""
+    g = games.select("game_id", "home_espn_team_id", "away_espn_team_id", "rim_source")
     return (
         frame.join(g, on="game_id", how="left")
         .with_columns(
@@ -449,7 +450,8 @@ def mbb_epv_plays(
         order. ``game_id`` is the NCAA contest id; the team ids are ESPN ids (Int64, null for a
         non-D1 team); ``person_id`` is the stats.ncaa.org player id on the event (String, null on
         a team event) and the slots the possession's starting ten (String, null only where the
-        release has no player); ``event_type`` is the NBA engine's vocabulary.
+        release has no player); ``event_type`` is the NBA engine's vocabulary. Every row carries the game's ``rim_source``
+        (:func:`sportsdataverse.mbb.mbb_lineup_seasons`: ``"chart"`` or ``"stand-in"``).
 
     Raises:
         ValueError: If ``league`` is not ``"mens"`` or ``"womens"``, or a season is before the
@@ -501,7 +503,8 @@ def mbb_epv_player_games(
         the ten the release puts on each row: one row per ``(season, game_id, team_id,
         player_id)`` with ``epv_own``, ``own_actions``, ``off_epv_on``, ``def_epv_on`` and
         ``epv_on``. ``team_id`` is the ESPN id (Int64), ``player_id`` the stats.ncaa.org id
-        (String); a non-D1 team's players get no row.
+        (String); a non-D1 team's players get no row. Every row carries the game's ``rim_source``
+        (:func:`sportsdataverse.mbb.mbb_lineup_seasons`: ``"chart"`` or ``"stand-in"``).
 
     Raises:
         ValueError: If ``league`` is not ``"mens"`` or ``"womens"``, or a season is before the
@@ -533,7 +536,8 @@ def mbb_epv_lineup_games(
         :func:`sportsdataverse.nba.nba_epv.epv_lineup_games` of the seasons' plays: one row per
         ``(season, game_id, team_id, lineup_id)`` with ``off_epv``, ``def_epv``, ``net_epv`` and
         ``plays``. ``lineup_id`` joins the five stats.ncaa.org player ids with ``-``; a non-D1
-        team's units get no row.
+        team's units get no row. Every row carries the game's ``rim_source``
+        (:func:`sportsdataverse.mbb.mbb_lineup_seasons`: ``"chart"`` or ``"stand-in"``).
 
     Raises:
         ValueError: If ``league`` is not ``"mens"`` or ``"womens"``, or a season is before the
@@ -565,7 +569,8 @@ def mbb_epv_team_games(
         :func:`sportsdataverse.nba.nba_epv.epv_team_games` of the seasons' plays: one row per
         ``(season, game_id, team_id)`` with ``opp_team_id``, ``off_epv``, ``def_epv``, ``net_epv``,
         ``poss``, ``opp_poss``, ``off_epv_per_poss`` and ``def_epv_per_poss``. ESPN team ids; a
-        non-D1 team gets no row (``opp_team_id`` is null against one).
+        non-D1 team gets no row (``opp_team_id`` is null against one). Every row carries the game's ``rim_source``
+        (:func:`sportsdataverse.mbb.mbb_lineup_seasons`: ``"chart"`` or ``"stand-in"``).
 
     Raises:
         ValueError: If ``league`` is not ``"mens"`` or ``"womens"``, or a season is before the

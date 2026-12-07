@@ -34,3 +34,6 @@ columns:
 - name: def_epv_per_poss
   type: double
   description: ''
+- name: rim_source
+  type: character
+  description: ''

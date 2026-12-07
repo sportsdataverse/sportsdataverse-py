@@ -170,7 +170,8 @@ def test_womens_public_builders(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(wbb_loaders, "load_ncaa_wbb_shots", lambda seasons: pl.DataFrame())  # no chart in the fixture
     monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_pbp", lambda seasons: pytest.fail("read the men's pbp"))
     assert wbb_game_stints(2025).equals(_stints("wbb"))
-    assert wbb_game_units(2025).equals(_units("wbb"))
+    units = wbb_game_units(2025)  # no chart: every game is a stand-in (NM-0155)
+    assert units.drop("rim_source").equals(_units("wbb")) and (units["rim_source"] == "stand-in").all()
     assert wbb_game_on_off(2025).equals(game_on_off(_rows("wbb"), player_dtype=PLAYER))
 
 
@@ -179,7 +180,9 @@ def test_mens_units_read_the_chart(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_pbp", lambda seasons: _read("mbb", "pbp"))
     monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_possessions", lambda seasons: _read("mbb", "possessions"))
     monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_shots", lambda seasons: asked.append(seasons) or pl.DataFrame())
-    assert mbb_game_units(2025).equals(_units("mbb")) and asked == [[2025]]
+    units = mbb_game_units(2025)
+    assert units.drop("rim_source").equals(_units("mbb")) and asked == [[2025]]
+    assert units["rim_source"].null_count() == 0 and (units["rim_source"] == "stand-in").all()
 
 
 def test_league_is_checked() -> None:

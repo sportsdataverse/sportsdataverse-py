@@ -193,3 +193,6 @@ columns:
 - name: opp_fg3_pct_n
   type: integer
   description: ''
+- name: rim_source
+  type: character
+  description: ''

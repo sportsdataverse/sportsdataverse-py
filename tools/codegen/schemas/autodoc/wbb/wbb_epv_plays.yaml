@@ -124,3 +124,6 @@ columns:
 - name: epv_added
   type: double
   description: ''
+- name: rim_source
+  type: character
+  description: ''

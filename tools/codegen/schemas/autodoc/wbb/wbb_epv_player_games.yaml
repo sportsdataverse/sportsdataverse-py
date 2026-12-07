@@ -28,3 +28,6 @@ columns:
 - name: epv_on
   type: double
   description: ''
+- name: rim_source
+  type: character
+  description: ''

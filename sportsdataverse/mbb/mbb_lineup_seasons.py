@@ -20,7 +20,23 @@ A season the chart covers only in part mixes the two rules, and the type rule ca
 pairs 34% of the men's twos in 2019, 78% in 2020, 88% in 2021 and 91-99.7% after, so the men's rim share steps
 from 50-56% (to 2018, types only) to 53% (2019) and 42-46% (2020-2027). Within a season the uncharted games skew
 their teams: in 2020 a men's team whose games the chart mostly missed averages a 49.5% rim share against 39.7%
-for one it covers for at least 95% of its twos. Read ``rim_rate`` and its ranks in 2019-2021 with that in mind. The ESPN-side
+for one it covers for at least 95% of its twos. Read ``rim_rate`` and its ranks in 2019-2021 with that in mind. The
+mixed rule stays (owner, 2026-12-07); the per-game outputs flag each game instead: ``rim_source`` is ``"chart"`` when
+the chart places any of the game's shots, else ``"stand-in"`` (every game before 2019), on
+:func:`~sportsdataverse.mbb.mbb_game_stints.mbb_game_units` and the college EPV tables
+(:mod:`sportsdataverse.mbb.mbb_epv`). Chart coverage of the games with a possession, and of the twos (the releases
+of 2026-12-07; seasons named by the year they end):
+
+======  ==============  ==============  ==============  ==============
+season  men's games     men's twos      women's games   women's twos
+======  ==============  ==============  ==============  ==============
+2019    36.0% of 6,040  33.7%           35.1% of 5,647  32.8%
+2020    83.8% of 5,782  78.3%           83.1% of 5,430  78.2%
+2021    93.7% of 4,269  87.7%           93.6% of 3,815  87.5%
+2022    97.2% of 5,970  91.2%           97.0% of 5,508  91.0%
+======  ==============  ==============  ==============  ==============
+
+The ESPN-side
 :func:`~sportsdataverse.mbb.mbb_shots_adapter.espn_shots_to_canonical` (``mbb_shot_quality``, with its published
 zone baselines) keeps its own rim (a rim type or within 4 ft) for now. They are counted from the
 play-by-play rather than read from the ``ncaa_{mbb,wbb}_lineups`` stints: those name players (no NCAA player id to
@@ -106,6 +122,32 @@ def _load_shots(seasons: int | list[int], league: str) -> pl.DataFrame | None:
     return load(charted)
 
 
+def _chart_feet(pbp: pl.DataFrame, shots: pl.DataFrame | None) -> pl.Series | None:
+    """The chart's distance for each ``pbp`` row it pairs (null where it pairs none); ``None`` without a chart."""
+    if shots is None or shots.height == 0:
+        return None
+    # pair on the columns the pairing reads: a copy of the whole pbp would be most of the peak memory again
+    return ncaa_pbp_shot_locations(pbp.select(*(c for c in _SHOT_PBP if c in pbp.columns)), shots)["shot_distance"]
+
+
+def _rim_sources(pbp: pl.DataFrame, feet: pl.Series | None) -> pl.DataFrame:
+    """Each contest's ``rim_source`` by ``game_id`` (String): ``"chart"`` when ``feet`` places any of its shots.
+
+    ``feet`` is :func:`_chart_feet` of the same ``pbp`` (``None``: every game is ``"stand-in"``).
+    """
+    chart = pl.lit(feet) if feet is not None else pl.lit(None, dtype=pl.Float64)
+    return (
+        pbp.select(pl.col("contest_id").cast(pl.Utf8).alias("game_id"), chart.alias("_chart"))
+        .group_by("game_id")
+        .agg(
+            pl.when(pl.col("_chart").is_not_null().any())
+            .then(pl.lit("chart"))
+            .otherwise(pl.lit("stand-in"))
+            .alias("rim_source")
+        )
+    )
+
+
 def ncaa_lineup_count_rows(
     pbp: pl.DataFrame, *, league: str = "mens", shots: pl.DataFrame | None = None
 ) -> pl.DataFrame:
@@ -147,10 +189,9 @@ def ncaa_lineup_count_rows(
     _check_league(league)
     if pbp.height == 0:
         return pl.DataFrame(schema=_COUNT_ROWS)
-    if shots is not None and shots.height > 0:
-        # pair on the columns the pairing reads: a copy of the whole pbp would be most of the peak memory again
-        located = ncaa_pbp_shot_locations(pbp.select(*(c for c in _SHOT_PBP if c in pbp.columns)), shots)
-        pbp = pbp.with_columns(located["shot_distance"])
+    feet = _chart_feet(pbp, shots)
+    if feet is not None:
+        pbp = pbp.with_columns(feet)
     counts = _event_counts(pbp.columns)
     start, _ = _period_bounds(league)
     side = {s: pl.col("event_team") == pl.col(s) for s in ("home", "away")}
