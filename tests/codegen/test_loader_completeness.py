@@ -63,13 +63,13 @@ def test_pbp_loader_returns_the_whole_asset(module, loader, season, reader, monk
     # load_cfb_schedule on game_id. The play-by-play itself is still one whole asset.
     pbp = [u for u in urls if "/cfb_schedules/" not in u]
     assert len(pbp) == 1, urls
-    asset = io.BytesIO(download(urls[0]).content)
+    asset = io.BytesIO(download(pbp[0]).content)
     footer_rows = pq.read_metadata(asset).num_rows
     asset_games = len(pq.read_table(asset, columns=["game_id"]).column("game_id").unique())
     loader_games = frame["game_id"].n_unique()
     with capsys.disabled():
         print(
-            f"\n{loader}({season}): asset {urls[0]} footer rows {footer_rows}, asset games {asset_games}; "
+            f"\n{loader}({season}): asset {pbp[0]} footer rows {footer_rows}, asset games {asset_games}; "
             f"loader rows {frame.height}, loader games {loader_games}"
         )
     assert frame.height == footer_rows
