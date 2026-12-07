@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — Analytics: ConcurrentClump–mbb_coach"
 sidebar_label: "Analytics: ConcurrentClump–mbb_coach"
-sidebar_position: 14
+sidebar_position: 15
 description: "Men's college basketball — additional Python functions — Analytics: ConcurrentClump–mbb_coach — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — Analytics: ConcurrentClump–mbb_coach

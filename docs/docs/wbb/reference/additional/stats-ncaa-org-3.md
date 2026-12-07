@@ -1,7 +1,7 @@
 ---
 title: "Women's college basketball — additional Python functions — stats.ncaa.org: ncaa_wbb–validate_lineup"
 sidebar_label: "stats.ncaa.org: ncaa_wbb–validate_lineup"
-sidebar_position: 4
+sidebar_position: 5
 description: "Women's college basketball — additional Python functions — stats.ncaa.org: ncaa_wbb–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Women's college basketball — additional Python functions — stats.ncaa.org: ncaa_wbb–validate_lineup

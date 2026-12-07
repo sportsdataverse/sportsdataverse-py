@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — stats.ncaa.org: duration_from–ncaa_mbb"
 sidebar_label: "stats.ncaa.org: duration_from–ncaa_mbb"
-sidebar_position: 4
+sidebar_position: 5
 description: "Men's college basketball — additional Python functions — stats.ncaa.org: duration_from–ncaa_mbb — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — stats.ncaa.org: duration_from–ncaa_mbb

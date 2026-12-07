@@ -20,10 +20,10 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [espn_wbb_player_stats](additional/espn.md#espn_wbb_player_stats) | Pull a women's-college-basketball athlete's ESPN **season** stat line. |
 | [espn_wbb_schedule](additional/espn.md#espn_wbb_schedule) | espn_wbb_schedule - look up the women's college basketball schedule for a given season |
 | [espn_wbb_standings](additional/espn.md#espn_wbb_standings) | Pull ESPN women's-college-basketball standings for a season. |
-| [espn_wbb_team_roster](additional/espn.md#espn_wbb_team_roster) | Pull the current ESPN team roster for a women's-college-basketball team. |
-| [espn_wbb_team_stats](additional/espn.md#espn_wbb_team_stats) | Pull ESPN team season stats for a women's-college-basketball team. |
-| [espn_wbb_teams](additional/espn.md#espn_wbb_teams) | espn_wbb_teams - look up the women's college basketball teams |
-| [scoreboard_event_parsing](additional/espn.md#scoreboard_event_parsing) | Flatten one ESPN scoreboard event for the schedule frame, in place. |
+| [espn_wbb_team_roster](additional/espn-2.md#espn_wbb_team_roster) | Pull the current ESPN team roster for a women's-college-basketball team. |
+| [espn_wbb_team_stats](additional/espn-2.md#espn_wbb_team_stats) | Pull ESPN team season stats for a women's-college-basketball team. |
+| [espn_wbb_teams](additional/espn-2.md#espn_wbb_teams) | espn_wbb_teams - look up the women's college basketball teams |
+| [scoreboard_event_parsing](additional/espn-2.md#scoreboard_event_parsing) | Flatten one ESPN scoreboard event for the schedule frame, in place. |
 
 ## stats.ncaa.org
 

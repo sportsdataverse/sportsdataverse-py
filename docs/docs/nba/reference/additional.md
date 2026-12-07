@@ -276,10 +276,10 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [lineup_play_context](additional/analytics.md#lineup_play_context) | Roll possessions up into a per-5-man-lineup Play-Context table. |
 | [load_shot_make_model](additional/analytics.md#load_shot_make_model) | Load the bundled shot-make booster for `league_id` (only `"00"`, the NBA, has one). |
 | [make_prob_by_context](additional/analytics.md#make_prob_by_context) | Marginal FG% tables by defender distance and by shot clock. |
-| [make_prob_joint](additional/analytics.md#make_prob_joint) | Independence-combined defender x shot-clock make probability. |
-| [nba_availability](additional/analytics.md#nba_availability) | Project games-available % for a season (or seasons) from career GP history. |
-| [nba_box_events](additional/analytics.md#nba_box_events) | Each player's box counts per stats.nba.com action, the input of the stint and split box. |
-| [nba_box_logs](additional/analytics.md#nba_box_logs) | Fetch per-player and per-team game logs for a season (bulk, one call each). |
+| [make_prob_joint](additional/analytics-2.md#make_prob_joint) | Independence-combined defender x shot-clock make probability. |
+| [nba_availability](additional/analytics-2.md#nba_availability) | Project games-available % for a season (or seasons) from career GP history. |
+| [nba_box_events](additional/analytics-2.md#nba_box_events) | Each player's box counts per stats.nba.com action, the input of the stint and split box. |
+| [nba_box_logs](additional/analytics-2.md#nba_box_logs) | Fetch per-player and per-team game logs for a season (bulk, one call each). |
 | [nba_coach_careers](additional/analytics-2.md#nba_coach_careers) | Head-coach careers over `seasons`: `nba_coach_seasons` summed per coach, rates recomputed. |
 | [nba_coach_seasons](additional/analytics-2.md#nba_coach_seasons) | Head-coach seasons: W-L, ratings and four factors over the games each coach was on the bench for. |
 | [nba_cup_sim](additional/analytics-2.md#nba_cup_sim) | NBA Cup sim as of a date: odds to win the group, take a wild card, reach each round and win. |
@@ -292,9 +292,9 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [nba_foul_drawing](additional/analytics-2.md#nba_foul_drawing) | Expected FTA + residual foul-drawing skill from Synergy play-type mix. |
 | [nba_game_flow](additional/analytics-2.md#nba_game_flow) | Game flow per team and game: runs, droughts, kills, lead changes, time leading and game control. |
 | [nba_game_lineups_used](additional/analytics-2.md#nba_game_lineups_used) | The lineups used: per five-man unit and game, minutes, possessions, +/- and ratings. |
-| [nba_game_on_off](additional/analytics-2.md#nba_game_on_off) | In-game on/off: per player and game, the team with him on the floor and the rest of its game. |
-| [nba_game_player_box_splits](additional/analytics-2.md#nba_game_player_box_splits) | Player box by game, period and garbage time: minutes and counts from the play-by-play. |
-| [nba_game_player_impact](additional/analytics-2.md#nba_game_player_impact) | The game impact box: per player and game, minutes, on-court possessions, +/- and ratings. |
+| [nba_game_on_off](additional/analytics-3.md#nba_game_on_off) | In-game on/off: per player and game, the team with him on the floor and the rest of its game. |
+| [nba_game_player_box_splits](additional/analytics-3.md#nba_game_player_box_splits) | Player box by game, period and garbage time: minutes and counts from the play-by-play. |
+| [nba_game_player_impact](additional/analytics-3.md#nba_game_player_impact) | The game impact box: per player and game, minutes, on-court possessions, +/- and ratings. |
 | [nba_game_stints](additional/analytics-3.md#nba_game_stints) | Game stints: per player and game, every stretch on the floor with its clock, points and possessions. |
 | [nba_game_story](additional/analytics-3.md#nba_game_story) | How the winner won it, for one or many basketball games: edges in points, the moment, periods, runs, performers. |
 | [nba_game_units](additional/analytics-3.md#nba_game_units) | In-game units: per 1- to 5-man set of teammates and game, minutes, ratings, four factors and shot zones. |

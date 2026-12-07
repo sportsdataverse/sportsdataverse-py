@@ -20,15 +20,15 @@ Every accessor returns a tidy **polars** `DataFrame` by default — pass `return
 
 | Function | What it gives you | Source |
 |---|---|---|
-| [`espn_wbb_teams`](../wbb/reference/additional/espn.md#espn_wbb_teams) | Every D-I program, one wide row each | ESPN |
-| [`espn_wbb_team_roster`](../wbb/reference/additional/espn.md#espn_wbb_team_roster) | A team's roster, one row per player | ESPN |
+| [`espn_wbb_teams`](../wbb/reference/additional/espn-2.md#espn_wbb_teams) | Every D-I program, one wide row each | ESPN |
+| [`espn_wbb_team_roster`](../wbb/reference/additional/espn-2.md#espn_wbb_team_roster) | A team's roster, one row per player | ESPN |
 | [`espn_wbb_schedule`](../wbb/reference/additional/espn.md#espn_wbb_schedule) | Games for a date / date-range | ESPN |
 | [`espn_wbb_team_schedule`](../wbb/reference/site.md#espn_wbb_team_schedule) | One program's full season slate | ESPN |
 | [`espn_wbb_scoreboard`](../wbb/reference/site.md#espn_wbb_scoreboard) | ⭐ Live + final scoreboard, one row per game | ESPN |
 | [`espn_wbb_pbp`](../wbb/reference/additional/espn.md#espn_wbb_pbp) | Full play-by-play + boxscore for a game | ESPN |
 | [`espn_wbb_player_gamelog`](../wbb/reference/web.md#espn_wbb_player_gamelog) | A player's game-by-game log | ESPN |
 | [`espn_wbb_player_splits`](../wbb/reference/web.md#espn_wbb_player_splits) | A player's situational stat splits | ESPN |
-| [`espn_wbb_team_stats`](../wbb/reference/additional/espn.md#espn_wbb_team_stats) | A team's season stat splits | ESPN |
+| [`espn_wbb_team_stats`](../wbb/reference/additional/espn-2.md#espn_wbb_team_stats) | A team's season stat splits | ESPN |
 | [`espn_wbb_standings`](../wbb/reference/additional/espn.md#espn_wbb_standings) | Conference standings + records | ESPN |
 | [`espn_wbb_conferences`](../wbb/reference/site.md#espn_wbb_conferences) | Conference groups + group ids | ESPN |
 | [`espn_wbb_rankings`](../wbb/reference/site.md#espn_wbb_rankings) | ⭐ AP / Coaches poll rankings | ESPN |
@@ -89,7 +89,7 @@ def has_rows(df):
 
 ## 🏟️ Teams
 
-[`espn_wbb_teams`](../wbb/reference/additional/espn.md#espn_wbb_teams) returns one wide row per Division-I program. The `team_id` here is the key you'll feed to roster, stats, and leader endpoints. (NCAA team frames carry no conference column — that comes from `espn_wbb_standings()` / `espn_wbb_conferences()` below.)
+[`espn_wbb_teams`](../wbb/reference/additional/espn-2.md#espn_wbb_teams) returns one wide row per Division-I program. The `team_id` here is the key you'll feed to roster, stats, and leader endpoints. (NCAA team frames carry no conference column — that comes from `espn_wbb_standings()` / `espn_wbb_conferences()` below.)
 
 
 ```python
@@ -126,7 +126,7 @@ teams = safe('teams', wbb.espn_wbb_teams)
 
 ## 👥 Team roster
 
-[`espn_wbb_team_roster`](../wbb/reference/additional/espn.md#espn_wbb_team_roster) takes a `team_id` and `season` and returns one row per player. Here's the 2024-25 **UConn Huskies** (`team_id=2509`) — the eventual national champions, led by Paige Bueckers.
+[`espn_wbb_team_roster`](../wbb/reference/additional/espn-2.md#espn_wbb_team_roster) takes a `team_id` and `season` and returns one row per player. Here's the 2024-25 **UConn Huskies** (`team_id=2509`) — the eventual national champions, led by Paige Bueckers.
 
 
 ```python

@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — stats.ncaa.org: BadLineupClump–current_ncaa"
 sidebar_label: "stats.ncaa.org: BadLineupClump–current_ncaa"
-sidebar_position: 3
+sidebar_position: 4
 description: "Men's college basketball — additional Python functions — stats.ncaa.org: BadLineupClump–current_ncaa — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — stats.ncaa.org: BadLineupClump–current_ncaa

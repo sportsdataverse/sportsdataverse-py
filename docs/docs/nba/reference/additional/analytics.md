@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — Analytics: add_ctg–nba_box"
-sidebar_label: "Analytics: add_ctg–nba_box"
+title: "NBA — additional Python functions — Analytics: add_ctg–make_prob"
+sidebar_label: "Analytics: add_ctg–make_prob"
 sidebar_position: 17
-description: "NBA — additional Python functions — Analytics: add_ctg–nba_box — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Analytics: add_ctg–make_prob — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Analytics: add_ctg–nba_box
+# NBA — additional Python functions — Analytics: add_ctg–make_prob
 
 ### add_ctg_shot_zones {#add_ctg_shot_zones}
 
@@ -74,6 +74,55 @@ The input frame with a `ctg_shot_zone` Utf8 column appended (null on non-field-g
 | `is_timeout` | Boolean |  |
 | `is_period` | Boolean |  |
 | `ctg_shot_zone` | String |  |
+| `order_repair` | String | The event-order repair that moved this row, when one did: sub_before_last_ft, putback_reb_before_make, reb_after_its_miss, replay_at_typed_position, period_row_at_typed_position, ft_in_typed_order, ft_in_trip_order or own_sub_after_own_events; null on a row left in its period, clock and action_id order. |
+| `is_steal` | Boolean | True on a v3 steal row (an empty `action_type`, `X STEAL (n STL)`); the turnover just before it is is_live_ball_turnover. False otherwise. |
+| `is_block` | Boolean | True on a v3 block row (an empty `action_type`, `X BLOCK (n BLK)`); the miss just before it is is_blocked. False otherwise. |
+| `shot_family` | String | Family of the field-goal attempt from `sub_type`, first match wins: heave, dunk, tip, hook, layup (a finger roll too), else jump_shot; the ESPN vocabulary. Null off field goals. |
+| `is_driving` | Boolean | True when the field-goal attempt's `sub_type` says driving (`Driving Layup Shot`); False otherwise, and off field goals. |
+| `is_pullup` | Boolean | True when the field-goal attempt's `sub_type` says pull-up (`Pullup Jump Shot`); False otherwise, and off field goals. |
+| `is_step_back` | Boolean | True when the field-goal attempt's `sub_type` says step-back (`Step Back Jump Shot`); False otherwise, and off field goals. |
+| `is_floater` | Boolean | True when the field-goal attempt's `sub_type` says floater (`Floating Jump Shot`); False otherwise, and off field goals. |
+| `is_turnaround` | Boolean | True when the field-goal attempt's `sub_type` says turnaround (`Turnaround Jump Shot`); False otherwise, and off field goals. |
+| `is_fadeaway` | Boolean | True when the field-goal attempt's `sub_type` says fadeaway (`Fade Away Jump Shot`); False otherwise, and off field goals. |
+| `is_running` | Boolean | True when the field-goal attempt's `sub_type` says running (`Running Layup Shot`); False otherwise, and off field goals. |
+| `is_cutting` | Boolean | True when the field-goal attempt's `sub_type` says cutting (`Cutting Dunk Shot`); False otherwise, and off field goals. |
+| `is_alley_oop` | Boolean | True when the field-goal attempt's `sub_type` says alley-oop (`Alley Oop Dunk Shot`); False otherwise, and off field goals. |
+| `is_putback_type` | Boolean | True when the field-goal attempt's `sub_type` says putback (`Putback Layup Shot`; the shot's type, not is_putback's timing); False otherwise, and off field goals. |
+| `is_tip` | Boolean | True when the field-goal attempt's `sub_type` says tip (tip, tip-in, tipped) (`Tip Dunk Shot`); False otherwise, and off field goals. |
+| `is_bank` | Boolean | True when the field-goal attempt's `sub_type` says bank (`Driving Floating Bank Jump Shot`); False otherwise, and off field goals. |
+| `is_reverse` | Boolean | True when the field-goal attempt's `sub_type` says reverse (`Reverse Layup Shot`); False otherwise, and off field goals. |
+| `is_finger_roll` | Boolean | True when the field-goal attempt's `sub_type` says finger roll (`Finger Roll Layup Shot`); False otherwise, and off field goals. |
+| `is_assisted` | Boolean | True on a made field goal whose description credits an assist (`(X n AST)`); False otherwise. |
+| `is_blocked` | Boolean | True on a missed field goal whose next row in the event order is a block row; False otherwise. |
+| `ft_number` | Int64 | Which free throw of the trip this attempt is (the 1 of `Free Throw 1 of 2`; 1 on the G League's one-shot `Free Throw 2PT`), Int32; null on technical and other free throws without an `n of m`, and off free throws. |
+| `ft_attempts` | Int64 | Free throws in the trip (the 2 of `Free Throw 1 of 2`; 1 on the G League's one-shot `Free Throw 2PT`), Int32; null where ft_number is. |
+| `ft_kind` | String | Kind of free throw from `sub_type`: technical, flagrant or regular; null off free throws and on a free throw with no `sub_type`. |
+| `foul_class` | String | Foul class from `sub_type`, first match wins, the ESPN and NCAA vocabulary: double_technical, defensive_three_seconds, flagrant_2, flagrant_1, transition_take, take, shooting_block, blocking, technical, shooting, charge, offensive, loose_ball, away_from_play, clear_path, double_personal, inbound or personal. Null on non-foul rows and on a foul whose `sub_type` is blank or names no class. |
+| `is_shooting_foul` | Boolean | True on a shooting foul (foul_class shooting or shooting_block); False otherwise, a foul with no class included. |
+| `is_offensive_foul` | Boolean | True on an offensive foul or charge; False otherwise, a foul with no class included. |
+| `is_flagrant` | Boolean | True on a flagrant 1 or 2 foul; False otherwise, a foul with no class included. |
+| `is_technical` | Boolean | True on a technical foul (technical, double technical or defensive three seconds); False otherwise, a foul with no class included. |
+| `is_take_foul` | Boolean | True on a take or transition-take foul; False otherwise, a foul with no class included. |
+| `is_looseball_foul` | Boolean | True on a loose-ball foul; False otherwise, a foul with no class included. |
+| `turnover_type_std` | String | Canonical turnover type from `sub_type`, the ESPN vocabulary (bad_pass, lost_ball, traveling, shot_clock, offensive_foul, also for a bare `Foul`, out_of_bounds_bad_pass, out_of_bounds_lost_ball, out_of_bounds_step, backcourt, three_seconds, five_seconds, eight_seconds, ten_seconds, palming, double_dribble, discontinued_dribble, kicked_ball, inbound, lane_violation, jump_ball_violation, illegal_assist, excess_timeout, offensive_goaltending or out_of_bounds); unspecified when it names none; null off turnovers. |
+| `is_live_ball_turnover` | Boolean | True on a turnover whose next row in the event order is a steal row; False otherwise. |
+| `is_team_turnover` | Boolean | True on a turnover charged to the team: a `person_id` set and either equal to `team_id` or with `team_id` 0 (the team's id is in `person_id`); False otherwise. |
+| `violation_type` | String | Violation kind on a `Violation` row from `sub_type`: kicked_ball, delay_of_game, defensive_goaltending, lane, double_lane or jump_ball; null on other rows and on a kind not mapped. |
+| `timeout_type` | String | Timeout kind: `full` (`Regular`), `short`, `official` (`Official` and `Official TV`) or `challenge`. Null on other rows and on a kind not mapped (the WNBA's `Reset`, blank). |
+| `challenge_outcome` | String | Ruling of an Instant Replay row from `sub_type`: overturned (`Overturn`, the G League's `Changed`), stands or supported; null off replay rows and on one that names no ruling. |
+| `is_ref_review` | Boolean | True on an Instant Replay row that is not a coach's challenge (the referees' own review); False otherwise. |
+| `challenge_timeout_retained` | Boolean | False except on a coach's challenge, where it is null: v3 does not say whether the challenger kept its timeout. |
+| `is_offensive_rebound` | Boolean | True on a rebound by the team of the last missed shot or free throw in the event order, team rebounds included; False otherwise. Independent of is_deadball_rebound: the dead-ball board after a shooter's non-final miss is his team's, so offensive too. |
+| `is_deadball_rebound` | Boolean | True on a rebound after a missed free throw that is not the trip's last (its ft_number below ft_attempts); False otherwise. |
+| `is_team_play` | Boolean | True on a rebound, turnover, field goal or free throw credited to the team: a `person_id` set and either equal to `team_id` or with `team_id` 0; False otherwise. |
+| `player_fouls` | Int64 | On a foul row, the fouler's personal fouls so far, this one included, from the description's `(P4.T3)` (the 4), Int32; null on other rows and on a foul whose description carries no counter. |
+| `team_fouls_period` | Int64 | On a foul row, the fouling team's fouls in the period from the description's `(P4.T3)` (the 3), Int32; null on other rows, on a foul in the penalty (`(P2.PN)`, no count) and on one that ships `(P2)` only. |
+| `in_penalty` | Boolean | On a foul row with a team counter, True when it reads `PN` (`(P2.PN)`: the fouling team is in the penalty) and False when it reads a count (`(P4.T3)`); null on other rows and on a foul that ships `(P2)` only. |
+| `official_name` | String | On a foul or violation row, the calling official from the description's closing `(B.Taylor)`; null elsewhere and when none is named. |
+| `assist_player_name` | String | On a made field goal, the assister's name from the description's `(Miller 3 AST)`; null elsewhere and on an unassisted make. |
+| `timeouts_remaining_full` | Int64 | On a timeout row, the team's full timeouts left from the description's `(Full 6 Short 0)` / `(Reg.5 Short 0)` (the 6 / 5), Int32; null elsewhere and when the description carries no counter. |
+| `timeouts_remaining_short` | Int64 | On a timeout row, the team's short timeouts left from the description's `(Full 6 Short 0)` (the 0), Int32; null elsewhere and when the description carries no counter. |
+| `jump_ball_recoverer_name` | String | On a jump-ball row, the player who gained the tip, from the description's `Tip to X`; null elsewhere and when none is named. |
 
 **Example**
 
@@ -1170,149 +1219,4 @@ aggregates `Σfgm/Σfga` across players within each bucket.
 from sportsdataverse.nba.nba_shot_value import make_prob_by_context
 tables = make_prob_by_context(ptshots)
 tables["defender"].sort("fg_pct")
-```
-
-### make_prob_joint {#make_prob_joint}
-
-`make_prob_joint(defender: 'pl.DataFrame', shot_clock: 'pl.DataFrame', overall_fg_pct: 'float', *, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
-
-Independence-combined defender x shot-clock make probability.
-
-Combines the two marginal FG% tables under a conditional-independence
-assumption via odds multipliers: `odds(p) = p/(1-p)`;
-`odds_joint = odds_overall * (odds_def/odds_overall) *
-(odds_clock/odds_overall)`; `joint = odds_joint/(1+odds_joint)`. This
-assumes defender distance and shot-clock effects are independent given the
-league baseline — a simplification (a late clock correlates with tighter
-defense), documented here so callers weigh it.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `defender` | `DataFrame` |  | The `"defender"` marginal table from `make_prob_by_context` (`bucket, fg_pct`). |
-| `shot_clock` | `DataFrame` |  | The `"shot_clock"` marginal table (`bucket, fg_pct`). |
-| `overall_fg_pct` | `float` |  | The league overall FG% baseline. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per `(close_def_dist_range, shot_clock_range)`: `close_def_dist_range:Utf8, shot_clock_range:Utf8, joint_fg_pct:Float64`. Empty inputs return the zero-row schema.
-
-No returns table is published for this function: no capture: its inputs come from make_prob_by_context on stats.nba.com tracking data, which answers HTTP 403 to the datacenter IP the docs are built on.
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_shot_value import make_prob_by_context, make_prob_joint
-t = make_prob_by_context(ptshots)
-joint = make_prob_joint(t["defender"], t["shot_clock"], 0.47)
-```
-
-### nba_availability {#nba_availability}
-
-`nba_availability(seasons: "'int | list[int]'", *, league: 'str' = 'nba', gleague_bridge: 'bool' = False, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
-
-Project games-available % for a season (or seasons) from career GP history.
-
-`avail_pct` is **availability, not skill** -- it is the only output of
-this function and is never combined into a value/rating column by this
-module (`sportsdataverse.nba.nba_rookie_projection.nba_rookie_projection`
-reports it as a separate column too).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season (end year, e.g. `2020`) or list of seasons. |
-| `league` | `str` | `'nba'` | `"nba"`, `"wnba"`, or `"gleague"`. |
-| `gleague_bridge` | `bool` | `False` | When `True` (and `league != "gleague"`), also pulls each season's G-League (`league_id="20"`) bulk GP as a development-outcome bridge feature before scoring. Best-effort: gracefully absent (never raises) when the G-League bulk call returns no rows for a season; the returned schema is unaffected either way since the bridge column isn't part of the bundled artifact's scored features. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-Frame `player_id:Utf8, season:Int64, avail_pct:Float64` (clipped to `[0, 1]`). Empty `seasons` -> zero-row schema.
-
-No returns table is published for this function: no capture: it reads stats.nba.com, which answers HTTP 403 to the datacenter IP the docs are built on; the function works from a residential IP.
-
-**Example**
-
-```python
-from sportsdataverse.nba import nba_availability
-proj = nba_availability(2019)
-print(proj.sort("avail_pct").head())
-```
-
-### nba_box_events {#nba_box_events}
-
-`nba_box_events(pbp: 'pl.DataFrame', schedule: 'pl.DataFrame') -> 'pl.DataFrame'`
-
-Each player's box counts per stats.nba.com action, the input of the stint and split box.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | `load_nba_stats_pbp` / `load_wnba_stats_pbp` rows (`season`, `game_id`, `order_index`, `team_id`, `person_id`, `player_name`, `player_name_i`, `action_type`, `sub_type`, `description`, `shot_value`). |
-| `schedule` | `DataFrame` |  | `load_nba_stats_schedules` / `load_wnba_stats_schedules` rows (`game_id`, `home_team_id`, `away_team_id`). |
-
-**Returns**
-
-Rows in `sportsdataverse._common.game_stints.box_event_schema` (Int64 player ids), `order` the action's `order_index`: one per player action with a count, and one per assist on the made shot's action. An assist whose passer matches no single teammate's name in the game has no row. Games not in `schedule` are dropped.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `game_id` | String | stats.nba.com game id (e.g. 0022500101). |
-| `team_id` | Int64 | stats.nba.com team id. |
-| `player_id` | Int64 | stats.nba.com player (person) id. |
-| `order` | Int64 | The action's place in the game: the stint rows' order (stats.nba.com order_index; for college the event's row in the pbp release). |
-| `points` | Int64 | Points the player scored: 2 or 3 per made field goal and 1 per made free throw. |
-| `fgm` | Int64 | Field goals made. |
-| `fga` | Int64 | Field goals attempted. |
-| `fg3m` | Int64 | Three-pointers made. |
-| `fg3a` | Int64 | Three-pointers attempted. |
-| `ftm` | Int64 | Free throws made. |
-| `fta` | Int64 | Free throws attempted. |
-| `oreb` | Int64 | Offensive rebounds (a team rebound is no player's). |
-| `dreb` | Int64 | Defensive rebounds (a team rebound is no player's). |
-| `ast` | Int64 | Assists: made field goals the play-by-play credits him as the passer on. |
-| `stl` | Int64 | Steals he is credited with. |
-| `blk` | Int64 | Shots he blocked. |
-| `tov` | Int64 | Turnovers (a team turnover is no player's). |
-| `pf` | Int64 | Personal fouls (technicals are not counted). |
-
-**Example**
-
-```python
-from sportsdataverse.nba import nba_loaders as L
-from sportsdataverse.nba.nba_game_stints import nba_box_events
-nba_box_events(L.load_nba_stats_pbp(2025), L.load_nba_stats_schedules(2025)).head()
-```
-
-### nba_box_logs {#nba_box_logs}
-
-`nba_box_logs(season: 'str', *, league_id: 'str' = '00', season_type: 'str' = 'Regular Season', fetch: 'Optional[Callable[..., pl.DataFrame]]' = None) -> 'Dict[str, pl.DataFrame]'`
-
-Fetch per-player and per-team game logs for a season (bulk, one call each).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `season` | `str` |  | NBA season in `"2023-24"` form. |
-| `league_id` | `str` | `'00'` | LeagueID (`"00"` NBA). |
-| `season_type` | `str` | `'Regular Season'` | SeasonType (`"Regular Season"`). |
-| `fetch` | `Optional[Callable[..., DataFrame]]` | `None` | Injectable `nba_stats_leaguegamelog` replacement for offline tests. |
-
-**Returns**
-
-`{"player": <per-player-game logs>, "team": <per-team-game logs>}` as snake-cased polars frames.
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_box_logs import nba_box_logs
-logs = nba_box_logs("2023-24")
-print(logs["player"].shape)
 ```

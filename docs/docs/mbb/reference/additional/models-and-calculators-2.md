@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — Models and calculators: build_player–mbb_shot"
 sidebar_label: "Models and calculators: build_player–mbb_shot"
-sidebar_position: 12
+sidebar_position: 13
 description: "Men's college basketball — additional Python functions — Models and calculators: build_player–mbb_shot — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — Models and calculators: build_player–mbb_shot
