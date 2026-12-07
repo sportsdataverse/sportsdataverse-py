@@ -119,12 +119,17 @@ _CHANGES_POSSESSION = frozenset({"17", "18", "26", "29", "30", "52", "60"})
 #: A touchdown the officials took off the board; its text still says TOUCHDOWN.
 _NULLIFIED_RE = re.compile(r"(?i)\bnullified\b|\boverturned\b|\bno play\b|\breversed\b")
 #: Fox's replay reversal: ``"<the call>. The Replay Official reviewed <what> and the play was overturned.
-#: <the ruling>"``. The ruling is the play; ESPN writes the call after it (CFB) or reads only the text after
-#: ``REVERSED.`` (NFL). 2026: 636 CFB and 104 NFL rows, of which the adapter typed 66 / 443 matched CFB rows wrong.
+#: <the ruling>"``, or a coach's ``"... at WSU 23. Washington challenged <what> and ..."`` (the team name holds no period, so
+#: it never reaches back into the call). The ruling is the play; ESPN writes the
+#: call after it (CFB) or reads only the text after ``REVERSED.`` (NFL). 2026: 640 CFB and 160 NFL rows, of which
+#: the adapter typed 66 / 443 matched CFB rows wrong.
 _OVERTURNED_REVIEW_RE = re.compile(
-    r"(?is)^(?P<call>.*?)\s*(?P<review>The Replay Official reviewed .{0,160}? and the play was )overturned\.\s*"
-    r"(?P<ruling>\S.*)$"
+    r"(?is)^(?P<call>.*?)\s*(?P<review>(?:The Replay Official reviewed|(?-i:[A-Z])[^.]{0,40}? challenged) .{0,160}? "
+    r"and the play was )overturned\.\s*(?P<ruling>\S.*)$"
 )
+#: A kick the call states ("T.Sandell kicks onside from OKLA 35"): a reversal that leaves only the kicking team's
+#: foul is still the kicking team's snap (ESPN credits it to the kicker, 2026 game 401856736).
+_KICK_CALL_RE = re.compile(r"(?i)\bkicks (?:onside )?from\b")
 _END_QUARTER_RE = re.compile(r"(?i)end\s+(?:of\s+)?quarter\s*(\d)")
 _END_OVERTIME_RE = re.compile(r"(?i)end\s+(?:of\s+)?(?:the\s+)?overtime")
 _RECOVERED_RE = re.compile(r"RECOVERED by ([A-Z]{2,4})[- ]")
@@ -371,8 +376,9 @@ def _drive_order(rows: Sequence[Mapping[str, Any]]) -> List[Any]:
     return order
 
 
-def _overturned(description: str, league: str) -> Tuple[str, str]:
-    """``(ruling, text)`` for a Fox row: the play as it stands, and the text in the league's ESPN form.
+def _overturned(description: str, league: str) -> Tuple[str, str, str]:
+    """``(ruling, text, call)`` for a Fox row: the play as it stands, its text in the league's ESPN form, and the
+    call the replay overturned (``""`` when none).
 
     A call the replay overturned is typed from the ruling, never the call (2026 game 43685: "C.Carr spikes
     the ball. ... overturned. C.Carr rushed for -1 yards. C.Carr FUMBLES ..." is a fumble lost, not a spike).
@@ -381,7 +387,7 @@ def _overturned(description: str, league: str) -> Tuple[str, str]:
     """
     match = _OVERTURNED_REVIEW_RE.match(description)
     if match is None:
-        return description, description
+        return description, description, ""
     ruling, call = match.group("ruling").strip(), match.group("call").strip()
     foul = _PENALTY_RE.search(ruling)
     if foul and foul.group(4).lower() == "accepted" and foul.group(0) in call and "no play" in call.lower():
@@ -389,8 +395,8 @@ def _overturned(description: str, league: str) -> Tuple[str, str]:
         # wiped by Roughing the Passer; the offence kept the ball), so the play stays wiped
         ruling = f"{ruling} No Play." if "no play" not in ruling.lower() else ruling
     if league == "cfb":
-        return ruling, f"{ruling} CALL OVERTURNED. (Original Play: {call})"
-    return ruling, f"{call} {match.group('review')}REVERSED. {ruling}".strip()
+        return ruling, f"{ruling} CALL OVERTURNED. (Original Play: {call})", call
+    return ruling, f"{call} {match.group('review')}REVERSED. {ruling}".strip(), call
 
 
 _RULED_YARDS_RE = re.compile(r"(?i)\bfor (-?\d+) yards?\b")
@@ -403,11 +409,13 @@ def _ruled_play(ruling: str, type_id: str, stat_yardage: int) -> Tuple[str, int]
 
     Fox's event on a reversed play is sometimes the CALL's (2026 game 43663: an ``INC`` event on a
     ruling of "Catch made by G.Kontosis for 6 yards"; 43808: ``INC`` on a ruling of "Sacked ... for -4
-    yards"), so between the four plain scrimmage types the ruling's own words decide, and its "for N
-    yards" is the gain. Fumbles, interceptions and scores keep the events' type.
+    yards"; 43557: a ``TD`` event on a ruling of "rushed for 6 yards ... at SAC 1"), so between the four
+    plain scrimmage types, and for an offensive touchdown the ruling does not state, the ruling's own words
+    decide, and its "for N yards" is the gain. Fumbles, interceptions and other scores keep the events' type.
     """
     action = _action_from_text(ruling.lower())
-    if type_id not in _RULED_SCRIMMAGE or action not in _RULED_SCRIMMAGE or action == type_id:
+    lost_touchdown = type_id in ("67", "68") and "touchdown" not in ruling.lower()
+    if (type_id not in _RULED_SCRIMMAGE and not lost_touchdown) or action not in _RULED_SCRIMMAGE or action == type_id:
         return type_id, stat_yardage
     if action == "3":
         return "3", 0
@@ -959,8 +967,9 @@ def _fox_to_espn_summary(
             offence = "home" if offence == "away" else "away"
             regrouped_rows += 1
         events = _events(play)
-        ruling, description = _overturned(_text(play.get("playDescription"), text_fixes), league)
-        type_id, scoring_side = _classify({**play, "playDescription": ruling}, events, offence, side_of, period)
+        ruling, description, call = _overturned(_text(play.get("playDescription"), text_fixes), league)
+        ruled = {**play, "playDescription": ruling}
+        type_id, scoring_side = _classify(ruled, events, offence, side_of, period)
 
         if type_id == "PAT":
             # ESPN folds the try into its touchdown: same play, one text, one score step. The
@@ -970,7 +979,7 @@ def _fox_to_espn_summary(
                 notes.append(f"play {play.get('id')}: point-after row with no touchdown to fold into")
                 continue
             target = _fold_target(emitted, last_touchdown)
-            low = description.lower()
+            low = ruling.lower()
             codes = {str(e.get("text") or "").upper() for e in events}
             # Fox states the outcome in the event code ("PAT - GOOD" / "2-PT CONV - NO GOOD");
             # the text is the fall-back for the rows that carry no code at all.
@@ -992,13 +1001,13 @@ def _fox_to_espn_summary(
                 "abbreviation": try_label,
                 "value": (2 if good else 0) if two else (1 if good else 0),
             }
-            if description and description not in target["text"]:
-                target["text"] = f"{target['text']} {_try_grammar(description, good, two)}"
+            if ruling and ruling not in target["text"]:
+                target["text"] = f"{target['text']} {_try_grammar(ruling, good, two)}"
             continue
 
         label, abbreviation = play_types[type_id]
         title = _parse_title(play.get("title"))
-        is_kick = type_id in ("53", "32")
+        is_kick = type_id in ("53", "32") or (type_id == "8" and bool(_KICK_CALL_RE.search(call)))
         # ESPN credits a kickoff to the KICKING team (the processor flips it back with
         # ``kickoff_vec``); Fox's drive group names the RECEIVING team.
         start_side = ("home" if offence == "away" else "away") if is_kick else offence
@@ -1014,10 +1023,11 @@ def _fox_to_espn_summary(
         down = 0 if is_kick else (title["down"] or 0)
         distance = 0 if is_kick else (title["distance"] if title["distance"] is not None else 0)
         offence_sign = 1 if start_side == "away" else -1
-        stat_yardage = _stat_yardage(play, events, type_id, offence_sign, offence_sign)
-        if ruling != description:
+        stat_yardage = _stat_yardage(ruled, events, type_id, offence_sign, offence_sign)
+        if call:
             type_id, stat_yardage = _ruled_play(ruling, type_id, stat_yardage)
             label, abbreviation = play_types[type_id]
+            scoring_side = scoring_side if type_id not in _RULED_SCRIMMAGE else None
         if gid in scored_groups or (scoring_side is not None) or type_id == "20":
             scored_groups.add(gid)
             score = score_after[gid]

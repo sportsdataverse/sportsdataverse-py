@@ -310,9 +310,24 @@ def test_a_reversal_keeps_the_calls_no_play_when_the_ruling_restates_its_foul():
         f"play was overturned. J.Mateer pass INTERCEPTED at OKLA 22. {foul}"
     )
     assert _overturned(text, "cfb")[0].endswith("accepted. No Play.")
-    # a ruling that removed the foul stands as ruled (2026 game 43992)
-    removed = text.replace(f"OKLA 22. {foul}", "OKLA 22.", 1).rsplit(foul, 1)[0].strip()
-    assert "No Play" not in _overturned(removed, "cfb")[0]
-    # an upheld review, or no ruling after the review, is left as Fox wrote it
+    # a ruling that removed the call's foul stands as ruled (2026 game 43992: the call keeps the foul, the ruling drops it)
+    removed = text.rsplit(f" {foul}", 1)[0]
+    assert _overturned(removed, "cfb")[0] == "J.Mateer pass INTERCEPTED at OKLA 22."
+    # an upheld review is left as Fox wrote it
     upheld = "A.Back rushed for 2 yards. The Replay Official reviewed the spot and the play was upheld."
-    assert _overturned(upheld, "cfb") == (upheld, upheld)
+    assert _overturned(upheld, "cfb") == (upheld, upheld, "")
+
+
+def test_a_coach_challenge_and_a_touchdown_the_ruling_took_away():
+    from sportsdataverse.football.fox_common import _overturned, _ruled_play
+
+    # a coach's challenge reads the same way (2026: 4 CFB and 56 NFL rows)
+    challenged = (
+        "A.Back rushed for 3 yards. MICH challenged the fumble and the play was overturned. A.Back rushed for 3 "
+        "yards. A.Back FUMBLES. Fumble RECOVERED by MICH-B.Back at OKLA 40."
+    )
+    ruling, written, call = _overturned(challenged, "cfb")
+    assert (call, written.startswith(ruling)) == ("A.Back rushed for 3 yards.", True)
+    # 43557: the call's TD event, on a ruling of "rushed for 6 yards ... at SAC 1", is a 6-yard rush, not a score
+    assert _ruled_play("A.Dendy rushed for 6 yards. Tackled by SAC at SAC 1.", "68", 7) == ("5", 6)
+    assert _ruled_play("A.Dendy rushed for 7 yards. TOUCHDOWN.", "68", 7) == ("68", 7)
