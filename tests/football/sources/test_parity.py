@@ -137,3 +137,12 @@ def test_no_shared_compared_column_is_reported_not_raised():
     r = _compare_plays(ref, pl.DataFrame({"id": [1, 2], "other": [1, 2]}), columns=("EPA",))
     assert r.n_paired == 2 and r.missing_columns == ["EPA"] and r.agreement == {}
     assert r.check({"required_columns": ["EPA"]}) == ["column missing: EPA"]
+
+
+def test_an_unmodelled_game_is_refused_not_crashed_on(nfl_processed):
+    """A final the processor skipped has ``plays_frame`` None (sportsdataverse-py#1607): a clear error, not AttributeError."""
+    unmodelled = SimpleNamespace(plays_frame=None, game={})
+    with pytest.raises(ValueError, match="both games modelled"):
+        _compare_processed(nfl_processed, unmodelled)
+    with pytest.raises(ValueError, match="both games modelled"):
+        _compare_processed(unmodelled, nfl_processed)

@@ -269,7 +269,12 @@ def _compare_processed(reference: Any, candidate: Any, **kwargs: Any) -> ParityR
     """Compare two processed games (``ProcessedGame`` or any object with ``plays_frame`` and ``game["advBoxScore"]``).
 
     ``kwargs`` go to :func:`_compare_plays`.
+
+    Raises:
+        ValueError: either side has no ``plays_frame`` (the processor skipped the models).
     """
+    if reference.plays_frame is None or candidate.plays_frame is None:
+        raise ValueError("parity needs both games modelled; a processor that skipped the models has no plays_frame")
     report = _compare_plays(reference.plays_frame, candidate.plays_frame, **kwargs)
     report.box_rows = _compare_box(reference.game.get("advBoxScore") or {}, candidate.game.get("advBoxScore") or {})
     return report
