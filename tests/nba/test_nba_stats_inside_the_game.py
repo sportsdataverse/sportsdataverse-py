@@ -1,0 +1,161 @@
+"""nba.com "Inside the Game" wrappers (shot quality, gravity, leverage, zone defense, handle score, dunk score).
+
+None of the six answers with ``resultSets``: each body is ``{params, <key>: [{row}, ...]}``. Offline tests run the
+generated wrappers on the real captures in ``fixtures/`` (see its README) through the injectable transport.
+"""
+
+import json
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+from sportsdataverse.dl_utils import underscore
+from sportsdataverse.nba import nba_stats
+from sportsdataverse.nba.nba_stats_parsers import parse_nba_stats_result_sets
+from sportsdataverse.scrape.stats.endpoints import discover, season_variants
+from sportsdataverse.wnba import wnba_stats
+from tests.conftest import skip_if_no_nba_stats_live
+
+FIX = Path(__file__).resolve().parent / "fixtures"
+
+# (wrapper, fixture, rows key, request params the wrapper must send beyond LeagueID/Season/SeasonType)
+CASES = [
+    (nba_stats.nba_stats_shotqualityleaders, "cap_shotqualityleaders_nba.json", "shots", {"TeamID": "0"}),
+    (nba_stats.nba_stats_gravityleaders, "cap_gravityleaders_nba.json", "leaders", {"TeamID": "0"}),
+    (nba_stats.nba_stats_leverageleaders, "cap_leverageleaders_nba.json", "leaders", {"TeamID": "0"}),
+    (
+        nba_stats.nba_stats_zonedefenseteamleaders,
+        "cap_zonedefenseteamleaders_nba.json",
+        "teamZoneDefense",
+        {"type": "defense"},
+    ),
+    (nba_stats.nba_stats_handlescore, "cap_handlescore_nba.json", "handleScores", {}),
+    (nba_stats.nba_stats_dunkscoreleaders, "cap_dunkscoreleaders_nba.json", "dunks", {"TeamID": "0"}),
+    (wnba_stats.wnba_stats_shotqualityleaders, "cap_shotqualityleaders_wnba.json", "shots", {"TeamID": "0"}),
+    (wnba_stats.wnba_stats_gravityleaders, "cap_gravityleaders_wnba.json", "leaders", {"TeamID": "0"}),
+]
+
+
+def _run(fn, fixture: str, **kwargs):
+    text = (FIX / fixture).read_text(encoding="utf-8")
+    sent: dict = {}
+
+    def transport(url, params, headers, proxy_url):
+        sent.update(url=url, params=params)
+        return 200, text
+
+    return fn(transport=transport, **kwargs), sent, json.loads(text)
+
+
+@pytest.mark.parametrize(("fn", "fixture", "key", "extra"), CASES, ids=[c[1] for c in CASES])
+def test_wrapper_parses_the_row_list(fn, fixture, key, extra):
+    df, sent, raw = _run(fn, fixture)
+    host = "stats.wnba.com" if fixture.endswith("_wnba.json") else "stats.nba.com"
+    assert sent["url"] == f"https://{host}/stats/{fn.__name__.split('_stats_')[1]}"
+    for k, v in extra.items():
+        assert sent["params"][k] == v
+    assert {"LeagueID", "Season", "SeasonType"} <= set(sent["params"])
+    assert isinstance(df, pl.DataFrame)
+    assert df.height == len(raw[key]) > 0
+    # headers are the union of the rows' keys in first-seen order, snake_cased
+    assert df.columns[0] == underscore(next(iter(raw[key][0])))
+
+
+@pytest.mark.parametrize(("fn", "fixture", "key", "extra"), CASES, ids=[c[1] for c in CASES])
+def test_ids_keep_the_sibling_dtypes(fn, fixture, key, extra):
+    df, _, _ = _run(fn, fixture)
+    for col in df.columns:
+        if col in ("player_id", "playerid", "team_id", "teamid", "home_team_id", "away_team_id"):
+            assert df.schema[col] == pl.Int64, col
+        if col == "game_id":  # zero-padded string, as in leaguegamelog
+            assert df.schema[col] == pl.Utf8 and df[col].str.len_chars().eq(10).all()
+
+
+def test_dunk_filters_left_unset_are_not_sent():
+    # PlayerID="" is HTTP 400 and GameID would be zero-padded to "0000000000": both must stay out of the request
+    _, sent, _ = _run(nba_stats.nba_stats_dunkscoreleaders, "cap_dunkscoreleaders_nba.json")
+    assert "PlayerID" not in sent["params"] and "GameID" not in sent["params"]
+
+
+def test_zone_type_reaches_the_api_as_type():
+    _, sent, _ = _run(
+        nba_stats.nba_stats_zonedefenseteamleaders, "cap_zonedefenseteamleaders_nba.json", type_grouping="offense"
+    )
+    assert sent["params"]["type"] == "offense"
+
+
+def test_handlescore_video_data_is_a_json_string():
+    df, _, raw = _run(nba_stats.nba_stats_handlescore, "cap_handlescore_nba.json")
+    assert df.schema["video_data"] == pl.Utf8
+    assert json.loads(df["video_data"][0]) == raw["handleScores"][0]["VIDEO_DATA"]
+
+
+def test_result_set_is_named_after_the_key():
+    raw = json.loads((FIX / "cap_gravityleaders_nba.json").read_text(encoding="utf-8"))
+    out = parse_nba_stats_result_sets(raw, result_set="Leaders")
+    assert out.height == len(raw["leaders"])
+
+
+def test_union_of_row_keys_fills_missing_with_null():
+    out = parse_nba_stats_result_sets({"params": {}, "dunks": [{"A": 1}, {"A": 2, "B": "x"}, "not a row"]})
+    assert out.columns == ["a", "b"]
+    assert out["b"].to_list() == [None, "x"]
+
+
+def test_empty_row_list_is_an_empty_frame():
+    assert parse_nba_stats_result_sets({"params": {}, "shots": []}).height == 0
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        # an ESPN summary also has ``leaders`` but next to other lists: not this family
+        {"leaders": [{"a": 1}], "plays": [{"b": 2}]},
+        # a list key this family does not use
+        {"params": {}, "items": [{"a": 1}]},
+    ],
+)
+def test_other_list_payloads_are_not_swallowed(raw):
+    assert parse_nba_stats_result_sets(raw).height == 0
+
+
+def test_the_raw_sweep_discovers_them_as_season_endpoints():
+    _, season = discover(nba_stats, "nba_stats")
+    for short in (
+        "shotqualityleaders",
+        "gravityleaders",
+        "leverageleaders",
+        "zonedefenseteamleaders",
+        "handlescore",
+        "dunkscoreleaders",
+    ):
+        assert short in season
+    _, wseason = discover(wnba_stats, "wnba_stats")
+    assert {"shotqualityleaders", "gravityleaders"} <= set(wseason)
+
+
+def test_zone_sweep_uses_the_api_values():
+    variants = dict(season_variants(nba_stats.nba_stats_zonedefenseteamleaders, 2025, "00"))
+    groupings = {kw["type_grouping"] for kw in variants.values()}
+    assert groupings == {"defense", "offense"}
+    assert all(kw["season"] == "2025-26" for kw in variants.values())
+
+
+_LIVE = [
+    (nba_stats.nba_stats_shotqualityleaders, {"season": "2025-26"}),
+    (nba_stats.nba_stats_gravityleaders, {"season": "2025-26"}),
+    (nba_stats.nba_stats_leverageleaders, {"season": "2025-26"}),
+    (nba_stats.nba_stats_zonedefenseteamleaders, {"season": "2025-26"}),
+    (nba_stats.nba_stats_handlescore, {"season": "2025-26"}),
+    (nba_stats.nba_stats_dunkscoreleaders, {"season": "2025-26", "team_id_nullable": "1610612747"}),
+    (wnba_stats.wnba_stats_shotqualityleaders, {"season": "2025"}),
+    (wnba_stats.wnba_stats_gravityleaders, {"season": "2025"}),
+]
+
+
+@skip_if_no_nba_stats_live
+@pytest.mark.parametrize(("fn", "kwargs"), _LIVE, ids=[f.__name__ for f, _ in _LIVE])
+def test_live_inside_the_game(fn, kwargs):
+    df = fn(**kwargs)
+    assert isinstance(df, pl.DataFrame) and df.height > 0

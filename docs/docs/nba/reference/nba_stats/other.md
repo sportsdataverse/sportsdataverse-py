@@ -1,11 +1,11 @@
 ---
-title: "NBA — NBA Stats API (stats.nba.com) — Other: alltimeleadersgrids–playbyplayv3"
-sidebar_label: "Other: alltimeleadersgrids–playbyplayv3"
+title: "NBA — NBA Stats API (stats.nba.com) — Other: alltimeleadersgrids–infographicfanduelplayer"
+sidebar_label: "Other: alltimeleadersgrids–infographicfanduelplayer"
 sidebar_position: 30
-description: "NBA — NBA Stats API (stats.nba.com) — Other: alltimeleadersgrids–playbyplayv3 — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — NBA Stats API (stats.nba.com) — Other: alltimeleadersgrids–infographicfanduelplayer — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NBA — NBA Stats API (stats.nba.com) — Other: alltimeleadersgrids–playbyplayv3
+# NBA — NBA Stats API (stats.nba.com) — Other: alltimeleadersgrids–infographicfanduelplayer
 
 ## nba_stats_alltimeleadersgrids
 
@@ -409,6 +409,102 @@ nba_stats_drafthistory(league_id='00', season_year_nullable='2024')
 - [hoopR](https://hoopR.sportsdataverse.org) — R sister package for the NBA stats API
 - [nba_api](https://github.com/swar/nba_api) — Python alternative client
 
+## nba_stats_dunkscoreleaders
+
+Dunk scores, one row per dunk; 2024-25 onward.
+
+**Endpoint URL:** `GET https://stats.nba.com/stats/dunkscoreleaders`
+
+**Valid URL:** [https://stats.nba.com/stats/dunkscoreleaders?LeagueID=00&Season=2025-26&SeasonType=Regular+Season&TeamID=0](https://stats.nba.com/stats/dunkscoreleaders?LeagueID=00&Season=2025-26&SeasonType=Regular+Season&TeamID=0)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `LeagueID` | `league_id` |  |  | `Y` |  |
+| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2024-25``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. An NBA season tips off in late October and becomes the default in November (``2025-26`` through October 2026, ``2026-27`` from November 2026); a G League season (regular season from late December) in January; a Summer League (played in July, which stats.nba.com labels ``2026-27`` in 2026) in August; a draft combine (May) in June; a draft (``drafthistory``, a year; late June) in July. With season type ``Playoffs`` / ``PlayIn`` (or ``commonplayoffseries``) the NBA and the G League roll over in May, after their playoffs start; with ``All Star`` the NBA rolls over in March, after the February game (the G League has no All-Star rows and keeps its own rule). A month table cannot follow a lockout or pandemic calendar (1998-99, 2011-12, 2020-21): pass a season then. Without one stats.nba.com answers an empty HTTP 500 or every season summed. |
+| `SeasonType` | `season_type` |  |  | `Y` | Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs``, ``PlayIn`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` / ``PlayIn`` roll over in May (NBA, G League), ``All Star`` in March (NBA). |
+| `TeamID` | `team_id_nullable` |  |  | `Y` | Team filter; ``0`` (the default) for every team. |
+| `PlayerID` | `player_id_nullable` |  |  | `Y` | Player filter; leave it ``None`` for every player (an empty string is HTTP 400). |
+| `GameID` | `game_id_nullable` |  |  | `Y` | Game filter, a 10-digit game id; leave it ``None`` for every game. |
+
+### Returns {#nba_stats_dunkscoreleaders-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Unique game identifier. |
+| `game_date` | String | Game date (YYYY-MM-DD). |
+| `matchup` | String | Matchup. |
+| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
+| `game_clock_time` | String | Time / clock value. |
+| `event_num` | Int64 | Sequential event number within the game (V2 PBP). |
+| `player_id` | Int64 | Unique player identifier. |
+| `player_name` | String | Player name. |
+| `first_name` | String | Player's first name. |
+| `last_name` | String | Player's last name. |
+| `team_id` | Int64 | Unique team identifier. |
+| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
+| `team_city` | String | Team city or region (e.g. 'Las Vegas'). |
+| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
+| `dunk_score` | Float64 | Dunk score. |
+| `jump_subscore` | Float64 | Jump subscore. |
+| `power_subscore` | Float64 | Power subscore. |
+| `style_subscore` | Float64 | Style subscore. |
+| `defensive_contest_subscore` | Float64 | Defensive contest subscore. |
+| `max_ball_height` | Float64 | Max ball height. |
+| `ball_speed_through_rim` | Float64 | Ball speed through rim. |
+| `player_vertical` | Float64 | Player vertical. |
+| `hang_time` | Float64 | Time / clock value. |
+| `takeoff_distance` | Float64 | Takeoff distance. |
+| `reverse_dunk` | Boolean | Reverse dunk. |
+| `dunk360` | Boolean | Dunk360. |
+| `through_the_legs` | Boolean | Through the legs. |
+| `alley_oop` | Boolean | Alley oop. |
+| `tip_in` | Boolean | Tip in. |
+| `self_oop` | Boolean | Self oop. |
+| `player_rotation` | Float64 | Player rotation. |
+| `player_lateral_speed` | Float64 | Player lateral speed. |
+| `ball_distance_traveled` | Float64 | Ball distance traveled. |
+| `ball_reach_back` | Float64 | Ball reach back. |
+| `total_ball_acceleration` | Float64 | Total ball acceleration. |
+| `dunking_hand` | String | Dunking hand. |
+| `jumping_foot` | String | Jumping foot. |
+| `pass_length` | Float64 | Pass length. |
+| `catching_hand` | String | Catching hand. |
+| `catch_distance` | Float64 | Catch distance. |
+| `lateral_catch_distance` | Float64 | Lateral catch distance. |
+| `passer_id` | Int64 | Unique identifier for passer. |
+| `passer_name` | String | Passer name. |
+| `passer_first_name` | String | Passer first name. |
+| `passer_last_name` | String | Passer last name. |
+| `pass_release_point` | String | Pass release point. |
+| `shooter_id` | Int64 | Unique identifier for shooter. |
+| `shooter_name` | String | Shooter name (for shot events). |
+| `shooter_first_name` | String | Shooter first name. |
+| `shooter_last_name` | String | Shooter last name. |
+| `shot_release_point` | String | Shot release point. |
+| `shot_length` | Float64 | Shot length. |
+| `defensive_contest_level` | Float64 | Defensive contest level. |
+| `possible_attempted_charge` | Boolean | Possible attempted charge. |
+| `video_available` | Boolean | Video available. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#nba_stats_dunkscoreleaders-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+| `ImportError` | `curl_cffi` is not installed -- stats.nba.com / stats.wnba.com block plain `requests`, so the transport needs it (`pip install curl_cffi` or `sportsdataverse[all]`). |
+
+### Example {#nba_stats_dunkscoreleaders-example}
+
+```python
+nba_stats_dunkscoreleaders(league_id='00', season='2025-26')
+```
+
 ## nba_stats_fantasywidget
 
 Fantasy widget.
@@ -549,6 +645,146 @@ Game rotation.
 
 ```python
 nba_stats_gamerotation(league_id='00')
+```
+
+## nba_stats_gravityleaders
+
+Gravity leaders, one row per player; 2025-26 onward.
+
+**Endpoint URL:** `GET https://stats.nba.com/stats/gravityleaders`
+
+**Valid URL:** [https://stats.nba.com/stats/gravityleaders?LeagueID=00&Season=2025-26&SeasonType=Regular+Season&TeamID=0](https://stats.nba.com/stats/gravityleaders?LeagueID=00&Season=2025-26&SeasonType=Regular+Season&TeamID=0)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `LeagueID` | `league_id` |  |  | `Y` |  |
+| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2024-25``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. An NBA season tips off in late October and becomes the default in November (``2025-26`` through October 2026, ``2026-27`` from November 2026); a G League season (regular season from late December) in January; a Summer League (played in July, which stats.nba.com labels ``2026-27`` in 2026) in August; a draft combine (May) in June; a draft (``drafthistory``, a year; late June) in July. With season type ``Playoffs`` / ``PlayIn`` (or ``commonplayoffseries``) the NBA and the G League roll over in May, after their playoffs start; with ``All Star`` the NBA rolls over in March, after the February game (the G League has no All-Star rows and keeps its own rule). A month table cannot follow a lockout or pandemic calendar (1998-99, 2011-12, 2020-21): pass a season then. Without one stats.nba.com answers an empty HTTP 500 or every season summed. |
+| `SeasonType` | `season_type` |  |  | `Y` | Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs``, ``PlayIn`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` / ``PlayIn`` roll over in May (NBA, G League), ``All Star`` in March (NBA). |
+| `TeamID` | `team_id_nullable` |  |  | `Y` | Team filter; ``0`` (the default) for every team. |
+
+### Returns {#nba_stats_gravityleaders-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `playerid` | Int64 | Playerid. |
+| `firstname` | String | Firstname. |
+| `lastname` | String | Lastname. |
+| `jerseynum` | String | Player's jersey number. |
+| `teamid` | Int64 | Teamid. |
+| `teamabbreviation` | String | Teamabbreviation. |
+| `teamname` | String | Teamname. |
+| `teamcity` | String | Teamcity. |
+| `frames` | Int64 | Frames. |
+| `gravityscore` | Float64 | Gravityscore. |
+| `avggravityscore` | Float64 | Avggravityscore. |
+| `onballperimeterframes` | Int64 | Onballperimeterframes. |
+| `onballperimetergravityscore` | Float64 | Onballperimetergravityscore. |
+| `avgonballperimetergravityscore` | Float64 | Avgonballperimetergravityscore. |
+| `offballperimeterframes` | Int64 | Offballperimeterframes. |
+| `offballperimetergravityscore` | Float64 | Offballperimetergravityscore. |
+| `avgoffballperimetergravityscore` | Float64 | Avgoffballperimetergravityscore. |
+| `onballinteriorframes` | Int64 | Onballinteriorframes. |
+| `onballinteriorgravityscore` | Float64 | Onballinteriorgravityscore. |
+| `avgonballinteriorgravityscore` | Float64 | Avgonballinteriorgravityscore. |
+| `offballinteriorframes` | Int64 | Offballinteriorframes. |
+| `offballinteriorgravityscore` | Float64 | Offballinteriorgravityscore. |
+| `avgoffballinteriorgravityscore` | Float64 | Avgoffballinteriorgravityscore. |
+| `gamesplayed` | Int64 | Gamesplayed. |
+| `minutes` | Float64 | Minutes played, formatted MM:SS (V3 PT-duration parsed) or decimal minutes (V2). |
+| `pts` | Float64 | Points scored. |
+| `reb` | Float64 | Rebounds per game. |
+| `ast` | Float64 | Assists. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#nba_stats_gravityleaders-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+| `ImportError` | `curl_cffi` is not installed -- stats.nba.com / stats.wnba.com block plain `requests`, so the transport needs it (`pip install curl_cffi` or `sportsdataverse[all]`). |
+
+### Example {#nba_stats_gravityleaders-example}
+
+```python
+nba_stats_gravityleaders(league_id='00', season='2025-26')
+```
+
+## nba_stats_handlescore
+
+Handle scores, one row per handle (a ball-handling possession segment); 2025-26 onward.
+
+**Endpoint URL:** `GET https://stats.nba.com/stats/handlescore`
+
+**Valid URL:** [https://stats.nba.com/stats/handlescore?LeagueID=00&Season=2025-26&SeasonType=Regular+Season](https://stats.nba.com/stats/handlescore?LeagueID=00&Season=2025-26&SeasonType=Regular+Season)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `LeagueID` | `league_id` |  |  | `Y` |  |
+| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2024-25``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. An NBA season tips off in late October and becomes the default in November (``2025-26`` through October 2026, ``2026-27`` from November 2026); a G League season (regular season from late December) in January; a Summer League (played in July, which stats.nba.com labels ``2026-27`` in 2026) in August; a draft combine (May) in June; a draft (``drafthistory``, a year; late June) in July. With season type ``Playoffs`` / ``PlayIn`` (or ``commonplayoffseries``) the NBA and the G League roll over in May, after their playoffs start; with ``All Star`` the NBA rolls over in March, after the February game (the G League has no All-Star rows and keeps its own rule). A month table cannot follow a lockout or pandemic calendar (1998-99, 2011-12, 2020-21): pass a season then. Without one stats.nba.com answers an empty HTTP 500 or every season summed. |
+| `SeasonType` | `season_type` |  |  | `Y` | Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs``, ``PlayIn`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` / ``PlayIn`` roll over in May (NBA, G League), ``All Star`` in March (NBA). |
+
+### Returns {#nba_stats_handlescore-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Unique game identifier. |
+| `game_date` | String | Game date (YYYY-MM-DD). |
+| `home_team_id` | Int64 | Unique identifier for the home team. |
+| `home_team_city` | String | Home team city / location. |
+| `home_team_name` | String | Home team name. |
+| `home_team_abbreviation` | String | Home team's abbreviation. |
+| `away_team_id` | Int64 | Unique identifier for the away team. |
+| `away_team_city` | String | Away team city / location. |
+| `away_team_name` | String | Away team name. |
+| `away_team_abbreviation` | String | Away team's abbreviation. |
+| `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
+| `possession` | Int64 | Possession number within the game. |
+| `start_game_clock` | String | Game clock (M:SS) when the handle began. |
+| `end_game_clock` | String | Game clock (M:SS) when the handle ended. |
+| `player_id` | Int64 | Unique player identifier. |
+| `player_name` | String | Player name. |
+| `team_id` | Int64 | Unique team identifier. |
+| `team_city` | String | Team city or region (e.g. 'Las Vegas'). |
+| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
+| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
+| `handle_score` | Float64 | nba.com's handle score for the handle (its rating of the ball handling). |
+| `dribbles` | Int64 | Dribbles in the handle. |
+| `through_legs_count` | Int64 | Between-the-legs dribbles in the handle. |
+| `behind_back_count` | Int64 | Behind-the-back dribbles in the handle. |
+| `hand_switch_count` | Int64 | Times the ball switched hands. |
+| `total_maneuvers` | Int64 | Dribble moves counted as maneuvers in the handle. |
+| `spin_count` | Int64 | Spin moves in the handle. |
+| `total_distance` | Float64 | Distance the ball handler travelled during the handle, in feet. |
+| `max_speed` | Float64 | Ball handler's top speed during the handle, as nba.com's tracking reports it. |
+| `start_distance_to_basket` | Float64 | Ball handler's distance from the basket when the handle began, in feet. |
+| `end_distance_to_basket` | Float64 | Ball handler's distance from the basket when the handle ended, in feet. |
+| `net_distance_change` | Float64 | End minus start distance to the basket, in feet (negative = moved toward the basket). |
+| `avg_primary_defender_distance` | Float64 | Average distance to the primary defender during the handle, in feet. |
+| `defender_on_ground` | Boolean | Whether a defender ended up on the floor during the handle. |
+| `video_data` | String | Clip metadata for the handle (GUID, video URLs, duration, thumbnails, captions) as a JSON string. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#nba_stats_handlescore-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+| `ImportError` | `curl_cffi` is not installed -- stats.nba.com / stats.wnba.com block plain `requests`, so the transport needs it (`pip install curl_cffi` or `sportsdataverse[all]`). |
+
+### Example {#nba_stats_handlescore-example}
+
+```python
+nba_stats_handlescore(league_id='00', season='2025-26')
 ```
 
 ## nba_stats_homepageleaders
@@ -945,218 +1181,4 @@ Infographic fanduel player.
 
 ```python
 nba_stats_infographicfanduelplayer()
-```
-
-## nba_stats_leaderstiles
-
-Leaders tiles.
-
-**Endpoint URL:** `GET https://stats.nba.com/stats/leaderstiles`
-
-**Valid URL:** [https://stats.nba.com/stats/leaderstiles?GameScope=Season&LeagueID=00&PlayerOrTeam=Team&PlayerScope=All+Players&Season=2024-25&SeasonType=Regular+Season&Stat=PTS](https://stats.nba.com/stats/leaderstiles?GameScope=Season&LeagueID=00&PlayerOrTeam=Team&PlayerScope=All+Players&Season=2024-25&SeasonType=Regular+Season&Stat=PTS)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `GameScope` | `game_scope_detailed` |  |  | `Y` |  |
-| `LeagueID` | `league_id` |  |  | `Y` |  |
-| `PlayerOrTeam` | `player_or_team` |  |  | `Y` |  |
-| `PlayerScope` | `player_scope` |  |  | `Y` |  |
-| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2024-25``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. An NBA season tips off in late October and becomes the default in November (``2025-26`` through October 2026, ``2026-27`` from November 2026); a G League season (regular season from late December) in January; a Summer League (played in July, which stats.nba.com labels ``2026-27`` in 2026) in August; a draft combine (May) in June; a draft (``drafthistory``, a year; late June) in July. With season type ``Playoffs`` / ``PlayIn`` (or ``commonplayoffseries``) the NBA and the G League roll over in May, after their playoffs start; with ``All Star`` the NBA rolls over in March, after the February game (the G League has no All-Star rows and keeps its own rule). A month table cannot follow a lockout or pandemic calendar (1998-99, 2011-12, 2020-21): pass a season then. Without one stats.nba.com answers an empty HTTP 500 or every season summed. |
-| `SeasonType` | `season_type_playoffs` |  |  | `Y` | Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs``, ``PlayIn`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` / ``PlayIn`` roll over in May (NBA, G League), ``All Star`` in March (NBA). |
-| `Stat` | `stat` |  |  | `Y` |  |
-
-### Returns {#nba_stats_leaderstiles-returns}
-
-**`return_parsed=True`** (default) — A dict of DataFrames keyed by result-set name (`LeadersTiles`, `AllTimeSeasonHigh`, `LastSeasonHigh`, `LowSeasonHigh`) (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
-
-**LeadersTiles**
-
-| col_name | type | description |
-|---|---|---|
-| `rank` | Int64 | Rank of the row within the returned leaderboard (1 = best) for the stat the endpoint sorts by. |
-| `player_id` | Int64 | Unique player identifier. |
-| `player` | String | Player name. |
-| `team_id` | Int64 | Unique team identifier. |
-| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
-| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `pts` | Float64 | Points scored. |
-
-**AllTimeSeasonHigh**
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | Int64 | Unique player identifier. |
-| `player_name` | String | Player name. |
-| `pts` | Float64 | Points scored. |
-| `season_year` | String | Season year string ('YYYY-YY' format). |
-| `team_id` | Int64 | Unique team identifier. |
-| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
-| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-
-**LastSeasonHigh**
-
-| col_name | type | description |
-|---|---|---|
-| `rank` | Int64 | Rank of the row within the returned leaderboard (1 = best) for the stat the endpoint sorts by. |
-| `player_id` | Int64 | Unique player identifier. |
-| `player` | String | Player name. |
-| `team_id` | Int64 | Unique team identifier. |
-| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
-| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `pts` | Float64 | Points scored. |
-
-**LowSeasonHigh**
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | Int64 | Unique player identifier. |
-| `player_name` | String | Player name. |
-| `pts` | Float64 | Points scored. |
-| `season_year` | String | Season year string ('YYYY-YY' format). |
-| `team_id` | Int64 | Unique team identifier. |
-| `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
-| `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#nba_stats_leaderstiles-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-| `ImportError` | `curl_cffi` is not installed -- stats.nba.com / stats.wnba.com block plain `requests`, so the transport needs it (`pip install curl_cffi` or `sportsdataverse[all]`). |
-
-### Example {#nba_stats_leaderstiles-example}
-
-```python
-nba_stats_leaderstiles(league_id='00', season='2024-25')
-```
-
-## nba_stats_matchupsrollup
-
-Matchups rollup.
-
-**Endpoint URL:** `GET https://stats.nba.com/stats/matchupsrollup`
-
-**Valid URL:** [https://stats.nba.com/stats/matchupsrollup?DefPlayerID=&DefTeamID=0&LeagueID=00&OffPlayerID=&OffTeamID=0&PerMode=Totals&Season=2024-25&SeasonType=Regular+Season](https://stats.nba.com/stats/matchupsrollup?DefPlayerID=&DefTeamID=0&LeagueID=00&OffPlayerID=&OffTeamID=0&PerMode=Totals&Season=2024-25&SeasonType=Regular+Season)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `DefPlayerID` | `def_player_id_nullable` |  |  | `Y` |  |
-| `DefTeamID` | `def_team_id_nullable` |  |  | `Y` |  |
-| `LeagueID` | `league_id` |  |  | `Y` |  |
-| `OffPlayerID` | `off_player_id_nullable` |  |  | `Y` |  |
-| `OffTeamID` | `off_team_id_nullable` |  |  | `Y` |  |
-| `PerMode` | `per_mode_simple` |  |  | `Y` |  |
-| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2024-25``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. An NBA season tips off in late October and becomes the default in November (``2025-26`` through October 2026, ``2026-27`` from November 2026); a G League season (regular season from late December) in January; a Summer League (played in July, which stats.nba.com labels ``2026-27`` in 2026) in August; a draft combine (May) in June; a draft (``drafthistory``, a year; late June) in July. With season type ``Playoffs`` / ``PlayIn`` (or ``commonplayoffseries``) the NBA and the G League roll over in May, after their playoffs start; with ``All Star`` the NBA rolls over in March, after the February game (the G League has no All-Star rows and keeps its own rule). A month table cannot follow a lockout or pandemic calendar (1998-99, 2011-12, 2020-21): pass a season then. Without one stats.nba.com answers an empty HTTP 500 or every season summed. |
-| `SeasonType` | `season_type_playoffs` |  |  | `Y` | Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs``, ``PlayIn`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` / ``PlayIn`` roll over in May (NBA, G League), ``All Star`` in March (NBA). |
-
-### Returns {#nba_stats_matchupsrollup-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `season_id` | String | Unique season identifier. |
-| `position` | String | Listed roster position (G, F, C, etc.). |
-| `percent_of_time` | Float64 | Time value for percent of time in the NBA or WNBA Stats result set. |
-| `def_player_id` | Int64 | Stats API identifier for defensive player identifier associated with this NBA or WNBA Stats row. |
-| `def_player_name` | String | Display name for defensive player name associated with this NBA or WNBA Stats row. |
-| `gp` | Int64 | Games played. |
-| `matchup_min` | Float64 | NBA or WNBA Stats value for matchup minutes in the matchupsrollup result set. |
-| `partial_poss` | Float64 | Estimated partial possessions credited to the stint or rotation interval. |
-| `player_pts` | Float64 | Scoring or score-margin metric for player points in the requested NBA or WNBA Stats split. |
-| `team_pts` | Float64 | Scoring or score-margin metric for team points in the requested NBA or WNBA Stats split. |
-| `matchup_ast` | Float64 | NBA or WNBA Stats value for matchup assists in the matchupsrollup result set. |
-| `matchup_tov` | Float64 | Turnover or loose-ball metric for matchup turnovers in the requested NBA or WNBA Stats split. |
-| `matchup_blk` | Float64 | NBA or WNBA Stats value for matchup blocks in the matchupsrollup result set. |
-| `matchup_fgm` | Float64 | Shooting metric for matchup fgm in the requested NBA or WNBA Stats split. |
-| `matchup_fga` | Float64 | Shooting metric for matchup fga in the requested NBA or WNBA Stats split. |
-| `matchup_fg_pct` | Float64 | Percentage or rate for matchup field goals percentage in the requested NBA or WNBA Stats split. |
-| `matchup_fg3_m` | Float64 | Shooting metric for matchup fg3m in the requested NBA or WNBA Stats split. |
-| `matchup_fg3_a` | Float64 | Shooting metric for matchup fg3a in the requested NBA or WNBA Stats split. |
-| `matchup_fg3_pct` | Float64 | Percentage or rate for matchup three-point field goals percentage in the requested NBA or WNBA Stats split. |
-| `matchup_ftm` | Float64 | NBA or WNBA Stats value for matchup ftm in the matchupsrollup result set. |
-| `matchup_fta` | Float64 | NBA or WNBA Stats value for matchup fta in the matchupsrollup result set. |
-| `sfl` | Float64 | NBA or WNBA Stats value for sfl in the matchupsrollup result set. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#nba_stats_matchupsrollup-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-| `ImportError` | `curl_cffi` is not installed -- stats.nba.com / stats.wnba.com block plain `requests`, so the transport needs it (`pip install curl_cffi` or `sportsdataverse[all]`). |
-
-### Example {#nba_stats_matchupsrollup-example}
-
-```python
-nba_stats_matchupsrollup(league_id='00', season='2024-25')
-```
-
-## nba_stats_playbyplayv3
-
-Play by play v3.
-
-**Endpoint URL:** `GET https://stats.nba.com/stats/playbyplayv3`
-
-**Valid URL:** [https://stats.nba.com/stats/playbyplayv3?EndPeriod=0&GameID=0022201086&StartPeriod=0](https://stats.nba.com/stats/playbyplayv3?EndPeriod=0&GameID=0022201086&StartPeriod=0)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `EndPeriod` | `end_period` |  |  | `Y` |  |
-| `GameID` | `game_id` |  |  | `Y` |  |
-| `StartPeriod` | `start_period` |  |  | `Y` |  |
-
-### Returns {#nba_stats_playbyplayv3-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | String | Ten-character stats API game id (e.g. "0022500100"), shared by every action in the game. |
-| `video_available` | Int64 | 1 when the stats site has video of the action, else 0. |
-| `action_number` | Int64 | Stats API action number of the event within the game; gaps mark actions the feed removed. |
-| `clock` | String | Game clock remaining in the period as an ISO-8601 duration (e.g. PT11M42.00S). |
-| `period` | Int64 | Period of the action (1-4 regulation, 5+ overtime). |
-| `team_id` | Int64 | Stats API team id of the action's team; 0 for neutral actions. |
-| `team_tricode` | String | Three-letter code of the action's team (e.g. GSW); empty for neutral actions. |
-| `person_id` | Int64 | Stats API person id of the action's primary player; 0 for team and neutral actions. |
-| `player_name` | String | Last name of the action's primary player; empty for team and neutral actions. |
-| `player_name_i` | String | Initial-and-last-name form of the primary player (e.g. "S. Curry"). |
-| `x_legacy` | Int64 | Shot x coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots. |
-| `y_legacy` | Int64 | Shot y coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots. |
-| `shot_distance` | Int64 | Shot distance in feet; 0 on non-shot actions. |
-| `shot_result` | String | Made or Missed on a shot; empty otherwise. |
-| `is_field_goal` | Int64 | 1 when the action is a field-goal attempt, else 0. |
-| `score_home` | String | Home score after the action, as text; empty on non-scoring actions. |
-| `score_away` | String | Visitor score after the action, as text; empty on non-scoring actions. |
-| `points_total` | Int64 | Combined home + visitor score after the action (running game total). |
-| `location` | String | Side of the action, h (home) or v (visitor); empty for neutral actions. |
-| `description` | String | Text description of the action (e.g. "Curry 26' 3PT Jump Shot (3 PTS)"). |
-| `action_type` | String | Action family (e.g. Made Shot, Missed Shot, Free Throw, Rebound, Turnover, Foul, Substitution, period). |
-| `sub_type` | String | Action subtype (e.g. Jump Shot, Driving Layup, Personal, Bad Pass, start, end). |
-| `shot_value` | Int64 | Points a field-goal attempt was worth (2 or 3); 0 on free throws and non-shot actions. |
-| `action_id` | Int64 | Sequential id of the action in the feed's order (1-based); unlike action_number it has no gaps. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#nba_stats_playbyplayv3-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-| `ImportError` | `curl_cffi` is not installed -- stats.nba.com / stats.wnba.com block plain `requests`, so the transport needs it (`pip install curl_cffi` or `sportsdataverse[all]`). |
-
-### Example {#nba_stats_playbyplayv3-example}
-
-```python
-nba_stats_playbyplayv3()
 ```

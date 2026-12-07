@@ -635,6 +635,73 @@ Game rotation.
 wnba_stats_gamerotation(league_id='10')
 ```
 
+## wnba_stats_gravityleaders
+
+Gravity leaders, one row per player; 2025 onward.
+
+**Endpoint URL:** `GET https://stats.wnba.com/stats/gravityleaders`
+
+**Valid URL:** [https://stats.wnba.com/stats/gravityleaders?LeagueID=10&Season=2025&SeasonType=Regular+Season&TeamID=0](https://stats.wnba.com/stats/gravityleaders?LeagueID=10&Season=2025&SeasonType=Regular+Season&TeamID=0)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `LeagueID` | `league_id` |  |  | `Y` |  |
+| `Season` | `season` |  |  | `Y` | Season year, e.g. ``2024``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. A WNBA season tips off in mid-May and becomes the default in June (``2025`` through May 2026, ``2026`` from June 2026); a draft (``drafthistory``, mid-April) in May. With season type ``Playoffs`` (or ``commonplayoffseries``) the WNBA rolls over in October, after its mid-September playoffs start; with ``All Star`` in August, after the July game. A month table cannot follow a lockout or pandemic calendar: pass a season then. Without one stats.wnba.com answers an empty HTTP 500 or every season summed. |
+| `SeasonType` | `season_type` |  |  | `Y` | Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` rolls over in October, ``All Star`` in August. |
+| `TeamID` | `team_id_nullable` |  |  | `Y` | Team filter; ``0`` (the default) for every team. |
+
+### Returns {#wnba_stats_gravityleaders-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `playerid` | Int64 | Playerid. |
+| `firstname` | String | Firstname. |
+| `lastname` | String | Lastname. |
+| `jerseynum` | String | Player's jersey number. |
+| `teamid` | Int64 | Teamid. |
+| `teamabbreviation` | String | Teamabbreviation. |
+| `teamname` | String | Teamname. |
+| `teamcity` | String | Teamcity. |
+| `frames` | Int64 | Frames. |
+| `gravityscore` | Float64 | Gravityscore. |
+| `avggravityscore` | Float64 | Avggravityscore. |
+| `onballperimeterframes` | Int64 | Onballperimeterframes. |
+| `onballperimetergravityscore` | Float64 | Onballperimetergravityscore. |
+| `avgonballperimetergravityscore` | Float64 | Avgonballperimetergravityscore. |
+| `offballperimeterframes` | Int64 | Offballperimeterframes. |
+| `offballperimetergravityscore` | Float64 | Offballperimetergravityscore. |
+| `avgoffballperimetergravityscore` | Float64 | Avgoffballperimetergravityscore. |
+| `onballinteriorframes` | Int64 | Onballinteriorframes. |
+| `onballinteriorgravityscore` | Float64 | Onballinteriorgravityscore. |
+| `avgonballinteriorgravityscore` | Float64 | Avgonballinteriorgravityscore. |
+| `offballinteriorframes` | Int64 | Offballinteriorframes. |
+| `offballinteriorgravityscore` | Float64 | Offballinteriorgravityscore. |
+| `avgoffballinteriorgravityscore` | Float64 | Avgoffballinteriorgravityscore. |
+| `gamesplayed` | Int64 | Gamesplayed. |
+| `minutes` | Float64 | Minutes played, formatted MM:SS (V3 PT-duration parsed) or decimal minutes (V2). |
+| `pts` | Float64 | Points scored. |
+| `reb` | Float64 | Total rebounds. |
+| `ast` | Float64 | Assists. |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#wnba_stats_gravityleaders-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+| `ImportError` | `curl_cffi` is not installed -- stats.nba.com / stats.wnba.com block plain `requests`, so the transport needs it (`pip install curl_cffi` or `sportsdataverse[all]`). |
+
+### Example {#wnba_stats_gravityleaders-example}
+
+```python
+wnba_stats_gravityleaders(league_id='10', season='2025')
+```
+
 ## wnba_stats_homepageleaders
 
 Homepage leaders.

@@ -13026,7 +13026,7 @@
     },
     {
       "deprecation": {
-        "capture": "dead",
+        "capture": "live",
         "hoopR": "unknown"
       },
       "family": "stats",
@@ -13034,7 +13034,7 @@
         "stats.nba.com"
       ],
       "league_applicability": {
-        "00": "dead",
+        "00": "live",
         "15": "untested",
         "20": "untested"
       },
@@ -13078,6 +13078,42 @@
           "nullable": true,
           "pattern": null,
           "query_key": "SeasonType",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": "0",
+          "enum": null,
+          "example": null,
+          "league_defaults": {},
+          "name": "team_id_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "TeamID",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "enum": null,
+          "example": null,
+          "league_defaults": {},
+          "name": "player_id_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "PlayerID",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "enum": null,
+          "example": null,
+          "league_defaults": {},
+          "name": "game_id_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "GameID",
           "required": false,
           "type": "str"
         }
@@ -14705,18 +14741,92 @@
     },
     {
       "deprecation": {
-        "capture": "dead",
+        "capture": "live",
         "hoopR": "unknown"
+      },
+      "family": "stats",
+      "hosts": [
+        "stats.nba.com",
+        "stats.wnba.com"
+      ],
+      "league_applicability": {
+        "00": "live",
+        "10": "live",
+        "15": "untested",
+        "20": "untested"
+      },
+      "params": [
+        {
+          "default": "00",
+          "enum": null,
+          "example": null,
+          "league_defaults": {
+            "00": "00"
+          },
+          "name": "league_id",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "LeagueID",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "enum": null,
+          "example": null,
+          "league_defaults": {
+            "00": "=year_to_season(most_recent_nba_season() - 1)"
+          },
+          "name": "season",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "Season",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": "Regular Season",
+          "enum": null,
+          "example": null,
+          "league_defaults": {
+            "00": "Regular Season"
+          },
+          "name": "season_type",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "SeasonType",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": "0",
+          "enum": null,
+          "example": null,
+          "league_defaults": {},
+          "name": "team_id_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "TeamID",
+          "required": false,
+          "type": "str"
+        }
+      ],
+      "result_sets": {},
+      "slug": "gravityleaders",
+      "sources": [
+        "hoopR"
+      ]
+    },
+    {
+      "deprecation": {
+        "capture": "live"
       },
       "family": "stats",
       "hosts": [
         "stats.nba.com"
       ],
       "league_applicability": {
-        "00": "dead",
-        "10": "dead",
-        "15": "untested",
-        "20": "untested"
+        "00": "live"
       },
       "params": [
         {
@@ -14763,9 +14873,9 @@
         }
       ],
       "result_sets": {},
-      "slug": "gravityleaders",
+      "slug": "handlescore",
       "sources": [
-        "hoopR"
+        "nba.com"
       ]
     },
     {
@@ -32042,6 +32152,79 @@
         "hoopR",
         "nba_api",
         "wehoop"
+      ]
+    },
+    {
+      "deprecation": {
+        "capture": "live"
+      },
+      "family": "stats",
+      "hosts": [
+        "stats.nba.com"
+      ],
+      "league_applicability": {
+        "00": "live"
+      },
+      "params": [
+        {
+          "default": "00",
+          "enum": null,
+          "example": null,
+          "league_defaults": {
+            "00": "00"
+          },
+          "name": "league_id",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "LeagueID",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "enum": null,
+          "example": null,
+          "league_defaults": {
+            "00": "=year_to_season(most_recent_nba_season() - 1)"
+          },
+          "name": "season",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "Season",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": "Regular Season",
+          "enum": null,
+          "example": null,
+          "league_defaults": {
+            "00": "Regular Season"
+          },
+          "name": "season_type",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "SeasonType",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": "0",
+          "enum": null,
+          "example": null,
+          "league_defaults": {},
+          "name": "team_id_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "TeamID",
+          "required": false,
+          "type": "str"
+        }
+      ],
+      "result_sets": {},
+      "slug": "leverageleaders",
+      "sources": [
+        "nba.com"
       ]
     },
     {
@@ -65993,6 +66176,81 @@
     },
     {
       "deprecation": {
+        "capture": "live"
+      },
+      "family": "stats",
+      "hosts": [
+        "stats.nba.com",
+        "stats.wnba.com"
+      ],
+      "league_applicability": {
+        "00": "live",
+        "10": "live"
+      },
+      "params": [
+        {
+          "default": "00",
+          "enum": null,
+          "example": null,
+          "league_defaults": {
+            "00": "00"
+          },
+          "name": "league_id",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "LeagueID",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "enum": null,
+          "example": null,
+          "league_defaults": {
+            "00": "=year_to_season(most_recent_nba_season() - 1)"
+          },
+          "name": "season",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "Season",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": "Regular Season",
+          "enum": null,
+          "example": null,
+          "league_defaults": {
+            "00": "Regular Season"
+          },
+          "name": "season_type",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "SeasonType",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": "0",
+          "enum": null,
+          "example": null,
+          "league_defaults": {},
+          "name": "team_id_nullable",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "TeamID",
+          "required": false,
+          "type": "str"
+        }
+      ],
+      "result_sets": {},
+      "slug": "shotqualityleaders",
+      "sources": [
+        "nba.com"
+      ]
+    },
+    {
+      "deprecation": {
         "capture": "live",
         "hoopR": "unknown",
         "nba_api": "live"
@@ -95979,6 +96237,79 @@
       "sources": [
         "hoopR",
         "nba_api"
+      ]
+    },
+    {
+      "deprecation": {
+        "capture": "live"
+      },
+      "family": "stats",
+      "hosts": [
+        "stats.nba.com"
+      ],
+      "league_applicability": {
+        "00": "live"
+      },
+      "params": [
+        {
+          "default": "00",
+          "enum": null,
+          "example": null,
+          "league_defaults": {
+            "00": "00"
+          },
+          "name": "league_id",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "LeagueID",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "enum": null,
+          "example": null,
+          "league_defaults": {
+            "00": "=year_to_season(most_recent_nba_season() - 1)"
+          },
+          "name": "season",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "Season",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": "Regular Season",
+          "enum": null,
+          "example": null,
+          "league_defaults": {
+            "00": "Regular Season"
+          },
+          "name": "season_type",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "SeasonType",
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": "defense",
+          "enum": null,
+          "example": null,
+          "league_defaults": {},
+          "name": "type_grouping",
+          "nullable": true,
+          "pattern": null,
+          "query_key": "type",
+          "required": false,
+          "type": "str"
+        }
+      ],
+      "result_sets": {},
+      "slug": "zonedefenseteamleaders",
+      "sources": [
+        "nba.com"
       ]
     }
   ],

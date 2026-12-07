@@ -53,6 +53,7 @@ __all__ = [
     "wnba_stats_franchiseleaderswrank",
     "wnba_stats_franchiseplayers",
     "wnba_stats_gamerotation",
+    "wnba_stats_gravityleaders",
     "wnba_stats_homepageleaders",
     "wnba_stats_homepagev2",
     "wnba_stats_hustlestatsboxscore",
@@ -106,6 +107,7 @@ __all__ = [
     "wnba_stats_shotchartdetail",
     "wnba_stats_shotchartleaguewide",
     "wnba_stats_shotchartlineupdetail",
+    "wnba_stats_shotqualityleaders",
     "wnba_stats_teamdashboardbyclutch",
     "wnba_stats_teamdashboardbygamesplits",
     "wnba_stats_teamdashboardbygeneralsplits",
@@ -2385,6 +2387,67 @@ def wnba_stats_gamerotation(
     _params.update(_caller_params)
     raw = _get(
         "https://stats.wnba.com/stats/gamerotation",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_wnba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def wnba_stats_gravityleaders(
+    league_id: Optional[str] = "10",
+    season: Optional[str] = None,
+    season_type: Optional[str] = "Regular Season",
+    team_id_nullable: Optional[str] = "0",
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Gravity leaders, one row per player; 2025 onward.
+
+    Endpoint: ``GET https://stats.wnba.com/stats/gravityleaders``
+    Example URL: https://stats.wnba.com/stats/gravityleaders?LeagueID=10&Season=2025&SeasonType=Regular+Season&TeamID=0
+
+    Args:
+        league_id: LeagueID query parameter.
+        season: Season year, e.g. ``2024``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. A WNBA season tips off in mid-May and becomes the default in June (``2025`` through May 2026, ``2026`` from June 2026); a draft (``drafthistory``, mid-April) in May. With season type ``Playoffs`` (or ``commonplayoffseries``) the WNBA rolls over in October, after its mid-September playoffs start; with ``All Star`` in August, after the July game. A month table cannot follow a lockout or pandemic calendar: pass a season then. Without one stats.wnba.com answers an empty HTTP 500 or every season summed.
+        season_type: Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` rolls over in October, ``All Star`` in August.
+        team_id_nullable: Team filter; ``0`` (the default) for every team.
+        return_parsed: parse the payload through parse_wnba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+        ImportError: ``curl_cffi`` is not installed -- stats.nba.com / stats.wnba.com block plain ``requests``, so the transport needs it (``pip install curl_cffi`` or ``sportsdataverse[all]``).
+
+    Example:
+        Quick start::
+
+            wnba_stats_gravityleaders(league_id='10', season='2025')
+
+    Notes:
+        * Rows come from the payload's ``leaders`` list (result set ``Leaders``), the columns of ``nba_stats_gravityleaders``.
+        * stats.wnba.com answers 2024 and earlier seasons with an empty HTTP 500, raised as ``AssetFetchError``. Measured 2026-12-07: 2025 and 2026 answer, regular season and playoffs.
+        * Qualified players only: a server-side minimum, as on the NBA wrapper, that no query parameter lifts.
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {
+        "LeagueID": league_id,
+        "Season": season_latest_with_data(season),
+        "SeasonType": season_type,
+        "TeamID": team_id_nullable,
+    }
+    _params.update(_caller_params)
+    raw = _get(
+        "https://stats.wnba.com/stats/gravityleaders",
         params=_params,
         **kwargs,
     )
@@ -7552,6 +7615,67 @@ def wnba_stats_shotchartlineupdetail(
     _params.update(_caller_params)
     raw = _get(
         "https://stats.wnba.com/stats/shotchartlineupdetail",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_wnba_stats_result_sets(raw, return_as_pandas=return_as_pandas)
+    return raw
+
+
+def wnba_stats_shotqualityleaders(
+    league_id: Optional[str] = "10",
+    season: Optional[str] = None,
+    season_type: Optional[str] = "Regular Season",
+    team_id_nullable: Optional[str] = "0",
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """Shot quality (shot difficulty) leaders, one row per qualified shooter; 2025 onward.
+
+    Endpoint: ``GET https://stats.wnba.com/stats/shotqualityleaders``
+    Example URL: https://stats.wnba.com/stats/shotqualityleaders?LeagueID=10&Season=2025&SeasonType=Regular+Season&TeamID=0
+
+    Args:
+        league_id: LeagueID query parameter.
+        season: Season year, e.g. ``2024``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. A WNBA season tips off in mid-May and becomes the default in June (``2025`` through May 2026, ``2026`` from June 2026); a draft (``drafthistory``, mid-April) in May. With season type ``Playoffs`` (or ``commonplayoffseries``) the WNBA rolls over in October, after its mid-September playoffs start; with ``All Star`` in August, after the July game. A month table cannot follow a lockout or pandemic calendar: pass a season then. Without one stats.wnba.com answers an empty HTTP 500 or every season summed.
+        season_type: Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs`` or ``All Star`` (each endpoint takes a subset). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` rolls over in October, ``All Star`` in August.
+        team_id_nullable: Team filter; ``0`` (the default) for every team.
+        return_parsed: parse the payload through parse_wnba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+        ImportError: ``curl_cffi`` is not installed -- stats.nba.com / stats.wnba.com block plain ``requests``, so the transport needs it (``pip install curl_cffi`` or ``sportsdataverse[all]``).
+
+    Example:
+        Quick start::
+
+            wnba_stats_shotqualityleaders(league_id='10', season='2025')
+
+    Notes:
+        * Rows come from the payload's ``shots`` list (result set ``Shots``), the columns of ``nba_stats_shotqualityleaders``.
+        * stats.wnba.com answers 2024 and earlier seasons with an empty HTTP 500, raised as ``AssetFetchError``. Measured 2026-12-07: 2025 and 2026 answer, regular season and playoffs.
+        * Qualified players only: a server-side minimum, as on the NBA wrapper, that no query parameter lifts.
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {
+        "LeagueID": league_id,
+        "Season": season_latest_with_data(season),
+        "SeasonType": season_type,
+        "TeamID": team_id_nullable,
+    }
+    _params.update(_caller_params)
+    raw = _get(
+        "https://stats.wnba.com/stats/shotqualityleaders",
         params=_params,
         **kwargs,
     )

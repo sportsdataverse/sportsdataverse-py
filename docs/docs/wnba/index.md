@@ -11,7 +11,7 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 |---|---|---:|---|
 | [ESPN](#espn) | `cdn.espn.com`, `site.api.espn.com`, `site.web.api.espn.com` +1 more | 127 | none |
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 43 | none |
-| [WNBA Stats API](#wnba-stats-api) | `stats.wnba.com` | 113 | none (curl_cffi chrome TLS impersonation) |
+| [WNBA Stats API](#wnba-stats-api) | `stats.wnba.com` | 115 | none (curl_cffi chrome TLS impersonation) |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 26 | none |
 | [Additional functions](reference/additional) | hand-written wrappers & helpers | 131 | — |
 
@@ -37,7 +37,7 @@ description: "sdv-py WNBA: endpoint references, dataset loaders and parsers for 
 
 | Reference | Functions |
 |---|---:|
-| [WNBA Stats API (stats.wnba.com)](reference/wnba_stats) | 111 |
+| [WNBA Stats API (stats.wnba.com)](reference/wnba_stats) | 113 |
 | [Hand-written wrappers](reference/additional/wnba-stats-api) | 2 |
 
 ## Fox Sports API {#fox-sports-api}

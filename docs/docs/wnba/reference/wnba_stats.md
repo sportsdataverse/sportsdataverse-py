@@ -7,7 +7,7 @@ toc_max_heading_level: 2
 ---
 # WNBA — WNBA Stats API (stats.wnba.com)
 
-`sportsdataverse.wnba` — 111 endpoints.
+`sportsdataverse.wnba` — 113 endpoints.
 
 ## Box scores
 
@@ -186,6 +186,7 @@ toc_max_heading_level: 2
 | [wnba_stats_drafthistory](wnba_stats/other.md#wnba_stats_drafthistory) | Draft history. |
 | [wnba_stats_fantasywidget](wnba_stats/other.md#wnba_stats_fantasywidget) | Fantasy widget. |
 | [wnba_stats_gamerotation](wnba_stats/other.md#wnba_stats_gamerotation) | Game rotation. |
+| [wnba_stats_gravityleaders](wnba_stats/other.md#wnba_stats_gravityleaders) | Gravity leaders, one row per player; 2025 onward. |
 | [wnba_stats_homepageleaders](wnba_stats/other.md#wnba_stats_homepageleaders) | Homepage leaders. |
 | [wnba_stats_homepagev2](wnba_stats/other.md#wnba_stats_homepagev2) | Homepage v2. |
 | [wnba_stats_hustlestatsboxscore](wnba_stats/other.md#wnba_stats_hustlestatsboxscore) | Hustle stats box score. |
@@ -193,4 +194,5 @@ toc_max_heading_level: 2
 | [wnba_stats_leaderstiles](wnba_stats/other.md#wnba_stats_leaderstiles) | Leaders tiles. |
 | [wnba_stats_playbyplayv2](wnba_stats/other.md#wnba_stats_playbyplayv2) | Play by play v2. |
 | [wnba_stats_playbyplayv3](wnba_stats/other-2.md#wnba_stats_playbyplayv3) | Play by play v3. |
+| [wnba_stats_shotqualityleaders](wnba_stats/other-2.md#wnba_stats_shotqualityleaders) | Shot quality (shot difficulty) leaders, one row per qualified shooter; 2025 onward. |
 | [wnba_stats_videostatus](wnba_stats/other-2.md#wnba_stats_videostatus) | Video status. |

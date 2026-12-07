@@ -1296,6 +1296,55 @@ endpoints:
   short: gamerotation
   summary: GET /stats/gamerotation
 - docstring:
+    notes:
+    - Rows come from the payload's ``leaders`` list (result set ``Leaders``), the
+      columns of ``nba_stats_gravityleaders``.
+    - 'stats.wnba.com answers 2024 and earlier seasons with an empty HTTP 500, raised
+      as ``AssetFetchError``. Measured 2026-12-07: 2025 and 2026 answer, regular season
+      and playoffs.'
+    - 'Qualified players only: a server-side minimum, as on the NBA wrapper, that
+      no query parameter lifts.'
+  example_args:
+    league_id: '10'
+    season: '2025'
+  extra_params:
+  - default: '10'
+    name: league_id
+    query_key: LeagueID
+    type: str
+  - default: null
+    description: 'Season year, e.g. ``2024``. Defaults at call time by a calendar
+      cutoff, the month after a season''s first games, so it can lag the newest rows
+      by a few weeks. A WNBA season tips off in mid-May and becomes the default in
+      June (``2025`` through May 2026, ``2026`` from June 2026); a draft (``drafthistory``,
+      mid-April) in May. With season type ``Playoffs`` (or ``commonplayoffseries``)
+      the WNBA rolls over in October, after its mid-September playoffs start; with
+      ``All Star`` in August, after the July game. A month table cannot follow a lockout
+      or pandemic calendar: pass a season then. Without one stats.wnba.com answers
+      an empty HTTP 500 or every season summed.'
+    name: season
+    query_key: Season
+    transform: season_latest_with_data
+    type: str
+  - default: Regular Season
+    description: 'Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs``
+      or ``All Star`` (each endpoint takes a subset). Not ESPN''s numeric code: ``3``
+      is HTTP 400. A default season follows it: ``Playoffs`` rolls over in October,
+      ``All Star`` in August.'
+    name: season_type
+    query_key: SeasonType
+    type: str
+  - default: '0'
+    description: Team filter; ``0`` (the default) for every team.
+    name: team_id_nullable
+    query_key: TeamID
+    type: str
+  parser: parse_wnba_stats_result_sets
+  path: /stats/gravityleaders
+  returns_schema: native/wnba_stats/gravityleaders
+  short: gravityleaders
+  summary: Gravity leaders, one row per player; 2025 onward.
+- docstring:
     parsed_doc: A dict of DataFrames keyed by result-set name (``HomePageLeaders``,
       ``LeagueAverage``, ``LeagueMax``)
   example_args:
@@ -6265,6 +6314,56 @@ endpoints:
   returns_schema: native/wnba_stats/shotchartlineupdetail
   short: shotchartlineupdetail
   summary: GET /stats/shotchartlineupdetail
+- docstring:
+    notes:
+    - Rows come from the payload's ``shots`` list (result set ``Shots``), the columns
+      of ``nba_stats_shotqualityleaders``.
+    - 'stats.wnba.com answers 2024 and earlier seasons with an empty HTTP 500, raised
+      as ``AssetFetchError``. Measured 2026-12-07: 2025 and 2026 answer, regular season
+      and playoffs.'
+    - 'Qualified players only: a server-side minimum, as on the NBA wrapper, that
+      no query parameter lifts.'
+  example_args:
+    league_id: '10'
+    season: '2025'
+  extra_params:
+  - default: '10'
+    name: league_id
+    query_key: LeagueID
+    type: str
+  - default: null
+    description: 'Season year, e.g. ``2024``. Defaults at call time by a calendar
+      cutoff, the month after a season''s first games, so it can lag the newest rows
+      by a few weeks. A WNBA season tips off in mid-May and becomes the default in
+      June (``2025`` through May 2026, ``2026`` from June 2026); a draft (``drafthistory``,
+      mid-April) in May. With season type ``Playoffs`` (or ``commonplayoffseries``)
+      the WNBA rolls over in October, after its mid-September playoffs start; with
+      ``All Star`` in August, after the July game. A month table cannot follow a lockout
+      or pandemic calendar: pass a season then. Without one stats.wnba.com answers
+      an empty HTTP 500 or every season summed.'
+    name: season
+    query_key: Season
+    transform: season_latest_with_data
+    type: str
+  - default: Regular Season
+    description: 'Season type, a label: ``Regular Season``, ``Pre Season``, ``Playoffs``
+      or ``All Star`` (each endpoint takes a subset). Not ESPN''s numeric code: ``3``
+      is HTTP 400. A default season follows it: ``Playoffs`` rolls over in October,
+      ``All Star`` in August.'
+    name: season_type
+    query_key: SeasonType
+    type: str
+  - default: '0'
+    description: Team filter; ``0`` (the default) for every team.
+    name: team_id_nullable
+    query_key: TeamID
+    type: str
+  parser: parse_wnba_stats_result_sets
+  path: /stats/shotqualityleaders
+  returns_schema: native/wnba_stats/shotqualityleaders
+  short: shotqualityleaders
+  summary: Shot quality (shot difficulty) leaders, one row per qualified shooter;
+    2025 onward.
 - docstring:
     parsed_doc: A dict of DataFrames keyed by result-set name (``OverallTeamDashboard``,
       ``Last5Min5PointTeamDashboard``, ``Last3Min5PointTeamDashboard``, ``Last1Min5PointTeamDashboard``,

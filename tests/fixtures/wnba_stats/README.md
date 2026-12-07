@@ -52,12 +52,16 @@ column contract moved.
 ## Per-endpoint captures
 
 `endpoints/<slug>.json` holds one real body per `wnba_stats_*` wrapper (110 of
-111). They are the 2026-08 capture sweep's samples
+113). They are the 2026-08 capture sweep's samples
 (the maintainers' private captures), trimmed
 by `tools/codegen/vendor_captures.py`; the trimming rule is described in
 `../nba_stats/README.md`. The returns-table schemas are generated from the
 parser's output on these bodies (`tools/codegen/gen_nba_stats.py`).
 
-`homepagev2` is the one wrapper not in the directory. Its sweep sample used
+`homepagev2` is one of three wrappers not in the directory. Its sweep sample used
 `PlayerOrTeam=Player`, but the wrapper defaults to `Team`, so its schema comes
 from the pilot capture `tests/nba/fixtures/cap_homepagev2_wnba.json` instead.
+
+`shotqualityleaders` and `gravityleaders` (nba.com "Inside the Game", probed after the sweep)
+are the other two: their captures are `tests/nba/fixtures/cap_shotqualityleaders_wnba.json`
+and `cap_gravityleaders_wnba.json`, through the same override.

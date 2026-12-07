@@ -9,7 +9,9 @@ feed (one row per game), and ``scheduleleaguev2``'s ``leagueSchedule.gameDates[]
 feed (also one row per game), ``playbyplayv3``'s ``game.actions`` feed (one row per action), and the video endpoints'
 (``videodetailsasset``/``videoevents``/``videoeventsasset``) dict envelope
 ``{Meta: {videoUrls: [...]}, playlist: [...]}`` (returned as a
-``{"videoUrls": ..., "playlist": ...}`` dict of frames). Honors the universal parser contract: polars by default, pandas
+``{"videoUrls": ..., "playlist": ...}`` dict of frames), and the nba.com "Inside the Game" endpoints' flat row list
+(``shots`` / ``leaders`` / ``teamZoneDefense`` / ``handleScores`` / ``dunks``, one result set named after the key:
+``Shots``, ``Leaders``, ``TeamZoneDefense``, ``HandleScores``, ``Dunks``). Honors the universal parser contract: polars by default, pandas
 via flag, empty/malformed returns a zero-row frame, columns snake_cased via dl_utils.underscore. A result set
 polars cannot build a frame from (an upstream schema change) is a zero-row frame too, and warns
 :class:`~sportsdataverse.errors.SchemaDriftWarning` naming it, so drift never reads as "no data".
@@ -84,7 +86,45 @@ def _result_sets(raw: dict) -> list:
         # envelope: the payload nests under a single boxScore* key
         if key.startswith("boxScore") and isinstance(val, dict):
             return _boxscore_v3_result_sets(val)
+    lists = [k for k, v in raw.items() if isinstance(v, list)]
+    if len(lists) == 1 and lists[0] in _ROW_LIST_SETS:
+        # the Inside the Game family is {params (or leagueId/seasonYear/...), <key>: [{row}, ...]}; requiring
+        # the key to be the payload's only list keeps a multi-list body (an ESPN summary's ``leaders``) out
+        return [_row_list_result_set(_ROW_LIST_SETS[lists[0]], raw[lists[0]])]
     return []
+
+
+# Top-level row-list key -> result-set name (the key, capitalized, like the v3 boxscore list sections). One name
+# per key, not per endpoint: gravityleaders and leverageleaders both answer under ``leaders``.
+_ROW_LIST_SETS = {
+    "shots": "Shots",  # shotqualityleaders
+    "leaders": "Leaders",  # gravityleaders, leverageleaders
+    "teamZoneDefense": "TeamZoneDefense",  # zonedefenseteamleaders
+    "handleScores": "HandleScores",  # handlescore
+    "dunks": "Dunks",  # dunkscoreleaders
+}
+
+
+def _row_list_result_set(name: str, records: list) -> dict:
+    """Synthesize a result set from a flat list of row dicts.
+
+    Headers are the union of the rows' keys in first-seen order; a row missing a key gets null.
+    Nested values (handlescore's ``VIDEO_DATA``) are JSON-stringified, as in ``playbyplayv3``.
+
+    Args:
+        name: The result-set name (``_ROW_LIST_SETS``).
+        records: The list under the payload's row key; items that are not dicts are skipped.
+
+    Returns:
+        A result-set dict (``name``/``headers``/``rowSet``).
+    """
+    rows = [
+        {k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in r.items()}
+        for r in records
+        if isinstance(r, dict)
+    ]
+    headers = list(dict.fromkeys(k for r in rows for k in r))
+    return {"name": name, "headers": headers, "rowSet": [[r.get(h) for h in headers] for r in rows]}
 
 
 def _play_by_play_v3_result_set(game: dict) -> dict:
