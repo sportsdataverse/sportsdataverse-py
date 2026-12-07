@@ -688,7 +688,11 @@ def _trailing_end(play: Dict[str, Any], team_ids: Mapping[str, str], home_side: 
     # distance 0 is goal-to-go, where the sticks are the goal line: a row that kept the ball
     # (so it is not a touchdown type) came up short by definition.
     short = gained < int(distance) if distance else True
-    if keeps and int(start.get("down") or 0) == 4 and short:
+    # a lost fumble hands the ball to the recovering side; keeping the offence's frame would make the processor
+    # fold a type 80 back to "Fumble Recovery (Own)" on the newest row of a live poll (#1601 review)
+    recovered = play.get("_recovered_by")
+    lost = play["type"]["id"] in ("29", "80") and recovered is not None and recovered != side
+    if lost or (keeps and int(start.get("down") or 0) == 4 and short):
         side = "home" if side == "away" else "away"
         down, distance = 1, 10
         if to_endzone is not None:
@@ -1046,9 +1050,17 @@ def _fox_to_espn_summary(
         else:
             score = score_after[order[order.index(gid) - 1]] if order.index(gid) else {"away": 0, "home": 0}
         shown = type_id
-        if type_id in ("29", "39") and "80" in play_types and "sacked at" in ruling.lower():
+        told = ruling.lower()
+        if (
+            type_id in ("29", "39")
+            and "80" in play_types
+            and "sacked at" in told
+            and "no play" not in told
+            and "safety" not in told
+        ):
             # ESPN's NFL feed books a sack whose fumble the defence recovers, or returns for a score, as "Sack Opp
-            # Fumble Recovery" (2025-26: all 133); the processor folds it back by possession, like the Shield adapter
+            # Fumble Recovery" (2025-26: all 133); the processor folds it back by possession, like the Shield adapter.
+            # A No Play or a safety is not a recovery the processor can fold by possession, so it keeps its 29.
             shown = "80"
             label, abbreviation = play_types[shown]
         espn_play: Dict[str, Any] = {

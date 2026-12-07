@@ -669,3 +669,40 @@ def test_a_sack_the_defence_recovers_is_espns_sack_opp_fumble_recovery(row):
     lost = served.plays_frame.filter(pl.col("text") == text).row(0, named=True)
     assert (lost["type.text"], lost["orig_play_type"]) == ("Fumble Recovery (Opponent)", "Sack Opp Fumble Recovery")
     assert (lost["sack"], lost["fumble_lost"]) == (True, True)
+
+
+@pytest.mark.parametrize(
+    "tail",
+    ["PENALTY on ARI-P.Johnson, Offensive Holding, 10 yards, enforced at ARI 28 - No Play.", "SAFETY."],
+)
+def test_a_strip_sack_wiped_out_or_scored_as_a_safety_keeps_its_fumble_type(row, tail):
+    # neither is a defensive recovery the processor can fold by possession (#1601 review: Fox 11096, 11188)
+    payload = copy.deepcopy(_load("fox_nfl_401671775.json"))
+    play = payload["pbp"]["sections"][0]["groups"][2]["plays"][4]
+    text = (
+        "K.Murray steps back to pass. Sacked at ARI 20 for -8 yards (J.Sweat). K.Murray FUMBLES, forced by J.Sweat. "
+        f"Fumble RECOVERED by SEA-B.Mafe at ARI 20. {tail}"
+    )
+    play["playDescription"] = text
+    from sportsdataverse.nfl.fox_pbp.to_espn_summary import _fox_nfl_to_espn_summary
+
+    summary, _ = _fox_nfl_to_espn_summary(payload, row)
+    shown = [p["type"]["id"] for d in summary["drives"]["previous"] for p in d["plays"] if p["text"] == text]
+    assert len(shown) == 1 and shown[0] != "80"
+
+
+def test_a_lost_fumble_with_no_next_snap_ends_with_the_recovering_side():
+    # the newest row of a live poll: without a next snap the end must still be the recovering team's,
+    # or the processor folds a type 80 back to "Fumble Recovery (Own)"
+    from sportsdataverse.football.fox_common import _trailing_end
+
+    play = {
+        "type": {"id": "80"},
+        "_recovered_by": "home",
+        "statYardage": -8,
+        "start": {"team": {"side": "away"}, "down": 2, "distance": 10, "yardLine": 28, "yardsToEndzone": 72},
+    }
+    end = _trailing_end(play, {"away": "22", "home": "26"}, "home")
+    assert (end["team"]["id"], end["down"], end["distance"], end["yardsToEndzone"]) == ("26", 1, 10, 28)
+    play["_recovered_by"] = "away"  # the offence fell on it: no hand-over
+    assert _trailing_end(play, {"away": "22", "home": "26"}, "home")["team"]["id"] == "22"
