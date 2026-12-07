@@ -33,12 +33,16 @@ from sportsdataverse._basketball_possession_context import (
     v3_possession_context,
 )
 from sportsdataverse._espn_basketball_pbp import enrich_release_pbp
-from sportsdataverse.mbb.mbb_play_by_play import helper_mbb_play_by_play
+from sportsdataverse.mbb.mbb_ncaa_descriptors import add_ncaa_pbp_columns
+from sportsdataverse.mbb.mbb_ncaa_game_pbp import ncaa_mbb_game_pbp, ncaa_mbb_play_by_play
 from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
+from sportsdataverse.nba.nba_game_page import _CLOCK_COLUMNS
 from sportsdataverse.nba.nba_possession_flags import GARBAGE_TIME_BANDS, add_possession_flags, add_two_for_one_flags
 from sportsdataverse.nba.nba_possessions import build_possessions
 
-from tests.test_basketball_possession_context import FINALS, NCAA, _final, _ncaa
+from sportsdataverse.wbb.wbb_ncaa_game_pbp import ncaa_wbb_game_pbp
+
+from tests.test_basketball_possession_context import FINALS, HELPERS, NCAA, _final, _ncaa
 
 FX = Path(__file__).resolve().parent / "fixtures"
 V3 = sorted(FX.glob("*_engine/*/playbyplayv3.json*"))
@@ -498,17 +502,29 @@ def _giveable(team: str, offense: str) -> pl.Expr:
     )
 
 
-@pytest.mark.parametrize(("season", "sec", "want"), [(2015, 33, True), (2015, 37, False), (2016, 33, False)])
-def test_a_mens_college_game_through_2014_15_has_a_35_second_clock(season: int, sec: int, want: bool) -> None:
-    # a real ESPN MBB game with its header season set: one defensive foul short of the bonus, moved to 0:33 of its
-    # half, is a foul to give with 2014-15's 35-second clock and not with 2015-16's 30 (nor at 0:37 with 35)
-    path = next(p for p in FINALS if p.name.startswith("mbb_"))
+@pytest.mark.parametrize(
+    ("league", "season", "sec", "want"),
+    [
+        ("mbb", 2015, 33, True),
+        ("mbb", 2015, 37, False),
+        ("mbb", 2016, 33, False),
+        ("wbb", 2015, 27, True),
+        ("wbb", 2015, 33, False),
+    ],
+)
+def test_a_mens_college_game_through_2014_15_has_a_35_second_clock(
+    league: str, season: int, sec: int, want: bool
+) -> None:
+    # a real ESPN game with its header season set: one defensive foul short of the bonus, moved to 0:33 of its period,
+    # is a foul to give on men's 2014-15 35-second clock, not on 2015-16's 30 (nor at 0:37); women's stays 30
+    giveable = _giveable("team_id", "offense_team_id")
+    path = next(p for p in FINALS if p.name.startswith(f"{league}_") and _espn(p).filter(giveable).height)
     final = json.loads(gzip.decompress(path.read_bytes()))
     final["header"]["season"]["year"] = season
-    pbp = helper_mbb_play_by_play(final).with_row_index("r")
+    pbp = HELPERS[league](final).with_row_index("r")
     r = enrich_release_pbp(pbp.drop("r"), final).with_row_index("r")
-    foul = r.filter(_giveable("team_id", "offense_team_id")).row(0, named=True)["r"]
-    clock = "start_period_seconds_remaining"
+    foul = r.filter(giveable).row(0, named=True)["r"]
+    clock = next(c for c in _CLOCK_COLUMNS if c in pbp.columns)
     edited = pbp.with_columns(
         pl.when(pl.col("r") == foul).then(sec).otherwise(pl.col(clock)).cast(pbp.schema[clock]).alias(clock)
     ).drop("r")
@@ -524,8 +540,41 @@ def test_the_ncaa_context_takes_the_shot_clock() -> None:
     edited = df.with_columns(
         pl.when(pl.col("r") == foul).then(pl.lit("00:33")).otherwise(pl.col("clock")).alias("clock")
     )
-    got = {s: ncaa_possession_context(edited, shot_clock=s)["is_foul_to_give"][foul] for s in (None, 35.0)}
+    got = {s: add_ncaa_pbp_columns(edited, shot_clock=s)["is_foul_to_give"][foul] for s in (None, 35.0)}
     assert got == {None: False, 35.0: True}
+
+
+class _Page:
+    def __init__(self, html: str) -> None:
+        self.html = html
+
+    def fetch_game_pbp(self, game_id: object, *, force: bool = False) -> str:
+        return self.html
+
+
+@pytest.mark.parametrize(
+    ("page", "scrape", "want"),
+    [
+        ("pbp_521336", lambda f: ncaa_mbb_game_pbp("521336", fetcher=f), 35.0),  # MBB, 01/03/2015
+        ("pbp_6616256", lambda f: ncaa_mbb_game_pbp("6616256", fetcher=f), 30.0),  # MBB, 12/03/2026
+        ("pbp_521336", lambda f: ncaa_mbb_play_by_play(["521336"], fetcher=f), 35.0),
+        ("pbp_521336", lambda f: ncaa_wbb_game_pbp("521336", fetcher=f, season=2015), None),  # a women's scrape
+    ],
+)
+def test_the_ncaa_scrapers_pass_the_mens_clock(monkeypatch, page: str, scrape: Any, want: float | None) -> None:
+    # the men's scrapers read the clock for the page's game date; the women's never pass one
+    import sportsdataverse.mbb.mbb_ncaa_game_pbp as m
+
+    seen: list[float | None] = []
+    real = m.add_ncaa_pbp_columns
+
+    def spy(pbp: pl.DataFrame, *, shot_clock: float | None = None) -> pl.DataFrame:
+        seen.append(shot_clock)
+        return real(pbp, shot_clock=shot_clock)
+
+    monkeypatch.setattr(m, "add_ncaa_pbp_columns", spy)
+    scrape(_Page(gzip.decompress((FX / "ncaa" / "descriptors" / f"{page}.html.gz").read_bytes()).decode("utf-8")))
+    assert seen and set(seen) == {want}
 
 
 def test_a_pro_game_in_halves_has_no_fourth_foul_overtime_rule() -> None:
