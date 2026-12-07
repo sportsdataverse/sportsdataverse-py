@@ -194,8 +194,22 @@ def test_v3_start_types_match_the_engine(path: Path) -> None:
     ).all()
     team = j.filter((pl.col("possession_start_type") == "OffDeadball") & (pl.col("event_type") == "rebound"))
     # 0011700010 #168: a team rebound then a player rebound of one blocked miss; the engine keys on the team row
-    off = team.filter(~pl.col("ours").is_in(["after_other_dead_ball", "period_start"]))["possession_number"]
+    # (a held ball after the team rebound is the hand-over: after_jump_ball)
+    off = team.filter(~pl.col("ours").is_in(["after_other_dead_ball", "after_jump_ball", "period_start"]))[
+        "possession_number"
+    ]
     assert {(path.parent.name, n) for n in off} <= {("0011700010", 168)}
+
+
+def test_a_held_ball_after_a_team_rebound_starts_the_possession() -> None:
+    # 0022400718: Duren's putback blocked, a Cavaliers team rebound, then the Duren-Mobley jump ball opens the
+    # possession: it starts after the jump ball, clocked from it; a held ball after a make stays in the make's
+    path = next(p for p in V3 if p.parent.name == "0022400718")
+    _, _, full = _v3(path)
+    first = full.filter(pl.col("_poss").is_not_null()).group_by("_poss").agg(pl.all().sort_by("_ord").first())
+    jump = first.filter(pl.col("description").str.starts_with("Jump Ball Duren vs. Mobley"))
+    assert jump["ctx_possession_start_type"].to_list() == ["after_jump_ball"]
+    assert jump["ctx_seconds_into_possession"].to_list() == [0.0]
 
 
 @pytest.mark.parametrize("path", V3, ids=V3_IDS)

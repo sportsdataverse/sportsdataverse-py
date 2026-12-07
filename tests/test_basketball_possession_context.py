@@ -286,11 +286,15 @@ def test_starts_clock_and_ato(case: Path | str) -> None:
         rebs = [rows[k] for k in window if rows[k]["is_rebound"]]
         if rebs and all(x["is_team_play"] for x in rebs):
             want = "after_other_dead_ball"
+        # a held ball opening the possession is its hand-over when the start would otherwise be a dead ball
+        jump = bool(first["is_jump_ball"]) and want == "after_other_dead_ball"
+        if jump:
+            want = "after_jump_ball"
         assert first["possession_start_type"] == want, (poss, first.get("text") or first.get("event_description"))
-        start = first["_sec"] if won_miss or h is None else rows[h]["_sec"]
+        start = first["_sec"] if won_miss or jump or h is None else rows[h]["_sec"]
         assert first["seconds_into_possession"] == max(start - first["_sec"], 0.0)
         # ATO: a team timeout after that point and before the possession's first action
-        base = s0 if won_miss else (h if h is not None else s0 - 1)
+        base = s0 if won_miss else (s0 - 1 if jump or h is None else h)
         j = next((k for k in range(s0, len(rows)) if rows[k]["_poss"] == poss and _action(rows[k])), None)
         end = j if j is not None else max(k for k in range(s0, len(rows)) if rows[k]["_poss"] == poss) + 1
         team_to = any(x["is_timeout"] and x["timeout_type"] != "official" for x in rows[base + 1 : end])
