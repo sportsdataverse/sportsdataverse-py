@@ -1,10 +1,155 @@
 ---
-title: "NBA — additional Python functions — Analytics: nba_coach–nba_game"
-sidebar_label: "Analytics: nba_coach–nba_game"
+title: "NBA — additional Python functions — Analytics: make_prob–nba_game"
+sidebar_label: "Analytics: make_prob–nba_game"
 sidebar_position: 18
-description: "NBA — additional Python functions — Analytics: nba_coach–nba_game — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Analytics: make_prob–nba_game — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Analytics: nba_coach–nba_game
+# NBA — additional Python functions — Analytics: make_prob–nba_game
+
+### make_prob_joint {#make_prob_joint}
+
+`make_prob_joint(defender: 'pl.DataFrame', shot_clock: 'pl.DataFrame', overall_fg_pct: 'float', *, return_as_pandas: 'bool' = False) -> "'Union[pl.DataFrame, pd.DataFrame]'"`
+
+Independence-combined defender x shot-clock make probability.
+
+Combines the two marginal FG% tables under a conditional-independence
+assumption via odds multipliers: `odds(p) = p/(1-p)`;
+`odds_joint = odds_overall * (odds_def/odds_overall) *
+(odds_clock/odds_overall)`; `joint = odds_joint/(1+odds_joint)`. This
+assumes defender distance and shot-clock effects are independent given the
+league baseline — a simplification (a late clock correlates with tighter
+defense), documented here so callers weigh it.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `defender` | `DataFrame` |  | The `"defender"` marginal table from `make_prob_by_context` (`bucket, fg_pct`). |
+| `shot_clock` | `DataFrame` |  | The `"shot_clock"` marginal table (`bucket, fg_pct`). |
+| `overall_fg_pct` | `float` |  | The league overall FG% baseline. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per `(close_def_dist_range, shot_clock_range)`: `close_def_dist_range:Utf8, shot_clock_range:Utf8, joint_fg_pct:Float64`. Empty inputs return the zero-row schema.
+
+No returns table is published for this function: no capture: its inputs come from make_prob_by_context on stats.nba.com tracking data, which answers HTTP 403 to the datacenter IP the docs are built on.
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_shot_value import make_prob_by_context, make_prob_joint
+t = make_prob_by_context(ptshots)
+joint = make_prob_joint(t["defender"], t["shot_clock"], 0.47)
+```
+
+### nba_availability {#nba_availability}
+
+`nba_availability(seasons: "'int | list[int]'", *, league: 'str' = 'nba', gleague_bridge: 'bool' = False, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+
+Project games-available % for a season (or seasons) from career GP history.
+
+`avail_pct` is **availability, not skill** -- it is the only output of
+this function and is never combined into a value/rating column by this
+module (`sportsdataverse.nba.nba_rookie_projection.nba_rookie_projection`
+reports it as a separate column too).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season (end year, e.g. `2020`) or list of seasons. |
+| `league` | `str` | `'nba'` | `"nba"`, `"wnba"`, or `"gleague"`. |
+| `gleague_bridge` | `bool` | `False` | When `True` (and `league != "gleague"`), also pulls each season's G-League (`league_id="20"`) bulk GP as a development-outcome bridge feature before scoring. Best-effort: gracefully absent (never raises) when the G-League bulk call returns no rows for a season; the returned schema is unaffected either way since the bridge column isn't part of the bundled artifact's scored features. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+Frame `player_id:Utf8, season:Int64, avail_pct:Float64` (clipped to `[0, 1]`). Empty `seasons` -> zero-row schema.
+
+No returns table is published for this function: no capture: it reads stats.nba.com, which answers HTTP 403 to the datacenter IP the docs are built on; the function works from a residential IP.
+
+**Example**
+
+```python
+from sportsdataverse.nba import nba_availability
+proj = nba_availability(2019)
+print(proj.sort("avail_pct").head())
+```
+
+### nba_box_events {#nba_box_events}
+
+`nba_box_events(pbp: 'pl.DataFrame', schedule: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+Each player's box counts per stats.nba.com action, the input of the stint and split box.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | `load_nba_stats_pbp` / `load_wnba_stats_pbp` rows (`season`, `game_id`, `order_index`, `team_id`, `person_id`, `player_name`, `player_name_i`, `action_type`, `sub_type`, `description`, `shot_value`). |
+| `schedule` | `DataFrame` |  | `load_nba_stats_schedules` / `load_wnba_stats_schedules` rows (`game_id`, `home_team_id`, `away_team_id`). |
+
+**Returns**
+
+Rows in `sportsdataverse._common.game_stints.box_event_schema` (Int64 player ids), `order` the action's `order_index`: one per player action with a count, and one per assist on the made shot's action. An assist whose passer matches no single teammate's name in the game has no row. Games not in `schedule` are dropped.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
+| `game_id` | String | stats.nba.com game id (e.g. 0022500101). |
+| `team_id` | Int64 | stats.nba.com team id. |
+| `player_id` | Int64 | stats.nba.com player (person) id. |
+| `order` | Int64 | The action's place in the game: the stint rows' order (stats.nba.com order_index; for college the event's row in the pbp release). |
+| `points` | Int64 | Points the player scored: 2 or 3 per made field goal and 1 per made free throw. |
+| `fgm` | Int64 | Field goals made. |
+| `fga` | Int64 | Field goals attempted. |
+| `fg3m` | Int64 | Three-pointers made. |
+| `fg3a` | Int64 | Three-pointers attempted. |
+| `ftm` | Int64 | Free throws made. |
+| `fta` | Int64 | Free throws attempted. |
+| `oreb` | Int64 | Offensive rebounds (a team rebound is no player's). |
+| `dreb` | Int64 | Defensive rebounds (a team rebound is no player's). |
+| `ast` | Int64 | Assists: made field goals the play-by-play credits him as the passer on. |
+| `stl` | Int64 | Steals he is credited with. |
+| `blk` | Int64 | Shots he blocked. |
+| `tov` | Int64 | Turnovers (a team turnover is no player's). |
+| `pf` | Int64 | Personal fouls (technicals are not counted). |
+
+**Example**
+
+```python
+from sportsdataverse.nba import nba_loaders as L
+from sportsdataverse.nba.nba_game_stints import nba_box_events
+nba_box_events(L.load_nba_stats_pbp(2025), L.load_nba_stats_schedules(2025)).head()
+```
+
+### nba_box_logs {#nba_box_logs}
+
+`nba_box_logs(season: 'str', *, league_id: 'str' = '00', season_type: 'str' = 'Regular Season', fetch: 'Optional[Callable[..., pl.DataFrame]]' = None) -> 'Dict[str, pl.DataFrame]'`
+
+Fetch per-player and per-team game logs for a season (bulk, one call each).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `str` |  | NBA season in `"2023-24"` form. |
+| `league_id` | `str` | `'00'` | LeagueID (`"00"` NBA). |
+| `season_type` | `str` | `'Regular Season'` | SeasonType (`"Regular Season"`). |
+| `fetch` | `Optional[Callable[..., DataFrame]]` | `None` | Injectable `nba_stats_leaguegamelog` replacement for offline tests. |
+
+**Returns**
+
+`{"player": <per-player-game logs>, "team": <per-team-game logs>}` as snake-cased polars frames.
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_box_logs import nba_box_logs
+logs = nba_box_logs("2023-24")
+print(logs["player"].shape)
+```
 
 ### nba_coach_careers {#nba_coach_careers}
 
@@ -817,195 +962,4 @@ One row per `(season, game_id, team_id, lineup_id)`: `lineup_id` (the five playe
 from sportsdataverse.nba.nba_game_impact import nba_game_lineups_used
 units = nba_game_lineups_used(2026)
 units.filter(game_id="0022500101").group_by("team_id").head(5)
-```
-
-### nba_game_on_off {#nba_game_on_off}
-
-`nba_game_on_off(seasons: 'int | list[int]', *, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-In-game on/off: per player and game, the team with him on the floor and the rest of its game.
-
-The definitions are in `sportsdataverse._common.game_stints`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26). The WNBA season is its calendar year. |
-| `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `(season, game_id, team_id, player_id)`: `opp_team_id`, for each side (`_on`, `_off`) `minutes`, `poss`, `opp_poss`, `pts`, `opp_pts`, `plus_minus`, `off_rtg`, `def_rtg` and `net_rtg`; `<rating>_diff` (on minus off) and every rating's `_n`. Empty input returns that schema with zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `game_id` | String | stats.nba.com game id (e.g. 0022500101). |
-| `team_id` | Int64 | stats.nba.com team id. |
-| `opp_team_id` | Int64 | The opponent's team id. |
-| `player_id` | Int64 | stats.nba.com player (person) id. |
-| `minutes_on` | Float64 | Game-clock minutes of the team's game with the player on the floor. |
-| `poss_on` | Int64 | The team's offensive possessions with the player on the floor (a possession belongs to the five on the floor when it starts). |
-| `opp_poss_on` | Int64 | The team's defensive possessions with the player on the floor. |
-| `pts_on` | Int64 | The team's points with the player on the floor, each scoring action credited to the lineup at that action (a free throw to the lineup at the last foul). |
-| `opp_pts_on` | Int64 | The opponent's points with the player on the floor, credited as pts_on is. |
-| `plus_minus_on` | Int64 | pts_on - opp_pts_on. |
-| `off_rtg_on` | Float64 | Offensive rating with the player on the floor: pts_on per 100 poss_on; null with no possessions. |
-| `def_rtg_on` | Float64 | Defensive rating with the player on the floor: opp_pts_on per 100 opp_poss_on; null with no possessions. |
-| `net_rtg_on` | Float64 | Net rating with the player on the floor: off_rtg_on - def_rtg_on; null when either is null. |
-| `minutes_off` | Float64 | Game-clock minutes of the team's game with the player off the floor (the rest of the team's game). |
-| `poss_off` | Int64 | The team's offensive possessions with the player off the floor (the rest of the team's game) (a possession belongs to the five on the floor when it starts). |
-| `opp_poss_off` | Int64 | The team's defensive possessions with the player off the floor (the rest of the team's game). |
-| `pts_off` | Int64 | The team's points with the player off the floor (the rest of the team's game), each scoring action credited to the lineup at that action (a free throw to the lineup at the last foul). |
-| `opp_pts_off` | Int64 | The opponent's points with the player off the floor (the rest of the team's game), credited as pts_off is. |
-| `plus_minus_off` | Int64 | pts_off - opp_pts_off. |
-| `off_rtg_off` | Float64 | Offensive rating with the player off the floor (the rest of the team's game): pts_off per 100 poss_off; null with no possessions. |
-| `def_rtg_off` | Float64 | Defensive rating with the player off the floor (the rest of the team's game): opp_pts_off per 100 opp_poss_off; null with no possessions. |
-| `net_rtg_off` | Float64 | Net rating with the player off the floor (the rest of the team's game): off_rtg_off - def_rtg_off; null when either is null. |
-| `off_rtg_diff` | Float64 | On-off offensive rating: off_rtg_on - off_rtg_off; null when either is null. |
-| `def_rtg_diff` | Float64 | On-off defensive rating: def_rtg_on - def_rtg_off; null when either is null. |
-| `net_rtg_diff` | Float64 | On-off net rating: net_rtg_on - net_rtg_off; null when either is null. |
-| `off_rtg_on_n` | Int64 | Sample size of off_rtg_on: poss_on. |
-| `def_rtg_on_n` | Int64 | Sample size of def_rtg_on: opp_poss_on. |
-| `net_rtg_on_n` | Int64 | Sample size of net_rtg_on: poss_on + opp_poss_on. |
-| `off_rtg_off_n` | Int64 | Sample size of off_rtg_off: poss_off. |
-| `def_rtg_off_n` | Int64 | Sample size of def_rtg_off: opp_poss_off. |
-| `net_rtg_off_n` | Int64 | Sample size of net_rtg_off: poss_off + opp_poss_off. |
-| `off_rtg_diff_n` | Int64 | Sample size of off_rtg_diff: the smaller of off_rtg_on_n and off_rtg_off_n. |
-| `def_rtg_diff_n` | Int64 | Sample size of def_rtg_diff: the smaller of def_rtg_on_n and def_rtg_off_n. |
-| `net_rtg_diff_n` | Int64 | Sample size of net_rtg_diff: the smaller of net_rtg_on_n and net_rtg_off_n. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `league_id` is not `"00"` or `"10"`. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_game_stints import nba_game_on_off
-nba_game_on_off(2026).filter(game_id="0022500101")
-```
-
-### nba_game_player_box_splits {#nba_game_player_box_splits}
-
-`nba_game_player_box_splits(seasons: 'int | list[int]', *, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Player box by game, period and garbage time: minutes and counts from the play-by-play.
-
-The definitions are in `sportsdataverse._common.game_stints`
-(`~sportsdataverse._common.game_stints.game_player_box_splits`).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26). The WNBA season is its calendar year. |
-| `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-Per `(season, game_id, team_id, player_id)`: the `family="all"` row (the game), one `family="period"` row per period played (`split` `p1` .. `p4`, `p5` on for the overtimes; `period`; `on_floor_at_end`) and the two `family="garbage"` rows (`garbage_time`, `not_garbage_time`: the box with garbage time out is the latter). Each has `seconds` / `minutes` on the floor and `points`, `fgm` / `fga`, `fg3m` / `fg3a`, `ftm` / `fta`, `oreb` / `dreb` / `reb`, `ast`, `stl`, `blk`, `tov` and `pf`. Empty input returns that schema with zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `game_id` | String | stats.nba.com game id (e.g. 0022500101). |
-| `team_id` | Int64 | stats.nba.com team id. |
-| `player_id` | Int64 | stats.nba.com player (person) id. |
-| `family` | String | Split family: all (the game), period (one row per period he played) or garbage (garbage time in and out). |
-| `split` | String | The split: all; p1, p2, ... for a period (periods past regulation are the overtimes); garbage_time or not_garbage_time (his box with garbage time removed). |
-| `period` | Int64 | The period of a period row; null on the other families. |
-| `seconds` | Float64 | Game-clock seconds he was on the floor in the split (an action's clock goes to the lineup at it). |
-| `minutes` | Float64 | Game-clock minutes on the floor in the split (seconds / 60). |
-| `points` | Int64 | Points the player scored: 2 or 3 per made field goal and 1 per made free throw. |
-| `fgm` | Int64 | Field goals made. |
-| `fga` | Int64 | Field goals attempted. |
-| `fg3m` | Int64 | Three-pointers made. |
-| `fg3a` | Int64 | Three-pointers attempted. |
-| `ftm` | Int64 | Free throws made. |
-| `fta` | Int64 | Free throws attempted. |
-| `oreb` | Int64 | Offensive rebounds (a team rebound is no player's). |
-| `dreb` | Int64 | Defensive rebounds (a team rebound is no player's). |
-| `reb` | Int64 | Total rebounds: oreb + dreb. |
-| `ast` | Int64 | Assists: made field goals the play-by-play credits him as the passer on. |
-| `stl` | Int64 | Steals he is credited with. |
-| `blk` | Int64 | Shots he blocked. |
-| `tov` | Int64 | Turnovers (a team turnover is no player's). |
-| `pf` | Int64 | Personal fouls (technicals are not counted). |
-| `on_floor_at_end` | Boolean | On a period row, whether he was in his side's lineup at the period's last action; null on the other families. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `league_id` is not `"00"` or `"10"`. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_game_stints import nba_game_player_box_splits
-splits = nba_game_player_box_splits(2026)
-splits.filter(family="garbage", split="not_garbage_time").head()
-```
-
-### nba_game_player_impact {#nba_game_player_impact}
-
-`nba_game_player_impact(seasons: 'int | list[int]', *, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-The game impact box: per player and game, minutes, on-court possessions, +/- and ratings.
-
-The on-court +/- is the official box score's: on the 2025-26 NBA season it equals
-stats.nba.com's `plus_minus_points` on 91% of player-games, the rest being on-court lineup
-errors in the source. The definitions are in `sportsdataverse._common.game_impact`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26). The WNBA season is its calendar year. |
-| `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `(season, game_id, team_id, player_id)`: `opp_team_id`, `minutes` and `seconds` on the floor, `poss` / `opp_poss` (offensive / defensive possessions on the floor), `pts` / `opp_pts` (points scored / allowed while on), `plus_minus`, `off_rtg` / `def_rtg` / `net_rtg` (per 100 possessions) and their `_n` sample sizes. Ids are the stats.nba.com ids (Int64; `game_id` a String). Every game of every season type is included. Empty input returns that schema with zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `game_id` | String | stats.nba.com game id (e.g. 0022500101). |
-| `team_id` | Int64 | stats.nba.com team id. |
-| `opp_team_id` | Int64 | The opponent's team id. |
-| `player_id` | Int64 | stats.nba.com player (person) id. |
-| `minutes` | Float64 | Game-clock minutes on the floor (seconds / 60). |
-| `seconds` | Float64 | Game-clock seconds on the floor: the clock that ran into each action, credited to the lineup at that action. |
-| `poss` | Int64 | Offensive possessions on the floor (a possession counts for the five on the floor when it starts). |
-| `opp_poss` | Int64 | Defensive possessions on the floor. |
-| `pts` | Int64 | The team's points while on the floor, each scoring action credited to the lineup at that action (a free throw to the lineup at the last foul, the official scorer's rule). |
-| `opp_pts` | Int64 | The opponent's points while on the floor, credited as pts is. |
-| `plus_minus` | Int64 | On-court +/-: pts - opp_pts. |
-| `off_rtg` | Float64 | On-court offensive rating: pts per 100 poss; null with no offensive possessions. |
-| `def_rtg` | Float64 | On-court defensive rating: opp_pts per 100 opp_poss; null with no defensive possessions. |
-| `net_rtg` | Float64 | On-court net rating: off_rtg - def_rtg; null when either is null. |
-| `off_rtg_n` | Int64 | Sample size of off_rtg: poss. |
-| `def_rtg_n` | Int64 | Sample size of def_rtg: opp_poss. |
-| `net_rtg_n` | Int64 | Sample size of net_rtg: poss + opp_poss. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `league_id` is not `"00"` or `"10"`. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_game_impact import nba_game_player_impact
-box = nba_game_player_impact(2026)
-box.filter(game_id="0022500101")
 ```

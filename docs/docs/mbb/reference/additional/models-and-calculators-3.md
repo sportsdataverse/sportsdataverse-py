@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — Models and calculators: mbb_team–win_prob"
 sidebar_label: "Models and calculators: mbb_team–win_prob"
-sidebar_position: 13
+sidebar_position: 14
 description: "Men's college basketball — additional Python functions — Models and calculators: mbb_team–win_prob — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — Models and calculators: mbb_team–win_prob

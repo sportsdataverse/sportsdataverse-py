@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — stats.ncaa.org: select_matching–validate_lineup"
 sidebar_label: "stats.ncaa.org: select_matching–validate_lineup"
-sidebar_position: 7
+sidebar_position: 8
 description: "Men's college basketball — additional Python functions — stats.ncaa.org: select_matching–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — stats.ncaa.org: select_matching–validate_lineup

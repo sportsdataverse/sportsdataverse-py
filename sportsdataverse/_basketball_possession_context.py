@@ -11,12 +11,16 @@ and that possession's offense (the source's own: ESPN through
   row: ``after_made_fg``, ``after_made_ft`` (not a technical or flagrant one, after which the ball stays),
   ``after_live_ball_turnover``, ``after_dead_ball_turnover``,
   ``after_jump_ball``, or a missed shot or free throw, ``after_def_rebound`` (the rebound that wins the
-  ball may sit on either possession: ESPN keys it on the new one, stats.ncaa.org on the old); else
-  ``after_def_rebound`` when the first row is a rebound, ``after_other_dead_ball`` otherwise.
+  ball may sit on either possession: ESPN keys it on the new one, stats.ncaa.org on the old), unless that
+  rebound is a team rebound (``is_team_play``: out of bounds, an inbound), which is ``after_other_dead_ball``;
+  else ``after_def_rebound`` when the first row is a player rebound, ``after_other_dead_ball`` otherwise. A
+  held ball on the first row, at a team rebound's clock (a tie-up on the rebound) or with no hand-over, makes it
+  ``after_jump_ball``; after a make, a turnover or a player's rebound it is a held ball within the possession
+  that hand-over began.
 * ``is_ato``: a team timeout (not an official one) comes after that event (or after the possession's
-  first-row rebound) and before the possession's first field-goal attempt, free throw or turnover.
+  first-row rebound or held ball) and before the possession's first field-goal attempt, free throw or turnover.
 * ``seconds_into_possession``: the period clock run since that event (since the period began for
-  ``period_start``, since the rebound when the possession's first row is one).
+  ``period_start``, since the rebound or held ball when the possession's first row is one).
 * ``is_putback``: an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout
   (a dead ball means an inbound came first) is a live offensive rebound in the same possession, at most
   :data:`PUTBACK_SECONDS` earlier.
@@ -53,7 +57,13 @@ from typing import Final
 
 import polars as pl
 
-from sportsdataverse._basketball_game_state import _NON_SHOOTING, GAME_STATE_SCHEMA, game_state, infer_foul_class
+from sportsdataverse._basketball_game_state import (
+    _NON_SHOOTING,
+    GAME_STATE_SCHEMA,
+    _mens_clock_on,
+    game_state,
+    infer_foul_class,
+)
 
 __all__ = [
     "CONTEXT_SCHEMA",
@@ -102,6 +112,7 @@ _DESCRIPTORS = (
     "is_rebound",
     "is_offensive_rebound",
     "is_deadball_rebound",
+    "is_team_play",
     "is_turnover",
     "is_live_ball_turnover",
     "is_foul",
@@ -190,8 +201,18 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
             for c in ("_code", "_ord", "_sec", "_period", "_to_cum")
         ),
         pl.col("_to_cum").shift(1).over(**_over()).fill_null(0).alias("_to_before"),
+        pl.when(_true("is_rebound")).then(pl.col("_sec")).forward_fill().shift(1).over(**_over()).alias("_lastreb_sec"),
+        # the last rebound, and the last player (not team) rebound, strictly before this row
+        *(
+            pl.when(reb).then(pl.col("_ord")).forward_fill().shift(1).over(**_over()).alias(name)
+            for name, reb in (
+                ("_lastreb_ord", _true("is_rebound")),
+                ("_lastpreb_ord", _true("is_rebound") & ~_true("is_team_play")),
+            )
+        ),
     )
     need = [_G, "_poss", "_ord", "_period", "_sec", "_period_len", "_to_cum", "_to_before", "is_rebound"]
+    need += ["is_team_play", "is_jump_ball", "_lastreb_ord", "_lastreb_sec", "_lastpreb_ord"]
     need += [f"_last{c}" for c in ("_code", "_ord", "_sec", "_period", "_to_cum")]
     first = ev.filter(pl.col("_poss").is_not_null()).group_by(_G, "_poss").agg(pl.col(need[2:]).sort_by("_ord").first())
     prev_start = pl.col("_ord").shift(1).over(_G, order_by="_ord")
@@ -205,9 +226,27 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
     rebound = _true("is_rebound")
     # a first-row rebound starts the clock only when it won a miss (not, e.g., a team rebound of a technical)
     won_miss = rebound & (~seen | (pl.col("_last_code") == "after_def_rebound"))
+    # a team rebound of a miss (the ball out of bounds) restarts from an inbound: a dead-ball start, as pbpstats
+    # and the v3 engine type it, whether the rebound closes the last possession or opens this one
+    # ... unless a player's rebound already won it on the old possession, whatever team rebound is logged after it
+    # (stats.ncaa.org logs the defensive board there, then may log a dead-ball team rebound on either possession)
+    after_miss = seen & (pl.col("_last_code") == "after_def_rebound")
+    reb_after_miss = after_miss & (pl.col("_lastreb_ord") > pl.col("_last_ord")).fill_null(False)
+    player_won = after_miss & (pl.col("_lastpreb_ord") > pl.col("_last_ord")).fill_null(False)
+    team_reb = ~player_won & ((won_miss & _true("is_team_play")) | (~rebound & reb_after_miss))
+    # a held ball that opens the possession is its hand-over when nothing else is: after a team rebound or no
+    # hand-over (a dead-ball start otherwise). After a make or a player's rebound it is a held ball within the
+    # possession that hand-over began (the v3 engine's OffMadeShot / OffMissedShot). After a team rebound only at
+    # its clock: a tie-up on the rebound, which the team rebound records; later, it is a held ball after the inbound
+    tie_up = team_reb & (pl.col("_sec") == pl.col("_lastreb_sec")).fill_null(False)
+    jump = _true("is_jump_ball") & ~new_period & (tie_up | ~seen)
     kind = (
         pl.when(new_period)
         .then(pl.lit("period_start"))
+        .when(jump)
+        .then(pl.lit("after_jump_ball"))
+        .when(team_reb)
+        .then(pl.lit("after_other_dead_ball"))
         .when(seen)
         .then(pl.col("_last_code"))
         .when(rebound)
@@ -218,13 +257,20 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
     start_sec = (
         pl.when(new_period)
         .then(pl.col("_period_len"))
-        .when(won_miss)
+        .when(won_miss | jump)
         .then(pl.col("_sec"))
         .when(seen)
         .then(pl.col("_last_sec"))
         .otherwise(pl.col("_sec"))
     )
-    base = pl.when(won_miss).then(pl.col("_to_cum")).when(seen & ~new_period).then(pl.col("_last_to_cum"))
+    base = (
+        pl.when(won_miss)
+        .then(pl.col("_to_cum"))
+        .when(jump)
+        .then(pl.col("_to_before"))
+        .when(seen & ~new_period)
+        .then(pl.col("_last_to_cum"))
+    )
     return first.select(
         _G,
         "_poss",
@@ -506,7 +552,9 @@ def _attach(
     )
 
 
-def espn_possession_context(pbp: pl.DataFrame, *, pro: bool | None = None) -> pl.DataFrame:
+def espn_possession_context(
+    pbp: pl.DataFrame, *, pro: bool | None = None, shot_clock: float | None = None
+) -> pl.DataFrame:
     """:data:`ESPN_CONTEXT_SCHEMA` appended to ESPN basketball pbp that carries the descriptor flags.
 
     The possession and its offense are
@@ -520,6 +568,9 @@ def espn_possession_context(pbp: pl.DataFrame, *, pro: bool | None = None) -> pl
             ``shot_distance``, when present, for the heave).
         pro: A pro game (NBA, WNBA): the penalty, shot clock and 2-for-1 rules. ``None`` reads it from the
             clock (12-minute quarters pro, halves college), which leaves a 10-minute-quarters game unknown.
+        shot_clock: The shot clock in seconds, for ``is_foul_to_give``, when the league's rule does not give it
+            (:func:`~sportsdataverse._basketball_game_state.mens_college_shot_clock`). ``None``: 24 pro, 30
+            college.
 
     Returns:
         ``pbp`` with the columns appended (null on a row without a ``game_id``), and a foul row with no
@@ -559,6 +610,7 @@ def espn_possession_context(pbp: pl.DataFrame, *, pro: bool | None = None) -> pl
         (_true("is_free_throw") & _true("scoring_play")).alias("_made_ft"),
         (pl.col("shot_distance") if "shot_distance" in pbp.columns else pl.lit(None, dtype=pl.Float64)).alias("_dist"),
         *([pl.lit(pro).alias("_pro")] if pro is not None else []),
+        *([pl.lit(shot_clock, dtype=pl.Float64).alias("_shot_clock")] if shot_clock is not None else []),
         *([pl.col("athlete_id_1").alias("_player")] if "athlete_id_1" in pbp.columns else []),
     )
     ev = infer_foul_class(ev)
@@ -571,7 +623,7 @@ def espn_possession_context(pbp: pl.DataFrame, *, pro: bool | None = None) -> pl
     return _attach(base.select(*indexed.columns, "possession_number", "offense_team_id"), ev, ESPN_CONTEXT_SCHEMA)
 
 
-def ncaa_possession_context(pbp: pl.DataFrame) -> pl.DataFrame:
+def ncaa_possession_context(pbp: pl.DataFrame, *, mens: bool = False) -> pl.DataFrame:
     """:data:`NCAA_CONTEXT_SCHEMA` appended to ``parse_ncaa_bb_game_pbp`` rows (with their descriptor columns).
 
     The possession and its offense are the page's ``poss_num`` / ``poss_team``. A game whose descriptors are
@@ -580,13 +632,18 @@ def ncaa_possession_context(pbp: pl.DataFrame) -> pl.DataFrame:
 
     Args:
         pbp: One or more games of ``parse_ncaa_bb_game_pbp`` rows, in play order.
+        mens: Men's games: ``is_foul_to_give`` reads each row's ``game_date`` for the men's shot clock (35
+            seconds through 2014-15, :func:`~sportsdataverse._basketball_game_state.mens_college_shot_clock`).
+            Default False, and a date that does not parse, read 30. True needs a ``game_date`` column.
 
     Returns:
         ``pbp`` with the columns appended; an empty ``pbp`` gets them typed and empty.
 
     Raises:
-        ValueError: When ``pbp`` lacks a column the rules read.
+        ValueError: When ``pbp`` lacks a column the rules read (``game_date`` when ``mens`` is True).
     """
+    if mens and "game_date" not in pbp.columns:
+        raise ValueError("ncaa_possession_context(mens=True) needs a game_date column")
     pbp = pbp.drop(list(NCAA_CONTEXT_SCHEMA), strict=False)
     if pbp.is_empty():
         return pbp.with_columns(pl.lit(None, dtype=t).alias(c) for c, t in NCAA_CONTEXT_SCHEMA.items())
@@ -602,6 +659,9 @@ def ncaa_possession_context(pbp: pl.DataFrame) -> pl.DataFrame:
         pl.col("away_score").alias("_away_score"),
         (_true("is_free_throw") & (pl.col("event_result") == "made")).alias("_made_ft"),
         pl.lit(False).alias("_pro"),
+        (
+            _mens_clock_on(pl.col("game_date"), pbp.schema["game_date"]) if mens else pl.lit(None, dtype=pl.Float64)
+        ).alias("_shot_clock"),
         pl.col("foul_tech_class").alias("_tech_class"),
     )
     out = _attach(indexed, ev, {**NCAA_CONTEXT_SCHEMA, "_penalty": pl.Boolean()}, {"_penalty": "in_penalty"})
@@ -641,6 +701,13 @@ def v3_possession_context(pbp: pl.DataFrame, possessions: pl.DataFrame) -> pl.Da
     return _attach(*_v3_events(pbp, possessions), V3_CONTEXT_SCHEMA)
 
 
+def _v3_score(col: str) -> pl.Expr:
+    """A v3 score string as Int64, null on a row that stamps no score (both sides ``""`` or ``"0"``)."""
+    home, away = (pl.col(c).cast(pl.Utf8).str.strip_chars().fill_null("") for c in ("score_home", "score_away"))
+    stamped = ~(home.is_in(["", "0"]) & away.is_in(["", "0"]))
+    return pl.when(stamped).then(pl.col(col).cast(pl.Utf8).str.strip_chars().cast(pl.Int64, strict=False))
+
+
 def _v3_events(pbp: pl.DataFrame, possessions: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """``pbp`` with its ``_ord`` and the canonical v3 rows for :func:`possession_context`."""
     span = ("start_order_index", "end_order_index")
@@ -675,9 +742,11 @@ def _v3_events(pbp: pl.DataFrame, possessions: pl.DataFrame) -> tuple[pl.DataFra
         pl.col("period").alias("_period"),
         pl.col("seconds_remaining").alias("_sec"),
         pl.col("team_id").cast(pl.Int64).alias("_team"),
-        pl.col("score_home").cast(pl.Int64, strict=False).alias("_home_score"),
-        pl.col("score_away").cast(pl.Int64, strict=False).alias("_away_score"),
-        (_true("is_free_throw") & (pl.col("shot_result") == "Made")).alias("_made_ft"),
+        # v3 stamps the running score only on a scoring row: "" elsewhere, or "0" on both sides in pre-2017-18
+        # payloads, which is never a real score (a make leaves one side at 1 or more). A free throw's shot_result
+        # is always empty, so a make is a free throw that stamps a score (nba_possession_rules.is_made_ft_row).
+        *(_v3_score(c).alias(a) for c, a in (("score_home", "_home_score"), ("score_away", "_away_score"))),
+        (_true("is_free_throw") & _v3_score("score_home").is_not_null()).alias("_made_ft"),
         pl.col("shot_distance").cast(pl.Float64).alias("_dist"),
         pl.lit(True).alias("_pro"),
     )

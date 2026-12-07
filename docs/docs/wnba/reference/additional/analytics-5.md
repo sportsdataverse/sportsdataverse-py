@@ -1,7 +1,7 @@
 ---
 title: "WNBA — additional Python functions — Analytics: wnba_team–zone_value"
 sidebar_label: "Analytics: wnba_team–zone_value"
-sidebar_position: 11
+sidebar_position: 12
 description: "WNBA — additional Python functions — Analytics: wnba_team–zone_value — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # WNBA — additional Python functions — Analytics: wnba_team–zone_value

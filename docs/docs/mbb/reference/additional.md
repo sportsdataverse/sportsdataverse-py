@@ -19,9 +19,9 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [espn_mbb_schedule](additional/highlights.md#espn_mbb_schedule) | espn_mbb_schedule - look up the men's college basketball scheduler for a given season |
 | [espn_mbb_teams](additional/highlights.md#espn_mbb_teams) | espn_mbb_teams - look up the men's college basketball teams |
 | [most_recent_mbb_season](additional/highlights.md#most_recent_mbb_season) | Return the most recent men's college basketball season year. |
-| [ncaa_mbb_play_by_play](additional/highlights.md#ncaa_mbb_play_by_play) | Scrape many MBB games' play-by-play (bigballR `get_play_by_play`). |
-| [ncaa_mbb_team_roster](additional/highlights.md#ncaa_mbb_team_roster) | Scrape a men's team roster from stats.ncaa.org. |
-| [ncaa_mbb_team_schedule](additional/highlights.md#ncaa_mbb_team_schedule) | Scrape a men's team's season schedule from stats.ncaa.org. |
+| [ncaa_mbb_play_by_play](additional/highlights-2.md#ncaa_mbb_play_by_play) | Scrape many MBB games' play-by-play (bigballR `get_play_by_play`). |
+| [ncaa_mbb_team_roster](additional/highlights-2.md#ncaa_mbb_team_roster) | Scrape a men's team roster from stats.ncaa.org. |
+| [ncaa_mbb_team_schedule](additional/highlights-2.md#ncaa_mbb_team_schedule) | Scrape a men's team's season schedule from stats.ncaa.org. |
 
 ## ESPN
 

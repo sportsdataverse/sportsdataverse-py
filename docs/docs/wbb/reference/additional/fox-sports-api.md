@@ -1,7 +1,7 @@
 ---
 title: "Women's college basketball — additional Python functions — Fox Sports API"
 sidebar_label: "Fox Sports API"
-sidebar_position: 5
+sidebar_position: 6
 description: "Women's college basketball — additional Python functions — Fox Sports API — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Women's college basketball — additional Python functions — Fox Sports API

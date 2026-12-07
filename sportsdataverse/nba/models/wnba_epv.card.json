@@ -34,19 +34,19 @@
     "tree_method": "hist",
     "seed": 42
   },
-  "num_boost_round": 44,
-  "start_epv_mean": 1.0312378406524658,
+  "num_boost_round": 45,
+  "start_epv_mean": 1.032575249671936,
   "level": {
     "tau2": 0.0004941338058071512,
-    "sigma2": 1.3439346938065517,
-    "level_k": 2719.778889872307,
+    "sigma2": 1.343934693806552,
+    "level_k": 2719.7788898723074,
     "n_gaps": 12,
     "level_ppp": 1.0342387768379961
   },
   "fitting_script": "tools/models/nba_epv/train_epv.py",
   "transition_seconds": 8.0,
   "fit_report": "tools/models/nba_epv/epv_wnba_holdout.json",
-  "sha256": "80b293875ab179269a8729c6530dd0210ccb10be97a9a2bfea50c620fdc2275e",
+  "sha256": "722f5fce0933f499716d6cca06f615881c2e5c9d0b61f7f1168bfad40a183133",
   "gates": {
     "max_large_bias": 0.033267675646490656,
     "max_large_bias_rule": {
@@ -90,18 +90,18 @@
       "split": "holdout",
       "games": 286,
       "states": 160259,
-      "mse": 0.7457529557236199,
+      "mse": 0.7454455549551771,
       "mse_cell_mean": 0.7515404689552917,
       "paired_vs_cell_mean": {
         "games": 286,
-        "mean": -0.005752406242332785,
-        "ci_lo": -0.006713681245129416,
-        "ci_hi": -0.004791131239536154
+        "mean": -0.006058342155114295,
+        "ci_lo": -0.007013365271578777,
+        "ci_hi": -0.005103319038649813
       },
-      "large_bias": -0.0011216284301994728,
-      "large_bias_game_se": 0.003982135745829912,
-      "large_bias_without_level": -0.002649739096048709,
-      "calibration_slope": 1.0134430026532595,
+      "large_bias": -0.0006098517279919946,
+      "large_bias_game_se": 0.003976249259015624,
+      "large_bias_without_level": -0.002139708590571776,
+      "calibration_slope": 1.012027317209936,
       "gated_buckets": 22,
       "gated_state_share": 0.9943092119631347,
       "failing_buckets": []
@@ -110,18 +110,18 @@
       "split": "confirmation",
       "games": 330,
       "states": 192646,
-      "mse": 0.7610624638550152,
+      "mse": 0.760902828329195,
       "mse_cell_mean": 0.7668631582255078,
       "paired_vs_cell_mean": {
         "games": 330,
-        "mean": -0.005772260389341208,
-        "ci_lo": -0.006701120951918645,
-        "ci_hi": -0.004843399826763771
+        "mean": -0.0059315771588242675,
+        "ci_lo": -0.006896916656483549,
+        "ci_hi": -0.004966237661164986
       },
-      "large_bias": -0.004884558180560217,
-      "large_bias_game_se": 0.004105350181994815,
-      "large_bias_without_level": -0.029943355598035293,
-      "calibration_slope": 1.010391474672228,
+      "large_bias": -0.004414843638206989,
+      "large_bias_game_se": 0.004105356312164114,
+      "large_bias_without_level": -0.02949168485488396,
+      "calibration_slope": 1.0088248783810883,
       "gated_buckets": 23,
       "gated_state_share": 0.9971969311587056,
       "failing_buckets": []
@@ -130,7 +130,7 @@
   "failed_gates": [],
   "accepted_bucket_exceptions": [],
   "caveats": [
-    "Gate 2's threshold is the league's own, 0.0333 (0.01 plus the SD of its year-over-year points per possession, 2011-2025); the booster's largest level bias, 0.0049, is inside the NBA-derived 0.02.",
+    "Gate 2's threshold is the league's own, 0.0333 (0.01 plus the SD of its year-over-year points per possession, 2011-2025); the booster's largest level bias, 0.0044, is inside the NBA-derived 0.02.",
     "2026 stands as the confirmation season by the owner's ruling of 2026-11-06. The level was first introduced after the WNBA's 2026 gate-2 failure (with games in game_id order); the date ordering and the gate-2 rule were fixed before this refit. 2027 is the pre-registered monitor season: gate it with these thresholds, unchanged, when it completes.",
     "Playoff games are scored with the regular-season booster and level but are not gated (the fit and gates use regular-season games only).",
     "The player, lineup and team tables are accounting sums of EPV added (like +/-), with no interval."

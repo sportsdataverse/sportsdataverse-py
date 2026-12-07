@@ -1,7 +1,7 @@
 ---
 title: "Women's college basketball — additional Python functions — stats.ncaa.org: BadLineupClump–enrich_lineup"
 sidebar_label: "stats.ncaa.org: BadLineupClump–enrich_lineup"
-sidebar_position: 2
+sidebar_position: 3
 description: "Women's college basketball — additional Python functions — stats.ncaa.org: BadLineupClump–enrich_lineup — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Women's college basketball — additional Python functions — stats.ncaa.org: BadLineupClump–enrich_lineup

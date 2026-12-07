@@ -20,10 +20,10 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [espn_wbb_player_stats](additional/espn.md#espn_wbb_player_stats) | Pull a women's-college-basketball athlete's ESPN **season** stat line. |
 | [espn_wbb_schedule](additional/espn.md#espn_wbb_schedule) | espn_wbb_schedule - look up the women's college basketball schedule for a given season |
 | [espn_wbb_standings](additional/espn.md#espn_wbb_standings) | Pull ESPN women's-college-basketball standings for a season. |
-| [espn_wbb_team_roster](additional/espn.md#espn_wbb_team_roster) | Pull the current ESPN team roster for a women's-college-basketball team. |
-| [espn_wbb_team_stats](additional/espn.md#espn_wbb_team_stats) | Pull ESPN team season stats for a women's-college-basketball team. |
-| [espn_wbb_teams](additional/espn.md#espn_wbb_teams) | espn_wbb_teams - look up the women's college basketball teams |
-| [scoreboard_event_parsing](additional/espn.md#scoreboard_event_parsing) | Flatten one ESPN scoreboard event for the schedule frame, in place. |
+| [espn_wbb_team_roster](additional/espn-2.md#espn_wbb_team_roster) | Pull the current ESPN team roster for a women's-college-basketball team. |
+| [espn_wbb_team_stats](additional/espn-2.md#espn_wbb_team_stats) | Pull ESPN team season stats for a women's-college-basketball team. |
+| [espn_wbb_teams](additional/espn-2.md#espn_wbb_teams) | espn_wbb_teams - look up the women's college basketball teams |
+| [scoreboard_event_parsing](additional/espn-2.md#scoreboard_event_parsing) | Flatten one ESPN scoreboard event for the schedule frame, in place. |
 
 ## stats.ncaa.org
 
@@ -116,7 +116,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [misspellings](additional/stats-ncaa-org-2.md#misspellings) | Team-scoped misspelling map, falling back to the generic map |
 | [ncaa_wbb_box_scores](additional/stats-ncaa-org-2.md#ncaa_wbb_box_scores) | Scrape WBB per-player box scores (wbigballR `get_box_scores`/`scrape_box`). |
 | [ncaa_wbb_date_games](additional/stats-ncaa-org-2.md#ncaa_wbb_date_games) | Discover every NCAA WBB game played on a date (wbigballR `get_date_games`). |
-| [ncaa_wbb_join_pbp_shots](additional/stats-ncaa-org-2.md#ncaa_wbb_join_pbp_shots) | Attach WBB chart shots onto the pbp frame (pure delegation). |
+| [ncaa_wbb_join_pbp_shots](additional/stats-ncaa-org-3.md#ncaa_wbb_join_pbp_shots) | Attach WBB chart shots onto the pbp frame (pure delegation). |
 | [ncaa_wbb_player_stats](additional/stats-ncaa-org-3.md#ncaa_wbb_player_stats) | Aggregate WBB play-by-play into per-player box stats (wbigballR `get_player_stats`). |
 | [ncaa_wbb_possessions](additional/stats-ncaa-org-3.md#ncaa_wbb_possessions) | Aggregate WBB play-by-play into one row per possession (wbigballR `get_possessions`). |
 | [ncaa_wbb_shot_locations](additional/stats-ncaa-org-3.md#ncaa_wbb_shot_locations) | Scrape WBB shot locations for one or more games. |
