@@ -15,12 +15,13 @@ and the hand-over clock), and adds :data:`GAME_STATE_SCHEMA`:
 * ``in_penalty`` (foul rows): that count has reached the penalty: a pro team's fifth foul of a quarter
   (:data:`PRO_PENALTY_FOULS`), fourth of an overtime, or its second in the period's last two minutes; a
   college team's seventh of a half (:data:`COLLEGE_BONUS_FOULS`, the one-and-one; the tenth is the double
-  bonus) or fifth of a quarter. stats.nba.com's ``PN`` marks the same fouls. Null in a pro game played in halves
-  (the WNBA before 2006), whose penalty rule is not sourced here.
+  bonus) or fifth of a quarter. stats.nba.com's ``PN`` marks the same fouls. A pro game in halves (the WNBA
+  through 2005) has the same rule per half: the 2002 release's ``PN`` starts on the fifth foul of a half (1,009 of
+  the 1,015 team-halves that reach it), the rest on the second or third in the half's last two minutes.
 * ``is_foul_to_give``: a non-shooting defensive foul that leaves the fouling team short of the penalty,
   with a shot clock or less left in the period (:data:`SHOT_CLOCK`): the foul a defense spends to restart
   the offense's clock without free throws (never a transition take or a clear-path foul, which give free throws
-  and the ball at any count). Null without a clock on the foul, and in a pro game played in halves.
+  and the ball at any count). A pro game in halves had a 30-second clock. Null without a clock on the foul.
 * ``is_intentional_foul``: a non-shooting defensive foul by the trailing team, down by at most
   :data:`INTENTIONAL_MARGIN`, in the last :data:`INTENTIONAL_SECONDS` of regulation's last period or of an
   overtime: the foul to stop the clock. Not the officials' intentional foul, which ``foul_class`` carries.
@@ -37,8 +38,7 @@ and the hand-over clock), and adds :data:`GAME_STATE_SCHEMA`:
   defensive rebound or a live-ball turnover (the possession engine's and pbpstats' ``OffMadeShot`` /
   ``OffMissedShot`` / ``OffLiveBallTurnover``), has no team timeout before its first shot (``is_ato``), and gets that first
   field-goal attempt within :data:`TRANSITION_SECONDS` of the change clock (8 for the pros, as on the NBA
-  possessions release; 10 for college, hoop-math's and bigballR's). A pro game in halves keeps the 8: the window
-  times the push up the floor, not the shot clock.
+  possessions release; 10 for college, hoop-math's and bigballR's; not recalibrated for a pro game in halves).
 * ``is_garbage_time`` (every row of the possession): some row of it meets bigballR's margin x time-left
   bands (:data:`~sportsdataverse.nba.nba_possession_flags.GARBAGE_TIME_BANDS`). ESPN's play-by-play has no
   on-floor players, so bigballR's starters clause is not applied: a superset of the NBA and NCAA flags.
@@ -71,7 +71,7 @@ PRO_LAST_TWO_SECONDS: Final[float] = 120.0
 #: a college team's seventh foul of a half is the bonus (one-and-one); a quarters game's fifth
 COLLEGE_BONUS_FOULS: Final[int] = 7
 COLLEGE_QUARTER_FOULS: Final[int] = 5
-#: the shot clock: pros 24, college 30
+#: the shot clock: pros 24, college 30 (and the WNBA's while it played halves, through 2005)
 SHOT_CLOCK: Final[dict[bool, float]] = {True: 24.0, False: 30.0}
 #: transition: the first field-goal attempt within this many seconds of the hand-over
 TRANSITION_SECONDS: Final[dict[bool, float]] = {True: 8.0, False: 10.0}
@@ -114,11 +114,6 @@ def _college_uncounted() -> pl.Expr:
     return tech & ~pl.col("_tech_class").is_in(_PLAYER_TECHNICALS).fill_null(False)
 
 
-def _pro_halves() -> pl.Expr:
-    """A pro game played in halves: the WNBA through 2005 (30-second clock; its penalty rule is not sourced here)."""
-    return pl.col("_pro") & (pl.col("_reg_periods") == 2)
-
-
 def _fouls() -> list[pl.Expr]:
     """``team_fouls_period`` / ``in_penalty`` on foul rows."""
     pro = pl.col("_pro")
@@ -145,7 +140,7 @@ def _fouls() -> list[pl.Expr]:
     known = foul & pro.is_not_null() & pl.col("_reg_periods").is_not_null()
     return [
         pl.when(known).then(n).alias("team_fouls_period"),
-        pl.when(known & pl.col("_sec").is_not_null() & ~_pro_halves()).then(penalty).alias("in_penalty"),
+        pl.when(known & pl.col("_sec").is_not_null()).then(penalty).alias("in_penalty"),
     ]
 
 
@@ -157,7 +152,8 @@ def _late_fouls(ev: pl.DataFrame) -> pl.DataFrame:
         & pl.col("foul_class").is_in(_NON_SHOOTING).fill_null(False)
         & (pl.col("_team") != pl.col("_offense")).fill_null(False)
     )
-    shot_clock = pl.when(pro).then(SHOT_CLOCK[True]).otherwise(SHOT_CLOCK[False])
+    # a pro game in halves (the WNBA through 2005) had the college clock
+    shot_clock = pl.when(pro & (pl.col("_reg_periods") != 2)).then(SHOT_CLOCK[True]).otherwise(SHOT_CLOCK[False])
     spendable = pl.col("foul_class").is_in(_GIVE).fill_null(False)
     give = defensive & spendable & (pl.col("in_penalty") == False) & (pl.col("_sec") <= shot_clock)
     # the fouling team's margin before the play
@@ -169,7 +165,7 @@ def _late_fouls(ev: pl.DataFrame) -> pl.DataFrame:
     timed = pl.col("_sec").is_not_null() & pl.col("_reg_periods").is_not_null()
     sided = timed & pl.col("_home_team").is_not_null()
     return ev.with_columns(
-        pl.when(timed & pro.is_not_null() & ~_pro_halves()).then(give.fill_null(False)).alias("is_foul_to_give"),
+        pl.when(timed & pro.is_not_null()).then(give.fill_null(False)).alias("is_foul_to_give"),
         pl.when(sided).then(intentional.fill_null(False)).alias("is_intentional_foul"),
     )
 

@@ -1,2 +1,2 @@
-- **Basketball:** a pro game played in halves (the WNBA through 2005) leaves `in_penalty` and `is_foul_to_give` null
-  instead of applying the quarters penalty rule to each half; its foul counts stay. (#1593)
+- **Basketball:** a pro game played in halves (the WNBA through 2005) times the foul to give against its 30-second
+  shot clock, not the NBA's 24; its penalty keeps the pro rule per half, which the 2002 release's `PN` confirms. (#1593)

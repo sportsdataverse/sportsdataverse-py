@@ -448,14 +448,23 @@ def test_a_pro_foul_to_give_needs_a_shot_clock_left() -> None:
     assert out["is_foul_to_give"] is None and out["in_penalty"] is None and out["is_intentional_foul"] is None
 
 
-def test_a_pro_game_in_halves_has_no_penalty_rule() -> None:
-    # the WNBA played halves through 2005 with a rule not sourced here: a real halves game read as pro counts its
-    # fouls but leaves the penalty and the foul to give unknown
+def test_a_pro_game_in_halves_has_a_30_second_clock() -> None:
+    # the WNBA played halves with a 30-second clock through 2005: a real halves game read as pro, one defensive foul
+    # short of the penalty moved to 0:27 and to 0:31 of its half, is a foul to give only at 0:27 (24 s would say no)
+    clock = "start_period_seconds_remaining"  # a halves game's period clock
     halves = next(p for p in COLLEGE if _espn(p)["period_number"].max() == 2)
-    out = espn_possession_context(_espn(halves), pro=True)
-    fouls = out.filter(pl.col("is_foul") == True)
-    assert fouls.height > 0 and fouls["team_fouls_period"].null_count() == 0
-    assert fouls["in_penalty"].null_count() == fouls.height and out["is_foul_to_give"].null_count() == out.height
+    df = espn_possession_context(_espn(halves), pro=True).with_row_index("r")
+    foul = df.filter(
+        (pl.col("is_foul") == True)
+        & (pl.col("foul_class") == "personal")
+        & (pl.col("in_penalty") == False)
+        & (pl.col("team_id") != pl.col("offense_team_id"))
+    ).row(0, named=True)
+    for sec, want in ((27, True), (31, False)):
+        edited = df.with_columns(
+            pl.when(pl.col("r") == foul["r"]).then(sec).otherwise(pl.col(clock)).cast(df.schema[clock]).alias(clock)
+        ).drop("r")
+        assert espn_possession_context(edited, pro=True)["is_foul_to_give"][foul["r"]] is want
 
 
 def test_a_womens_college_quarter_is_the_bonus_on_the_fifth_foul() -> None:
