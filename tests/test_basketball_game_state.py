@@ -582,6 +582,12 @@ def test_the_ncaa_context_reads_the_mens_clock(mens: bool, date: str, want: bool
     assert add_ncaa_pbp_columns(edited, mens=mens)["is_foul_to_give"][foul] is want
 
 
+def test_the_mens_clock_needs_a_game_date() -> None:
+    edited, _ = _foul_at_033("01/03/2015")
+    with pytest.raises(ValueError, match="game_date"):
+        ncaa_possession_context(edited.drop("game_date"), mens=True)
+
+
 def test_one_build_gives_each_game_its_own_mens_clock() -> None:
     # two games of different eras in one frame: the 2014-15 one has 35 seconds, the 2026-27 one 30
     old, foul = _foul_at_033("01/03/2015")

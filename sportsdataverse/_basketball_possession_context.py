@@ -640,9 +640,10 @@ def ncaa_possession_context(pbp: pl.DataFrame, *, mens: bool = False) -> pl.Data
         ``pbp`` with the columns appended; an empty ``pbp`` gets them typed and empty.
 
     Raises:
-        ValueError: When ``pbp`` lacks a column the rules read.
-        KeyError: When ``mens`` is True and ``pbp`` has no ``game_date``.
+        ValueError: When ``pbp`` lacks a column the rules read (``game_date`` when ``mens`` is True).
     """
+    if mens and "game_date" not in pbp.columns:
+        raise ValueError("ncaa_possession_context(mens=True) needs a game_date column")
     pbp = pbp.drop(list(NCAA_CONTEXT_SCHEMA), strict=False)
     if pbp.is_empty():
         return pbp.with_columns(pl.lit(None, dtype=t).alias(c) for c, t in NCAA_CONTEXT_SCHEMA.items())

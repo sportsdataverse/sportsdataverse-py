@@ -88172,7 +88172,7 @@ ncaa_pbp_canonical:
     every row of an unsplit 2009-10 page.
   is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking, inbound; not a transition
     take or a clear path, which give free throws and the ball at any count) that
-    leaves the fouling team short of the bonus, with a shot clock (30 seconds; 35 in a men's game from 1993-94 through 2014-15 when the page was parsed as men's, mens=True as the men's scrapers set it, and has a game_date; the 2015 NIT, CBI and CIT read 35 though they tried 30) or less left in the period. Null on every
+    leaves the fouling team short of the bonus, with a shot clock (30 seconds; 35 in a men's game from 1993-94 through 2014-15 when the page was parsed as men's, mens=True as the men's scrapers set it, and has a game_date; the 2015 NIT, CBI and CIT read 35 though they tried 30) or less left in the period; a release built before December 2026 keeps 30 until rebuilt. Null on every
     row of an unsplit 2009-10 page.
   is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play,
     in the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock; the officials'
@@ -88403,7 +88403,7 @@ ncaa_pbp_shot_locations:
     every row of an unsplit 2009-10 page.
   is_foul_to_give: True on a non-shooting defensive foul (personal, take, loose ball, blocking, inbound; not a transition
     take or a clear path, which give free throws and the ball at any count) that
-    leaves the fouling team short of the bonus, with a shot clock (30 seconds; 35 in a men's game from 1993-94 through 2014-15 when the page was parsed as men's, mens=True as the men's scrapers set it, and has a game_date; the 2015 NIT, CBI and CIT read 35 though they tried 30) or less left in the period. Null on every
+    leaves the fouling team short of the bonus, with a shot clock (30 seconds; 35 in a men's game from 1993-94 through 2014-15 when the page was parsed as men's, mens=True as the men's scrapers set it, and has a game_date; the 2015 NIT, CBI and CIT read 35 though they tried 30) or less left in the period; a release built before December 2026 keeps 30 until rebuilt. Null on every
     row of an unsplit 2009-10 page.
   is_intentional_foul: True on a non-shooting defensive foul by the trailing team, down 1 to 10 points before the play,
     in the last 60 seconds of regulation's last period or of an overtime (the foul to stop the clock; the officials'
