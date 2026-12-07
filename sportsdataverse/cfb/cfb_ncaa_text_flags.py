@@ -38,6 +38,7 @@ import re
 
 import polars as pl
 
+from sportsdataverse.cfb.cfb_pbp import _KICK_OOB_PENALTY_NAMES_RE, _RETURNER_STEPPED_OUT_RE
 from sportsdataverse.cfb.cfb_text_features import _RULING, _name, _review_cols
 
 #: "Last,First" (a suffix may sit before the comma, "Foster, Jr.,Dan"), "#1 F.Last" or "First Last" up to the next
@@ -219,3 +220,29 @@ def add_ncaa_text_flags(
         .drop("text")
     )
     return flags.select(*[c for c in flags.columns if c not in _OUTPUTS], *_OUTPUTS)
+
+
+def _kick_went_out(text: str) -> bool:
+    """The kick itself went out of bounds, by the ESPN processor's rule (``cfb_pbp._kick_went_out``).
+
+    "out of bounds" after a return clause is the returner stepping out ("Brown,Barion return 23 yards to the LSU23
+    (McKneely,Richard), out of bounds."), and "Blocking Out Of Bounds" / "Return From Out Of Bounds" are penalty
+    names. A recovery counts as a return: on "punt BLOCKED, recovered by PSU Artuz Manning at SJ28 ..., Artuz Manning
+    for 25 yards to the SJ3, out-of-bounds." the recoverer ran out. The parser's ``out_of_bounds`` is any of these.
+    """
+    text = re.sub(_KICK_OOB_PENALTY_NAMES_RE, "", text)
+    carried_out = re.search(_RETURNER_STEPPED_OUT_RE, text) or re.search(r"(?i)recovered by.*out[- ]of[- ]bounds", text)
+    return re.search(r"(?i)out[- ]of[- ]bounds", text) is not None and carried_out is None
+
+
+def _kick_downed(text: str) -> bool | None:
+    """Whether a kick's ruling says it was downed: True on "downed", False when it states another outcome, else null.
+
+    Through 2021 the text says "downed" (about 22% of punts); from 2022 a downed punt is only "punt 38 yards to the
+    YALE31.", the same words as a punt that rolled dead, so a kick with no stated outcome is unknown, not False.
+    """
+    play = re.split(r"(?i)\bpenalty\b", text, maxsplit=1)[0].lower()
+    if "downed" in play:
+        return True
+    told = r"\breturn|fair catch|out[- ]of[- ]bounds|touchback|blocked|muff|fumble|recovered by"
+    return False if re.search(told, play) else None

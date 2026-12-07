@@ -32,6 +32,7 @@ from typing import TYPE_CHECKING, Any, Optional, Union
 
 import polars as pl
 
+from sportsdataverse.cfb.cfb_ncaa_text_flags import _kick_downed, _kick_went_out
 from sportsdataverse.cfb.model_vars import CFB_KICKOFF_FAIR_CATCH_TOUCHBACK_FROM
 from sportsdataverse.cfb.cfb_ncaa_pbp import (
     _NAME,
@@ -217,6 +218,11 @@ CFBFASTR_SCHEMA: "dict[str, pl.DataType]" = {
     "touchback": pl.Boolean,
     "kickoff_tb": pl.Boolean,
     "punt_tb": pl.Boolean,
+    "kickoff_fair_catch": pl.Boolean,
+    "kickoff_oob": pl.Boolean,
+    "punt_oob": pl.Boolean,
+    "kickoff_downed": pl.Boolean,
+    "punt_downed": pl.Boolean,
     "muffed": pl.Boolean,
     "muffed_player_name": pl.Utf8,
     "kick_blocked": pl.Boolean,
@@ -400,7 +406,9 @@ def _native_extras(
     ``replay_or_challenge`` stays a 0/1 integer, as the ESPN CFB release has it. The text's ``touchback`` also
     counts an end-zone interception or fumble; ``kickoff_tb`` / ``punt_tb`` are the ESPN processor's kick-only
     flags, with its 2018 rule that a kickoff fair-caught at or inside the 25 (or at no stated spot) is a
-    touchback. A wiped-out run is no scramble (the no-play rule clears the touchbacks); ``qb_scramble`` stays null
+    touchback. ``kickoff_fair_catch`` / ``kickoff_oob`` / ``punt_oob`` are the kick's own (``_kick_went_out``); there
+    are ``kickoff_downed`` / ``punt_downed``, null where the kick states no outcome (``_kick_downed``). A wiped-out
+    run is no scramble (the no-play rule clears the touchbacks); ``qb_scramble`` stays null
     on a play that was never a run.
     """
     out: dict[str, Any] = {k: r.get(k) for k in _PASSED_THROUGH}
@@ -420,6 +428,14 @@ def _native_extras(
     )
     out["kickoff_tb"] = None if out["touchback"] is None else (out["touchback"] and pt == "kickoff") or fair_catch_tb
     out["punt_tb"] = None if out["touchback"] is None else out["touchback"] and pt == "punt"
+    out["kickoff_fair_catch"] = pt == "kickoff" and bool(r.get("fair_catch"))
+    ruled = _REVIEW_RE.split(text, 1)[0]
+    kick_out = _kick_went_out(ruled)
+    out["kickoff_oob"] = pt == "kickoff" and kick_out
+    out["punt_oob"] = pt == "punt" and kick_out
+    downed = _kick_downed(ruled) if pt in ("kickoff", "punt") else False
+    out["kickoff_downed"] = downed if pt == "kickoff" else False
+    out["punt_downed"] = downed if pt == "punt" else False
     for key in ("muffed_player_name", "kick_block_player_name"):
         name = _first_last(r.get(key), teams=teams)
         out[key] = None if name == "TEAM" else name  # a team in a player's place names no player
@@ -584,6 +600,12 @@ _NO_PLAY_FALSE = (
     "fg_inds",
     "kickoff_tb",
     "punt_tb",
+    "punt_fair_catch",
+    "kickoff_fair_catch",
+    "kickoff_oob",
+    "punt_oob",
+    "kickoff_downed",
+    "punt_downed",
 )
 _NO_PLAY_NULL = (
     # not a flag here: this mapper leaves ``fg_made`` null on every row that is not a
