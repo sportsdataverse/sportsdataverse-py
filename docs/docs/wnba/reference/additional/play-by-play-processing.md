@@ -1,7 +1,7 @@
 ---
 title: "WNBA — additional Python functions — Play-by-play processing"
 sidebar_label: "Play-by-play processing"
-sidebar_position: 5
+sidebar_position: 6
 description: "WNBA — additional Python functions — Play-by-play processing — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # WNBA — additional Python functions — Play-by-play processing

@@ -1,7 +1,7 @@
 ---
 title: "Women's college basketball — additional Python functions — Models and calculators: build_wbb–wbb_season"
 sidebar_label: "Models and calculators: build_wbb–wbb_season"
-sidebar_position: 9
+sidebar_position: 10
 description: "Women's college basketball — additional Python functions — Models and calculators: build_wbb–wbb_season — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Women's college basketball — additional Python functions — Models and calculators: build_wbb–wbb_season

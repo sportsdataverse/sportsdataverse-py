@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–select_contains"
 sidebar_label: "stats.ncaa.org: ncaa_pbp–select_contains"
-sidebar_position: 6
+sidebar_position: 7
 description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–select_contains — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_pbp–select_contains

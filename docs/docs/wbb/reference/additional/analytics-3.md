@@ -1,7 +1,7 @@
 ---
 title: "Women's college basketball — additional Python functions — Analytics: wbb_lineup–wbb_player"
 sidebar_label: "Analytics: wbb_lineup–wbb_player"
-sidebar_position: 13
+sidebar_position: 14
 description: "Women's college basketball — additional Python functions — Analytics: wbb_lineup–wbb_player — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Women's college basketball — additional Python functions — Analytics: wbb_lineup–wbb_player

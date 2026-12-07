@@ -1,7 +1,7 @@
 ---
 title: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–ncaa_pbp"
 sidebar_label: "stats.ncaa.org: ncaa_mbb–ncaa_pbp"
-sidebar_position: 5
+sidebar_position: 6
 description: "Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–ncaa_pbp — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Men's college basketball — additional Python functions — stats.ncaa.org: ncaa_mbb–ncaa_pbp

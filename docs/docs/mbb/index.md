@@ -73,7 +73,7 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 - [`mbb_pbp_disk`](reference/additional/play-by-play-processing#mbb_pbp_disk)
 - [`mbb_shot_data`](reference/additional/play-by-play-processing#mbb_shot_data)
 - [`ncaa_mbb_game_pbp`](reference/additional/play-by-play-processing#ncaa_mbb_game_pbp)
-- [`ncaa_mbb_play_by_play`](reference/additional/highlights#ncaa_mbb_play_by_play)
+- [`ncaa_mbb_play_by_play`](reference/additional/highlights-2#ncaa_mbb_play_by_play)
 - [`repair_espn_pbp_order`](reference/additional/play-by-play-processing#repair_espn_pbp_order)
 - [`shot_events_to_frame`](reference/additional/play-by-play-processing#shot_events_to_frame)
 

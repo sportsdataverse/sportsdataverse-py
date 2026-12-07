@@ -22,13 +22,13 @@ Every accessor returns a tidy **polars** `DataFrame` by default — pass `return
 
 | Function | What it gives you | Source |
 |---|---|---|
-| [`espn_wnba_teams`](../wnba/reference/additional/espn.md#espn_wnba_teams) | One row per franchise (grab `team_id`s) | ⭐ ESPN |
-| [`espn_wnba_team_roster`](../wnba/reference/additional/espn.md#espn_wnba_team_roster) | A team's active roster for a season | ⭐ ESPN |
-| [`espn_wnba_schedule`](../wnba/reference/additional/espn.md#espn_wnba_schedule) | Games + results for a date or date range | ⭐ ESPN |
+| [`espn_wnba_teams`](../wnba/reference/additional/espn-2.md#espn_wnba_teams) | One row per franchise (grab `team_id`s) | ⭐ ESPN |
+| [`espn_wnba_team_roster`](../wnba/reference/additional/espn-2.md#espn_wnba_team_roster) | A team's active roster for a season | ⭐ ESPN |
+| [`espn_wnba_schedule`](../wnba/reference/additional/espn-2.md#espn_wnba_schedule) | Games + results for a date or date range | ⭐ ESPN |
 | [`espn_wnba_pbp`](../wnba/reference/additional/espn.md#espn_wnba_pbp) | Event-level play-by-play for one game | ⭐ ESPN |
 | [`espn_wnba_player_stats`](../wnba/reference/additional/espn.md#espn_wnba_player_stats) | A player's season stat line (wide) | ⭐ ESPN |
-| [`espn_wnba_team_stats`](../wnba/reference/additional/espn.md#espn_wnba_team_stats) | A team's season stats (Averages/Totals/Misc) | ⭐ ESPN |
-| [`espn_wnba_standings`](../wnba/reference/additional/espn.md#espn_wnba_standings) | League standings, one row per team | ⭐ ESPN |
+| [`espn_wnba_team_stats`](../wnba/reference/additional/espn-2.md#espn_wnba_team_stats) | A team's season stats (Averages/Totals/Misc) | ⭐ ESPN |
+| [`espn_wnba_standings`](../wnba/reference/additional/espn-2.md#espn_wnba_standings) | League standings, one row per team | ⭐ ESPN |
 | [`espn_wnba_draft`](../wnba/reference/additional/espn.md#espn_wnba_draft) | Every draft pick for a season | ⭐ ESPN |
 | [`espn_wnba_game_officials`](../wnba/reference/additional/espn.md#espn_wnba_game_officials) | The refs who worked a game | ⭐ ESPN |
 | [`load_wnba_schedule`](../wnba/reference/loaders/other.md#load_wnba_schedule) | Whole-season schedule (parquet release) | 📦 loader |
@@ -85,7 +85,7 @@ def safe(label, thunk):
 
 ## 🏟️ Teams
 
-[`espn_wnba_teams`](../wnba/reference/additional/espn.md#espn_wnba_teams) returns one row per franchise. The `team_id`, location, name and abbreviation are the keys you'll reuse to fetch rosters, schedules and stats.
+[`espn_wnba_teams`](../wnba/reference/additional/espn-2.md#espn_wnba_teams) returns one row per franchise. The `team_id`, location, name and abbreviation are the keys you'll reuse to fetch rosters, schedules and stats.
 
 
 ```python
@@ -126,7 +126,7 @@ print('shape:', None if teams is None else teams.shape)
 
 ## 👥 Team roster — Las Vegas Aces
 
-[`espn_wnba_team_roster`](../wnba/reference/additional/espn.md#espn_wnba_team_roster) lists active players for one team in a season. The back-to-back champion Aces are `team_id=17`. Player columns are unprefixed (`athlete_id`, `full_name`, `jersey`, `position_abbreviation`).
+[`espn_wnba_team_roster`](../wnba/reference/additional/espn-2.md#espn_wnba_team_roster) lists active players for one team in a season. The back-to-back champion Aces are `team_id=17`. Player columns are unprefixed (`athlete_id`, `full_name`, `jersey`, `position_abbreviation`).
 
 
 ```python
@@ -165,7 +165,7 @@ aces = safe('Aces roster', lambda: wnba.espn_wnba_team_roster(team_id=17, season
 
 ## 📅 Schedule
 
-[`espn_wnba_schedule`](../wnba/reference/additional/espn.md#espn_wnba_schedule) takes `dates=YYYYMMDD` for a single day, or a `'YYYYMMDD-YYYYMMDD'` string for a range. Team-name columns are `home_display_name` / `away_display_name`, and `home_score` / `away_score` come back as **strings** — cast before doing arithmetic.
+[`espn_wnba_schedule`](../wnba/reference/additional/espn-2.md#espn_wnba_schedule) takes `dates=YYYYMMDD` for a single day, or a `'YYYYMMDD-YYYYMMDD'` string for a range. Team-name columns are `home_display_name` / `away_display_name`, and `home_score` / `away_score` come back as **strings** — cast before doing arithmetic.
 
 The range below (Oct 16–20, 2024) is the back half of the 2024 WNBA Finals. Let's cast the scores and derive a winning margin to show a small polars transform.
 
@@ -331,7 +331,7 @@ cc = safe('Caitlin Clark stats',
 
 ## 📊 Team season stats
 
-[`espn_wnba_team_stats`](../wnba/reference/additional/espn.md#espn_wnba_team_stats) returns a **dict** keyed by category — `{'Averages', 'Totals', 'Misc'}`. Each value is a long frame of `stat_name` / `display_value` rows, so index into the dict rather than calling `.head()` on the return directly.
+[`espn_wnba_team_stats`](../wnba/reference/additional/espn-2.md#espn_wnba_team_stats) returns a **dict** keyed by category — `{'Averages', 'Totals', 'Misc'}`. Each value is a long frame of `stat_name` / `display_value` rows, so index into the dict rather than calling `.head()` on the return directly.
 
 
 ```python
@@ -373,7 +373,7 @@ Now for the fun part. These twelve recipes are the everyday tasks you'll reach f
 
 ### Recipe 1 — Standings table 🏆
 
-[`espn_wnba_standings`](../wnba/reference/additional/espn.md#espn_wnba_standings) gives one row per team with wins, losses, win percentage and point differential. Sort by win percentage to get the playoff picture.
+[`espn_wnba_standings`](../wnba/reference/additional/espn-2.md#espn_wnba_standings) gives one row per team with wins, losses, win percentage and point differential. Sort by win percentage to get the playoff picture.
 
 
 ```python

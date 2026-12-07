@@ -1,7 +1,7 @@
 ---
 title: "Women's college basketball — additional Python functions — stats.ncaa.org: enrich_shot–ncaa_wbb"
 sidebar_label: "stats.ncaa.org: enrich_shot–ncaa_wbb"
-sidebar_position: 3
+sidebar_position: 4
 description: "Women's college basketball — additional Python functions — stats.ncaa.org: enrich_shot–ncaa_wbb — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Women's college basketball — additional Python functions — stats.ncaa.org: enrich_shot–ncaa_wbb

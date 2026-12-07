@@ -1,7 +1,7 @@
 ---
 title: "WNBA — additional Python functions — Analytics: wnba_player–wnba_referee"
 sidebar_label: "Analytics: wnba_player–wnba_referee"
-sidebar_position: 9
+sidebar_position: 10
 description: "WNBA — additional Python functions — Analytics: wnba_player–wnba_referee — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # WNBA — additional Python functions — Analytics: wnba_player–wnba_referee
