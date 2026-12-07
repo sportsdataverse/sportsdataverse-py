@@ -310,7 +310,7 @@ columns, one per quarterback-game ESPN rated in 2023 (regular season and playoff
   nfl-raw commit 56da67ca, 2026-09-14), trimmed the same way. Play 3734 is a kickoff whose fumble recovery by
   the kicking team was REVERSED (nflverse epa 0.399).
 - `no_week_200109016_trimmed.json.gz` (read by `test_header_without_week.py`): the ESPN summary of 200109016
-  (DAL @ MIN, the 1999 NFC wild card, `season.type` 3), fetched from the URL above on 2026-12-07 18:29 UTC and
+  (DAL @ MIN, the 1999 NFC wild card, `season.type` 3), fetched from the Site v2 summary URL on 2026-12-07 18:29 UTC and
   trimmed to the same keys, outside the `summary_*` glob. Its header has no `week` and ESPN charted no plays.
 
 ## Overtime rule sets (C-M6)

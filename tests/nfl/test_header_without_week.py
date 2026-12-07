@@ -8,6 +8,7 @@ import gzip
 import json
 from pathlib import Path
 
+import polars as pl
 import pytest
 
 from sportsdataverse.nfl import NFLPlayProcess
@@ -49,4 +50,4 @@ def test_a_charted_game_without_a_week_still_runs_the_models(pipeline):
     assert game["week"] is None
     assert len(game["plays"]) > 100
     if pipeline == "run_processing_pipeline":  # set on the modelled path alone
-        assert proc.plays_frame is not None
+        assert proc.plays_frame.schema["week"] == pl.Int32

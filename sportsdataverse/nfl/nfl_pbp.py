@@ -1284,7 +1284,8 @@ def _espn_nflverse_game_id() -> pl.Expr:
     ESPN numbers postseason weeks 1-5 with the Pro Bowl as week 4; nflverse continues the regular season's
     count (17 weeks through 2020, 18 from 2021), so the Super Bowl of 2024 is week 22. Abbreviations are
     nflverse's for the season (``WSH`` -> ``WAS``, ``LAR`` -> ``LA``, the Rams ``STL`` through 2015). A preseason
-    game gets the Shield builder's ``PRE<week>`` token; a game between non-NFL sides (the Pro Bowl) is null.
+    game gets the Shield builder's ``PRE<week>`` token; a game between non-NFL sides (the Pro Bowl), or one whose ESPN
+    header has no week (some 1999 playoff games), is null.
     Matches the schedule's id on every game of 2007, 2014, 2019 and 2024.
     """
     from sportsdataverse.nfl.datasets import team_abbr_mapping_norelocate
@@ -1947,7 +1948,8 @@ class NFLPlayProcess(object):
                 game_id=pl.lit(int(self.gameId)),
                 season=pbp_txt.get("header").get("season").get("year"),
                 seasonType=pbp_txt.get("header").get("season").get("type"),
-                week=pbp_txt.get("header").get("week"),
+                # Int32 either way: ESPN omits the week on some old playoff games, and a bare None is dtype Null
+                week=pl.lit(pbp_txt.get("header").get("week"), dtype=pl.Int32),
                 status_type_completed=pbp_txt.get("header")
                 .get("competitions")[0]
                 .get("status")
