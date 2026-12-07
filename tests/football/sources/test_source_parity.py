@@ -134,7 +134,8 @@ def test_an_unmodelled_final_is_a_row_error_not_a_crash(no_network, monkeypatch)
         dispatch._ADAPTERS, ("cfb", source), lambda league, espn_id, ctx: AdaptedGame(summary=summary, native_ids={})
     )
     for join in ("id", "state"):
-        row, pairs = sp.compare_game("cfb", 322450006, source, join=join, payloads={"espn": summary})
+        # idmap_row={} skips the id-map lookup, which reaches the Data API when SDV_DATA_API_URL is set
+        row, pairs = sp.compare_game("cfb", 322450006, source, join=join, payloads={"espn": summary}, idmap_row={})
         assert row["error"] == f"unmodelled: espn, {source}"
         assert pairs is None
 
