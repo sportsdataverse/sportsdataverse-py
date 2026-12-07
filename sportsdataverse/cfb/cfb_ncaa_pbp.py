@@ -42,14 +42,14 @@ __all__ = ["DRIVE_TITLES_SCHEMA", "PBP_SCHEMA", "parse_cfb_ncaa_drive_titles", "
 # A suffix can be space- or comma-separated from the surname: the pages print
 # "Brown V,Samuel", "Didio, Jr.,Mark" and (with no first name at all) "GILLIAM, Jr.".
 _SUFFIX = r"(?:,?\s(?:Jr|Sr|II|III|IV|V)\.?)?"
-_TOKEN = r"[A-Z][A-Za-z.'\-]*"
+_TOKEN = r"[A-Z][A-Za-z.'\u2019\-]*"
 # The bare-token form ends on a non-word char: without that guard it reads the side code
 # out of a yard-line token ("thrown to NCSU50" -> receiver "NCSU").
 _NAME = (
-    rf"(?-i:[A-Z][A-Za-z.'\-]+{_SUFFIX},\s?{_TOKEN}|#\d{{1,2}}\s{_TOKEN}"
+    rf"(?-i:[A-Z][A-Za-z.'\u2019\-]+{_SUFFIX},\s?{_TOKEN}|#\d{{1,2}}\s{_TOKEN}"
     rf"|{_TOKEN}(?:\s{_TOKEN}){{0,2}}{_SUFFIX}(?!\w))"
 )
-_LAST_FIRST_RE = re.compile(rf"^[A-Z][A-Za-z.'\-]+{_SUFFIX},\s?{_TOKEN}$")
+_LAST_FIRST_RE = re.compile(rf"^[A-Z][A-Za-z.'\u2019\-]+{_SUFFIX},\s?{_TOKEN}$")
 
 
 def _clean_name(name: "str | None") -> "str | None":
@@ -244,9 +244,15 @@ _PASS_RE = re.compile(
     rf"(?:.*?\bto\s+(?P<receiver>{_NAME}))?",
     re.I,
 )
-_KICKOFF_RE = re.compile(rf"(?P<kicker>{_NAME}) kickoff \d+ yards(?:.*?(?P<returner>{_NAME}) return)?", re.I)
+# The kicker is optional ("kickoff 64 yards to the SCSU01 ..." names none) and an onside kick reads
+# "<kicker> onside kickoff"; a returner may carry a quoted nickname ('Scott,Jayden "Duke" return').
+_NICKNAME = r'(?: "[^"]+")?'
+_KICKOFF_RE = re.compile(
+    rf"(?:(?P<kicker>{_NAME}) )?(?:onside )?kickoff \d+ yards(?:.*?(?P<returner>{_NAME}){_NICKNAME} return)?", re.I
+)
 _PUNT_RE = re.compile(
-    rf"(?P<punter>{_NAME}) punt \d+ yards(?:.*?(?:fair catch by (?P<fc>{_NAME})|(?P<returner>{_NAME}) return))?",
+    rf"(?:(?P<punter>{_NAME}) )?punt \d+ yards"
+    rf"(?:.*?(?:fair catch by (?P<fc>{_NAME})|(?P<returner>{_NAME}){_NICKNAME} return))?",
     re.I,
 )
 _SACK_RE = re.compile(rf"(?P<passer>{_NAME}) sacked", re.I)

@@ -567,6 +567,48 @@ def test_field_goal_outcome_in_both_text_eras(text: str, distance: int, made: bo
     assert (out["play_type"], out["fg_distance"], out["fg_made"]) == ("field_goal", distance, made)
 
 
+@pytest.mark.parametrize(
+    ("text", "kicker", "returner"),
+    [
+        # an onside kick: "<kicker> onside kickoff" (2025: 1,999 kickers and their returners went unread)
+        (
+            "(01:30) Kobzeff,Ryan onside kickoff 14 yards to the FS49 Watson,Kaina return 0 yards to the FS49.",
+            "Kobzeff,Ryan",
+            "Watson,Kaina",
+        ),
+        # no kicker named
+        (
+            "kickoff 64 yards to the SCSU01 Jones,Johnny return 6 yards to the SCSU07 (Wynn,Jeremiah).",
+            None,
+            "Jones,Johnny",
+        ),
+        # a quoted nickname between the returner and "return"
+        (
+            '(12:42) Junko,Caleb kickoff 61 yards to the NC ST04 Scott,Jayden "Duke" return 38 yards to the NC ST42.',
+            "Junko,Caleb",
+            "Scott,Jayden",
+        ),
+        # a curly apostrophe inside a name: it used to cut the name short ("Malau")
+        (
+            "(00:11) Winsor,AJ punt 53 yards to the FRES45 Malau\u2019ulu,Jordan return 11 yards to the OST44.",
+            "Winsor,AJ",
+            "Malau\u2019ulu,Jordan",
+        ),
+        # no punter named
+        (
+            "punt 37 yards to the ASU20 Matthews,Ja'Coby return for loss of 1 yard to the ASU19.",
+            None,
+            "Matthews,Ja'Coby",
+        ),
+    ],
+)
+def test_a_kick_returner_is_read_whatever_precedes_the_kick(text: str, kicker: "str | None", returner: str) -> None:
+    """The kick regexes needed "<kicker> kickoff|punt"; an onside kick, an unnamed kicker, a nickname or a curly
+    apostrophe lost the returner, and the validation's returner rules flagged those 45 2025 rows."""
+    out = _decompose_play_text(text)
+    assert (out.get("kicker") or out.get("punter"), out["returner"]) == (kicker, returner)
+
+
 # --- named defenders and the try unit (PR E, NCAA leg) -------------------------------------------
 
 _BUNDLES = Path(__file__).resolve().parent / "ncaa_pbp" / "fixtures"
