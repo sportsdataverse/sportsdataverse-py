@@ -57,7 +57,13 @@ from typing import Final
 
 import polars as pl
 
-from sportsdataverse._basketball_game_state import _NON_SHOOTING, GAME_STATE_SCHEMA, game_state, infer_foul_class
+from sportsdataverse._basketball_game_state import (
+    _NON_SHOOTING,
+    GAME_STATE_SCHEMA,
+    _mens_clock_on,
+    game_state,
+    infer_foul_class,
+)
 
 __all__ = [
     "CONTEXT_SCHEMA",
@@ -617,7 +623,7 @@ def espn_possession_context(
     return _attach(base.select(*indexed.columns, "possession_number", "offense_team_id"), ev, ESPN_CONTEXT_SCHEMA)
 
 
-def ncaa_possession_context(pbp: pl.DataFrame, *, shot_clock: float | None = None) -> pl.DataFrame:
+def ncaa_possession_context(pbp: pl.DataFrame, *, mens: bool = False) -> pl.DataFrame:
     """:data:`NCAA_CONTEXT_SCHEMA` appended to ``parse_ncaa_bb_game_pbp`` rows (with their descriptor columns).
 
     The possession and its offense are the page's ``poss_num`` / ``poss_team``. A game whose descriptors are
@@ -626,8 +632,9 @@ def ncaa_possession_context(pbp: pl.DataFrame, *, shot_clock: float | None = Non
 
     Args:
         pbp: One or more games of ``parse_ncaa_bb_game_pbp`` rows, in play order.
-        shot_clock: The shot clock in seconds, for ``is_foul_to_give``: a men's season through 2014-15 had 35
-            (:func:`~sportsdataverse._basketball_game_state.mens_college_shot_clock`). ``None``: 30.
+        mens: Men's games: ``is_foul_to_give`` reads each row's ``game_date`` for the men's shot clock (35
+            seconds through 2014-15, :func:`~sportsdataverse._basketball_game_state.mens_college_shot_clock`).
+            Default False, and a date that does not parse, read 30.
 
     Returns:
         ``pbp`` with the columns appended; an empty ``pbp`` gets them typed and empty.
@@ -650,7 +657,7 @@ def ncaa_possession_context(pbp: pl.DataFrame, *, shot_clock: float | None = Non
         pl.col("away_score").alias("_away_score"),
         (_true("is_free_throw") & (pl.col("event_result") == "made")).alias("_made_ft"),
         pl.lit(False).alias("_pro"),
-        pl.lit(shot_clock, dtype=pl.Float64).alias("_shot_clock"),
+        (_mens_clock_on(pl.col("game_date")) if mens else pl.lit(None, dtype=pl.Float64)).alias("_shot_clock"),
         pl.col("foul_tech_class").alias("_tech_class"),
     )
     out = _attach(indexed, ev, {**NCAA_CONTEXT_SCHEMA, "_penalty": pl.Boolean()}, {"_penalty": "in_penalty"})

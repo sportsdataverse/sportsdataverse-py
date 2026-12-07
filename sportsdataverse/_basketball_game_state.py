@@ -120,6 +120,17 @@ def mens_college_shot_clock(season: int) -> float:
     return next((sec for last, sec in MENS_COLLEGE_SHOT_CLOCKS if season <= last), SHOT_CLOCK[False])
 
 
+def _mens_clock_on(game_date: pl.Expr) -> pl.Expr:
+    """:func:`mens_college_shot_clock` per row of an ``MM/DD/YYYY`` date (the season turns over July 1); null
+    where the date does not parse."""
+    day = game_date.str.strptime(pl.Date, "%m/%d/%Y", strict=False)
+    season = day.dt.year() + (day.dt.month() >= 7).cast(pl.Int32)
+    clock = pl.lit(SHOT_CLOCK[False])
+    for last, sec in reversed(MENS_COLLEGE_SHOT_CLOCKS):
+        clock = pl.when(season <= last).then(pl.lit(sec)).otherwise(clock)
+    return pl.when(day.is_not_null()).then(clock).cast(pl.Float64)
+
+
 def _true(col: str) -> pl.Expr:
     return pl.col(col).cast(pl.Boolean).fill_null(False)
 

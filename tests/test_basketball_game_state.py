@@ -21,6 +21,7 @@ from sportsdataverse._basketball_game_state import (
     GAME_STATE_SCHEMA,
     INTENTIONAL_MARGIN,
     INTENTIONAL_SECONDS,
+    _mens_clock_on,
     mens_college_shot_clock,
 )
 from sportsdataverse._basketball_pbp_flags import _row_order
@@ -532,17 +533,32 @@ def test_a_mens_college_game_through_2014_15_has_a_35_second_clock(
     assert enrich_release_pbp(edited, final)["is_foul_to_give"][foul] is want
 
 
-def test_the_ncaa_context_takes_the_shot_clock() -> None:
-    # a real stats.ncaa.org game: a defensive foul short of the bonus at 0:33 is a foul to give only on a 35 s clock
+def test_the_mens_clock_by_game_date() -> None:
+    dates = ["06/30/1993", "07/01/1993", "01/03/2015", "06/30/2015", "07/01/2015", "12/03/2026", "2015-01-03", None]
+    got = (
+        pl.DataFrame({"d": dates}, schema={"d": pl.String})
+        .select(_mens_clock_on(pl.col("d")).alias("d"))["d"]
+        .to_list()
+    )
+    assert got == [45.0, 35.0, 35.0, 35.0, 30.0, 30.0, None, None]
+
+
+@pytest.mark.parametrize(
+    ("mens", "date", "want"),
+    [(False, "01/03/2015", False), (True, "01/03/2015", True), (True, "12/03/2026", False), (True, "n/a", False)],
+)
+def test_the_ncaa_context_reads_the_mens_clock(mens: bool, date: str, want: bool) -> None:
+    # a real stats.ncaa.org game: a defensive foul short of the bonus at 0:33 is a foul to give only on a 35 s clock,
+    # a men's game dated 2014-15; an unparseable date reads 30
     name = "descriptors/pbp_6616256"
     _, df = _ncaa(name, *NCAA[name])
     df = df.with_row_index("r")
     foul = ncaa_possession_context(df).filter(_giveable("event_team", "poss_team")).row(0, named=True)["r"]
     edited = df.with_columns(
-        pl.when(pl.col("r") == foul).then(pl.lit("00:33")).otherwise(pl.col("clock")).alias("clock")
+        pl.when(pl.col("r") == foul).then(pl.lit("00:33")).otherwise(pl.col("clock")).alias("clock"),
+        pl.lit(date).alias("game_date"),
     )
-    got = {s: add_ncaa_pbp_columns(edited, shot_clock=s)["is_foul_to_give"][foul] for s in (None, 35.0)}
-    assert got == {None: False, 35.0: True}
+    assert add_ncaa_pbp_columns(edited, mens=mens)["is_foul_to_give"][foul] is want
 
 
 def _bundle(page: "_Page", season: str) -> dict[str, Any]:
@@ -560,24 +576,23 @@ class _Page:
 @pytest.mark.parametrize(
     ("page", "scrape", "want"),
     [
-        ("pbp_521336", lambda f: ncaa_mbb_game_pbp("521336", fetcher=f), 35.0),  # MBB, 01/03/2015
-        ("pbp_6616256", lambda f: ncaa_mbb_game_pbp("6616256", fetcher=f), 30.0),  # MBB, 12/03/2026
-        ("pbp_521336", lambda f: ncaa_mbb_play_by_play(["521336"], fetcher=f), 35.0),
-        ("pbp_521336", lambda f: ncaa_wbb_game_pbp("521336", fetcher=f, season=2015), None),  # a women's scrape
-        ("pbp_521336", lambda f: parse_bundle(_bundle(f, "2015"), league="mbb"), 35.0),  # the nightly raw parse
-        ("pbp_521336", lambda f: parse_bundle(_bundle(f, "2015"), league="wbb"), None),
+        ("pbp_521336", lambda f: ncaa_mbb_game_pbp("521336", fetcher=f), True),
+        ("pbp_521336", lambda f: ncaa_mbb_play_by_play(["521336"], fetcher=f), True),
+        ("pbp_521336", lambda f: ncaa_wbb_game_pbp("521336", fetcher=f, season=2015), False),  # a women's scrape
+        ("pbp_521336", lambda f: parse_bundle(_bundle(f, "2015"), league="mbb"), True),  # the nightly raw parse
+        ("pbp_521336", lambda f: parse_bundle(_bundle(f, "2015"), league="wbb"), False),
     ],
 )
-def test_the_ncaa_scrapers_pass_the_mens_clock(monkeypatch, page: str, scrape: Any, want: float | None) -> None:
-    # the men's scrapers read the clock for the page's game date; the women's never pass one
+def test_the_ncaa_scrapers_pass_the_mens_clock(monkeypatch, page: str, scrape: Any, want: bool) -> None:
+    # the men's scrapers ask for the men's clock; the women's never do
     import sportsdataverse.mbb.mbb_ncaa_game_pbp as m
 
-    seen: list[float | None] = []
+    seen: list[bool] = []
     real = m.add_ncaa_pbp_columns
 
-    def spy(pbp: pl.DataFrame, *, shot_clock: float | None = None) -> pl.DataFrame:
-        seen.append(shot_clock)
-        return real(pbp, shot_clock=shot_clock)
+    def spy(pbp: pl.DataFrame, *, mens: bool = False) -> pl.DataFrame:
+        seen.append(mens)
+        return real(pbp, mens=mens)
 
     monkeypatch.setattr(m, "add_ncaa_pbp_columns", spy)
     scrape(_Page(gzip.decompress((FX / "ncaa" / "descriptors" / f"{page}.html.gz").read_bytes()).decode("utf-8")))

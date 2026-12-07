@@ -54,7 +54,6 @@ from typing import Any, Callable, Literal, Optional, overload, Protocol, Sequenc
 
 import polars as pl
 
-from sportsdataverse._basketball_game_state import mens_college_shot_clock
 from sportsdataverse.mbb.mbb_ncaa_event_lineups import _event_walk
 from sportsdataverse.mbb.mbb_ncaa_descriptors import NCAA_PBP_ADDED_SCHEMA, add_ncaa_pbp_columns
 from sportsdataverse.mbb.mbb_ncaa_qualifiers import _QUALIFIER_SCHEMA, _add_qualifiers
@@ -62,7 +61,7 @@ from sportsdataverse.mbb.mbb_ncaa_qualifiers import _QUALIFIER_SCHEMA, _add_qual
 from sportsdataverse.errors import AssetFetchError, NoDataError, UnsupportedPageFormatWarning
 from sportsdataverse.scrape.ncaa.identity import _utf8_id
 
-from .mbb_ncaa_html import parse_html
+from .mbb_ncaa_html import _unsupported_layout, parse_html
 from .mbb_ncaa_pbp_order import _FG_TYPES, _ORDER_COLUMNS, _arrange, _event_priority, _order_series
 
 logger = logging.getLogger(__name__)
@@ -648,34 +647,8 @@ def _assemble(
         data["status"] = [status] * n
         data["is_garbage_time"] = [r["is_garbage_time"] for r in rows]
     data["sub_deviate"] = [sub_deviate] * n
-    shot_clock = _mens_shot_clock(game_date) if mens else None
-    out = add_ncaa_pbp_columns(_add_qualifiers(pl.DataFrame(data, schema=_BIGBALLR_SCHEMA)), shot_clock=shot_clock)
+    out = add_ncaa_pbp_columns(_add_qualifiers(pl.DataFrame(data, schema=_BIGBALLR_SCHEMA)), mens=mens)
     return out.with_columns(*_order_series(rows)) if order_repairs else out
-
-
-def _mens_shot_clock(game_date: str) -> Optional[float]:
-    """The men's shot clock on the page's ``game_date`` (``MM/DD/YYYY``), or None when it does not parse."""
-    from datetime import datetime
-
-    from sportsdataverse.scrape.ncaa.seasons import ncaa_academic_year
-
-    try:
-        day = datetime.strptime(game_date, "%m/%d/%Y").date()
-    except ValueError:
-        return None
-    return mens_college_shot_clock(ncaa_academic_year("mbb", on=day))
-
-
-def _unsupported_layout(tables: "list[list[list[str]]]", n_reg: int) -> Optional[str]:
-    """The page's format when the guard rejects it (tables, but no line score in the second), else None."""
-    if len(tables) < 3 + n_reg or tables[1]:
-        return None
-    top_row = tables[0][0] if tables[0] else []
-    return (
-        "a 2018-format stats.ncaa.org play-by-play page (line score first, headed 'Total')"
-        if top_row and top_row[-1] == "Total"
-        else "an unrecognised stats.ncaa.org play-by-play layout (no line score in the second table)"
-    )
 
 
 def parse_ncaa_bb_game_pbp(
@@ -737,8 +710,7 @@ def parse_ncaa_bb_game_pbp(
             and append ``game_play_number`` (1..n) and ``order_repair`` (the repair that moved
             the row, else null). Default False keeps bigballR's order and the 108 columns until
             the released seasons are rebuilt together under the republish guard.
-        mens: A men's game: ``is_foul_to_give`` reads the men's shot clock for the page's ``game_date``
-            (35 seconds through 2014-15). Default False reads 30, the women's clock.
+        mens: A men's game, for the men's shot clock in ``is_foul_to_give`` (35 through 2014-15); False: 30.
 
     Page format: the layout bigballR reads, i.e. 2019-era and current
     stats.ncaa.org markup, where the line score is the page's second table and
