@@ -40,6 +40,7 @@ _DATASET_LOADERS = {
     "load_cfb_adjusted_breakdowns": 2025,
     "load_cfb_team_adjustment_ledger": 2025,
     "load_cfb_team_summaries": 2025,
+    "load_cfb_team_summaries_weekly": 2025,
 }
 
 

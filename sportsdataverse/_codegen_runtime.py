@@ -162,7 +162,7 @@ def _with_play_id(df: pl.DataFrame) -> pl.DataFrame:
     The ESPN play-by-play frames key a play on ``id``; ``play_id`` is the same value under the name the
     game-story and win-probability frames (and the R packages' play-by-play) use. A frame that already
     carries ``play_id`` keeps it untouched, whatever it means there, and a frame with no ``id`` is
-    returned as is. ``id`` keeps its own dtype (``load_cfb_model_pbp`` ships it as a String); the cast
+    returned as is. ``id`` keeps its own dtype; the cast
     is strict, so a non-numeric id raises instead of turning into a null key.
 
     Args:

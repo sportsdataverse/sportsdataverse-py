@@ -802,6 +802,7 @@ Release: [cfb_team_summaries_weekly](https://github.com/sportsdataverse/sportsda
 | `luck_z_rank` | Float64 | National rank of luck_z, 1 = the luckiest in standard deviations. Null when luck_z is null: unranked, not last. |
 | `paper_index_games_n` | Int64 | Games in the row's span that the Paper Index scored for the team (completed, not tied, both sides at least 20 scrimmage snaps); deserved_wins and luck are sums over these games. |
 | `paper_index_span` | String | Where the season sits relative to the Paper Index fit (sportsdataverse.analytics.paper_index TRAIN_SEASONS / HOLDOUT_SEASONS): train (in-sample, its games were part of the fit), holdout (scored out of sample) or out_of_span (scored, never seen by the fit). |
+| `paper_index_wins` | Int64 | Games the team actually won among the paper_index_games_n the Paper Index scored, the result deserved_wins is set against (0 when the team has no scored game). |
 | `through_week` | Int32 | Regular-season week this cumulative snapshot covers -- the row reflects the team's state through the end of that week. One asset holds every week, so filter on this column. |
 
 ```python
