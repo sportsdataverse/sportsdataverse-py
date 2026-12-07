@@ -228,6 +228,7 @@ lint = [
     "ruff==0.15.12",
 ]
 dev = [
+    # The python_version >= '3.11' markers below: see the note on nbmake in `test`.
     {include-group = "test"},
     {include-group = "lint"},
     "build>=1.5",
