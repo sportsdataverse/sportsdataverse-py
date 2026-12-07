@@ -925,8 +925,10 @@ def _load(seasons: int | list[int], *, lineups: bool = False) -> tuple[pl.DataFr
     from sportsdataverse.nba import nba_loaders as N
 
     start = [x - 1 for x in _check_seasons(seasons)]  # the NBA loaders take the start year
-    pbp, poss = N.load_nba_stats_pbp(start), N.load_nba_stats_possessions(start)
-    tens = N.load_nba_stats_game_lineups(start) if lineups else None
+    # preseason (``001...``) is neither fitted nor served (owner, 2026-12-07)
+    keep = pl.col("game_id").cast(pl.Utf8).str.slice(2, 1) != "1"
+    pbp, poss = N.load_nba_stats_pbp(start).filter(keep), N.load_nba_stats_possessions(start).filter(keep)
+    tens = N.load_nba_stats_game_lineups(start).filter(keep) if lineups else None
     return add_epv(epv_states(poss, pbp)), tens
 
 
@@ -949,7 +951,7 @@ def nba_epv_plays(seasons: int | list[int], *, return_as_pandas: bool = False) -
         ``event_type`` / ``sub_type`` / ``description``, the possession's starting ten, the state
         (:data:`EPV_FEATURES`), ``points``, ``remaining_points``, ``is_last``,
         ``next_in_period``, ``epv``, ``epv_start``, ``epv_before``, ``epv_after`` and
-        ``epv_added``. Every game of every season type is scored.
+        ``epv_added``. Every game but the preseason (``game_id`` ``001...``) is scored.
 
     Raises:
         ValueError: If a season is before the first one served.

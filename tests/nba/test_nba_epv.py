@@ -640,6 +640,40 @@ def test_season_loaders_take_the_start_year(monkeypatch: pytest.MonkeyPatch) -> 
     assert nba_epv.nba_epv_plays(HOLDOUT, return_as_pandas=True).shape[0] == _plays("nba").height
 
 
+def test_preseason_is_neither_served_nor_fitted(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Owner 2026-12-07: a preseason game (``001...``) reaches neither the shipped tables nor the training set."""
+    import importlib.util
+
+    from sportsdataverse.nba import nba_loaders
+
+    poss, pbp = _raw("nba")
+    first = sorted(pbp["game_id"].unique())[0]
+    pre = "001" + first[3:]  # one real fixture game relabelled as preseason
+
+    def relabel(f: pl.DataFrame) -> pl.DataFrame:
+        return f.with_columns(game_id=pl.when(pl.col("game_id") == first).then(pl.lit(pre)).otherwise("game_id"))
+
+    frames = {"pbp": relabel(pbp), "poss": relabel(poss), "tens": relabel(_tens("nba"))}
+    assert all(pre in f["game_id"] for f in frames.values())
+    monkeypatch.setattr(nba_loaders, "load_nba_stats_pbp", lambda s: frames["pbp"])
+    monkeypatch.setattr(nba_loaders, "load_nba_stats_possessions", lambda s: frames["poss"])
+    monkeypatch.setattr(nba_loaders, "load_nba_stats_game_lineups", lambda s: frames["tens"])
+    games = pbp["game_id"].n_unique()
+    for served in (nba_epv.nba_epv_plays, nba_epv.nba_epv_player_games, nba_epv.nba_epv_lineup_games):
+        ids = served(HOLDOUT)["game_id"]
+        assert pre not in ids and ids.n_unique() == games - 1, served.__name__
+    assert nba_epv.nba_epv_team_games(HOLDOUT).height == 2 * (games - 1)
+
+    root = pathlib.Path(__file__).resolve().parents[2]
+    spec = importlib.util.spec_from_file_location("train_epv", root / "tools" / "models" / "nba_epv" / "train_epv.py")
+    assert spec is not None and spec.loader is not None
+    trainer = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(trainer)
+    t_pbp, t_poss = trainer.load_season("00", HOLDOUT, None)
+    assert pre not in t_pbp["game_id"] and pre not in t_poss["game_id"]
+    assert t_pbp["game_id"].n_unique() == games - 1
+
+
 def test_a_booster_on_another_window_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
     """A bundled booster fitted on 10 s must not score the pros' 8 s states."""
     from sportsdataverse.nba import nba_epv
