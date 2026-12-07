@@ -14,7 +14,7 @@ and that possession's offense (the source's own: ESPN through
   ball may sit on either possession: ESPN keys it on the new one, stats.ncaa.org on the old), unless that
   rebound is a team rebound (``is_team_play``: out of bounds, an inbound), which is ``after_other_dead_ball``;
   else ``after_def_rebound`` when the first row is a player rebound, ``after_other_dead_ball`` otherwise. A
-  held ball on the first row (or right after a first-row team rebound) turns either dead-ball start into
+  held ball on the first row, at a team rebound's clock (a tie-up on the rebound) or with no hand-over, makes it
   ``after_jump_ball``; after a make, a turnover or a player's rebound it is a held ball within the possession
   that hand-over began.
 * ``is_ato``: a team timeout (not an official one) comes after that event (or after the possession's
@@ -195,7 +195,7 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
             for c in ("_code", "_ord", "_sec", "_period", "_to_cum")
         ),
         pl.col("_to_cum").shift(1).over(**_over()).fill_null(0).alias("_to_before"),
-        _true("is_jump_ball").shift(-1).over(**_over()).fill_null(False).alias("_next_jump"),
+        pl.when(_true("is_rebound")).then(pl.col("_sec")).forward_fill().shift(1).over(**_over()).alias("_lastreb_sec"),
         # the last rebound, and the last player (not team) rebound, strictly before this row
         *(
             pl.when(reb).then(pl.col("_ord")).forward_fill().shift(1).over(**_over()).alias(name)
@@ -206,7 +206,7 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
         ),
     )
     need = [_G, "_poss", "_ord", "_period", "_sec", "_period_len", "_to_cum", "_to_before", "is_rebound"]
-    need += ["is_team_play", "is_jump_ball", "_next_jump", "_lastreb_ord", "_lastpreb_ord"]
+    need += ["is_team_play", "is_jump_ball", "_lastreb_ord", "_lastreb_sec", "_lastpreb_ord"]
     need += [f"_last{c}" for c in ("_code", "_ord", "_sec", "_period", "_to_cum")]
     first = ev.filter(pl.col("_poss").is_not_null()).group_by(_G, "_poss").agg(pl.col(need[2:]).sort_by("_ord").first())
     prev_start = pl.col("_ord").shift(1).over(_G, order_by="_ord")
@@ -230,11 +230,10 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
     team_reb = ~player_won & ((won_miss & _true("is_team_play")) | (~rebound & reb_after_miss))
     # a held ball that opens the possession is its hand-over when nothing else is: after a team rebound or no
     # hand-over (a dead-ball start otherwise). After a make or a player's rebound it is a held ball within the
-    # possession that hand-over began (the v3 engine's OffMadeShot / OffMissedShot). ESPN keys the team rebound on
-    # the new possession, so there the held ball is the row after it
-    # ponytail: the very next row only; a substitution logged between them leaves after_other_dead_ball
-    held = _true("is_jump_ball") | (won_miss & _true("is_team_play") & pl.col("_next_jump"))
-    jump = held & ~new_period & (team_reb | ~seen)
+    # possession that hand-over began (the v3 engine's OffMadeShot / OffMissedShot). After a team rebound only at
+    # its clock: a tie-up on the rebound, which the team rebound records; later, it is a held ball after the inbound
+    tie_up = team_reb & (pl.col("_sec") == pl.col("_lastreb_sec")).fill_null(False)
+    jump = _true("is_jump_ball") & ~new_period & (tie_up | ~seen)
     kind = (
         pl.when(new_period)
         .then(pl.lit("period_start"))
