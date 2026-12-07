@@ -41,10 +41,10 @@ from sportsdataverse.nba.nba_stats_runtime import _curl_transport, _env_number
 
 __all__ = [
     "NBA_GAME_REPORT_FIRST_SEASON",
-    "parse_nba_game_report",
     "nba_game_report",
     "nba_game_report_game_ids",
     "nba_game_reports",
+    "parse_nba_game_report",
 ]
 
 #: First season (END year: 2027 = 2026-27) with blueprint reports.
@@ -512,12 +512,10 @@ def _pregame(report: dict[str, Any], game_id: Any) -> dict[str, list[dict[str, A
     for _, team, fill in _sides(report.get("team_leaders")):
         team_stats = _as_dict(team.get("stats"))
         for stat_id, players in _as_dict(team.get("leaders")).items():
-            for rec in _records(players):
-                leaders.append(
-                    _pluck(
-                        rec, _TEAM_LEADERS, **fill, game_id=game_id, stat_id=stat_id, team_value=team_stats.get(stat_id)
-                    )
-                )
+            leaders.extend(
+                _pluck(rec, _TEAM_LEADERS, **fill, game_id=game_id, stat_id=stat_id, team_value=team_stats.get(stat_id))
+                for rec in _records(players)
+            )
     return {
         "header": _header_rows(report),
         "starters": _side_list_rows(report.get("starters"), "starters", _STARTERS, game_id),

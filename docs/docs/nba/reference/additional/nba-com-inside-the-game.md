@@ -91,7 +91,7 @@ The report dict when `raw=True`; otherwise the dict of DataFrames described in `
 | `period` | Int64 | Period of the shot (5 and up are overtimes). |
 | `game_clock` | String | Game clock at the shot, M:SS. |
 | `shot_clock` | Float64 | Shot clock at the shot, seconds. |
-| `shot_type` | String | 2pt or 3pt. |
+| `shot_type` | String | Point value of the shot: `2pt` or `3pt`. |
 | `home_score` | Int64 | Home team's score after the shot (a made shot is counted). |
 | `away_score` | Int64 | Away team's score after the shot (a made shot is counted). |
 | `shot_made` | Boolean | Whether the shot went in (the feed's success). |
@@ -118,7 +118,7 @@ The report dict when `raw=True`; otherwise the dict of DataFrames described in `
 | `shooter_speed` | Float64 | Shooter's speed going into the shot, as NBA tracking reports it (unit not stated on the page). |
 | `shot_distance` | Float64 | Shot distance from the basket, as NBA tracking reports it (feet, by its magnitude). |
 | `release_time` | Float64 | Release time of the shot, as NBA tracking reports it (seconds, by its magnitude: under about 2). |
-| `shot_result` | String | MADE or MISS. |
+| `shot_result` | String | Outcome of the shot: `MADE` or `MISS`. |
 | `exp_fg_pct` | Float64 | NBA's expected field-goal percentage for the shot (0-1), from its shot-quality model. |
 | `ngss_event_id` | Int64 | NBA tracking (NGSS) event id of the shot, unique within the game. |
 | `x` | Float64 | Shot location x on NBA.com's shot-chart grid (the page's own units). |
@@ -155,13 +155,13 @@ The report dict when `raw=True`; otherwise the dict of DataFrames described in `
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | 10-character NBA game id. |
-| `player_id` | Int64 | NBA player id. |
+| `player_id` | Int64 | NBA player identifier (`PERSON_ID`). |
 | `first_name` | String | Player's first name. |
 | `last_name` | String | Player's last name. |
 | `team_id` | Int64 | NBA team id of the player's team. |
-| `team_city` | String | Team city. |
-| `team_name` | String | Team nickname. |
-| `team_abbreviation` | String | Team tricode. |
+| `team_city` | String | Team city or region, e.g. `Denver`. |
+| `team_name` | String | Team nickname, e.g. `Nuggets`. |
+| `team_abbreviation` | String | Team tricode, e.g. `DEN`. |
 | `stat_category` | String | The stat the player led in, e.g. Points, Rebounds, Assists, 3PM. |
 | `stat_value` | Float64 | The player's value of stat_category in the game. |
 | `unit_type` | String | Unit of stat_value, e.g. int. |
@@ -216,9 +216,9 @@ The report dict when `raw=True`; otherwise the dict of DataFrames described in `
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | 10-character NBA game id. |
-| `side` | String | home or away. |
-| `team_id` | Int64 | NBA team id. |
-| `team_abbreviation` | String | Team tricode. |
+| `side` | String | Which side of the game, `home` or `away`. |
+| `team_id` | Int64 | NBA team identifier (`TEAM_ID`). |
+| `team_abbreviation` | String | Team tricode, e.g. `DEN`. |
 | `team_cluster_id` | Int64 | NBA's id of the team's play cluster (a set it runs). |
 | `overall_cluster_size` | Int64 | Season to date: possessions that ran the set. The five outcome counts below need not sum to it (they overshoot by one on some pregame rows). |
 | `overall_scoring_efficiency` | Float64 | Season to date: share of the set's possessions that ended in a made field goal. |
@@ -246,15 +246,15 @@ The report dict when `raw=True`; otherwise the dict of DataFrames described in `
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | 10-character NBA game id. |
-| `side` | String | home or away. |
-| `team_id` | Int64 | NBA team id. |
-| `team_abbreviation` | String | Team tricode. |
-| `player_id` | Int64 | NBA player id. |
+| `side` | String | Which side of the game, `home` or `away`. |
+| `team_id` | Int64 | NBA team identifier (`TEAM_ID`). |
+| `team_abbreviation` | String | Team tricode, e.g. `DEN`. |
+| `player_id` | Int64 | NBA player identifier (`PERSON_ID`). |
 | `first_name` | String | Player's first name. |
 | `last_name` | String | Player's last name. |
 | `name_i` | String | First initial and last name, e.g. P. Siakam. |
-| `jersey_number` | String | Jersey number. |
-| `position` | String | Position. |
+| `jersey_number` | String | Player's jersey number, as text. |
+| `position` | String | Listed position, e.g. `G` or `F-C`. |
 | `status` | String | Lineup status, e.g. Expected or Confirmed. |
 | `games_played` | Int64 | Season games played before this game. |
 | `points_per_game` | Float64 | Season points per game. |
@@ -266,15 +266,15 @@ The report dict when `raw=True`; otherwise the dict of DataFrames described in `
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | 10-character NBA game id. |
-| `side` | String | home or away. |
-| `team_id` | Int64 | NBA team id. |
-| `team_abbreviation` | String | Team tricode. |
-| `player_id` | Int64 | NBA player id. |
+| `side` | String | Which side of the game, `home` or `away`. |
+| `team_id` | Int64 | NBA team identifier (`TEAM_ID`). |
+| `team_abbreviation` | String | Team tricode, e.g. `DEN`. |
+| `player_id` | Int64 | NBA player identifier (`PERSON_ID`). |
 | `first_name` | String | Player's first name. |
 | `last_name` | String | Player's last name. |
 | `name_i` | String | First initial and last name, e.g. P. Siakam. |
-| `jersey_number` | String | Jersey number. |
-| `position` | String | Position. |
+| `jersey_number` | String | Player's jersey number, as text. |
+| `position` | String | Listed position, e.g. `G` or `F-C`. |
 | `status` | String | Injury status, e.g. OUT or GTD. |
 | `reason` | String | Injury or absence reason. |
 
@@ -283,15 +283,15 @@ The report dict when `raw=True`; otherwise the dict of DataFrames described in `
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | 10-character NBA game id. |
-| `side` | String | home or away. |
-| `team_id` | Int64 | NBA team id. |
-| `team_abbreviation` | String | Team tricode. |
-| `player_id` | Int64 | NBA player id. |
+| `side` | String | Which side of the game, `home` or `away`. |
+| `team_id` | Int64 | NBA team identifier (`TEAM_ID`). |
+| `team_abbreviation` | String | Team tricode, e.g. `DEN`. |
+| `player_id` | Int64 | NBA player identifier (`PERSON_ID`). |
 | `first_name` | String | Player's first name. |
 | `last_name` | String | Player's last name. |
 | `name_i` | String | First initial and last name, e.g. P. Siakam. |
-| `jersey_number` | String | Jersey number. |
-| `position` | String | Position. |
+| `jersey_number` | String | Player's jersey number, as text. |
+| `position` | String | Listed position, e.g. `G` or `F-C`. |
 | `headline` | String | Headline of the player's preview, e.g. per-game averages. |
 | `summary` | String | Generated preview paragraph. |
 | `fg_plus` | Float64 | Season FG% above expected (0-1 scale, e.g. 0.022 = 2.2 points). |
@@ -303,9 +303,9 @@ The report dict when `raw=True`; otherwise the dict of DataFrames described in `
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | 10-character NBA game id. |
-| `side` | String | home or away. |
-| `team_id` | Int64 | NBA team id. |
-| `team_abbreviation` | String | Team tricode. |
+| `side` | String | Which side of the game, `home` or `away`. |
+| `team_id` | Int64 | NBA team identifier (`TEAM_ID`). |
+| `team_abbreviation` | String | Team tricode, e.g. `DEN`. |
 | `stat_id` | String | Team stat, e.g. offensiveRating, effectiveFieldGoalPct, turnoversPer100. |
 | `value` | Float64 | The team's season value of stat_id. |
 | `rank` | Int64 | League rank of value (1 best; for a lower-is-better stat, the lowest). |
@@ -315,18 +315,18 @@ The report dict when `raw=True`; otherwise the dict of DataFrames described in `
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | 10-character NBA game id. |
-| `side` | String | home or away. |
-| `team_id` | Int64 | NBA team id. |
-| `team_abbreviation` | String | Team tricode. |
+| `side` | String | Which side of the game, `home` or `away`. |
+| `team_id` | Int64 | NBA team identifier (`TEAM_ID`). |
+| `team_abbreviation` | String | Team tricode, e.g. `DEN`. |
 | `stat_id` | String | Per-game stat the leaders are ranked on, e.g. pointsPerGame. |
 | `team_value` | Float64 | The team's season per-game value of stat_id. |
 | `rank` | Int64 | Player's rank on the team in stat_id, from 1. |
-| `player_id` | Int64 | NBA player id. |
+| `player_id` | Int64 | NBA player identifier (`PERSON_ID`). |
 | `first_name` | String | Player's first name. |
 | `last_name` | String | Player's last name. |
 | `name_i` | String | First initial and last name, e.g. P. Siakam. |
-| `jersey_number` | String | Jersey number. |
-| `position` | String | Position. |
+| `jersey_number` | String | Player's jersey number, as text. |
+| `position` | String | Listed position, e.g. `G` or `F-C`. |
 | `value` | Float64 | Player's season value of stat_id. |
 
 `keys_to_game`:
@@ -334,9 +334,9 @@ The report dict when `raw=True`; otherwise the dict of DataFrames described in `
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | 10-character NBA game id. |
-| `side` | String | home or away. |
-| `team_id` | Int64 | NBA team id. |
-| `team_abbreviation` | String | Team tricode. |
+| `side` | String | Which side of the game, `home` or `away`. |
+| `team_id` | Int64 | NBA team identifier (`TEAM_ID`). |
+| `team_abbreviation` | String | Team tricode, e.g. `DEN`. |
 | `key_number` | Int64 | Order of the key within the team, from 1. |
 | `headline` | String | Headline of the key. |
 | `text` | String | Generated paragraph explaining the key. |

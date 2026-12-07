@@ -88863,7 +88863,7 @@ nba_game_report:
   shots.period: Period of the shot (5 and up are overtimes).
   shots.game_clock: Game clock at the shot, M:SS.
   shots.shot_clock: Shot clock at the shot, seconds.
-  shots.shot_type: 2pt or 3pt.
+  shots.shot_type: 'Point value of the shot: ``2pt`` or ``3pt``.'
   shots.home_score: Home team's score after the shot (a made shot is counted).
   shots.away_score: Away team's score after the shot (a made shot is counted).
   shots.shot_made: Whether the shot went in (the feed's success).
@@ -88892,7 +88892,7 @@ nba_game_report:
   shots.shooter_speed: Shooter's speed going into the shot, as NBA tracking reports it (unit not stated on the page).
   shots.shot_distance: Shot distance from the basket, as NBA tracking reports it (feet, by its magnitude).
   shots.release_time: 'Release time of the shot, as NBA tracking reports it (seconds, by its magnitude: under about 2).'
-  shots.shot_result: MADE or MISS.
+  shots.shot_result: 'Outcome of the shot: ``MADE`` or ``MISS``.'
   shots.exp_fg_pct: NBA's expected field-goal percentage for the shot (0-1), from its shot-quality model.
   shots.ngss_event_id: NBA tracking (NGSS) event id of the shot, unique within the game.
   shots.x: Shot location x on NBA.com's shot-chart grid (the page's own units).
@@ -88919,13 +88919,13 @@ nba_game_report:
   moments.small_thumbnail: Thumbnail URL of the small rendition.
   moments.small_duration: Clip length of the small rendition, milliseconds.
   top_performers.game_id: 10-character NBA game id.
-  top_performers.player_id: NBA player id.
+  top_performers.player_id: NBA player identifier (``PERSON_ID``).
   top_performers.first_name: Player's first name.
   top_performers.last_name: Player's last name.
   top_performers.team_id: NBA team id of the player's team.
-  top_performers.team_city: Team city.
-  top_performers.team_name: Team nickname.
-  top_performers.team_abbreviation: Team tricode.
+  top_performers.team_city: Team city or region, e.g. ``Denver``.
+  top_performers.team_name: Team nickname, e.g. ``Nuggets``.
+  top_performers.team_abbreviation: Team tricode, e.g. ``DEN``.
   top_performers.stat_category: The stat the player led in, e.g. Points, Rebounds, Assists, 3PM.
   top_performers.stat_value: The player's value of stat_category in the game.
   top_performers.unit_type: Unit of stat_value, e.g. int.
@@ -88972,9 +88972,9 @@ nba_game_report:
   spotlights.matchup_fg3_pct: matchup_fg3m / matchup_fg3a (0-1).
   spotlights.matchup_assists: Opponent's assists in the matchup.
   top_sets.game_id: 10-character NBA game id.
-  top_sets.side: home or away.
-  top_sets.team_id: NBA team id.
-  top_sets.team_abbreviation: Team tricode.
+  top_sets.side: Which side of the game, ``home`` or ``away``.
+  top_sets.team_id: NBA team identifier (``TEAM_ID``).
+  top_sets.team_abbreviation: Team tricode, e.g. ``DEN``.
   top_sets.team_cluster_id: NBA's id of the team's play cluster (a set it runs).
   top_sets.overall_cluster_size: 'Season to date: possessions that ran the set. The five outcome counts below need not
     sum to it (they overshoot by one on some pregame rows).'
@@ -89001,72 +89001,72 @@ nba_game_report:
     them. Postgame: plays from this game; pregame: season-to-date sample plays from earlier games (each play''s ``gameId``
     says which).'
   starters.game_id: 10-character NBA game id.
-  starters.side: home or away.
-  starters.team_id: NBA team id.
-  starters.team_abbreviation: Team tricode.
-  starters.player_id: NBA player id.
+  starters.side: Which side of the game, ``home`` or ``away``.
+  starters.team_id: NBA team identifier (``TEAM_ID``).
+  starters.team_abbreviation: Team tricode, e.g. ``DEN``.
+  starters.player_id: NBA player identifier (``PERSON_ID``).
   starters.first_name: Player's first name.
   starters.last_name: Player's last name.
   starters.name_i: First initial and last name, e.g. P. Siakam.
-  starters.jersey_number: Jersey number.
-  starters.position: Position.
+  starters.jersey_number: Player's jersey number, as text.
+  starters.position: Listed position, e.g. ``G`` or ``F-C``.
   starters.status: Lineup status, e.g. Expected or Confirmed.
   starters.games_played: Season games played before this game.
   starters.points_per_game: Season points per game.
   starters.rebounds_per_game: Season rebounds per game.
   starters.assists_per_game: Season assists per game.
   injuries.game_id: 10-character NBA game id.
-  injuries.side: home or away.
-  injuries.team_id: NBA team id.
-  injuries.team_abbreviation: Team tricode.
-  injuries.player_id: NBA player id.
+  injuries.side: Which side of the game, ``home`` or ``away``.
+  injuries.team_id: NBA team identifier (``TEAM_ID``).
+  injuries.team_abbreviation: Team tricode, e.g. ``DEN``.
+  injuries.player_id: NBA player identifier (``PERSON_ID``).
   injuries.first_name: Player's first name.
   injuries.last_name: Player's last name.
   injuries.name_i: First initial and last name, e.g. P. Siakam.
-  injuries.jersey_number: Jersey number.
-  injuries.position: Position.
+  injuries.jersey_number: Player's jersey number, as text.
+  injuries.position: Listed position, e.g. ``G`` or ``F-C``.
   injuries.status: Injury status, e.g. OUT or GTD.
   injuries.reason: Injury or absence reason.
   players_to_watch.game_id: 10-character NBA game id.
-  players_to_watch.side: home or away.
-  players_to_watch.team_id: NBA team id.
-  players_to_watch.team_abbreviation: Team tricode.
-  players_to_watch.player_id: NBA player id.
+  players_to_watch.side: Which side of the game, ``home`` or ``away``.
+  players_to_watch.team_id: NBA team identifier (``TEAM_ID``).
+  players_to_watch.team_abbreviation: Team tricode, e.g. ``DEN``.
+  players_to_watch.player_id: NBA player identifier (``PERSON_ID``).
   players_to_watch.first_name: Player's first name.
   players_to_watch.last_name: Player's last name.
   players_to_watch.name_i: First initial and last name, e.g. P. Siakam.
-  players_to_watch.jersey_number: Jersey number.
-  players_to_watch.position: Position.
+  players_to_watch.jersey_number: Player's jersey number, as text.
+  players_to_watch.position: Listed position, e.g. ``G`` or ``F-C``.
   players_to_watch.headline: Headline of the player's preview, e.g. per-game averages.
   players_to_watch.summary: Generated preview paragraph.
   players_to_watch.fg_plus: Season FG% above expected (0-1 scale, e.g. 0.022 = 2.2 points).
   players_to_watch.gravity: Season average Gravity.
   players_to_watch.leverage: Season average Leverage on the page's x10 scale (the scale of ``spotlights.leverage_overall`` times 10).
   team_matchup.game_id: 10-character NBA game id.
-  team_matchup.side: home or away.
-  team_matchup.team_id: NBA team id.
-  team_matchup.team_abbreviation: Team tricode.
+  team_matchup.side: Which side of the game, ``home`` or ``away``.
+  team_matchup.team_id: NBA team identifier (``TEAM_ID``).
+  team_matchup.team_abbreviation: Team tricode, e.g. ``DEN``.
   team_matchup.stat_id: Team stat, e.g. offensiveRating, effectiveFieldGoalPct, turnoversPer100.
   team_matchup.value: The team's season value of stat_id.
   team_matchup.rank: League rank of value (1 best; for a lower-is-better stat, the lowest).
   team_leaders.game_id: 10-character NBA game id.
-  team_leaders.side: home or away.
-  team_leaders.team_id: NBA team id.
-  team_leaders.team_abbreviation: Team tricode.
+  team_leaders.side: Which side of the game, ``home`` or ``away``.
+  team_leaders.team_id: NBA team identifier (``TEAM_ID``).
+  team_leaders.team_abbreviation: Team tricode, e.g. ``DEN``.
   team_leaders.stat_id: Per-game stat the leaders are ranked on, e.g. pointsPerGame.
   team_leaders.team_value: The team's season per-game value of stat_id.
   team_leaders.rank: Player's rank on the team in stat_id, from 1.
-  team_leaders.player_id: NBA player id.
+  team_leaders.player_id: NBA player identifier (``PERSON_ID``).
   team_leaders.first_name: Player's first name.
   team_leaders.last_name: Player's last name.
   team_leaders.name_i: First initial and last name, e.g. P. Siakam.
-  team_leaders.jersey_number: Jersey number.
-  team_leaders.position: Position.
+  team_leaders.jersey_number: Player's jersey number, as text.
+  team_leaders.position: Listed position, e.g. ``G`` or ``F-C``.
   team_leaders.value: Player's season value of stat_id.
   keys_to_game.game_id: 10-character NBA game id.
-  keys_to_game.side: home or away.
-  keys_to_game.team_id: NBA team id.
-  keys_to_game.team_abbreviation: Team tricode.
+  keys_to_game.side: Which side of the game, ``home`` or ``away``.
+  keys_to_game.team_id: NBA team identifier (``TEAM_ID``).
+  keys_to_game.team_abbreviation: Team tricode, e.g. ``DEN``.
   keys_to_game.key_number: Order of the key within the team, from 1.
   keys_to_game.headline: Headline of the key.
   keys_to_game.text: Generated paragraph explaining the key.
