@@ -163,20 +163,69 @@ def test_a_team_rebound_after_a_players_board_does_not_win_the_miss(
     old: list[dict[str, object]], new: list[dict[str, object]], want: str
 ) -> None:
     # rows after a jump ball: the old possession's, then the new one's, which closes on a made field goal
-    rows = [(0, {"is_jump_ball": True}), *((0, r) for r in old), *((1, r) for r in new)]
-    rows.append((1, {"is_field_goal": True, "is_made_shot": True}))
+    out = _new_possession([(0, {"is_jump_ball": True}), *((0, r) for r in old), *((1, r) for r in new)])
+    assert out["possession_start_type"].to_list() == [want]
+
+
+def _new_possession(rows: list[tuple[int, dict[str, object]]]) -> pl.DataFrame:
+    """``_starts`` of possession 1, the rows given (possession, flags) then possession 1's made field goal.
+
+    Row i is at 600 - i seconds unless its flags set ``_sec``.
+    """
+    rows = [*rows, (1, {"is_field_goal": True, "is_made_shot": True})]
     flags = ("is_rebound", "is_team_play", "is_timeout", "is_field_goal", "is_made_shot", "is_missed_shot")
     flags += ("_shoot_by_other", "_bonus_by_other", "is_free_throw", "_made_ft", "is_live_ball_turnover")
     flags += ("is_turnover", "is_jump_ball", "is_deadball_rebound")
     base = {"game_id": "g", "_period": 1, "_period_len": 720.0, "timeout_type": None, "ft_kind": None}
     ev = pl.DataFrame(
         [
-            {**base, **dict.fromkeys(flags, False), **r, "_poss": poss, "_ord": i, "_sec": 600.0 - i}
+            {**base, **dict.fromkeys(flags, False), "_sec": 600.0 - i, **r, "_poss": poss, "_ord": i}
             for i, (poss, r) in enumerate(rows)
         ]
     )
-    out = _starts(ev).filter(pl.col("_poss") == 1)
+    return _starts(ev).filter(pl.col("_poss") == 1)
+
+
+_JUMP = {"is_jump_ball": True}
+_TIE_UP = {"is_jump_ball": True, "_sec": 598.0}  # at the team rebound's clock (row 2)
+_MAKE = {"is_field_goal": True, "is_made_shot": True}
+_TIMEOUT = {"is_timeout": True, "timeout_type": "full"}
+
+
+@pytest.mark.parametrize(
+    ("rows", "want", "start_sec", "to_base"),
+    [
+        # a tie-up on the rebound: the team rebound closes the old possession and records the held ball, at its clock
+        ([(0, _JUMP), (0, _MISS), (0, _TEAM_REB), (1, _TIE_UP)], "after_jump_ball", 598.0, 0),
+        # a held ball 20 s after the team rebound's inbound is no hand-over: the dead-ball start stands
+        (
+            [(0, _JUMP), (0, _MISS), (0, _TEAM_REB), (1, {"is_jump_ball": True, "_sec": 578.0})],
+            "after_other_dead_ball",
+            599.0,
+            0,
+        ),
+        # no hand-over since the old possession began (its first row is the period's): the held ball is it
+        ([(0, {}), (1, _JUMP)], "after_jump_ball", 599.0, 0),
+        # a timeout before the held ball is no timeout after the hand-over
+        (
+            [(0, _JUMP), (0, _MISS), (0, _TEAM_REB), (0, {**_TIMEOUT, "_sec": 598.0}), (1, _TIE_UP)],
+            "after_jump_ball",
+            598.0,
+            1,
+        ),
+        # a held ball after a player's board or a make stays in the possession that began
+        ([(0, _JUMP), (0, _MISS), (0, _PLAYER_REB), (1, _JUMP)], "after_def_rebound", 599.0, 0),
+        ([(0, _JUMP), (0, _MAKE), (1, _JUMP)], "after_made_fg", 599.0, 0),
+    ],
+    ids=["tie-up", "held-ball-later", "held-ball-no-hand-over", "timeout-before-held-ball", "board", "make"],
+)
+def test_a_held_ball_opening_a_possession_is_its_hand_over(
+    rows: list[tuple[int, dict[str, object]]], want: str, start_sec: float, to_base: int
+) -> None:
+    out = _new_possession(rows)
     assert out["possession_start_type"].to_list() == [want]
+    assert out["_start_sec"].to_list() == [start_sec]
+    assert out["_to_base"].to_list() == [to_base]
 
 
 @pytest.mark.parametrize("case", ALL)
@@ -286,11 +335,17 @@ def test_starts_clock_and_ato(case: Path | str) -> None:
         rebs = [rows[k] for k in window if rows[k]["is_rebound"]]
         if rebs and all(x["is_team_play"] for x in rebs):
             want = "after_other_dead_ball"
+        # a held ball opening the possession is its hand-over when the start would otherwise be a dead ball
+        # (after a team rebound only at its clock: a tie-up on the rebound)
+        tie_up = h is None or any(x["is_team_play"] and x["_sec"] == first["_sec"] for x in rebs)
+        jump = bool(first["is_jump_ball"]) and want == "after_other_dead_ball" and tie_up
+        if jump:
+            want = "after_jump_ball"
         assert first["possession_start_type"] == want, (poss, first.get("text") or first.get("event_description"))
-        start = first["_sec"] if won_miss or h is None else rows[h]["_sec"]
+        start = first["_sec"] if won_miss or jump or h is None else rows[h]["_sec"]
         assert first["seconds_into_possession"] == max(start - first["_sec"], 0.0)
         # ATO: a team timeout after that point and before the possession's first action
-        base = s0 if won_miss else (h if h is not None else s0 - 1)
+        base = s0 if won_miss else (s0 - 1 if jump or h is None else h)
         j = next((k for k in range(s0, len(rows)) if rows[k]["_poss"] == poss and _action(rows[k])), None)
         end = j if j is not None else max(k for k in range(s0, len(rows)) if rows[k]["_poss"] == poss) + 1
         team_to = any(x["is_timeout"] and x["timeout_type"] != "official" for x in rows[base + 1 : end])
