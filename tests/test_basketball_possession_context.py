@@ -19,6 +19,7 @@ import pytest
 from sportsdataverse._basketball_possession_context import (
     NCAA_CONTEXT_SCHEMA,
     ESPN_CONTEXT_SCHEMA,
+    _starts,
     espn_possession_context,
     ncaa_possession_context,
     possession_context,
@@ -138,6 +139,44 @@ def test_columns_and_period_starts(case: Path | str) -> None:
 def test_team_rebound_starts_by_hand(case: Path | str, poss: int, want: str) -> None:
     _, _, rows = _load(case)
     assert next(r for r in rows if r["_poss"] == poss)["possession_start_type"] == want
+
+
+_MISS = {"is_field_goal": True, "is_missed_shot": True}
+_FT_MISS = {"is_free_throw": True, "ft_kind": "regular"}
+_PLAYER_REB = {"is_rebound": True}
+_TEAM_REB = {"is_rebound": True, "is_team_play": True}
+_DEADBALL_REB = {"is_rebound": True, "is_team_play": True, "is_deadball_rebound": True}
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "want"),
+    [
+        ([_MISS, _TEAM_REB], [], "after_other_dead_ball"),
+        ([_MISS], [_TEAM_REB], "after_other_dead_ball"),
+        ([_MISS, _PLAYER_REB, _TEAM_REB], [], "after_def_rebound"),
+        ([_FT_MISS, _FT_MISS, _PLAYER_REB, _DEADBALL_REB], [], "after_def_rebound"),
+        ([_FT_MISS, _FT_MISS, _PLAYER_REB], [_DEADBALL_REB], "after_def_rebound"),
+    ],
+    ids=["team-old", "team-new", "player-then-team-old", "ft-deadball-old", "ft-deadball-new"],
+)
+def test_a_team_rebound_after_a_players_board_does_not_win_the_miss(
+    old: list[dict[str, object]], new: list[dict[str, object]], want: str
+) -> None:
+    # rows after a jump ball: the old possession's, then the new one's, which closes on a made field goal
+    rows = [(0, {"is_jump_ball": True}), *((0, r) for r in old), *((1, r) for r in new)]
+    rows.append((1, {"is_field_goal": True, "is_made_shot": True}))
+    flags = ("is_rebound", "is_team_play", "is_timeout", "is_field_goal", "is_made_shot", "is_missed_shot")
+    flags += ("_shoot_by_other", "_bonus_by_other", "is_free_throw", "_made_ft", "is_live_ball_turnover")
+    flags += ("is_turnover", "is_jump_ball", "is_deadball_rebound")
+    base = {"game_id": "g", "_period": 1, "_period_len": 720.0, "timeout_type": None, "ft_kind": None}
+    ev = pl.DataFrame(
+        [
+            {**base, **dict.fromkeys(flags, False), **r, "_poss": poss, "_ord": i, "_sec": 600.0 - i}
+            for i, (poss, r) in enumerate(rows)
+        ]
+    )
+    out = _starts(ev).filter(pl.col("_poss") == 1)
+    assert out["possession_start_type"].to_list() == [want]
 
 
 @pytest.mark.parametrize("case", ALL)

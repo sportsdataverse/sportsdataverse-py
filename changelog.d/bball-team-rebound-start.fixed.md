@@ -1,3 +1,3 @@
-- **Basketball:** a team rebound that wins a miss (out of bounds, an inbound) now starts the next possession as
-  `after_other_dead_ball`, not `after_def_rebound`, as the stats.nba.com possession engine types it; those
-  possessions no longer count as transition. (#1592)
+- **Basketball:** a team rebound that alone wins a miss (out of bounds, an inbound) now starts the next possession
+  as `after_other_dead_ball`, as the stats.nba.com engine types it, no longer transition; a miss a player's
+  rebound won stays `after_def_rebound`. (#1592)

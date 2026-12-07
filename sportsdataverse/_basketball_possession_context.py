@@ -192,14 +192,17 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
             for c in ("_code", "_ord", "_sec", "_period", "_to_cum")
         ),
         pl.col("_to_cum").shift(1).over(**_over()).fill_null(0).alias("_to_before"),
-        # the last rebound strictly before this row: where, and whether the team (not a player) was credited
+        # the last rebound, and the last player (not team) rebound, strictly before this row
         *(
-            pl.when(_true("is_rebound")).then(c).forward_fill().shift(1).over(**_over()).alias(f"_lastreb{n}")
-            for n, c in (("_ord", pl.col("_ord")), ("_team", _true("is_team_play")))
+            pl.when(reb).then(pl.col("_ord")).forward_fill().shift(1).over(**_over()).alias(name)
+            for name, reb in (
+                ("_lastreb_ord", _true("is_rebound")),
+                ("_lastpreb_ord", _true("is_rebound") & ~_true("is_team_play")),
+            )
         ),
     )
     need = [_G, "_poss", "_ord", "_period", "_sec", "_period_len", "_to_cum", "_to_before", "is_rebound"]
-    need += ["is_team_play", "_lastreb_ord", "_lastreb_team"]
+    need += ["is_team_play", "_lastreb_ord", "_lastpreb_ord"]
     need += [f"_last{c}" for c in ("_code", "_ord", "_sec", "_period", "_to_cum")]
     first = ev.filter(pl.col("_poss").is_not_null()).group_by(_G, "_poss").agg(pl.col(need[2:]).sort_by("_ord").first())
     prev_start = pl.col("_ord").shift(1).over(_G, order_by="_ord")
@@ -215,16 +218,12 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
     won_miss = rebound & (~seen | (pl.col("_last_code") == "after_def_rebound"))
     # a team rebound of a miss (the ball out of bounds) restarts from an inbound: a dead-ball start, as pbpstats
     # and the v3 engine type it, whether the rebound closes the last possession or opens this one
-    # ... unless a player's rebound already won it on the old possession (stats.ncaa.org logs the defensive board
-    # there, then may open the new one with a dead-ball team rebound credited to the offense)
-    reb_after_miss = (
-        seen
-        & (pl.col("_last_code") == "after_def_rebound")
-        & (pl.col("_lastreb_ord") > pl.col("_last_ord")).fill_null(False)
-    )
-    team_reb = (won_miss & _true("is_team_play") & ~(reb_after_miss & ~_true("_lastreb_team"))) | (
-        ~rebound & reb_after_miss & _true("_lastreb_team")
-    )
+    # ... unless a player's rebound already won it on the old possession, whatever team rebound is logged after it
+    # (stats.ncaa.org logs the defensive board there, then may log a dead-ball team rebound on either possession)
+    after_miss = seen & (pl.col("_last_code") == "after_def_rebound")
+    reb_after_miss = after_miss & (pl.col("_lastreb_ord") > pl.col("_last_ord")).fill_null(False)
+    player_won = after_miss & (pl.col("_lastpreb_ord") > pl.col("_last_ord")).fill_null(False)
+    team_reb = ~player_won & ((won_miss & _true("is_team_play")) | (~rebound & reb_after_miss))
     kind = (
         pl.when(new_period)
         .then(pl.lit("period_start"))

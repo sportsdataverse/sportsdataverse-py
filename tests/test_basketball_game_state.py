@@ -189,6 +189,9 @@ def test_v3_start_types_match_the_engine(path: Path) -> None:
     ).is_empty()
     # a miss won by a player's rebound vs by a team rebound (out of bounds): the engine's OffMissedShot / OffDeadball
     assert (j.filter(pl.col("possession_start_type") == "OffMissedShot")["ours"] == "after_def_rebound").all()
+    assert (
+        j.filter(pl.col("possession_start_type") == "OffLiveBallTurnover")["ours"] == "after_live_ball_turnover"
+    ).all()
     team = j.filter((pl.col("possession_start_type") == "OffDeadball") & (pl.col("event_type") == "rebound"))
     # 0011700010 #168: a team rebound then a player rebound of one blocked miss; the engine keys on the team row
     off = team.filter(~pl.col("ours").is_in(["after_other_dead_ball", "period_start"]))["possession_number"]
