@@ -546,9 +546,12 @@ def test_the_mens_clock_by_game_date() -> None:
         "07/01/2015",
         "12/03/2026",
         "2015-01-03",
+        " 01/03/2015 ",
         "01/03/15",
+        "n/a",
     ]
-    assert _clocks(pl.Series([*text, None], dtype=pl.String)) == [45.0, 35.0, 35.0, 35.0, 30.0, 30.0, None, None, None]
+    want = [45.0, 35.0, 35.0, 35.0, 30.0, 30.0, 35.0, 35.0, None, None, None]
+    assert _clocks(pl.Series([*text, None], dtype=pl.String)) == want
     # a build whose loader typed the column: a date, or all null
     days = pl.Series(["06/30/2015", "07/01/2015"]).str.strptime(pl.Date, "%m/%d/%Y")
     assert _clocks(days) == [35.0, 30.0]
@@ -610,19 +613,20 @@ class _Page:
     ],
 )
 def test_the_ncaa_scrapers_pass_the_mens_clock(monkeypatch, page: str, scrape: Any, want: bool) -> None:
-    # the men's scrapers ask for the men's clock; the women's never do
+    # the men's scrapers ask for the men's clock; the women's never do. The parser's own game_date (01/03/2015) reads
+    # as 2014-15's 35 seconds
     import sportsdataverse.mbb.mbb_ncaa_game_pbp as m
 
-    seen: list[bool] = []
+    seen: list[tuple[bool, list[float | None]]] = []
     real = m.add_ncaa_pbp_columns
 
     def spy(pbp: pl.DataFrame, *, mens: bool = False) -> pl.DataFrame:
-        seen.append(mens)
+        seen.append((mens, _clocks(pbp["game_date"].unique())))
         return real(pbp, mens=mens)
 
     monkeypatch.setattr(m, "add_ncaa_pbp_columns", spy)
     scrape(_Page(gzip.decompress((FX / "ncaa" / "descriptors" / f"{page}.html.gz").read_bytes()).decode("utf-8")))
-    assert seen and set(seen) == {want}
+    assert seen and set(map(str, seen)) == {str((want, [35.0]))}
 
 
 def test_a_pro_game_in_halves_has_no_fourth_foul_overtime_rule() -> None:
