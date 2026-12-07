@@ -521,9 +521,9 @@ Shot quality (shot difficulty) leaders, one row per qualified shooter; 2025-26 o
 | `player_id` | Int64 | Unique player identifier (nba.com / wnba.com `PERSON_ID`). |
 | `first_name` | String | Player's first name. |
 | `last_name` | String | Player's last name. |
-| `player_name` | String | Player name. |
+| `player_name` | String | Player's full name. |
 | `jersey_num` | String | Player's jersey number. |
-| `position` | String | Listed roster position (G, F, C, etc.). |
+| `position` | String | Listed position (e.g. `G-F`). |
 | `team_id` | Int64 | Unique team identifier of the player's team. |
 | `team_city` | String | Team city or region (e.g. `Oklahoma City`; `Las Vegas` in the WNBA). |
 | `team_name` | String | Team nickname (e.g. `Thunder`; `Aces` in the WNBA); the city is `team_city`. |

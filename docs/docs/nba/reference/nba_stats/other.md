@@ -678,7 +678,7 @@ Gravity leaders, one row per qualified player; 2025-26 onward.
 | `team_city` | String | Team city or region (e.g. `Oklahoma City`; `Las Vegas` in the WNBA). |
 | `frames` | Int64 | Tracking frames counted for the player; the four `*frames` columns below sum to it. |
 | `gravityscore` | Float64 | Gravity score: nba.com's model of how much defensive attention the player draws (higher = pulls defenders toward him or her; can be negative). Unpublished formula. |
-| `avggravityscore` | Float64 | nba.com's averaged gravity score, a second aggregation of the same measure (its weighting is unpublished; in 2025-26 it differs from `gravityscore` by up to about 3). |
+| `avggravityscore` | Float64 | nba.com's averaged gravity score, a second aggregation of the same measure (its weighting is unpublished; in the NBA 2025-26 it differs from `gravityscore` by up to about 3). |
 | `onballperimeterframes` | Int64 | Tracking frames with the player with the ball on the perimeter. |
 | `onballperimetergravityscore` | Float64 | Gravity score on the frames with the player with the ball on the perimeter. |
 | `avgonballperimetergravityscore` | Float64 | Averaged gravity score on the frames with the player with the ball on the perimeter (as `avggravityscore`). |

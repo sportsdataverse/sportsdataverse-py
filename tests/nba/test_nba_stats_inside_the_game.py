@@ -166,3 +166,14 @@ _LIVE = [
 def test_live_inside_the_game(fn, kwargs):
     df = fn(**kwargs)
     assert isinstance(df, pl.DataFrame) and df.height > 0
+
+
+def test_run_together_ids_are_split():
+    df, _, _ = _run(nba_stats.nba_stats_shotqualityleaders, "cap_shotqualityleaders_nba.json")
+    assert df.columns[:4] == ["player_id", "first_name", "last_name", "player_name"]
+    assert {"team_id", "team_abbreviation", "team_name", "team_city", "jersey_num"} <= set(df.columns)
+
+
+def test_id_split_never_collides_with_an_existing_key():
+    df = parse_nba_stats_result_sets({"leaders": [{"PLAYERID": 1, "PLAYER_ID": 2, "TEAMID": 3}]})
+    assert df.height == 1 and df.columns == ["playerid", "player_id", "team_id"]

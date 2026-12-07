@@ -154,7 +154,8 @@ def _row_list_result_set(name: str, records: list) -> dict:
     headers = list(dict.fromkeys(k for r in rows for k in r))
     return {
         "name": name,
-        "headers": [_ROW_LIST_ID_KEYS.get(h, h) for h in headers],
+        # never rename onto a key the rows already carry (a duplicate column would empty the frame)
+        "headers": [_ROW_LIST_ID_KEYS[h] if _ROW_LIST_ID_KEYS.get(h, h) not in headers else h for h in headers],
         "rowSet": [[r.get(h) for h in headers] for r in rows],
     }
 

@@ -88824,7 +88824,8 @@ add_ctg_shot_zones:
   jump_ball_recoverer_name: On a jump-ball row, the player who gained the tip, from the description's ``Tip to X``; null elsewhere
     and when none is named.
 shotqualityleaders:
-  playername: Player's full name.
+  player_name: Player's full name.
+  position: Listed position (e.g. ``G-F``).
   jersey_num: Player's jersey number.
   avgshotquality: 'Average shot quality of the player''s field-goal attempts: nba.com''s modeled make probability of each
     shot, 0-1.'
@@ -88921,7 +88922,7 @@ gravityleaders:
   gravityscore: 'Gravity score: nba.com''s model of how much defensive attention the player draws (higher = pulls defenders
     toward him or her; can be negative). Unpublished formula.'
   avggravityscore: nba.com's averaged gravity score, a second aggregation of the same measure (its weighting is unpublished;
-    in 2025-26 it differs from ``gravityscore`` by up to about 3).
+    in the NBA 2025-26 it differs from ``gravityscore`` by up to about 3).
   onballperimeterframes: Tracking frames with the player with the ball on the perimeter.
   onballperimetergravityscore: Gravity score on the frames with the player with the ball on the perimeter.
   avgonballperimetergravityscore: Averaged gravity score on the frames with the player with the ball on the perimeter (as
