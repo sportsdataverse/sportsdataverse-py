@@ -2412,7 +2412,7 @@ def wnba_stats_gravityleaders(
 
     Args:
         league_id: LeagueID query parameter.
-        season: Season, a year, e.g. ``2025``. Defaults by a calendar cutoff: the current year from June (before June the previous year, even once the new season has rows). 2024 and earlier answer HTTP 500.
+        season: Season, a year, e.g. ``2025``. Defaults by a calendar cutoff, not by rows: the current year from June (before June the previous year); with ``Playoffs``, from October (so in September, the previous year). 2024 and earlier answer HTTP 500.
         season_type: Season type label, ``Regular Season`` (the default) or ``Playoffs``.
         team_id_nullable: Team filter; ``0`` (the default) for every team.
         return_parsed: parse the payload through parse_wnba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -7640,7 +7640,7 @@ def wnba_stats_shotqualityleaders(
 
     Args:
         league_id: LeagueID query parameter.
-        season: Season, a year, e.g. ``2025``. Defaults by a calendar cutoff: the current year from June (before June the previous year, even once the new season has rows). 2024 and earlier answer HTTP 500.
+        season: Season, a year, e.g. ``2025``. Defaults by a calendar cutoff, not by rows: the current year from June (before June the previous year); with ``Playoffs``, from October (so in September, the previous year). 2024 and earlier answer HTTP 500.
         season_type: Season type label, ``Regular Season`` (the default) or ``Playoffs``.
         team_id_nullable: Team filter; ``0`` (the default) for every team.
         return_parsed: parse the payload through parse_wnba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.

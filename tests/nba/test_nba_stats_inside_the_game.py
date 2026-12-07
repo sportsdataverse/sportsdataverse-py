@@ -177,3 +177,22 @@ def test_run_together_ids_are_split():
 def test_id_split_never_collides_with_an_existing_key():
     df = parse_nba_stats_result_sets({"leaders": [{"PLAYERID": 1, "PLAYER_ID": 2, "TEAMID": 3}]})
     assert df.height == 1 and df.columns == ["playerid", "player_id", "team_id"]
+
+
+@pytest.mark.parametrize(
+    ("league", "slug", "day", "season_type", "want"),
+    [
+        ("10", "gravityleaders", "2026-09-15", "Playoffs", "2025"),  # documented: WNBA playoffs from October
+        ("10", "shotqualityleaders", "2026-10-01", "Playoffs", "2026"),
+        ("10", "gravityleaders", "2026-06-01", "Regular Season", "2026"),
+        ("00", "handlescore", "2026-04-20", "Playoffs", "2024-25"),  # NBA playoffs from May of the second year
+        ("00", "handlescore", "2026-05-01", "Playoffs", "2025-26"),
+        ("00", "gravityleaders", "2026-10-30", "Regular Season", "2025-26"),  # new season from November
+    ],
+)
+def test_documented_season_default_cutoffs(league, slug, day, season_type, want):
+    from datetime import date
+
+    from sportsdataverse.nba.nba_stats_runtime import _latest_season
+
+    assert _latest_season(league, slug, today=date.fromisoformat(day), season_type=season_type) == want

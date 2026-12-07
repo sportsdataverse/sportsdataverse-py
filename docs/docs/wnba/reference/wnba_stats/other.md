@@ -646,7 +646,7 @@ Gravity leaders, one row per qualified player; 2025 onward.
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `LeagueID` | `league_id` |  |  | `Y` |  |
-| `Season` | `season` |  |  | `Y` | Season, a year, e.g. ``2025``. Defaults by a calendar cutoff: the current year from June (before June the previous year, even once the new season has rows). 2024 and earlier answer HTTP 500. |
+| `Season` | `season` |  |  | `Y` | Season, a year, e.g. ``2025``. Defaults by a calendar cutoff, not by rows: the current year from June (before June the previous year); with ``Playoffs``, from October (so in September, the previous year). 2024 and earlier answer HTTP 500. |
 | `SeasonType` | `season_type` |  |  | `Y` | Season type label, ``Regular Season`` (the default) or ``Playoffs``. |
 | `TeamID` | `team_id_nullable` |  |  | `Y` | Team filter; ``0`` (the default) for every team. |
 

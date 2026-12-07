@@ -1965,7 +1965,7 @@ def nba_stats_dunkscoreleaders(
 
     Args:
         league_id: LeagueID query parameter.
-        season: Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the new season from November (through late October the previous one, even once the new season has rows). Seasons before the first one in the summary answer HTTP 500.
+        season: Season label, e.g. ``2025-26``. Defaults by a calendar cutoff, not by rows: the new season from November (through late October the previous one); with ``Playoffs`` or ``PlayIn``, from May of the season's second year. Seasons before the first one in the summary answer HTTP 500.
         season_type: Season type label: ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup).
         team_id_nullable: Team filter; ``0`` (the default) for every team.
         player_id_nullable: Player filter; leave it ``None`` for every player (an empty string is HTTP 400).
@@ -2388,7 +2388,7 @@ def nba_stats_gravityleaders(
 
     Args:
         league_id: LeagueID query parameter.
-        season: Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the new season from November (through late October the previous one, even once the new season has rows). Seasons before the first one in the summary answer HTTP 500.
+        season: Season label, e.g. ``2025-26``. Defaults by a calendar cutoff, not by rows: the new season from November (through late October the previous one); with ``Playoffs`` or ``PlayIn``, from May of the season's second year. Seasons before the first one in the summary answer HTTP 500.
         season_type: Season type label: ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup).
         team_id_nullable: Team filter; ``0`` (the default) for every team.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -2450,7 +2450,7 @@ def nba_stats_handlescore(
 
     Args:
         league_id: LeagueID query parameter.
-        season: Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the new season from November (through late October the previous one, even once the new season has rows). Seasons before the first one in the summary answer HTTP 500.
+        season: Season label, e.g. ``2025-26``. Defaults by a calendar cutoff, not by rows: the new season from November (through late October the previous one); with ``Playoffs`` or ``PlayIn``, from May of the season's second year. Seasons before the first one in the summary answer HTTP 500.
         season_type: Season type label: ``Regular Season`` (the default) or ``Playoffs``; ``PlayIn`` and ``IST`` answer HTTP 500.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
@@ -5768,7 +5768,7 @@ def nba_stats_leverageleaders(
 
     Args:
         league_id: LeagueID query parameter.
-        season: Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the new season from November (through late October the previous one, even once the new season has rows). Seasons before the first one in the summary answer HTTP 500.
+        season: Season label, e.g. ``2025-26``. Defaults by a calendar cutoff, not by rows: the new season from November (through late October the previous one); with ``Playoffs`` or ``PlayIn``, from May of the season's second year. Seasons before the first one in the summary answer HTTP 500.
         season_type: Season type label: ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup).
         team_id_nullable: Team filter; ``0`` (the default) for every team.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -8953,7 +8953,7 @@ def nba_stats_shotqualityleaders(
 
     Args:
         league_id: LeagueID query parameter.
-        season: Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the new season from November (through late October the previous one, even once the new season has rows). Seasons before the first one in the summary answer HTTP 500.
+        season: Season label, e.g. ``2025-26``. Defaults by a calendar cutoff, not by rows: the new season from November (through late October the previous one); with ``Playoffs`` or ``PlayIn``, from May of the season's second year. Seasons before the first one in the summary answer HTTP 500.
         season_type: Season type label: ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup).
         team_id_nullable: Team filter; ``0`` (the default) for every team.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
@@ -11482,7 +11482,7 @@ def nba_stats_zonedefenseteamleaders(
 
     Args:
         league_id: LeagueID query parameter.
-        season: Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the new season from November (through late October the previous one, even once the new season has rows). Seasons before the first one in the summary answer HTTP 500.
+        season: Season label, e.g. ``2025-26``. Defaults by a calendar cutoff, not by rows: the new season from November (through late October the previous one); with ``Playoffs`` or ``PlayIn``, from May of the season's second year. Seasons before the first one in the summary answer HTTP 500.
         season_type: Season type label: ``Regular Season`` (the default), ``Playoffs`` or ``PlayIn``; ``IST`` answers HTTP 500.
         type_grouping: ``defense`` (the default) or ``offense``: the team's zone possessions on defense or on offense. The API's ``type`` parameter, echoed back as ``typeGrouping``.
         return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.

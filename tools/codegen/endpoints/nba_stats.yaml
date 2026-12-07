@@ -1141,10 +1141,10 @@ endpoints:
     query_key: LeagueID
     type: str
   - default: null
-    description: 'Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the
-      new season from November (through late October the previous one, even once the
-      new season has rows). Seasons before the first one in the summary answer HTTP
-      500.'
+    description: 'Season label, e.g. ``2025-26``. Defaults by a calendar cutoff, not
+      by rows: the new season from November (through late October the previous one);
+      with ``Playoffs`` or ``PlayIn``, from May of the season''s second year. Seasons
+      before the first one in the summary answer HTTP 500.'
     name: season
     query_key: Season
     transform: season_latest_with_data
@@ -1407,10 +1407,10 @@ endpoints:
     query_key: LeagueID
     type: str
   - default: null
-    description: 'Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the
-      new season from November (through late October the previous one, even once the
-      new season has rows). Seasons before the first one in the summary answer HTTP
-      500.'
+    description: 'Season label, e.g. ``2025-26``. Defaults by a calendar cutoff, not
+      by rows: the new season from November (through late October the previous one);
+      with ``Playoffs`` or ``PlayIn``, from May of the season''s second year. Seasons
+      before the first one in the summary answer HTTP 500.'
     name: season
     query_key: Season
     transform: season_latest_with_data
@@ -1453,10 +1453,10 @@ endpoints:
     query_key: LeagueID
     type: str
   - default: null
-    description: 'Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the
-      new season from November (through late October the previous one, even once the
-      new season has rows). Seasons before the first one in the summary answer HTTP
-      500.'
+    description: 'Season label, e.g. ``2025-26``. Defaults by a calendar cutoff, not
+      by rows: the new season from November (through late October the previous one);
+      with ``Playoffs`` or ``PlayIn``, from May of the season''s second year. Seasons
+      before the first one in the summary answer HTTP 500.'
     name: season
     query_key: Season
     transform: season_latest_with_data
@@ -4928,10 +4928,10 @@ endpoints:
     query_key: LeagueID
     type: str
   - default: null
-    description: 'Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the
-      new season from November (through late October the previous one, even once the
-      new season has rows). Seasons before the first one in the summary answer HTTP
-      500.'
+    description: 'Season label, e.g. ``2025-26``. Defaults by a calendar cutoff, not
+      by rows: the new season from November (through late October the previous one);
+      with ``Playoffs`` or ``PlayIn``, from May of the season''s second year. Seasons
+      before the first one in the summary answer HTTP 500.'
     name: season
     query_key: Season
     transform: season_latest_with_data
@@ -7968,10 +7968,10 @@ endpoints:
     query_key: LeagueID
     type: str
   - default: null
-    description: 'Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the
-      new season from November (through late October the previous one, even once the
-      new season has rows). Seasons before the first one in the summary answer HTTP
-      500.'
+    description: 'Season label, e.g. ``2025-26``. Defaults by a calendar cutoff, not
+      by rows: the new season from November (through late October the previous one);
+      with ``Playoffs`` or ``PlayIn``, from May of the season''s second year. Seasons
+      before the first one in the summary answer HTTP 500.'
     name: season
     query_key: Season
     transform: season_latest_with_data
@@ -10432,10 +10432,10 @@ endpoints:
     query_key: LeagueID
     type: str
   - default: null
-    description: 'Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the
-      new season from November (through late October the previous one, even once the
-      new season has rows). Seasons before the first one in the summary answer HTTP
-      500.'
+    description: 'Season label, e.g. ``2025-26``. Defaults by a calendar cutoff, not
+      by rows: the new season from November (through late October the previous one);
+      with ``Playoffs`` or ``PlayIn``, from May of the season''s second year. Seasons
+      before the first one in the summary answer HTTP 500.'
     name: season
     query_key: Season
     transform: season_latest_with_data

@@ -216,14 +216,15 @@ _ITG_DOCS: Dict[str, Dict[str, tuple]] = {
 _ITG_SEASON_EXAMPLE = {"nba_stats": "2025-26", "wnba_stats": "2025"}
 _ITG_SEASON_DOCS = {
     "nba_stats": (
-        "Season label, e.g. ``2025-26``. Defaults by a calendar cutoff: the new season from November (through "
-        "late October the previous one, even once the new season has rows). Seasons before the first one in the "
-        "summary answer HTTP 500.",
+        "Season label, e.g. ``2025-26``. Defaults by a calendar cutoff, not by rows: the new season from November "
+        "(through late October the previous one); with ``Playoffs`` or ``PlayIn``, from May of the season's second "
+        "year. Seasons before the first one in the summary answer HTTP 500.",
         "Season type label: ``Regular Season`` (the default), ``Playoffs``, ``PlayIn`` or ``IST`` (the NBA Cup).",
     ),
     "wnba_stats": (
-        "Season, a year, e.g. ``2025``. Defaults by a calendar cutoff: the current year from June (before June the "
-        "previous year, even once the new season has rows). 2024 and earlier answer HTTP 500.",
+        "Season, a year, e.g. ``2025``. Defaults by a calendar cutoff, not by rows: the current year from June "
+        "(before June the previous year); with ``Playoffs``, from October (so in September, the previous year). "
+        "2024 and earlier answer HTTP 500.",
         "Season type label, ``Regular Season`` (the default) or ``Playoffs``.",
     ),
 }
