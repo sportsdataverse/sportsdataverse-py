@@ -86966,13 +86966,15 @@ espn_mbb_pbp:
     hand-over since the previous possession began: after_made_fg, after_made_ft (not a technical or flagrant free throw, after
     which the ball stays), after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or after_def_rebound for a
     missed shot or free throw that a player''s rebound won (ESPN keys that rebound on the new possession); after_other_dead_ball
-    when a team rebound won the miss (out of bounds, an inbound) or no hand-over came. Null on a row in no possession.'
+    when a team rebound won the miss (out of bounds, an inbound) or no hand-over came, unless a held ball opens the possession
+    at the team rebound''s clock (a tie-up on the rebound) or after no hand-over (after_jump_ball). Null on a row in no possession.'
   is_ato: True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over
     (or the possession's first-row rebound) and its first field-goal attempt, free throw or turnover; False otherwise; null
     on a row in no possession.
   seconds_into_possession: 'Period-clock seconds since the possession began, Float64: since the hand-over, the period''s start
     for period_start (12:00 for an NBA quarter, 10:00 for a WNBA or women''s college quarter, 20:00 for a half, 5:00 for an
-    overtime), or the rebound when the possession''s first row is a rebound that won a miss; never negative. Null on a row
+    overtime), or the rebound or held ball when the possession''s first row is a rebound that won a miss or a held ball;
+    never negative. Null on a row
     in no possession.'
   is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live (not
     dead-ball) offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came
@@ -87155,13 +87157,15 @@ espn_nba_pbp:
     hand-over since the previous possession began: after_made_fg, after_made_ft (not a technical or flagrant free throw, after
     which the ball stays), after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or after_def_rebound for a
     missed shot or free throw that a player''s rebound won (ESPN keys that rebound on the new possession); after_other_dead_ball
-    when a team rebound won the miss (out of bounds, an inbound) or no hand-over came. Null on a row in no possession.'
+    when a team rebound won the miss (out of bounds, an inbound) or no hand-over came, unless a held ball opens the possession
+    at the team rebound''s clock (a tie-up on the rebound) or after no hand-over (after_jump_ball). Null on a row in no possession.'
   is_ato: True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over
     (or the possession's first-row rebound) and its first field-goal attempt, free throw or turnover; False otherwise; null
     on a row in no possession.
   seconds_into_possession: 'Period-clock seconds since the possession began, Float64: since the hand-over, the period''s start
     for period_start (12:00 for an NBA quarter, 10:00 for a WNBA or women''s college quarter, 20:00 for a half, 5:00 for an
-    overtime), or the rebound when the possession''s first row is a rebound that won a miss; never negative. Null on a row
+    overtime), or the rebound or held ball when the possession''s first row is a rebound that won a miss or a held ball;
+    never negative. Null on a row
     in no possession.'
   is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live (not
     dead-ball) offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came
@@ -87344,13 +87348,15 @@ espn_wbb_pbp:
     hand-over since the previous possession began: after_made_fg, after_made_ft (not a technical or flagrant free throw, after
     which the ball stays), after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or after_def_rebound for a
     missed shot or free throw that a player''s rebound won (ESPN keys that rebound on the new possession); after_other_dead_ball
-    when a team rebound won the miss (out of bounds, an inbound) or no hand-over came. Null on a row in no possession.'
+    when a team rebound won the miss (out of bounds, an inbound) or no hand-over came, unless a held ball opens the possession
+    at the team rebound''s clock (a tie-up on the rebound) or after no hand-over (after_jump_ball). Null on a row in no possession.'
   is_ato: True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over
     (or the possession's first-row rebound) and its first field-goal attempt, free throw or turnover; False otherwise; null
     on a row in no possession.
   seconds_into_possession: 'Period-clock seconds since the possession began, Float64: since the hand-over, the period''s start
     for period_start (12:00 for an NBA quarter, 10:00 for a WNBA or women''s college quarter, 20:00 for a half, 5:00 for an
-    overtime), or the rebound when the possession''s first row is a rebound that won a miss; never negative. Null on a row
+    overtime), or the rebound or held ball when the possession''s first row is a rebound that won a miss or a held ball;
+    never negative. Null on a row
     in no possession.'
   is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live (not
     dead-ball) offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came
@@ -87533,13 +87539,15 @@ espn_wnba_pbp:
     hand-over since the previous possession began: after_made_fg, after_made_ft (not a technical or flagrant free throw, after
     which the ball stays), after_live_ball_turnover, after_dead_ball_turnover, after_jump_ball, or after_def_rebound for a
     missed shot or free throw that a player''s rebound won (ESPN keys that rebound on the new possession); after_other_dead_ball
-    when a team rebound won the miss (out of bounds, an inbound) or no hand-over came. Null on a row in no possession.'
+    when a team rebound won the miss (out of bounds, an inbound) or no hand-over came, unless a held ball opens the possession
+    at the team rebound''s clock (a tie-up on the rebound) or after no hand-over (after_jump_ball). Null on a row in no possession.'
   is_ato: True on every row of a possession that begins after a team timeout (not an official one) called between the hand-over
     (or the possession's first-row rebound) and its first field-goal attempt, free throw or turnover; False otherwise; null
     on a row in no possession.
   seconds_into_possession: 'Period-clock seconds since the possession began, Float64: since the hand-over, the period''s start
     for period_start (12:00 for an NBA quarter, 10:00 for a WNBA or women''s college quarter, 20:00 for a half, 5:00 for an
-    overtime), or the rebound when the possession''s first row is a rebound that won a miss; never negative. Null on a row
+    overtime), or the rebound or held ball when the possession''s first row is a rebound that won a miss or a held ball;
+    never negative. Null on a row
     in no possession.'
   is_putback: True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live (not
     dead-ball) offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came
@@ -87702,12 +87710,12 @@ ncaa_mbb_game_pbp:
     after_def_rebound for a miss a player''s rebound won, after_other_dead_ball when only a team rebound won it (out of
     bounds, an inbound); a technical or flagrant free throw hands nothing over,
     unless the other team''s shooting or bonus foul shares its clock, since stats.ncaa.org labels by clock); after_other_dead_ball when none came since the previous
-    possession began. Null on a row in no possession, and on every row of an unsplit 2009-10 page.'
+    possession began. A held ball opening the possession at a team rebound''s clock (a tie-up on the rebound), or after no hand-over, is after_jump_ball. Null on a row in no possession, and on every row of an unsplit 2009-10 page.'
   is_ato: 'True on every row of a possession that begins after a team timeout (not an official one) called between the
     hand-over and the possession''s first field-goal attempt, free throw or turnover. Null on every row of an unsplit 2009-10 page.'
   seconds_into_possession: 'Period-clock seconds since the possession began: since the hand-over (the period''s start
     for period_start, from 20:00 for a half, 10:00 for a quarter, 5:00 for an overtime; the rebound when the
-    possession''s first row is a rebound that won a miss). stats.ncaa.org keeps the winning rebound on the old
+    possession''s first row is a rebound that won a miss; the held ball that opened it). stats.ncaa.org keeps the winning rebound on the old
     possession, so after a miss this counts from the miss. Null on every row of an unsplit 2009-10 page.'
   is_putback: 'True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live
     offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came
@@ -88140,12 +88148,12 @@ ncaa_pbp_canonical:
     after_def_rebound for a miss a player''s rebound won, after_other_dead_ball when only a team rebound won it (out of
     bounds, an inbound); a technical or flagrant free throw hands nothing over,
     unless the other team''s shooting or bonus foul shares its clock, since stats.ncaa.org labels by clock); after_other_dead_ball when none came since the previous
-    possession began. Null on a row in no possession, and on every row of an unsplit 2009-10 page.'
+    possession began. A held ball opening the possession at a team rebound''s clock (a tie-up on the rebound), or after no hand-over, is after_jump_ball. Null on a row in no possession, and on every row of an unsplit 2009-10 page.'
   is_ato: 'True on every row of a possession that begins after a team timeout (not an official one) called between the
     hand-over and the possession''s first field-goal attempt, free throw or turnover. Null on every row of an unsplit 2009-10 page.'
   seconds_into_possession: 'Period-clock seconds since the possession began: since the hand-over (the period''s start
     for period_start, from 20:00 for a half, 10:00 for a quarter, 5:00 for an overtime; the rebound when the
-    possession''s first row is a rebound that won a miss). stats.ncaa.org keeps the winning rebound on the old
+    possession''s first row is a rebound that won a miss; the held ball that opened it). stats.ncaa.org keeps the winning rebound on the old
     possession, so after a miss this counts from the miss. Null on every row of an unsplit 2009-10 page.'
   is_putback: 'True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live
     offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came
@@ -88371,12 +88379,12 @@ ncaa_pbp_shot_locations:
     after_def_rebound for a miss a player''s rebound won, after_other_dead_ball when only a team rebound won it (out of
     bounds, an inbound); a technical or flagrant free throw hands nothing over,
     unless the other team''s shooting or bonus foul shares its clock, since stats.ncaa.org labels by clock); after_other_dead_ball when none came since the previous
-    possession began. Null on a row in no possession, and on every row of an unsplit 2009-10 page.'
+    possession began. A held ball opening the possession at a team rebound''s clock (a tie-up on the rebound), or after no hand-over, is after_jump_ball. Null on a row in no possession, and on every row of an unsplit 2009-10 page.'
   is_ato: 'True on every row of a possession that begins after a team timeout (not an official one) called between the
     hand-over and the possession''s first field-goal attempt, free throw or turnover. Null on every row of an unsplit 2009-10 page.'
   seconds_into_possession: 'Period-clock seconds since the possession began: since the hand-over (the period''s start
     for period_start, from 20:00 for a half, 10:00 for a quarter, 5:00 for an overtime; the rebound when the
-    possession''s first row is a rebound that won a miss). stats.ncaa.org keeps the winning rebound on the old
+    possession''s first row is a rebound that won a miss; the held ball that opened it). stats.ncaa.org keeps the winning rebound on the old
     possession, so after a miss this counts from the miss. Null on every row of an unsplit 2009-10 page.'
   is_putback: 'True on an unassisted field-goal attempt whose previous attempt, rebound, free throw or timeout is a live
     offensive rebound in the same possession at most 3 seconds earlier (a dead ball since means an inbound came
