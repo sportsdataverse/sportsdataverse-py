@@ -148,7 +148,10 @@ p <- cfb4th::add_4th_probs(f)   # -> cfb4th_oracle_2023.csv (sha256 prefix 0c3f8
 
 ## Other files here
 
-`fox/`, `series/` and `wp_overtime/` carry their own READMEs. The rest are described in the
+`fox/`, `series/` and `wp_overtime/` carry their own READMEs.
+`partial_final_322450006.json.gz` (`tests/football/sources/test_dispatch.py`): ESPN's summary of 322450006 (2012,
+final, 26 plays), captured 2026-12-07 for Game on Paper's GAMEONPAPER-3 fix and gzipped unchanged; a final
+`corrupt_pbp_check` leaves unmodelled. Outside the `summary_*` globs. The rest are described in the
 docstrings of the tests that read them: `cbs_cfb/` (`tests/cfb/cbs_pbp/test_to_espn_summary.py`; the two
 `*_participants.json.gz` files, a trimmed CBS bundle beside the same game's ESPN play states and participant
 names, captured 2026-11-30, in `tests/cfb/cbs_pbp/test_participants.py`),

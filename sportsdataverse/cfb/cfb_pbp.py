@@ -701,7 +701,7 @@ def _pipeline_payload(game_id, pbp_txt: dict, plays: list, adv_box_score=None) -
         "gameId": int(game_id),
         "plays": plays,
         "season": pbp_txt["season"],
-        "week": header["week"],
+        "week": header.get("week"),  # ESPN leaves it out of some headers (NFL sportsdataverse-py#1605)
         "gameInfo": pbp_txt["gameInfo"],
         "teamInfo": header["competitions"][0],
         "playByPlaySource": header.get("competitions")[0].get("playByPlaySource"),
@@ -3481,6 +3481,9 @@ class CFBPlayProcess(object):
         # self.logger = logger
         self.ran_pipeline = False
         self.ran_cleaning_pipeline = False
+        # The enriched polars frame, set only when the pipeline runs the models (None on the corrupt-pbp
+        # and no-drives paths), so callers read it without hasattr, as on NFLPlayProcess.
+        self.plays_frame = None
         self.raw = raw
         self.path_to_json = path_to_json
         self.return_keys = return_keys
@@ -3758,7 +3761,8 @@ class CFBPlayProcess(object):
                     _CFB_SEASON_TYPE_LABELS.get(pbp_txt.get("header").get("season").get("type")), pl.String
                 ),
                 season_type_id=pl.lit(pbp_txt.get("header").get("season").get("type"), pl.Int64),
-                week=pbp_txt.get("header").get("week"),
+                # Int32 either way: a bare None would make the column dtype Null
+                week=pl.lit(pbp_txt.get("header").get("week"), dtype=pl.Int32),
                 status_type_completed=pbp_txt.get("header")
                 .get("competitions")[0]
                 .get("status")
