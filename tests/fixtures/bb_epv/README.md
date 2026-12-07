@@ -29,7 +29,9 @@ here carry one (`0022400002` 210, `0022400019` 209, `0022400022` 133, `002240003
 
 **Recaptured 2026-12-07, for the shared rim** (`_common/shot_rim.py`), from that day's releases, with the same games
 and row counts. The NBA and WNBA pbp now keep `x_legacy` / `y_legacy` (the shot coordinates, tenths of a foot), which
-the rim reads where the whole-foot `shot_distance` reads 4. The college files gained the shot chart beside them.
+the rim reads where the whole-foot `shot_distance` reads 4. The college pbp files were rewritten from the releases
+(not a producer checkout) with the same rows and values; their `home_espn_team_id` / `away_espn_team_id` are now
+Int32, the loaders' dtype, where the 2026-11-05 capture had them Utf8. The shot charts were added beside them.
 
 | File | Rows | Release asset | Kept |
 |---|---:|---|---|
@@ -72,8 +74,8 @@ on 8 dates), the holdout season of the bundled WNBA booster.
 
 | File | Rows | Release asset | Kept |
 |---|---:|---|---|
-| `mbb_pbp_2025.parquet` | 9,972 | `ncaa_mbb_pbp/ncaa_mbb_pbp_2025` | The first 20 games of 2024-25 by `contest_id`, written by `train_epv.py --league-id mbb` (`write_college_fixture`) on 2026-11-05 from the ncaa-mbb-hoops-data checkout. Cols: what `ncaa_epv_inputs` reads (`mbb_epv._PBP_COLS`). Two games have a non-D1 opponent (no ESPN team id). |
-| `wbb_pbp_2025.parquet` | 10,082 | `ncaa_wbb_pbp/ncaa_wbb_pbp_2025` | The same for the women (ncaa-wbb-hoops-data), `--league-id wbb`. |
+| `mbb_pbp_2025.parquet` | 9,972 | `ncaa_mbb_pbp/ncaa_mbb_pbp_2025` | The first 20 games of 2024-25 by `contest_id`, written by `train_epv.py --league-id mbb` (`write_college_fixture`), first on 2026-11-05 from the ncaa-mbb-hoops-data checkout and again on 2026-12-07 from the release. Cols: what `ncaa_epv_inputs` reads (`mbb_epv._PBP_COLS`). Two games have a non-D1 opponent (no ESPN team id). |
+| `wbb_pbp_2025.parquet` | 10,082 | `ncaa_wbb_pbp/ncaa_wbb_pbp_2025` | The same for the women (ncaa-wbb-hoops-data on 2026-11-05, the release on 2026-12-07), `--league-id wbb`. |
 | `mbb_shots_2025.parquet` | 2,380 | `ncaa_mbb_shots/ncaa_mbb_shots_2025` | The shot chart rows of the same 20 contests (all 20 charted), written beside the pbp by `write_college_fixture` on 2026-12-07 from the release; every column as released (`contest_id`, `shooter_id` Utf8; `espn_game_id`, `espn_team_id` Int32; `period` and `sec_left` all null in 2025, so the shots pair by sequence). `ncaa_epv_inputs(pbp, shots)` zones the twos it pairs by `dist_ft`. |
 | `wbb_shots_2025.parquet` | 2,243 | `ncaa_wbb_shots/ncaa_wbb_shots_2025` | The same for the women. Known gap: the chart has no rows for contest `5722029`, whose 51 twos take the stand-in zones. |
 | `mbb_pbp_2025_quirks.parquet` | 916 | `ncaa_mbb_pbp/ncaa_mbb_pbp_2025` | Cut by hand on 2026-11-05: game `5722807` (Ole Miss v Colorado St.), whose `home_score` is the away team's and which has a wrong-basket two, and `5722014`, where the free throws after a foul on a turnover are stamped on the fouled-out side's possession. |

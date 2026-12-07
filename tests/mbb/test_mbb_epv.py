@@ -348,7 +348,7 @@ STAND_INS = (0.0, 8.0, 15.0)
 def test_the_chart_places_the_shots_it_pairs(lg: str) -> None:
     """A two the shot chart pairs is zoned by its distance; a two it does not, by the stand-ins.
 
-    Observed: 1,489 MBB / 1,514 WBB twos. With the chart, the short zone (4-14 ft) holds 547 / 629 shots, and 448 /
+    Observed (2026-12-07 fixtures): 1,489 MBB / 1,514 WBB twos. With the chart, the short zone (4-14 ft) holds 547 / 629 shots, and 448 /
     481 field goals change zone against the stand-ins alone. The WBB chart has no rows for contest 5722029.
     """
     name = _fixture(lg)
@@ -362,6 +362,9 @@ def test_the_chart_places_the_shots_it_pairs(lg: str) -> None:
     twos, zoned = shots(_chart(name))
     bare_twos, bare = shots(None)
     assert bare_twos["shot_distance"].is_in(STAND_INS).all()  # no chart: every two is a stand-in
+    # the twos the chart does not place: a rim type at 0 ft, another two in the paint at 8, the rest at 15
+    unplaced = dict(twos.filter(pl.col("shot_distance").is_in(STAND_INS))["shot_distance"].value_counts().iter_rows())
+    assert unplaced == ({0.0: 61, 8.0: 3, 15.0: 43} if lg == "mbb" else {0.0: 70, 8.0: 19, 15.0: 54})
     assert (~twos["shot_distance"].is_in(STAND_INS)).sum() > 1_000  # most twos take the chart's distance
     assert (zoned["shot_zone"] == 2).sum() > 400 and (zoned["shot_zone"] != bare["shot_zone"]).sum() > 300
     uncharted = set(_release(name)["contest_id"].cast(pl.Utf8)) - set(_chart(name)["contest_id"].cast(pl.Utf8))

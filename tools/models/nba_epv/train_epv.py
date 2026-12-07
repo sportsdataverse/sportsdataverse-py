@@ -37,7 +37,8 @@ thresholds unchanged; the WNBA bucket above is +0.084 (allowed 0.117). The NBA a
 on Linux with 8 threads and the college ones on Windows with 24; xgboost is not bit-reproducible across the
 two (a Windows refit of the NBA booster on the same inputs stops at 65 rounds, not 78). A college season is
 converted :data:`_COLLEGE_CHUNK_GAMES` games at a time from the columns it reads (:func:`_college_pbp`),
-so a fit peaks near 15 GB (22 GB before); the chunked fit's booster is byte-identical to a whole-season one.
+so a fit peaks near 15 GB (it was killed at 22 GB before); the chunked MBB booster is byte-identical to a
+whole-season fit.
 
 The WNBA and college boosters carry an as-of scoring level (``nba_epv.epv_level``): a season's
 points per possession move (men's college rose from 1.011 in 2022 to 1.075 in 2026), and a booster
@@ -50,7 +51,7 @@ also gives each season's bias without it, by month and per state bucket.
 gate 2, not a clean confirmation: it passes with the level (-0.008) and fails without it (-0.031).
 2027 (2026-27) is the pre-registered confirmation of the level: when it completes, add it as a
 ``monitor`` season and gate it with these thresholds, unchanged. The women's booster passes gate 2
-on both seasons without the level too (the level moves its bias from -0.005 to -0.009). For the
+on both seasons without the level too (the level moves its bias from -0.005 to -0.009 in 2025, -0.008 in 2026). For the
 WNBA too the level came after its 2026 gate-2 failure had been seen (then with games in ``game_id``
 order); the owner ruled on 2026-11-06 that 2026 stands as its confirmation, with the date ordering
 and the gate-2 rule fixed before the refit, and 2027 as the pre-registered monitor.
@@ -290,12 +291,16 @@ def _college_shots(league_id: str, season: int, data_root: Path | None) -> pl.Da
         return None
     if data_root is not None:
         path = data_root / league_id / "shots" / "parquet" / f"ncaa_{league_id}_shots_{season}.parquet"
-        if not path.exists():  # a charted season fitted without its chart would zone every two by the stand-ins
-            raise FileNotFoundError(f"{path}: the {season} shot chart (the zones read it from 2019)")
-        return pl.read_parquet(path)
-    from sportsdataverse.mbb.mbb_lineup_seasons import _load_shots
+        shots = pl.read_parquet(path) if path.exists() else None
+    else:
+        from sportsdataverse.mbb.mbb_lineup_seasons import _load_shots
 
-    return _load_shots(season, "womens" if league_id == "wbb" else "mens")
+        shots = _load_shots(season, "womens" if league_id == "wbb" else "mens")
+    # a charted season fitted without its chart would zone every two by the stand-ins (the loader warns and returns an
+    # empty frame for an unpublished season, so check either way)
+    if shots is None or shots.height == 0:
+        raise FileNotFoundError(f"ncaa_{league_id}_shots {season}: no shot chart (the zones read it from 2019)")
+    return shots
 
 
 def season_ppp(league_id: str, season: int, data_root: Path | None) -> tuple[float, float]:
@@ -387,8 +392,8 @@ def _wnba_order(season: int, data_root: Path | None) -> pl.DataFrame:
 
 
 #: Games a college season is converted in at a time. Every step of ``ncaa_epv_inputs`` and ``epv_states`` is per
-#: game, so the chunks' states are the season's, and a season's peak memory is a chunk's: a whole MBB season peaked
-#: near 22 GB, which ran the five-season fit out of memory on a 32 GB box.
+#: game, so the chunks' states are the season's, and a season's peak memory is a chunk's: whole MBB seasons ran the
+#: five-season fit out of memory on a 32 GB box (killed at 22 GB).
 _COLLEGE_CHUNK_GAMES = 1500
 
 

@@ -10691,6 +10691,16 @@
   expected: kill
   note: The college boosters were fitted on the chart's distances (2026-12-07); without them every two takes a stand-in zone.
 
+- id: bb-epv-college-short-stand-in
+  group: bb-epv
+  finding: G-rim
+  file: sportsdataverse/mbb/mbb_epv.py
+  snippet: '_SHORT_TWO_FEET: Final[float] = 8.0'
+  mutant: '_SHORT_TWO_FEET: Final[float] = 0.0'
+  test: tests/mbb/test_mbb_epv.py::test_the_chart_places_the_shots_it_pairs
+  expected: kill
+  note: College EPV's zone 2 for a two the chart does not place (another two in the paint); at 0 ft it is the rim again, the rule before the shared rim.
+
 - id: bb-ctg-alias-never-overwrites
   group: bb-ctg-aliases
   finding: BB-D7
