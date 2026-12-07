@@ -184,7 +184,7 @@ def _other_flags(b: pl.Expr, et: pl.Expr) -> list[pl.Expr]:
         pl.when(tov & pl.col("_v2")).then(pl.coalesce(tov_type, pl.lit("unspecified"))).alias("turnover_type_std"),
         (tov & team).alias("is_team_turnover"),
         pl.lit(None, dtype=pl.String).alias("violation_type"),
-        pl.when(pl.col("is_timeout"))
+        pl.when(pl.col("is_timeout") == True)
         .then(
             pl.coalesce(
                 b.str.extract(r"\btimeout (short|full)\b", 1),

@@ -159,10 +159,57 @@ def test_v3_two_for_one_and_transition_match_the_nba_rules(path: Path) -> None:
     assert j.height == ref.height
     assert j.filter(~pl.col("two_for_one").eq_missing(pl.col("ctx_two_for_one"))).is_empty()
     off = j.filter(~pl.col("ref_transition").eq_missing(pl.col("ctx_is_transition")))
-    # the engine types four starts after a dead ball or a timeout ahead of the rebound we see (0029900528's 140: a
-    # team rebound of a missed last free throw, out of bounds); no other differ
-    known = {("0022100001", 17), ("0029800075", 49), ("0029800075", 162), ("0029900528", 140)}
+    # the engine types one start after a timeout ahead of the rebound we see; no other differ (a team rebound of
+    # a miss is a dead-ball start on both sides)
+    known = {("0022100001", 17)}
     assert {(path.parent.name, n) for n in off["possession_number"]} <= known
+
+
+@pytest.mark.parametrize("path", V3, ids=V3_IDS)
+def test_v3_start_types_match_the_engine(path: Path) -> None:
+    # v3 leaves a free throw's shot_result empty: a make is read from the score it stamps, as the engine does
+    pbp, poss, full = _v3(path)
+    if full.is_empty():
+        pytest.skip("empty payload")
+    ours = full.filter(pl.col("_poss").is_not_null()).group_by("_poss").agg(pl.col("ctx_possession_start_type").first())
+    prev_end = poss.join(
+        pbp.select(pl.col("order_index").alias("end_order_index"), "event_type"), on="end_order_index", how="left"
+    ).select((pl.col("possession_number") + 1).alias("possession_number"), "event_type")
+    j = (
+        poss.select("possession_number", "possession_start_type")
+        .join(ours.rename({"_poss": "possession_number", "ctx_possession_start_type": "ours"}), on="possession_number")
+        .join(prev_end, on="possession_number", how="left")
+    )
+    made = pl.col("ours").is_in(["after_made_fg", "after_made_ft"])
+    engine_made = j.filter(pl.col("possession_start_type") == "OffMadeShot")
+    assert engine_made.height > 0 and engine_made.filter(~made).is_empty()
+    assert (engine_made["ours"] == "after_made_ft").to_list() == (engine_made["event_type"] == "free_throw").to_list()
+    assert j.filter(
+        pl.col("possession_start_type").is_in(["OffMissedShot", "OffLiveBallTurnover", "OffDeadball"]) & made
+    ).is_empty()
+    # a miss won by a player's rebound vs by a team rebound (out of bounds): the engine's OffMissedShot / OffDeadball
+    assert (j.filter(pl.col("possession_start_type") == "OffMissedShot")["ours"] == "after_def_rebound").all()
+    assert (
+        j.filter(pl.col("possession_start_type") == "OffLiveBallTurnover")["ours"] == "after_live_ball_turnover"
+    ).all()
+    team = j.filter((pl.col("possession_start_type") == "OffDeadball") & (pl.col("event_type") == "rebound"))
+    # 0011700010 #168: a team rebound then a player rebound of one blocked miss; the engine keys on the team row
+    off = team.filter(~pl.col("ours").is_in(["after_other_dead_ball", "period_start"]))["possession_number"]
+    assert {(path.parent.name, n) for n in off} <= {("0011700010", 168)}
+
+
+@pytest.mark.parametrize("path", V3, ids=V3_IDS)
+def test_v3_running_score_never_returns_to_zero(path: Path) -> None:
+    # pre-2017-18 payloads write "0" on both sides of every non-scoring row: no score, not a 0-0 game (a replay
+    # can still take points back, so the score is not monotone)
+    pbp, poss, _ = _v3(path)
+    if pbp.is_empty():
+        pytest.skip("empty payload")
+    _, ev = _v3_events(pbp, poss)
+    total = ev.sort("_ord").select((pl.col("_home_score") + pl.col("_away_score")).forward_fill())[:, 0]
+    scored = total.drop_nulls()
+    assert scored.len() > 0 and (scored > 0).any()
+    assert (scored.slice(int((scored > 0).arg_max())) > 0).all()
 
 
 def test_v3_adapter_columns_and_errors() -> None:

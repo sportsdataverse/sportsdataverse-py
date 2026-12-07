@@ -188,7 +188,7 @@ one) is below `2 * fg2m + 3 * fg3m + ftm` on about 7% of those possessions.
 | `def_player_5` | Int64 | NBA Stats player id of defensive on-court player 5 of 5 for the possession. |
 | `lineup_source` | String | Provenance of the on-court lineup identification for the row (how the five-man units were resolved). |
 | `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `seconds_to_first_shot` | Float64 | Seconds from the change of possession (the previous possession's end, or the period's start) to the first field-goal attempt, Float64; null with none. The WNBA release has no such column: null. |
+| `seconds_to_first_shot` | Float64 | Seconds from the change of possession (the previous possession's end, or the period's start) to the first field-goal attempt, Float64; null with none. Typed null when the possessions lack it (a WNBA release before its pace flags). |
 | `is_transition` | Boolean | The possessions release's transition flag: the possession starts off a made shot, a missed shot or a live-ball turnover, is not its period's first, and gets its first field-goal attempt within 8 seconds. |
 | `is_garbage_time` | Boolean | The possessions release's garbage-time flag (margin-by-time bands, sticky to the game's end). |
 | `home_team_id` | Int64 | The home team's stats id, Int64 (from the play-by-play's `location`, as in `nba_pbp_canonical`). |

@@ -142,7 +142,7 @@ def _detail_flags(desc: pl.Expr) -> list[pl.Expr]:
         pl.when(pl.col("_at") == "Violation")
         .then(st.replace_strict(_VIOLATIONS, default=None, return_dtype=pl.String))
         .alias("violation_type"),
-        pl.when(pl.col("is_timeout")).then(_first_match(st, _TIMEOUTS)).alias("timeout_type"),
+        pl.when(pl.col("is_timeout") == True).then(_first_match(st, _TIMEOUTS)).alias("timeout_type"),
         pl.when(replay).then(_first_match(st, _RULING)).alias("challenge_outcome"),
         (replay & ~st.str.contains("coach challenge")).alias("is_ref_review"),
         # v3 does not say whether a challenger kept its timeout
@@ -201,8 +201,12 @@ def _counters(desc: pl.Expr) -> list[pl.Expr]:
         pl.when(pl.col("is_made_shot"))
         .then(desc.str.extract(r"\(([^()]+?) \d+ AST\)$", 1))
         .alias("assist_player_name"),
-        pl.when(pl.col("is_timeout")).then(timeouts.struct.field("1").cast(pl.Int32)).alias("timeouts_remaining_full"),
-        pl.when(pl.col("is_timeout")).then(timeouts.struct.field("2").cast(pl.Int32)).alias("timeouts_remaining_short"),
+        pl.when(pl.col("is_timeout") == True)
+        .then(timeouts.struct.field("1").cast(pl.Int32))
+        .alias("timeouts_remaining_full"),
+        pl.when(pl.col("is_timeout") == True)
+        .then(timeouts.struct.field("2").cast(pl.Int32))
+        .alias("timeouts_remaining_short"),
         pl.when(pl.col("is_jump_ball")).then(desc.str.extract(r"Tip to (.+)$", 1)).alias("jump_ball_recoverer_name"),
     ]
 
