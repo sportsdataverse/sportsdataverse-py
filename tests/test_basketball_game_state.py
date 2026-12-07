@@ -533,23 +533,31 @@ def test_a_mens_college_game_through_2014_15_has_a_35_second_clock(
     assert enrich_release_pbp(edited, final)["is_foul_to_give"][foul] is want
 
 
+def _clocks(col: pl.Series) -> list[float | None]:
+    return pl.DataFrame({"d": col}).select(_mens_clock_on(pl.col("d"), col.dtype).alias("d"))["d"].to_list()
+
+
 def test_the_mens_clock_by_game_date() -> None:
-    dates = ["06/30/1993", "07/01/1993", "01/03/2015", "06/30/2015", "07/01/2015", "12/03/2026", "2015-01-03", None]
-    got = (
-        pl.DataFrame({"d": dates}, schema={"d": pl.String})
-        .select(_mens_clock_on(pl.col("d")).alias("d"))["d"]
-        .to_list()
-    )
-    assert got == [45.0, 35.0, 35.0, 35.0, 30.0, 30.0, None, None]
+    text = [
+        "06/30/1993",
+        "07/01/1993",
+        "01/03/2015",
+        "06/30/2015",
+        "07/01/2015",
+        "12/03/2026",
+        "2015-01-03",
+        "01/03/15",
+    ]
+    assert _clocks(pl.Series([*text, None], dtype=pl.String)) == [45.0, 35.0, 35.0, 35.0, 30.0, 30.0, None, None, None]
+    # a build whose loader typed the column: a date, or all null
+    days = pl.Series(["06/30/2015", "07/01/2015"]).str.strptime(pl.Date, "%m/%d/%Y")
+    assert _clocks(days) == [35.0, 30.0]
+    assert _clocks(days.cast(pl.Datetime)) == [35.0, 30.0]
+    assert _clocks(pl.Series([None, None])) == [None, None]
 
 
-@pytest.mark.parametrize(
-    ("mens", "date", "want"),
-    [(False, "01/03/2015", False), (True, "01/03/2015", True), (True, "12/03/2026", False), (True, "n/a", False)],
-)
-def test_the_ncaa_context_reads_the_mens_clock(mens: bool, date: str, want: bool) -> None:
-    # a real stats.ncaa.org game: a defensive foul short of the bonus at 0:33 is a foul to give only on a 35 s clock,
-    # a men's game dated 2014-15; an unparseable date reads 30
+def _foul_at_033(date: str) -> tuple[pl.DataFrame, int]:
+    """A real stats.ncaa.org game dated ``date``, its first giveable defensive foul (short of the bonus) at 0:33."""
     name = "descriptors/pbp_6616256"
     _, df = _ncaa(name, *NCAA[name])
     df = df.with_row_index("r")
@@ -558,7 +566,25 @@ def test_the_ncaa_context_reads_the_mens_clock(mens: bool, date: str, want: bool
         pl.when(pl.col("r") == foul).then(pl.lit("00:33")).otherwise(pl.col("clock")).alias("clock"),
         pl.lit(date).alias("game_date"),
     )
+    return edited.drop("r"), foul
+
+
+@pytest.mark.parametrize(
+    ("mens", "date", "want"),
+    [(False, "01/03/2015", False), (True, "01/03/2015", True), (True, "12/03/2026", False), (True, "n/a", False)],
+)
+def test_the_ncaa_context_reads_the_mens_clock(mens: bool, date: str, want: bool) -> None:
+    # a foul to give only on a 35 s clock: a men's game dated 2014-15; an unparseable date reads 30
+    edited, foul = _foul_at_033(date)
     assert add_ncaa_pbp_columns(edited, mens=mens)["is_foul_to_give"][foul] is want
+
+
+def test_one_build_gives_each_game_its_own_mens_clock() -> None:
+    # two games of different eras in one frame: the 2014-15 one has 35 seconds, the 2026-27 one 30
+    old, foul = _foul_at_033("01/03/2015")
+    new = old.with_columns(pl.lit("12/03/2026").alias("game_date"), (pl.col("game_id") + "x").alias("game_id"))
+    out = add_ncaa_pbp_columns(pl.concat([old, new]), mens=True)["is_foul_to_give"]
+    assert (out[foul], out[old.height + foul]) == (True, False)
 
 
 def _bundle(page: "_Page", season: str) -> dict[str, Any]:

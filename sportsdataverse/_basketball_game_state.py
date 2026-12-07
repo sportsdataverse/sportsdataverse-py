@@ -120,10 +120,14 @@ def mens_college_shot_clock(season: int) -> float:
     return next((sec for last, sec in MENS_COLLEGE_SHOT_CLOCKS if season <= last), SHOT_CLOCK[False])
 
 
-def _mens_clock_on(game_date: pl.Expr) -> pl.Expr:
-    """:func:`mens_college_shot_clock` per row of an ``MM/DD/YYYY`` date (the season turns over July 1); null
-    where the date does not parse."""
-    day = game_date.str.strptime(pl.Date, "%m/%d/%Y", strict=False)
+def _mens_clock_on(game_date: pl.Expr, dtype: pl.DataType) -> pl.Expr:
+    """:func:`mens_college_shot_clock` per row of a date column of ``dtype`` (a date, or ``MM/DD/YYYY`` text; the
+    season turns over July 1); null where none parses, a two-digit year included. Unnamed: the caller aliases it."""
+    if dtype.is_temporal():
+        day = game_date.cast(pl.Date)
+    else:
+        day = game_date.cast(pl.String).str.strptime(pl.Date, "%m/%d/%Y", strict=False)
+    day = pl.when(day.dt.year() >= 1000).then(day)  # polars reads "01/03/15" as the year 15
     season = day.dt.year() + (day.dt.month() >= 7).cast(pl.Int32)
     clock = pl.lit(SHOT_CLOCK[False])
     for last, sec in reversed(MENS_COLLEGE_SHOT_CLOCKS):
