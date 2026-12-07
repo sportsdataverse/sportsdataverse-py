@@ -1103,10 +1103,12 @@ def test_espn_lacrosse_college_poll_week(league, week):
 
 @pytest.mark.parametrize("league", ["mens-college-lacrosse", "womens-college-lacrosse"])
 def test_espn_lacrosse_college_rankings_and_teams(league):
-    from sportsdataverse.lacrosse import espn_lacrosse_rankings, espn_lacrosse_teams_core
+    from sportsdataverse.lacrosse import espn_lacrosse_rankings, espn_lacrosse_season_teams
 
     assert espn_lacrosse_rankings(league=league, return_parsed=False)["rankings"]
-    assert espn_lacrosse_teams_core(league=league, return_parsed=False)["count"] >= 50
+    # ESPN's unscoped core teams list for college lacrosse answers count 0 since 2026-12; the season-scoped list
+    # still carries every team (2026: 77 men's, 133 women's)
+    assert espn_lacrosse_season_teams(league=league, season=2026, return_parsed=False)["count"] >= 50
 
 
 @pytest.mark.parametrize(
