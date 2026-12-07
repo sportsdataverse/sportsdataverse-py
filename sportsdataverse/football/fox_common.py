@@ -688,11 +688,22 @@ def _trailing_end(play: Dict[str, Any], team_ids: Mapping[str, str], home_side: 
     # distance 0 is goal-to-go, where the sticks are the goal line: a row that kept the ball
     # (so it is not a touchdown type) came up short by definition.
     short = gained < int(distance) if distance else True
-    # a lost fumble hands the ball to the recovering side; keeping the offence's frame would make the processor
-    # fold a type 80 back to "Fumble Recovery (Own)" on the newest row of a live poll (#1601 review)
+    # A lost fumble hands the ball to the recovering side; keeping the offence's frame would make the processor
+    # fold a type 80 back to "Fumble Recovery (Own)" on the newest row of a live poll (#1601 review). A No Play or a
+    # safety hands nothing over. The ball is where the play's last event ends: on the 2026 lost fumbles that do have
+    # a next snap that spot matches it on 39 of 43 strip-sacks and 102 of 110 others, the snap spot on 0 and 5.
     recovered = play.get("_recovered_by")
-    lost = play["type"]["id"] in ("29", "80") and recovered is not None and recovered != side
-    if lost or (keeps and int(start.get("down") or 0) == 4 and short):
+    lost = (
+        play["type"]["id"] in ("29", "80")
+        and recovered is not None
+        and recovered != side
+        and not play.get("_no_handover")
+    )
+    if lost and play.get("_end_pos") is not None:
+        end_pos = int(play["_end_pos"])
+        side, down, distance = recovered, 1, 10
+        to_endzone = (100 - end_pos) if recovered == "away" else end_pos
+    elif lost or (keeps and int(start.get("down") or 0) == 4 and short):
         side = "home" if side == "away" else "away"
         down, distance = 1, 10
         if to_endzone is not None:
@@ -1088,6 +1099,7 @@ def _fox_to_espn_summary(
             "end": {},
             "_scoring_side": scoring_side,
             "_end_pos": _pos(events[-1].get("yardEnd")) if events else None,
+            "_no_handover": "no play" in told or "safety" in told,
             "_recovered_by": side_of.get(_RECOVERED_RE.findall(ruling)[-1].upper())
             if _RECOVERED_RE.search(ruling)
             else None,
@@ -1141,6 +1153,7 @@ def _fox_to_espn_summary(
         play["start"]["team"].pop("side", None)
         play.pop("_scoring_side", None)
         play.pop("_end_pos", None)
+        play.pop("_no_handover", None)
         play.pop("_recovered_by", None)
 
     colours = {

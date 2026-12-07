@@ -688,21 +688,24 @@ def test_a_strip_sack_wiped_out_or_scored_as_a_safety_keeps_its_fumble_type(row,
 
     summary, _ = _fox_nfl_to_espn_summary(payload, row)
     shown = [p["type"]["id"] for d in summary["drives"]["previous"] for p in d["plays"] if p["text"] == text]
-    assert len(shown) == 1 and shown[0] != "80"
+    assert shown == ["29"]
 
 
 def test_a_lost_fumble_with_no_next_snap_ends_with_the_recovering_side():
-    # the newest row of a live poll: without a next snap the end must still be the recovering team's,
-    # or the processor folds a type 80 back to "Fumble Recovery (Own)"
+    # the newest row of a live poll: without a next snap the end must still be the recovering team's, at the spot the
+    # play's last event ends, or the processor folds a type 80 back to "Fumble Recovery (Own)"
     from sportsdataverse.football.fox_common import _trailing_end
 
+    ids = {"away": "22", "home": "26"}
     play = {
         "type": {"id": "80"},
         "_recovered_by": "home",
+        "_end_pos": 18,
         "statYardage": -8,
         "start": {"team": {"side": "away"}, "down": 2, "distance": 10, "yardLine": 28, "yardsToEndzone": 72},
     }
-    end = _trailing_end(play, {"away": "22", "home": "26"}, "home")
-    assert (end["team"]["id"], end["down"], end["distance"], end["yardsToEndzone"]) == ("26", 1, 10, 28)
-    play["_recovered_by"] = "away"  # the offence fell on it: no hand-over
-    assert _trailing_end(play, {"away": "22", "home": "26"}, "home")["team"]["id"] == "22"
+    end = _trailing_end(play, ids, "home")
+    assert (end["team"]["id"], end["down"], end["distance"], end["yardsToEndzone"]) == ("26", 1, 10, 18)
+    assert _trailing_end({**play, "_end_pos": None}, ids, "home")["yardsToEndzone"] == 28  # no events: the snap spot
+    assert _trailing_end({**play, "_no_handover": True}, ids, "home")["team"]["id"] == "22"  # No Play / safety
+    assert _trailing_end({**play, "_recovered_by": "away"}, ids, "home")["team"]["id"] == "22"  # the offence's own
