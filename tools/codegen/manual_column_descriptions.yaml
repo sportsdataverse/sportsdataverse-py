@@ -88976,7 +88976,8 @@ nba_game_report:
   top_sets.team_id: NBA team id.
   top_sets.team_abbreviation: Team tricode.
   top_sets.team_cluster_id: NBA's id of the team's play cluster (a set it runs).
-  top_sets.overall_cluster_size: 'Season to date: possessions that ran the set.'
+  top_sets.overall_cluster_size: 'Season to date: possessions that ran the set. The five outcome counts below need not
+    sum to it (they overshoot by one on some pregame rows).'
   top_sets.overall_scoring_efficiency: 'Season to date: share of the set''s possessions that ended in a made field goal.'
   top_sets.overall_shot_efficiency: 'Season to date: share of the set''s possessions that ended in a shot.'
   top_sets.overall_shot_scoring_efficiency: 'Season to date: made field goals per shot out of the set.'

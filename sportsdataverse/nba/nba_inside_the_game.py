@@ -368,12 +368,23 @@ def _pluck(record: Any, spec: dict[str, tuple], **fill: Any) -> dict[str, Any]:
 
 
 def _frame(rows: list[dict[str, Any]], spec: dict[str, tuple]) -> pl.DataFrame:
-    """Rows as a frame at exactly the spec's columns and dtypes (ints widen to floats; missing keys and values
-    that do not cast, such as a ``"-"`` placeholder in a number column, are null)."""
+    """Rows as a frame at exactly the spec's columns and dtypes (ints widen to floats, a fractional float in an
+    integer column truncates; missing keys and values that do not cast, such as a ``"-"`` placeholder in a number
+    column or an object in a text column, are null)."""
     # per-column Series: pl.from_dicts(strict=False) still raises on an uncastable value and would sink the report
     return pl.DataFrame(
-        [pl.Series(col, [r.get(col) for r in rows], dtype=dtype, strict=False) for col, (dtype, _) in spec.items()]
+        [
+            pl.Series(col, [_text(r.get(col)) if dtype == _S else r.get(col) for r in rows], dtype=dtype, strict=False)
+            for col, (dtype, _) in spec.items()
+        ]
     )
+
+
+def _text(value: Any) -> Any:
+    """A text cell: objects are null (a cast would keep only their keys), whole floats lose ``.0`` (no ``"23.0"`` ids)."""
+    if isinstance(value, (dict, list)):
+        return None
+    return str(int(value)) if isinstance(value, float) and value.is_integer() else value
 
 
 def _report_of(payload: Any) -> dict[str, Any]:
@@ -633,9 +644,9 @@ def nba_game_report(
         ValueError: ``game_id`` is not one non-negative integer id of at most 10 digits (checked
             before any request), or the host answered HTTP 400 / 422.
         NoDataError: The host answered HTTP 404.
-        AssetFetchError: The fetch failed: a 403 at once (an Akamai block reads as 403 and is never
-            retried), or after the retries a transport error, a 429 / 5xx, or a 200 without a readable
-            ``__NEXT_DATA__`` script.
+        AssetFetchError: The fetch failed: after the retries a transport error, a 408 / 429 / 500 /
+            502-504, or a 200 without a readable ``__NEXT_DATA__`` script; at once any other error
+            status, such as a 403 (an Akamai block reads as 403).
         ImportError: curl_cffi is not installed (``pip install curl_cffi``).
 
     Example:
@@ -669,7 +680,8 @@ def nba_game_report_game_ids(season: int, *, pregame: bool = False) -> list[str]
     Reads :func:`sportsdataverse.nba.nba_stats.nba_stats_scheduleleaguev2` (preseason, regular season
     and NBA Cup games; stats.nba.com needs a residential connection) and keeps the finished games
     (``game_status`` 3) for postgame reports, or the scheduled ones (``game_status`` 1) for pregame. A
-    pregame page is only served shortly before tip-off, so pick the next day's games from the pregame list.
+    pregame page is only served shortly before tip-off, so take the day's games (``game_date_est`` in
+    :func:`sportsdataverse.nba.nba_stats.nba_stats_scheduleleaguev2`) rather than the whole pregame list.
 
     Args:
         season: Season END year, 2027 (= 2026-27) or later.
@@ -759,7 +771,7 @@ def nba_game_reports(
             raise ValueError("pregame reports need game_ids: a pregame page is only served shortly before tip-off")
         if season is None:
             raise ValueError("pass a season (END year, 2027 on) or game_ids")
-        game_ids = list(nba_game_report_game_ids(season, pregame=pregame))
+        game_ids = list(nba_game_report_game_ids(season))
     per_game = [nba_game_report(gid, pregame=pregame, proxy=proxy) for gid in game_ids]
     specs = _PREGAME_FRAMES if pregame else _POSTGAME_FRAMES
     frames = {name: pl.concat([f[name] for f in per_game] or [_frame([], spec)]) for name, spec in specs.items()}

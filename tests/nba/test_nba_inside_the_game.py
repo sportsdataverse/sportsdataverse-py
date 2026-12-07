@@ -309,9 +309,10 @@ def test_uncastable_value_is_null_not_an_error():
     from sportsdataverse.nba.nba_inside_the_game import _frame
 
     spec = {"n": (pl.Float64, None), "k": (pl.Int64, None), "s": (pl.Utf8, None)}
-    df = _frame([{"n": "-", "k": [1, 2], "s": "a"}, {"n": 1.5, "k": 3}], spec)
+    df = _frame([{"n": "-", "k": [1, 2], "s": "a"}, {"n": 1.5, "k": 3}, {"s": {"a": 1}}, {"s": 23.0}], spec)
     assert df.schema == pl.Schema({"n": pl.Float64, "k": pl.Int64, "s": pl.Utf8})
-    assert df["n"].to_list() == [None, 1.5] and df["k"].to_list() == [None, 3] and df["s"].to_list() == ["a", None]
+    assert df["n"].to_list() == [None, 1.5, None, None] and df["k"].to_list() == [None, 3, None, None]
+    assert df["s"].to_list() == ["a", None, None, "23"]
 
 
 def test_pregame_reports_need_game_ids():

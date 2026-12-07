@@ -220,7 +220,7 @@ The report dict when `raw=True`; otherwise the dict of DataFrames described in `
 | `team_id` | Int64 | NBA team id. |
 | `team_abbreviation` | String | Team tricode. |
 | `team_cluster_id` | Int64 | NBA's id of the team's play cluster (a set it runs). |
-| `overall_cluster_size` | Int64 | Season to date: possessions that ran the set. |
+| `overall_cluster_size` | Int64 | Season to date: possessions that ran the set. The five outcome counts below need not sum to it (they overshoot by one on some pregame rows). |
 | `overall_scoring_efficiency` | Float64 | Season to date: share of the set's possessions that ended in a made field goal. |
 | `overall_shot_efficiency` | Float64 | Season to date: share of the set's possessions that ended in a shot. |
 | `overall_shot_scoring_efficiency` | Float64 | Season to date: made field goals per shot out of the set. |
@@ -347,7 +347,7 @@ The report dict when `raw=True`; otherwise the dict of DataFrames described in `
 |---|---|
 | `ValueError` | `game_id` is not one non-negative integer id of at most 10 digits (checked before any request), or the host answered HTTP 400 / 422. |
 | `NoDataError` | The host answered HTTP 404. |
-| `AssetFetchError` | The fetch failed: a 403 at once (an Akamai block reads as 403 and is never retried), or after the retries a transport error, a 429 / 5xx, or a 200 without a readable `__NEXT_DATA__` script. |
+| `AssetFetchError` | The fetch failed: after the retries a transport error, a 408 / 429 / 500 / 502-504, or a 200 without a readable `__NEXT_DATA__` script; at once any other error status, such as a 403 (an Akamai block reads as 403). |
 | `ImportError` | Curl_cffi is not installed (`pip install curl_cffi`). |
 
 **Example**
@@ -374,7 +374,8 @@ The season's game ids worth a blueprint request, from stats.nba.com's schedule.
 Reads `sportsdataverse.nba.nba_stats.nba_stats_scheduleleaguev2` (preseason, regular season
 and NBA Cup games; stats.nba.com needs a residential connection) and keeps the finished games
 (`game_status` 3) for postgame reports, or the scheduled ones (`game_status` 1) for pregame. A
-pregame page is only served shortly before tip-off, so pick the next day's games from the pregame list.
+pregame page is only served shortly before tip-off, so take the day's games (`game_date_est` in
+`sportsdataverse.nba.nba_stats.nba_stats_scheduleleaguev2`) rather than the whole pregame list.
 
 **Parameters**
 
