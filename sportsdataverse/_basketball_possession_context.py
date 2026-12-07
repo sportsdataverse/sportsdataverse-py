@@ -11,8 +11,9 @@ and that possession's offense (the source's own: ESPN through
   row: ``after_made_fg``, ``after_made_ft`` (not a technical or flagrant one, after which the ball stays),
   ``after_live_ball_turnover``, ``after_dead_ball_turnover``,
   ``after_jump_ball``, or a missed shot or free throw, ``after_def_rebound`` (the rebound that wins the
-  ball may sit on either possession: ESPN keys it on the new one, stats.ncaa.org on the old); else
-  ``after_def_rebound`` when the first row is a rebound, ``after_other_dead_ball`` otherwise.
+  ball may sit on either possession: ESPN keys it on the new one, stats.ncaa.org on the old), unless that
+  rebound is a team rebound (``is_team_play``: out of bounds, an inbound), which is ``after_other_dead_ball``;
+  else ``after_def_rebound`` when the first row is a player rebound, ``after_other_dead_ball`` otherwise.
 * ``is_ato``: a team timeout (not an official one) comes after that event (or after the possession's
   first-row rebound) and before the possession's first field-goal attempt, free throw or turnover.
 * ``seconds_into_possession``: the period clock run since that event (since the period began for
@@ -102,6 +103,7 @@ _DESCRIPTORS = (
     "is_rebound",
     "is_offensive_rebound",
     "is_deadball_rebound",
+    "is_team_play",
     "is_turnover",
     "is_live_ball_turnover",
     "is_foul",
@@ -190,8 +192,14 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
             for c in ("_code", "_ord", "_sec", "_period", "_to_cum")
         ),
         pl.col("_to_cum").shift(1).over(**_over()).fill_null(0).alias("_to_before"),
+        # the last rebound strictly before this row: where, and whether the team (not a player) was credited
+        *(
+            pl.when(_true("is_rebound")).then(c).forward_fill().shift(1).over(**_over()).alias(f"_lastreb{n}")
+            for n, c in (("_ord", pl.col("_ord")), ("_team", _true("is_team_play")))
+        ),
     )
     need = [_G, "_poss", "_ord", "_period", "_sec", "_period_len", "_to_cum", "_to_before", "is_rebound"]
+    need += ["is_team_play", "_lastreb_ord", "_lastreb_team"]
     need += [f"_last{c}" for c in ("_code", "_ord", "_sec", "_period", "_to_cum")]
     first = ev.filter(pl.col("_poss").is_not_null()).group_by(_G, "_poss").agg(pl.col(need[2:]).sort_by("_ord").first())
     prev_start = pl.col("_ord").shift(1).over(_G, order_by="_ord")
@@ -205,9 +213,20 @@ def _starts(ev: pl.DataFrame) -> pl.DataFrame:
     rebound = _true("is_rebound")
     # a first-row rebound starts the clock only when it won a miss (not, e.g., a team rebound of a technical)
     won_miss = rebound & (~seen | (pl.col("_last_code") == "after_def_rebound"))
+    # a team rebound of a miss (the ball out of bounds) restarts from an inbound: a dead-ball start, as pbpstats
+    # and the v3 engine type it, whether the rebound closes the last possession or opens this one
+    team_reb = (won_miss & _true("is_team_play")) | (
+        ~rebound
+        & seen
+        & (pl.col("_last_code") == "after_def_rebound")
+        & (pl.col("_lastreb_ord") > pl.col("_last_ord")).fill_null(False)
+        & _true("_lastreb_team")
+    )
     kind = (
         pl.when(new_period)
         .then(pl.lit("period_start"))
+        .when(team_reb)
+        .then(pl.lit("after_other_dead_ball"))
         .when(seen)
         .then(pl.col("_last_code"))
         .when(rebound)

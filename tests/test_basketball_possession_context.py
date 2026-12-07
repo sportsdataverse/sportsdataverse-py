@@ -222,9 +222,15 @@ def test_starts_clock_and_ato(case: Path | str) -> None:
         )
         code = _code(rows[h], trip_fouls) if h is not None else None
         want = code or ("after_def_rebound" if first["is_rebound"] else "after_other_dead_ball")
-        assert first["possession_start_type"] == want, (poss, first.get("text") or first.get("event_description"))
         # the clock runs from the hand-over, or from a first-row rebound that won a miss
         won_miss = bool(first["is_rebound"]) and code in (None, "after_def_rebound")
+        # the rebound that won a miss: this row, or the last one between the miss and this row
+        reb = s0 if won_miss else None
+        if not first["is_rebound"] and code == "after_def_rebound":
+            reb = max((k for k in range(h + 1, s0) if rows[k]["is_rebound"]), default=None)
+        if reb is not None and rows[reb]["is_team_play"]:
+            want = "after_other_dead_ball"  # a team rebound: out of bounds, an inbound
+        assert first["possession_start_type"] == want, (poss, first.get("text") or first.get("event_description"))
         start = first["_sec"] if won_miss or h is None else rows[h]["_sec"]
         assert first["seconds_into_possession"] == max(start - first["_sec"], 0.0)
         # ATO: a team timeout after that point and before the possession's first action
