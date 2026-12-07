@@ -310,6 +310,8 @@ def test_a_reversal_keeps_the_calls_no_play_when_the_ruling_restates_its_foul():
         f"play was overturned. J.Mateer pass INTERCEPTED at OKLA 22. {foul}"
     )
     assert _overturned(text, "cfb")[0].endswith("accepted. No Play.")
+    # the restatement is compared without case
+    assert _overturned(text[::-1].replace("accepted"[::-1], "ACCEPTED"[::-1], 1)[::-1], "cfb")[0].endswith("No Play.")
     # every foul is read: a declined one listed before the restated accepted foul does not hide it
     declined = "PENALTY on SCAR-A.Back, Illegal Contact, 5 yards, declined."
     assert _overturned(text.replace(f"22. {foul}", f"22. {declined} {foul}"), "cfb")[0].endswith("accepted. No Play.")

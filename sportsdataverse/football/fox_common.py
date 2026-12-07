@@ -389,7 +389,9 @@ def _overturned(description: str, league: str) -> Tuple[str, str, str]:
     if match is None:
         return description, description, ""
     ruling, call = match.group("ruling").strip(), match.group("call").strip()
-    restated = any(f.group(4).lower() == "accepted" and f.group(0) in call for f in _PENALTY_RE.finditer(ruling))
+    restated = any(
+        f.group(4).lower() == "accepted" and f.group(0).lower() in call.lower() for f in _PENALTY_RE.finditer(ruling)
+    )
     kick_foul = _KICK_CALL_RE.search(call) and ruling.upper().startswith("PENALTY") and "accepted" in ruling.lower()
     if kick_foul and "no play" not in ruling.lower():
         # a kick reversed to the kicking team's foul is kicked again (2026 games 43898, 42957: ESPN writes NO PLAY)
