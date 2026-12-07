@@ -513,3 +513,14 @@ def test_float_scores_validate_like_int_scores():
     as_float = validate_game(floats, "nfl", **kw)
     assert as_float.errors == [] and as_float.ok
     assert as_float.counts_by_rule == as_int.counts_by_rule
+
+
+def test_ncaa_unknown_kick_flags_are_ones_the_mapper_lacks():
+    """report.py aliases these four as null for the returner rules, and an alias wins over a same-named column:
+    once to_cfbfastr emits one of them, drop its alias or validation keeps reading null (#1603 review)."""
+    from sportsdataverse.cfb.cfb_ncaa_cfbfastr import CFBFASTR_SCHEMA
+    from sportsdataverse.validation.report import SOURCE_COLUMNS
+
+    unknown = {"kickoff_fair_catch", "kickoff_oob", "punt_oob", "punt_downed"}
+    assert unknown <= set(SOURCE_COLUMNS["ncaa"])
+    assert unknown.isdisjoint(CFBFASTR_SCHEMA)

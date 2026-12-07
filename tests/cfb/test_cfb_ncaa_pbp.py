@@ -567,6 +567,100 @@ def test_field_goal_outcome_in_both_text_eras(text: str, distance: int, made: bo
     assert (out["play_type"], out["fg_distance"], out["fg_made"]) == ("field_goal", distance, made)
 
 
+@pytest.mark.parametrize(
+    ("text", "kind", "kicker", "returner"),
+    [
+        # an onside kick: "<kicker> onside kickoff" (347 in 2025; the kicker and returner went unread)
+        (
+            "(01:30) Kobzeff,Ryan onside kickoff 14 yards to the FS49 Watson,Kaina return 0 yards to the FS49.",
+            "kicker",
+            "Kobzeff,Ryan",
+            "Watson,Kaina",
+        ),
+        # no kicker named
+        (
+            "kickoff 64 yards to the SCSU01 Jones,Johnny return 6 yards to the SCSU07 (Wynn,Jeremiah).",
+            "kicker",
+            None,
+            "Jones,Johnny",
+        ),
+        # a quoted nickname between the returner and "return"
+        (
+            '(12:42) Junko,Caleb kickoff 61 yards to the NC ST04 Scott,Jayden "Duke" return 38 yards to the NC ST42.',
+            "kicker",
+            "Junko,Caleb",
+            "Scott,Jayden",
+        ),
+        # a curly apostrophe inside a name: it used to cut the name short ("Malau")
+        (
+            "(00:11) Winsor,AJ punt 53 yards to the FRES45 Malau\u2019ulu,Jordan return 11 yards to the OST44.",
+            "punter",
+            "Winsor,AJ",
+            "Malau\u2019ulu,Jordan",
+        ),
+        # no punter named
+        (
+            "punt 37 yards to the ASU20 Matthews,Ja'Coby return for loss of 1 yard to the ASU19.",
+            "punter",
+            None,
+            "Matthews,Ja'Coby",
+        ),
+        # a kick of "1 yard" or a negative distance
+        (
+            "Daffer,Owen onside kickoff 1 yard to the SUBR36 Lee,Frank return 0 yards to the SUBR36.",
+            "kicker",
+            "Daffer,Owen",
+            "Lee,Frank",
+        ),
+        (
+            "Nick Carden punt -6 yards to the AAMUFB30, OJ ONeal return 4 yards to the AAMUFB26.",
+            "punter",
+            "Nick Carden",
+            "OJ ONeal",
+        ),
+    ],
+)
+def test_a_kick_returner_is_read_whatever_precedes_the_kick(
+    text: str, kind: str, kicker: "str | None", returner: str
+) -> None:
+    """The kick regexes needed "<kicker> kickoff|punt"; an onside kick, an unnamed kicker, a nickname or a curly
+    apostrophe lost the returner, and the validation's returner rules flagged those 45 2025 rows."""
+    out = _decompose_play_text(text)
+    assert (out[kind], out["returner"]) == (kicker, returner)
+
+
+@pytest.mark.parametrize(
+    ("text", "field", "yards"),
+    [
+        ("Daffer,Owen onside kickoff 1 yard to the SUBR36 Lee,Frank return 0 yards to the SUBR36.", "kick_yards", 1),
+        # the page's sign error on a touchback: the distance stays unknown rather than -50
+        ("Cottingham, M. kickoff -50 yards to the PVAM0, touchback.", "kick_yards", None),
+        ("Nick Carden punt -6 yards to the AAMUFB30, OJ ONeal return 4 yards to the AAMUFB26.", "punt_yards", None),
+        ("Smith,Joe punt 1 yard to the ABC30, out of bounds.", "punt_yards", 1),
+    ],
+)
+def test_a_kick_distance_is_read_only_when_it_is_not_negative(text: str, field: str, yards: "int | None") -> None:
+    assert _decompose_play_text(text)[field] == yards
+
+
+def test_a_nickname_after_any_actor_is_skipped() -> None:
+    """A quoted nickname stopped every actor regex, not only the returner's (2013-2026: 241 rushes, 16 passes)."""
+    rush = _decompose_play_text(
+        'No Huddle-Shotgun Scott,Jayden "Duke" rush right for 1 yard gain to the UM46 (Kelly,Nick).'
+    )
+    assert (rush["rusher"], rush["run_direction"], rush["tackler_1"]) == ("Scott,Jayden", "right", "Kelly,Nick")
+    pas = _decompose_play_text(
+        'No Huddle-Shotgun Lacey Jr.,Karle "KJ" pass complete short left to Bishop Jr.,Jermaine.'
+    )
+    assert (pas["passer"], pas["receiver"]) == ("Lacey Jr.,Karle", "Bishop Jr.,Jermaine")
+    # a challenge's quoted subject is not a nickname and keeps its flag
+    review = _decompose_play_text(
+        "Hackett,Mason rush left for 2 yards gain to the BU08 (Hubbard,Dawson). "
+        'BU is challenging the ruling on the field - "Fumble". PLAY STANDS.'
+    )
+    assert review["is_fumble"] is True
+
+
 # --- named defenders and the try unit (PR E, NCAA leg) -------------------------------------------
 
 _BUNDLES = Path(__file__).resolve().parent / "ncaa_pbp" / "fixtures"
