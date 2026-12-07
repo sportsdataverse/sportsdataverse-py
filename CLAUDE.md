@@ -1389,7 +1389,7 @@ Providers beyond ESPN and the release loaders: NFL.com Shield (`nfl_api`), NFL P
 (LEGACY), MLB Stats API (`mlb_api`), Baseball Savant (`mlb_statcast`) and the Chadwick
 Baseball Bureau register (`chadwick_register`, the baseball person-id crosswalk), the four
 NHL APIs (`nhl_api_web`, `nhl_edge`, `nhl_stats_rest`, `nhl_records`), `nba_stats` /
-`wnba_stats` / `nbagl_stats`, `kenpom`, `torvik`, `bart_wbb`, Her Hoop Stats, Basketball-Reference, the official NBA injury report (`nba_official`),
+`wnba_stats` / `nbagl_stats`, `kenpom`, `torvik`, `bart_wbb`, Her Hoop Stats, Basketball-Reference, the official NBA injury report (`nba_official`), NBA.com Inside the Game blueprint reports (`nba_inside_the_game`),
 RealGM, public model datasets (DARKO / EPM / LEBRON), On3 and 247Sports (`on3`,
 `sports247`), `asa`, `mls_api`, `nwsl_api`, `fotmob`, `uefa`, `fifa`, kloppy open
 event data, the reep football id register (`reep`, the bundled ESPN soccer team-id crosswalk), the CC0 Transfermarkt dataset

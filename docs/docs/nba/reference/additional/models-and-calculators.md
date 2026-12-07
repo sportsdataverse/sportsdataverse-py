@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Models and calculators: AdjRapmModel–game_page"
 sidebar_label: "Models and calculators: AdjRapmModel–game_page"
-sidebar_position: 12
+sidebar_position: 13
 description: "NBA — additional Python functions — Models and calculators: AdjRapmModel–game_page — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Models and calculators: AdjRapmModel–game_page

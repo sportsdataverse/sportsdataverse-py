@@ -1,0 +1,1313 @@
+{
+ "props": {
+  "pageProps": {
+   "layout": {},
+   "region": "united-states",
+   "seo": [
+    {
+     "name": "og:locale",
+     "content": "en_US"
+    },
+    {
+     "name": "og:site_name",
+     "content": "NBA.com"
+    },
+    {
+     "name": "og:type",
+     "content": "website"
+    },
+    {
+     "name": "twitter:site",
+     "content": "@NBA"
+    },
+    {
+     "name": "twitter:card",
+     "content": "summary_large_image"
+    },
+    {
+     "name": "schemaType",
+     "content": "article"
+    }
+   ],
+   "banner": {
+    "desktop": "https://cdn.nba.com/manage/2025/09/header-inside-the-game-desktop.png",
+    "mobile": "https://cdn.nba.com/manage/2025/09/header-inside-the-gamemobile-scaled.png"
+   },
+   "gameId": "0022601212",
+   "report": {
+    "game_header": {
+     "gameId": "0022601212",
+     "gameCode": "20261207/MIAIND",
+     "gameStatus": 1,
+     "gameStatusText": "7:00 pm ET",
+     "gameBreakStatus": "",
+     "period": 0,
+     "gameClock": "",
+     "gameTimeUTC": "2026-12-08T00:00:00Z",
+     "gameEt": "2026-12-07T19:00:00",
+     "seasonYear": "2026-27",
+     "seasonType": "Regular Season",
+     "regulationPeriods": 4,
+     "seriesGameNumber": "",
+     "seriesText": "",
+     "ifNecessary": false,
+     "targetScoreEnding": false,
+     "targetScorePeriod": 0,
+     "targetScore": 0,
+     "actualStartTimeUTC": null,
+     "actualEndTimeUTC": null,
+     "gameDurationSeconds": null,
+     "poRound": 0,
+     "poRoundDesc": "",
+     "gameSubtype": "",
+     "seriesConference": "",
+     "seriesSubText": "",
+     "gameLabel": "",
+     "gameSubLabel": "",
+     "scoreStripSpoilerHeader": "",
+     "scoreStripNonSpoilerHeader": "",
+     "isNeutral": false,
+     "homeTeam": {
+      "teamId": 1610612754,
+      "teamName": "Pacers",
+      "teamCity": "Indiana",
+      "teamTricode": "IND",
+      "teamSlug": "pacers",
+      "wins": 8,
+      "losses": 14,
+      "score": 0,
+      "seed": 0,
+      "inBonus": null,
+      "timeoutsRemaining": 0,
+      "groupWins": 1,
+      "groupLosses": 3,
+      "periods": [
+       {
+        "period": 1,
+        "periodType": "REGULAR",
+        "score": 0
+       },
+       {
+        "period": 2,
+        "periodType": "REGULAR",
+        "score": 0
+       },
+       {
+        "period": 3,
+        "periodType": "REGULAR",
+        "score": 0
+       },
+       {
+        "period": 4,
+        "periodType": "REGULAR",
+        "score": 0
+       }
+      ],
+      "starters": [
+       {
+        "personId": 1627783,
+        "position": "PF",
+        "lastName": "Siakam",
+        "firstName": "Pascal",
+        "status": "Expected"
+       },
+       {
+        "personId": 1627826,
+        "position": "C",
+        "lastName": "Zubac",
+        "firstName": "Ivica",
+        "status": "Expected"
+       },
+       {
+        "personId": 1629614,
+        "position": "SG",
+        "lastName": "Nembhard",
+        "firstName": "Andrew",
+        "status": "Expected"
+       },
+       {
+        "personId": 1630169,
+        "position": "PG",
+        "lastName": "Haliburton",
+        "firstName": "Tyrese",
+        "status": "Expected"
+       },
+       {
+        "personId": 1630174,
+        "position": "SF",
+        "lastName": "Nesmith",
+        "firstName": "Aaron",
+        "status": "Expected"
+       }
+      ]
+     },
+     "awayTeam": {
+      "teamId": 1610612748,
+      "teamName": "Heat",
+      "teamCity": "Miami",
+      "teamTricode": "MIA",
+      "teamSlug": "heat",
+      "wins": 14,
+      "losses": 7,
+      "score": 0,
+      "seed": 0,
+      "inBonus": null,
+      "timeoutsRemaining": 0,
+      "groupWins": 3,
+      "groupLosses": 1,
+      "periods": [
+       {
+        "period": 1,
+        "periodType": "REGULAR",
+        "score": 0
+       },
+       {
+        "period": 2,
+        "periodType": "REGULAR",
+        "score": 0
+       },
+       {
+        "period": 3,
+        "periodType": "REGULAR",
+        "score": 0
+       },
+       {
+        "period": 4,
+        "periodType": "REGULAR",
+        "score": 0
+       }
+      ],
+      "starters": [
+       {
+        "personId": 202691,
+        "position": "SG",
+        "lastName": "Thompson",
+        "firstName": "Klay",
+        "status": "Expected"
+       },
+       {
+        "personId": 203507,
+        "position": "PF",
+        "lastName": "Antetokounmpo",
+        "firstName": "Giannis",
+        "status": "Expected"
+       },
+       {
+        "personId": 1628389,
+        "position": "C",
+        "lastName": "Adebayo",
+        "firstName": "Bam",
+        "status": "Expected"
+       },
+       {
+        "personId": 1630558,
+        "position": "PG",
+        "lastName": "Mitchell",
+        "firstName": "Davion",
+        "status": "Expected"
+       },
+       {
+        "personId": 1641796,
+        "position": "SF",
+        "lastName": "Larsson",
+        "firstName": "Pelle",
+        "status": "Expected"
+       }
+      ]
+     },
+     "arenaName": "Gainbridge Fieldhouse",
+     "arenaCity": "Indianapolis",
+     "arenaState": "IN",
+     "reportModules": [
+      {
+       "moduleType": "game_header",
+       "order": 0
+      },
+      {
+       "moduleType": "starters",
+       "order": 1
+      },
+      {
+       "moduleType": "injuries",
+       "order": 2
+      },
+      {
+       "moduleType": "keys_to_game",
+       "order": 3
+      },
+      {
+       "moduleType": "players_to_watch",
+       "order": 4
+      },
+      {
+       "moduleType": "team_matchup",
+       "order": 5
+      },
+      {
+       "moduleType": "team_leaders",
+       "order": 6
+      },
+      {
+       "moduleType": "team_top_sets",
+       "order": 7
+      }
+     ],
+     "gameOverview": null
+    },
+    "starters": {
+     "gameId": "0022601212",
+     "moduleType": "starters",
+     "dataAsOf": "2026-12-07T13:56:04Z",
+     "statCategories": [
+      {
+       "statId": "gamesPlayed",
+       "label": "Games Played",
+       "shortLabel": "GP",
+       "unitType": "int",
+       "decimals": 0,
+       "lowerIsBetter": false,
+       "signed": false
+      },
+      {
+       "statId": "pointsPerGame",
+       "label": "Points Per Game",
+       "shortLabel": "PTS",
+       "unitType": "decimal",
+       "decimals": 1,
+       "lowerIsBetter": false,
+       "signed": false
+      },
+      {
+       "statId": "reboundsPerGame",
+       "label": "Rebounds Per Game",
+       "shortLabel": "REB",
+       "unitType": "decimal",
+       "decimals": 1,
+       "lowerIsBetter": false,
+       "signed": false
+      },
+      {
+       "statId": "assistsPerGame",
+       "label": "Assists Per Game",
+       "shortLabel": "AST",
+       "unitType": "decimal",
+       "decimals": 1,
+       "lowerIsBetter": false,
+       "signed": false
+      }
+     ],
+     "homeTeam": {
+      "teamId": 1610612754,
+      "teamCity": "Indiana",
+      "teamName": "Pacers",
+      "teamAbbreviation": "IND",
+      "teamSlug": "pacers",
+      "starters": [
+       {
+        "personId": 1627783,
+        "firstName": "Pascal",
+        "lastName": "Siakam",
+        "nameI": "P. Siakam",
+        "jerseyNumber": "43",
+        "position": "PF",
+        "status": "Expected",
+        "stats": {
+         "gamesPlayed": 21,
+         "pointsPerGame": 22.7,
+         "reboundsPerGame": 5.9,
+         "assistsPerGame": 3.6
+        }
+       },
+       {
+        "personId": 1627826,
+        "firstName": "Ivica",
+        "lastName": "Zubac",
+        "nameI": "I. Zubac",
+        "jerseyNumber": "40",
+        "position": "C",
+        "status": "Expected",
+        "stats": {
+         "gamesPlayed": 17,
+         "pointsPerGame": 10.5,
+         "reboundsPerGame": 9.7,
+         "assistsPerGame": 1.9
+        }
+       },
+       {
+        "personId": 1629614,
+        "firstName": "Andrew",
+        "lastName": "Nembhard",
+        "nameI": "A. Nembhard",
+        "jerseyNumber": "2",
+        "position": "SG",
+        "status": "Expected",
+        "stats": {
+         "gamesPlayed": 18,
+         "pointsPerGame": 14.7,
+         "reboundsPerGame": 2.3,
+         "assistsPerGame": 7.5
+        }
+       },
+       {
+        "personId": 1630169,
+        "firstName": "Tyrese",
+        "lastName": "Haliburton",
+        "nameI": "T. Haliburton",
+        "jerseyNumber": "0",
+        "position": "PG",
+        "status": "Expected",
+        "stats": {
+         "gamesPlayed": 5,
+         "pointsPerGame": 19.8,
+         "reboundsPerGame": 4,
+         "assistsPerGame": 8.8
+        }
+       },
+       {
+        "personId": 1630174,
+        "firstName": "Aaron",
+        "lastName": "Nesmith",
+        "nameI": "A. Nesmith",
+        "jerseyNumber": "23",
+        "position": "SF",
+        "status": "Expected",
+        "stats": {
+         "gamesPlayed": 19,
+         "pointsPerGame": 10.9,
+         "reboundsPerGame": 3.5,
+         "assistsPerGame": 2.2
+        }
+       }
+      ]
+     },
+     "awayTeam": {
+      "teamId": 1610612748,
+      "teamCity": "Miami",
+      "teamName": "Heat",
+      "teamAbbreviation": "MIA",
+      "teamSlug": "heat",
+      "starters": [
+       {
+        "personId": 202691,
+        "firstName": "Klay",
+        "lastName": "Thompson",
+        "nameI": "K. Thompson",
+        "jerseyNumber": "11",
+        "position": "SG",
+        "status": "Expected",
+        "stats": {
+         "gamesPlayed": 20,
+         "pointsPerGame": 14.9,
+         "reboundsPerGame": 1.9,
+         "assistsPerGame": 2.2
+        }
+       },
+       {
+        "personId": 203507,
+        "firstName": "Giannis",
+        "lastName": "Antetokounmpo",
+        "nameI": "G. Antetokounmpo",
+        "jerseyNumber": "7",
+        "position": "PF",
+        "status": "Expected",
+        "stats": {
+         "gamesPlayed": 20,
+         "pointsPerGame": 28.5,
+         "reboundsPerGame": 12.9,
+         "assistsPerGame": 5.1
+        }
+       },
+       {
+        "personId": 1628389,
+        "firstName": "Bam",
+        "lastName": "Adebayo",
+        "nameI": "B. Adebayo",
+        "jerseyNumber": "13",
+        "position": "C",
+        "status": "Expected",
+        "stats": {
+         "gamesPlayed": 21,
+         "pointsPerGame": 19,
+         "reboundsPerGame": 8.6,
+         "assistsPerGame": 3.8
+        }
+       },
+       {
+        "personId": 1630558,
+        "firstName": "Davion",
+        "lastName": "Mitchell",
+        "nameI": "D. Mitchell",
+        "jerseyNumber": "2",
+        "position": "PG",
+        "status": "Expected",
+        "stats": {
+         "gamesPlayed": 21,
+         "pointsPerGame": 16.7,
+         "reboundsPerGame": 2.4,
+         "assistsPerGame": 8.9
+        }
+       },
+       {
+        "personId": 1641796,
+        "firstName": "Pelle",
+        "lastName": "Larsson",
+        "nameI": "P. Larsson",
+        "jerseyNumber": "9",
+        "position": "SF",
+        "status": "Expected",
+        "stats": {
+         "gamesPlayed": 18,
+         "pointsPerGame": 10.8,
+         "reboundsPerGame": 3,
+         "assistsPerGame": 3.3
+        }
+       }
+      ]
+     }
+    },
+    "injuries": {
+     "gameId": "0022601212",
+     "moduleType": "injuries",
+     "dataAsOf": "2026-12-07T13:56:04Z",
+     "homeTeam": {
+      "teamId": 1610612754,
+      "teamName": "Pacers",
+      "teamCity": "Indiana",
+      "teamAbbreviation": "IND",
+      "teamSlug": "ind",
+      "injuries": [
+       {
+        "personId": 1631245,
+        "firstName": "Quenton",
+        "lastName": "Jackson",
+        "nameI": "Q. Jackson",
+        "jerseyNumber": "29",
+        "position": "G",
+        "status": "OUT",
+        "reason": "Leg Fracture"
+       },
+       {
+        "personId": 1641767,
+        "firstName": "Ben",
+        "lastName": "Sheppard",
+        "nameI": "B. Sheppard",
+        "jerseyNumber": "26",
+        "position": "G",
+        "status": "OUT",
+        "reason": "Left Leg"
+       },
+       {
+        "personId": 1642277,
+        "firstName": "Johnny",
+        "lastName": "Furphy",
+        "nameI": "J. Furphy",
+        "jerseyNumber": "12",
+        "position": "G",
+        "status": "OUT",
+        "reason": "Leg"
+       }
+      ]
+     },
+     "awayTeam": {
+      "teamId": 1610612748,
+      "teamName": "Heat",
+      "teamCity": "Miami",
+      "teamAbbreviation": "MIA",
+      "teamSlug": "mia",
+      "injuries": [
+       {
+        "personId": 203507,
+        "firstName": "Giannis",
+        "lastName": "Antetokounmpo",
+        "nameI": "G. Antetokounmpo",
+        "jerseyNumber": "7",
+        "position": "F",
+        "status": "GTD",
+        "reason": "Left Leg Soreness"
+       },
+       {
+        "personId": 1641796,
+        "firstName": "Pelle",
+        "lastName": "Larsson",
+        "nameI": "P. Larsson",
+        "jerseyNumber": "9",
+        "position": "G",
+        "status": "GTD",
+        "reason": "Right Leg Sprain"
+       }
+      ]
+     }
+    },
+    "keys_to_game": {
+     "homeTeam": {
+      "teamId": 1610612754,
+      "teamCity": "Indiana",
+      "teamName": "Pacers",
+      "teamAbbreviation": "IND",
+      "teamSlug": "pacers",
+      "keys": [
+       {
+        "headline": "Establish Paint Dominance Early",
+        "text": "The Pacers should attack the paint consistently and finish at the rim to build on their strength in scoring inside, where they rank among the league's most productive teams."
+       },
+       {
+        "headline": "Contain Klay Thompson's Three-Point Threat",
+        "text": "The Pacers must stay attached to Klay Thompson on the perimeter and contest his three-point attempts, as he is one of the league's most prolific three-point scorers and draws significant defensive attention."
+       },
+       {
+        "headline": "Control the Glass Against Giannis",
+        "text": "The Pacers need to box out Giannis Antetokounmpo and limit his rebounding opportunities, as he is among the league's elite rebounders and can create second chances for Miami."
+       }
+      ]
+     },
+     "awayTeam": {
+      "teamId": 1610612748,
+      "teamCity": "Miami",
+      "teamName": "Heat",
+      "teamAbbreviation": "MIA",
+      "teamSlug": "heat",
+      "keys": [
+       {
+        "headline": "Leverage Davion Mitchell's Playmaking",
+        "text": "The Heat should run offense through Davion Mitchell to create scoring opportunities and control the pace, as he generates consistent assists and contributes across multiple areas of play."
+       },
+       {
+        "headline": "Defend the Pacers' Paint Scoring",
+        "text": "The Heat must contest shots in the paint and limit Indiana's scoring opportunities near the rim, where the Pacers are among the most productive teams."
+       },
+       {
+        "headline": "Attack with Giannis on the Glass",
+        "text": "The Heat should use Giannis Antetokounmpo's rebounding ability to secure possessions and create second-chance opportunities, leveraging his strength on the boards."
+       }
+      ]
+     }
+    },
+    "players_to_watch": {
+     "gameId": "0022601212",
+     "awayTeam": {
+      "teamId": 1610612748,
+      "players": [
+       {
+        "nameI": "G. Antetokounmpo",
+        "stats": {
+         "fgPlus": 0.022,
+         "gravity": 2.8,
+         "leverage": 2.4
+        },
+        "summary": "Giannis Antetokounmpo is averaging 28.5 points, 12.9 rebounds, and 5.1 assists per game for Miami this season. He is shooting 60.6% from the field, outpacing his expected 58.4% by 2.2 percentage points. Antetokounmpo draws an average Gravity of 2.8, and he carries an average Leverage of 2.4 across all areas of play.",
+        "headline": "28.5 ppg · 12.9 rpg · 5.1 apg in the season so far",
+        "lastName": "Antetokounmpo",
+        "personId": 203507,
+        "position": "F",
+        "firstName": "Giannis",
+        "jerseyNumber": "7"
+       }
+      ],
+      "teamCity": "Miami",
+      "teamName": "Heat",
+      "teamSlug": "heat",
+      "teamAbbreviation": "MIA"
+     },
+     "homeTeam": {
+      "teamId": 1610612754,
+      "players": [
+       {
+        "nameI": "P. Siakam",
+        "stats": {
+         "fgPlus": 0.023,
+         "gravity": 5.1,
+         "leverage": 1.8
+        },
+        "summary": "Pascal Siakam is averaging 22.7 points, 5.9 rebounds, and 3.6 assists per game this season. He is shooting 50.3% from the field, outpacing his expected 47.9% by 2.3 percentage points, demonstrating efficient shot-making on attempts with above-average shot difficulty. Siakam draws an average Gravity of 5.1, indicating he commands defensive attention above the expected baseline, and carries an average Leverage of 1.8 across his contributions.",
+        "headline": "22.7 ppg · 5.9 rpg · 3.6 apg in the season so far",
+        "lastName": "Siakam",
+        "personId": 1627783,
+        "position": "F",
+        "firstName": "Pascal",
+        "jerseyNumber": "43"
+       }
+      ],
+      "teamCity": "Indiana",
+      "teamName": "Pacers",
+      "teamSlug": "pacers",
+      "teamAbbreviation": "IND"
+     },
+     "moduleType": "players_to_watch",
+     "statCategories": [
+      {
+       "label": "Leverage",
+       "statId": "leverage",
+       "decimals": 2,
+       "unitType": "decimal",
+       "shortLabel": "LEV",
+       "lowerIsBetter": false
+      },
+      {
+       "label": "Gravity",
+       "statId": "gravity",
+       "decimals": 1,
+       "unitType": "decimal",
+       "shortLabel": "GRAV",
+       "lowerIsBetter": false
+      },
+      {
+       "label": "FG%+",
+       "statId": "fgPlus",
+       "decimals": 0,
+       "unitType": "pct",
+       "shortLabel": "FG%+",
+       "lowerIsBetter": false
+      }
+     ]
+    },
+    "team_matchup": {
+     "gameId": "0022601212",
+     "moduleType": "team_matchup",
+     "dataAsOf": "2026-12-07T13:56:04Z",
+     "statCategories": [
+      {
+       "statId": "offensiveRating",
+       "label": "Offensive Rating",
+       "shortLabel": "ORTG",
+       "unitType": "decimal",
+       "decimals": 1,
+       "lowerIsBetter": false,
+       "signed": false
+      },
+      {
+       "statId": "defensiveRating",
+       "label": "Defensive Rating",
+       "shortLabel": "DRTG",
+       "unitType": "decimal",
+       "decimals": 1,
+       "lowerIsBetter": true,
+       "signed": false
+      },
+      {
+       "statId": "effectiveFieldGoalPct",
+       "label": "Effective Field Goal Percentage",
+       "shortLabel": "eFG%",
+       "unitType": "pct",
+       "decimals": 1,
+       "lowerIsBetter": false,
+       "signed": false
+      },
+      {
+       "statId": "threePointersAttemptedPer100",
+       "label": "Three Pointers Attempted Per 100",
+       "shortLabel": "3PA",
+       "unitType": "decimal",
+       "decimals": 1,
+       "lowerIsBetter": false,
+       "signed": false
+      },
+      {
+       "statId": "threePointPct",
+       "label": "Three Point Percentage",
+       "shortLabel": "3P%",
+       "unitType": "pct",
+       "decimals": 1,
+       "lowerIsBetter": false,
+       "signed": false
+      },
+      {
+       "statId": "reboundsOffensivePer100",
+       "label": "Offensive Rebounds Per 100",
+       "shortLabel": "OREB",
+       "unitType": "decimal",
+       "decimals": 1,
+       "lowerIsBetter": false,
+       "signed": false
+      },
+      {
+       "statId": "reboundsDefensivePer100",
+       "label": "Defensive Rebounds Per 100",
+       "shortLabel": "DREB",
+       "unitType": "decimal",
+       "decimals": 1,
+       "lowerIsBetter": false,
+       "signed": false
+      },
+      {
+       "statId": "assistsPer100",
+       "label": "Assists Per 100",
+       "shortLabel": "AST",
+       "unitType": "decimal",
+       "decimals": 1,
+       "lowerIsBetter": false,
+       "signed": false
+      },
+      {
+       "statId": "turnoversPer100",
+       "label": "Turnovers Per 100",
+       "shortLabel": "TOV",
+       "unitType": "decimal",
+       "decimals": 1,
+       "lowerIsBetter": true,
+       "signed": false
+      },
+      {
+       "statId": "stealsPer100",
+       "label": "Steals Per 100",
+       "shortLabel": "STL",
+       "unitType": "decimal",
+       "decimals": 1,
+       "lowerIsBetter": false,
+       "signed": false
+      },
+      {
+       "statId": "blocksPer100",
+       "label": "Blocks Per 100",
+       "shortLabel": "BLK",
+       "unitType": "decimal",
+       "decimals": 1,
+       "lowerIsBetter": false,
+       "signed": false
+      }
+     ],
+     "homeTeam": {
+      "teamId": 1610612754,
+      "teamName": "Pacers",
+      "teamCity": "Indiana",
+      "teamAbbreviation": "IND",
+      "teamSlug": "pacers",
+      "stats": {
+       "offensiveRating": 111.3,
+       "defensiveRating": 113.7,
+       "effectiveFieldGoalPct": 0.535,
+       "threePointersAttemptedPer100": 34.9,
+       "threePointPct": 0.326,
+       "reboundsOffensivePer100": 10.1,
+       "reboundsDefensivePer100": 32.1,
+       "assistsPer100": 27.4,
+       "turnoversPer100": 13.8,
+       "stealsPer100": 7.5,
+       "blocksPer100": 4.3
+      },
+      "ranks": {
+       "offensiveRating": 24,
+       "defensiveRating": 16,
+       "effectiveFieldGoalPct": 15,
+       "threePointersAttemptedPer100": 23,
+       "threePointPct": 29,
+       "reboundsOffensivePer100": 29,
+       "reboundsDefensivePer100": 16,
+       "assistsPer100": 11,
+       "turnoversPer100": 5,
+       "stealsPer100": 24,
+       "blocksPer100": 27
+      }
+     },
+     "awayTeam": {
+      "teamId": 1610612748,
+      "teamName": "Heat",
+      "teamCity": "Miami",
+      "teamAbbreviation": "MIA",
+      "teamSlug": "heat",
+      "stats": {
+       "offensiveRating": 116.5,
+       "defensiveRating": 115.3,
+       "effectiveFieldGoalPct": 0.554,
+       "threePointersAttemptedPer100": 38.9,
+       "threePointPct": 0.351,
+       "reboundsOffensivePer100": 10.4,
+       "reboundsDefensivePer100": 31.4,
+       "assistsPer100": 28.5,
+       "turnoversPer100": 14.1,
+       "stealsPer100": 7.8,
+       "blocksPer100": 5.1
+      },
+      "ranks": {
+       "offensiveRating": 5,
+       "defensiveRating": 20,
+       "effectiveFieldGoalPct": 4,
+       "threePointersAttemptedPer100": 12,
+       "threePointPct": 15,
+       "reboundsOffensivePer100": 25,
+       "reboundsDefensivePer100": 18,
+       "assistsPer100": 5,
+       "turnoversPer100": 8,
+       "stealsPer100": 16,
+       "blocksPer100": 12
+      }
+     }
+    },
+    "team_leaders": {
+     "gameId": "0022601212",
+     "moduleType": "team_leaders",
+     "dataAsOf": "2026-12-07T13:56:04Z",
+     "homeTeam": {
+      "teamId": 1610612754,
+      "teamName": "Pacers",
+      "teamCity": "Indiana",
+      "teamAbbreviation": "IND",
+      "teamSlug": "pacers",
+      "stats": {
+       "pointsPerGame": 112.2,
+       "reboundsPerGame": 42.6,
+       "assistsPerGame": 27.6,
+       "stealsPerGame": 7.6,
+       "blocksPerGame": 4.4
+      },
+      "leaders": {
+       "pointsPerGame": [
+        {
+         "rank": 1,
+         "personId": 1627783,
+         "firstName": "Pascal",
+         "lastName": "Siakam",
+         "nameI": "P. Siakam",
+         "jerseyNumber": "43",
+         "position": "F",
+         "value": 22.7
+        },
+        {
+         "rank": 2,
+         "personId": 1630169,
+         "firstName": "Tyrese",
+         "lastName": "Haliburton",
+         "nameI": "T. Haliburton",
+         "jerseyNumber": "0",
+         "position": "G",
+         "value": 19.8
+        }
+       ],
+       "reboundsPerGame": [
+        {
+         "rank": 1,
+         "personId": 1627826,
+         "firstName": "Ivica",
+         "lastName": "Zubac",
+         "nameI": "I. Zubac",
+         "jerseyNumber": "40",
+         "position": "C",
+         "value": 9.7
+        },
+        {
+         "rank": 2,
+         "personId": 1627783,
+         "firstName": "Pascal",
+         "lastName": "Siakam",
+         "nameI": "P. Siakam",
+         "jerseyNumber": "43",
+         "position": "F",
+         "value": 5.9
+        }
+       ],
+       "assistsPerGame": [
+        {
+         "rank": 1,
+         "personId": 1630169,
+         "firstName": "Tyrese",
+         "lastName": "Haliburton",
+         "nameI": "T. Haliburton",
+         "jerseyNumber": "0",
+         "position": "G",
+         "value": 8.8
+        },
+        {
+         "rank": 2,
+         "personId": 1629614,
+         "firstName": "Andrew",
+         "lastName": "Nembhard",
+         "nameI": "A. Nembhard",
+         "jerseyNumber": "2",
+         "position": "G-F",
+         "value": 7.5
+        }
+       ],
+       "stealsPerGame": [
+        {
+         "rank": 1,
+         "personId": 1631245,
+         "firstName": "Quenton",
+         "lastName": "Jackson",
+         "nameI": "Q. Jackson",
+         "jerseyNumber": "29",
+         "position": "G",
+         "value": 1.52
+        },
+        {
+         "rank": 2,
+         "personId": 204456,
+         "firstName": "T.J.",
+         "lastName": "McConnell",
+         "nameI": "T. McConnell",
+         "jerseyNumber": "9",
+         "position": "G",
+         "value": 1.11
+        }
+       ],
+       "blocksPerGame": [
+        {
+         "rank": 1,
+         "personId": 1626162,
+         "firstName": "Kelly",
+         "lastName": "Oubre Jr.",
+         "nameI": "K. Oubre Jr.",
+         "jerseyNumber": "10",
+         "position": "F-G",
+         "value": 0.9
+        },
+        {
+         "rank": 2,
+         "personId": 1641771,
+         "firstName": "Jalen",
+         "lastName": "Slawson",
+         "nameI": "J. Slawson",
+         "jerseyNumber": "18",
+         "position": "F",
+         "value": 0.84
+        }
+       ]
+      }
+     },
+     "awayTeam": {
+      "teamId": 1610612748,
+      "teamName": "Heat",
+      "teamCity": "Miami",
+      "teamAbbreviation": "MIA",
+      "teamSlug": "heat",
+      "stats": {
+       "pointsPerGame": 118.9,
+       "reboundsPerGame": 42.7,
+       "assistsPerGame": 29.1,
+       "stealsPerGame": 8,
+       "blocksPerGame": 5.2
+      },
+      "leaders": {
+       "pointsPerGame": [
+        {
+         "rank": 1,
+         "personId": 203507,
+         "firstName": "Giannis",
+         "lastName": "Antetokounmpo",
+         "nameI": "G. Antetokounmpo",
+         "jerseyNumber": "7",
+         "position": "F",
+         "value": 28.5
+        },
+        {
+         "rank": 2,
+         "personId": 1628389,
+         "firstName": "Bam",
+         "lastName": "Adebayo",
+         "nameI": "B. Adebayo",
+         "jerseyNumber": "13",
+         "position": "C-F",
+         "value": 19
+        }
+       ],
+       "reboundsPerGame": [
+        {
+         "rank": 1,
+         "personId": 203507,
+         "firstName": "Giannis",
+         "lastName": "Antetokounmpo",
+         "nameI": "G. Antetokounmpo",
+         "jerseyNumber": "7",
+         "position": "F",
+         "value": 12.9
+        },
+        {
+         "rank": 2,
+         "personId": 1628389,
+         "firstName": "Bam",
+         "lastName": "Adebayo",
+         "nameI": "B. Adebayo",
+         "jerseyNumber": "13",
+         "position": "C-F",
+         "value": 8.6
+        }
+       ],
+       "assistsPerGame": [
+        {
+         "rank": 1,
+         "personId": 1630558,
+         "firstName": "Davion",
+         "lastName": "Mitchell",
+         "nameI": "D. Mitchell",
+         "jerseyNumber": "2",
+         "position": "G",
+         "value": 8.9
+        },
+        {
+         "rank": 2,
+         "personId": 203507,
+         "firstName": "Giannis",
+         "lastName": "Antetokounmpo",
+         "nameI": "G. Antetokounmpo",
+         "jerseyNumber": "7",
+         "position": "F",
+         "value": 5.1
+        }
+       ],
+       "stealsPerGame": [
+        {
+         "rank": 1,
+         "personId": 1628389,
+         "firstName": "Bam",
+         "lastName": "Adebayo",
+         "nameI": "B. Adebayo",
+         "jerseyNumber": "13",
+         "position": "C-F",
+         "value": 1.81
+        },
+        {
+         "rank": 2,
+         "personId": 1630558,
+         "firstName": "Davion",
+         "lastName": "Mitchell",
+         "nameI": "D. Mitchell",
+         "jerseyNumber": "2",
+         "position": "G",
+         "value": 1.29
+        }
+       ],
+       "blocksPerGame": [
+        {
+         "rank": 1,
+         "personId": 203507,
+         "firstName": "Giannis",
+         "lastName": "Antetokounmpo",
+         "nameI": "G. Antetokounmpo",
+         "jerseyNumber": "7",
+         "position": "F",
+         "value": 1.15
+        },
+        {
+         "rank": 2,
+         "personId": 203952,
+         "firstName": "Andrew",
+         "lastName": "Wiggins",
+         "nameI": "A. Wiggins",
+         "jerseyNumber": "22",
+         "position": "F",
+         "value": 0.81
+        }
+       ]
+      }
+     },
+     "statCategories": [
+      {
+       "statId": "pointsPerGame",
+       "label": "Points Per Game",
+       "shortLabel": "PTS",
+       "unitType": "decimal",
+       "decimals": 1,
+       "lowerIsBetter": false,
+       "signed": false
+      },
+      {
+       "statId": "reboundsPerGame",
+       "label": "Rebounds Per Game",
+       "shortLabel": "REB",
+       "unitType": "decimal",
+       "decimals": 1,
+       "lowerIsBetter": false,
+       "signed": false
+      },
+      {
+       "statId": "assistsPerGame",
+       "label": "Assists Per Game",
+       "shortLabel": "AST",
+       "unitType": "decimal",
+       "decimals": 1,
+       "lowerIsBetter": false,
+       "signed": false
+      },
+      {
+       "statId": "blocksPerGame",
+       "label": "Blocks Per Game",
+       "shortLabel": "BLK",
+       "unitType": "decimal",
+       "decimals": 1,
+       "lowerIsBetter": false,
+       "signed": false
+      },
+      {
+       "statId": "stealsPerGame",
+       "label": "Steals Per Game",
+       "shortLabel": "STL",
+       "unitType": "decimal",
+       "decimals": 1,
+       "lowerIsBetter": false,
+       "signed": false
+      }
+     ]
+    },
+    "team_top_sets": {
+     "gameId": "0022601212",
+     "moduleType": "team_top_sets",
+     "dataAsOf": "2026-12-07T13:56:06Z",
+     "homeTeam": {
+      "teamId": 1610612754,
+      "teamName": "Indiana Pacers",
+      "clusters": [
+       {
+        "teamClusterId": 120,
+        "overallClusterSize": 20,
+        "gameClusterSize": 20,
+        "overallScoringEfficiency": 0.3,
+        "gameScoringEfficiency": 0.3,
+        "overallShotEfficiency": 0.75,
+        "overallShotScoringEfficiency": 0.4,
+        "overall2FGM": 3,
+        "overall2FGA": 3,
+        "overall3FGM": 3,
+        "overall3FGA": 6,
+        "overallNoShot": 6,
+        "plays": [
+         {
+          "seqId": "01a1753a-3612-82d6-8049-0022600113b3",
+          "gameId": "0022600113",
+          "vtmName": "Indiana Pacers",
+          "vtmId": 1610612754,
+          "htmName": "Brooklyn Nets",
+          "htmId": 1610612751,
+          "gameDate": "2026-10-25",
+          "otmId": 1610612754,
+          "dtmId": 1610612751,
+          "period": 2,
+          "gameClockStart": "11:40",
+          "gameClockEnd": "11:35",
+          "utcStart": "2026-10-25T22:41:51.634Z",
+          "utcEnd": "2026-10-25T22:41:56.767Z",
+          "endEventId": 183,
+          "endEventType": "3FGA",
+          "globalClusterId": null,
+          "teamClusterId": 120,
+          "simToGlobalCluster": null,
+          "simToTeamCluster": 0.9587389952590291,
+          "video": {
+           "mp4": [
+            {
+             "video": "https://videos.nba.com/nba/play-finder/0022600113/01a1753a-3612-82d6-8049-0022600113b3/01a1753a-3612-82d6-8049-0022600113b3_320x180.mp4",
+             "width": 320,
+             "height": 180,
+             "duration": 9843,
+             "thumbnail": "https://videos.nba.com/nba/play-finder/0022600113/01a1753a-3612-82d6-8049-0022600113b3/01a1753a-3612-82d6-8049-0022600113b3_320x180.0000000.jpg"
+            }
+           ],
+           "hls": [
+            {
+             "video": "https://videos.nba.com/nba/play-finder/0022600113/01a1753a-3612-82d6-8049-0022600113b3/01a1753a-3612-82d6-8049-0022600113b3_hls_480x270.m3u8",
+             "width": 480,
+             "height": 270,
+             "duration": 9843
+            }
+           ],
+           "cc": {
+            "scc": null,
+            "srt": "https://videos.nba.com/nba/play-finder/0022600113/01a1753a-3612-82d6-8049-0022600113b3/01a1753a-3612-82d6-8049-0022600113b3.srt",
+            "vtt": "https://videos.nba.com/nba/play-finder/0022600113/01a1753a-3612-82d6-8049-0022600113b3/01a1753a-3612-82d6-8049-0022600113b3.vtt"
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "awayTeam": {
+      "teamId": 1610612748,
+      "teamName": "Miami Heat",
+      "clusters": [
+       {
+        "teamClusterId": 160,
+        "overallClusterSize": 14,
+        "gameClusterSize": 14,
+        "overallScoringEfficiency": 0.35714285714285715,
+        "gameScoringEfficiency": 0.35714285714285715,
+        "overallShotEfficiency": 0.7142857142857143,
+        "overallShotScoringEfficiency": 0.5,
+        "overall2FGM": 4,
+        "overall2FGA": 2,
+        "overall3FGM": 1,
+        "overall3FGA": 3,
+        "overallNoShot": 3,
+        "plays": [
+         {
+          "seqId": "01a19fb2-5f6a-8257-86c2-002260017258",
+          "gameId": "0022600172",
+          "vtmName": "Miami Heat",
+          "vtmId": 1610612748,
+          "htmName": "Los Angeles Lakers",
+          "htmId": 1610612747,
+          "gameDate": "2026-11-02",
+          "otmId": 1610612748,
+          "dtmId": 1610612747,
+          "period": 3,
+          "gameClockStart": "9:45",
+          "gameClockEnd": "9:42",
+          "utcStart": "2026-11-03T04:37:09.61Z",
+          "utcEnd": "2026-11-03T04:37:13.077Z",
+          "endEventId": 408,
+          "endEventType": "2FGM",
+          "globalClusterId": null,
+          "teamClusterId": 160,
+          "simToGlobalCluster": null,
+          "simToTeamCluster": 0.9705916473948928,
+          "video": {
+           "mp4": [
+            {
+             "video": "https://videos.nba.com/nba/play-finder/0022600172/01a19fb2-5f6a-8257-86c2-002260017258/01a19fb2-5f6a-8257-86c2-002260017258_320x180.mp4",
+             "width": 320,
+             "height": 180,
+             "duration": 8441,
+             "thumbnail": "https://videos.nba.com/nba/play-finder/0022600172/01a19fb2-5f6a-8257-86c2-002260017258/01a19fb2-5f6a-8257-86c2-002260017258_320x180.0000000.jpg"
+            }
+           ],
+           "hls": [
+            {
+             "video": "https://videos.nba.com/nba/play-finder/0022600172/01a19fb2-5f6a-8257-86c2-002260017258/01a19fb2-5f6a-8257-86c2-002260017258_hls_480x270.m3u8",
+             "width": 480,
+             "height": 270,
+             "duration": 8441
+            }
+           ],
+           "cc": {
+            "scc": null,
+            "srt": "https://videos.nba.com/nba/play-finder/0022600172/01a19fb2-5f6a-8257-86c2-002260017258/01a19fb2-5f6a-8257-86c2-002260017258.srt",
+            "vtt": "https://videos.nba.com/nba/play-finder/0022600172/01a19fb2-5f6a-8257-86c2-002260017258/01a19fb2-5f6a-8257-86c2-002260017258.vtt"
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "missingModules": []
+   }
+  }
+ },
+ "page": "/inside-the-game/blueprint/[gameId]/pregame",
+ "query": {
+  "gameId": "0022601212"
+ },
+ "buildId": "jLTrvBxL1rkIJTZrtScHN",
+ "isFallback": false,
+ "isExperimentalCompile": false,
+ "dynamicIds": [
+  56498,
+  49639,
+  4477,
+  49009,
+  912,
+  91172,
+  11266,
+  84856
+ ],
+ "gssp": true,
+ "appGip": true,
+ "locale": "en",
+ "locales": [
+  "en",
+  "es",
+  "fr",
+  "ja",
+  "pt"
+ ],
+ "defaultLocale": "en",
+ "scriptLoader": []
+}

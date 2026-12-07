@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Analytics: make_prob–nba_game"
 sidebar_label: "Analytics: make_prob–nba_game"
-sidebar_position: 18
+sidebar_position: 19
 description: "NBA — additional Python functions — Analytics: make_prob–nba_game — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Analytics: make_prob–nba_game

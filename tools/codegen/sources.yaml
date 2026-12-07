@@ -581,6 +581,13 @@ providers:
     modules:
       - sportsdataverse.nbagl.nbagl_stats_runtime
 
+  nba_inside_the_game:
+    label: NBA.com Inside the Game
+    home: https://www.nba.com/inside-the-game
+    auth: none (curl_cffi chrome TLS impersonation; blueprint pages' __NEXT_DATA__)
+    modules:
+      - sportsdataverse.nba.nba_inside_the_game
+
   nba_official:
     label: NBA Official Injury Report
     home: https://official.nba.com/nba-injury-report-2026-27-season/

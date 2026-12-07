@@ -10,6 +10,7 @@ from sportsdataverse.nba.nba_game_officials import *
 from sportsdataverse.nba.nba_official_injury import *
 from sportsdataverse.nba.nba_officiating import *
 from sportsdataverse.nba.nba_live import *
+from sportsdataverse.nba.nba_inside_the_game import *
 from sportsdataverse.nba.nba_player_core import *
 from sportsdataverse.nba.nba_game_rosters import *
 from sportsdataverse.nba.nba_loaders import *

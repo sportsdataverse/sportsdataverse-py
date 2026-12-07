@@ -88817,3 +88817,253 @@ add_ctg_shot_zones:
     0), Int32; null elsewhere and when the description carries no counter.
   jump_ball_recoverer_name: On a jump-ball row, the player who gained the tip, from the description's ``Tip to X``; null elsewhere
     and when none is named.
+nba_game_report:
+  header.game_id: 10-character NBA game id (zero-padded string), e.g. 0022600300.
+  header.game_code: Date and matchup code, YYYYMMDD/AWAYHOME, e.g. 20261128/OKCMIL.
+  header.game_status: 1 scheduled, 2 in progress, 3 final.
+  header.game_status_text: Status as the page shows it, e.g. Final or 7:00 pm ET.
+  header.season_year: Season label, e.g. 2026-27.
+  header.season_type: Pre Season, Regular Season, Playoffs and so on.
+  header.game_time_utc: Scheduled tip-off, ISO 8601 UTC.
+  header.game_et: Scheduled tip-off in US Eastern time, ISO 8601 without an offset.
+  header.actual_start_time_utc: Actual tip-off, ISO 8601 UTC; null before the game.
+  header.actual_end_time_utc: Actual final buzzer, ISO 8601 UTC; null before the game.
+  header.game_duration_seconds: Wall-clock length of the game in seconds; null before the game.
+  header.regulation_periods: Regulation periods (4).
+  header.period: Last period played (4 for a regulation game, 5 or more after overtime; 0 before the game).
+  header.game_subtype: NBA Cup and similar subtype label; empty for an ordinary game.
+  header.game_label: Special-game label (e.g. an NBA Cup or playoff round); empty for an ordinary game.
+  header.is_neutral: Whether the game is played at a neutral site.
+  header.arena_name: Arena name; carried by the pregame report only, null on postgame pages.
+  header.arena_city: Arena city; pregame report only.
+  header.arena_state: Arena state or province; pregame report only.
+  header.home_team_id: Home NBA team id.
+  header.home_team_tricode: Home team tricode.
+  header.home_team_city: Home team city.
+  header.home_team_name: Home team nickname.
+  header.home_score: Home final (or current) score; 0 before the game.
+  header.home_wins: Home wins after this game (before it, on a pregame page).
+  header.home_losses: Home losses after this game (before it, on a pregame page).
+  header.away_team_id: Away NBA team id.
+  header.away_team_tricode: Away team tricode.
+  header.away_team_city: Away team city.
+  header.away_team_name: Away team nickname.
+  header.away_score: Away final (or current) score; 0 before the game.
+  header.away_wins: Away wins after this game (before it, on a pregame page).
+  header.away_losses: Away losses after this game (before it, on a pregame page).
+  header.overview_title: Headline of the postgame write-up; null on pregame and unplayed pages.
+  header.overview_body: Postgame write-up (generated text, several paragraphs); null on pregame and unplayed pages.
+  header.home_shot_summary: Shot-difficulty summary for the home team's featured shooter; null without a shot_difficulty module.
+  header.away_shot_summary: Shot-difficulty summary for the away team's featured shooter; null without a shot_difficulty module.
+  header.data_as_of: When the pregame modules' season-to-date numbers were computed, ISO 8601 UTC; null on postgame pages.
+  header.report_modules: Comma-separated module types the report lists, in page order.
+  header.missing_modules: Comma-separated modules not built for this game (all of them before tip-off, some for early preseason
+    games); null when none is missing.
+  shots.game_id: 10-character NBA game id.
+  shots.period: Period of the shot (5 and up are overtimes).
+  shots.game_clock: Game clock at the shot, M:SS.
+  shots.shot_clock: Shot clock at the shot, seconds.
+  shots.shot_type: 2pt or 3pt.
+  shots.home_score: Home team's score after the shot (a made shot is counted).
+  shots.away_score: Away team's score after the shot (a made shot is counted).
+  shots.shot_made: Whether the shot went in (the feed's success).
+  shots.featured: The feed's featured flag (true on every shot seen so far).
+  shots.shooter_player_id: NBA player id of the shooter.
+  shots.shooter_first_name: First name of the shooter.
+  shots.shooter_last_name: Last name of the shooter.
+  shots.shooter_name_i: First initial and last name of the shooter.
+  shots.shooter_team_id: NBA team id of the shooter's team.
+  shots.shooter_team_city: Team city of the shooter.
+  shots.shooter_team_name: Team nickname of the shooter.
+  shots.shooter_team_abbreviation: Team tricode of the shooter.
+  shots.defender_player_id: NBA player id of the closest defender at the release.
+  shots.defender_first_name: First name of the closest defender at the release.
+  shots.defender_last_name: Last name of the closest defender at the release.
+  shots.defender_name_i: First initial and last name of the closest defender at the release.
+  shots.defender_team_id: NBA team id of the closest defender at the release's team.
+  shots.defender_team_city: Team city of the closest defender at the release.
+  shots.defender_team_name: Team nickname of the closest defender at the release.
+  shots.defender_team_abbreviation: Team tricode of the closest defender at the release.
+  shots.contest_distance: Distance from the closest defender to the shooter at the release, as NBA tracking reports it (unit
+    not stated on the page; tens, e.g. 20-70).
+  shots.contest_height: Height of the closest defender's contest at the release, as NBA tracking reports it (unit not stated
+    on the page).
+  shots.shot_vertical: Shooter's vertical rise on the shot, as NBA tracking reports it (unit not stated on the page).
+  shots.shooter_speed: Shooter's speed going into the shot, as NBA tracking reports it (unit not stated on the page).
+  shots.shot_distance: Shot distance from the basket, as NBA tracking reports it (feet, by its magnitude).
+  shots.release_time: 'Release time of the shot, as NBA tracking reports it (seconds, by its magnitude: under about 2).'
+  shots.shot_result: MADE or MISS.
+  shots.exp_fg_pct: NBA's expected field-goal percentage for the shot (0-1), from its shot-quality model.
+  shots.ngss_event_id: NBA tracking (NGSS) event id of the shot, unique within the game.
+  shots.x: Shot location x on NBA.com's shot-chart grid (the page's own units).
+  shots.y: Shot location y on NBA.com's shot-chart grid (the page's own units).
+  moments.game_id: 10-character NBA game id.
+  moments.rank: Order of the moment on the page, from 1.
+  moments.guid: NBA video id of the clip.
+  moments.title: Headline of the moment.
+  moments.summary: One-sentence description of the play.
+  moments.category: Moment category, e.g. Scoring.
+  moments.event_num: Play-by-play event number of the play.
+  moments.player_id: NBA player id of the moment's player.
+  moments.play_list_url: HLS playlist URL of the clip.
+  moments.large_url: MP4 URL of the large rendition.
+  moments.large_hls: HLS URL of the large rendition; often empty.
+  moments.large_thumbnail: Thumbnail URL of the large rendition.
+  moments.large_duration: Clip length of the large rendition, milliseconds.
+  moments.medium_url: MP4 URL of the medium rendition.
+  moments.medium_hls: HLS URL of the medium rendition; often empty.
+  moments.medium_thumbnail: Thumbnail URL of the medium rendition.
+  moments.medium_duration: Clip length of the medium rendition, milliseconds.
+  moments.small_url: MP4 URL of the small rendition.
+  moments.small_hls: HLS URL of the small rendition; often empty.
+  moments.small_thumbnail: Thumbnail URL of the small rendition.
+  moments.small_duration: Clip length of the small rendition, milliseconds.
+  top_performers.game_id: 10-character NBA game id.
+  top_performers.player_id: NBA player id.
+  top_performers.first_name: Player's first name.
+  top_performers.last_name: Player's last name.
+  top_performers.team_id: NBA team id of the player's team.
+  top_performers.team_city: Team city.
+  top_performers.team_name: Team nickname.
+  top_performers.team_abbreviation: Team tricode.
+  top_performers.stat_category: The stat the player led in, e.g. Points, Rebounds, Assists, 3PM.
+  top_performers.stat_value: The player's value of stat_category in the game.
+  top_performers.unit_type: Unit of stat_value, e.g. int.
+  top_performers.summary: One-sentence write-up.
+  spotlights.game_id: 10-character NBA game id.
+  spotlights.module: 'Spotlight module: gravity, leverage or defensive.'
+  spotlights.side: 'home or away: the team the spotlighted player plays for.'
+  spotlights.team_id: NBA team id of the spotlighted player's team.
+  spotlights.player_id: NBA player id of the spotlighted player (the defender, on a defensive row).
+  spotlights.player_first_name: Spotlighted player's first name.
+  spotlights.player_last_name: Spotlighted player's last name.
+  spotlights.player_jersey: Jersey number (gravity and leverage rows).
+  spotlights.player_position: Position (gravity and leverage rows).
+  spotlights.summary: Generated one-paragraph write-up of the spotlight.
+  spotlights.gravity_overall: 'Average Gravity in the game: defensive attention drawn beyond what NBA''s model expects (gravity
+    rows).'
+  spotlights.gravity_on_ball_perimeter: Gravity drawn with the ball more than 20 feet from the basket.
+  spotlights.gravity_off_ball_perimeter: Gravity drawn without the ball more than 20 feet from the basket.
+  spotlights.gravity_on_ball_interior: Gravity drawn with the ball inside 20 feet.
+  spotlights.gravity_off_ball_interior: Gravity drawn without the ball inside 20 feet.
+  spotlights.gravity_frames_total: Tracking frames behind the player's gravity heat maps.
+  spotlights.gravity_frames_on_ball: Of gravity_frames_total, the frames with the ball.
+  spotlights.gravity_heat_maps: JSON of the overall / onBall / offBall heat maps (grid, shape, extent, vmax) as the page ships
+    them.
+  spotlights.leverage_overall: Total Leverage in the game (the page's write-up shows it times 10) (leverage rows).
+  spotlights.leverage_shooting: Leverage credited to shooting.
+  spotlights.leverage_creation: 'Leverage credited to creation: self-created shots, assists and potential assists.'
+  spotlights.leverage_on_ball_defense: Leverage credited to on-ball defense.
+  spotlights.leverage_rebounding: Leverage credited to rebounding.
+  spotlights.leverage_turnovers: Leverage credited to turnovers (negative when they cost the team).
+  spotlights.matchup_player_id: NBA player id of the opponent the defender guarded (defensive rows).
+  spotlights.matchup_player_first_name: Guarded opponent's first name.
+  spotlights.matchup_player_last_name: Guarded opponent's last name.
+  spotlights.matchup_team_id: NBA team id of the guarded opponent.
+  spotlights.matchup_time: Tracked matchup time of the defender on that opponent, M:SS.
+  spotlights.total_defense_time: Defender's total tracked defensive time in the game, M:SS.
+  spotlights.matchup_player_points: Points the guarded opponent scored on field goals in the matchup.
+  spotlights.matchup_team_points: Points the opponent's team scored on field goals while the defender guarded that player.
+  spotlights.matchup_fgm: Opponent's field goals made in the matchup.
+  spotlights.matchup_fga: Opponent's field-goal attempts in the matchup.
+  spotlights.matchup_fg_pct: matchup_fgm / matchup_fga (0-1).
+  spotlights.matchup_fg3m: Opponent's three-pointers made in the matchup.
+  spotlights.matchup_fg3a: Opponent's three-point attempts in the matchup.
+  spotlights.matchup_fg3_pct: matchup_fg3m / matchup_fg3a (0-1).
+  spotlights.matchup_assists: Opponent's assists in the matchup.
+  top_sets.game_id: 10-character NBA game id.
+  top_sets.side: home or away.
+  top_sets.team_id: NBA team id.
+  top_sets.team_abbreviation: Team tricode.
+  top_sets.team_cluster_id: NBA's id of the team's play cluster (a set it runs).
+  top_sets.overall_cluster_size: 'Season to date: possessions that ran the set.'
+  top_sets.overall_scoring_efficiency: 'Season to date: share of the set''s possessions that ended in a made field goal.'
+  top_sets.overall_shot_efficiency: 'Season to date: share of the set''s possessions that ended in a shot.'
+  top_sets.overall_shot_scoring_efficiency: 'Season to date: made field goals per shot out of the set.'
+  top_sets.overall_2fgm: 'Season to date: possessions ending in a made two.'
+  top_sets.overall_2fga: 'Season to date: possessions ending in a missed two (the feed''s 2FGA counts misses only).'
+  top_sets.overall_3fgm: 'Season to date: possessions ending in a made three.'
+  top_sets.overall_3fga: 'Season to date: possessions ending in a missed three (misses only, like 2FGA).'
+  top_sets.overall_no_shot: 'Season to date: possessions ending without a shot.'
+  top_sets.game_cluster_size: 'This game: possessions that ran the set.'
+  top_sets.game_scoring_efficiency: 'This game: share of the set''s possessions that ended in a made field goal.'
+  top_sets.game_shot_efficiency: 'This game: share of the set''s possessions that ended in a shot.'
+  top_sets.game_shot_scoring_efficiency: 'This game: made field goals per shot out of the set.'
+  top_sets.game_2fgm: 'This game: possessions ending in a made two.'
+  top_sets.game_2fga: 'This game: possessions ending in a missed two (the feed''s 2FGA counts misses only).'
+  top_sets.game_3fgm: 'This game: possessions ending in a made three.'
+  top_sets.game_3fga: 'This game: possessions ending in a missed three (misses only, like 2FGA).'
+  top_sets.game_no_shot: 'This game: possessions ending without a shot.'
+  top_sets.n_plays: Number of sample plays in plays.
+  top_sets.plays: 'JSON list of sample plays in the cluster: ids, clock, end event and video renditions, as the page ships
+    them.'
+  starters.game_id: 10-character NBA game id.
+  starters.side: home or away.
+  starters.team_id: NBA team id.
+  starters.team_abbreviation: Team tricode.
+  starters.player_id: NBA player id.
+  starters.first_name: Player's first name.
+  starters.last_name: Player's last name.
+  starters.name_i: First initial and last name, e.g. P. Siakam.
+  starters.jersey_number: Jersey number.
+  starters.position: Position.
+  starters.status: Lineup status, e.g. Expected or Confirmed.
+  starters.games_played: Season games played before this game.
+  starters.points_per_game: Season points per game.
+  starters.rebounds_per_game: Season rebounds per game.
+  starters.assists_per_game: Season assists per game.
+  injuries.game_id: 10-character NBA game id.
+  injuries.side: home or away.
+  injuries.team_id: NBA team id.
+  injuries.team_abbreviation: Team tricode.
+  injuries.player_id: NBA player id.
+  injuries.first_name: Player's first name.
+  injuries.last_name: Player's last name.
+  injuries.name_i: First initial and last name, e.g. P. Siakam.
+  injuries.jersey_number: Jersey number.
+  injuries.position: Position.
+  injuries.status: Injury status, e.g. OUT or GTD.
+  injuries.reason: Injury or absence reason.
+  players_to_watch.game_id: 10-character NBA game id.
+  players_to_watch.side: home or away.
+  players_to_watch.team_id: NBA team id.
+  players_to_watch.team_abbreviation: Team tricode.
+  players_to_watch.player_id: NBA player id.
+  players_to_watch.first_name: Player's first name.
+  players_to_watch.last_name: Player's last name.
+  players_to_watch.name_i: First initial and last name, e.g. P. Siakam.
+  players_to_watch.jersey_number: Jersey number.
+  players_to_watch.position: Position.
+  players_to_watch.headline: Headline of the player's preview, e.g. per-game averages.
+  players_to_watch.summary: Generated preview paragraph.
+  players_to_watch.fg_plus: Season FG% above expected (0-1 scale, e.g. 0.022 = 2.2 points).
+  players_to_watch.gravity: Season average Gravity.
+  players_to_watch.leverage: Season average Leverage (as the page writes it).
+  team_matchup.game_id: 10-character NBA game id.
+  team_matchup.side: home or away.
+  team_matchup.team_id: NBA team id.
+  team_matchup.team_abbreviation: Team tricode.
+  team_matchup.stat_id: Team stat, e.g. offensiveRating, effectiveFieldGoalPct, turnoversPer100.
+  team_matchup.value: The team's season value of stat_id.
+  team_matchup.rank: League rank of value (1 best; for a lower-is-better stat, the lowest).
+  team_leaders.game_id: 10-character NBA game id.
+  team_leaders.side: home or away.
+  team_leaders.team_id: NBA team id.
+  team_leaders.team_abbreviation: Team tricode.
+  team_leaders.stat_id: Per-game stat the leaders are ranked on, e.g. pointsPerGame.
+  team_leaders.team_value: The team's season per-game value of stat_id.
+  team_leaders.rank: Player's rank on the team in stat_id, from 1.
+  team_leaders.player_id: NBA player id.
+  team_leaders.first_name: Player's first name.
+  team_leaders.last_name: Player's last name.
+  team_leaders.name_i: First initial and last name, e.g. P. Siakam.
+  team_leaders.jersey_number: Jersey number.
+  team_leaders.position: Position.
+  team_leaders.value: Player's season value of stat_id.
+  keys_to_game.game_id: 10-character NBA game id.
+  keys_to_game.side: home or away.
+  keys_to_game.team_id: NBA team id.
+  keys_to_game.team_abbreviation: Team tricode.
+  keys_to_game.key_number: Order of the key within the team, from 1.
+  keys_to_game.headline: Headline of the key.
+  keys_to_game.text: Generated paragraph explaining the key.

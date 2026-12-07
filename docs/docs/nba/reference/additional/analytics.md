@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Analytics: add_ctg–make_prob"
 sidebar_label: "Analytics: add_ctg–make_prob"
-sidebar_position: 17
+sidebar_position: 18
 description: "NBA — additional Python functions — Analytics: add_ctg–make_prob — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Analytics: add_ctg–make_prob
