@@ -80141,7 +80141,7 @@ mbb_epv_plays:
   points: The offense's points on the event.
   possession_number: The possession's number in the game, from 1 (the release's, split where the other side shoots).
   remaining_points: The offense's points after the event to the end of the possession (the model's label).
-  rim_source: "Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type), else 'stand-in' (every two zoned by shot type; every game before 2019)."
+  rim_source: "Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019)."
   season: Season, named by the year it ends.
   seconds_remaining: 'State: seconds left in the period after the event.'
   shot_zone: 'State: zone of the possession''s latest shot, 0 none, 1 paint two, 3 other two, 4 three (2 is unused: the feed has no distance).'
@@ -80159,7 +80159,7 @@ mbb_epv_player_games:
   off_epv_on: EPV added by the player's team with the ball while the player was on the floor (the ten on each event's row; the possession's starting ten where the row's is incomplete).
   own_actions: How many of the player's own events were credited.
   player_id: stats.ncaa.org player id.
-  rim_source: "Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type), else 'stand-in' (every two zoned by shot type; every game before 2019)."
+  rim_source: "Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019)."
   season: Season, named by the year it ends.
   team_id: ESPN team id of the player's team.
 mbb_epv_lineup_games:
@@ -80169,7 +80169,7 @@ mbb_epv_lineup_games:
   net_epv: off_epv - def_epv.
   off_epv: EPV added by the unit's team with the ball while the unit was on.
   plays: Play-by-play events with the unit on the floor (the ten on the event's row; the possession's starting ten where the row's is incomplete).
-  rim_source: "Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type), else 'stand-in' (every two zoned by shot type; every game before 2019)."
+  rim_source: "Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019)."
   season: Season, named by the year it ends.
   team_id: ESPN team id of the unit's team.
 mbb_epv_team_games:
@@ -80182,7 +80182,7 @@ mbb_epv_team_games:
   opp_poss: The opponent's possessions with at least one event.
   opp_team_id: The opponent's ESPN team id (null for a non-D1 opponent).
   poss: The team's possessions with at least one event.
-  rim_source: "Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type), else 'stand-in' (every two zoned by shot type; every game before 2019)."
+  rim_source: "Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019)."
   season: Season, named by the year it ends.
   team_id: ESPN team id of the team (a non-D1 team gets no row).
 wbb_epv_plays:
@@ -80218,7 +80218,7 @@ wbb_epv_plays:
   points: The offense's points on the event.
   possession_number: The possession's number in the game, from 1 (the release's, split where the other side shoots).
   remaining_points: The offense's points after the event to the end of the possession (the model's label).
-  rim_source: "Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type), else 'stand-in' (every two zoned by shot type; every game before 2019)."
+  rim_source: "Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019)."
   season: Season, named by the year it ends.
   seconds_remaining: 'State: seconds left in the period after the event.'
   shot_zone: 'State: zone of the possession''s latest shot, 0 none, 1 paint two, 3 other two, 4 three (2 is unused: the feed has no distance).'
@@ -80236,7 +80236,7 @@ wbb_epv_player_games:
   off_epv_on: EPV added by the player's team with the ball while the player was on the floor (the ten on each event's row; the possession's starting ten where the row's is incomplete).
   own_actions: How many of the player's own events were credited.
   player_id: stats.ncaa.org player id.
-  rim_source: "Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type), else 'stand-in' (every two zoned by shot type; every game before 2019)."
+  rim_source: "Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019)."
   season: Season, named by the year it ends.
   team_id: ESPN team id of the player's team.
 wbb_epv_lineup_games:
@@ -80246,7 +80246,7 @@ wbb_epv_lineup_games:
   net_epv: off_epv - def_epv.
   off_epv: EPV added by the unit's team with the ball while the unit was on.
   plays: Play-by-play events with the unit on the floor (the ten on the event's row; the possession's starting ten where the row's is incomplete).
-  rim_source: "Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type), else 'stand-in' (every two zoned by shot type; every game before 2019)."
+  rim_source: "Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019)."
   season: Season, named by the year it ends.
   team_id: ESPN team id of the unit's team.
 wbb_epv_team_games:
@@ -80259,7 +80259,7 @@ wbb_epv_team_games:
   opp_poss: The opponent's possessions with at least one event.
   opp_team_id: The opponent's ESPN team id (null for a non-D1 opponent).
   poss: The team's possessions with at least one event.
-  rim_source: "Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type), else 'stand-in' (every two zoned by shot type; every game before 2019)."
+  rim_source: "Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019)."
   season: Season, named by the year it ends.
   team_id: ESPN team id of the team (a non-D1 team gets no row).
 nba_player_factor_rapm:
@@ -82401,7 +82401,7 @@ mbb_game_units:
   rim_pct_n: 'Sample size of rim_pct: the unit''s rim attempts.'
   rim_rate: Share of the unit's field-goal attempts at the rim (a two under 4 ft on the shot chart, 2019 on; else a dunk, layup, tip-in or hook in the paint). Null with a zero denominator.
   rim_rate_n: 'Sample size of rim_rate: the unit''s field-goal attempts.'
-  rim_source: "Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type), else 'stand-in' (every two zoned by shot type; every game before 2019)."
+  rim_source: "Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019)."
   season: Season, named by the year it ends (2025 is 2024-25).
   seconds: Game-clock seconds the unit's players were all on the floor together.
   team_id: ESPN team id; a non-D1 team has none and gets no rows.
@@ -82546,7 +82546,7 @@ wbb_game_units:
   rim_pct_n: 'Sample size of rim_pct: the unit''s rim attempts.'
   rim_rate: Share of the unit's field-goal attempts at the rim (a two under 4 ft on the shot chart, 2019 on; else a dunk, layup, tip-in or hook in the paint). Null with a zero denominator.
   rim_rate_n: 'Sample size of rim_rate: the unit''s field-goal attempts.'
-  rim_source: "Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type), else 'stand-in' (every two zoned by shot type; every game before 2019)."
+  rim_source: "Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019)."
   season: Season, named by the year it ends (2025 is 2024-25).
   seconds: Game-clock seconds the unit's players were all on the floor together.
   team_id: ESPN team id; a non-D1 team has none and gets no rows.

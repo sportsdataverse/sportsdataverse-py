@@ -158,7 +158,7 @@ Per college five-man unit and game: the EPV added with the unit on the floor.
 | `def_epv` | Float64 | EPV added by the opponent with the ball while the unit was on. |
 | `net_epv` | Float64 | off_epv - def_epv. |
 | `plays` | Int64 | Play-by-play events with the unit on the floor (the ten on the event's row; the possession's starting ten where the row's is incomplete). |
-| `rim_source` | String | Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type), else 'stand-in' (every two zoned by shot type; every game before 2019). |
+| `rim_source` | String | Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019). |
 
 **Raises**
 
@@ -203,7 +203,7 @@ Per college player and game: EPV added on the player's own actions and on-court 
 | `off_epv_on` | Float64 | EPV added by the player's team with the ball while the player was on the floor (the ten on each event's row; the possession's starting ten where the row's is incomplete). |
 | `def_epv_on` | Float64 | EPV added by the opponent with the ball while the player was on the floor. |
 | `epv_on` | Float64 | On-court EPV +/-: off_epv_on - def_epv_on. |
-| `rim_source` | String | Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type), else 'stand-in' (every two zoned by shot type; every game before 2019). |
+| `rim_source` | String | Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019). |
 
 **Raises**
 
@@ -280,7 +280,7 @@ The columns of `sportsdataverse.nba.nba_epv.nba_epv_plays`, one row per event in
 | `epv_before` | Float64 | EPV before the event (the previous event's, or the start's). |
 | `epv_after` | Float64 | EPV after the event; when it ends the possession, minus the opponent's next start over an average start (0 at a period's end). |
 | `epv_added` | Float64 | EPV added: points + epv_after - epv_before, the offense's (the defense's is its negative). |
-| `rim_source` | String | Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type), else 'stand-in' (every two zoned by shot type; every game before 2019). |
+| `rim_source` | String | Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019). |
 
 **Raises**
 
@@ -327,7 +327,7 @@ Per college team and game: EPV added on offense and allowed on defense.
 | `net_epv` | Float64 | off_epv - def_epv. |
 | `off_epv_per_poss` | Float64 | off_epv per possession. |
 | `def_epv_per_poss` | Float64 | def_epv per possession. |
-| `rim_source` | String | Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type), else 'stand-in' (every two zoned by shot type; every game before 2019). |
+| `rim_source` | String | Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019). |
 
 **Raises**
 
@@ -737,7 +737,7 @@ The definitions are in `sportsdataverse._common.game_stints`.
 
 **Returns**
 
-One row per `(season, game_id, team_id, n_players, lineup_id)`: `opp_team_id`, `n_players` (1 to 5), `lineup_id` (the NCAA player ids sorted and joined with `-`), `player_1..5`, `minutes` / `seconds`, `poss` / `opp_poss`, `pts` / `opp_pts`, `plus_minus`, `off_rtg` / `def_rtg` / `net_rtg`, the four factors and the shot zones for and against (as in `sportsdataverse.nba.nba_game_stints.nba_game_units`), every rate's `<m>_n`, and `rim_source`: `"chart"` when the shot chart places any of the game's field goals (a placed two's rim is under 4 ft; an unplaced two still takes the stand-in), else `"stand-in"` (the rim by shot type; every game before 2019). Empty input returns that schema with zero rows.
+One row per `(season, game_id, team_id, n_players, lineup_id)`: `opp_team_id`, `n_players` (1 to 5), `lineup_id` (the NCAA player ids sorted and joined with `-`), `player_1..5`, `minutes` / `seconds`, `poss` / `opp_poss`, `pts` / `opp_pts`, `plus_minus`, `off_rtg` / `def_rtg` / `net_rtg`, the four factors and the shot zones for and against (as in `sportsdataverse.nba.nba_game_stints.nba_game_units`), every rate's `<m>_n`, and `rim_source`: `"chart"` when the shot chart places any of the game's field goals (a placed two's rim is under 4 ft; an unplaced two still takes the stand-in), else `"stand-in"` (the rim by shot type and paint tag; every game before 2019). Empty input returns that schema with zero rows.
 
 | col_name | type | description |
 |---|---|---|
@@ -805,7 +805,7 @@ One row per `(season, game_id, team_id, n_players, lineup_id)`: `opp_team_id`, `
 | `opp_rim_pct_n` | Int64 | Sample size of opp_rim_pct: the opponent's rim attempts. |
 | `opp_mid_pct_n` | Int64 | Sample size of opp_mid_pct: the opponent's mid-range attempts. |
 | `opp_fg3_pct_n` | Int64 | Sample size of opp_fg3_pct: the opponent's three-point attempts. |
-| `rim_source` | String | Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type), else 'stand-in' (every two zoned by shot type; every game before 2019). |
+| `rim_source` | String | Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019). |
 
 **Raises**
 
