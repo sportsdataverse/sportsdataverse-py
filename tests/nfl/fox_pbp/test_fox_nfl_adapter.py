@@ -540,3 +540,21 @@ def test_a_declined_defensive_foul_then_an_accepted_offensive_one_is_no_first_do
         odds_override={"gameSpread": 1.5, "overUnder": 46.5, "homeFavorite": True, "gameSpreadAvailable": True},
     )
     assert served.plays_frame.filter(pl.col("text") == text)["first_down_penalty"].to_list() == [0]
+
+
+def test_an_nfl_reversal_is_written_as_espns_reversed_ruling():
+    from sportsdataverse.football.fox_common import _overturned, _ruled_play
+
+    # ESPN's NFL text reads "... and the play was REVERSED. <ruling>", and the processor reads only the ruling
+    text = (
+        "J.Winston steps back to pass. Pass incomplete intended for D.Slayton. The Replay Official reviewed the "
+        "runner was down by contact and the play was overturned. J.Winston steps back to pass. Sacked at NYG 44 for "
+        "0 yards (G.Stewart; C.Allen)."
+    )
+    ruling, written = _overturned(text, "nfl")
+    assert written.endswith("and the play was REVERSED. " + ruling)
+    assert ruling.startswith("J.Winston steps back to pass. Sacked")
+    # 2026 game 11287: Fox's INC event was the call's; the ruling is a sack
+    assert _ruled_play(ruling, "3", 0) == ("7", 0)
+    # fumbles, interceptions and scores keep the events' type
+    assert _ruled_play(ruling, "29", 3) == ("29", 3)

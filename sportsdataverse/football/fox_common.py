@@ -118,6 +118,13 @@ _CHANGES_POSSESSION = frozenset({"17", "18", "26", "29", "30", "52", "60"})
 
 #: A touchdown the officials took off the board; its text still says TOUCHDOWN.
 _NULLIFIED_RE = re.compile(r"(?i)\bnullified\b|\boverturned\b|\bno play\b|\breversed\b")
+#: Fox's replay reversal: ``"<the call>. The Replay Official reviewed <what> and the play was overturned.
+#: <the ruling>"``. The ruling is the play; ESPN writes the call after it (CFB) or reads only the text after
+#: ``REVERSED.`` (NFL). 2026: 636 CFB and 104 NFL rows, of which the adapter typed 66 / 443 matched CFB rows wrong.
+_OVERTURNED_REVIEW_RE = re.compile(
+    r"(?is)^(?P<call>.*?)\s*(?P<review>The Replay Official reviewed .{0,160}? and the play was )overturned\.\s*"
+    r"(?P<ruling>\S.*)$"
+)
 _END_QUARTER_RE = re.compile(r"(?i)end\s+(?:of\s+)?quarter\s*(\d)")
 _END_OVERTIME_RE = re.compile(r"(?i)end\s+(?:of\s+)?(?:the\s+)?overtime")
 _RECOVERED_RE = re.compile(r"RECOVERED by ([A-Z]{2,4})[- ]")
@@ -362,6 +369,50 @@ def _drive_order(rows: Sequence[Mapping[str, Any]]) -> List[Any]:
         if gid not in order:
             order.append(gid)
     return order
+
+
+def _overturned(description: str, league: str) -> Tuple[str, str]:
+    """``(ruling, text)`` for a Fox row: the play as it stands, and the text in the league's ESPN form.
+
+    A call the replay overturned is typed from the ruling, never the call (2026 game 43685: "C.Carr spikes
+    the ball. ... overturned. C.Carr rushed for -1 yards. C.Carr FUMBLES ..." is a fumble lost, not a spike).
+    The text keeps both: CFB as ESPN's "<ruling> CALL OVERTURNED. (Original Play: <call>)", NFL as ESPN's
+    "... and the play was REVERSED. <ruling>", so the processors' review handling reads the ruling.
+    """
+    match = _OVERTURNED_REVIEW_RE.match(description)
+    if match is None:
+        return description, description
+    ruling, call = match.group("ruling").strip(), match.group("call").strip()
+    foul = _PENALTY_RE.search(ruling)
+    if foul and foul.group(4).lower() == "accepted" and foul.group(0) in call and "no play" in call.lower():
+        # the ruling restates the call's accepted foul but drops its "No Play." (2026 game 43898: an interception
+        # wiped by Roughing the Passer; the offence kept the ball), so the play stays wiped
+        ruling = f"{ruling} No Play." if "no play" not in ruling.lower() else ruling
+    if league == "cfb":
+        return ruling, f"{ruling} CALL OVERTURNED. (Original Play: {call})"
+    return ruling, f"{call} {match.group('review')}REVERSED. {ruling}".strip()
+
+
+_RULED_YARDS_RE = re.compile(r"(?i)\bfor (-?\d+) yards?\b")
+#: The plain scrimmage types a reversed call moves between: incompletion, completion, rush, sack.
+_RULED_SCRIMMAGE = frozenset({"3", "24", "5", "7"})
+
+
+def _ruled_play(ruling: str, type_id: str, stat_yardage: int) -> Tuple[str, int]:
+    """A reversed scrimmage play's type and yards, read from the ruling.
+
+    Fox's event on a reversed play is sometimes the CALL's (2026 game 43663: an ``INC`` event on a
+    ruling of "Catch made by G.Kontosis for 6 yards"; 43808: ``INC`` on a ruling of "Sacked ... for -4
+    yards"), so between the four plain scrimmage types the ruling's own words decide, and its "for N
+    yards" is the gain. Fumbles, interceptions and scores keep the events' type.
+    """
+    action = _action_from_text(ruling.lower())
+    if type_id not in _RULED_SCRIMMAGE or action not in _RULED_SCRIMMAGE or action == type_id:
+        return type_id, stat_yardage
+    if action == "3":
+        return "3", 0
+    yards = _RULED_YARDS_RE.search(ruling)
+    return action, int(yards.group(1)) if yards else stat_yardage
 
 
 def _classify(
@@ -780,9 +831,8 @@ def _fox_to_espn_summary(
             ``home_espn_team_id`` and ``away_espn_team_id`` are required -- Fox's team ids are
             its own (Cleveland is 7 on Fox and 5 on ESPN), and both processors cast
             ``team.id`` to ``int`` and use it for possession, logos and the box score.
-        league: ``"nfl"`` or ``"cfb"``. Nothing in the projection branches on it -- the two
-            feeds are one product -- so it is carried only to keep the two call sites symmetric
-            with the other adapters.
+        league: ``"nfl"`` or ``"cfb"``. The two feeds are one product; the only branch on it is the
+            text of a call the replay overturned, written in that league's ESPN form (:func:`_overturned`).
         play_types: ESPN ``type.id`` -> ``(type.text, type.abbreviation)`` for the league.
         espn_uid_league: ESPN's numeric league slot for the ``uid`` strings (28 NFL, 23 CFB).
         team_meta: Optional per-ESPN-team-id metadata (``abbreviation``, ``color``,
@@ -909,8 +959,8 @@ def _fox_to_espn_summary(
             offence = "home" if offence == "away" else "away"
             regrouped_rows += 1
         events = _events(play)
-        description = _text(play.get("playDescription"), text_fixes)
-        type_id, scoring_side = _classify(play, events, offence, side_of, period)
+        ruling, description = _overturned(_text(play.get("playDescription"), text_fixes), league)
+        type_id, scoring_side = _classify({**play, "playDescription": ruling}, events, offence, side_of, period)
 
         if type_id == "PAT":
             # ESPN folds the try into its touchdown: same play, one text, one score step. The
@@ -965,6 +1015,9 @@ def _fox_to_espn_summary(
         distance = 0 if is_kick else (title["distance"] if title["distance"] is not None else 0)
         offence_sign = 1 if start_side == "away" else -1
         stat_yardage = _stat_yardage(play, events, type_id, offence_sign, offence_sign)
+        if ruling != description:
+            type_id, stat_yardage = _ruled_play(ruling, type_id, stat_yardage)
+            label, abbreviation = play_types[type_id]
         if gid in scored_groups or (scoring_side is not None) or type_id == "20":
             scored_groups.add(gid)
             score = score_after[gid]
@@ -995,11 +1048,11 @@ def _fox_to_espn_summary(
             "end": {},
             "_scoring_side": scoring_side,
             "_end_pos": _pos(events[-1].get("yardEnd")) if events else None,
-            "_recovered_by": side_of.get(_RECOVERED_RE.findall(description)[-1].upper())
-            if _RECOVERED_RE.search(description)
+            "_recovered_by": side_of.get(_RECOVERED_RE.findall(ruling)[-1].upper())
+            if _RECOVERED_RE.search(ruling)
             else None,
         }
-        penalty = _penalty(description, side_of, espn_ids)
+        penalty = _penalty(ruling, side_of, espn_ids)
         if penalty:
             espn_play["penalty"] = penalty
         if scoring_side is not None:
@@ -1009,7 +1062,7 @@ def _fox_to_espn_summary(
         group_of_play.append(gid)
         if type_id in _TOUCHDOWN_TYPES:
             last_touchdown = len(emitted) - 1
-        if type_id in _CHANGES_POSSESSION and "no play" not in description.lower():
+        if type_id in _CHANGES_POSSESSION and "no play" not in ruling.lower():
             # a nullified play hands the ball to nobody, so it must not flip the rows Fox filed
             # after it in the same drive group
             turnover_group = gid
