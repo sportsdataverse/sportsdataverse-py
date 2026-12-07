@@ -185,6 +185,36 @@ def test_mens_units_read_the_chart(monkeypatch: pytest.MonkeyPatch) -> None:
     assert units["rim_source"].null_count() == 0 and (units["rim_source"] == "stand-in").all()
 
 
+def test_units_take_the_chart_where_it_places_a_shot(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A game the chart places gets ``rim_source == "chart"`` and its counts read the chart's distance."""
+    import sys
+
+    S = sys.modules["sportsdataverse.mbb.mbb_game_stints"]  # the package re-exports a same-named function
+
+    pbp = _read("mbb", "pbp")
+    game = sorted(pbp["contest_id"].cast(pl.Utf8).unique())[0]
+    # the stints fixture has no clock to pair a real chart on: place every shot of one game at the rim
+    feet = pl.Series("shot_distance", [1.0 if g == game else None for g in pbp["contest_id"].cast(pl.Utf8)])
+    monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_pbp", lambda seasons: pbp)
+    monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_possessions", lambda seasons: _read("mbb", "possessions"))
+    monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_shots", lambda seasons: pl.DataFrame({"x": [1]}))
+    monkeypatch.setattr(S, "_chart_feet", lambda p, shots: feet)
+    units = mbb_game_units(2025)
+    src = dict(units.select("game_id", "rim_source").unique().iter_rows())
+    assert src.pop(game) == "chart" and set(src.values()) == {"stand-in"}
+    counts = ncaa_lineup_count_rows(pbp.with_columns(feet), league="mens")
+    want = game_units(_rows("mbb"), counts, player_dtype=PLAYER)
+    assert units.drop("rim_source").equals(want) and not want.equals(_units("mbb"))  # the chart moved the counts
+
+
+def test_an_empty_release_gives_the_empty_units(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_pbp", lambda seasons: pl.DataFrame())
+    monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_possessions", lambda seasons: pl.DataFrame())
+    monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_shots", lambda seasons: pl.DataFrame())
+    units = mbb_game_units(2025)
+    assert units.height == 0 and units.schema["rim_source"] == pl.Utf8
+
+
 def test_league_is_checked() -> None:
     with pytest.raises(ValueError, match="league"):
         ncaa_stint_rows(_read("mbb", "pbp"), _read("mbb", "possessions"), league="coed")

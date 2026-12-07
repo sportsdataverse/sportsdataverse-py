@@ -359,13 +359,13 @@ def ncaa_epv_inputs(
     """
     if "is_paint" not in pbp.columns and "points_in_paint" in pbp.columns:
         pbp = pbp.with_columns((pl.col("points_in_paint") == 1).alias("is_paint"))
+    missing = [c for c in _PBP_COLS if c not in pbp.columns]
+    if missing:
+        raise ValueError(f"missing columns {missing}")
     feet = _chart_feet(pbp, shots)
     rim = _rim_sources(pbp, feet)
     if feet is not None:
         pbp = pbp.with_columns(feet.alias("_chart_ft"))
-    missing = [c for c in _PBP_COLS if c not in pbp.columns]
-    if missing:
-        raise ValueError(f"missing columns {missing}")
     ev = _regroup(_events(pbp.filter(pl.col("poss_num").is_not_null())))
     poss = _possessions(ev).filter(pl.col("offense_team_id").is_not_null())
     ev = ev.join(poss.select(_KEY), on=_KEY, how="semi")

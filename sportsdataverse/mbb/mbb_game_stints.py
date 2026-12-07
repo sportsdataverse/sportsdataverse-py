@@ -355,8 +355,9 @@ def mbb_game_units(
     rim = _rim_sources(pbp, feet)
     # the counts read the chart's distance off the pbp (the pairing ran once, above)
     counts = ncaa_lineup_count_rows(pbp if feet is None else pbp.with_columns(feet), league=league)
+    del feet
     rows = ncaa_impact_rows(pbp, possessions, league=league)
-    del pbp, possessions, feet  # the pbp read is most of the peak memory; free it before the roll-up
+    del pbp, possessions  # the pbp read is most of the peak memory; free it before the roll-up
     out = game_units(rows, counts, player_dtype=_PLAYER).join(rim, on="game_id", how="left")
     return out.to_pandas() if return_as_pandas else out
 

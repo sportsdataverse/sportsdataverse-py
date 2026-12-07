@@ -135,6 +135,8 @@ def _rim_sources(pbp: pl.DataFrame, feet: pl.Series | None) -> pl.DataFrame:
 
     ``feet`` is :func:`_chart_feet` of the same ``pbp`` (``None``: every game is ``"stand-in"``).
     """
+    if pbp.height == 0 or "contest_id" not in pbp.columns:  # an empty release: the documented empty schema
+        return pl.DataFrame(schema={"game_id": pl.Utf8, "rim_source": pl.Utf8})
     chart = pl.lit(feet) if feet is not None else pl.lit(None, dtype=pl.Float64)
     return (
         pbp.select(pl.col("contest_id").cast(pl.Utf8).alias("game_id"), chart.alias("_chart"))
