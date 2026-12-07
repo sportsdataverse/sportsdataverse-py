@@ -8288,6 +8288,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "luck_z_rank": pl.Float64,
         "paper_index_games_n": pl.Int64,
         "paper_index_span": pl.String,
+        "paper_index_wins": pl.Int64,
         "through_week": pl.Int32,
     },
     "loader_schemas:load_cfb_team_talent": {

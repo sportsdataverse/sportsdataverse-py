@@ -10769,6 +10769,8 @@ load_cfb_team_summaries_weekly:
   type: Int64
 - name: paper_index_span
   type: String
+- name: paper_index_wins
+  type: Int64
 - name: through_week
   type: Int32
 load_cfb_team_talent:

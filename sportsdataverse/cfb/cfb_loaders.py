@@ -5827,6 +5827,7 @@ def load_cfb_team_summaries_weekly(seasons, return_as_pandas: bool = False):
         |luck_z_rank                              |Float64 |
         |paper_index_games_n                      |Int64   |
         |paper_index_span                         |String  |
+        |paper_index_wins                         |Int64   |
         |through_week                             |Int32   |
 
     Raises:

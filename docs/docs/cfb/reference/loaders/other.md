@@ -490,11 +490,11 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `scoring_play` | Boolean | `TRUE` if the play resulted in a score. |
 | `statYardage` | Int64 | Yards gained on the play as ESPN reports it, negative on plays that lost yardage. |
 | `passer_player_name` | String | Display name of the passer -- the FIRST participant in that role on the play. |
-| `passer_player_id` | Int64 | ESPN athlete id of the passer -- the FIRST participant in that role on the play. |
-| `rusher_player_name` | String | Display name of the ball carrier on a rush -- the FIRST participant in that role on the play. |
-| `rusher_player_id` | Int64 | ESPN athlete id of the ball carrier on a rush -- the FIRST participant in that role on the play. |
-| `receiver_player_name` | String | Display name of the targeted receiver -- the FIRST participant in that role on the play. |
-| `receiver_player_id` | Int64 | ESPN athlete id of the targeted receiver -- the FIRST participant in that role on the play. |
+| `passer_player_id` | Int64 | ESPN athlete id of the passer -- the FIRST participant in that role on the play. From 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched). |
+| `rusher_player_name` | String | Display name of the ball carrier on a rush -- the FIRST participant in that role on the play. From 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched). |
+| `rusher_player_id` | Int64 | ESPN athlete id of the ball carrier on a rush -- the FIRST participant in that role on the play. From 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched). |
+| `receiver_player_name` | String | Display name of the targeted receiver -- the FIRST participant in that role on the play. From 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched). |
+| `receiver_player_id` | Int64 | ESPN athlete id of the targeted receiver -- the FIRST participant in that role on the play. From 2014; earlier seasons have no ESPN participants, so the name is parsed from the play text and the id matched on the game roster (null when unmatched). |
 | `ep_before` | Float64 | Expected points value before the play (cfbfastR EPA model). |
 | `ep_after` | Float64 | Expected points value after the play (cfbfastR EPA model). |
 | `epa` | Float64 |  |
