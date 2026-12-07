@@ -22,7 +22,8 @@ from 50-56% (to 2018, types only) to 53% (2019) and 42-46% (2020-2027). Within a
 their teams: in 2020 a men's team whose games the chart mostly missed averages a 49.5% rim share against 39.7%
 for one it covers for at least 95% of its twos. Read ``rim_rate`` and its ranks in 2019-2021 with that in mind. The
 mixed rule stays (owner, 2026-12-07); the per-game outputs flag each game instead: ``rim_source`` is ``"chart"`` when
-the chart places any of the game's shots, else ``"stand-in"`` (every game before 2019), on
+the chart places any of the game's field goals (its unplaced twos still take the stand-in), else ``"stand-in"``
+(every game before 2019), on
 :func:`~sportsdataverse.mbb.mbb_game_stints.mbb_game_units` and the college EPV tables
 (:mod:`sportsdataverse.mbb.mbb_epv`). Chart coverage of the games with a possession, and of the twos (the releases
 of 2026-12-07; seasons named by the year they end):
@@ -124,7 +125,7 @@ def _load_shots(seasons: int | list[int], league: str) -> pl.DataFrame | None:
 
 def _chart_feet(pbp: pl.DataFrame, shots: pl.DataFrame | None) -> pl.Series | None:
     """The chart's distance for each ``pbp`` row it pairs (null where it pairs none); ``None`` without a chart."""
-    if shots is None or shots.height == 0:
+    if shots is None or shots.height == 0 or pbp.height == 0:  # nothing to pair: an empty release stays empty
         return None
     # pair on the columns the pairing reads: a copy of the whole pbp would be most of the peak memory again
     return ncaa_pbp_shot_locations(pbp.select(*(c for c in _SHOT_PBP if c in pbp.columns)), shots)["shot_distance"]

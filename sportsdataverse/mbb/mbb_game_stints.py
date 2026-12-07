@@ -337,8 +337,8 @@ def mbb_game_units(
         ``plus_minus``, ``off_rtg`` / ``def_rtg`` / ``net_rtg``, the four factors and the shot
         zones for and against (as in :func:`sportsdataverse.nba.nba_game_stints.nba_game_units`),
         every rate's ``<m>_n``, and ``rim_source``: ``"chart"`` when the shot chart places any of
-        the game's shots (its rim is under 4 ft where placed), else ``"stand-in"`` (the rim by shot
-        type; every game before 2019). Empty input returns that schema with zero rows.
+        the game's field goals (a placed two's rim is under 4 ft; an unplaced two still takes the
+        stand-in), else ``"stand-in"`` (the rim by shot type; every game before 2019). Empty input returns that schema with zero rows.
 
     Raises:
         ValueError: If ``league`` is not ``"mens"`` or ``"womens"``.

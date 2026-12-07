@@ -210,7 +210,9 @@ def test_units_take_the_chart_where_it_places_a_shot(monkeypatch: pytest.MonkeyP
 def test_an_empty_release_gives_the_empty_units(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_pbp", lambda seasons: pl.DataFrame())
     monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_possessions", lambda seasons: pl.DataFrame())
-    monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_shots", lambda seasons: pl.DataFrame())
+    # a real chart: an empty pbp must not reach the pairing (it reads columns an empty frame lacks)
+    chart = pl.read_parquet(FIX / "bb_epv" / "mbb_shots_2025.parquet")
+    monkeypatch.setattr(mbb_loaders, "load_ncaa_mbb_shots", lambda seasons: chart)
     units = mbb_game_units(2025)
     assert units.height == 0 and units.schema["rim_source"] == pl.Utf8
 

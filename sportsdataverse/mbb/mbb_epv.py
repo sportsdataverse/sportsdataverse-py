@@ -21,7 +21,7 @@ then scores them with the college booster (``league_id`` ``"mbb"`` / ``"wbb"``).
   chart places (from 2019) is zoned by its distance: the rim (1) under 4 ft, short (2) under 14, the long two (3)
   beyond. A two the chart does not place: a dunk, layup, tip-in or hook in the paint is the rim, another two in the
   paint short, the rest the long two. Each game's ``rim_source`` says which: ``"chart"`` when the chart places any of
-  its shots, else ``"stand-in"`` (coverage by season: :mod:`sportsdataverse.mbb.mbb_lineup_seasons`).
+  its field goals (its unplaced twos still take the stand-in), else ``"stand-in"`` (coverage by season: :mod:`sportsdataverse.mbb.mbb_lineup_seasons`).
 * Free throws pending come from ``ft_number`` of ``ft_attempts``. The free throws after a
   technical carry no marker, so they count as an ordinary trip.
 * Ids: ``game_id`` is the stats.ncaa.org ``contest_id``, ``team_id`` the ESPN team id (Int64)
@@ -350,7 +350,7 @@ def ncaa_epv_inputs(
         (``game_id``, ``action_number``, ``home_player_1..5``, ``away_player_1..5``), and one row
         per game with ``game_order`` (its date), the sides' ESPN team ids (``home_espn_team_id``,
         ``away_espn_team_id``) and ``rim_source`` (``"chart"`` when ``shots`` places any of the game's
-        shots, else ``"stand-in"``). Build their states with
+        field goals, else ``"stand-in"``). Build their states with
         ``epv_states(possessions, pbp, transition_seconds=COLLEGE_EPV_TRANSITION_SECONDS)``: the
         college boosters were fitted on 10 seconds, not the pros' default 8.
 
