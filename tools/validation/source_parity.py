@@ -366,6 +366,11 @@ def compare_game(
         row["error"] = f"{type(exc).__name__}: {exc}"
         row["unavailable"] = True
         return row, None
+    # A final the processor won't model (too few or too many plays) comes back with no plays_frame
+    unmodelled = [side for side, game in (("espn", reference), (source, candidate)) if game.plays_frame is None]
+    if unmodelled:
+        row["error"] = f"unmodelled: {', '.join(unmodelled)}"
+        return row, None
 
     key: Sequence[str] = ["id"] if join == "id" else list(STATE_KEYS[league])
     ref_frame, cand_frame = reference.plays_frame, candidate.plays_frame

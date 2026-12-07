@@ -3481,8 +3481,8 @@ class CFBPlayProcess(object):
         # self.logger = logger
         self.ran_pipeline = False
         self.ran_cleaning_pipeline = False
-        # The enriched polars frame, set only when the pipeline runs the models (None on the corrupt-pbp
-        # and no-drives paths), so callers read it without hasattr, as on NFLPlayProcess.
+        # The enriched polars frame, set when the pipeline runs the models (None on the corrupt-pbp,
+        # no-drives and no-pbp-source paths), so callers read it without hasattr, as on NFLPlayProcess.
         self.plays_frame = None
         self.raw = raw
         self.path_to_json = path_to_json
@@ -3754,7 +3754,7 @@ class CFBPlayProcess(object):
             pbp_txt["plays"]
             .with_columns(
                 game_id=pl.lit(int(self.gameId)),
-                season=pbp_txt.get("header").get("season").get("year"),
+                season=pl.lit(pbp_txt.get("header").get("season").get("year"), dtype=pl.Int32),  # as `week` below
                 seasonType=pbp_txt.get("header").get("season").get("type"),
                 # load_cfb_schedule's names and dtypes: ESPN restarts `week` at 1 for the postseason.
                 season_type=pl.lit(
