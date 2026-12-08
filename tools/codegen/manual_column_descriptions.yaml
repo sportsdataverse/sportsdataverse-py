@@ -8303,22 +8303,26 @@ load_cfb_coach_careers:
   explosives_pass: Pass plays flagged EPA_explosive.
   explosives_rush: Rushing plays flagged EPA_explosive.
   first_season: Earliest season summed into the career row.
-  fourth_agreed: Decisions that matched the model's recommendation (went when it said go, kicked when it said kick).
+  fourth_agreed: 'Decisions that matched the model''s exact call (go, punt or field goal): a field goal where the model
+    said punt does not agree.'
   fourth_agreement_rate: 'fourth_agreed / fourth_decisions: the share of decisions that matched the model. Null when the denominator
     is 0.'
   fourth_conversion_rate: 'fourth_converted / fourth_went: conversion rate when going for it. Null when the denominator is
     0.'
-  fourth_converted: Fourth-down go attempts that produced a first down or an offensive touchdown.
-  fourth_decisions: Fourth-down plays on which the offense ran, passed, punted or attempted a field goal and the play stood
-    (timeouts and nullified plays are not decisions).
+  fourth_converted: Fourth-down go attempts that produced a first down (a defensive foul's included) or an offensive
+    touchdown.
+  fourth_decisions: 'Fourth-down plays on which the offense ran, passed, punted or attempted a field goal and the play stood
+    (a flag on the return does not void a kick), plus non-kick snaps (pre-snap fouls included) the defense''s foul made a first down. Kneels, timeouts
+    and snaps a penalty wiped out, kicks included, are not decisions; the per-play rule is Game on Paper''s fourthDownDecision. Published seasons before 2025 keep the earlier rule (no foul-made gos;
+    agreement counted a punt and a field goal as one kick), and so do the career totals built from them.'
   fourth_model_go: Decisions on which the fourth-down model recommended going for it (fourth_down_recommendation == "go").
   fourth_model_kick: Decisions on which the fourth-down model recommended a punt or a field goal.
-  fourth_went: Fourth-down decisions that were a rush or a pass (the offense went for it).
+  fourth_went: Fourth-down decisions that were a go (a rush, pass or sack, or a non-kick snap, pre-snap fouls included, the defense's foul made a first down).
   fourth_went_when_go: Decisions on which the offense went for it when the model also said go.
   fourth_went_when_kick: Decisions on which the offense went for it when the model said kick.
-  fourth_wp_left: 'Win probability left on the table, summed over the decisions that went against the model: go_boost when
-    the offense kicked against a go recommendation, minus go_boost when it went against a kick recommendation, floored at
-    zero.'
+  fourth_wp_left: 'Win probability left on the table, in points, summed over the decisions that went against the model:
+    the recommended option''s WP minus the chosen option''s, floored at zero and 0 when the play lacks either. A release
+    without go_wp / punt_wp / fg_wp falls back to go_boost on the go-vs-kick disagreements.'
   fourth_wp_left_per_decision: 'fourth_wp_left / fourth_decisions: win probability left on the table per fourth-down decision.
     Null when the denominator is 0.'
   games: Distinct games in which the offense ran at least one standing scrimmage play. Summed over the coach's published seasons,
@@ -9471,22 +9475,26 @@ load_cfb_coach_tendencies:
   explosives: Plays flagged EPA_explosive on the play-by-play.
   explosives_pass: Pass plays flagged EPA_explosive.
   explosives_rush: Rushing plays flagged EPA_explosive.
-  fourth_agreed: Decisions that matched the model's recommendation (went when it said go, kicked when it said kick).
+  fourth_agreed: 'Decisions that matched the model''s exact call (go, punt or field goal): a field goal where the model
+    said punt does not agree.'
   fourth_agreement_rate: 'fourth_agreed / fourth_decisions: the share of decisions that matched the model. Null when the denominator
     is 0.'
   fourth_conversion_rate: 'fourth_converted / fourth_went: conversion rate when going for it. Null when the denominator is
     0.'
-  fourth_converted: Fourth-down go attempts that produced a first down or an offensive touchdown.
-  fourth_decisions: Fourth-down plays on which the offense ran, passed, punted or attempted a field goal and the play stood
-    (timeouts and nullified plays are not decisions).
+  fourth_converted: Fourth-down go attempts that produced a first down (a defensive foul's included) or an offensive
+    touchdown.
+  fourth_decisions: 'Fourth-down plays on which the offense ran, passed, punted or attempted a field goal and the play stood
+    (a flag on the return does not void a kick), plus non-kick snaps (pre-snap fouls included) the defense''s foul made a first down. Kneels, timeouts
+    and snaps a penalty wiped out, kicks included, are not decisions; the per-play rule is Game on Paper''s fourthDownDecision. Published seasons before 2025 keep the earlier rule (no foul-made gos;
+    agreement counted a punt and a field goal as one kick), and so do the career totals built from them.'
   fourth_model_go: Decisions on which the fourth-down model recommended going for it (fourth_down_recommendation == "go").
   fourth_model_kick: Decisions on which the fourth-down model recommended a punt or a field goal.
-  fourth_went: Fourth-down decisions that were a rush or a pass (the offense went for it).
+  fourth_went: Fourth-down decisions that were a go (a rush, pass or sack, or a non-kick snap, pre-snap fouls included, the defense's foul made a first down).
   fourth_went_when_go: Decisions on which the offense went for it when the model also said go.
   fourth_went_when_kick: Decisions on which the offense went for it when the model said kick.
-  fourth_wp_left: 'Win probability left on the table, summed over the decisions that went against the model: go_boost when
-    the offense kicked against a go recommendation, minus go_boost when it went against a kick recommendation, floored at
-    zero.'
+  fourth_wp_left: 'Win probability left on the table, in points, summed over the decisions that went against the model:
+    the recommended option''s WP minus the chosen option''s, floored at zero and 0 when the play lacks either. A release
+    without go_wp / punt_wp / fg_wp falls back to go_boost on the go-vs-kick disagreements.'
   fourth_wp_left_per_decision: 'fourth_wp_left / fourth_decisions: win probability left on the table per fourth-down decision.
     Null when the denominator is 0.'
   games: Distinct games in which the offense ran at least one standing scrimmage play.
@@ -17210,22 +17218,26 @@ load_cfb_team_tendencies:
   explosives: Plays flagged EPA_explosive on the play-by-play.
   explosives_pass: Pass plays flagged EPA_explosive.
   explosives_rush: Rushing plays flagged EPA_explosive.
-  fourth_agreed: Decisions that matched the model's recommendation (went when it said go, kicked when it said kick).
+  fourth_agreed: 'Decisions that matched the model''s exact call (go, punt or field goal): a field goal where the model
+    said punt does not agree.'
   fourth_agreement_rate: 'fourth_agreed / fourth_decisions: the share of decisions that matched the model. Null when the denominator
     is 0.'
   fourth_conversion_rate: 'fourth_converted / fourth_went: conversion rate when going for it. Null when the denominator is
     0.'
-  fourth_converted: Fourth-down go attempts that produced a first down or an offensive touchdown.
-  fourth_decisions: Fourth-down plays on which the offense ran, passed, punted or attempted a field goal and the play stood
-    (timeouts and nullified plays are not decisions).
+  fourth_converted: Fourth-down go attempts that produced a first down (a defensive foul's included) or an offensive
+    touchdown.
+  fourth_decisions: 'Fourth-down plays on which the offense ran, passed, punted or attempted a field goal and the play stood
+    (a flag on the return does not void a kick), plus non-kick snaps (pre-snap fouls included) the defense''s foul made a first down. Kneels, timeouts
+    and snaps a penalty wiped out, kicks included, are not decisions; the per-play rule is Game on Paper''s fourthDownDecision. Published seasons before 2025 keep the earlier rule (no foul-made gos;
+    agreement counted a punt and a field goal as one kick), and so do the career totals built from them.'
   fourth_model_go: Decisions on which the fourth-down model recommended going for it (fourth_down_recommendation == "go").
   fourth_model_kick: Decisions on which the fourth-down model recommended a punt or a field goal.
-  fourth_went: Fourth-down decisions that were a rush or a pass (the offense went for it).
+  fourth_went: Fourth-down decisions that were a go (a rush, pass or sack, or a non-kick snap, pre-snap fouls included, the defense's foul made a first down).
   fourth_went_when_go: Decisions on which the offense went for it when the model also said go.
   fourth_went_when_kick: Decisions on which the offense went for it when the model said kick.
-  fourth_wp_left: 'Win probability left on the table, summed over the decisions that went against the model: go_boost when
-    the offense kicked against a go recommendation, minus go_boost when it went against a kick recommendation, floored at
-    zero.'
+  fourth_wp_left: 'Win probability left on the table, in points, summed over the decisions that went against the model:
+    the recommended option''s WP minus the chosen option''s, floored at zero and 0 when the play lacks either. A release
+    without go_wp / punt_wp / fg_wp falls back to go_boost on the go-vs-kick disagreements.'
   fourth_wp_left_per_decision: 'fourth_wp_left / fourth_decisions: win probability left on the table per fourth-down decision.
     Null when the denominator is 0.'
   games: Distinct games in which the offense ran at least one standing scrimmage play.
@@ -46747,22 +46759,26 @@ load_nfl_coach_careers:
   explosives_pass: Pass plays flagged EPA_explosive.
   explosives_rush: Rushing plays flagged EPA_explosive.
   first_season: Earliest season summed into the career row.
-  fourth_agreed: Decisions that matched the model's recommendation (went when it said go, kicked when it said kick).
+  fourth_agreed: 'Decisions that matched the model''s exact call (go, punt or field goal): a field goal where the model
+    said punt does not agree.'
   fourth_agreement_rate: 'fourth_agreed / fourth_decisions: the share of decisions that matched the model. Null when the denominator
     is 0.'
   fourth_conversion_rate: 'fourth_converted / fourth_went: conversion rate when going for it. Null when the denominator is
     0.'
-  fourth_converted: Fourth-down go attempts that produced a first down or an offensive touchdown.
-  fourth_decisions: Fourth-down plays on which the offense ran, passed, punted or attempted a field goal and the play stood
-    (timeouts and nullified plays are not decisions).
+  fourth_converted: Fourth-down go attempts that produced a first down (a defensive foul's included) or an offensive
+    touchdown.
+  fourth_decisions: 'Fourth-down plays on which the offense ran, passed, punted or attempted a field goal and the play stood
+    (a flag on the return does not void a kick), plus non-kick snaps (pre-snap fouls included) the defense''s foul made a first down. Kneels, timeouts
+    and snaps a penalty wiped out, kicks included, are not decisions; the per-play rule is Game on Paper''s fourthDownDecision. Published seasons before 2025 keep the earlier rule (no foul-made gos;
+    agreement counted a punt and a field goal as one kick), and so do the career totals built from them.'
   fourth_model_go: Decisions on which the fourth-down model recommended going for it (fourth_down_recommendation == "go").
   fourth_model_kick: Decisions on which the fourth-down model recommended a punt or a field goal.
-  fourth_went: Fourth-down decisions that were a rush or a pass (the offense went for it).
+  fourth_went: Fourth-down decisions that were a go (a rush, pass or sack, or a non-kick snap, pre-snap fouls included, the defense's foul made a first down).
   fourth_went_when_go: Decisions on which the offense went for it when the model also said go.
   fourth_went_when_kick: Decisions on which the offense went for it when the model said kick.
-  fourth_wp_left: 'Win probability left on the table, summed over the decisions that went against the model: go_boost when
-    the offense kicked against a go recommendation, minus go_boost when it went against a kick recommendation, floored at
-    zero.'
+  fourth_wp_left: 'Win probability left on the table, in points, summed over the decisions that went against the model:
+    the recommended option''s WP minus the chosen option''s, floored at zero and 0 when the play lacks either. A release
+    without go_wp / punt_wp / fg_wp falls back to go_boost on the go-vs-kick disagreements.'
   fourth_wp_left_per_decision: 'fourth_wp_left / fourth_decisions: win probability left on the table per fourth-down decision.
     Null when the denominator is 0.'
   games: Distinct games in which the offense ran at least one standing scrimmage play. Summed over the coach's published seasons,
@@ -47864,22 +47880,26 @@ load_nfl_coach_tendencies:
   explosives: Plays flagged EPA_explosive on the play-by-play.
   explosives_pass: Pass plays flagged EPA_explosive.
   explosives_rush: Rushing plays flagged EPA_explosive.
-  fourth_agreed: Decisions that matched the model's recommendation (went when it said go, kicked when it said kick).
+  fourth_agreed: 'Decisions that matched the model''s exact call (go, punt or field goal): a field goal where the model
+    said punt does not agree.'
   fourth_agreement_rate: 'fourth_agreed / fourth_decisions: the share of decisions that matched the model. Null when the denominator
     is 0.'
   fourth_conversion_rate: 'fourth_converted / fourth_went: conversion rate when going for it. Null when the denominator is
     0.'
-  fourth_converted: Fourth-down go attempts that produced a first down or an offensive touchdown.
-  fourth_decisions: Fourth-down plays on which the offense ran, passed, punted or attempted a field goal and the play stood
-    (timeouts and nullified plays are not decisions).
+  fourth_converted: Fourth-down go attempts that produced a first down (a defensive foul's included) or an offensive
+    touchdown.
+  fourth_decisions: 'Fourth-down plays on which the offense ran, passed, punted or attempted a field goal and the play stood
+    (a flag on the return does not void a kick), plus non-kick snaps (pre-snap fouls included) the defense''s foul made a first down. Kneels, timeouts
+    and snaps a penalty wiped out, kicks included, are not decisions; the per-play rule is Game on Paper''s fourthDownDecision. Published seasons before 2025 keep the earlier rule (no foul-made gos;
+    agreement counted a punt and a field goal as one kick), and so do the career totals built from them.'
   fourth_model_go: Decisions on which the fourth-down model recommended going for it (fourth_down_recommendation == "go").
   fourth_model_kick: Decisions on which the fourth-down model recommended a punt or a field goal.
-  fourth_went: Fourth-down decisions that were a rush or a pass (the offense went for it).
+  fourth_went: Fourth-down decisions that were a go (a rush, pass or sack, or a non-kick snap, pre-snap fouls included, the defense's foul made a first down).
   fourth_went_when_go: Decisions on which the offense went for it when the model also said go.
   fourth_went_when_kick: Decisions on which the offense went for it when the model said kick.
-  fourth_wp_left: 'Win probability left on the table, summed over the decisions that went against the model: go_boost when
-    the offense kicked against a go recommendation, minus go_boost when it went against a kick recommendation, floored at
-    zero.'
+  fourth_wp_left: 'Win probability left on the table, in points, summed over the decisions that went against the model:
+    the recommended option''s WP minus the chosen option''s, floored at zero and 0 when the play lacks either. A release
+    without go_wp / punt_wp / fg_wp falls back to go_boost on the go-vs-kick disagreements.'
   fourth_wp_left_per_decision: 'fourth_wp_left / fourth_decisions: win probability left on the table per fourth-down decision.
     Null when the denominator is 0.'
   games: Distinct games in which the offense ran at least one standing scrimmage play.
@@ -49450,22 +49470,26 @@ load_nfl_team_tendencies:
   explosives: Plays flagged EPA_explosive on the play-by-play.
   explosives_pass: Pass plays flagged EPA_explosive.
   explosives_rush: Rushing plays flagged EPA_explosive.
-  fourth_agreed: Decisions that matched the model's recommendation (went when it said go, kicked when it said kick).
+  fourth_agreed: 'Decisions that matched the model''s exact call (go, punt or field goal): a field goal where the model
+    said punt does not agree.'
   fourth_agreement_rate: 'fourth_agreed / fourth_decisions: the share of decisions that matched the model. Null when the denominator
     is 0.'
   fourth_conversion_rate: 'fourth_converted / fourth_went: conversion rate when going for it. Null when the denominator is
     0.'
-  fourth_converted: Fourth-down go attempts that produced a first down or an offensive touchdown.
-  fourth_decisions: Fourth-down plays on which the offense ran, passed, punted or attempted a field goal and the play stood
-    (timeouts and nullified plays are not decisions).
+  fourth_converted: Fourth-down go attempts that produced a first down (a defensive foul's included) or an offensive
+    touchdown.
+  fourth_decisions: 'Fourth-down plays on which the offense ran, passed, punted or attempted a field goal and the play stood
+    (a flag on the return does not void a kick), plus non-kick snaps (pre-snap fouls included) the defense''s foul made a first down. Kneels, timeouts
+    and snaps a penalty wiped out, kicks included, are not decisions; the per-play rule is Game on Paper''s fourthDownDecision. Published seasons before 2025 keep the earlier rule (no foul-made gos;
+    agreement counted a punt and a field goal as one kick), and so do the career totals built from them.'
   fourth_model_go: Decisions on which the fourth-down model recommended going for it (fourth_down_recommendation == "go").
   fourth_model_kick: Decisions on which the fourth-down model recommended a punt or a field goal.
-  fourth_went: Fourth-down decisions that were a rush or a pass (the offense went for it).
+  fourth_went: Fourth-down decisions that were a go (a rush, pass or sack, or a non-kick snap, pre-snap fouls included, the defense's foul made a first down).
   fourth_went_when_go: Decisions on which the offense went for it when the model also said go.
   fourth_went_when_kick: Decisions on which the offense went for it when the model said kick.
-  fourth_wp_left: 'Win probability left on the table, summed over the decisions that went against the model: go_boost when
-    the offense kicked against a go recommendation, minus go_boost when it went against a kick recommendation, floored at
-    zero.'
+  fourth_wp_left: 'Win probability left on the table, in points, summed over the decisions that went against the model:
+    the recommended option''s WP minus the chosen option''s, floored at zero and 0 when the play lacks either. A release
+    without go_wp / punt_wp / fg_wp falls back to go_boost on the go-vs-kick disagreements.'
   fourth_wp_left_per_decision: 'fourth_wp_left / fourth_decisions: win probability left on the table per fourth-down decision.
     Null when the denominator is 0.'
   games: Distinct games in which the offense ran at least one standing scrimmage play.
