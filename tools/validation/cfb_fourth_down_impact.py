@@ -5,7 +5,8 @@ Built for sdv-py #626 (the overtime correction, ``cfb_wp_overtime``); rerun it w
 that correction is refit or the WP boosters change.
 
 * ``score`` re-scores every published fourth-down DECISION of a season (the
-  ``football.tendencies`` rule: a fourth-down rush, pass, punt or field goal that stood)
+  ``football.tendencies`` rule, ``_FOURTH_CHOICE``: a fourth-down rush, pass, sack, punt or
+  field goal that stood, plus a non-kick snap the defense's foul made a first down)
   through the importable sdv-py's ``get_4th_down_probs``, with the overtime possession
   order the pipeline computes (``cfb_pbp._with_ot_second``), and keeps the published
   columns beside the new ones.
@@ -30,6 +31,9 @@ Usage::
     done
     uv run python -m tools.validation.cfb_fourth_down_impact report --data <dir> \\
         --out tools/validation/reports/cfb_fourth_down_impact_2014_2025.md
+
+A ``fourth_{season}.parquet`` scored before the decision rule gained ``t_fourth_choice`` and
+``t_fd_penalty`` (sdv-py #1609) makes ``report`` fail on a missing column: re-score every season.
 """
 
 from __future__ import annotations

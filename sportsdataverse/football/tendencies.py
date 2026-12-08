@@ -235,12 +235,14 @@ def _clock_seconds(expr: pl.Expr) -> pl.Expr:
 # else the punt, field goal, or run / pass / sack that stood, whatever was flagged on the return. The TS also requires
 # penalty_flag on the two foul branches; no 2025 NFL or CFB fourth down sets either flag without it, and leaving it out
 # keeps a frame without penalty_flag from counting a wiped-out kick.
-# ponytail: a kick a foul really did make a first down (Roughing the Kicker, ~0.5% of decisions) is missed; reading
-# the next snap's down would catch it.
+# ponytail: a kick a foul really did make a first down (Roughing the Kicker, ~0.5% of decisions) is missed, and so is a
+# fake field goal a defensive foul wiped out (its "(Field Goal formation)" text marks it a kick, as "(Punt formation)"
+# does a fake punt); reading the next snap's down would catch both.
 # A wiped-out field goal carries fg_attempt=False (sdv-py #1556), so its text marks it a kick, as punt_play does a punt.
 _KICK = pl.col("t_punt") | pl.col("t_punt_play") | pl.col("t_fg") | pl.col("t_fg_play")
-# "field goal" (NFL, and the "(Field Goal formation)" of a pre-snap foul) or CFB's "45 yd FG GOOD"
-_FG_TEXT = r"(?i)field goal|\bFG\b"
+# "field goal" (NFL, and the "(Field Goal formation)" of a pre-snap foul), CFB's "45 yd FG GOOD", and the kicker fouls a
+# CFB row may name with no kick in its text ("Roughing the Kicker ... 1ST down", "Running Into The Kicker ... NO PLAY")
+_FG_TEXT = r"(?i)field goal|\bFG\b|roughing the (kicker|holder)|running into (the )?kicker"
 _FOURTH_CHOICE = (
     pl.when(~(pl.col("t_down") == 4).fill_null(False) | pl.col("t_kneel"))
     .then(pl.lit(None, dtype=pl.Utf8))

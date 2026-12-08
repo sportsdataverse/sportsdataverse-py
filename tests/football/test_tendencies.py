@@ -469,3 +469,12 @@ def test_field_goal_text_marks_nfl_and_cfb_tries():
         ]
     )
     assert texts.str.contains(_FG_TEXT).to_list() == [True, True, True, False, False]
+    # 2025 CFB kicks a kicker foul wiped out, whose text names only the foul (no punt or FG flag, no kick in the text)
+    fouls = pl.Series(
+        [
+            "Oklahoma Penalty, Roughing the Kicker (Sammy Omosigho) to the MICH 31 for a 1ST down",
+            "PENALTY ODU Running Into The Kicker (#15 J.Sherrill) 5 yards from ULM08 to ULM13, 1ST DOWN. NO PLAY",
+            "Iowa Penalty, Defensive Holding (Marcus Holder) to the IOWA 40 for a 1ST down",
+        ]
+    )
+    assert fouls.str.contains(_FG_TEXT).to_list() == [True, True, False]
