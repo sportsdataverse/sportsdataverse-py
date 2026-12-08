@@ -52,11 +52,16 @@ allowed while the group's DEFENSE was on the field):
 * finishing -- red-zone and scoring-opportunity trips, touchdown rate,
   conversion rate (TD or FG), points per trip; scripted (first two drives
   of each half) vs non-scripted EPA per play, success rate, points per drive.
-* fourth down -- decisions (a fourth-down rush, pass, punt or field goal
-  that stood; timeouts and penalties are not decisions), went (rush / pass),
-  model go, go rate, go rate when the model says go, go rate when it says
-  kick, agreement rate, and the win probability left on the table per
-  decision (``go_boost`` on the decisions that went against the model).
+* fourth down -- decisions, the same rule as Game on Paper's
+  ``fourthDownDecision``: the snap that stands (a punt or field goal counts
+  even with a flag on the return; a kneel, a timeout, and a snap a penalty
+  wiped out and replayed are not decisions), and a defensive foul that gave a
+  first down counts as what the offense lined up to do (a punt, a field goal,
+  or else a go). Then went (a go), model go, go rate, go rate when the model
+  says go, go rate when it says kick, agreement rate (the exact call: a field
+  goal where the model said punt does not agree), and the win probability
+  left on the table per decision (the model's pick's WP minus the chosen
+  option's, in points, on the decisions that went against it).
 
 Example:
     Team-seasons from one released season::
@@ -224,6 +229,33 @@ def _clock_seconds(expr: pl.Expr) -> pl.Expr:
     )
 
 
+# A fourth-down DECISION and its call, Game on Paper's fourthDownDecision (astro/src/utils/fourthDown.ts) on the t_*
+# flags: a kneel is none; a defensive foul for a first down (nothing replayed) is what the offense lined up to do,
+# read off punt_play because the processor leaves ``punt`` false on that no-play; any other no-play is none; else the
+# punt, field goal, or run / pass / sack that stood.
+_FOURTH_CHOICE = (
+    pl.when(~(pl.col("t_down") == 4).fill_null(False) | pl.col("t_kneel"))
+    .then(pl.lit(None, dtype=pl.Utf8))
+    .when(pl.col("t_penalty") & pl.col("t_fd_penalty"))
+    .then(
+        pl.when(pl.col("t_punt") | pl.col("t_punt_play"))
+        .then(pl.lit("punt"))
+        .when(pl.col("t_fg"))
+        .then(pl.lit("field_goal"))
+        .otherwise(pl.lit("go"))
+    )
+    .when(pl.col("t_penalty") & pl.col("t_no_play"))
+    .then(pl.lit(None, dtype=pl.Utf8))
+    .when(pl.col("t_punt"))
+    .then(pl.lit("punt"))
+    .when(pl.col("t_fg"))
+    .then(pl.lit("field_goal"))
+    .when(pl.col("t_rush") | pl.col("t_pass") | pl.col("t_sack"))
+    .then(pl.lit("go"))
+    .otherwise(pl.lit(None, dtype=pl.Utf8))
+)
+
+
 def _prepare(plays: pl.DataFrame, curve: Optional[pl.DataFrame]) -> pl.DataFrame:
     """Type and flag every play once; the aggregations only read the ``t_*`` columns."""
     df = plays
@@ -241,6 +273,11 @@ def _prepare(plays: pl.DataFrame, curve: Optional[pl.DataFrame]) -> pl.DataFrame
     exprs: list[pl.Expr] = [
         b("scrimmage_play").alias("t_scrimmage"),
         b("penalty_no_play").alias("t_no_play"),
+        b("penalty_flag").alias("t_penalty"),
+        b("first_down_penalty").alias("t_fd_penalty"),
+        b("kneel_down").alias("t_kneel"),
+        b("punt_play").alias("t_punt_play"),
+        b("sack_vec").alias("t_sack"),
         b("rush").alias("t_rush"),
         b("pass").alias("t_pass"),
         b("punt").alias("t_punt"),
@@ -260,6 +297,9 @@ def _prepare(plays: pl.DataFrame, curve: Optional[pl.DataFrame]) -> pl.DataFrame
         # that flips the lead would count its own EPA as "leading"
         first("pos_score_diff_start", "pos_score_diff").alias("t_score_diff"),
         f("go_boost").alias("t_go_boost"),
+        f("go_wp").alias("t_go_wp"),
+        f("punt_wp").alias("t_punt_wp"),
+        f("fg_wp").alias("t_fg_wp"),
         (pl.col(down).cast(pl.Int64, strict=False) if down else pl.lit(None, dtype=pl.Int64)).alias("t_down"),
         (pl.col(dist).cast(pl.Float64, strict=False) if dist else pl.lit(None, dtype=pl.Float64)).alias("t_distance"),
         (pl.col(period).cast(pl.Int64, strict=False) if period else pl.lit(None, dtype=pl.Int64)).alias("t_period"),
@@ -307,13 +347,11 @@ def _prepare(plays: pl.DataFrame, curve: Optional[pl.DataFrame]) -> pl.DataFrame
         t_early_down=pl.col("t_down").is_in([1, 2]).fill_null(False),
         t_third=(pl.col("t_down") == 3).fill_null(False),
         t_converted=(pl.col("t_first_down") | pl.col("t_touchdown")),
-        # a fourth-down DECISION: the offense ran, threw, punted or kicked (and it stood)
-        t_fourth_decision=(
-            (pl.col("t_down") == 4)
-            & (pl.col("t_no_play") == False)
-            & (pl.col("t_rush") | pl.col("t_pass") | pl.col("t_punt") | pl.col("t_fg"))
-        ).fill_null(False),
-        t_fourth_went=((pl.col("t_down") == 4) & (pl.col("t_rush") | pl.col("t_pass"))).fill_null(False),
+        t_fourth_choice=_FOURTH_CHOICE,
+    )
+    df = df.with_columns(
+        t_fourth_decision=pl.col("t_fourth_choice").is_not_null(),
+        t_fourth_went=(pl.col("t_fourth_choice") == "go").fill_null(False),
     )
     if curve is not None and curve.height and "t_distance" in df.columns:
         c = curve.select(pl.col("distance").cast(pl.Int64).alias("t_dist_key"), pl.col("rate").alias("t_expected"))
@@ -481,20 +519,35 @@ def _offense_counts(df: pl.DataFrame, keys: list[str], ctx: str = "ctx_") -> pl.
 
 def _fourth_counts(df: pl.DataFrame, keys: list[str]) -> pl.DataFrame:
     d = df.filter(pl.col("t_fourth_decision"))
-    went, rec = pl.col("t_fourth_went"), pl.col("t_rec")
+    went, rec, choice = pl.col("t_fourth_went"), pl.col("t_rec"), pl.col("t_fourth_choice")
     says_go = rec == "go"
     says_kick = rec.is_in(["punt", "field_goal"])
-    kicked = ~went
-    against = (says_go & kicked) | (says_kick & went)
-    # go_boost is go minus the best kick, so it is what a kick left when the
-    # model said go and what a go left (negated) when the model said kick
-    left = (
-        pl.when(says_go & kicked)
-        .then(pl.col("t_go_boost"))
-        .when(says_kick & went)
-        .then(-pl.col("t_go_boost"))
-        .otherwise(0.0)
-    )
+    agreed = (choice == rec).fill_null(False)
+    against = rec.is_not_null() & ~agreed
+    wp = {"go": pl.col("t_go_wp"), "punt": pl.col("t_punt_wp"), "field_goal": pl.col("t_fg_wp")}
+
+    def wp_of(c: pl.Expr) -> pl.Expr:
+        return (
+            pl.when(c == "go")
+            .then(wp["go"])
+            .when(c == "punt")
+            .then(wp["punt"])
+            .when(c == "field_goal")
+            .then(wp["field_goal"])
+        )
+
+    # the pick's WP minus the chosen option's, in points (go_boost's unit), as the game page's WP Lost; a release
+    # without the per-option WPs falls back to go_boost (go minus the best kick) on the go-vs-kick disagreements
+    if {"go_wp", "punt_wp", "fg_wp"} <= set(df.columns):
+        left = (wp_of(rec) - wp_of(choice)) * 100.0
+    else:
+        left = (
+            pl.when(says_go & ~went)
+            .then(pl.col("t_go_boost"))
+            .when(says_kick & went)
+            .then(-pl.col("t_go_boost"))
+            .otherwise(0.0)
+        )
     return d.group_by(keys, maintain_order=True).agg(
         fourth_decisions=pl.len(),
         fourth_went=went.sum(),
@@ -503,7 +556,7 @@ def _fourth_counts(df: pl.DataFrame, keys: list[str]) -> pl.DataFrame:
         fourth_model_kick=says_kick.sum(),
         fourth_went_when_go=(says_go & went).sum(),
         fourth_went_when_kick=(says_kick & went).sum(),
-        fourth_agreed=((says_go & went) | (says_kick & kicked)).sum(),
+        fourth_agreed=agreed.sum(),
         fourth_wp_left=left.clip(lower_bound=0.0).fill_null(0.0).filter(against).sum(),
     )
 

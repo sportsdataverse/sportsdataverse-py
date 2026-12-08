@@ -403,3 +403,37 @@ def test_an_all_null_boolean_context_is_allowed_a_null_dtype_is_not(plays):
 def test_a_non_boolean_context_column_raises(plays, col):
     with pytest.raises(TypeError, match=col):
         tendencies(plays.with_columns(pl.lit("true").alias(col)), league="nfl")
+
+
+def test_fourth_down_rule_matches_the_game_page_on_real_plays():
+    """Game on Paper's fourthDownDecision, on real 2025 nfl/espn_pbp rows (fixtures/fourth_down_rules_nfl_2025.json).
+
+    A punt or field goal that stood counts whatever was flagged on the return; a defensive foul that gave a first down
+    counts as what the offense lined up to do (``punt_play``: the processor leaves ``punt`` false on that no-play);
+    a replayed no-play and a kneel are not decisions; agreement needs the exact call.
+    """
+    rows = json.loads((Path(__file__).parent / "fixtures" / "fourth_down_rules_nfl_2025.json").read_text())
+    case = {r["case"]: r for r in rows}
+    plays = pl.from_dicts(rows, infer_schema_length=None).with_columns(season=pl.lit(2025), def_pos_team=pl.lit(0))
+    t = tendencies(plays, league="nfl", third_down_curve=pl.DataFrame({"distance": [], "rate": []}))
+    got = {
+        r["pos_team"]: (r["fourth_decisions"], r["fourth_went"], r["fourth_agreed"])
+        for r in t.select("pos_team", "fourth_decisions", "fourth_went", "fourth_agreed").to_dicts()
+    }
+    # a kneel is no decision, so its team (Philadelphia, 21) has no fourth-down row at all
+    assert got.get(21, (0, 0, 0)) == (0, 0, 0)
+    assert {k: v for k, v in got.items() if k != 21} == {
+        12: (2, 0, 0),  # a punt with a return foul (model: go), a field goal where the model said punt
+        11: (1, 0, 1),  # a field goal try the defense's Leverage foul made a first down (model: field goal)
+        2: (1, 0, 0),  # a punt with Roughing the Kicker (model: go)
+        1: (
+            2,
+            2,
+            1,
+        ),  # a go the defense fouled into a first down (model: field goal), a go that agreed; a replay is none
+    }
+    left = {r["pos_team"]: r["fourth_wp_left"] for r in t.select("pos_team", "fourth_wp_left").to_dicts()}
+    punt_foul, fg = case["punt_return_foul_stood"], case["fg_when_model_said_punt"]
+    expect_12 = (punt_foul["go_wp"] - punt_foul["punt_wp"]) * 100 + max(0.0, (fg["punt_wp"] - fg["fg_wp"]) * 100)
+    assert left[12] == pytest.approx(expect_12)
+    assert left[11] == 0

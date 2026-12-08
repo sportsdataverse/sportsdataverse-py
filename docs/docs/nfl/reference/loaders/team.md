@@ -157,15 +157,15 @@ Published 2002-2026 (2005 is thin: ESPN's 2005 feed carries no play text). A sea
 | `successes_one_score_game` | UInt32 | Plays flagged EPA_success (positive EPA) in the team's games decided by 8 points or fewer. |
 | `games_one_score_game` | UInt32 | Distinct games decided by 8 points or fewer in which the offense ran at least one standing scrimmage play. |
 | `wins_one_score_game` | UInt32 | Of games_one_score_game, the games decided by 8 points or fewer the team won (points for above points against, so a tie is not a win). |
-| `fourth_decisions` | UInt32 | Fourth-down plays on which the offense ran, passed, punted or attempted a field goal and the play stood (timeouts and nullified plays are not decisions). |
-| `fourth_went` | UInt32 | Fourth-down decisions that were a rush or a pass (the offense went for it). |
+| `fourth_decisions` | UInt32 | Fourth-down plays on which the offense ran, passed, punted or attempted a field goal and the play stood (a flag on the return does not void a kick), plus defensive fouls that gave a first down (counted as what the offense lined up to do). Kneels, timeouts and snaps a penalty wiped out and replayed are not decisions; the rule is Game on Paper's fourthDownDecision. |
+| `fourth_went` | UInt32 | Fourth-down decisions that were a go (a rush, pass or sack, or a defensive foul for a first down out of a non-kick formation). |
 | `fourth_converted` | UInt32 | Fourth-down go attempts that produced a first down or an offensive touchdown. |
 | `fourth_model_go` | UInt32 | Decisions on which the fourth-down model recommended going for it (fourth_down_recommendation == "go"). |
 | `fourth_model_kick` | UInt32 | Decisions on which the fourth-down model recommended a punt or a field goal. |
 | `fourth_went_when_go` | UInt32 | Decisions on which the offense went for it when the model also said go. |
 | `fourth_went_when_kick` | UInt32 | Decisions on which the offense went for it when the model said kick. |
-| `fourth_agreed` | UInt32 | Decisions that matched the model's recommendation (went when it said go, kicked when it said kick). |
-| `fourth_wp_left` | Float64 | Win probability left on the table, summed over the decisions that went against the model: go_boost when the offense kicked against a go recommendation, minus go_boost when it went against a kick recommendation, floored at zero. |
+| `fourth_agreed` | UInt32 | Decisions that matched the model's exact call (go, punt or field goal): a field goal where the model said punt does not agree. |
+| `fourth_wp_left` | Float64 | Win probability left on the table, in points, summed over the decisions that went against the model: the recommended option's WP minus the chosen option's, floored at zero and 0 when the play lacks either. A release without go_wp / punt_wp / fg_wp falls back to go_boost on the go-vs-kick disagreements. |
 | `drives` | UInt32 | Offensive drives: distinct drive.id values with at least one standing scrimmage play. |
 | `drives_with_clock` | UInt32 | Drives with a usable ESPN drive clock (a parseable drive.timeElapsed and a positive drive.offensivePlays), in regulation (overtime has no game clock) and owned by this offense (an ESPN drive id that holds snaps by both offenses counts once, for ESPN's drive team when it matches an offense in the drive, else the offense with the most standing snaps, the first snap breaking a tie). |
 | `drive_seconds` | Float64 | ESPN elapsed drive time in seconds, summed over the drives with a usable clock. |
