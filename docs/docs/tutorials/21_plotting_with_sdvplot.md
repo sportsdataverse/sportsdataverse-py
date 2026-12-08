@@ -102,6 +102,8 @@ print("Las Vegas, now: ", sdvplot.logo_url("LV", "nfl"))
     ['13', '13', '13']
     {'KC': '#e31837', 'BAL': '#241773', 'DET': '#0076b6'}
     ['#ffb612', '#9e7c0c']
+
+
     Oakland, 2010: https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/94/94de716ea6d3859effbfbc0966c8327eefc0a004e0d2f16c77ca80b58fd95eaa.png
     Las Vegas, now:  https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/25/25fbb03e972ae872fa024026b73c7b63ef9f23c2f2c51f87d1614d800dcee6e7.png
 
