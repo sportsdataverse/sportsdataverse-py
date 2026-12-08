@@ -77,5 +77,30 @@ print(sports_series.height, nfl_games.height)
   [`sportsdataverse.wexp`](../modeling.md#win-expectancy-wexp)
   (`prob_from_american`, `devig_multiplicative`) put both on one scale.
 
+## Testing a model against a market price
+
+A model that disagrees with a market price has not, by that alone, found an edge.
+The disagreement mixes information the price lacks with the model's own
+miscalibration. Yushkov (2026), [*Model Edge or Model Miscalibration? A Prospective
+Test on Polymarket Tennis*](https://arxiv.org/abs/2612.08019), logged live forecasts
+against Polymarket tennis prices before each match resolved (5,498 observations,
+April-June 2026). The market was calibrated before play and the live models were
+not. A rebuilt model fixed the calibration but still ranked matches worse than the
+price did, and no taker strategy earned a gross return clear of zero. Before you
+claim an edge from these wrappers' prices, do four things:
+
+- **Log forecasts prospectively.** Write each forecast with its timestamp before the
+  market resolves. A backtest against `polymarket_clob_price` history can leak the
+  outcome into the comparison.
+- **Check calibration and ranking separately.** Recalibration (Platt or isotonic)
+  fixes the scale of the probabilities but not the AUC. Compare log loss or Brier
+  against the price on the same matches.
+- **Control for the current price.** Regressing the outcome on the model-minus-price
+  edge alone gives a biased coefficient because the price is an omitted variable.
+  Include the price, and check whether the model only anticipates the next price
+  move. Much of the apparent edge in the paper came from markets whose order book
+  had not yet formed (`polymarket_clob_book` shows the depth).
+- **Report gross returns at the executable price**, not the midpoint, before fees.
+
 The [Odds page](../../odds/index.md) lists every function with its parameters and
 Returns table.
