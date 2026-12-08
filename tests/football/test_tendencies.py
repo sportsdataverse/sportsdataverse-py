@@ -453,3 +453,19 @@ def test_fourth_down_wp_left_skips_nan_and_falls_back_to_go_boost():
     old = tendencies(plays.drop("go_wp", "punt_wp", "fg_wp"), league="nfl", third_down_curve=curve)
     got = old.filter(pl.col("pos_team").is_in([1, 12])).select("fourth_decisions", "fourth_agreed").sum().row(0)
     assert got == (4, 1)  # the rule does not need the WPs; only the WP left falls back
+
+
+def test_field_goal_text_marks_nfl_and_cfb_tries():
+    """A wiped-out try has fg_attempt=False (#1556), so its text marks the kick: NFL writes "field goal", CFB "FG"."""
+    from sportsdataverse.football.tendencies import _FG_TEXT
+
+    texts = pl.Series(
+        [
+            "S.Shrader 60 yard field goal is No Good, Short, Center-L.Rhodes, Holder-R.Sanchez.PENALTY on DEN-D.Tillman",
+            "(Field Goal formation) PENALTY on ATL, Delay of Game, 5 yards, enforced at NO 38 - No Play.",
+            "Jayden Fielding 38 yd FG GOOD",
+            "J.Allen pass incomplete short right to K.Coleman. PENALTY on BAL, Defensive Holding, 5 yards",
+            "Fgu Owls punt",
+        ]
+    )
+    assert texts.str.contains(_FG_TEXT).to_list() == [True, True, True, False, False]

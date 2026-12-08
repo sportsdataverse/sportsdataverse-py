@@ -240,7 +240,7 @@ def _clock_seconds(expr: pl.Expr) -> pl.Expr:
 # A wiped-out field goal carries fg_attempt=False (sdv-py #1556), so its text marks it a kick, as punt_play does a punt.
 _KICK = pl.col("t_punt") | pl.col("t_punt_play") | pl.col("t_fg") | pl.col("t_fg_play")
 # "field goal" (NFL, and the "(Field Goal formation)" of a pre-snap foul) or CFB's "45 yd FG GOOD"
-_FG_TEXT = r"(?i)field goal|FG"
+_FG_TEXT = r"(?i)field goal|\bFG\b"
 _FOURTH_CHOICE = (
     pl.when(~(pl.col("t_down") == 4).fill_null(False) | pl.col("t_kneel"))
     .then(pl.lit(None, dtype=pl.Utf8))
