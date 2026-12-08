@@ -1,3 +1,3 @@
-- **Football:** tendencies count fourth-down decisions with Game on Paper's rule: a kick with a return flag counts,
-  a defensive first-down foul counts as the call lined up, a kneel does not, and agreement needs the exact call; 2025
-  NFL 3,975 -> 4,043 decisions, agreement 69.4% -> 68.4%. (#1609)
+- **Football:** tendencies count fourth-down decisions with Game on Paper's rule: a kick that stood counts with a
+  return flag, a run or pass a defensive foul made a first down is a go, a kneel is not a decision, and agreement needs
+  the exact call; 2025 NFL 3,975 -> 4,017 decisions, agreement 69.4% -> 68.6%. (#1609)

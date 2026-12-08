@@ -408,9 +408,9 @@ def test_a_non_boolean_context_column_raises(plays, col):
 def test_fourth_down_rule_matches_the_game_page_on_real_plays():
     """Game on Paper's fourthDownDecision, on real 2025 nfl/espn_pbp rows (fixtures/fourth_down_rules_nfl_2025.json).
 
-    A punt or field goal that stood counts whatever was flagged on the return; a defensive foul that gave a first down
-    counts as what the offense lined up to do (``punt_play``: the processor leaves ``punt`` false on that no-play);
-    a replayed no-play and a kneel are not decisions; agreement needs the exact call.
+    A punt or field goal that stood counts whatever was flagged on the return; a run or pass the defense's foul made a
+    first down is a go; a kick a foul wiped out (first_down_penalty or not), a replayed no-play and a kneel are not
+    decisions; agreement needs the exact call.
     """
     rows = json.loads((Path(__file__).parent / "fixtures" / "fourth_down_rules_nfl_2025.json").read_text())
     case = {r["case"]: r for r in rows}
@@ -420,12 +420,12 @@ def test_fourth_down_rule_matches_the_game_page_on_real_plays():
         r["pos_team"]: (r["fourth_decisions"], r["fourth_went"], r["fourth_agreed"])
         for r in t.select("pos_team", "fourth_decisions", "fourth_went", "fourth_agreed").to_dicts()
     }
-    # a kneel is no decision, so its team (Philadelphia, 21) has no fourth-down row at all
-    assert got.get(21, (0, 0, 0)) == (0, 0, 0)
-    assert {k: v for k, v in got.items() if k != 21} == {
+    # no decision at all: Denver's field goal try and Buffalo's punt, both wiped out by a foul that carries
+    # first_down_penalty, and Philadelphia's kneel (a team with no decision may have no fourth-down row)
+    for team in (11, 2, 21):
+        assert got.pop(team, (0, 0, 0)) == (0, 0, 0)
+    assert got == {
         12: (2, 0, 0),  # a punt with a return foul (model: go), a field goal where the model said punt
-        11: (1, 0, 1),  # a field goal try the defense's Leverage foul made a first down (model: field goal)
-        2: (1, 0, 0),  # a punt with Roughing the Kicker (model: go)
         1: (
             2,
             2,
@@ -436,4 +436,3 @@ def test_fourth_down_rule_matches_the_game_page_on_real_plays():
     punt_foul, fg = case["punt_return_foul_stood"], case["fg_when_model_said_punt"]
     expect_12 = (punt_foul["go_wp"] - punt_foul["punt_wp"]) * 100 + max(0.0, (fg["punt_wp"] - fg["fg_wp"]) * 100)
     assert left[12] == pytest.approx(expect_12)
-    assert left[11] == 0

@@ -55,13 +55,13 @@ allowed while the group's DEFENSE was on the field):
 * fourth down -- decisions, the same rule as Game on Paper's
   ``fourthDownDecision``: the snap that stands (a punt or field goal counts
   even with a flag on the return; a kneel, a timeout, and a snap a penalty
-  wiped out and replayed are not decisions), and a defensive foul that gave a
-  first down counts as what the offense lined up to do (a punt, a field goal,
-  or else a go). Then went (a go), model go, go rate, go rate when the model
-  says go, go rate when it says kick, agreement rate (the exact call: a field
-  goal where the model said punt does not agree), and the win probability
-  left on the table per decision (the model's pick's WP minus the chosen
-  option's, in points, on the decisions that went against it).
+  wiped out are not decisions, kicks included), plus a run or pass the
+  defense's foul made a first down (a go). Then went (a go), model go, go
+  rate, go rate when the model says go, go rate when it says kick, agreement
+  rate (the exact call: a field goal where the model said punt does not
+  agree), and the win probability left on the table per decision (the model's
+  pick's WP minus the chosen option's, in points, on the decisions that went
+  against it).
 
 Example:
     Team-seasons from one released season::
@@ -230,20 +230,17 @@ def _clock_seconds(expr: pl.Expr) -> pl.Expr:
 
 
 # A fourth-down DECISION and its call, Game on Paper's fourthDownDecision (astro/src/utils/fourthDown.ts) on the t_*
-# flags: a kneel is none; a defensive foul for a first down (nothing replayed) is what the offense lined up to do,
-# read off punt_play because the processor leaves ``punt`` false on that no-play; any other no-play is none; else the
-# punt, field goal, or run / pass / sack that stood.
+# flags: a kneel is none; a run or pass the defense's foul made a first down is a go; any other no-play is none, kicks
+# included (first_down_penalty is not trustworthy on a kick: 2025 NFL, 4 of 26 were followed by another fourth down);
+# else the punt, field goal, or run / pass / sack that stood, whatever was flagged on the return.
+# ponytail: a kick a foul really did make a first down (Roughing the Kicker, ~0.5% of decisions) is missed; reading
+# the next snap's down would catch it.
+_KICK = pl.col("t_punt") | pl.col("t_punt_play") | pl.col("t_fg")
 _FOURTH_CHOICE = (
     pl.when(~(pl.col("t_down") == 4).fill_null(False) | pl.col("t_kneel"))
     .then(pl.lit(None, dtype=pl.Utf8))
-    .when(pl.col("t_penalty") & pl.col("t_fd_penalty"))
-    .then(
-        pl.when(pl.col("t_punt") | pl.col("t_punt_play"))
-        .then(pl.lit("punt"))
-        .when(pl.col("t_fg"))
-        .then(pl.lit("field_goal"))
-        .otherwise(pl.lit("go"))
-    )
+    .when(pl.col("t_penalty") & pl.col("t_fd_penalty") & ~_KICK)
+    .then(pl.lit("go"))
     .when(pl.col("t_penalty") & pl.col("t_no_play"))
     .then(pl.lit(None, dtype=pl.Utf8))
     .when(pl.col("t_punt"))

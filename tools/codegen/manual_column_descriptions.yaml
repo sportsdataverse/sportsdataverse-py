@@ -8311,13 +8311,12 @@ load_cfb_coach_careers:
     0.'
   fourth_converted: Fourth-down go attempts that produced a first down or an offensive touchdown.
   fourth_decisions: 'Fourth-down plays on which the offense ran, passed, punted or attempted a field goal and the play stood
-    (a flag on the return does not void a kick), plus defensive fouls that gave a first down (counted as what the offense
-    lined up to do). Kneels, timeouts and snaps a penalty wiped out and replayed are not decisions; the rule is Game on
-    Paper''s fourthDownDecision.'
+    (a flag on the return does not void a kick), plus runs or passes the defense''s foul made a first down. Kneels, timeouts
+    and snaps a penalty wiped out, kicks included, are not decisions; the rule is Game on Paper''s fourthDownDecision.'
   fourth_model_go: Decisions on which the fourth-down model recommended going for it (fourth_down_recommendation == "go").
   fourth_model_kick: Decisions on which the fourth-down model recommended a punt or a field goal.
-  fourth_went: Fourth-down decisions that were a go (a rush, pass or sack, or a defensive foul for a first down out of
-    a non-kick formation).
+  fourth_went: Fourth-down decisions that were a go (a rush, pass or sack, or a run or pass the defense's foul made a
+    first down).
   fourth_went_when_go: Decisions on which the offense went for it when the model also said go.
   fourth_went_when_kick: Decisions on which the offense went for it when the model said kick.
   fourth_wp_left: 'Win probability left on the table, in points, summed over the decisions that went against the model:
@@ -9483,13 +9482,12 @@ load_cfb_coach_tendencies:
     0.'
   fourth_converted: Fourth-down go attempts that produced a first down or an offensive touchdown.
   fourth_decisions: 'Fourth-down plays on which the offense ran, passed, punted or attempted a field goal and the play stood
-    (a flag on the return does not void a kick), plus defensive fouls that gave a first down (counted as what the offense
-    lined up to do). Kneels, timeouts and snaps a penalty wiped out and replayed are not decisions; the rule is Game on
-    Paper''s fourthDownDecision.'
+    (a flag on the return does not void a kick), plus runs or passes the defense''s foul made a first down. Kneels, timeouts
+    and snaps a penalty wiped out, kicks included, are not decisions; the rule is Game on Paper''s fourthDownDecision.'
   fourth_model_go: Decisions on which the fourth-down model recommended going for it (fourth_down_recommendation == "go").
   fourth_model_kick: Decisions on which the fourth-down model recommended a punt or a field goal.
-  fourth_went: Fourth-down decisions that were a go (a rush, pass or sack, or a defensive foul for a first down out of
-    a non-kick formation).
+  fourth_went: Fourth-down decisions that were a go (a rush, pass or sack, or a run or pass the defense's foul made a
+    first down).
   fourth_went_when_go: Decisions on which the offense went for it when the model also said go.
   fourth_went_when_kick: Decisions on which the offense went for it when the model said kick.
   fourth_wp_left: 'Win probability left on the table, in points, summed over the decisions that went against the model:
@@ -17226,13 +17224,12 @@ load_cfb_team_tendencies:
     0.'
   fourth_converted: Fourth-down go attempts that produced a first down or an offensive touchdown.
   fourth_decisions: 'Fourth-down plays on which the offense ran, passed, punted or attempted a field goal and the play stood
-    (a flag on the return does not void a kick), plus defensive fouls that gave a first down (counted as what the offense
-    lined up to do). Kneels, timeouts and snaps a penalty wiped out and replayed are not decisions; the rule is Game on
-    Paper''s fourthDownDecision.'
+    (a flag on the return does not void a kick), plus runs or passes the defense''s foul made a first down. Kneels, timeouts
+    and snaps a penalty wiped out, kicks included, are not decisions; the rule is Game on Paper''s fourthDownDecision.'
   fourth_model_go: Decisions on which the fourth-down model recommended going for it (fourth_down_recommendation == "go").
   fourth_model_kick: Decisions on which the fourth-down model recommended a punt or a field goal.
-  fourth_went: Fourth-down decisions that were a go (a rush, pass or sack, or a defensive foul for a first down out of
-    a non-kick formation).
+  fourth_went: Fourth-down decisions that were a go (a rush, pass or sack, or a run or pass the defense's foul made a
+    first down).
   fourth_went_when_go: Decisions on which the offense went for it when the model also said go.
   fourth_went_when_kick: Decisions on which the offense went for it when the model said kick.
   fourth_wp_left: 'Win probability left on the table, in points, summed over the decisions that went against the model:
@@ -46767,13 +46764,12 @@ load_nfl_coach_careers:
     0.'
   fourth_converted: Fourth-down go attempts that produced a first down or an offensive touchdown.
   fourth_decisions: 'Fourth-down plays on which the offense ran, passed, punted or attempted a field goal and the play stood
-    (a flag on the return does not void a kick), plus defensive fouls that gave a first down (counted as what the offense
-    lined up to do). Kneels, timeouts and snaps a penalty wiped out and replayed are not decisions; the rule is Game on
-    Paper''s fourthDownDecision.'
+    (a flag on the return does not void a kick), plus runs or passes the defense''s foul made a first down. Kneels, timeouts
+    and snaps a penalty wiped out, kicks included, are not decisions; the rule is Game on Paper''s fourthDownDecision.'
   fourth_model_go: Decisions on which the fourth-down model recommended going for it (fourth_down_recommendation == "go").
   fourth_model_kick: Decisions on which the fourth-down model recommended a punt or a field goal.
-  fourth_went: Fourth-down decisions that were a go (a rush, pass or sack, or a defensive foul for a first down out of
-    a non-kick formation).
+  fourth_went: Fourth-down decisions that were a go (a rush, pass or sack, or a run or pass the defense's foul made a
+    first down).
   fourth_went_when_go: Decisions on which the offense went for it when the model also said go.
   fourth_went_when_kick: Decisions on which the offense went for it when the model said kick.
   fourth_wp_left: 'Win probability left on the table, in points, summed over the decisions that went against the model:
@@ -47888,13 +47884,12 @@ load_nfl_coach_tendencies:
     0.'
   fourth_converted: Fourth-down go attempts that produced a first down or an offensive touchdown.
   fourth_decisions: 'Fourth-down plays on which the offense ran, passed, punted or attempted a field goal and the play stood
-    (a flag on the return does not void a kick), plus defensive fouls that gave a first down (counted as what the offense
-    lined up to do). Kneels, timeouts and snaps a penalty wiped out and replayed are not decisions; the rule is Game on
-    Paper''s fourthDownDecision.'
+    (a flag on the return does not void a kick), plus runs or passes the defense''s foul made a first down. Kneels, timeouts
+    and snaps a penalty wiped out, kicks included, are not decisions; the rule is Game on Paper''s fourthDownDecision.'
   fourth_model_go: Decisions on which the fourth-down model recommended going for it (fourth_down_recommendation == "go").
   fourth_model_kick: Decisions on which the fourth-down model recommended a punt or a field goal.
-  fourth_went: Fourth-down decisions that were a go (a rush, pass or sack, or a defensive foul for a first down out of
-    a non-kick formation).
+  fourth_went: Fourth-down decisions that were a go (a rush, pass or sack, or a run or pass the defense's foul made a
+    first down).
   fourth_went_when_go: Decisions on which the offense went for it when the model also said go.
   fourth_went_when_kick: Decisions on which the offense went for it when the model said kick.
   fourth_wp_left: 'Win probability left on the table, in points, summed over the decisions that went against the model:
@@ -49478,13 +49473,12 @@ load_nfl_team_tendencies:
     0.'
   fourth_converted: Fourth-down go attempts that produced a first down or an offensive touchdown.
   fourth_decisions: 'Fourth-down plays on which the offense ran, passed, punted or attempted a field goal and the play stood
-    (a flag on the return does not void a kick), plus defensive fouls that gave a first down (counted as what the offense
-    lined up to do). Kneels, timeouts and snaps a penalty wiped out and replayed are not decisions; the rule is Game on
-    Paper''s fourthDownDecision.'
+    (a flag on the return does not void a kick), plus runs or passes the defense''s foul made a first down. Kneels, timeouts
+    and snaps a penalty wiped out, kicks included, are not decisions; the rule is Game on Paper''s fourthDownDecision.'
   fourth_model_go: Decisions on which the fourth-down model recommended going for it (fourth_down_recommendation == "go").
   fourth_model_kick: Decisions on which the fourth-down model recommended a punt or a field goal.
-  fourth_went: Fourth-down decisions that were a go (a rush, pass or sack, or a defensive foul for a first down out of
-    a non-kick formation).
+  fourth_went: Fourth-down decisions that were a go (a rush, pass or sack, or a run or pass the defense's foul made a
+    first down).
   fourth_went_when_go: Decisions on which the offense went for it when the model also said go.
   fourth_went_when_kick: Decisions on which the offense went for it when the model said kick.
   fourth_wp_left: 'Win probability left on the table, in points, summed over the decisions that went against the model:

@@ -165,8 +165,8 @@ One row per (season, team, head coach). The coach comes from the producer's vend
 | `successes_one_score_game` | UInt32 | Plays flagged EPA_success (positive EPA) in the team's games decided by 8 points or fewer. |
 | `games_one_score_game` | UInt32 | Distinct games decided by 8 points or fewer in which the offense ran at least one standing scrimmage play. |
 | `wins_one_score_game` | UInt32 | Of games_one_score_game, the games decided by 8 points or fewer the team won (points for above points against, so a tie is not a win). |
-| `fourth_decisions` | UInt32 | Fourth-down plays on which the offense ran, passed, punted or attempted a field goal and the play stood (a flag on the return does not void a kick), plus defensive fouls that gave a first down (counted as what the offense lined up to do). Kneels, timeouts and snaps a penalty wiped out and replayed are not decisions; the rule is Game on Paper's fourthDownDecision. |
-| `fourth_went` | UInt32 | Fourth-down decisions that were a go (a rush, pass or sack, or a defensive foul for a first down out of a non-kick formation). |
+| `fourth_decisions` | UInt32 | Fourth-down plays on which the offense ran, passed, punted or attempted a field goal and the play stood (a flag on the return does not void a kick), plus runs or passes the defense's foul made a first down. Kneels, timeouts and snaps a penalty wiped out, kicks included, are not decisions; the rule is Game on Paper's fourthDownDecision. |
+| `fourth_went` | UInt32 | Fourth-down decisions that were a go (a rush, pass or sack, or a run or pass the defense's foul made a first down). |
 | `fourth_converted` | UInt32 | Fourth-down go attempts that produced a first down or an offensive touchdown. |
 | `fourth_model_go` | UInt32 | Decisions on which the fourth-down model recommended going for it (fourth_down_recommendation == "go"). |
 | `fourth_model_kick` | UInt32 | Decisions on which the fourth-down model recommended a punt or a field goal. |
