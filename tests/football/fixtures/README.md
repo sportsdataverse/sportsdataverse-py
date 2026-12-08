@@ -4,6 +4,7 @@
 
 - [Football fixtures](#football-fixtures)
   - [`nflverse_third_down_2022_2023.csv`](#nflverse_third_down_2022_2023csv)
+  - [`fourth_down_rules_nfl_2025.json`](#fourth_down_rules_nfl_2025json)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -32,3 +33,13 @@ t = load_nfl_pbp([2022, 2023]).filter(
   .agg(pl.len().alias("attempts"), pl.col("third_down_converted").sum().cast(pl.Int64).alias("converted"))
   .sort("season", "distance").write_csv("tests/football/fixtures/nflverse_third_down_2022_2023.csv"))
 ```
+
+## `fourth_down_rules_nfl_2025.json`
+
+Eight real 2025 NFL fourth downs, one per rule branch, read from the Data API's
+`nfl/espn_pbp` (`start.down=4`, the flag, text and WP columns) on 2026-12-07 and
+labeled by `case`. One edit: `fg_defensive_first_down` (Denver's wiped-out
+60-yard try, play 4017727294320) carries `fg_attempt: false`, which is what the
+processor emits since #1556 (re-run on game 401772729). The Data API row still
+had the pre-#1556 `true`. With `false`, the test checks that the play's text
+marks it a kick.

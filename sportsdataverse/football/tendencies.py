@@ -55,8 +55,8 @@ allowed while the group's DEFENSE was on the field):
 * fourth down -- decisions, the same rule as Game on Paper's
   ``fourthDownDecision``: the snap that stands (a punt or field goal counts
   even with a flag on the return; a kneel, a timeout, and a snap a penalty
-  wiped out are not decisions, kicks included), plus a run or pass the
-  defense's foul made a first down (a go). Then went (a go), model go, go
+  wiped out are not decisions, kicks included), plus a non-kick snap (a
+  pre-snap foul's included) the defense's foul made a first down (a go). Then went (a go), model go, go
   rate, go rate when the model says go, go rate when it says kick, agreement
   rate (the exact call: a field goal where the model said punt does not
   agree), and the win probability left on the table per decision (the model's
@@ -230,14 +230,17 @@ def _clock_seconds(expr: pl.Expr) -> pl.Expr:
 
 
 # A fourth-down DECISION and its call, Game on Paper's fourthDownDecision (astro/src/utils/fourthDown.ts) on the t_*
-# flags: a kneel is none; a run or pass the defense's foul made a first down is a go; any other no-play is none, kicks
-# included (first_down_penalty is not trustworthy on a kick: 2025 NFL, 4 of 26 were followed by another fourth down);
+# flags: a kneel is none; a snap (pre-snap fouls included) the defense's foul made a first down is a go unless it was a
+# kick; any other no-play is none, kicks included (first_down_penalty is not trustworthy on a kick: 2025 NFL, 4 of 26 were followed by another fourth down);
 # else the punt, field goal, or run / pass / sack that stood, whatever was flagged on the return. The TS also requires
 # penalty_flag on the two foul branches; no 2025 NFL or CFB fourth down sets either flag without it, and leaving it out
 # keeps a frame without penalty_flag from counting a wiped-out kick.
 # ponytail: a kick a foul really did make a first down (Roughing the Kicker, ~0.5% of decisions) is missed; reading
 # the next snap's down would catch it.
-_KICK = pl.col("t_punt") | pl.col("t_punt_play") | pl.col("t_fg")
+# A wiped-out field goal carries fg_attempt=False (sdv-py #1556), so its text marks it a kick, as punt_play does a punt.
+_KICK = pl.col("t_punt") | pl.col("t_punt_play") | pl.col("t_fg") | pl.col("t_fg_play")
+# "field goal" (NFL, and the "(Field Goal formation)" of a pre-snap foul) or CFB's "45 yd FG GOOD"
+_FG_TEXT = r"(?i)field goal|FG"
 _FOURTH_CHOICE = (
     pl.when(~(pl.col("t_down") == 4).fill_null(False) | pl.col("t_kneel"))
     .then(pl.lit(None, dtype=pl.Utf8))
@@ -264,7 +267,10 @@ def _with_fourth(df: pl.DataFrame) -> pl.DataFrame:
         else pl.lit(None, dtype=pl.Float64)
         for c in ("go_wp", "punt_wp", "fg_wp")
     }
-    df = df.with_columns(t_fourth_choice=_FOURTH_CHOICE, **wp)
+    fg_play = (
+        pl.col("text").cast(pl.Utf8).str.contains(_FG_TEXT).fill_null(False) if "text" in df.columns else pl.lit(False)
+    )
+    df = df.with_columns(t_fg_play=fg_play, **wp).with_columns(t_fourth_choice=_FOURTH_CHOICE)
     return df.with_columns(
         t_fourth_decision=pl.col("t_fourth_choice").is_not_null(),
         t_fourth_went=(pl.col("t_fourth_choice") == "go").fill_null(False),

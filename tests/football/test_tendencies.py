@@ -408,7 +408,7 @@ def test_a_non_boolean_context_column_raises(plays, col):
 def test_fourth_down_rule_matches_the_game_page_on_real_plays():
     """Game on Paper's fourthDownDecision, on real 2025 nfl/espn_pbp rows (fixtures/fourth_down_rules_nfl_2025.json).
 
-    A punt or field goal that stood counts whatever was flagged on the return; a run or pass the defense's foul made a
+    A punt or field goal that stood counts whatever was flagged on the return; a non-kick snap the defense's foul made a
     first down is a go; a kick a foul wiped out (first_down_penalty or not), a replayed no-play and a kneel are not
     decisions; agreement needs the exact call.
     """
@@ -440,3 +440,16 @@ def test_fourth_down_rule_matches_the_game_page_on_real_plays():
     assert left[1] == pytest.approx(max(0.0, (foul_go["fg_wp"] - foul_go["go_wp"]) * 100))
     # the defense's foul gave the first down: converted, though the processor marks none on a no-play
     assert t.filter(pl.col("pos_team") == 1)["fourth_converted"].item() == 1
+
+
+def test_fourth_down_wp_left_skips_nan_and_falls_back_to_go_boost():
+    """A NaN option WP adds nothing (the game page skips it); a frame without the option WPs grades with go_boost."""
+    rows = json.loads((Path(__file__).parent / "fixtures" / "fourth_down_rules_nfl_2025.json").read_text())
+    plays = pl.from_dicts(rows, infer_schema_length=None).with_columns(season=pl.lit(2025), def_pos_team=pl.lit(0))
+    curve = pl.DataFrame({"distance": [], "rate": []})
+    nan = plays.with_columns(go_wp=pl.when(pl.col("pos_team") == 1).then(float("nan")).otherwise(pl.col("go_wp")))
+    left = tendencies(nan, league="nfl", third_down_curve=curve).filter(pl.col("pos_team") == 1)["fourth_wp_left"]
+    assert left.item() == 0.0
+    old = tendencies(plays.drop("go_wp", "punt_wp", "fg_wp"), league="nfl", third_down_curve=curve)
+    got = old.filter(pl.col("pos_team").is_in([1, 12])).select("fourth_decisions", "fourth_agreed").sum().row(0)
+    assert got == (4, 1)  # the rule does not need the WPs; only the WP left falls back

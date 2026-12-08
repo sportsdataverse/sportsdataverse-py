@@ -59,7 +59,7 @@
   "first_down_penalty": true,
   "punt": false,
   "punt_play": false,
-  "fg_attempt": true,
+  "fg_attempt": false,
   "rush": false,
   "pass": false,
   "sack_vec": false,

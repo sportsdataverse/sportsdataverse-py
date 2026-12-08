@@ -53,7 +53,23 @@ HOLDOUT = (2022, 2025)  # the correction is fitted on 2004-2021 (card)
 OUT = ["go_wp", "fg_wp", "punt_wp", "go_boost", "go_wp_diff", "fourth_down_recommendation"]
 STATE = [c for c in _PBP_COLS.values() if c != _PBP_COLS["ot_second"]]
 KEYS = ["game_id", "game_play_number"]
-FLAGS = ["scrimmage_play", "penalty_no_play", "rush", "pass", "punt", "fg_attempt", "first_down_created", "touchdown"]
+#: every input of tendencies' fourth-down rule (_FOURTH_CHOICE), text included (it marks a wiped-out field goal a kick)
+FLAGS = [
+    "scrimmage_play",
+    "penalty_flag",
+    "penalty_no_play",
+    "first_down_penalty",
+    "kneel_down",
+    "rush",
+    "pass",
+    "sack_vec",
+    "punt",
+    "punt_play",
+    "fg_attempt",
+    "first_down_created",
+    "touchdown",
+    "text",
+]
 #: GOP DecisionCard's confidence label reads |go_boost| (pp): LOW < 1 <= MEDIUM < 3 <= STRONG < 10 <= VERY STRONG.
 TIER_CUTS, TIER_LABELS = [1.0, 3.0, 10.0], ["LOW", "MEDIUM", "STRONG", "VERY STRONG"]
 MARGIN = (
@@ -96,6 +112,8 @@ def score(args: argparse.Namespace) -> None:
         "start.yardsToEndzone",
         "t_fourth_decision",
         "t_fourth_went",
+        "t_fourth_choice",
+        "t_fd_penalty",
         "t_converted",
         *OUT,
     ).join(new.rename({c: f"new_{c}" for c in OUT}), on=KEYS, how="left")
@@ -139,9 +157,15 @@ def _load(data: Path) -> pl.DataFrame:
     )
 
 
-def _board(f: pl.DataFrame, rec: str, boost: str, keys: list[str]) -> pl.DataFrame:
-    """``football.tendencies``' own fourth-down counts, on the given recommendation columns."""
-    return _fourth_counts(f.with_columns(t_rec=pl.col(rec), t_go_boost=pl.col(boost)), keys)
+def _board(f: pl.DataFrame, prefix: str, keys: list[str]) -> pl.DataFrame:
+    """``football.tendencies``' own fourth-down counts on the published (``prefix=""``) or re-scored (``"new_"``) bot."""
+    bot = {f"t_{c}": pl.col(f"{prefix}{c}").cast(pl.Float64).fill_nan(None) for c in ("go_wp", "punt_wp", "fg_wp")}
+    return _fourth_counts(
+        f.with_columns(
+            t_rec=pl.col(f"{prefix}fourth_down_recommendation"), t_go_boost=pl.col(f"{prefix}go_boost"), **bot
+        ),
+        keys,
+    )
 
 
 def _dist(f: pl.DataFrame, by: str) -> pl.DataFrame:
@@ -338,10 +362,10 @@ def report(args: argparse.Namespace) -> None:
     tiers = f.group_by("tier", "new_tier").len().pivot(on="new_tier", index="tier", values="len").sort("tier")
     agree = pl.concat(
         [
-            _board(f, rec, boost, ["season"]).with_columns(side=pl.lit(side))
-            for side, rec, boost in (
-                ("before", "fourth_down_recommendation", "go_boost"),
-                ("after", "new_fourth_down_recommendation", "new_go_boost"),
+            _board(f, prefix, ["season"]).with_columns(side=pl.lit(side))
+            for side, prefix in (
+                ("before", ""),
+                ("after", "new_"),
             )
         ]
     ).with_columns(agreement=pl.col("fourth_agreed") / pl.col("fourth_decisions"))
@@ -381,7 +405,8 @@ def report(args: argparse.Namespace) -> None:
         .sort("time_left", "margin")
     )
 
-    # coach boards: football.tendencies' counts per team-season, the published coach per team-season
+    # coach boards: football.tendencies' counts per team-season, the published coach per team-season. The two asserts
+    # below hold only when coach_tendencies was built with this sdv-py's fourth-down rule (republish it first).
     coaches = pl.concat(
         [
             pl.read_parquet(
@@ -393,12 +418,10 @@ def report(args: argparse.Namespace) -> None:
         how="vertical_relaxed",
     ).with_columns(pl.col("pos_team_id").cast(pl.Int64), pl.col("season").cast(pl.Int64))
     team = f.with_columns(pl.col("pos_team_id").cast(pl.Int64), pl.col("season").cast(pl.Int64))
-    b = _board(team, "fourth_down_recommendation", "go_boost", ["season", "pos_team_id"]).select(
+    b = _board(team, "", ["season", "pos_team_id"]).select(
         "season", "pos_team_id", "fourth_decisions", wp_left_before="fourth_wp_left"
     )
-    a = _board(team, "new_fourth_down_recommendation", "new_go_boost", ["season", "pos_team_id"]).select(
-        "season", "pos_team_id", wp_left_after="fourth_wp_left"
-    )
+    a = _board(team, "new_", ["season", "pos_team_id"]).select("season", "pos_team_id", wp_left_after="fourth_wp_left")
     coaches = coaches.rename({"fourth_decisions": "published_decisions"})
     board = coaches.join(b, on=["season", "pos_team_id"]).join(a, on=["season", "pos_team_id"])
     assert board.height == coaches.filter(pl.col("published_decisions") > 0).height, "the coach join dropped rows"
