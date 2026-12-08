@@ -255,6 +255,22 @@ _FOURTH_CHOICE = (
 )
 
 
+def _with_fourth(df: pl.DataFrame) -> pl.DataFrame:
+    """Add the fourth-down choice (``_FOURTH_CHOICE``) and each option's WP to a ``_prepare``d frame."""
+    # NaN as null, as the game page skips a non-finite WP (a NaN would poison the group's sum)
+    wp = {
+        f"t_{c}": pl.col(c).cast(pl.Float64, strict=False).fill_nan(None)
+        if c in df.columns
+        else pl.lit(None, dtype=pl.Float64)
+        for c in ("go_wp", "punt_wp", "fg_wp")
+    }
+    df = df.with_columns(t_fourth_choice=_FOURTH_CHOICE, **wp)
+    return df.with_columns(
+        t_fourth_decision=pl.col("t_fourth_choice").is_not_null(),
+        t_fourth_went=(pl.col("t_fourth_choice") == "go").fill_null(False),
+    )
+
+
 def _prepare(plays: pl.DataFrame, curve: Optional[pl.DataFrame]) -> pl.DataFrame:
     """Type and flag every play once; the aggregations only read the ``t_*`` columns."""
     df = plays
@@ -295,10 +311,6 @@ def _prepare(plays: pl.DataFrame, curve: Optional[pl.DataFrame]) -> pl.DataFrame
         # that flips the lead would count its own EPA as "leading"
         first("pos_score_diff_start", "pos_score_diff").alias("t_score_diff"),
         f("go_boost").alias("t_go_boost"),
-        # NaN as null, as the game page skips a non-finite WP (a NaN would poison the group's sum)
-        f("go_wp").fill_nan(None).alias("t_go_wp"),
-        f("punt_wp").fill_nan(None).alias("t_punt_wp"),
-        f("fg_wp").fill_nan(None).alias("t_fg_wp"),
         (pl.col(down).cast(pl.Int64, strict=False) if down else pl.lit(None, dtype=pl.Int64)).alias("t_down"),
         (pl.col(dist).cast(pl.Float64, strict=False) if dist else pl.lit(None, dtype=pl.Float64)).alias("t_distance"),
         (pl.col(period).cast(pl.Int64, strict=False) if period else pl.lit(None, dtype=pl.Int64)).alias("t_period"),
@@ -346,12 +358,8 @@ def _prepare(plays: pl.DataFrame, curve: Optional[pl.DataFrame]) -> pl.DataFrame
         t_early_down=pl.col("t_down").is_in([1, 2]).fill_null(False),
         t_third=(pl.col("t_down") == 3).fill_null(False),
         t_converted=(pl.col("t_first_down") | pl.col("t_touchdown")),
-        t_fourth_choice=_FOURTH_CHOICE,
     )
-    df = df.with_columns(
-        t_fourth_decision=pl.col("t_fourth_choice").is_not_null(),
-        t_fourth_went=(pl.col("t_fourth_choice") == "go").fill_null(False),
-    )
+    df = _with_fourth(df)
     if curve is not None and curve.height and "t_distance" in df.columns:
         c = curve.select(pl.col("distance").cast(pl.Int64).alias("t_dist_key"), pl.col("rate").alias("t_expected"))
         df = df.with_columns(t_dist_key=pl.col("t_distance").clip(1, 25).round(0).cast(pl.Int64)).join(
