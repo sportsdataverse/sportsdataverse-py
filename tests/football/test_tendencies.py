@@ -436,3 +436,7 @@ def test_fourth_down_rule_matches_the_game_page_on_real_plays():
     punt_foul, fg = case["punt_return_foul_stood"], case["fg_when_model_said_punt"]
     expect_12 = (punt_foul["go_wp"] - punt_foul["punt_wp"]) * 100 + max(0.0, (fg["punt_wp"] - fg["fg_wp"]) * 100)
     assert left[12] == pytest.approx(expect_12)
+    foul_go = case["go_defensive_first_down"]  # a go where the model said field goal
+    assert left[1] == pytest.approx(max(0.0, (foul_go["fg_wp"] - foul_go["go_wp"]) * 100))
+    # the defense's foul gave the first down: converted, though the processor marks none on a no-play
+    assert t.filter(pl.col("pos_team") == 1)["fourth_converted"].item() == 1

@@ -232,16 +232,18 @@ def _clock_seconds(expr: pl.Expr) -> pl.Expr:
 # A fourth-down DECISION and its call, Game on Paper's fourthDownDecision (astro/src/utils/fourthDown.ts) on the t_*
 # flags: a kneel is none; a run or pass the defense's foul made a first down is a go; any other no-play is none, kicks
 # included (first_down_penalty is not trustworthy on a kick: 2025 NFL, 4 of 26 were followed by another fourth down);
-# else the punt, field goal, or run / pass / sack that stood, whatever was flagged on the return.
+# else the punt, field goal, or run / pass / sack that stood, whatever was flagged on the return. The TS also requires
+# penalty_flag on the two foul branches; no 2025 NFL or CFB fourth down sets either flag without it, and leaving it out
+# keeps a frame without penalty_flag from counting a wiped-out kick.
 # ponytail: a kick a foul really did make a first down (Roughing the Kicker, ~0.5% of decisions) is missed; reading
 # the next snap's down would catch it.
 _KICK = pl.col("t_punt") | pl.col("t_punt_play") | pl.col("t_fg")
 _FOURTH_CHOICE = (
     pl.when(~(pl.col("t_down") == 4).fill_null(False) | pl.col("t_kneel"))
     .then(pl.lit(None, dtype=pl.Utf8))
-    .when(pl.col("t_penalty") & pl.col("t_fd_penalty") & ~_KICK)
+    .when(pl.col("t_fd_penalty") & ~_KICK)
     .then(pl.lit("go"))
-    .when(pl.col("t_penalty") & pl.col("t_no_play"))
+    .when(pl.col("t_no_play"))
     .then(pl.lit(None, dtype=pl.Utf8))
     .when(pl.col("t_punt"))
     .then(pl.lit("punt"))
@@ -270,7 +272,6 @@ def _prepare(plays: pl.DataFrame, curve: Optional[pl.DataFrame]) -> pl.DataFrame
     exprs: list[pl.Expr] = [
         b("scrimmage_play").alias("t_scrimmage"),
         b("penalty_no_play").alias("t_no_play"),
-        b("penalty_flag").alias("t_penalty"),
         b("first_down_penalty").alias("t_fd_penalty"),
         b("kneel_down").alias("t_kneel"),
         b("punt_play").alias("t_punt_play"),
@@ -294,9 +295,10 @@ def _prepare(plays: pl.DataFrame, curve: Optional[pl.DataFrame]) -> pl.DataFrame
         # that flips the lead would count its own EPA as "leading"
         first("pos_score_diff_start", "pos_score_diff").alias("t_score_diff"),
         f("go_boost").alias("t_go_boost"),
-        f("go_wp").alias("t_go_wp"),
-        f("punt_wp").alias("t_punt_wp"),
-        f("fg_wp").alias("t_fg_wp"),
+        # NaN as null, as the game page skips a non-finite WP (a NaN would poison the group's sum)
+        f("go_wp").fill_nan(None).alias("t_go_wp"),
+        f("punt_wp").fill_nan(None).alias("t_punt_wp"),
+        f("fg_wp").fill_nan(None).alias("t_fg_wp"),
         (pl.col(down).cast(pl.Int64, strict=False) if down else pl.lit(None, dtype=pl.Int64)).alias("t_down"),
         (pl.col(dist).cast(pl.Float64, strict=False) if dist else pl.lit(None, dtype=pl.Float64)).alias("t_distance"),
         (pl.col(period).cast(pl.Int64, strict=False) if period else pl.lit(None, dtype=pl.Int64)).alias("t_period"),
@@ -548,7 +550,8 @@ def _fourth_counts(df: pl.DataFrame, keys: list[str]) -> pl.DataFrame:
     return d.group_by(keys, maintain_order=True).agg(
         fourth_decisions=pl.len(),
         fourth_went=went.sum(),
-        fourth_converted=(went & pl.col("t_converted")).sum(),
+        # a go the defense's foul made a first down converted, though the processor marks no first down on a no-play
+        fourth_converted=(went & (pl.col("t_converted") | pl.col("t_fd_penalty"))).sum(),
         fourth_model_go=says_go.sum(),
         fourth_model_kick=says_kick.sum(),
         fourth_went_when_go=(says_go & went).sum(),
