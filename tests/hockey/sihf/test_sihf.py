@@ -17,6 +17,7 @@ import polars as pl
 import pytest
 import yaml
 
+from sportsdataverse.errors import AssetFetchError
 from sportsdataverse.hockey.sihf import sihf_api_web
 from sportsdataverse.hockey.sihf import sihf_api_web_parsers as P
 from sportsdataverse.hockey.sihf.sihf_api_web_parsers import (
@@ -735,7 +736,16 @@ def test_language_is_a_closed_set():
 # --- live (gated) ---------------------------------------------------------------
 
 
+_SIHF_CLOSED = pytest.mark.xfail(
+    raises=AssetFetchError,
+    strict=False,
+    reason="since the 2026-12-07 cron run data.sihf.ch answers HTTP 403 'Public access to this API is not allowed' from every IP"
+    " (checked from a residential IP 2026-12-10); access needs a key from support@sihf.ch",
+)
+
+
 @skip_if_no_live
+@_SIHF_CLOSED
 def test_live_standings_and_game():
     from sportsdataverse.errors import NoDataError
 
@@ -751,6 +761,7 @@ def test_live_standings_and_game():
 
 
 @skip_if_no_live
+@_SIHF_CLOSED
 def test_live_phases_feed_the_table_wrappers():
     from sportsdataverse.errors import NoDataError
 
@@ -765,6 +776,7 @@ def test_live_phases_feed_the_table_wrappers():
 
 
 @skip_if_no_live
+@_SIHF_CLOSED
 def test_live_current_season():
     # 2026-27: the season that answered 400 MissingLeagueId before the league moved into searchQuery
     results = sihf_api_web.sihf_results(season=2027)

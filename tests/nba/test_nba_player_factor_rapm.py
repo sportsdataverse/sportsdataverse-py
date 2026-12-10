@@ -173,7 +173,20 @@ def test_totals_are_the_published_plain_rapm() -> None:
 
 
 @skip_if_no_live
-@pytest.mark.parametrize("season", [2025, 2026])
+@pytest.mark.parametrize(
+    "season",
+    [
+        2025,
+        pytest.param(
+            2026,
+            marks=pytest.mark.xfail(
+                strict=False,
+                reason="nba_possessions_2026 was re-uploaded 2026-12-05 (75 more off_poss) but nba_player_impact_2026"
+                " is still the 2026-11-15 fit; passes again once player_impact is refit from it",
+            ),
+        ),
+    ],
+)
 def test_nba_totals_track_the_published_release(season: int) -> None:
     # Live: the NBA possessions and player_impact release assets (network, about 4 GB peak). The
     # producer (hoopR-nba-stats-data) fits plain RAPM at the frozen league penalty, RAPM_PENALTY["00"]
