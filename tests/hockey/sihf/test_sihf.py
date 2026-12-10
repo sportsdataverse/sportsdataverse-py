@@ -739,8 +739,8 @@ def test_language_is_a_closed_set():
 _SIHF_CLOSED = pytest.mark.xfail(
     raises=AssetFetchError,
     strict=False,
-    reason="since the 2026-12-07 cron run data.sihf.ch answers HTTP 403 'Public access to this API is not allowed' from every IP"
-    " (checked from a residential IP 2026-12-10); access needs a key from support@sihf.ch",
+    reason="since the 2026-12-07 cron run data.sihf.ch answers HTTP 403 'Public access to this API is not allowed'"
+    " from the CI runner and from a residential IP (checked 2026-12-10)",
 )
 
 

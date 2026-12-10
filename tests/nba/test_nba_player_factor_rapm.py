@@ -180,6 +180,7 @@ def test_totals_are_the_published_plain_rapm() -> None:
         pytest.param(
             2026,
             marks=pytest.mark.xfail(
+                raises=AssertionError,
                 strict=False,
                 reason="nba_possessions_2026 was re-uploaded 2026-12-05 (75 more off_poss) but nba_player_impact_2026"
                 " is still the 2026-11-15 fit; passes again once player_impact is refit from it",
